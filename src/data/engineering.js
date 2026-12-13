@@ -580,6 +580,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['A line buffer: append, split at the first line break, keep the rest', 'while with a substring membership test and split with a maximum of one', 'startswith, removeprefix, and continue for lines to skip', 'json.loads inside try and except with a named failure', 'Capturing the usage event with a membership test (practice)'],
     authoringModel: 'Claude Fable 5',
   },
+  {
+    slug: 'reconcile-inference-requests',
+    title: 'Find the two requests that cancel each other out',
+    pageTitle: 'Reconcile model requests by ID',
+    description: 'Compare two inference logs in Python. Find a missing request and an extra copy even when their totals and sets of IDs agree.',
+    summary: 'A gateway and a model server each logged four calls. Each saw the same three request IDs. Can both counts be right and still hide a missing attempt?',
+    track: 'serving',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'foundation',
+    durationMinutes: 15,
+    skills: ['Dictionary counts', 'Log reconciliation', 'Retries'],
+    authoringModel: 'OpenAI GPT-6 (Codex)',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

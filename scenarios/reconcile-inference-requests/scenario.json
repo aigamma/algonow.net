@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "slug": "reconcile-inference-requests",
+  "track": "serving",
+  "language": "python",
+  "system": {
+    "context": "A gateway and a model server each logged four calls. Each saw the same three request IDs. Can both counts be right and still hide a missing attempt?",
+    "request": "Compare two inference logs in Python. Find a missing request and an extra copy even when their totals and sets of IDs agree.",
+    "inputs": [
+      "Two synthetic lists of request IDs in one closed time window. A retry reuses the ID."
+    ],
+    "outputs": [
+      "A signed count per ID, including zero. Practice returns only nonzero balances."
+    ],
+    "constraints": [
+      "Count every attempt on both sides. Use the same ID policy, time window and unit of work.",
+      "Use only the Python standard library. Each example must run alone."
+    ],
+    "successCriteria": [
+      "One unmatched A at the gateway, one unmatched B at the server and zero for C.",
+      "Match the expected outputs and all intermediate values."
+    ]
+  },
+  "python": {
+    "package": "attempts",
+    "dependencies": "stdlib",
+    "starterExitCode": 1
+  },
+  "fixtures": [
+    {
+      "path": "python/fixtures/input.json",
+      "description": "Synthetic worked input shared with the visual.",
+      "sha256": "98db2c16c7d2761f6b70384fa50ebde5f604110e0c19af4fb7a5c439f1bacddb"
+    },
+    {
+      "path": "python/fixtures/expected-trace.json",
+      "description": "Intermediate values checked against the Python function.",
+      "sha256": "928cb0273836d84b5489ec8700ff9caf0d6611a285bfcf28a942c7ee770ab5e2"
+    },
+    {
+      "path": "python/fixtures/expected-output.txt",
+      "description": "Expected console output for the worked example.",
+      "sha256": "70f7a1d52e4c385657f998936e6095bce8c8878916ef6824f2f1c7bab7a79d76"
+    },
+    {
+      "path": "python/fixtures/expected-practice-output.txt",
+      "description": "Expected console output after the practice change.",
+      "sha256": "227fec6f27d1027488e6863d80fcd0e39de9f857e96094ea80103435838d2e17"
+    }
+  ],
+  "checks": [
+    {
+      "id": "runs-alone",
+      "kind": "correctness",
+      "description": "The worked solution and practice answer run independently and print the exact expected lines.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_runs_alone"
+    },
+    {
+      "id": "unfinished",
+      "kind": "failure",
+      "description": "The optional starter stops at the intended exercise.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_unfinished"
+    },
+    {
+      "id": "trace",
+      "kind": "correctness",
+      "description": "Both logs and all eight prefix balances match the worked function.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_trace"
+    },
+    {
+      "id": "cancellation",
+      "kind": "evaluation",
+      "description": "Equal lengths and equal distinct IDs hide opposite errors.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_cancellation"
+    },
+    {
+      "id": "one-side",
+      "kind": "failure",
+      "description": "Keep IDs that occur only on the model side, even in an empty gateway export.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_one_side"
+    },
+    {
+      "id": "exhaustive",
+      "kind": "correctness",
+      "description": "Compare with independent counts for every pair of short binary logs.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_exhaustive"
+    }
+  ],
+  "visuals": [
+    {
+      "kind": "canvas",
+      "path": "visuals/Walkthrough.jsx",
+      "description": "Watch both four-call logs update a signed balance for A, B and C. A counted retry and a repeated server entry survive a zero grand total.",
+      "correctness": "The browser runs the same calculation on the shared input. Node compares every step with the trace checked by Python.",
+      "check": "trace"
+    }
+  ]
+}

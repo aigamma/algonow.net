@@ -1,0 +1,6 @@
+[project]
+name = "reconcile-inference-requests"
+version = "0.1.0"
+description = "Compare two inference logs in Python. Find a missing request and an extra copy even when their totals and sets of IDs agree."
+requires-python = ">=3.11"
+dependencies = []

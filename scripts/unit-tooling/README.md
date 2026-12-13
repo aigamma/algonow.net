@@ -16,6 +16,7 @@ Older session tooling from the 2026-10-10 run (some paths inside still point at 
 - review_units.mjs [--from N] [--live] [--skip-solutions]: regression pass over live units (solution OK line, viz invariants, static scans, rival and problem pages, plan row, description, manifest currency against the present narration text via the credential-free plan, and with --live the deployed page, chunk, and CDN objects).
 
 Main-thread helpers added 2026-10-31 (used for the seven lessons of that run):
+- `node scripts/unit-tooling/preview-draft.mjs <slug>` builds a standalone practice page in `build/previews/` from a registered draft. It includes the interactive example and the Python ZIP. It leaves discovery, audio, telemetry and production builds alone.
 - `python scripts/unit-tooling/add_record.py <record.json>`: insert one draft registry record into src/data/engineering.js from a JSON file (escapes apostrophes, checks the pageTitle and description lengths), then run `node scripts/scaffold-engineering.mjs --slug <slug>`.
 - `python scripts/unit-tooling/serve_and_capture.py <slug> <seconds...>`: serve dist/ on 127.0.0.1:4180 and capture the lesson figure at the given seconds into build/shots/<slug>/ (run after measure_chunk_for.py or integrate_lesson.sh built that page into dist/).
 - Write a new figure test as `tests/<slug>-viz.pending.mjs` while a ship is running (its `npm test` would pick up a failing `.test.mjs`), and rename it to `.test.mjs` only when the pipeline is idle, right before integrate_lesson.sh.

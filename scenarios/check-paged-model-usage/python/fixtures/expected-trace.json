@@ -1,0 +1,26 @@
+[
+  {
+    "offset": 0,
+    "ids": [
+      "A",
+      "B"
+    ],
+    "total": 20,
+    "done": false
+  },
+  {
+    "offset": 2,
+    "ids": [
+      "C",
+      "D"
+    ],
+    "total": 50,
+    "done": false
+  },
+  {
+    "offset": 4,
+    "ids": [],
+    "total": 50,
+    "done": true
+  }
+]

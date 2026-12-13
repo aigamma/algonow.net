@@ -608,6 +608,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['Time intervals', 'Tuple unpacking', 'Boundary tests'],
     authoringModel: 'OpenAI GPT-6 (Codex)',
   },
+  {
+    slug: 'check-paged-model-usage',
+    title: 'Did the usage report stop one page too soon?',
+    pageTitle: 'Reconcile a paged AI usage export',
+    description: 'Fetch a synthetic AI usage ledger in Python, stop on a short page and check the sum against independent receipts. Try a repeated page.',
+    summary: 'The usage API returns a successful response and every row costs exactly what you expect. Why does the total still fall short of the receipts?',
+    track: 'data-pipelines',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'foundation',
+    durationMinutes: 15,
+    skills: ['Pagination', 'Integer cents', 'Duplicate detection'],
+    authoringModel: 'OpenAI GPT-6 (Codex)',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

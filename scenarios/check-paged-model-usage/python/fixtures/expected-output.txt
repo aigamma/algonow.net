@@ -1,0 +1,5 @@
+offset 0 rows 2
+offset 2 rows 2
+offset 4 rows 0
+50 cents
+OK

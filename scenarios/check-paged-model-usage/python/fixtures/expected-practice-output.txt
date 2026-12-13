@@ -1,0 +1,4 @@
+offset 0 rows 2
+offset 2 rows 2
+Repeated row
+OK

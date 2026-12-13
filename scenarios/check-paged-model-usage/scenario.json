@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "slug": "check-paged-model-usage",
+  "track": "data-pipelines",
+  "language": "python",
+  "system": {
+    "context": "The usage API returns a successful response and every row costs exactly what you expect. Why does the total still fall short of the receipts?",
+    "request": "Fetch a synthetic AI usage ledger in Python, stop on a short page and check the sum against independent receipts. Try a repeated page.",
+    "inputs": [
+      "Four synthetic model-usage rows in integer cents, a page limit of two and a separate 50-cent receipt."
+    ],
+    "outputs": [
+      "Request offsets zero, two and four. Confirm 50 cents or raise a mismatch. Practice rejects a repeated ID."
+    ],
+    "constraints": [
+      "Stable immutable snapshot, known page limit, unique row IDs. Every nonterminal page must be full. The example uses Python slices as the API.",
+      "Use only the Python standard library. Each example must run alone."
+    ],
+    "successCriteria": [
+      "The final empty page ends the read. A duplicate with the same amount as the missing item is detected by the practice check.",
+      "Match the expected outputs and all intermediate values."
+    ]
+  },
+  "python": {
+    "package": "usage_pages",
+    "dependencies": "stdlib",
+    "starterExitCode": 1
+  },
+  "fixtures": [
+    {
+      "path": "python/fixtures/input.json",
+      "description": "Synthetic worked input shared with the visual.",
+      "sha256": "24407ce9fe40dd9525b4fd23f85819351e5bf613a36328e1b63e4d58fada4ced"
+    },
+    {
+      "path": "python/fixtures/expected-trace.json",
+      "description": "Intermediate values checked against the Python function.",
+      "sha256": "a15c96f267a16b171710785ccf7a5888e39fcbfc150381d0fd44bc59ae57249b"
+    },
+    {
+      "path": "python/fixtures/expected-output.txt",
+      "description": "Expected console output for the worked example.",
+      "sha256": "d01630e26c6335e6d621c153aefa4c621cc4a94884bdcf20843f048b1d374f23"
+    },
+    {
+      "path": "python/fixtures/expected-practice-output.txt",
+      "description": "Expected console output after the practice change.",
+      "sha256": "b1a4f8c83472e3297f8f599c7791f7ecdc4c213b473ed6ed81024492f051a78f"
+    }
+  ],
+  "checks": [
+    {
+      "id": "runs-alone",
+      "kind": "correctness",
+      "description": "The worked solution and practice answer run independently and print the exact expected lines.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_runs_alone"
+    },
+    {
+      "id": "unfinished",
+      "kind": "failure",
+      "description": "The optional starter stops at the intended exercise.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_unfinished"
+    },
+    {
+      "id": "trace",
+      "kind": "correctness",
+      "description": "Trace every page request through the real solution and independently sum its visible prefix.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_trace"
+    },
+    {
+      "id": "receipts",
+      "kind": "failure",
+      "description": "Reject a mismatch even after reaching an empty page, and reject a nonpositive limit.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_receipts"
+    },
+    {
+      "id": "same-amount",
+      "kind": "evaluation",
+      "description": "An omitted row and a repeated ID with the same amount defeat an aggregate-only check.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_same_amount"
+    },
+    {
+      "id": "page-sizes",
+      "kind": "correctness",
+      "description": "Changing a positive limit preserves the sum with an empty, short or exact final batch.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_page_sizes"
+    }
+  ],
+  "visuals": [
+    {
+      "kind": "canvas",
+      "path": "visuals/Walkthrough.jsx",
+      "description": "Read two pages of two charges and then an empty page. Check the running total against a receipt. Replacing the final ID with a duplicate can leave the cents unchanged.",
+      "correctness": "The browser runs the same calculation on the shared input. Node compares every step with the trace checked by Python.",
+      "check": "trace"
+    }
+  ]
+}

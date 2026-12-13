@@ -1,0 +1,6 @@
+[project]
+name = "check-paged-model-usage"
+version = "0.1.0"
+description = "Fetch a synthetic AI usage ledger in Python, stop on a short page and check the sum against independent receipts. Try a repeated page."
+requires-python = ">=3.11"
+dependencies = []

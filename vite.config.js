@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { publishedScenariosPlugin } from './scripts/published-scenarios.mjs';
 import { LIVE_SCENARIOS } from './src/data/engineering.js';
 import {
   PUZZLES,
@@ -140,7 +141,7 @@ function unescapeHtml(s) {
 // Multi-page build: one entry per pair plus the homepage. The input map is
 // derived from the registry; adding a page never edits this file.
 export default defineConfig({
-  plugins: [react(), seoChromePlugin()],
+  plugins: [publishedScenariosPlugin(), react(), seoChromePlugin()],
   build: {
     rollupOptions: {
       input: Object.fromEntries(

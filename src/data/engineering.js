@@ -622,6 +622,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['Pagination', 'Integer cents', 'Duplicate detection'],
     authoringModel: 'OpenAI GPT-6 (Codex)',
   },
+  {
+    slug: 'bind-claims-to-evidence',
+    title: 'Can every fact appear in the sources and the answer still be wrong?',
+    pageTitle: 'Check that a cited record supports a claim',
+    description: 'Evaluate a generated report in Python. Bind a project, a metric and its value to one cited record, then test claims that cite the wrong source.',
+    summary: 'An AI assistant reports 90 resolved tickets for Oak. Oak is a real project, resolved tickets is a real metric, and the number 90 is in the report. Did the assistant get the answer right?',
+    track: 'evaluation',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'foundation',
+    durationMinutes: 15,
+    skills: ['Tuples', 'Dictionary lookup', 'Evidence attribution'],
+    authoringModel: 'OpenAI GPT-6 (Codex)',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

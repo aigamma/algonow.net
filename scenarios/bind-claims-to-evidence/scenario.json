@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "slug": "bind-claims-to-evidence",
+  "track": "evaluation",
+  "language": "python",
+  "system": {
+    "context": "An AI assistant reports 90 resolved tickets for Oak. Oak is a real project, resolved tickets is a real metric, and the number 90 is in the report. Did the assistant get the answer right?",
+    "request": "Evaluate a generated report in Python. Bind a project, a metric and its value to one cited record, then test claims that cite the wrong source.",
+    "inputs": [
+      "Three synthetic rows keyed by unique record ID. Four structured claims refer to the same week and unit."
+    ],
+    "outputs": [
+      "Supported, mismatch, mismatch and unknown. Practice classifies the last claim as a wrong citation."
+    ],
+    "constraints": [
+      "Each record contains one project, metric and integer count. Inputs have been parsed and typed. No free-text inference.",
+      "Use only the Python standard library. Each example must run alone."
+    ],
+    "successCriteria": [
+      "Accept only the exact triple at the cited ID. Recognize a correct claim attached to a missing ID without approving it.",
+      "Match the expected outputs and all intermediate values."
+    ]
+  },
+  "python": {
+    "package": "fact_binding",
+    "dependencies": "stdlib",
+    "starterExitCode": 1
+  },
+  "fixtures": [
+    {
+      "path": "python/fixtures/input.json",
+      "description": "Synthetic worked input shared with the visual.",
+      "sha256": "036831fd38a07313807740149da831ea5212e8bb29de78f319fd68f05a04e514"
+    },
+    {
+      "path": "python/fixtures/expected-trace.json",
+      "description": "Intermediate values checked against the Python function.",
+      "sha256": "bb6a6ee2f17647670516aa4a0b7c6bf529088ea85d3b1329fff732de8cbf41f8"
+    },
+    {
+      "path": "python/fixtures/expected-output.txt",
+      "description": "Expected console output for the worked example.",
+      "sha256": "a84255d5a46ba9d1ea78015f412135d3c6a7e3820209ad7fd018385c08a038bf"
+    },
+    {
+      "path": "python/fixtures/expected-practice-output.txt",
+      "description": "Expected console output after the practice change.",
+      "sha256": "689929088c6007766b784fb8ef5d4b0e21728ab3793a854018b57dda89dae303"
+    }
+  ],
+  "checks": [
+    {
+      "id": "runs-alone",
+      "kind": "correctness",
+      "description": "The worked solution and practice answer run independently and print the exact expected lines.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_runs_alone"
+    },
+    {
+      "id": "unfinished",
+      "kind": "failure",
+      "description": "The optional starter stops at the intended exercise.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_unfinished"
+    },
+    {
+      "id": "trace",
+      "kind": "correctness",
+      "description": "The browser fixture matches every source field, every claim and all four Python verdicts.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_trace"
+    },
+    {
+      "id": "false-join",
+      "kind": "evaluation",
+      "description": "Three fields all seen in the report can form a tuple that no cited record supports.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_false_join"
+    },
+    {
+      "id": "unknown",
+      "kind": "failure",
+      "description": "A valid fact with no cited record cannot pass. A completely new claim stays unknown.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_unknown"
+    },
+    {
+      "id": "exact",
+      "kind": "correctness",
+      "description": "Changing any field breaks support. A valid but different cited record still produces mismatch.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_exact"
+    }
+  ],
+  "visuals": [
+    {
+      "kind": "canvas",
+      "path": "visuals/Walkthrough.jsx",
+      "description": "Compare each claim with the one row it cites. Highlight the field that moved between projects, the changed metric and the missing citation.",
+      "correctness": "The browser runs the same calculation on the shared input. Node compares every step with the trace checked by Python.",
+      "check": "trace"
+    }
+  ]
+}

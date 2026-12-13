@@ -1,0 +1,45 @@
+{
+  "evidence": {
+    "r1": [
+      "Oak",
+      "resolved",
+      30
+    ],
+    "r2": [
+      "Elm",
+      "resolved",
+      90
+    ],
+    "r3": [
+      "Oak",
+      "opened",
+      90
+    ]
+  },
+  "claims": [
+    [
+      "r1",
+      "Oak",
+      "resolved",
+      30
+    ],
+    [
+      "r2",
+      "Oak",
+      "resolved",
+      90
+    ],
+    [
+      "r3",
+      "Oak",
+      "resolved",
+      90
+    ],
+    [
+      "r4",
+      "Elm",
+      "resolved",
+      90
+    ]
+  ]
+}

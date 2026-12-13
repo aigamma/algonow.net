@@ -14,6 +14,7 @@ SLUG="$1"; LISTEN="$2"; shift 2; SECONDS_LIST="$*"
 DATE="${SHIP_DATE:-$(date +%Y-%m-%d)}"
 mkdir -p build
 fail() { echo "SHIP-LESSON FAILED [$SLUG] at: $1"; exit 1; }
+node scripts/unit-tooling/author.mjs "$SLUG" >/dev/null || fail "scenario attribution"
 
 node scripts/narration/generate-puzzle-narration.mjs --slug "$SLUG" > "build/narration-plan-$SLUG.log" 2>&1 || { tail -20 "build/narration-plan-$SLUG.log"; fail "narration plan"; }
 read -r PRICE HASH CHARS < <(python - "build/narration-plan-$SLUG.log" <<'EOF'

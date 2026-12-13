@@ -2,8 +2,8 @@
 
 Python scenarios for **AI architecture and engineering**: retrieval and RAG,
 data pipelines, fine-tuning, distillation, evaluation, and serving. The homepage
-and all new puzzles follow this direction. Fable authors the scenario content;
-see [the authoring contract](docs/FABLE_AI_ENGINEERING.md).
+and all new puzzles follow this direction. Each scenario records its actual author.
+See [the authoring contract](docs/FABLE_AI_ENGINEERING.md).
 
 The original 205 algorithm and heuristic lessons are preserved at `/legacy/`,
 with their existing lesson URLs, visuals, Python solutions, and recordings.
@@ -19,10 +19,10 @@ Every unit is written twice.
 - **Spoken form** (the narration): a longer script written for the ear, with
   numbers spelled out and symbols read as words. New and converted pages use
   two preserved Chirp 3 HD tracks over that same complete script: Aoede female
-  and Algieba male, with Aoede as the default. Legacy pages remain on browser
-  speech only while the reviewed backfill is pending.
+  and Algieba male, with Aoede as the default. Legacy pages also use preserved
+  recordings.
 
-The mandatory policy for Fable-authored units is hard rule 4 in `CLAUDE.md`.
+The mandatory narration policy for all units is hard rule 4 in `CLAUDE.md`.
 The production Kalman reference and guarded release procedure live in
 `infra/narration/README.md`.
 

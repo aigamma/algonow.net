@@ -42,7 +42,6 @@ FILES = {
     219: '219-mean-variance-optimization-markowitz-frontier.json',
     220: '220-live-variable-analysis-backward-dataflow.json',
 }
-NOTE = " Authored by a fork agent of this Fable 5.1 session at the owner's explicit request for parallel authoring; the main thread re-ran the solution, the viz check, the narration plan, and the static checks before accepting it."
 want = [int(a) for a in sys.argv[1:]] or list(FILES)
 p = 'docs/pending-registry.json'
 d = json.load(open(p, encoding='utf8'))
@@ -60,8 +59,7 @@ for num in want:
     assert q['narration_plan']['price_usd'] and len(q['narration_plan']['approval_sha256']) == 64, num
     if len(q['description']) > 380:
         q['description'] = q['description'][:377].rsplit(' ', 1)[0] + '...'
-    if 'fork agent' not in q['plan_row']:
-        q['plan_row'] = q['plan_row'] + NOTE
+    # Preserve the authorship recorded on the original plan row.
     if num not in have:
         d['units'].append(q)
         print('added', num, q['slug'])

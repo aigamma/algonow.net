@@ -74,8 +74,7 @@ the operational detail layer.
    (QA PASS: link crawl, prose scan, desktop and phone browser sweeps over
    the built dist; see scripts/qa/README.md). Commit (verbose:
    claim -> numbers -> files -> oracles -> verification; trailer
-   `Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>` + Claude-Session
-   line). Push, assert HEAD==origin, `netlify deploy --prod`, then live-verify
+   `Authoring-Model: <actual model>`). Push, assert HEAD==origin, `netlify deploy --prod`, then live-verify
    both voices, their defaults, media origin, and no-fallback behavior. A
    missing or pending manifest fails the unit. THEN start the next unit.
 
@@ -98,7 +97,7 @@ the operational detail layer.
   derive from registry `category` (G7).
 - No em dashes; never the banned h-word; narration numbers spelled.
 - One unit per commit+push+deploy, strictly sequential, no subagents
-  for authoring (rule 10; this session verified it runs as Fable 5).
+  for authoring (rule 10).
 
 ## Lessons from the 2026-10-10 run (puzzles 164 to 220)
 

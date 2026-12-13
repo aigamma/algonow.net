@@ -1,11 +1,8 @@
 # The overnight program (owner directive, 2026-07-22)
 
-> **PROVENANCE HOLD (2026-07-22): read `docs/PROVENANCE-ALERT.md` first.**
-> The session that marked E1-E5, F2, G1, G2 `[x]` ran as Opus 4.8, not
-> Fable, and authored those catalog entries under a false Fable trailer.
-> Those `[x]` items are committed and building green, but their entry
-> content needs genuine Fable re-authoring before the provenance claim
-> holds. Do not treat the `[x]` topics as provenance-clean.
+> **Provenance history.** The 2026-07-22 attribution issue is recorded
+> in [the incident note](PROVENANCE-ALERT.md). The owner opened authorship
+> on December 13. Historical attribution errors remain documented.
 >
 > **UPDATE 2026-08-25: catalog growth is NO LONGER blocked.** The atlas
 > chunk went 119.8 KB -> 94.7 KB gzipped in `5e01aa1` (dead weight, not
@@ -991,12 +988,12 @@ directive; names atlas-verified):
       jump strip with counts. Today's pair stays anchored on top; the
       bench is unchanged. A growing catalog is navigated, not scrolled.
 
-## Phase H. Catalog data quality (Fable main thread ONLY, rule 10)
+## Phase H. Catalog data quality (sequential authorship, rule 10)
 
 Panel of 2026-08-26 (three proposers + judge, run strictly one at a
 time). Every H unit authors or restructures catalog entries, narration,
-or d phrases, so no agent may execute any of it; one topic file per
-commit, Fable trailer on every commit, check green before each push.
+or problem phrases. Use one topic file per commit, name the actual
+author in the trailer and check the result before each push.
 
 - [ ] H1. Fix the factually wrong phrase on {Coreference resolution,
       Mention-pair scoring} in nlp-tasks.json: its d says "Entity
@@ -7435,7 +7432,7 @@ commit, Fable trailer on every commit, check green before each push.
 
 **PRODUCTION CADENCE (owner directive, 2026-08-27 follow-up): the
 site now publicly promises ROUGHLY TEN NEW PUZZLES A WEEK: the
-Fable budget the owner can spare. The copy on the homepage teaser
+authoring time the owner can spare. The copy on the homepage teaser
 and the atlas hero both carry the promise, and both surfaces now
 LEAD with the live-puzzle count: the owner judges the index cards
 'nearly useless abstractions... empty pointers, deeply meshed
@@ -7464,7 +7461,7 @@ they are the ones most easily lost mid-run):
 
 1. One unit per commit. Build, check, commit, push. Verify HEAD equals
    origin before moving on.
-2. Fable authors catalog entries and page content in the main thread. No
+2. Credit the actual author of each entry under rule 10. No
    subagents for entries, no generation from project code.
 3. No paid API calls during interactive building except the rule 4 initial
    dual-track generation for a newly completed page under standing consent.

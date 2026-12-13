@@ -13,6 +13,7 @@ SLUG="$1"; LISTEN="$2"; DATE="$3"; BROKER_ARN="${4:-}"
 NETLIFY_SITE_ID="${NETLIFY_SITE_ID:-3252f082-19e9-4f1c-af54-355fda8ed7cf}"   # algonow-net; never trust .netlify/state.json alone
 LOGS="build/ship-logs"; mkdir -p "$LOGS"
 fail() { echo "SHIP FAILED [$SLUG] at: $1"; exit 1; }
+AUTHOR=$(node scripts/unit-tooling/author.mjs "$SLUG") || fail "scenario attribution"
 
 # 0. release state and session
 RDIR="build/narration/releases/$SLUG"
@@ -113,7 +114,7 @@ verified, direct-origin denial verified).
 Verified: check-engineering --run-python PASS; npm run build exit 0;
 npm run check exit 0 ($CHUNK); the prerendered Home lists /scenarios/$SLUG/.
 
-Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+Authoring-Model: $AUTHOR
 EOF
 git push -q origin main 2>&1 | grep -v "^warning" | tail -2
 HEADSHA=$(git rev-parse --short HEAD); OSHA=$(git rev-parse --short origin/main)

@@ -101,9 +101,26 @@ test('publication projection excludes drafts and derives canonical scenario rout
 
 test('registry rejects non-Python, non-engineering, duplicate, and legacy-shaped rows', async t => {
   const f=fixture(t);
-  const bad={...f.scenario,language:'javascript',track:'sorting',algorithm:'A',heuristic:'B',authoringModel:'Other'};
+  const bad={...f.scenario,language:'javascript',track:'sorting',algorithm:'A',heuristic:'B',authoringModel:'  '};
   const result=await checkEngineering({root:f.root,scenarios:[bad,bad]});
   for(const pattern of [/must be python/,/engineering track/,/Duplicate/,/pairing schema/,/attributed/]) assert.match(result.errors.join('\n'),pattern);
+});
+
+test('scenario authorship is mandatory and independent of model name', async t => {
+  const {scenario, root} = fixture(t);
+  const {scenarioAuthor} = await import('../scripts/unit-tooling/author.mjs');
+  for (const authoringModel of ['Claude Fable 5', 'OpenAI GPT-6 (Codex)', 'Future contributor 1']) {
+    const s = {...scenario,authoringModel};
+    assert.equal(scenarioAuthor(s.slug,[s]),authoringModel);
+    assert.deepEqual((await checkEngineering({root,scenarios:[s],includeDrafts:true})).errors,[]);
+  }
+  for (const authoringModel of [null,undefined,42,'','   ','a\nb','a\rb','a\u2028b']) {
+    const s = {...scenario,authoringModel};
+    assert.throws(() => scenarioAuthor(s.slug,[s]),/attributed/);
+    assert.match((await checkEngineering({root,scenarios:[s]})).errors.join('\n'),/attributed/);
+  }
+  assert.throws(() => scenarioAuthor(scenario.slug,[]),/exactly one/);
+  assert.throws(() => scenarioAuthor(scenario.slug,[scenario,scenario]),/exactly one/);
 });
 
 test('complete draft package runs real Python tests but remains unpublished', async t => {

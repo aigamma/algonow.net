@@ -1,4 +1,4 @@
-# Fable authoring contract: Python AI engineering scenarios
+# Authoring Python AI engineering scenarios
 
 Effective October 17, 2026. All new learning puzzles are practical AI
 architecture or engineering scenarios implemented in Python. The existing 205
@@ -6,13 +6,12 @@ algorithm lessons remain a legacy reference collection, including the lessons
 that happen to cover machine learning. Existing unregistered algorithm work is
 legacy material, not the new scenario backlog.
 
-Fable authors each exercise, starter, fixtures, reference implementation,
-verification tests, explanation, alternatives, visual, and canonical narration
-in the main thread. Infrastructure work may add validators and presentation
-components. It must not invent a completed exercise or substitute a different
-model's authored content for Fable's work. Record actual authorship in the
-registry and commit trailer. The registry is deliberately empty until an
-actual scenario satisfies the publication contract.
+On December 13, 2026, Eric opened lesson authorship to all contributors.
+The filename is retained for existing links. Work sequentially in the main
+thread. Record the actual authoring model in the draft registry and in the
+Authoring-Model commit trailer. Preserve the provenance of earlier lessons.
+All contributors follow the same requirements for Python, explanations,
+visuals, validation, narration and publication.
 
 ## What belongs here
 
@@ -21,7 +20,7 @@ data pipelines, fine-tuning, distillation, evaluation, or serving and
 architecture. The learner should need to frame a problem, inspect evidence,
 write or repair Python, validate behavior, and explain a decision. An isolated
 algorithm problem with an AI-themed title is not sufficient. A track label does
-not prove relevance; Fable must review the actual request and work.
+not prove relevance. The author must review the actual request and work.
 
 Lead with a self-contained Python exercise with real inputs, outputs, failure
 cases, and independently checked expectations. Keep the full project package
@@ -95,9 +94,9 @@ read the full solution in one place, run it alone, follow its Python syntax,
 and make one small change without opening another file? If not, reduce the
 scope. Passing repository checks does not establish teaching quality.
 
-Fable authors the example, code, checks, explanation, visual, and narration in
-its main thread. Codex may review correctness and maintain shared delivery
-infrastructure. Do not invent a measured learning gain or guarantee exam results.
+The author is responsible for the example, code, checks, explanation,
+visual and narration. Do not invent a measured learning gain or guarantee
+exam results.
 
 ## Delivery mechanics for worked lessons
 
@@ -150,7 +149,7 @@ Home leads with scenario cards, not empty category panels. Each card renders
 the registry title, summary, first three skills, difficulty, and task duration,
 alongside a small conceptual workflow for its practice area. These workflow
 icons are navigation cues, not the scenario's checked teaching visual or a
-claim about measured results. No extra card assets are required from Fable.
+claim about measured results. No extra card assets are required from contributors.
 One published scenario gets a wide card; larger collections use a responsive
 grid. Area filters list only populated tracks, and search appears at four
 published scenarios. Drafts remain absent, with a compact empty state until
@@ -163,14 +162,14 @@ Each authored registry record has these fields:
 | `slug` | Unique lowercase words separated by single hyphens; no collision with a legacy lesson or its narration identity |
 | `title`, `summary` | Actual scenario title and concise engineering request: the page headline, the lead paragraph, and the Home card |
 | `pageTitle` | The task's short name, at most 50 characters. The entry's document title and social title read `<pageTitle> \| algonow` |
-| `description` | The search-facing summary, 60 to 155 characters: the entry's meta description and social description. Fable authors it; it is not a truncation of `summary` |
+| `description` | The search-facing summary, 60 to 155 characters: the entry's meta description and social description. Write a separate description instead of truncating `summary` |
 | `track` | One of the six track IDs |
 | `language` | Exactly `python` |
 | `status` | `draft` or `published` |
 | `difficulty` | `foundation`, `intermediate`, or `advanced` |
 | `durationMinutes` | Positive integer estimate for completing the work |
 | `skills` | Nonempty list of concrete skills practiced |
-| `authoringModel` | `Claude Fable 5`; record actual provenance, never claim it for content written elsewhere |
+| `authoringModel` | Actual authoring model, required as a nonempty single line. No default or allowlist |
 | `listenMinutes` | Required when published: estimate for the complete recorded narration, separate from the task duration |
 | `added` | Required when published: actual publication date in `YYYY-MM-DD` form |
 
@@ -209,7 +208,7 @@ src/data/narration/<slug>.json
 infra/narration/receipts/<slug>.json
 ```
 
-After Fable has entered draft metadata, generate only the route plumbing:
+After entering draft metadata, generate only the route plumbing:
 
 ```text
 node scripts/scaffold-engineering.mjs --slug <registered-draft-slug>
@@ -355,7 +354,7 @@ those gates. Do not synthesize audio while merely scaffolding infrastructure.
 
 ## Verification and publication sequence
 
-1. Fable authors one complete scenario at a time and keeps its registry
+1. Author one complete scenario at a time and keep its registry
    status `draft` while working.
 2. Run `node scripts/check-engineering.mjs --include-drafts` for file,
    contract, raw-import, visual, and narration-section consistency.
@@ -387,7 +386,7 @@ both audio objects. Never run two of these at once: they share dist/ and git.
 
 The checker verifies declared scope and structural consistency, actual tests
 when requested, current narration hashes, both tracks, and the receipt's
-release inventory. It does not prove teaching quality, actual Fable provenance,
+release inventory. It does not prove teaching quality, authorship,
 all-input correctness, dependency reproducibility, or live CDN delivery.
 Those require the corresponding author review, executable evidence, and
 existing live publication verification. Report them separately and honestly.

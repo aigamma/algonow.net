@@ -6,3 +6,6 @@ scenarios/*/python/fixtures/** text eol=lf
 # and the practice-answer marker split expects line feeds: keep every scenario
 # text file LF on every checkout, not only the hash-bound fixtures.
 scenarios/** text eol=lf
+
+# The integration and release tools run under Bash on Windows.
+scripts/unit-tooling/*.sh text eol=lf

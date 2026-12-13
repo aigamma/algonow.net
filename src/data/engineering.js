@@ -1,5 +1,5 @@
 // New learning scenarios belong here. The algorithm catalog is a legacy reference.
-// Metadata is infrastructure; Fable authors every scenario and its Python work.
+// Each scenario records the model that actually authored it.
 export const ENGINEERING_TRACKS = Object.freeze([
   { id: 'rag', title: 'Retrieval and RAG', description: 'Build, diagnose, and evaluate retrieval systems and grounded answer pipelines.' },
   { id: 'data-pipelines', title: 'Data pipelines', description: 'Prepare, validate, and version the data that AI systems depend on.' },
@@ -30,7 +30,7 @@ export function scenarioPaths(slug) {
   });
 }
 
-// Only Fable-authored scenarios belong here. See docs/FABLE_AI_ENGINEERING.md
+// Follow the worked-example contract in docs/FABLE_AI_ENGINEERING.md
 // before adding an entry; a draft stays off Home until its package, visual,
 // and both recorded narration tracks pass every check.
 export const SCENARIOS = Object.freeze([

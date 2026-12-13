@@ -18,12 +18,8 @@ scenario without authoring the actual engineering work.
 
 Use `src/data/engineering.js`, `/scenarios/<slug>/`, and the shared
 `ScenarioPage` contract in `docs/FABLE_AI_ENGINEERING.md`. `LIVE_SCENARIOS`
-drives discovery; it stays empty until a real Fable-authored scenario passes
-all checks. Do not manufacture completed examples to populate the homepage.
-Fable authors exercises, fixtures, Python solutions/tests, explanations,
-visuals, and narration. Metadata, validation, and delivery infrastructure may
-be maintained separately. This prospective policy takes precedence over the
-legacy pair template below.
+drives discovery. Publish only after the authored work passes the full
+scenario contract. Record the actual author of each contribution.
 
 Owner refinement, October 17, 2026: the learner is an expert systems engineer
 and a novice at independently writing Python syntax. Teach reusable Python
@@ -37,8 +33,7 @@ and one optional self-contained practice file form the learning path. Both
 files run alone without setup or other files. Do not show a working-file
 inventory, fixtures, test modules, or project navigation on the lesson page.
 Supporting verification may remain in the repository and a separate optional
-download. Fable remains the author of examples, code, explanations, tests,
-visuals, and narration.
+download. The same requirements apply to every contributor.
 
 ## Hard rules
 
@@ -113,20 +108,17 @@ visuals, and narration.
    cost is not the constraint, but do not spend unrelated metered credits
    during interactive building.
 
-10. **Fable authors the catalog itself, in the main thread, attributed.**
-   Every atlas entry (algorithm, heuristic, problem phrase, tier) and every
-   unit's content, narration, and solution is authored by Claude Fable 5
-   reasoning directly in the main thread. Never delegate entry authoring to a
-   subagent, a Workflow, or another model, and never generate entries from
-   project code that calls an API. Correctness is only half the reason: the
-   site's claim is that a frontier model taught these techniques, so the
-   provenance has to be real. If the running model is NOT Fable, stop
-   authoring entries and say so plainly; metadata, tooling, docs, dedup, and
-   verification are still fine to continue. Any commit that adds or changes
-   entries names the authoring model in its trailer, which makes `git log`
-   and `git blame` the provenance record. Owner-run fact-checking passes by
-   other engines are expected and welcome: they audit, they do not author.
-   Take as long as this needs. Slow and correct beats fast and padded.
+10. **Open authorship with accurate attribution. December 13, 2026.**
+    Eric lifted the previous exclusivity rule. Codex, Fable and other
+    contributors may author scenarios, catalog entries, fixtures, code,
+    tests, explanations, visuals and narration. No particular model is
+    required. Use the actual authoring model in each scenario record and
+    the Authoring-Model trailer for content commits. Keep historical credits
+    intact. A review or integration does not confer authorship of earlier work.
+    Keep one writer in the main thread per unit. Check the registry, working
+    tree and history before starting and again before committing. Do not
+    overwrite another contributor’s work or fan out concurrent catalog edits.
+    Continue to follow the existing verification and release rules.
 
 ## The legacy unit template
 

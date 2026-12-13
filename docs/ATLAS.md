@@ -176,8 +176,8 @@ worst topics) and make four moves per topic:
    Rewrite a `d` only when it was genuinely miscoined.
 3. Where the atlas holds no alternative for an entry's problem, AUTHOR the
    missing real rivals as new entries. Alternatives must exist, not merely
-   be linked; this is atlas growth toward 5,000, Fable-authored per the
-   provenance rule.
+   be linked; this is atlas growth toward 5,000, with authors credited under
+   rule 10.
 4. Densify `aliases.json` for the topic's entries while there; the RAG and
    redirect layers both need "five names, one algorithm" to resolve.
 

@@ -1,4 +1,4 @@
-// Generate only route plumbing for a Fable-authored registry entry.
+// Generate only route plumbing for a registered draft.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -76,5 +76,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const scenario = SCENARIOS.find(row => row.slug === slug);
   if (!scenario || scenario.status !== 'draft') throw new Error('Scaffolding requires an existing draft registry entry');
   console.log(scaffoldEngineeringEntry(scenario).join('\n'));
-  console.log('Only entry plumbing was created. Fable must author the scenario, Python package, visuals, and narration before publication.');
+  console.log('Only entry plumbing was created. Complete the scenario, Python package, visuals, and narration before publication.');
 }

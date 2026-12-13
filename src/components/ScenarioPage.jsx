@@ -27,7 +27,7 @@ function PrimaryPythonFile({ file }) {
   </div>;
 }
 
-// Fable supplies the authored brief, evidence, code and explanation. Primary
+// Each lesson supplies its brief, evidence, code and explanation. Primary
 // files present a worked example first, with practice available separately.
 export default function ScenarioPage({ scenario, content, narrationPlayer }) {
   useEffect(() => { initTelemetry(scenario.slug); }, [scenario.slug]);

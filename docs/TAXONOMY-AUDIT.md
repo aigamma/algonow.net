@@ -193,7 +193,7 @@ verbatim because phrases are exact entry text.
   keyword-extraction, race-detection, continual-learning, greeks,
   text-editing before its merge partner arrived, least-squares): rivalsOf
   excludes same-algorithm variants, so these pages list heuristic variants,
-  not rivals. Real rival authoring is Fable catalog work, out of scope for
+  not rivals. Real rival authoring is catalog work, out of scope for
   a consolidation.
 - Entries of the form "Maze solving x Wall follower" put the problem in the
   algorithm slot and the real named method in the heuristic slot; a future

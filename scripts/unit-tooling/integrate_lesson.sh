@@ -13,6 +13,7 @@ SLUG="$1"; TITLE="$2"
 mkdir -p build
 LOG="build/integrate-$SLUG.log"; : > "$LOG"
 fail() { echo "INTEGRATE FAILED [$SLUG] at: $1"; exit 1; }
+AUTHOR=$(node scripts/unit-tooling/author.mjs "$SLUG") || fail "scenario attribution"
 
 node --input-type=module -e "
 import { checkEngineering } from './scripts/check-engineering.mjs';
@@ -46,7 +47,7 @@ fi
 git commit -q -F - <<EOF || fail "git commit"
 $TITLE
 
-Authored by Claude Fable 5.1 and integrated by the main thread. The lesson
+Authored by $AUTHOR and integrated by the main thread. The lesson
 follows the worked-lesson master prompt: a tiny inline input, the complete
 runnable solution first, its exact output, a construct-by-construct Python
 walkthrough with a variable trace, a figure that replays the real run on the
@@ -62,7 +63,7 @@ real solution) PASS; the server-rendered page meets the worked-lesson contract
 build with a stub manifest keeps the page chunk under 20 KB gzipped (see the
 publication commit for the measured size).
 
-Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+Authoring-Model: $AUTHOR
 EOF
 git push -q origin main 2>&1 | grep -v "^warning" | tail -1
 H=$(git rev-parse --short HEAD); O=$(git rev-parse --short origin/main)

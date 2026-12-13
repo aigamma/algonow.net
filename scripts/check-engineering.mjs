@@ -1,5 +1,6 @@
 // Credential-free publication checks for authored Python engineering scenarios.
 import fs from 'node:fs';
+import { authorName } from './unit-tooling/author.mjs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
@@ -279,7 +280,7 @@ export async function checkEngineering({root=ROOT,scenarios=SCENARIOS,tracks=ENG
     need(ENGINEERING_DIFFICULTIES.includes(scenario.difficulty),'Unknown difficulty');
     need(Number.isInteger(scenario.durationMinutes) && scenario.durationMinutes > 0,'durationMinutes must be a positive integer');
     need(list(scenario.skills),'skills must be a nonempty string array');
-    need(scenario.authoringModel === 'Claude Fable 5','Scenario authorship must be attributed to Claude Fable 5');
+    try { authorName(scenario.authoringModel); } catch (error) { need(false,error.message); }
     const paths = scenarioPaths(slug);
     if (scenario.href !== undefined) need(scenario.href === paths.href,'href must match the scenario namespace');
     if (scenario.html !== undefined) need(scenario.html === paths.html,'html must match the scenario namespace');

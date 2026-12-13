@@ -2,13 +2,16 @@
 # Ship one authored, generated unit: authorize -> publish -> install -> verify
 # -> register -> build -> check (exit gated) -> commit -> push -> deploy ->
 # live verify. Every step gates on an oracle (exit code or exact JSON field).
+# Set AUTHORING_MODEL to the verified legacy contributor before release.
 # Usage: ship_unit.sh <slug> <number> "<Algorithm> x <Heuristic>" <Frow> fork|main [extra commit note]
 set -u
-cd /d/algonow.net || exit 9
+cd "$(dirname "$0")/../.." || exit 9
 SLUG="$1"; NUM="$2"; TITLE="$3"; FROW="$4"; PROV="$5"; EXTRA="${6:-}"
-SP="C:/Users/eric/AppData/Local/Temp/claude/D--algonow-net/72804c69-ec72-4da2-b499-7f26b34272d8/scratchpad"
+SP="build/ship-logs"
+mkdir -p "$SP"
 LOG="$SP/check-$NUM.log"
 fail() { echo "SHIP FAILED [$SLUG] at: $1"; exit 1; }
+AUTHOR=$(node scripts/unit-tooling/author.mjs --name "${AUTHORING_MODEL:-}") || fail "legacy attribution"
 
 # 0. release state
 RDIR="build/narration/releases/$SLUG"
@@ -58,16 +61,7 @@ grep -q "PASS $SLUG: preserved dual-voice narration contract complete" "$LOG" ||
 echo "build 0; check 0; $CHUNK; $REG; $HTML; $KEYS"
 
 # 5. commit + push
-if [ "$PROV" = fork ]; then
-PROVTXT="Provenance: the unit's content, narration, solution, and viz were
-authored by a fork agent of this Fable 5.1 session at the owner's
-explicit request for parallel authoring; the main thread re-ran the
-solution (prints OK), the viz invariant check (20 cycles, 0 breaks), the
-narration plan, and the static checks before accepting it."
-else
-PROVTXT="Provenance: content, narration, solution, and viz authored by Claude
-Fable 5.1 reasoning directly in the main thread."
-fi
+PROVTXT="Unit authoring model: $AUTHOR ($PROV)."
 PENDING=$(node -e "console.log(require('./docs/pending-registry.json').units.length)")
 git add src/data/puzzles.js src/data/atlas-summary.json docs/OVERNIGHT-PLAN.md docs/pending-registry.json docs/puzzle-descriptions.json "infra/narration/receipts/$SLUG.json" "src/data/narration/$SLUG.json" || fail "git add"
 git commit -q -F - <<EOF || fail "git commit"
@@ -94,7 +88,7 @@ $PROVTXT
 Verified: npm run build exit 0; npm run check exit 0 ($CHUNK; $REG; $HTML;
 $KEYS; preserved dual-voice narration contract complete).
 
-Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+Authoring-Model: $AUTHOR
 EOF
 git push -q origin main 2>&1 | grep -v "^warning" | tail -2
 HEADSHA=$(git rev-parse --short HEAD); OSHA=$(git rev-parse --short origin/main)

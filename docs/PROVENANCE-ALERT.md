@@ -1,13 +1,9 @@
 # Provenance alert: an Opus session authored catalog entries (2026-07-22)
 
-**Read this before authoring anything.** It exists because a session that was
-meant to run as Claude Fable 5 actually executed as **Claude Opus 4.8**, and
-authored catalog entries and one unit page under a commit trailer that falsely
-named Fable. CLAUDE.md rule 10 and the site's public claim require that every
-atlas entry and every unit's content, narration, and solution be authored by
-**Fable in the main thread**, with the authoring model named truthfully in the
-commit trailer. That was violated. This file records the exact scope so a real
-Fable session can get the provenance caught up.
+Historical incident, July 22. A session ran as Claude Opus 4.8 and
+credited Claude Fable 5. The author name was wrong. On December 13, 2026
+the owner removed the single-model requirement. The original incident
+record remains below. For current authoring follow CLAUDE.md rule 10.
 
 ## How it was caught
 
@@ -20,8 +16,7 @@ Opus. When the two disagree, the harness co-author string and the owner win.
 
 Each of these carries `Co-Authored-By: Claude Fable 5` but was produced by
 Opus 4.8. The content may be perfectly correct, but its provenance is wrong,
-which for this site is a defect in itself. These need genuine Fable
-re-authoring (rewrite / re-derive, not a trailer edit):
+which for this site is a defect in itself. The affected history follows.
 
 | Commit | What it authored |
 | --- | --- |
@@ -101,18 +96,10 @@ old advice below unusable as written.
 > topic until the atlas page stops shipping the entire catalog in one client
 > chunk.
 
-## Suggested order for the fresh Fable session
+## Historical handoff
 
-1. Read this file and `docs/OVERNIGHT-PLAN.md`.
-2. Fix the atlas-bundle scaling blocker (tooling; unblocks all further growth).
-3. Decide the re-authoring remedy for the seven commits above with the owner:
-   a genuine Fable rewrite/re-derivation pass per topic is the faithful option;
-   a trailer-only correction is **not** sufficient under rule 10 because the
-   content itself must be Fable's.
-4. Re-author, commit per topic with a truthful `Co-Authored-By: Claude Fable 5`
-   trailer, verify (`npm run build` exit 0, `npm run check` green,
-   `python solutions/<slug>.py` prints OK), push.
-5. Then resume the queue (E6 weather-climate is next, fresh).
+The July proposal to rewrite these topics under a single model is retired.
+Preserve the incident record when crediting later work.
 
 State at handoff: clean working tree, `HEAD == origin/main` at the commit that
 adds this file, `npm run check` green (9/9 tests, 2 planning warnings).

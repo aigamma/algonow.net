@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "slug": "verify-quote-playback-window",
+  "track": "rag",
+  "language": "python",
+  "system": {
+    "context": "A search result quotes the right words. Someone clicks Play and hears the interviewee finish a different sentence. Check the time window before accepting the citation.",
+    "request": "Use Python to check whether a retrieved video clip covers a quotation. Separate a missed cue, a clipped sentence and a complete match.",
+    "inputs": [
+      "Synthetic transcript cue from second 12 to second 18. Five playback windows on the same recording and time base."
+    ],
+    "outputs": [
+      "Label each clip miss, partial or whole. Practice marks whole clips lacking a one-second lead-in."
+    ],
+    "constraints": [
+      "Use nonnegative integer times on one recording. Include the start and exclude the end. Reject zero or reversed durations.",
+      "Use only the Python standard library. Each example must run alone."
+    ],
+    "successCriteria": [
+      "The two adjacent windows miss, the short one overlaps for three seconds and two contain the whole cue.",
+      "Match the expected outputs and all intermediate values."
+    ]
+  },
+  "python": {
+    "package": "cue_window",
+    "dependencies": "stdlib",
+    "starterExitCode": 1
+  },
+  "fixtures": [
+    {
+      "path": "python/fixtures/input.json",
+      "description": "Synthetic worked input shared with the visual.",
+      "sha256": "f9c34c99bfb725469a35a5dcb352907bbaf932c4c8187aed68b4bcb45d96d930"
+    },
+    {
+      "path": "python/fixtures/expected-trace.json",
+      "description": "Intermediate values checked against the Python function.",
+      "sha256": "17f7815b7393ae5387ef21b6e31f1921b51314452a060a02bba151db83927962"
+    },
+    {
+      "path": "python/fixtures/expected-output.txt",
+      "description": "Expected console output for the worked example.",
+      "sha256": "9adff962d93042c4890637521e97caa03cc6abb361dbd0cde74ec4cc360e4a94"
+    },
+    {
+      "path": "python/fixtures/expected-practice-output.txt",
+      "description": "Expected console output after the practice change.",
+      "sha256": "1aa6f0bed1c0f5e662e92b933e25304f16157ff3474bdf3c8e179c4dc1606ac2"
+    }
+  ],
+  "checks": [
+    {
+      "id": "runs-alone",
+      "kind": "correctness",
+      "description": "The worked solution and practice answer run independently and print the exact expected lines.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_runs_alone"
+    },
+    {
+      "id": "unfinished",
+      "kind": "failure",
+      "description": "The optional starter stops at the intended exercise.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_unfinished"
+    },
+    {
+      "id": "trace",
+      "kind": "correctness",
+      "description": "Count the covered integer seconds independently and check the verdict for every clip.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_trace"
+    },
+    {
+      "id": "touching",
+      "kind": "evaluation",
+      "description": "Touching either endpoint shares zero seconds. One second of overlap still clips the quote.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_touching"
+    },
+    {
+      "id": "bad-times",
+      "kind": "failure",
+      "description": "Reject reversed and empty windows on either side.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_bad_times"
+    },
+    {
+      "id": "whole-seconds",
+      "kind": "correctness",
+      "description": "Exhaust all small positive-length intervals against an independent set-based oracle.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_whole_seconds"
+    }
+  ],
+  "visuals": [
+    {
+      "kind": "canvas",
+      "path": "visuals/Walkthrough.jsx",
+      "description": "Compare five clips with the same six-second cue. See why touching a boundary contributes no playback and why extra context changes the practice result.",
+      "correctness": "The browser runs the same calculation on the shared input. Node compares every step with the trace checked by Python.",
+      "check": "trace"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "overlap": 0,
+    "status": "miss"
+  },
+  {
+    "overlap": 3,
+    "status": "partial"
+  },
+  {
+    "overlap": 6,
+    "status": "whole"
+  },
+  {
+    "overlap": 6,
+    "status": "whole"
+  },
+  {
+    "overlap": 0,
+    "status": "miss"
+  }
+]

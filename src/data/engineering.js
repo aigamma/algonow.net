@@ -594,6 +594,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['Dictionary counts', 'Log reconciliation', 'Retries'],
     authoringModel: 'OpenAI GPT-6 (Codex)',
   },
+  {
+    slug: 'verify-quote-playback-window',
+    title: 'Can the listener hear the whole quotation?',
+    pageTitle: 'Check a quotation against clip times',
+    description: 'Use Python to check whether a retrieved video clip covers a quotation. Separate a missed cue, a clipped sentence and a complete match.',
+    summary: 'A search result quotes the right words. Someone clicks Play and hears the interviewee finish a different sentence. Check the time window before accepting the citation.',
+    track: 'rag',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'foundation',
+    durationMinutes: 15,
+    skills: ['Time intervals', 'Tuple unpacking', 'Boundary tests'],
+    authoringModel: 'OpenAI GPT-6 (Codex)',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

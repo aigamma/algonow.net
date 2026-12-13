@@ -1,0 +1,2 @@
+['miss', 'partial', 'no lead-in', 'whole', 'miss']
+OK

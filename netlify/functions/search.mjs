@@ -1,9 +1,20 @@
-// Invoked only by an explicit semantic search. Local catalog filtering stays local.
-import { retrieveAtlas } from '../retrieval/atlas.mjs';
+// Explicit searches can resolve a published name without paid retrieval.
+import { readFileSync } from 'node:fs';
+import { exactIndex, exactMatches } from '../retrieval/exact.mjs';
+import { retrieveAtlas, validateQuery } from '../retrieval/atlas.mjs';
 
 const json = (status, body) => new Response(JSON.stringify(body), {
   status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
 });
+
+let catalog;
+function publishedIndex() {
+  if (!catalog) {
+    const rows = JSON.parse(readFileSync('build/atlas-exact.json', 'utf8'));
+    catalog = exactIndex(rows);
+  }
+  return catalog;
+}
 
 export default async function handler(request) {
   if (request.method !== 'GET') return json(405, { error: 'method_not_allowed' });
@@ -14,7 +25,14 @@ export default async function handler(request) {
     if (value) args[key] = key === 'tier' ? Number(value) : value;
   }
   try {
-    const result = await retrieveAtlas(args, { env: key => Netlify.env.get(key) });
+    const checked = validateQuery(args);
+    if (url.searchParams.get('mode') !== 'semantic') {
+      const matches = exactMatches(publishedIndex(), checked);
+      if (matches.length) return json(200, {
+        available: true, query: checked.query, ranking: 'catalog_exact', results: matches,
+      });
+    }
+    const result = await retrieveAtlas(checked, { env: key => Netlify.env.get(key) });
     return json(200, { available: true, query: result.args.query, ranking: result.config.ranking,
       results: result.selected.map(({ payload: p }) => ({ algorithm: p.algorithm, heuristic: p.heuristic,
         problem: p.problem_label, topic: p.topic, category: p.category, tier: p.tier,
@@ -25,4 +43,8 @@ export default async function handler(request) {
   }
 }
 
-export const config = { path: '/api/search' };
+// Netlify counts requests per client IP and domain. This is a burst control, not a shared spending cap.
+export const config = {
+  path: '/api/search',
+  rateLimit: { windowLimit: 30, windowSize: 60, aggregateBy: ['ip', 'domain'] },
+};

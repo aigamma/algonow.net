@@ -11,6 +11,20 @@ form and typing do not invoke retrieval. A submitted search uses the selected
 category and tier. Service failure leaves local filtering available. Results link
 to existing catalog pages and do not synthesize an answer.
 
+## Direct lookup for published names
+
+The site build writes a compact index of current atlas records for the search
+function. An exact algorithm or alias match respects the category, topic and
+tier filters and returns `catalog_exact` without requesting an embedding.
+The response identifies the lookup method. Readers can still choose to
+search by meaning with the same words. Requests with `mode=semantic` always
+exercise the dense retrieval path. Use that path to check vector freshness.
+A successful direct lookup says nothing about the active vector generation.
+
+Netlify's function configuration requests a limit of 30 searches per minute
+per IP and domain. It applies to both paths. Provider enforcement can lag
+the threshold. A total budget across callers is separate.
+
 ## Architecture and provider choice
 
 Qdrant is deployed as a separate Fly service with a persistent volume. Category,

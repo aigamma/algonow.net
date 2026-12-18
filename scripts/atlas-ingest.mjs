@@ -4,8 +4,9 @@ import { execFileSync } from 'node:child_process';
 import { mkdir, open, readFile, writeFile, unlink } from 'node:fs/promises';
 import { MODEL, DIM, ALIAS, embedTexts, requestJson } from '../netlify/retrieval/atlas.mjs';
 
+import { auditAtlas, manifest, matchPoint, pointId, validVector } from '../netlify/retrieval/reuse.mjs';
 const sha = value => createHash('sha256').update(value).digest('hex');
-export const pointId = id => sha(id).slice(0, 32).replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
+export { pointId };
 export function generationOf(records) { return sha(JSON.stringify({ schema: 1, model: MODEL, dimension: DIM, records })); }
 export function batchesOf(records) {
   const batches = []; let batch = [], size = 0;
@@ -19,6 +20,10 @@ export function batchesOf(records) {
   return batches;
 }
 
+export function checkAllowance(embeddings, tokens, limits) {
+  if (embeddings > limits.embeddings || tokens > limits.tokens) throw new Error('incremental_budget_exceeded');
+}
+
 export async function runIngestion(records, { argv = process.argv.slice(2), env = process.env, fetcher = fetch } = {}) {
   const generation = generationOf(records);
   const collection = `${ALIAS}_${generation.slice(0, 16)}`;
@@ -27,6 +32,23 @@ export async function runIngestion(records, { argv = process.argv.slice(2), env 
   const maxRecords = option('--max-records', 5000);
   const maxTokens = option('--max-tokens', 1500000);
   if (!Number.isSafeInteger(maxRecords) || !Number.isSafeInteger(maxTokens) || records.length > maxRecords || bytes + 128 * records.length > maxTokens) throw new Error('ingestion_budget_exceeded');
+  const limits = { embeddings: option('--max-embeddings', maxRecords), tokens: option('--max-new-tokens', maxTokens) };
+  if (!Object.values(limits).every(n => Number.isSafeInteger(n) && n >= 0) ||
+      limits.embeddings > maxRecords || limits.tokens > maxTokens) throw new Error('invalid_reuse_budget');
+  const rows = manifest(records);
+  if (argv.includes('--verify-reuse')) {
+    if (argv.includes('--i-am-paying')) throw new Error('incompatible_ingestion_modes');
+    const summary = await auditAtlas(rows, { url: env.QDRANT_URL, key: env.QDRANT_API_KEY, fetcher });
+    console.log(JSON.stringify(summary));
+    return summary;
+  }
+  if (argv.includes('--i-am-paying') && (argv.includes('--max-embeddings') || argv.includes('--max-new-tokens'))) {
+    // Recheck with the writer's own settings before creating a collection.
+    // Cache hits can only reduce the conservative plan.
+    const plan = await auditAtlas(rows, { url: env.QDRANT_URL, key: env.QDRANT_API_KEY, fetcher });
+    checkAllowance(plan.total - plan.reusable, plan.pendingTokens, limits);
+    if (plan.unusable) throw new Error('invalid_retained_vectors');
+  }
   await mkdir('build/embedding-cache', { recursive: true });
   await writeFile('build/atlas-records.json', JSON.stringify(records, null, 2) + '\n');
   console.log(JSON.stringify({ records: records.length, model: MODEL, dimension: DIM, generation, collection,
@@ -41,7 +63,7 @@ export async function runIngestion(records, { argv = process.argv.slice(2), env 
   const receiptPath = `build/ingestion-${startedAt.replace(/[-:.]/g, '')}.json`;
   const receipt = { schema: 'algonow-catalog-ingestion/v1', startedAt, generation, collection,
     sourceCommit: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
-    records: records.length, model: MODEL, dimension: DIM, maxTokens, embeddingsRequested: 0,
+    records: records.length, model: MODEL, dimension: DIM, maxTokens, limits, reservedTokens: 0, embeddingsRequested: 0,
     embeddingTokens: 0, reused: 0, upserted: 0, verified: 0, attempts: [], outcome: 'started' };
   const save = () => writeFile(receiptPath, JSON.stringify(receipt, null, 2) + '\n');
   const qdrant = async (path, method = 'GET', body) => {
@@ -78,19 +100,24 @@ export async function runIngestion(records, { argv = process.argv.slice(2), env 
       const pending = [];
       for (const record of batch) {
         const point = reusable.get(pointId(record.id));
-        if (point?.payload?.content_sha256 === record.hash && point.payload.embedding_model === MODEL &&
-            Array.isArray(point.vector) && point.vector.length === DIM && point.vector.every(Number.isFinite)) {
+        const match = matchPoint(point, record);
+        if (retained.has(pointId(record.id)) && match !== 'reusable') throw new Error('retained_generation_record_mismatch');
+        if (match === 'reusable') {
           vectors.set(record.id, point.vector); receipt.reused++; continue;
         }
         const cachePath = `build/embedding-cache/${MODEL}-${DIM}-${record.hash}.json`;
         try {
           const cache = JSON.parse(await readFile(cachePath, 'utf8'));
-          if (cache.model !== MODEL || cache.textSha256 !== record.hash || !Array.isArray(cache.vector) || cache.vector.length !== DIM || !cache.vector.every(Number.isFinite)) throw new Error('invalid_embedding_cache');
+          if (cache.model !== MODEL || cache.textSha256 !== record.hash || !validVector(cache.vector)) throw new Error('invalid_embedding_cache');
           vectors.set(record.id, cache.vector); receipt.reused++;
         } catch (error) { if (error.code !== 'ENOENT') throw error; pending.push(record); }
       }
       if (pending.length) {
-        const attempt = { count: pending.length, idsSha256: sha(JSON.stringify(pending.map(r => r.id))), startedAt: new Date().toISOString(), outcome: 'requested' };
+        const reserve = pending.reduce((sum, record) => sum + Buffer.byteLength(record.text) + 128, 0);
+        checkAllowance(receipt.embeddingsRequested + pending.length,
+          Math.max(receipt.reservedTokens, receipt.embeddingTokens) + reserve, limits);
+        receipt.reservedTokens += reserve;
+        const attempt = { count: pending.length, reserve, idsSha256: sha(JSON.stringify(pending.map(r => r.id))), startedAt: new Date().toISOString(), outcome: 'requested' };
         receipt.attempts.push(attempt); receipt.embeddingsRequested += pending.length; await save();
         // No automatic retry after an ambiguous metered outcome.
         const embedded = await embedTexts(pending.map(r => r.text), 'document', { key: env.VOYAGE_API_KEY, fetcher, signal: AbortSignal.timeout(60000) });
@@ -101,7 +128,7 @@ export async function runIngestion(records, { argv = process.argv.slice(2), env 
         }
         Object.assign(attempt, { outcome: 'received_and_cached', tokens: embedded.totalTokens, completedAt: new Date().toISOString() });
         await save();
-        if (receipt.embeddingTokens > maxTokens) throw new Error('reported_token_budget_exceeded');
+        if (receipt.embeddingTokens > limits.tokens) throw new Error('reported_token_budget_exceeded');
       }
       const points = batch.map(r => {
         const payload = JSON.parse(JSON.stringify({ ...r.payload, text: r.text, content_sha256: r.hash,

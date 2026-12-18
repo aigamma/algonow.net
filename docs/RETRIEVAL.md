@@ -74,6 +74,35 @@ This permits ongoing corpus growth while an empirical campaign pins its specific
 generation and preserves captures. Retention must be managed deliberately:
 old campaign generations are not automatically deleted by ingestion.
 
+## How much work needs a new vector?
+
+After a production deploy, the [Netlify event handler](https://docs.netlify.com/build/functions/trigger-on-events/)
+compares a manifest from the exact lookup build to the active Qdrant alias.
+It uses only the site's existing read-only database access. It checks 128 IDs
+per request, at most three requests at once, and stops on partial failure or
+a generation switch. It never invokes Voyage or changes a point or alias.
+The [deployment store](https://docs.netlify.com/build/data-and-storage/netlify-blobs/)
+keeps the date and counts for that deployment. GET /api/atlas-coverage reads
+only this summary. A missing report returns 503. The endpoint cannot run a
+comparison. The date is the check time, not a promise of continuous freshness.
+
+Run `node scripts/embed-atlas.mjs --verify-reuse` with the read-only settings
+for the documented service to repeat the comparison. No paid flag, local cache
+or write access is needed. A usable point matches the entry ID, SHA-256 of
+the retained text, model and finite nonzero 1024-dimensional vector shape.
+A different text hash means a revised entry. Missing and unusable points have
+their own counts. This tests suitability for reuse, not semantic quality or
+a rederivation of the numeric vector. The token planning allowance for each
+entry uses the existing UTF-8 byte count plus 128. No invoice is inferred.
+
+For an approved incremental run, pass both `--max-embeddings` and
+`--max-new-tokens` with the reviewed counts alongside the full catalog limits.
+These smaller ceilings cause the operator to repeat the comparison before
+any collection write. Unusable vectors or an overrun stop the run. The paid
+path also checks the remaining budget before each embedding request. Local
+cache hits can reduce work. The production function has no writer credential.
+Only the operator's protected environment should perform activation.
+
 ## Verification and release
 
 September 7 implementation checks: full dry run covers 3,257 records; five new

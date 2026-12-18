@@ -13,6 +13,9 @@
 [functions.search]
   included_files = ["build/atlas-exact.json"]
 
+[functions."deploy-succeeded"]
+  included_files = ["build/atlas-manifest.json"]
+
 [functions.provenance]
   included_files = ["netlify/provenance/runtime/core/*"]
 

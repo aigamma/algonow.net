@@ -1,5 +1,5 @@
 import { getDeployStore } from '@netlify/blobs';
-import { validateSummary } from '../retrieval/reuse.mjs';
+import { validateSummary } from '../retrieval/coverage.mjs';
 
 export default async function coverage(request, context, store = getDeployStore) {
   if (request.method !== 'GET') return new Response(null, { status: 405 });

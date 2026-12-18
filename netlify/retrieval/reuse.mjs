@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
-import { ALIAS, DIM, MODEL, requestJson } from './atlas.mjs';
+import { ALIAS, DIM, MODEL, requestJson } from './transport.mjs';
+import { validateSummary } from './coverage.mjs';
 
 const sha = value => createHash('sha256').update(value).digest('hex');
 export const pointId = id => sha(id).slice(0, 32).replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
@@ -22,17 +23,6 @@ export function matchPoint(point, record) {
       typeof p.text !== 'string' || sha(p.text) !== p.content_sha256 ||
       !validHash(p.generation) || p.embedding_model !== MODEL || !validVector(point.vector)) return 'unusable';
   return p.content_sha256 === record.hash ? 'reusable' : 'changed';
-}
-
-export function validateSummary(input) {
-  if (input?.schema !== 1 || typeof input.at !== 'string' || !Number.isFinite(Date.parse(input.at))) return null;
-  const { total, reusable, changed, missing, unusable, fullTokens, pendingTokens } = input;
-  if (![total, reusable, changed, missing, unusable, fullTokens, pendingTokens].every(n => Number.isSafeInteger(n) && n >= 0)
-    || !total || total > 5000 || reusable + changed + missing + unusable !== total
-    || fullTokens < 129 * total || fullTokens > 28128 * total
-    || pendingTokens > fullTokens - 129 * reusable || pendingTokens > 28128 * (total - reusable)
-    || pendingTokens < 129 * (total - reusable)) return null;
-  return { schema: 1, at: new Date(input.at).toISOString(), total, reusable, changed, missing, unusable, fullTokens, pendingTokens };
 }
 
 // Read only the published alias. No embedding client, arbitrary target, cache

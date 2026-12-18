@@ -1,7 +1,6 @@
 // Retrieval only. The ordinary search path has no provenance dependency.
-export const MODEL = 'voyage-context-4';
-export const DIM = 1024;
-export const ALIAS = 'algonow_atlas';
+import { ALIAS, DIM, MODEL, requestJson } from './transport.mjs';
+export { ALIAS, DIM, MODEL, requestJson };
 export const RERANK_MODEL = 'rerank-2.5';
 
 export function validateQuery(input) {
@@ -27,23 +26,6 @@ export function parseEmbeddings(body, count) {
   }
   if (!Number.isSafeInteger(body.usage?.total_tokens) || body.usage.total_tokens < 0) throw new Error('invalid_embedding_usage');
   return vectors;
-}
-
-export async function requestJson(fetcher, url, options, maximum = 8 * 1024 * 1024) {
-  const response = await fetcher(url, { ...options, redirect: 'error' });
-  if (!response.ok) throw new Error('upstream_status_' + response.status);
-  const reader = response.body.getReader();
-  const parts = []; let size = 0;
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.byteLength;
-      if (size > maximum) { await reader.cancel(); throw new Error('upstream_response_too_large'); }
-      parts.push(value);
-    }
-  } finally { reader.releaseLock(); }
-  return JSON.parse(Buffer.concat(parts).toString('utf8'));
 }
 
 export async function embedTexts(texts, inputType, { key, fetcher = fetch, signal }) {

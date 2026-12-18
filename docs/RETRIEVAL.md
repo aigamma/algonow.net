@@ -84,7 +84,14 @@ a generation switch. It never invokes Voyage or changes a point or alias.
 The [deployment store](https://docs.netlify.com/build/data-and-storage/netlify-blobs/)
 keeps the date and counts for that deployment. GET /api/atlas-coverage reads
 only this summary. A missing report returns 503. The endpoint cannot run a
-comparison. The date is the check time, not a promise of continuous freshness.
+comparison. The date is the check time. An alias change after that time
+requires another check.
+
+The inventory and the paid search share the index format and HTTP transport.
+Only the search imports the provider client. The public report reader imports
+a data validator and the deployment store. A bundle test checks that neither
+monitor handler imports the paid client and that the public reader also
+contains no database host or credential reference.
 
 Run `node scripts/embed-atlas.mjs --verify-reuse` with the read-only settings
 for the documented service to repeat the comparison. No paid flag, local cache

@@ -2,12 +2,24 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { build } from 'esbuild';
 import { ALIAS, DIM, MODEL } from '../netlify/retrieval/atlas.mjs';
-import { auditAtlas, manifest, matchPoint, pointId, validateSummary } from '../netlify/retrieval/reuse.mjs';
+import { validateSummary } from '../netlify/retrieval/coverage.mjs';
+import { auditAtlas, manifest, matchPoint, pointId } from '../netlify/retrieval/reuse.mjs';
 import { checkAllowance, runIngestion } from '../scripts/atlas-ingest.mjs';
 import { buildRecords } from '../scripts/embed-atlas.mjs';
 import readCoverage from '../netlify/functions/atlas-coverage.mjs';
 import deployed from '../netlify/functions/deploy-succeeded.mjs';
+
+test('deployment and summary bundles have no path to paid embedding or reranking', async () => {
+  for (const handler of ['deploy-succeeded', 'atlas-coverage']) {
+    const built = await build({ entryPoints: ['netlify/functions/' + handler + '.mjs'],
+      platform: 'node', format: 'esm', bundle: true, packages: 'external', write: false, metafile: true });
+    assert.ok(!Object.keys(built.metafile.inputs).some(name => name.endsWith('/atlas.mjs')));
+    assert.doesNotMatch(built.outputFiles[0].text, /api\.voyageai\.com|VOYAGE_API_KEY|\/v1\/rerank/);
+    if (handler === 'atlas-coverage') assert.doesNotMatch(built.outputFiles[0].text, /QDRANT_API_KEY|\.fly\.dev/);
+  }
+});
 
 const sha = text => createHash('sha256').update(text).digest('hex');
 const record = (i, text = 'entry ' + i) => ({ id: 'test-' + i, text, hash: sha(text) });

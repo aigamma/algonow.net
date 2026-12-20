@@ -23,7 +23,34 @@ A successful direct lookup says nothing about the active vector generation.
 
 Netlify's function configuration requests a limit of 30 searches per minute
 per IP and domain. It applies to both paths. Provider enforcement can lag
-the threshold. A total budget across callers is separate.
+the threshold.
+
+## Shared provider allowance
+
+Public search and authenticated provenance retrieval share a second limit
+across callers, credentials and production instances. The site admits at most
+30 Voyage attempts in a minute, 180 in an hour and 720 in 24 hours. An
+embedding and a rerank each need an admission. Exact lookups and reads from
+Qdrant use none. The operator's catalog ingestion keeps its separate budget.
+
+The counter uses the Mathlimit admission module in `netlify/retrieval/`.
+It reads a private Netlify Blobs store with strong consistency and checks a
+conditional write before each model request. Production uses a site store
+and previews use deploy stores. Ten-second buckets may keep a request in
+the rolling window for up to nine extra seconds. A failed request still
+counts. If the counter cannot confirm a reservation, the call stops. If
+only reranking is unavailable, the existing dense results remain usable.
+
+`GET /api/agent-health` reads the counter without making a search. A 503
+means the counter could not be checked. On a successful read,
+`initialized: false` means no counter has been written yet. In the last
+hour, `sustained` requires ten or more admissions across at least five
+distinct clock minutes. `repeatedBlocks` requires at least three quota
+blocks. `partial` flags any outstanding or incomplete usage report and
+can clear when a pending response arrives. Public output excludes counts
+and credentials.
+These checks bound request frequency. Token usage and dollar cost vary by
+call. The playback report at `/api/desk` does not measure retrieval spend.
 
 ## Architecture and provider choice
 

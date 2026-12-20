@@ -67,7 +67,7 @@ export async function serve(request, context, dependencies = {}) {
       const args = validateArguments(input.arguments);
       const applicationCommit = env('PROV_APPLICATION_COMMIT');
       if (!/^[0-9a-f]{40}$/.test(applicationCommit || '')) throw new Error('application_commit_not_configured');
-      const retrieval = await (dependencies.retrieve || retrieve)(args, { env });
+      const retrieval = await (dependencies.retrieve || retrieve)(args, { env, context });
       const wrapper = captureRetrieval({ ...state, namespace: NAMESPACE, requestId: input.request_id,
         args, retrieval, applicationCommit, adapterVersion: ADAPTER_VERSION });
       await retainCapture(store, wrapper);

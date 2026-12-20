@@ -12,12 +12,12 @@ import readCoverage from '../netlify/functions/atlas-coverage.mjs';
 import deployed from '../netlify/functions/deploy-succeeded.mjs';
 
 test('deployment and summary bundles have no path to paid embedding or reranking', async () => {
-  for (const handler of ['deploy-succeeded', 'atlas-coverage']) {
+  for (const handler of ['deploy-succeeded', 'atlas-coverage', 'agent-health']) {
     const built = await build({ entryPoints: ['netlify/functions/' + handler + '.mjs'],
       platform: 'node', format: 'esm', bundle: true, packages: 'external', write: false, metafile: true });
     assert.ok(!Object.keys(built.metafile.inputs).some(name => name.endsWith('/atlas.mjs')));
     assert.doesNotMatch(built.outputFiles[0].text, /api\.voyageai\.com|VOYAGE_API_KEY|\/v1\/rerank/);
-    if (handler === 'atlas-coverage') assert.doesNotMatch(built.outputFiles[0].text, /QDRANT_API_KEY|\.fly\.dev/);
+    if (handler !== 'deploy-succeeded') assert.doesNotMatch(built.outputFiles[0].text, /QDRANT_API_KEY|\.fly\.dev/);
   }
 });
 

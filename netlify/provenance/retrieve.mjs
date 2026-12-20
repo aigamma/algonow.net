@@ -8,10 +8,10 @@ export function validateArguments(args) {
   return args;
 }
 
-export async function retrieve(args, { env, fetcher = fetch, query = retrieveAtlas } = {}) {
+export async function retrieve(args, { env, context, fetcher = fetch, query = retrieveAtlas } = {}) {
   validateArguments(args);
   const started = performance.now();
-  const output = await query(args, { env, fetcher });
+  const output = await query(args, { env, fetcher, context });
   const records = output.selected.map(hit => {
     const p = hit.payload;
     if (sha256(p.text) !== p.content_sha256) throw new Error('catalog_content_hash_mismatch');

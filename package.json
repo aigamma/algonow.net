@@ -24,7 +24,7 @@
     "verify:solutions": "python scripts/verify_solutions.py"
   },
   "dependencies": {
-    "@netlify/blobs": "^8.1.0",
+    "@netlify/blobs": "10.7.13",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

@@ -1,5 +1,6 @@
 // Retrieval only. The ordinary search path has no provenance dependency.
 import { ALIAS, DIM, MODEL, requestJson } from './transport.mjs';
+import { providerAttempt, siteStore } from './control.mjs';
 export { ALIAS, DIM, MODEL, requestJson };
 export const RERANK_MODEL = 'rerank-2.5';
 
@@ -28,16 +29,18 @@ export function parseEmbeddings(body, count) {
   return vectors;
 }
 
-export async function embedTexts(texts, inputType, { key, fetcher = fetch, signal }) {
-  const body = await requestJson(fetcher, 'https://api.voyageai.com/v1/contextualizedembeddings', {
+export async function embedTexts(texts, inputType, { key, fetcher = fetch, signal, store }) {
+  const send = () => requestJson(fetcher, 'https://api.voyageai.com/v1/contextualizedembeddings', {
     method: 'POST', signal, headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
     body: JSON.stringify({ model: MODEL, inputs: texts.map(text => [text]), input_type: inputType,
       enable_auto_chunking: false, output_dimension: DIM, output_dtype: 'float' }),
   });
+  // Only the operator's separately budgeted catalog writer uses document mode.
+  const body = inputType === 'document' ? await send() : await providerAttempt(store, send);
   return { vectors: parseEmbeddings(body, texts.length), totalTokens: body.usage.total_tokens };
 }
 
-export async function retrieveAtlas(input, { env, fetcher = fetch, signal = AbortSignal.timeout(25000) }) {
+export async function retrieveAtlas(input, { env, context, fetcher = fetch, open = siteStore, signal = AbortSignal.timeout(25000) }) {
   const args = validateQuery(input);
   const key = env('VOYAGE_API_KEY');
   const qdrantUrl = env('QDRANT_URL');
@@ -45,7 +48,8 @@ export async function retrieveAtlas(input, { env, fetcher = fetch, signal = Abor
   if (!key || !qdrantKey || !qdrantUrl) throw new Error('retrieval_not_configured');
   const base = new URL(qdrantUrl);
   if (base.protocol !== 'https:' || base.username || base.password || base.pathname !== '/') throw new Error('invalid_qdrant_url');
-  const embedding = await embedTexts([args.query], 'query', { key, fetcher, signal });
+  const store = open(context);
+  const embedding = await embedTexts([args.query], 'query', { key, fetcher, signal, store });
   const filter = { must: Object.entries(args).filter(([k]) => ['category', 'topic', 'tier'].includes(k))
     .map(([key, value]) => ({ key, match: { value } })) };
   const searchBody = { vector: embedding.vectors[0], limit: 50, with_payload: true,
@@ -67,10 +71,10 @@ export async function retrieveAtlas(input, { env, fetcher = fetch, signal = Abor
   let rerankStatus = candidates.length ? 'unavailable' : 'not_needed';
   if (candidates.length) {
     try {
-      const ranked = await requestJson(fetcher, 'https://api.voyageai.com/v1/rerank', {
+      const ranked = await providerAttempt(store, () => requestJson(fetcher, 'https://api.voyageai.com/v1/rerank', {
         method: 'POST', signal, headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
         body: JSON.stringify({ model: RERANK_MODEL, query: args.query, documents: candidates.map(h => h.payload.text), top_k: args.top_k }),
-      });
+      }));
       if (!Array.isArray(ranked.data) || ranked.data.length !== Math.min(args.top_k, candidates.length) ||
           new Set(ranked.data.map(r => r.index)).size !== ranked.data.length ||
           ranked.data.some(r => !Number.isInteger(r.index) || !candidates[r.index] || !Number.isFinite(r.relevance_score))) throw new Error('invalid_rerank_results');

@@ -16,7 +16,7 @@ function publishedIndex() {
   return catalog;
 }
 
-export default async function handler(request) {
+export default async function handler(request, context) {
   if (request.method !== 'GET') return json(405, { error: 'method_not_allowed' });
   const url = new URL(request.url);
   const args = { query: url.searchParams.get('q') ?? '' };
@@ -32,12 +32,13 @@ export default async function handler(request) {
         available: true, query: checked.query, ranking: 'catalog_exact', results: matches,
       });
     }
-    const result = await retrieveAtlas(checked, { env: key => Netlify.env.get(key) });
+    const result = await retrieveAtlas(checked, { env: key => Netlify.env.get(key), context });
     return json(200, { available: true, query: result.args.query, ranking: result.config.ranking,
       results: result.selected.map(({ payload: p }) => ({ algorithm: p.algorithm, heuristic: p.heuristic,
         problem: p.problem_label, topic: p.topic, category: p.category, tier: p.tier,
         rivals: (p.rivals ?? []).slice(0, 4), url: p.url })) });
   } catch (error) {
+    if (error.message === 'provider_rate_limited') return json(429, { error: 'search_limited' });
     if (['invalid_query', 'invalid_filter', 'invalid_tier'].includes(error.message)) return json(400, { error: error.message });
     return json(200, { available: false, reason: 'Semantic search is temporarily unavailable. Local filtering remains available.', results: [] });
   }

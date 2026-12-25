@@ -343,8 +343,10 @@ export function drawScene(ctx, scene) {
     const lines = [r.fitted ? `after ${scene.epochs} epochs (fitted)` : `epoch ${r.epoch} of ${scene.epochs}`, `a = ${r.a.toFixed(4)}`, `b = ${r.b.toFixed(4)}`, `mean loss ${r.loss.toFixed(4)}`];
     lines.forEach((line, index) => ctx.fillText(line, RX + 12, PY0 + 48 + index * 24));
   } else {
+    // One value per line, as the running readout has them: on one line the text
+    // was wider than this panel.
     ctx.fillStyle = DIM;
-    ctx.fillText('not started: a = 1.0000, b = 0.0000', RX + 12, PY0 + 48);
+    ['not started', 'a = 1.0000', 'b = 0.0000'].forEach((line, index) => ctx.fillText(line, RX + 12, PY0 + 48 + index * 24));
   }
 
   // Loss sparkline.

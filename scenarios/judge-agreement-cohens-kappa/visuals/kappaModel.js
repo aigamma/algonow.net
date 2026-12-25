@@ -376,9 +376,9 @@ export function drawScene(ctx, scene, trace) {
     const three = trace.practice.three_labels;
     const two = trace.practice.collapsed;
     line(310, `practice: three labels`, scene.practiceAlpha, DIM);
-    line(326, `observed ${f2(three.observed)}  chance ${f2(three.chance)}  kappa ${f2(three.kappa)}`, scene.practiceAlpha);
+    line(326, `observed ${f2(three.observed)} chance ${f2(three.chance)} kappa ${f2(three.kappa)}`, scene.practiceAlpha);   // single spaces: with two, a wider monospace face ran past the edge
     if (scene.practicePhase >= 2) {
-      line(344, `partial as fail: ${f2(two.observed)}  ${f2(two.chance)}  kappa ${f2(two.kappa)}`, 1, BLUE);
+      line(344, `partial = fail: ${f2(two.observed)} ${f2(two.chance)} kappa ${f2(two.kappa)}`, 1, BLUE);
     }
   }
 

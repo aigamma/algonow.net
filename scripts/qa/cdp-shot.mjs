@@ -117,6 +117,7 @@ export async function sweep(api, base, outFile, paths, { width = Number(process.
 // logical canvas from the origin (the models draw 900 by 486 units under a
 // scale transform, so the device size is no guide); that call starts a frame.
 const TEXT_PATCH = `(() => {
+  window.__clipWidthScale = ${Number(process.env.CLIP_WIDTH_SCALE) > 0 ? Number(process.env.CLIP_WIDTH_SCALE) : 1};
   const P = CanvasRenderingContext2D.prototype;
   window.__frames = [[]];
   const begin = () => { window.__frames.push([]); if (window.__frames.length > 4) window.__frames.shift(); };
@@ -126,7 +127,12 @@ const TEXT_PATCH = `(() => {
   P.fillText = function (text, x, y, maxWidth) {
     try {
       const s = String(text); const natural = this.measureText(s).width;
-      const w = typeof maxWidth === 'number' && maxWidth > 0 ? Math.min(natural, maxWidth) : natural;   // fillText squeezes a text into its maxWidth
+      // CLIP_WIDTH_SCALE widens every text before it is judged: the figures name
+      // ui-monospace first, which is a wider face on Apple devices (0.6 em a
+      // character) than Consolas here (0.55 em), so 1.1 asks whether a figure
+      // would still fit on a phone. A text drawn with a maxWidth is squeezed to it.
+      const wide = natural * (window.__clipWidthScale || 1);
+      const w = typeof maxWidth === 'number' && maxWidth > 0 ? Math.min(wide, maxWidth) : wide;
       const size = parseFloat((this.font.match(/(\\d+(?:\\.\\d+)?)px/) || [0, 12])[1]);
       let left = x; if (this.textAlign === 'center') left = x - w / 2; else if (this.textAlign === 'right' || this.textAlign === 'end') left = x - w;
       // Bounds in device pixels, through the transform in force: the models draw

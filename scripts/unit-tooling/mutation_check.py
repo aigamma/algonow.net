@@ -98,6 +98,15 @@ def main():
         sys.exit(f"expected one package under {python_dir / 'src'}, found {len(packages)}")
     package = packages[0]
     mutations = json.loads(options.mutations.read_text(encoding="utf-8"))
+    # Every change is checked before anything runs, so that a slip in the
+    # list costs no run: the text to replace has to occur exactly once.
+    unusable = []
+    for mutation in mutations:
+        found = (package / mutation["file"]).read_text(encoding="utf-8").count(mutation["old"])
+        if found != 1:
+            unusable.append(f"{mutation['what']}: the text to replace occurs {found} times in {mutation['file']}, not once")
+    if unusable:
+        sys.exit("\n".join(unusable))
 
     before = digest(package)
     baseline, _ = run_suite(python_dir, options.timeout)
@@ -109,8 +118,6 @@ def main():
     for mutation in mutations:
         path = package / mutation["file"]
         original = path.read_text(encoding="utf-8")
-        if original.count(mutation["old"]) != 1:
-            sys.exit(f"{mutation['what']}: the text to replace occurs {original.count(mutation['old'])} times in {mutation['file']}, not once")
         JOURNAL.parent.mkdir(parents=True, exist_ok=True)
         JOURNAL.write_text(json.dumps({"path": str(path), "original": original}), encoding="utf-8")
         try:

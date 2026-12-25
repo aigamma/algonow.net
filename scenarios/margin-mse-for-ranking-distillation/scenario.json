@@ -1,0 +1,231 @@
+{
+ "schemaVersion": 1,
+ "slug": "margin-mse-for-ranking-distillation",
+ "track": "distillation",
+ "language": "python",
+ "system": {
+  "context": "Orbit distills a slow reranker, the teacher, into a fast retriever, the student. The loss that shipped compared every student score with the teacher's score for the same passage. The student scores on another scale, so that loss stayed enormous for a student with every pair in order and was small for one that tied half the pairs.",
+  "request": "A worked Python example of one action: margin_mse(teacher, student), the mean over the pairs of the squared difference between the student's margin and the teacher's margin, beside score_mse, the loss on raw scores that shipped, and pairs_in_order, with their exact output on four inline pairs and one practice variation, worst_pair.",
+  "inputs": [
+   "TEACHER, STUDENT_A, and STUDENT_B, written inline in solution.py: four pairs each, a pair being the score of the relevant passage and the score of the other one",
+   "Student a is the teacher's scores plus 5; student b stays within 0.3 of every teacher score, with margins 0.00, 0.10, 0.20, 0.00 against the teacher's 0.60, 0.30, 0.60, 0.20",
+   "The practice variation runs on the same pairs"
+  ],
+  "outputs": [
+   "score_mse returns 25.0 for student a and 0.0375 for student b; margin_mse returns 0 to rounding for student a and 0.15 for student b; pairs_in_order returns 4 and 2",
+   "python solution.py prints the four pairs with their margins for the teacher and both students, the pairs in order, both losses for both students, the two rejected calls, and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints the squared difference of the margins pair by pair (0.3600, 0.0400, 0.1600, 0.0400), the worst pair (pair 1, with 0.3600 of the total 0.6000), the margin mse line, and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "Both losses are means: score_mse over two scores per pair, margin_mse over one margin per pair; adding the same number to both scores of every student pair leaves margin_mse unchanged; pairs_in_order counts only strictly higher relevant scores; the functions never modify their inputs",
+   "Lists of different lengths raise the ValueError that zip raises under strict=True, an empty batch raises ValueError naming the problem, and the demonstration prints both rejected calls instead of crashing",
+   "Ordinary Python only: lists of tuples, for loops with nested tuple unpacking, zip with strict=True, enumerate with start, a running sum, the power operator, a slice, raise, try and except, f-strings with format specs, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the four rows, the pairs in order, both losses, the two rejected lines, and OK",
+   "Both losses equal the same arithmetic over exact fractions to twelve decimal places on the lesson pairs and on three hundred seeded random batches; on three hundred more, a shift of every student score leaves the margin loss and the order of every pair unchanged, while a shifted copy of the teacher costs the shift squared under the loss on raw scores",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for a version that finds the largest error but always names the first pair; a version built on a list with max and index prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, and on three hundred seeded random batches names the first largest error as stored, which is always a largest one in exact arithmetic",
+   "What each loss prefers is measured on the same pairs: the loss on raw scores is 25 for the student with four pairs in order and 0.0375 for the one with two; the margin loss is 0 and 0.15"
+  ]
+ },
+ "python": {
+  "package": "margin_loss",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "0d380191073efaeecc02a1ab1e14fc81cdb6e5bacad54e57706db325d9989496"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "2b074a9f2bdcdeba5f02e026d8cebc9dd21abb348ddd543f3c655434bb16e8f4"
+  },
+  {
+   "path": "python/fixtures/pairs.json",
+   "description": "The four pairs of the teacher and of each student exactly as solution.py defines them; the animation runs on this copy and a Python test pins it to the file.",
+   "sha256": "167051aabaa00ecf5ce64c6b43371d0d9f1747bd6757a73a9305f56745ea0933"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "The pairs, margins, and pairs in order of the teacher and of each student, both losses for each student, and the practice answer's per-pair errors and worst pair, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "ecfb2db2e9033109cbc92d9baf83af31daa95fc20c58b9b415fd4852aa80d1f0"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is four pairs each for the teacher and the two students; the teacher's margins are 0.60, 0.30, 0.60, 0.20, student a's are the same, and student b's are 0.00, 0.10, 0.20, 0.00.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_four_pairs_for_a_teacher_and_two_students"
+  },
+  {
+   "id": "score-loss",
+   "kind": "correctness",
+   "description": "score_mse returns 25.0 for student a and 0.0375 for student b, equals the same mean over exact fractions to twelve decimal places, is 0 for the teacher against itself, and averages over two scores per pair.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_loss_on_raw_scores"
+  },
+  {
+   "id": "margin-loss",
+   "kind": "correctness",
+   "description": "margin_mse returns 0 to rounding for student a and 0.15 for student b, equals the same mean over exact fractions to twelve decimal places, is 0 for the teacher against itself, and averages over one margin per pair.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_loss_on_margins"
+  },
+  {
+   "id": "pairs-in-order",
+   "kind": "correctness",
+   "description": "pairs_in_order returns 4 for the teacher and for student a and 2 for student b; a tie and a reversed pair do not count, and an empty list gives 0.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_pairs_in_order_counts_strictly_higher_relevant_scores"
+  },
+  {
+   "id": "invalid-inputs-rejected",
+   "kind": "failure",
+   "description": "Both losses raise ValueError(\"no pairs to score\") for an empty batch and the ValueError that zip raises under strict=True when the student list is shorter or longer than the teacher list.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_invalid_inputs_are_rejected"
+  },
+  {
+   "id": "inputs-not-modified",
+   "kind": "correctness",
+   "description": "Neither loss nor the count changes the lists it is given.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints a line beginning NOT OK that names the expected pair and squared difference, and writes nothing to stderr.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-first-pair",
+   "kind": "failure",
+   "description": "A worst_pair that finds the largest squared difference but always names pair 1 still makes starter.py print NOT OK, through the check on the pairs in reverse order.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_always_names_the_first_pair"
+  },
+  {
+   "id": "list-version-reaches-output",
+   "kind": "correctness",
+   "description": "A worst_pair written with a list, max, and index in place of the best-so-far search makes starter.py exit 0 and print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_with_a_list_and_max_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-worst-pair",
+   "kind": "correctness",
+   "description": "worst_pair names pair 1 with 0.36 for student b and pair 4 with the pairs reversed, keeps the earlier pair on a tie, and rejects an empty batch and lists of different lengths.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_names_the_pair_with_the_largest_margin_error"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, and both carry the worked solution's pairs and two losses unchanged.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "pairs-fixture",
+   "kind": "correctness",
+   "description": "pairs.json, which the animation runs on, holds exactly the teacher and student pairs that solution.py defines.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_pairs_fixture_is_the_lesson_input"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: the pairs, margins, and pairs in order of the teacher and of each student, both losses for each student, and the practice answer's per-pair errors and worst pair.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "losses-match-fractions",
+   "kind": "correctness",
+   "description": "On three hundred seeded random batches of one to eight pairs, both losses equal the same arithmetic over exact fractions to twelve decimal places and are 0 for a batch against itself.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_both_losses_match_exact_fractions_on_seeded_random_batches"
+  },
+  {
+   "id": "shift-invariance",
+   "kind": "correctness",
+   "description": "On three hundred seeded random batches, adding a constant to every student score leaves margin_mse unchanged and cannot change which pairs are in order, while a shifted copy of the teacher costs the shift squared under score_mse and 0 under margin_mse.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_shift_of_every_student_score_leaves_the_margin_loss_alone"
+  },
+  {
+   "id": "worst-pair-properties",
+   "kind": "correctness",
+   "description": "On three hundred seeded random batches, worst_pair names the first largest squared difference as stored, which is always a largest one in exact arithmetic; the batches include a tie on paper that floats break the other way.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_worst_pair_is_a_largest_error_on_seeded_random_batches"
+  },
+  {
+   "id": "shipped-loss-prefers-b",
+   "kind": "evaluation",
+   "description": "On the lesson pairs the loss on raw scores is smaller for student b, which ranks two of four pairs, than for student a, which ranks all four, by a ratio of 25 to 0.0375.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_loss_that_shipped_prefers_the_student_that_ranks_two_of_four"
+  },
+  {
+   "id": "margin-loss-prefers-a",
+   "kind": "evaluation",
+   "description": "On the lesson pairs the margin loss is 0 to rounding for student a and 0.15 for student b.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_margin_loss_prefers_the_student_that_ranks_all_four"
+  },
+  {
+   "id": "student-a-shifted-teacher",
+   "kind": "evaluation",
+   "description": "Every score of student a is the teacher's plus 5, so in exact arithmetic its loss on raw scores is exactly 25 and its margin loss exactly 0.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_student_a_is_the_teacher_five_higher_and_pays_exactly_twenty_five"
+  },
+  {
+   "id": "student-b-close-scores",
+   "kind": "evaluation",
+   "description": "Every score of student b is within 0.3 of the teacher's and none of its margins is more than half the teacher's; in exact arithmetic its loss on raw scores is 0.0375 and its margin loss 0.15.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_student_b_stays_close_to_every_score_and_loses_most_of_every_margin"
+  },
+  {
+   "id": "worst-pair-share",
+   "kind": "evaluation",
+   "description": "The pair the practice answer names for student b, pair 1, carries 0.36 of the 0.60 total: six tenths of the margin loss.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_worst_pair_of_student_b_carries_most_of_its_loss"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/MarginViz.jsx",
+   "description": "A short animation of the worked example, a little under half a minute in all. Three columns stand side by side: the teacher, student a, and student b. Each of the four pairs is a line with two points on it, the relevant passage in white and the other one in grey, and the green bar between them is the margin, with its value at the right. The teacher's pairs appear first. Student a's column follows on a scale from 5 to 6, with bars as long as the teacher's, then the number of pairs it ranks in order and its two losses: 25.0000 on raw scores and 0.0000 on margins. Student b's column is on the teacher's scale with bars that have almost disappeared; two pairs have no bar at all and their point is ringed in red; its losses are 0.0375 and 0.1500. Two lines then state which student each loss prefers, and the last step boxes the pair the practice variation finds and states its squared difference. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/marginModel.js, a JavaScript port of score_mse, margin_mse, pairs_in_order, and the practice answer's worst_pair that runs on python/fixtures/pairs.json. tests/margin-mse-for-ranking-distillation-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the pairs of each column appear one at a time and in the order teacher, student a, student b, that each student's count and losses appear only after its last pair, that the verdict and the practice box appear only in their own steps, that the captions carry the measured numbers, and that the final scene holds all three columns, both losses for both students, and the practice line. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

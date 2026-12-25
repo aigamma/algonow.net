@@ -1,0 +1,9 @@
+student b: the squared difference of the margins, pair by pair
+  pair 1: (0.00 - 0.60) squared = 0.3600
+  pair 2: (0.10 - 0.30) squared = 0.0400
+  pair 3: (0.20 - 0.60) squared = 0.1600
+  pair 4: (0.00 - 0.20) squared = 0.0400
+the worst pair is pair 1, with 0.3600 of the total 0.6000
+margin mse: 0.6000 / 4 = 0.1500
+
+OK

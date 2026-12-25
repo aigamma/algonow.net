@@ -1,0 +1,10 @@
+[project]
+name = "escalate-to-teacher-below-confidence-threshold"
+version = "0.1.0"
+description = "Run a student-first cascade at every threshold an audit can tell apart and pick the cheapest that reaches a target accuracy: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

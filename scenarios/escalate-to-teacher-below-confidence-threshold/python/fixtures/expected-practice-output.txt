@@ -1,0 +1,7 @@
+budget  2.50: escalate at or below 0.40, 1 escalated, accuracy 0.70, cost 2.00
+budget  6.00: escalate at or below 0.70, 4 escalated, accuracy 0.90, cost 5.00
+budget  8.00: escalate at or below 0.80, 6 escalated, accuracy 1.00, cost 7.00
+budget 11.00: escalate at or below 0.80, 6 escalated, accuracy 1.00, cost 7.00
+budget  0.50: None
+
+OK

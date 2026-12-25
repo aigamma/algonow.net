@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 1,
+  "slug": "escalate-to-teacher-below-confidence-threshold",
+  "track": "distillation",
+  "language": "python",
+  "system": {
+    "context": "Orbit serves a distilled student and keeps its teacher as a fallback: when the student's confidence is at or below a threshold, the request goes to the teacher, which costs ten times as much. The threshold that shipped, 0.50, was picked by feel. On ten audited requests, where a reviewer marked whether each model was right, the cascade at 0.50 escalated one request and answered seven correctly, while the student's wrong answers at 0.60, 0.70, and 0.80 went out.",
+    "request": "A worked Python example of one action: choose_threshold(requests, target), which returns the cheapest escalation threshold whose accuracy on audited requests reaches a target, as a record, or None when no threshold does. Around it: run_cascade(requests, threshold, student_cost=1.0, teacher_cost=10.0), which answers each request with the student unless its confidence is at or below the threshold, and returns the threshold, the number escalated, the accuracy, and the cost per request; and thresholds_to_try(requests), 0.0 and each confidence that occurs, ascending. An empty list of requests raises ValueError. The lesson leads with the complete solution and its exact output over ten inline requests (the student and the teacher alone, one row per threshold, the cascade at the threshold that shipped, the thresholds chosen for two targets, and a target nothing reaches), explains the Python construct by construct (records with booleans, a boolean after if, default arguments, an if and else inside a loop, a dictionary as a return value, a set to keep each value once, list concatenation with sorted, an early return, None and is None, and format specs), traces the sweep row by row, and offers one practice variation: the most accurate threshold within a cost budget.",
+    "inputs": [
+      "REQUESTS, written inline in solution.py: ten audited requests with an id, the student's confidence (ten different values from 0.40 to 0.95), and whether the student and the teacher were right; the student is right on six, the teacher on nine, and on q2 the student is right and the teacher wrong",
+      "The costs as default arguments: the student costs 1.0 a request and always runs, and the teacher adds 10.0 for each request it answers",
+      "The threshold that shipped, 0.50, and the targets 0.90 and 0.99; the practice variation uses budgets of 6.00 and 8.00 on the same requests"
+    ],
+    "outputs": [
+      "run_cascade returns, for the eleven thresholds 0.00, 0.40, 0.55, 0.60, 0.70, 0.75, 0.80, 0.85, 0.90, 0.92, 0.95: 0 to 10 escalated, accuracies 0.6, 0.7, 0.7, 0.8, 0.9, 0.9, 1.0, 1.0, 1.0, 0.9, 0.9, and costs 1.0 to 11.0",
+      "python solution.py prints the student and the teacher alone, the eleven rows, what shipped (0.50: 1 escalated, accuracy 0.70, cost 2.00), target 0.90: escalate at or below 0.70, 4 escalated, accuracy 0.90, cost 5.00, target 0.99: 0.80 at cost 7.00, target 1.01: None, the rejected call, and OK; python/fixtures/expected-output.txt holds that output byte for byte",
+      "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints the choices for budgets of 2.50, 6.00, 8.00, and 11.00 (thresholds 0.40, 0.70, 0.80, 0.80) and None for 0.50, and OK, as python/fixtures/expected-practice-output.txt records for practice_answer.py"
+    ],
+    "constraints": [
+      "Standard library only, with no imports in the solution; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+      "A request whose confidence equals the threshold is escalated; each candidate threshold escalates at least one more request than the one before, so the cost only grows and the first threshold that reaches the target is the cheapest; the functions never modify their inputs",
+      "An empty list of requests raises ValueError and the demonstration prints the rejected call; a target no threshold reaches returns None, which the caller has to handle, and is not an error",
+      "Ordinary Python only: lists, dictionaries, booleans, a set, for loops, if and else, default arguments, an early return, None, sorted, list concatenation, raise, try and except, f-strings with format specs, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+    ],
+    "successCriteria": [
+      "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the two lines for the models alone, the eleven rows, the line for what shipped, the two chosen thresholds, None for a target of 1.01, the rejected line, and OK",
+      "Every row equals a second implementation that first decides who answers each request and then counts, and every choice equals a brute-force search over all candidates, on the lesson requests and on three hundred seeded random audits, more than twenty of them with a target no threshold reaches; on those audits each candidate escalates more requests and costs more than the one before",
+      "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for a version that keeps the most expensive affordable threshold; a version without break prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, and equals a brute-force search for the most accurate affordable threshold, cheapest among equals, on the lesson requests for thirteen budgets and on three hundred seeded audits",
+      "What shipped is measured on the same requests: at 0.50 one request is escalated, the accuracy is 0.70, and three confident wrong answers go out; at 0.70 the accuracy is 0.90, the teacher's own, for 5.00 against 10.00; from 0.80 to 0.90 the accuracy is 1.00, above the teacher alone; at 0.92 it falls back to 0.90; escalating everything costs 11.00 for 0.90"
+    ]
+  },
+  "python": {
+    "package": "teacher_cascade",
+    "dependencies": "stdlib",
+    "starterExitCode": 1
+  },
+  "fixtures": [
+    {
+      "path": "python/fixtures/expected-output.txt",
+      "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+      "sha256": "f7c3ba1db43e591f36206f745e20757a84c1606bdc65cb145f638c5c283bf959"
+    },
+    {
+      "path": "python/fixtures/expected-practice-output.txt",
+      "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+      "sha256": "02c46f29ca746ad9af66fabfe69095dd8b36bc8b87318e59c30afd8a3f30cb2b"
+    },
+    {
+      "path": "python/fixtures/requests.json",
+      "description": "The ten audited requests, the two costs, the threshold that shipped, and the targets and budgets the page uses; the animation runs on this copy and a test pins it to the files.",
+      "sha256": "ce345e93ffd3715dbc1752b5b57f54a6e7f034c4c0a8e3f3d9f64ac730d6f312"
+    },
+    {
+      "path": "python/fixtures/expected-trace.json",
+      "description": "The requests in order of confidence, the student and the teacher alone, one record per threshold, the cascade at the threshold that shipped, the thresholds chosen for the two targets, and the practice answer's choices for two budgets, all derived from the Python files; the animation must replay it exactly.",
+      "sha256": "1fc38e6f51b6f33f4013ddebeedddfd9ce0409fe25b5b1af4f912b7cddcfea31"
+    }
+  ],
+  "checks": [
+    {
+      "id": "solution-exact-output",
+      "kind": "correctness",
+      "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+    },
+    {
+      "id": "lesson-input",
+      "kind": "correctness",
+      "description": "The input is ten requests with ten different confidences; the student is right on six and wrong on q5, q7, q8, and q10; the teacher is right on nine; q2 is the one request where the student is right and the teacher wrong.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_the_lesson_input_is_ten_audited_requests"
+    },
+    {
+      "id": "sweep-rows",
+      "kind": "correctness",
+      "description": "The eleven thresholds give exactly the eleven records of the output (escalated 0 to 10, the accuracies, the costs), each equal to the second implementation; at 0.50 the record is 1 escalated, accuracy 0.7, cost 2.0.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_every_row_of_the_sweep"
+    },
+    {
+      "id": "boundary",
+      "kind": "correctness",
+      "description": "A request whose confidence equals the threshold is escalated, and one just above it is not.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_a_confidence_equal_to_the_threshold_is_escalated"
+    },
+    {
+      "id": "thresholds-to-try",
+      "kind": "correctness",
+      "description": "thresholds_to_try returns 0.0 followed by each distinct confidence in ascending order, collapsing repeats, and 0.0 alone for no requests.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_thresholds_to_try_are_zero_and_each_distinct_confidence_in_order"
+    },
+    {
+      "id": "choose-threshold",
+      "kind": "correctness",
+      "description": "choose_threshold returns the record for 0.70 at a target of 0.90 and for 0.80 at 0.99, the student alone at 0.60, None at 1.01, and equals the brute-force cheapest for ten targets.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_choose_threshold_returns_the_cheapest_that_reaches_the_target"
+    },
+    {
+      "id": "default-costs",
+      "kind": "correctness",
+      "description": "The default costs are 1.0 and 10.0, and other costs passed by name change the cost per request as the formula says.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_the_two_costs_are_default_arguments"
+    },
+    {
+      "id": "invalid-inputs-rejected",
+      "kind": "failure",
+      "description": "An empty list of requests raises ValueError with the message no requests to run, and the requests are unchanged after every function has run.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_invalid_inputs_are_rejected_and_inputs_are_not_modified"
+    },
+    {
+      "id": "printed-row",
+      "kind": "correctness",
+      "description": "row prints a record as a fixed-width line of forty five characters with two decimals.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_the_printed_row"
+    },
+    {
+      "id": "starter-not-ok",
+      "kind": "failure",
+      "description": "starter.py run alone exits 1, starts with the NOT OK line for a budget of 6.00 (expected the threshold 0.70, got None), and writes no traceback.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_starter_reports_not_ok_as_shipped"
+    },
+    {
+      "id": "starter-catches-greedy",
+      "kind": "failure",
+      "description": "A starter whose function keeps the last affordable threshold reports NOT OK: with a budget of 6.00 it returns 0.75 where 0.70 is expected.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_starter_check_catches_the_most_expensive_affordable_threshold"
+    },
+    {
+      "id": "no-break-reaches-output",
+      "kind": "correctness",
+      "description": "A version of the practice function that checks every threshold without break, placed in starter.py, exits 0 and prints expected-practice-output.txt byte for byte.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_a_version_without_break_also_prints_the_expected_output"
+    },
+    {
+      "id": "answer-exact-output",
+      "kind": "correctness",
+      "description": "practice_answer.py run alone exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+    },
+    {
+      "id": "answer-within-budget",
+      "kind": "correctness",
+      "description": "The practice answer returns 0.70 for a budget of 6.00, 0.80 for 8.00 and for 11.00, 0.40 for 2.50, the student alone for 1.00, and None for 0.50, and equals the brute-force choice for thirteen budgets.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_is_the_most_accurate_within_the_budget_and_the_cheapest_among_equals"
+    },
+    {
+      "id": "answer-region",
+      "kind": "correctness",
+      "description": "The practice answer differs from the starter only inside its marked answer region, and the starter carries the same requests, run_cascade, thresholds_to_try, and choose_threshold as the solution.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+    },
+    {
+      "id": "requests-fixture",
+      "kind": "correctness",
+      "description": "requests.json equals the ten requests the lesson files define, with the default costs, the threshold that shipped, and the targets and budgets the page uses.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_requests_fixture_is_the_lesson_input"
+    },
+    {
+      "id": "trace-fixture",
+      "kind": "correctness",
+      "description": "expected-trace.json equals the trace derived from the real functions: the requests from q10 at 0.40 to q1 at 0.95, the eleven rows, the shipped record (1 escalated, 0.7, 2.0), the chosen thresholds 0.70 and 0.80, the practice choices 0.70 and 0.80, and the student and the teacher alone at 0.6 for 1.0 and 0.9 for 10.0.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_expected_trace_is_what_the_solution_does"
+    },
+    {
+      "id": "matches-second-implementation",
+      "kind": "correctness",
+      "description": "On three hundred seeded random audits the cascade equals the second implementation at every candidate and at two other thresholds; each candidate escalates more and costs more than the one before; 0.0 gives the student's accuracy and the last candidate the teacher's.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_the_cascade_matches_a_second_implementation_and_costs_only_grow"
+    },
+    {
+      "id": "choice-matches-brute-force",
+      "kind": "correctness",
+      "description": "On three hundred seeded audits and five targets choose_threshold equals the brute-force cheapest qualifying threshold, including more than twenty cases where nothing qualifies.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_choose_threshold_matches_a_brute_force_search"
+    },
+    {
+      "id": "practice-matches-brute-force",
+      "kind": "correctness",
+      "description": "On three hundred seeded audits and six budgets the practice answer equals the brute-force most accurate affordable threshold, cheapest among equals.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_the_practice_answer_matches_a_brute_force_search"
+    },
+    {
+      "id": "shipped-misses-three",
+      "kind": "evaluation",
+      "description": "At 0.50 the cascade escalates one request, is right on seven of ten, costs 2.00, and lets the student's wrong answers on q5, q7, and q8 go out.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_at_one_half_the_cascade_escalates_one_request_and_misses_three"
+    },
+    {
+      "id": "chosen-matches-teacher-at-half-cost",
+      "kind": "evaluation",
+      "description": "For a target of 0.90 the chosen threshold is 0.70 with four escalated: the teacher's own accuracy at 5.00, half the teacher's 10.00.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_the_chosen_threshold_matches_the_teacher_at_half_its_cost"
+    },
+    {
+      "id": "cascade-beats-teacher",
+      "kind": "evaluation",
+      "description": "At 0.80, 0.85, and 0.90 the cascade is right on all ten, above the teacher's nine, and at 0.92 it falls back to nine because q2, where only the student is right, is escalated.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_the_cascade_can_beat_the_teacher_because_the_student_is_right_where_it_is_wrong"
+    },
+    {
+      "id": "escalating-everything",
+      "kind": "evaluation",
+      "description": "Escalating all ten requests gives accuracy 0.9 at a cost of 11.0, more than the teacher alone at 10.0.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_escalating_everything_costs_more_than_the_teacher_alone_and_is_no_better"
+    },
+    {
+      "id": "accuracy-not-monotonic",
+      "kind": "evaluation",
+      "description": "Over the eleven thresholds the accuracy goes 0.6, 0.7, 0.7, 0.8, 0.9, 0.9, 1.0, 1.0, 1.0, 0.9, 0.9: it does not only rise.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_accuracy_does_not_only_rise_with_the_threshold"
+    }
+  ],
+  "visuals": [
+    {
+      "kind": "canvas",
+      "path": "visuals/CascadeViz.jsx",
+      "description": "A short animation of the worked example, about half a minute in all. Each of the ten audited requests is a pair of squares placed along an axis by the student's confidence: the student's result above and the teacher's below, green for right and red for wrong. An amber line is the threshold; the band at or below it is answered by the teacher, and the outlined square of each pair is the answer returned. The line first stands at 0.50, where it shipped, with the cascade's numbers there (1 escalated, accuracy 0.70, cost 2.00). It then sweeps to the right one candidate at a time, in four stretches: up to 0.60; 0.70 and 0.75, where the accuracy reaches the dashed target line at 0.90; 0.80 to 0.90, where it is 1.00; and 0.92 and 0.95, where it falls back. Under the line the accuracy is plotted at each threshold with the cost written below. Finally the line returns to 0.70, the chosen threshold is circled, and two lines state the choices for the two targets and for the practice variation's two budgets. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+      "correctness": "The animation is driven by visuals/cascadeModel.js, a JavaScript port of run_cascade, thresholds_to_try, choose_threshold, and the practice answer's choose_within_budget that runs on python/fixtures/requests.json; tests/escalate-to-teacher-below-confidence-threshold-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the sweep plots one more row at a time in order and that the requests drawn as escalated are exactly those at or below the line, that the numbers shown at the line are the record of that threshold, that the choice appears only after every row is plotted and the line comes to rest on the chosen threshold, that the captions carry the measured counts, accuracies, and costs, and that the final scene holds all eleven rows, the choice, and the practice line. drawScene is exercised against a bare context at sampled moments.",
+      "check": "trace-fixture"
+    }
+  ]
+}

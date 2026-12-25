@@ -762,6 +762,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['Grouping records into a dictionary of lists with setdefault', 'divmod for whole shares and their remainders', 'Sorting by a tuple key: largest remainder first, then name', 'random.Random(seed).sample for a reproducible draw', 'At least one from every class (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'margin-mse-for-ranking-distillation',
+    title: 'Distill a ranker by matching the teacher\'s score margins, not its raw scores',
+    pageTitle: 'Margin MSE for a ranker',
+    description: 'A loss on raw scores preferred a student that ranks two of four pairs over one that ranks all four. A worked Python example compares it with a margin loss.',
+    summary: 'Orbit distills a slow reranker into a fast retriever, and the first loss compared each student score with the teacher\'s score. The student scores on another scale, so that loss stayed enormous for a student that ranked every pair correctly and looked small for one that could barely tell the pairs apart. A worked Python example computes both losses by hand on four inline pairs: the loss on raw scores that shipped, and the margin loss, which compares the gap between the relevant passage and the other one in the student with the same gap in the teacher. It uses nested tuple unpacking in a for line, zip with strict, a running sum of squares, and a count of the pairs ranked in order. Its exact output, a trace of every margin, and one practice variation that finds the pair with the largest error.',
+    track: 'distillation',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['Nested tuple unpacking in a for line', 'zip with strict=True over two lists of pairs', 'A mean of squared differences as a running sum', 'Two losses on the same data, and what each one prefers', 'The pair with the largest error (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

@@ -1,0 +1,66 @@
+{
+ "chunks": [
+  {
+   "id": "a1",
+   "workspace": "acme",
+   "score": 0.66
+  },
+  {
+   "id": "a2",
+   "workspace": "acme",
+   "score": 0.84
+  },
+  {
+   "id": "a3",
+   "workspace": "acme",
+   "score": 0.45
+  },
+  {
+   "id": "a4",
+   "workspace": "acme",
+   "score": 0.77
+  },
+  {
+   "id": "g1",
+   "workspace": "globex",
+   "score": 0.88
+  },
+  {
+   "id": "g2",
+   "workspace": "globex",
+   "score": 0.3
+  },
+  {
+   "id": "g3",
+   "workspace": "globex",
+   "score": 0.91
+  },
+  {
+   "id": "g4",
+   "workspace": "globex",
+   "score": 0.71
+  },
+  {
+   "id": "i1",
+   "workspace": "initech",
+   "score": 0.52
+  },
+  {
+   "id": "i2",
+   "workspace": "initech",
+   "score": 0.8
+  }
+ ],
+ "k": 3,
+ "workspaces": [
+  "acme",
+  "globex",
+  "initech"
+ ],
+ "factors": [
+  1,
+  2,
+  3,
+  4
+ ]
+}

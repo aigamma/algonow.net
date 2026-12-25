@@ -1,0 +1,168 @@
+{
+ "k": 3,
+ "ranked": [
+  {
+   "id": "g3",
+   "workspace": "globex",
+   "score": 0.91
+  },
+  {
+   "id": "g1",
+   "workspace": "globex",
+   "score": 0.88
+  },
+  {
+   "id": "a2",
+   "workspace": "acme",
+   "score": 0.84
+  },
+  {
+   "id": "i2",
+   "workspace": "initech",
+   "score": 0.8
+  },
+  {
+   "id": "a4",
+   "workspace": "acme",
+   "score": 0.77
+  },
+  {
+   "id": "g4",
+   "workspace": "globex",
+   "score": 0.71
+  },
+  {
+   "id": "a1",
+   "workspace": "acme",
+   "score": 0.66
+  },
+  {
+   "id": "i1",
+   "workspace": "initech",
+   "score": 0.52
+  },
+  {
+   "id": "a3",
+   "workspace": "acme",
+   "score": 0.45
+  },
+  {
+   "id": "g2",
+   "workspace": "globex",
+   "score": 0.3
+  }
+ ],
+ "workspaces": [
+  {
+   "name": "acme",
+   "available": 4,
+   "filterFirst": [
+    "a2",
+    "a4",
+    "a1"
+   ],
+   "shipped": [
+    "a2"
+   ]
+  },
+  {
+   "name": "globex",
+   "available": 4,
+   "filterFirst": [
+    "g3",
+    "g1",
+    "g4"
+   ],
+   "shipped": [
+    "g3",
+    "g1"
+   ]
+  },
+  {
+   "name": "initech",
+   "available": 2,
+   "filterFirst": [
+    "i2",
+    "i1"
+   ],
+   "shipped": []
+  }
+ ],
+ "practice": {
+  "factors": [
+   {
+    "factor": 1,
+    "fetched": 3,
+    "results": {
+     "acme": [
+      "a2"
+     ],
+     "globex": [
+      "g3",
+      "g1"
+     ],
+     "initech": []
+    }
+   },
+   {
+    "factor": 2,
+    "fetched": 6,
+    "results": {
+     "acme": [
+      "a2",
+      "a4"
+     ],
+     "globex": [
+      "g3",
+      "g1",
+      "g4"
+     ],
+     "initech": [
+      "i2"
+     ]
+    }
+   },
+   {
+    "factor": 3,
+    "fetched": 9,
+    "results": {
+     "acme": [
+      "a2",
+      "a4",
+      "a1"
+     ],
+     "globex": [
+      "g3",
+      "g1",
+      "g4"
+     ],
+     "initech": [
+      "i2",
+      "i1"
+     ]
+    }
+   },
+   {
+    "factor": 4,
+    "fetched": 10,
+    "results": {
+     "acme": [
+      "a2",
+      "a4",
+      "a1"
+     ],
+     "globex": [
+      "g3",
+      "g1",
+      "g4"
+     ],
+     "initech": [
+      "i2",
+      "i1"
+     ]
+    }
+   }
+  ],
+  "smallest": 3
+ }
+}

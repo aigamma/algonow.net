@@ -1,0 +1,252 @@
+{
+ "schemaVersion": 1,
+ "slug": "filter-by-metadata-before-top-k",
+ "track": "rag",
+ "language": "python",
+ "system": {
+  "context": "Orbit keeps the documents of every customer workspace in one shared index, and a search may only return chunks from the workspace that asked. What shipped took the best 3 chunks of the whole index first and dropped the other workspaces afterwards, so a workspace whose chunks ranked fourth and eighth got nothing, and the assistant said it had found no documents.",
+  "request": "A worked Python example of one action: filter_then_rank(chunks, workspace, k), which keeps one workspace's chunks and then takes the best k of them, beside rank_then_filter, what shipped, both built from the same two small functions, with their exact output on ten inline chunks for three workspaces and one practice variation, overfetch_then_filter.",
+  "inputs": [
+   "CHUNKS, written inline in solution.py: ten records with an id, a workspace, and one query's score; four belong to acme, four to globex, and two to initech",
+   "K = 3",
+   "The practice variation runs on the same chunks with factors 1 to 4"
+  ],
+  "outputs": [
+   "filter_then_rank returns a2 a4 a1 for acme, g3 g1 g4 for globex, and i2 i1 for initech; rank_then_filter returns a2, g3 g1, and nothing",
+   "python solution.py prints the ranking of the ten chunks, then for each workspace how many chunks it holds and what each order returns, the rejected call, and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints what each workspace gets at factors 1 to 4 (acme: a2, then a2 a4, then a2 a4 a1), the smallest factor that matches filtering first for every workspace (3), and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "Neither order ever returns a chunk of another workspace; the workspace name is compared exactly; equal scores are ordered by id, so the result does not depend on the order of the index; the functions return new lists and never modify or reorder their input",
+   "A k below 1 raises ValueError and the demonstration prints the rejected call instead of crashing; a workspace with no chunks returns an empty list",
+   "Ordinary Python only: a list of dictionaries, a filter loop, sorted with a key that is a tuple, one lambda, a slice, nested function calls, str.join with an or fallback, enumerate with start, raise, try and except, f-strings with alignment, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the ranking, the three workspace rows, the rejected line, and OK",
+   "On three hundred seeded random indexes filtering first equals an independent selection of the best chunks and returns every chunk it can; on three hundred more, what shipped is always the front of that list; and the results of what shipped for all workspaces never add up to more than k",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for a version without the final cut; a version written as a loop prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, equals what shipped at a factor of 1, and equals filtering first once the whole index is fetched",
+   "What shipped is measured on the same chunks: 1, 2, and 0 chunks for the three workspaces where filtering first returns 3, 3, and 2; and on three hundred seeded random indexes with k = 3 it comes back short in 781 of 864 searches and empty in 255"
+  ]
+ },
+ "python": {
+  "package": "filtered_search",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "20de98a3a0c84f80e5946adecdcf56e3b2a2d6a53190b2aae507b06c54efd643"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "5257f0d045fe6e27e2a35ddb33ae7f80417ae927c5106fd524ef94a435f37767"
+  },
+  {
+   "path": "python/fixtures/index.json",
+   "description": "The ten chunks and k exactly as solution.py defines them, the three workspaces its demonstration searches for, and the practice factors; the animation runs on this copy and a Python test pins it to the file.",
+   "sha256": "32127c4d2ee6bd5e7b555d26c8d01d711b8499357f8f2420dde128b8936cc9f1"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "The ranking of the whole index, each workspace's number of chunks and what each order of the two steps returns, and the practice answer's results at every factor with the smallest factor that matches filtering first, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "f6a06f04028aae4a2b181b1a6968e507cd5d336b5db282b2ceb9db5eb0a44706"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is ten chunks with different ids and different scores, four in acme, four in globex, and two in initech, with K = 3; each id starts with the first letter of its workspace.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_ten_chunks_in_three_workspaces"
+  },
+  {
+   "id": "top-k-ranking",
+   "kind": "correctness",
+   "description": "top_k ranks the ten chunks g3, g1, a2, i2, a4, g4, a1, i1, a3, g2, returns everything when asked for more than there is, orders equal scores by id whatever the order of the index, and agrees with an independent selection.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_top_k_ranks_by_score_and_breaks_ties_by_id"
+  },
+  {
+   "id": "filter-step",
+   "kind": "correctness",
+   "description": "in_workspace returns one workspace's chunks in their original order, an empty list for an unknown workspace, and compares the whole name exactly: neither another letter case nor a longer name that starts the same way matches.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_in_workspace_keeps_the_original_order"
+  },
+  {
+   "id": "filter-then-rank",
+   "kind": "correctness",
+   "description": "filter_then_rank returns a2 a4 a1 for acme, g3 g1 g4 for globex, i2 i1 for initech, and nothing for an unknown workspace, and equals an independent selection for every k from 1 to 5.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_filtering_first_returns_the_best_of_the_workspace"
+  },
+  {
+   "id": "rank-then-filter",
+   "kind": "correctness",
+   "description": "rank_then_filter returns a2 for acme, g3 g1 for globex, and nothing for initech at k = 3, returns i2 for initech at k = 4, and equals filtering first once k is as large as the index.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_what_shipped_filters_the_overall_top_k"
+  },
+  {
+   "id": "no-leak",
+   "kind": "correctness",
+   "description": "For every workspace and every k from 1 to 10, every chunk either order returns belongs to the workspace that asked.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_neither_order_returns_a_chunk_of_another_workspace"
+  },
+  {
+   "id": "invalid-inputs-rejected",
+   "kind": "failure",
+   "description": "top_k and both searches raise ValueError(\"k must be at least 1\") for a k of 0 and of -1.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_invalid_inputs_are_rejected"
+  },
+  {
+   "id": "inputs-not-modified",
+   "kind": "correctness",
+   "description": "No function changes or reorders the index it is given, and ids prints an empty result as (none).",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints a line beginning NOT OK that names the expected and the returned chunks, and writes nothing to stderr.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-missing-cut",
+   "kind": "failure",
+   "description": "An overfetch_then_filter that fetches and filters but does not cut back to k still makes starter.py print NOT OK, through the check that fetches three times as many.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_without_the_final_cut"
+  },
+  {
+   "id": "loop-version-reaches-output",
+   "kind": "correctness",
+   "description": "An overfetch_then_filter written as a loop that stops adding at k makes starter.py exit 0 and print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_written_with_a_loop_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-overfetch",
+   "kind": "correctness",
+   "description": "overfetch_then_filter returns a2 a4 for acme at a factor of 2 and a2 a4 a1 at 3, keeps three of the four globex chunks found at 4, equals what shipped at a factor of 1 and filtering first at 4, and rejects a factor or a k below 1.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_fetches_more_then_filters_then_cuts"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, and both carry the worked solution's chunks and five functions unchanged.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "index-fixture",
+   "kind": "correctness",
+   "description": "index.json, which the animation runs on, holds exactly the chunks and k that solution.py defines, the three workspaces its output prints, and the practice factors.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_index_fixture_is_the_lesson_input"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: the ranking of the whole index, each workspace's number of chunks and what each order returns, and the practice answer's results at every factor with the smallest factor that matches filtering first.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "filter-first-matches-selection",
+   "kind": "correctness",
+   "description": "On three hundred seeded random indexes with a k from 1 to 6, filter_then_rank equals an independent selection for every workspace, returns every chunk it can, and returns them best first.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_filtering_first_matches_an_independent_selection_on_seeded_random_indexes"
+  },
+  {
+   "id": "shipped-is-a-prefix",
+   "kind": "correctness",
+   "description": "On three hundred seeded random indexes, what rank_then_filter returns is always the front of what filter_then_rank returns: never a wrong chunk, only too few.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_what_shipped_is_always_the_front_of_filtering_first"
+  },
+  {
+   "id": "shared-slots",
+   "kind": "correctness",
+   "description": "On three hundred seeded random indexes, the results of rank_then_filter for all workspaces add up to k, or to the size of the index when it is smaller.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_searches_of_every_workspace_share_the_same_k_slots"
+  },
+  {
+   "id": "overfetch-monotone",
+   "kind": "correctness",
+   "description": "On two hundred seeded random indexes, each larger factor only adds chunks to the end of the previous result, every result is the front of filtering first, and fetching the whole index matches it.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_fetching_more_only_ever_adds_to_the_end_until_it_matches_filtering_first"
+  },
+  {
+   "id": "shipped-three-of-eight",
+   "kind": "evaluation",
+   "description": "On the lesson index filtering first returns 3, 3, and 2 chunks for the three workspaces and what shipped returns 1, 2, and 0: three of eight.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_what_shipped_returns_three_of_the_eight_chunks_that_filtering_first_returns"
+  },
+  {
+   "id": "small-workspace-starved",
+   "kind": "evaluation",
+   "description": "initech holds two chunks, which rank fourth and eighth in the whole index, and what shipped returns none of them.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_workspace_with_two_chunks_gets_nothing_from_what_shipped"
+  },
+  {
+   "id": "largest-workspace-short",
+   "kind": "evaluation",
+   "description": "Every one of the three workspaces gets fewer chunks from what shipped than from filtering first.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_even_the_largest_workspace_comes_back_short"
+  },
+  {
+   "id": "shortfall-rate",
+   "kind": "evaluation",
+   "description": "On three hundred seeded random indexes with k = 3, 864 searches have something to find; what shipped comes back short in 781 of them and empty in 255, and 299 of the 300 indexes have at least one short search.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_how_often_what_shipped_comes_back_short_on_seeded_random_indexes"
+  },
+  {
+   "id": "overfetch-factor-depends",
+   "kind": "evaluation",
+   "description": "The smallest factor that matches filtering first is 3, 2, and 3 for the lesson's workspaces, and 20 for a workspace whose only chunk ranks last of sixty.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_factor_that_overfetching_needs_depends_on_the_index"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/FilterViz.jsx",
+   "description": "A short animation of the worked example, a little under half a minute in all. On the left the ten chunks appear one at a time as a ranking, each with its rank, id, workspace, score, and a bar for the score. What shipped plays first: an amber box marks the best 3 of everything, then the two chunks of another workspace inside it are struck out in red, and on the right one of three result slots is filled, with the count 1 of 3. The other order follows: the marks of the first order leave, the chunks of other workspaces fade because the filter runs first, and the best 3 of the chunks that are left are outlined in green one at a time and fill three slots, 3 of 3. A table then lists every workspace with the number of chunks it holds and what each order returns, with the empty result for initech in red. The last step states the practice variation: what fetching 6 and fetching 9 return for acme, and the smallest factor that works for every workspace. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/filterModel.js, a JavaScript port of in_workspace, top_k, filter_then_rank, rank_then_filter, and the practice answer's overfetch_then_filter that runs on python/fixtures/index.json. tests/filter-by-metadata-before-top-k-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the ranking appears one chunk at a time from the top, that what shipped is shown as the best three of everything followed by the filter with exactly the two chunks of another workspace struck out, that the other order fades exactly the six chunks of other workspaces and then outlines the three returned chunks one at a time in rank order, that the table is written row by row, that the captions carry the measured results, and that the final scene holds both results, the table, and the practice line. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+10 chunks in one shared index, ranked for one query; a search wants the best 3
+
+rank  id  workspace  score
+   1  g3  globex     0.91
+   2  g1  globex     0.88
+   3  a2  acme       0.84
+   4  i2  initech    0.80
+   5  a4  acme       0.77
+   6  g4  globex     0.71
+   7  a1  acme       0.66
+   8  i1  initech    0.52
+   9  a3  acme       0.45
+  10  g2  globex     0.30
+
+workspace  in index  filter, then rank  rank, then filter (shipped)
+acme       4         a2 a4 a1           a2
+globex     4         g3 g1 g4           g3 g1
+initech    2         i2 i1              (none)
+
+rejected: k must be at least 1
+
+OK

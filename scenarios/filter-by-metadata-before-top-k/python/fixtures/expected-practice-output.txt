@@ -1,0 +1,9 @@
+fetch 3 times a factor, filter, keep at most 3
+factor  fetched  acme       globex     initech
+1       3        a2         g3 g1      (none)
+2       6        a2 a4      g3 g1 g4   i2
+3       9        a2 a4 a1   g3 g1 g4   i2 i1
+4       10       a2 a4 a1   g3 g1 g4   i2 i1
+the smallest factor that matches filtering first for every workspace: 3
+
+OK

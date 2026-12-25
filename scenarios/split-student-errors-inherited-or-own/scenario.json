@@ -1,0 +1,280 @@
+{
+ "schemaVersion": 1,
+ "slug": "split-student-errors-inherited-or-own",
+ "track": "distillation",
+ "language": "python",
+ "system": {
+  "context": "Orbit distilled a large intent classifier into a small one, and the report had two numbers: the teacher gets 75 percent of twenty test tickets right and the student 70 percent. Five points were lost, and the plan was to distill for longer, although two numbers do not say whether the student's errors are copies of the teacher's.",
+  "request": "A worked Python example of one action: outcome(label, teacher, student), which gives every test ticket one of five outcomes, and breakdown(rows), which counts them, beside share_right, the two numbers that shipped; with the exact output on twenty inline tickets and one practice variation, breakdown_by_label.",
+  "inputs": [
+   "ROWS, written inline in solution.py: twenty tuples of the label, the teacher's answer, and the student's answer, with the labels billing, bug, and access",
+   "NOTES: the five outcomes, right, inherited, own, both wrong, and fixed, each with a sentence that says what it means",
+   "The practice variation uses the same rows"
+  ],
+  "outputs": [
+   "share_right gives 75 percent for the teacher and 70 percent for the student; breakdown gives 13 right, 3 inherited, 2 own, 1 both wrong, and 1 fixed",
+   "python solution.py prints the report that shipped, the five outcomes with their counts and meanings, that the student agrees with the teacher on 16 of 20 tickets, that 3 of its 6 errors are inherited and 2 are its own, that a perfect copy of the teacher would get 15 right, and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints the breakdown for access, billing, and bug, that all 3 inherited errors are access tickets of which the teacher gets 1 of 5 right, and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "Every ticket has exactly one outcome; an error is inherited only when the student gives the teacher's wrong answer, and both wrong with different answers is kept apart; the two shares that shipped follow from the breakdown; an empty list of tickets raises ValueError; the functions never modify their inputs",
+   "The outcomes are words, printed with what they mean",
+   "Ordinary Python only: a list of tuples unpacked in a for loop, two names in one assignment, a dictionary that keeps its order, early returns, collections.Counter keyed by a word, an index held in a variable, the truth of an empty list, raise ValueError, f-string formats for percent and columns, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the report, the breakdown, the agreement, the errors, and OK",
+   "All 27 combinations of three answers get the outcome of an independent table, and on three hundred seeded random sets of rows every ticket has one outcome and the shares follow from the breakdown",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for a version that sorts by the answer of the teacher and for one that counts only the errors; a version with an explicit test for a new label prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, and adds up to the whole on three hundred seeded random sets",
+   "What shipped is measured: the same two numbers fit another student with no inherited error at all; and on two thousand simulated tickets a student that copies a teacher with a weak spot has 83.1 percent of its errors inherited where one that never saw the teacher has 13.8 percent"
+  ]
+ },
+ "python": {
+  "package": "error_breakdown",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "e9a77256f155fc9d3c0e5a4d3f2ed3b11320ce14ae861716b589c8c80d0fac04"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "1f2339edaa42109128bb0ee84cc4d2119c8283cdfdfd18ac2188544960a3292c"
+  },
+  {
+   "path": "python/fixtures/rows.json",
+   "description": "The twenty rows and the meanings of the five outcomes exactly as solution.py defines them; the animation runs on this copy and a Python test pins it to the files.",
+   "sha256": "7fec869627400938379435d40c67a3efd59ba7c458b443a895a8d1543acad123"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "Every ticket with its three answers and its outcome, the two shares that shipped, the breakdown, the agreement, the errors, and the practice answer's breakdown for each label, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "3db7c64ed98128fb5a1953319fd61d8c83a4ee950962d449f62cbd0b9fadc7a2"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is twenty rows of three answers drawn from billing, bug, and access, with 8, 7, and 5 tickets for the three labels; the teacher sits at position 1 and the student at 2; and the five outcomes are listed in the order right, inherited, own, both wrong, fixed.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_twenty_tickets_with_a_label_and_two_answers"
+  },
+  {
+   "id": "five-outcomes",
+   "kind": "correctness",
+   "description": "outcome returns right, fixed, own, inherited, and both wrong for one example of each case.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_five_outcomes_of_a_ticket"
+  },
+  {
+   "id": "outcome-table",
+   "kind": "correctness",
+   "description": "For all 27 combinations of a label and two answers, outcome agrees with an independent table of three yes-or-no facts, and all five outcomes occur and no sixth.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_every_combination_of_three_answers_gets_the_outcome_of_the_table"
+  },
+  {
+   "id": "lesson-breakdown",
+   "kind": "correctness",
+   "description": "breakdown counts 13 right, 3 inherited, 2 own, 1 both wrong, and 1 fixed, twenty in all, and agrees with the independent table.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_breakdown_of_the_lesson"
+  },
+  {
+   "id": "shipped-shares",
+   "kind": "failure",
+   "description": "share_right gives 0.75 for the teacher and 0.7 for the student, the two numbers that shipped, and 1.0 for a label against itself.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_what_shipped_is_two_shares"
+  },
+  {
+   "id": "shares-from-breakdown",
+   "kind": "correctness",
+   "description": "The teacher's share is right plus own over the total, the student's is right plus fixed, the two agree on right plus inherited, which is 16 tickets, and the student's errors are inherited plus own plus both wrong, which is 6.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_shares_follow_from_the_breakdown"
+  },
+  {
+   "id": "empty-refused",
+   "kind": "failure",
+   "description": "share_right of an empty list raises ValueError with a message that says there are no tickets, and breakdown of an empty list is empty.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_no_tickets_cannot_be_scored_and_have_an_empty_breakdown"
+  },
+  {
+   "id": "counter-zero",
+   "kind": "correctness",
+   "description": "A breakdown reads 0 for an outcome that never happened, without adding that outcome.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_an_outcome_that_never_happened_counts_as_zero"
+  },
+  {
+   "id": "order-independence",
+   "kind": "correctness",
+   "description": "Shuffling the rows leaves the breakdown and the shares unchanged.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_order_of_the_tickets_changes_nothing"
+  },
+  {
+   "id": "inputs-not-modified",
+   "kind": "correctness",
+   "description": "No function changes the list of rows.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints a line beginning NOT OK that names the three labels and the single entry it got, and writes nothing to stderr.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-teacher-key",
+   "kind": "failure",
+   "description": "A breakdown_by_label that sorts the tickets by the answer of the teacher passes the first check and is caught by the second, which states the breakdown of the five access tickets.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_sorts_by_the_answer_of_the_teacher"
+  },
+  {
+   "id": "starter-catches-errors-only",
+   "kind": "failure",
+   "description": "A breakdown_by_label that counts only the tickets the student gets wrong still makes starter.py print NOT OK.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_counts_only_the_errors"
+  },
+  {
+   "id": "explicit-version-reaches-output",
+   "kind": "correctness",
+   "description": "A breakdown_by_label that tests for a new label and stores a Counter by hand makes starter.py exit 0 and print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_with_an_explicit_test_for_a_new_label_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-by-label",
+   "kind": "correctness",
+   "description": "The answer gives access 3 inherited, 1 right, and 1 both wrong, billing 6 right, 1 fixed, and 1 own, and bug 6 right and 1 own; the labels together are the breakdown of all the tickets; and an empty list gives an empty dictionary.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_keeps_a_breakdown_for_each_label"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, and both carry the worked solution's rows, outcome, and breakdown unchanged.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "rows-fixture",
+   "kind": "correctness",
+   "description": "rows.json, which the animation runs on, holds exactly the rows and the meanings of the five outcomes that solution.py defines, in their order.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_rows_fixture_is_the_lesson_input"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: every ticket with its three answers and its outcome, the two shares that shipped, the breakdown, the agreement, the errors, and the practice answer's breakdown for each label.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "outcomes-on-random-rows",
+   "kind": "correctness",
+   "description": "On three hundred seeded random sets of rows the breakdown equals the independent table, adds up to the number of tickets, and gives the teacher's share, the student's share, and their agreement.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_every_ticket_has_one_outcome_and_the_shares_follow_on_seeded_random_rows"
+  },
+  {
+   "id": "exact-copy",
+   "kind": "correctness",
+   "description": "On three hundred seeded random sets a student that gives the teacher's answer every time has no error of its own, no fix, and no ticket both get wrong differently, and the same share as its teacher.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_student_that_copies_its_teacher_exactly_has_only_inherited_errors"
+  },
+  {
+   "id": "label-names",
+   "kind": "correctness",
+   "description": "On three hundred seeded random sets, renaming the labels leaves the breakdown unchanged.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_other_names_for_the_labels_change_nothing"
+  },
+  {
+   "id": "by-label-on-random-rows",
+   "kind": "correctness",
+   "description": "On three hundred seeded random sets the practice answer has as many tickets for each label as the rows do, and the labels together give the breakdown of all the tickets.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_breakdowns_of_the_labels_add_up_to_the_whole_on_seeded_random_rows"
+  },
+  {
+   "id": "report-two-numbers",
+   "kind": "evaluation",
+   "description": "The report that shipped comes to 75 percent for the teacher, 70 percent for the student, and 5 points lost.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_report_that_shipped_had_two_numbers"
+  },
+  {
+   "id": "half-inherited",
+   "kind": "evaluation",
+   "description": "Three of the student's six errors are inherited, two are its own, and one is a ticket both get wrong differently; a perfect copy of the teacher gets 15 of 20 right; and four errors sit where the teacher is wrong as well.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_half_of_the_errors_are_inherited_and_copying_better_can_cure_two"
+  },
+  {
+   "id": "same-numbers-other-student",
+   "kind": "evaluation",
+   "description": "Another student with the same 70 percent on the same tickets has 6 errors of its own, 5 fixes, and no inherited error: the same report, and the opposite breakdown.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_another_student_with_the_same_accuracy_and_no_inherited_error"
+  },
+  {
+   "id": "copying-student",
+   "kind": "evaluation",
+   "description": "On two thousand simulated tickets a student that copies a teacher with a weak spot scores 70.5 percent against 73.7, and 83.1 percent of its 590 errors are inherited.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_student_that_copies_a_teacher_with_a_weak_spot"
+  },
+  {
+   "id": "independent-student",
+   "kind": "evaluation",
+   "description": "On two thousand simulated tickets a student that never saw the teacher scores 68.2 percent against 73.4, and 13.8 percent of its 637 errors coincide with the teacher's.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_student_that_never_saw_the_teacher"
+  },
+  {
+   "id": "weak-spot-label",
+   "kind": "evaluation",
+   "description": "By label, all three inherited errors are access tickets, and the teacher gets one of the five access tickets right.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_weak_spot_of_the_teacher_shows_in_one_label"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/ErrorBreakdownViz.jsx",
+   "description": "A short animation of the worked example, about half a minute in all. Each of the twenty tickets is a column of three boxes, its label, the teacher's answer, and the student's answer, and an answer that is not the label is outlined in red. The two numbers that shipped appear under the grid: 75 percent, 70 percent, 5 points lost. A colored mark is then set under each ticket in turn: first the three inherited errors and the ticket both get wrong in different ways, then the two errors of the student's own, then the thirteen tickets both get right and the one the student fixes. As the marks are set, a bar for each outcome grows beside its name, its count, and its meaning. Two lines give the verdict: the student agrees with the teacher on 16 of 20 tickets, and a perfect copy of the teacher would get 15 right where the student gets 14. The last step states the practice variation with the breakdown of each label. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/errorBreakdownModel.js, a JavaScript port of outcome, breakdown, share_right, and the practice answer's breakdown_by_label, that runs on python/fixtures/rows.json. tests/split-student-errors-inherited-or-own-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the port gives every combination of three answers the outcome of the table, that the tickets appear in order and the errors are marked one at a time, the ones that are not the student's own first, that each bar is as long as the tickets marked with its outcome at every moment, that the captions carry the measured results, and that no step takes anything back. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

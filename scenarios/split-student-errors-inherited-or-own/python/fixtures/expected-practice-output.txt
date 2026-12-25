@@ -1,0 +1,7 @@
+the same breakdown, for each label:
+  access  5 tickets: 1 right, 3 inherited, 1 both wrong
+  billing 8 tickets: 6 right, 1 own, 1 fixed
+  bug     7 tickets: 6 right, 1 own
+all 3 inherited errors are access tickets: the teacher gets 1 of 5 of them right
+
+OK

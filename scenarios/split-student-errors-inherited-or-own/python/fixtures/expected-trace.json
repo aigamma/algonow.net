@@ -1,0 +1,164 @@
+{
+ "tickets": [
+  {
+   "label": "billing",
+   "teacher": "billing",
+   "student": "billing",
+   "outcome": "right"
+  },
+  {
+   "label": "bug",
+   "teacher": "bug",
+   "student": "bug",
+   "outcome": "right"
+  },
+  {
+   "label": "access",
+   "teacher": "bug",
+   "student": "bug",
+   "outcome": "inherited"
+  },
+  {
+   "label": "billing",
+   "teacher": "billing",
+   "student": "billing",
+   "outcome": "right"
+  },
+  {
+   "label": "bug",
+   "teacher": "bug",
+   "student": "bug",
+   "outcome": "right"
+  },
+  {
+   "label": "billing",
+   "teacher": "bug",
+   "student": "billing",
+   "outcome": "fixed"
+  },
+  {
+   "label": "access",
+   "teacher": "access",
+   "student": "access",
+   "outcome": "right"
+  },
+  {
+   "label": "bug",
+   "teacher": "bug",
+   "student": "billing",
+   "outcome": "own"
+  },
+  {
+   "label": "billing",
+   "teacher": "billing",
+   "student": "billing",
+   "outcome": "right"
+  },
+  {
+   "label": "access",
+   "teacher": "bug",
+   "student": "bug",
+   "outcome": "inherited"
+  },
+  {
+   "label": "bug",
+   "teacher": "bug",
+   "student": "bug",
+   "outcome": "right"
+  },
+  {
+   "label": "billing",
+   "teacher": "billing",
+   "student": "access",
+   "outcome": "own"
+  },
+  {
+   "label": "bug",
+   "teacher": "bug",
+   "student": "bug",
+   "outcome": "right"
+  },
+  {
+   "label": "access",
+   "teacher": "bug",
+   "student": "billing",
+   "outcome": "both wrong"
+  },
+  {
+   "label": "billing",
+   "teacher": "billing",
+   "student": "billing",
+   "outcome": "right"
+  },
+  {
+   "label": "bug",
+   "teacher": "bug",
+   "student": "bug",
+   "outcome": "right"
+  },
+  {
+   "label": "access",
+   "teacher": "bug",
+   "student": "bug",
+   "outcome": "inherited"
+  },
+  {
+   "label": "billing",
+   "teacher": "billing",
+   "student": "billing",
+   "outcome": "right"
+  },
+  {
+   "label": "bug",
+   "teacher": "bug",
+   "student": "bug",
+   "outcome": "right"
+  },
+  {
+   "label": "billing",
+   "teacher": "billing",
+   "student": "billing",
+   "outcome": "right"
+  }
+ ],
+ "shipped": {
+  "teacher": "75",
+  "student": "70",
+  "lost": "5"
+ },
+ "counts": {
+  "right": 13,
+  "inherited": 3,
+  "own": 2,
+  "both wrong": 1,
+  "fixed": 1
+ },
+ "notes": {
+  "right": "both are right",
+  "inherited": "the student gives the teacher's wrong answer",
+  "own": "the teacher is right, and the student is not",
+  "both wrong": "both are wrong, with different answers",
+  "fixed": "the student is right where the teacher is wrong"
+ },
+ "agree": 16,
+ "agreePercent": "80",
+ "errors": 6,
+ "copy": 15,
+ "studentRight": 14,
+ "practice": {
+  "access": {
+   "right": 1,
+   "inherited": 3,
+   "both wrong": 1
+  },
+  "billing": {
+   "right": 6,
+   "own": 1,
+   "fixed": 1
+  },
+  "bug": {
+   "right": 6,
+   "own": 1
+  }
+ }
+}

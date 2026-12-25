@@ -1,0 +1,16 @@
+20 test tickets, answered by the teacher and by the student
+
+what shipped reported:
+  the teacher is right on 75%, the student on 70%: 5 points lost
+
+what happened, ticket by ticket:
+  right       13   both are right
+  inherited    3   the student gives the teacher's wrong answer
+  own          2   the teacher is right, and the student is not
+  both wrong   1   both are wrong, with different answers
+  fixed        1   the student is right where the teacher is wrong
+the student agrees with the teacher on 16 of 20 tickets (80%)
+of the student's 6 errors, 3 are inherited and 2 are its own
+a perfect copy of the teacher would get 15 of 20 right, and the student gets 14
+
+OK

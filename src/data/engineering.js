@@ -832,6 +832,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['A generator that keeps a buffer between chunks', 'str.find and slicing at the position it returns', 'endswith with a prefix slice, counting down with range', 'return inside a generator to end the stream early', 'Several stop sequences at once (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'early-stopping-with-patience',
+    title: 'Stop fine-tuning when validation loss stops improving, and keep the best checkpoint',
+    pageTitle: 'Early stopping with patience',
+    description: 'A fine-tune ran all 10 epochs and shipped the last checkpoint, after validation loss had turned up. A worked Python example stops early and keeps the best.',
+    summary: 'Orbit fine-tunes its ticket router and measures validation loss after every epoch. The run that shipped trained for a fixed ten epochs and deployed the last checkpoint, with a loss of 0.66, although the loss had reached 0.55 at epoch 5 and climbed from there. A worked Python example walks the ten inline losses epoch by epoch: it remembers the best epoch so far, counts the epochs in a row without a new best, stops when that count reaches the patience, and returns the checkpoint to keep. With a patience of 2 it stops after 7 epochs and keeps epoch 5; with a patience of 1 it stops at epoch 3 and misses the real minimum. It uses float infinity as a starting best, enumerate from 1, a counter that resets, break, and a dictionary as the result. Its exact output, a trace of every epoch, and one practice variation that asks an improvement to be at least a minimum size.',
+    track: 'fine-tuning',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['float infinity as the first best so far', 'enumerate from 1 to number the epochs', 'A counter that resets on every new best', 'break to stop a loop early, and a dictionary as the result', 'A minimum improvement (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

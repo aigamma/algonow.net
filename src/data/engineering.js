@@ -986,6 +986,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['A list of tuples unpacked in a for loop', 'Indexing a string to turn a position into a name', 'A Counter for tallies, and a conditional expression as its key', 'Refusing a value that is not one of the allowed ones', 'Half points in a dictionary of floats (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'idempotency-keys-for-retried-tool-calls',
+    title: 'Give a retried tool call an idempotency key, so that it acts only once',
+    pageTitle: 'Idempotency keys for retries',
+    description: 'A lost reply made the client retry, and three refunds were paid again: 181.75 too much. A worked Python example keys each call, so the server pays once.',
+    summary: 'Orbit\'s assistant issues refunds through a tool, over a network. When the reply to a call was lost, the client sent the call again, and the server, which had already paid, paid again: of 8 refunds worth 277.50, three were paid more than once, 12 payments and 181.75 too much. A worked Python example gives every refund a key that stays the same on every attempt. The server pays the first time it sees a key and keeps the reply; a repeat of the key gets the kept reply back and no money moves, and a key that returns with a different request is refused. It uses money in whole cents, a function with a side effect on a list that is passed in, a dictionary as a record of work done, a tuple stored and unpacked, a copy made with dict, and a Counter to find what was paid twice. Its exact output, an animation of every attempt, and one practice variation that makes the key from the request itself, as a hash of its content.',
+    track: 'serving',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['Money in whole cents, printed with two decimals', 'A function with a side effect on a list that is passed in', 'A dictionary as a record of work done: key in done', 'A tuple stored as a value, a copy with dict, and comparing dictionaries', 'A key from content: json.dumps with sort_keys, and sha256 (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

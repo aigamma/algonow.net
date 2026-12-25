@@ -804,6 +804,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['A list of dictionaries as records', 'A filter loop that builds a new list', 'sorted with a tuple key, then a slice for the top k', 'One small function reused by two others', 'Fetch more, then filter (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'expected-calibration-error-by-bins',
+    title: 'Measure calibration bin by bin instead of comparing two averages',
+    pageTitle: 'Calibration error by bins',
+    description: 'Mean confidence matched accuracy, yet the confident predictions were right half the time. A worked Python example computes calibration error by bins.',
+    summary: 'Orbit\'s ticket router reports a confidence with every prediction, and an automation rule closes tickets routed with high confidence. The calibration check that shipped compared two averages: mean confidence and accuracy were both 0.667, so the router was declared calibrated. Bin by bin it is not: predictions with a confidence near 0.45 are right three times in four, and predictions above 0.8 are right half the time, and the two errors cancel in the average. A worked Python example sorts twelve inline predictions into equal-width bins and computes the expected calibration error, 0.250, where the check that shipped, which is the same function with one bin, reports 0.000. It uses parallel lists as accumulators, int and min to turn a confidence into a bin number, a boolean added as a number, and abs. Its exact output, a trace of every bin, and one practice variation that uses bins of equal count.',
+    track: 'evaluation',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['Parallel lists as accumulators, one slot per bin', 'int and min to turn a value into a bin number', 'A boolean added as a number', 'A weighted sum of absolute gaps', 'Bins of equal count from a sorted list (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

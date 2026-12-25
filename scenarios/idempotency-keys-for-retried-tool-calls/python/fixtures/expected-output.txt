@@ -1,0 +1,14 @@
+8 refunds, 277.50 in all; 4 replies were lost, so the client sent 12 requests
+
+what shipped, a server that pays on every request:
+  12 payments, 459.25 paid
+  paid more than once: T-102 x2, T-105 x2, T-107 x3
+  181.75 too much
+
+with a key for each refund:
+  8 payments, 277.50 paid
+  paid more than once: none
+  0.00 too much
+  4 requests were answered from the record, and no money moved
+
+OK

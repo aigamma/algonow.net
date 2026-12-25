@@ -1,0 +1,10 @@
+[project]
+name = "idempotency-keys-for-retried-tool-calls"
+version = "0.1.0"
+description = "Give every call of a tool that moves money a key that stays the same on every retry, and let the server act once for each key: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

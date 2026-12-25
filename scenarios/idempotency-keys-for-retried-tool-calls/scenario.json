@@ -1,0 +1,280 @@
+{
+ "schemaVersion": 1,
+ "slug": "idempotency-keys-for-retried-tool-calls",
+ "track": "serving",
+ "language": "python",
+ "system": {
+  "context": "Orbit's assistant issues refunds through a tool, over a network. When the reply to a call was lost, the client sent the call again, and the server, which had already paid, paid again: of 8 refunds worth 277.50, three went out more than once, 12 payments and 181.75 too much.",
+  "request": "A worked Python example of one action: handle_once(ledger, done, request), a server that pays the first time it sees a key, keeps its reply, returns the kept reply for a repeat of the key, and refuses a key that comes back with another request, beside handle, what shipped, with run, which sends every request the client sent, their exact output on eight inline refunds, and one practice variation, key_of.",
+  "inputs": [
+   "REFUNDS, written inline in solution.py: eight dictionaries of a ticket, an amount in whole cents, and the number of replies the network lost before one got through",
+   "Four replies are lost in all, on the tickets T-102, T-105, and T-107, so the client sends twelve requests",
+   "The practice variation makes the key from the ticket and the amount of each request"
+  ],
+  "outputs": [
+   "run returns a ledger of 12 payments and 45,925 cents as shipped, and of 8 payments and 27,750 cents with keys, one for each refund in order",
+   "python solution.py prints the refunds owed and the requests sent, what shipped paid with the tickets paid more than once and the excess of 181.75, what is paid with keys and the 4 requests answered from the record, and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints the key d40ee9aa0bd47b48 for the refund on T-102, eight payments of 277.50 in eight keys, that a second refund of 5.75 on T-108 meant as a new one was not paid, and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "Money is kept in whole cents; a key is paid at most once; a repeat of a key with the same request gets the first reply and moves no money; a key that comes back with another request raises ValueError and moves no money; the record keeps a copy of the request; the functions never modify their inputs",
+   "Both servers are fed exactly the same requests, so that what they pay can be compared",
+   "Ordinary Python only: a list of dictionaries, integers for money, a function that appends to a list passed in, a dictionary as a record, in on a dictionary, a tuple stored and unpacked, comparing dictionaries, a copy with dict, raise ValueError, a loop that only counts, a flag that picks a path, collections.Counter, sorted over items, f-strings, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: both servers with their payments, money, repeats, and excess, and OK",
+   "On three hundred seeded random lists of refunds both servers pay what plain arithmetic says, the server with keys pays every refund exactly once whatever was lost, and the two agree when nothing is lost",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for a key made from the ticket alone and for one made by another recipe; a version that feeds the hash step by step prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, and gives the same key in every run",
+   "What shipped is measured: 12 payments for 8 refunds and 181.75 too much on the lesson; and over a thousand seeded refunds it pays 5.1 percent too much when one reply in twenty is lost and 26.3 percent when one in five is"
+  ]
+ },
+ "python": {
+  "package": "idempotent_calls",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "c71bb10baac93eda23387c9e8075e90d84d3fe4e49eff63a35fdb35f4d9bdf35"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "c7c76641bdabbce82028ecdba0aeb9f5e89564f1f089abb84e08e7d3bab2e5e8"
+  },
+  {
+   "path": "python/fixtures/refunds.json",
+   "description": "The eight refunds exactly as solution.py defines them, and the key that the practice file expects for the refund on T-102; the animation runs on this copy and a Python test pins it to the files and to hashlib.",
+   "sha256": "6e696f65e06ebfd07eb75cf83089650f13c985c2a5ebb2ec3967d756b78eac98"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "Every refund with its attempts and the payments each server makes for it, the money owed, the requests and lost replies, both totals with the tickets paid more than once, and the practice key, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "9b4a5aa3ed940ed30c4e9ed2ef85f77d7bfb181fe32bbc174a45547138252afd"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is eight refunds on the tickets T-101 to T-108, with amounts in whole cents that add up to 27,750, and 0, 1, 0, 0, 1, 0, 2, and 0 lost replies: twelve requests in all.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_eight_refunds_and_four_lost_replies"
+  },
+  {
+   "id": "pay",
+   "kind": "correctness",
+   "description": "pay appends the ticket and the cents to the ledger and returns a receipt with the amount in dollars and two decimals.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_pay_records_the_payment_and_returns_a_receipt"
+  },
+  {
+   "id": "shipped-server",
+   "kind": "failure",
+   "description": "handle, asked three times with the same request, makes three payments and gives the same receipt three times.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_what_shipped_pays_every_time_it_is_asked"
+  },
+  {
+   "id": "keyed-server",
+   "kind": "correctness",
+   "description": "handle_once, asked three times with the same key and request, makes one payment, gives the same reply three times, and keeps the request and the reply under the key.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_with_a_key_the_server_pays_once_and_repeats_the_first_reply"
+  },
+  {
+   "id": "separate-keys",
+   "kind": "correctness",
+   "description": "Two requests on one ticket with keys of their own are two payments, and a third key on another ticket is a third.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_requests_with_keys_of_their_own_are_paid_separately"
+  },
+  {
+   "id": "reused-key-refused",
+   "kind": "failure",
+   "description": "A key that comes back with another amount, another ticket, or an extra field raises ValueError with a message that names the key, and nothing more is paid.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_key_that_comes_back_with_another_request_is_refused"
+  },
+  {
+   "id": "record-is-a-copy",
+   "kind": "correctness",
+   "description": "Changing the caller's dictionary after the call does not change the record, and sending the changed request with the old key is refused.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_record_keeps_a_copy_of_the_request"
+  },
+  {
+   "id": "run-both-servers",
+   "kind": "correctness",
+   "description": "run gives 12 payments and 45,925 cents as shipped and 8 payments and 27,750 cents with keys, both equal to plain arithmetic on the refunds; with keys the ledger is one payment for each refund in order, and as shipped T-102 and T-105 are paid twice and T-107 three times.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_run_replays_every_request_of_the_lesson_for_both_servers"
+  },
+  {
+   "id": "lost-replies-change-nothing",
+   "kind": "correctness",
+   "description": "With keys the ledger is the same whether no reply or five replies are lost for every refund; when none is lost both servers pay the same; and an empty list pays nothing.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_with_keys_the_lost_replies_change_nothing"
+  },
+  {
+   "id": "inputs-not-modified",
+   "kind": "correctness",
+   "description": "No function changes the list of refunds or a request it is given.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints a line beginning NOT OK about the same refund with its fields in another order, and writes nothing to stderr.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-ticket-key",
+   "kind": "failure",
+   "description": "A key_of made from the ticket alone passes the first check and is caught by the second: another amount has to give another key.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_key_made_from_the_ticket_alone"
+  },
+  {
+   "id": "starter-catches-other-recipe",
+   "kind": "failure",
+   "description": "A key_of that hashes another text of the same content passes the first two checks and is caught by the third, which names the expected key.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_key_made_by_another_recipe"
+  },
+  {
+   "id": "stepwise-version-reaches-output",
+   "kind": "correctness",
+   "description": "A key_of that feeds the hash object step by step makes starter.py exit 0 and print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_that_feeds_the_hash_step_by_step_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-content-key",
+   "kind": "correctness",
+   "description": "The answer gives d40ee9aa0bd47b48 for the refund on T-102 with its fields in either order, the first sixteen characters of the sha256 of the text with sorted fields; eight different keys of sixteen hexadecimal characters for the eight refunds; and another key for another amount or for the amount as text.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_makes_the_key_from_the_content_whatever_the_order_of_its_fields"
+  },
+  {
+   "id": "key-survives-a-restart",
+   "kind": "evaluation",
+   "description": "In three runs with three hash seeds the content key is the same and Python's own hash of the ticket takes three different values.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_content_key_is_the_same_in_every_run_and_the_built_in_hash_is_not"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, and both carry the worked solution's refunds, pay, and handle_once unchanged.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "refunds-fixture",
+   "kind": "correctness",
+   "description": "refunds.json, which the animation runs on, holds exactly the refunds that solution.py defines and the key that the practice file expects for the refund on T-102.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_refunds_fixture_is_the_lesson_input"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: every refund with its attempts and the payments each server makes for it, the money owed, the requests and lost replies, both totals with the tickets paid more than once, and the practice key.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "arithmetic-on-random-refunds",
+   "kind": "correctness",
+   "description": "On three hundred seeded random lists of refunds, at four rates of lost replies, both servers pay what plain arithmetic on the refunds says.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_both_servers_match_plain_arithmetic_on_seeded_random_refunds"
+  },
+  {
+   "id": "once-whatever-was-lost",
+   "kind": "correctness",
+   "description": "On three hundred seeded random lists with half the replies lost, the server with keys pays every refund exactly once, in order, as it does when nothing is lost.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_with_keys_every_refund_is_paid_exactly_once_whatever_was_lost"
+  },
+  {
+   "id": "same-without-losses",
+   "kind": "correctness",
+   "description": "On three hundred seeded random lists with no lost reply, the two servers leave the same ledger.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_when_no_reply_is_lost_both_servers_pay_the_same"
+  },
+  {
+   "id": "content-keys-on-random-refunds",
+   "kind": "correctness",
+   "description": "On three hundred seeded random lists, keys made from the content pay every distinct request once, and take a second request with the same content for a retry.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_content_keys_pay_distinct_requests_once_each_and_merge_identical_ones"
+  },
+  {
+   "id": "shipped-twelve-payments",
+   "kind": "evaluation",
+   "description": "As shipped the lesson refunds cost 12 payments and 459.25; with keys 8 payments and 277.50: 181.75 too much.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_as_shipped_twelve_payments_went_out_for_eight_refunds"
+  },
+  {
+   "id": "excess-is-lost-replies",
+   "kind": "evaluation",
+   "description": "The excess of 18,175 cents is the amount of every refund times the replies it lost, on the tickets T-102, T-105, and T-107.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_excess_is_the_amount_of_every_refund_times_its_lost_replies"
+  },
+  {
+   "id": "one-in-twenty",
+   "kind": "evaluation",
+   "description": "Over a thousand seeded refunds on a network that loses one reply in twenty, what shipped makes 1,054 payments, pays 52 refunds more than once, and pays 5.1 percent too much.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_network_that_loses_one_reply_in_twenty"
+  },
+  {
+   "id": "one-in-five",
+   "kind": "evaluation",
+   "description": "Over a thousand seeded refunds on a network that loses one reply in five, what shipped makes 1,255 payments, pays 205 refunds more than once, and pays 26.3 percent too much.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_network_that_loses_one_reply_in_five"
+  },
+  {
+   "id": "content-key-limit",
+   "kind": "evaluation",
+   "description": "With keys made from the content, a second refund of 5.75 on T-108 that was meant as a new one is not paid; with two keys from the client both are paid.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_content_key_swallows_a_second_refund_that_was_meant"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/IdempotentCallViz.jsx",
+   "description": "A short animation of the worked example, a little under half a minute in all. Each of the eight refunds is a row with its ticket and its amount. A first column shows the requests the client sent for it: a box marked reply for the one whose reply came back, and before it a dashed red box marked lost for each reply the network dropped. A second column shows what shipped paid: a box marked paid, and a filled red box marked again for every repeat, with the totals 12 payments, 459.25, and 181.75 too much. A third column shows the server with a key for each refund: one green box marked paid, and a dashed box marked kept reply for every repeat, with the totals 8 payments, 277.50, and 4 answered from the record. The last step states the practice variation with the key it gives one refund. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/idempotentCallModel.js, a JavaScript port of pay, handle, handle_once, and run, that runs on python/fixtures/refunds.json; the key of the practice variation is read from that fixture, where a Python test pins it to hashlib. tests/idempotency-keys-for-retried-tool-calls-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the port refuses a key that comes back with another request and keeps a copy in its record, that each column fills in from the top down and in the order of the story, that every row draws one request for each attempt, one payment for each as shipped and one with a key, that the payments counted are the payments drawn, that the captions carry the measured results, and that no step takes anything back. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

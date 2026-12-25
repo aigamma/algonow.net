@@ -1,0 +1,48 @@
+{
+ "refunds": [
+  {
+   "ticket": "T-101",
+   "cents": 2000,
+   "lost": 0
+  },
+  {
+   "ticket": "T-102",
+   "cents": 4950,
+   "lost": 1
+  },
+  {
+   "ticket": "T-103",
+   "cents": 1500,
+   "lost": 0
+  },
+  {
+   "ticket": "T-104",
+   "cents": 8000,
+   "lost": 0
+  },
+  {
+   "ticket": "T-105",
+   "cents": 1225,
+   "lost": 1
+  },
+  {
+   "ticket": "T-106",
+   "cents": 3500,
+   "lost": 0
+  },
+  {
+   "ticket": "T-107",
+   "cents": 6000,
+   "lost": 2
+  },
+  {
+   "ticket": "T-108",
+   "cents": 575,
+   "lost": 0
+  }
+ ],
+ "practice": {
+  "ticket": "T-102",
+  "key": "d40ee9aa0bd47b48"
+ }
+}

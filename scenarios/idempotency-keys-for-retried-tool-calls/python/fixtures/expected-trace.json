@@ -1,0 +1,92 @@
+{
+ "refunds": [
+  {
+   "ticket": "T-101",
+   "amount": "20.00",
+   "attempts": 1,
+   "shipped": 1,
+   "keyed": 1
+  },
+  {
+   "ticket": "T-102",
+   "amount": "49.50",
+   "attempts": 2,
+   "shipped": 2,
+   "keyed": 1
+  },
+  {
+   "ticket": "T-103",
+   "amount": "15.00",
+   "attempts": 1,
+   "shipped": 1,
+   "keyed": 1
+  },
+  {
+   "ticket": "T-104",
+   "amount": "80.00",
+   "attempts": 1,
+   "shipped": 1,
+   "keyed": 1
+  },
+  {
+   "ticket": "T-105",
+   "amount": "12.25",
+   "attempts": 2,
+   "shipped": 2,
+   "keyed": 1
+  },
+  {
+   "ticket": "T-106",
+   "amount": "35.00",
+   "attempts": 1,
+   "shipped": 1,
+   "keyed": 1
+  },
+  {
+   "ticket": "T-107",
+   "amount": "60.00",
+   "attempts": 3,
+   "shipped": 3,
+   "keyed": 1
+  },
+  {
+   "ticket": "T-108",
+   "amount": "5.75",
+   "attempts": 1,
+   "shipped": 1,
+   "keyed": 1
+  }
+ ],
+ "owed": "277.50",
+ "requests": 12,
+ "lost": 4,
+ "shipped": {
+  "payments": 12,
+  "paid": "459.25",
+  "tooMuch": "181.75",
+  "repeats": [
+   [
+    "T-102",
+    2
+   ],
+   [
+    "T-105",
+    2
+   ],
+   [
+    "T-107",
+    3
+   ]
+  ]
+ },
+ "keyed": {
+  "payments": 8,
+  "paid": "277.50",
+  "tooMuch": "0.00",
+  "repeats": []
+ },
+ "practice": {
+  "ticket": "T-102",
+  "key": "d40ee9aa0bd47b48"
+ }
+}

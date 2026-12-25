@@ -1,0 +1,209 @@
+// The lesson's animation, without a DOM: the same pay, handle, handle_once,
+// and run as solution.py, run on the same eight refunds
+// (python/fixtures/refunds.json), recorded as a trace, laid out on a
+// reading-pace timeline, and turned into a drawable scene for any moment.
+// Tests compare the trace with python/fixtures/expected-trace.json, which the
+// Python suite derives from the real functions, so the picture cannot drift.
+// One honest shortcut: the key of the practice variation, a sha256 of the
+// request, comes from the fixture, where a Python test pins it to hashlib (the
+// hash is not reimplemented here).
+
+export const W = 900;
+export const H = 486;
+export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
+
+const money = (cents) => (cents / 100).toFixed(2);
+
+// pay from solution.py: the action itself. Money leaves, and the ledger records it.
+export function pay(ledger, ticket, cents) {
+  ledger.push([ticket, cents]);
+  return `refunded ${money(cents)} on ${ticket}`;
+}
+
+// handle from solution.py: what shipped. The server pays every time it is asked.
+export const handle = (ledger, request) => pay(ledger, request.ticket, request.cents);
+
+const sameRequest = (a, b) => Object.keys(a).length === Object.keys(b).length && Object.keys(a).every((field) => a[field] === b[field]);
+
+// handle_once from solution.py: pay once for each key, repeat the first reply for a repeat of the
+// key, and refuse a key that comes back with another request.
+export function handleOnce(ledger, done, request) {
+  const { key } = request;
+  if (done.has(key)) {
+    const [first, reply] = done.get(key);
+    if (!sameRequest(first, request)) throw new RangeError(`key ${key} was first used for another request`);
+    return reply;
+  }
+  const reply = pay(ledger, request.ticket, request.cents);
+  done.set(key, [{ ...request }, reply]);
+  return reply;
+}
+
+// run from solution.py: send every refund once, and again for every reply that was lost.
+export function run(refunds, withKeys) {
+  const ledger = [];
+  const done = new Map();
+  for (const refund of refunds) {
+    const request = { key: `refund-${refund.ticket}`, ticket: refund.ticket, cents: refund.cents };
+    for (let attempt = 0; attempt < refund.lost + 1; attempt += 1) {
+      if (withKeys) handleOnce(ledger, done, request); else handle(ledger, request);
+    }
+  }
+  return ledger;
+}
+
+export function buildTrace(data) {
+  const { refunds } = data;
+  const shipped = run(refunds, false);
+  const keyed = run(refunds, true);
+  const owed = refunds.reduce((sum, refund) => sum + refund.cents, 0);
+  const times = (ledger, ticket) => ledger.filter(([paid]) => paid === ticket).length;
+  const side = (ledger) => {
+    const paid = ledger.reduce((sum, [, cents]) => sum + cents, 0);
+    const tickets = [...new Set(ledger.map(([ticket]) => ticket))].sort();
+    return { payments: ledger.length, paid: money(paid), tooMuch: money(paid - owed), repeats: tickets.map((ticket) => [ticket, times(ledger, ticket)]).filter(([, count]) => count > 1) };
+  };
+  const rows = refunds.map((refund) => ({ ticket: refund.ticket, amount: money(refund.cents), attempts: refund.lost + 1, shipped: times(shipped, refund.ticket), keyed: times(keyed, refund.ticket) }));
+  const requests = rows.reduce((sum, row) => sum + row.attempts, 0);
+  return { refunds: rows, owed: money(owed), requests, lost: requests - refunds.length, shipped: side(shipped), keyed: side(keyed), practice: { ...data.practice } };
+}
+
+// ---------------------------------------------------------------- timeline
+
+// Seconds at the calm setting: a reading pace. The refunds, the attempts the
+// client made, what shipped paid, the first request of each key, the repeats
+// answered from the record, and the practice variation.
+const DURATION = { intro: 4.0, retries: 4.8, shipped: 4.8, keys: 4.8, replay: 4.6, practice: 4.4 };
+
+const listed = (values) => (values.length === 1 ? String(values[0]) : `${values.slice(0, -1).join(', ')} and ${values[values.length - 1]}`);
+const TIMES = { 2: 'twice', 3: 'three times', 4: 'four times', 5: 'five times' };
+
+// "T-102 and T-105 twice, and T-107 three times", from pairs of a ticket and a count.
+function byCount(pairs) {
+  const counts = [...new Set(pairs.map(([, count]) => count))].sort((a, b) => a - b);
+  const groups = counts.map((count) => `${listed(pairs.filter(([, each]) => each === count).map(([ticket]) => ticket))} ${TIMES[count] ?? `${count} times`}`);
+  return groups.length === 1 ? groups[0] : `${groups.slice(0, -1).join(', ')}, and ${groups[groups.length - 1]}`;
+}
+
+export function buildTimeline(trace) {
+  const beats = [];
+  let t = 0;
+  const push = (kind, caption) => { beats.push({ kind, caption, start: t, duration: DURATION[kind] }); t += DURATION[kind]; };
+  const { refunds, shipped, keyed, practice } = trace;
+  const resent = refunds.filter((refund) => refund.attempts > 1).map((refund) => [refund.ticket, refund.attempts]);
+  push('intro', `${refunds.length} refunds to issue through a tool, ${trace.owed} in all. Every request goes over a network, and the server does its work before it replies.`);
+  push('retries', `The network lost ${trace.lost} replies. A client that gets no reply sends the request again: ${byCount(resent)}. That is ${trace.requests} requests for ${refunds.length} refunds.`);
+  push('shipped', `What shipped paid on every request: ${shipped.payments} payments, ${shipped.paid}. It paid ${byCount(shipped.repeats)}: ${shipped.tooMuch} too much.`);
+  push('keys', 'Now every refund carries a key, the same on every attempt. The server pays the first time it sees a key, and keeps its reply under that key.');
+  push('replay', `A repeat of a key gets the kept reply again, and no money moves: ${keyed.payments} payments, ${keyed.paid}, and ${trace.requests - keyed.payments} requests answered from the record.`);
+  push('practice', `Practice variation: make the key from the request itself, as a hash of its content. The refund on ${practice.ticket} then has the key ${practice.key}, whatever the order of its fields.`);
+  return { beats, duration: t, markers: beats.map((beat) => beat.start) };
+}
+
+// ----------------------------------------------------------------- scene
+
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const ramp = (t, from, duration) => clamp01((t - from) / duration);
+const ROW_FROM = 0.4, ROW_EVERY = 0.36;           // one refund after another
+
+// The drawable state at `elapsed` seconds: which refunds are on show, which
+// attempts and payments have been drawn, the totals, and the caption.
+export function sceneAt(timeline, trace, data, elapsed) {
+  const t = Math.max(0, Math.min(elapsed, timeline.duration));
+  let beatIndex = timeline.beats.findIndex((beat) => t < beat.start + beat.duration);
+  if (beatIndex < 0) beatIndex = timeline.beats.length - 1;
+  const beat = timeline.beats[beatIndex];
+  const local = t - beat.start;
+  const finished = t >= timeline.duration;
+  const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
+  const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
+  const rowAlpha = (kind, index) => state(kind, ROW_FROM + index * ROW_EVERY, 0.3);
+  const after = ROW_FROM + trace.refunds.length * ROW_EVERY;
+  const rows = trace.refunds.map((refund, index) => ({ ...refund, shown: rowAlpha('intro', index), sent: rowAlpha('retries', index),
+    paidEvery: rowAlpha('shipped', index), paidOnce: rowAlpha('keys', index), replayed: rowAlpha('replay', index) }));
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, rows, requests: trace.requests,
+    shipped: { ...trace.shipped, alpha: state('shipped', after, 0.5) },
+    keyed: { ...trace.keyed, alpha: state('replay', after, 0.5) },
+    practice: finished ? 1 : state('practice', 0.6, 0.5), practiceTrace: trace.practice, finished };
+}
+
+// ------------------------------------------------------------------ drawing
+
+const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119', CELL = '#151c2b';
+const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
+const MONO = 'ui-monospace, Menlo, Consolas, monospace';
+const LEFT = 28, SENT_X = 170, SHIPPED_X = 400, KEYED_X = 590;
+const TOP = 96, ROW = 30, BOX_H = 18;
+
+function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
+  ctx.font = `${size}px ${MONO}`;
+  ctx.textAlign = align;
+  ctx.fillStyle = color;
+  ctx.fillText(text, x, y);
+}
+
+function box(ctx, text, x, y, width, stroke, fill, textColor, dashed = false) {
+  if (fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, width, BOX_H); }
+  ctx.strokeStyle = stroke;
+  if (dashed) ctx.setLineDash([4, 3]);
+  ctx.strokeRect(x + 0.5, y + 0.5, width - 1, BOX_H - 1);
+  ctx.setLineDash([]);
+  label(ctx, text, x + width / 2, y + 13, textColor, 10.5, 'center');
+}
+
+export function drawScene(ctx, scene) {
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = BG;
+  ctx.fillRect(0, 0, W, H);
+  ctx.textBaseline = 'alphabetic';
+  ctx.lineWidth = 1;
+  label(ctx, 'send a key with every attempt, and the server acts once', LEFT, 36, INK, 13);
+  label(ctx, 'refund', LEFT, TOP - 14);
+  if (scene.rows[0].sent > 0) label(ctx, 'requests the client sent', SENT_X, TOP - 14);
+  if (scene.rows[0].paidEvery > 0) label(ctx, 'what shipped paid', SHIPPED_X, TOP - 14);
+  if (scene.rows[0].paidOnce > 0) label(ctx, 'with a key', KEYED_X, TOP - 14);
+
+  scene.rows.forEach((row, index) => {
+    const y = TOP + index * ROW;
+    if (row.shown <= 0) return;
+    ctx.globalAlpha = row.shown;
+    label(ctx, row.ticket, LEFT, y + 13, INK);
+    label(ctx, row.amount, LEFT + 108, y + 13, DIM, 10.5, 'right');
+    for (let attempt = 0; attempt < row.attempts; attempt += 1) {
+      const last = attempt === row.attempts - 1;
+      // Every attempt reaches the server; only the reply to the last one gets back.
+      ctx.globalAlpha = row.sent;
+      if (row.sent > 0) box(ctx, last ? 'reply' : 'lost', SENT_X + attempt * 62, y, 56, last ? LINE : RED, CELL, last ? INK : RED, !last);
+      ctx.globalAlpha = row.paidEvery;
+      if (row.paidEvery > 0 && attempt < row.shipped) box(ctx, attempt === 0 ? 'paid' : 'again', SHIPPED_X + attempt * 52, y, 46, attempt === 0 ? AMBER : RED, attempt === 0 ? CELL : RED, attempt === 0 ? AMBER : BG);
+      const alpha = attempt === 0 ? row.paidOnce : row.replayed;
+      ctx.globalAlpha = alpha;
+      if (alpha > 0) box(ctx, attempt === 0 ? 'paid' : 'kept reply', KEYED_X + (attempt === 0 ? 0 : 52 + (attempt - 1) * 86), y, attempt === 0 ? 46 : 80, attempt === 0 ? GREEN : DIM, CELL, attempt === 0 ? GREEN : INK, attempt !== 0);
+    }
+    ctx.globalAlpha = 1;
+  });
+
+  const say = (alpha, text, x, y, color) => {
+    if (alpha <= 0) return;
+    ctx.globalAlpha = alpha;
+    label(ctx, text, x, y, color);
+    ctx.globalAlpha = 1;
+  };
+  const base = TOP + scene.rows.length * ROW + 14;
+  const { shipped, keyed } = scene;
+  say(shipped.alpha, `${shipped.payments} payments, ${shipped.paid}`, SHIPPED_X, base, AMBER);
+  say(shipped.alpha, `${shipped.tooMuch} too much`, SHIPPED_X, base + 18, RED);
+  say(keyed.alpha, `${keyed.payments} payments, ${keyed.paid}`, KEYED_X, base, GREEN);
+  say(keyed.alpha, `${scene.requests - keyed.payments} answered from the record`, KEYED_X, base + 18, GREEN);
+  say(scene.practice, `practice: a key made from the content of the request, such as ${scene.practiceTrace.key} for ${scene.practiceTrace.ticket}`, LEFT, base + 46, AMBER);
+
+  // The key.
+  ctx.strokeStyle = RED; ctx.setLineDash([4, 3]); ctx.strokeRect(LEFT + 0.5, 434.5, 21, 12); ctx.setLineDash([]);
+  ctx.fillStyle = RED; ctx.fillRect(300, 434, 22, 13);
+  ctx.strokeStyle = DIM; ctx.setLineDash([4, 3]); ctx.strokeRect(590.5, 434.5, 21, 12); ctx.setLineDash([]);
+  label(ctx, 'a reply the network lost', LEFT + 30, 445);
+  label(ctx, 'the same refund, paid again', 330, 445);
+  label(ctx, 'a repeat, answered from the record', 620, 445);
+  label(ctx, 'the server does the work before it replies, so a lost reply does not mean that nothing happened', LEFT, 470);
+  ctx.globalAlpha = 1;
+}

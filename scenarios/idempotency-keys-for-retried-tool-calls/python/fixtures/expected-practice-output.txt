@@ -1,0 +1,6 @@
+the refund of 49.50 on T-102 has the key d40ee9aa0bd47b48, with its fields in either order
+8 refunds sent in 8 keys: 8 payments, 277.50 paid
+a second refund of 5.75 on T-108, meant as a new one: 0 payments
+a key made from the content cannot tell a new request from a retry
+
+OK

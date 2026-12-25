@@ -1,0 +1,280 @@
+{
+ "tickets": [
+  [
+   "t01",
+   0,
+   "billing"
+  ],
+  [
+   "t02",
+   0,
+   "bug"
+  ],
+  [
+   "t03",
+   1,
+   "billing"
+  ],
+  [
+   "t04",
+   2,
+   "billing"
+  ],
+  [
+   "t05",
+   3,
+   "bug"
+  ],
+  [
+   "t06",
+   5,
+   "billing"
+  ],
+  [
+   "t07",
+   7,
+   "access"
+  ],
+  [
+   "t08",
+   8,
+   "bug"
+  ],
+  [
+   "t09",
+   9,
+   "billing"
+  ],
+  [
+   "t10",
+   10,
+   "bug"
+  ],
+  [
+   "t11",
+   11,
+   "billing"
+  ],
+  [
+   "t12",
+   12,
+   "bug"
+  ],
+  [
+   "t13",
+   13,
+   "billing"
+  ],
+  [
+   "t14",
+   14,
+   "outage"
+  ],
+  [
+   "t15",
+   15,
+   "bug"
+  ],
+  [
+   "t16",
+   16,
+   "billing"
+  ],
+  [
+   "t17",
+   18,
+   "access"
+  ],
+  [
+   "t18",
+   20,
+   "billing"
+  ],
+  [
+   "t19",
+   21,
+   "outage"
+  ],
+  [
+   "t20",
+   23,
+   "bug"
+  ]
+ ],
+ "k": 5,
+ "seed": 3,
+ "shipped": {
+  "sample": [
+   "t01",
+   "t02",
+   "t03",
+   "t04",
+   "t05"
+  ],
+  "hours": [
+   0,
+   3
+  ]
+ },
+ "steps": [
+  {
+   "ticket": "t06",
+   "seen": 6,
+   "slot": 1,
+   "replaces": "t02"
+  },
+  {
+   "ticket": "t07",
+   "seen": 7,
+   "slot": 4,
+   "replaces": "t05"
+  },
+  {
+   "ticket": "t08",
+   "seen": 8,
+   "slot": 2,
+   "replaces": "t03"
+  },
+  {
+   "ticket": "t09",
+   "seen": 9,
+   "slot": 5,
+   "replaces": null
+  },
+  {
+   "ticket": "t10",
+   "seen": 10,
+   "slot": 9,
+   "replaces": null
+  },
+  {
+   "ticket": "t11",
+   "seen": 11,
+   "slot": 7,
+   "replaces": null
+  },
+  {
+   "ticket": "t12",
+   "seen": 12,
+   "slot": 10,
+   "replaces": null
+  },
+  {
+   "ticket": "t13",
+   "seen": 13,
+   "slot": 9,
+   "replaces": null
+  },
+  {
+   "ticket": "t14",
+   "seen": 14,
+   "slot": 1,
+   "replaces": "t06"
+  },
+  {
+   "ticket": "t15",
+   "seen": 15,
+   "slot": 9,
+   "replaces": null
+  },
+  {
+   "ticket": "t16",
+   "seen": 16,
+   "slot": 0,
+   "replaces": "t01"
+  },
+  {
+   "ticket": "t17",
+   "seen": 17,
+   "slot": 15,
+   "replaces": null
+  },
+  {
+   "ticket": "t18",
+   "seen": 18,
+   "slot": 8,
+   "replaces": null
+  },
+  {
+   "ticket": "t19",
+   "seen": 19,
+   "slot": 17,
+   "replaces": null
+  },
+  {
+   "ticket": "t20",
+   "seen": 20,
+   "slot": 7,
+   "replaces": null
+  }
+ ],
+ "sample": [
+  "t16",
+  "t14",
+  "t08",
+  "t04",
+  "t07"
+ ],
+ "sorted": [
+  "t04",
+  "t07",
+  "t08",
+  "t14",
+  "t16"
+ ],
+ "hours": [
+  2,
+  16
+ ],
+ "counts": {
+  "runs": 10000,
+  "reservoir": [
+   2451,
+   2488,
+   2597,
+   2540,
+   2495,
+   2496,
+   2472,
+   2536,
+   2582,
+   2545,
+   2479,
+   2426,
+   2489,
+   2495,
+   2476,
+   2425,
+   2522,
+   2472,
+   2559,
+   2455
+  ],
+  "min": 2425,
+  "max": 2597,
+  "expected": 2500
+ },
+ "practice": {
+  "perLabel": 2,
+  "samples": {
+   "access": [
+    "t07",
+    "t17"
+   ],
+   "billing": [
+    "t06",
+    "t16"
+   ],
+   "bug": [
+    "t02",
+    "t08"
+   ],
+   "outage": [
+    "t14",
+    "t19"
+   ]
+  },
+  "total": 8,
+  "missed": 6044
+ }
+}

@@ -1,0 +1,9 @@
+one reservoir of 2 for each label, seed 3:
+  access: t07 t17 (2 of 2)
+  billing: t06 t16 (2 of 9)
+  bug: t02 t08 (2 of 7)
+  outage: t14 t19 (2 of 2)
+8 tickets in all, and every label is there
+one reservoir of 8 for the whole stream misses a label in 6044 of 10000 seeds
+
+OK

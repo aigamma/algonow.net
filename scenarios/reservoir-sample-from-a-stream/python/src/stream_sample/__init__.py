@@ -1,0 +1,10 @@
+"""Stream sample lesson.
+
+solution.py is the worked example: it runs alone and prints its exact output.
+starter.py is the optional practice variation (it prints NOT OK as shipped) and
+practice_answer.py is its completed answer. tests/test_lesson.py runs the three
+files alone, compares their output with the fixtures byte for byte, and checks
+the reservoir against a replay of its own draws and against exact counts over
+many seeds. tests/test_measurements.py holds the seeded property checks and
+the measurement of what shipped. Nothing else is needed.
+"""

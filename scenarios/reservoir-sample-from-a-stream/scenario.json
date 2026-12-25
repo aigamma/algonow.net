@@ -1,0 +1,280 @@
+{
+ "schemaVersion": 1,
+ "slug": "reservoir-sample-from-a-stream",
+ "track": "data-pipelines",
+ "language": "python",
+ "system": {
+  "context": "Orbit spot-checks the labels of each day's ticket export by reading five tickets. The export arrives as a stream in the order the tickets came in, and the check took its first five lines: every sample was from the hours 0 to 3, the same five tickets every time, and the afternoon was never looked at.",
+  "request": "A worked Python example of one action: reservoir(items, k, rng), which draws a sample of k items from a stream in one pass, without knowing its length, so that every item has the same chance, beside first_lines, what shipped; with the exact output on a stream of twenty inline tickets and one practice variation, reservoir_by_label.",
+  "inputs": [
+   "TICKETS, written inline in solution.py: twenty tuples of a ticket, the hour it arrived, and its label, in order of arrival, handed out once by the generator function stream",
+   "WANTED, 5 tickets, and SEED, 3",
+   "The practice variation keeps up to 2 tickets for each of the four labels"
+  ],
+  "outputs": [
+   "first_lines returns t01 to t05, from hours 0 to 3; reservoir with seed 3 returns t04, t07, t08, t14, and t16, from hours 2 to 16",
+   "python solution.py prints both samples, and that over 10,000 seeds what shipped chooses the same five every time while the reservoir chooses every ticket between 2,425 and 2,597 times, and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints two tickets for each of the four labels, eight in all, that one reservoir of 8 for the whole stream misses a label in 6,044 of 10,000 seeds, and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "The stream is read once and its length is never asked for; every item, and every pair of items, has exactly the same chance of being in the sample; a stream shorter than the sample is returned whole; a size under one raises ValueError; the random generator is passed in by the caller; the functions never modify their inputs",
+   "Fairness is counted exactly for small streams, over every possible sequence of draws, and measured over many seeds for the lesson stream",
+   "Ordinary Python only: a list of tuples, a generator function with yield, itertools.islice, enumerate from 1, a random generator passed as an argument, randrange, assignment to one slot of a list, raise ValueError, sorted over tuples, a dictionary of counts, min and max over its values, f-strings, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: both samples, the counts over ten thousand seeds, and OK",
+   "For small streams every possible sequence of draws is played once and each item is in the sample in exactly k out of n of them; on three hundred seeded random streams the reservoir equals an independent replay of its own draws",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for a version that keeps the first tickets of each label and for one that draws from the position in the whole stream; a version with one dictionary of pairs prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, and is exactly fair within a label",
+   "What shipped is measured on the same stream: the same five tickets every time, none after hour 3; the reservoir holds a ticket from noon on in 9,668 of 10,000 samples and chooses every ticket about one time in four"
+  ]
+ },
+ "python": {
+  "package": "stream_sample",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "322b2e9cb2a1d98d9585743da6d85a88a815234f6ab49e1b3d9c9b9e2663af48"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "3264955bba2532c94ce5495cd03c01a925573be5066bdfc443ae89e331a94f98"
+  },
+  {
+   "path": "python/fixtures/tickets.json",
+   "description": "The twenty tickets, the size, and the seed exactly as solution.py defines them, the fifteen draws that the seed gives, the counts over ten thousand seeds, and the samples of the practice variation; the animation runs on this copy and a Python test pins every part of it to the files and to the standard library.",
+   "sha256": "91ed3fe44611aa351f4694f29038e166f6ed952bb1ca4c0d52217b4443d1c111"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "What shipped took, every draw of the reservoir with the ticket it replaced, the sample, how often each ticket is chosen over ten thousand seeds, and the practice answer's samples, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "9082c16562bf6e42dd6201294f7530e238293319b59cfd03481a3a2e21ac37ce"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is twenty tickets, t01 to t20, in order of the hour they arrived, from 0 to 23, with the fifth at hour 3; nine are billing, seven bug, two access, and two outage; five are wanted and the seed is 3.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_twenty_tickets_in_the_order_they_arrived"
+  },
+  {
+   "id": "stream-read-once",
+   "kind": "correctness",
+   "description": "stream returns something that has no length, hands the tickets out in order, and is used up after one pass.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_stream_is_read_once_and_has_no_length"
+  },
+  {
+   "id": "shipped-first-lines",
+   "kind": "failure",
+   "description": "first_lines returns the tickets t01 to t05 and leaves the sixth in the stream; asked for more than there are it returns them all, and asked for none it returns none.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_what_shipped_takes_the_first_lines_and_reads_no_further"
+  },
+  {
+   "id": "lesson-reservoir",
+   "kind": "correctness",
+   "description": "With seed 3 the reservoir holds t16, t14, t08, t04, and t07, slot by slot, from the hours 2, 7, 8, 14, and 16, all of them tickets of the stream.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_reservoir_of_the_lesson_holds_five_tickets_from_across_the_day"
+  },
+  {
+   "id": "draws-and-replacements",
+   "kind": "correctness",
+   "description": "The reservoir makes fifteen draws, one for each of the tickets 6 to 20, each below the number of tickets seen; five of them are under 5 and replace a slot; and the sample equals an independent replay of those draws.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_every_ticket_after_the_fifth_costs_one_draw_and_replaces_a_slot_when_the_draw_is_small"
+  },
+  {
+   "id": "exact-fairness",
+   "kind": "correctness",
+   "description": "For five small streams, playing every possible sequence of draws once puts each item in the sample in exactly k out of n of them, and every pair of items equally often.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_every_item_and_every_pair_of_items_has_exactly_the_same_chance"
+  },
+  {
+   "id": "short-stream",
+   "kind": "correctness",
+   "description": "A stream of three or of five tickets, asked for five, is returned whole and costs no draw, and an empty stream gives an empty sample.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_stream_no_longer_than_the_sample_is_returned_whole"
+  },
+  {
+   "id": "size-refused",
+   "kind": "failure",
+   "description": "A sample size of 0 or of -1 raises ValueError with a message that names the size.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_sample_of_less_than_one_item_is_refused"
+  },
+  {
+   "id": "seed-and-generator",
+   "kind": "correctness",
+   "description": "The same seed gives the same sample and the next seed another; a generator that is used for a second sample goes on from where it was and gives another one.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_seed_decides_the_sample_and_the_generator_moves_on"
+  },
+  {
+   "id": "ten-thousand-seeds",
+   "kind": "correctness",
+   "description": "Over ten thousand seeds the twenty tickets are chosen 50,000 times in all, each between 2,425 and 2,597 times.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_over_ten_thousand_seeds_no_ticket_is_favored"
+  },
+  {
+   "id": "inputs-not-modified",
+   "kind": "correctness",
+   "description": "No function changes the list of tickets, and changing a returned sample does not change it either.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints a line beginning NOT OK that names the two labels with no sample, and writes nothing to stderr.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-first-of-each",
+   "kind": "failure",
+   "description": "A reservoir_by_label that keeps the first two tickets of each label passes the first checks and is caught by the last, which names the expected samples.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_keeps_the_first_tickets_of_each_label"
+  },
+  {
+   "id": "starter-catches-global-position",
+   "kind": "failure",
+   "description": "A reservoir_by_label that draws from the position in the whole stream, and not among its own label, still makes starter.py print NOT OK.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_draws_from_the_position_in_the_whole_stream"
+  },
+  {
+   "id": "pairs-version-reaches-output",
+   "kind": "correctness",
+   "description": "A reservoir_by_label that keeps the count and the sample of each label together in one dictionary makes starter.py exit 0 and print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_with_one_dictionary_of_pairs_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-by-label",
+   "kind": "correctness",
+   "description": "With two for each label and seed 3 the answer keeps t07 and t17 for access, t06 and t16 for billing, t02 and t08 for bug, and t14 and t19 for outage; for two hundred seeds every label has two tickets of its own and the labels with two tickets keep both.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_keeps_a_reservoir_for_each_label"
+  },
+  {
+   "id": "answer-exact-fairness",
+   "kind": "correctness",
+   "description": "For a stream of four items of one label and two of another, with one for each label, playing every possible sequence of draws once puts each item of the first label in the sample in exactly a quarter of them and each item of the second in half.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_gives_every_ticket_of_a_label_the_same_chance"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, and both carry the worked solution's tickets, stream, and reservoir unchanged.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "tickets-fixture",
+   "kind": "correctness",
+   "description": "tickets.json, which the animation runs on, holds exactly the tickets, size, and seed that solution.py defines, the fifteen draws that seed gives, the counts over ten thousand seeds, and the samples of the practice variation.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_tickets_fixture_is_the_lesson_input"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: what shipped took, every draw with the ticket it replaced, the sample, the counts over ten thousand seeds, and the practice answer's samples.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "replay-on-random-streams",
+   "kind": "correctness",
+   "description": "On three hundred seeded random streams the reservoir holds the right number of different items of the stream, makes one draw for every item after the first k, and equals an independent replay of those draws.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_reservoir_matches_a_replay_of_its_draws_on_seeded_random_streams"
+  },
+  {
+   "id": "uniform-over-seeds",
+   "kind": "correctness",
+   "description": "Over twenty thousand seeds a sample of three from a stream of twelve chooses every item between 4,893 and 5,129 times, where 5,000 is one in four.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_no_item_of_a_stream_of_twelve_is_favored_over_twenty_thousand_seeds"
+  },
+  {
+   "id": "length-never-asked",
+   "kind": "correctness",
+   "description": "The reservoir works on a generator that has no length, for a long stream and for one shorter than the sample.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_length_of_the_stream_is_never_asked_for"
+  },
+  {
+   "id": "by-label-on-random-streams",
+   "kind": "correctness",
+   "description": "On three hundred seeded random streams the practice answer has a sample for every label of the stream and no other, each with the right number of different tickets of that label.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_reservoir_for_each_label_holds_what_that_label_has_on_seeded_random_streams"
+  },
+  {
+   "id": "shipped-same-five",
+   "kind": "evaluation",
+   "description": "What shipped takes t01 to t05, all from before hour 4, and can never choose the other fifteen tickets.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_what_shipped_takes_the_same_five_tickets_every_time_all_from_before_four"
+  },
+  {
+   "id": "afternoon-coverage",
+   "kind": "evaluation",
+   "description": "Over ten thousand seeds 9,668 samples of the reservoir hold a ticket from noon on, where what shipped holds none.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_reservoir_sees_the_afternoon_in_nearly_every_sample"
+  },
+  {
+   "id": "one-in-four",
+   "kind": "evaluation",
+   "description": "Over ten thousand seeds all twenty tickets are chosen, between 2,425 and 2,597 times: the first ticket 2,451 times and the last 2,455.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_every_ticket_is_chosen_about_one_time_in_four"
+  },
+  {
+   "id": "rare-label-missed",
+   "kind": "evaluation",
+   "description": "Over ten thousand seeds an even sample of 8 misses a label in 6,044 samples, and a reservoir of 2 for each label in none.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_single_reservoir_misses_a_rare_label_more_often_than_not"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/ReservoirViz.jsx",
+   "description": "A short animation of the worked example, a little over half a minute in all. The top row is the stream of twenty tickets in the order they arrived. What shipped outlines its first five in amber and reads no further. Below it a reservoir of five slots is filled by the first five tickets. The tickets after that are read one at a time, the one being read outlined in white, and a line says which number was drawn for it: when the number is under five the ticket takes that slot, its tag under the stream becomes the slot, and the ticket that was there is tagged out; otherwise it is tagged pass. Tickets in the reservoir are outlined in green, and at the end those are t04, t07, t08, t14, and t16. A chart under the stream then shows, for each ticket, in how many of ten thousand samples it is: a full amber bar under each of the first five for what shipped, and a green bar of about a quarter of that height under every ticket for the reservoir. The last step states the practice variation. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/reservoirModel.js, a JavaScript port of first_lines and reservoir that runs on python/fixtures/tickets.json; the draws of the lesson's seed, the counts over ten thousand seeds, and the samples of the practice variation are read from that fixture, where Python tests pin them to the standard library, and the reservoir is replayed from the draws. tests/reservoir-sample-from-a-stream-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the port is exactly fair over every sequence of draws for a small stream, that the reservoir on show at every moment is what the tickets read so far would leave in it, that the tickets are read one at a time and each is on show once with its draw, that the captions carry the measured results, and that the chart has one bar for each ticket with the measured counts. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

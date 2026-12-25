@@ -1,0 +1,12 @@
+a stream of 20 tickets, in the order they arrived; 5 are wanted for a spot check
+
+what shipped, the first 5 lines:
+  t01 t02 t03 t04 t05, from hours 0 to 3
+a reservoir of 5, seed 3:
+  t04 t07 t08 t14 t16, from hours 2 to 16
+
+over 10000 seeds, how often is each ticket in the sample?
+  what shipped: t01 to t05 every time, the other 15 never
+  the reservoir: every ticket between 2425 and 2597 times; one time in four is 2500
+
+OK

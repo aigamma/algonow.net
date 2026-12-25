@@ -1014,6 +1014,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['A dictionary of state that a function changes in place', 'range from a stored step: a loop that can start in the middle', 'A checkpoint as JSON text: json.dumps and json.loads', 'Refusing a checkpoint that lacks a required name', 'The state of a random generator: getstate, setstate, and tuples (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'reservoir-sample-from-a-stream',
+    title: 'Sample a stream of unknown length so that every record has the same chance',
+    pageTitle: 'Reservoir sampling from a stream',
+    description: 'A spot check read the first five lines of an export, all from the night. A worked Python example samples the stream so every line has the same chance.',
+    summary: 'Orbit spot-checks the labels of each day\'s ticket export by reading five tickets. The export arrives as a stream in the order the tickets came in, and the check took its first five lines, so every sample was from the small hours and the afternoon was never looked at. A worked Python example draws five tickets in one pass, without knowing how long the stream is: the first five fill a reservoir, and ticket number n then replaces a random slot with a chance of five in n. Every ticket ends in the sample equally often, about one time in four over ten thousand seeds, where what shipped chose the same five every time. It uses a generator function with yield, itertools.islice for the first items of a stream, enumerate that starts at 1, randrange on a generator passed in by the caller, and assignment to one slot of a list. Its exact output, an animation of the reservoir filling and being overwritten, and one practice variation that keeps a reservoir for each label.',
+    track: 'data-pipelines',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['A generator function with yield: a stream that is read once', 'itertools.islice for the first items of a stream', 'enumerate from 1, and randrange on a generator the caller passes in', 'Replacing one slot of a list by its index', 'A dictionary of reservoirs, one for each label (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

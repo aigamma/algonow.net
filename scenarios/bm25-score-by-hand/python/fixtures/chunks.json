@@ -1,0 +1,12 @@
+{
+ "query": "rotate api key",
+ "k1": 1.2,
+ "b": 0.75,
+ "chunks": {
+  "rotate-key": "rotate an api key from the settings page",
+  "key-overview": "the api key page lists every api key the billing api uses with each key owner and the key limits for the api",
+  "webhooks": "rotate webhook secrets every ninety days",
+  "api-reference": "the api reference describes every endpoint",
+  "invoices": "invoices are sent on the first day of each month"
+ }
+}

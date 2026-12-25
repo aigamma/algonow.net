@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 1,
+  "slug": "bm25-score-by-hand",
+  "track": "rag",
+  "language": "python",
+  "system": {
+    "context": "Orbit's keyword retriever ranked runbook chunks by how many times the query's words appear in them. An engineer asked how to rotate an API key, and the first result was a 23-word overview of the key page that says api and key four times each and never mentions rotating; the 8-word paragraph with the answer came second. Counting rewards length and repetition, and treats a word that is in most chunks the same as one that is in few.",
+    "request": "A worked Python example of one action: bm25(text, query_words, weights, average_length, k1=1.2, b=0.75), the BM25 score of one chunk for a query, written by hand, with what it needs around it: tokenize(text), lowercase words split on whitespace; word_weights(chunks, query_words), an inverse document frequency for each query word from how many chunks contain it; raw_count(text, query_words), what shipped; and rank(scores), names from the highest score to the lowest with ties left in their order. An average length that is not above zero raises ValueError. The lesson leads with the complete solution and its exact output over five inline chunks and one query (each query word's weight, a row per chunk with its word count, raw count, and BM25 score, the two rankings, the rejected call), explains the Python construct by construct (two standard-library imports, a dictionary as the corpus with values and items, chained string methods, a membership test inside nested loops, math.log, default arguments, a guard, collections.Counter and its zero for a missing key, the length factor and the saturating count, sorted with a key function written as a lambda and reverse, format specs, a slice, and join), traces each query word's part of the two competing scores, and offers one practice variation: return each word's part with the total.",
+    "inputs": [
+      "CHUNKS, written inline in solution.py: five runbook chunks as a dictionary from a name to a line of text, with 8, 23, 6, 6, and 10 words (53 in all, 10.6 on average)",
+      "QUERY, the string rotate api key; rotate is in 2 of the 5 chunks, api in 3, and key in 2",
+      "The two constants as default arguments, k1 = 1.2 and b = 0.75; the practice variation runs on the same chunks and query"
+    ],
+    "outputs": [
+      "word_weights returns rotate 0.875469, api 0.538997, key 0.875469; bm25 returns 2.545341 for rotate-key, 1.990666 for key-overview, 1.064439 for webhooks, 0.655339 for api-reference, and 0.0 for invoices; raw_count returns 3, 8, 1, 1, 0; rank puts key-overview first by raw count and rotate-key first by BM25",
+      "python solution.py prints the three weights, a row per chunk (words, raw count, bm25), ranked by raw count: key-overview, rotate-key, webhooks, ranked by bm25: rotate-key, key-overview, webhooks, the rejected call, the zero score of a chunk with none of the words, and OK; python/fixtures/expected-output.txt holds that output byte for byte",
+      "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints each query word's part for three chunks (rotate-key 0.973, 0.599, 0.973, total 2.545; key-overview 0.000, 0.759, 1.232, total 1.991; webhooks 1.064, 0.000, 0.000), two lines comparing the top two, the rejected call, and OK, as python/fixtures/expected-practice-output.txt records for practice_answer.py"
+    ],
+    "constraints": [
+      "Standard library only (math and collections); each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+      "The score of a chunk is the sum over the query's words of the word's weight times frequency * (k1 + 1) / (frequency + k1 * (1 - b + b * length / average_length)), with the weight log((N - n + 0.5) / (n + 0.5) + 1); a word the chunk never says adds exactly zero, and the functions never modify their inputs",
+      "An average length that is not above zero raises ValueError and the demonstration prints the rejected call; a query word with no entry in the weights raises KeyError instead of being scored as zero",
+      "Ordinary Python only: a dictionary of strings, lists, for loops, in on a list, str.lower and str.split, math.log, collections.Counter, default arguments, raise, sorted with key and reverse, one lambda, f-strings with format specs, a slice, str.join, try and except, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+    ],
+    "successCriteria": [
+      "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the weights 0.875, 0.539, 0.875, the five rows, the two rankings, the rejected line, and OK",
+      "Every weight and score equals an independent implementation written from the formula, with document frequencies from sets and counts from list.count, to twelve decimal places, on the lesson chunks and on two hundred seeded random corpora with one to eight chunks, queries that include absent and repeated words, and several values of k1 and b",
+      "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for a dictionary with the wrong parts; the plainest edit the hint describes prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, returns the unchanged total with one part per query word, and its parts sum to the total on two hundred seeded random corpora including queries that repeat a word",
+      "What shipped is measured on the same chunks: the raw count ranks key-overview first, 8 against 3, although it never says rotate; BM25 ranks rotate-key first, 2.545 against 1.991; switching off the length discount (b = 0) or the saturation (k1 = 1000) puts key-overview back on top, and flat word weights leave first place unchanged while making webhooks and api-reference tie"
+    ]
+  },
+  "python": {
+    "package": "bm25_scoring",
+    "dependencies": "stdlib",
+    "starterExitCode": 1
+  },
+  "fixtures": [
+    {
+      "path": "python/fixtures/expected-output.txt",
+      "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+      "sha256": "fe1eb46111ba4e694e1365daed2d74b1b34b2fb5d22e542af85538578e85e1bf"
+    },
+    {
+      "path": "python/fixtures/expected-practice-output.txt",
+      "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+      "sha256": "53acddd5845125c720bda5b5c48b78040d6b43aac1743f6f9889570bfaa3012d"
+    },
+    {
+      "path": "python/fixtures/chunks.json",
+      "description": "The query, the two constants, and the five chunks exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.",
+      "sha256": "31827eb40efcd5d8f16a34e8c8354cde13a20d9c1ebd0caf40e2c62d7d5a64fd"
+    },
+    {
+      "path": "python/fixtures/expected-trace.json",
+      "description": "The query words with how many chunks hold each and its weight, and for every chunk its length, its count of each query word, its raw count, its length factor, each word's part of its BM25 score, and the total (six decimals), then the two rankings, all derived from the Python files; the animation must replay it exactly.",
+      "sha256": "836676a5a79548af6e8f2914c1839826252cd061b1aa157bd165479b47ff58b2"
+    }
+  ],
+  "checks": [
+    {
+      "id": "solution-exact-output",
+      "kind": "correctness",
+      "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+    },
+    {
+      "id": "lesson-input",
+      "kind": "correctness",
+      "description": "The query tokenizes to rotate, api, key; the chunks have 8, 23, 6, 6, and 10 words, 53 in all and 10.6 on average; the raw counts are 3, 8, 1, 1, 0.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_words_lengths_and_raw_counts_of_the_lesson_input"
+    },
+    {
+      "id": "word-weights",
+      "kind": "correctness",
+      "description": "The weights are log(3.5 / 2.5 + 1) for rotate and key (in 2 of 5 chunks) and log(2.5 / 3.5 + 1) for api (in 3 of 5); a rarer word weighs more, the weight stays positive for a word in every chunk, and a chunk counts once however often it repeats the word.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_word_weights_follow_how_many_chunks_hold_the_word"
+    },
+    {
+      "id": "five-scores",
+      "kind": "correctness",
+      "description": "The five BM25 scores round to 2.545, 1.991, 1.064, 0.655, and 0.0, equal the formula's parts summed to twelve decimal places, and the chunk with none of the words scores exactly zero.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_scores_of_the_five_chunks"
+    },
+    {
+      "id": "page-trace",
+      "kind": "correctness",
+      "description": "The trace table's numbers: length factors 0.816 and 1.877, saturated values 1.112 and 1.407, parts 0.973, 0.599, 1.232, and 0.759; one mention in a chunk of average length earns exactly the weight.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_the_trace_the_page_shows_for_the_two_top_chunks"
+    },
+    {
+      "id": "rank-order",
+      "kind": "correctness",
+      "description": "rank returns key-overview first by raw count and rotate-key first by BM25, leaves equal scores in the order they were given, returns a new list, and leaves the dictionary alone.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_rank_orders_names_by_score_and_ties_keep_their_order"
+    },
+    {
+      "id": "matches-formula",
+      "kind": "correctness",
+      "description": "On two hundred seeded random corpora, with k1 from 0.5, 1.2, 2.0 and b from 0, 0.5, 0.75, 1, every score equals the independent implementation to twelve decimal places, every raw count equals list.count, and rank returns every name in descending order of score.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_scores_match_the_formula_on_seeded_random_corpora"
+    },
+    {
+      "id": "saturation",
+      "kind": "correctness",
+      "description": "At a fixed length, each extra mention raises the score by less than the one before and the score never reaches k1 + 1 times the weight; at average length 1, 2, 4, and 8 mentions give 1.0, 1.375, 1.6923, and 1.913.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_repeating_a_word_helps_less_and_less_and_never_past_a_ceiling"
+    },
+    {
+      "id": "length-discount",
+      "kind": "correctness",
+      "description": "The same single mention scores lower in a longer chunk, and identically when b = 0.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_a_longer_chunk_scores_lower_for_the_same_matches"
+    },
+    {
+      "id": "default-arguments",
+      "kind": "correctness",
+      "description": "Leaving out k1 and b equals passing 1.2 and 0.75 by name in either order or by position, and b = 0 changes the score.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_default_arguments_and_keywords"
+    },
+    {
+      "id": "invalid-inputs-rejected",
+      "kind": "failure",
+      "description": "An average length of 0 or below raises ValueError with the message average_length must be above 0, and a query word missing from the weights raises KeyError.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_invalid_inputs_are_rejected"
+    },
+    {
+      "id": "inputs-not-modified",
+      "kind": "correctness",
+      "description": "The chunks, the query words, and the weights are unchanged after scoring.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_inputs_are_not_modified"
+    },
+    {
+      "id": "starter-not-ok",
+      "kind": "failure",
+      "description": "starter.py run alone exits 1, starts with the NOT OK line saying bm25 should return (score, parts), and writes no traceback.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_starter_reports_not_ok_as_shipped"
+    },
+    {
+      "id": "starter-catches-wrong-parts",
+      "kind": "failure",
+      "description": "A starter edited to return an empty dictionary, or a dictionary with the wrong values, still exits 1 with a NOT OK line naming the expected part of rotate, 0.973.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_starter_check_catches_a_dictionary_with_the_wrong_parts"
+    },
+    {
+      "id": "hint-reaches-output",
+      "kind": "correctness",
+      "description": "The plainest edit the hint describes, applied to starter.py, exits 0 and prints expected-practice-output.txt byte for byte.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_following_the_hint_in_the_starter_prints_the_expected_output"
+    },
+    {
+      "id": "answer-exact-output",
+      "kind": "correctness",
+      "description": "practice_answer.py run alone exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+    },
+    {
+      "id": "answer-parts",
+      "kind": "correctness",
+      "description": "The practice answer returns the unchanged total and one part per query word in query order; the parts sum to the total and equal the formula's, 0.973, 0.599, 0.973 for rotate-key and 0.0, 0.759, 1.232 for key-overview.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_returns_the_same_score_and_parts_that_add_up_to_it"
+    },
+    {
+      "id": "answer-repeated-query-word",
+      "kind": "correctness",
+      "description": "On two hundred seeded random corpora, more than twenty of them with a query that repeats a word, the practice answer's parts sum to the total and equal the formula's.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_parts_add_up_even_when_the_query_repeats_a_word"
+    },
+    {
+      "id": "answer-keeps-guard",
+      "kind": "failure",
+      "description": "The practice answer still raises ValueError for an average length of zero.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_keeps_the_guard"
+    },
+    {
+      "id": "answer-region",
+      "kind": "correctness",
+      "description": "The practice answer differs from the starter only inside its marked answer region, and the starter carries the same chunks, tokenizer, word weights, raw count, rank, and bm25 body as the solution.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+    },
+    {
+      "id": "chunks-fixture",
+      "kind": "correctness",
+      "description": "chunks.json equals the query, the two constants, and the five chunks the lesson files define, in the same order.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_chunks_fixture_is_the_lesson_input"
+    },
+    {
+      "id": "trace-fixture",
+      "kind": "correctness",
+      "description": "expected-trace.json equals the trace derived from the real functions: rotate and key in 2 chunks with weight 0.875469, api in 3 with 0.538997; key-overview with 23 words, counts 0, 4, 4, raw count 8, parts 0.0, 0.758564, 1.232102, total 1.990666; rotate-key with parts 0.973114, 0.599113, 0.973114; key-overview first by raw count and rotate-key first by BM25.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_expected_trace_is_what_the_solution_does"
+    },
+    {
+      "id": "counts-versus-bm25",
+      "kind": "evaluation",
+      "description": "On the same chunks the raw count ranks key-overview first, 8 against 3, although it never says rotate; BM25 ranks rotate-key first by a margin of 0.554676.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_counting_ranks_the_long_overview_first_and_bm25_the_answer"
+    },
+    {
+      "id": "four-mentions-versus-one",
+      "kind": "evaluation",
+      "description": "Four mentions of key in the long chunk earn 1.266144 times what one mention earns in the short chunk; api and key together earn 1.990666 in key-overview and 1.572227 in rotate-key.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_four_mentions_in_a_long_chunk_earn_about_a_quarter_more_than_one_in_a_short_chunk"
+    },
+    {
+      "id": "which-corrections-decide",
+      "kind": "evaluation",
+      "description": "With b = 0 key-overview is back on top, 2.394 against 2.29; with k1 = 1000 it is on top again, 3.01 against 2.806; with flat weights rotate-key still wins and webhooks ties api-reference, which the real weights separate as 1.064 against 0.655.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_which_corrections_decide_this_example"
+    }
+  ],
+  "visuals": [
+    {
+      "kind": "canvas",
+      "path": "visuals/Bm25Viz.jsx",
+      "description": "A short animation of the worked example, a little over half a minute in all: the query's three words as colored chips, and five rows, one per chunk, each a strip of cells with one cell per word and the query's words in their colors. The raw counts that shipped are read off one row at a time (3, 8, 1, 1, 0) and the long overview is boxed in red as their winner. Three beats then give each query word its weight: the rows that hold the word are marked and the weight is written beside its chip (in 2 of 5 chunks: 0.875; in 3 of 5: 0.539). The two chunks that compete are scored one word at a time, each word's part growing as a segment of a bar with its value inside, and the total written at the end (2.545 and 1.991); one beat outlines the key segment in both bars to show four mentions earning 1.27 times one. The other three chunks follow, the BM25 winner is boxed in green, the two rankings are written out, and the practice variation's two return values are shown. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+      "correctness": "The animation is driven by visuals/bm25Model.js, a JavaScript port of tokenize, word_weights, bm25 with the practice answer's parts, raw_count, and rank that runs on python/fixtures/chunks.json; tests/bm25-score-by-hand-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the raw counts appear one row at a time from the top and the winner is boxed only after all five, that each weight beat marks exactly the chunks that hold the word before writing the recorded weight, that a chunk's segments grow in query order with each bar as long as its score and its total shown only after the last segment, that the remaining chunks are scored in row order, that the BM25 winner is boxed only after every chunk is scored, that the captions carry the measured counts, weights, parts, and rankings, and that the final scene holds both rankings, every score, and the practice line. drawScene is exercised against a bare context at sampled moments.",
+      "check": "trace-fixture"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+query: rotate api key; 5 chunks, 10.6 words on average
+  weight of rotate: 0.875
+  weight of api: 0.539
+  weight of key: 0.875
+
+chunk          words  raw count    bm25
+rotate-key         8          3   2.545
+key-overview      23          8   1.991
+webhooks           6          1   1.064
+api-reference      6          1   0.655
+invoices          10          0   0.000
+
+ranked by raw count: key-overview, rotate-key, webhooks
+ranked by bm25:      rotate-key, key-overview, webhooks
+
+rejected: average_length must be above 0, got 0
+a chunk with none of the words scores 0.0
+
+OK

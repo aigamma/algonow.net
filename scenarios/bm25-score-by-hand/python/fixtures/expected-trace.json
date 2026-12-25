@@ -1,0 +1,129 @@
+{
+ "query": "rotate api key",
+ "queryWords": [
+  "rotate",
+  "api",
+  "key"
+ ],
+ "n": 5,
+ "averageLength": 10.6,
+ "k1": 1.2,
+ "b": 0.75,
+ "weights": {
+  "rotate": {
+   "containing": 2,
+   "weight": 0.875469
+  },
+  "api": {
+   "containing": 3,
+   "weight": 0.538997
+  },
+  "key": {
+   "containing": 2,
+   "weight": 0.875469
+  }
+ },
+ "chunks": [
+  {
+   "name": "rotate-key",
+   "length": 8,
+   "counts": {
+    "rotate": 1,
+    "api": 1,
+    "key": 1
+   },
+   "rawCount": 3,
+   "lengthFactor": 0.816038,
+   "parts": {
+    "rotate": 0.973114,
+    "api": 0.599113,
+    "key": 0.973114
+   },
+   "bm25": 2.545341
+  },
+  {
+   "name": "key-overview",
+   "length": 23,
+   "counts": {
+    "rotate": 0,
+    "api": 4,
+    "key": 4
+   },
+   "rawCount": 8,
+   "lengthFactor": 1.877358,
+   "parts": {
+    "rotate": 0.0,
+    "api": 0.758564,
+    "key": 1.232102
+   },
+   "bm25": 1.990666
+  },
+  {
+   "name": "webhooks",
+   "length": 6,
+   "counts": {
+    "rotate": 1,
+    "api": 0,
+    "key": 0
+   },
+   "rawCount": 1,
+   "lengthFactor": 0.674528,
+   "parts": {
+    "rotate": 1.064439,
+    "api": 0.0,
+    "key": 0.0
+   },
+   "bm25": 1.064439
+  },
+  {
+   "name": "api-reference",
+   "length": 6,
+   "counts": {
+    "rotate": 0,
+    "api": 1,
+    "key": 0
+   },
+   "rawCount": 1,
+   "lengthFactor": 0.674528,
+   "parts": {
+    "rotate": 0.0,
+    "api": 0.655339,
+    "key": 0.0
+   },
+   "bm25": 0.655339
+  },
+  {
+   "name": "invoices",
+   "length": 10,
+   "counts": {
+    "rotate": 0,
+    "api": 0,
+    "key": 0
+   },
+   "rawCount": 0,
+   "lengthFactor": 0.957547,
+   "parts": {
+    "rotate": 0.0,
+    "api": 0.0,
+    "key": 0.0
+   },
+   "bm25": 0.0
+  }
+ ],
+ "rankings": {
+  "rawCount": [
+   "key-overview",
+   "rotate-key",
+   "webhooks",
+   "api-reference",
+   "invoices"
+  ],
+  "bm25": [
+   "rotate-key",
+   "key-overview",
+   "webhooks",
+   "api-reference",
+   "invoices"
+  ]
+ }
+}

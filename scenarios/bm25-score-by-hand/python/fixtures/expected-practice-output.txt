@@ -1,0 +1,12 @@
+query: rotate api key; each word's part of the score
+chunk           rotate     api     key   total
+rotate-key       0.973   0.599   0.973   2.545
+key-overview     0.000   0.759   1.232   1.991
+webhooks         1.064   0.000   0.000   1.064
+
+key-overview says api and key four times each and earns 1.991 for them;
+rotate-key says each once and earns 1.572, then 0.973 more for rotate
+
+rejected: average_length must be above 0, got 0
+
+OK

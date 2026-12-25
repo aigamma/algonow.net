@@ -1,0 +1,18 @@
+20 tickets, a sample of 6
+
+class      size  share  whole  left over  drawn
+account       5   1.50      1      10/20      2
+billing      11   3.30      3       6/20      3
+outage        3   0.90      0      18/20      1
+security      1   0.30      0       6/20      0
+
+stratified, seed 5: t01 t09 t12 t13 t16 t19
+  account 2, billing 3, outage 1, security 0
+plain draw, seed 5: t01 t09 t12 t14 t17 t20
+  account 1, billing 5, outage 0, security 0
+
+a plain draw of 6 holds no outage ticket in 31.9% of all possible draws
+
+rejected: cannot draw 21 from 20
+
+OK

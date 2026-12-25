@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 1,
+  "slug": "stratified-sample-with-exact-allocation",
+  "track": "data-pipelines",
+  "language": "python",
+  "system": {
+    "context": "Orbit drew six of twenty support tickets at random for a regression set. The draw held five billing tickets, one account ticket, and no outage ticket, so the evaluation could say nothing about the class that pages people. The random number generator was not at fault: with three outage tickets in twenty, 31.9 percent of all possible draws of six contain none.",
+    "request": "A worked Python example of one action: stratified_sample(tickets, total, seed), which returns the ids drawn and the number drawn from each class, with the classes sharing the sample in proportion to their sizes. Around it: group_by_label(tickets), the ids of each label; allocate(sizes, total), each class's share in whole numbers with the left-over units going to the largest remainders and ties to the earlier name; plain_sample, the draw that shipped; and mix, which counts the labels in a sample. An empty population, a negative sample size, and a sample larger than the population raise ValueError. The lesson leads with the complete solution and its exact output over twenty inline tickets (each class's size, share, whole part, remainder, and count, the stratified sample and the plain draw with their mixes, how often a plain draw misses the outage class, and the rejected call), explains the Python construct by construct (a list of pairs with unpacking, grouping with setdefault, divmod, assigning a pair to two dictionary entries, a tuple sort key with a minus sign, a slice of the sorted order, a seeded generator of its own with sample, extending a list, dict from pairs, math.comb, and a percent format), traces the allocation class by class, and offers one practice variation: at least one from every class.",
+    "inputs": [
+      "TICKETS, written inline in solution.py: twenty pairs of an id and a label; billing 11, account 5, outage 3, security 1",
+      "SAMPLE_SIZE 6 and SEED 5",
+      "The practice variation runs on the same tickets, sample size, and seed"
+    ],
+    "outputs": [
+      "allocate returns account 2, billing 3, outage 1, security 0 from the whole parts 1, 3, 0, 0 and the remainders 10, 6, 18, 6 of 20; stratified_sample with seed 5 returns t01 t09 t12 t13 t16 t19; plain_sample with seed 5 returns t01 t09 t12 t14 t17 t20, which is account 1, billing 5, outage 0, security 0",
+      "python solution.py prints the four table rows, the two samples with their mixes, a plain draw of 6 holds no outage ticket in 31.9% of all possible draws, the rejected call, and OK; python/fixtures/expected-output.txt holds that output byte for byte",
+      "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints each class's count before and now (account 2 and 2, billing 3 and 2, outage 1 and 1, security 0 and 1), the sample t05 t09 t10 t12 t16 t19 with its mix, and OK, as python/fixtures/expected-practice-output.txt records for practice_answer.py"
+    ],
+    "constraints": [
+      "Standard library only (math and random); each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+      "The counts always add up to the sample size, each is the floor or the ceiling of the class's exact share, and none exceeds the size of its class; equal remainders go to the earlier name; the same seed always draws the same sample, the sample is returned sorted, and the functions never modify their inputs",
+      "An empty population, a negative sample size, and a sample larger than the population raise ValueError naming both numbers, and the demonstration prints the rejected call instead of crashing",
+      "Ordinary Python only: lists of tuples, dictionaries, for loops with unpacking, setdefault, divmod, sorted with a key, one lambda, a slice, random.Random with sample, math.comb, raise, try and except, f-strings with format specs, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+    ],
+    "successCriteria": [
+      "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the table, the two samples with their mixes, the 31.9% line, the rejected line, and OK",
+      "The allocation equals the largest-remainder rule written over exact fractions for every sample size from 0 to 20 on the lesson's classes and for more than three thousand cases covering every combination of one to three classes of zero to six tickets and every possible sample size; on three hundred seeded random sets of tickets the sample has exactly the allocated mix, holds no ticket twice, and is the same for the same seed",
+      "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for the shortcut that asks a class of one ticket for two; the function the hint describes prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, and for more than fifteen hundred cases of one to three classes gives every class at least one and at most what it holds, adding up to the sample size",
+      "What shipped is measured on the same tickets: the plain draw with seed 5 holds five billing tickets and no outage ticket; exactly 12,376 of the 38,760 possible draws hold no outage ticket, and the share among the seeds 0 to 999 is within five points of that; the stratified sample holds exactly one outage ticket for every one of those seeds"
+    ]
+  },
+  "python": {
+    "package": "stratified_sample",
+    "dependencies": "stdlib",
+    "starterExitCode": 1
+  },
+  "fixtures": [
+    {
+      "path": "python/fixtures/expected-output.txt",
+      "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+      "sha256": "55b326c3c954d5961e6848fa3bc9741c134443ba0d0ddac7c94fb6e510926318"
+    },
+    {
+      "path": "python/fixtures/expected-practice-output.txt",
+      "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+      "sha256": "3f6c998d6e2e919620fe49d2d00b46f7bdaf40a3c2f8b371e31df0236b91939a"
+    },
+    {
+      "path": "python/fixtures/tickets.json",
+      "description": "The twenty tickets, the sample size, the seed, and the three draws recorded from the Python run (stratified, plain, and the practice answer's); the animation runs on this copy and a test pins it to the files.",
+      "sha256": "d17224501fb131e94dd61f89272c48964a1a7415d4325bc328f60a82356d7c49"
+    },
+    {
+      "path": "python/fixtures/expected-trace.json",
+      "description": "The classes in name order with their size, whole share, remainder, and count, the number of left-over units and the order they are handed out in, the stratified sample and the plain draw with their mixes, the chance that a plain draw holds no outage ticket, and the practice answer's counts, sample, and mix, all derived from the Python files; the animation must replay it exactly.",
+      "sha256": "b2f32cc24929d00c6a890dd4eaeb03e7ed89ea1ad6d626d17f93f3a45103d3d9"
+    }
+  ],
+  "checks": [
+    {
+      "id": "solution-exact-output",
+      "kind": "correctness",
+      "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+    },
+    {
+      "id": "lesson-input",
+      "kind": "correctness",
+      "description": "The input is twenty tickets with different ids in four classes of 11, 5, 3, and 1, grouped in the order the labels first appear, with a sample size of 6 and a seed of 5.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_the_lesson_input_is_twenty_tickets_in_four_classes"
+    },
+    {
+      "id": "lesson-allocation",
+      "kind": "correctness",
+      "description": "allocate gives account 2, billing 3, outage 1, security 0 from the divmod pairs (1, 10), (3, 6), (0, 18), (0, 6), and for every sample size from 0 to 20 equals the rule over fractions, adds up, and never exceeds a class.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_the_allocation_of_the_lesson"
+    },
+    {
+      "id": "tie-rule",
+      "kind": "correctness",
+      "description": "Equal remainders go to the earlier name, whatever the order of the dictionary and whatever the class sizes.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_equal_remainders_go_to_the_earlier_name"
+    },
+    {
+      "id": "stratified-sample",
+      "kind": "correctness",
+      "description": "With seed 5 the sample is t01 t09 t12 t13 t16 t19, account 2, billing 3, outage 1, security 0; the same seed gives it again, another seed gives other tickets with the same counts, and a sample of 20 is every ticket.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_the_stratified_sample_of_the_lesson"
+    },
+    {
+      "id": "plain-draw",
+      "kind": "correctness",
+      "description": "The plain draw with seed 5 is t01 t09 t12 t14 t17 t20, account 1, billing 5, outage 0, security 0, and the chance of no outage ticket is 12376 over 38760, printed as 31.9%.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_the_plain_draw_that_shipped"
+    },
+    {
+      "id": "mix-helper",
+      "kind": "correctness",
+      "description": "mix counts the labels of the given ids in name order, with zeros for the classes that are absent.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_mix_counts_the_labels_of_the_given_ids"
+    },
+    {
+      "id": "invalid-inputs-rejected",
+      "kind": "failure",
+      "description": "A sample of 21 from 20 and a sample of -1 raise ValueError naming both numbers; an empty population raises ValueError; stratified_sample passes the error on.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_invalid_inputs_are_rejected"
+    },
+    {
+      "id": "inputs-not-modified",
+      "kind": "correctness",
+      "description": "The tickets and the sizes are unchanged after sampling and allocating.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_inputs_are_not_modified"
+    },
+    {
+      "id": "starter-not-ok",
+      "kind": "failure",
+      "description": "starter.py run alone exits 1, starts with the NOT OK line showing security 0 where security 1 is expected, and writes no traceback.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_starter_reports_not_ok_as_shipped"
+    },
+    {
+      "id": "starter-catches-over-capacity",
+      "kind": "failure",
+      "description": "A starter that gives one each plus a proportional share of the full sizes reports NOT OK: for sizes 1 and 3 and a sample of 4 it asks the class of one ticket for two.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_starter_check_catches_a_share_that_asks_a_class_for_more_than_it_has"
+    },
+    {
+      "id": "hint-reaches-output",
+      "kind": "correctness",
+      "description": "The function the hint describes, placed in starter.py, exits 0 and prints expected-practice-output.txt byte for byte.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_following_the_hint_in_the_starter_prints_the_expected_output"
+    },
+    {
+      "id": "answer-exact-output",
+      "kind": "correctness",
+      "description": "practice_answer.py run alone exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+    },
+    {
+      "id": "answer-at-least-one",
+      "kind": "correctness",
+      "description": "The practice answer gives account 2, billing 2, outage 1, security 1 for a sample of 6, one each for a sample of 4, everything for 20, and for every size from 4 to 20 at least one and at most the class size; a sample of 3 for 4 classes raises ValueError.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_gives_every_class_one_and_shares_the_rest"
+    },
+    {
+      "id": "answer-region",
+      "kind": "correctness",
+      "description": "The practice answer differs from the starter only inside its marked answer region, and the starter carries the same tickets, group_by_label, allocate, and mix as the solution.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+    },
+    {
+      "id": "tickets-fixture",
+      "kind": "correctness",
+      "description": "tickets.json equals the twenty tickets, the sample size, the seed, and the three draws that the real functions produce.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_tickets_fixture_is_the_lesson_input_with_the_three_recorded_draws"
+    },
+    {
+      "id": "trace-fixture",
+      "kind": "correctness",
+      "description": "expected-trace.json equals the trace derived from the real functions: the four classes with their whole parts, remainders, and counts; 2 left-over units handed out in the order outage, account, billing, security; the two mixes; the chance 0.319298; and the practice counts and sample.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_expected_trace_is_what_the_solution_does"
+    },
+    {
+      "id": "allocation-exhaustive",
+      "kind": "correctness",
+      "description": "For every combination of one to three classes of zero to six tickets and every possible sample size, more than three thousand cases, the allocation equals the rule over fractions, adds up, stays within one of each exact share, and never exceeds a class.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_every_small_allocation_matches_the_rule_over_fractions"
+    },
+    {
+      "id": "sample-properties",
+      "kind": "correctness",
+      "description": "On three hundred seeded random sets of tickets the sample has exactly the allocated number from each class, no ticket twice, sorted ids, and the same result for the same seed; the plain draw has the right size.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_the_sample_has_the_allocated_mix_and_is_reproducible_on_seeded_random_tickets"
+    },
+    {
+      "id": "practice-exhaustive",
+      "kind": "correctness",
+      "description": "For every combination of one to three classes of one to six tickets and every sample size that can hold one of each, more than fifteen hundred cases, the practice answer gives every class at least one and at most what it holds, adding up to the sample size.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_the_practice_answer_never_asks_a_class_for_more_than_it_has"
+    },
+    {
+      "id": "shipped-draw-mix",
+      "kind": "evaluation",
+      "description": "With seed 5 the plain draw holds account 1, billing 5, outage 0, security 0 and the stratified sample holds account 2, billing 3, outage 1, security 0.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_the_draw_that_shipped_holds_five_billing_tickets_and_no_outage_ticket"
+    },
+    {
+      "id": "plain-misses-a-third",
+      "kind": "evaluation",
+      "description": "The exact chance that a plain draw of six holds no outage ticket is 0.319298, and among the seeds 0 to 999 the share of such draws is within 0.05 of it.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_a_plain_draw_misses_the_outage_class_in_about_a_third_of_draws"
+    },
+    {
+      "id": "stratified-every-seed",
+      "kind": "evaluation",
+      "description": "For every seed from 0 to 999 the stratified sample holds account 2, billing 3, outage 1, security 0.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_the_stratified_sample_holds_exactly_one_outage_ticket_for_every_seed"
+    },
+    {
+      "id": "within-one-of-share",
+      "kind": "evaluation",
+      "description": "The exact shares are 1.5, 3.3, 0.9, and 0.3, and each class's count is less than one away from its share.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_each_class_count_is_within_one_of_its_exact_share"
+    },
+    {
+      "id": "smallest-class",
+      "kind": "evaluation",
+      "description": "The security class gets nothing from the proportional rule and one from the practice rule, and a plain draw of six misses its single ticket in exactly 70 percent of draws.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_the_smallest_class_gets_nothing_until_the_practice_rule"
+    }
+  ],
+  "visuals": [
+    {
+      "kind": "canvas",
+      "path": "visuals/SampleViz.jsx",
+      "description": "A short animation of the worked example, a little under half a minute in all. On the left the twenty tickets sit in four rows, one per class, each a small box with its number. The plain draw that shipped is outlined in amber: five boxes in the billing row, one in the account row, none in the outage or security rows, with a line stating its mix and that 31.9 percent of all possible draws hold no outage ticket. A table on the right then fills in one class at a time: size, share, whole part, and what is left over. The two left-over units are handed to outage and then to account, marked in amber with a plus one, and the counts appear, with security's zero in red. The stratified sample is then drawn one class at a time and the tickets it takes turn green. Lines underneath state the stratified mix, that another seed gives other tickets with the same mix, and the practice variation's mix. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+      "correctness": "The animation is driven by visuals/sampleModel.js, a JavaScript port of group_by_label, allocate, mix, and the practice answer's allocate_at_least_one that runs on python/fixtures/tickets.json; the three random draws come from Python's generator, so the fixture carries them, a Python test pins them to the real functions, and the model refuses a draw whose mix differs from its own allocation. tests/stratified-sample-with-exact-allocation-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the table rows appear one class at a time, that the left-over units are handed out in the recorded order and the counts shown only after the last one, that the classes are drawn in name order with exactly the allocated number of green tickets each, that the plain draw is outlined only in its own beat, that the captions carry the measured numbers, and that the final scene holds the table, the sample, and the practice line. drawScene is exercised against a bare context at sampled moments.",
+      "check": "trace-fixture"
+    }
+  ]
+}

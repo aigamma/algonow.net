@@ -1,0 +1,10 @@
+[project]
+name = "stratified-sample-with-exact-allocation"
+version = "0.1.0"
+description = "Share a sample across classes in whole numbers that add up exactly, largest remainders first, and draw each class with a seeded generator: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

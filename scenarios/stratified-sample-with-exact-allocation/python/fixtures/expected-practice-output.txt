@@ -1,0 +1,11 @@
+one from every class first, then the rest by size
+class      size  before  now
+account       5       2    2
+billing      11       3    2
+outage        3       1    1
+security      1       0    1
+
+stratified, seed 5: t05 t09 t10 t12 t16 t19
+  account 2, billing 2, outage 1, security 1
+
+OK

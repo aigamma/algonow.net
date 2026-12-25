@@ -1,0 +1,78 @@
+{
+ "population": 20,
+ "sampleSize": 6,
+ "seed": 5,
+ "classes": [
+  {
+   "label": "account",
+   "size": 5,
+   "whole": 1,
+   "remainder": 10,
+   "drawn": 2
+  },
+  {
+   "label": "billing",
+   "size": 11,
+   "whole": 3,
+   "remainder": 6,
+   "drawn": 3
+  },
+  {
+   "label": "outage",
+   "size": 3,
+   "whole": 0,
+   "remainder": 18,
+   "drawn": 1
+  },
+  {
+   "label": "security",
+   "size": 1,
+   "whole": 0,
+   "remainder": 6,
+   "drawn": 0
+  }
+ ],
+ "left": 2,
+ "order": [
+  "outage",
+  "account",
+  "billing",
+  "security"
+ ],
+ "sample": [
+  "t01",
+  "t09",
+  "t12",
+  "t13",
+  "t16",
+  "t19"
+ ],
+ "sampleMix": "account 2, billing 3, outage 1, security 0",
+ "plain": [
+  "t01",
+  "t09",
+  "t12",
+  "t14",
+  "t17",
+  "t20"
+ ],
+ "plainMix": "account 1, billing 5, outage 0, security 0",
+ "chance": 0.319298,
+ "practice": {
+  "counts": {
+   "account": 2,
+   "billing": 2,
+   "outage": 1,
+   "security": 1
+  },
+  "sample": [
+   "t05",
+   "t09",
+   "t10",
+   "t12",
+   "t16",
+   "t19"
+  ],
+  "mix": "account 2, billing 2, outage 1, security 1"
+ }
+}

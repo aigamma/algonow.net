@@ -1,0 +1,6 @@
+validation: 3 of 16 tickets, from dune, fig
+after 3 tickets from 2 new customers, validation is dune, fig, harbor
+customers that changed sides: none
+the seeded shuffle of the worked example moved 2: cedar, dune
+
+OK

@@ -1,0 +1,10 @@
+[project]
+name = "split-by-group-to-prevent-leakage"
+version = "0.1.0"
+description = "Split labeled tickets into train and validation by customer, so that no customer is on both sides, and check it with a set: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

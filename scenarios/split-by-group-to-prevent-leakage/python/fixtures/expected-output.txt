@@ -1,0 +1,13 @@
+16 tickets from 6 customers, 25% for validation: 4 tickets
+
+what shipped, a shuffle of the tickets (seed 9):
+  validation: t04 cedar, t02 birch, t07 acme, t09 cedar
+  customers on both sides: acme, birch, cedar
+  4 of 4 validation tickets are from a customer that is also in train
+
+split by customer (seed 9):
+  validation: t12 fig, t04 cedar, t09 cedar, t14 cedar
+  customers on both sides: none
+  0 of 4 validation tickets are from a customer that is also in train
+
+OK

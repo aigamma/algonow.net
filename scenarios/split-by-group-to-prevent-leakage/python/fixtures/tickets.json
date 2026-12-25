@@ -1,0 +1,151 @@
+{
+ "tickets": [
+  {
+   "id": "t01",
+   "customer": "acme",
+   "label": "billing"
+  },
+  {
+   "id": "t02",
+   "customer": "birch",
+   "label": "bug"
+  },
+  {
+   "id": "t03",
+   "customer": "acme",
+   "label": "billing"
+  },
+  {
+   "id": "t04",
+   "customer": "cedar",
+   "label": "access"
+  },
+  {
+   "id": "t05",
+   "customer": "dune",
+   "label": "billing"
+  },
+  {
+   "id": "t06",
+   "customer": "birch",
+   "label": "bug"
+  },
+  {
+   "id": "t07",
+   "customer": "acme",
+   "label": "billing"
+  },
+  {
+   "id": "t08",
+   "customer": "elm",
+   "label": "bug"
+  },
+  {
+   "id": "t09",
+   "customer": "cedar",
+   "label": "access"
+  },
+  {
+   "id": "t10",
+   "customer": "birch",
+   "label": "bug"
+  },
+  {
+   "id": "t11",
+   "customer": "acme",
+   "label": "bug"
+  },
+  {
+   "id": "t12",
+   "customer": "fig",
+   "label": "access"
+  },
+  {
+   "id": "t13",
+   "customer": "dune",
+   "label": "billing"
+  },
+  {
+   "id": "t14",
+   "customer": "cedar",
+   "label": "access"
+  },
+  {
+   "id": "t15",
+   "customer": "birch",
+   "label": "bug"
+  },
+  {
+   "id": "t16",
+   "customer": "acme",
+   "label": "billing"
+  }
+ ],
+ "share": 0.25,
+ "seed": 9,
+ "shuffledTickets": [
+  "t04",
+  "t02",
+  "t07",
+  "t09",
+  "t11",
+  "t16",
+  "t13",
+  "t08",
+  "t14",
+  "t01",
+  "t12",
+  "t03",
+  "t05",
+  "t06",
+  "t10",
+  "t15"
+ ],
+ "shuffledCustomers": [
+  "fig",
+  "acme",
+  "birch",
+  "cedar",
+  "elm",
+  "dune"
+ ],
+ "practice": {
+  "arrived": [
+   {
+    "id": "t17",
+    "customer": "glade",
+    "label": "bug"
+   },
+   {
+    "id": "t18",
+    "customer": "harbor",
+    "label": "billing"
+   },
+   {
+    "id": "t19",
+    "customer": "glade",
+    "label": "bug"
+   }
+  ],
+  "shuffledCustomers": [
+   "dune",
+   "glade",
+   "acme",
+   "birch",
+   "fig",
+   "cedar",
+   "elm",
+   "harbor"
+  ],
+  "numbers": {
+   "acme": 99,
+   "birch": 83,
+   "cedar": 77,
+   "dune": 22,
+   "elm": 47,
+   "fig": 7,
+   "glade": 49,
+   "harbor": 21
+  }
+ }
+}

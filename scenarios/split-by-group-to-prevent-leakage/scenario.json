@@ -1,0 +1,308 @@
+{
+ "schemaVersion": 1,
+ "slug": "split-by-group-to-prevent-leakage",
+ "track": "data-pipelines",
+ "language": "python",
+ "system": {
+  "context": "Orbit holds out a quarter of its labeled support tickets to validate each fine-tune. The split shuffled the tickets, so a customer who writes often had tickets on both sides, and validation rewarded remembering customers: on sixteen tickets all four held-out tickets came from customers that were also in train, and a lookup table that reads no ticket got every one of them right.",
+  "request": "A worked Python example of one action: split_by_customer(tickets, share, seed), which shuffles the customers and holds each one out whole while it fits within the target, with leaked, which finds the validation tickets whose customer is also in train, beside split_by_row, what shipped, with their exact output on sixteen inline tickets and one practice variation, split_by_hash.",
+  "inputs": [
+   "TICKETS, written inline in solution.py: sixteen dictionaries of id, customer, and label, in the order they arrived, from six customers with 5, 4, 3, 2, 1, and 1 tickets",
+   "SHARE, 0.25 of the tickets to hold out, and SEED, 9",
+   "The practice variation adds three tickets that arrive later from two new customers"
+  ],
+  "outputs": [
+   "split_by_row holds out t04, t02, t07, and t09, and all four are from customers that are also in train; split_by_customer holds out the four tickets of fig and cedar, and no customer is on both sides",
+   "python solution.py prints both splits with their validation tickets, the customers on both sides (acme, birch, cedar, and then none), the number of leaked validation tickets (4 of 4, and then 0 of 4), and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints that validation is dune and fig, 3 of 16 tickets, that harbor joins it when new customers arrive and nobody changes sides, that the seeded shuffle moved cedar and dune, and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "Every ticket is on exactly one side and no customer is on both; validation never holds more than the target; the split depends on the customers and the seed, not on the order of the file; a split with an empty side raises ValueError; the functions never modify their inputs",
+   "The leak is checked after every split, with a set of the customers of each side",
+   "Ordinary Python only: a list of dictionaries, a copy before a seeded shuffle, slices, setdefault for a dictionary of lists, sorted keys, a conditional expression, a second name for a list, extend, the truth of an empty list, raise ValueError, a set with add, in, the ampersand operator and isdisjoint, round, f-strings, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: both splits, the customers on both sides, the leaked counts, and OK",
+   "On three hundred seeded random ticket sets the split by customer equals an independent walk with running totals, never leaks, never holds out more than the target, and does not change with the order of the file",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for a version that hashes the ticket and for one with another hash; a version that numbers each customer once prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, and never moves a customer on three hundred seeded random ticket sets",
+   "What shipped is measured on the same tickets: all four validation tickets leak and a lookup table that reads no ticket gets all four right; over a thousand seeds it leaks 3.38 of 4 on average; and on three hundred seeded random sets it leaks 74.8 percent of its validation tickets"
+  ]
+ },
+ "python": {
+  "package": "group_split",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "604c9a5bd4719b6bbb66db17b5c1d61b23de59156b8fb8d980fa8c6d516b1d63"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "6c0cc874e38405b0b7dcf7f2b2f79ed7cece634d9ca87fb30edaba2c84896a09"
+  },
+  {
+   "path": "python/fixtures/tickets.json",
+   "description": "The sixteen tickets, the share, and the seed exactly as solution.py defines them, the orders that the seeded shuffles of the tickets and of the customers produce, the three tickets that arrive in the practice file, and each customer's number from sha256; the animation runs on this copy and a Python test pins every part of it to the files and to the standard library.",
+   "sha256": "58a076158dc447777c6b49f89eda689a97f43a26a781c3d21b33ba7d6e42d2f7"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "Both splits with their leaked tickets and the customers on both sides, the walk of the customers, and the practice answer's held-out customers before and after the new ones arrive, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "0711db57e2b59aa8ca482f41dd803d74d2579bd34a134c8ef8009da87d24de0f"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is sixteen tickets with the ids t01 to t16, from six customers with 5, 4, 3, 2, 1, and 1 tickets, each ticket a dictionary of id, customer, and label that can be written as JSON; the share is 0.25, the seed 9, and the target 4 tickets.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_sixteen_tickets_from_six_customers"
+  },
+  {
+   "id": "shipped-split",
+   "kind": "failure",
+   "description": "split_by_row is a seeded shuffle cut after four tickets: it holds out t04, t02, t07, and t09, all four of them from customers that are also in train, and acme, birch, and cedar are on both sides.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_what_shipped_shuffles_the_tickets_and_every_held_out_ticket_leaks"
+  },
+  {
+   "id": "customer-split",
+   "kind": "correctness",
+   "description": "split_by_customer holds out t12, t04, t09, and t14, the tickets of fig and cedar, puts the twelve tickets of the other four customers in train, and leaves no customer on both sides.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_split_by_customer_keeps_every_customer_whole"
+  },
+  {
+   "id": "walk-of-customers",
+   "kind": "correctness",
+   "description": "With seed 9 the customers come in the order fig, acme, birch, cedar, elm, dune; fig fits, acme and birch are passed over, cedar fits and fills validation; and for fifty seeds the split equals an independent walk with running totals.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_customers_are_walked_in_shuffled_order_and_one_that_does_not_fit_is_passed_over"
+  },
+  {
+   "id": "one-side-each",
+   "kind": "correctness",
+   "description": "For fifty seeds and three shares, every ticket is on exactly one side, no validation ticket has a customer in train, and validation never holds more than the target.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_every_ticket_is_on_exactly_one_side_and_no_customer_on_two"
+  },
+  {
+   "id": "file-order-independence",
+   "kind": "correctness",
+   "description": "Shuffling the file leaves the held-out customers unchanged for the same seed; the same seed gives the same split, and another seed can hold out another customer.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_order_of_the_file_does_not_change_which_customers_are_held_out"
+  },
+  {
+   "id": "under-target",
+   "kind": "correctness",
+   "description": "For customers of 5, 4, 3, 2, and 2 tickets and a target of 4, validation holds 3 or 4 tickets depending on the seed, never more.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_validation_is_never_over_the_target_and_can_be_under_it"
+  },
+  {
+   "id": "empty-side-refused",
+   "kind": "failure",
+   "description": "A split that would leave a side empty raises ValueError with a message that says so: two customers that are both larger than the target, a share of all or of nothing, and an empty list.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_split_with_an_empty_side_is_refused"
+  },
+  {
+   "id": "leak-check",
+   "kind": "correctness",
+   "description": "leaked returns exactly the validation tickets whose customer is in train, as the same records and in validation order, agrees with an independent count for fifty seeds, and returns nothing for an empty side.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_leaked_returns_the_validation_tickets_whose_customer_is_in_train"
+  },
+  {
+   "id": "target-rounding",
+   "kind": "correctness",
+   "description": "The target is the share times the count, rounded the way Python rounds: 2.5 becomes 2 and 3.5 becomes 4.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_target_is_rounded_and_a_half_goes_to_the_even_number"
+  },
+  {
+   "id": "inputs-not-modified",
+   "kind": "correctness",
+   "description": "No function changes the list of tickets or a ticket; the splits hold the same records, not copies.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints a line beginning NOT OK that names the two customers that changed sides, and writes nothing to stderr.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-ticket-hash",
+   "kind": "failure",
+   "description": "A split_by_hash that hashes the ticket id still makes starter.py print NOT OK, with the three customers that are on both sides.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_hashes_the_ticket_and_not_the_customer"
+  },
+  {
+   "id": "starter-catches-other-hash",
+   "kind": "failure",
+   "description": "A split_by_hash with another hash function passes the first two checks and is caught by the third: validation has to be dune and fig.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_with_another_hash"
+  },
+  {
+   "id": "numbered-version-reaches-output",
+   "kind": "correctness",
+   "description": "A split_by_hash that first computes the number of each customer in a dictionary makes starter.py exit 0 and print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_that_numbers_each_customer_once_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-hash",
+   "kind": "correctness",
+   "description": "The answer holds out t05, t12, and t13, the tickets of dune and fig; for nine shares the held-out customers are exactly those whose number, computed independently from the raw bytes of the hash, is under the rounded share; a share of 0.07 does not hold out the customer with the number 7; and when new customers arrive nobody moves, where the seeded split moves cedar and dune.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_decides_each_customer_alone_from_a_hash_of_its_name"
+  },
+  {
+   "id": "built-in-hash-varies",
+   "kind": "evaluation",
+   "description": "Python's own hash of a string gives three different values under three hash seeds, and the sha256 digest is the same in all three runs.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_built_in_hash_of_a_name_changes_from_run_to_run"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, and both carry the worked solution's tickets, split by customer, and leak check unchanged.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "tickets-fixture",
+   "kind": "correctness",
+   "description": "tickets.json, which the animation runs on, holds exactly the tickets, share, and seed that solution.py defines, the orders that the seeded shuffles of the tickets and of the customers produce, the tickets that arrive in the practice file, and each customer's number from sha256.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_tickets_fixture_is_the_lesson_input"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: both splits with their leaked tickets and the customers on both sides, the walk of the customers, and the practice answer's held-out customers before and after the new ones arrive, with who moved.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "walk-on-random-sets",
+   "kind": "correctness",
+   "description": "On three hundred seeded random ticket sets the split by customer equals an independent walk, never leaks, and never holds out more than the target; 9 sets are refused for an empty side, and 275 of the other 291 reach the target exactly.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_split_by_customer_matches_an_independent_walk_on_seeded_random_sets"
+  },
+  {
+   "id": "row-split-on-random-sets",
+   "kind": "correctness",
+   "description": "On three hundred seeded random ticket sets the split by row keeps every ticket once, holds out exactly the target, and its leaked tickets equal an independent count.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_split_by_row_keeps_every_ticket_and_holds_out_exactly_the_target"
+  },
+  {
+   "id": "hash-stable-on-random-sets",
+   "kind": "correctness",
+   "description": "On three hundred seeded random ticket sets the hash split never leaks and no customer changes sides when new customers arrive or when one leaves.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_hash_split_never_leaks_and_never_moves_a_customer_when_others_arrive"
+  },
+  {
+   "id": "file-order-on-random-sets",
+   "kind": "correctness",
+   "description": "On three hundred seeded random ticket sets, shuffling the file leaves the held-out customers of the split by customer unchanged.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_order_of_the_file_never_changes_a_split_by_customer"
+  },
+  {
+   "id": "shipped-leaks-all",
+   "kind": "evaluation",
+   "description": "What shipped holds out four tickets and all four leak; acme, birch, and cedar are on both sides.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_what_shipped_holds_out_four_tickets_and_all_four_leak"
+  },
+  {
+   "id": "lookup-table-probe",
+   "kind": "evaluation",
+   "description": "A lookup table that stores each customer's most common label and reads no ticket gets 4 of 4 validation tickets right on what shipped and 0 of 4 on the split by customer.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_lookup_table_that_reads_no_ticket_scores_four_of_four_on_what_shipped"
+  },
+  {
+   "id": "row-split-over-seeds",
+   "kind": "evaluation",
+   "description": "Over a thousand seeds the shuffle of the tickets leaks 3.38 of its 4 validation tickets on average, all 4 in 512 seeds, and the lookup table gets 3.089 of 4 right on average.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_over_a_thousand_seeds_the_row_split_leaks_most_of_its_validation_tickets"
+  },
+  {
+   "id": "customer-split-over-seeds",
+   "kind": "evaluation",
+   "description": "Over a thousand seeds the split by customer holds out exactly 4 tickets, never leaks, and the lookup table scores 0.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_over_a_thousand_seeds_the_split_by_customer_never_leaks"
+  },
+  {
+   "id": "short-validation",
+   "kind": "evaluation",
+   "description": "For customers of 5, 4, 3, 2, and 2 tickets, validation holds 3 tickets where 4 were asked for in 255 of a thousand seeds.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_customers_that_do_not_add_up_to_the_target_leave_validation_short"
+  },
+  {
+   "id": "row-split-leak-share",
+   "kind": "evaluation",
+   "description": "On three hundred seeded random ticket sets a shuffle of the tickets leaks 74.8 percent of its 3,140 validation tickets and the lookup table scores 59.8 percent on them, against 0 of 3,096 on the split by customer.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_on_seeded_random_sets_three_quarters_of_a_row_split_leak"
+  },
+  {
+   "id": "seeded-split-moves",
+   "kind": "evaluation",
+   "description": "On three hundred seeded random ticket sets the seeded split by customer moves at least one customer to the other side in 275 when a few new customers arrive.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_seeded_split_by_customer_moves_customers_when_new_ones_arrive"
+  },
+  {
+   "id": "hash-share-approximate",
+   "kind": "evaluation",
+   "description": "The hash split holds out 3 of the 16 lesson tickets where 4 were asked for; on three hundred seeded sets of 40 customers its share runs from 5.2 to 54.0 percent, 25.1 on average, and lands between 20 and 30 percent in 131.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_share_of_a_hash_split_is_only_approximate"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/GroupSplitViz.jsx",
+   "description": "A short animation of the worked example, about half a minute in all. Each of the sixteen tickets is a box marked with its customer and a stripe in that customer's tint. The top row is the file in the order the tickets arrived. Under it, what shipped sets the shuffled tickets down one at a time, four for validation and twelve for train, while the ticket being set down is outlined in the file. Each of the four held-out tickets is then outlined in red, and the train tickets of the same customer are outlined in dashed red: 4 of 4 validation tickets are from customers that are also in train. The third row shows the customers in shuffled order, each with all of its tickets together, and the walk marks them in turn: fig held, acme and birch to train, cedar held, elm and dune to train. The last row is the result, four validation tickets outlined in green from two customers beside twelve train tickets from the other four, with 0 of 4 leaked. The last step states the practice variation. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/groupSplitModel.js, a JavaScript port of split_by_row, split_by_customer, customers_of, leaked, and the practice file's split_by_hash, sides, and moved, that runs on python/fixtures/tickets.json; the orders of the seeded shuffles and each customer's number from sha256 are read from that fixture, where a Python test pins them to the standard library. tests/split-by-group-to-prevent-leakage-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the tickets appear in file order and are set down in shuffled order with the one being placed marked, that each leaked ticket is marked in turn together with the train tickets of its customer, that the customers appear in shuffled order with the tickets of one customer in each group and the walk gives its verdicts in turn, that the captions carry the measured results, that no step takes anything back, and that the final scene draws no customer on both sides of the result. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

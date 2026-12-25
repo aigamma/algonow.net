@@ -1,6 +1,6 @@
 import DiagramViewport from '../components/DiagramViewport.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { useCanvasLoop, isStill, holdTicks, mulberry32 } from './useCanvasLoop.js';
+import { useCanvasLoop, isStill, holdTicks, mulberry32, stretchFor } from './useCanvasLoop.js';
 
 // Two acts of one objective. Act one: a planted four-block network
 // starts as confetti (every node its own community); greedy
@@ -234,11 +234,13 @@ export default function LouvainViz() {
           }
           return true;
         }
-        s.tick += 1;
         const len =
           s.act === 0
             ? s.scene.run.events.length * MOVE_TICKS + END_HOLD
             : s.scene.run2.events.length * MOVE_TICKS + END_HOLD;
+        // An act this short is given enough real time per tick to take seven seconds.
+        s.clock = (s.clock || 0) + 1;
+        if (s.clock % stretchFor(len - END_HOLD, 45) === 0) s.tick += 1;
         if (s.tick >= len) {
           // Hold the finished act for the full rest before the next
           // act begins: every burst of motion earns its two minutes.
@@ -246,6 +248,7 @@ export default function LouvainViz() {
           s.actRest = (s.actRest || 0) + 1;
           if (s.actRest > holdTicks(s)) {
             s.tick = 0;
+            s.clock = 0;
             s.act += 1;
             s.actRest = 0;
           }

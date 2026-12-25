@@ -1,6 +1,6 @@
 import DiagramViewport from '../components/DiagramViewport.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { useCanvasLoop, isStill, holdTicks, mulberry32 } from './useCanvasLoop.js';
+import { useCanvasLoop, isStill, holdTicks, mulberry32, stretchFor } from './useCanvasLoop.js';
 
 // A small HNSW index over points in the plane, so the hierarchy can be
 // seen. Large dots sit in the top layers, small dots only in the bottom
@@ -161,14 +161,17 @@ export default function HnswViz() {
           }
           return true;
         }
-        s.tick += 1;
         const len = s.act === 0 ? Math.ceil(N / 2) + 6 : s.scene.trace.length * 2 + 24;
+        // An act this short is given enough real time per tick to take seven seconds.
+        s.clock = (s.clock || 0) + 1;
+        if (s.clock % stretchFor(len - (s.act === 0 ? 6 : 18), 45) === 0) s.tick += 1;
         if (s.tick >= len) {
           s.tick = len;
           s.actRest += 1;
           if (s.actRest > holdTicks(s)) {
             s.act += 1;
             s.tick = 0;
+            s.clock = 0;
             s.actRest = 0;
           }
         }

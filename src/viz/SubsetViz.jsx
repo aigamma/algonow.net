@@ -15,8 +15,8 @@ const H = 300;
 const SEED = 20260827;
 const N_ACT1 = 3;
 const STR_LEN = 14;
-const CHAR_TICKS = 9;
-const BAR_TICKS = 14;
+const CHAR_TICKS = 11;
+const BAR_TICKS = 18;
 const END_HOLD = 70;
 
 // The blowup family: (a|b)* a (a|b)^(n-1).

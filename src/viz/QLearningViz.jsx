@@ -136,7 +136,7 @@ export default function QLearningViz() {
     {
       width: W,
       height: H,
-      stepMs: 50,
+      stepMs: 76,
       init: () => ({ scene: makeScene(SEED + cycle.current * 7919), done: false, rest: 0, stopAtRest: isStill() }),
       tick: (s) => {
         if (s.done) {

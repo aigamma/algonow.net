@@ -1,10 +1,12 @@
 import DiagramViewport from '../components/DiagramViewport.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { useCanvasLoop, isStill, holdTicks, mulberry32 } from './useCanvasLoop.js';
+import { useCanvasLoop, isStill, holdTicks, mulberry32, stretchFor } from './useCanvasLoop.js';
 
 // One bloated automaton, minimized two ways. Act 1: Moore's rounds: every
-// state is re-signed by its block and its successors' blocks, and the
-// whole machine is recolored each round until nothing changes. Act 2:
+// state is re-signed by its block and its successors' blocks, one state at
+// a time under a blue cursor, round after round until a whole sweep changes
+// nothing. A block keeps the color of its lowest-numbered state, so a state
+// changes color exactly when it is split away from that state. Act 2:
 // Hopcroft's refinement: a splitter block and a letter are taken from
 // the queue, the states that lead into the splitter are found through
 // the inverse transitions, every block they straddle is split, and only
@@ -140,6 +142,15 @@ export function makeScene(seed) {
 
 const COLS = 6;
 
+// A block is named by its lowest-numbered state. Refinement only ever splits
+// blocks, so the piece that keeps that state keeps the name (and the color),
+// and both acts paint the same final partition the same way.
+function representatives(partition) {
+  const first = new Map();
+  partition.forEach((block, state) => { if (!first.has(block)) first.set(block, state); });
+  return partition.map((block) => first.get(block));
+}
+
 function blockColor(b, total) {
   const hue = (b * 137.508) % 360;
   return `hsl(${hue} 55% ${total > 12 ? 62 : 58}%)`;
@@ -174,14 +185,18 @@ export default function HopcroftViz() {
           }
           return true;
         }
-        s.tick += 1;
-        const len = s.act === 0 ? s.scene.moore.rounds.length * 30 : s.scene.hop.steps.length * 14 + 20;
+        // Act 1 re-signs one state a tick, every state in every round.
+        const sweep = (s.scene.moore.rounds.length - 1) * s.scene.n;
+        const len = s.act === 0 ? sweep + 20 : s.scene.hop.steps.length * 14 + 20;
+        s.clock = (s.clock || 0) + 1;
+        if (s.clock % stretchFor(s.act === 0 ? sweep : len - 20, 40) === 0) s.tick += 1;
         if (s.tick >= len) {
           s.tick = len;
           s.actRest += 1;
           if (s.actRest > holdTicks(s)) {
             s.act += 1;
             s.tick = 0;
+            s.clock = 0;
             s.actRest = 0;
           }
         }
@@ -207,18 +222,28 @@ export default function HopcroftViz() {
         let splitterSet = new Set();
         let xSet = new Set();
         let splitFlash = new Set();
+        let cursor = -1;
+        let signed = n;
         if (act === 0) {
-          const round = done ? sc.moore.rounds.length - 1 : Math.min(sc.moore.rounds.length - 1, Math.floor(s.tick / 30));
-          blockOf = sc.moore.rounds[round];
-          title = `act 1 · Moore: round ${round} of ${sc.moore.rounds.length - 1}, every state re-signed by its own block and its successors' blocks`;
+          // The sweep as it happens: states already re-signed this round show
+          // the block the round gave them, the rest still show the old one.
+          const rounds = sc.moore.rounds.length - 1;
+          const at = Math.min(s.tick, rounds * n);
+          const round = Math.min(rounds - 1, Math.floor(at / n));
+          signed = at - round * n;
+          if (signed < n) cursor = signed;
+          const before = representatives(sc.moore.rounds[round]);
+          const after = representatives(sc.moore.rounds[round + 1]);
+          blockOf = before.map((block, state) => (state < signed ? after[state] : block));
+          title = `act 1 · Moore: round ${round + 1} of ${rounds}, every state re-signed by its own block and its successors' blocks`;
           const blocks = new Set(blockOf).size;
-          line = round === sc.moore.rounds.length - 1
-            ? `stable: ${blocks} blocks after ${sc.moore.rounds.length - 1} rounds, ${sc.moore.examined} transitions examined (every round rescans all of them)`
-            : `round ${round}: ${blocks} blocks so far; ${(round + 1) * n * K} transitions examined`;
+          line = at >= rounds * n
+            ? `stable: ${blocks} blocks after ${rounds} rounds, ${sc.moore.examined} transitions examined (every round rescans all of them)`
+            : `round ${round + 1}: ${signed} of ${n} states re-signed; ${blocks} blocks so far; ${(round * n + signed) * K} transitions examined`;
         } else {
           const idx = done ? sc.hop.steps.length - 1 : Math.min(sc.hop.steps.length - 1, Math.floor(s.tick / 14));
           const step = sc.hop.steps[idx];
-          blockOf = step.blockOf;
+          blockOf = representatives(step.blockOf);
           splitterSet = new Set(step.splitter);
           xSet = new Set(step.x);
           for (const sp of step.splits) for (const st of sp.inside.concat(sp.outside)) splitFlash.add(st);
@@ -244,7 +269,15 @@ export default function HopcroftViz() {
           ctx.arc(x, y, 13, 0, Math.PI * 2);
           ctx.fillStyle = blockColor(blockOf[i], total);
           ctx.fill();
-          if (splitterSet.has(i)) {
+          if (i === cursor) {
+            ctx.strokeStyle = algo;
+            ctx.lineWidth = 3;
+            ctx.stroke();
+          } else if (cursor >= 0 && i < signed) {
+            ctx.strokeStyle = ink;
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          } else if (splitterSet.has(i)) {
             ctx.strokeStyle = heur;
             ctx.lineWidth = 3;
             ctx.stroke();

@@ -1,6 +1,6 @@
 import DiagramViewport from '../components/DiagramViewport.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { useCanvasLoop, isStill, holdTicks, mulberry32 } from './useCanvasLoop.js';
+import { useCanvasLoop, isStill, holdTicks, mulberry32, stretchFor } from './useCanvasLoop.js';
 
 // Two acts of one formula. Act one: DPLL with unit propagation on a
 // random 3-SAT instance near the threshold: amber decisions, blue
@@ -16,7 +16,9 @@ const SEED = 20260827;
 const NV = 16;
 const NC = 67;
 const END_HOLD = 70;
-const BATCH = 30;
+// The ablation act counts its decisions in about 140 steps whatever the total.
+const bareBatch = (sc) => Math.max(1, Math.ceil(sc.bare.decisions / 140));
+const bareSteps = (sc) => Math.ceil(sc.bare.decisions / bareBatch(sc));
 
 function makeInstance(seed) {
   const rand = mulberry32(seed);
@@ -238,11 +240,13 @@ export default function DPLLViz() {
           }
           return true;
         }
-        s.tick += 1;
         const len =
           s.act === 0
             ? s.scene.up.events.length + END_HOLD
-            : Math.ceil(s.scene.bare.decisions / BATCH) + END_HOLD;
+            : bareSteps(s.scene) + END_HOLD;
+        // An act this short is given enough real time per tick to take seven seconds.
+        s.clock = (s.clock || 0) + 1;
+        if (s.clock % stretchFor(len - END_HOLD, 45) === 0) s.tick += 1;
         if (s.tick >= len) {
           // Hold the finished act for the full rest before the next
           // act begins: every burst of motion earns its two minutes.
@@ -250,6 +254,7 @@ export default function DPLLViz() {
           s.actRest = (s.actRest || 0) + 1;
           if (s.actRest > holdTicks(s)) {
             s.tick = 0;
+            s.clock = 0;
             s.act += 1;
             s.actRest = 0;
           }
@@ -336,9 +341,10 @@ export default function DPLLViz() {
         } else {
           // Act 2: the ablation counter.
           const total = sc.bare.decisions;
-          const steps = Math.ceil(total / BATCH);
+          const batch = bareBatch(sc);
+          const steps = bareSteps(sc);
           const t = done ? steps : Math.min(s.tick, steps);
-          const count = Math.min(total, t * BATCH);
+          const count = Math.min(total, t * batch);
           ctx.fillText('act 2 · the same formula, the same branching: propagation OFF', 14, 20);
 
           const frac = count / total;

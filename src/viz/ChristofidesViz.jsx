@@ -1,6 +1,6 @@
 import DiagramViewport from '../components/DiagramViewport.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { useCanvasLoop, isStill, holdTicks, mulberry32 } from './useCanvasLoop.js';
+import { useCanvasLoop, isStill, holdTicks, mulberry32, stretchFor } from './useCanvasLoop.js';
 
 // Christofides on twelve random cities, in three acts. Act 1: Prim grows
 // the minimum spanning tree edge by edge. Act 2: the odd-degree cities
@@ -191,14 +191,18 @@ export default function ChristofidesViz() {
           }
           return true;
         }
-        s.tick += 1;
         const lens = [s.scene.mst.length + 6, s.scene.pairs.length * 6 + 14, s.scene.walk.length * 2 + 12];
+        const visible = [s.scene.mst.length, s.scene.pairs.length * 6 + 2, (s.scene.walk.length - 1) * 2][s.act];
+        // An act this short is given enough real time per tick to take seven seconds.
+        s.clock = (s.clock || 0) + 1;
+        if (s.clock % stretchFor(visible, 60) === 0) s.tick += 1;
         if (s.tick >= lens[s.act]) {
           s.tick = lens[s.act];
           s.actRest += 1;
           if (s.actRest > holdTicks(s)) {
             s.act += 1;
             s.tick = 0;
+            s.clock = 0;
             s.actRest = 0;
           }
         }
@@ -239,7 +243,7 @@ export default function ChristofidesViz() {
 
         // matching edges (act 2 onward)
         if (act >= 1) {
-          const shown = act === 1 ? Math.min(sc.pairs.length, Math.floor(Math.max(0, t - 8) / 6)) : sc.pairs.length;
+          const shown = act === 1 ? Math.min(sc.pairs.length, Math.floor(Math.max(0, t - 2) / 6)) : sc.pairs.length;
           ctx.strokeStyle = heur;
           ctx.lineWidth = 2;
           ctx.setLineDash([5, 4]);

@@ -1,6 +1,6 @@
 import DiagramViewport from '../components/DiagramViewport.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { useCanvasLoop, isStill, holdTicks, mulberry32 } from './useCanvasLoop.js';
+import { useCanvasLoop, isStill, holdTicks, mulberry32, stretchFor } from './useCanvasLoop.js';
 
 // Three acts of single-decree Paxos on five acceptors, scripted so the
 // reader sees the one thing that matters: any two majorities share an
@@ -162,14 +162,17 @@ export default function PaxosViz() {
           }
           return true;
         }
-        s.tick += 1;
         const len = s.acts[s.act].len;
+        // An act this short is given enough real time per tick to take seven seconds.
+        s.clock = (s.clock || 0) + 1;
+        if (s.clock % stretchFor(len, 45) === 0) s.tick += 1;
         if (s.tick >= len) {
           s.tick = len;
           s.actRest += 1;
           if (s.actRest > holdTicks(s)) {
             s.act += 1;
             s.tick = 0;
+            s.clock = 0;
             s.actRest = 0;
           }
         }

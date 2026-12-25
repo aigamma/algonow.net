@@ -1,6 +1,6 @@
 import DiagramViewport from '../components/DiagramViewport.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { useCanvasLoop, isStill, holdTicks, mulberry32 } from './useCanvasLoop.js';
+import { useCanvasLoop, isStill, holdTicks, mulberry32, stretchFor } from './useCanvasLoop.js';
 
 // Two short line sequences and the edit graph between them. Act 1: the
 // full dynamic-programming table fills, one cell per tick, every cell
@@ -92,13 +92,27 @@ function backtrack(a, b, trace, d, off) {
   return path.reverse();
 }
 
-export function makeScene(seed) {
+const EDITS = 4;
+const MAX_ROWS = 10; // more rows than this run off the bottom of the canvas
+
+function buildScene(seed) {
   const rand = mulberry32(seed);
   const a = Array.from({ length: 9 }, () => ALPHABET[Math.floor(rand() * ALPHABET.length)]);
-  const b = mutate(a, rand, 3);
+  const b = mutate(a, rand, EDITS);
   const dp = dpTable(a, b);
   const my = myersTrace(a, b);
   return { a, b, dp, my };
+}
+
+// Mutations can cancel (an insert undone by a delete), which leaves a pair
+// one or two edits apart and a frontier act that is over in two steps. Pairs
+// are drawn until the files are a full four edits apart and the table fits.
+export function makeScene(seed) {
+  let scene = buildScene(seed);
+  for (let attempt = 1; attempt < 60 && (scene.my.d < EDITS || scene.b.length > MAX_ROWS || scene.b.length < 4); attempt += 1) {
+    scene = buildScene(seed + attempt * 104729);
+  }
+  return scene;
 }
 
 export default function MyersDiffViz() {
@@ -130,14 +144,17 @@ export default function MyersDiffViz() {
           }
           return true;
         }
-        s.tick += 1;
         const len = s.act === 0 ? s.scene.dp.order.length + 6 : s.scene.my.frontiers.length * 14 + 20;
+        // An act this short is given enough real time per tick to take seven seconds.
+        s.clock = (s.clock || 0) + 1;
+        if (s.clock % stretchFor(s.act === 0 ? s.scene.dp.order.length : s.scene.my.frontiers.length * 14 + 6, 40) === 0) s.tick += 1;
         if (s.tick >= len) {
           s.tick = len;
           s.actRest += 1;
           if (s.actRest > holdTicks(s)) {
             s.act += 1;
             s.tick = 0;
+            s.clock = 0;
             s.actRest = 0;
           }
         }

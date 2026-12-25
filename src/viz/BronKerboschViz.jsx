@@ -1,6 +1,6 @@
 import DiagramViewport from '../components/DiagramViewport.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { useCanvasLoop, isStill, holdTicks, mulberry32 } from './useCanvasLoop.js';
+import { useCanvasLoop, isStill, holdTicks, mulberry32, stretchFor } from './useCanvasLoop.js';
 
 // One random graph, searched twice for its maximal cliques. Act 1: the
 // plain Bron-Kerbosch recursion, one call per tick: R (green) is the
@@ -100,14 +100,17 @@ export default function BronKerboschViz() {
           }
           return true;
         }
-        s.tick += 1;
         const run = s.act === 0 ? s.scene.plain : s.scene.piv;
+        // An act this short is given enough real time per tick to take seven seconds.
+        s.clock = (s.clock || 0) + 1;
+        if (s.clock % stretchFor(run.events.length, 45) === 0) s.tick += 1;
         if (s.tick >= run.events.length + 8) {
           s.tick = run.events.length + 8;
           s.actRest += 1;
           if (s.actRest > holdTicks(s)) {
             s.act += 1;
             s.tick = 0;
+            s.clock = 0;
             s.actRest = 0;
           }
         }

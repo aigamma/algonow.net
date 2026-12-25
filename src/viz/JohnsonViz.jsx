@@ -17,6 +17,11 @@ const H = 300;
 // pairs (3 of 51) with visible negative edges; later cycles vary honestly.
 const SEED = 20260830;
 const END_HOLD = 70;
+// Act one: the raw graph, the survey that lifts it, the lifted graph.
+const RAW_TICKS = 40;
+const LIFT_TICKS = 70;
+const SURVEY_END = 130;
+const ACT1_TICKS = 190;
 const INF = Infinity;
 
 export function genGraph(rand, n, m, spread) {
@@ -180,7 +185,7 @@ export default function JohnsonViz() {
           return true;
         }
         s.tick += 1;
-        const len = s.act === 0 ? 260 + END_HOLD : 200 + END_HOLD;
+        const len = s.act === 0 ? ACT1_TICKS + END_HOLD : 200 + END_HOLD;
         if (s.tick >= len) {
           s.tick = len;
           s.actRest = (s.actRest || 0) + 1;
@@ -209,9 +214,9 @@ export default function JohnsonViz() {
         ctx.font = '11px ui-monospace, monospace';
 
         if (actIdx === 0) {
-          const t = done ? 260 : Math.min(s.tick, 260);
-          const phase = t < 80 ? 0 : t < 170 ? 1 : 2; // raw -> survey -> lifted
-          const lift = phase === 0 ? 0 : phase === 1 ? Math.min(1, (t - 80) / 70) : 1;
+          const t = done ? ACT1_TICKS : Math.min(s.tick, ACT1_TICKS);
+          const phase = t < RAW_TICKS ? 0 : t < SURVEY_END ? 1 : 2; // raw -> survey -> lifted
+          const lift = phase === 0 ? 0 : phase === 1 ? Math.min(1, (t - RAW_TICKS) / LIFT_TICKS) : 1;
           ctx.fillText('act 1 · the lift: one bellman-ford survey tilts every edge nonnegative, no ranking touched', 14, 20);
           const yOf = (i) => POS[i][1] + lift * Math.min(55, -sc.h[i] * 4);
           // edges
@@ -265,7 +270,7 @@ export default function JohnsonViz() {
             }
           }
           let line;
-          if (done || t >= 260) {
+          if (done || t >= ACT1_TICKS) {
             line = `minimum lifted weight: ${sc.minLifted} · raw Dijkstra wrong on ${sc.wrong}/${sc.reach} pairs`;
             ctx.fillStyle = good;
           } else if (phase === 0) {

@@ -1,6 +1,6 @@
 import DiagramViewport from '../components/DiagramViewport.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { useCanvasLoop, isStill, holdTicks, mulberry32 } from './useCanvasLoop.js';
+import { useCanvasLoop, isStill, holdTicks, mulberry32, stretchFor } from './useCanvasLoop.js';
 
 // Two acts of one kitchen. Act one: eight workers run a skewed
 // fork-join tree live: deque stacks rise and fall, busy workers
@@ -173,13 +173,16 @@ export default function WorkStealViz() {
           }
           return true;
         }
-        s.tick += 1;
-        const len = s.act === 0 ? Math.ceil(s.scene.snaps.length / 2) + END_HOLD : 200 + END_HOLD;
+        const len = s.act === 0 ? s.scene.snaps.length + END_HOLD : 200 + END_HOLD;
+        // An act this short is given enough real time per tick to take seven seconds.
+        s.clock = (s.clock || 0) + 1;
+        if (s.clock % stretchFor(len - END_HOLD, 50) === 0) s.tick += 1;
         if (s.tick >= len) {
           s.tick = len;
           s.actRest = (s.actRest || 0) + 1;
           if (s.actRest > holdTicks(s)) {
             s.tick = 0;
+            s.clock = 0;
             s.act += 1;
             s.actRest = 0;
           }
@@ -204,7 +207,7 @@ export default function WorkStealViz() {
 
         if (actIdx === 0) {
           const last = sc.snaps.length - 1;
-          const idx = done ? last : Math.min(s.tick * 2, last);
+          const idx = done ? last : Math.min(s.tick, last);
           const st = sc.snaps[idx];
           ctx.fillText(`act 1 · 8 workers: owners pop bottoms, thieves steal random tops; step ${idx + 1}/${sc.snaps.length}`, 14, 20);
           for (let wI = 0; wI < NW; wI++) {

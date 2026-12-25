@@ -136,7 +136,6 @@ function drawPanel(ctx, run, values, y0, colors, kind) {
     ctx.strokeStyle = warn;
     ctx.lineWidth = 1.6;
     ctx.strokeRect(MARGIN + run.resetAt * BAR - 1, y0 + LABEL_H - 1, BAR + 1, GRID_H + 2);
-    run.resetTtl -= 1;
   }
 }
 
@@ -170,6 +169,8 @@ export default function KadaneViz() {
       },
       tick: (s) => {
         if (s.kadane.done && s.brute.done) {
+          // The finished picture carries no leftover reset marker.
+          s.kadane.resetTtl = 0;
           if (s.stopAtRest) return false;
           s.rest += 1;
           if (s.rest > holdTicks(s)) {
@@ -184,6 +185,8 @@ export default function KadaneViz() {
         }
         for (let b = 0; b < STEP_BUDGET; b++) s.kadane.step();
         for (let b = 0; b < STEP_BUDGET; b++) s.brute.step();
+        // The reset marker fades with the model, not with how often the canvas repaints.
+        if (s.kadane.resetTtl > 0) s.kadane.resetTtl -= 1;
         statsRef.current = { k: s.kadane.ops, b: s.brute.ops };
         return true;
       },

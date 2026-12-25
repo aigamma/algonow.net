@@ -157,7 +157,6 @@ function drawCache(ctx, cache, y0, colors) {
       ctx.fillRect(14, y0 + 20 + SLOT_H + 4, K * (SLOT_W + 7) - 7, 2);
     }
   }
-  cache.flash.clear();
 }
 
 export default function LruViz() {
@@ -191,6 +190,9 @@ export default function LruViz() {
       },
       tick: (s) => {
         if (s.at >= s.trace.length) {
+          // The finished picture carries no flash from the last request.
+          s.lru.flash.clear();
+          s.opt.flash.clear();
           if (s.stopAtRest) return false;
           s.rest += 1;
           if (s.rest > holdTicks(s)) {
@@ -208,6 +210,9 @@ export default function LruViz() {
         }
         const x = s.trace[s.at];
         s.at += 1;
+        // Each request shows only its own hit or eviction.
+        s.lru.flash.clear();
+        s.opt.flash.clear();
         s.lru.request(x);
         s.opt.request(x);
         statsRef.current = {

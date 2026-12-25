@@ -97,7 +97,11 @@ export default function GrahamViz() {
       },
       tick: (s) => {
         const total = s.scene.ops.length * TICKS_PER_OP + 20;
+        // Pop flashes fade with the model, not with how often the canvas repaints.
+        for (const f of s.popsFlash) if (f.ttl > 0) f.ttl -= 1;
         if (s.tick >= total) {
+          // The finished hull carries no leftover flash.
+          s.popsFlash = [];
           if (s.stopAtRest) return false;
           s.rest += 1;
           if (s.rest > holdTicks(s)) {
@@ -179,7 +183,6 @@ export default function GrahamViz() {
             ctx.beginPath();
             ctx.arc(f.p[0], f.p[1], 6, 0, Math.PI * 2);
             ctx.stroke();
-            f.ttl -= 1;
           }
         }
         ctx.fillStyle = heur;

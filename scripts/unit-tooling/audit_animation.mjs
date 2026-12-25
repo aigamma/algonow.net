@@ -20,8 +20,10 @@
 // frame hashes are too. scripts/qa/motion-sweep.mjs is the real-browser
 // counterpart that reads actual canvas pixels on the built pages.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { Worker, isMainThread, parentPort, threadId, workerData } from 'node:worker_threads';
 import { build } from 'esbuild';
 import { LIVE_PUZZLES } from '../../src/data/puzzles.js';
 
@@ -46,6 +48,10 @@ export const ANIMATION_FLOOR = Object.freeze({
   laterBurstSeconds: 3,
   laterBurstFrames: 4,
   blipFrames: 2,
+  // A figure that sits on its first picture longer than this, on arrival or
+  // after its restart button, looks like a still image at the moment the
+  // reader is looking at it.
+  firstChangeSeconds: 3,
   // Motion that stops this long and then resumes reads as a second burst
   // launched inside the promised rest.
   pauseInsideBurstSeconds: 5,
@@ -201,7 +207,8 @@ function offscreenCanvas() {
 async function bundleVisualizations(vizPaths) {
   const cacheDir = path.join(root, 'node_modules', '.cache', 'animation-audit');
   fs.mkdirSync(cacheDir, { recursive: true });
-  const bundlePath = path.join(cacheDir, `animation-${process.pid}-${invocation++}.mjs`);
+  // Worker threads share a process id, so the thread id keeps their bundles apart.
+  const bundlePath = path.join(cacheDir, `animation-${process.pid}-${threadId}-${invocation++}.mjs`);
   const cycleCounters = new Set();
   await build({
     stdin: {
@@ -385,6 +392,8 @@ function measureFigure(bundled, component, cycle, { level = 'calm', depth = 'ful
     stillTicks,
     stillDone,
     bursts: burstRows,
+    // How long the figure sits on its first picture before anything moves.
+    firstChangeSeconds: events.length > 1 ? seconds(events[1].tick) : null,
     rests,
     finalRestSeconds: finalRest,
     restSecondsPromised: restSeconds,
@@ -406,6 +415,7 @@ export function judge(run, floor = ANIMATION_FLOOR) {
   const first = run.bursts[0];
   if (!first || first.changes === 0) problems.push('the picture never changes on arrival: there is no animation');
   else {
+    if (run.firstChangeSeconds > floor.firstChangeSeconds) problems.push(`the figure sits on its first picture for ${run.firstChangeSeconds}s before anything moves (ceiling ${floor.firstChangeSeconds}s)`);
     if (first.seconds < floor.firstBurstSeconds) problems.push(`the opening burst lasts ${first.seconds}s (floor ${floor.firstBurstSeconds}s)`);
     if (first.frames < floor.firstBurstFrames) problems.push(`the opening burst shows ${first.frames} distinct pictures (floor ${floor.firstBurstFrames})`);
   }
@@ -424,19 +434,14 @@ export function judge(run, floor = ANIMATION_FLOOR) {
   if (run.endedAt >= 0) problems.push(`the animated loop stops for good at tick ${run.endedAt} instead of resting and replaying`);
   else if (run.restartAtSeconds === null) problems.push('the run never rests and replays inside the audit budget');
   else if (run.replayFrames < floor.replayFrames) problems.push(`the replay shows only ${run.replayFrames} distinct pictures`);
+  if (run.restFrameMatchesStill === false) problems.push('the still picture differs from the frame the animation comes to rest on (animation state kept in draw, or a total the model never tracked)');
   if (run.nonfiniteArguments) problems.push(`${run.nonfiniteArguments} non-finite drawing arguments`);
   if (run.suspiciousText.length) problems.push(`suspicious drawn text: ${run.suspiciousText.join(' | ')}`);
   return problems;
 }
 
-export async function auditAnimation({
-  cycles = 3, depth = 'full', level = 'calm', output: outputPath = 'build/audit/animation.json', slugs = null, quiet = false,
-} = {}) {
-  if (!Number.isSafeInteger(cycles) || cycles < 1) throw new Error('Invalid cycles');
-  if (!['first', 'full'].includes(depth)) throw new Error('Invalid depth');
-  const output = outputPath ? path.resolve(root, outputPath) : null;
-  if (output) fs.mkdirSync(path.dirname(output), { recursive: true });
-  const wiring = vizPathsByPuzzle().filter((row) => !slugs || slugs.includes(row.slug));
+// The measuring itself: every figure in `wiring`, in this thread.
+async function measureFigures(wiring, { cycles, depth, level, quiet }) {
   const usable = wiring.filter((row) => row.imports.length === 1 && row.wired && fs.existsSync(path.join(root, row.imports[0].path)));
   const { bundled, cycleCounters } = await bundleVisualizations(usable.map((row) => row.imports[0].path));
 
@@ -451,18 +456,7 @@ export async function auditAnimation({
     },
   };
 
-  const report = {
-    generatedAt: new Date().toISOString(),
-    scope: `Real canvas callbacks of every registered classic figure at the ${level} motion level, every painted frame hashed, the timeline split into bursts of motion and rests (${depth === 'first' ? 'opening burst only' : 'every act and rest'})`,
-    limitations: 'No pixels, fonts, browser effects, or mode buttons are exercised, and no figure is checked against an independent mathematical oracle here. Frame equality is equality of drawing commands. A burst that starts after a rest is located to a quarter of a second.',
-    floor: ANIMATION_FLOOR,
-    burstGapSeconds: BURST_GAP_SECONDS,
-    level,
-    depth,
-    cyclesPerFigure: cycles,
-    figures: [],
-    summary: {},
-  };
+  const figures = [];
   try {
     for (const row of wiring) {
       const figure = { slug: row.slug, number: row.number, path: row.imports[0]?.path || null, runs: [], problems: [] };
@@ -482,13 +476,61 @@ export async function auditAnimation({
           }
         }
       }
-      report.figures.push(figure);
+      figures.push(figure);
       if (!quiet && figure.problems.length) console.log(`${String(figure.number).padStart(3)} ${figure.slug}: ${figure.problems.join(' | ')}`);
     }
   } finally {
     for (const [key, previous] of previousGlobals) {
       if (previous.own) globalThis[key] = previous.value;
       else delete globalThis[key];
+    }
+  }
+  return figures;
+}
+
+// The same measuring spread over worker threads, one slice of figures each.
+// The figures are independent and the work is pure computation, so the wall
+// time falls almost in proportion to the cores used.
+function measureInWorkers(wiring, options, workers) {
+  const slices = Array.from({ length: Math.min(workers, wiring.length) }, () => []);
+  wiring.forEach((row, index) => slices[index % slices.length].push(row.slug));
+  return Promise.all(slices.map((slugs) => new Promise((resolve, reject) => {
+    const worker = new Worker(new URL(import.meta.url), { workerData: { animationAudit: { ...options, slugs } } });
+    worker.once('message', resolve);
+    worker.once('error', reject);
+    worker.once('exit', (code) => { if (code) reject(new Error(`animation audit worker exited ${code}`)); });
+  }))).then((parts) => parts.flat());
+}
+
+export async function auditAnimation({
+  cycles = 3, depth = 'full', level = 'calm', output: outputPath = 'build/audit/animation.json', slugs = null, quiet = false, workers = 1,
+} = {}) {
+  if (!Number.isSafeInteger(cycles) || cycles < 1) throw new Error('Invalid cycles');
+  if (!['first', 'full'].includes(depth)) throw new Error('Invalid depth');
+  if (!Number.isSafeInteger(workers) || workers < 1) throw new Error('Invalid workers');
+  const output = outputPath ? path.resolve(root, outputPath) : null;
+  if (output) fs.mkdirSync(path.dirname(output), { recursive: true });
+  const wiring = vizPathsByPuzzle().filter((row) => !slugs || slugs.includes(row.slug));
+  const options = { cycles, depth, level, quiet };
+  const measured = workers > 1 && wiring.length > 1
+    ? await measureInWorkers(wiring, options, workers)
+    : await measureFigures(wiring, options);
+  const order = new Map(wiring.map((row, index) => [row.slug, index]));
+  const report = {
+    generatedAt: new Date().toISOString(),
+    scope: `Real canvas callbacks of every registered classic figure at the ${level} motion level, every painted frame hashed, the timeline split into bursts of motion and rests (${depth === 'first' ? 'opening burst only' : 'every act and rest'})`,
+    limitations: 'No pixels, fonts, browser effects, or mode buttons are exercised, and no figure is checked against an independent mathematical oracle here. Frame equality is equality of drawing commands. A burst that starts after a rest is located to a quarter of a second.',
+    floor: ANIMATION_FLOOR,
+    burstGapSeconds: BURST_GAP_SECONDS,
+    level,
+    depth,
+    cyclesPerFigure: cycles,
+    figures: measured.sort((a, b) => order.get(a.slug) - order.get(b.slug)),
+    summary: {},
+  };
+  if (workers > 1 && !quiet) {
+    for (const figure of report.figures) {
+      if (figure.problems.length) console.log(`${String(figure.number).padStart(3)} ${figure.slug}: ${figure.problems.join(' | ')}`);
     }
   }
   const firstBursts = report.figures.flatMap((figure) => figure.runs.map((run) => run.bursts[0])).filter(Boolean);
@@ -527,7 +569,11 @@ export function burstTable(report) {
   return lines.join('\n');
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (!isMainThread && workerData?.animationAudit) {
+  const { slugs, ...options } = workerData.animationAudit;
+  const wiring = vizPathsByPuzzle().filter((row) => slugs.includes(row.slug));
+  parentPort.postMessage(await measureFigures(wiring, { ...options, quiet: true }));
+} else if (isMainThread && process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   const options = {};
   let table = false;
@@ -536,9 +582,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const key = args[index];
     if (key === '--quiet') { options.quiet = true; continue; }
     if (key === '--table') { table = true; options.quiet = true; continue; }
-    if (!['--cycles', '--output', '--slugs', '--viz', '--depth', '--level'].includes(key) || !args[index + 1]) throw new Error(`Invalid argument ${key}`);
+    if (!['--cycles', '--output', '--slugs', '--viz', '--depth', '--level', '--workers'].includes(key) || !args[index + 1]) throw new Error(`Invalid argument ${key}`);
     const value = args[++index];
     if (key === '--cycles') options.cycles = Number(value);
+    else if (key === '--workers') options.workers = Number(value);
     else if (key === '--slugs') options.slugs = [...(options.slugs || []), ...list(value)];
     else if (key === '--viz') {
       // Name figures by their module: --viz Minimax,Sudoku
@@ -549,6 +596,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       options.slugs = [...(options.slugs || []), ...found.map((row) => row.slug)];
     } else options[key.slice(2)] = value;
   }
+  // Every core but one, up to eight, unless told otherwise.
+  options.workers ??= Math.max(1, Math.min(8, os.availableParallelism() - 1));
   const report = await auditAnimation(options);
   if (table) {
     console.log(burstTable(report));

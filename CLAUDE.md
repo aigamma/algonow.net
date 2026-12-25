@@ -38,10 +38,14 @@ download. The same requirements apply to every contributor.
 ## Hard rules
 
 1. **One linear history on `main`. No branches, no PRs, no worktrees.**
-   Commit after every completed, verified unit and PUSH IMMEDIATELY; verify
-   HEAD==origin. Verbose commit messages: what, where, why, how verified.
+   Commit after every completed, verified unit. Push once every twenty
+   commits (owner instruction, December 25, 2026: "Only push every 20
+   commits. Those build credits cost me money."), and once more when a
+   session's work ends so finished commits are not left only on the local
+   disk; verify HEAD==origin after each push. Verbose commit messages: what,
+   where, why, how verified.
 2. **One authored scenario per unit of work, strictly sequential.** Build a
-   scenario, verify it, commit and push it, then start the next. Never fan out parallel agents
+   scenario, verify it, commit it, then start the next. Never fan out parallel agents
    over the catalog.
 3. **Evidence over assurance.** A unit is done when `npm run build` exits 0,
    `npm run check` passes, and `python solutions/<slug>.py` prints OK. Say
@@ -137,7 +141,8 @@ includes these authored files (`scripts/check.mjs` enforces lockstep):
    sections keyed to page section ids (puzzle, origins, pair, picture, run,
    signals, tradeoffs, code)
 5. `src/viz/<Name>Viz.jsx` : the live canvas (deterministic seed, pauses
-   offscreen, static final frame under prefers-reduced-motion)
+   offscreen, static final frame under prefers-reduced-motion, and an
+   animation a reader can follow: see "The animation floor" below)
 6. `solutions/<slug>.py` : the solution with a self-test `__main__` that
    asserts correctness against an independent oracle and prints OK
 
@@ -145,6 +150,24 @@ Every unit also installs its receipt-bound public narration manifest and
 wires the preserved player; the browser-speech player was removed on
 2026-10-22, after the legacy backfill. The unit is not complete
 until both tracks and the no-fallback behavior pass live verification.
+
+**The animation floor (December 25, 2026).** At the calm default a figure
+plays one burst of motion and then holds its finished picture for two
+minutes, and every act of a multi-act figure earns that full rest (owner
+review, 2026-08-27). So the burst is all a reader sees, and a burst that is
+over in a second is a figure nobody watches. `tests/classic-animation.test.mjs`
+holds every classic figure, on every instance it can draw, to: an opening
+burst of at least 6 seconds and 8 distinct pictures; first motion within 3
+seconds; later acts of at least 3 seconds; no pause over 5 seconds inside a
+burst; every rest at least the motion level's promise; a replay that moves;
+and a still picture identical to the frame the animation rests on. Never
+keep animation state in `draw` (a fade timer, a running best): draw runs
+once for a reader with motion off, so the still picture comes out wrong. A
+run whose length depends on the instance paces itself with `cadence`,
+`stretchFor`, or `startScene` from `useCanvasLoop.js` instead of a fixed
+steps-per-tick. `node scripts/unit-tooling/audit_animation.mjs --viz <Name>
+--table` measures one figure; `npm run qa -- motion` reads the real canvas
+pixels on the built pages.
 
 **Rivals are mandatory.** Every unit's tradeoffs section names two or three
 other real methods (atlas entries where possible) that could viably attack
@@ -177,12 +200,20 @@ vendor chunk < 70 KB · per-page chunk < 20 KB · theme.css < 14 KB · HTML
 
 Deploys are explicit: `npm run build`, `npm run check`, `npm run qa` (the
 link crawl, prose scan, and browser sweeps over dist; scripts/qa/README.md),
-then `netlify deploy --prod` (a CLI upload of the local `dist`, zero build
-minutes). Pushes to `main` do NOT build or publish anything: the Netlify
-site has no repository linkage, verified 2026-08-26 when production sat
-ten commits stale behind origin. Do not link the repo for CI builds
-without the owner's explicit go-ahead (CI builds spend build minutes;
-CLI uploads never do). A session that lands units ends with a verified
+then `netlify deploy --prod` (a CLI upload of the local `dist`). Pushes to
+`main` do NOT build or publish anything: the Netlify site has no repository
+linkage, verified 2026-08-26 when production sat ten commits stale behind
+origin, and again 2026-12-25. Do not link the repo for CI builds without the
+owner's explicit go-ahead.
+
+**Every production deploy costs money.** The Netlify account is on the
+credit-based Pro plan (verified 2026-12-25: `type_slug` `credit-pro`, 3,000
+credits a month across every site of the owner's), where each successful
+production deploy consumes 15 credits whether it comes from Git or from the
+CLI; deploy previews (`netlify deploy` without `--prod`) are free. So
+production deploys are batched on the same cadence as pushes: at most one
+for every twenty commits, never one per scenario, with a free preview for
+any check in between. A session that lands units ends with a verified
 production deploy, or its work is stranded off the site. Domains:
 algonow.net primary (live); algohome.net still on registrar parking
 until its records are flipped (see docs/DNS.md); its 301 alias redirects

@@ -125,6 +125,14 @@ export function accuracy(sc, pts) {
   return ok / pts.length;
 }
 
+// The best held-out accuracy seen so far and the tree size that reached it.
+// Tracked on every step of the model (never in draw, which a reader with
+// motion off runs once, at the end).
+function noteBest(s) {
+  const test = accuracy(s.scene, s.scene.test);
+  if (!s.best || test > s.best.test) s.best = { test, leaves: s.scene.leaves.length };
+}
+
 export default function TreeViz() {
   const canvasRef = useRef(null);
   const cycle = useRef(0);
@@ -155,6 +163,7 @@ export default function TreeViz() {
           return true;
         }
         if (sceneTick(s.scene)) s.done = true;
+        noteBest(s);
         return true;
       },
       draw: (ctx, s) => {
@@ -217,7 +226,7 @@ export default function TreeViz() {
         ctx.setLineDash([]);
         const trainAcc = accuracy(sc, sc.train);
         const testAcc = accuracy(sc, sc.test);
-        if (!s.best || testAcc > s.best.test) s.best = { test: testAcc, leaves: sc.leaves.length };
+        if (!s.best) noteBest(s);
         const tx = 300;
         ctx.fillStyle = dim;
         ctx.fillText('dashed: the hidden rule (three thresholds)', tx, 50);

@@ -15,6 +15,11 @@ const H = 300;
 const SEED = 20260827;
 const N1 = 72;
 const END_HOLD = 70;
+// Act one: the raw array, the natural runs lit, the merge to sorted, a beat.
+const RAW_TICKS = 50;
+const RUNS_END = 120;
+const MERGE_TICKS = 80;
+const ACT1_TICKS = 220;
 
 export function detectRuns(a) {
   const runs = [];
@@ -161,7 +166,7 @@ export default function TimsortViz() {
           return true;
         }
         s.tick += 1;
-        const len = s.act === 0 ? 260 + END_HOLD : 220 + END_HOLD;
+        const len = s.act === 0 ? ACT1_TICKS + END_HOLD : 220 + END_HOLD;
         if (s.tick >= len) {
           // Hold the finished act for the full rest before the next
           // act begins: every burst of motion earns its two minutes.
@@ -192,13 +197,13 @@ export default function TimsortViz() {
         ctx.font = '11px ui-monospace, monospace';
 
         if (actIdx === 0) {
-          const t = done ? 260 : Math.min(s.tick, 260);
-          const phase = t < 90 ? 0 : t < 160 ? 1 : 2; // raw -> runs -> sorted
+          const t = done ? ACT1_TICKS : Math.min(s.tick, ACT1_TICKS);
+          const phase = t < RAW_TICKS ? 0 : t < RUNS_END ? 1 : 2; // raw -> runs -> sorted
           ctx.fillText('act 1 · hunt the order already present: runs light up, a descending one flips, merges finish it', 14, 20);
           const barsSource = phase === 2 ? sc.sorted : phase === 1 ? sc.det.arr : sc.a;
           const maxV = Math.max(...sc.a, ...sc.sorted);
           const runColors = [algo, heur, good, '#b78cff', '#5fd4d0', warn];
-          const frac = phase === 2 ? Math.min(1, (t - 160) / 80) : 1;
+          const frac = phase === 2 ? Math.min(1, (t - RUNS_END) / MERGE_TICKS) : 1;
           for (let i = 0; i < N1; i++) {
             const v = phase === 2
               ? Math.round(sc.det.arr[i] + (sc.sorted[i] - sc.det.arr[i]) * frac)
@@ -215,7 +220,7 @@ export default function TimsortViz() {
             ctx.globalAlpha = 1;
           }
           let line;
-          if (done || t >= 260) {
+          if (done || t >= ACT1_TICKS) {
             line = `sorted: ${sc.det.runs.length} natural runs merged · nearly sorted: 9.7× fewer comparisons`;
             ctx.fillStyle = good;
           } else if (phase === 0) {

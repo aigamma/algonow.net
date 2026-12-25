@@ -10,6 +10,7 @@ npm dependencies.
 npm run qa                       # links, prose, sweep, phone: the default gate
 npm run qa:quick                 # the same stages over a sample of pages
 npm run qa -- clip               # the lesson figures' canvas text audit (slow)
+npm run qa -- motion             # the classic figures' pixels: paint, move, replay (slow)
 npm run qa -- --base http://localhost:4173 sweep phone   # against a running server
 ```
 
@@ -29,6 +30,7 @@ when any stage fails; 2 when dist is missing.
 | `sweep` | `cdp-shot.mjs sweep` at 1200 px | a page fails to load; no h1 (the app did not mount); an empty `#root`; a browser-speech listen button anywhere; a content page (lesson or legacy puzzle) without the preserved "voices" disclosure; an in-page anchor with no target; any console error, warning, or uncaught exception. |
 | `phone` | the same at 390 px | all of the above, plus any horizontal page overflow (the offending elements are named). |
 | `clip` | `cdp-shot.mjs clip` | a lesson figure draws text past its canvas edge or two visible texts over each other at any step. Opt in: about a minute per figure. |
+| `motion` | `motion-sweep.mjs`, three passes over every classic page | at 1200 px: no figure canvas, a blank canvas, a picture that changed fewer than three times in eight seconds, a restart button that does not set it moving again, or any console error; under reduced motion: a picture that changed after its first paint, or a motion level other than still; at 390 px: a blank or motionless canvas (a figure below the fold is scrolled into view first, since figures pause off screen). Reads the real canvas pixels ten times a second from document start. Opt in: about ten minutes. |
 
 Page list: the home, `/legacy/`, `/atlas/`, `/404.html`, every published
 lesson, every legacy puzzle, and three pages of each atlas kind (algorithm,
@@ -53,6 +55,15 @@ figure at second t through `?viz-t=`; `step:N` presses Next step N-1 times;
 `sel:<css>[:n[:waitms]]` captures the nth matching element; `full` captures
 the whole page. `REDUCED_MOTION=1` emulates prefers-reduced-motion for the
 load. A `@file` argument reads one path per line.
+
+`motion-sweep.mjs` runs on its own too (`node scripts/qa/motion-sweep.mjs
+<base> <out.jsonl> [--seconds N] [--width N] [--workers N] [--reduced]
+[--no-restart] <path|@file> ...`), one JSON line per page with the time of
+the first and last pixel change. `shot-at.mjs <base> <outDir> <level>
+<path>@<ms>[,<ms>]` captures a classic figure at chosen moments under a
+chosen motion level; `standard` reaches a second act in seconds where calm
+rests two minutes, and `PRESS=n` presses the figure's restart control n
+times first.
 
 ## Notes that keep mattering
 

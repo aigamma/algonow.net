@@ -5,6 +5,8 @@
 // document starts, and reports what a visitor's screen showed: when the
 // canvas first held ink, how many times the picture changed, when it stopped
 // changing, and whether the figure's own restart button sets it moving again.
+// A figure that loads below the fold (a phone) is scrolled into view first,
+// as a reader would, and watched from that moment.
 //
 //   node scripts/qa/motion-sweep.mjs <base> <outFile.jsonl> [options] <path|@file> ...
 //     --seconds N    how long to watch each page after navigation (default 10)
@@ -87,6 +89,20 @@ const SAMPLER = `(() => {
   window.__motion = api;
 })();`;
 
+// Bring the figure into view when the page loaded with it below the fold, and
+// report when that happened and how many samples came before it.
+const SCROLL_TO_FIGURE = `(() => {
+  // The canvas itself decides: a figure runs only while its canvas is on
+  // screen, and the frame's control row can be in view while the canvas is not.
+  const target = document.querySelector('.viz-frame canvas') || document.querySelector('.viz-frame');
+  if (!target) return JSON.stringify({});
+  const box = target.getBoundingClientRect();
+  const visible = Math.min(box.bottom, window.innerHeight) - Math.max(box.top, 0);
+  if (visible >= 0.6 * box.height) return JSON.stringify({});
+  target.scrollIntoView({ block: 'center' });
+  return JSON.stringify({ at: Math.round(window.__motion.elapsed()), mark: window.__motion.mark() });
+})()`;
+
 // The figure's own restart control: the first button that is not a mode
 // toggle (mode toggles carry aria-pressed), or the last button when every
 // one is a toggle.
@@ -127,11 +143,17 @@ async function probe(api, base, pagePath, { seconds, width, reduced, restart }) 
     await page.send('Page.enable');
     await page.send('Page.addScriptToEvaluateOnNewDocument', { source: SAMPLER });
     const errors = await page.load(`${base}${pagePath}`, { width, height: 900, mobile: width < 700, reducedMotion: reduced });
+    // A figure pauses while it is off screen, and on a phone the hero pushes
+    // it below the fold. A reader scrolls to it; so does the sweep, and the
+    // watch then starts from that moment instead of from navigation.
+    const scrolled = JSON.parse(await page.evaluate(SCROLL_TO_FIGURE));
+    const until = (scrolled.at || 0) + seconds * 1000;
     for (let guard = 0; guard < 400; guard += 1) {
-      if (await page.evaluate(`window.__motion ? window.__motion.elapsed() : 0`) >= seconds * 1000) break;
+      if (await page.evaluate(`window.__motion ? window.__motion.elapsed() : 0`) >= until) break;
       await sleep(250);
     }
-    const facts = JSON.parse(await page.evaluate('JSON.stringify(window.__motion.facts())'));
+    const facts = JSON.parse(await page.evaluate(`JSON.stringify(window.__motion.facts(${scrolled.mark || 0}))`));
+    facts.scrolledAt = scrolled.at;
     let restartFacts = null;
     if (restart && !reduced) {
       const pressed = await page.evaluate(PRESS_RESTART);

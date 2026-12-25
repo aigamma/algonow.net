@@ -15,6 +15,11 @@
 //   phone  the same sweep at 390 px, plus: no horizontal page overflow.
 //   clip   cdp-shot.mjs canvas text audit over every lesson figure (text past
 //          a canvas edge, texts drawn over each other). Slow, opt in.
+//   motion motion-sweep.mjs over every classic page, three passes on the real
+//          canvas pixels: at 1200 px the figure paints, moves, and replays
+//          from its own restart button; under reduced motion it paints its
+//          finished picture once and holds; at 390 px it paints and moves.
+//          About ten minutes, opt in.
 //
 // --quick limits sweep and phone to the home, the indexes, the 404 page,
 // every lesson, five legacy pages, and one page of each atlas kind. --base
@@ -30,7 +35,7 @@ import { ROOT } from './cdp.mjs';
 import { LIVE_PUZZLES } from '../../src/data/puzzles.js';
 import { LIVE_SCENARIOS } from '../../src/data/engineering.js';
 
-const STAGES = ['links', 'prose', 'sweep', 'phone', 'clip'];
+const STAGES = ['links', 'prose', 'sweep', 'phone', 'clip', 'motion'];
 const DEFAULT_STAGES = ['links', 'prose', 'sweep', 'phone'];
 const PREVIEW_PORT = 4199;
 const OUT = path.join(ROOT, 'build', 'qa');
@@ -147,12 +152,37 @@ async function stageClip(base) {
   return { ok: result.status === 0, summary: [`${slugs.length} figures, ${flagged.length} flagged line(s) -> ${outFile}`, ...flagged.slice(0, 30)].join('\n') };
 }
 
+// The classic figures on their real pages, read from the canvas pixels.
+async function stageMotion(base, quick) {
+  const legacy = LIVE_PUZZLES.map((p) => `/${p.slug}/`);
+  const listFile = path.join(OUT, 'motion-pages.txt');
+  writeFileSync(listFile, (quick ? legacy.slice(0, 5) : legacy).join('\n') + '\n');
+  const passes = [
+    { name: 'desktop', file: 'motion-1200.jsonl', args: ['--width', '1200', '--seconds', '8'] },
+    { name: 'reduced motion', file: 'motion-reduced.jsonl', args: ['--width', '1200', '--seconds', '3', '--reduced'] },
+    { name: 'phone', file: 'motion-390.jsonl', args: ['--width', '390', '--seconds', '8', '--no-restart'] },
+  ];
+  const lines = [];
+  let ok = true;
+  for (const pass of passes) {
+    const outFile = path.join(OUT, pass.file);
+    const result = await run(process.execPath, [path.join(ROOT, 'scripts', 'qa', 'motion-sweep.mjs'), base, outFile, '--workers', '8', ...pass.args, `@${listFile}`]);
+    const records = existsSync(outFile) ? readFileSync(outFile, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)) : [];
+    const failing = records.filter((record) => record.problems.length);
+    if (result.status !== 0 || !records.length || failing.length) ok = false;
+    lines.push(`${pass.name}: ${records.length} pages, ${failing.length} with problems -> ${outFile}`);
+    for (const record of failing.slice(0, 20)) lines.push(`  ${record.path}: ${record.problems.join('; ')}`);
+    if (result.status !== 0 && !failing.length) lines.push(`  sweep process exited ${result.status}: ${tail(result.stderr, 4)}`);
+  }
+  return { ok, summary: lines.join('\n') };
+}
+
 const options = parseArgs(process.argv.slice(2));
 if (!existsSync(path.join(DIST, 'index.html'))) { console.error('dist/index.html is missing: run `npm run build` first'); process.exit(2); }
 mkdirSync(OUT, { recursive: true });
 
 let preview = null;
-const needsServer = options.stages.some((stage) => ['sweep', 'phone', 'clip'].includes(stage));
+const needsServer = options.stages.some((stage) => ['sweep', 'phone', 'clip', 'motion'].includes(stage));
 let base = options.base;
 if (needsServer && !base) { preview = await startPreview(); base = preview.base; }
 
@@ -168,7 +198,8 @@ try {
     else if (stage === 'prose') result = await stageProse();
     else if (stage === 'sweep') result = await stageSweep(base, pages, { phone: false });
     else if (stage === 'phone') result = await stageSweep(base, pages, { phone: true });
-    else result = await stageClip(base);
+    else if (stage === 'clip') result = await stageClip(base);
+    else result = await stageMotion(base, options.quick);
     result.stage = stage;
     result.seconds = Math.round((Date.now() - t0) / 1000);
     results.push(result);

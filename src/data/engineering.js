@@ -734,6 +734,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['A cascade as one if inside a loop, with counters', 'A function that returns a record of its results', 'Candidate thresholds from a set of the values seen', 'An early return for the first candidate that qualifies', 'Best so far under a cost budget (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'merge-lora-adapter-into-base-weight',
+    title: 'Merge a LoRA adapter into its base weight without losing the scale',
+    pageTitle: 'Merge a LoRA adapter',
+    description: 'A merge script added B times A to the weight and dropped the alpha over r scale. A worked Python example multiplies, scales, adds, and checks the outputs.',
+    summary: 'Orbit fine-tuned a low-rank adapter and merged it into the base weight for serving, and the served model was not the model that had been evaluated: the merge script added B times A and left out the alpha over r scale. A worked Python example does the merge by hand on a three by three weight with a rank two adapter: a matrix product written as three nested loops, a scale taken from the rank, a new matrix built cell by cell, shape checks that name both shapes, and a forward pass computed two ways to prove that the merged weight gives exactly the outputs the adapter gave during training. It also shows that an adapter whose B is all zeros changes nothing, and counts what a rank eight adapter trains on a real layer. Its exact output, a trace of the product, and one practice variation that takes the adapter back out.',
+    track: 'fine-tuning',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['A matrix product as three nested loops over lists of lists', 'Shapes from len, and shape checks that name both sides', 'Building a new matrix without changing the inputs', 'Proving two computations equal within a tolerance', 'Taking the adapter back out (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

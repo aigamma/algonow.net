@@ -958,6 +958,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['A softmax with a temperature, and two losses built on it', 'A function passed as an argument, and a lambda that remembers values', 'A slope measured by nudging: central differences', 'The T squared factor that keeps a soft loss at its weight', 'A mean over examples, not over every entry (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'expand-retrieved-chunks-to-parent-sections',
+    title: 'Retrieve single sentences, and hand the model the sections they come from',
+    pageTitle: 'Parent-document retrieval',
+    description: 'Four retrieved sentences held two of the four steps of the answer. A worked Python example sends the sections those sentences come from, each one once.',
+    summary: 'Orbit\'s help center is indexed sentence by sentence, because a small chunk matches a question precisely, and the retriever\'s four best sentences went straight into the prompt. For a question about resetting a password they held two of the four steps of the procedure, and the model made up the rest. A worked Python example keeps the small chunks for matching and hands the model their parents: it maps each of the best hits to its section, keeps every section once in the order of its best hit, and sends whole sections, which brings all four steps into the prompt at the price of more words. It uses a dictionary of lists read with two indexes, a list of tuples sorted by one field, nested unpacking with enumerate, and setdefault on a dictionary that remembers the order in which its keys arrived. Its exact output, an animation of both prompts, and one practice variation that ranks the sections by the total score of their hits.',
+    track: 'rag',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['A dictionary of lists read with two indexes', 'Sorting a list of tuples by one field, then slicing', 'Nested unpacking with enumerate: rank, (name, index, score)', 'setdefault on a dictionary that keeps the order of its keys', 'Running totals in a dictionary, and sorting keys by them (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

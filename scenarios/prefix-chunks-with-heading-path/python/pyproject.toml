@@ -1,0 +1,10 @@
+[project]
+name = "prefix-chunks-with-heading-path"
+version = "0.1.0"
+description = "Cut a page into chunks that keep the path of headings above them, so that a paragraph still says which section it belongs to: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

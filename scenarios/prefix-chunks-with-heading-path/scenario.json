@@ -1,0 +1,378 @@
+{
+ "schemaVersion": 1,
+ "slug": "prefix-chunks-with-heading-path",
+ "track": "rag",
+ "language": "python",
+ "system": {
+  "context": "Orbit's help center is cut into one chunk for each paragraph. Two paragraphs say almost the same thing about refunds, one under the heading United States and one under Europe, and the headings were cut away with the rest of the page. A customer in Europe asked how long a refund takes and was told 10 working days, where the page says 5.",
+  "request": "A worked Python example of one action: chunks_with_paths(text), which reads a page line by line, keeps the list of headings that are open, and gives every paragraph a copy of that list, and with_heading(chunk), which puts the list in front of the text; beside words and best, a retriever that counts shared words; with the exact output on one inline page and five questions, and one practice variation, paragraph_chunks.",
+  "inputs": [
+   "PAGE, written inline in solution.py: one help page of fourteen lines as a string, with nine headings of levels one to three and five paragraphs of one line each",
+   "QUESTIONS: five test questions, each with the number of the chunk that answers it",
+   "The practice variation adds LONG_PAGE: nine lines with a paragraph of two lines, an empty line, and a paragraph that is ended by a heading"
+  ],
+  "outputs": [
+   "chunks_with_paths gives five chunks, each a list of headings and a text; the third is Billing, Europe, Refunds with the paragraph that says 5 working days",
+   "python solution.py prints the five chunks with their headings, the chunk each question gets without the headings and with them, that 3 of 5 are right without the headings and 5 of 5 with them, and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints the three chunks of the practice page, that one chunk for each line would have made four, and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "A heading closes every open heading at its own level or deeper before it is added; a heading that skips a level sits under the last open one; text above the first heading has an empty path; every chunk holds its own copy of the list; an empty list of chunks raises ValueError; the functions never modify their inputs",
+   "A chunk keeps its path and its text apart, and the two are joined only when the text to search is made",
+   "Ordinary Python only: a string in triple quotes, splitlines, startswith, lstrip and len to count the marks, del with a slice, append, list() for a copy, a tuple and its unpacking, join inside an f-string, a set with add and the intersection of two sets, max with a key, raise ValueError, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the chunks, the picks, the two counts, and OK",
+   "On three hundred seeded random pages the chunks equal an independent reading that keeps the open heading of each level in a dictionary, every line of text lands in exactly one chunk, and a path ends with the nearest heading above",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for six wrong versions, among them one that loses the last paragraph, one that changes the path too early, and one without the copy; a version written another way prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, and equals an independent grouping on three hundred seeded random pages",
+   "What shipped is measured: the text alone gets 3 of 5 questions right, two of them by the order of the file, and on a hundred generated pages it answers 309 of 1,108 questions, exactly the ones about the region that comes first, where the path answers all of them"
+  ]
+ },
+ "python": {
+  "package": "heading_chunks",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "19536a7905784de6ae03b362142a6bd2f11263533eb855dd0697cb1abaa1540e"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "d4559d30b06a6f0668d920a702755b3ca4266f0d40453c38737b9e5c819a7fdb"
+  },
+  {
+   "path": "python/fixtures/page.json",
+   "description": "The help page, the five questions, and the practice page exactly as the lesson files define them; the animation runs on this copy and a Python test pins it to the files.",
+   "sha256": "b973780fa441341de340d0603b474ee792d9c6d0ecd3486a1c3f8d1de7a72bb2"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "Every line of the page with the path that is open after it, the chunks without and with their headings, every question scored against every chunk both ways, the counts of right answers, the words the headings cost, and the practice answer's chunks, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "d287994819e67baafc7a407d15094051a82d74262ca91be453e6fec2ace0acf3"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is one page of fourteen lines, nine of them headings and five of them text, with no stray spaces, and five questions whose wanted chunks are 2, 3, 0, 1, and 4.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_a_page_of_fourteen_lines_and_five_questions"
+  },
+  {
+   "id": "lesson-chunks",
+   "kind": "correctness",
+   "description": "chunks_with_paths gives the five chunks of the lesson page with their paths, and an independent reading of the page that keeps the open heading of each level in a dictionary agrees.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_chunks_of_the_lesson_page"
+  },
+  {
+   "id": "heading-closes-deeper",
+   "kind": "correctness",
+   "description": "A heading takes out every open heading at its own level or deeper before it is added, and a new top heading closes everything under the old one.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_heading_closes_every_heading_at_its_level_or_deeper"
+  },
+  {
+   "id": "skipped-level",
+   "kind": "correctness",
+   "description": "A heading of level 3 right under a heading of level 1 sits directly under it, and a page that opens with a heading of level 3 gives a path of one entry.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_heading_that_skips_a_level_sits_under_the_last_open_heading"
+  },
+  {
+   "id": "text-above-first-heading",
+   "kind": "correctness",
+   "description": "Text above the first heading becomes a chunk with an empty path, and with_heading puts nothing in front of it.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_text_above_the_first_heading_has_an_empty_path"
+  },
+  {
+   "id": "own-copy-of-path",
+   "kind": "correctness",
+   "description": "A later heading does not reach back into an earlier chunk, two chunks under one heading hold two different lists, and changing the path of one chunk leaves the other alone.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_every_chunk_keeps_its_own_copy_of_the_path"
+  },
+  {
+   "id": "empty-lines-and-spaces",
+   "kind": "correctness",
+   "description": "Empty lines and lines of spaces make no chunk, titles and text lose the spaces around them, an empty page and a page of headings give no chunks, and the last line needs no line break.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_empty_lines_and_spaces_make_no_chunk_and_are_trimmed"
+  },
+  {
+   "id": "with-heading",
+   "kind": "correctness",
+   "description": "with_heading joins the entries of the path with a mark between them, then a colon and the text.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_with_heading_joins_the_path_and_the_text"
+  },
+  {
+   "id": "words-set",
+   "kind": "correctness",
+   "description": "words gives a set in lowercase without punctuation at the ends of a word, keeps a mark inside a word, drops the mark between two headings, and agrees with an independent definition on every text of the lesson.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_words_are_a_set_in_lowercase_without_punctuation_at_the_ends"
+  },
+  {
+   "id": "best-first-of-equals",
+   "kind": "correctness",
+   "description": "best returns the number of the text that shares the most words, the first of several that share as many, counts a repeated word once, and agrees with an independent loop on the lesson questions.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_best_is_the_text_that_shares_the_most_words_and_the_first_of_equals"
+  },
+  {
+   "id": "shipped-first-twin",
+   "kind": "failure",
+   "description": "With the text alone the five questions get chunks 0, 1, 0, 1, and 4: the question about refunds in Europe shares one word with both refund paragraphs, and the first one wins.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_what_shipped_gives_every_refund_question_the_first_refund_paragraph"
+  },
+  {
+   "id": "headed-all-right",
+   "kind": "correctness",
+   "description": "With the path in front the five questions get chunks 2, 3, 0, 1, and 4, which are the wanted ones, and the chunk for Europe shares two words with the question about Europe.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_with_the_headings_every_question_gets_its_chunk"
+  },
+  {
+   "id": "no-chunks-refused",
+   "kind": "failure",
+   "description": "best raises ValueError with a message that says there are no chunks to search, for an empty list and for the chunks of an empty page.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_no_chunks_cannot_be_searched"
+  },
+  {
+   "id": "inputs-not-modified",
+   "kind": "correctness",
+   "description": "No function changes the chunks or the list of texts it is given.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints a line beginning NOT OK that says the first paragraph has two lines and shows the one line it got, and writes nothing to stderr.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-nothing-returned",
+   "kind": "failure",
+   "description": "A paragraph_chunks that returns an empty list makes starter.py print NOT OK without a traceback.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_returns_nothing"
+  },
+  {
+   "id": "starter-catches-lost-last-paragraph",
+   "kind": "failure",
+   "description": "A paragraph_chunks that closes a paragraph only at an empty line or a heading loses the last paragraph of the page, and starter.py reports 2 chunks where 3 are wanted.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_forgets_the_end_of_the_page"
+  },
+  {
+   "id": "starter-catches-late-close",
+   "kind": "failure",
+   "description": "A paragraph_chunks that changes the path before it closes the open paragraph gives that paragraph the next heading, and starter.py reports both paths.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_changes_the_path_before_it_closes_the_paragraph"
+  },
+  {
+   "id": "starter-catches-shared-path",
+   "kind": "failure",
+   "description": "A paragraph_chunks without the copy of the path gives every chunk the path of the last heading, and starter.py reports it.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_shares_one_path_among_the_chunks"
+  },
+  {
+   "id": "starter-catches-never-closing",
+   "kind": "failure",
+   "description": "A paragraph_chunks that only appends headings gets the first two paragraphs right and the third wrong, and starter.py prints the chunks it expected.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_never_closes_a_heading"
+  },
+  {
+   "id": "starter-catches-one-close",
+   "kind": "failure",
+   "description": "A paragraph_chunks that closes one heading at a time passes the practice page and fails on the page of the worked example, where the heading Europe closes two.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_closes_only_one_heading"
+  },
+  {
+   "id": "string-version-reaches-output",
+   "kind": "correctness",
+   "description": "A paragraph_chunks written another way, with the paragraph collected in a string and the last one closed after the loop, makes starter.py exit 0 and print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_that_collects_the_paragraph_in_a_string_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-paragraphs",
+   "kind": "correctness",
+   "description": "The answer gives the three chunks of the practice page, agrees with an independent grouping of its lines, gives the worked example's page the same five chunks as chunks_with_paths, ends a paragraph at a line of spaces, and needs no empty line after the last paragraph.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_joins_the_lines_of_a_paragraph"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, and both carry the worked solution's page, chunks_with_paths, and with_heading unchanged.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "page-fixture",
+   "kind": "correctness",
+   "description": "page.json, which the animation runs on, holds exactly the page and the questions that solution.py defines and the practice page that practice_answer.py defines.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_page_fixture_is_the_lesson_input"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: every line with the path that is open after it, the chunks without and with their headings, every question scored against every chunk both ways, the counts of right answers, the words the headings cost, and the practice answer's chunks.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "chunks-on-random-pages",
+   "kind": "correctness",
+   "description": "On three hundred seeded random pages, with headings of levels one to four in any order, empty lines, and text above the first heading, the chunks equal the independent reading.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_chunks_equal_an_independent_reading_on_seeded_random_pages"
+  },
+  {
+   "id": "every-line-once",
+   "kind": "correctness",
+   "description": "On three hundred seeded random pages the texts of the chunks are the lines of text of the page, each once and in order.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_every_line_of_text_lands_in_exactly_one_chunk_in_order"
+  },
+  {
+   "id": "path-ends-with-nearest",
+   "kind": "correctness",
+   "description": "On three hundred seeded random pages the path of a chunk ends with the nearest heading above it and has no more entries than the level of that heading; with no heading above it is empty.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_path_ends_with_the_nearest_heading_above_and_is_no_deeper_than_its_level"
+  },
+  {
+   "id": "retriever-on-random-texts",
+   "kind": "correctness",
+   "description": "On three hundred seeded random pages words agrees with an independent definition for every chunk, and best agrees with an independent loop for a question drawn from the words of the page.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_words_and_best_agree_with_an_independent_score_on_seeded_random_texts"
+  },
+  {
+   "id": "paragraphs-on-random-pages",
+   "kind": "correctness",
+   "description": "On three hundred seeded random pages the practice answer equals an independent grouping of the lines and holds the same words in the same order as one chunk for each line.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_paragraphs_equal_an_independent_grouping_on_seeded_random_pages"
+  },
+  {
+   "id": "one-line-paragraphs",
+   "kind": "correctness",
+   "description": "On three hundred seeded random pages in which no two lines of text touch, the practice answer gives the chunks of chunks_with_paths.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_one_line_paragraphs_give_the_same_chunks_either_way"
+  },
+  {
+   "id": "three-of-five-then-five",
+   "kind": "evaluation",
+   "description": "On the lesson page the text alone gets 3 of 5 questions right, and the text with its path 5 of 5.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_what_shipped_answers_three_of_five_and_the_headings_five_of_five"
+  },
+  {
+   "id": "twins-differ-in-one-word",
+   "kind": "evaluation",
+   "description": "The two refund paragraphs differ only in the words 10 and 5; with their paths they also differ in united, states, and europe.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_two_refund_paragraphs_differ_in_one_word_until_the_headings_are_added"
+  },
+  {
+   "id": "swapped-regions",
+   "kind": "evaluation",
+   "description": "With Europe first in the file, the text alone gets the questions about Europe right and the ones about the United States wrong; with the path all five are right in either order.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_swapping_the_regions_moves_the_errors_to_the_other_region"
+  },
+  {
+   "id": "generated-twin-pages",
+   "kind": "evaluation",
+   "description": "On a hundred generated pages where two to five regions hold the same paragraphs with different numbers, the text alone answers 309 of 1,108 questions, exactly the ones about the first region on each page, and the path answers all 1,108.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_on_generated_pages_the_text_alone_answers_only_the_region_that_comes_first"
+  },
+  {
+   "id": "nearest-heading-only",
+   "kind": "evaluation",
+   "description": "With only the nearest heading in front of each chunk the picks are those of the text alone, 3 of 5 right, because both refund paragraphs sit under a heading named Refunds.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_only_the_nearest_heading_leaves_the_twins_alike"
+  },
+  {
+   "id": "without-the-copy",
+   "kind": "evaluation",
+   "description": "The solution with the copy of the path taken out gives all five chunks the path Access, Password.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_without_the_copy_every_chunk_ends_with_the_path_of_the_last_heading"
+  },
+  {
+   "id": "cost-in-words",
+   "kind": "evaluation",
+   "description": "The texts of the five chunks hold 41 words, and their paths 16 more.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_headings_cost_sixteen_words_on_top_of_forty_one"
+  },
+  {
+   "id": "other-word-for-region",
+   "kind": "evaluation",
+   "description": "A question about refunds in the EU gets the paragraph for the United States with the path and without it, because no heading says EU.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_region_named_with_another_word_is_not_helped"
+  },
+  {
+   "id": "no-shared-word",
+   "kind": "evaluation",
+   "description": "A question that shares no word with any chunk still gets chunk 0 from best: a limit of the retriever in the lesson.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_question_that_shares_no_word_still_gets_a_chunk"
+  },
+  {
+   "id": "both-lines-needed",
+   "kind": "evaluation",
+   "description": "On the practice page a question that needs both lines of the first paragraph shares three words with each line as a chunk of its own, and six with the paragraph as one chunk.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_question_that_needs_both_lines_of_a_paragraph"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/HeadingPathViz.jsx",
+   "description": "A short animation of the worked example, about forty seconds in all. The help page is on the left, fourteen lines. Its five paragraphs first appear on the right as the chunks that shipped, text alone, and an amber box marks the two refund chunks that differ in one word. Then the page is read from the top, one line at a time, with a bar beside the line that is being read. Above the chunks the list of open headings is written out as it changes, with what the last heading took out of it and what it added, and the headings that are open at that moment are green on the page. Each time a paragraph is reached, its chunk gets a copy of the list, in green above its text. One question, about refunds in Europe, is then scored against every chunk in two columns: with the text alone both refund chunks share one word and a red box marks the first, which is the wrong one; with the path the chunk for Europe shares two words and a green box marks it. The last two steps give the picks for all five questions, 3 right and then 5, and state the practice variation. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/headingPathModel.js, a JavaScript port of chunks_with_paths, with_heading, words, best, and the practice answer's paragraph_chunks, that runs on python/fixtures/page.json. tests/prefix-chunks-with-heading-path-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the port closes headings, copies the path, and breaks ties as the Python does, that the page is read one line at a time in order, that the list of open headings shown at every moment is the path after the last line read and matches the headings marked on the page, that a chunk gets its path exactly when its paragraph is read, that the question is scored only after the whole page is read and the text alone before the path, that the captions carry the measured results, and that no step takes anything back. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

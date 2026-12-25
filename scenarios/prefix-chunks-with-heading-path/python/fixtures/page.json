@@ -1,0 +1,26 @@
+{
+ "page": "# Billing\n## United States\n### Refunds\nRefunds reach your card within 10 working days.\n### Invoices\nInvoices are issued on day 1 of each month.\n## Europe\n### Refunds\nRefunds reach your card within 5 working days.\n### Invoices\nInvoices are issued on day 28 of each month.\n# Access\n## Password\nReset your password from the sign-in page.\n",
+ "questions": [
+  [
+   "How long do refunds take in Europe?",
+   2
+  ],
+  [
+   "When are invoices issued in Europe?",
+   3
+  ],
+  [
+   "How long do refunds take in the United States?",
+   0
+  ],
+  [
+   "When are invoices issued in the United States?",
+   1
+  ],
+  [
+   "How do I reset my password?",
+   4
+  ]
+ ],
+ "longPage": "# Billing\n## Europe\n### Refunds\nRefunds reach your card within 5 working days.\nWeekends and public holidays do not count.\n\nA refund goes to the card that paid.\n### Invoices\nInvoices are issued on day 28 of each month.\n"
+}

@@ -1,0 +1,8 @@
+a page of 9 lines, with paragraphs of more than one line, in 3 chunks:
+  0  Billing > Europe > Refunds: Refunds reach your card within 5 working days. Weekends and public holidays do not count.
+  1  Billing > Europe > Refunds: A refund goes to the card that paid.
+  2  Billing > Europe > Invoices: Invoices are issued on day 28 of each month.
+one chunk for each line would have made 4, and cut the first paragraph in two
+the page of the worked example gives the same 5 chunks either way
+
+OK

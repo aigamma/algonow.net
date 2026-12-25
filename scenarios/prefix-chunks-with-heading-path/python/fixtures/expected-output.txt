@@ -1,0 +1,17 @@
+a page of 14 lines, cut into 5 chunks; with their headings:
+  0  Billing > United States > Refunds: Refunds reach your card within 10 working days.
+  1  Billing > United States > Invoices: Invoices are issued on day 1 of each month.
+  2  Billing > Europe > Refunds: Refunds reach your card within 5 working days.
+  3  Billing > Europe > Invoices: Invoices are issued on day 28 of each month.
+  4  Access > Password: Reset your password from the sign-in page.
+
+which chunk does each question get?
+  How long do refunds take in Europe?             without: 0   with: 2   wanted: 2   wrong without the headings
+  When are invoices issued in Europe?             without: 1   with: 3   wanted: 3   wrong without the headings
+  How long do refunds take in the United States?  without: 0   with: 0   wanted: 0
+  When are invoices issued in the United States?  without: 1   with: 1   wanted: 1
+  How do I reset my password?                     without: 4   with: 4   wanted: 4
+
+without the headings 3 of 5 are right, with them 5 of 5
+
+OK

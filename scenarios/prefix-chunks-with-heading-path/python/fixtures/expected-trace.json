@@ -1,0 +1,328 @@
+{
+ "lines": [
+  {
+   "text": "# Billing",
+   "path": [
+    "Billing"
+   ],
+   "level": 1
+  },
+  {
+   "text": "## United States",
+   "path": [
+    "Billing",
+    "United States"
+   ],
+   "level": 2
+  },
+  {
+   "text": "### Refunds",
+   "path": [
+    "Billing",
+    "United States",
+    "Refunds"
+   ],
+   "level": 3
+  },
+  {
+   "text": "Refunds reach your card within 10 working days.",
+   "path": [
+    "Billing",
+    "United States",
+    "Refunds"
+   ],
+   "chunk": 0
+  },
+  {
+   "text": "### Invoices",
+   "path": [
+    "Billing",
+    "United States",
+    "Invoices"
+   ],
+   "level": 3
+  },
+  {
+   "text": "Invoices are issued on day 1 of each month.",
+   "path": [
+    "Billing",
+    "United States",
+    "Invoices"
+   ],
+   "chunk": 1
+  },
+  {
+   "text": "## Europe",
+   "path": [
+    "Billing",
+    "Europe"
+   ],
+   "level": 2
+  },
+  {
+   "text": "### Refunds",
+   "path": [
+    "Billing",
+    "Europe",
+    "Refunds"
+   ],
+   "level": 3
+  },
+  {
+   "text": "Refunds reach your card within 5 working days.",
+   "path": [
+    "Billing",
+    "Europe",
+    "Refunds"
+   ],
+   "chunk": 2
+  },
+  {
+   "text": "### Invoices",
+   "path": [
+    "Billing",
+    "Europe",
+    "Invoices"
+   ],
+   "level": 3
+  },
+  {
+   "text": "Invoices are issued on day 28 of each month.",
+   "path": [
+    "Billing",
+    "Europe",
+    "Invoices"
+   ],
+   "chunk": 3
+  },
+  {
+   "text": "# Access",
+   "path": [
+    "Access"
+   ],
+   "level": 1
+  },
+  {
+   "text": "## Password",
+   "path": [
+    "Access",
+    "Password"
+   ],
+   "level": 2
+  },
+  {
+   "text": "Reset your password from the sign-in page.",
+   "path": [
+    "Access",
+    "Password"
+   ],
+   "chunk": 4
+  }
+ ],
+ "chunks": [
+  {
+   "path": [
+    "Billing",
+    "United States",
+    "Refunds"
+   ],
+   "text": "Refunds reach your card within 10 working days.",
+   "headed": "Billing > United States > Refunds: Refunds reach your card within 10 working days."
+  },
+  {
+   "path": [
+    "Billing",
+    "United States",
+    "Invoices"
+   ],
+   "text": "Invoices are issued on day 1 of each month.",
+   "headed": "Billing > United States > Invoices: Invoices are issued on day 1 of each month."
+  },
+  {
+   "path": [
+    "Billing",
+    "Europe",
+    "Refunds"
+   ],
+   "text": "Refunds reach your card within 5 working days.",
+   "headed": "Billing > Europe > Refunds: Refunds reach your card within 5 working days."
+  },
+  {
+   "path": [
+    "Billing",
+    "Europe",
+    "Invoices"
+   ],
+   "text": "Invoices are issued on day 28 of each month.",
+   "headed": "Billing > Europe > Invoices: Invoices are issued on day 28 of each month."
+  },
+  {
+   "path": [
+    "Access",
+    "Password"
+   ],
+   "text": "Reset your password from the sign-in page.",
+   "headed": "Access > Password: Reset your password from the sign-in page."
+  }
+ ],
+ "questions": [
+  {
+   "text": "How long do refunds take in Europe?",
+   "wanted": 2,
+   "plain": {
+    "scores": [
+     1,
+     0,
+     1,
+     0,
+     0
+    ],
+    "pick": 0
+   },
+   "headed": {
+    "scores": [
+     1,
+     0,
+     2,
+     1,
+     0
+    ],
+    "pick": 2
+   }
+  },
+  {
+   "text": "When are invoices issued in Europe?",
+   "wanted": 3,
+   "plain": {
+    "scores": [
+     0,
+     3,
+     0,
+     3,
+     0
+    ],
+    "pick": 1
+   },
+   "headed": {
+    "scores": [
+     0,
+     3,
+     1,
+     4,
+     0
+    ],
+    "pick": 3
+   }
+  },
+  {
+   "text": "How long do refunds take in the United States?",
+   "wanted": 0,
+   "plain": {
+    "scores": [
+     1,
+     0,
+     1,
+     0,
+     1
+    ],
+    "pick": 0
+   },
+   "headed": {
+    "scores": [
+     3,
+     2,
+     1,
+     0,
+     1
+    ],
+    "pick": 0
+   }
+  },
+  {
+   "text": "When are invoices issued in the United States?",
+   "wanted": 1,
+   "plain": {
+    "scores": [
+     0,
+     3,
+     0,
+     3,
+     1
+    ],
+    "pick": 1
+   },
+   "headed": {
+    "scores": [
+     2,
+     5,
+     0,
+     3,
+     1
+    ],
+    "pick": 1
+   }
+  },
+  {
+   "text": "How do I reset my password?",
+   "wanted": 4,
+   "plain": {
+    "scores": [
+     0,
+     0,
+     0,
+     0,
+     2
+    ],
+    "pick": 4
+   },
+   "headed": {
+    "scores": [
+     0,
+     0,
+     0,
+     0,
+     2
+    ],
+    "pick": 4
+   }
+  }
+ ],
+ "right": {
+  "plain": 3,
+  "headed": 5
+ },
+ "words": {
+  "text": 41,
+  "path": 16
+ },
+ "practice": {
+  "lines": 9,
+  "perLine": 4,
+  "chunks": [
+   {
+    "path": [
+     "Billing",
+     "Europe",
+     "Refunds"
+    ],
+    "text": "Refunds reach your card within 5 working days. Weekends and public holidays do not count."
+   },
+   {
+    "path": [
+     "Billing",
+     "Europe",
+     "Refunds"
+    ],
+    "text": "A refund goes to the card that paid."
+   },
+   {
+    "path": [
+     "Billing",
+     "Europe",
+     "Invoices"
+    ],
+    "text": "Invoices are issued on day 28 of each month."
+   }
+  ]
+ }
+}

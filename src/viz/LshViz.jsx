@@ -16,6 +16,7 @@ const N = 120;
 const CLUSTERS = 8;
 const K = 6;
 const L = 4;
+const TABLE_HOLD = 3; // ticks a finished table stays up before the next
 
 function angDiff(a, b) {
   let d = Math.abs(a - b) % (Math.PI * 2);
@@ -34,15 +35,30 @@ export function makeScene(seed) {
   const query = centers[Math.floor(rand() * CLUSTERS)] + (rand() - 0.5) * 0.2;
   let truth = 0;
   for (let i = 1; i < N; i++) if (angDiff(pts[i], query) < angDiff(pts[truth], query)) truth = i;
-  return { rand, pts, query, truth, table: 0, lines: [], cands: new Set(), lastBucket: [], answer: null, done: false };
+  return { rand, pts, query, truth, table: 0, lines: [], planned: [], drawn: 0, pause: 0, cands: new Set(), lastBucket: [], answer: null, done: false };
 }
 
 const side = (theta, phi) => Math.cos(theta - phi) >= 0;
 
+// One table is K random lines, laid down one a tick: each line is one bit of
+// the code, and the query's sector narrows as they land. When the K-th line
+// is down, the points that share the query's code join the candidates and
+// the finished table holds for a moment before the next one starts.
 export function sceneTick(sc) {
   if (sc.done) return true;
+  if (sc.pause > 0) {
+    sc.pause -= 1;
+    return false;
+  }
   if (sc.table < L) {
-    const lines = Array.from({ length: K }, () => sc.rand() * Math.PI);
+    if (sc.drawn === 0) {
+      sc.planned = Array.from({ length: K }, () => sc.rand() * Math.PI);
+      sc.lastBucket = [];
+    }
+    sc.drawn += 1;
+    sc.lines = sc.planned.slice(0, sc.drawn);
+    if (sc.drawn < K) return false;
+    const lines = sc.planned;
     const qcode = lines.map((phi) => side(sc.query, phi)).join('');
     const bucket = [];
     for (let i = 0; i < N; i++) {
@@ -54,6 +70,8 @@ export function sceneTick(sc) {
     sc.lines = lines;
     sc.lastBucket = bucket;
     sc.table += 1;
+    sc.drawn = 0;
+    sc.pause = TABLE_HOLD;
     return false;
   }
   let best = null;
@@ -80,7 +98,7 @@ export default function LshViz() {
     {
       width: W,
       height: H,
-      stepMs: 1100,
+      stepMs: 330,
       init: () => ({ scene: makeScene(SEED + cycle.current * 7919), done: false, rest: 0, stopAtRest: isStill() }),
       tick: (s) => {
         if (s.done) {
@@ -110,7 +128,7 @@ export default function LshViz() {
         const R = 118;
         ctx.font = '11px ui-monospace, monospace';
         ctx.fillStyle = dim;
-        ctx.fillText(`${N} unit vectors, ${CLUSTERS} clusters; table ${Math.min(sc.table, L)}/${L}: ${K} random lines encode the query sector`, 12, 18);
+        ctx.fillText(`${N} unit vectors, ${CLUSTERS} clusters; table ${Math.min(sc.table + (sc.drawn ? 1 : 0), L)}/${L}: ${K} random lines encode the query sector`, 12, 18);
         ctx.strokeStyle = `${dim}55`;
         ctx.beginPath();
         ctx.arc(cx, cy, R, 0, Math.PI * 2);
@@ -169,7 +187,7 @@ export default function LshViz() {
         ctx.fillText('green ring: the true nearest neighbor', tx, 114);
         ctx.fillStyle = dim;
         ctx.fillText(`candidates so far: ${sc.cands.size} of ${N}`, tx, 150);
-        ctx.fillText(`hash dots so far: ${Math.min(sc.table, L) * K}`, tx, 168);
+        ctx.fillText(`hash dots so far: ${Math.min(sc.table, L) * K + sc.drawn}`, tx, 168);
         ctx.fillText(`brute force would cost ${N} dots`, tx, 186);
         ctx.fillText('in 32 dimensions the file measures:', tx, 222);
         ctx.fillText('k 10, L 20: recall 1.00, 137 candidates,', tx, 240);
@@ -182,7 +200,9 @@ export default function LshViz() {
             : `missed: the true neighbor never shared the query's sector in ${L} tables; ${sc.cands.size} candidates examined`;
           ctx.fillStyle = hit ? good : warn;
         } else {
-          line = `table ${sc.table}: ${sc.lastBucket.length} points share the ${K}-bit code; near points collide more often`;
+          line = sc.drawn
+            ? `table ${sc.table + 1}: line ${sc.drawn} of ${K} cuts the plane; each line is one bit of the code`
+            : `table ${sc.table}: ${sc.lastBucket.length} points share the ${K}-bit code; near points collide more often`;
           ctx.fillStyle = ink;
         }
         ctx.fillText(line, 12, H - 8);

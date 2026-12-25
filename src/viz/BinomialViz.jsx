@@ -112,7 +112,7 @@ export default function BinomialViz() {
     {
       width: W,
       height: H,
-      stepMs: 700,
+      stepMs: 950,
       init: () => ({ scene: makeScene(cycle.current), done: false, rest: 0, stopAtRest: isStill() }),
       tick: (s) => {
         if (s.done) {

@@ -272,7 +272,7 @@ export default function ReachingDefinitionsViz() {
     {
       width: W,
       height: H,
-      stepMs: 420,
+      stepMs: 540,
       init: () => ({ scene: makeScene(SEED + cycle.current * 7919), done: false, rest: 0, stopAtRest: isStill() }),
       tick: (s) => {
         if (s.done) {

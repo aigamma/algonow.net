@@ -221,7 +221,7 @@ export default function MapMatchingViz() {
     {
       width: W,
       height: H,
-      stepMs: 380,
+      stepMs: 590,
       init: () => ({ scene: makeScene(SEED + cycle.current * 7919), done: false, rest: 0, stopAtRest: isStill() }),
       tick: (s) => {
         if (s.done) {

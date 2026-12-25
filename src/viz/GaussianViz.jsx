@@ -119,7 +119,7 @@ export default function GaussianViz() {
     {
       width: W,
       height: H,
-      stepMs: 650,
+      stepMs: 900,
       init: () => ({ scene: makeScene(SEED + cycle.current * 7919, planted(cycle.current)), done: false, rest: 0, stopAtRest: isStill() }),
       tick: (s) => {
         if (s.done) {

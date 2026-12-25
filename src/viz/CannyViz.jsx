@@ -168,7 +168,7 @@ export default function CannyViz() {
     {
       width: W,
       height: H,
-      stepMs: 450,
+      stepMs: 640,
       init: () => ({ scene: makeScene(SEED + cycle.current), done: false, rest: 0, stopAtRest: isStill() }),
       tick: (s) => {
         if (s.done) {

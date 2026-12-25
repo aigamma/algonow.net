@@ -1,6 +1,6 @@
 import DiagramViewport from '../components/DiagramViewport.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { useCanvasLoop, isStill, holdTicks, mulberry32 } from './useCanvasLoop.js';
+import { useCanvasLoop, isStill, holdTicks, mulberry32, startScene, sceneDue } from './useCanvasLoop.js';
 
 // Two classes in the unit disk with a margin between them, and the
 // perceptron's line moving only when it is wrong. Each tick advances the
@@ -101,18 +101,18 @@ export default function PerceptronViz() {
       width: W,
       height: H,
       stepMs: 220,
-      init: () => ({ scene: makeScene(SEED + cycle.current * 7919, MARGINS[cycle.current % MARGINS.length]), done: false, rest: 0, stopAtRest: isStill() }),
+      init: () => ({ ...startScene((n) => makeScene(SEED + cycle.current * 7919 + n * 360360, MARGINS[cycle.current % MARGINS.length]), sceneStep, 220), done: false, rest: 0, stopAtRest: isStill() }),
       tick: (s) => {
         if (s.done) {
           if (s.stopAtRest) return false;
           s.rest += 1;
           if (s.rest > holdTicks(s)) {
             cycle.current += 1;
-            Object.assign(s, { scene: makeScene(SEED + cycle.current * 7919, MARGINS[cycle.current % MARGINS.length]), done: false, rest: 0 });
+            Object.assign(s, { ...startScene((n) => makeScene(SEED + cycle.current * 7919 + n * 360360, MARGINS[cycle.current % MARGINS.length]), sceneStep, 220), done: false, rest: 0 });
           }
           return true;
         }
-        if (sceneStep(s.scene)) s.done = true;
+        if (sceneDue(s) && sceneStep(s.scene)) s.done = true;
         return true;
       },
       draw: (ctx, s) => {

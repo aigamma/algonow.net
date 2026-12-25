@@ -24,11 +24,30 @@ export function makeScene(seed, kind) {
     acc += v;
     inclusive.push(acc);
   }
-  return { kind, a, x: [...a], phase: kind === 'blelloch' ? 'up' : 'hs', d: 1, work: 0, depth: 0, active: [], inclusive, exclusive: [0, ...inclusive.slice(0, -1)], done: false };
+  return { kind, a, x: [...a], phase: kind === 'blelloch' ? 'up' : 'hs', d: 1, work: 0, depth: 0, active: [], pending: false, inclusive, exclusive: [0, ...inclusive.slice(0, -1)], done: false };
 }
 
+// The cells the coming level writes, before it writes them.
+function levelTargets(sc) {
+  const cells = [];
+  if (sc.kind === 'blelloch') {
+    for (let i = 0; i < N; i += 2 * sc.d) cells.push(i + sc.d - 1, i + 2 * sc.d - 1);
+  } else {
+    for (let i = sc.d; i < N; i++) cells.push(i);
+  }
+  return cells;
+}
+
+// Every level is two beats: the cells it will write are outlined with their
+// old values still standing, and then the writes land all at once.
 export function sceneTick(sc) {
   if (sc.done) return true;
+  if (!sc.pending) {
+    sc.active = levelTargets(sc);
+    sc.pending = true;
+    return false;
+  }
+  sc.pending = false;
   const x = sc.x;
   sc.active = [];
   if (sc.kind === 'blelloch') {
@@ -136,8 +155,14 @@ export default function ScanViz() {
           const v = sc.x[i];
           const h = (Math.max(0, v) / maxV) * 140;
           const active = sc.active.includes(i);
-          ctx.fillStyle = active ? heur : s.done ? good : `${algo}99`;
+          ctx.fillStyle = active && !sc.pending ? heur : s.done ? good : `${algo}99`;
           ctx.fillRect(x0 + i * bw, base - h, bw - 6, h);
+          if (active && sc.pending) {
+            ctx.strokeStyle = heur;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x0 + i * bw - 1, base - h - 1, bw - 4, h + 2);
+            ctx.lineWidth = 1;
+          }
           ctx.fillStyle = ink;
           ctx.font = '10px ui-monospace, monospace';
           ctx.fillText(String(v), x0 + i * bw + 4, base - h - 4);
@@ -146,7 +171,7 @@ export default function ScanViz() {
           ctx.font = '11px ui-monospace, monospace';
         }
         ctx.fillStyle = dim;
-        ctx.fillText('gray row: the input; bars: the working array; amber: this level’s writes', x0, base + 34);
+        ctx.fillText('gray row: the input; bars: the working array; amber: this level’s writes (outlined first)', x0, base + 34);
         ctx.fillStyle = ink;
         ctx.fillText(`work ${sc.work} operations, depth ${sc.depth} levels (sequential: ${N - 1} operations, ${N - 1} levels deep)`, x0, base + 52);
         let line;

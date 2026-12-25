@@ -1,6 +1,6 @@
 import DiagramViewport from '../components/DiagramViewport.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { useCanvasLoop, isStill, holdTicks, mulberry32 } from './useCanvasLoop.js';
+import { useCanvasLoop, isStill, holdTicks, mulberry32, startScene, sceneDue } from './useCanvasLoop.js';
 
 // An 8-puzzle scrambled by random moves. IDA* runs as a stepped
 // depth-first search bounded by f = g + h (Manhattan distance): each
@@ -154,18 +154,18 @@ export default function IdaViz() {
       width: W,
       height: H,
       stepMs: 120,
-      init: () => ({ scene: makeScene(SEED + cycle.current * 7919), done: false, rest: 0, stopAtRest: isStill() }),
+      init: () => ({ ...startScene((n) => makeScene(SEED + cycle.current * 7919 + n * 360360), sceneTick, 120), done: false, rest: 0, stopAtRest: isStill() }),
       tick: (s) => {
         if (s.done) {
           if (s.stopAtRest) return false;
           s.rest += 1;
           if (s.rest > holdTicks(s) * 3) {
             cycle.current += 1;
-            Object.assign(s, { scene: makeScene(SEED + cycle.current * 7919), done: false, rest: 0 });
+            Object.assign(s, { ...startScene((n) => makeScene(SEED + cycle.current * 7919 + n * 360360), sceneTick, 120), done: false, rest: 0 });
           }
           return true;
         }
-        if (sceneTick(s.scene)) s.done = true;
+        if (sceneDue(s) && sceneTick(s.scene)) s.done = true;
         return true;
       },
       draw: (ctx, s) => {

@@ -128,7 +128,7 @@ export default function TemplateMatchingViz() {
     {
       width: W,
       height: H,
-      stepMs: 140,
+      stepMs: 220,
       init: () => ({ scene: makeScene(SEED + cycle.current * 7919), done: false, rest: 0, stopAtRest: isStill() }),
       tick: (s) => {
         if (s.done) {

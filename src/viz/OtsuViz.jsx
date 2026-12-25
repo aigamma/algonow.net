@@ -132,7 +132,7 @@ export default function OtsuViz() {
     {
       width: W,
       height: H,
-      stepMs: 90,
+      stepMs: 115,
       init: () => ({ scene: makeScene(SEED + cycle.current * 7919), done: false, rest: 0, stopAtRest: isStill() }),
       tick: (s) => {
         if (s.done) {

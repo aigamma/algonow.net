@@ -1,6 +1,6 @@
 import DiagramViewport from '../components/DiagramViewport.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { useCanvasLoop, isStill, holdTicks, mulberry32 } from './useCanvasLoop.js';
+import { useCanvasLoop, isStill, holdTicks, mulberry32, startScene, sceneDue } from './useCanvasLoop.js';
 
 // Nine routers on a seeded mesh learn their distance to the amber destination
 // by the Bellman-Ford exchange, one interval per tick; then the destination
@@ -161,18 +161,18 @@ export default function DistanceVectorViz() {
       width: W,
       height: H,
       stepMs: 520,
-      init: () => ({ scene: makeScene(SEED + cycle.current * 7919), done: false, rest: 0, stopAtRest: isStill() }),
+      init: () => ({ ...startScene((n) => makeScene(SEED + cycle.current * 7919 + n * 360360), sceneTick, 520, { minSteps: 12 }), done: false, rest: 0, stopAtRest: isStill() }),
       tick: (s) => {
         if (s.done) {
           if (s.stopAtRest) return false;
           s.rest += 1;
           if (s.rest > holdTicks(s) * 2) {
             cycle.current += 1;
-            Object.assign(s, { scene: makeScene(SEED + cycle.current * 7919), done: false, rest: 0 });
+            Object.assign(s, { ...startScene((n) => makeScene(SEED + cycle.current * 7919 + n * 360360), sceneTick, 520, { minSteps: 12 }), done: false, rest: 0 });
           }
           return true;
         }
-        if (sceneTick(s.scene)) s.done = true;
+        if (sceneDue(s) && sceneTick(s.scene)) s.done = true;
         return true;
       },
       draw: (ctx, s) => {

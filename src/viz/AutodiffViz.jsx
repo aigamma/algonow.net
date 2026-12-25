@@ -83,15 +83,22 @@ export function makeSceneB(x) {
   return { kind: 'B', x, values, derivs, step: 0, done: false, ops: { forward: 0, reverseWouldBe: 0 } };
 }
 
+// Each link of the chain is two beats: the value, then the derivative that
+// rides along with it (the two halves of the dual number).
 export function tickB(sc) {
   if (sc.done) return true;
   const k = sc.step;
-  const prev = sc.values[sc.values.length - 1];
+  if (sc.values.length === sc.derivs.length) {
+    const prev = sc.values[sc.values.length - 1];
+    sc.values.push(Math.sin(prev * 0.9 + 0.1 * (k + 1)));
+    sc.ops.forward += 1;
+    return false;
+  }
+  const prev = sc.values[sc.values.length - 2];
   const dprev = sc.derivs[sc.derivs.length - 1];
   const inner = prev * 0.9 + 0.1 * (k + 1);
-  sc.values.push(Math.sin(inner));
   sc.derivs.push(Math.cos(inner) * 0.9 * dprev);
-  sc.ops.forward += 2;
+  sc.ops.forward += 1;
   sc.step += 1;
   if (sc.step >= CHAIN) {
     sc.done = true;
@@ -209,7 +216,7 @@ export default function AutodiffViz() {
               ctx.lineTo(x + 90 - 14, y);
               ctx.stroke();
             }
-            ctx.fillStyle = filled ? (k === 0 ? algo : heur) : `${dim}55`;
+            ctx.fillStyle = filled ? (k === 0 || k >= sc.derivs.length ? algo : heur) : `${dim}55`;
             ctx.beginPath();
             ctx.arc(x, y, 12, 0, Math.PI * 2);
             ctx.fill();
@@ -218,8 +225,10 @@ export default function AutodiffViz() {
             if (filled) {
               ctx.fillStyle = algo;
               ctx.fillText(sc.values[k].toFixed(3), x - 22, y + 26);
-              ctx.fillStyle = heur;
-              ctx.fillText(`d ${sc.derivs[k].toFixed(3)}`, x - 22, y + 40);
+              if (k < sc.derivs.length) {
+                ctx.fillStyle = heur;
+                ctx.fillText(`d ${sc.derivs[k].toFixed(3)}`, x - 22, y + 40);
+              }
             }
           }
           ctx.fillStyle = dim;

@@ -1,6 +1,6 @@
 import DiagramViewport from '../components/DiagramViewport.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { useCanvasLoop, isStill, holdTicks, mulberry32 } from './useCanvasLoop.js';
+import { useCanvasLoop, isStill, holdTicks, mulberry32, startScene, sceneDue } from './useCanvasLoop.js';
 
 // One ski season per cycle, one day per tick. The price B and the season
 // length T are seeded; T stays hidden from every rule until the season ends.
@@ -101,18 +101,18 @@ export default function SkiRentalViz() {
       width: W,
       height: H,
       stepMs: 450,
-      init: () => ({ scene: makeScene(SEED + cycle.current * 7919), done: false, rest: 0, stopAtRest: isStill() }),
+      init: () => ({ ...startScene((n) => makeScene(SEED + cycle.current * 7919 + n * 360360), sceneTick, 450), done: false, rest: 0, stopAtRest: isStill() }),
       tick: (s) => {
         if (s.done) {
           if (s.stopAtRest) return false;
           s.rest += 1;
           if (s.rest > holdTicks(s) * 2) {
             cycle.current += 1;
-            Object.assign(s, { scene: makeScene(SEED + cycle.current * 7919), done: false, rest: 0 });
+            Object.assign(s, { ...startScene((n) => makeScene(SEED + cycle.current * 7919 + n * 360360), sceneTick, 450), done: false, rest: 0 });
           }
           return true;
         }
-        if (sceneTick(s.scene)) s.done = true;
+        if (sceneDue(s) && sceneTick(s.scene)) s.done = true;
         return true;
       },
       draw: (ctx, s) => {

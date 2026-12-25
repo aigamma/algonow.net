@@ -1,6 +1,6 @@
 import DiagramViewport from '../components/DiagramViewport.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { useCanvasLoop, isStill, holdTicks, mulberry32 } from './useCanvasLoop.js';
+import { useCanvasLoop, isStill, holdTicks, mulberry32, startScene, sceneDue } from './useCanvasLoop.js';
 
 // Round-robin on a seeded set of eight jobs, one dispatch per tick. The
 // Gantt strip grows to the right (one color per job, switches hatched in
@@ -138,18 +138,18 @@ export default function RoundRobinViz() {
       width: W,
       height: H,
       stepMs: 450,
-      init: () => ({ scene: makeScene(SEED + cycle.current), done: false, rest: 0, stopAtRest: isStill() }),
+      init: () => ({ ...startScene((n) => makeScene(SEED + cycle.current + n * 360360), sceneTick, 450), done: false, rest: 0, stopAtRest: isStill() }),
       tick: (s) => {
         if (s.done) {
           if (s.stopAtRest) return false;
           s.rest += 1;
           if (s.rest > holdTicks(s) * 2) {
             cycle.current += 1;
-            Object.assign(s, { scene: makeScene(SEED + cycle.current), done: false, rest: 0 });
+            Object.assign(s, { ...startScene((n) => makeScene(SEED + cycle.current + n * 360360), sceneTick, 450), done: false, rest: 0 });
           }
           return true;
         }
-        if (sceneTick(s.scene)) s.done = true;
+        if (sceneDue(s) && sceneTick(s.scene)) s.done = true;
         return true;
       },
       draw: (ctx, s) => {

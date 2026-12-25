@@ -43,6 +43,34 @@ export function stretchFor(actTicks, stepMs, seconds = 7) {
   return Math.max(1, Math.ceil((seconds * 1000) / (stepMs * Math.max(1, actTicks))));
 }
 
+// Start a run of a figure built on a scene and a step function. `make(n)`
+// builds the scene: n = 0 is the figure's own instance for this cycle, later
+// n are alternates. `step(scene)` advances it and returns true when it is
+// finished. Scenes are tried until one takes at least `minSteps` steps, so a
+// degenerate instance (a parse that fails on its first token, a walk that
+// starts at its goal) never becomes the run, and every step is given enough
+// real ticks for the run to last `seconds` at the figure's step time. Spread
+// the result into the loop state and gate each step on sceneDue(state).
+export function startScene(make, step, stepMs, { minSteps = 8, seconds = 7, tries = 40 } = {}) {
+  let best = null;
+  for (let attempt = 0; attempt < tries; attempt += 1) {
+    const probe = make(attempt);
+    let steps = 1;
+    while (steps < 20000 && !step(probe)) steps += 1;
+    if (!best || steps > best.steps) best = { attempt, steps };
+    if (steps >= minSteps) break;
+  }
+  return { scene: make(best.attempt), wait: stretchFor(best.steps, stepMs, seconds), clock: 0 };
+}
+
+// True on the real ticks that should step the scene: the first one, then
+// every `wait`-th after it.
+export function sceneDue(state) {
+  const due = state.clock % state.wait === 0;
+  state.clock += 1;
+  return due;
+}
+
 // Drives a viz model on a canvas: `model.tick(state)` advances (returns false
 // when finished), `model.draw(ctx, state, w, h)` paints. Pauses offscreen and
 // on hidden tabs. The reader's motion preference scales `stepMs`, and at the

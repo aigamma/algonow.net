@@ -158,7 +158,7 @@ export default function TwoOptViz() {
     {
       width: W,
       height: H,
-      stepMs: 280,
+      stepMs: 340,
       init: () => ({ scene: makeScene(SEED + cycle.current * 7919), done: false, rest: 0, stopAtRest: isStill() }),
       tick: (s) => {
         if (s.done) {

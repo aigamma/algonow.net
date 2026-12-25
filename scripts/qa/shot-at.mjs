@@ -6,7 +6,8 @@
 //   node scripts/qa/shot-at.mjs <base> <outDir> <level> <path>@<ms>[,<ms>...] ...
 //
 // level is one of still, calm, slow, standard. Times are milliseconds after
-// the page has loaded with that level stored. One PNG per moment.
+// the page has loaded with that level stored. One PNG per moment. PRESS=n in
+// the environment presses the figure's restart control n times before timing.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -30,6 +31,12 @@ await withChrome(async (api) => {
       // in storage before any page script runs.
       await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('algonow:motion', ${JSON.stringify(level)}); } catch (e) {}` });
       const errors = await page.load(`${base}${pagePath}`, { width: 1200, height: 900 });
+      // PRESS=n presses the figure's own restart control n times first, which
+      // moves it on to its n-th next instance (a second scene, a harder case).
+      for (let press = 0; press < Number(process.env.PRESS || 0); press += 1) {
+        await page.evaluate(`(() => { const buttons = [...document.querySelectorAll('.viz-controls button')]; const target = buttons.find((b) => !b.hasAttribute('aria-pressed')) || buttons[buttons.length - 1]; if (target) target.click(); })()`);
+        await sleep(120);
+      }
       let elapsed = 0;
       for (const moment of times.split(',').map(Number)) {
         await sleep(Math.max(0, moment - elapsed));

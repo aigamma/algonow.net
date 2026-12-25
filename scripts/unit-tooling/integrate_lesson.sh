@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Main-thread integration of ONE authored draft lesson, every step gated:
 # per-slug structural + Python check, the figure's node test, the generic SSR
-# contract, a real chunk measurement, then commit + push of the lesson files
-# (the registry record stays a draft). Narration generation and publication
-# follow with ship_lesson.sh. Never run two of these, or one beside a ship,
-# at the same time: both write dist/ and git.
+# contract, a real chunk measurement, then commit of the lesson files
+# (the registry record stays a draft; the push follows the twenty-commit
+# cadence of push_cadence.sh). Narration generation and publication follow
+# with ship_lesson.sh. Never run two of these, or one beside a ship, at the
+# same time: both write dist/ and git.
 # Usage: bash scripts/unit-tooling/integrate_lesson.sh <slug> "<commit title>"
 set -u
 TOOLS="$(cd "$(dirname "$0")" && pwd)"
@@ -65,7 +66,7 @@ publication commit for the measured size).
 
 Authoring-Model: $AUTHOR
 EOF
-git push -q origin main 2>&1 | grep -v "^warning" | tail -1
-H=$(git rev-parse --short HEAD); O=$(git rev-parse --short origin/main)
-[ "$H" = "$O" ] || fail "push: HEAD $H != origin $O"
-echo "INTEGRATED $SLUG $H == origin/main"
+# Pushes go out once every twenty commits (push_cadence.sh), not per lesson.
+. "$TOOLS/push_cadence.sh"
+push_if_due || fail "push"
+echo "INTEGRATED $SLUG $(git rev-parse --short HEAD)"

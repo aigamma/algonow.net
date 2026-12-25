@@ -12,6 +12,10 @@ Classic figure animation audit (2026-12-25):
 - `tests/classic-animation.test.mjs` runs the same audit in `npm test` (four instances at `first` depth, one at `full`), so `npm run check` fails when a figure falls under the floor.
 - The real-browser counterpart is `npm run qa -- motion` (scripts/qa/README.md).
 
+Push cadence and draft registration (2026-12-25):
+- `push_cadence.sh` holds the owner's push rule in one place: a script that has just committed sources it and calls `push_if_due`, which pushes only when `PUSH_EVERY` (default 20) commits are ahead of origin/main, or when `PUSH_NOW=1` (a session's last push), and verifies HEAD==origin. `integrate_lesson.sh` uses it.
+- `bash scripts/unit-tooling/register_draft.sh <record.json>` registers one draft (`add_record.py`), scaffolds its entry files, and commits exactly the registry and the two entry files. `REGISTERED=1` commits a registration already made by hand.
+
 Older session tooling from the 2026-10-10 run (some paths inside still point at that session's scratchpad; inspect SP/qd before reuse):
 - ship_unit.sh <slug> <num> "<A> x <H>" <Frow> fork|main: authorize, publish, install, verify, register, build, check (exit gated), commit, push, deploy, live-verify.
 - fork_verify.mjs <num> <slug> <Viz>: re-verify an authored unit from its artifacts (solution OK, vizcheck, plan, static checks, chunk estimate).

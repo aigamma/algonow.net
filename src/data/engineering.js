@@ -1042,6 +1042,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['A list of tuples unpacked in a for loop', 'Early returns that sort a case into one of several words', 'A Counter keyed by an outcome', 'Accuracy and agreement as shares of the same rows', 'A dictionary of Counters, one for each label (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'prefix-chunks-with-heading-path',
+    title: 'Give every chunk the path of headings above it, so a paragraph still says where it belongs',
+    pageTitle: 'Chunks that keep their headings',
+    description: 'Two paragraphs said the same about refunds, one per region, and the retriever picked the wrong one. A worked Python example keeps each chunk\'s headings.',
+    summary: 'Orbit\'s help center is cut into one chunk for each paragraph. Two paragraphs say almost the same thing about refunds, one under the United States heading and one under Europe, and once the headings were cut away nothing told them apart: a question about refunds in Europe got the paragraph for the United States, with the wrong number of days. A worked Python example walks the lines of the page, keeps the path of headings that is open at each paragraph, and puts that path in front of the chunk, so that the chunk for Europe contains the word Europe. A plain word-overlap retriever then answers five of five test questions, where it had three of five, two of them only because one region comes first in the file. It uses startswith, a count of leading characters, a list used as a path with a slice and a concatenation, a copy of that list for each chunk, join, and sets of words. Its exact output, an animation of the path as the page is read, and one practice variation that joins the lines of a paragraph into one chunk.',
+    track: 'rag',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['Counting the characters at the start of a line', 'A list as a path: a slice, and a concatenation', 'A copy of a list that goes on changing', 'Sets of words, and the size of what two sets share', 'Collecting lines until a paragraph ends (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

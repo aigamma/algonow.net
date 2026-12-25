@@ -930,6 +930,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['Sorting indexes by a value: sorted(range(n), key=...)', 'range with a step and slices to cut a list into batches', 'max with the same key, and a count of padded positions', 'A function that returns three counts, unpacked by the caller', 'Shuffle, then sort inside buckets (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'split-by-group-to-prevent-leakage',
+    title: 'Split train and validation by customer, so that no customer is on both sides',
+    pageTitle: 'Split by group to prevent leakage',
+    description: 'A row shuffle put the same customers in train and validation, so the score rewarded remembering them. A worked Python example splits by customer instead.',
+    summary: 'Orbit holds out a quarter of its labeled tickets to validate each fine-tune, and the split shuffled the tickets, so tickets from one customer landed on both sides: all 4 validation tickets came from customers the model had trained on, and a lookup table that reads no ticket at all gets every one of them right. A worked Python example shuffles the customers instead of the tickets and keeps each customer whole, walking them in shuffled order and sending one to validation while it still fits under the target, then checks with a set intersection that no customer is on both sides. It uses setdefault to group rows into a dictionary of lists, a seeded shuffle of the keys, a conditional expression that picks which list to extend, and sets with add, in, and the ampersand operator. Its exact output, an animation of both splits, and one practice variation that decides each customer alone from a hash of its name, so that nobody changes sides when new customers arrive.',
+    track: 'data-pipelines',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['Grouping rows into a dictionary of lists with setdefault', 'Shuffling the keys, not the rows, with a seeded generator', 'A conditional expression that picks which list to extend', 'Sets: add, in, and the & operator for what two sides share', 'A stable side from a hash of the group name (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

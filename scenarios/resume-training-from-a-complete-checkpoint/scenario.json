@@ -1,0 +1,280 @@
+{
+ "schemaVersion": 1,
+ "slug": "resume-training-from-a-complete-checkpoint",
+ "track": "fine-tuning",
+ "language": "python",
+ "system": {
+  "context": "Orbit's fine-tune lost its machine after step 10 of 20 and restarted from its last checkpoint, which was read for its weights alone. The loop counted from step 0 again: the learning-rate schedule warmed up a second time, the momentum was gone, and the first ten batches were trained on twice. The run finished without an error and ended 0.87 away from where an uninterrupted run ends.",
+  "request": "A worked Python example of one action: a checkpoint that holds the weight, the velocity, and the step, written by save(state) and read by load(text), which refuses a checkpoint that lacks one of them, with train(state, until), which starts at the stored step, beside load_weights_only, what shipped; with the exact output for a 20-step run on one weight and one practice variation, load_with_rng.",
+  "inputs": [
+   "Settings written inline in solution.py: a target weight of 3.0, 20 steps, a warmup of 4 steps to a peak learning rate of 0.24 followed by a straight fall, a momentum of 0.7, and a checkpoint after step 10",
+   "BATCH_NOISE: twenty numbers, one for each step, that say how far the gradient of that step's batch is off",
+   "The practice variation draws the noise from random.Random(5) and saves the state of that generator"
+  ],
+  "outputs": [
+   "An uninterrupted run ends at a weight of 3.0199; what shipped resumes at step 0 with a learning rate of 0.060 where 0.150 was due and ends at 2.1461, which is 0.8738 away; a run resumed from a complete checkpoint resumes at step 10 with a velocity of 0.7139 and ends at 3.0199",
+   "python solution.py prints those three runs, with the batches that what shipped trains on twice and the ones it never sees, and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints that the noisy run ends at 3.4812 uninterrupted and resumed with the state of the generator, at 2.6923 with a generator started again from the seed, the size of the checkpoint, and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "A resumed run ends in exactly the state of the uninterrupted run, to the last digit, for a checkpoint after any step; a checkpoint is text and holds the state exactly; a checkpoint without the weight, the velocity, or the step raises ValueError; save and load never change the state they are given",
+   "What shipped is kept as a function of its own, so that the two ways of resuming run on the same checkpoint",
+   "Ordinary Python only: a dictionary of state changed in place by a function, range from a stored value, an update with a subtraction, two returns in a function, json.dumps and json.loads, a tuple of required names, raise ValueError, comparing dictionaries of floats with a plain equals sign, abs, f-strings, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the three runs and OK",
+   "For a checkpoint after every one of the steps 0 to 20, and on a hundred seeded random settings, a run resumed from a complete checkpoint ends in exactly the state of the uninterrupted run, and the loop agrees with an independent one",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for a version that loses the training state; a version that reads the state by index prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, and resumes exactly for a hundred seeded pairs of a seed and a step",
+   "What shipped is measured on the same run: it ends 0.8738 away with a loss of 0.7291 against 0.0004, uses 2.2 times the learning rate that was due, and never reads the last ten batches; and on a hundred seeded random runs it ends on another number every time"
+  ]
+ },
+ "python": {
+  "package": "resume_checkpoint",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "b32250914460efe0769675cb98416b2a6d4f1f0eb8d380decb283cf6414cf0ce"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "c3aa5398790b61d5860993d93250dbff37b0ea6f4527e10c5e7c9eca477d7e0c"
+  },
+  {
+   "path": "python/fixtures/run.json",
+   "description": "The settings and the batch noise exactly as solution.py defines them, and the two ends of the practice variation; the animation runs on this copy and a Python test pins it to the files and to the practice answer.",
+   "sha256": "50a9575851934069197fef50dda7ae046c92ba0608c6ab3b7ee93d555f82920f"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "The learning rate of every step, the weight after every step of the uninterrupted run, of what shipped, and of the resumed run, the state in the checkpoint, the three ends, and the practice ends, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "11a4b180c412b7b6c6272f22612c70ad0a78812fce4f709c9133af9eedc7adc2"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is a run of 20 steps toward a weight of 3.0, with a warmup of 4 steps, a peak learning rate of 0.24, a momentum of 0.7, a checkpoint after step 10, and one noise value for each of the twenty batches.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_a_run_of_twenty_steps_with_a_checkpoint_after_ten"
+  },
+  {
+   "id": "schedule",
+   "kind": "correctness",
+   "description": "learning_rate gives 0.060, 0.120, 0.180, and 0.240 for the warmup and falls by 0.015 a step to 0.015, agrees with a table built another way, peaks at 0.24, and is never zero.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_learning_rate_climbs_to_the_peak_and_then_falls_in_a_straight_line"
+  },
+  {
+   "id": "train-from-stored-step",
+   "kind": "correctness",
+   "description": "train runs the steps from the stored step up to the given one, returns one weight for each, leaves the state exactly as a single run to the same step does, and runs nothing when the step is already there.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_train_runs_from_the_stored_step_and_two_halves_make_a_whole"
+  },
+  {
+   "id": "uninterrupted-run",
+   "kind": "correctness",
+   "description": "An uninterrupted run ends at a weight of 3.0199 after 20 steps, and agrees with an independent loop that keeps no dictionary of state.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_an_uninterrupted_run_ends_near_the_target"
+  },
+  {
+   "id": "checkpoint-round-trip",
+   "kind": "correctness",
+   "description": "A checkpoint is text of under a hundred characters; reading it back gives a new dictionary equal to the state, with the step still an integer and every float with all of its digits.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_checkpoint_holds_the_state_exactly"
+  },
+  {
+   "id": "incomplete-checkpoint-refused",
+   "kind": "failure",
+   "description": "A checkpoint without the weight, the velocity, or the step raises ValueError with a message that names what is missing.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_checkpoint_without_the_step_or_the_velocity_is_refused"
+  },
+  {
+   "id": "shipped-resume",
+   "kind": "failure",
+   "description": "load_weights_only returns the weight with a velocity of 0 and a step of 0; the run that follows ends at 2.1461, which is 0.8738 from the uninterrupted run, and agrees with an independent replay of steps 0 to 9.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_what_shipped_starts_the_count_again_and_ends_somewhere_else"
+  },
+  {
+   "id": "exact-resume",
+   "kind": "correctness",
+   "description": "For a checkpoint written after every one of the steps 0 to 20, the run resumed from it ends in exactly the state of the uninterrupted run.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_run_resumed_from_a_complete_checkpoint_is_the_uninterrupted_run"
+  },
+  {
+   "id": "missing-pieces",
+   "kind": "correctness",
+   "description": "Without the velocity alone the end moves by 0.0078, and without the step alone by 0.8730.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_which_missing_piece_costs_what"
+  },
+  {
+   "id": "inputs-not-modified",
+   "kind": "correctness",
+   "description": "save, load, and load_weights_only change neither the state nor the list of batch noise.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints a line beginning NOT OK with the two ends, 2.6923 and 3.4812, and writes nothing to stderr.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "lists-are-a-type-error",
+   "kind": "failure",
+   "description": "A load_with_rng that hands the lists from JSON straight to setstate stops with a TypeError that says the state vector must be a tuple.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_handing_the_lists_from_json_straight_to_setstate_is_a_type_error"
+  },
+  {
+   "id": "starter-catches-lost-state",
+   "kind": "failure",
+   "description": "A load_with_rng that rebuilds the generator and returns a fresh training state still makes starter.py print NOT OK.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_loses_the_training_state"
+  },
+  {
+   "id": "index-version-reaches-output",
+   "kind": "correctness",
+   "description": "A load_with_rng that reads the three parts of the generator state by index makes starter.py exit 0 and print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_that_reads_the_state_by_index_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-generator",
+   "kind": "correctness",
+   "description": "For a checkpoint after every one of the steps 0 to 20 the answer returns the saved training state and a new generator in the state of the old one, and the resumed run ends in exactly the state of the uninterrupted noisy run, at 3.4812.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_rebuilds_the_generator_where_it_stopped"
+  },
+  {
+   "id": "json-tuples-become-lists",
+   "kind": "correctness",
+   "description": "The state of a generator is a tuple that holds a tuple of 625 numbers; after a trip through JSON both are lists, and turned back into tuples they equal the original.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_json_turns_the_tuples_of_a_generator_state_into_lists"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, and both carry the worked solution's settings and schedule unchanged.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "run-fixture",
+   "kind": "correctness",
+   "description": "run.json, which the animation runs on, holds exactly the settings and batch noise that solution.py defines, and the two ends of the practice variation as the practice answer computes them.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_run_fixture_is_the_lesson_input"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: the learning rate of every step, the weight after every step of the three runs, the state in the checkpoint, the three ends, and the practice ends, as text with a fixed number of decimals.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "exact-resume-on-random-settings",
+   "kind": "correctness",
+   "description": "On a hundred seeded random settings, with other lengths, schedules, momenta, and noise, the loop agrees with the independent one and a run resumed from a checkpoint at five positions ends in exactly the state of the uninterrupted run.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_resumed_run_is_the_uninterrupted_run_on_seeded_random_settings"
+  },
+  {
+   "id": "text-round-trip-on-random-states",
+   "kind": "correctness",
+   "description": "On three hundred seeded random states, from very small to very large floats, a checkpoint read back equals the state that was written.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_checkpoint_survives_its_trip_through_text_with_every_digit"
+  },
+  {
+   "id": "stop-and-go",
+   "kind": "correctness",
+   "description": "On a hundred seeded random settings, a run stopped at three random steps and continued each time ends in exactly the state of a run that was never stopped.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_stopping_after_any_step_and_going_on_changes_nothing"
+  },
+  {
+   "id": "generator-any-seed",
+   "kind": "correctness",
+   "description": "For a hundred seeded pairs of a seed and a checkpoint position, the noisy run resumed with the practice answer ends in exactly the state of the uninterrupted noisy run.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_generator_goes_on_where_it_stopped_for_any_seed_and_any_step"
+  },
+  {
+   "id": "shipped-end",
+   "kind": "evaluation",
+   "description": "What shipped ends at 2.1461 where the uninterrupted run ends at 3.0199, 0.8738 away, with a loss of 0.7291 against 0.0004.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_what_shipped_ends_far_from_where_the_uninterrupted_run_ends"
+  },
+  {
+   "id": "learning-rate-after-restart",
+   "kind": "evaluation",
+   "description": "Over the ten steps after the restart what shipped uses learning rates that add up to 1.815 where 0.825 was due, 2.2 times as much, starting at 0.060 where 0.150 was due.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_after_the_restart_the_learning_rate_is_more_than_twice_what_was_due"
+  },
+  {
+   "id": "batches-never-read",
+   "kind": "evaluation",
+   "description": "Replacing the noise of the last ten batches with any value leaves the end of what shipped unchanged: it never trains on them.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_what_shipped_never_reads_the_batches_that_were_left"
+  },
+  {
+   "id": "step-costs-most",
+   "kind": "evaluation",
+   "description": "Of the two missing pieces, the velocity alone moves the end by 0.0078 and the step alone by 0.873.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_step_is_the_piece_that_costs_the_most"
+  },
+  {
+   "id": "weights-only-on-random-runs",
+   "kind": "evaluation",
+   "description": "On a hundred seeded random runs a resume from the weight alone ends on another number every time and farther from the target in 60; the two ends are 0.134 apart at the median and 2.2 at most.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_on_seeded_random_runs_a_weights_only_resume_is_always_another_run"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/ResumeViz.jsx",
+   "description": "A short animation of the worked example, a little under half a minute in all, on two charts that share the twenty steps of the run. The upper chart is the learning rate at each step, a climb for four steps and then a straight fall. The lower chart is the weight after each step, with a dotted line at the weight that fits the data. The schedule is drawn first, then the run that is never interrupted, which ends at 3.0199. A dashed red line marks step 10, where the checkpoint is written and the machine is lost, with the three numbers in the checkpoint beside it. From there the amber lines show what shipped: the learning rate climbs a second time and the weight ends at 2.1461, which is 0.8738 away. The dashed green lines then show the run resumed from a complete checkpoint, exactly on the lines of the uninterrupted run, ending at 3.0199. The last step states the practice variation. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/resumeModel.js, a JavaScript port of learning_rate, train, save, load, and load_weights_only, that runs on python/fixtures/run.json; the two ends of the practice variation, which draws from Python's random generator, are read from that fixture, where a Python test pins them to the practice answer. tests/resume-training-from-a-complete-checkpoint-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the port resumes exactly from a checkpoint after every step and refuses an incomplete one, that the schedule and the uninterrupted run are drawn first and grow from left to right, that after the crash the amber run uses the first ten learning rates again while the green run retraces the uninterrupted one, that the captions carry the measured results, and that no step takes anything back. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

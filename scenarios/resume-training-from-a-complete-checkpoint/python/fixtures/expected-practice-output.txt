@@ -1,0 +1,6 @@
+with noise from a random generator, an uninterrupted run ends at w = 3.4812
+resumed with the state of the generator: w = 3.4812, the same number to the last digit
+resumed with a generator started again from the seed: w = 2.6923
+the checkpoint is 7415 characters of text, nearly all of them the 625 numbers of the generator
+
+OK

@@ -1,0 +1,13 @@
+20 steps on one weight; a checkpoint is written after step 10, and then the machine is lost
+an uninterrupted run ends at w = 3.0199
+
+what shipped, a checkpoint that is read for its weight alone:
+  it resumes at step 0, with a learning rate of 0.060 where 0.150 was due, and no momentum
+  it trains on batches 0 to 9 a second time, and never sees batches 10 to 19
+  it ends at w = 2.1461, which is 0.8738 away from the uninterrupted run
+
+with the step and the velocity read back:
+  it resumes at step 10, with a learning rate of 0.150 and a velocity of 0.7139
+  it ends at w = 3.0199, the same number as the uninterrupted run, to the last digit
+
+OK

@@ -128,8 +128,15 @@ const TEXT_PATCH = `(() => {
       const s = String(text); const w = this.measureText(s).width;
       const size = parseFloat((this.font.match(/(\\d+(?:\\.\\d+)?)px/) || [0, 12])[1]);
       let left = x; if (this.textAlign === 'center') left = x - w / 2; else if (this.textAlign === 'right' || this.textAlign === 'end') left = x - w;
-      const dpr = window.devicePixelRatio || 1;
-      window.__frames[window.__frames.length - 1].push({ t: s, l: left, r: left + w, top: y - size * 0.78, bot: y + size * 0.22, a: this.globalAlpha, cw: this.canvas.width / dpr, ch: this.canvas.height / dpr });
+      // Bounds in device pixels, through the transform in force: the models draw
+      // in their own units (900 by 486) under a scale, so comparing model units
+      // with the canvas's pixel size let text past the right edge go unflagged
+      // whenever the canvas was shown wider than 900 pixels.
+      const m = this.getTransform();
+      const top = y - size * 0.78, bot = y + size * 0.22;
+      window.__frames[window.__frames.length - 1].push({ t: s, l: m.a * left + m.e, r: m.a * (left + w) + m.e, top: m.d * top + m.f, bot: m.d * bot + m.f,
+        a: this.globalAlpha, cw: this.canvas.width, ch: this.canvas.height,
+        ul: left, ur: left + w, utop: top, ubot: bot, uw: this.canvas.width / (m.a || 1), uh: this.canvas.height / (m.d || 1) });
     } catch (e) {}
     return origText.call(this, text, x, y, maxWidth);
   };
@@ -139,14 +146,14 @@ const ANALYZE = `(() => {
   const frames = window.__frames; const frame = [...frames].reverse().find((f) => f.length) || [];
   const seen = new Set(); const texts = [];
   for (const b of frame) { const k = b.t + '@' + Math.round(b.l) + ',' + Math.round(b.top); if (seen.has(k)) continue; seen.add(k); texts.push(b); }
-  const clipped = texts.filter((b) => b.a >= 0.15 && (b.r > b.cw + 1 || b.l < -1 || b.bot > b.ch + 1 || b.top < -1)).map((b) => b.t + ' [' + Math.round(b.l) + '..' + Math.round(b.r) + ' x ' + Math.round(b.top) + '..' + Math.round(b.bot) + '] canvas ' + b.cw + 'x' + b.ch);
+  const clipped = texts.filter((b) => b.a >= 0.15 && (b.r > b.cw + 1 || b.l < -1 || b.bot > b.ch + 1 || b.top < -1)).map((b) => b.t + ' [' + Math.round(b.ul) + '..' + Math.round(b.ur) + ' x ' + Math.round(b.utop) + '..' + Math.round(b.ubot) + '] in a drawing of ' + Math.round(b.uw) + 'x' + Math.round(b.uh));
   const overlaps = [];
   for (let i = 0; i < texts.length; i += 1) for (let j = i + 1; j < texts.length; j += 1) {
     const a = texts[i], b = texts[j]; if (a.a < 0.3 || b.a < 0.3) continue;
     const w = Math.min(a.r, b.r) - Math.max(a.l, b.l), h = Math.min(a.bot, b.bot) - Math.max(a.top, b.top);
     if (w <= 0 || h <= 0) continue;
     const area = w * h, small = Math.min((a.r - a.l) * (a.bot - a.top), (b.r - b.l) * (b.bot - b.top));
-    if (small > 0 && area / small >= 0.35) overlaps.push('"' + a.t + '" over "' + b.t + '" (' + Math.round(100 * area / small) + '% of the smaller)');
+    if (small > 0 && area / small >= 0.2) overlaps.push('"' + a.t + '" over "' + b.t + '" (' + Math.round(100 * area / small) + '% of the smaller)');
   }
   const stat = document.querySelector('.viz-stat');
   return JSON.stringify({ step: stat ? stat.textContent.trim() : '?', texts: texts.length, clipped: clipped.slice(0, 6), overlaps: overlaps.slice(0, 6) });
@@ -186,6 +193,14 @@ export async function clipAudit(api, base, outFile, slugs) {
           if (facts.clipped.length || facts.overlaps.length) { flagged += 1; appendFileSync(outFile, `${slug} ${facts.step} (${facts.texts} texts)\n${report(facts)}`); }
           await page.evaluate(NEXT_STEP);
         }
+        // The finished picture. Stepping pauses at the START of each step, so
+        // whatever the last step draws is on no stepped frame, yet it is what
+        // rests on screen between plays and what a reader with motion off sees.
+        await page.load(`${base}${pagePath(slug)}?viz-t=99999`, { width: 1200, height: 900, mobile: false });
+        await sleep(700);
+        const finished = JSON.parse(await page.evaluate(ANALYZE));
+        if (!finished.texts) { flagged += 1; appendFileSync(outFile, `${slug} finished picture: no text was drawn\n`); }
+        if (finished.clipped.length || finished.overlaps.length) { flagged += 1; appendFileSync(outFile, `${slug} finished picture (${finished.texts} texts)\n${report(finished)}`); }
         appendFileSync(outFile, `${slug}: ${previous}, ${flagged} flagged steps\n`);
       }
       if (flagged) flaggedFigures += 1;

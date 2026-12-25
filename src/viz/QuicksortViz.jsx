@@ -1,6 +1,6 @@
 import DiagramViewport from '../components/DiagramViewport.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { useCanvasLoop, isStill, holdTicks, mulberry32 } from './useCanvasLoop.js';
+import { useCanvasLoop, isStill, holdTicks, mulberry32, cadence } from './useCanvasLoop.js';
 
 // The live comparison. Both panels quicksort the SAME almost-sorted array,
 // one comparison per step; the only difference is the pivot rule. The top
@@ -19,7 +19,8 @@ const GAP = 18;
 const W = MARGIN * 2 + N * BAR + 8;
 const H = 8 + LABEL_H + GRID_H + GAP + LABEL_H + GRID_H + 12;
 const SEED = 20260827;
-const STEP_BUDGET = 8; // comparisons per tick per panel
+const STEP_MS = 40;
+const RUN_SECONDS = 11;
 
 function makeAlmostSorted(seed) {
   const rand = mulberry32(seed);
@@ -127,6 +128,28 @@ function drawPanel(ctx, run, y0, colors) {
   }
 }
 
+// How much work the first-element pivot wastes depends on where the six
+// swaps landed, so the two panels can need under a thousand comparisons or
+// several thousand. Both panels advance the same number of comparisons a
+// tick, chosen from the longer of the two sorts so the race takes about the
+// same watchable time on every array.
+function startRun(values) {
+  const stepsOf = (useMedian) => {
+    const probe = makeSorter(values, useMedian, '');
+    let steps = 0;
+    while (!probe.done) {
+      probe.step();
+      steps += 1;
+    }
+    return steps;
+  };
+  return {
+    median: makeSorter(values, true, 'median-of-three pivot'),
+    first: makeSorter(values, false, 'first-element pivot'),
+    batch: cadence(Math.max(stepsOf(true), stepsOf(false)), STEP_MS, RUN_SECONDS).batch,
+  };
+}
+
 export default function QuicksortViz() {
   const canvasRef = useRef(null);
   const cycle = useRef(0);
@@ -144,31 +167,25 @@ export default function QuicksortViz() {
     {
       width: W,
       height: H,
-      stepMs: 40,
-      init: () => {
-        const values = makeAlmostSorted(SEED + cycle.current * 7919);
-        return {
-          median: makeSorter(values, true, 'median-of-three pivot'),
-          first: makeSorter(values, false, 'first-element pivot'),
-          rest: 0,
-          stopAtRest: isStill(),
-        };
-      },
+      stepMs: STEP_MS,
+      init: () => ({
+        ...startRun(makeAlmostSorted(SEED + cycle.current * 7919)),
+        rest: 0,
+        stopAtRest: isStill(),
+      }),
       tick: (s) => {
         if (s.median.done && s.first.done) {
           if (s.stopAtRest) return false;
           s.rest += 1;
           if (s.rest > holdTicks(s)) {
             cycle.current += 1;
-            const values = makeAlmostSorted(SEED + cycle.current * 7919);
-            s.median = makeSorter(values, true, 'median-of-three pivot');
-            s.first = makeSorter(values, false, 'first-element pivot');
+            Object.assign(s, startRun(makeAlmostSorted(SEED + cycle.current * 7919)));
             s.rest = 0;
           }
           return true;
         }
-        for (let b = 0; b < STEP_BUDGET; b++) s.median.step();
-        for (let b = 0; b < STEP_BUDGET; b++) s.first.step();
+        for (let b = 0; b < s.batch; b++) s.median.step();
+        for (let b = 0; b < s.batch; b++) s.first.step();
         statsRef.current = { median: s.median.work, first: s.first.work };
         return true;
       },

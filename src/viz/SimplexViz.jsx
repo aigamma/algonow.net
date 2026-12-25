@@ -10,9 +10,10 @@ import { useCanvasLoop, isStill, holdTicks, mulberry32 } from './useCanvasLoop.j
 const W = 640;
 const H = 300;
 const SEED = 20260827;
-const TICKS_PER_PIVOT = 26;
+const TICKS_PER_PIVOT = 60;
+const MIN_PIVOTS = 3;
 
-function makeScene(seed) {
+function buildScene(seed) {
   const rand = mulberry32(seed);
   const bounds = [8 + 3 * rand(), 6 + 2 * rand()];
   const constraints = [[1, 0, bounds[0]], [0, 1, bounds[1]]];
@@ -91,6 +92,16 @@ function makeScene(seed) {
   const obj = [objective[0] / sx / norm, -objective[1] / sy / norm];
   const score = ([x, y]) => x * obj[0] + y * obj[1];
   return { verts, obj, path, score, polygon, constraints, objective, points, pivots };
+}
+
+// A walk of one or two pivots is over before it can be read, so polytopes are
+// drawn until the steepest-edge walk from the origin takes at least three.
+function makeScene(seed) {
+  let scene = buildScene(seed);
+  for (let attempt = 1; attempt < 80 && scene.pivots.length < MIN_PIVOTS; attempt += 1) {
+    scene = buildScene(seed + attempt * 104729);
+  }
+  return scene;
 }
 
 export default function SimplexViz() {

@@ -7,8 +7,11 @@ import { useCanvasLoop, isStill, holdTicks, mulberry32 } from './useCanvasLoop.j
 // D-squared seeds, one per blob almost every time. Right: uniform random
 // seeds, which double up somewhere nearly every run, and the doubled blob
 // splits while two other blobs fuse around one stranded center, a defect
-// the descent can never repair. Crosses are centers; points wear their
-// cluster's hue; the SSE counters are live.
+// the descent can never repair. The run opens with the seeding itself: the
+// twelve centers drop in one at a time (the newest ringed in amber), every
+// point takes the hue of its nearest center so far, and the SSE falls as the
+// plane is carved. Only then does the descent start, one iteration a second.
+// Crosses are centers; the SSE counters are live.
 const K = 12;
 const PER = 30;
 const N = K * PER;
@@ -17,7 +20,8 @@ const PANEL_W = 296;
 const PANEL_H = 220;
 const H = 8 + 16 + PANEL_H + 34;
 const SEED = 20260827;
-const TICKS_PER_STEP = 10;
+const SEED_TICKS = 13; // one new center about every half second
+const STEP_TICKS = 25; // one Lloyd iteration a second
 
 function makeBlobs(rand) {
   // 12 blob centers on a jittered 4x3 grid inside a panel.
@@ -76,6 +80,7 @@ function makeRun(pts, centers, label) {
   return {
     label,
     pts,
+    seeds: centers.map((c) => [...c]),
     centers: centers.map((c) => [...c]),
     assign,
     sse: pts.reduce((sum, p, i) => sum + d2(p, centers[assign[i]]), 0),
@@ -118,28 +123,47 @@ function makeRun(pts, centers, label) {
 
 const hue = (c) => `hsl(${(c * 137.5) % 360}, 62%, 62%)`;
 
-function drawPanel(ctx, run, x0, colors) {
-  const { dim, ink } = colors;
+// `shown` centers have been placed so far. While seeding (shown < K) the
+// panel is drawn from the first `shown` seeds alone: every point wears the hue
+// of its nearest placed seed and the SSE is the cost of that partial choice.
+function drawPanel(ctx, run, x0, colors, shown) {
+  const { dim, ink, heur } = colors;
+  const seeding = shown < K;
+  const centers = seeding ? run.seeds.slice(0, shown) : run.centers;
+  let assign = run.assign;
+  let sse = run.sse;
+  if (seeding) {
+    assign = run.pts.map((p) => centers.reduce((best, c, i) => (d2(p, c) < d2(p, centers[best]) ? i : best), 0));
+    sse = centers.length ? run.pts.reduce((sum, p, i) => sum + d2(p, centers[assign[i]]), 0) : 0;
+  }
   ctx.fillStyle = dim;
   ctx.font = '11px ui-monospace, monospace';
-  ctx.fillText(
-    `${run.label} · SSE ${Math.round(run.sse).toLocaleString()}${run.done ? ' · converged' : ''}`,
-    x0,
-    8 + 11,
-  );
+  const status = seeding
+    ? (shown ? ` · seed ${shown} of ${K} · SSE ${Math.round(sse).toLocaleString()}` : ' · choosing seeds')
+    : ` · SSE ${Math.round(sse).toLocaleString()}${run.done ? ' · converged' : ''}`;
+  ctx.fillText(`${run.label}${status}`, x0, 8 + 11);
   const y0 = 8 + 16;
   for (let i = 0; i < run.pts.length; i++) {
-    ctx.fillStyle = hue(run.assign[i]);
+    ctx.fillStyle = centers.length ? hue(assign[i]) : dim;
     ctx.fillRect(x0 + run.pts[i][0] - 1.2, y0 + run.pts[i][1] - 1.2, 2.4, 2.4);
   }
   ctx.strokeStyle = ink;
   ctx.lineWidth = 1.6;
-  for (const [cx, cy] of run.centers) {
+  for (const [cx, cy] of centers) {
     ctx.beginPath();
     ctx.moveTo(x0 + cx - 5, y0 + cy);
     ctx.lineTo(x0 + cx + 5, y0 + cy);
     ctx.moveTo(x0 + cx, y0 + cy - 5);
     ctx.lineTo(x0 + cx, y0 + cy + 5);
+    ctx.stroke();
+  }
+  if (seeding && shown) {
+    // The seeding rule is the heuristic, so its newest pick wears amber.
+    const [cx, cy] = centers[shown - 1];
+    ctx.strokeStyle = heur;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(x0 + cx, y0 + cy, 9, 0, Math.PI * 2);
     ctx.stroke();
   }
 }
@@ -169,6 +193,7 @@ export default function KmeansViz() {
           pp: makeRun(pts, seedPP(pts, rand), 'k-means++ seeds'),
           rand: makeRun(pts, seedRandom(pts, rand), 'random seeds'),
           tick: 0,
+          shown: 0,
           rest: 0,
           stopAtRest: isStill(),
         };
@@ -185,13 +210,25 @@ export default function KmeansViz() {
               pp: makeRun(pts, seedPP(pts, rand), 'k-means++ seeds'),
               rand: makeRun(pts, seedRandom(pts, rand), 'random seeds'),
               tick: 0,
+              shown: 0,
               rest: 0,
             });
           }
           return true;
         }
         s.tick += 1;
-        if (s.tick % TICKS_PER_STEP === 0) {
+        if (s.shown < K) {
+          // Act one: the seeds arrive, one at a time, in the order chosen.
+          if (s.tick % SEED_TICKS === 0) {
+            s.shown += 1;
+            if (s.shown === K) {
+              s.tick = 0;
+              statsRef.current = { pp: s.pp.sse, rand: s.rand.sse };
+            }
+          }
+          return true;
+        }
+        if (s.tick % STEP_TICKS === 0) {
           s.pp.step();
           s.rand.step();
           statsRef.current = { pp: s.pp.sse, rand: s.rand.sse };
@@ -204,9 +241,10 @@ export default function KmeansViz() {
         const colors = {
           dim: css.getPropertyValue('--ink-dim').trim() || '#9aa5bd',
           ink: css.getPropertyValue('--ink').trim() || '#e9edf6',
+          heur: css.getPropertyValue('--heur').trim() || '#f0b94b',
         };
-        drawPanel(ctx, s.pp, 14, colors);
-        drawPanel(ctx, s.rand, 14 + PANEL_W + 20, colors);
+        drawPanel(ctx, s.pp, 14, colors, s.shown);
+        drawPanel(ctx, s.rand, 14 + PANEL_W + 20, colors, s.shown);
         ctx.fillStyle = colors.dim;
         ctx.font = '11px ui-monospace, monospace';
         ctx.fillText(

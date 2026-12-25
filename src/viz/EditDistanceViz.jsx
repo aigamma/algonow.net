@@ -16,7 +16,11 @@ const PAIRS = [
 ];
 const W = 640;
 const H = 300;
-const TICKS_PER_CELL = 3;
+// A small table fills slowly enough to follow each cell; a large one keeps
+// the brisk three ticks a cell. Either way the fill takes about nine seconds.
+const FILL_TICKS = 220;
+const MIN_TICKS_PER_CELL = 3;
+const TICKS_PER_TRACE = 6;
 
 function build(s, t) {
   const n = s.length;
@@ -49,7 +53,8 @@ function build(s, t) {
     }
   }
   path.push([0, 0]);
-  return { s, t, n, m, D, path };
+  const per = Math.max(MIN_TICKS_PER_CELL, Math.round(FILL_TICKS / ((n + 1) * (m + 1))));
+  return { s, t, n, m, D, path, per };
 }
 
 export default function EditDistanceViz() {
@@ -76,8 +81,8 @@ export default function EditDistanceViz() {
       },
       tick: (s) => {
         const cellsTotal = (s.grid.n + 1) * (s.grid.m + 1);
-        const traceTicks = s.grid.path.length * 4;
-        if (s.tick >= cellsTotal * TICKS_PER_CELL + traceTicks + 16) {
+        const traceTicks = s.grid.path.length * TICKS_PER_TRACE;
+        if (s.tick >= cellsTotal * s.grid.per + traceTicks + 16) {
           if (s.stopAtRest) return false;
           s.rest += 1;
           if (s.rest > holdTicks(s)) {
@@ -108,10 +113,10 @@ export default function EditDistanceViz() {
         const x0 = 70;
         const y0 = 44;
         const cellsTotal = rows * cols;
-        const filled = Math.min(Math.floor(st.tick / TICKS_PER_CELL), cellsTotal);
+        const filled = Math.min(Math.floor(st.tick / g.per), cellsTotal);
         const tracing = filled >= cellsTotal;
         const traceAt = tracing
-          ? Math.min(Math.floor((st.tick - cellsTotal * TICKS_PER_CELL) / 4), g.path.length)
+          ? Math.min(Math.floor((st.tick - cellsTotal * g.per) / TICKS_PER_TRACE), g.path.length)
           : 0;
         const onPath = new Set(
           g.path.slice(0, traceAt).map(([i, j]) => i * 1000 + j),

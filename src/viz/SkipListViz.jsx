@@ -12,6 +12,7 @@ const W = 640;
 const H = 300;
 const SEED = 20260827;
 const TICKS_PER_MOVE = 8;
+const FRESH_TICKS = 40;
 const LANE_Y = [232, 178, 124, 70];
 
 function makeScene(seed) {
@@ -98,8 +99,20 @@ export default function SkipListViz() {
         };
       },
       tick: (s) => {
+        let fading = false;
+        for (const item of s.items) {
+          if (item.fresh > 0) {
+            item.fresh -= 1;
+            if (item.fresh > 0) fading = true;
+          }
+        }
         if (s.opIdx >= s.scene.ops.length) {
-          if (s.stopAtRest) return false;
+          if (s.stopAtRest) {
+            for (const item of s.items) item.fresh = 0;
+            return false;
+          }
+          // The last highlight finishes fading before the rest clock starts.
+          if (fading) return true;
           s.rest += 1;
           if (s.rest > holdTicks(s)) {
             cycle.current += 1;
@@ -128,7 +141,7 @@ export default function SkipListViz() {
             const op = s.scene.ops[s.opIdx];
             if (op.kind === 'insert' && !s.items.some((x) => x.k === op.target)) {
               const pos = s.items.findIndex((x) => x.k > op.target);
-              const entry = { k: op.target, h: op.h, fresh: 8 };
+              const entry = { k: op.target, h: op.h, fresh: FRESH_TICKS };
               if (pos < 0) s.items.push(entry);
               else s.items.splice(pos, 0, entry);
             }
@@ -157,8 +170,7 @@ export default function SkipListViz() {
           ctx.stroke();
         }
         s.items.forEach((item, i) => {
-          const fresh = item.fresh && item.fresh > 0;
-          if (fresh) item.fresh -= 0.2;
+          const fresh = item.fresh > 0;
           for (let lvl = 0; lvl < item.h; lvl++) {
             ctx.fillStyle = fresh ? `${heur}44` : 'rgba(93,162,255,0.12)';
             ctx.strokeStyle = fresh ? heur : `${algo}88`;

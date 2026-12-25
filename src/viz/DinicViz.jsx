@@ -13,7 +13,7 @@ const H = 300;
 const SEED = 20260827;
 const COLS = 5;
 const ROWS = 4;
-const TICKS_PER_EVENT = 14;
+const TICKS_PER_EVENT = 26;
 
 function h32(x) {
   x = (x + 0x9e3779b9) | 0;

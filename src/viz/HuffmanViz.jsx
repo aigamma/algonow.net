@@ -13,7 +13,7 @@ const W = 640;
 const H = 300;
 const LEAF_Y = 236;
 const LEVEL_H = 30;
-const MERGE_TICKS = 12;
+const MERGE_TICKS = 20;
 const SEED = 20260827;
 const LETTERS = 'etaoinshrdlu';
 

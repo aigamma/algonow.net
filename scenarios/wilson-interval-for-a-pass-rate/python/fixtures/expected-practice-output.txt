@@ -1,0 +1,7 @@
+how many cases does an eval need?
+  a perfect score shows a true rate above 95% from 73 cases on
+  the interval around a rate of 95% is no wider than 10 points from 83 cases on
+  around a rate of 85% that takes 196 cases, and around 50% it takes 381
+  the 20 cases Orbit has give an interval of 16.1 points, even with a perfect score
+
+OK

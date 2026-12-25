@@ -1,0 +1,336 @@
+{
+ "schemaVersion": 1,
+ "slug": "wilson-interval-for-a-pass-rate",
+ "track": "evaluation",
+ "language": "python",
+ "system": {
+  "context": "Orbit's nightly eval has twenty cases. The new prompt passed all twenty, the dashboard showed a pass rate of 100 percent plus or minus zero, and the team read that as proof and dropped the manual review. A prompt that fails one case in twenty still passes all twenty in 36 percent of such evals.",
+  "request": "A worked Python example of one action: wilson_interval(passed, total), the range of true pass rates that fit a count, beside textbook_interval, what the dashboard showed, and overlap, the part two intervals share; with the exact output for 17, 19, and 20 passes out of 20 and one practice variation, cases_needed.",
+  "inputs": [
+   "CASES, written inline in solution.py: 20; PASSED: the counts 17, 19, and 20 for the old prompt, a prompt in between, and the new prompt",
+   "Z95: 1.96, the number of standard errors on each side that make a 95 percent interval, used as a default argument",
+   "The practice variation takes a pass rate and a width, and a limit on the number of cases to try"
+  ],
+  "outputs": [
+   "wilson_interval gives 64.0 to 94.8 percent for 17 of 20, 76.4 to 99.1 percent for 19 of 20, and 83.9 to 100 percent for 20 of 20",
+   "python solution.py prints both intervals for each count, that the dashboard read 20 of 20 as 100 to 100 percent, that a prompt failing 1 case in 20 passes all 20 in 36 percent of such evals, that the old and the new prompt share 83.9 to 94.8 percent, that on 200 cases they share nothing, and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints that a perfect score needs 73 cases, that the interval around 95 percent is no wider than 10 points from 83 cases on, and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "The Wilson interval always has width, lies between 0 and 1, holds the rate it was computed from, ends at exactly 1 with no failure and starts at exactly 0 with no pass; an eval of no cases and a count outside 0 to the number of cases raise ValueError",
+   "What the dashboard showed is kept in the file as it was, without guards, so that the two can be compared",
+   "Ordinary Python only: import math, a constant, a default argument, guard clauses with raise ValueError, a chained comparison, a function that returns two values and their unpacking, max and min, None with is None, the power operator, f-string formats for percent and columns, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the table of intervals, the five statements, and OK",
+   "For every count of every eval of up to sixty cases the interval equals the two roots of its equation found by bisection, and three hundred seeded random counts of up to five thousand cases agree at three confidence levels",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for a version that measures half the interval, one that rounds the passes, and one that searches without a limit; a version with a while loop prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, and returns the smallest eval on sixty seeded requests",
+   "What shipped is measured: with a true rate of 95 percent and twenty cases the dashboard's interval holds the true rate with chance 0.639 and the Wilson interval with 0.925, and in ten thousand seeded evals that is 6,396 against 9,226"
+  ]
+ },
+ "python": {
+  "package": "pass_rate_interval",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "444a70064564a3cca023ad5819ecf97d2e81ee1c56d183adeb3bb5e7e0a5316e"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "f1d7d80fe9be8556f5eaaf6023d13ebf634923fb5370eac625020c8f9c9f47f0"
+  },
+  {
+   "path": "python/fixtures/evals.json",
+   "description": "The cases, counts, and constant exactly as solution.py defines them, and the histogram of ten thousand evals simulated with a seeded random generator; the animation runs on this copy, and a Python test pins it to the files and runs the simulation again.",
+   "sha256": "29efa9a43b9fa53c159b5e83d5d26295eabc649fbdb9c9207884b692b7c1242a"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "The three counts with both intervals, the range two of them share, the same rates on ten times the cases, the simulated evals with how often each interval holds the true rate, and the practice answer, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "34d435493b67b4577234ae18e36a5cab7a7068ed6c77d4853a4bd730cf3ee9c5"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is 20 cases and the counts 17, 19, and 20, and the constant 1.96 is the 97.5th percentile of the normal distribution rounded to two decimals.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_twenty_cases_and_three_counts"
+  },
+  {
+   "id": "lesson-intervals",
+   "kind": "correctness",
+   "description": "wilson_interval gives 0.6396 to 0.9476 for 17 of 20, 0.7639 to 0.9911 for 19 of 20, and 0.8389 to 1.0000 for 20 of 20.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_three_wilson_intervals_of_the_lesson"
+  },
+  {
+   "id": "roots-of-the-equation",
+   "kind": "correctness",
+   "description": "For every count from 0 to 20 of 20 the two ends equal, to twelve decimals, the two true rates at which the count sits exactly 1.96 standard errors away, found by bisection.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_wilson_interval_is_the_range_between_the_two_roots_of_its_equation"
+  },
+  {
+   "id": "middle-adds-two-and-two",
+   "kind": "correctness",
+   "description": "With z set to 2 the middle of the interval for 17 of 20 is exactly 19 of 24, the rate with two passes and two failures added; with 1.96 it is the same with 1.9208 of each, and it lies below the rate that was seen.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_middle_of_the_interval_is_the_rate_with_two_passes_and_two_failures_added"
+  },
+  {
+   "id": "exact-ends",
+   "kind": "correctness",
+   "description": "For every eval of 1 to 2,000 cases at three confidence levels, the interval of a perfect score ends at exactly 1.0 and the interval of no passes starts at exactly 0.0; for 20 of 20 the low end is 20 over 20 plus the square of z.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_no_failure_ends_at_exactly_one_and_no_pass_starts_at_exactly_zero"
+  },
+  {
+   "id": "dashboard-interval",
+   "kind": "failure",
+   "description": "textbook_interval gives 0.6935 to 1.0065 for 17 of 20, 0.8545 to 1.0455 for 19 of 20, and 1.0000 to 1.0000 for 20 of 20: past 100 percent twice, and no width at a perfect score.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_what_the_dashboard_showed"
+  },
+  {
+   "id": "impossible-counts-refused",
+   "kind": "failure",
+   "description": "wilson_interval raises ValueError with a message that names the cause for no cases, a negative number of cases, more passes than cases, and a negative number of passes.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_impossible_counts_are_refused"
+  },
+  {
+   "id": "confidence-level",
+   "kind": "correctness",
+   "description": "Leaving z out is the same as passing 1.96; 1.645 gives a narrower interval and 2.576 a wider one, 0.6817 to 0.9941 for 19 of 20, which the bisection confirms.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_another_confidence_level_changes_the_width"
+  },
+  {
+   "id": "overlap",
+   "kind": "correctness",
+   "description": "overlap returns the part two intervals share in either order, one point for two that touch, the inner one when one lies inside the other, and None when they are apart.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_overlap_is_the_shared_part_or_none"
+  },
+  {
+   "id": "show",
+   "kind": "correctness",
+   "description": "show writes an interval as two percentages with one decimal.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_show_writes_an_interval_in_percent"
+  },
+  {
+   "id": "shared-range",
+   "kind": "correctness",
+   "description": "The intervals for 17 of 20 and 20 of 20 share 0.8389 to 0.9476; for 170 of 200 and 200 of 200 they are 0.7939 to 0.8929 and 0.9812 to 1.0000, and overlap returns None.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_twenty_cases_cannot_tell_the_two_prompts_apart_and_two_hundred_can"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints a line beginning NOT OK that says a perfect score needs 73 cases and shows the 20 it got, and writes nothing to stderr.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-half-width",
+   "kind": "failure",
+   "description": "A cases_needed that compares half the width of the interval with the width asked for answers 35 for the perfect score, and starter.py prints NOT OK.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_measures_half_the_interval"
+  },
+  {
+   "id": "starter-catches-rounded-passes",
+   "kind": "failure",
+   "description": "A cases_needed that rounds the number of passes passes the first check and answers 82 where 83 is right, and starter.py prints NOT OK.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_rounds_the_passes_to_a_whole_number"
+  },
+  {
+   "id": "starter-catches-endless-search",
+   "kind": "failure",
+   "description": "A cases_needed that ignores the limit answers 38,413 where it should raise, and starter.py prints NOT OK without a traceback.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_searches_without_a_limit"
+  },
+  {
+   "id": "while-version-reaches-output",
+   "kind": "correctness",
+   "description": "A cases_needed written with a while loop, and with another message in its ValueError, makes starter.py exit 0 and print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_with_a_while_loop_and_its_own_message_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-smallest-eval",
+   "kind": "correctness",
+   "description": "The answer gives 73, 83, 196, 381, 35, and 304 cases for six requests; one case fewer is never enough; for a perfect score it equals the closed form at five widths; an interval exactly as wide as asked is accepted; and one case is tried first.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_finds_the_smallest_eval_that_is_precise_enough"
+  },
+  {
+   "id": "answer-raises-beyond-limit",
+   "kind": "failure",
+   "description": "The answer raises ValueError with a message that names the limit when no eval up to the limit is precise enough, and still tries the limit itself.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_raises_when_no_eval_up_to_the_limit_is_precise_enough"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, and both carry the worked solution's wilson_interval unchanged.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "evals-fixture",
+   "kind": "correctness",
+   "description": "evals.json, which the animation runs on, holds the cases, counts, and constant that solution.py defines, and the histogram that the seeded simulation gives when it is run again.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_evals_fixture_is_the_lesson_input_and_the_seeded_simulation"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: the three counts with both intervals, the range two of them share, the same rates on ten times the cases, the simulated evals with how often each interval holds the true rate, and the practice answer.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "all-counts-to-sixty",
+   "kind": "correctness",
+   "description": "For every count of every eval of 1 to 60 cases, the interval equals the roots found by bisection to twelve decimals, lies between 0 and 1, holds the rate it was computed from, and has width.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_every_interval_up_to_sixty_cases_solves_its_equation_and_holds_its_rate"
+  },
+  {
+   "id": "mirrored",
+   "kind": "correctness",
+   "description": "For every count of every eval of 1 to 60 cases, swapping passes and failures mirrors the interval around one half.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_interval_is_mirrored_for_failures"
+  },
+  {
+   "id": "narrower-with-more-cases",
+   "kind": "correctness",
+   "description": "At four rates the interval gets strictly narrower from 20 to 1,600 cases, and four times the cases halve its width at a rate of one half.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_more_cases_at_the_same_rate_narrow_the_interval"
+  },
+  {
+   "id": "one-more-pass",
+   "kind": "correctness",
+   "description": "For every eval of 1 to 60 cases, one more pass moves the low end up and never moves the high end down.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_one_more_pass_moves_both_ends_up"
+  },
+  {
+   "id": "random-counts",
+   "kind": "correctness",
+   "description": "Three hundred seeded random counts of up to 5,000 cases, at three confidence levels, agree with the bisection to twelve decimals.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_seeded_random_counts_agree_with_the_bisection"
+  },
+  {
+   "id": "cases-needed-minimal",
+   "kind": "correctness",
+   "description": "On sixty seeded requests the practice answer returns an eval whose interval is narrow enough, and one case fewer is not.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_cases_needed_is_the_first_eval_that_is_narrow_enough_on_seeded_requests"
+  },
+  {
+   "id": "dashboard-off-the-scale",
+   "kind": "evaluation",
+   "description": "The dashboard's interval is 100 to 100 percent for a perfect score and 0 to 0 for no passes at every size tried; on twenty cases it runs past 100 percent for 17, 18, and 19 passes and below 0 for 1, 2, and 3.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_dashboard_interval_has_no_width_at_a_perfect_score_and_leaves_the_scale"
+  },
+  {
+   "id": "exact-coverage",
+   "kind": "evaluation",
+   "description": "Adding up the binomial chances of every result of twenty cases: with a true rate of 95 percent the dashboard's interval holds it with chance 0.639 and the Wilson interval with 0.925; at 99 percent, 0.182 and 0.983.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_exact_chance_that_each_interval_holds_the_true_rate_on_twenty_cases"
+  },
+  {
+   "id": "seeded-simulation",
+   "kind": "evaluation",
+   "description": "Ten thousand seeded evals of twenty cases at a true rate of 95 percent come out 19, 118, 637, 1,863, 3,778, and 3,585 times with 15 to 20 passes; the dashboard's interval holds the true rate in 6,396 and the Wilson interval in 9,226, each within one point of the exact chance.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_ten_thousand_simulated_evals_agree_with_the_exact_chance"
+  },
+  {
+   "id": "perfect-score-by-luck",
+   "kind": "evaluation",
+   "description": "A prompt with a true rate of 95 percent passes all twenty cases with chance 0.358, and one with 85 percent with chance 0.039; the simulation agrees within one point.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_prompt_that_fails_one_case_in_twenty_often_passes_all_twenty"
+  },
+  {
+   "id": "agree-on-large-evals",
+   "kind": "evaluation",
+   "description": "At 500 of 1,000 the two intervals agree to within 0.0001, and at 170 of 200 their ends differ by 0.0066.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_with_many_cases_and_a_middle_rate_the_two_intervals_agree"
+  },
+  {
+   "id": "bootstrap-blind-spot",
+   "kind": "evaluation",
+   "description": "Two thousand seeded resamples of twenty passes are all twenty passes, so a bootstrap interval at a perfect score also has no width.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_bootstrap_has_the_same_blind_spot_at_a_perfect_score"
+  },
+  {
+   "id": "wilson-coverage-range",
+   "kind": "evaluation",
+   "description": "Over fifteen combinations of 20, 100, and 1,000 cases with five true rates, the Wilson interval holds the true rate with a chance between 0.921 and 0.983, and the dashboard's interval between 0.182 and 0.959, with 0.633 at a hundred cases and 99 percent.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_coverage_of_the_wilson_interval_is_near_ninety_five_percent_and_not_exactly_it"
+  },
+  {
+   "id": "seventy-three-cases",
+   "kind": "evaluation",
+   "description": "The Wilson interval of 73 of 73 starts at or above 0.95 and the one of 72 of 72 below it; for 20 of 20 it starts at 0.8389.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_perfect_score_needs_seventy_three_cases_to_show_ninety_five_percent"
+  },
+  {
+   "id": "old-and-new-share-a-range",
+   "kind": "evaluation",
+   "description": "On twenty cases the old prompt and the new one share the range 0.8389 to 0.9476, and on two hundred cases they share nothing.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_twenty_cases_leave_the_old_prompt_and_the_new_one_a_shared_range"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/PassRateIntervalViz.jsx",
+   "description": "A short animation of the worked example, about thirty-five seconds in all. A scale of true pass rates runs from 60 to 105 percent, with the part past 100 percent shaded. There is a row for each count, 17, 19, and 20 passes out of 20, with a tick at its pass rate. First amber bars show what the dashboard reported: two run past 100 percent, where they turn red, and the one for 20 of 20 is a single mark labeled as having no width. Then a histogram shows ten thousand simulated evals of a prompt whose true rate is 95 percent, with the bar of 3,585 perfect scores in amber. Then the green Wilson intervals appear, 64.0 to 94.8, 76.4 to 99.1, and 83.9 to 100 percent, and a green band marks the range the first and the last share. Two bars count the simulated evals in which each interval holds the true rate, 6,396 and 9,226. White bars then show the same rates on two hundred cases, which are apart, and the last step states the practice variation. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/passRateIntervalModel.js, a JavaScript port of textbook_interval, wilson_interval, overlap, and the practice answer's cases_needed, that runs on python/fixtures/evals.json. The ten thousand simulated evals come from Python's seeded random generator, which JavaScript cannot replay, so their histogram is carried in that fixture, pinned by a Python check that runs the simulation again; the model counts from it how often each interval holds the true rate. tests/wilson-interval-for-a-pass-rate-viz.test.mjs asserts that the trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the port gives the same intervals, exact ends, refusals, and practice answers as the Python, that every percentage drawn is one that solution.py prints, that what the dashboard showed appears before the simulated evals and those before the Wilson intervals, that the captions carry the measured results, and that no step takes anything back. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

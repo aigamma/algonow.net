@@ -1,0 +1,13 @@
+an eval of 20 cases, and the interval for the true pass rate
+  passed  rate     what the dashboard showed   Wilson
+  17      85.0%    69.4% to 100.6%             64.0% to 94.8%
+  19      95.0%    85.4% to 104.6%             76.4% to 99.1%
+  20      100.0%   100.0% to 100.0%            83.9% to 100.0%
+
+the dashboard read 20 of 20 as 100.0% to 100.0%: no doubt left
+a prompt that fails 1 case in 20 still passes all 20 in 36% of such evals
+Wilson says the true rate may be as low as 83.9%: about 1 failure in 6
+17 of 20 and 20 of 20 share 83.9% to 94.8%: twenty cases cannot tell the two prompts apart
+on 200 cases the same rates give 79.4% to 89.3% and 98.1% to 100.0%, which share nothing
+
+OK

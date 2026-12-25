@@ -1,0 +1,295 @@
+// The lesson's animation, without a DOM: the same held_back,
+// stream_until_stop, and stream_chunk_by_chunk as solution.py (and the
+// practice answer's stream_until_any_stop), run on the same six chunks
+// (python/fixtures/stream.json), recorded as a trace, laid out on a
+// reading-pace timeline, and turned into a drawable scene for any moment.
+// Tests compare the trace with python/fixtures/expected-trace.json, which the
+// Python suite derives from the real functions, so the picture cannot drift.
+
+export const W = 900;
+export const H = 486;
+export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
+
+// held_back from solution.py: how many characters at the end could start the stop sequence.
+export function heldBack(text, stop) {
+  const longest = Math.min(text.length, stop.length - 1);
+  for (let size = longest; size > 0; size -= 1) {
+    if (text.endsWith(stop.slice(0, size))) return size;
+  }
+  return 0;
+}
+
+// stream_until_stop from solution.py.
+export function* streamUntilStop(chunks, stop) {
+  if (!stop) throw new Error('the stop sequence is empty');
+  let buffer = '';
+  for (const chunk of chunks) {
+    buffer += chunk;
+    const position = buffer.indexOf(stop);
+    if (position !== -1) {
+      if (position > 0) yield buffer.slice(0, position);
+      return;
+    }
+    const keep = heldBack(buffer, stop);
+    if (buffer.length > keep) yield buffer.slice(0, buffer.length - keep);
+    buffer = buffer.slice(buffer.length - keep);
+  }
+  if (buffer) yield buffer;
+}
+
+// stream_chunk_by_chunk from solution.py: what shipped.
+export function* streamChunkByChunk(chunks, stop) {
+  for (const chunk of chunks) {
+    const position = chunk.indexOf(stop);
+    if (position !== -1) {
+      if (position > 0) yield chunk.slice(0, position);
+      return;
+    }
+    yield chunk;
+  }
+}
+
+// stream_until_any_stop from practice_answer.py.
+export function* streamUntilAnyStop(chunks, stops) {
+  if (!stops.length || stops.includes('')) throw new Error('every stop sequence needs at least one character');
+  let buffer = '';
+  for (const chunk of chunks) {
+    buffer += chunk;
+    let earliest = -1;
+    for (const stop of stops) {
+      const position = buffer.indexOf(stop);
+      if (position !== -1 && (earliest === -1 || position < earliest)) earliest = position;
+    }
+    if (earliest !== -1) {
+      if (earliest > 0) yield buffer.slice(0, earliest);
+      return;
+    }
+    let keep = 0;
+    for (const stop of stops) keep = Math.max(keep, heldBack(buffer, stop));
+    if (buffer.length > keep) yield buffer.slice(0, buffer.length - keep);
+    buffer = buffer.slice(buffer.length - keep);
+  }
+  if (buffer) yield buffer;
+}
+
+// Drive a stream one chunk at a time: the pieces sent after each chunk that was read, and how many were read.
+export function observe(stream, chunks, stop) {
+  let read = 0;
+  function* feed() {
+    for (const chunk of chunks) { read += 1; yield chunk; }
+  }
+  const sentAfter = chunks.map(() => []);
+  for (const piece of stream(feed(), stop)) sentAfter[read - 1].push(piece);
+  return { sentAfter: sentAfter.slice(0, read), read };
+}
+
+export function buildTrace(data) {
+  const { chunks, stop } = data;
+  const { sentAfter, read } = observe(streamUntilStop, chunks, stop);
+  let consumed = '';
+  let sent = '';
+  const steps = sentAfter.map((pieces, index) => {
+    consumed += chunks[index];
+    sent += pieces.join('');
+    const stopped = consumed.includes(stop);
+    return { chunk: chunks[index], sent: pieces, held: stopped ? '' : consumed.slice(sent.length), stopped };
+  });
+  const shipped = [...streamChunkByChunk(chunks, stop)];
+  return {
+    stop,
+    chunks,
+    worked: { steps, text: sent, read },
+    shipped: { pieces: shipped, text: shipped.join(''), read: observe(streamChunkByChunk, chunks, stop).read },
+    practice: { stops: data.practice.stops, chunks: data.practice.chunks, pieces: [...streamUntilAnyStop(data.practice.chunks, data.practice.stops)],
+      onlyFirst: [...streamUntilStop(data.practice.chunks, stop)].join('') },
+  };
+}
+
+// ---------------------------------------------------------------- timeline
+
+// Seconds at the calm setting: a reading pace. The chunks, what shipped, the
+// chunks that are sent at once, the chunk that is partly held, the chunk that
+// completes the stop sequence, the comparison, and the practice variation.
+const DURATION = { intro: 3.6, shipped: 4.6, emit: 3.4, hold: 3.8, stop: 3.8, compare: 3.4, practice: 3.6 };
+const BOX_AT = 0.3, BOX_STEP = 0.4;             // intro: the chunks arrive
+const SHIP_AT = 0.5, SHIP_STEP = 0.55;          // shipped: one chunk checked and sent at a time
+const EMIT_AT = 0.5, EMIT_STEP = 1.2;           // emit: the chunks that are sent whole
+
+const visible = (text) => text.replaceAll('\n', '\\n');           // a line break shown as the two characters \n
+const listed = (values) => (values.length === 1 ? String(values[0]) : `${values.slice(0, -1).join(', ')} and ${values[values.length - 1]}`);
+
+export function buildTimeline(trace) {
+  const beats = [];
+  let t = 0;
+  const push = (kind, caption) => { beats.push({ kind, caption, start: t, duration: DURATION[kind] }); t += DURATION[kind]; };
+  const { steps } = trace.worked;
+  const holdIndex = steps.findIndex((step) => step.held.length > 0);
+  const stopIndex = steps.findIndex((step) => step.stopped);
+  const unread = trace.chunks.map((chunk, index) => index + 1).slice(trace.worked.read);
+  const whole = steps.slice(0, holdIndex).map((step, index) => index + 1);
+  push('intro', `The reply arrives in ${trace.chunks.length} chunks. The stop sequence is ${visible(trace.stop)} and it marks where the reply has to end. It arrives in two halves: at the end of chunk ${holdIndex + 1} and at the start of chunk ${stopIndex + 1}.`);
+  push('shipped', `What shipped looked inside each chunk on its own. No chunk holds the whole stop sequence, so all ${trace.shipped.read} were sent on: ${trace.shipped.text.length} characters, with turns of a conversation that the model made up.`);
+  push('emit', `Now hold back what could be the start of the stop sequence. Chunks ${listed(whole)} end in nothing of the kind, so they are sent on at once.`);
+  push('hold', `Chunk ${holdIndex + 1} ends in ${visible(steps[holdIndex].held)}, which is how the stop sequence starts. The rest of the chunk is sent, and those ${steps[holdIndex].held.length} characters wait.`);
+  push('stop', `Chunk ${stopIndex + 1} completes it: the held text and the new chunk read ${visible(steps[holdIndex].held + steps[stopIndex].chunk)}. The stream ends there. Nothing held is sent, and chunks ${listed(unread)} are never read.`);
+  push('compare', `The customer sees ${visible(trace.worked.text)} and nothing else: ${trace.worked.text.length} characters, where what shipped sent ${trace.shipped.text.length}.`);
+  push('practice', `Practice variation: watch for several stop sequences at once. With ${listed(trace.practice.stops.map(visible))}, a second reply ends at ${visible(trace.practice.pieces.join(''))} although its stop sequence also arrives split.`);
+  return { beats, duration: t, markers: beats.map((beat) => beat.start) };
+}
+
+// ----------------------------------------------------------------- scene
+
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const ramp = (t, from, duration) => clamp01((t - from) / duration);
+
+// The drawable state at `elapsed` seconds: which chunks have arrived, how
+// much each way of streaming has sent, what is being held, and the caption.
+export function sceneAt(timeline, trace, data, elapsed) {
+  const t = Math.max(0, Math.min(elapsed, timeline.duration));
+  let beatIndex = timeline.beats.findIndex((beat) => t < beat.start + beat.duration);
+  if (beatIndex < 0) beatIndex = timeline.beats.length - 1;
+  const beat = timeline.beats[beatIndex];
+  const local = t - beat.start;
+  const finished = t >= timeline.duration;
+  const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
+  const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
+  const stepped = (kind, at, step, most) => (beatIndex > indexOf(kind) ? most : (beatIndex === indexOf(kind) && local >= at ? Math.min(most, Math.floor((local - at) / step) + 1) : 0));
+  const { chunks, stop } = trace;
+  const { steps } = trace.worked;
+  const text = chunks.join('');
+  const stopAt = text.indexOf(stop);
+  const holdIndex = steps.findIndex((step) => step.held.length > 0);
+  const stopIndex = steps.findIndex((step) => step.stopped);
+
+  const arrived = stepped('intro', BOX_AT, BOX_STEP, chunks.length);
+  const shippedCount = stepped('shipped', SHIP_AT, SHIP_STEP, trace.shipped.pieces.length);
+  // How many chunks the worked stream has handled: the whole ones, then the held one, then the one that stops it.
+  const handled = stepped('emit', EMIT_AT, EMIT_STEP, holdIndex) + stepped('hold', 0.6, 1, 1) + stepped('stop', 0.6, 1, 1);
+  const sent = steps.slice(0, handled).map((step) => step.sent.join('')).join('');
+  const held = handled > holdIndex && handled <= stopIndex ? steps[handled - 1].held : '';
+  const complete = handled > stopIndex ? steps[holdIndex].held + steps[stopIndex].chunk : '';
+  const ended = state('stop', 1.8, 0.5);
+  let offset = 0;
+  const boxes = chunks.map((chunk, index) => {
+    const start = offset;
+    offset += chunk.length;
+    const inStop = [...chunk].map((char, position) => start + position >= stopAt && start + position < stopAt + stop.length);
+    const pointer = (beat.kind === 'shipped' && index === shippedCount - 1 && shippedCount > 0 && local < SHIP_AT + chunks.length * SHIP_STEP)
+      || (['emit', 'hold', 'stop'].includes(beat.kind) && index === handled - 1 && handled > 0);
+    return { text: chunk, inStop, shown: index < arrived, pointer, unread: index >= trace.worked.read ? ended : 0 };
+  });
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, stop, stopAt, boxes,
+    shipped: { text: trace.shipped.pieces.slice(0, shippedCount).join(''), count: shippedCount, total: trace.shipped.text.length, read: trace.shipped.read },
+    worked: { sent, held, complete, ended, total: trace.worked.text.length, read: trace.worked.read, started: beatIndex >= indexOf('emit') },
+    compare: state('compare', 0.5, 0.5), practice: finished ? 1 : state('practice', 0.6, 0.5), practiceTrace: trace.practice, finished };
+}
+
+// ------------------------------------------------------------------ drawing
+
+const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119', CELL = '#151c2b';
+const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
+const MONO = 'ui-monospace, Menlo, Consolas, monospace';
+const LEFT = 28;
+const CHAR_W = 7.2;                     // one character of the 12px text, drawn at a fixed advance
+const BOX_Y = 78, BOX_H = 30, BOX_GAP = 8, BOX_PAD = 7;
+const SHIPPED_Y = 186, WORKED_Y = 276;
+
+function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
+  ctx.font = `${size}px ${MONO}`;
+  ctx.textAlign = align;
+  ctx.fillStyle = color;
+  ctx.fillText(text, x, y);
+}
+
+// Text drawn one source character at a time, so that part of it can take another colour.
+// A line break is drawn as the two characters \n. Returns the x after the last character.
+function typed(ctx, text, x, y, colorOf) {
+  ctx.font = `12px ${MONO}`;
+  ctx.textAlign = 'left';
+  let at = x;
+  [...text].forEach((char, index) => {
+    const glyph = char === '\n' ? '\\n' : char;
+    ctx.fillStyle = colorOf(index);
+    ctx.fillText(glyph, at, y, glyph.length * CHAR_W);
+    at += glyph.length * CHAR_W;
+  });
+  return at;
+}
+
+const widthOf = (text) => visible(text).length * CHAR_W;
+
+export function drawScene(ctx, scene) {
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = BG;
+  ctx.fillRect(0, 0, W, H);
+  ctx.textBaseline = 'alphabetic';
+  ctx.lineWidth = 1;
+  label(ctx, 'a stop sequence can arrive in two halves: hold back what could be its start', LEFT, 36, INK, 13);
+
+  // The chunks, in the order they arrive.
+  label(ctx, 'the reply, in the chunks that arrive', LEFT, BOX_Y - 12);
+  let x = LEFT;
+  scene.boxes.forEach((box, index) => {
+    const width = widthOf(box.text) + 2 * BOX_PAD;
+    if (box.shown) {
+      ctx.globalAlpha = 1 - 0.65 * box.unread;
+      ctx.fillStyle = CELL;
+      ctx.fillRect(x, BOX_Y, width, BOX_H);
+      ctx.strokeStyle = box.pointer ? INK : LINE;
+      ctx.strokeRect(x + 0.5, BOX_Y + 0.5, width - 1, BOX_H - 1);
+      typed(ctx, box.text, x + BOX_PAD, BOX_Y + 20, (position) => (box.inStop[position] ? RED : INK));
+      label(ctx, String(index + 1), x + width / 2, BOX_Y + BOX_H + 15, box.pointer ? INK : DIM, 10.5, 'center');
+      ctx.globalAlpha = 1;
+    }
+    x += width + BOX_GAP;
+  });
+  const unread = scene.boxes.findIndex((box) => box.unread > 0);
+  if (unread >= 0) {
+    ctx.globalAlpha = scene.boxes[unread].unread;
+    label(ctx, 'never read', x - BOX_GAP + 12, BOX_Y + 20, DIM);
+    ctx.globalAlpha = 1;
+  }
+
+  // What shipped sent on.
+  const { shipped, worked } = scene;
+  if (shipped.count > 0) {
+    label(ctx, 'what shipped sent on', LEFT, SHIPPED_Y - 22, AMBER);
+    typed(ctx, shipped.text, LEFT, SHIPPED_Y, (position) => (position >= scene.stopAt ? RED : INK));
+  }
+  // What holding back sends on, and what it is holding.
+  if (worked.started) {
+    label(ctx, 'holding back what could start the stop sequence', LEFT, WORKED_Y - 22, GREEN);
+    let at = typed(ctx, worked.sent, LEFT, WORKED_Y, () => INK);
+    const waiting = worked.complete || worked.held;
+    if (waiting) {
+      at += 14;
+      const width = widthOf(waiting) + 2 * BOX_PAD;
+      ctx.globalAlpha = worked.complete ? 1 - 0.3 * worked.ended : 1;
+      ctx.strokeStyle = worked.complete ? RED : AMBER;
+      ctx.strokeRect(at + 0.5, WORKED_Y - 19.5, width - 1, BOX_H - 1);
+      typed(ctx, waiting, at + BOX_PAD, WORKED_Y, (position) => (worked.complete ? (position < scene.stop.length ? RED : DIM) : AMBER));
+      label(ctx, worked.complete ? 'the stop sequence is complete: none of this is sent' : 'held: it could be the start', at, WORKED_Y + 28, worked.complete ? RED : AMBER);
+      ctx.globalAlpha = 1;
+    }
+  }
+  const say = (alpha, text, x0, y, color, size = 10.5) => {
+    if (alpha <= 0) return;
+    ctx.globalAlpha = alpha;
+    label(ctx, text, x0, y, color, size);
+    ctx.globalAlpha = 1;
+  };
+  say(scene.compare, `${shipped.total} characters, ${shipped.read} chunks read, and turns that the model made up`, LEFT, SHIPPED_Y + 22, AMBER);
+  say(scene.compare, `${worked.total} characters, ${worked.read} chunks read, and the stream closed`, LEFT, WORKED_Y + 52, GREEN);
+  const practice = scene.practiceTrace;
+  say(scene.practice, `practice: with the stop sequences ${practice.stops.map(visible).join(' and ')}, a second reply ends at ${visible(practice.pieces.join(''))}`, LEFT, 370, AMBER);
+  say(scene.practice, `with only the first one it runs on: ${visible(practice.onlyFirst)}`, LEFT, 390, AMBER);
+
+  // The key.
+  const keyEnd = typed(ctx, scene.stop, LEFT, 441, () => RED);
+  label(ctx, 'the stop sequence, and in what shipped sent on, all that follows it', keyEnd + 10, 441);
+  ctx.strokeStyle = AMBER; ctx.strokeRect(LEFT + 0.5, 453.5, 17, 13);
+  label(ctx, 'held back until the next chunk decides', LEFT + 26, 465);
+  ctx.strokeStyle = INK; ctx.strokeRect(456.5, 453.5, 17, 13);
+  label(ctx, 'the chunk being handled', 482, 465);
+  ctx.globalAlpha = 1;
+}

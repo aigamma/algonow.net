@@ -1,0 +1,252 @@
+{
+ "schemaVersion": 1,
+ "slug": "stop-sequence-across-stream-chunks",
+ "track": "serving",
+ "language": "python",
+ "system": {
+  "context": "Orbit streams the assistant's reply to the customer while the model is still generating it, and a stop sequence marks where the reply has to end. What shipped looked for the stop sequence inside each chunk on its own. In production the sequence arrived split across two chunks, nothing matched, and the customer was shown a conversation the model had invented.",
+  "request": "A worked Python example of one action: stream_until_stop(chunks, stop), a generator that sends a streamed reply on piece by piece up to a stop sequence that can arrive split across chunks, holding back only what could be its start, beside stream_chunk_by_chunk, what shipped, with their exact output on six inline chunks and one practice variation, stream_until_any_stop.",
+  "inputs": [
+   "CHUNKS, written inline in solution.py: one reply of 60 characters in six chunks",
+   "STOP, a line break followed by the word User and a colon; it occurs once and is split across the third and fourth chunks",
+   "The practice variation runs on the same chunks and on a second reply of four chunks, with two stop sequences"
+  ],
+  "outputs": [
+   "stream_until_stop yields Restart, the router, and a full stop, which join to Restart the router., and reads four chunks; stream_chunk_by_chunk yields all six chunks",
+   "python solution.py prints the chunks, what shipped sent, the pieces the worked stream sent and their text, a lookalike and a reply that ends while text is held, the rejected call, and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints the two stop sequences, the first reply unchanged, and the second reply with both stop sequences (Step one and a full stop) and with only the first one, and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "The pieces sent always join to the whole text cut at the stop sequence, however the text is cut into chunks; what has been sent is at every moment the start of the final reply; no piece is empty; no chunk is read after the stop sequence is complete; the stream never modifies the chunks",
+   "An empty stop sequence raises ValueError when the stream is first read, and the demonstration prints the rejected call instead of crashing",
+   "Ordinary Python only: a list of strings, generator functions with yield and return, str.find, str.endswith, slices with computed positions, a range that counts down, min, str.join, repr and the !r conversion in f-strings, raise, try and except, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the chunks, what each way sent, the two edge cases, the rejected line, and OK",
+   "On three hundred seeded random streams the pieces sent join to the whole text cut at the stop sequence; on three hundred more nothing sent ever has to be taken back and at most the length of the stop sequence minus one character waits; and no chunk is read after the one that completes the stop sequence",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for a version that holds back for one stop sequence only and for one that stops at the first in the list; practice_answer.py run alone exits 0, matches expected-practice-output.txt, and on three hundred seeded random streams sends exactly the text cut at the earliest of one to three stop sequences",
+   "What shipped is measured on the same reply: 60 characters sent where 19 were meant; wrong for exactly the 5 of 59 single cuts that fall inside the stop sequence; wrong for 207 of 300 seeded random cuttings; and never right when the reply arrives one character at a time"
+  ]
+ },
+ "python": {
+  "package": "stream_stop",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "f64e77dd9b888756a09bcc11b8b340aec679992ba360fa23828aa91a72683f24"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "c9c45a1068144dd87aee0c9a472257c8007bccb7c382661581b29e4f614cbc03"
+  },
+  {
+   "path": "python/fixtures/stream.json",
+   "description": "The six chunks and the stop sequence exactly as solution.py defines them, and the second reply and two stop sequences of the practice variation; the animation runs on this copy and a Python test pins it to the files.",
+   "sha256": "14382a70f5e2f108bcfdae336f6a81d70d3ea2ce871774877a52e342df39df43"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "For the worked stream, what was sent and what was held after each chunk it read, its text, and the number of chunks read; for what shipped, its pieces and text; and the practice answer's pieces on the second reply, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "dcdbccedafda25bcf0b14c3df27faa1bc04d6973a2b010a6ad69154e62669226"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is six chunks that read as one reply of 60 characters holding the stop sequence once; no single chunk holds it, and it is split across the third and fourth.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_splits_the_stop_sequence_across_two_chunks"
+  },
+  {
+   "id": "held-back",
+   "kind": "correctness",
+   "description": "held_back returns 0 for text that ends in nothing of the stop sequence, 3 for a text ending in its first three characters, at most the length of the stop sequence minus one, the longest possible start when several match, and 0 for a stop sequence of one character.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_held_back_counts_the_characters_that_could_start_the_stop_sequence"
+  },
+  {
+   "id": "worked-stream",
+   "kind": "correctness",
+   "description": "stream_until_stop sends Restart, the router, and the full stop, which join to the whole text cut at the stop sequence; the third chunk sends one piece and holds the rest, and only four of the six chunks are read.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_worked_stream_sends_everything_before_the_stop_sequence_and_nothing_after"
+  },
+  {
+   "id": "shipped-stream",
+   "kind": "correctness",
+   "description": "stream_chunk_by_chunk sends all six chunks on and reads all six, and stops correctly only when one chunk holds the whole stop sequence.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_what_shipped_sends_the_stop_sequence_and_everything_after_it"
+  },
+  {
+   "id": "any-cutting",
+   "kind": "correctness",
+   "description": "The worked stream sends the same text whether the reply comes as one chunk, one character at a time, cut inside the stop sequence, or with empty chunks; no piece is ever empty, and a reply that starts with the stop sequence sends nothing.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_stop_sequence_is_found_however_the_text_is_cut"
+  },
+  {
+   "id": "lookalike-and-flush",
+   "kind": "correctness",
+   "description": "Text that looked like the start of the stop sequence is sent with the next chunk once it is known not to be one, held text is sent when the reply ends, and a reply with no stop sequence is sent whole.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_text_that_only_looks_like_the_start_is_sent_once_it_is_known"
+  },
+  {
+   "id": "invalid-inputs-rejected",
+   "kind": "failure",
+   "description": "An empty stop sequence raises ValueError(\"the stop sequence is empty\") when the first piece is asked for, even for a reply with no chunks.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_invalid_inputs_are_rejected"
+  },
+  {
+   "id": "inputs-not-modified",
+   "kind": "correctness",
+   "description": "No stream changes the list of chunks it reads, and show prints line breaks as the two characters backslash and n.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints a line beginning NOT OK that names the expected and the returned text, and writes nothing to stderr.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-one-sided-hold",
+   "kind": "failure",
+   "description": "A stream_until_any_stop that finds every stop sequence but holds back for only the first one still makes starter.py print NOT OK: the first half of the other sequence is sent on and it is never seen whole.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_holds_back_for_one_stop_sequence_only"
+  },
+  {
+   "id": "starter-catches-list-order",
+   "kind": "failure",
+   "description": "A stream_until_any_stop that stops at the first stop sequence in the list, not the earliest in the text, still makes starter.py print NOT OK.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_takes_the_first_stop_sequence_in_the_list"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-any-stop",
+   "kind": "correctness",
+   "description": "stream_until_any_stop ends the second reply at Step one. in either order of the list, leaves the first reply as it was, takes the earliest stop sequence in the text, equals the worked stream for a list of one, never reads the fourth chunk, and rejects an empty list or an empty stop sequence.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_stops_at_whichever_stop_sequence_comes_first"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, and both carry the worked solution's chunks, held_back, stream_until_stop, and show unchanged.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "stream-fixture",
+   "kind": "correctness",
+   "description": "stream.json, which the animation runs on, holds exactly the chunks and stop sequence that solution.py defines and the second reply and stop sequences that the practice file uses.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_stream_fixture_is_the_lesson_input"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: what the worked stream sent and held after each chunk it read, what shipped sent, and the practice answer's result on the second reply.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "cut-text-on-random-streams",
+   "kind": "correctness",
+   "description": "On three hundred seeded random streams over a three-letter alphabet, 154 of which hold their stop sequence, the pieces sent always join to the whole text cut at the stop sequence, and no piece is empty.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_stream_sends_exactly_the_cut_text_on_seeded_random_streams"
+  },
+  {
+   "id": "never-taken-back",
+   "kind": "correctness",
+   "description": "On three hundred seeded random streams, what has been sent after each chunk is always the start of the final reply, and while no stop sequence has been seen at most its length minus one character is waiting.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_nothing_sent_ever_has_to_be_taken_back_and_little_is_held"
+  },
+  {
+   "id": "no-reading-past-stop",
+   "kind": "correctness",
+   "description": "On three hundred seeded random streams, the worked stream reads exactly up to the chunk that completes the first stop sequence, and every chunk when there is none.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_no_chunk_is_read_after_the_stop_sequence_is_complete"
+  },
+  {
+   "id": "several-stops-on-random-streams",
+   "kind": "correctness",
+   "description": "On three hundred seeded random streams with one to three stop sequences, the practice answer sends exactly the text cut at the earliest of them, with no empty piece and nothing that has to be taken back.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_several_stop_sequences_send_exactly_the_cut_text_on_seeded_random_streams"
+  },
+  {
+   "id": "shipped-sixty-characters",
+   "kind": "evaluation",
+   "description": "On the lesson chunks what shipped sends 60 characters and reads 6 chunks where the worked stream sends 19 and reads 4; the extra text is a customer turn and an assistant turn the model made up.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_what_shipped_sends_sixty_characters_where_nineteen_were_meant"
+  },
+  {
+   "id": "one-cut-breaks-shipped",
+   "kind": "evaluation",
+   "description": "Of the 59 places where the lesson reply can be cut in two, what shipped fails for exactly the 5 that fall inside the stop sequence; the worked stream is right for all 59.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_one_cut_inside_the_stop_sequence_is_enough_to_break_what_shipped"
+  },
+  {
+   "id": "random-cuts-break-shipped",
+   "kind": "evaluation",
+   "description": "With a cut at one position in five, what shipped fails for 207 of 300 seeded ways of cutting the lesson reply; the worked stream is right for all 300.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_what_shipped_fails_on_most_random_ways_of_cutting_the_reply"
+  },
+  {
+   "id": "single-characters",
+   "kind": "evaluation",
+   "description": "When the reply arrives one character at a time, what shipped sends all of it, the worked stream sends Restart the router. and stops reading at the last character of the stop sequence.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_one_character_at_a_time_breaks_what_shipped_and_not_the_worked_stream"
+  },
+  {
+   "id": "delay-on-lookalike",
+   "kind": "evaluation",
+   "description": "The price of holding back is measured: three characters wait for one chunk on a lookalike, and on the lesson chunks nothing waits after the first two chunks and three characters after the third.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_price_is_a_short_delay_on_text_that_looks_like_the_start"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/StreamStopViz.jsx",
+   "description": "A short animation of the worked example, a little under half a minute in all. The six chunks appear one at a time as boxes in a row, numbered, with a line break drawn as backslash n and the characters of the stop sequence in red: three at the end of chunk 3 and three at the start of chunk 4. What shipped plays first: the chunks are checked one at a time and the line underneath grows to the whole reply, red from the stop sequence onward. The worked stream follows on its own line: chunks 1 and 2 are sent at once; chunk 3 sends its full stop and leaves three characters in an amber box labelled held; chunk 4 completes the stop sequence, the box turns red with the note that none of it is sent, and chunks 5 and 6 fade with the words never read. Two lines then give the counts for each way, 60 characters and 6 chunks read against 19 and 4, and the last step states the practice variation. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/streamStopModel.js, a JavaScript port of held_back, stream_until_stop, stream_chunk_by_chunk, and the practice answer's stream_until_any_stop as generators that run on python/fixtures/stream.json. tests/stop-sequence-across-stream-chunks-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the chunks arrive one at a time with the stop sequence marked across the third and fourth, that what shipped sends every chunk on, that the worked stream sends two chunks whole, holds three characters of the third, and ends at the fourth with the last two unread, that what it has sent is at every sampled moment the start of the final reply, that the captions carry the measured results, and that the final scene holds both results and the practice line. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

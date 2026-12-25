@@ -1,0 +1,7 @@
+two stop sequences: '\nUser:'  '\nAssistant:'
+the first reply still ends where it did: 'Restart the router.'
+the second reply arrives as: 'Step one'  '.\nAssis'  'tant: Step two'  '.\nUser: ok'
+  with both stop sequences: 'Step one'  '.'
+  with only the first one:  'Step one'  '.\nAssis'  'tant: Step two'  '.'
+
+OK

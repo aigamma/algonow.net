@@ -1,0 +1,76 @@
+{
+ "stop": "\nUser:",
+ "chunks": [
+  "Restart",
+  " the router",
+  ".\nUs",
+  "er: thanks",
+  "\nAssistant: You",
+  " are welcome."
+ ],
+ "worked": {
+  "steps": [
+   {
+    "chunk": "Restart",
+    "sent": [
+     "Restart"
+    ],
+    "held": "",
+    "stopped": false
+   },
+   {
+    "chunk": " the router",
+    "sent": [
+     " the router"
+    ],
+    "held": "",
+    "stopped": false
+   },
+   {
+    "chunk": ".\nUs",
+    "sent": [
+     "."
+    ],
+    "held": "\nUs",
+    "stopped": false
+   },
+   {
+    "chunk": "er: thanks",
+    "sent": [],
+    "held": "",
+    "stopped": true
+   }
+  ],
+  "text": "Restart the router.",
+  "read": 4
+ },
+ "shipped": {
+  "pieces": [
+   "Restart",
+   " the router",
+   ".\nUs",
+   "er: thanks",
+   "\nAssistant: You",
+   " are welcome."
+  ],
+  "text": "Restart the router.\nUser: thanks\nAssistant: You are welcome.",
+  "read": 6
+ },
+ "practice": {
+  "stops": [
+   "\nUser:",
+   "\nAssistant:"
+  ],
+  "chunks": [
+   "Step one",
+   ".\nAssis",
+   "tant: Step two",
+   ".\nUser: ok"
+  ],
+  "pieces": [
+   "Step one",
+   "."
+  ],
+  "onlyFirst": "Step one.\nAssistant: Step two."
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "chunks": [
+  "Restart",
+  " the router",
+  ".\nUs",
+  "er: thanks",
+  "\nAssistant: You",
+  " are welcome."
+ ],
+ "stop": "\nUser:",
+ "practice": {
+  "stops": [
+   "\nUser:",
+   "\nAssistant:"
+  ],
+  "chunks": [
+   "Step one",
+   ".\nAssis",
+   "tant: Step two",
+   ".\nUser: ok"
+  ]
+ }
+}

@@ -1,6 +1,6 @@
 import DiagramViewport from '../components/DiagramViewport.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { useCanvasLoop, isStill, holdTicks, mulberry32 } from './useCanvasLoop.js';
+import { useCanvasLoop, isStill, holdTicks, mulberry32, cadence } from './useCanvasLoop.js';
 
 const W = 640;
 const H = 400;
@@ -38,6 +38,84 @@ function fractionalBound(items, i, weightLeft, value) {
   return bound;
 }
 
+const STEP_MS = 40;
+const SEARCH_SECONDS = 10;
+
+function newSearch(inst) {
+  return {
+    ...inst,
+    // Explicit DFS: stage 0 = try include, 1 = try exclude, 2 = retreat.
+    stack: [{ i: 0, stage: 0 }],
+    decision: new Int8Array(N).fill(-1), // -1 undecided, 1 in, 0 out
+    weight: 0,
+    value: 0,
+    best: 0,
+    bestSet: new Int8Array(N),
+    bound: 0,
+    nodes: 0,
+    pruned: 0,
+    flash: 0,
+  };
+}
+
+// One operation of the depth-first search: open a node (scoring it against
+// the bound), turn to its exclude branch, or retreat. Returns false once the
+// stack is empty.
+function searchStep(st, modeKey) {
+  const top = st.stack[st.stack.length - 1];
+  if (!top) return false;
+  if (top.stage === 0) {
+    st.nodes += 1;
+    if (st.value > st.best) {
+      st.best = st.value;
+      st.bestSet.fill(0);
+      for (let k = 0; k < N; k += 1) if (st.decision[k] === 1) st.bestSet[k] = 1;
+    }
+    st.bound = fractionalBound(st.items, top.i, st.capacity - st.weight, st.value);
+    if (top.i === N) {
+      st.stack.pop();
+      return true;
+    }
+    if (modeKey === 'bounded' && st.bound <= st.best) {
+      st.pruned += 1;
+      st.flash = 7;
+      st.stack.pop();
+      return true;
+    }
+    top.stage = 1;
+    if (st.items[top.i].w <= st.capacity - st.weight) {
+      st.decision[top.i] = 1;
+      st.weight += st.items[top.i].w;
+      st.value += st.items[top.i].v;
+      st.stack.push({ i: top.i + 1, stage: 0 });
+    }
+  } else if (top.stage === 1) {
+    top.stage = 2;
+    if (st.decision[top.i] === 1) {
+      st.weight -= st.items[top.i].w;
+      st.value -= st.items[top.i].v;
+    }
+    st.decision[top.i] = 0;
+    st.stack.push({ i: top.i + 1, stage: 0 });
+  } else {
+    st.decision[top.i] = -1;
+    st.stack.pop();
+  }
+  return true;
+}
+
+// With the bound the search is a few dozen to a few hundred operations;
+// enumerating everything is about a hundred thousand. Counting them first
+// lets each run take about the same watchable time: the bounded search shows
+// every operation on its own frames, the enumeration runs hundreds a tick,
+// and the counters keep the truth either way.
+function startRun(inst, modeKey) {
+  const probe = newSearch(inst);
+  let ops = 0;
+  while (searchStep(probe, modeKey)) ops += 1;
+  return { ...newSearch(inst), pace: cadence(ops, STEP_MS, SEARCH_SECONDS), clock: 0 };
+}
+
 // Animated depth-first branch and bound. The left column is the item list in
 // density order with the current path's include/exclude marks; the right
 // meters show packed weight against capacity and packed value against both
@@ -57,35 +135,22 @@ export default function KnapsackViz() {
     {
       width: W,
       height: H,
-      stepMs: 40,
+      stepMs: STEP_MS,
       maxTicks: 40000,
-      init: () => {
-        const inst = makeInstance(SEED + cycleRef.current * 449);
-        return {
-          ...inst,
-          // Explicit DFS: stage 0 = try include, 1 = try exclude, 2 = retreat.
-          stack: [{ i: 0, stage: 0 }],
-          decision: new Int8Array(N).fill(-1), // -1 undecided, 1 in, 0 out
-          weight: 0,
-          value: 0,
-          best: 0,
-          bestSet: new Int8Array(N),
-          bound: 0,
-          nodes: 0,
-          pruned: 0,
-          flash: 0,
-          phase: 'search',
-          rest: 0,
-          stopAtRest: isStill(),
-        };
-      },
+      init: () => ({
+        ...startRun(makeInstance(SEED + cycleRef.current * 449), modeKey),
+        phase: 'search',
+        rest: 0,
+        stopAtRest: isStill(),
+      }),
       tick: (st) => {
         if (st.phase === 'search') {
-          const budget = st.nodes > 3000 ? 120 : st.nodes > 600 ? 24 : 5;
-          for (let op = 0; op < budget && st.phase === 'search'; op += 1) {
-            const top = st.stack[st.stack.length - 1];
-            if (!top) {
+          st.clock += 1;
+          if (st.clock % st.pace.wait === 0) {
+            for (let op = 0; op < st.pace.batch; op += 1) {
+              if (searchStep(st, modeKey)) continue;
               countsRef.current[modeKey] = { nodes: st.nodes, pruned: st.pruned };
+              liveRef.current = { nodes: st.nodes, pruned: st.pruned, best: st.best };
               st.phase = 'rest';
               st.rest = holdTicks(st);
               st.decision.set(st.bestSet);
@@ -94,44 +159,7 @@ export default function KnapsackViz() {
               st.bound = st.best;
               st.flash = 0;
               if (st.stopAtRest) return false;
-              break;
-            }
-            if (top.stage === 0) {
-              st.nodes += 1;
-              if (st.value > st.best) {
-                st.best = st.value;
-                st.bestSet.fill(0);
-                for (let k = 0; k < N; k += 1) if (st.decision[k] === 1) st.bestSet[k] = 1;
-              }
-              st.bound = fractionalBound(st.items, top.i, st.capacity - st.weight, st.value);
-              if (top.i === N) {
-                st.stack.pop();
-                continue;
-              }
-              if (modeKey === 'bounded' && st.bound <= st.best) {
-                st.pruned += 1;
-                st.flash = 7;
-                st.stack.pop();
-                continue;
-              }
-              top.stage = 1;
-              if (st.items[top.i].w <= st.capacity - st.weight) {
-                st.decision[top.i] = 1;
-                st.weight += st.items[top.i].w;
-                st.value += st.items[top.i].v;
-                st.stack.push({ i: top.i + 1, stage: 0 });
-              }
-            } else if (top.stage === 1) {
-              top.stage = 2;
-              if (st.decision[top.i] === 1) {
-                st.weight -= st.items[top.i].w;
-                st.value -= st.items[top.i].v;
-              }
-              st.decision[top.i] = 0;
-              st.stack.push({ i: top.i + 1, stage: 0 });
-            } else {
-              st.decision[top.i] = -1;
-              st.stack.pop();
+              return true;
             }
           }
           liveRef.current = { nodes: st.nodes, pruned: st.pruned, best: st.best };
@@ -141,21 +169,7 @@ export default function KnapsackViz() {
           if (st.rest <= 0) {
             cycleRef.current += 1;
             countsRef.current = {};
-            const inst = makeInstance(SEED + cycleRef.current * 449);
-            Object.assign(st, {
-              ...inst,
-              stack: [{ i: 0, stage: 0 }],
-              decision: new Int8Array(N).fill(-1),
-              weight: 0,
-              value: 0,
-              best: 0,
-              bestSet: new Int8Array(N),
-              bound: 0,
-              nodes: 0,
-              pruned: 0,
-              flash: 0,
-              phase: 'search',
-            });
+            Object.assign(st, startRun(makeInstance(SEED + cycleRef.current * 449), modeKey), { phase: 'search' });
           }
         }
         return true;
@@ -236,11 +250,20 @@ export default function KnapsackViz() {
         ctx.fillText('value', 492, my + meterH + 16);
         ctx.fillText(`best ${st.best}`, 492, my - 10);
 
+        // Legend: a short stroke in each mark's own color, then its name.
         ctx.textAlign = 'left';
-        ctx.fillStyle = '#f0b94b';
-        ctx.fillText('– upper bound', 540, my + 8);
-        ctx.fillStyle = '#62d98a';
-        ctx.fillText('– best bag', 540, my + 26);
+        const legend = (color, label, y) => {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(540, y);
+          ctx.lineTo(552, y);
+          ctx.stroke();
+          ctx.fillStyle = color;
+          ctx.fillText(label, 557, y);
+        };
+        legend('#f0b94b', 'upper bound', my + 8);
+        legend('#62d98a', 'best bag', my + 26);
         if (st.flash > 0) {
           ctx.fillStyle = '#e06767';
           ctx.fillText('discarded', 540, my + 48);

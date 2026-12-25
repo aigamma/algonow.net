@@ -19,6 +19,20 @@ export function mulberry32(seed) {
   };
 }
 
+// Spread a run of `steps` discrete steps over roughly `seconds` at a figure's
+// own step time. Many steps: `batch` of them each tick. Few steps: one step
+// every `wait` ticks. A figure whose run length depends on the instance it
+// drew (a search that prunes well, a solver that gets lucky) counts its steps
+// up front and paces itself with this, so the run a reader sees on arrival is
+// neither over in a blink nor a blur. The motion preference scales the step
+// time afterwards, exactly as it does for a figure with a fixed pace.
+export function cadence(steps, stepMs, seconds = 10, { maxWait = 14 } = {}) {
+  const ticks = Math.max(1, Math.round((seconds * 1000) / stepMs));
+  const count = Math.max(1, steps);
+  if (count >= ticks) return { batch: Math.max(1, Math.round(count / ticks)), wait: 1 };
+  return { batch: 1, wait: Math.min(maxWait, Math.max(1, Math.round(ticks / count))) };
+}
+
 // Drives a viz model on a canvas: `model.tick(state)` advances (returns false
 // when finished), `model.draw(ctx, state, w, h)` paints. Pauses offscreen and
 // on hidden tabs. The reader's motion preference scales `stepMs`, and at the

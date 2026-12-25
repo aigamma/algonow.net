@@ -1,6 +1,6 @@
 import DiagramViewport from '../components/DiagramViewport.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { useCanvasLoop, isStill, holdTicks, mulberry32 } from './useCanvasLoop.js';
+import { useCanvasLoop, isStill, holdTicks, mulberry32, cadence } from './useCanvasLoop.js';
 
 const W = 640;
 const H = 400;
@@ -63,6 +63,75 @@ function makePuzzle(seed) {
   return givens;
 }
 
+const STEP_MS = 40;
+const SOLVE_SECONDS = 12;
+
+function newSolve(givens) {
+  return {
+    givens,
+    board: givens.slice(),
+    stack: [],
+    needSelect: true,
+    steps: 0,
+    backtracks: 0,
+    flash: null, // {cell, kind:'undo'|'place', ttl}
+  };
+}
+
+// One operation of the search: choose the next cell, place its next
+// candidate, or undo it. Returns false once the board is full (or, which the
+// generated grids never produce, proven contradictory).
+function solveStep(st, modeKey) {
+  if (st.needSelect) {
+    const empties = [];
+    for (let i = 0; i < 81; i += 1) if (st.board[i] === 0) empties.push(i);
+    if (!empties.length) return false;
+    let cell = empties[0];
+    if (modeKey === 'mrv') {
+      let bestLen = 10;
+      for (const e of empties) {
+        const len = candidatesOf(st.board, e).length;
+        if (len < bestLen) {
+          bestLen = len;
+          cell = e;
+          if (len === 0) break;
+        }
+      }
+    }
+    st.stack.push({ cell, cands: candidatesOf(st.board, cell), i: 0 });
+    st.needSelect = false;
+    return true;
+  }
+  const top = st.stack[st.stack.length - 1];
+  if (!top) return false;
+  if (top.i < top.cands.length) {
+    st.board[top.cell] = top.cands[top.i];
+    top.i += 1;
+    st.steps += 1;
+    st.flash = { cell: top.cell, kind: 'place', ttl: 4 };
+    st.needSelect = true;
+  } else {
+    st.board[top.cell] = 0;
+    st.stack.pop();
+    st.backtracks += 1;
+    st.steps += 1;
+    st.flash = { cell: top.cell, kind: 'undo', ttl: 6 };
+  }
+  return true;
+}
+
+// The tightest-cell order solves these grids in about ninety operations;
+// reading order can dig holes thousands deep. Counting the operations first
+// lets each run take about the same watchable time: a short solve shows every
+// choice and placement on its own frame, a long one runs many a tick, so the
+// animation never strands the viewer and the counters keep the truth.
+function startRun(givens, modeKey) {
+  const probe = newSolve(givens);
+  let ops = 0;
+  while (solveStep(probe, modeKey)) ops += 1;
+  return { ...newSolve(givens), pace: cadence(ops, STEP_MS, SOLVE_SECONDS), clock: 0 };
+}
+
 // Animated backtracking: MRV aims at the cell with fewest legal digits;
 // reading order takes the first empty cell it finds. Same puzzle across both
 // modes, so placements and backtracks are honestly comparable.
@@ -80,73 +149,27 @@ export default function SudokuViz() {
     {
       width: W,
       height: H,
-      stepMs: 40,
+      stepMs: STEP_MS,
       maxTicks: 100000,
-      init: () => {
-        const givens = makePuzzle(SEED + cycleRef.current * 733);
-        return {
-          givens,
-          board: givens.slice(),
-          stack: [],
-          needSelect: true,
-          steps: 0,
-          backtracks: 0,
-          flash: null, // {cell, kind:'undo'|'place', ttl}
-          phase: 'solve',
-          rest: 0,
-          stopAtRest: isStill(),
-        };
-      },
+      init: () => ({
+        ...startRun(makePuzzle(SEED + cycleRef.current * 733), modeKey),
+        phase: 'solve',
+        rest: 0,
+        stopAtRest: isStill(),
+      }),
       tick: (st) => {
         if (st.phase === 'solve') {
-          // Fast-forward when the naive order digs a deep hole, so the
-          // animation never strands the viewer; the counters keep the truth.
-          const budget = st.steps > 2600 ? 64 : st.steps > 900 ? 16 : 6;
-          for (let op = 0; op < budget && st.phase === 'solve'; op += 1) {
-            if (st.needSelect) {
-              const empties = [];
-              for (let i = 0; i < 81; i += 1) if (st.board[i] === 0) empties.push(i);
-              if (!empties.length) {
-                countsRef.current[modeKey] = { steps: st.steps, backtracks: st.backtracks };
-                st.phase = 'done';
-                st.rest = holdTicks(st);
-                if (st.stopAtRest) return false;
-                break;
-              }
-              let cell = empties[0];
-              if (modeKey === 'mrv') {
-                let bestLen = 10;
-                for (const e of empties) {
-                  const len = candidatesOf(st.board, e).length;
-                  if (len < bestLen) {
-                    bestLen = len;
-                    cell = e;
-                    if (len === 0) break;
-                  }
-                }
-              }
-              st.stack.push({ cell, cands: candidatesOf(st.board, cell), i: 0 });
-              st.needSelect = false;
-            } else {
-              const top = st.stack[st.stack.length - 1];
-              if (!top) {
-                st.phase = 'done'; // contradictory puzzle: does not occur with generated grids
-                st.rest = holdTicks(st);
-                break;
-              }
-              if (top.i < top.cands.length) {
-                st.board[top.cell] = top.cands[top.i];
-                top.i += 1;
-                st.steps += 1;
-                st.flash = { cell: top.cell, kind: 'place', ttl: 4 };
-                st.needSelect = true;
-              } else {
-                st.board[top.cell] = 0;
-                st.stack.pop();
-                st.backtracks += 1;
-                st.steps += 1;
-                st.flash = { cell: top.cell, kind: 'undo', ttl: 6 };
-              }
+          st.clock += 1;
+          if (st.clock % st.pace.wait === 0) {
+            for (let op = 0; op < st.pace.batch; op += 1) {
+              if (solveStep(st, modeKey)) continue;
+              countsRef.current[modeKey] = { steps: st.steps, backtracks: st.backtracks };
+              liveRef.current = { steps: st.steps, backtracks: st.backtracks };
+              st.phase = 'done';
+              st.rest = holdTicks(st);
+              st.flash = null;
+              if (st.stopAtRest) return false;
+              return true;
             }
           }
           liveRef.current = { steps: st.steps, backtracks: st.backtracks };
@@ -156,17 +179,7 @@ export default function SudokuViz() {
           if (st.rest <= 0) {
             cycleRef.current += 1;
             countsRef.current = {};
-            const givens = makePuzzle(SEED + cycleRef.current * 733);
-            Object.assign(st, {
-              givens,
-              board: givens.slice(),
-              stack: [],
-              needSelect: true,
-              steps: 0,
-              backtracks: 0,
-              flash: null,
-              phase: 'solve',
-            });
+            Object.assign(st, startRun(makePuzzle(SEED + cycleRef.current * 733), modeKey), { phase: 'solve' });
           }
         }
         return true;

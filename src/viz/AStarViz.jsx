@@ -1,6 +1,6 @@
 import DiagramViewport from '../components/DiagramViewport.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { useCanvasLoop, isStill, holdTicks } from './useCanvasLoop.js';
+import { useCanvasLoop, isStill, holdTicks, cadence } from './useCanvasLoop.js';
 import { makeGrid, makeSearch, drawSearch } from './astarModel.js';
 
 const COLS = 32;
@@ -9,6 +9,19 @@ const CELL = 20;
 const W = COLS * CELL;
 const H = ROWS * CELL;
 const SEED = 20260720;
+const STEP_MS = 36;
+const SEARCH_SECONDS = 10;
+
+// A search that the heuristic steers well settles a few dozen cells; one with
+// no heuristic settles most of the map. Counting the pops first lets each run
+// take about the same watchable time: a short search expands one cell every
+// few ticks, a long one several cells a tick.
+function startRun(grid, weight) {
+  const probe = makeSearch(grid, weight);
+  let pops = 1;
+  while (probe.step() === 'step') pops += 1;
+  return { search: makeSearch(grid, weight), pace: cadence(pops, STEP_MS, SEARCH_SECONDS), clock: 0 };
+}
 
 const MODES = [
   { key: 'dijkstra', label: 'no heuristic', weight: 0 },
@@ -35,11 +48,11 @@ export default function AStarViz() {
     {
       width: W,
       height: H,
-      stepMs: 36,
+      stepMs: STEP_MS,
       init: () => {
         const grid = makeGrid(COLS, ROWS, SEED + cycleRef.current * 1013);
         return {
-          search: makeSearch(grid, mode.weight),
+          ...startRun(grid, mode.weight),
           phase: 'search',
           reveal: 0,
           rest: 0,
@@ -48,7 +61,9 @@ export default function AStarViz() {
       },
       tick: (st) => {
         if (st.phase === 'search') {
-          for (let k = 0; k < 3; k += 1) {
+          st.clock += 1;
+          if (st.clock % st.pace.wait !== 0) return true;
+          for (let k = 0; k < st.pace.batch; k += 1) {
             const r = st.search.step();
             if (r === 'found') {
               st.phase = 'trace';
@@ -66,7 +81,7 @@ export default function AStarViz() {
             }
           }
         } else if (st.phase === 'trace') {
-          st.reveal += 2;
+          st.reveal += 1;
           if (st.reveal >= st.search.path.length) {
             st.phase = 'rest';
             st.rest = holdTicks(st);
@@ -78,7 +93,7 @@ export default function AStarViz() {
             cycleRef.current += 1;
             countsRef.current = {};
             const grid = makeGrid(COLS, ROWS, SEED + cycleRef.current * 1013);
-            st.search = makeSearch(grid, mode.weight);
+            Object.assign(st, startRun(grid, mode.weight));
             st.phase = 'search';
             st.reveal = 0;
           }

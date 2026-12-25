@@ -1,6 +1,6 @@
 import DiagramViewport from '../components/DiagramViewport.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { useCanvasLoop, isStill, holdTicks, mulberry32 } from './useCanvasLoop.js';
+import { useCanvasLoop, isStill, holdTicks, mulberry32, cadence } from './useCanvasLoop.js';
 
 const W = 640;
 const H = 400;
@@ -75,6 +75,97 @@ function markPruned(state, node) {
   }
 }
 
+const STEP_MS = 34;
+const SEARCH_SECONDS = 10;
+
+function newSearch(tree, modeKey) {
+  const mark = new Uint8Array(N_NODES); // 0 unseen 1 visiting 2 done 3 pruned
+  mark[0] = 1;
+  return {
+    tree,
+    mark,
+    stack: [
+      {
+        node: 0,
+        order: childOrder(tree, 0, modeKey),
+        i: 0,
+        alpha: -Infinity,
+        beta: Infinity,
+        best: -Infinity,
+        isMax: true,
+        bestChild: -1,
+      },
+    ],
+    bestChildOf: new Int32Array(N_NODES).fill(-1),
+    leaves: 0,
+  };
+}
+
+// One operation of the search: read a leaf, descend into a child, or close a
+// node, cutting off whatever its window has ruled out.
+function advance(st, modeKey) {
+  const top = st.stack[st.stack.length - 1];
+  const cutoff = top.alpha >= top.beta;
+  if (top.i >= top.order.length || cutoff) {
+    if (cutoff) {
+      for (let k = top.i; k < top.order.length; k += 1) markPruned(st, top.order[k]);
+    }
+    st.mark[top.node] = 2;
+    st.bestChildOf[top.node] = top.bestChild;
+    st.stack.pop();
+    const parent = st.stack[st.stack.length - 1];
+    if (parent) {
+      const v = top.best;
+      if (parent.isMax ? v > parent.best : v < parent.best) {
+        parent.best = v;
+        parent.bestChild = top.node;
+      }
+      if (parent.isMax) parent.alpha = Math.max(parent.alpha, parent.best);
+      else parent.beta = Math.min(parent.beta, parent.best);
+    }
+    return;
+  }
+  const child = top.order[top.i];
+  top.i += 1;
+  if (child >= firstLeaf) {
+    st.mark[child] = 2;
+    st.leaves += 1;
+    const v = st.tree.value[child];
+    if (top.isMax ? v > top.best : v < top.best) {
+      top.best = v;
+      top.bestChild = child;
+    }
+    if (top.isMax) top.alpha = Math.max(top.alpha, top.best);
+    else top.beta = Math.min(top.beta, top.best);
+  } else {
+    st.mark[child] = 1;
+    st.stack.push({
+      node: child,
+      order: childOrder(st.tree, child, modeKey),
+      i: 0,
+      alpha: top.alpha,
+      beta: top.beta,
+      best: top.isMax ? Infinity : -Infinity,
+      isMax: !top.isMax,
+      bestChild: -1,
+    });
+  }
+}
+
+// Good ordering prunes most of the tree, so the search is a few dozen
+// operations; bad ordering reads nearly every leaf. Counting the operations
+// first lets each run take about the same watchable time, one operation a
+// frame when there are few of them.
+function startRun(tree, modeKey) {
+  const probe = newSearch(tree, modeKey);
+  let ops = 0;
+  while (probe.stack.length) {
+    advance(probe, modeKey);
+    ops += 1;
+  }
+  return { ...newSearch(tree, modeKey), pace: cadence(ops, STEP_MS, SEARCH_SECONDS), clock: 0 };
+}
+
 // Animated alpha-beta over the same tree under three child orderings. The
 // ordering IS the heuristic: perfect ordering collapses the windows almost
 // immediately; adverse ordering degenerates to plain minimax.
@@ -92,29 +183,12 @@ export default function MinimaxViz() {
     {
       width: W,
       height: H,
-      stepMs: 34,
-      maxTicks: 3000,
+      stepMs: STEP_MS,
+      maxTicks: 6000,
       init: () => {
         const tree = buildTree(SEED + cycleRef.current * 977);
-        const mark = new Uint8Array(N_NODES); // 0 unseen 1 visiting 2 done 3 pruned
-        mark[0] = 1;
         return {
-          tree,
-          mark,
-          stack: [
-            {
-              node: 0,
-              order: childOrder(tree, 0, modeKey),
-              i: 0,
-              alpha: -Infinity,
-              beta: Infinity,
-              best: -Infinity,
-              isMax: true,
-              bestChild: -1,
-            },
-          ],
-          bestChildOf: new Int32Array(N_NODES).fill(-1),
-          leaves: 0,
+          ...startRun(tree, modeKey),
           phase: 'search',
           rest: 0,
           pv: [],
@@ -123,57 +197,15 @@ export default function MinimaxViz() {
       },
       tick: (st) => {
         if (st.phase === 'search') {
-          for (let op = 0; op < 4 && st.stack.length; op += 1) {
+          st.clock += 1;
+          if (st.clock % st.pace.wait !== 0) return true;
+          for (let op = 0; op < st.pace.batch && st.stack.length; op += 1) {
+            advance(st, modeKey);
             const top = st.stack[st.stack.length - 1];
-            const cutoff = top.alpha >= top.beta;
-            if (top.i >= top.order.length || cutoff) {
-              if (cutoff) {
-                for (let k = top.i; k < top.order.length; k += 1) {
-                  markPruned(st, top.order[k]);
-                }
-              }
-              st.mark[top.node] = 2;
-              st.bestChildOf[top.node] = top.bestChild;
-              st.stack.pop();
-              const parent = st.stack[st.stack.length - 1];
-              if (parent) {
-                const v = top.best;
-                if (parent.isMax ? v > parent.best : v < parent.best) {
-                  parent.best = v;
-                  parent.bestChild = top.node;
-                }
-                if (parent.isMax) parent.alpha = Math.max(parent.alpha, parent.best);
-                else parent.beta = Math.min(parent.beta, parent.best);
-                liveRef.current.alpha = parent.alpha;
-                liveRef.current.beta = parent.beta;
-              }
-              continue;
-            }
-            const child = top.order[top.i];
-            top.i += 1;
-            if (child >= firstLeaf) {
-              st.mark[child] = 2;
-              st.leaves += 1;
-              liveRef.current.leaves = st.leaves;
-              const v = st.tree.value[child];
-              if (top.isMax ? v > top.best : v < top.best) {
-                top.best = v;
-                top.bestChild = child;
-              }
-              if (top.isMax) top.alpha = Math.max(top.alpha, top.best);
-              else top.beta = Math.min(top.beta, top.best);
-            } else {
-              st.mark[child] = 1;
-              st.stack.push({
-                node: child,
-                order: childOrder(st.tree, child, modeKey),
-                i: 0,
-                alpha: top.alpha,
-                beta: top.beta,
-                best: top.isMax ? Infinity : -Infinity,
-                isMax: !top.isMax,
-                bestChild: -1,
-              });
+            liveRef.current.leaves = st.leaves;
+            if (top) {
+              liveRef.current.alpha = top.alpha;
+              liveRef.current.beta = top.beta;
             }
           }
           if (!st.stack.length) {
@@ -194,28 +226,7 @@ export default function MinimaxViz() {
             cycleRef.current += 1;
             countsRef.current = {};
             const tree = buildTree(SEED + cycleRef.current * 977);
-            const mark = new Uint8Array(N_NODES);
-            mark[0] = 1;
-            Object.assign(st, {
-              tree,
-              mark,
-              stack: [
-                {
-                  node: 0,
-                  order: childOrder(tree, 0, modeKey),
-                  i: 0,
-                  alpha: -Infinity,
-                  beta: Infinity,
-                  best: -Infinity,
-                  isMax: true,
-                  bestChild: -1,
-                },
-              ],
-              bestChildOf: new Int32Array(N_NODES).fill(-1),
-              leaves: 0,
-              phase: 'search',
-              pv: [],
-            });
+            Object.assign(st, startRun(tree, modeKey), { phase: 'search', pv: [] });
           }
         }
         return true;

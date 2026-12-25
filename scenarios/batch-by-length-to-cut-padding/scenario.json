@@ -1,0 +1,301 @@
+{
+ "schemaVersion": 1,
+ "slug": "batch-by-length-to-cut-padding",
+ "track": "fine-tuning",
+ "language": "python",
+ "system": {
+  "context": "Orbit fine-tunes its assistant on support tickets of 9 to 51 tokens. Every batch is padded to its longest example, and the batches were taken in file order, so short and long tickets shared a batch: of the 596 token positions the model processed, 256 were padding, paid for in time and memory.",
+  "request": "A worked Python example of one action: batches_by_length(lengths, size), which sorts the indexes of the examples by length and cuts them into batches, beside batches_in_file_order, what shipped, with padding_report, which counts positions, real tokens, and padding, their exact output on twelve inline examples, and one practice variation, batches_in_buckets.",
+  "inputs": [
+   "LENGTHS, written inline in solution.py: the token counts of twelve examples in file order, 12, 48, 9, 30, 51, 14, 27, 10, 45, 33, 11, 50",
+   "BATCH_SIZE: four examples to a batch",
+   "The practice variation adds a seed and a bucket size counted in batches"
+  ],
+  "outputs": [
+   "batches_in_file_order returns three batches that take 596 positions, 256 of them padding; batches_by_length returns the indexes 2, 7, 10, 0, then 5, 6, 3, 9, then 8, 1, 11, 4, which take 384 positions, 44 of them padding, for the same 340 real tokens",
+   "python solution.py prints the batches each way with their lengths, widths, and padding, the totals with the padded share (43.0% and 11.5%), the positions saved (212), and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints the batches for seed 1 and buckets of 2 batches, 120 positions of padding of 460, the batches of another seed, and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "Every example lands in exactly one batch; the batches are lists of indexes, not of lengths; examples of equal length stay in file order; the last batch is shorter when the count does not divide; a batch size under one raises ValueError; the functions never modify their inputs",
+   "A batch is padded to the length of its longest example, and the padding is counted, never assumed",
+   "Ordinary Python only: a list of numbers, range with a step, slices, raise ValueError, sorted over a range with a key, a lambda, max with a key, chained assignment, a function that returns three values and a caller that unpacks them, the underscore for an unused value, enumerate, f-string widths, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the batches each way, the totals, the positions saved, and OK",
+   "The padding counts equal an independent count on rows that are really padded, on the lesson input and on three hundred seeded random sets; of all 5,775 splits of the twelve examples into three batches of four none pads less than the sorted batches; and on three hundred small seeded sets the sorted batches match the least padding of any split whenever the size divides the count",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for a version that never sorts, one with the seed written into it, and one with a fixed bucket; a version that cuts once at the end prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, and pads between the full sort and a plain shuffle on three hundred seeded random sets",
+   "What shipped is measured on the same examples: 256 of 596 positions are padding in file order against 44 of 384 sorted; a shuffle alone pads 218.2 positions on average over a thousand seeds; and the limit with a leftover batch is stated and pinned"
+  ]
+ },
+ "python": {
+  "package": "length_batches",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "ad5d3e114555becf3af2ef13d1cb2cbb4c50075da833d9e0467ca0d93c16408f"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "92fb9eb86d846a39cec62eb462413b9c34301c5f8055393e9a91864fa034e156"
+  },
+  {
+   "path": "python/fixtures/examples.json",
+   "description": "The twelve lengths and the batch size exactly as solution.py defines them, and the seed, bucket, and shuffled order of the practice variation; the animation runs on this copy and a Python test pins it to the files and to random.Random(1).shuffle.",
+   "sha256": "07eb33be7a3ca4ebb3578fc5afd4f4bf2fd63ffb4cee8666b2f6db457fca8b6b"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "The batches each way with their widths and padding, the totals and percentages, the sorted order, the positions saved, and the practice answer's batches, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "0972408d792cdcb5514bcd58b4cc7be6fff8717d88af183e1f52a23c04b82fc1"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is twelve whole token counts from 9 to 51, no two alike, 340 in all, and a batch size of four.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_twelve_lengths_and_a_batch_size_of_four"
+  },
+  {
+   "id": "cut-batches",
+   "kind": "correctness",
+   "description": "cut returns batches of the given size in order, a shorter last batch when the count does not divide, one batch when there are fewer examples than the size, and no batches for an empty list.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_cut_makes_batches_of_the_size_and_a_shorter_last_one"
+  },
+  {
+   "id": "size-refused",
+   "kind": "failure",
+   "description": "A batch size of 0, -1, or -4 raises ValueError with a message that names the size; without the check a negative size would return no batches at all.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_batch_size_under_one_is_refused"
+  },
+  {
+   "id": "file-order-batches",
+   "kind": "correctness",
+   "description": "batches_in_file_order returns the indexes 0 to 11 in three batches of four, with widths 48, 51, and 50, padding 93, 102, and 61, and a report of 596 positions, 340 real tokens, and 256 padding.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_what_shipped_takes_the_examples_as_they_come"
+  },
+  {
+   "id": "sorted-batches",
+   "kind": "correctness",
+   "description": "batches_by_length returns the indexes 2, 7, 10, 0, then 5, 6, 3, 9, then 8, 1, 11, 4, with widths 12, 33, and 51, padding 6, 28, and 10, and a report of 384 positions, 340 real tokens, and 44 padding.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_sorted_by_length_the_batches_hold_examples_of_similar_length"
+  },
+  {
+   "id": "every-example-once",
+   "kind": "correctness",
+   "description": "For every batch size from 1 to 13, both orders put each of the twelve examples in exactly one batch, every batch but the last is full, and the last holds at least one example.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_every_example_lands_in_exactly_one_batch"
+  },
+  {
+   "id": "stable-ties",
+   "kind": "correctness",
+   "description": "Examples of equal length come out in file order, so the same file always gives the same batches.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_examples_of_equal_length_stay_in_file_order"
+  },
+  {
+   "id": "padding-against-real-rows",
+   "kind": "correctness",
+   "description": "padding_report equals an independent count that builds every padded row and counts its cells, for the lesson batches, a single example, and batches of unequal size; an example alone is never padded.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_padding_count_agrees_with_rows_that_are_really_padded"
+  },
+  {
+   "id": "least-of-all-splits",
+   "kind": "correctness",
+   "description": "Of all 5,775 ways to split the twelve examples into three batches of four, the least padding is 44, the padding of the sorted batches.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_no_other_split_of_the_twelve_examples_pads_less"
+  },
+  {
+   "id": "leftover-limit",
+   "kind": "failure",
+   "description": "With lengths 10, 10, 1 and batches of two, file order pads nothing and the sorted batches pad nine positions: the limit the page states for a leftover batch.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_with_a_leftover_batch_sorting_can_pad_more_than_file_order"
+  },
+  {
+   "id": "inputs-not-modified",
+   "kind": "correctness",
+   "description": "No function changes the lengths, the order, or the batches it is given.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints a line beginning NOT OK that shows the batches it should have made and the ones it made, and writes nothing to stderr.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-no-sort",
+   "kind": "failure",
+   "description": "A batches_in_buckets that shuffles with the seed and never sorts still makes starter.py print NOT OK.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_shuffles_and_never_sorts"
+  },
+  {
+   "id": "starter-catches-fixed-seed",
+   "kind": "failure",
+   "description": "A batches_in_buckets with the seed 1 written into it passes the first check and is caught by the second: another seed has to give other batches.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_with_the_seed_written_into_it"
+  },
+  {
+   "id": "starter-catches-fixed-bucket",
+   "kind": "failure",
+   "description": "A batches_in_buckets with buckets of eight written into it passes the first two checks and is caught by the third: one bucket that holds everything is the full sort.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_with_buckets_of_a_fixed_size"
+  },
+  {
+   "id": "late-cut-reaches-output",
+   "kind": "correctness",
+   "description": "A batches_in_buckets that sorts inside each bucket, joins the buckets, and cuts once at the end makes starter.py exit 0 and print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_that_cuts_once_at_the_end_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-buckets",
+   "kind": "correctness",
+   "description": "With seed 1 and buckets of 2 batches the answer returns 7, 10, 0, 5, then 6, 3, 8, 11, then 2, 9, 1, 4, with 120 positions of padding; for twenty seeds the batches are each bucket of the seeded shuffle sorted by length, a bucket of everything is the full sort, and buckets of one batch keep the shuffled batches.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_shuffles_with_the_seed_and_sorts_inside_each_bucket"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, and both carry the worked solution's lengths, cut, sort, count, and printout unchanged.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "examples-fixture",
+   "kind": "correctness",
+   "description": "examples.json, which the animation runs on, holds exactly the lengths and batch size that solution.py defines, and the order that random.Random(1).shuffle gives twelve indexes, the seed and bucket the practice file uses.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_examples_fixture_is_the_lesson_input"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: the batches each way with their widths and padding, the totals and percentages, the sorted order, the positions saved, and the practice answer's batches.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "counts-on-random-sets",
+   "kind": "correctness",
+   "description": "On three hundred seeded random sets, 196 of them with a leftover batch, both orders put every example in exactly one batch, the padding count equals the independent count on padded rows, and the real tokens equal the sum of the lengths.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_every_example_is_batched_once_and_the_counts_agree_on_seeded_random_sets"
+  },
+  {
+   "id": "least-on-random-sets",
+   "kind": "correctness",
+   "description": "On three hundred small seeded random sets whose count is a multiple of the batch size, the sorted batches pad exactly the least of all splits, found by trying every one; file order pads more than that in 109 of them.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_sorted_batches_pad_the_least_of_all_splits_when_the_size_divides_the_count"
+  },
+  {
+   "id": "file-order-independence",
+   "kind": "correctness",
+   "description": "On three hundred seeded random sets, shuffling the file leaves the report of the sorted batches unchanged, and the widths of the sorted batches never decrease.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_order_of_the_file_does_not_change_what_the_sorted_batches_pad"
+  },
+  {
+   "id": "buckets-between",
+   "kind": "correctness",
+   "description": "On three hundred seeded random sets whose count is a multiple of the batch size, the bucketed batches hold every example once and pad at least as much as the full sort and at most as much as the same shuffle left unsorted.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_bucketed_batches_sit_between_the_full_sort_and_a_plain_shuffle"
+  },
+  {
+   "id": "shipped-padding",
+   "kind": "evaluation",
+   "description": "In file order the twelve examples take 596 positions for 340 real tokens: 256 are padding, 43.0 percent.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_in_file_order_256_of_596_positions_are_padding"
+  },
+  {
+   "id": "shipped-mixes-lengths",
+   "kind": "evaluation",
+   "description": "Every batch in file order holds an example of at most 11 tokens and one of at least 48.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_every_batch_in_file_order_mixes_a_short_example_with_a_long_one"
+  },
+  {
+   "id": "sorted-saving",
+   "kind": "evaluation",
+   "description": "Sorted first, the same 340 real tokens take 384 positions, 44 of them padding, 11.5 percent: 212 fewer positions than file order.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_sorted_first_the_same_tokens_take_212_fewer_positions"
+  },
+  {
+   "id": "shuffle-alone",
+   "kind": "evaluation",
+   "description": "Over a thousand seeded shuffles of the twelve examples, batches cut from the shuffled order pad between 52 and 256 positions, 218.2 on average.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_shuffle_alone_does_not_fix_the_padding"
+  },
+  {
+   "id": "buckets-over-seeds",
+   "kind": "evaluation",
+   "description": "Over a thousand seeds, the bucketed batches of the practice variation pad between 44 and 184 positions, 136.8 on average, in 431 different arrangements.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_bucketed_batches_over_a_thousand_seeds"
+  },
+  {
+   "id": "larger-sets",
+   "kind": "evaluation",
+   "description": "On three hundred seeded sets of 64 examples in batches of 8, file order is 60.3 percent padding and the sorted batches 23.1 percent, in 51.6 percent of the positions.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_on_larger_seeded_sets_sorting_halves_the_positions"
+  },
+  {
+   "id": "leftover-on-random-sets",
+   "kind": "evaluation",
+   "description": "On three hundred seeded random sets with a leftover batch, the sorted batches pad more than file order in 3.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_with_a_leftover_batch_sorting_is_now_and_then_worse_than_file_order"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/LengthBatchViz.jsx",
+   "description": "A short animation of the worked example, about half a minute in all. Each of the twelve examples is a bar as long as its number of tokens, with its index on the left and its length written in it. On the left the bars appear in file order and are boxed into three batches of four, each box as wide as the longest example of its batch, with the padding inside the box shaded amber and counted beside it: 93, 102, and 61 positions, 256 of 596 in all. On the right the same bars are set down one at a time, shortest first, while the bar being placed is outlined in both panels; they are boxed into three batches whose padding, shaded green, is 6, 28, and 10 positions, 44 of 384 in all. Two lines of totals follow under the panels, and the last step states the practice variation. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/lengthBatchModel.js, a JavaScript port of cut, batches_in_file_order, batches_by_length, width_of, padding_report, and the practice answer's batches_in_buckets, that runs on python/fixtures/examples.json; the shuffled order of the practice variation is read from that fixture, where a Python test pins it to the seeded shuffle. tests/batch-by-length-to-cut-padding-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the bars of the file appear one at a time and each batch is padded in turn, that the sort sets the bars down shortest first and marks the one it is placing in both panels, that every row sits in its batch and the padding drawn is the padding counted, that the captions carry the measured results, that no step takes anything back, and that the final scene holds both panels, the totals, and the practice line. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

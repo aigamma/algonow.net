@@ -1,0 +1,10 @@
+shuffled with seed 1, then sorted inside buckets of 2 batches:
+  examples [7, 10, 0, 5]    lengths 10 11 12 14   width 14   padding   9
+  examples [6, 3, 8, 11]    lengths 27 30 45 50   width 50   padding  48
+  examples [2, 9, 1, 4]     lengths  9 33 48 51   width 51   padding  63
+  460 positions for 340 real tokens: 120 are padding (26.1%)
+file order pads 256 positions and the full sort 44
+seed 2 gives other batches: [[2, 7, 6, 3], [9, 8, 11, 4], [10, 0, 5, 1]]
+one bucket that holds everything is the full sort, whatever the seed
+
+OK

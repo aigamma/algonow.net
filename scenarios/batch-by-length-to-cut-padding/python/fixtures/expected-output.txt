@@ -1,0 +1,17 @@
+12 examples, 340 real tokens, in batches of 4
+
+what shipped, batches in file order:
+  examples [0, 1, 2, 3]     lengths 12 48  9 30   width 48   padding  93
+  examples [4, 5, 6, 7]     lengths 51 14 27 10   width 51   padding 102
+  examples [8, 9, 10, 11]   lengths 45 33 11 50   width 50   padding  61
+  596 positions for 340 real tokens: 256 are padding (43.0%)
+
+sorted by length first:
+  examples [2, 7, 10, 0]    lengths  9 10 11 12   width 12   padding   6
+  examples [5, 6, 3, 9]     lengths 14 27 30 33   width 33   padding  28
+  examples [8, 1, 11, 4]    lengths 45 48 50 51   width 51   padding  10
+  384 positions for 340 real tokens: 44 are padding (11.5%)
+
+the same 340 real tokens in 212 fewer positions
+
+OK

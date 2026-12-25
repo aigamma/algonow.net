@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "slug": "trim-chat-history-to-token-budget",
+  "track": "serving",
+  "language": "python",
+  "system": {
+    "context": "Orbit's support assistant sends the whole conversation to the model on every turn. One long chat finally asked for more tokens than the model accepts, and the code that shipped handled it by keeping the first messages that fit. That drops from the wrong end: the newest message is the first to go, so the model never saw the question being asked and answered the one before it a second time.",
+    "request": "A worked Python example of one action: trim_history(system, history, budget), which returns the messages to send and the tokens they use. It charges the system message first, rejects an empty history and a budget too small for the system message plus the newest turn with ValueError, walks the turns from the newest to the oldest with reversed, keeps each turn while the running total stays within the budget, stops with break at the first turn that does not fit, restores the original order with reverse, and returns two values. count_tokens(text) is a stand-in tokenizer, one token per whitespace-separated word. The lesson leads with the complete solution and its exact output over an inline conversation of one system message and seven turns at a budget of 85 tokens (what is sent, with role, tokens, and the first 41 characters of each message; what the shipped rule would have sent; the two rejected calls), explains the Python construct by construct (messages as dictionaries, split and len, a negative index, guard clauses with raise, reversed versus reverse, a running total with break and why not continue, list concatenation, returning two values, slices and format specs), traces every sum, and offers one practice variation: never begin the history sent with an assistant reply.",
+    "inputs": [
+      "A system message written inline in solution.py as a dictionary with role and content: 'You are Orbit's support assistant. Answer from the runbooks and name the runbook.' (13 tokens)",
+      "Seven turns written inline as a list of dictionaries, alternating user and assistant and ending with a user question, costing 7, 20, 12, 15, 10, 17, and 9 tokens: 103 tokens with the system message",
+      "A budget of 85 tokens for the worked example; for the practice variation the same conversation at a budget of 70 tokens"
+    ],
+    "outputs": [
+      "trim_history returns (messages, used): at budget 85 the system message followed by turns 3 to 7 in their original order, and 76; the two oldest turns are dropped and 9 tokens are left",
+      "python solution.py prints the budget line, what is sent (six rows of role, tokens, and the first 41 characters), what shipped (the first 5 turns, 77 tokens, newest question sent: False), the two rejected calls (a budget of 20, and an empty history), and OK; python/fixtures/expected-output.txt holds that output byte for byte",
+      "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints four messages and 49 tokens at budget 70 (the system message, then turns 5 to 7), that the history begins with a user turn, that budget 85 is unchanged at 6 messages and 76 tokens, the two rejected calls, and OK, as python/fixtures/expected-practice-output.txt records for practice_answer.py"
+    ],
+    "constraints": [
+      "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+      "trim_history never modifies its inputs: reversed walks the caller's list without reordering it, the result is a new list holding the same message objects, and the turns sent are always an unbroken run ending at the newest turn",
+      "An empty history, or a budget smaller than the system message plus the newest turn, raises ValueError with a message naming the problem; the demonstration prints the rejected calls instead of crashing",
+      "Ordinary Python only: dictionaries and lists, str.split and len, a negative index, guard clauses with raise, a for loop over reversed, a running total, break, list.reverse, list concatenation, a function that returns two values, slices, f-strings with format specs, try and except, the in operator, and assert; the practice adds while and list.pop; no classes, regular expressions, or comprehensions in the lesson files"
+    ],
+    "successCriteria": [
+      "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: six messages and 76 tokens sent, the first 5 turns and 77 tokens for what shipped with the newest question not sent, the two rejected lines, and OK",
+      "The result equals an independent brute-force definition (the longest suffix of the history that fits together with the system message) for every budget from 22 to 120 on the lesson conversation and on four hundred seeded random conversations; a budget of exactly 22 sends the newest turn alone and 103 or more sends everything",
+      "starter.py run alone exits 1 with NOT OK and no traceback; practice_answer.py run alone exits 0, matches expected-practice-output.txt, never begins with an assistant reply for any budget, leaves the result unchanged whenever the kept turns already begin with a user turn, and never removes the newest turn",
+      "What shipped is measured on the same conversation: the oldest-first rule sends turns 1 to 5 for 77 tokens and never sends the newest turn at any budget below 103, while the repair always does; a variant that skips instead of stopping sends 83 tokens with turn 2 missing between turns 1 and 3"
+    ]
+  },
+  "python": {
+    "package": "chat_history",
+    "dependencies": "stdlib",
+    "starterExitCode": 1
+  },
+  "fixtures": [
+    {
+      "path": "python/fixtures/expected-output.txt",
+      "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+      "sha256": "7eecb4eee74e919e3f970473e878369f66afe245b8afd54e9ad075a1132be990"
+    },
+    {
+      "path": "python/fixtures/expected-practice-output.txt",
+      "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+      "sha256": "cfff434995f6adbe3e6a82980a07b09c9f46b0dc12aab3587f2fd6417184886b"
+    },
+    {
+      "path": "python/fixtures/conversation.json",
+      "description": "The system message, the seven turns, the worked budget of 85, and the practice budget of 70 exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.",
+      "sha256": "be28f7b10dc36ff0445d1837fdbf825a3a941ef4f191e35185f65b201d26098b"
+    },
+    {
+      "path": "python/fixtures/expected-trace.json",
+      "description": "The token cost of every message, each step of the backward walk (turn, cost, running total before, the sum, kept or not), the turns kept and dropped, the tokens used and left, the dropped turns that would still have fit, what the shipped rule kept, and the practice variation before and after its extra step, all derived from the Python files; the animation must replay it exactly.",
+      "sha256": "b9bb2fd2c167765fa9cdc1a11bcb4735512cadefc1b4863b7434aaa4961b7109"
+    }
+  ],
+  "checks": [
+    {
+      "id": "solution-exact-output",
+      "kind": "correctness",
+      "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+    },
+    {
+      "id": "token-counts",
+      "kind": "correctness",
+      "description": "count_tokens gives 13 for the system message and 7, 20, 12, 15, 10, 17, 9 for the turns (103 in all), treats any run of whitespace as one separator, and returns 0 for an empty string.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_token_counts_of_the_lesson_input"
+    },
+    {
+      "id": "five-newest-turns",
+      "kind": "correctness",
+      "description": "At a budget of 85 trim_history returns the system message followed by turns 3 to 7 in their original order and 76 tokens used.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_the_five_newest_turns_are_sent_at_budget_85"
+    },
+    {
+      "id": "longest-suffix-every-budget",
+      "kind": "correctness",
+      "description": "For every budget from 22 to 120 the result equals the longest suffix of the history that fits (found by trying every suffix), the tokens reported equal the tokens sent, and the newest turn is always present.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_result_is_the_longest_suffix_that_fits_for_every_budget"
+    },
+    {
+      "id": "longest-suffix-random",
+      "kind": "correctness",
+      "description": "On four hundred seeded random conversations of one to twelve turns the result equals the longest fitting suffix and is an unbroken run ending at the newest turn.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_result_is_the_longest_suffix_on_seeded_random_conversations"
+    },
+    {
+      "id": "boundaries",
+      "kind": "correctness",
+      "description": "A budget of exactly 22 sends the newest turn alone, exactly 103 sends everything, a larger budget changes nothing more, and a one-turn history at an exact budget is sent whole.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_boundaries"
+    },
+    {
+      "id": "invalid-inputs-rejected",
+      "kind": "failure",
+      "description": "An empty history raises ValueError naming the missing message; budgets of 21 and 5 raise ValueError naming the 22 tokens needed and the budget.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_invalid_inputs_are_rejected"
+    },
+    {
+      "id": "input-not-modified",
+      "kind": "correctness",
+      "description": "The history list holds the same message objects in the same order after the call, the result is a different list, and the messages in it are the caller's own objects, not copies.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_input_is_not_modified"
+    },
+    {
+      "id": "starter-not-ok",
+      "kind": "failure",
+      "description": "starter.py run alone exits 1, starts with the NOT OK line naming the expected 4 messages and 49 tokens and the 5 messages, 64 tokens, and assistant turn it got, and writes no traceback.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_starter_reports_not_ok_as_shipped"
+    },
+    {
+      "id": "answer-exact-output",
+      "kind": "correctness",
+      "description": "practice_answer.py run alone exits 0 and prints expected-practice-output.txt byte for byte.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+    },
+    {
+      "id": "answer-drops-orphan-reply",
+      "kind": "correctness",
+      "description": "At a budget of 70 the worked solution keeps turns 4 to 7 (64 tokens) beginning with an assistant reply; the practice answer keeps turns 5 to 7 (49 tokens) beginning with a user turn, 15 tokens fewer.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_drops_the_orphan_reply_at_budget_70"
+    },
+    {
+      "id": "answer-begins-with-user",
+      "kind": "correctness",
+      "description": "For every budget from 22 to 120 the practice answer begins with a user turn, equals the worked result whenever that already does, and otherwise equals it without its first kept turn; the same holds on three hundred seeded random conversations.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_never_begins_with_an_assistant_reply"
+    },
+    {
+      "id": "answer-keeps-newest",
+      "kind": "correctness",
+      "description": "When the newest turn is itself an assistant reply and only it fits, the practice answer still sends it.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_keeps_the_newest_turn_even_when_it_is_an_assistant_reply"
+    },
+    {
+      "id": "answer-guards",
+      "kind": "failure",
+      "description": "The practice answer still raises ValueError for an empty history and for a budget below the system message plus the newest turn.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_keeps_the_guards"
+    },
+    {
+      "id": "answer-region",
+      "kind": "correctness",
+      "description": "The practice answer differs from the starter only inside its marked answer region, and both run on the same conversation as the solution.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+    },
+    {
+      "id": "conversation-fixture",
+      "kind": "correctness",
+      "description": "conversation.json equals the system message, the seven turns, and the budget the lesson files define, and the practice files run at a budget of 70.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_conversation_fixture_is_the_lesson_input"
+    },
+    {
+      "id": "trace-fixture",
+      "kind": "correctness",
+      "description": "expected-trace.json equals the trace derived from the real functions: six steps with their sums (22, 39, 49, 64, 76 kept; 96 stopped), turns 3 to 7 kept, 76 used and 9 left, turn 1 still fitting, the shipped rule's five turns and 77 tokens, and turn 4 removed by the practice variation.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_expected_trace_is_what_the_solution_does"
+    },
+    {
+      "id": "shipped-drops-newest",
+      "kind": "evaluation",
+      "description": "On the same conversation and budget the shipped oldest-first rule sends turns 1 to 5 for 77 tokens ending with the previous question, and for every budget below 103 it never sends the newest turn while the repair always does.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_the_shipped_rule_drops_the_newest_question"
+    },
+    {
+      "id": "same-spend",
+      "kind": "evaluation",
+      "description": "The repair uses 76 tokens and the shipped rule 77: the difference between them is which turns are sent, not how many tokens.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_both_rules_spend_nearly_the_same_budget"
+    },
+    {
+      "id": "skipping-leaves-a-gap",
+      "kind": "evaluation",
+      "description": "A variant that skips a turn that does not fit sends turns 1 and 3 to 7 for 83 tokens with turn 2 missing, while the repair's turns are an unbroken run.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_skipping_instead_of_stopping_leaves_a_gap"
+    },
+    {
+      "id": "turns-per-budget",
+      "kind": "evaluation",
+      "description": "The number of turns each budget buys steps up exactly at 22, 39, 49, 64, 76, 96, and 103 tokens.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_how_many_turns_each_budget_buys"
+    }
+  ],
+  "visuals": [
+    {
+      "kind": "canvas",
+      "path": "visuals/HistoryViz.jsx",
+      "description": "A short animation of the worked example, about half a minute in all: the system message and the seven turns listed oldest first, each with a bar as long as its token count and its first words, beside a meter that fills against a dashed budget line at 85. The system message is charged (13 of 85), then an amber cursor walks up from the newest turn in six beats of about two and a half seconds: each turn that fits turns green and its block joins the meter while the caption spells out the sum (turn 7: 13 + 9 = 22, at most 85), and turn 2 turns red with its block crossing the budget line (76 + 20 = 96). Turn 1 is then outlined as a turn that would still fit in the 9 tokens left and is not taken, the kept blocks re-stack oldest first for kept.reverse(), the shipped rule's turns 1 to 5 are outlined with their 77 tokens, and the practice variation lowers the budget line to 70 and removes turn 4, the reply left without its question, ending at 49 tokens. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+      "correctness": "The animation is driven by visuals/historyModel.js, a JavaScript port of count_tokens, trim_history, and the practice answer's extra step that runs on python/fixtures/conversation.json; tests/trim-chat-history-to-token-budget-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that each step beat judges its turn only after the cursor has arrived and that the running total follows the recorded sums, that the block which does not fit sits above the used tokens and crosses the budget line, that the meter stacks newest first during the walk and oldest first after the reorder, that the meter never exceeds the budget line and kept turns only accumulate during the walk at every sampled moment, that the captions carry the measured counts and sums, and that the final scene holds the practice result of turns 5 to 7 and 49 tokens at a budget of 70. drawScene is exercised against a bare context at sampled moments.",
+      "check": "trace-fixture"
+    }
+  ]
+}

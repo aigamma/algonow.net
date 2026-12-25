@@ -1,0 +1,15 @@
+budget 85 tokens; the system message and 7 turns need 103
+send 6 messages, 76 tokens; the 2 oldest turns are dropped
+  system     13  You are Orbit's support assistant. Answer
+  user       12  I rotated it, but the old key still works
+  assistant  15  Yes. The old key stays valid for one hour
+  user       10  Can I revoke the old key now instead of w
+  assistant  17  Yes. Press Revoke now on the old key's ro
+  user        9  Which of my jobs still use the old key?
+
+what shipped: the first 5 turns, 77 tokens; newest question sent: False
+
+rejected: the system message and the newest message need 22 tokens, budget is 20
+rejected: history must hold at least one message
+
+OK

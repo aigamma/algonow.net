@@ -1,0 +1,125 @@
+{
+ "budget": 85,
+ "systemTokens": 13,
+ "costs": [
+  7,
+  20,
+  12,
+  15,
+  10,
+  17,
+  9
+ ],
+ "roles": [
+  "user",
+  "assistant",
+  "user",
+  "assistant",
+  "user",
+  "assistant",
+  "user"
+ ],
+ "total": 103,
+ "steps": [
+  {
+   "index": 6,
+   "role": "user",
+   "cost": 9,
+   "before": 13,
+   "total": 22,
+   "keep": true
+  },
+  {
+   "index": 5,
+   "role": "assistant",
+   "cost": 17,
+   "before": 22,
+   "total": 39,
+   "keep": true
+  },
+  {
+   "index": 4,
+   "role": "user",
+   "cost": 10,
+   "before": 39,
+   "total": 49,
+   "keep": true
+  },
+  {
+   "index": 3,
+   "role": "assistant",
+   "cost": 15,
+   "before": 49,
+   "total": 64,
+   "keep": true
+  },
+  {
+   "index": 2,
+   "role": "user",
+   "cost": 12,
+   "before": 64,
+   "total": 76,
+   "keep": true
+  },
+  {
+   "index": 1,
+   "role": "assistant",
+   "cost": 20,
+   "before": 76,
+   "total": 96,
+   "keep": false
+  }
+ ],
+ "kept": [
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "dropped": [
+  0,
+  1
+ ],
+ "used": 76,
+ "remaining": 9,
+ "wouldStillFit": [
+  0
+ ],
+ "shipped": {
+  "kept": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "used": 77,
+  "newestSent": false
+ },
+ "practice": {
+  "budget": 70,
+  "before": {
+   "kept": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "used": 64,
+   "firstRole": "assistant"
+  },
+  "after": {
+   "kept": [
+    4,
+    5,
+    6
+   ],
+   "used": 49,
+   "firstRole": "user"
+  },
+  "removed": [
+   3
+  ]
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "budget": 85,
+ "practiceBudget": 70,
+ "system": {
+  "role": "system",
+  "content": "You are Orbit's support assistant. Answer from the runbooks and name the runbook."
+ },
+ "history": [
+  {
+   "role": "user",
+   "content": "My API key stopped working this morning."
+  },
+  {
+   "role": "assistant",
+   "content": "Keys expire after ninety days. Open Settings, choose API keys, and rotate the key. The new key works at once."
+  },
+  {
+   "role": "user",
+   "content": "I rotated it, but the old key still works. Is that expected?"
+  },
+  {
+   "role": "assistant",
+   "content": "Yes. The old key stays valid for one hour so that running jobs can finish."
+  },
+  {
+   "role": "user",
+   "content": "Can I revoke the old key now instead of waiting?"
+  },
+  {
+   "role": "assistant",
+   "content": "Yes. Press Revoke now on the old key's row. Any job still using it fails at once."
+  },
+  {
+   "role": "user",
+   "content": "Which of my jobs still use the old key?"
+  }
+ ]
+}

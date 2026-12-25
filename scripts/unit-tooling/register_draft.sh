@@ -7,6 +7,7 @@
 #   REGISTERED=1 skips add_record.py and the scaffold (already done by hand).
 set -u
 TOOLS="$(cd "$(dirname "$0")" && pwd)"
+. "$TOOLS/commit_trailers.sh"
 cd "$TOOLS/../.." || exit 9
 RECORD="$1"
 fail() { echo "REGISTER FAILED at: $1"; exit 1; }
@@ -29,7 +30,7 @@ the publication commit that follows its narration release.
 
 Authored by $AUTHOR in the main thread, one lesson at a time.
 
-Authoring-Model: $AUTHOR
+$(commit_trailers "$AUTHOR")
 MSG
 . "$TOOLS/push_cadence.sh"
 push_if_due || fail "push"

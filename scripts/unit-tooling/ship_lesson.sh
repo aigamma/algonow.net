@@ -3,8 +3,11 @@
 # generation under the standing consent (exact pending price and approval hash
 # taken from that plan; the generator holds the exclusive lock), then
 # ship_scenario.sh (publish, install, verify, registry flip, checks, build,
-# commit, push, deploy, live probes), then live frame captures at the given
-# seconds into build/shots/<slug>/. Requires a valid privileged AWS session.
+# commit, push when due). The production deploy and the live probes are
+# batched: run release_batch.sh once for every lesson published since the last
+# deploy. With DEPLOY_NOW=1 this script deploys the one lesson at once and then
+# takes live frame captures at the given seconds into build/shots/<slug>/.
+# Requires a valid privileged AWS session.
 # Usage: bash scripts/unit-tooling/ship_lesson.sh <slug> <listenMinutes> [<seconds>...]
 # GENERATE_ONLY=1 stops after the narration is generated (no AWS needed yet).
 set -u
@@ -49,9 +52,9 @@ if [ -n "${GENERATE_ONLY:-}" ]; then echo "GENERATE-ONLY DONE $SLUG ($SPENT)"; e
 bash scripts/unit-tooling/ship_scenario.sh "$SLUG" "$LISTEN" "$DATE" > "build/ship-$SLUG.log" 2>&1; SX=$?
 grep -v "^warning" "build/ship-$SLUG.log"
 [ $SX -eq 0 ] || fail "ship exit $SX"
-grep -q "^SHIPPED $SLUG" "build/ship-$SLUG.log" || fail "ship did not print SHIPPED"
+grep -qE "^(SHIPPED|PUBLISHED) $SLUG" "build/ship-$SLUG.log" || fail "ship did not print SHIPPED or PUBLISHED"
 
-if [ -n "$SECONDS_LIST" ]; then
+if [ -n "${DEPLOY_NOW:-}" ] && [ -n "$SECONDS_LIST" ]; then
   python "$TOOLS/capture_viz.py" "build/shots/$SLUG" "https://algonow.net/scenarios/$SLUG/" $SECONDS_LIST 2>&1 | tail -5
 fi
 echo "SHIP-LESSON DONE $SLUG ($SPENT)"

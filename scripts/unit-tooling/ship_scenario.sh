@@ -2,13 +2,21 @@
 # Ship one authored, generated engineering scenario once the privileged AWS
 # session is valid (aws login): authorize -> publish -> install -> verify ->
 # register as published -> check-engineering -> build -> check (exit gated)
-# -> commit -> push -> deploy to the algonow-net Netlify site -> live verify.
-# Every step gates on an exit code or an exact JSON field.
+# -> commit -> push when due (push_cadence.sh). Every step gates on an exit
+# code or an exact JSON field.
+# The production deploy is NOT part of the default run: each one costs 15
+# Netlify credits, so a batch of published lessons goes out in one deploy
+# through release_batch.sh, which also runs the live probes. DEPLOY_NOW=1
+# restores the old tail (push, deploy to the algonow-net site, live verify)
+# for a single urgent lesson.
 # Usage: ship_scenario.sh <slug> <listenMinutes> <YYYY-MM-DD> [broker-user-arn]
 # Pass the broker ARN only when the publisher role's trust policy shows an
 # orphaned AIDA... principal (a previous session deleted its broker user).
 set -u
-cd "$(dirname "$0")/../.." || exit 9
+TOOLS="$(cd "$(dirname "$0")" && pwd)"
+. "$TOOLS/commit_trailers.sh"
+. "$TOOLS/push_cadence.sh"
+cd "$TOOLS/../.." || exit 9
 SLUG="$1"; LISTEN="$2"; DATE="$3"; BROKER_ARN="${4:-}"
 NETLIFY_SITE_ID="${NETLIFY_SITE_ID:-3252f082-19e9-4f1c-af54-355fda8ed7cf}"   # algonow-net; never trust .netlify/state.json alone
 LOGS="build/ship-logs"; mkdir -p "$LOGS"
@@ -96,7 +104,7 @@ CHUNK=$(grep -oE "PASS chunk scenario-$SLUG-[A-Za-z0-9_-]+\.js: [0-9.]+KB gz ins
 grep -q "/scenarios/$SLUG/" dist/index.html || fail "prerendered home does not list the scenario"
 echo "build 0; check 0; $CHUNK"
 
-# 5. commit + push
+# 5. commit, then push when due
 git add src/data/engineering.js infra/narration/receipts "src/data/narration/$SLUG.json" || fail "git add"
 git commit -q -F - <<EOF || fail "git commit"
 Scenario published: $SLUG
@@ -114,14 +122,17 @@ verified, direct-origin denial verified).
 Verified: check-engineering --run-python PASS; npm run build exit 0;
 npm run check exit 0 ($CHUNK); the prerendered Home lists /scenarios/$SLUG/.
 
-Authoring-Model: $AUTHOR
+$(commit_trailers "$AUTHOR")
 EOF
-git push -q origin main 2>&1 | grep -v "^warning" | tail -2
-HEADSHA=$(git rev-parse --short HEAD); OSHA=$(git rev-parse --short origin/main)
-[ "$HEADSHA" = "$OSHA" ] || fail "push: HEAD $HEADSHA != origin $OSHA"
-echo "committed $HEADSHA == origin/main"
+HEADSHA=$(git rev-parse --short HEAD)
+if [ -z "${DEPLOY_NOW:-}" ]; then
+  push_if_due || fail "push"
+  echo "PUBLISHED $SLUG $HEADSHA (narration live on the CDN; the site deploy waits for release_batch.sh)"
+  exit 0
+fi
+PUSH_NOW=1 push_if_due || fail "push"
 
-# 6. deploy to the algonow-net site explicitly, then live verify with retries
+# 6. DEPLOY_NOW only: deploy to the algonow-net site explicitly, then live verify with retries
 DEP=$(netlify deploy --prod --dir=dist --site "$NETLIFY_SITE_ID" --no-build --message "Scenario published: $SLUG ($HEADSHA)" 2>&1); DX=$?   # upload the checked dist as is; never let the CLI rebuild
 [ $DX -eq 0 ] || { echo "$DEP" | tail -6; fail "netlify deploy exit $DX"; }
 echo "$DEP" | grep -qiE "deploy complete|deploy is live|deployed to production" || { echo "$DEP" | tail -6; fail "netlify deploy did not report completion"; }

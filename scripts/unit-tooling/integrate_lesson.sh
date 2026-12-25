@@ -9,6 +9,7 @@
 # Usage: bash scripts/unit-tooling/integrate_lesson.sh <slug> "<commit title>"
 set -u
 TOOLS="$(cd "$(dirname "$0")" && pwd)"
+. "$TOOLS/commit_trailers.sh"
 cd "$TOOLS/../.." || exit 9
 SLUG="$1"; TITLE="$2"
 mkdir -p build
@@ -64,7 +65,7 @@ real solution) PASS; the server-rendered page meets the worked-lesson contract
 build with a stub manifest keeps the page chunk under 20 KB gzipped (see the
 publication commit for the measured size).
 
-Authoring-Model: $AUTHOR
+$(commit_trailers "$AUTHOR")
 EOF
 # Pushes go out once every twenty commits (push_cadence.sh), not per lesson.
 . "$TOOLS/push_cadence.sh"

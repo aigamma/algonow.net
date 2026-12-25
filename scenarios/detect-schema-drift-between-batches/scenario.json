@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 1,
+  "slug": "detect-schema-drift-between-batches",
+  "track": "data-pipelines",
+  "language": "python",
+  "system": {
+    "context": "Orbit's nightly export of labeled support tickets passed the loader's only check, that every record has an id and a text. Three hours into the fine-tuning job a filter on score failed, because two of today's scores were strings. The same export had renamed the field source to channel, written None for one label, and left another record without a label at all. No record looked wrong by itself; the problem shows only when today's batch is compared with yesterday's.",
+    "request": "A worked Python example of one action: schema_drift(old_records, new_records), which profiles two batches of records and reports the fields added, removed, retyped, and only partly present in the new batch, as four sorted lists. Around it: type_name(value), the name of a value's type; profile(records), which returns for each field the set of type names seen and the number of records that carry it; and shipped_check(records), the check that shipped, for comparison. An empty batch on either side raises ValueError. The lesson leads with the complete solution and its exact output over three old and four new inline records (each field's types in both batches and its count in the new one, the four lists of the report, what the filter on score raises on the new batch, and the rejected call), explains the Python construct by construct (a list of dictionaries with mixed value types, type and its name, nested loops over records and items, a dictionary of sets built with setdefault, counting with get, two returned values, the union of two key sets with sorted, an if and elif chain beside a separate if, set equality, and try with except TypeError), traces the profile of the new batch record by record, and offers one practice variation: whole and decimal numbers as one kind.",
+    "inputs": [
+      "OLD, written inline in solution.py: three records with id, text, label, score (a float), source, and ms (an int)",
+      "NEW, four records: source has become channel, two scores are strings, one label is None and one record has no label, and one ms is a float",
+      "The practice variation runs on the same two batches"
+    ],
+    "outputs": [
+      "profile(NEW) returns the type names id str; text str; label NoneType, str; score float, str; channel str; ms float, int, with counts of 4 for every field except label, which is 3",
+      "schema_drift(OLD, NEW) returns added channel; removed source; retyped label, ms, score; partial label; python solution.py prints the table of seven fields, that report, the TypeError message of the filter on score, the rejected call, and OK, and python/fixtures/expected-output.txt holds that output byte for byte",
+      "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints the table with ms as number in both batches and score as number, str, the report with retyped label, score, the kinds of five sample values, and OK, as python/fixtures/expected-practice-output.txt records for practice_answer.py"
+    ],
+    "constraints": [
+      "Standard library only, with no imports in the solution; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+      "The report's four lists are sorted, so the same batches always give the same report whatever the order of records or keys; a field is in at most one of added, removed, and retyped, and may also be partial; partial describes the new batch alone; the functions never modify their inputs",
+      "An empty batch on either side raises ValueError and the demonstration prints the rejected call; a missing field and a field holding None are reported differently, as partial and as retyped",
+      "Ordinary Python only: lists, dictionaries, sets, nested for loops, dict.items, dict.get, dict.setdefault, set.add, set union and comparison, sorted, type and __name__, if with elif, raise, try and except, f-strings with format specs, str.join, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+    ],
+    "successCriteria": [
+      "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the seven table rows, the four report lines, the filter's TypeError message, the rejected line, and OK",
+      "The profile and the report equal a second implementation, written field first with set comprehensions and a Counter, on the lesson batches and on three hundred seeded random pairs of batches that exercise every kind of finding more than a hundred times; on those pairs a batch never drifts from itself and reading the comparison the other way swaps added with removed",
+      "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK when True comes back as a number; the function the hint describes prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, and on three hundred seeded pairs changes only the retyped list, removing exactly the fields whose types differ only in int against float",
+      "What shipped is measured on the same batches: the check accepts both; the report lists six findings of four kinds; the filter on score counts two records on the old batch and raises TypeError on the new one at record b2; the rename shows as source removed and channel added with the same two values; the None label and the missing label are reported as retyped and partial"
+    ]
+  },
+  "python": {
+    "package": "schema_drift",
+    "dependencies": "stdlib",
+    "starterExitCode": 1
+  },
+  "fixtures": [
+    {
+      "path": "python/fixtures/expected-output.txt",
+      "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+      "sha256": "32fc758d90acf211d3617f7e88857b681168cf2b61c4a36ca22a0966f0bd9257"
+    },
+    {
+      "path": "python/fixtures/expected-practice-output.txt",
+      "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+      "sha256": "b7601addd21ef46de21a90e74d75071d1a12fe9219d34b5d9c13701aa4655969"
+    },
+    {
+      "path": "python/fixtures/batches.json",
+      "description": "The two batches exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.",
+      "sha256": "fbacb9a520095291f59b65e44ee7c875f82527e2e430ffadbf9a56e4b7e859a8"
+    },
+    {
+      "path": "python/fixtures/expected-trace.json",
+      "description": "Each batch's size and, per field, the sorted type names and the number of records that carry it; the fields in report order; the report; what the shipped check says; the message the filter on score raises on the new batch; and the practice answer's types and report, all derived from the Python files; the animation must replay it exactly.",
+      "sha256": "f2ba64faea4fa67bdb1853e9b000397e756aae063d8cf265ac59c6ffcf00cb4d"
+    }
+  ],
+  "checks": [
+    {
+      "id": "solution-exact-output",
+      "kind": "correctness",
+      "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+    },
+    {
+      "id": "lesson-input",
+      "kind": "correctness",
+      "description": "The input is three old records with the same six fields and four new records with six, six, six, and five fields, and every float has a fractional part.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_the_lesson_input_is_three_old_records_and_four_new_ones"
+    },
+    {
+      "id": "type-names",
+      "kind": "correctness",
+      "description": "type_name answers str, int, float, NoneType, bool, list, dict, and tuple for values of those types, and str for a number written as text.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_type_name_names_what_a_value_is"
+    },
+    {
+      "id": "profiles",
+      "kind": "correctness",
+      "description": "The profiles of the two batches are exactly the sets and counts the page shows (label NoneType and str in 3 of 4 new records; score float and str; ms float and int) and equal the second implementation; an empty batch profiles to nothing.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_profile_of_the_two_batches"
+    },
+    {
+      "id": "drift-report",
+      "kind": "correctness",
+      "description": "The report is added channel, removed source, retyped label, ms, score, partial label; a batch compared with itself reports nothing but its own partial fields; read the other way the rename swaps sides.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_the_drift_report_of_the_lesson_batches"
+    },
+    {
+      "id": "order-independent",
+      "kind": "correctness",
+      "description": "Reversing the records and the keys leaves the report unchanged, and the names in each list come out sorted.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_the_report_does_not_depend_on_record_or_key_order"
+    },
+    {
+      "id": "invalid-inputs-rejected",
+      "kind": "failure",
+      "description": "An empty old batch, an empty new batch, and two empty batches each raise ValueError with the message both batches need at least one record.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_invalid_inputs_are_rejected"
+    },
+    {
+      "id": "inputs-not-modified",
+      "kind": "correctness",
+      "description": "Both batches are unchanged after profiling and comparing.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_inputs_are_not_modified"
+    },
+    {
+      "id": "shipped-check-and-helper",
+      "kind": "correctness",
+      "description": "The check that shipped accepts both lesson batches and rejects a record without an id or without a text; listed sorts and joins names and writes a dash for none.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_the_check_that_shipped_and_the_printing_helper"
+    },
+    {
+      "id": "starter-not-ok",
+      "kind": "failure",
+      "description": "starter.py run alone exits 1, starts with the NOT OK line listing label, ms, score where label, score was expected, and writes no traceback.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_starter_reports_not_ok_as_shipped"
+    },
+    {
+      "id": "starter-catches-bool-as-number",
+      "kind": "failure",
+      "description": "A starter whose type_name tests int and float without testing bool first reports NOT OK: True must stay a bool; got number.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_starter_check_catches_true_counted_as_a_number"
+    },
+    {
+      "id": "hint-reaches-output",
+      "kind": "correctness",
+      "description": "The function the hint describes, placed in starter.py, exits 0 and prints expected-practice-output.txt byte for byte.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_following_the_hint_in_the_starter_prints_the_expected_output"
+    },
+    {
+      "id": "answer-exact-output",
+      "kind": "correctness",
+      "description": "practice_answer.py run alone exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+    },
+    {
+      "id": "answer-number-kind",
+      "kind": "correctness",
+      "description": "The practice answer names an int and a float number, keeps bool for True and False and the type name for everything else, reports retyped label, score on the lesson batches, and still reports a number that became a flag.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_treats_whole_and_decimal_numbers_as_one_kind"
+    },
+    {
+      "id": "answer-region",
+      "kind": "correctness",
+      "description": "The practice answer differs from the starter only inside its marked answer region, and the starter carries the same batches, profile, schema_drift, and listed as the solution.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+    },
+    {
+      "id": "batches-fixture",
+      "kind": "correctness",
+      "description": "batches.json equals the two batches the lesson files define, with the fields in the same order.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_batches_fixture_is_the_lesson_input"
+    },
+    {
+      "id": "trace-fixture",
+      "kind": "correctness",
+      "description": "expected-trace.json equals the trace derived from the real functions: seven fields in report order; score float, str and label in 3 of 4 new records; the report; the shipped check true for both batches; the filter's message '>=' not supported between instances of 'str' and 'float'; and the practice report with retyped label, score.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_expected_trace_is_what_the_solution_does"
+    },
+    {
+      "id": "matches-second-implementation",
+      "kind": "correctness",
+      "description": "On three hundred seeded random pairs of batches the profile and the report equal the second implementation, every list is sorted, and each kind of finding occurs more than a hundred times.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_profile_and_report_match_a_second_implementation_on_seeded_random_batches"
+    },
+    {
+      "id": "self-and-swap",
+      "kind": "correctness",
+      "description": "On three hundred seeded pairs a batch compared with itself has nothing added, removed, or retyped; swapping the batches swaps added with removed and keeps retyped; partial equals the fields some new records lack.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_a_batch_does_not_drift_from_itself_and_swapping_swaps_added_and_removed"
+    },
+    {
+      "id": "practice-removes-only-number-mixes",
+      "kind": "correctness",
+      "description": "On three hundred seeded pairs the practice answer equals the second implementation with its own kind names, changes only the retyped list, and every field it drops differed only in int against float.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_the_practice_answer_only_ever_removes_number_mixes_from_the_report"
+    },
+    {
+      "id": "shipped-accepts-flagged-batch",
+      "kind": "evaluation",
+      "description": "The check that shipped accepts the new batch, for which the report lists six findings across all four kinds.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_it_accepts_the_new_batch_that_the_report_flags_four_ways"
+    },
+    {
+      "id": "filter-fails-on-new",
+      "kind": "evaluation",
+      "description": "The filter on score counts two records on the old batch and raises TypeError on the new one; record b1 passes and the two records with text scores are b2 and b3.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_the_filter_on_score_fails_on_the_new_batch_and_not_on_the_old"
+    },
+    {
+      "id": "rename-as-removed-and-added",
+      "kind": "evaluation",
+      "description": "The rename shows as source removed and channel added, and the two fields hold the same set of values.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_the_rename_shows_as_one_field_removed_and_one_added_with_the_same_values"
+    },
+    {
+      "id": "missing-versus-none",
+      "kind": "evaluation",
+      "description": "Record b4 has no label and record b3 has a label of None; label is both partial and retyped; removing b4 clears partial and removing b3 clears retyped for label.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_a_missing_label_and_an_empty_label_are_reported_differently"
+    },
+    {
+      "id": "practice-drops-harmless-finding",
+      "kind": "evaluation",
+      "description": "The practice answer drops exactly ms, whose new values are one float and three ints, and still reports score.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_the_practice_answer_drops_the_one_harmless_finding"
+    }
+  ],
+  "visuals": [
+    {
+      "kind": "canvas",
+      "path": "visuals/DriftViz.jsx",
+      "description": "A short animation of the worked example, about half a minute in all. On the left the two batches are grids, a row per record and a column per field; each cell shows the type of one value in the color of that type, and an empty cell means the record has no such field. On the right is a table with a row per field: old types, new types, how many new records carry it, and a verdict. Each batch is read one record at a time, the record in hand outlined in amber, and the table's type names accumulate as the records are read. The two profiles are then compared a finding at a time: source and channel (removed and added: a rename), score (float became float and str), label (retyped and partial), ms (int became float and int), and id and text (same). The last beats print what the filter on score raised on today's batch beside the report, and the practice variation's result. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+      "correctness": "The animation is driven by visuals/driftModel.js, a JavaScript port of type_name, profile, schema_drift, the shipped check, and the practice answer's kind names that runs on python/fixtures/batches.json; tests/detect-schema-drift-between-batches-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the records of each batch are read one at a time in order and the table shows exactly the type names of the records read so far, that the new batch is not read before the old one is finished, that a verdict appears only in its own comparison beat and matches the report, that the failure line and the practice line appear only in their beats, that the captions carry the measured type names, counts, and findings, and that the final scene holds every verdict. drawScene is exercised against a bare context at sampled moments.",
+      "check": "trace-fixture"
+    }
+  ]
+}

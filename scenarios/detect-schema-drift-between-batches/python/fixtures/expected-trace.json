@@ -1,0 +1,156 @@
+{
+ "old": {
+  "records": 3,
+  "types": {
+   "id": [
+    "str"
+   ],
+   "label": [
+    "str"
+   ],
+   "ms": [
+    "int"
+   ],
+   "score": [
+    "float"
+   ],
+   "source": [
+    "str"
+   ],
+   "text": [
+    "str"
+   ]
+  },
+  "counts": {
+   "id": 3,
+   "label": 3,
+   "ms": 3,
+   "score": 3,
+   "source": 3,
+   "text": 3
+  }
+ },
+ "new": {
+  "records": 4,
+  "types": {
+   "channel": [
+    "str"
+   ],
+   "id": [
+    "str"
+   ],
+   "label": [
+    "NoneType",
+    "str"
+   ],
+   "ms": [
+    "float",
+    "int"
+   ],
+   "score": [
+    "float",
+    "str"
+   ],
+   "text": [
+    "str"
+   ]
+  },
+  "counts": {
+   "channel": 4,
+   "id": 4,
+   "label": 3,
+   "ms": 4,
+   "score": 4,
+   "text": 4
+  }
+ },
+ "fields": [
+  "channel",
+  "id",
+  "label",
+  "ms",
+  "score",
+  "source",
+  "text"
+ ],
+ "report": {
+  "added": [
+   "channel"
+  ],
+  "removed": [
+   "source"
+  ],
+  "retyped": [
+   "label",
+   "ms",
+   "score"
+  ],
+  "partial": [
+   "label"
+  ]
+ },
+ "shipped": {
+  "old": true,
+  "new": true
+ },
+ "filterError": "'>=' not supported between instances of 'str' and 'float'",
+ "practice": {
+  "old": {
+   "id": [
+    "str"
+   ],
+   "label": [
+    "str"
+   ],
+   "ms": [
+    "number"
+   ],
+   "score": [
+    "number"
+   ],
+   "source": [
+    "str"
+   ],
+   "text": [
+    "str"
+   ]
+  },
+  "new": {
+   "channel": [
+    "str"
+   ],
+   "id": [
+    "str"
+   ],
+   "label": [
+    "NoneType",
+    "str"
+   ],
+   "ms": [
+    "number"
+   ],
+   "score": [
+    "number",
+    "str"
+   ],
+   "text": [
+    "str"
+   ]
+  },
+  "report": {
+   "added": [
+    "channel"
+   ],
+   "removed": [
+    "source"
+   ],
+   "retyped": [
+    "label",
+    "score"
+   ],
+   "partial": [
+    "label"
+   ]
+  }
+ }
+}

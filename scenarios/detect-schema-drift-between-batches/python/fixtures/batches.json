@@ -1,0 +1,61 @@
+{
+ "old": [
+  {
+   "id": "a1",
+   "text": "reset my password",
+   "label": "account",
+   "score": 0.91,
+   "source": "email",
+   "ms": 120
+  },
+  {
+   "id": "a2",
+   "text": "refund for order 77",
+   "label": "billing",
+   "score": 0.85,
+   "source": "chat",
+   "ms": 95
+  },
+  {
+   "id": "a3",
+   "text": "app crashes on login",
+   "label": "bug",
+   "score": 0.78,
+   "source": "chat",
+   "ms": 130
+  }
+ ],
+ "new": [
+  {
+   "id": "b1",
+   "text": "update my card",
+   "label": "billing",
+   "score": 0.88,
+   "channel": "email",
+   "ms": 101.5
+  },
+  {
+   "id": "b2",
+   "text": "cannot log in",
+   "label": "account",
+   "score": "0.82",
+   "channel": "chat",
+   "ms": 99
+  },
+  {
+   "id": "b3",
+   "text": "double charge",
+   "label": null,
+   "score": "0.79",
+   "channel": "chat",
+   "ms": 140
+  },
+  {
+   "id": "b4",
+   "text": "crash on export",
+   "score": 0.73,
+   "channel": "email",
+   "ms": 88
+  }
+ ]
+}

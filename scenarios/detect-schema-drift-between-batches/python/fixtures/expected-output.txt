@@ -1,0 +1,22 @@
+old batch: 3 records, new batch: 4 records
+what shipped (every record has an id and a text): old True, new True
+
+field    old types  new types       in new records
+channel  -          str             4 of 4
+id       str        str             4 of 4
+label    str        NoneType, str   3 of 4
+ms       int        float, int      4 of 4
+score    float      float, str      4 of 4
+source   str        -               0 of 4
+text     str        str             4 of 4
+
+drift
+  added:   channel
+  removed: source
+  retyped: label, ms, score
+  partial: label
+
+the filter on score, run on the new batch: '>=' not supported between instances of 'str' and 'float'
+rejected: both batches need at least one record
+
+OK

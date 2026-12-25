@@ -1,0 +1,19 @@
+whole and decimal numbers as one kind
+field    old types  new types       in new records
+channel  -          str             4 of 4
+id       str        str             4 of 4
+label    str        NoneType, str   3 of 4
+ms       number     number          4 of 4
+score    number     number, str     4 of 4
+source   str        -               0 of 4
+text     str        str             4 of 4
+
+drift
+  added:   channel
+  removed: source
+  retyped: label, score
+  partial: label
+
+1 is number, 2.5 is number, True is bool, '7' is str, None is NoneType
+
+OK

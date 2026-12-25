@@ -1,0 +1,25 @@
+12 questions, each judged twice: once with A's answer first, once with B's
+
+what shipped, A's answer always first:
+  A wins 9, B wins 3
+
+both orders, and a win only when the judge picks the same prompt twice:
+  question   A shown first   B shown first   result
+  q01        picks A         picks A         A
+  q02        picks A         picks B         tie
+  q03        picks B         picks B         B
+  q04        picks A         picks A         A
+  q05        picks A         picks B         tie
+  q06        picks A         picks B         tie
+  q07        picks B         picks B         B
+  q08        picks A         picks A         A
+  q09        picks A         picks B         tie
+  q10        picks B         picks B         B
+  q11        picks A         picks A         A
+  q12        picks A         picks B         tie
+  A wins 4, B wins 3, 5 ties
+
+the judge chose the answer it read first in 17 of 24 judgments (70.8%)
+shown second every time, A would have lost 4 to 8
+
+OK

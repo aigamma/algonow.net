@@ -1,0 +1,280 @@
+{
+ "schemaVersion": 1,
+ "slug": "swap-answer-order-for-pairwise-judge",
+ "track": "evaluation",
+ "language": "python",
+ "system": {
+  "context": "Orbit compares two prompts by asking a judge model which of two answers is better, and the harness always showed prompt A's answer first. A judge tends to favor the answer it reads first: A won 9 of 12 questions, and with the same answers in the other order it loses 4 to 8.",
+  "request": "A worked Python example of one action: both_orders(verdicts), which judges every question in both orders and gives a prompt the win only when the judge picks it both times, beside one_order, the count that shipped, with pick, which turns a position into a prompt, and first_picks, with their exact output on twelve inline questions and one practice variation, half_points.",
+  "inputs": [
+   "VERDICTS, written inline in solution.py: twelve tuples of a question, the verdict with A's answer shown first, and the verdict with B's answer shown first, where a verdict is first or second",
+   "Four questions favor A in both orders, three favor B in both, and on five the judge said first both times",
+   "The practice variation uses the same verdicts"
+  ],
+  "outputs": [
+   "one_order gives A 9 and B 3 with A shown first, and A 4 and B 8 with B shown first; both_orders gives A 4, B 3, and 5 ties; first_picks gives 17 of 24 judgments",
+   "python solution.py prints the count that shipped, a table of the prompt picked in each pass and the result for every question, the count from both orders, the share of first picks (70.8%), the count of the other pass, and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints A 6.5 points and B 5.5 of 12, the wins and ties beside them, and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "A verdict is the word first or the word second; anything else raises ValueError and is never counted; a win needs the same prompt in both orders, and any disagreement is a tie; every question is counted exactly once; the functions never modify their inputs",
+   "The share of first picks is reported with the result",
+   "Ordinary Python only: a list of tuples, indexing a string, membership in a tuple, raise ValueError, a conditional expression, unpacking in a for loop, collections.Counter, an expression as a key, a loop over a tuple of pairs, f-string widths, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: both counts, the table, the share of first picks, and OK",
+   "On three hundred seeded random sets of verdicts every tally equals an independent count of the four kinds of question, a prompt never has more wins in both orders than in a pass, and renaming the prompts mirrors every number",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for a version that reads both passes in one order and for one that scores one pass; a version built from the two passes prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, and equals the wins plus half of every tie on three hundred seeded random sets",
+   "What shipped is measured: on the lesson verdicts one pass says 9 to 3 and the other 4 to 8; with equal prompts a simulated judge that favors the first position gives 710 to 290 in one pass and 228 to 200 with both orders; and one pass shows a false lead of 9 to 3 or better in 140 of 300 small evaluations"
+  ]
+ },
+ "python": {
+  "package": "judge_orders",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "c4b37eb230c4bca8be38c8b91a3ab893cad3d1cbc462dbdb12123be60b8e494d"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "7a3ef1f4dd6b2acf24fddb2f5bce9eee50d2f72723465b06112d9130d507db03"
+  },
+  {
+   "path": "python/fixtures/verdicts.json",
+   "description": "The twelve rows of verdicts exactly as solution.py defines them; the animation runs on this copy and a Python test pins it to the files.",
+   "sha256": "0605a2d7c6418c9f1cef16bc073ae0a2ce02f3ad7fc02739b97cd3818b331d94"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "For every question the prompt picked in each pass and the outcome, the three tallies, the first picks with their share, and the practice answer's points, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "01a8fdce24ffd328c9b10e64e547883099b634ca62612c1b1a9aedacdb9837fa"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is twelve questions, q01 to q12, each with two verdicts that are first or second: four that favor A in both orders, three that favor B in both, and five where the judge said first both times.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_twelve_questions_judged_in_both_orders"
+  },
+  {
+   "id": "pick-translation",
+   "kind": "correctness",
+   "description": "pick returns A for first and B for second when A was shown first, and B for first and A for second when B was shown first.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_pick_turns_a_position_into_the_prompt_shown_there"
+  },
+  {
+   "id": "bad-verdict-refused",
+   "kind": "failure",
+   "description": "A verdict such as tie, First with a capital letter, an empty string, a letter, None, or a number raises ValueError with a message that shows it, and every counting function refuses a list that holds one.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_verdict_that_is_neither_first_nor_second_is_refused"
+  },
+  {
+   "id": "shipped-count",
+   "kind": "failure",
+   "description": "one_order with A shown first gives A 9 and B 3, the count that shipped, and agrees with an independent count.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_what_shipped_counts_one_pass_and_gives_a_nine_to_three"
+  },
+  {
+   "id": "both-orders-count",
+   "kind": "correctness",
+   "description": "both_orders gives A 4, B 3, and 5 ties, agrees with an independent count, and accounts for all twelve questions.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_both_orders_give_four_to_three_and_five_ties"
+  },
+  {
+   "id": "other-pass-count",
+   "kind": "correctness",
+   "description": "one_order with B shown first gives A 4 and B 8.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_other_order_alone_gives_the_other_winner"
+  },
+  {
+   "id": "first-picks",
+   "kind": "correctness",
+   "description": "first_picks counts 17 of the 24 judgments, 70.8 percent, agrees with an independent count, and gives 3, 4, 0, and 0 for four small cases.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_judge_chose_the_first_answer_in_seventeen_of_twenty_four_judgments"
+  },
+  {
+   "id": "steady-judge",
+   "kind": "correctness",
+   "description": "For a judge that picks the same prompt in both orders, one pass, the other pass, and both orders give the same count with no ties.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_judge_that_never_changes_its_mind_gives_the_same_count_either_way"
+  },
+  {
+   "id": "position-judge",
+   "kind": "correctness",
+   "description": "For a judge that always picks the first answer, one pass is a clean sweep for A, the other a clean sweep for B, and both orders give nothing but ties.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_judge_that_only_reads_the_first_answer_decides_nothing"
+  },
+  {
+   "id": "counter-zero",
+   "kind": "correctness",
+   "description": "A tally reads 0 for an outcome that never happened, without adding that outcome, and an empty list gives three zeros.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_counter_reads_zero_for_an_outcome_that_never_happened"
+  },
+  {
+   "id": "inputs-not-modified",
+   "kind": "correctness",
+   "description": "No function changes the list of verdicts.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints a line beginning NOT OK that says twelve questions give twelve points and it gave 24, and writes nothing to stderr.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-same-order",
+   "kind": "failure",
+   "description": "A half_points that reads both passes as if A came first passes the first check and is caught by the second, with 8.5 points for A.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_reads_both_passes_as_if_a_came_first"
+  },
+  {
+   "id": "starter-catches-one-pass",
+   "kind": "failure",
+   "description": "A half_points that scores one pass only still makes starter.py print NOT OK: the points add up to 6.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_scores_one_pass_only"
+  },
+  {
+   "id": "passes-version-reaches-output",
+   "kind": "correctness",
+   "description": "A half_points that averages the two one-pass counts makes starter.py exit 0 and print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_built_from_the_two_passes_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-half-points",
+   "kind": "correctness",
+   "description": "The answer gives A 6.5 points and B 5.5; half a point to each prompt for a question decided by position, a whole point for one decided the same way twice, and in all the wins plus half of every tie.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_gives_half_a_point_for_each_judgment"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, and both carry the worked solution's verdicts, pick, and counts unchanged.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "verdicts-fixture",
+   "kind": "correctness",
+   "description": "verdicts.json, which the animation runs on, holds exactly the twelve rows of verdicts that solution.py defines.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_verdicts_fixture_is_the_lesson_input"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: for every question the prompt picked in each pass and the outcome, the three tallies, the first picks with their share, and the practice answer's points.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "tallies-on-random-verdicts",
+   "kind": "correctness",
+   "description": "On three hundred seeded random sets of verdicts, both passes, both orders, and the first picks equal an independent count of the four kinds of question, and every question is a win or a tie.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_every_tally_matches_an_independent_count_on_seeded_random_verdicts"
+  },
+  {
+   "id": "never-more-than-a-pass",
+   "kind": "correctness",
+   "description": "On three hundred seeded random sets a prompt never has more wins in both orders than in either pass, and what one pass adds to A equals what the other adds to B.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_prompt_never_wins_more_in_both_orders_than_in_either_pass"
+  },
+  {
+   "id": "mirror",
+   "kind": "correctness",
+   "description": "On three hundred seeded random sets, naming the prompts the other way round swaps the two win counts and the two point totals and leaves the ties and the first picks unchanged.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_naming_the_prompts_the_other_way_round_mirrors_every_number"
+  },
+  {
+   "id": "half-points-identity",
+   "kind": "correctness",
+   "description": "On three hundred seeded random sets the half points equal the wins plus half of every tie, add up to the number of questions, and give the same lead as the wins.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_half_points_are_the_wins_and_half_of_every_tie"
+  },
+  {
+   "id": "lesson-both-passes",
+   "kind": "evaluation",
+   "description": "On the lesson verdicts one pass gives 9 to 3, the other 4 to 8, both orders 4 to 3 with 5 ties, and the first answer is picked in 17 of 24 judgments.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_one_pass_says_nine_to_three_and_the_other_pass_four_to_eight"
+  },
+  {
+   "id": "equal-prompts-biased-judge",
+   "kind": "evaluation",
+   "description": "A simulated judge with equal prompts and a taste for the first position gives 710 to 290 in one pass of a thousand questions and 318 to 682 in the other; both orders give 228 to 200 with 572 ties, and the first answer is picked in 1,392 of 2,000 judgments.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_equal_prompts_and_a_judge_that_favors_the_first_answer"
+  },
+  {
+   "id": "better-prompt-still-wins",
+   "kind": "evaluation",
+   "description": "When prompt A is really better, the pass with A shown second still gives it only 438 of a thousand, and both orders give 369 to 80.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_better_prompt_still_wins_when_both_orders_are_asked"
+  },
+  {
+   "id": "fair-judge-ties",
+   "kind": "evaluation",
+   "description": "A simulated judge with no taste for position and equal prompts ties on 505 of a thousand questions and picks the first answer in 1,003 of 2,000 judgments.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_fair_judge_also_produces_ties_so_ties_alone_do_not_prove_a_bias"
+  },
+  {
+   "id": "false-lead-on-twelve",
+   "kind": "evaluation",
+   "description": "Of three hundred simulated evaluations of twelve questions with equal prompts and a judge that favors the first position, one pass shows A ahead 9 to 3 or better in 140, and both orders show A ahead by three wins or more in 38.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_how_often_twelve_questions_show_a_false_lead"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/JudgeOrderViz.jsx",
+   "description": "A short animation of the worked example, a little under half a minute in all. Each of the twelve questions is a row. The first column shows the two answers as the judge read them in the first pass, A's answer on the left, with the one it picked filled in and the word first or second beside it; the count that shipped appears on the right, A 9, B 3. The second column then fills in from the top with B's answer on the left, and its count appears, A 4, B 8. A third column gives the result of each question: the prompt that wins, in green, where the filled box changed sides, and tie where it stayed on the left. The counts on the right end with both passes, A 4, B 3, 5 ties, with the first answer picked 17 of 24 times, 70.8 percent, and with the half points of the practice variation. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/judgeOrderModel.js, a JavaScript port of pick, one_order, both_orders, first_picks, and the practice answer's half_points, that runs on python/fixtures/verdicts.json. tests/swap-answer-order-for-pairwise-judge-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the first pass, the second pass, and the results each appear from the top down and in that order, that the result of every row follows from its two picks and the counts are the rows that are drawn, that the captions carry the measured results, that no step takes anything back, and that the final scene holds every row, four counts, and the practice line. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

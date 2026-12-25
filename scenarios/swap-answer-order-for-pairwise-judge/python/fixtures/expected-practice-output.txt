@@ -1,0 +1,6 @@
+half a point for each judgment:
+  A 6.5 points, B 5.5 points, of 12
+a win only when the judge picks the same prompt twice: A 4, B 3, 5 ties
+the 5 ties give each prompt 2.5 points
+
+OK

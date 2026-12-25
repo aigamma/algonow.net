@@ -1,0 +1,98 @@
+{
+ "questions": [
+  {
+   "question": "q01",
+   "aFirst": "A",
+   "bFirst": "A",
+   "outcome": "A"
+  },
+  {
+   "question": "q02",
+   "aFirst": "A",
+   "bFirst": "B",
+   "outcome": "tie"
+  },
+  {
+   "question": "q03",
+   "aFirst": "B",
+   "bFirst": "B",
+   "outcome": "B"
+  },
+  {
+   "question": "q04",
+   "aFirst": "A",
+   "bFirst": "A",
+   "outcome": "A"
+  },
+  {
+   "question": "q05",
+   "aFirst": "A",
+   "bFirst": "B",
+   "outcome": "tie"
+  },
+  {
+   "question": "q06",
+   "aFirst": "A",
+   "bFirst": "B",
+   "outcome": "tie"
+  },
+  {
+   "question": "q07",
+   "aFirst": "B",
+   "bFirst": "B",
+   "outcome": "B"
+  },
+  {
+   "question": "q08",
+   "aFirst": "A",
+   "bFirst": "A",
+   "outcome": "A"
+  },
+  {
+   "question": "q09",
+   "aFirst": "A",
+   "bFirst": "B",
+   "outcome": "tie"
+  },
+  {
+   "question": "q10",
+   "aFirst": "B",
+   "bFirst": "B",
+   "outcome": "B"
+  },
+  {
+   "question": "q11",
+   "aFirst": "A",
+   "bFirst": "A",
+   "outcome": "A"
+  },
+  {
+   "question": "q12",
+   "aFirst": "A",
+   "bFirst": "B",
+   "outcome": "tie"
+  }
+ ],
+ "shipped": {
+  "A": 9,
+  "B": 3
+ },
+ "turned": {
+  "A": 4,
+  "B": 8
+ },
+ "both": {
+  "A": 4,
+  "B": 3,
+  "tie": 5
+ },
+ "first": {
+  "picks": 17,
+  "judgments": 24,
+  "percent": "70.8"
+ },
+ "practice": {
+  "A": "6.5",
+  "B": "5.5"
+ }
+}

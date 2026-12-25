@@ -1,0 +1,13 @@
+ids stripped of spaces and lowercased before joining
+joined: 4 rows
+  t1  billing   refund not received
+  t2  account   cannot log in
+  t3  outage    site is down
+  t5  account   reset my password
+not joined:
+  no label for the ticket:   t6
+  no ticket for the label:   t7
+  labels that disagree:      t4 (billing, account)
+two tickets that become the same id are rejected: ticket a1 appears twice
+
+OK

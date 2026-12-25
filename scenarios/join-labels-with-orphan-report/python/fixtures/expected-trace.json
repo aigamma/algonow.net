@@ -1,0 +1,183 @@
+{
+ "tickets": [
+  {
+   "id": "t1",
+   "text": "refund not received",
+   "status": "joined"
+  },
+  {
+   "id": "t2",
+   "text": "cannot log in",
+   "status": "joined"
+  },
+  {
+   "id": "t3",
+   "text": "site is down",
+   "status": "joined"
+  },
+  {
+   "id": "t4",
+   "text": "charged twice",
+   "status": "conflict"
+  },
+  {
+   "id": "t5",
+   "text": "reset my password",
+   "status": "unlabeled"
+  },
+  {
+   "id": "t6",
+   "text": "export my data",
+   "status": "unlabeled"
+  }
+ ],
+ "labels": [
+  {
+   "id": "t1",
+   "label": "billing",
+   "status": "used"
+  },
+  {
+   "id": "t2",
+   "label": "account",
+   "status": "used"
+  },
+  {
+   "id": "t3",
+   "label": "outage",
+   "status": "used"
+  },
+  {
+   "id": "t4",
+   "label": "billing",
+   "status": "conflict"
+  },
+  {
+   "id": "t3",
+   "label": "outage",
+   "status": "used"
+  },
+  {
+   "id": "T5",
+   "label": "account",
+   "status": "orphan"
+  },
+  {
+   "id": "t7",
+   "label": "security",
+   "status": "orphan"
+  },
+  {
+   "id": "t4",
+   "label": "account",
+   "status": "conflict"
+  }
+ ],
+ "rows": [
+  [
+   "t1",
+   "refund not received",
+   "billing"
+  ],
+  [
+   "t2",
+   "cannot log in",
+   "account"
+  ],
+  [
+   "t3",
+   "site is down",
+   "outage"
+  ]
+ ],
+ "report": {
+  "unlabeled": [
+   "t5",
+   "t6"
+  ],
+  "orphans": [
+   "T5",
+   "t7"
+  ],
+  "agreeing": [
+   "t3"
+  ],
+  "conflicts": {
+   "t4": [
+    "billing",
+    "account"
+   ]
+  }
+ },
+ "shipped": {
+  "rows": [
+   [
+    "t1",
+    "refund not received",
+    "billing"
+   ],
+   [
+    "t2",
+    "cannot log in",
+    "account"
+   ],
+   [
+    "t3",
+    "site is down",
+    "outage"
+   ],
+   [
+    "t4",
+    "charged twice",
+    "account"
+   ]
+  ],
+  "winners": {
+   "t1": 0,
+   "t2": 1,
+   "t3": 4,
+   "t4": 7
+  }
+ },
+ "practice": {
+  "rows": [
+   [
+    "t1",
+    "refund not received",
+    "billing"
+   ],
+   [
+    "t2",
+    "cannot log in",
+    "account"
+   ],
+   [
+    "t3",
+    "site is down",
+    "outage"
+   ],
+   [
+    "t5",
+    "reset my password",
+    "account"
+   ]
+  ],
+  "report": {
+   "unlabeled": [
+    "t6"
+   ],
+   "orphans": [
+    "t7"
+   ],
+   "agreeing": [
+    "t3"
+   ],
+   "conflicts": {
+    "t4": [
+     "billing",
+     "account"
+    ]
+   }
+  }
+ }
+}

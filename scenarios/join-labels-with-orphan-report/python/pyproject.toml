@@ -1,0 +1,10 @@
+[project]
+name = "join-labels-with-orphan-report"
+version = "0.1.0"
+description = "Join labels to tickets by id and return a report that accounts for every ticket and every label row that was not joined: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

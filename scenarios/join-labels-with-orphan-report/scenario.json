@@ -1,0 +1,259 @@
+{
+ "schemaVersion": 1,
+ "slug": "join-labels-with-orphan-report",
+ "track": "data-pipelines",
+ "language": "python",
+ "system": {
+  "context": "Orbit builds a fine-tuning set by joining exported tickets with the labels a vendor sent back. What shipped turned the labels into a dictionary and kept every ticket whose id was in it: two tickets without a label vanished, two label rows with no ticket were ignored, and for a ticket labeled twice with different labels the later row won. Nothing was reported.",
+  "request": "A worked Python example of one action: join_with_report(tickets, labels), which joins labels to tickets by id and returns the joined rows together with a report of tickets with no label, labels with no ticket, tickets labeled twice with the same label, and tickets whose labels disagree, beside join_silently, what shipped, with their exact output on six inline tickets and eight label rows and one practice variation, join_with_clean_ids.",
+  "inputs": [
+   "TICKETS, written inline in solution.py: six pairs of a ticket id and its text, t1 to t6",
+   "LABELS: eight pairs of a ticket id and a label in the order the vendor sent them; t3 appears twice with the same label, t4 twice with different labels, T5 and t7 match no ticket",
+   "The practice variation runs on the same rows"
+  ],
+  "outputs": [
+   "join_with_report returns three rows (t1 billing, t2 account, t3 outage) and the report: unlabeled t5 and t6, orphans T5 and t7, agreeing t3, conflicts t4 with billing and account; join_silently returns four rows with t4 labeled account",
+   "python solution.py prints the joined rows, the report, the accounting of the six tickets and the eight label rows, what shipped, the rejected call, and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints four joined rows (t1, t2, t3, t5), t6 without a label, t7 without a ticket, the conflict of t4, that two tickets with the same cleaned id are rejected, and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "Every ticket is in exactly one of three groups (joined, unlabeled, in conflict) and every label row is counted exactly once (used, in conflict, without a ticket); the joined rows follow the order of the tickets and do not depend on the order of the label rows; ids are compared exactly; the functions never modify their inputs",
+   "Two tickets with the same id raise ValueError naming the id, and the demonstration prints the rejected call instead of crashing; repeated label rows and empty tables are reported, not refused",
+   "Ordinary Python only: lists of tuples, a dictionary built in a loop, a dictionary of lists with setdefault, set arithmetic on dictionary keys, dict.get with a default, set to test agreement, if with elif and else, a function that returns two values, dict from pairs, str.join, raise, try and except, f-strings with alignment, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the joined rows, the report, the two accounting lines, what shipped, the rejected line, and OK",
+   "On three hundred seeded random tables the join equals an independent scan; on three hundred more every ticket and every label row is accounted for exactly once; and on another three hundred shuffling the label rows never changes what is joined",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for a version that only lowercases and for one that merges two tickets; practice_answer.py run alone exits 0, matches expected-practice-output.txt, and on three hundred seeded random tables undoes letter case and space noise in the ids",
+   "What shipped is measured on the same rows: four rows where three are safe, with t4 labeled by its later row and flipping when the file is reversed; two tickets dropped and four label rows without effect; and on three hundred seeded random tables 166 ship a contested label and 809 of 1,759 tickets are dropped"
+  ]
+ },
+ "python": {
+  "package": "label_join",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "ae8b10b2ec80541aa275756aaf1e21d76a15edb23d89511b304dd069df964731"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "9938e8eb2cebd5c95f30303b162119bb04f958f469f7d7997cb0a97740163e21"
+  },
+  {
+   "path": "python/fixtures/tables.json",
+   "description": "The six tickets and the eight label rows exactly as solution.py defines them; the animation runs on this copy and a Python test pins it to the file.",
+   "sha256": "cb6cf609105246299d08b02b5e3b1754e2e3b2fac13ccf6be70b6db9cb5665b5"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "What became of every ticket and of every label row, the joined rows and the report, the rows that shipped with the label row that won for each, and the practice answer's rows and report, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "511d323090994d17e0feb3fadce11caa3aa4c208f27b0db621f62eba3e656345"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is six tickets t1 to t6 and eight label rows: t3 twice with the same label, t4 twice with different labels, one row for T5, one for t7, and none for t5 or t6.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_six_tickets_and_eight_label_rows"
+  },
+  {
+   "id": "lesson-join",
+   "kind": "correctness",
+   "description": "join_with_report joins t1, t2, and t3 and reports t5 and t6 without a label, T5 and t7 without a ticket, t3 as labeled twice with the same label, and t4 in conflict with billing and account; the result equals an independent scan.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_join_of_the_lesson"
+  },
+  {
+   "id": "accounting",
+   "kind": "correctness",
+   "description": "On the lesson rows 3 joined, 2 unlabeled, and 1 in conflict make 6 tickets with no ticket in two groups, and 4 used, 2 in conflict, and 2 without a ticket make 8 label rows.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_every_ticket_and_every_label_row_is_accounted_for_once"
+  },
+  {
+   "id": "agree-and-disagree",
+   "kind": "correctness",
+   "description": "Three labels that agree give one row and a note; two that agree and one that differs give a conflict that keeps all three in file order; labels that differ only in letter case disagree.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_labels_that_agree_join_once_and_labels_that_disagree_are_held_back"
+  },
+  {
+   "id": "silent-join",
+   "kind": "correctness",
+   "description": "join_silently returns four rows with t4 labeled account, and with the label rows in the opposite order returns t4 labeled billing.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_what_shipped_keeps_the_last_label_and_reports_nothing"
+  },
+  {
+   "id": "label-order-independence",
+   "kind": "correctness",
+   "description": "Reordering the label rows three ways leaves the joined rows and the lists of the report unchanged, and the rows follow the order of the tickets.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_order_of_the_label_rows_does_not_change_what_is_joined"
+  },
+  {
+   "id": "invalid-inputs-rejected",
+   "kind": "failure",
+   "description": "Two tickets with the same id raise ValueError naming the id.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_invalid_inputs_are_rejected"
+  },
+  {
+   "id": "empty-tables",
+   "kind": "correctness",
+   "description": "Two empty tables give no rows and an empty report; tickets with no label rows are all listed as unlabeled; label rows with no tickets are all listed as orphans, each id once.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_empty_tables_are_reported_and_not_refused"
+  },
+  {
+   "id": "inputs-not-modified",
+   "kind": "correctness",
+   "description": "No function changes the tickets or the label rows, and a report changed by the caller does not affect the next call.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints a line beginning NOT OK that names the expected and the returned rows, and writes nothing to stderr.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-no-strip",
+   "kind": "failure",
+   "description": "A join_with_clean_ids that lowercases without stripping spaces still makes starter.py print NOT OK.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_only_lowercases"
+  },
+  {
+   "id": "starter-catches-merge",
+   "kind": "failure",
+   "description": "A join_with_clean_ids that lets two tickets with the same cleaned id replace each other still makes starter.py print NOT OK.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_merges_two_tickets"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-clean-ids",
+   "kind": "correctness",
+   "description": "join_with_clean_ids joins t1, t2, t3, and t5 and leaves only t6 unlabeled and t7 an orphan, strips spaces on both sides, still sees two rows for one cleaned id as two, equals the worked join on clean ids, and rejects two tickets that collide.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_cleans_the_ids_on_both_sides_before_joining"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, and both carry the worked solution's tickets, label rows, join_with_report, and show unchanged.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "tables-fixture",
+   "kind": "correctness",
+   "description": "tables.json, which the animation runs on, holds exactly the tickets and label rows that solution.py defines.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_tables_fixture_is_the_lesson_input"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: what became of every ticket and every label row, the joined rows and the report, the rows that shipped with the label row that won for each, and the practice answer's rows and report.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "matches-independent-scan",
+   "kind": "correctness",
+   "description": "On three hundred seeded random tables, the rows and the report equal an independent join that scans the whole label list for each ticket.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_join_matches_an_independent_scan_on_seeded_random_tables"
+  },
+  {
+   "id": "accounting-on-random-tables",
+   "kind": "correctness",
+   "description": "On three hundred seeded random tables, each ticket is in exactly one of the three groups, each label row was used, was in a conflict, or had no ticket, and no orphan id is a ticket id.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_every_row_is_accounted_for_exactly_once_on_seeded_random_tables"
+  },
+  {
+   "id": "shuffle-invariance",
+   "kind": "correctness",
+   "description": "On three hundred seeded random tables, shuffling the label rows leaves the joined rows, the unlabeled tickets, the orphans, the agreeing tickets, and the set of conflicts unchanged.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_order_of_the_label_rows_never_changes_what_is_joined"
+  },
+  {
+   "id": "clean-ids-on-random-tables",
+   "kind": "correctness",
+   "description": "On three hundred seeded random tables with letter case and spaces added to ids at random, join_with_clean_ids equals the worked join of the original tables, and it leaves clean ids as they are.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_cleaning_the_ids_undoes_case_and_space_noise_on_seeded_random_tables"
+  },
+  {
+   "id": "shipped-extra-row",
+   "kind": "evaluation",
+   "description": "What shipped returns four rows where the reported join returns three; the extra row is t4 labeled account, a ticket the report lists as a conflict.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_what_shipped_returns_one_row_more_and_it_carries_a_contested_label"
+  },
+  {
+   "id": "shipped-label-flips",
+   "kind": "evaluation",
+   "description": "With the label rows reversed what shipped labels t4 billing where it labeled it account, with every other row unchanged, while the reported join is the same in both orders.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_contested_label_flips_with_the_order_of_the_file"
+  },
+  {
+   "id": "shipped-leaves-no-trace",
+   "kind": "evaluation",
+   "description": "What shipped drops t5 and t6 and uses one label row for each of its four rows; the first t3 row, the first t4 row, the T5 row, and the t7 row have no effect.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_two_tickets_and_four_label_rows_leave_no_trace_in_what_shipped"
+  },
+  {
+   "id": "same-ticket",
+   "kind": "evaluation",
+   "description": "The report lists t5 as unlabeled and T5 as an orphan, ids that are equal once lowercased.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_unmatched_ticket_and_the_unmatched_label_are_the_same_ticket"
+  },
+  {
+   "id": "shipped-on-random-tables",
+   "kind": "evaluation",
+   "description": "On three hundred seeded random tables what shipped returns the safe rows plus one row for every conflict; 166 tables ship at least one contested label, 208 lose tickets, and 809 of 1,759 tickets are dropped.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_how_often_what_shipped_goes_wrong_on_seeded_random_tables"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/LabelJoinViz.jsx",
+   "description": "A short animation of the worked example, a little under half a minute in all. Six ticket boxes appear on the left and eight label row boxes on the right. What shipped plays first: amber lines run from four tickets to the last label row that carries their id, so t4 is tied to its second label, and a line of text states what it returned. Those lines leave and the label rows are grouped by id, with a grey line from each of the six rows that has a ticket. The lines and boxes of t1, t2, and t3 then turn green, the two lines and the boxes of t4 turn red, and tickets t5 and t6 and label rows T5 and t7 get a dashed amber outline. A panel on the right fills in with each step: the three joined rows and the note that t3 was labeled twice with the same label, the conflict with its two labels, the two lists of rows without a partner, and the accounting, 3 + 2 + 1 = 6 tickets and 4 + 2 + 2 = 8 label rows. The last step states the practice variation. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/labelJoinModel.js, a JavaScript port of join_with_report, join_silently, and the practice answer's join_with_clean_ids that runs on python/fixtures/tables.json. tests/join-labels-with-orphan-report-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the two tables appear row by row, that what shipped links each of four tickets to the last row carrying its id and marks nothing else, that the rows are decided in the order joined, in conflict, without a partner, with every link joining a ticket and a label row of the same id, that the captions carry the measured results, and that the final scene holds every decision, the report, the accounting, and the practice line. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

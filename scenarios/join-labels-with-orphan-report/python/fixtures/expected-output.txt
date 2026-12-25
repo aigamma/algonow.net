@@ -1,0 +1,23 @@
+6 tickets and 8 label rows
+
+joined: 3 rows
+  t1  billing   refund not received
+  t2  account   cannot log in
+  t3  outage    site is down
+not joined:
+  no label for the ticket:   t5 t6
+  no ticket for the label:   T5 t7
+  labels that disagree:      t4 (billing, account)
+labeled twice with the same label, joined once: t3
+tickets: 3 joined + 2 without a label + 1 in conflict = 6
+label rows: 4 used + 2 in conflict + 2 without a ticket = 8
+
+what shipped: 4 rows and no report
+  t1  billing   refund not received
+  t2  account   cannot log in
+  t3  outage    site is down
+  t4  account   charged twice
+
+rejected: ticket t2 appears twice
+
+OK

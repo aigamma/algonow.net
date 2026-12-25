@@ -1,0 +1,62 @@
+{
+ "tickets": [
+  [
+   "t1",
+   "refund not received"
+  ],
+  [
+   "t2",
+   "cannot log in"
+  ],
+  [
+   "t3",
+   "site is down"
+  ],
+  [
+   "t4",
+   "charged twice"
+  ],
+  [
+   "t5",
+   "reset my password"
+  ],
+  [
+   "t6",
+   "export my data"
+  ]
+ ],
+ "labels": [
+  [
+   "t1",
+   "billing"
+  ],
+  [
+   "t2",
+   "account"
+  ],
+  [
+   "t3",
+   "outage"
+  ],
+  [
+   "t4",
+   "billing"
+  ],
+  [
+   "t3",
+   "outage"
+  ],
+  [
+   "T5",
+   "account"
+  ],
+  [
+   "t7",
+   "security"
+  ],
+  [
+   "t4",
+   "account"
+  ]
+ ]
+}

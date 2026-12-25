@@ -213,8 +213,12 @@ production deploy consumes 15 credits whether it comes from Git or from the
 CLI; deploy previews (`netlify deploy` without `--prod`) are free. So
 production deploys are batched on the same cadence as pushes: at most one
 for every twenty commits, never one per scenario, with a free preview for
-any check in between. A session that lands units ends with a verified
-production deploy, or its work is stranded off the site. Domains:
+any check in between. The lesson tooling follows this: `ship_lesson.sh`
+stops at the publication commit, and
+`scripts/unit-tooling/release_batch.sh <slug> ...` sends a batch of published
+lessons in one deploy and probes each one live. A session that lands units
+ends with a verified production deploy, or its work is stranded off the
+site. Domains:
 algonow.net primary (live); algohome.net still on registrar parking
 until its records are flipped (see docs/DNS.md); its 301 alias redirects
 in netlify.toml take effect once DNS points it at the site. Functions: `/api/tel` (ingest, no env needed) and `/api/desk`

@@ -32,6 +32,26 @@ when any stage fails; 2 when dist is missing.
 | `clip` | `cdp-shot.mjs clip` | a lesson figure draws text past the edge of its drawing or two visible texts over each other (a fifth of the smaller one's box or more), at the start of any step or in the finished picture. Bounds are taken in device pixels through the canvas transform. Opt in: about a minute per figure. |
 | `motion` | `motion-sweep.mjs`, three passes over every classic page | at 1200 px: no figure canvas, a blank canvas, a picture that changed fewer than three times in eight seconds, a restart button that does not set it moving again, or any console error; under reduced motion: a picture that changed after its first paint, or a motion level other than still; at 390 px: a blank or motionless canvas (a figure below the fold is scrolled into view first, since figures pause off screen). Reads the real canvas pixels ten times a second from document start. Opt in: about ten minutes. |
 
+`CLIP_WIDTH_SCALE=1.1` widens every text before the `clip` stage judges it. The
+lesson figures name `ui-monospace` first, which is about 0.6 em a character on
+Apple devices where Consolas here is 0.55 em, so 1.1 asks whether a figure
+would still fit on a phone.
+
+### Lesson figures, every frame, without a browser
+
+`node scripts/qa/lesson-text-frames.mjs [slug ...] [--overlaps]` draws every
+tenth of a second of every lesson figure into a recording context and judges
+each text at 0.6 em a character: a text past an edge of the drawing, or two
+texts left on top of each other (for 1.5 seconds or more, or on a frame a
+reader rests on: the start of a step or the finished picture). It takes under
+a second for all of them, and it sees the frames between steps, which the
+browser audit does not: a label that follows a moving line can run off the
+figure halfway through a step. `tests/lesson-figure-text.test.mjs` runs it in
+`npm test`, and `integrate_lesson.sh` runs it on the lesson being integrated.
+It needs a `<name>Model.js` exporting `W`, `H`, `buildTrace`, `buildTimeline`,
+`sceneAt`, and `drawScene`, and a `<Name>Viz.jsx` importing one JSON fixture;
+the eight lessons that do not fit are listed by name in the test.
+
 Page list: the home, `/legacy/`, `/atlas/`, `/404.html`, every published
 lesson, every legacy puzzle, and three pages of each atlas kind (algorithm,
 problem, category, topic). The atlas is thousands of static pages from one

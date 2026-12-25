@@ -28,6 +28,12 @@ echo "check-engineering: PASS"
 node --test "tests/$SLUG-viz.test.mjs" >> "$LOG" 2>&1 || { grep -E "^not ok|Error|expected" "$LOG" | head -8; fail "viz test"; }
 echo "viz test: PASS ($(grep -E '^# pass' "$LOG" | tail -1))"
 
+# Every tenth of a second of the figure, in the widest face it can get: no text
+# past an edge, no two texts left on top of each other.
+node scripts/qa/lesson-text-frames.mjs --overlaps "$SLUG" > "build/text-frames-$SLUG.log" 2>&1 || { cat "build/text-frames-$SLUG.log" | head -20; fail "figure text audit"; }
+grep -q "^1 figures audited" "build/text-frames-$SLUG.log" || { cat "build/text-frames-$SLUG.log" | head -8; fail "figure text audit did not run on this lesson"; }
+echo "figure text: PASS ($(grep -oE '[0-9]+ frames over [0-9.]+ s' "build/text-frames-$SLUG.log" | head -1), 0 clipped, 0 lasting overlaps)"
+
 node "$TOOLS/ssr_generic.mjs" "$SLUG" > "build/ssr-$SLUG.json" 2>&1 || { head -40 "build/ssr-$SLUG.json"; fail "ssr contract"; }
 echo "ssr contract: PASS"
 

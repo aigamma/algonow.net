@@ -902,6 +902,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['Rows of counts unpacked in a for line', 'A dictionary of two-item lists as counters', 'A weighted sum over a dictionary', 'Percent formatting in an f-string', 'The pooled mix, computed from the data (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'validate-tool-call-arguments',
+    title: 'Validate a model\'s tool call before running it',
+    pageTitle: 'Validate tool-call arguments',
+    description: 'A model\'s tool calls were run as they came: two crashed and two issued refunds that should never have happened. A worked Python example checks them first.',
+    summary: 'Orbit\'s assistant can issue refunds by calling a tool, and the arguments of each call come from the model. What shipped passed them straight to the function. Of five calls, one was right, two crashed deep inside with errors nobody could act on, and two ran: a refund of minus 20, and a refund of 1.00 for an amount of true. A worked Python example checks each call against a small schema before anything runs: arguments that are missing or unknown, a wrong type, a number out of range, and a value outside the allowed list. It collects every problem as a sentence the model can read and act on, and only a call with no problems is run. It uses a dictionary of rules, set arithmetic on dictionary keys, isinstance with a tuple of types, the trap that a bool passes as an int, and calling a function with a dictionary of arguments. Its exact output, a trace of every call, and one practice variation that allows optional arguments.',
+    track: 'serving',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['A dictionary of rules as a schema', 'Set arithmetic on keys: missing and unknown arguments', 'isinstance with a tuple, and why a bool passes as an int', 'Calling a function with a dictionary of arguments', 'Optional arguments (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

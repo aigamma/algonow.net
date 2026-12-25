@@ -1,0 +1,252 @@
+{
+  "schemaVersion": 1,
+  "slug": "average-teacher-ensemble-soft-labels",
+  "track": "distillation",
+  "language": "python",
+  "system": {
+    "context": "Orbit distilled its intent classifier from one teacher run, so the student learned that run's mistakes along with its answers. Two more teacher runs were available and unused. Each run gives, for every support ticket, a row of probabilities over three intents (refund, cancel, upgrade), and the runs do not always agree: on six tickets each run alone is right four times, each missing a different pair.",
+    "request": "A worked Python example of one action: average_rows(rows), which takes one probability row per teacher and returns the mean of each class, a row that still sums to one, by walking the columns with zip and a star. Around it: top_label(row, labels), the label with the highest probability with ties to the earliest label, and vote(rows, labels), a plain vote of the teachers' top labels, for comparison. No rows, rows of different lengths, and a row that does not sum to one within a millionth raise ValueError. The lesson leads with the complete solution and its exact output over six inline tickets (each teacher's top label, the vote, the averaged row, its top label, how many answers each method got right, and the two rejected calls), explains the Python construct by construct (a list of dictionaries holding lists of lists, an empty list as false, a tolerance check with abs, zip with a star and strict=True, the mean of a tuple, max with index, max with a key function given as a method, zip over two lists, a dictionary of counters, and padded f-strings), traces two tickets column by column, and offers one practice variation: an optional weight per teacher.",
+    "inputs": [
+      "LABELS, written inline in solution.py: refund, cancel, upgrade",
+      "TICKETS, six records with an id, a gold label, and three probability rows (teachers a, b, c) in the order of the labels; every row sums to exactly one as written, in steps of 0.05",
+      "The practice variation's WEIGHTS, 3, 1, 1: teacher a counts three times; it runs on the same six tickets"
+    ],
+    "outputs": [
+      "average_rows returns, for the six tickets, rows that print as 0.80 0.13 0.07, 0.30 0.60 0.10, 0.08 0.28 0.63, 0.33 0.57 0.10, 0.73 0.18 0.08, and 0.08 0.62 0.30; their top labels are refund, cancel, upgrade, cancel, refund, cancel; the votes are refund, cancel, upgrade, refund, refund, cancel",
+      "python solution.py prints one line per ticket with a star on every answer that is not the gold label, then right answers out of 6: teacher a alone 4, teacher b alone 4, teacher c alone 4, vote of top labels 4, averaged rows 5, then the two rejected calls and OK; python/fixtures/expected-output.txt holds that output byte for byte",
+      "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints the plain and the weighted row of every ticket (t4 becomes 0.22 0.70 0.08), right answers 5 with weights and 5 without, the moves of the gold label on t2 (0.60 to 0.50) and t4 (0.57 to 0.70), the rejected call, and OK, as python/fixtures/expected-practice-output.txt records for practice_answer.py"
+    ],
+    "constraints": [
+      "Standard library only, with no imports in the solution; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+      "The averaged row has one value per class in the order of the labels, each the mean of that class across the rows; a single row is its own average; the functions never modify their inputs; ties in a top label and in a vote go to the earliest label, so the same input always gives the same answer",
+      "No rows raise ValueError; rows of different lengths raise ValueError through zip with strict=True; a row whose sum is more than a millionth from one raises ValueError naming the sum; the demonstration prints the rejected calls instead of crashing",
+      "Ordinary Python only: lists, dictionaries, lists of lists, for loops, if, not on a list, abs, sum, len, max, list.index, list.count, zip with a star and with strict=True, a function passed as a key, raise, try and except, f-strings with format specs, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+    ],
+    "successCriteria": [
+      "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the six ticket lines, the five counts 4, 4, 4, 4, 5, the two rejected lines, and OK",
+      "Every averaged probability equals the same mean taken over exact fractions to twelve decimal places, on the lesson tickets and on two hundred seeded random sets of one to five rows over two to five classes, where the result also sums to one, lies between the smallest and largest value of its column, and does not depend on the order of the rows; the vote equals a second implementation on three hundred seeded sets that include ties",
+      "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK when weights are accepted but ignored or when a missing weight is not rejected; the plainest function the hint describes prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, equals the exact weighted mean on the lesson tickets and on two hundred seeded sets, leaves the plain mean unchanged, and rejects weights of the wrong length or with a zero sum",
+      "What shipped is measured on the same tickets: each teacher alone is right on four of six, a vote of top labels on four, and the averaged rows on five; on t4 two unsure teachers outvote the one that is right and the average still says cancel, 0.57 against 0.33; on t6 the mistake two teachers share survives at 0.62, firmer than the right answer on t4"
+    ]
+  },
+  "python": {
+    "package": "teacher_ensemble",
+    "dependencies": "stdlib",
+    "starterExitCode": 1
+  },
+  "fixtures": [
+    {
+      "path": "python/fixtures/expected-output.txt",
+      "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+      "sha256": "a3af96ce4a1dfd180150ff6f7f84fe001e5931c3bb6c3c93e9937c7ccd2439c9"
+    },
+    {
+      "path": "python/fixtures/expected-practice-output.txt",
+      "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+      "sha256": "161e8dd9670fe4370c7ca9f170c31595b966f15af53b0a69d079740cdafc993a"
+    },
+    {
+      "path": "python/fixtures/tickets.json",
+      "description": "The labels, the teacher names, the practice weights, and the six tickets exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.",
+      "sha256": "590d0c5df397f4a8f16c93d36e1dd755c4f3c3c5ed95f595c22f5dcd7f9325da"
+    },
+    {
+      "path": "python/fixtures/expected-trace.json",
+      "description": "For every ticket its gold label, the three rows, each teacher's top label, the vote, the averaged row and its top label, and the practice answer's weighted row and top label (six decimals), then how many answers each method got right, all derived from the Python files; the animation must replay it exactly.",
+      "sha256": "4f5c169dbf5330f6067d725e468a5a8fd253cbad089a72c795a9d790b6ba7bd7"
+    }
+  ],
+  "checks": [
+    {
+      "id": "solution-exact-output",
+      "kind": "correctness",
+      "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+    },
+    {
+      "id": "lesson-input",
+      "kind": "correctness",
+      "description": "The input is six tickets t1 to t6 with gold labels refund, cancel, upgrade, cancel, refund, upgrade, each with three rows of three probabilities that sum to exactly one as written.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_the_lesson_input_is_six_tickets_with_three_valid_rows_each"
+    },
+    {
+      "id": "averaged-rows",
+      "kind": "correctness",
+      "description": "Every averaged row equals the mean over exact fractions to twelve decimal places and sums to one; t4 is exactly 1/3, 17/30, 1/10; the six rows print as the page shows.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_averaged_rows_equal_the_exact_means"
+    },
+    {
+      "id": "labels-votes-counts",
+      "kind": "correctness",
+      "description": "The teachers' top labels, the six votes, and the six averaged top labels are as the output shows, and the right answers are 4, 4, 4 for the teachers, 4 for the vote, and 5 for the averaged rows.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_top_labels_votes_and_right_answers"
+    },
+    {
+      "id": "tie-rules",
+      "kind": "correctness",
+      "description": "A tie between probabilities goes to the earliest label, and a vote of one each goes to the earliest label whatever the order of the teachers.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_ties_go_to_the_earliest_label"
+    },
+    {
+      "id": "invalid-inputs-rejected",
+      "kind": "failure",
+      "description": "No rows raise ValueError; rows of different lengths raise ValueError from zip in either order; the row 2.1, 0.9, 0.6 raises a row must sum to 1, got 3.60; a sum that misses one only by float noise is accepted.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_invalid_inputs_are_rejected"
+    },
+    {
+      "id": "inputs-not-modified",
+      "kind": "correctness",
+      "description": "A single row is its own average, and the tickets and labels are unchanged after averaging and voting.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_one_row_is_its_own_average_and_inputs_are_not_modified"
+    },
+    {
+      "id": "printing-helpers",
+      "kind": "correctness",
+      "description": "shown stars a label that is not the gold label, and spaced prints a row with two decimals.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_printing_helpers"
+    },
+    {
+      "id": "starter-not-ok",
+      "kind": "failure",
+      "description": "starter.py run alone exits 1, starts with the NOT OK line saying average_rows does not accept weights yet, and writes no traceback.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_starter_reports_not_ok_as_shipped"
+    },
+    {
+      "id": "starter-catches-wrong-weights",
+      "kind": "failure",
+      "description": "A starter edited to accept weights and ignore them reports NOT OK with the expected and actual row for t4, and one that does not reject a missing weight reports NOT OK naming zip with strict=True.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_starter_check_catches_weights_that_are_ignored_or_unchecked"
+    },
+    {
+      "id": "hint-reaches-output",
+      "kind": "correctness",
+      "description": "The plainest function the hint describes, placed in starter.py, exits 0 and prints expected-practice-output.txt byte for byte.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_following_the_hint_in_the_starter_prints_the_expected_output"
+    },
+    {
+      "id": "answer-exact-output",
+      "kind": "correctness",
+      "description": "practice_answer.py run alone exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+    },
+    {
+      "id": "answer-weighted-values",
+      "kind": "correctness",
+      "description": "With weights 3, 1, 1 every row equals the exact weighted mean (t4 is 11/50, 7/10, 2/25); without weights, and with weights 1, 1, 1, the plain mean is unchanged; only the proportions of the weights matter.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_weights_each_teacher_and_leaves_the_plain_mean_alone"
+    },
+    {
+      "id": "answer-bad-weights",
+      "kind": "failure",
+      "description": "Weights of the wrong length raise ValueError, weights that sum to zero raise weights must sum to more than 0, the row checks still apply, and a teacher holding all the weight is returned unchanged.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_rejects_bad_weights_and_keeps_the_row_checks"
+    },
+    {
+      "id": "answer-region",
+      "kind": "correctness",
+      "description": "The practice answer differs from the starter only inside its marked answer region, and the starter carries the same labels, tickets, helper functions, and average_rows body as the solution.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+    },
+    {
+      "id": "tickets-fixture",
+      "kind": "correctness",
+      "description": "tickets.json equals the labels, the teacher names, the practice weights, and the six tickets the lesson files define.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_tickets_fixture_is_the_lesson_input"
+    },
+    {
+      "id": "trace-fixture",
+      "kind": "correctness",
+      "description": "expected-trace.json equals the trace derived from the real functions: t4 with top labels cancel, refund, refund, vote refund, averaged row 0.333333, 0.566667, 0.1 and top label cancel, weighted row 0.22, 0.7, 0.08; t6 with vote cancel and averaged row 0.083333, 0.616667, 0.3; right answers 4, 4, 4, 4, 5, and 5 with weights.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_expected_trace_is_what_the_solution_does"
+    },
+    {
+      "id": "matches-exact-fractions",
+      "kind": "correctness",
+      "description": "On two hundred seeded random sets of rows every average equals the exact mean to twelve decimal places, sums to one, lies between the smallest and largest value of its column, and does not depend on the order of the rows.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_averages_match_exact_fractions_on_seeded_random_rows"
+    },
+    {
+      "id": "weighted-matches-exact-fractions",
+      "kind": "correctness",
+      "description": "On two hundred seeded random sets with integer weights from 0 to 4, the practice answer equals the exact weighted mean, sums to one, and treats a weight of zero as removing that teacher.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_weighted_averages_match_exact_fractions_on_seeded_random_rows"
+    },
+    {
+      "id": "vote-matches-second-implementation",
+      "kind": "correctness",
+      "description": "On three hundred seeded random sets, more than twenty of them tied, the vote equals a Counter-based implementation with ties broken by label order, and every top label equals the exact one.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_votes_match_a_second_implementation_on_seeded_random_rows"
+    },
+    {
+      "id": "four-four-five",
+      "kind": "evaluation",
+      "description": "On the six tickets each teacher alone is right four times, a vote of top labels four times, and the averaged rows five times.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_each_teacher_alone_gets_four_a_vote_gets_four_and_the_average_gets_five"
+    },
+    {
+      "id": "lone-mistakes-corrected",
+      "kind": "evaluation",
+      "description": "The tickets where exactly one teacher is wrong are t2 and t3, and both the averaged row and the vote give the gold label on each.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_a_mistake_only_one_teacher_makes_is_corrected"
+    },
+    {
+      "id": "sure-teacher-outweighs",
+      "kind": "evaluation",
+      "description": "On t4 the teachers put 0.90, 0.40, 0.40 on cancel and 0.05, 0.50, 0.45 on refund; the vote says refund and the averaged row says cancel by a margin of 7/30.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_one_sure_teacher_outweighs_two_unsure_ones_in_the_average_but_not_in_the_vote"
+    },
+    {
+      "id": "shared-mistake-survives",
+      "kind": "evaluation",
+      "description": "On t6 the averaged row is 0.08 0.62 0.30 and says cancel although the gold label is upgrade, and its top probability is higher than the one on t4, which is right.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_a_mistake_two_teachers_share_survives_and_does_not_look_unsure"
+    },
+    {
+      "id": "weights-help-and-hurt",
+      "kind": "evaluation",
+      "description": "With weights 3, 1, 1 the count stays at five; cancel on t4 rises to 0.70; cancel on t2 falls to 0.50 with refund at 0.40; cancel on t6, the shared mistake, rises to 0.69.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_the_weights_help_where_teacher_a_is_right_and_hurt_where_it_is_wrong"
+    },
+    {
+      "id": "no-rounding-ties",
+      "kind": "correctness",
+      "description": "No plain or weighted probability of the lesson lies within a tenth of a hundredth of a two-decimal rounding tie, so the printed rows do not depend on the last bit of a float.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_no_printed_probability_sits_on_a_rounding_tie"
+    }
+  ],
+  "visuals": [
+    {
+      "kind": "canvas",
+      "path": "visuals/EnsembleViz.jsx",
+      "description": "A short animation of the worked example, about half a minute in all. On the left one ticket at a time is shown as a small table: a row per teacher and a column per class, each cell holding a probability with a bar under it, and the averaged row underneath. For the first ticket the columns are averaged one at a time, slowly, the column in hand lit in amber, because that walk is what zip with a star does; the later tickets sweep through it and dwell on the outcome. Beside each row its top label appears, green when it is the gold label and red with a star when it is not, and under the table what a vote of the three top labels says. On the right the results collect ticket by ticket (gold, vote, average), then the counts: 4, 4, 4 for the teachers alone, 4 for the vote, 5 for the averaged rows; the last beat adds the practice variation's weights 3, 1, 1 with the moves on t4 and t2. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+      "correctness": "The animation is driven by visuals/ensembleModel.js, a JavaScript port of average_rows (with the practice answer's weights), top_label, and vote that runs on python/fixtures/tickets.json; tests/average-teacher-ensemble-soft-labels-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that each ticket's columns are averaged in label order with the averaged cell shown only after its column, that the verdicts appear only after the last column and a ticket's results line only after its verdicts, that the results never show a ticket not yet walked, that the tally appears only after all six tickets, that the captions carry the measured rows, labels, and counts, and that the final scene holds every result, the tally, and the practice line. drawScene is exercised against a bare context at sampled moments.",
+      "check": "trace-fixture"
+    }
+  ]
+}

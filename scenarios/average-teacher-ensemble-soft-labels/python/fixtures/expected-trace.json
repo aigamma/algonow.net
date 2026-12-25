@@ -1,0 +1,261 @@
+{
+ "labels": [
+  "refund",
+  "cancel",
+  "upgrade"
+ ],
+ "teachers": [
+  "a",
+  "b",
+  "c"
+ ],
+ "weights": [
+  3,
+  1,
+  1
+ ],
+ "tickets": [
+  {
+   "id": "t1",
+   "gold": "refund",
+   "rows": [
+    [
+     0.8,
+     0.15,
+     0.05
+    ],
+    [
+     0.7,
+     0.2,
+     0.1
+    ],
+    [
+     0.9,
+     0.05,
+     0.05
+    ]
+   ],
+   "tops": [
+    "refund",
+    "refund",
+    "refund"
+   ],
+   "vote": "refund",
+   "averaged": [
+    0.8,
+    0.133333,
+    0.066667
+   ],
+   "top": "refund",
+   "weighted": [
+    0.8,
+    0.14,
+    0.06
+   ],
+   "weightedTop": "refund"
+  },
+  {
+   "id": "t2",
+   "gold": "cancel",
+   "rows": [
+    [
+     0.55,
+     0.35,
+     0.1
+    ],
+    [
+     0.2,
+     0.7,
+     0.1
+    ],
+    [
+     0.15,
+     0.75,
+     0.1
+    ]
+   ],
+   "tops": [
+    "refund",
+    "cancel",
+    "cancel"
+   ],
+   "vote": "cancel",
+   "averaged": [
+    0.3,
+    0.6,
+    0.1
+   ],
+   "top": "cancel",
+   "weighted": [
+    0.4,
+    0.5,
+    0.1
+   ],
+   "weightedTop": "cancel"
+  },
+  {
+   "id": "t3",
+   "gold": "upgrade",
+   "rows": [
+    [
+     0.1,
+     0.2,
+     0.7
+    ],
+    [
+     0.05,
+     0.15,
+     0.8
+    ],
+    [
+     0.1,
+     0.5,
+     0.4
+    ]
+   ],
+   "tops": [
+    "upgrade",
+    "upgrade",
+    "cancel"
+   ],
+   "vote": "upgrade",
+   "averaged": [
+    0.083333,
+    0.283333,
+    0.633333
+   ],
+   "top": "upgrade",
+   "weighted": [
+    0.09,
+    0.25,
+    0.66
+   ],
+   "weightedTop": "upgrade"
+  },
+  {
+   "id": "t4",
+   "gold": "cancel",
+   "rows": [
+    [
+     0.05,
+     0.9,
+     0.05
+    ],
+    [
+     0.5,
+     0.4,
+     0.1
+    ],
+    [
+     0.45,
+     0.4,
+     0.15
+    ]
+   ],
+   "tops": [
+    "cancel",
+    "refund",
+    "refund"
+   ],
+   "vote": "refund",
+   "averaged": [
+    0.333333,
+    0.566667,
+    0.1
+   ],
+   "top": "cancel",
+   "weighted": [
+    0.22,
+    0.7,
+    0.08
+   ],
+   "weightedTop": "cancel"
+  },
+  {
+   "id": "t5",
+   "gold": "refund",
+   "rows": [
+    [
+     0.75,
+     0.15,
+     0.1
+    ],
+    [
+     0.6,
+     0.3,
+     0.1
+    ],
+    [
+     0.85,
+     0.1,
+     0.05
+    ]
+   ],
+   "tops": [
+    "refund",
+    "refund",
+    "refund"
+   ],
+   "vote": "refund",
+   "averaged": [
+    0.733333,
+    0.183333,
+    0.083333
+   ],
+   "top": "refund",
+   "weighted": [
+    0.74,
+    0.17,
+    0.09
+   ],
+   "weightedTop": "refund"
+  },
+  {
+   "id": "t6",
+   "gold": "upgrade",
+   "rows": [
+    [
+     0.05,
+     0.8,
+     0.15
+    ],
+    [
+     0.1,
+     0.75,
+     0.15
+    ],
+    [
+     0.1,
+     0.3,
+     0.6
+    ]
+   ],
+   "tops": [
+    "cancel",
+    "cancel",
+    "upgrade"
+   ],
+   "vote": "cancel",
+   "averaged": [
+    0.083333,
+    0.616667,
+    0.3
+   ],
+   "top": "cancel",
+   "weighted": [
+    0.07,
+    0.69,
+    0.24
+   ],
+   "weightedTop": "cancel"
+  }
+ ],
+ "right": {
+  "a": 4,
+  "b": 4,
+  "c": 4,
+  "vote": 4,
+  "average": 5,
+  "weighted": 5
+ }
+}

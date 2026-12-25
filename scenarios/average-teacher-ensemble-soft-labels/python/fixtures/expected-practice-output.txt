@@ -1,0 +1,16 @@
+weights 3, 1, 1: teacher a counts three times
+ticket  gold     plain average   weighted        top
+t1      refund   0.80 0.13 0.07  0.80 0.14 0.06  refund
+t2      cancel   0.30 0.60 0.10  0.40 0.50 0.10  cancel
+t3      upgrade  0.08 0.28 0.63  0.09 0.25 0.66  upgrade
+t4      cancel   0.33 0.57 0.10  0.22 0.70 0.08  cancel
+t5      refund   0.73 0.18 0.08  0.74 0.17 0.09  refund
+t6      upgrade  0.08 0.62 0.30  0.07 0.69 0.24  cancel*
+
+right answers out of 6: 5 with weights, 5 without
+t2: teacher a says refund*; cancel moves from 0.60 to 0.50
+t4: teacher a says cancel; cancel moves from 0.57 to 0.70
+
+rejected: zip() argument 2 is shorter than argument 1
+
+OK

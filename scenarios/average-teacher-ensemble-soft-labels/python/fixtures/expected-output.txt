@@ -1,0 +1,19 @@
+ticket  gold     a        b        c        vote     averaged row    top
+t1      refund   refund   refund   refund   refund   0.80 0.13 0.07  refund
+t2      cancel   refund*  cancel   cancel   cancel   0.30 0.60 0.10  cancel
+t3      upgrade  upgrade  upgrade  cancel*  upgrade  0.08 0.28 0.63  upgrade
+t4      cancel   cancel   refund*  refund*  refund*  0.33 0.57 0.10  cancel
+t5      refund   refund   refund   refund   refund   0.73 0.18 0.08  refund
+t6      upgrade  cancel*  cancel*  upgrade  cancel*  0.08 0.62 0.30  cancel*
+
+right answers out of 6
+  teacher a alone      4
+  teacher b alone      4
+  teacher c alone      4
+  vote of top labels   4
+  averaged rows        5
+
+rejected: zip() argument 2 is longer than argument 1
+rejected: a row must sum to 1, got 3.60
+
+OK

@@ -818,6 +818,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['Parallel lists as accumulators, one slot per bin', 'int and min to turn a value into a bin number', 'A boolean added as a number', 'A weighted sum of absolute gaps', 'Bins of equal count from a sorted list (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'stop-sequence-across-stream-chunks',
+    title: 'Stop a streamed reply at a stop sequence that is split across chunks',
+    pageTitle: 'Stop sequences in a stream',
+    description: 'A streamed reply ran past its stop sequence because the sequence arrived split across two chunks. A worked Python example holds back what could start it.',
+    summary: 'Orbit streams the assistant\'s reply to the customer as it is generated and cuts it at a stop sequence, the marker of a made-up next turn. The code that shipped looked for the stop sequence inside each chunk on its own. In production the sequence arrived split across two chunks, so nothing matched, and the customer was shown a conversation the model had invented. A worked Python example streams six inline chunks both ways: it keeps a small buffer, sends on only the text that cannot be the start of the stop sequence, and ends the stream the moment the sequence is complete, without reading the remaining chunks. It uses a generator that keeps state between chunks, str.find, endswith with a slice, a range that counts down, and repr to make line breaks visible. Its exact output, a trace of every chunk, and one practice variation that watches for several stop sequences at once.',
+    track: 'serving',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['A generator that keeps a buffer between chunks', 'str.find and slicing at the position it returns', 'endswith with a prefix slice, counting down with range', 'return inside a generator to end the stream early', 'Several stop sequences at once (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

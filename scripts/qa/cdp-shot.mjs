@@ -125,7 +125,8 @@ const TEXT_PATCH = `(() => {
   P.clearRect = function (x, y, w, h) { if (x === 0 && y === 0 && w >= 400 && h >= 200) begin(); return origClear.call(this, x, y, w, h); };
   P.fillText = function (text, x, y, maxWidth) {
     try {
-      const s = String(text); const w = this.measureText(s).width;
+      const s = String(text); const natural = this.measureText(s).width;
+      const w = typeof maxWidth === 'number' && maxWidth > 0 ? Math.min(natural, maxWidth) : natural;   // fillText squeezes a text into its maxWidth
       const size = parseFloat((this.font.match(/(\\d+(?:\\.\\d+)?)px/) || [0, 12])[1]);
       let left = x; if (this.textAlign === 'center') left = x - w / 2; else if (this.textAlign === 'right' || this.textAlign === 'end') left = x - w;
       // Bounds in device pixels, through the transform in force: the models draw

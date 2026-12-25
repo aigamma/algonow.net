@@ -409,8 +409,17 @@ export function drawScene(ctx, scene) {
       ctx.save();
       ctx.globalAlpha = scene.query.result.alpha;
       ctx.fillStyle = scene.query.result.ok ? GREEN : RED;
-      ctx.font = `12px ${MONO}`;
-      ctx.fillText(scene.query.result.text, q.x + 10, q.y + 58 + scene.query.lines.length * 15 + 4);
+      // Four ranked lines fill the panel down to the row the note below uses, so
+      // the practice result goes beside the list; shorter lists keep it underneath.
+      if (scene.query.lines.length >= 4) {
+        ctx.font = `11px ${MONO}`;
+        ctx.textAlign = 'right';
+        ctx.fillText(scene.query.result.text, q.x + q.w - 10, q.y + 58);
+        ctx.textAlign = 'left';
+      } else {
+        ctx.font = `12px ${MONO}`;
+        ctx.fillText(scene.query.result.text, q.x + 10, q.y + 58 + scene.query.lines.length * 15 + 4);
+      }
       ctx.fillStyle = DIM;
       ctx.font = `10.5px ${MONO}`;
       if (scene.query.read) ctx.fillText(scene.query.read, q.x + 10, q.y + q.h - 10);

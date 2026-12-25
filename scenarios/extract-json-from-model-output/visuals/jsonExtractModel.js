@@ -344,7 +344,7 @@ function drawStrip(ctx, reply, practice) {
     if (practice && practice.removed && index === practice.commaIndex) char = ' ';
     ctx.fillStyle = walked ? INK : DIM;
     ctx.globalAlpha = walked ? 1 : 0.45;
-    ctx.fillText(char, x + 0.5, y);
+    ctx.fillText(char, x + 0.5, y, CHAR_W);      // the newline sign comes from a wider fallback font: keep it inside its cell
     ctx.globalAlpha = 1;
     if (reply.ignored.includes(index)) {
       ctx.strokeStyle = AMBER;

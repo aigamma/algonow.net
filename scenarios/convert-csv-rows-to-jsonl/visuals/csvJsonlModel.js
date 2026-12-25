@@ -353,13 +353,17 @@ export function drawScene(ctx, scene) {
   panel(ctx, PX, ROW_Y, PW, 300);
   const p = scene.parser;
   if (p) {
-    if (p.ghostAlpha > 0 && p.glide < 1) {
+    // The copy of the row that glides into the parser. It is drawn only once it
+    // has left: resting on its row it covered the row's own text, and a reader
+    // stepping through saw that covered card at the start of every step. Its id
+    // sits where the row's id sits, so it lifts off the row instead of jumping.
+    if (p.ghostAlpha > 0 && p.glide > 0 && p.glide < 1) {
       const rowY = ROW_Y + scene.rows.findIndex((row) => row.id === p.id) * ROW_GAP;
       const gx = CX + (PX - CX) * p.glide;
       const gy = rowY + (ROW_Y - rowY) * p.glide;
       ctx.globalAlpha = p.ghostAlpha * 0.9;
       panel(ctx, gx, gy, CW, ROW_H, BLUE, '#1a2236');
-      ctx.font = `12px ${MONO}`; ctx.fillStyle = INK; ctx.fillText(p.id, gx + 10, gy + 24);
+      ctx.font = `12px ${MONO}`; ctx.fillStyle = INK; ctx.fillText(p.id, gx + 10, gy + 16);
       ctx.globalAlpha = 1;
     }
     p.fields.forEach((field, i) => {

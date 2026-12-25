@@ -295,9 +295,12 @@ function drawPanel(ctx, scene, name, px, practiceAlpha) {
     ctx.setLineDash([4, 4]);
     ctx.beginPath(); ctx.moveTo(px, y); ctx.lineTo(px + PANEL_W, y); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.textAlign = 'right';
+    // At the left end: the bars are sorted by the time the mean appears, so the
+    // smallest ones sit below the line there. At the right end the label ran
+    // into the picked ranks' values and behind the tallest bars.
+    ctx.textAlign = 'left';
     ctx.fillStyle = AMBER;
-    ctx.fillText(`mean ${f2(panel.mean)}`, px + PANEL_W - 2, y - 5);
+    ctx.fillText(`mean ${f2(panel.mean)}`, px + 2, y - 5);
     ctx.globalAlpha = 1;
   }
   // The results line: nearest-rank values as they are picked, interpolated ones in the practice.

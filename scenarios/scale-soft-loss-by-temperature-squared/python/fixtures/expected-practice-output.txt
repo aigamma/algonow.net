@@ -1,0 +1,8 @@
+temperature 4, a batch of 3 tickets with 4 classes each
+  ticket 1: soft loss 0.0563, times 16 is 0.9005
+  ticket 2: soft loss 0.0081, times 16 is 0.1290
+  ticket 3: soft loss 0.0516, times 16 is 0.8261
+the mean over the 3 tickets: 0.6185
+divided by all 12 entries it would be 0.1546, 4 times too small
+
+OK

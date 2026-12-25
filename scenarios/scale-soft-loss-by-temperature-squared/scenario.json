@@ -1,0 +1,280 @@
+{
+ "schemaVersion": 1,
+ "slug": "scale-soft-loss-by-temperature-squared",
+ "track": "distillation",
+ "language": "python",
+ "system": {
+  "context": "Orbit distills a large intent classifier into a small one with a loss of two terms: the loss against the label, and a soft loss that pulls the student toward the teacher's distribution, softened by a temperature. The training code weighted them half and half and raised the temperature to 4, and the student stopped learning from the teacher: at that temperature the teacher supplied 4.8 percent of the pull on the student's logits, where it had supplied 41.9 percent at temperature 1.",
+  "request": "A worked Python example of one action: measure how hard each term of the loss pulls on the student, with slopes(loss, logits), which nudges one logit at a time, and pulls(student, teacher, label, temperature, alpha, scale), and multiply the soft loss by the temperature squared; with the exact output for one inline ticket at three temperatures, as shipped and with the factor, and one practice variation, batch_soft_loss.",
+  "inputs": [
+   "TEACHER and STUDENT, written inline in solution.py: the logits of the teacher (4.0, 2.5, 0.5, -1.0) and of the student (1.0, 1.8, 0.2, -0.5) for one ticket with the classes billing, bug, access, and other",
+   "LABEL, the class billing; ALPHA, 0.5; and TEMPERATURES, 1, 2, and 4",
+   "The practice variation adds two more tickets to make a batch of three, at temperature 4"
+  ],
+  "outputs": [
+   "As shipped the teacher's pull is 0.5371, 0.1517, and 0.0375 and its share 41.9, 17.0, and 4.8 percent; with the soft loss times the temperature squared the pull is 0.5371, 0.6070, and 0.6001 and the share 41.9, 44.9, and 44.7 percent; the pull of the label is 0.7435 throughout",
+   "python solution.py prints the two distributions, a table for what shipped and a table with the factor, each with the soft loss, both pulls, and the teacher's share at the three temperatures, and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints the scaled soft loss of each of three tickets, their mean 0.6185, the 0.1546 that a mean over all 12 entries would give, and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "The slopes are measured by central differences with a step of a millionth and never change the logits they are given; the pull of a term is the sum of the sizes of its slopes; the softmax subtracts the largest logit so that large logits do not overflow",
+   "The factor is passed in as a scale, 1 for what shipped and the temperature squared for the repair, so that one function shows both",
+   "Ordinary Python only: a default argument, math.exp and math.log, lists built in loops, sum, max, zip, indexing the result of a call, a function passed as an argument, a lambda that keeps values from where it was written, a copy before a change, abs, a conditional expression, f-string formats for percent and width, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: both distributions, both tables, and OK",
+   "The two losses equal independent versions built on a log-sum-exp, and on three hundred seeded random pairs of logits every measured slope agrees with its textbook formula to better than a ten millionth",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for a version that never divides and for one without the factor; a version that lists the losses first prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, and equals the mean of its examples on three hundred seeded random batches",
+   "What shipped is measured on the same ticket: the pull of the soft loss is 14.3 times weaker at temperature 4 than at 1 and the teacher's share falls to 4.8 percent, against 44.7 percent with the factor; and on three hundred seeded noisy copies of a teacher the share at temperature 4 averages 11.3 percent without the factor and 52.6 percent with it"
+  ]
+ },
+ "python": {
+  "package": "soft_loss_scale",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "bd21baf53153487ea0a3472eb3bed6db896699141862c24d1ba11a88499146c8"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "a492505e87ae8bccd82126e470e45cc2c5375f4a4c59e1e6bd57ee5c9c13a800"
+  },
+  {
+   "path": "python/fixtures/ticket.json",
+   "description": "The classes, logits, label, weight, and temperatures exactly as solution.py defines them, and the batch and temperature of the practice file; the animation runs on this copy and a Python test pins it to the files.",
+   "sha256": "80b33e4c965809a8300a5e7e47328fdf83d6e0612abd9e40b77dfa88f3ec067a"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "For each temperature the two distributions, the soft loss with and without the factor, the pull of each term, and the teacher's share, and the practice answer's batch loss, all derived from the Python files as text with a fixed number of decimals; the animation must replay it exactly.",
+   "sha256": "0000a91e8c7fd0bc8e688e6a7c2236cf0f97ad1d696f4d1713f6b25102101ade"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is one ticket with four classes: the teacher gives billing 79.4 percent, the student gives bug 57.1 percent, the label is billing, alpha is 0.5, and the temperatures are 1, 2, and 4.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_one_ticket_where_the_student_is_wrong_and_the_teacher_right"
+  },
+  {
+   "id": "softmax",
+   "kind": "correctness",
+   "description": "softmax equals an independent version built on a log-sum-exp, sums to 1, does not overflow on logits of a thousand, gives equal logits equal probabilities, uses a temperature of 1 by default, and lowers the largest probability as the temperature rises.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_softmax_gives_probabilities_and_a_temperature_flattens_them"
+  },
+  {
+   "id": "hard-loss",
+   "kind": "correctness",
+   "description": "hard_loss equals an independent cross-entropy, is lower for the teacher than for the student on this ticket, and is the logarithm of 2 for two equal logits.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_hard_loss_is_the_negative_log_of_the_probability_of_the_label"
+  },
+  {
+   "id": "soft-loss",
+   "kind": "correctness",
+   "description": "soft_loss equals an independent KL divergence at temperatures 1, 2, and 4 (0.6386, 0.2102, 0.0563), is exactly zero when the student equals the teacher, does not change when every logit is shifted by the same number, and depends on which of the two is the teacher.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_soft_loss_is_the_divergence_from_the_softened_teacher"
+  },
+  {
+   "id": "slopes-against-formulas",
+   "kind": "correctness",
+   "description": "The slopes measured by nudging agree with the textbook formulas for the label loss and for the soft loss at four temperatures to within a millionth, and add up to zero.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_measured_slopes_agree_with_the_textbook_formulas"
+  },
+  {
+   "id": "slopes-any-function",
+   "kind": "correctness",
+   "description": "slopes measures the slope of any function of a list, such as a square and a sine, without changing the list it is given, and pull adds up the sizes of the slopes.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_slopes_measures_any_function_and_leaves_its_input_alone"
+  },
+  {
+   "id": "lesson-pulls",
+   "kind": "correctness",
+   "description": "For the lesson ticket the pull of the label is 0.7435, and the pull of the teacher is 0.5371, 0.1517, and 0.0375 as shipped and 0.5371, 0.6070, and 0.6001 with the factor, at temperatures 1, 2, and 4.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_pull_of_each_term_for_the_ticket_of_the_lesson"
+  },
+  {
+   "id": "alpha-weights",
+   "kind": "correctness",
+   "description": "An alpha of 1 leaves the label alone and an alpha of 0 the teacher alone, and halving alpha halves the pull of the label and raises the pull of the teacher by half.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_weight_alpha_splits_the_pull_between_the_label_and_the_teacher"
+  },
+  {
+   "id": "lesson-shares",
+   "kind": "correctness",
+   "description": "The teacher's share of the pull is 41.9, 17.0, and 4.8 percent as shipped and 41.9, 44.9, and 44.7 percent with the factor.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_as_shipped_the_teacher_fades_and_with_the_factor_it_does_not"
+  },
+  {
+   "id": "high-temperature-limit",
+   "kind": "correctness",
+   "description": "At a temperature of 1,000 the soft loss times the temperature squared is within 0.001 of half the variance of the gaps between the two sets of logits, 0.8459, and without the factor it is under a millionth.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_with_the_factor_the_soft_loss_settles_at_a_high_temperature"
+  },
+  {
+   "id": "inputs-not-modified",
+   "kind": "correctness",
+   "description": "No function changes the logits it is given.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints a line beginning NOT OK with the cost of one ticket and the quarter of it that the starter returns, and writes nothing to stderr.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-sum",
+   "kind": "failure",
+   "description": "A batch_soft_loss that adds up the examples and never divides passes the first check and is caught by the second: the batch costs the mean of its tickets.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_adds_up_the_batch_and_never_divides"
+  },
+  {
+   "id": "starter-catches-missing-factor",
+   "kind": "failure",
+   "description": "A batch_soft_loss that takes the mean and leaves out the factor still makes starter.py print NOT OK.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_without_the_factor"
+  },
+  {
+   "id": "listed-version-reaches-output",
+   "kind": "correctness",
+   "description": "A batch_soft_loss that collects the scaled losses in a list and divides their sum by its length makes starter.py exit 0 and print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_that_lists_the_losses_first_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-batch-mean",
+   "kind": "correctness",
+   "description": "The answer returns the mean of the three tickets' scaled soft losses, 0.6185 at temperature 4; a batch of one ticket costs what that ticket costs; the same batch twice or in another order costs the same; and a class that nobody predicts hardly changes it.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_is_the_mean_over_the_examples_times_the_temperature_squared"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, and both carry the worked solution's softmax, soft_loss, and the ticket's logits unchanged.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "ticket-fixture",
+   "kind": "correctness",
+   "description": "ticket.json, which the animation runs on, holds exactly the classes, logits, label, weight, and temperatures that solution.py defines, and the batch and temperature of the practice file.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_ticket_fixture_is_the_lesson_input"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: for each temperature the two distributions, the soft loss with and without the factor, the pull of each term, and the teacher's share, and the practice answer's batch loss, all as text with a fixed number of decimals.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "slopes-on-random-logits",
+   "kind": "correctness",
+   "description": "On three hundred seeded random pairs of logits with three to eight classes, every slope measured by nudging agrees with the textbook formula, for both losses, to better than a ten millionth.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_measured_slopes_match_the_formulas_on_seeded_random_logits"
+  },
+  {
+   "id": "soft-loss-properties",
+   "kind": "correctness",
+   "description": "On three hundred seeded random pairs the soft loss equals the independent divergence, is never negative, is zero for a student that equals its teacher, is positive otherwise, and does not change when every logit of the student is shifted.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_soft_loss_is_never_negative_and_zero_only_for_a_matching_student"
+  },
+  {
+   "id": "limit-on-random-logits",
+   "kind": "correctness",
+   "description": "On three hundred seeded random pairs the soft loss times the temperature squared at a temperature of 1,000 is within 2 percent of half the variance of the logit gaps, and without the factor it is under a ten thousandth.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_with_the_factor_the_soft_loss_settles_as_the_temperature_grows"
+  },
+  {
+   "id": "batch-mean-on-random-batches",
+   "kind": "correctness",
+   "description": "On three hundred seeded random batches the practice answer equals the mean of the examples' scaled divergences and lies between the smallest and the largest of them.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_batch_loss_is_the_mean_of_its_examples_on_seeded_random_batches"
+  },
+  {
+   "id": "shipped-shares",
+   "kind": "evaluation",
+   "description": "As shipped the teacher's share of the pull on the lesson ticket is 41.9, 17.0, 4.8, and 1.2 percent at temperatures 1, 2, 4, and 8.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_as_shipped_the_teacher_supplies_under_five_percent_of_the_pull_at_temperature_four"
+  },
+  {
+   "id": "scaled-shares",
+   "kind": "evaluation",
+   "description": "With the factor the share is 41.9, 44.9, 44.7, and 43.6 percent at temperatures 1, 2, 4, and 8: within three points.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_with_the_factor_the_teacher_keeps_its_share"
+  },
+  {
+   "id": "pull-falls-as-square",
+   "kind": "evaluation",
+   "description": "The pull of the soft loss on the lesson ticket is 3.5, 14.3, and 59.9 times weaker at temperatures 2, 4, and 8 than at 1, against 4, 16, and 64.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_pull_of_the_soft_loss_falls_about_as_one_over_the_temperature_squared"
+  },
+  {
+   "id": "noisy-copies",
+   "kind": "evaluation",
+   "description": "On three hundred seeded pairs in which the student is a noisy copy of its teacher, the teacher's share averages 36.2 percent at temperature 1; without the factor it is 23.3, 11.3, and 4.5 percent at temperatures 2, 4, and 8, and with it 48.3, 52.6, and 54.1 percent.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_on_seeded_noisy_copies_the_teacher_fades_without_the_factor"
+  },
+  {
+   "id": "per-entry-mean",
+   "kind": "evaluation",
+   "description": "For the practice batch a mean over all 12 entries gives 0.1546 where the mean over the 3 examples is 0.6185: too small by the number of classes, 4.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_mean_over_every_entry_is_too_small_by_the_number_of_classes"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/SoftLossViz.jsx",
+   "description": "A short animation of the worked example, a little under half a minute in all. At the top, the probabilities that the teacher and the student give the four classes appear as bars: the teacher says billing with 79.4 percent and the student says bug with 57.1 percent. The temperature on show then rises from 1 to 2 to 4 and both sets of bars flatten. Below, on the left, one bar for each temperature shows who pulls on the student as shipped, the label's part in a neutral tint and the teacher's part in amber, with the teacher's share beside it: 41.9, 17.0, and 4.8 percent, and under the bars the three sizes of the teacher's pull. On the right the same bars appear for the soft loss times the temperature squared, with the teacher's part in green: 41.9, 44.9, and 44.7 percent. The last step states the practice variation. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/softLossModel.js, a JavaScript port of softmax, hard_loss, soft_loss, slopes, pull, pulls, and the practice answer's batch_soft_loss, that runs on python/fixtures/ticket.json. tests/scale-soft-loss-by-temperature-squared-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the port's measured slopes agree with the textbook formulas, that the classes appear one at a time and the temperature on show goes 1, 2, 4 while the teacher's first choice only shrinks, that the share bars appear one temperature at a time and each is as long as the share it states, that the captions carry the measured results, that no step takes anything back, and that the final scene holds both sets of bars, both lines of pulls, and the practice line. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

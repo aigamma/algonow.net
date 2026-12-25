@@ -1,0 +1,17 @@
+one ticket, 4 classes; the label is billing; alpha 0.5
+teacher: billing 79.4%, bug 17.7%, access 2.4%, other 0.5%
+student: billing 25.7%, bug 57.1%, access 11.5%, other 5.7%
+
+what shipped: 0.5 * hard + 0.5 * soft
+    T   soft loss   pull of the label   pull of the teacher   teacher's share
+    1      0.6386              0.7435                0.5371             41.9%
+    2      0.2102              0.7435                0.1517             17.0%
+    4      0.0563              0.7435                0.0375              4.8%
+
+with the factor: 0.5 * hard + 0.5 * T * T * soft
+    T   soft loss   pull of the label   pull of the teacher   teacher's share
+    1      0.6386              0.7435                0.5371             41.9%
+    2      0.8408              0.7435                0.6070             44.9%
+    4      0.9005              0.7435                0.6001             44.7%
+
+OK

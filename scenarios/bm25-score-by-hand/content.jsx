@@ -104,7 +104,7 @@ export const content = {
     { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
       description: 'What practice_answer.py prints, byte for byte.' },
     { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
-      description: 'Runs the three lesson files alone, checks every weight and score against an independent implementation written from the formula on the lesson chunks and on seeded random corpora, saturation, length discounting, the default arguments, the rejected inputs, the practice variation, and which of the corrections change the ranking; pins the animation fixtures to the solution.' },
+      description: 'Runs the three lesson files alone and compares their output byte for byte, checks every weight, score, and ranking on the lesson chunks against an independent implementation written from the formula, the rejected inputs, and the practice variation, and pins the animation fixtures to the solution. The seeded property checks and the comparison with what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/chunks.json', role: 'fixture', language: 'json', source: chunksFixture,
       description: 'The query, the two constants, and the five chunks exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
   ],

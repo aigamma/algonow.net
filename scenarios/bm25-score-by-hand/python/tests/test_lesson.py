@@ -2,92 +2,19 @@
 
 The first group runs the three lesson files by themselves, the way a learner
 would, and compares what they print with the expected-output fixtures byte for
-byte. The rest exercise the functions directly. Word counts and document
-frequencies are exact. Scores are floating-point sums, so they are compared to
-twelve decimal places with an independent implementation written from the
-formula: it finds document frequencies with sets, counts occurrences with
-list.count, and never uses a Counter. The seeded random corpora are
-reproducible, so their expectations are stable too."""
+byte. The rest exercise the functions directly: counts are exact, and scores
+are compared to twelve decimal places with an independent implementation
+written from the formula (lesson_support.py). The seeded property checks and
+the comparison with what shipped live beside this file in test_measurements.py."""
 import copy
 import json
 import math
-import os
-import random
-import shutil
-import subprocess
-import sys
-import tempfile
 import unittest
-from pathlib import Path
 
 from bm25_scoring import practice_answer
 from bm25_scoring.solution import CHUNKS, QUERY, bm25, rank, raw_count, tokenize, word_weights
-
-PACKAGE = Path(__file__).resolve().parents[1] / "src" / "bm25_scoring"
-FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
-K1 = 1.2
-B = 0.75
-KEEP = {"PATH", "PATHEXT", "SYSTEMROOT", "WINDIR", "SYSTEMDRIVE", "COMSPEC", "TEMP", "TMP", "LANG", "LC_ALL", "LC_CTYPE"}
-
-
-def run_in_empty_directory(name, place):
-    """Run one file by itself with python -I -S and a minimal environment: no
-    package, no import path, no siblings. `place` puts the file there."""
-    env = {key: value for key, value in os.environ.items() if key.upper() in KEEP}
-    with tempfile.TemporaryDirectory() as empty:
-        place(Path(empty) / name)
-        return subprocess.run([sys.executable, "-I", "-S", name], cwd=empty, env=env,
-                              capture_output=True, text=True, timeout=60)
-
-
-def run_alone(name):
-    """Copy one lesson file by itself into an empty directory and run it there."""
-    return run_in_empty_directory(name, lambda target: shutil.copyfile(PACKAGE / name, target))
-
-
-def run_source_alone(source):
-    """Run an edited copy of a lesson file by itself in an empty directory."""
-    return run_in_empty_directory("lesson.py", lambda target: target.write_text(source, encoding="utf-8", newline="\n"))
-
-
-def expected(name):
-    return (FIXTURES / name).read_text(encoding="utf-8")
-
-
-def average_length_of(chunks):
-    return sum(len(text.lower().split()) for text in chunks.values()) / len(chunks)
-
-
-def oracle_parts(chunks, name, query_words, k1=K1, b=B):
-    """Each query word's BM25 part for one chunk, straight from the formula:
-    idf(word) * tf * (k1 + 1) / (tf + k1 * (1 - b + b * length / average)).
-    A word the query repeats counts once per occurrence, into the same entry."""
-    documents = {key: text.lower().split() for key, text in chunks.items()}
-    average = sum(len(words) for words in documents.values()) / len(documents)
-    words = documents[name]
-    parts = {}
-    for word in query_words:
-        containing = len([key for key, tokens in documents.items() if word in set(tokens)])
-        idf = math.log((len(documents) - containing + 0.5) / (containing + 0.5) + 1)
-        tf = words.count(word)
-        parts[word] = parts.get(word, 0.0) + idf * tf * (k1 + 1) / (tf + k1 * (1 - b + b * len(words) / average))
-    return parts
-
-
-def lesson_scores(k1=K1, b=B, weights=None):
-    query_words = tokenize(QUERY)
-    weights = weights or word_weights(CHUNKS, query_words)
-    average = average_length_of(CHUNKS)
-    return {name: bm25(text, query_words, weights, average, k1=k1, b=b) for name, text in CHUNKS.items()}
-
-
-def random_corpus(rng):
-    vocabulary = ["rotate", "api", "key", "billing", "webhook", "secret", "page", "the", "every", "limits", "owner", "invoice"]
-    chunks = {}
-    for index in range(rng.randint(1, 8)):
-        chunks[f"chunk-{index}"] = " ".join(rng.choice(vocabulary) for _ in range(rng.randint(1, 30)))
-    query_words = [rng.choice(vocabulary + ["absent"]) for _ in range(rng.randint(1, 4))]
-    return chunks, query_words
+from lesson_support import (B, FIXTURES, K1, PACKAGE, average_length_of, expected, lesson_scores, oracle_parts,
+                            run_alone, run_source_alone)
 
 
 class WorkedExample(unittest.TestCase):
@@ -156,57 +83,6 @@ class WorkedExample(unittest.TestCase):
         before = dict(counts)
         rank(counts)
         self.assertEqual(list(counts.items()), list(before.items()), "rank returns a new list and leaves the dictionary alone")
-
-    def test_scores_match_the_formula_on_seeded_random_corpora(self):
-        rng = random.Random(21)
-        for _ in range(200):
-            chunks, query_words = random_corpus(rng)
-            weights = word_weights(chunks, query_words)
-            average = average_length_of(chunks)
-            k1 = rng.choice([0.5, 1.2, 2.0])
-            b = rng.choice([0.0, 0.5, 0.75, 1.0])
-            scores = {}
-            for name, text in chunks.items():
-                scores[name] = bm25(text, query_words, weights, average, k1=k1, b=b)
-                self.assertAlmostEqual(scores[name], sum(oracle_parts(chunks, name, query_words, k1, b).values()), places=12)
-                self.assertEqual(raw_count(text, query_words), sum(text.split().count(word) for word in query_words))
-            order = rank(scores)
-            self.assertEqual(sorted(order), sorted(chunks))
-            for first, second in zip(order, order[1:]):
-                self.assertGreaterEqual(scores[first], scores[second])
-
-    def test_repeating_a_word_helps_less_and_less_and_never_past_a_ceiling(self):
-        weights = {"key": 1.0}
-        previous = 0.0
-        gains = []
-        for repeats in range(1, 40):
-            text = " ".join(["key"] * repeats + ["filler"] * (40 - repeats))      # the length stays 40
-            score = bm25(text, ["key"], weights, 40)
-            self.assertGreater(score, previous)
-            self.assertLess(score, K1 + 1, "the ceiling is the weight times k1 + 1")
-            gains.append(score - previous)
-            previous = score
-        self.assertEqual(gains, sorted(gains, reverse=True), "each extra repetition adds less than the one before")
-        at_average = [round(bm25(" ".join(["key"] * n + ["filler"] * (100 - n)), ["key"], weights, 100), 4) for n in (1, 2, 4, 8)]
-        self.assertEqual(at_average, [1.0, 1.375, 1.6923, 1.913])
-
-    def test_a_longer_chunk_scores_lower_for_the_same_matches(self):
-        weights = {"key": 1.0}
-        short = bm25("key " + "filler " * 5, ["key"], weights, 10)
-        long = bm25("key " + "filler " * 30, ["key"], weights, 10)
-        self.assertGreater(short, long)
-        self.assertEqual(bm25("key " + "filler " * 5, ["key"], weights, 10, b=0), bm25("key " + "filler " * 30, ["key"], weights, 10, b=0),
-                         "with b = 0 the length is ignored")
-
-    def test_default_arguments_and_keywords(self):
-        query_words = tokenize(QUERY)
-        weights = word_weights(CHUNKS, query_words)
-        average = average_length_of(CHUNKS)
-        text = CHUNKS["key-overview"]
-        self.assertEqual(bm25(text, query_words, weights, average), bm25(text, query_words, weights, average, k1=1.2, b=0.75))
-        self.assertEqual(bm25(text, query_words, weights, average, b=0.75, k1=1.2), bm25(text, query_words, weights, average, 1.2, 0.75),
-                         "keyword arguments may come in any order, and positional ones work too")
-        self.assertNotEqual(bm25(text, query_words, weights, average), bm25(text, query_words, weights, average, b=0))
 
     def test_invalid_inputs_are_rejected(self):
         query_words = tokenize(QUERY)
@@ -286,25 +162,6 @@ class PracticeVariation(unittest.TestCase):
         _, overview = practice_answer.bm25(CHUNKS["key-overview"], query_words, weights, average)
         self.assertEqual([round(top[word], 3) for word in query_words], [0.973, 0.599, 0.973])
         self.assertEqual([round(overview[word], 3) for word in query_words], [0.0, 0.759, 1.232])
-
-    def test_answer_parts_add_up_even_when_the_query_repeats_a_word(self):
-        rng = random.Random(8)
-        repeated = 0
-        for _ in range(200):
-            chunks, query_words = random_corpus(rng)
-            if len(set(query_words)) < len(query_words):
-                repeated += 1
-            weights = word_weights(chunks, query_words)
-            average = average_length_of(chunks)
-            for name, text in chunks.items():
-                score, parts = practice_answer.bm25(text, query_words, weights, average)
-                self.assertEqual(score, bm25(text, query_words, weights, average))
-                self.assertAlmostEqual(sum(parts.values()), score, places=12)
-                oracle = oracle_parts(chunks, name, query_words)
-                self.assertEqual(set(parts), set(oracle))
-                for word in oracle:
-                    self.assertAlmostEqual(parts[word], oracle[word], places=12)
-        self.assertGreater(repeated, 20, "the seeded queries do include repeated words")
 
     def test_answer_keeps_the_guard(self):
         with self.assertRaises(ValueError):
@@ -397,46 +254,6 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual(trace["chunks"][0]["parts"], {"rotate": 0.973114, "api": 0.599113, "key": 0.973114})
         self.assertEqual(trace["rankings"]["rawCount"][0], "key-overview")
         self.assertEqual(trace["rankings"]["bm25"][0], "rotate-key")
-
-
-class CountsVersusBm25(unittest.TestCase):
-    """The evaluation that separates the two rankings: on the same chunks, what
-    counting words rewards and which of BM25's corrections change the order."""
-
-    def test_counting_ranks_the_long_overview_first_and_bm25_the_answer(self):
-        query_words = tokenize(QUERY)
-        counts = {name: raw_count(text, query_words) for name, text in CHUNKS.items()}
-        self.assertEqual((counts["key-overview"], counts["rotate-key"]), (8, 3))
-        self.assertNotIn("rotate", tokenize(CHUNKS["key-overview"]), "the chunk that wins on counts never mentions rotating")
-        self.assertEqual(rank(counts)[0], "key-overview")
-        scores = lesson_scores()
-        self.assertEqual(rank(scores)[0], "rotate-key")
-        self.assertAlmostEqual(scores["rotate-key"] - scores["key-overview"], 0.554676, places=6)
-
-    def test_four_mentions_in_a_long_chunk_earn_about_a_quarter_more_than_one_in_a_short_chunk(self):
-        query_words = tokenize(QUERY)
-        weights = word_weights(CHUNKS, query_words)
-        average = average_length_of(CHUNKS)
-        _, top = practice_answer.bm25(CHUNKS["rotate-key"], query_words, weights, average)
-        _, overview = practice_answer.bm25(CHUNKS["key-overview"], query_words, weights, average)
-        self.assertAlmostEqual(overview["key"] / top["key"], 1.266144, places=6)
-        self.assertAlmostEqual(overview["api"] + overview["key"], 1.990666, places=6)
-        self.assertAlmostEqual(top["api"] + top["key"], 1.572227, places=6)
-
-    def test_which_corrections_decide_this_example(self):
-        without_length = lesson_scores(b=0)
-        self.assertEqual(rank(without_length)[0], "key-overview", "without length normalization the overview is back on top")
-        self.assertEqual((round(without_length["rotate-key"], 3), round(without_length["key-overview"], 3)), (2.29, 2.394))
-        without_saturation = lesson_scores(k1=1000)
-        self.assertEqual(rank(without_saturation)[0], "key-overview", "without saturation the overview is back on top")
-        self.assertEqual((round(without_saturation["rotate-key"], 3), round(without_saturation["key-overview"], 3)), (2.806, 3.01))
-        flat = {word: 1.0 for word in tokenize(QUERY)}
-        unweighted = lesson_scores(weights=flat)
-        self.assertEqual(rank(unweighted)[0], "rotate-key", "the word weights do not decide first place here")
-        self.assertAlmostEqual(unweighted["webhooks"], unweighted["api-reference"], places=12)
-        weighted = lesson_scores()
-        self.assertGreater(weighted["webhooks"], weighted["api-reference"], "they decide third place: rotate is rarer than api")
-        self.assertEqual((round(weighted["webhooks"], 3), round(weighted["api-reference"], 3)), (1.064, 0.655))
 
 
 if __name__ == "__main__":

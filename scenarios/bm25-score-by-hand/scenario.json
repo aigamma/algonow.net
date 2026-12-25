@@ -103,28 +103,28 @@
       "id": "matches-formula",
       "kind": "correctness",
       "description": "On two hundred seeded random corpora, with k1 from 0.5, 1.2, 2.0 and b from 0, 0.5, 0.75, 1, every score equals the independent implementation to twelve decimal places, every raw count equals list.count, and rank returns every name in descending order of score.",
-      "file": "python/tests/test_lesson.py",
+      "file": "python/tests/test_measurements.py",
       "function": "test_scores_match_the_formula_on_seeded_random_corpora"
     },
     {
       "id": "saturation",
       "kind": "correctness",
       "description": "At a fixed length, each extra mention raises the score by less than the one before and the score never reaches k1 + 1 times the weight; at average length 1, 2, 4, and 8 mentions give 1.0, 1.375, 1.6923, and 1.913.",
-      "file": "python/tests/test_lesson.py",
+      "file": "python/tests/test_measurements.py",
       "function": "test_repeating_a_word_helps_less_and_less_and_never_past_a_ceiling"
     },
     {
       "id": "length-discount",
       "kind": "correctness",
       "description": "The same single mention scores lower in a longer chunk, and identically when b = 0.",
-      "file": "python/tests/test_lesson.py",
+      "file": "python/tests/test_measurements.py",
       "function": "test_a_longer_chunk_scores_lower_for_the_same_matches"
     },
     {
       "id": "default-arguments",
       "kind": "correctness",
       "description": "Leaving out k1 and b equals passing 1.2 and 0.75 by name in either order or by position, and b = 0 changes the score.",
-      "file": "python/tests/test_lesson.py",
+      "file": "python/tests/test_measurements.py",
       "function": "test_default_arguments_and_keywords"
     },
     {
@@ -180,7 +180,7 @@
       "id": "answer-repeated-query-word",
       "kind": "correctness",
       "description": "On two hundred seeded random corpora, more than twenty of them with a query that repeats a word, the practice answer's parts sum to the total and equal the formula's.",
-      "file": "python/tests/test_lesson.py",
+      "file": "python/tests/test_measurements.py",
       "function": "test_answer_parts_add_up_even_when_the_query_repeats_a_word"
     },
     {
@@ -215,21 +215,21 @@
       "id": "counts-versus-bm25",
       "kind": "evaluation",
       "description": "On the same chunks the raw count ranks key-overview first, 8 against 3, although it never says rotate; BM25 ranks rotate-key first by a margin of 0.554676.",
-      "file": "python/tests/test_lesson.py",
+      "file": "python/tests/test_measurements.py",
       "function": "test_counting_ranks_the_long_overview_first_and_bm25_the_answer"
     },
     {
       "id": "four-mentions-versus-one",
       "kind": "evaluation",
       "description": "Four mentions of key in the long chunk earn 1.266144 times what one mention earns in the short chunk; api and key together earn 1.990666 in key-overview and 1.572227 in rotate-key.",
-      "file": "python/tests/test_lesson.py",
+      "file": "python/tests/test_measurements.py",
       "function": "test_four_mentions_in_a_long_chunk_earn_about_a_quarter_more_than_one_in_a_short_chunk"
     },
     {
       "id": "which-corrections-decide",
       "kind": "evaluation",
       "description": "With b = 0 key-overview is back on top, 2.394 against 2.29; with k1 = 1000 it is on top again, 3.01 against 2.806; with flat weights rotate-key still wins and webhooks ties api-reference, which the real weights separate as 1.064 against 0.655.",
-      "file": "python/tests/test_lesson.py",
+      "file": "python/tests/test_measurements.py",
       "function": "test_which_corrections_decide_this_example"
     }
   ],

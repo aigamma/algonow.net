@@ -678,6 +678,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['Word weights from document frequency with math.log', 'Counting words with collections.Counter', 'Default arguments for tunable constants', 'Ranking with sorted, a key function, and reverse', 'Returning each word\'s part of a score (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'average-teacher-ensemble-soft-labels',
+    title: 'Average several teachers into one soft label per example',
+    pageTitle: 'Average a teacher ensemble',
+    description: 'Labels from one teacher run carried its mistakes into the student. A worked Python example averages three teachers\' probability rows into one soft label.',
+    summary: 'Orbit distilled its intent classifier from a single teacher run, and the student learned that run\'s mistakes along with its answers. Two more teacher runs were sitting unused. A worked Python example averages three teachers\' probability rows into one soft label per ticket with zip and a star, compares the result with each teacher alone and with a vote of their top labels on six inline tickets, shows the ticket where one confident teacher outweighs two unsure ones and the ticket where a shared mistake survives the average, and rejects ragged rows and rows that do not sum to one. Its exact output, a trace of every column, and one practice variation that weights the teachers.',
+    track: 'distillation',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['zip with a star to walk the columns of a list of rows', 'Averaging probability rows into one soft label', 'max with index for a top label, max with a key for a vote', 'Strict zip and a sum tolerance as input checks', 'An optional weights argument with a None default (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

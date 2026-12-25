@@ -1,0 +1,259 @@
+{
+  "schemaVersion": 1,
+  "slug": "merge-lora-adapter-into-base-weight",
+  "track": "fine-tuning",
+  "language": "python",
+  "system": {
+    "context": "Orbit fine-tuned a low-rank adapter: the weight W stays frozen, and two small matrices B and A are trained so that the layer computes W x + (alpha / r) B (A x), where r is the rank. For serving, the adapter is merged into the weight once. The merge script that shipped added B A to W and left out the scale alpha / r, so the served model was not the model that had been evaluated, and nothing crashed to say so.",
+    "request": "A worked Python example of one action: merge(weight, lora_b, lora_a, alpha), which returns a new matrix W + (alpha / r) B A with r taken from the adapter. Around it: matmul(left, right), a matrix product written as three nested loops; apply(matrix, vector), a matrix times a vector; and adapter_forward(weight, lora_b, lora_a, alpha, vector), what the layer computes during training, used to prove that the merged weight gives the same outputs. Shapes that do not agree raise ValueError naming both shapes. The lesson leads with the complete solution and its exact output over an inline 3 by 3 weight and a rank 2 adapter (the product, the merged weight, the outputs of the adapter, of the merged weight, and of the merge that shipped, the zero-B check, two size comparisons, and the rejected call), explains the Python construct by construct (a matrix as a list of rows with len for its shape, a shape check, three nested loops with range, zip with strict=True where positions match, a value derived from the data, building a new matrix with append, a keyword argument at a call, list equality, and a slice), traces four cells of the product through the scale and the sum, and offers one practice variation: take the adapter back out.",
+    "inputs": [
+      "W, written inline in solution.py: a 3 by 3 frozen weight; A, 2 by 3, and B, 3 by 2: a rank 2 adapter; every entry is a whole number, a half, or a quarter",
+      "ALPHA 4.0, so the scale alpha / r is 2.0, and the input vector X = 1.0, 2.0, 3.0",
+      "The practice variation adds a second adapter A2 and B2 for the same weight"
+    ],
+    "outputs": [
+      "matmul(B, A) returns 0.5, 0, 0.5 / 0, 0.5, -0.25 / -0.5, 1, -1; merge returns 2, 0, 3 / 0, 2, -1.5 / 2, 3, -2; adapter_forward and the merged weight both give 11.0, -0.5, 2.0 for X, and the merge without the scale gives 9.0, -0.75, 3.5",
+      "python solution.py prints the shapes and the scale, the product, the merged weight, the three lines of outputs, that with B all zeros the merged weight equals W, that a 3x3 layer at rank 2 trains 12 numbers against 9 and a 4096x4096 layer at rank 8 trains 65536 against 16777216, the rejected call, and OK; python/fixtures/expected-output.txt holds that output byte for byte",
+      "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints the recovered weight, equal to W with a largest difference of 0.0, the outputs 11.0, -3.0, 8.0 of the second adapter on the recovered weight and on W, and OK, as python/fixtures/expected-practice-output.txt records for practice_answer.py"
+    ],
+    "constraints": [
+      "Standard library only, with no imports in the solution; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+      "merge returns a new matrix that shares no row with the weight, and never modifies its inputs; the rank is taken from the adapter, len(lora_a), so the scale cannot disagree with the matrices passed in; an alpha of zero and a B of all zeros both leave the weight unchanged",
+      "matmul raises ValueError naming both shapes when the left matrix's columns and the right matrix's rows differ; merge raises ValueError naming both shapes when the product is not the size of the weight; a vector of the wrong length raises ValueError through zip with strict=True; the demonstration prints the rejected call instead of crashing",
+      "Ordinary Python only: lists of lists, nested for loops over range and len, zip with strict=True, append, a keyword argument, list equality, a slice, raise, try and except, f-strings with format specs, and assert; no classes, regular expressions, comprehensions, or numeric libraries in the lesson files"
+    ],
+    "successCriteria": [
+      "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the product, the merged weight, the three output lines, the zero-B line, the two size lines, the rejected line, and OK",
+      "The product, the merged weight, and the outputs equal the same arithmetic over exact fractions: exactly on the lesson matrices and on two hundred seeded random products, and to nine decimal places on three hundred seeded random weights and adapters of rank 1 to 4, where the merged weight and the adapter also agree with each other",
+      "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for a version that changes the merged weight in place; the two loops with a minus sign print expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, returns W exactly on the lesson matrices, and on three hundred seeded cases returns the weight to within 1e-12, bit for bit whenever the scale is exact in floats",
+      "What shipped is measured on the same matrices: its outputs are 9.0, -0.75, 3.5 against 11.0, -0.5, 2.0, off by 2.0, 0.25, and 1.5; it applies exactly half of the adapter's contribution because the scale is 2.0; and it equals the correct merge only when alpha equals the rank"
+    ]
+  },
+  "python": {
+    "package": "lora_merge",
+    "dependencies": "stdlib",
+    "starterExitCode": 1
+  },
+  "fixtures": [
+    {
+      "path": "python/fixtures/expected-output.txt",
+      "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+      "sha256": "eb2beac20e95077acdb3c8fc2a5d917902aa9bebb26e4c6a28d5a71b3408040c"
+    },
+    {
+      "path": "python/fixtures/expected-practice-output.txt",
+      "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+      "sha256": "3f5a4b7c82e026fe83e26c8fa9ec1e40bb0ddcee4e521b836e2629ebdaa2f5e7"
+    },
+    {
+      "path": "python/fixtures/matrices.json",
+      "description": "The weight, the two adapter matrices, alpha, and the input vector exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.",
+      "sha256": "a1ff84e5751798ce5818fd5e4dceca71f89d2ce916c4246cb30c9a81a0301d68"
+    },
+    {
+      "path": "python/fixtures/expected-trace.json",
+      "description": "The rank, alpha, and scale, the product B A, the scaled update, the merged weight, the input vector with the base output and the adapter's two steps, the outputs of the adapter, of the merged weight, and of the merge that shipped, the size counts, and the practice answer's recovered weight, all derived from the Python files; the animation must replay it exactly.",
+      "sha256": "9ade0b35b829d7ab0ef27994e657c51e4e6aaaed7145806c7035e5ee955a1a3c"
+    }
+  ],
+  "checks": [
+    {
+      "id": "solution-exact-output",
+      "kind": "correctness",
+      "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+    },
+    {
+      "id": "lesson-input",
+      "kind": "correctness",
+      "description": "W is 3 by 3, B is 3 by 2, and A is 2 by 3; alpha is 4.0, the scale is 2.0, and the input vector is 1.0, 2.0, 3.0.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_the_lesson_input_is_a_three_by_three_weight_and_a_rank_two_adapter"
+    },
+    {
+      "id": "matrix-product",
+      "kind": "correctness",
+      "description": "matmul(B, A) equals the hand-computed product and the exact one; multiplying by the identity returns the matrix; a 2x3 times a 3x1 is 2x1; the order of the factors matters; mismatched shapes raise cannot multiply 3x2 by 1x2.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_the_matrix_product"
+    },
+    {
+      "id": "matrix-times-vector",
+      "kind": "correctness",
+      "description": "apply gives 7, -1, 5 for W and X, 4, 1 for A and X, and 2.0, 0.25, -1.5 for B and that result; a vector of the wrong length raises ValueError.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_a_matrix_times_a_vector"
+    },
+    {
+      "id": "merged-weight",
+      "kind": "correctness",
+      "description": "merge returns 2, 0, 3 / 0, 2, -1.5 / 2, 3, -2, equal to the exact arithmetic, as a new matrix that shares no row with W; an alpha of zero returns W.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_the_merged_weight"
+    },
+    {
+      "id": "merged-equals-adapter",
+      "kind": "correctness",
+      "description": "For the lesson input the adapter's output and the merged weight's output are both 11.0, -0.5, 2.0, equal to the exact arithmetic.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_the_merged_weight_computes_what_the_adapter_computed"
+    },
+    {
+      "id": "shipped-merge",
+      "kind": "correctness",
+      "description": "The merge with alpha equal to the rank is W + B A, 1.5, 0, 2.5 / 0, 1.5, -1.25 / 2.5, 2, -1, and gives 9.0, -0.75, 3.5.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_what_shipped_is_the_merge_with_a_scale_of_one"
+    },
+    {
+      "id": "zero-b",
+      "kind": "correctness",
+      "description": "With B all zeros the merged weight equals W and the adapter's output equals the base output.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_an_adapter_whose_b_is_zero_changes_nothing"
+    },
+    {
+      "id": "shapes-rejected",
+      "kind": "failure",
+      "description": "A B with two rows raises the adapter is 2x3 and the weight is 3x3; an A whose rows do not match B's columns raises cannot multiply 3x2 by 1x2; an A with four columns raises ValueError.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_mismatched_shapes_are_rejected"
+    },
+    {
+      "id": "inputs-not-modified",
+      "kind": "correctness",
+      "description": "W, B, A, and X are unchanged after merge, adapter_forward, and matmul.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_inputs_are_not_modified"
+    },
+    {
+      "id": "adapter-size",
+      "kind": "correctness",
+      "description": "A rank 2 adapter on a 3 by 3 layer has 12 numbers against 9; a rank 8 adapter on a 4096 by 4096 layer has 65536 against 16777216, a ratio of 0.00390625.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_what_an_adapter_trains"
+    },
+    {
+      "id": "starter-not-ok",
+      "kind": "failure",
+      "description": "starter.py run alone exits 1, starts with the NOT OK line saying the largest difference from W is 2.0, and writes no traceback.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_starter_reports_not_ok_as_shipped"
+    },
+    {
+      "id": "starter-catches-in-place",
+      "kind": "failure",
+      "description": "A starter whose unmerge subtracts inside the merged weight and returns it reports NOT OK: unmerge must return a new matrix and leave the merged weight alone.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_starter_check_catches_a_version_that_changes_the_merged_weight_in_place"
+    },
+    {
+      "id": "loops-reach-output",
+      "kind": "correctness",
+      "description": "The two loops written out with a minus sign, placed in starter.py, exit 0 and print expected-practice-output.txt byte for byte.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_the_two_loops_with_a_minus_sign_print_the_expected_output"
+    },
+    {
+      "id": "answer-exact-output",
+      "kind": "correctness",
+      "description": "practice_answer.py run alone exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+    },
+    {
+      "id": "answer-unmerge",
+      "kind": "correctness",
+      "description": "unmerge returns W exactly from the merged weight as a new matrix, leaves the merged weight alone, lets a second adapter merge into the recovered weight with outputs 11.0, -3.0, 8.0, and rejects mismatched shapes.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_takes_the_adapter_back_out"
+    },
+    {
+      "id": "answer-region",
+      "kind": "correctness",
+      "description": "The practice answer differs from the starter only inside its marked answer region, and the starter carries the same weight, adapter, matmul, apply, and merge as the solution.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+    },
+    {
+      "id": "matrices-fixture",
+      "kind": "correctness",
+      "description": "matrices.json equals W, A, B, alpha, and the input vector the lesson files define.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_matrices_fixture_is_the_lesson_input"
+    },
+    {
+      "id": "trace-fixture",
+      "kind": "correctness",
+      "description": "expected-trace.json equals the trace derived from the real functions: the product, the scaled update 1, 0, 1 / 0, 1, -0.5 / -1, 2, -2, the merged weight, the base output 7, -1, 5 with the adapter's steps 4, 1 and 2.0, 0.25, -1.5, the three outputs, the counts 12, 9, 65536, 16777216, and the recovered weight equal to W.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_expected_trace_is_what_the_solution_does"
+    },
+    {
+      "id": "products-match-fractions",
+      "kind": "correctness",
+      "description": "On two hundred seeded random pairs of matrices with entries in quarters the product equals the exact product and has the right shape.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_products_match_exact_fractions_on_seeded_random_matrices"
+    },
+    {
+      "id": "merged-always-equals-adapter",
+      "kind": "correctness",
+      "description": "On three hundred seeded random weights, adapters of rank 1 to 4, alphas, and inputs, the merged weight and its output and the adapter's output all equal the exact arithmetic to nine decimal places.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_the_merged_weight_always_computes_what_the_adapter_computes"
+    },
+    {
+      "id": "round-trip",
+      "kind": "correctness",
+      "description": "On three hundred seeded cases merging and then unmerging returns the weight to within 1e-12, bit for bit when the rank is not 3, and with rounding error left behind in more than ten cases where the scale is a third.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_merging_then_unmerging_returns_the_weight_to_within_rounding"
+    },
+    {
+      "id": "shipped-outputs-differ",
+      "kind": "evaluation",
+      "description": "The adapter gives 11.0, -0.5, 2.0 and the merge that shipped gives 9.0, -0.75, 3.5: differences of 2.0, 0.25, and 1.5.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_its_outputs_are_not_the_outputs_that_were_evaluated"
+    },
+    {
+      "id": "shipped-applies-half",
+      "kind": "evaluation",
+      "description": "For every output, the shipped merge's change from the base output times the scale of 2.0 equals the adapter's change: it applies exactly half of the adapter.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_it_applies_exactly_half_of_the_adapter_here"
+    },
+    {
+      "id": "right-only-when-alpha-is-rank",
+      "kind": "evaluation",
+      "description": "For alpha of 1, 2, 4, and 16 the merge without the scale equals the correct merge only for alpha 2, the rank.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_it_is_right_only_when_alpha_equals_the_rank"
+    },
+    {
+      "id": "fresh-adapter-no-op",
+      "kind": "evaluation",
+      "description": "A fresh adapter, with B all zeros, leaves the weight and the output unchanged, and the trained adapter does not.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_a_fresh_adapter_changes_nothing"
+    },
+    {
+      "id": "small-only-when-large",
+      "kind": "evaluation",
+      "description": "A rank 2 adapter is larger than a 3 by 3 weight, and a rank 8 adapter is 1/256 of a 4096 by 4096 weight, 0.390625 percent.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_the_adapter_is_smaller_than_the_weight_only_when_the_layer_is_large"
+    }
+  ],
+  "visuals": [
+    {
+      "kind": "canvas",
+      "path": "visuals/LoraViz.jsx",
+      "description": "A short animation of the worked example, about half a minute in all. The top row holds three grids: B, A, and their product B A. For the first cell the row of B in hand is lit blue and the column of A amber, and the cell's value is written; the other eight cells follow at a steady quick pace with the same lighting. The second row then appears: the frozen weight W, the product scaled by 2.0, and the merged weight, written one row at a time in green. A panel on the right lists the outputs for the input 1, 2, 3 three ways: the adapter during training (11.0, -0.5, 2.0), the merged weight (the same), and the merge that shipped, W + B A, in red (9.0, -0.75, 3.5). The last beats state that B all zeros leaves the weight unchanged and what a rank 8 adapter trains on a 4096 by 4096 layer, and the practice variation. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+      "correctness": "The animation is driven by visuals/loraModel.js, a JavaScript port of matmul, apply, merge, and adapter_forward (and of the practice answer's unmerge) that runs on python/fixtures/matrices.json; tests/merge-lora-adapter-into-base-weight-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the cells of the product are written one at a time in reading order with the lit row and column those of the cell in hand, that the merged weight appears only after the whole product and is written a row at a time, that the merged weight's outputs appear after the adapter's and the shipped outputs only in their own beat, that the captions carry the measured numbers, and that the final scene holds every cell, every output line, and the practice line. drawScene is exercised against a bare context at sampled moments.",
+      "check": "trace-fixture"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+merged, then the adapter taken back out
+     1.00   0.00   2.00
+     0.00   1.00  -1.00
+     3.00   1.00   0.00
+largest difference from W: 0.0
+
+the second adapter on the recovered weight: [11.0, -3.0, 8.0]
+the second adapter on W:                    [11.0, -3.0, 8.0]
+
+OK

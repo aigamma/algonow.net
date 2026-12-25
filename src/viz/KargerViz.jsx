@@ -15,7 +15,7 @@ const H = 300;
 const SEED = 20260827;
 const K = 5;
 const NV = 2 * K;
-const STEP_TICKS = 14;
+const STEP_TICKS = 19;
 const RUN_GAP = 40;
 const RUNS_SHOWN = 6;
 

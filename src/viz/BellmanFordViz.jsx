@@ -1,6 +1,6 @@
 import DiagramViewport from '../components/DiagramViewport.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { useCanvasLoop, isStill, holdTicks, mulberry32 } from './useCanvasLoop.js';
+import { useCanvasLoop, isStill, holdTicks, mulberry32, stretchFor } from './useCanvasLoop.js';
 
 // The telephone chain, watched. Twelve villages on a ring road with
 // shortcut edges, several of them negative (dashed red). Act one: rounds
@@ -15,6 +15,7 @@ const N = 12;
 const TICKS_PER_IMP = 5;
 const ROUND_PAUSE = 10;
 const BANNER_HOLD = 50;
+const STEP_MS = 45;
 
 function simulate(nodes, edges, maxRounds) {
   const dist = new Array(nodes).fill(Infinity);
@@ -91,7 +92,7 @@ export default function BellmanFordViz() {
     {
       width: W,
       height: H,
-      stepMs: 45,
+      stepMs: STEP_MS,
       init: () => ({
         scene: makeScene(SEED + cycle.current * 7919),
         act: 0,
@@ -114,8 +115,11 @@ export default function BellmanFordViz() {
           }
           return true;
         }
-        s.tick += 1;
         const sched = actSchedule(s.scene.acts[s.act]);
+        // The early-exit act can settle in a few rounds; stretch it so the
+        // relaxations are still followed one at a time.
+        s.clock = (s.clock || 0) + 1;
+        if (s.clock % stretchFor(sched.total - BANNER_HOLD, STEP_MS) === 0) s.tick += 1;
         if (s.tick >= sched.total) {
           // Hold the finished act for the full rest before the next
           // act begins: every burst of motion earns its two minutes.
@@ -123,6 +127,7 @@ export default function BellmanFordViz() {
           s.actRest = (s.actRest || 0) + 1;
           if (s.actRest > holdTicks(s)) {
             s.tick = 0;
+            s.clock = 0;
             s.act += 1;
             s.actRest = 0;
           }

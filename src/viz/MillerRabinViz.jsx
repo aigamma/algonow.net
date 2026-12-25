@@ -11,8 +11,15 @@ import { useCanvasLoop, isStill, holdTicks, mulberry32 } from './useCanvasLoop.j
 const W = 640;
 const H = 300;
 const SEED = 20260827;
-const TICKS_PER_BOX = 9;
+// Each box of the chain takes about a second and a half: it appears as a
+// question (what is a^d, what is the square) and then resolves to its value.
+// The verdict lands a beat after the last box, so even the two-box chain of
+// act three is a run a reader can follow.
+const TICKS_PER_BOX = 36;
+const PENDING_TICKS = 14;
+const VERDICT_DELAY = 20;
 const VERDICT_HOLD = 36;
+const verdictTick = (run) => (run.vals.length - 1) * TICKS_PER_BOX + PENDING_TICKS + VERDICT_DELAY;
 
 function powmod(a, e, m) {
   let r = 1;
@@ -125,7 +132,7 @@ export default function MillerRabinViz() {
         }
         s.tick += 1;
         const run = s.acts[s.act].runs[s.wit];
-        const total = run.vals.length * TICKS_PER_BOX + VERDICT_HOLD;
+        const total = verdictTick(run) + VERDICT_HOLD;
         if (s.tick >= total) {
           // Each witness run wipes and rebuilds the canvas, so each
           // holds its verdict for the full rest before the next one.
@@ -157,10 +164,13 @@ export default function MillerRabinViz() {
         const actIdx = done ? s.acts.length - 1 : s.act;
         const act = s.acts[actIdx];
         const run = done ? act.runs[act.runs.length - 1] : act.runs[s.wit];
+        const count = run.vals.length;
+        // Box i is a question during [i*T, i*T + PENDING) and an answer after.
         const shown = done
-          ? run.vals.length
-          : Math.min(Math.floor(s.tick / TICKS_PER_BOX), run.vals.length);
-        const verdictNow = done || shown >= run.vals.length;
+          ? count
+          : Math.min(count, s.tick < PENDING_TICKS ? 0 : Math.floor((s.tick - PENDING_TICKS) / TICKS_PER_BOX) + 1);
+        const pending = !done && shown < count && s.tick >= shown * TICKS_PER_BOX ? shown : -1;
+        const verdictNow = done || s.tick >= verdictTick(run);
 
         ctx.fillStyle = dim;
         ctx.font = '11px ui-monospace, monospace';
@@ -172,8 +182,24 @@ export default function MillerRabinViz() {
         ctx.fillText(`witness a = ${run.a}`, 300, 52);
 
         // The chain boxes.
-        const count = run.vals.length;
         const bw = Math.min(88, Math.floor((W - 48) / count) - 14);
+        if (pending >= 0) {
+          const x = 24 + pending * (bw + 14);
+          const y = 84;
+          ctx.strokeStyle = `${heur}cc`;
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([4, 3]);
+          ctx.strokeRect(x + 0.5, y + 0.5, bw - 1, 39);
+          ctx.setLineDash([]);
+          ctx.fillStyle = heur;
+          ctx.font = '12px ui-monospace, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('?', x + bw / 2, y + 24);
+          ctx.textAlign = 'start';
+          ctx.fillStyle = dim;
+          ctx.font = '9px ui-monospace, monospace';
+          ctx.fillText(pending === 0 ? 'a^d' : `sq ${pending}`, x + 4, y - 4);
+        }
         for (let i = 0; i < Math.min(shown, count); i++) {
           const x = 24 + i * (bw + 14);
           const y = 84;
@@ -200,7 +226,7 @@ export default function MillerRabinViz() {
             ctx.fillStyle = good;
             ctx.fillText('≡ 1', x + 4, y + 52);
           }
-          if (i < count - 1 && i < shown - 1) {
+          if (i < count - 1 && (i < shown - 1 || i === pending - 1)) {
             ctx.fillStyle = dim;
             ctx.font = '11px ui-monospace, monospace';
             ctx.fillText('²→', x + bw + 1, y + 24);

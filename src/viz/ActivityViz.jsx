@@ -12,7 +12,10 @@ const W = 640;
 const H = 300;
 const SEED = 20260827;
 const N = 18;
-const TICKS_PER_PICK = 14;
+// A pick appears amber a moment into its beat, then settles green while the
+// requests it blocks dim: two pictures a pick, about a second and a third.
+const TICKS_PER_PICK = 30;
+const SETTLE_AT = 16;
 const ACT_HOLD = 50;
 
 function overlaps(a, b) {
@@ -144,15 +147,20 @@ export default function ActivityViz() {
         const done = s.act >= 2;
         const actIdx = done ? 1 : s.act;
         const act = s.scene.acts[actIdx];
+        const beat = Math.floor(s.tick / TICKS_PER_PICK);
+        const phase = s.tick % TICKS_PER_PICK;
         const shown = done
           ? act.picks.length
-          : Math.min(Math.floor(s.tick / TICKS_PER_PICK) + (s.tick % TICKS_PER_PICK > 4 ? 1 : 0), act.picks.length);
+          : Math.min(beat + (phase > 4 ? 1 : 0), act.picks.length);
+        const settled = done
+          ? act.picks.length
+          : Math.min(beat + (phase >= SETTLE_AT ? 1 : 0), act.picks.length);
         const picked = new Set(act.picks.slice(0, shown).map((iv) => iv.join(',')));
         const blocked = new Set();
         s.scene.ivs.forEach((iv) => {
           const key = iv.join(',');
           if (picked.has(key)) return;
-          for (const p of act.picks.slice(0, shown)) {
+          for (const p of act.picks.slice(0, settled)) {
             if (overlaps(iv, p)) {
               blocked.add(key);
               break;
@@ -168,7 +176,7 @@ export default function ActivityViz() {
           const y = 46 + lane * laneH;
           const isPick = picked.has(key);
           const isBlocked = blocked.has(key);
-          const fresh = shown > 0 && act.picks[shown - 1] && act.picks[shown - 1].join(',') === key && !done;
+          const fresh = shown > settled && act.picks[shown - 1].join(',') === key;
           ctx.globalAlpha = isBlocked ? 0.22 : 1;
           ctx.fillStyle = fresh ? heur : isPick ? good : isBlocked ? warn : `${algo}55`;
           ctx.strokeStyle = fresh ? heur : isPick ? good : isBlocked ? warn : algo;

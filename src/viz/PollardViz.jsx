@@ -13,7 +13,10 @@ import { useCanvasLoop, isStill, holdTicks, mulberry32 } from './useCanvasLoop.j
 const W = 640;
 const H = 300;
 const SEED = 20260827;
-const STEP_TICKS = 16;
+// A short walk takes most of a second a step; a long one speeds up so the
+// collision still arrives in about twenty seconds.
+const stepTicks = (frames) => Math.max(8, Math.min(20, Math.round(400 / frames)));
+const MIN_STEPS = 9;
 const END_HOLD = 70;
 
 const SMALL_PRIMES = [31, 37, 41, 43, 47];
@@ -44,13 +47,13 @@ function makeScene(seed) {
     if (g === n) break;
   }
   if (factor === null) return null; // retry seed
-  return { p, q, n, c, frames, factor };
+  return { p, q, n, c, frames, factor, per: stepTicks(frames.length) };
 }
 
 function makeSceneRetry(seed) {
   for (let b = 0; b < 60; b++) {
     const sc = makeScene(seed + b * 613);
-    if (sc && sc.frames.length >= 6 && sc.frames.length <= 60) return sc;
+    if (sc && sc.frames.length >= MIN_STEPS && sc.frames.length <= 60) return sc;
   }
   return makeScene(seed) || makeScene(seed + 1);
 }
@@ -80,7 +83,7 @@ export default function PollardViz() {
         stopAtRest: isStill(),
       }),
       tick: (s) => {
-        const total = s.scene.frames.length * STEP_TICKS + END_HOLD;
+        const total = s.scene.frames.length * s.scene.per + END_HOLD;
         if (s.tick >= total) {
           if (s.stopAtRest) return false;
           s.rest += 1;
@@ -107,8 +110,8 @@ export default function PollardViz() {
         const dim = css.getPropertyValue('--ink-dim').trim() || '#9aa5bd';
 
         const sc = s.scene;
-        const shown = Math.min(Math.floor(s.tick / STEP_TICKS) + 1, sc.frames.length);
-        const finished = shown >= sc.frames.length && s.tick >= sc.frames.length * STEP_TICKS;
+        const shown = Math.min(Math.floor(s.tick / sc.per) + 1, sc.frames.length);
+        const finished = shown >= sc.frames.length && s.tick >= sc.frames.length * sc.per;
         const cur = sc.frames[shown - 1];
 
         // Left: the shadow ring mod p.

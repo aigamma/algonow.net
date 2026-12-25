@@ -12,7 +12,9 @@ const W = 640;
 const H = 300;
 const SEED = 20260827;
 const N = 40;
-const PHASES = [12, 16, 34, 20, 0, 60]; // appear, midline, halves, strip, scan (dynamic), verdict
+const PHASES = [20, 30, 56, 40, 0, 60]; // appear, midline, halves, strip, scan (dynamic), verdict
+const CHECK_TICKS = 18; // one strip comparison, most of a second
+const MIN_CHECKS = 3; // a strip with candidates to reject, not only the winner
 
 function bruteBest(pts) {
   let best = Infinity;
@@ -32,15 +34,20 @@ function bruteBest(pts) {
 function makeScene(seed) {
   // Retry seeds until the planted straddling pair truly is the global
   // winner AND falls inside the strip: the caption must never lie.
-  for (let attempt = 0; attempt < 80; attempt++) {
+  // Among those, prefer a strip whose scan has several comparisons, so the
+  // y-ordered scan (the idea of the pair) is more than one line appearing.
+  let fallback = null;
+  for (let attempt = 0; attempt < 240; attempt++) {
     const scene = buildScene(seed + attempt * 977);
     const [p, q] = scene.bestPair;
     const planted = scene.planted;
     const isPlanted =
       (p === planted[0] && q === planted[1]) || (p === planted[1] && q === planted[0]);
-    if (isPlanted) return scene;
+    if (!isPlanted) continue;
+    if (scene.checks.length >= MIN_CHECKS) return scene;
+    fallback ||= scene;
   }
-  return buildScene(seed);
+  return fallback || buildScene(seed);
 }
 
 function buildScene(seed) {
@@ -109,7 +116,7 @@ export default function ClosestPairViz() {
         stopAtRest: isStill(),
       }),
       tick: (s) => {
-        const scanTicks = s.scene.checks.length * 8 + 8;
+        const scanTicks = s.scene.checks.length * CHECK_TICKS + 12;
         const total =
           PHASES[0] + PHASES[1] + PHASES[2] + PHASES[3] + scanTicks + PHASES[5];
         if (s.tick >= total) {
@@ -138,7 +145,7 @@ export default function ClosestPairViz() {
         const ink = css.getPropertyValue('--ink').trim() || '#e9edf6';
         const sc = s.scene;
 
-        const scanTicks = sc.checks.length * 8 + 8;
+        const scanTicks = sc.checks.length * CHECK_TICKS + 12;
         const bounds = [
           PHASES[0],
           PHASES[0] + PHASES[1],
@@ -200,7 +207,7 @@ export default function ClosestPairViz() {
 
         // Strip scan.
         if (ph === 4) {
-          const upTo = Math.min(Math.floor((t - bounds[3]) / 8) + 1, sc.checks.length);
+          const upTo = Math.min(Math.floor((t - bounds[3]) / CHECK_TICKS) + 1, sc.checks.length);
           for (let i = 0; i < upTo; i++) {
             const c = sc.checks[i];
             ctx.strokeStyle = c.win ? good : `${heur}88`;

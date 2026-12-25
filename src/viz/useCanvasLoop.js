@@ -33,6 +33,16 @@ export function cadence(steps, stepMs, seconds = 10, { maxWait = 14 } = {}) {
   return { batch: 1, wait: Math.min(maxWait, Math.max(1, Math.round(ticks / count))) };
 }
 
+// A scripted act that plays out over a fixed number of its own ticks can be
+// too short to watch when its instance is small (two rounds, three pivots).
+// This is how many real ticks each of the act's ticks should last so the act
+// takes at least `seconds` at the figure's step time: 1 when it is already
+// long enough. The figure counts `clock` up every tick and advances its own
+// tick only when `clock % stretch === 0`, so nothing in its drawing changes.
+export function stretchFor(actTicks, stepMs, seconds = 7) {
+  return Math.max(1, Math.ceil((seconds * 1000) / (stepMs * Math.max(1, actTicks))));
+}
+
 // Drives a viz model on a canvas: `model.tick(state)` advances (returns false
 // when finished), `model.draw(ctx, state, w, h)` paints. Pauses offscreen and
 // on hidden tabs. The reader's motion preference scales `stepMs`, and at the

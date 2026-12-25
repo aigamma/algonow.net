@@ -1,6 +1,6 @@
 import DiagramViewport from '../components/DiagramViewport.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { useCanvasLoop, isStill, holdTicks, mulberry32 } from './useCanvasLoop.js';
+import { useCanvasLoop, isStill, holdTicks, mulberry32, stretchFor } from './useCanvasLoop.js';
 
 // Two fates for one skeleton, on 48 bars seeking the median. Act one: a
 // random pivot (amber flash) partitions the live range and the losing
@@ -17,6 +17,7 @@ const K = N >> 1;
 const PHASE = { pivot: 8, part: 10, dim: 6 };
 const ROUND_TICKS = PHASE.pivot + PHASE.part + PHASE.dim;
 const MAX_SHOWN_ROUNDS = 12;
+const STEP_MS = 45;
 
 function med3Index(arr, lo, hi, less) {
   const mid = (lo + hi) >> 1;
@@ -168,7 +169,7 @@ export default function QuickselectViz() {
     {
       width: W,
       height: H,
-      stepMs: 45,
+      stepMs: STEP_MS,
       init: () => ({
         acts: makeScene(SEED + cycle.current * 7919),
         act: 0,
@@ -191,10 +192,13 @@ export default function QuickselectViz() {
           }
           return true;
         }
-        s.tick += 1;
         const act = s.acts[s.act];
         const shown = Math.min(act.run.rounds.length, MAX_SHOWN_ROUNDS);
         const total = shown * ROUND_TICKS + 40;
+        // A lucky pivot can finish the act in two rounds; give every round
+        // enough real time that the act still takes about seven seconds.
+        s.clock = (s.clock || 0) + 1;
+        if (s.clock % stretchFor(shown * ROUND_TICKS, STEP_MS) === 0) s.tick += 1;
         if (s.tick >= total) {
           // Hold the finished act for the full rest before the next
           // act begins: every burst of motion earns its two minutes.
@@ -202,6 +206,7 @@ export default function QuickselectViz() {
           s.actRest = (s.actRest || 0) + 1;
           if (s.actRest > holdTicks(s)) {
             s.tick = 0;
+            s.clock = 0;
             s.act += 1;
             s.actRest = 0;
           }

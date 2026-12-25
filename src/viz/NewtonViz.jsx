@@ -11,10 +11,10 @@ import { useCanvasLoop, isStill, holdTicks, mulberry32 } from './useCanvasLoop.j
 const W = 640;
 const H = 300;
 const SEED = 20260827;
-const STEP_TICKS = 24;
+const STEP_TICKS = 32;
 const ACT1_HOLD = 46;
 const BOUNCES = 6;
-const BOUNCE_TICKS = 16;
+const BOUNCE_TICKS = 22;
 const ACT2_HOLD = 60;
 
 const ACT1 = {

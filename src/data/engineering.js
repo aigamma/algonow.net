@@ -776,6 +776,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['Nested tuple unpacking in a for line', 'zip with strict=True over two lists of pairs', 'A mean of squared differences as a running sum', 'Two losses on the same data, and what each one prefers', 'The pair with the largest error (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'mask-padding-in-token-level-loss',
+    title: 'Average a token-level distillation loss over real tokens, not padding',
+    pageTitle: 'Masked mean of a token loss',
+    description: 'A token-level loss was averaged over padding too, so it fell whenever a batch was padded more. A worked Python example averages over real tokens only.',
+    summary: 'Orbit distills a large summarizer into a small one and computes a loss at every token. Sequences in a batch are padded to one width, and the training code zeroed the padding and then divided by every position, so the reported loss fell whenever a batch was padded more: 0.4667 at a width of 5 and 0.2917 at a width of 8 for the same three sequences. A worked Python example pads a ragged batch and builds its mask, then takes the mean over the real tokens only, which is 0.7000 at both widths. It uses list repetition and concatenation to pad, a mask of ones and zeros beside the data, two zips nested to walk two tables together, a sum kept with its count, and a function that returns both. Its exact output, a trace of both means at both widths, and one practice variation that counts every sequence the same.',
+    track: 'distillation',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['Padding rows with list repetition and concatenation', 'A mask of ones and zeros beside the data', 'Two zips nested to walk two tables together', 'A sum kept with its count, and both returned', 'The mean of the row means (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

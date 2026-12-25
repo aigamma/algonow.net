@@ -1,0 +1,18 @@
+5 hits for one query: document, first word, word after the last, score
+  faq     0   8  0.84  To reset your password open the account page
+  faq     4  12  0.79  open the account page and choose security. Enter
+  faq    28  36  0.72  characters. If no code arrives wait one minute
+  faq     8  16  0.66  and choose security. Enter the code we send
+  guide   0   8  0.58  Two factor codes are sent by text message
+what shipped pasted all 5: 40 words, 8 of them for the second time
+
+merged into 3 passages: 32 words, 0 repeated
+  faq     0  16  0.84  To reset your password open the account page and choose security. Enter the code we send
+  faq    28  36  0.72  characters. If no code arrives wait one minute
+  guide   0   8  0.58  Two factor codes are sent by text message
+
+with room for 32 words, what shipped fits 4 of its 5 hits; the merged passages need 32
+
+rejected: a span from 12 to 12 holds no words
+
+OK

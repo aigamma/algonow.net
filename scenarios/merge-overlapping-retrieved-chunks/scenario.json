@@ -1,0 +1,259 @@
+{
+ "schemaVersion": 1,
+ "slug": "merge-overlapping-retrieved-chunks",
+ "track": "rag",
+ "language": "python",
+ "system": {
+  "context": "Orbit cuts its documents into windows of 8 words that overlap by 4, and a query often retrieves neighbouring windows of the same document. What shipped pasted every retrieved window into the prompt in full, so the words two windows share were sent twice, and with a limited budget a later hit was dropped to make room for the repetition.",
+  "request": "A worked Python example of one action: merge_spans(hits), which sorts hits by document and start, merges the ones that overlap or touch into one span with their best score, and returns the spans best first, beside passage, which cuts the text of a span from its document, and count_words, with their exact output on two inline documents and five hits and one practice variation, merge_spans_bridging.",
+  "inputs": [
+   "DOCS, written inline in solution.py: a faq of 44 words and a guide of 9",
+   "HITS: five tuples of a document, a first word, the word after the last, and a score, each a window of 8 words, listed best first; three of them are neighbours in the faq",
+   "BUDGET, 32 words; the practice variation adds one more hit, faq 18 to 26, and a max_gap of 2"
+  ],
+  "outputs": [
+   "merge_spans returns faq 0 to 16 with 0.84, faq 28 to 36 with 0.72, and guide 0 to 8 with 0.58; count_words returns 40 words and 32 different for the hits, and 32 and 32 for the merged spans",
+   "python solution.py prints the five hits with their text, that what shipped sends 40 words with 8 for the second time, the three merged passages with 32 words and 0 repeated, that what shipped fits 4 of its 5 hits in the budget, the rejected call, and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints the four passages the worked merge gives with one more hit (40 words) and the two that bridging gives (44 words), and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "The merged spans cover exactly the words the hits cover and send none twice; two spans of one document always have at least one word between them; two documents are never merged; a merged span carries the best score of its hits; the order of the hits does not matter; the functions never modify their inputs",
+   "A span whose start is not before its end raises ValueError naming both numbers, and the demonstration prints the rejected call instead of crashing; no hits give an empty list",
+   "Ordinary Python only: a dictionary of strings, a list of tuples, sorted with and without a key, a negative index for the last item, a condition that stops at its first false part, replacing a tuple, max, str.split, a slice, str.join, a set of tuples, a function that returns two values, raise, try and except, f-strings with alignment, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the hits, both word counts, the merged passages, the budget line, the rejected line, and OK",
+   "On three hundred seeded random sets of hits the merged spans equal those of an independent merge that marks every covered word, cover the same words exactly once, and never touch; merging again or in another order changes nothing",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for a version that bridges one word too many; a version that measures the gap prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, and on three hundred seeded random sets equals the independent marking with small holes filled",
+   "What shipped is measured on the same hits: 40 words sent for 32 different, the 8 repeated ones being words 4 to 11 of the faq; with room for 32 words it drops the hit from the second document while the merged passages fit; and the repetition grows from 0 to 112 of 136 words as the windows overlap more"
+  ]
+ },
+ "python": {
+  "package": "chunk_merge",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "4672294d12a8a4e1659c4e169a776533c723854fa053114e391d5cedbc95a256"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "c4c15d3fccc2016d70d301b695b69b69b2ad11407d8bf9e4da1d2881c751cc6f"
+  },
+  {
+   "path": "python/fixtures/hits.json",
+   "description": "The two documents, the five hits, and the budget exactly as solution.py defines them, and the extra hit and gap of the practice variation; the animation runs on this copy and a Python test pins it to the files.",
+   "sha256": "d8fc6eb2e2506bcba6ccb9f6085a6064bb6ba7ef05fc33fe9c6c4ea18ab361ea"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "The word count of each document, every hit with its text and the merged span it ends up in, the merged spans with their text, the word counts, how many hits fit the budget, and the practice answer's spans, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "ea0298799a8b870888565432b866e4bd131b28ad0c00e4419ce18b809980ab04"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is a document of 44 words and one of 9, five hits that are each a window of 8 words starting on a multiple of 4 inside its document, listed best score first, and a budget of 32 words.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_five_windows_of_eight_words_listed_best_first"
+  },
+  {
+   "id": "lesson-merge",
+   "kind": "correctness",
+   "description": "merge_spans returns faq 0 to 16 with 0.84, faq 28 to 36 with 0.72, and guide 0 to 8 with 0.58; the spans equal those of an independent marking and cover exactly the words the hits cover.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_merged_spans_of_the_lesson"
+  },
+  {
+   "id": "overlap-touch-apart",
+   "kind": "correctness",
+   "description": "Touching spans merge with the best score, spans one word apart do not, a span inside another does not shorten it, two documents are never merged, a repeated hit is one span, and a chain of overlaps becomes one span.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_spans_that_overlap_or_touch_are_merged_and_spans_apart_are_not"
+  },
+  {
+   "id": "equal-scores-order",
+   "kind": "correctness",
+   "description": "Merged spans with equal scores are returned in order of document and first word.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_equal_scores_are_ordered_by_document_and_position"
+  },
+  {
+   "id": "passage-text",
+   "kind": "correctness",
+   "description": "passage returns the 16 words of the merged faq span and the 8 of the guide, gives the words that exist for a span past the end, and the shared words appear twice when two windows are pasted and once in the merged passage.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_text_of_a_passage_is_cut_from_the_document_once"
+  },
+  {
+   "id": "count-words",
+   "kind": "correctness",
+   "description": "count_words returns 40 and 32 for the hits and 32 and 32 for the merged spans, and counts the same positions in two documents as different words.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_counting_words_tells_sent_from_different"
+  },
+  {
+   "id": "hit-order-independence",
+   "kind": "correctness",
+   "description": "Reordering the hits three ways gives the same merged spans, and merging what is already merged changes nothing.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_order_of_the_hits_does_not_matter"
+  },
+  {
+   "id": "invalid-inputs-rejected",
+   "kind": "failure",
+   "description": "A span whose start equals or follows its end raises ValueError naming both numbers.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_invalid_inputs_are_rejected"
+  },
+  {
+   "id": "inputs-not-modified",
+   "kind": "correctness",
+   "description": "No function changes the documents or reorders the hits, and no hits at all give an empty list.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints a line beginning NOT OK that names the expected spans and the number returned, and writes nothing to stderr.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-overbridging",
+   "kind": "failure",
+   "description": "A merge_spans_bridging that bridges a gap one word wider than max_gap still makes starter.py print NOT OK.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_bridges_one_word_too_many"
+  },
+  {
+   "id": "gap-version-reaches-output",
+   "kind": "correctness",
+   "description": "A merge_spans_bridging that compares the gap itself with max_gap makes starter.py exit 0 and print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_that_measures_the_gap_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-bridging",
+   "kind": "correctness",
+   "description": "merge_spans_bridging with a max_gap of 2 turns the three faq spans into one from 0 to 36, leaves them apart with a max_gap of 1, equals the worked function at 0 and the independent marking at five gaps, never merges two documents, and rejects a negative max_gap.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_bridges_gaps_of_up_to_the_given_number_of_words"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, and both carry the worked solution's documents, hits, and four functions unchanged.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "hits-fixture",
+   "kind": "correctness",
+   "description": "hits.json, which the animation runs on, holds exactly the documents, hits, and budget that solution.py defines and the extra hit and gap the practice file uses.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_hits_fixture_is_the_lesson_input"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: the word count of each document, every hit with its text and the merged span it ends up in, the merged spans with their text, the word counts, how many hits fit the budget, and the practice answer's spans.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "matches-independent-marking",
+   "kind": "correctness",
+   "description": "On three hundred seeded random sets of hits, the merged spans equal those of an independent merge that marks every covered word, with no span twice and the best score first.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_merge_matches_an_independent_marking_on_seeded_random_hits"
+  },
+  {
+   "id": "covers-once-never-touch",
+   "kind": "correctness",
+   "description": "On three hundred seeded random sets, the merged spans cover exactly the words the hits cover, send no word twice, and leave at least one word between two spans of a document, where the hits send 12,073 words for 10,116 different ones.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_merged_spans_cover_the_same_words_once_and_never_touch"
+  },
+  {
+   "id": "idempotent-and-order-free",
+   "kind": "correctness",
+   "description": "On three hundred seeded random sets, merging the merged spans or shuffling the hits returns the same spans.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_merging_twice_or_in_another_order_changes_nothing"
+  },
+  {
+   "id": "bridging-on-random-hits",
+   "kind": "correctness",
+   "description": "On three hundred seeded random sets and gaps of 0, 1, and 3, bridging equals the independent marking with small holes filled, only ever adds words, and adds at most max_gap words for each join.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_bridging_matches_the_marking_with_holes_filled_on_seeded_random_hits"
+  },
+  {
+   "id": "shipped-eight-twice",
+   "kind": "evaluation",
+   "description": "What shipped sends 40 words of which 32 are different; the 8 sent twice are words 4 to 11 of the faq.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_what_shipped_sends_eight_of_its_forty_words_twice"
+  },
+  {
+   "id": "merged-thirty-two",
+   "kind": "evaluation",
+   "description": "The merged passages hold 32 words, none twice, and the text of every retrieved window can still be read in them.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_merged_prompt_holds_the_same_words_in_thirty_two"
+  },
+  {
+   "id": "budget-drops-a-hit",
+   "kind": "evaluation",
+   "description": "With room for 32 words what shipped drops the hit from the guide, the only one from the second document, while the merged passages fit.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_with_room_for_thirty_two_words_what_shipped_drops_a_hit_and_merging_does_not"
+  },
+  {
+   "id": "overlap-drives-repetition",
+   "kind": "evaluation",
+   "description": "Windows of 8 words over the start of the faq send 24, 24, 40, 72, and 136 words for 24, 20, 24, 24, and 24 different ones when they start every 8, 6, 4, 2, and 1 words, and always merge into one span.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_more_the_windows_overlap_the_more_is_repeated"
+  },
+  {
+   "id": "bridging-cost",
+   "kind": "evaluation",
+   "description": "With the extra hit, bridging gaps of up to 2 words turns 4 passages of 40 words into 2 of 44; the 4 added words are faq 16, 17, 26, and 27.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_bridging_two_holes_costs_four_words"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/ChunkMergeViz.jsx",
+   "description": "A short animation of the worked example, a little under half a minute in all. Each document is a strip of small cells, one per word, with the word positions marked every four: 44 cells for the faq and 9 for the guide. The five retrieved windows appear above the strips one at a time, best first, as bars with their scores; three of them sit over the first sixteen words of the faq, one raised into a second lane because it overlaps its neighbours. When what shipped pastes them the bars turn amber and the eight cells under two bars turn red: those words are sent twice. The merge then draws one green bar below the strips for each merged span, the first one sixteen words long with the score 0.84, while the windows it absorbed step back, and the red cells clear. Lines of text under the strips state the word counts of both prompts, what fits the budget, and the practice variation. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/chunkMergeModel.js, a JavaScript port of merge_spans, passage, count_words, and the practice answer's merge_spans_bridging that runs on python/fixtures/hits.json. tests/merge-overlapping-retrieved-chunks-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the windows appear one at a time in lanes where no two overlap, that what shipped marks exactly the eight words that lie under two windows, that the merged spans appear one at a time and each window steps back when its span is drawn, that the summary lines appear in the order of the steps, that the captions carry the measured numbers, and that the final scene holds the windows, the three merged spans, the counts, and the practice line. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

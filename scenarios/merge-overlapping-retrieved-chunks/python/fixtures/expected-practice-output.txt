@@ -1,0 +1,11 @@
+one more hit: faq 18 to 26
+merged as before: 4 passages, 40 words
+  faq     0  16  0.84  To reset your password open the account page and choose security. Enter the code we send
+  faq    28  36  0.72  characters. If no code arrives wait one minute
+  faq    18  26  0.61  phone and pick a new password of at
+  guide   0   8  0.58  Two factor codes are sent by text message
+bridging gaps of up to 2 words: 2 passages, 44 words
+  faq     0  36  0.84  To reset your password open the account page and choose security. Enter the code we send to your phone and pick a new password of at least twelve characters. If no code arrives wait one minute
+  guide   0   8  0.58  Two factor codes are sent by text message
+
+OK

@@ -1,0 +1,131 @@
+{
+ "docs": {
+  "faq": 44,
+  "guide": 9
+ },
+ "hits": [
+  {
+   "doc": "faq",
+   "start": 0,
+   "end": 8,
+   "score": 0.84,
+   "text": "To reset your password open the account page",
+   "span": 0
+  },
+  {
+   "doc": "faq",
+   "start": 4,
+   "end": 12,
+   "score": 0.79,
+   "text": "open the account page and choose security. Enter",
+   "span": 0
+  },
+  {
+   "doc": "faq",
+   "start": 28,
+   "end": 36,
+   "score": 0.72,
+   "text": "characters. If no code arrives wait one minute",
+   "span": 1
+  },
+  {
+   "doc": "faq",
+   "start": 8,
+   "end": 16,
+   "score": 0.66,
+   "text": "and choose security. Enter the code we send",
+   "span": 0
+  },
+  {
+   "doc": "guide",
+   "start": 0,
+   "end": 8,
+   "score": 0.58,
+   "text": "Two factor codes are sent by text message",
+   "span": 2
+  }
+ ],
+ "merged": [
+  {
+   "doc": "faq",
+   "start": 0,
+   "end": 16,
+   "score": 0.84,
+   "text": "To reset your password open the account page and choose security. Enter the code we send"
+  },
+  {
+   "doc": "faq",
+   "start": 28,
+   "end": 36,
+   "score": 0.72,
+   "text": "characters. If no code arrives wait one minute"
+  },
+  {
+   "doc": "guide",
+   "start": 0,
+   "end": 8,
+   "score": 0.58,
+   "text": "Two factor codes are sent by text message"
+  }
+ ],
+ "words": {
+  "sent": 40,
+  "different": 32,
+  "merged": 32
+ },
+ "budget": {
+  "words": 32,
+  "fits": 4
+ },
+ "practice": {
+  "extra": [
+   "faq",
+   18,
+   26,
+   0.61
+  ],
+  "maxGap": 2,
+  "plain": [
+   [
+    "faq",
+    0,
+    16,
+    0.84
+   ],
+   [
+    "faq",
+    28,
+    36,
+    0.72
+   ],
+   [
+    "faq",
+    18,
+    26,
+    0.61
+   ],
+   [
+    "guide",
+    0,
+    8,
+    0.58
+   ]
+  ],
+  "bridged": [
+   [
+    "faq",
+    0,
+    36,
+    0.84
+   ],
+   [
+    "guide",
+    0,
+    8,
+    0.58
+   ]
+  ],
+  "plainWords": 40,
+  "bridgedWords": 44
+ }
+}

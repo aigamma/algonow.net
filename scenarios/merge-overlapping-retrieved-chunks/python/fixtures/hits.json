@@ -1,0 +1,48 @@
+{
+ "docs": {
+  "faq": "To reset your password open the account page and choose security. Enter the code we send to your phone and pick a new password of at least twelve characters. If no code arrives wait one minute and ask again. Codes expire after ten minutes.",
+  "guide": "Two factor codes are sent by text message only."
+ },
+ "hits": [
+  [
+   "faq",
+   0,
+   8,
+   0.84
+  ],
+  [
+   "faq",
+   4,
+   12,
+   0.79
+  ],
+  [
+   "faq",
+   28,
+   36,
+   0.72
+  ],
+  [
+   "faq",
+   8,
+   16,
+   0.66
+  ],
+  [
+   "guide",
+   0,
+   8,
+   0.58
+  ]
+ ],
+ "budget": 32,
+ "practice": {
+  "extra": [
+   "faq",
+   18,
+   26,
+   0.61
+  ],
+  "maxGap": 2
+ }
+}

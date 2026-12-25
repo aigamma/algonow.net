@@ -636,6 +636,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['Tuples', 'Dictionary lookup', 'Evidence attribution'],
     authoringModel: 'OpenAI GPT-6 (Codex)',
   },
+  {
+    slug: 'trim-chat-history-to-token-budget',
+    title: 'Trim a chat history to a token budget without losing the newest question',
+    pageTitle: 'Trim chat history to a token budget',
+    description: 'A long support chat outgrew the context window and the newest question was cut. A worked Python example keeps the newest turns that fit a token budget.',
+    summary: 'Orbit\'s support assistant sends the whole conversation to the model on every turn, and when a chat outgrew the context window the code that shipped kept the first messages that fit, so the customer\'s newest question was the first thing dropped. A worked Python example keeps the system message and walks the history from the newest turn backward under a budget of eighty-five tokens: reversed over a list, a negative index for the last item, a running total, break at the first turn that does not fit, reverse to restore the order, a function that returns two values, its exact output, a trace of every sum, and one practice variation that never begins the history with an assistant reply.',
+    track: 'serving',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'foundation',
+    durationMinutes: 25,
+    skills: ['Trimming a chat history to a token budget', 'reversed() over a list and a negative index', 'A running total with break at the first overflow', 'Restoring order with reverse and returning two values', 'Dropping an orphan reply with while and pop(0) (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

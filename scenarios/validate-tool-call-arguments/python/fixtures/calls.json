@@ -1,0 +1,54 @@
+{
+ "schema": {
+  "ticket_id": {
+   "type": "text"
+  },
+  "amount": {
+   "type": "number",
+   "min": 0.01,
+   "max": 500
+  },
+  "reason": {
+   "type": "text",
+   "one_of": [
+    "duplicate",
+    "damaged",
+    "late"
+   ]
+  }
+ },
+ "calls": [
+  {
+   "ticket_id": "T-1042",
+   "amount": 49.5,
+   "reason": "duplicate"
+  },
+  {
+   "ticket_id": "T-1043",
+   "amount": "50",
+   "reason": "late"
+  },
+  {
+   "ticket_id": "T-1044",
+   "amount": -20,
+   "reason": "damaged"
+  },
+  {
+   "amount": 30,
+   "reason": "changed my mind",
+   "note": "customer is upset"
+  },
+  {
+   "ticket_id": "T-1046",
+   "amount": true,
+   "reason": "late"
+  }
+ ],
+ "practice": {
+  "name": "note",
+  "rule": {
+   "type": "text",
+   "optional": true
+  }
+ }
+}

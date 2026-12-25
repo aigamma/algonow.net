@@ -1,0 +1,10 @@
+[project]
+name = "validate-tool-call-arguments"
+version = "0.1.0"
+description = "Check the arguments of a model's tool call against a small schema before running it, and name every problem in words: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

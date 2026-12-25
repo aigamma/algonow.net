@@ -1,0 +1,266 @@
+{
+ "schemaVersion": 1,
+ "slug": "validate-tool-call-arguments",
+ "track": "serving",
+ "language": "python",
+ "system": {
+  "context": "Orbit's assistant can issue refunds by calling a tool, and the arguments of each call are written by the model. What shipped passed them straight to the function: of five calls, two crashed deep inside with errors nobody could act on, and two ran that never should have, a refund of minus 20 and a refund of 1.00 for an amount of true.",
+  "request": "A worked Python example of one action: validate(args, schema), which checks the arguments of a tool call against a small schema and returns every problem as a sentence, with run_checked, which runs the tool only when there are none, beside run_unchecked, what shipped, with their exact output on five inline calls and one practice variation, validate_with_optional.",
+  "inputs": [
+   "SCHEMA, written inline in solution.py: ticket_id is text, amount is a number from 0.01 to 500, reason is text and one of duplicate, damaged, or late",
+   "CALLS: five dictionaries of arguments as a model wrote them; one is valid, one has the amount as text, one a negative amount, one a missing and an unknown argument and a reason that is not allowed, and one an amount of True",
+   "The practice variation adds an optional note to a copy of the schema"
+  ],
+  "outputs": [
+   "validate returns no problems for the first call, one for the second, third, and fifth, and three for the fourth; run_checked runs the tool once; run_unchecked returns one right refund, two crashes, and refunds of -20.00 and 1.00",
+   "python solution.py prints each call, what shipped did with it, and what the check says with every problem on its own line, then the totals (1 right, 2 crashed, 2 ran that never should have; 1 run, 4 rejected with 6 problems named), and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints that the first call has 0 problems and the fourth has 2, that a note that is not text is reported, that an empty call still misses 3 arguments, and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "Every problem of a call is named, one sentence for each broken argument, in a fixed order that does not depend on how the model ordered the arguments; a bool is not a number; the ends of a range are allowed and nan is not; the tool runs only when the list of problems is empty; the functions never modify their inputs",
+   "A call with problems is a normal result, a list of sentences, not an exception; the demonstration shows the crashes of what shipped by catching them",
+   "Ordinary Python only: dictionaries of dictionaries, set arithmetic on dictionary keys, sorted, continue, isinstance with a tuple of types, in on a dictionary, a chain of elif, type(...).__name__, the !r conversion, calling a function with a dictionary of arguments, except with a tuple of exception types, f-strings, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the five calls with both outcomes and every problem, the two lines of totals, and OK",
+   "On three hundred seeded random calls the problems named equal those of an independent checker; every call that is let through runs without an error and inside the rules; and the order of the arguments changes nothing",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for a version that drops every optional rule and for one that does not check an optional value; a version that filters the sentences prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, and agrees with the independent checker on three hundred seeded random calls",
+   "What shipped is measured on the same calls: one right, two crashes whose messages name at most one of the problems, and two refunds that ran; and of three hundred seeded random calls it crashes on 181 and runs 69 of the 250 that the check rejects"
+  ]
+ },
+ "python": {
+  "package": "tool_call_check",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "56a1ef5a1054d381bcbdc7f9699155577c8f7be7995ba92bcffb774c8d06ca78"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "8f47186e70924787a9173a1a9ae1dba0af999f0612eef5f87f040b6740740cf7"
+  },
+  {
+   "path": "python/fixtures/calls.json",
+   "description": "The schema and the five calls exactly as solution.py defines them, and the optional rule of the practice variation; the animation runs on this copy and a Python test pins it to the files.",
+   "sha256": "bfe647f4ad57d5dbf827d4bea9e288848268ea7b75eed51a4e76633b1bbe171d"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "Every call with its arguments as Python shows them, what shipped did, what the check decided, the problems and the arguments they are about, the totals, and the practice answer's problems, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "1b1c9d2bb4c32c7110e8a275a05305a2a085f4008545c4a566f274250e22125d"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The schema has the arguments ticket_id, amount, and reason, with a range of 0.01 to 500 and three allowed reasons; there are five calls whose amounts are a float, a str, an int, an int, and a bool, and every call can be written as JSON.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_a_schema_of_three_arguments_and_five_calls"
+  },
+  {
+   "id": "lesson-problems",
+   "kind": "correctness",
+   "description": "validate names no problem for the first call, one for the second, third, and fifth, and three for the fourth, in the exact sentences the page shows, and they agree with an independent checker.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_problems_named_for_each_call_of_the_lesson"
+  },
+  {
+   "id": "all-problems-named",
+   "kind": "correctness",
+   "description": "An empty call gets three sentences for its missing arguments in alphabetical order, a call wrong in every argument gets one sentence for each, and unknown arguments are listed alphabetically.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_every_problem_of_a_call_is_named_and_not_only_the_first"
+  },
+  {
+   "id": "number-not-bool",
+   "kind": "correctness",
+   "description": "An int or a float inside the range passes; True, False, a str, None, a list, and a dict are each reported as not a number, with the name of their type.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_number_may_be_an_int_or_a_float_but_not_a_bool"
+  },
+  {
+   "id": "range-rules",
+   "kind": "correctness",
+   "description": "An amount of 0 is under the minimum and 500.01 over the maximum; nan and inf are rejected by the range; a number rule with no range checks only the type.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_range_includes_its_ends_and_rejects_what_is_not_a_number_at_all"
+  },
+  {
+   "id": "text-rules",
+   "kind": "correctness",
+   "description": "A reason that is not text or not exactly one of the allowed values is reported, and text with no list of allowed values can be any text.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_text_must_be_text_and_one_of_the_allowed_values"
+  },
+  {
+   "id": "runs-only-when-valid",
+   "kind": "correctness",
+   "description": "run_checked calls the tool for exactly one of the five calls and returns the list of problems for the other four.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_call_runs_only_when_it_has_no_problems"
+  },
+  {
+   "id": "shipped-outcomes",
+   "kind": "failure",
+   "description": "run_unchecked returns a right refund for the first call, a ValueError for the second, a refund of -20.00 for the third, a TypeError for the fourth, and a refund of 1.00 for the fifth.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_what_shipped_crashes_twice_and_runs_two_calls_it_never_should_have"
+  },
+  {
+   "id": "inputs-not-modified",
+   "kind": "correctness",
+   "description": "No function changes the schema or a call it is given.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints a line beginning NOT OK that names the problem it should not have reported, and writes nothing to stderr.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-dropped-rules",
+   "kind": "failure",
+   "description": "A validate_with_optional that removes every optional rule, so that a note that is present is called unknown, still makes starter.py print NOT OK.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_drops_every_optional_rule"
+  },
+  {
+   "id": "starter-catches-unchecked-optional",
+   "kind": "failure",
+   "description": "A validate_with_optional that never checks the value of an optional argument still makes starter.py print NOT OK.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_does_not_check_an_optional_value"
+  },
+  {
+   "id": "filter-version-reaches-output",
+   "kind": "correctness",
+   "description": "A validate_with_optional that runs the worked check and removes the missing-argument sentences of optional rules makes starter.py exit 0 and print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_that_removes_only_the_missing_lines_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-optional",
+   "kind": "correctness",
+   "description": "With an optional note the first call has no problems and the fourth has two; a note that is not text is reported; the other arguments are still required; with no optional rule the function equals the worked check.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_lets_an_optional_argument_be_left_out_and_checks_it_when_it_is_there"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, and both carry the worked solution's schema, calls, and validate unchanged.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "calls-fixture",
+   "kind": "correctness",
+   "description": "calls.json, which the animation runs on, holds exactly the schema and calls that solution.py defines and the optional rule the practice file adds.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_calls_fixture_is_the_lesson_input"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: every call with its arguments as Python shows them, what shipped did, what the check decided, the problems and the arguments they are about, the totals, and the practice answer's problems.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "matches-independent-checker",
+   "kind": "correctness",
+   "description": "On three hundred seeded random calls, damaged in many ways, the problems named equal those of an independent checker, none is named twice, and there is one sentence for each broken argument; 50 of the calls are valid.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_problems_match_an_independent_checker_on_seeded_random_calls"
+  },
+  {
+   "id": "valid-calls-run",
+   "kind": "correctness",
+   "description": "On three hundred seeded random calls, every call the check lets through runs without an error, with an amount of type int or float between 0.01 and 500, an allowed reason, and exactly the three arguments.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_call_with_no_problems_always_runs_and_stays_inside_the_rules"
+  },
+  {
+   "id": "argument-order-independence",
+   "kind": "correctness",
+   "description": "On three hundred seeded random calls, writing the arguments in another order gives the same list of problems.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_order_of_the_arguments_in_a_call_changes_nothing"
+  },
+  {
+   "id": "optional-on-random-calls",
+   "kind": "correctness",
+   "description": "On three hundred seeded random calls and a schema with two optional rules, the practice answer agrees with the independent checker and never reports an optional argument as missing.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_optional_rules_match_the_independent_checker_on_seeded_random_calls"
+  },
+  {
+   "id": "shipped-tally",
+   "kind": "evaluation",
+   "description": "Run as they came, one of the five calls is right, two crash, and two run although the check rejects them.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_of_five_calls_one_is_right_two_crash_and_two_run_wrongly"
+  },
+  {
+   "id": "shipped-moved-money",
+   "kind": "evaluation",
+   "description": "The two calls that ran wrongly returned a refund of -20.00 and a refund of 1.00, the second because Python formats True as 1.00.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_two_calls_that_ran_wrongly_moved_money"
+  },
+  {
+   "id": "crash-messages",
+   "kind": "evaluation",
+   "description": "The crash of the second call says Unknown format code f for object of type str and does not name the argument; the crash of the fourth names the unexpected note, one of that call's three problems.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_crashes_say_little_that_the_model_could_act_on"
+  },
+  {
+   "id": "names-every-broken-argument",
+   "kind": "evaluation",
+   "description": "The check names amount for the second, third, and fifth calls and note, reason, and ticket_id for the fourth: six problems in all.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_check_names_every_broken_argument_of_every_call"
+  },
+  {
+   "id": "unchecked-on-random-calls",
+   "kind": "evaluation",
+   "description": "Of three hundred seeded random calls, 50 are valid and run; of the 250 the check rejects, running unchecked crashes on 181 and runs 69.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_what_running_unchecked_does_to_three_hundred_seeded_random_calls"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/ToolCallViz.jsx",
+   "description": "A short animation of the worked example, a little under half a minute in all. Each of the five calls is a row, with its arguments as small boxes exactly as the model wrote them. A column then fills in with what shipped did: one refund that is right, two crashes in red with the name of the error, and in amber two refunds, of -20.00 and of 1.00, marked as ran and never should have. The check then goes through the calls. In the first, every box is outlined in green and the last column says runs. In the second, third, and fifth, the amount is outlined in red with a few words underneath, such as str, not a number, under 0.01, and bool, not a number, and the last column says rejected: 1. In the fourth, a dashed red box appears where the missing ticket_id belongs, and the reason and the note are outlined in red: rejected: 3. Two lines of totals follow, and the last step states the practice variation. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/toolCallModel.js, a JavaScript port of validate, run_checked, and the practice answer's validate_with_optional, with a statement of what Python does when the tool is called unchecked, that runs on python/fixtures/calls.json. tests/validate-tool-call-arguments-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that every broken argument carries a few words and a missing one gets a place in its row, with one marked argument for each problem, that the calls appear one at a time and what shipped did with each in order, that the check goes through the valid call, the calls with one problem, and the call with several, that the captions carry the measured results, and that the final scene holds every call with both outcomes, the totals, and the practice line. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

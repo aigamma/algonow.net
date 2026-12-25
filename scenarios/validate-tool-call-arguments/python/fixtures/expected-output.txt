@@ -1,0 +1,32 @@
+5 tool calls for refund(ticket_id, amount, reason)
+
+call 1: {'ticket_id': 'T-1042', 'amount': 49.5, 'reason': 'duplicate'}
+  what shipped: refunded 49.50 on T-1042 (duplicate)
+  checked:      refunded 49.50 on T-1042 (duplicate)
+
+call 2: {'ticket_id': 'T-1043', 'amount': '50', 'reason': 'late'}
+  what shipped: crashed with ValueError
+  checked:      rejected
+    amount must be a number, got str
+
+call 3: {'ticket_id': 'T-1044', 'amount': -20, 'reason': 'damaged'}
+  what shipped: refunded -20.00 on T-1044 (damaged)
+  checked:      rejected
+    amount must be at least 0.01, got -20
+
+call 4: {'amount': 30, 'reason': 'changed my mind', 'note': 'customer is upset'}
+  what shipped: crashed with TypeError
+  checked:      rejected
+    missing argument: ticket_id
+    unknown argument: note
+    reason must be one of duplicate, damaged, late; got 'changed my mind'
+
+call 5: {'ticket_id': 'T-1046', 'amount': True, 'reason': 'late'}
+  what shipped: refunded 1.00 on T-1046 (late)
+  checked:      rejected
+    amount must be a number, got bool
+
+what shipped: 1 right, 2 crashed, 2 ran that never should have
+checked:      1 run, 4 rejected with 6 problems named
+
+OK

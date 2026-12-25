@@ -1,0 +1,9 @@
+the schema now allows a note and does not require one
+call 1: 0 problems
+call 4: 2 problems
+    missing argument: ticket_id
+    reason must be one of duplicate, damaged, late; got 'changed my mind'
+a note that is not text: note must be text, got int
+an empty call still misses 3 arguments
+
+OK

@@ -846,6 +846,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['float infinity as the first best so far', 'enumerate from 1 to number the epochs', 'A counter that resets on every new best', 'break to stop a loop early, and a dictionary as the result', 'A minimum improvement (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'join-labels-with-orphan-report',
+    title: 'Join labels to tickets and account for every row that did not match',
+    pageTitle: 'A join that reports orphans',
+    description: 'A join of tickets and labels silently dropped two tickets and let the later of two conflicting labels win. A worked Python example reports every row.',
+    summary: 'Orbit builds a fine-tuning set by joining exported tickets with the labels a vendor sent back. The join that shipped turned the labels into a dictionary and kept whatever matched: two tickets without a label vanished, two label rows with no ticket were ignored, and for a ticket labeled twice with different labels the later row won without a word. A worked Python example joins six inline tickets with eight label rows and returns the joined rows together with a report: tickets with no label, labels with no ticket, tickets labeled twice with the same label, and tickets whose labels disagree, which are held back. Every ticket and every label row is accounted for exactly once. It uses a dictionary of lists built with setdefault, set arithmetic on dictionary keys, a set to test agreement, and a function that returns two values. Its exact output, a trace of every id, and one practice variation that cleans the ids before joining.',
+    track: 'data-pipelines',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['A dictionary of lists built with setdefault', 'Set arithmetic on dictionary keys', 'A set to test whether values agree', 'A report that accounts for every input row', 'Clean the keys before joining (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

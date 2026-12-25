@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 1,
+  "slug": "confusion-matrix-and-macro-f1",
+  "track": "evaluation",
+  "language": "python",
+  "system": {
+    "context": "Orbit routes each support ticket to a queue with a small classifier. Its evaluation report said 85 percent accuracy and it shipped; the on-call team then found outage tickets waiting in the billing queue. Nothing in the report was false: accuracy counts every ticket the same, seven tickets in ten are billing, and a model that handles the common class well scores well while the rare class that pages people goes mostly wrong.",
+    "request": "A worked Python example of one action: confusion_matrix(gold, predicted, labels), which counts every (gold, predicted) pair into a dictionary of dictionaries with every cell present, and the readings of it: ratio(numerator, denominator), a guard that returns 0.0 for a share of nothing; per_class(matrix, labels), which returns precision, recall, F1, and support for each label; and summarize(matrix, labels), which returns accuracy and macro F1. Lists of different lengths raise ValueError through zip with strict=True, and a label outside the list raises ValueError naming the pair. The lesson leads with the complete solution and its exact output over twenty inline label pairs (the matrix, a row per class, accuracy beside macro F1 for the router and for a router that always answers billing, the two rejected calls), explains the Python construct by construct (a dictionary of dictionaries, nested loops that build it, zip with unpacking, membership and the repr conversion, a guard function, a row through values and a column through a loop, a nested result, two returned values, building a line of text, list repetition, a slice), traces every count, and offers one practice variation: the support-weighted average in place of the plain one.",
+    "inputs": [
+      "LABELS, written inline in solution.py: billing, outage, account",
+      "GOLD and ROUTER, two lists of twenty labels in the same ticket order: 14 billing tickets all answered billing, 4 outage tickets answered outage once and billing 3 times, and 2 account tickets both answered account",
+      "A second answer list built in the demonstration, billing repeated twenty times: a router that never thinks; the practice variation runs on the same two lists"
+    ],
+    "outputs": [
+      "confusion_matrix returns {billing: {billing 14, outage 0, account 0}, outage: {billing 3, outage 1, account 0}, account: {billing 0, outage 0, account 2}}; per_class returns billing precision 14/17, recall 1, F1 28/31, support 14; outage 1, 0.25, 0.4, 4; account 1, 1, 1, 2; summarize returns accuracy 0.85 and macro F1 0.767742",
+      "python solution.py prints the matrix, the class table (0.82 1.00 0.90 14; 1.00 0.25 0.40 4; 1.00 1.00 1.00 2), router: accuracy 0.85, macro F1 0.77, always billing: accuracy 0.70, macro F1 0.27, the two rejected calls, and OK; python/fixtures/expected-output.txt holds that output byte for byte",
+      "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints the weighted terms (12.65, 1.60, 2.00), router accuracy 0.85 with weighted F1 0.81, always billing accuracy 0.70 with weighted F1 0.58, the two rejected calls, and OK, as python/fixtures/expected-practice-output.txt records for practice_answer.py"
+    ],
+    "constraints": [
+      "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+      "Every cell of the matrix exists from the start, so a pair that never occurs reads as 0; the functions never modify their inputs, and the matrix does not depend on the order of the tickets",
+      "A share of nothing is 0.0 by stated policy (a class that is never predicted has precision 0.0, and F1 is 0.0 when precision and recall are both zero); lists of different lengths and labels outside the list raise ValueError, and the demonstration prints the rejected calls instead of crashing",
+      "Ordinary Python only: lists and dictionaries, a dictionary of dictionaries, nested for loops, zip with strict=True and tuple unpacking, in and not in, raise, a guard function, dict.values and sum, a function that returns two values, f-strings with format specs and the repr conversion, string concatenation in a loop, list repetition, slices, try and except, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+    ],
+    "successCriteria": [
+      "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the matrix, the three class rows, accuracy 0.85 with macro F1 0.77 for the router and 0.70 with 0.27 for always billing, the two rejected lines, and OK",
+      "Every precision, recall, F1, support, accuracy, and macro F1 equals an independent oracle that counts true positives, false positives, and false negatives straight from the label pairs with exact fractions, to twelve decimal places, on the lesson tickets, on the always-billing baseline, and on three hundred seeded random label lists with two to five labels, some never predicted",
+      "starter.py run alone exits 1 with NOT OK and no traceback; practice_answer.py run alone exits 0, matches expected-practice-output.txt, returns the support-weighted F1 0.812258 for the router and 0.576471 for always billing with accuracy unchanged, equals the weighted definition on three hundred seeded random lists, and equals macro F1 when every class has the same support",
+      "What shipped is measured on the same tickets: accuracy 0.85 with outage recall 0.25 and three of four outage tickets answered billing; the always-billing router is 0.15 below on accuracy and 0.493232 below on macro F1; weighted F1 lies within 0.04 of accuracy while macro F1 is more than 0.08 away; repairing only the outage class moves macro F1 by 0.232258 and accuracy by 0.15"
+    ]
+  },
+  "python": {
+    "package": "confusion_report",
+    "dependencies": "stdlib",
+    "starterExitCode": 1
+  },
+  "fixtures": [
+    {
+      "path": "python/fixtures/expected-output.txt",
+      "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+      "sha256": "83a423af6e063827ad438ed4779a71b5d8401d9aac0f61f9f94631aa0e20a9af"
+    },
+    {
+      "path": "python/fixtures/expected-practice-output.txt",
+      "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+      "sha256": "20ddb1daee939ace96dcf80ebe43d702251a08a06d9a06ff199b98702e4879cb"
+    },
+    {
+      "path": "python/fixtures/tickets.json",
+      "description": "The three labels, the twenty gold labels, and the router's twenty answers exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.",
+      "sha256": "f028372e48e0b45b13adf3a034813874f99820bb52e198df4c5b4d3aed1e4f00"
+    },
+    {
+      "path": "python/fixtures/expected-trace.json",
+      "description": "The twenty pairs in ticket order and, for the router and for the always-billing baseline, the matrix, each class's correct, claimed, and support counts with its precision, recall, F1, and weighted term (six decimals), the number correct, accuracy, macro F1, and weighted F1, all derived from the Python files; the animation must replay it exactly.",
+      "sha256": "dd20e9a1fb43f1e6e25a228bcdeec0e78793f5b3f6ab4d1c29c546d25f4b67c2"
+    }
+  ],
+  "checks": [
+    {
+      "id": "solution-exact-output",
+      "kind": "correctness",
+      "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+    },
+    {
+      "id": "matrix-counts",
+      "kind": "correctness",
+      "description": "The matrix holds 14, 0, 0 / 3, 1, 0 / 0, 0, 2; its cells sum to 20, each row sums to the gold count of its label, and each column sums to the count of that answer.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_matrix_counts_every_pair_once"
+    },
+    {
+      "id": "per-class-scores",
+      "kind": "correctness",
+      "description": "per_class returns outage precision 1.0, recall 0.25, F1 0.4, support 4; account 1.0, 1.0, 1.0, 2; billing precision 14/17, recall 1.0, F1 28/31, support 14.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_per_class_scores_of_the_router"
+    },
+    {
+      "id": "summaries",
+      "kind": "correctness",
+      "description": "summarize returns accuracy 0.85 and macro F1 (28/31 + 0.4 + 1)/3 for the router, and accuracy 0.70 and macro F1 (28/34)/3 for the always-billing router.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_summary_of_the_router_and_of_always_billing"
+    },
+    {
+      "id": "matches-direct-counting",
+      "kind": "correctness",
+      "description": "Every score equals an oracle that counts true positives, false positives, and false negatives straight from the pairs with exact fractions, to twelve decimal places, on the lesson tickets, the baseline, and three hundred seeded random label lists.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_scores_match_counting_straight_from_the_pairs"
+    },
+    {
+      "id": "zero-guards",
+      "kind": "failure",
+      "description": "ratio returns 0.0 for a zero denominator; a class that is never predicted scores precision 0.0, recall 0.0, and F1 0.0 with its support intact, and a label with no tickets at all scores 0.0 with support 0, without a division error.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_a_share_of_nothing_is_zero"
+    },
+    {
+      "id": "invalid-inputs-rejected",
+      "kind": "failure",
+      "description": "Answer lists of a different length raise ValueError from zip; an unknown predicted label and an unknown gold label raise ValueError naming the pair.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_invalid_inputs_are_rejected"
+    },
+    {
+      "id": "inputs-not-modified",
+      "kind": "correctness",
+      "description": "The label lists and the matrix are unchanged by per_class and summarize, and shuffling the tickets leaves the matrix identical.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_inputs_are_not_modified_and_ticket_order_does_not_matter"
+    },
+    {
+      "id": "starter-not-ok",
+      "kind": "failure",
+      "description": "starter.py run alone exits 1, starts with the NOT OK line naming the expected weighted F1 0.8123 and the 0.7677 it got, and writes no traceback.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_starter_reports_not_ok_as_shipped"
+    },
+    {
+      "id": "answer-exact-output",
+      "kind": "correctness",
+      "description": "practice_answer.py run alone exits 0 and prints expected-practice-output.txt byte for byte.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+    },
+    {
+      "id": "answer-weighted-values",
+      "kind": "correctness",
+      "description": "The practice answer returns weighted F1 (14 * 28/31 + 4 * 0.4 + 2)/20 for the router and 14 * (28/34)/20 for always billing, with accuracy unchanged at 0.85 and 0.70.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_weights_each_class_by_its_support"
+    },
+    {
+      "id": "answer-weighted-definition",
+      "kind": "correctness",
+      "description": "On three hundred seeded random label lists the practice answer equals the support-weighted average of exact per-class F1 fractions to twelve decimal places.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_matches_the_weighted_definition_on_seeded_random_lists"
+    },
+    {
+      "id": "answer-equal-support",
+      "kind": "correctness",
+      "description": "When every class has the same support the weighted average equals macro F1.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_weighted_and_macro_agree_when_every_class_has_the_same_support"
+    },
+    {
+      "id": "answer-region",
+      "kind": "correctness",
+      "description": "The practice answer differs from the starter only inside its marked answer region, and both carry the same tickets and counting functions as the solution.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+    },
+    {
+      "id": "tickets-fixture",
+      "kind": "correctness",
+      "description": "tickets.json equals the labels, the gold list, and the router list the lesson files define.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_tickets_fixture_is_the_lesson_input"
+    },
+    {
+      "id": "trace-fixture",
+      "kind": "correctness",
+      "description": "expected-trace.json equals the trace derived from the real functions: outage with 1 correct, 1 claimed, support 4, precision 1.0, recall 0.25, F1 0.4; billing claimed 17; 17 correct, accuracy 0.85, macro F1 0.767742, weighted F1 0.812258; the baseline at 0.7, 0.27451, and 0.576471.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_expected_trace_is_what_the_solution_does"
+    },
+    {
+      "id": "accuracy-hides-rare-class",
+      "kind": "evaluation",
+      "description": "On the same tickets accuracy is 0.85 while outage recall is 0.25 with three outage tickets answered billing, billing recall is 1.0, and seven tickets in ten are billing.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_accuracy_hides_the_rare_class"
+    },
+    {
+      "id": "macro-separates-baseline",
+      "kind": "evaluation",
+      "description": "The router beats a router that always answers billing by 0.15 on accuracy and by 0.493232 on macro F1, more than three times as much.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_macro_f1_separates_the_router_from_a_router_that_never_thinks"
+    },
+    {
+      "id": "weighted-follows-accuracy",
+      "kind": "evaluation",
+      "description": "Weighted F1 lies within 0.04 of accuracy while macro F1 is more than 0.08 away and below the weighted value: weighting by support lets the common class dominate.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_weighted_f1_follows_accuracy_and_hides_the_class_again"
+    },
+    {
+      "id": "repair-moves-macro-more",
+      "kind": "evaluation",
+      "description": "Correcting only the outage answers brings both scores to 1.0, a move of 0.15 for accuracy and 0.232258 for macro F1.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_fixing_the_outage_class_moves_macro_f1_more_than_accuracy"
+    }
+  ],
+  "visuals": [
+    {
+      "kind": "canvas",
+      "path": "visuals/ConfusionViz.jsx",
+      "description": "A short animation of the worked example, about half a minute in all: a strip of twenty tickets with each gold label over the router's answer and the three mismatches outlined, a three by three matrix, and a table of scores. The tickets are counted into the matrix one at a time over four seconds, the cell of each pair flashing as it goes up by one; the diagonal lights green as the 17 right answers and accuracy 0.85 is written; then three beats of about three seconds, one per class, light the class's row in blue for recall and its column in amber for precision while the caption reads the counts (outage: 4 gold tickets, 1 right, recall 0.25; 1 called outage, 1 right, precision 1.00) and its line of scores appears. The three F1 scores are averaged to 0.77, the matrix is swapped for a router that always answers billing (accuracy 0.70, macro F1 0.27), and the practice variation writes the support-weighted average, 0.81. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+      "correctness": "The animation is driven by visuals/confusionModel.js, a JavaScript port of confusion_matrix, ratio, per_class, summarize, and the practice answer's weighted average that runs on python/fixtures/tickets.json; tests/confusion-matrix-and-macro-f1-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the tally advances one ticket at a time with the matrix holding exactly the tickets counted so far and the flashing cell being the cell of the ticket counted, that each class beat lights the row before the column and shows the class's scores only after both, that the scores drawn equal the recorded ones, that the average appears only after all three classes, that the baseline beat shows the baseline matrix with every ticket in the billing column, that the captions carry the measured counts and scores, and that the final scene holds the router's matrix with every line shown. drawScene is exercised against a bare context at sampled moments.",
+      "check": "trace-fixture"
+    }
+  ]
+}

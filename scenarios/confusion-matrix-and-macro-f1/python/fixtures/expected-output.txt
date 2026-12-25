@@ -1,0 +1,18 @@
+20 tickets; rows are the gold label, columns the router's answer
+           billing   outage  account
+billing         14        0        0
+outage           3        1        0
+account          0        0        2
+
+class     precision  recall     f1  support
+billing        0.82    1.00   0.90       14
+outage         1.00    0.25   0.40        4
+account        1.00    1.00   1.00        2
+
+router:          accuracy 0.85, macro F1 0.77
+always billing:  accuracy 0.70, macro F1 0.27
+
+rejected: zip() argument 2 is shorter than argument 1
+rejected: unknown label in pair ('outage', 'outtage')
+
+OK

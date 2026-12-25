@@ -1,0 +1,194 @@
+{
+ "labels": [
+  "billing",
+  "outage",
+  "account"
+ ],
+ "n": 20,
+ "pairs": [
+  [
+   "billing",
+   "billing"
+  ],
+  [
+   "outage",
+   "billing"
+  ],
+  [
+   "billing",
+   "billing"
+  ],
+  [
+   "billing",
+   "billing"
+  ],
+  [
+   "account",
+   "account"
+  ],
+  [
+   "billing",
+   "billing"
+  ],
+  [
+   "outage",
+   "outage"
+  ],
+  [
+   "billing",
+   "billing"
+  ],
+  [
+   "billing",
+   "billing"
+  ],
+  [
+   "billing",
+   "billing"
+  ],
+  [
+   "outage",
+   "billing"
+  ],
+  [
+   "billing",
+   "billing"
+  ],
+  [
+   "billing",
+   "billing"
+  ],
+  [
+   "account",
+   "account"
+  ],
+  [
+   "billing",
+   "billing"
+  ],
+  [
+   "billing",
+   "billing"
+  ],
+  [
+   "outage",
+   "billing"
+  ],
+  [
+   "billing",
+   "billing"
+  ],
+  [
+   "billing",
+   "billing"
+  ],
+  [
+   "billing",
+   "billing"
+  ]
+ ],
+ "router": {
+  "matrix": {
+   "billing": {
+    "billing": 14,
+    "outage": 0,
+    "account": 0
+   },
+   "outage": {
+    "billing": 3,
+    "outage": 1,
+    "account": 0
+   },
+   "account": {
+    "billing": 0,
+    "outage": 0,
+    "account": 2
+   }
+  },
+  "classes": {
+   "billing": {
+    "correct": 14,
+    "claimed": 17,
+    "support": 14,
+    "precision": 0.823529,
+    "recall": 1.0,
+    "f1": 0.903226,
+    "weightedTerm": 12.645161
+   },
+   "outage": {
+    "correct": 1,
+    "claimed": 1,
+    "support": 4,
+    "precision": 1.0,
+    "recall": 0.25,
+    "f1": 0.4,
+    "weightedTerm": 1.6
+   },
+   "account": {
+    "correct": 2,
+    "claimed": 2,
+    "support": 2,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "weightedTerm": 2.0
+   }
+  },
+  "correct": 17,
+  "accuracy": 0.85,
+  "macroF1": 0.767742,
+  "weightedF1": 0.812258
+ },
+ "baseline": {
+  "matrix": {
+   "billing": {
+    "billing": 14,
+    "outage": 0,
+    "account": 0
+   },
+   "outage": {
+    "billing": 4,
+    "outage": 0,
+    "account": 0
+   },
+   "account": {
+    "billing": 2,
+    "outage": 0,
+    "account": 0
+   }
+  },
+  "classes": {
+   "billing": {
+    "correct": 14,
+    "claimed": 20,
+    "support": 14,
+    "precision": 0.7,
+    "recall": 1.0,
+    "f1": 0.823529,
+    "weightedTerm": 11.529412
+   },
+   "outage": {
+    "correct": 0,
+    "claimed": 0,
+    "support": 4,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "weightedTerm": 0.0
+   },
+   "account": {
+    "correct": 0,
+    "claimed": 0,
+    "support": 2,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "weightedTerm": 0.0
+   }
+  },
+  "correct": 14,
+  "accuracy": 0.7,
+  "macroF1": 0.27451,
+  "weightedF1": 0.576471
+ }
+}

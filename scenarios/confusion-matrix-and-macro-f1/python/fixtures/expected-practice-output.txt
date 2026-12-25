@@ -1,0 +1,13 @@
+class        f1  support  f1 x support
+billing    0.90       14         12.65
+outage     0.40        4          1.60
+account    1.00        2          2.00
+
+router:          accuracy 0.85, weighted F1 0.81
+always billing:  accuracy 0.70, weighted F1 0.58
+weighted F1 follows accuracy: the outage class is hidden again
+
+rejected: zip() argument 2 is shorter than argument 1
+rejected: unknown label in pair ('outage', 'outtage')
+
+OK

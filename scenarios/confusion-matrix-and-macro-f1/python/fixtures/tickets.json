@@ -1,0 +1,51 @@
+{
+ "labels": [
+  "billing",
+  "outage",
+  "account"
+ ],
+ "gold": [
+  "billing",
+  "outage",
+  "billing",
+  "billing",
+  "account",
+  "billing",
+  "outage",
+  "billing",
+  "billing",
+  "billing",
+  "outage",
+  "billing",
+  "billing",
+  "account",
+  "billing",
+  "billing",
+  "outage",
+  "billing",
+  "billing",
+  "billing"
+ ],
+ "router": [
+  "billing",
+  "billing",
+  "billing",
+  "billing",
+  "account",
+  "billing",
+  "outage",
+  "billing",
+  "billing",
+  "billing",
+  "billing",
+  "billing",
+  "billing",
+  "account",
+  "billing",
+  "billing",
+  "billing",
+  "billing",
+  "billing",
+  "billing"
+ ]
+}

@@ -1,0 +1,10 @@
+[project]
+name = "confusion-matrix-and-macro-f1"
+version = "0.1.0"
+description = "Read a classifier's errors with a confusion matrix, per-class precision, recall, and F1, and macro F1: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

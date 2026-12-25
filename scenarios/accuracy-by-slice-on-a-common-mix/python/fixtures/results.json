@@ -1,0 +1,36 @@
+{
+ "results": [
+  [
+   "A",
+   "billing",
+   9,
+   10
+  ],
+  [
+   "A",
+   "outage",
+   12,
+   30
+  ],
+  [
+   "B",
+   "billing",
+   24,
+   30
+  ],
+  [
+   "B",
+   "outage",
+   3,
+   10
+  ]
+ ],
+ "mix": {
+  "billing": 0.6,
+  "outage": 0.4
+ },
+ "prompts": [
+  "A",
+  "B"
+ ]
+}

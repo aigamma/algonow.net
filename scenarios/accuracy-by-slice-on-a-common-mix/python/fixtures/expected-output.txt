@@ -1,0 +1,16 @@
+prompt  slice    right   of  accuracy
+A       billing      9   10     90.0%
+A       outage      12   30     40.0%
+B       billing     24   30     80.0%
+B       outage       3   10     30.0%
+
+what shipped compared everything at once: A 52.5%, B 67.5%; B looks better by 15.0 points
+slice by slice:
+  billing  A 90.0%   B 80.0%   A is better by 10.0 points
+  outage   A 40.0%   B 30.0%   A is better by 10.0 points
+on the same mix (60% billing, 40% outage): A 70.0%, B 60.0%
+
+rejected: the shares of the mix must add up to 1
+rejected: prompt A was not run on refund tickets
+
+OK

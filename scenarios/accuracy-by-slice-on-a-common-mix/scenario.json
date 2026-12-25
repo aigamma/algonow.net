@@ -1,0 +1,252 @@
+{
+ "schemaVersion": 1,
+ "slug": "accuracy-by-slice-on-a-common-mix",
+ "track": "evaluation",
+ "language": "python",
+ "system": {
+  "context": "Orbit compared two prompts for its ticket router by the overall accuracy of each and shipped prompt B, which scored 15 points higher. The two prompts had been run on different samples: prompt A's was three quarters hard outage tickets and prompt B's three quarters easy billing tickets, and inside each kind of ticket prompt A is 10 points better.",
+  "request": "A worked Python example of one action: on_mix(results, prompt, mix), the accuracy a prompt would have on a given mix of slices, built on by_slice, the accuracy of a prompt in each slice, beside overall, what shipped, with their exact output on four inline rows of counts and one practice variation, pooled_mix.",
+  "inputs": [
+   "RESULTS, written inline in solution.py: four rows of a prompt, a slice, the tickets it got right, and the tickets it was run on",
+   "MIX, the share of each slice in real traffic: 0.6 billing and 0.4 outage",
+   "The practice variation runs on the same rows"
+  ],
+  "outputs": [
+   "overall returns 0.525 for prompt A and 0.675 for prompt B; by_slice returns 0.9 and 0.4 for A and 0.8 and 0.3 for B; on_mix returns 0.70 for A and 0.60 for B",
+   "python solution.py prints the four rows with their accuracies, the overall comparison (B ahead by 15.0 points), the two slices (A ahead by 10.0 points in each), the comparison on the same mix, the two rejected calls, and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints the pooled mix of all 80 tickets (50.0% each), the accuracies on it (A 65.0%, B 55.0%) and on the mix of real traffic, and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "Two rows for the same prompt and slice are added up; the overall accuracy equals the accuracy on a prompt's own mix; a prompt that is ahead in every slice is ahead on every mix; the functions never modify their inputs",
+   "A mix whose shares do not add up to 1, a mix that names a slice the prompt was not run on, a prompt with no tickets, and a slice with no tickets raise ValueError, and the demonstration prints two rejected calls instead of crashing",
+   "Ordinary Python only: a list of tuples unpacked in a for line, running sums, a dictionary of two-item lists with setdefault, unpacking a value in a for line, dict.items, a weighted sum, abs with a tolerance, in on a dictionary, percent format specs, raise, try and except, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the four rows, the three comparisons, the two rejected lines, and OK",
+   "On three hundred seeded random tables every accuracy equals a recount ticket by ticket in exact fractions; on three hundred more the overall accuracy equals the accuracy on the prompt's own mix; and a prompt ahead in every slice is ahead on every random mix tried",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for a version that gives every slice the same share; a version with setdefault prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, and on three hundred seeded random tables equals the recount",
+   "What shipped is measured on the same rows: the totals put prompt B 15 points ahead while prompt A is 10 points ahead in both slices and on every mix; and in a seeded experiment of 300 pairs where prompt A is better in both slices the totals name prompt B the winner 71 times"
+  ]
+ },
+ "python": {
+  "package": "slice_accuracy",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "13e7a73abad0abe79b8e025300de2d43047cf7e7a7b87644d07f36840e8e59f2"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "b5fe57165ab3ceb6e627ab2f633546ea5a0279507d45e01a22b50ec60dba31e9"
+  },
+  {
+   "path": "python/fixtures/results.json",
+   "description": "The four rows and the mix exactly as solution.py defines them, and the names of the two prompts; the animation runs on this copy and a Python test pins it to the file.",
+   "sha256": "247b7b5193364e10a31f626e3ef55ebc7c1fc6ffb5ed6538cdee0360e36c5d78"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "The rows, and for each prompt its overall accuracy, its accuracy in each slice, the mix of the sample it was run on, and its accuracy on the given mix and on the pooled mix, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "0e08c55e60ea9f61c60e94ea7af2ec602c0fc80bd0e1ed4deae7b54233dee6ae"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is four rows: prompt A run on 10 billing and 30 outage tickets, prompt B on 30 billing and 10 outage tickets, 40 each, and a mix of 0.6 billing and 0.4 outage.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_two_prompts_run_on_different_samples"
+  },
+  {
+   "id": "overall-accuracy",
+   "kind": "correctness",
+   "description": "overall returns 0.525 for prompt A and 0.675 for prompt B, which are exactly 21 of 40 and 27 of 40 recounted ticket by ticket.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_overall_accuracy_that_shipped"
+  },
+  {
+   "id": "accuracy-by-slice",
+   "kind": "correctness",
+   "description": "by_slice returns 0.9 and 0.4 for prompt A and 0.8 and 0.3 for prompt B, equal to the recount in exact fractions, adds up two rows for one prompt and slice, and returns nothing for a prompt with no rows.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_accuracy_by_slice"
+  },
+  {
+   "id": "accuracy-on-mix",
+   "kind": "correctness",
+   "description": "on_mix returns 0.70 for prompt A and 0.60 for prompt B on the given mix, equal to the recount, and a mix of one slice gives that slice's accuracy.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_accuracy_on_a_common_mix"
+  },
+  {
+   "id": "own-mix-identity",
+   "kind": "correctness",
+   "description": "The overall accuracy of each prompt equals its accuracy on the mix of the sample it was run on: a quarter billing for A and three quarters for B.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_overall_accuracy_is_the_accuracy_on_each_prompts_own_mix"
+  },
+  {
+   "id": "ahead-on-every-mix",
+   "kind": "correctness",
+   "description": "On the eleven mixes from all outage to all billing, prompt A is ahead of prompt B by 0.10.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_prompt_ahead_in_every_slice_is_ahead_on_every_mix"
+  },
+  {
+   "id": "invalid-inputs-rejected",
+   "kind": "failure",
+   "description": "A mix whose shares do not add up to 1, a mix naming a slice the prompt was not run on, a prompt with no tickets, and a slice with no tickets each raise ValueError with a message that names the problem.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_invalid_inputs_are_rejected"
+  },
+  {
+   "id": "inputs-not-modified",
+   "kind": "correctness",
+   "description": "No function changes the rows or the mix it is given.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints a line beginning NOT OK that names the expected and the returned mix, and writes nothing to stderr.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-even-shares",
+   "kind": "failure",
+   "description": "A pooled_mix that gives every slice the same share still makes starter.py print NOT OK, through the check with three tickets of one slice and one of another.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_gives_every_slice_the_same_share"
+  },
+  {
+   "id": "setdefault-version-reaches-output",
+   "kind": "correctness",
+   "description": "A pooled_mix written with setdefault and sum makes starter.py exit 0 and print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_with_setdefault_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-pooled-mix",
+   "kind": "correctness",
+   "description": "pooled_mix returns half billing and half outage for the lesson, equal to the recount, on which prompt A scores 0.65 and prompt B 0.55; it handles other slices, does not depend on the order of the rows, and rejects results with no tickets.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_takes_the_mix_from_all_the_tickets"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, and both carry the worked solution's rows, mix, by_slice, and on_mix unchanged.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "results-fixture",
+   "kind": "correctness",
+   "description": "results.json, which the animation runs on, holds exactly the rows and the mix that solution.py defines and the names of the two prompts.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_results_fixture_is_the_lesson_input"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: the rows, and for each prompt its overall accuracy, its accuracy in each slice, the mix of its sample, and its accuracy on the given mix and on the pooled mix.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "matches-recount",
+   "kind": "correctness",
+   "description": "On three hundred seeded random tables of results, the overall accuracy, every slice accuracy, and the accuracy on a random mix equal the same numbers recounted ticket by ticket in exact fractions.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_every_accuracy_matches_a_recount_ticket_by_ticket_on_seeded_random_results"
+  },
+  {
+   "id": "own-mix-on-random-results",
+   "kind": "correctness",
+   "description": "On three hundred seeded random tables, the overall accuracy of each prompt equals its accuracy on the mix of its own sample.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_overall_accuracy_is_always_the_accuracy_on_the_prompts_own_mix"
+  },
+  {
+   "id": "dominance-on-random-results",
+   "kind": "correctness",
+   "description": "On the seeded random tables in which prompt A is ahead in every slice, it is ahead on each of five random mixes.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_prompt_ahead_in_every_slice_is_ahead_on_every_random_mix"
+  },
+  {
+   "id": "pooled-mix-on-random-results",
+   "kind": "correctness",
+   "description": "On three hundred seeded random tables, the pooled mix equals the recount, adds up to 1, is the same after shuffling the rows, and is accepted by on_mix.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_pooled_mix_matches_a_recount_and_does_not_depend_on_the_order_of_the_rows"
+  },
+  {
+   "id": "totals-against-slices",
+   "kind": "evaluation",
+   "description": "On the lesson rows the overall accuracy puts prompt B 0.15 ahead while prompt A is 0.10 ahead on billing and on outage tickets.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_overall_says_b_by_fifteen_points_and_every_slice_says_a_by_ten"
+  },
+  {
+   "id": "opposite-mixes",
+   "kind": "evaluation",
+   "description": "Prompt A was run on 25 percent billing tickets and prompt B on 75 percent, and billing tickets are more than 40 points easier than outage tickets.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_two_prompts_were_run_on_opposite_mixes"
+  },
+  {
+   "id": "same-mix-any-mix",
+   "kind": "evaluation",
+   "description": "On the given mix prompt A scores 0.70 and prompt B 0.60, and prompt A stays 0.10 ahead on eleven mixes from all outage to all billing.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_on_the_same_mix_a_is_ahead_whatever_the_mix"
+  },
+  {
+   "id": "same-tickets-agree",
+   "kind": "evaluation",
+   "description": "With both prompts run on 20 billing and 20 outage tickets at the same slice accuracies, the overall accuracy puts prompt A 0.10 ahead, as the slices do.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_run_on_the_same_tickets_the_overall_comparison_agrees_with_the_slices"
+  },
+  {
+   "id": "reversal-rate",
+   "kind": "evaluation",
+   "description": "In a seeded experiment of 300 pairs in which prompt A is better in both of two slices and the samples have different mixes, the overall accuracy names prompt B the winner 71 times.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_how_often_different_samples_reverse_a_prompt_that_is_better_everywhere"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/SliceAccuracyViz.jsx",
+   "description": "A short animation of the worked example, a little under half a minute in all. Three bar charts stand side by side, each with one bar for prompt A and one for prompt B and the value written on top. The first chart is everything at once, the comparison that shipped: 52.5 percent against 67.5, with the verdict that prompt B is ahead by 15.0 points. The second is slice by slice, one pair of bars growing for billing tickets and then one for outage tickets: 90.0 against 80.0 and 40.0 against 30.0, prompt A ahead by 10.0 points in both. Two strips then appear underneath, one per prompt, divided into the kinds of ticket it was run on: a quarter billing for prompt A and three quarters for prompt B. The third chart puts both prompts on one mix of 60 percent billing and 40 percent outage: 70.0 against 60.0, prompt A ahead. The last step states the practice variation, the pooled mix. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/sliceAccuracyModel.js, a JavaScript port of overall, by_slice, on_mix, and the practice answer's pooled_mix that runs on python/fixtures/results.json. tests/accuracy-by-slice-on-a-common-mix-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the three charts grow in the order of the story with the samples drawn between the second and the third, that the bars carry the accuracies of the trace, that the captions carry the measured numbers, and that the final scene holds all three charts, the samples, the verdicts, and the practice line. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

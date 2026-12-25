@@ -1,0 +1,8 @@
+the pooled mix: all 80 tickets of both runs
+  billing  50.0%
+  outage   50.0%
+on the pooled mix:          A 65.0%, B 55.0%
+on the mix of real traffic: A 70.0%, B 60.0%
+A is ahead by 10.0 points on either mix, because it is ahead by that much in every slice
+
+OK

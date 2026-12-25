@@ -1,0 +1,70 @@
+{
+ "rows": [
+  [
+   "A",
+   "billing",
+   9,
+   10
+  ],
+  [
+   "A",
+   "outage",
+   12,
+   30
+  ],
+  [
+   "B",
+   "billing",
+   24,
+   30
+  ],
+  [
+   "B",
+   "outage",
+   3,
+   10
+  ]
+ ],
+ "mix": {
+  "billing": 0.6,
+  "outage": 0.4
+ },
+ "prompts": [
+  {
+   "name": "A",
+   "overall": 0.525,
+   "slices": {
+    "billing": 0.9,
+    "outage": 0.4
+   },
+   "sample": {
+    "billing": 0.25,
+    "outage": 0.75
+   },
+   "tickets": 40,
+   "onMix": 0.7,
+   "onPooled": 0.65
+  },
+  {
+   "name": "B",
+   "overall": 0.675,
+   "slices": {
+    "billing": 0.8,
+    "outage": 0.3
+   },
+   "sample": {
+    "billing": 0.75,
+    "outage": 0.25
+   },
+   "tickets": 40,
+   "onMix": 0.6,
+   "onPooled": 0.55
+  }
+ ],
+ "practice": {
+  "pooled": {
+   "billing": 0.5,
+   "outage": 0.5
+  }
+ }
+}

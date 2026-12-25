@@ -1070,6 +1070,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['A function that returns two values, and taking them apart', 'A default argument for a value that rarely changes', 'Guard clauses that refuse an impossible count', 'max and min to find what two ranges share, and None when they share nothing', 'A bounded search with for, range, and return (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'stop-agent-loop-on-repeated-calls',
+    title: 'Give an agent loop two ways to stop: a cap on its steps, and a check for a call it has already made',
+    pageTitle: 'An agent loop that knows when to stop',
+    description: 'An agent asked for the same missing order 39 times before the gateway cut it off. A worked Python example gives the loop a step cap and a repeat check.',
+    summary: 'Orbit\'s support agent answers a question by calling tools until it has an answer. One night the search index listed an order that was gone from the store: the agent asked for it, was told it was not found, and asked again, 39 times, until the gateway cut the request off after 40 model calls that had read 780 tool results between them. A worked Python example gives the loop two ways to stop: a cap on its steps, and a set of the calls it has already made. The stuck request now stops at the third model call, a request that wanders through twelve missing orders stops at the eighth, and a healthy request is unchanged: three questions cost 14 model calls where they cost 83. It uses a dictionary of functions called with keyword arguments from a dictionary, tuples as actions, a tuple of sorted items as a key in a set, a dictionary as a result, and a for loop with three ways out. Its exact output, an animation of the three requests step by step, and one practice variation that warns the model once before it stops.',
+    track: 'serving',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['A dictionary of functions, and a call with ** from a dictionary of arguments', 'Tuples as small records, and unpacking them', 'A set of calls already made, with a tuple of sorted items as the key', 'A for loop with three ways out: two returns inside and one after it', 'A dictionary that remembers results, and continue (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

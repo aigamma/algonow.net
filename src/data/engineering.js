@@ -888,6 +888,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['Tuples that sort by their first item, then the next', 'The last item of a list as the span being built', 'Replacing a tuple, because a tuple cannot be changed', 'A slice of a list of words, joined back into text', 'Bridging a small gap between two spans (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'accuracy-by-slice-on-a-common-mix',
+    title: 'Compare two prompts slice by slice, and on the same mix of tickets',
+    pageTitle: 'Accuracy by slice',
+    description: 'Prompt B beat prompt A by 15 points overall and lost to it in every slice, because the two test sets had different mixes. A worked Python example shows it.',
+    summary: 'Orbit compared two prompts for its ticket router with the overall accuracy of each: 52.5 percent for prompt A and 67.5 percent for prompt B, so prompt B shipped. But the two prompts had been run on different samples. Prompt A\'s sample was three quarters hard outage tickets, prompt B\'s three quarters easy billing tickets, and inside each kind of ticket prompt A is 10 points better. A worked Python example takes four inline rows of counts, computes the accuracy of each prompt in each slice, and then on one common mix of tickets, where prompt A scores 70 percent and prompt B 60. It uses tuples unpacked in a for line, a dictionary of two-item lists as counters, a weighted sum over a dictionary, and percent formatting. Its exact output, a trace of every slice, and one practice variation that takes the common mix from the data itself.',
+    track: 'evaluation',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['Rows of counts unpacked in a for line', 'A dictionary of two-item lists as counters', 'A weighted sum over a dictionary', 'Percent formatting in an f-string', 'The pooled mix, computed from the data (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

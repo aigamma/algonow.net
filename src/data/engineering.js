@@ -720,6 +720,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['type(value).__name__ to name what a field holds', 'A dictionary of sets built with setdefault', 'Counting how many records carry each field', 'Set union and sorted for a stable field-by-field report', 'One kind for whole and decimal numbers (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'escalate-to-teacher-below-confidence-threshold',
+    title: 'Escalate to the teacher when the student is unsure, at a threshold chosen from audited requests',
+    pageTitle: 'Student first, teacher on doubt',
+    description: 'A cascade escalating at 0.50 confidence or less got 7 of 10 right. A worked Python example sweeps the threshold for the cheapest that meets a target.',
+    summary: 'Orbit serves a distilled student and keeps its teacher as a fallback: when the student\'s confidence is at or below a threshold, the request is escalated. The threshold that shipped, 0.50, was picked by feel, and on ten audited requests the cascade answered seven right. A worked Python example runs the cascade at every threshold the audit can tell apart, counting the requests escalated, the accuracy, and the cost per request, and returns the cheapest threshold that reaches a target accuracy, using a function that returns a record, default arguments for the two costs, a set to collect the distinct confidences, and an early return. Its exact output, a trace of the sweep, and one practice variation that maximizes accuracy within a cost budget.',
+    track: 'distillation',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['A cascade as one if inside a loop, with counters', 'A function that returns a record of its results', 'Candidate thresholds from a set of the values seen', 'An early return for the first candidate that qualifies', 'Best so far under a cost budget (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

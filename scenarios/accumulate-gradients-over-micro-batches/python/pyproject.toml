@@ -1,0 +1,10 @@
+[project]
+name = "accumulate-gradients-over-micro-batches"
+version = "0.1.0"
+description = "Accumulate gradients over micro-batches so a small accelerator trains at a large batch size, with the mean taken over examples and the leftover micro-batch kept: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

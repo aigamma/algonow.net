@@ -1,0 +1,252 @@
+{
+  "schemaVersion": 1,
+  "slug": "accumulate-gradients-over-micro-batches",
+  "track": "fine-tuning",
+  "language": "python",
+  "system": {
+    "context": "Orbit's fine-tuning recipe calls for batches of eight examples, and the accelerator holds two at a time. The loop that shipped ran four micro-batches of two, added up their gradients, and stepped with the sum, so every update was four times too large; it also stepped only when four micro-batches had arrived, so the last micro-batch of every epoch was never used. At the recipe's learning rate the weight swung further from the answer with every update.",
+    "request": "A worked Python example of one action: train_epoch(weight, batches, learning_rate, accumulate), one pass over a list of micro-batches for a model with one weight (prediction = weight * x, squared error), which adds each micro-batch's gradient sum to a running total, counts the examples behind it, and on every accumulate-th micro-batch and on the last one updates the weight with the mean over the examples seen, records the update, and resets both. Around it: gradient_sum(weight, batch); shipped_epoch, the loop that shipped, for comparison; and run_epochs, which runs either loop for several epochs. An accumulate below one and an empty micro-batch raise ValueError. The lesson leads with the complete solution and its exact output over ten inline examples (the two updates of the first epoch, the weight after every update over three epochs for the accumulated loop, for batches of eight and two, and for the loop that shipped, and the rejected call), explains the Python construct by construct (a list of lists of tuples with unpacking in the for line, a running total, state created before a loop, enumerate with start=1, the remainder operator with or, an in-place update and a reset, a list of dictionaries as a trace, two returned values, a function passed as an argument, list concatenation, and adjacent f-strings), traces every micro-batch of the first epoch, and offers one practice variation: trigger the update on examples waiting.",
+    "inputs": [
+      "MICRO_BATCHES, written inline in solution.py: ten (x, y) examples of y = 3x with integer noise, in five micro-batches of two",
+      "LEARNING_RATE 0.15 and ACCUMULATE 4: four micro-batches of two are the batch of eight the recipe wants; the weight starts at 0.0",
+      "The practice variation's RAGGED packing of the same ten examples in the same order, micro-batches of 3, 2, 1, 2, 2, with MIN_EXAMPLES 4"
+    ],
+    "outputs": [
+      "train_epoch from weight 0.0 returns two updates: after micro-batch 4, 8 examples, mean gradient -12.75, weight 1.9125; after micro-batch 5, 2 examples, mean gradient -2.71875, weight 2.3203125; over three epochs the weights after each update are 1.9125, 2.3203, 2.7971, 2.8732, 3.0079, 3.0049, the same as training on batches of eight and two with an update every batch",
+      "python solution.py prints the header, the two updates of the first epoch, the three rows of weights (the loop that shipped: 7.6500, -3.6338, 13.0098), the rejected call, and OK; python/fixtures/expected-output.txt holds that output byte for byte",
+      "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints two updates built from 5 and 5 examples (weight 0.0000 to 1.7400 to 2.5182), the line for a target of 6 (updates built from 6 and 4 examples, weight 2.5663), and OK, as python/fixtures/expected-practice-output.txt records for practice_answer.py"
+    ],
+    "constraints": [
+      "Standard library only, with no imports in the solution; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+      "The weight is not changed while gradients are held; an update uses the held gradient sum divided by the number of examples behind it, so it is the exact mean for micro-batches of any sizes; every example is in exactly one update; the last micro-batch always produces an update; the functions never modify their inputs",
+      "An accumulate below one raises ValueError naming the value, an empty micro-batch raises ValueError naming its position, and no micro-batches at all return the weight unchanged with no updates; the demonstration prints the rejected call instead of crashing",
+      "Ordinary Python only: lists, tuples, dictionaries, for loops with tuple unpacking, enumerate with start, the remainder operator, or, in-place arithmetic, a function passed as an argument, a default argument, list concatenation, raise, try and except, f-strings with format specs, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+    ],
+    "successCriteria": [
+      "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the two first-epoch updates, the three rows of weights, the rejected line, and OK",
+      "Every update equals a replay over exact fractions that uses no running totals (each update is computed from the examples of its group directly) to twelve decimal places on the lesson run, and to ten on two hundred seeded random data sets and packings, where every example is also in exactly one update; accumulating k micro-batches of equal size equals training on the batch k times as large on two hundred seeded cases",
+      "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for a trigger that drops the last micro-batches; the one-line edit the hint describes prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, equals the exact replay for targets from 1 to 25 on the ragged packing and on two hundred seeded packings, and builds every update except the last from at least the target number of examples",
+      "What shipped is measured on the same ten examples: its first step lands on 7.65, four times the accumulated loop's 1.9125; over three epochs it lands 4.65, 6.63, and 10.01 away from 3 while the accumulated loop ends at 3.0049; it makes one update an epoch against two, and replacing the fifth micro-batch changes nothing in its result"
+    ]
+  },
+  "python": {
+    "package": "gradient_accumulation",
+    "dependencies": "stdlib",
+    "starterExitCode": 1
+  },
+  "fixtures": [
+    {
+      "path": "python/fixtures/expected-output.txt",
+      "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+      "sha256": "9c979edc4ae63bf9e91994e69e7697c6d2fb133e2e98b3c4501a6007ffdbad70"
+    },
+    {
+      "path": "python/fixtures/expected-practice-output.txt",
+      "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+      "sha256": "ab6c8348ba4a421f927d96f40c7654fd9a3e6bbb81694332579eff4363b8d638"
+    },
+    {
+      "path": "python/fixtures/batches.json",
+      "description": "The learning rate, the accumulation count, the five micro-batches, and the practice packing and target exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.",
+      "sha256": "7f10c36e23f2286562fc02335a0c1a36c4d1bd5088d950030dc1a495c05c26ef"
+    },
+    {
+      "path": "python/fixtures/expected-trace.json",
+      "description": "Each micro-batch of the first epoch with the weight it was computed at and its gradient sum, the first epoch's updates, the weight after every update over three epochs for the accumulated loop, for batches of eight and two, and for the loop that shipped, and the practice answer's run on the ragged packing (six decimals), all derived from the Python files; the animation must replay it exactly.",
+      "sha256": "0e9ef04970011b7253a195313d4ae1360ff919fb8d5bc47d0a79b8be25288c10"
+    }
+  ],
+  "checks": [
+    {
+      "id": "solution-exact-output",
+      "kind": "correctness",
+      "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+    },
+    {
+      "id": "lesson-input",
+      "kind": "correctness",
+      "description": "The input is five micro-batches of two with learning rate 0.15 and accumulate 4; over the first eight examples the sum of x times y is 102 and of x squared 33, and the least squares weight for all ten is 117/38.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_the_lesson_input_is_ten_examples_in_five_micro_batches_of_two"
+    },
+    {
+      "id": "gradient-sum",
+      "kind": "correctness",
+      "description": "At weight 0 the five gradient sums are -15, -29, -18, -40, and -15; a weight that fits has gradient 0; an empty batch sums to 0.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_gradient_sum_adds_each_example"
+    },
+    {
+      "id": "first-epoch-updates",
+      "kind": "correctness",
+      "description": "The first epoch makes two updates, after micro-batch 4 with 8 examples (gradient -12.75, weight 1.9125) and after micro-batch 5 with 2 (gradient -2.71875, weight 2.3203125), equal to the exact replay.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_the_two_updates_of_the_first_epoch"
+    },
+    {
+      "id": "three-epochs",
+      "kind": "correctness",
+      "description": "Three epochs give six weights that round to 1.9125, 2.3203, 2.7971, 2.8732, 3.0079, 3.0049, equal to training on batches of eight and two and to the exact replay, each to twelve decimal places.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_three_epochs_match_the_exact_replay_and_the_batch_of_eight"
+    },
+    {
+      "id": "other-accumulate-values",
+      "kind": "correctness",
+      "description": "With accumulate 1, 2, 3, 5, and 7 the updates are built from 2,2,2,2,2; 4,4,2; 6,4; 10; and 10 examples, the last micro-batch always produces an update, and no micro-batches leave the weight unchanged.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_other_values_of_accumulate"
+    },
+    {
+      "id": "invalid-inputs-rejected",
+      "kind": "failure",
+      "description": "An accumulate of 0 or -2 raises ValueError with the message accumulate must be at least 1, and an empty micro-batch raises micro-batch 2 is empty.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_invalid_inputs_are_rejected"
+    },
+    {
+      "id": "inputs-not-modified",
+      "kind": "correctness",
+      "description": "The micro-batches are unchanged after both loops.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_inputs_are_not_modified"
+    },
+    {
+      "id": "run-epochs",
+      "kind": "correctness",
+      "description": "run_epochs returns the final weight and the printed row for either loop, and honors its epochs argument.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_run_epochs_returns_the_final_weight_and_a_printed_row"
+    },
+    {
+      "id": "starter-not-ok",
+      "kind": "failure",
+      "description": "starter.py run alone exits 1, starts with the NOT OK line saying the updates were built from [8, 2] examples where [5, 5] were expected, and writes no traceback.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_starter_reports_not_ok_as_shipped"
+    },
+    {
+      "id": "starter-catches-dropped-leftover",
+      "kind": "failure",
+      "description": "A starter edited to test the examples waiting without the test for the last micro-batch reports NOT OK: with a target of 6 it builds updates from [6] where [6, 4] were expected.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_starter_check_catches_a_trigger_that_drops_the_last_micro_batches"
+    },
+    {
+      "id": "hint-reaches-output",
+      "kind": "correctness",
+      "description": "The one-line edit the hint describes, applied to starter.py, exits 0 and prints expected-practice-output.txt byte for byte.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_following_the_hint_in_the_starter_prints_the_expected_output"
+    },
+    {
+      "id": "answer-exact-output",
+      "kind": "correctness",
+      "description": "practice_answer.py run alone exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+    },
+    {
+      "id": "answer-by-examples",
+      "kind": "correctness",
+      "description": "On the ragged packing of the same ten examples the practice answer builds updates from 3,2,1,2,2; 5,5; 5,5; 6,4; 10; and 10 examples for targets 1, 4, 5, 6, 10, and 25, each equal to the exact replay; with a target of 4 the gradients are -11.6 and -5.188 and the weights 1.74 and 2.5182.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_updates_by_examples_waiting"
+    },
+    {
+      "id": "answer-keeps-guards",
+      "kind": "failure",
+      "description": "The practice answer raises ValueError for a target below one, naming min_examples, and for an empty micro-batch.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_keeps_the_guards"
+    },
+    {
+      "id": "answer-region",
+      "kind": "correctness",
+      "description": "The practice answer differs from the starter only inside its marked answer region, and the starter carries the solution's gradient_sum and train_epoch body.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+    },
+    {
+      "id": "batches-fixture",
+      "kind": "correctness",
+      "description": "batches.json equals the learning rate, the accumulation count, the five micro-batches, and the practice packing and target the lesson files define.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_batches_fixture_is_the_lesson_input"
+    },
+    {
+      "id": "trace-fixture",
+      "kind": "correctness",
+      "description": "expected-trace.json equals the trace derived from the real functions: gradient sums -15, -29, -18, -40 at weight 0 and -5.4375 at weight 1.9125; updates of 8 and 2 examples to 1.9125 and 2.320312; the accumulated weights equal to those of batches of eight and two; the loop that shipped at 7.65, -3.63375, 13.009781; the practice updates of 5 and 5 examples to 1.74 and 2.5182.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_expected_trace_is_what_the_solution_does"
+    },
+    {
+      "id": "matches-exact-replay",
+      "kind": "correctness",
+      "description": "On two hundred seeded random data sets, packings, accumulation counts, and starting weights every update equals the exact replay to ten decimal places and every example is in exactly one update.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_updates_match_the_exact_replay_on_seeded_random_packings"
+    },
+    {
+      "id": "equals-large-batch",
+      "kind": "correctness",
+      "description": "On two hundred seeded cases, accumulating k micro-batches of equal size ends on the same weight as an update every batch on batches k times as large, to twelve decimal places.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_accumulating_equals_the_large_batch_for_any_equal_packing"
+    },
+    {
+      "id": "practice-matches-exact-replay",
+      "kind": "correctness",
+      "description": "On two hundred seeded packings the practice answer equals the exact replay, drops no example, and builds every update except the last from at least the target and fewer than the target plus four examples.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_the_practice_answer_matches_the_exact_replay_and_drops_nothing"
+    },
+    {
+      "id": "first-step-four-times",
+      "kind": "evaluation",
+      "description": "From weight 0 the accumulated loop's first update lands on 1.9125 and the shipped loop's on 7.65, exactly four times as far.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_its_first_step_is_four_times_too_large"
+    },
+    {
+      "id": "last-micro-batch-unused",
+      "kind": "evaluation",
+      "description": "Replacing the fifth micro-batch leaves the shipped loop's result unchanged and changes the accumulated loop's; the shipped loop makes one update an epoch against two.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_it_never_uses_the_last_micro_batch"
+    },
+    {
+      "id": "swings-versus-settles",
+      "kind": "evaluation",
+      "description": "Over three epochs the shipped loop lands on 7.65, -3.6338, and 13.0098, each further from 3 than the one before (4.65, 6.63, 10.01), while the accumulated loop ends on 3.0049, within 0.08 of the least squares weight.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_over_three_epochs_it_swings_further_out_while_the_accumulated_loop_settles"
+    },
+    {
+      "id": "smaller-rate-hides-one-bug",
+      "kind": "evaluation",
+      "description": "With the learning rate divided by four the shipped loop's first update lands on 1.9125, the right size, and it still makes one update an epoch.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_a_learning_rate_four_times_smaller_would_have_hidden_the_first_bug_only"
+    },
+    {
+      "id": "packing-and-update-size",
+      "kind": "evaluation",
+      "description": "On the ragged packing, counting four micro-batches builds updates from 8 and 2 examples, counting two builds them from 5, 3, and 2, and triggering on four examples waiting builds them from 5 and 5.",
+      "file": "python/tests/test_measurements.py",
+      "function": "test_packing_decides_how_many_examples_stand_behind_an_update"
+    }
+  ],
+  "visuals": [
+    {
+      "kind": "canvas",
+      "path": "visuals/AccumulationViz.jsx",
+      "description": "A short animation of the worked example, a little under half a minute in all. Five cards across the top are the micro-batches with their examples. One at a time, each card is outlined, its gradient sum is written on it, and the box of what is waiting shows the held sum and the examples seen going up: -15.0 from 2, -44.0 from 4, -62.0 from 6, -102.0 from 8. On the fourth the box shows the mean, -102.0 over 8, and the update, and a green marker moves along a weight line from 0 to 1.9125; the fifth card, left over, moves it to 2.3203. Two more epochs follow and the marker settles near 3, under a dashed line; a row of the six weights fills in beside the box, with a note that batches of eight and two give the same six. Then the loop that shipped is run: red marks jump to 7.65, -3.63, and 13.01 under the line. The last beat states the practice variation's result. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+      "correctness": "The animation is driven by visuals/accumulationModel.js, a JavaScript port of gradient_sum, train_epoch, shipped_epoch, and the practice answer's trigger that runs on python/fixtures/batches.json; tests/accumulate-gradients-over-micro-batches-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the held sum and the examples seen grow one micro-batch at a time and return to zero only after an update has finished, that the weight does not move before the fourth micro-batch and moves to the recorded values, that the comparison rows show only weights already reached, that the loop that shipped appears only in its own beat, that the captions carry the measured sums, means, and weights, and that the final scene holds every weight and the practice line. drawScene is exercised against a bare context at sampled moments.",
+      "check": "trace-fixture"
+    }
+  ]
+}

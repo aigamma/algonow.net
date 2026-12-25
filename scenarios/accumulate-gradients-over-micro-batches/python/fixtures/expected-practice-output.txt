@@ -1,0 +1,6 @@
+micro-batches of 3, 2, 1, 2, 2 examples; update when at least 4 are waiting
+  after micro-batch 2: 5 examples, mean gradient -11.6000, weight 0.0000 -> 1.7400
+  after micro-batch 5: 5 examples, mean gradient  -5.1880, weight 1.7400 -> 2.5182
+with a target of 6: updates built from 6 and 4 examples, weight 2.5663
+
+OK

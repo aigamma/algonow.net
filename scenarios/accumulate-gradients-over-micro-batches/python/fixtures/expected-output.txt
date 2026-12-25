@@ -1,0 +1,14 @@
+one weight, 10 examples in 5 micro-batches, learning rate 0.15, accumulate 4
+
+epoch 1, accumulated
+  after micro-batch 4: 8 examples, mean gradient -12.7500, weight 0.0000 -> 1.9125
+  after micro-batch 5: 2 examples, mean gradient  -2.7188, weight 1.9125 -> 2.3203
+
+weight after each update, three epochs
+  accumulated, 4 x 2      1.9125   2.3203   2.7971   2.8732   3.0079   3.0049
+  batches of 8 and 2      1.9125   2.3203   2.7971   2.8732   3.0079   3.0049
+  what shipped            7.6500  -3.6338  13.0098
+
+rejected: accumulate must be at least 1, got 0
+
+OK

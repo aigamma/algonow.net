@@ -650,6 +650,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['Trimming a chat history to a token budget', 'reversed() over a list and a negative index', 'A running total with break at the first overflow', 'Restoring order with reverse and returning two values', 'Dropping an orphan reply with while and pop(0) (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'confusion-matrix-and-macro-f1',
+    title: 'Find the class a good accuracy hides with a confusion matrix and macro F1',
+    pageTitle: 'Confusion matrix and macro F1',
+    description: 'A router scored 85 percent accuracy while three of four outage tickets went to billing. A worked Python example builds a confusion matrix and macro F1.',
+    summary: 'Orbit\'s ticket router scored 85 percent accuracy on its evaluation set and shipped, and then outage tickets were found waiting in the billing queue: seven tickets in ten are billing, so the common class carried the score. A worked Python example counts twenty inline label pairs into a confusion matrix, a dictionary of dictionaries built with nested loops, reads precision down a column and recall along a row for each class with a guard for a share of nothing, averages F1 over the classes, and scores a router that answers billing to everything beside the real one: its exact output, a trace of every count, and one practice variation that weights each class by its support.',
+    track: 'evaluation',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['A confusion matrix as a dictionary of dictionaries', 'Nested loops that build and read a table', 'Precision down a column, recall along a row, and a zero guard', 'Macro F1 beside accuracy, against a majority baseline', 'Weighting classes by support (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

@@ -1,0 +1,14 @@
+a plateau: the loss keeps falling, by less and less
+  epoch  1  0.900
+  epoch  2  0.700
+  epoch  3  0.600
+  epoch  4  0.595
+  epoch  5  0.592
+  epoch  6  0.590
+  epoch  7  0.589
+  epoch  8  0.588
+patience 2 alone: 8 epochs run, epoch 8 kept, loss 0.588
+with a min_delta of 0.01: 5 epochs run, epoch 3 kept, loss 0.600
+the lesson's run is unchanged: 7 epochs run, epoch 5 kept, loss 0.55
+
+OK

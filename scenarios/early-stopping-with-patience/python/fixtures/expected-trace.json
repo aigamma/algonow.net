@@ -1,0 +1,119 @@
+{
+ "losses": [
+  0.92,
+  0.71,
+  0.74,
+  0.62,
+  0.55,
+  0.57,
+  0.56,
+  0.58,
+  0.61,
+  0.66
+ ],
+ "patience": 2,
+ "epochs": [
+  {
+   "epoch": 1,
+   "loss": 0.92,
+   "best": 1,
+   "newBest": true,
+   "waited": 0
+  },
+  {
+   "epoch": 2,
+   "loss": 0.71,
+   "best": 2,
+   "newBest": true,
+   "waited": 0
+  },
+  {
+   "epoch": 3,
+   "loss": 0.74,
+   "best": 2,
+   "newBest": false,
+   "waited": 1
+  },
+  {
+   "epoch": 4,
+   "loss": 0.62,
+   "best": 4,
+   "newBest": true,
+   "waited": 0
+  },
+  {
+   "epoch": 5,
+   "loss": 0.55,
+   "best": 5,
+   "newBest": true,
+   "waited": 0
+  },
+  {
+   "epoch": 6,
+   "loss": 0.57,
+   "best": 5,
+   "newBest": false,
+   "waited": 1
+  },
+  {
+   "epoch": 7,
+   "loss": 0.56,
+   "best": 5,
+   "newBest": false,
+   "waited": 2
+  }
+ ],
+ "chosen": {
+  "keep": 5,
+  "loss": 0.55,
+  "epochs_run": 7
+ },
+ "shipped": {
+  "keep": 10,
+  "loss": 0.66,
+  "epochs_run": 10
+ },
+ "table": [
+  {
+   "patience": 1,
+   "keep": 2,
+   "loss": 0.71,
+   "epochs_run": 3
+  },
+  {
+   "patience": 2,
+   "keep": 5,
+   "loss": 0.55,
+   "epochs_run": 7
+  },
+  {
+   "patience": 3,
+   "keep": 5,
+   "loss": 0.55,
+   "epochs_run": 8
+  }
+ ],
+ "practice": {
+  "losses": [
+   0.9,
+   0.7,
+   0.6,
+   0.595,
+   0.592,
+   0.59,
+   0.589,
+   0.588
+  ],
+  "minDelta": 0.01,
+  "plain": {
+   "keep": 8,
+   "loss": 0.588,
+   "epochs_run": 8
+  },
+  "withDelta": {
+   "keep": 3,
+   "loss": 0.6,
+   "epochs_run": 5
+  }
+ }
+}

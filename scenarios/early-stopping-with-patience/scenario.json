@@ -1,0 +1,259 @@
+{
+ "schemaVersion": 1,
+ "slug": "early-stopping-with-patience",
+ "track": "fine-tuning",
+ "language": "python",
+ "system": {
+  "context": "Orbit fine-tunes its ticket router and measures validation loss after every epoch. The run that shipped trained for a fixed 10 epochs and deployed the last checkpoint, with a loss of 0.66, although the loss had reached 0.55 at epoch 5 and climbed from there as the model started to memorise its training tickets.",
+  "request": "A worked Python example of one action: early_stopping(losses, patience), which walks the validation losses epoch by epoch, stops after a number of epochs in a row without a new best, and returns the epoch to keep, its loss, and the epochs run, beside last_checkpoint, what shipped, with their exact output on ten inline losses and one practice variation, early_stopping_min_delta.",
+  "inputs": [
+   "LOSSES, written inline in solution.py: the validation loss after each of ten epochs, lowest at epoch 5 with a bump at epoch 3",
+   "PATIENCE = 2; the demonstration also runs a patience of 1 and of 3",
+   "The practice variation adds PLATEAU, eight losses that fall by less and less, and a min_delta of 0.01"
+  ],
+  "outputs": [
+   "early_stopping returns epoch 5 with a loss of 0.55 after 7 epochs for a patience of 2, epoch 2 with 0.71 after 3 epochs for a patience of 1, and epoch 5 after 8 epochs for a patience of 3; last_checkpoint returns epoch 10 with 0.66 after 10",
+   "python solution.py prints the ten losses, a row for each of the three patiences, what shipped beside a patience of 2, the two rejected calls, and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints the plateau, that patience alone runs all 8 epochs and keeps epoch 8, that a min_delta of 0.01 runs 5 and keeps epoch 3 at 0.600, that the lesson run is unchanged, and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "A new best is a strictly lower loss; the count is of epochs in a row and returns to zero on every new best; the epoch kept is the first lowest loss among the epochs run; no loss is read after the epoch the run stops at; the function never modifies its input",
+   "A patience below 1 raises ValueError, a list in which no epoch can be the best (empty, or all not a number) raises ValueError, and the demonstration prints two rejected calls instead of crashing",
+   "Ordinary Python only: a list of floats, float infinity, enumerate with start, a best-so-far pair of variables, a counter that resets, break, a variable read after its loop, a dictionary as the result, raise, try and except, f-strings with format specs, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the losses, the three table rows, the two results, the two rejected lines, and OK",
+   "On three hundred seeded random loss curves the result equals the same rule written as a list of record epochs and no loss is read past the stop; the epoch kept is always the first lowest loss among the epochs run; and more patience never runs fewer epochs or keeps a worse loss",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for a version that lets an equal loss count; a version that compares the improvement prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, and equals the record formulation on three hundred seeded random curves",
+   "What shipped is measured on the same losses: it keeps 0.66 after 10 epochs where a patience of 2 keeps 0.55 after 7; a patience of 1 keeps 0.71, worse than what shipped; and running everything and keeping the best finds the same epoch 5 three epochs later"
+  ]
+ },
+ "python": {
+  "package": "early_stopping",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "14303708822ec095ac0ef091ca7e639b55517499524de8447ae7891a8c08c4e5"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "16c2c3fb4e10185fbaf30c5e50e2d34970f48dff5bdc906c617b73e2194b7ca9"
+  },
+  {
+   "path": "python/fixtures/losses.json",
+   "description": "The ten losses and the patience exactly as solution.py defines them, the three patiences of its table, and the plateau and minimum improvement of the practice variation; the animation runs on this copy and a Python test pins it to the files.",
+   "sha256": "8d9e60853eb85717533a7dbc26bafa0122cfce85d08c2f54b16663e9f11e463b"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "The best epoch and the count of epochs without a new best after each epoch that was run, the result, what shipped, the table of three patiences, and the practice answer's result on the plateau, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "11e2f2e0234134af62787b3471daa8ead605f0717706e34fd51d5c36e9286092"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is ten different losses with the lowest, 0.55, at epoch 5, a bump at epoch 3, and 0.66 at the last epoch; the patience is 2.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_ten_losses_with_the_lowest_at_epoch_five"
+  },
+  {
+   "id": "lesson-patience",
+   "kind": "correctness",
+   "description": "early_stopping with a patience of 2 returns epoch 5, a loss of 0.55, and 7 epochs run, equal to the rule written as a list of record epochs.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_patience_of_the_lesson_stops_after_seven_epochs_and_keeps_the_fifth"
+  },
+  {
+   "id": "patience-table",
+   "kind": "correctness",
+   "description": "A patience of 1 runs 3 epochs and keeps epoch 2 at 0.71; 2 runs 7 and keeps epoch 5; 3 runs 8; 4 runs 9; 5 and more run all 10; each equals the record formulation.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_each_patience_runs_and_keeps_what_the_table_says"
+  },
+  {
+   "id": "count-resets",
+   "kind": "correctness",
+   "description": "One bad epoch followed by a new best does not stop the run, two bad epochs in a row do, an equal loss is not a new best, and a run that only improves is never stopped.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_new_best_starts_the_count_again_and_an_equal_loss_does_not"
+  },
+  {
+   "id": "last-checkpoint",
+   "kind": "correctness",
+   "description": "last_checkpoint returns epoch 10, a loss of 0.66, and 10 epochs run.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_what_shipped_runs_everything_and_keeps_the_last_epoch"
+  },
+  {
+   "id": "stops-reading",
+   "kind": "correctness",
+   "description": "Given an iterator, early_stopping reads exactly the first 7 losses with a patience of 2 and the first 3 with a patience of 1.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_no_epoch_is_read_after_the_run_stops"
+  },
+  {
+   "id": "not-a-number",
+   "kind": "failure",
+   "description": "A loss that is not a number counts as an epoch without a new best, two in a row use up a patience of 2, and a list of nothing else raises ValueError(\"no epoch set a best loss\").",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_loss_that_is_not_a_number_never_becomes_the_best"
+  },
+  {
+   "id": "invalid-inputs-rejected",
+   "kind": "failure",
+   "description": "A patience of 0 or -1 raises ValueError(\"patience must be at least 1\") and an empty list raises ValueError(\"no epoch set a best loss\").",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_invalid_inputs_are_rejected"
+  },
+  {
+   "id": "inputs-not-modified",
+   "kind": "correctness",
+   "description": "No function changes the list of losses it is given.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints a line beginning NOT OK that names the expected and the returned result, and writes nothing to stderr.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-equal-loss",
+   "kind": "failure",
+   "description": "An early_stopping_min_delta that lets an equal loss count as a new best when min_delta is 0 still makes starter.py print NOT OK.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_lets_an_equal_loss_count"
+  },
+  {
+   "id": "improvement-version-reaches-output",
+   "kind": "correctness",
+   "description": "An early_stopping_min_delta written as best minus loss greater than min_delta makes starter.py exit 0 and print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_that_compares_the_improvement_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-min-delta",
+   "kind": "correctness",
+   "description": "early_stopping_min_delta with 0.01 runs 5 epochs of the plateau and keeps epoch 3 where patience alone runs all 8, leaves the lesson run unchanged, equals the worked function at a min_delta of 0, lets small steps add up, and rejects a negative min_delta.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_asks_an_improvement_to_be_large_enough"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, and both carry the worked solution's losses and early_stopping unchanged.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "losses-fixture",
+   "kind": "correctness",
+   "description": "losses.json, which the animation runs on, holds exactly the losses and patience that solution.py defines, the three patiences of its table, and the plateau and minimum improvement the practice file uses.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_losses_fixture_is_the_lesson_input"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: the best epoch and the count after each of the seven epochs run, the result, what shipped, the table of three patiences, and the practice answer's result on the plateau.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "matches-record-formulation",
+   "kind": "correctness",
+   "description": "On three hundred seeded random loss curves with a patience of 1 to 5, the result equals the record formulation and the function reads exactly the epochs it reports; 162 curves are stopped before their last epoch.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_rule_matches_its_record_formulation_on_seeded_random_curves"
+  },
+  {
+   "id": "keeps-first-lowest",
+   "kind": "correctness",
+   "description": "On three hundred seeded random curves, the epoch kept is the first epoch that reached the lowest loss among the epochs that were run.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_epoch_kept_is_the_first_lowest_loss_among_the_epochs_run"
+  },
+  {
+   "id": "patience-monotone",
+   "kind": "correctness",
+   "description": "On three hundred seeded random curves, each larger patience from 1 to 7 runs at least as many epochs and keeps a loss at least as low; a patience as long as the run keeps the lowest loss of all; a patience of 7 beats a patience of 1 in 145 curves.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_more_patience_never_runs_fewer_epochs_and_never_keeps_a_worse_loss"
+  },
+  {
+   "id": "min-delta-matches-records",
+   "kind": "correctness",
+   "description": "On three hundred seeded random curves with a min_delta of 0, 0.01, 0.03, or 0.1, the practice answer equals the record formulation and never keeps less than the lowest loss it saw.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_minimum_improvement_matches_its_record_formulation_on_seeded_random_curves"
+  },
+  {
+   "id": "shipped-fifth-more-loss",
+   "kind": "evaluation",
+   "description": "On the lesson losses what shipped keeps 0.66 where a patience of 2 keeps 0.55, a ratio of 1.2, after three more epochs.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_what_shipped_keeps_a_fifth_more_loss_after_three_more_epochs"
+  },
+  {
+   "id": "later-epochs-worse",
+   "kind": "evaluation",
+   "description": "Every loss after epoch 5 is above 0.55, and epoch 7 is better than epoch 6 without being a new best.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_every_epoch_after_the_fifth_is_worse_than_the_fifth"
+  },
+  {
+   "id": "little-patience-worse",
+   "kind": "evaluation",
+   "description": "A patience of 1 stops at epoch 3 and keeps 0.71, which is worse than the 0.66 that shipped.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_too_little_patience_is_worse_than_what_shipped"
+  },
+  {
+   "id": "best-of-all",
+   "kind": "evaluation",
+   "description": "Running all 10 epochs and keeping the best finds epoch 5, the same as a patience of 2, at 10 epochs where the patience needs 7.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_running_everything_and_keeping_the_best_finds_the_same_epoch_three_epochs_later"
+  },
+  {
+   "id": "second-dip",
+   "kind": "evaluation",
+   "description": "On a curve that dips, rises for two epochs, and dips lower, a patience of 2 keeps 0.70 after 4 epochs while a patience of 3 and a full run keep 0.60.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_second_dip_is_only_found_by_running_on"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/EarlyStoppingViz.jsx",
+   "description": "A short animation of the worked example, a little under half a minute in all. A chart draws the validation loss epoch by epoch for ten epochs, each point with its value, and an amber ring marks the last epoch, which is what shipped kept: 0.66. The walk then starts again from epoch 1 with a patience of 2: the epochs it has not reached turn faint, a green ring follows the best epoch so far, and a panel at the right names that epoch and fills a row of two dots as epochs pass without a new best: one at epoch 3, none again at epoch 4, one at epoch 6, two at epoch 7. A dashed line then marks where training stops, with the three epochs after it left faint as never run. A table lists what a patience of 1, 2, and 3 runs and keeps, the lesson's row in green and what shipped in amber, and the last step states the practice variation. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/earlyStoppingModel.js, a JavaScript port of early_stopping, last_checkpoint, and the practice answer's early_stopping_min_delta that runs on python/fixtures/losses.json. tests/early-stopping-with-patience-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the curve is drawn epoch by epoch with the mark of what shipped only after the last one, that the walk runs one epoch at a time with the ring on the best epoch and the count taken from the trace at every sampled moment, that the stop is drawn only after the seventh epoch and the table only after the stop, that the captions carry the measured numbers, and that the final scene holds the stopped walk, the kept epoch, the table, and the practice line. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

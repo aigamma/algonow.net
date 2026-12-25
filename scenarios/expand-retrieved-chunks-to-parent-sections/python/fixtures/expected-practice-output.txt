@@ -1,0 +1,5 @@
+by best hit:    account-security, reset-password, billing
+by total score: reset-password 1.52, account-security 0.83, billing 0.52
+the section with the answer moves from place 2 to place 1
+
+OK

@@ -1,0 +1,80 @@
+{
+ "question": "How do I reset my password?",
+ "answer": "reset-password",
+ "steps": 4,
+ "k": 4,
+ "hits": [
+  {
+   "rank": 1,
+   "section": "account-security",
+   "index": 1,
+   "score": "0.83"
+  },
+  {
+   "rank": 2,
+   "section": "reset-password",
+   "index": 3,
+   "score": "0.78"
+  },
+  {
+   "rank": 3,
+   "section": "reset-password",
+   "index": 0,
+   "score": "0.74"
+  },
+  {
+   "rank": 4,
+   "section": "billing",
+   "index": 3,
+   "score": "0.52"
+  }
+ ],
+ "shipped": {
+  "sentences": 4,
+  "words": 36,
+  "held": 2
+ },
+ "sections": [
+  {
+   "section": "account-security",
+   "ranks": [
+    1
+   ],
+   "sentences": 3
+  },
+  {
+   "section": "reset-password",
+   "ranks": [
+    2,
+    3
+   ],
+   "sentences": 4
+  },
+  {
+   "section": "billing",
+   "ranks": [
+    4
+   ],
+   "sentences": 4
+  }
+ ],
+ "whole": {
+  "sentences": 11,
+  "words": 89,
+  "held": 4
+ },
+ "practice": [
+  {
+   "section": "reset-password",
+   "total": "1.52"
+  },
+  {
+   "section": "account-security",
+   "total": "0.83"
+  },
+  {
+   "section": "billing",
+   "total": "0.52"
+  }
+ ]
+}

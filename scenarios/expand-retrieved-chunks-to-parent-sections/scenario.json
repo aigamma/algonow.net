@@ -1,0 +1,266 @@
+{
+ "schemaVersion": 1,
+ "slug": "expand-retrieved-chunks-to-parent-sections",
+ "track": "rag",
+ "language": "python",
+ "system": {
+  "context": "Orbit's help center is indexed sentence by sentence, because a small chunk matches a question precisely, and the retriever's four best sentences went straight into the prompt. For a question about resetting a password they held two of the four steps of the procedure, and the model made up the rest.",
+  "request": "A worked Python example of one action: parent_sections(hits, k), which maps the k best hits to their sections and keeps each section once in the order of its best hit, and whole_sections, which sends those sections whole, beside sentences_only, what shipped, with measure, which counts the words and the steps of the answer in a context, their exact output on one inline question, and one practice variation, sections_by_total.",
+  "inputs": [
+   "SECTIONS, written inline in solution.py: a help center of three sections, reset-password with 4 sentences, account-security with 3, and billing with 4",
+   "HITS: six tuples of section, sentence number, and similarity score for the question How do I reset my password?, in no particular order; TOP_K, 4; ANSWER, the reset-password section",
+   "The practice variation uses the same hits"
+  ],
+  "outputs": [
+   "sentences_only returns four sentences, 36 words, with 2 of the 4 steps of the answer; parent_sections returns account-security from hit 1, reset-password from hits 2 and 3, and billing from hit 4; whole_sections returns their 11 sentences, 89 words, with 4 of the 4 steps",
+   "python solution.py prints the four best hits with their scores and sentences, what shipped sent, the sections in the order of their best hit, what they send, and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints the order by best hit, the order by total score with the totals 1.52, 0.83, and 0.52, that the answer section moves from place 2 to place 1, and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "The hits are sorted inside the function, so the result does not depend on the order in which a retriever returns them; hits with equal scores keep the order they came in; a section is sent once however many hits point at it; every hit sentence is in the context; the functions never modify their inputs",
+   "The cost is measured with the benefit: words sent beside steps of the answer held",
+   "Ordinary Python only: a dictionary of lists read with two indexes, a list of tuples, sorted with a key and reverse followed by a slice, unpacking in a for loop, nested unpacking with enumerate, setdefault on a dictionary that keeps the order of its keys, items, extend, join and split, map with str, in on a list, f-strings, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the hits, both contexts with their words and steps, and OK",
+   "On three hundred seeded random help centers the sections and their order equal an independent grouping of the hits, the whole sections hold every hit and never less of the answer than the hits alone, and shuffling the hits changes nothing",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for a version that counts hits and for one that adds up every hit; a version with two lists prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, and equals an independent ordering on three hundred seeded random help centers",
+   "What shipped is measured: on the lesson it holds 2 of 4 steps in 36 words against 4 of 4 in 89; on three hundred seeded help centers the sentences hold 48.6 percent of the answer and the sections 91.7 percent, for 2.83 times the words; and the limit when no hit points at the right section is stated and pinned"
+  ]
+ },
+ "python": {
+  "package": "parent_retrieval",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "746b5ecc74a4265b911f482e75edfb2d78e6d204a659711694763e3d9dc84844"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "b6bf39e95f66b6faaf451369c8cdf433be5a600b14a9d9edab034e99ff80ab4e"
+  },
+  {
+   "path": "python/fixtures/help-center.json",
+   "description": "The sections in their order, the question, the answer section, the hits, and k exactly as solution.py defines them; the animation runs on this copy and a Python test pins it to the files.",
+   "sha256": "8d2e9ebb592f662d5a1d91f77e58b4f0b72a259e93788212f38344464f5a099e"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "The four best hits, the sentences, words, and steps of what shipped and of the whole sections, the sections with the ranks that point at them, and the practice answer's order with its totals, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "897a005ec8b251a52c2a9d251bd5fe1ad5cd0a640303e230892dddd315ace79c"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is three sections of 4, 3, and 4 sentences with no sentence twice, and six hits with six different scores that each point at an existing sentence and do not arrive in order of score; k is 4 and the answer is the reset-password section.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_three_sections_and_six_hits_in_no_particular_order"
+  },
+  {
+   "id": "best-hits",
+   "kind": "correctness",
+   "description": "best_hits returns the k highest scores, best first; every hit when k is larger than the list; nothing for a k of 0; and hits with equal scores in the order they came.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_best_hits_are_the_k_highest_scores_best_first"
+  },
+  {
+   "id": "shipped-context",
+   "kind": "failure",
+   "description": "sentences_only returns the four matched sentences in order of score: 36 words that hold 2 of the 4 steps of the answer.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_what_shipped_sends_four_sentences_with_two_of_the_four_steps"
+  },
+  {
+   "id": "sections-in-order",
+   "kind": "correctness",
+   "description": "parent_sections names account-security from hit 1, reset-password from hits 2 and 3, and billing from hit 4, in that order, agrees with an independent grouping, and gives the expected ranks for k of 1, 6, and 0.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_each_section_is_named_once_in_the_order_of_its_best_hit"
+  },
+  {
+   "id": "whole-sections",
+   "kind": "correctness",
+   "description": "whole_sections returns the eleven sentences of the three sections, section by section: 89 words that hold all 4 steps, with no sentence twice and every hit sentence among them.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_sections_are_sent_whole_and_hold_all_four_steps"
+  },
+  {
+   "id": "measure",
+   "kind": "correctness",
+   "description": "measure counts the words of a context and the sentences of the answer section in it: 35, 34, and 20 words for the three sections, and nothing for an empty context.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_measure_counts_words_and_the_sentences_of_the_answer"
+  },
+  {
+   "id": "section-once",
+   "kind": "correctness",
+   "description": "Four hits on one section give that section once, with the ranks 1 to 4, and its four sentences once.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_section_is_sent_once_however_many_hits_point_at_it"
+  },
+  {
+   "id": "wrong-section-limit",
+   "kind": "failure",
+   "description": "With only the single best hit the context is the account-security section, and it holds none of the four steps: the limit the page states.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_when_no_hit_points_at_the_right_section_the_sections_cannot_help"
+  },
+  {
+   "id": "inputs-not-modified",
+   "kind": "correctness",
+   "description": "No function changes the sections or the hits, and changing a returned context does not change the help center.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints a line beginning NOT OK with the order it should have returned and the one it returned, and writes nothing to stderr.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-count",
+   "kind": "failure",
+   "description": "A sections_by_total that counts the hits of each section passes the first check and is caught by the second, where one strong hit outweighs two weak ones.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_counts_hits_and_ignores_their_scores"
+  },
+  {
+   "id": "starter-catches-every-hit",
+   "kind": "failure",
+   "description": "A sections_by_total that adds up every hit passes the first two checks and is caught by the third: only the k best hits count.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_adds_up_every_hit_and_not_the_k_best"
+  },
+  {
+   "id": "lists-version-reaches-output",
+   "kind": "correctness",
+   "description": "A sections_by_total that keeps the names and the totals in two lists makes starter.py exit 0 and print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_with_two_lists_in_step_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-order-by-total",
+   "kind": "correctness",
+   "description": "The answer orders the lesson sections reset-password, account-security, billing, agrees with an independent ordering, keeps the order of the best hit for equal totals, counts only the k best hits, and returns the same sections as parent_sections.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_orders_the_sections_by_the_total_score_of_their_hits"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, and both carry the worked solution's help center, hits, best_hits, and parent_sections unchanged.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "help-center-fixture",
+   "kind": "correctness",
+   "description": "help-center.json, which the animation runs on, holds exactly the sections in their order, the question, the answer section, the hits, and k that solution.py defines.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_help_center_fixture_is_the_lesson_input"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: the four best hits, the sentences, words, and steps of what shipped and of the whole sections, the sections with the ranks that point at them, and the practice answer's order with its totals.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "grouping-on-random-help-centers",
+   "kind": "correctness",
+   "description": "On three hundred seeded random help centers the sections and their ranks equal an independent grouping, every one of the best hits points at exactly one section, and the sections come in the order of their best hit.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_sections_match_an_independent_grouping_on_seeded_random_help_centers"
+  },
+  {
+   "id": "superset-on-random-help-centers",
+   "kind": "correctness",
+   "description": "On three hundred seeded random help centers the whole sections hold every hit sentence, no sentence twice, at least as much of the answer as the hits alone, and at least as many words.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_sections_hold_every_hit_and_never_less_of_the_answer"
+  },
+  {
+   "id": "arrival-order-independence",
+   "kind": "correctness",
+   "description": "On three hundred seeded random help centers, shuffling the hits changes neither the best hits, nor the sections, nor the practice answer's order.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_order_in_which_the_hits_arrive_changes_nothing"
+  },
+  {
+   "id": "total-order-on-random-help-centers",
+   "kind": "correctness",
+   "description": "On three hundred seeded random help centers the practice answer equals an independent ordering by total score and returns the same sections as the order by best hit.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_order_by_total_matches_an_independent_one_on_seeded_random_help_centers"
+  },
+  {
+   "id": "lesson-coverage",
+   "kind": "evaluation",
+   "description": "On the lesson hits the four sentences are 36 words with 2 of 4 steps, and the sections 89 words with 4 of 4.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_four_sentences_hold_two_of_the_four_steps_and_the_sections_all_four"
+  },
+  {
+   "id": "missing-steps",
+   "kind": "evaluation",
+   "description": "What shipped left out the steps about entering the email address and about opening the link within 15 minutes.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_two_steps_that_what_shipped_left_out"
+  },
+  {
+   "id": "coverage-on-random-help-centers",
+   "kind": "evaluation",
+   "description": "On three hundred seeded random help centers with four hits, the sentences alone hold 48.6 percent of the answer on average and the sections 91.7 percent; the whole answer is there 23 times against 275; in the other 25 no hit points at the right section.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_on_seeded_random_help_centers_the_sections_hold_most_of_the_answer"
+  },
+  {
+   "id": "cost-in-words",
+   "kind": "evaluation",
+   "description": "On those help centers the sections send 10,173 words where the sentences send 3,600: 2.83 times as many, and 2.47 times on the lesson's own.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_sections_cost_almost_three_times_the_words"
+  },
+  {
+   "id": "total-not-always-better",
+   "kind": "evaluation",
+   "description": "On the lesson the order by total moves the answer section from second place to first; over three hundred seeded help centers the answer section comes first 231 times by best hit and 212 times by total.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_ordering_by_total_is_not_always_the_better_rule"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/ParentRetrievalViz.jsx",
+   "description": "A short animation of the worked example, a little under half a minute in all. On the right the help center appears section by section, one sentence to a row under the name of its section, with the reset-password section marked as the answer of 4 steps. On the left the four best hits appear, best first, with their scores, and each one outlines its sentence on the right in amber and labels it hit 1 to hit 4. What shipped sent those four sentences alone: the count on the left reads 36 words and 2 of 4 steps of the answer. Then each section that holds a hit is marked with the place in which it is sent, account-security first, reset-password second, billing third, and all eleven sentences of those sections are shaded green: 89 words and 4 of 4 steps. The last step states the practice variation with its two highest totals. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/parentRetrievalModel.js, a JavaScript port of best_hits, sentences_only, parent_sections, whole_sections, measure, and the practice answer's sections_by_total, that runs on python/fixtures/help-center.json. tests/expand-retrieved-chunks-to-parent-sections-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the sections appear one at a time and each hit marks its own sentence in turn, best first, that the marked sentences are exactly the four that shipped, that the sections take their places in the order of their best hit before any is sent whole, that the captions carry the measured results, that no step takes anything back, and that the sentences drawn are the help center word for word. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

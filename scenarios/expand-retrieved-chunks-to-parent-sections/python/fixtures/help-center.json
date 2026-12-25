@@ -1,0 +1,56 @@
+{
+ "sections": {
+  "reset-password": [
+   "Go to the sign-in page and choose Forgot password.",
+   "Enter the email address of your account.",
+   "Open the link in the email within 15 minutes.",
+   "Choose a new password of at least 12 characters."
+  ],
+  "account-security": [
+   "Turn on two-step sign-in under Settings.",
+   "Support staff will never ask for your password.",
+   "Review your signed-in devices every month."
+  ],
+  "billing": [
+   "Invoices are issued on the first day of the month.",
+   "Change the card on file under Billing.",
+   "A failed payment is retried after three days.",
+   "If the retry fails, sign in and update the card."
+  ]
+ },
+ "question": "How do I reset my password?",
+ "answer": "reset-password",
+ "hits": [
+  [
+   "reset-password",
+   3,
+   0.78
+  ],
+  [
+   "billing",
+   3,
+   0.52
+  ],
+  [
+   "account-security",
+   1,
+   0.83
+  ],
+  [
+   "reset-password",
+   2,
+   0.41
+  ],
+  [
+   "reset-password",
+   0,
+   0.74
+  ],
+  [
+   "account-security",
+   0,
+   0.47
+  ]
+ ],
+ "k": 4
+}

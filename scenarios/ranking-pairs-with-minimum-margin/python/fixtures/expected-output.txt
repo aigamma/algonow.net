@@ -1,0 +1,26 @@
+2 queries, 8 passages with a teacher score each
+
+query  better  worse  margin
+q1     p2      p4     0.02   left out: under 0.10
+q1     p2      p1     0.37
+q1     p2      p5     0.40
+q1     p2      p3     0.82
+q1     p4      p1     0.35
+q1     p4      p5     0.38
+q1     p4      p3     0.80
+q1     p1      p5     0.03   left out: under 0.10
+q1     p1      p3     0.45
+q1     p5      p3     0.42
+q2     p7      p6     0.40
+q2     p7      p8     0.42
+q2     p6      p8     0.02   left out: under 0.10
+
+13 pairs in all, and what shipped trained on every one
+10 have a margin of at least 0.10; 3 are left out
+  q1: 8 of 10
+  q2: 2 of 3
+pairs that a second run of the teacher could turn around (margin under 0.06): 3
+
+rejected: min_margin must not be negative
+
+OK

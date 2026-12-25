@@ -1,0 +1,11 @@
+at most 3 pairs for each query, the smallest margins first
+query  better  worse  margin
+q1     p4      p1     0.35
+q1     p2      p1     0.37
+q1     p4      p5     0.38
+q2     p7      p6     0.40
+q2     p7      p8     0.42
+q1: 3 pairs, where the margin alone kept 8
+q2: 2 pairs, where the margin alone kept 2
+
+OK

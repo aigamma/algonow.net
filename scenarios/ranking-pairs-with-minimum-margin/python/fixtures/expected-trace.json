@@ -1,0 +1,208 @@
+{
+ "minMargin": 0.1,
+ "wobble": 0.03,
+ "queries": [
+  {
+   "query": "q1",
+   "ranked": [
+    [
+     "p2",
+     0.92
+    ],
+    [
+     "p4",
+     0.9
+    ],
+    [
+     "p1",
+     0.55
+    ],
+    [
+     "p5",
+     0.52
+    ],
+    [
+     "p3",
+     0.1
+    ]
+   ],
+   "pairs": 10,
+   "kept": 8,
+   "hardest": 3
+  },
+  {
+   "query": "q2",
+   "ranked": [
+    [
+     "p7",
+     0.8
+    ],
+    [
+     "p6",
+     0.4
+    ],
+    [
+     "p8",
+     0.38
+    ]
+   ],
+   "pairs": 3,
+   "kept": 2,
+   "hardest": 2
+  }
+ ],
+ "pairs": [
+  {
+   "query": "q1",
+   "better": "p2",
+   "worse": "p4",
+   "margin": 0.02,
+   "kept": false,
+   "shaky": true,
+   "hardest": false
+  },
+  {
+   "query": "q1",
+   "better": "p2",
+   "worse": "p1",
+   "margin": 0.37,
+   "kept": true,
+   "shaky": false,
+   "hardest": true
+  },
+  {
+   "query": "q1",
+   "better": "p2",
+   "worse": "p5",
+   "margin": 0.4,
+   "kept": true,
+   "shaky": false,
+   "hardest": false
+  },
+  {
+   "query": "q1",
+   "better": "p2",
+   "worse": "p3",
+   "margin": 0.82,
+   "kept": true,
+   "shaky": false,
+   "hardest": false
+  },
+  {
+   "query": "q1",
+   "better": "p4",
+   "worse": "p1",
+   "margin": 0.35,
+   "kept": true,
+   "shaky": false,
+   "hardest": true
+  },
+  {
+   "query": "q1",
+   "better": "p4",
+   "worse": "p5",
+   "margin": 0.38,
+   "kept": true,
+   "shaky": false,
+   "hardest": true
+  },
+  {
+   "query": "q1",
+   "better": "p4",
+   "worse": "p3",
+   "margin": 0.8,
+   "kept": true,
+   "shaky": false,
+   "hardest": false
+  },
+  {
+   "query": "q1",
+   "better": "p1",
+   "worse": "p5",
+   "margin": 0.03,
+   "kept": false,
+   "shaky": true,
+   "hardest": false
+  },
+  {
+   "query": "q1",
+   "better": "p1",
+   "worse": "p3",
+   "margin": 0.45,
+   "kept": true,
+   "shaky": false,
+   "hardest": false
+  },
+  {
+   "query": "q1",
+   "better": "p5",
+   "worse": "p3",
+   "margin": 0.42,
+   "kept": true,
+   "shaky": false,
+   "hardest": false
+  },
+  {
+   "query": "q2",
+   "better": "p7",
+   "worse": "p6",
+   "margin": 0.4,
+   "kept": true,
+   "shaky": false,
+   "hardest": true
+  },
+  {
+   "query": "q2",
+   "better": "p7",
+   "worse": "p8",
+   "margin": 0.42,
+   "kept": true,
+   "shaky": false,
+   "hardest": true
+  },
+  {
+   "query": "q2",
+   "better": "p6",
+   "worse": "p8",
+   "margin": 0.02,
+   "kept": false,
+   "shaky": true,
+   "hardest": false
+  }
+ ],
+ "practice": {
+  "perQuery": 3,
+  "pairs": [
+   [
+    "q1",
+    "p4",
+    "p1",
+    0.35
+   ],
+   [
+    "q1",
+    "p2",
+    "p1",
+    0.37
+   ],
+   [
+    "q1",
+    "p4",
+    "p5",
+    0.38
+   ],
+   [
+    "q2",
+    "p7",
+    "p6",
+    0.4
+   ],
+   [
+    "q2",
+    "p7",
+    "p8",
+    0.42
+   ]
+  ]
+ }
+}

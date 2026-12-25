@@ -1,0 +1,259 @@
+{
+ "schemaVersion": 1,
+ "slug": "ranking-pairs-with-minimum-margin",
+ "track": "distillation",
+ "language": "python",
+ "system": {
+  "context": "Orbit distills a slow reranker, the teacher, into a fast retriever, the student, by showing the student pairs of passages and which of the two the teacher scored higher. What shipped used every pair of passages of every query. The teacher's scores move by up to 0.03 between two runs, so two passages 0.02 apart can come out in either order, and on those pairs the student was trained to reproduce noise.",
+  "request": "A worked Python example of one action: ranking_pairs(scores, min_margin), which builds every pair of a query's passages once with itertools.combinations, the better passage first, and keeps the pairs whose teacher scores differ by at least a minimum margin, with its exact output on eight inline passages of two queries at a margin of 0.10 and at 0, which is what shipped, and one practice variation, hardest_pairs.",
+  "inputs": [
+   "SCORES, written inline in solution.py: a dictionary from two queries to their passages, five for q1 and three for q2, each a pair of a passage id and a teacher score",
+   "WOBBLE 0.03, how far one teacher score moves between two runs, and MIN_MARGIN 0.10",
+   "The practice variation runs on the same scores with at most 3 pairs for each query"
+  ],
+  "outputs": [
+   "ranking_pairs returns 13 pairs at a margin of 0 and 10 at a margin of 0.10; the three left out are p2 over p4 (0.02), p1 over p5 (0.03), and p6 over p8 (0.02)",
+   "python solution.py prints all 13 pairs with their margins and which are left out, the counts in all and for each query (8 of 10 and 2 of 3), the number of pairs inside two wobbles (3), the rejected call, and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints five pairs (margins 0.35, 0.37, 0.38 for q1 and 0.40, 0.42 for q2), the counts for each query beside what the margin alone kept, and OK"
+  ],
+  "constraints": [
+   "Standard library only (itertools); each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "Every pair of a query appears exactly once with the higher-scored passage first, equal scores ordered by id; no pair crosses two queries; the order of the passages in the input changes nothing; a difference that equals the margin on paper is kept; the functions never modify their input",
+   "A negative margin raises ValueError and the demonstration prints the rejected call instead of crashing; a query that yields no pairs is not an error",
+   "Ordinary Python only: one import from itertools, a dictionary of lists of tuples, dict.items, sorted with a tuple key and one lambda, combinations, nested unpacking in a for line, round, a conditional expression, in on a list of tuples, raise, try and except, f-strings with alignment, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the 13 rows, the counts, the pairs inside two wobbles, the rejected line, and OK",
+   "On three hundred seeded random score tables the pairs equal those of an independent builder in exact fractions at four margins; on three hundred more a larger margin keeps a subset in the same order; and on another three hundred shuffling the passages changes nothing",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for a version that keeps the largest margins and for one that limits the whole list; a version that groups the pairs first prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, and on three hundred seeded random tables returns the smallest kept margins of each query",
+   "What shipped is measured on the same scores: 3 of its 13 pairs are closer than two wobbles; a thousand seeded re-scorings reverse those three 208, 99, and 209 times and none of the ten kept pairs; and in 436 of the thousand runs at least one pair that shipped is reversed"
+  ]
+ },
+ "python": {
+  "package": "pair_mining",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "1ef2af1226972435b679bf68c0b4d14c3790b389810e2960ef7e5220aab1e43e"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "d0f578eda7f95213c592e331f3084bb7af644dce152398b721a46073c4d64e0d"
+  },
+  {
+   "path": "python/fixtures/scores.json",
+   "description": "The scores, the wobble, and the minimum margin exactly as solution.py defines them, and the limit of the practice variation; the animation runs on this copy and a Python test pins it to the files.",
+   "sha256": "65e398fcb883fc28508d10aab76f90a96cf0db8e5aaff53825799d2341eb315f"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "Each query's passages in order of score, every pair with its margin and whether it is kept, inside two wobbles, or among the hardest, the counts for each query, and the practice answer's pairs, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "cd5928b13b009a8cb590008d83f03b9f08e91d5fe1247388aac0a17e4021641d"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is five scored passages for q1 and three for q2, with different scores inside each query and not stored in order of score; the wobble is 0.03 and the margin 0.10, wider than two wobbles.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_eight_scored_passages_of_two_queries"
+  },
+  {
+   "id": "every-pair-once",
+   "kind": "correctness",
+   "description": "At a margin of zero ranking_pairs returns the 13 pairs of the lesson in order, each with the higher-scored passage first and the difference of the two scores, never crossing two queries and never twice in either order; the set equals the independent builder's.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_every_pair_is_built_once_with_the_better_passage_first"
+  },
+  {
+   "id": "margin-keeps-ten",
+   "kind": "correctness",
+   "description": "At a margin of 0.10 ten pairs are kept in the same order and the three left out are exactly the three closer than two wobbles; at 0.5 two pairs remain and at 0.9 none.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_margin_keeps_ten_pairs_and_leaves_out_three"
+  },
+  {
+   "id": "float-boundary",
+   "kind": "correctness",
+   "description": "A pair whose scores differ by exactly the margin on paper, such as 0.5 and 0.4, is kept although the float difference is under 0.1, and a difference of 0.09 is not.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_difference_equal_to_the_margin_is_kept_despite_float_rounding"
+  },
+  {
+   "id": "equal-scores",
+   "kind": "correctness",
+   "description": "Two passages with the same score are paired by id order with a margin of 0, so any positive margin leaves the pair out.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_equal_scores_are_ordered_by_id_and_have_no_margin"
+  },
+  {
+   "id": "small-inputs",
+   "kind": "correctness",
+   "description": "No queries, a query with no passage or one passage, and a query whose passages all score within the margin give no pairs and raise nothing.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_small_inputs_give_no_pairs_and_are_not_errors"
+  },
+  {
+   "id": "invalid-inputs-rejected",
+   "kind": "failure",
+   "description": "A negative margin raises ValueError(\"min_margin must not be negative\").",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_invalid_inputs_are_rejected"
+  },
+  {
+   "id": "inputs-not-modified",
+   "kind": "correctness",
+   "description": "No function changes or reorders the scores it is given.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints a line beginning NOT OK that names the expected pairs and the number returned, and writes nothing to stderr.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-largest-margins",
+   "kind": "failure",
+   "description": "A hardest_pairs that keeps the largest margins of each query still makes starter.py print NOT OK.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_keeps_the_largest_margins"
+  },
+  {
+   "id": "starter-catches-overall-limit",
+   "kind": "failure",
+   "description": "A hardest_pairs that limits the whole list in place of each query still makes starter.py print NOT OK.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_limits_the_whole_list"
+  },
+  {
+   "id": "grouping-version-reaches-output",
+   "kind": "correctness",
+   "description": "A hardest_pairs that calls the worked function once and groups its pairs by query makes starter.py exit 0 and print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_that_groups_the_pairs_first_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-hardest-pairs",
+   "kind": "correctness",
+   "description": "hardest_pairs keeps the three smallest kept margins of q1 and both pairs of q2, one each at a limit of 1, every pair at a limit nothing reaches, the noisiest pairs when there is no margin, and equal margins in the order of the ranking; it rejects a limit below 1.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_keeps_the_smallest_margins_of_each_query"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, and both carry the worked solution's import, scores, and ranking_pairs unchanged.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "scores-fixture",
+   "kind": "correctness",
+   "description": "scores.json, which the animation runs on, holds exactly the scores, the wobble, and the margin that solution.py defines and the limit the practice file uses.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_scores_fixture_is_the_lesson_input"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: each query's passages in order of score, every pair with its margin and whether it is kept, inside two wobbles, or among the hardest, the counts for each query, and the practice answer's pairs.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "matches-independent-builder",
+   "kind": "correctness",
+   "description": "On three hundred seeded random score tables and four margins, the pairs equal those of an independent builder that works in exact fractions, with no pair twice, and at a margin of zero each query yields n times n minus one over two pairs: 5,455 in all.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_pairs_match_an_independent_builder_on_seeded_random_scores"
+  },
+  {
+   "id": "margin-monotone",
+   "kind": "correctness",
+   "description": "On three hundred seeded random tables, each larger margin keeps a subset of the previous pairs in the same order, every kept margin is at least the minimum and every dropped one is below it.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_larger_margin_keeps_a_subset_in_the_same_order"
+  },
+  {
+   "id": "input-order-independence",
+   "kind": "correctness",
+   "description": "On three hundred seeded random tables, shuffling the passages of every query returns the identical list of pairs.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_order_of_the_passages_in_the_input_changes_nothing"
+  },
+  {
+   "id": "hardest-on-random-scores",
+   "kind": "correctness",
+   "description": "On three hundred seeded random tables, hardest_pairs returns for each query the smallest kept margins, smallest first, at most the limit, all of them kept pairs.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_hardest_pairs_are_the_smallest_kept_margins_of_each_query"
+  },
+  {
+   "id": "three-inside-the-wobble",
+   "kind": "evaluation",
+   "description": "Of the 13 pairs of the lesson, 3 are closer than two wobbles and they are exactly the 3 the margin leaves out; the closest kept pair is 0.35 apart.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_three_of_the_thirteen_pairs_lie_inside_two_wobbles_and_no_kept_pair_does"
+  },
+  {
+   "id": "rescoring-reverses-only-left-out",
+   "kind": "evaluation",
+   "description": "Scoring the passages again a thousand times with a seeded wobble of 0.03 reverses the three left-out pairs 208, 99, and 209 times and no kept pair even once.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_scoring_again_reverses_only_the_pairs_that_were_left_out"
+  },
+  {
+   "id": "shipped-holds-reversed-pairs",
+   "kind": "evaluation",
+   "description": "In 436 of a thousand seeded re-scorings at least one of the 13 pairs that shipped is reversed, 516 reversals in all.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_what_shipped_holds_a_reversed_pair_in_four_runs_of_ten"
+  },
+  {
+   "id": "longer-list-dominates",
+   "kind": "evaluation",
+   "description": "q1 supplies 10 of 13 pairs without a margin and 8 of 10 with it; the practice limit leaves 3 for q1 and 2 for q2.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_longer_list_supplies_most_pairs_until_they_are_limited"
+  },
+  {
+   "id": "random-pairs-inside-the-wobble",
+   "kind": "evaluation",
+   "description": "On three hundred seeded random tables, 574 of 5,455 pairs are closer than two wobbles.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_about_a_tenth_of_random_pairs_lie_inside_two_wobbles"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/PairMiningViz.jsx",
+   "description": "A short animation of the worked example, a little under half a minute in all. Each of the two queries has a triangular grid whose rows are the better passage and whose columns are the worse one, both in order of teacher score with the scores written beside them, so there is one cell for every pair and none for a pair the other way round. The cells fill in one at a time with the margin of the pair, ten for q1 and three for q2. An amber outline then marks all thirteen, which is what shipped trained on. Three cells turn red, the pairs 0.02, 0.03, and 0.02 apart, closer than the 0.06 by which two scores can move against each other. With the margin the other ten are outlined in green and those three are struck out. Lines of text under the grids record each step with its counts, and the last step marks with an amber dot the five pairs the practice variation keeps. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/pairMiningModel.js, a JavaScript port of ranking_pairs and the practice answer's hardest_pairs that runs on python/fixtures/scores.json. tests/ranking-pairs-with-minimum-margin-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the pairs are written one at a time in the order the function builds them and only in the upper triangle of each grid, that what shipped marks all thirteen, the wobble marks exactly three, and the margin keeps the other ten, that the summary lines appear in the order of the steps, that the captions carry the measured numbers, and that the final scene holds every pair with its decision and the five practice marks. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

@@ -748,6 +748,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['A matrix product as three nested loops over lists of lists', 'Shapes from len, and shape checks that name both sides', 'Building a new matrix without changing the inputs', 'Proving two computations equal within a tolerance', 'Taking the adapter back out (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'stratified-sample-with-exact-allocation',
+    title: 'Draw a stratified evaluation sample whose class counts add up exactly',
+    pageTitle: 'Stratified sample',
+    description: 'A random draw of six tickets held five billing and no outage. A worked Python example shares a sample across classes exactly and draws each with a seed.',
+    summary: 'Orbit drew six of twenty tickets at random for a regression set, and the draw held five billing tickets and no outage ticket at all: the evaluation could say nothing about the class that pages people. A worked Python example groups the tickets by label, shares the sample size across the classes in proportion to their sizes with whole numbers and largest remainders first, using divmod and a tuple sort key, and then draws from each class with one seeded generator, so the same seed always gives the same sample. It also works out with math.comb how often a plain draw misses the rare class. Its exact output, a trace of the allocation, and one practice variation that guarantees every class at least one example.',
+    track: 'data-pipelines',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['Grouping records into a dictionary of lists with setdefault', 'divmod for whole shares and their remainders', 'Sorting by a tuple key: largest remainder first, then name', 'random.Random(seed).sample for a reproducible draw', 'At least one from every class (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

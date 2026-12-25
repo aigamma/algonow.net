@@ -1,0 +1,23 @@
+3 sequences; the loss at each real token adds up like this:
+  5 tokens, sum 2.00, mean 0.40
+  3 tokens, sum 2.40, mean 0.80
+  2 tokens, sum 2.60, mean 1.30
+
+padded to a width of 5 (padding in brackets)
+  0.2   0.4   0.6   0.4   0.4
+  0.9   0.7   0.8  [9.9] [9.9]
+  1.5   1.1  [9.9] [9.9] [9.9]
+  masked mean   7.00 / 10 real tokens = 0.7000
+  what shipped  7.00 / 15 positions = 0.4667
+
+padded to a width of 8 (padding in brackets)
+  0.2   0.4   0.6   0.4   0.4  [9.9] [9.9] [9.9]
+  0.9   0.7   0.8  [9.9] [9.9] [9.9] [9.9] [9.9]
+  1.5   1.1  [9.9] [9.9] [9.9] [9.9] [9.9] [9.9]
+  masked mean   7.00 / 10 real tokens = 0.7000
+  what shipped  7.00 / 24 positions = 0.2917
+
+rejected: no real tokens in the batch
+rejected: a row of 5 tokens does not fit in a width of 4
+
+OK

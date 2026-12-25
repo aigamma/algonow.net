@@ -1,0 +1,9 @@
+the masked mean of each row on its own
+  row 1: 0.40 over 5 tokens
+  row 2: 0.80 over 3 tokens
+  row 3: 1.30 over 2 tokens
+mean of the row means: 0.8333 over 3 sequences
+masked mean of tokens: 0.7000 over 10 real tokens
+with a fourth row of padding only: 0.8333 over 3 sequences
+
+OK

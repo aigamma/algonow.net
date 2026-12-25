@@ -1,0 +1,245 @@
+{
+ "schemaVersion": 1,
+ "slug": "mask-padding-in-token-level-loss",
+ "track": "distillation",
+ "language": "python",
+ "system": {
+  "context": "Orbit distills a large summarizer, the teacher, into a small one, the student, and computes a loss at every token. Sequences in a batch are padded to one width, with a mask that says which positions are real. What shipped zeroed the padding and then divided by every position, so the reported loss fell whenever a batch was padded more and runs could not be compared.",
+  "request": "A worked Python example of one action: masked_mean(losses, mask), the mean loss over the real tokens of a padded batch together with their count, beside pad_batch, which pads a ragged batch and builds its mask, and diluted_mean, what shipped, with their exact output on three inline sequences at two widths and one practice variation, mean_of_row_means.",
+  "inputs": [
+   "SEQUENCES, written inline in solution.py: the loss at each real token of three sequences of 5, 3, and 2 tokens, with sums 2.00, 2.40, and 2.60",
+   "JUNK, 9.9: the number a padding position holds, which means nothing",
+   "The demonstration pads the same sequences to a width of 5 and to a width of 8; the practice variation runs on the batch of width 5"
+  ],
+  "outputs": [
+   "pad_batch returns the padded rows and a mask of ones and zeros of the same shape; masked_mean returns 0.7 over 10 real tokens at both widths; diluted_mean returns 0.4667 over 15 positions and 0.2917 over 24 positions",
+   "python solution.py prints the three sums, then for each width the padded batch with its padding in brackets and both means with their divisions, then the two rejected calls, and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints the masked mean of each row (0.40, 0.80, 1.30), the mean of the row means (0.8333 over 3 sequences), the masked mean of tokens (0.7000 over 10 real tokens), the same result with a fourth row of padding only, and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "The mask decides what is counted, never the value: neither the width of the batch nor the number used as padding changes the masked mean by a single bit; the functions return the mean together with the count it is a mean of and never modify their inputs",
+   "A batch with no real token raises ValueError, a row longer than the width raises ValueError naming both numbers, a mask of another shape raises the ValueError that zip raises under strict=True, and the demonstration prints the first two rejected calls instead of crashing",
+   "Ordinary Python only: lists of lists, list repetition and concatenation, for loops, two zips nested with strict=True, a number used as a condition, a sum kept with its count, a function that returns two values, a dictionary of tuples, raise, try and except, f-strings with format specs, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the sums, both padded batches, both means at both widths, the two rejected lines, and OK",
+   "On three hundred seeded random batches of rows with different lengths the masked mean equals the mean of the unpadded values in exact fractions to twelve decimal places; on three hundred more, no width and no fill value changes it; and what shipped always equals the masked mean times the share of positions that are real",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for a version that counts a row of padding as a sequence; a version with its own inner loop prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, and on three hundred seeded random batches equals the mean of the row means in exact fractions",
+   "What shipped is measured on the same sequences: 0.4667 at a width of 5 and 0.2917 at a width of 8, a fall of 37.5 percent, against a masked mean of 0.7000 at every width from 5 to 64; and with a loss of 0.7 at every token, rows of five, one, and one token report 0.3267 where three rows of five report 0.7000"
+  ]
+ },
+ "python": {
+  "package": "masked_loss",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "2ee188572b32b852fb63694df62736a9bc5a18e615b5f665dc3fa2b807868675"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "5a1666e97b5bc7bd75141ee36a7f467586e6c51624ef4178e982e0cc93b03fe3"
+  },
+  {
+   "path": "python/fixtures/batch.json",
+   "description": "The three sequences and the fill value exactly as solution.py defines them, and the two widths its demonstration pads to; the animation runs on this copy and a Python test pins it to the file.",
+   "sha256": "8915749954b73e65756c90c4904bc04889dad0be65c8ab7a0cc2f73b865d2e3a"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "Each sequence's length, sum, and mean, the mask and both means with their counts at both widths, and the practice answer's row means and their mean, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "ef9958dfd7fbd3fb686830c74b0b73189490d7aa8594f07865f99bbbda84786a"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is three sequences of 5, 3, and 2 losses with sums 2.00, 2.40, and 2.60, an exact mean of 0.7 per token, and a fill value that is not among the real losses.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_three_sequences_of_five_three_and_two_tokens"
+  },
+  {
+   "id": "pad-and-mask",
+   "kind": "correctness",
+   "description": "pad_batch pads the three rows to a width of 5 with the fill value and returns the mask 11111, 11100, 11000; at a width of 8 every row is 8 long and the mask rows still add up to 5, 3, and 2; an empty batch and an empty row are handled.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_pad_batch_pads_every_row_and_builds_the_mask"
+  },
+  {
+   "id": "masked-mean",
+   "kind": "correctness",
+   "description": "masked_mean returns 0.7 over 10 real tokens at a width of 5, equal to the exact mean of the unpadded values, and returns the identical pair at a width of 8.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_masked_mean_of_the_lesson"
+  },
+  {
+   "id": "what-shipped",
+   "kind": "correctness",
+   "description": "diluted_mean returns 7/15 over 15 positions at a width of 5 and 7/24 over 24 positions at a width of 8: 0.4667 and 0.2917.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_what_shipped_divides_by_every_position"
+  },
+  {
+   "id": "mask-decides",
+   "kind": "correctness",
+   "description": "A real token with a loss of zero still counts, a masked value is ignored whatever it is, a mask of booleans works like one of ones and zeros, and no fill value changes the masked mean.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_mask_decides_and_the_value_does_not"
+  },
+  {
+   "id": "invalid-inputs-rejected",
+   "kind": "failure",
+   "description": "masked_mean raises ValueError(\"no real tokens in the batch\") for a batch of padding only and for an empty batch; a mask with fewer rows or shorter rows raises the ValueError that zip raises under strict=True; pad_batch rejects a row longer than the width, naming both numbers.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_invalid_inputs_are_rejected"
+  },
+  {
+   "id": "inputs-not-modified",
+   "kind": "correctness",
+   "description": "No function changes the lists it is given, and a padded row is a new list even when nothing was added to it.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints a line beginning NOT OK that names the expected and the returned mean, and writes nothing to stderr.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-padding-row",
+   "kind": "failure",
+   "description": "A mean_of_row_means that divides by every row, including a row of padding only, still makes starter.py print NOT OK, through the check with an empty fourth row.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_counts_a_row_of_padding"
+  },
+  {
+   "id": "loop-version-reaches-output",
+   "kind": "correctness",
+   "description": "A mean_of_row_means written with its own inner loop in place of calls to masked_mean makes starter.py exit 0 and print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_with_its_own_inner_loop_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-row-means",
+   "kind": "correctness",
+   "description": "mean_of_row_means returns 2.5/3 over 3 sequences for the lesson batch at any width and fill, skips a row of padding only, equals the masked mean when every row has the same length, and rejects a batch with no real token.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_counts_every_sequence_the_same"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, and both carry the worked solution's sequences, pad_batch, and masked_mean unchanged.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "batch-fixture",
+   "kind": "correctness",
+   "description": "batch.json, which the animation runs on, holds exactly the sequences and fill value that solution.py defines and the two widths that its output prints.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_batch_fixture_is_the_lesson_input"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: each sequence's length, sum, and mean, the mask and both means with their counts at both widths, and the practice answer's row means and their mean.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "masked-mean-matches-fractions",
+   "kind": "correctness",
+   "description": "On three hundred seeded random batches of rows with different lengths, masked_mean counts exactly the real tokens and equals the mean of the unpadded values in exact fractions to twelve decimal places; a batch with no real token is rejected.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_masked_mean_matches_exact_fractions_on_seeded_random_batches"
+  },
+  {
+   "id": "width-and-fill-invariance",
+   "kind": "correctness",
+   "description": "On three hundred seeded random batches, padding 1, 4, or 20 positions wider with a fill of 0, a negative number, or a billion returns the identical masked mean and count.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_width_and_the_fill_never_change_the_masked_mean"
+  },
+  {
+   "id": "shipped-is-scaled",
+   "kind": "correctness",
+   "description": "On three hundred seeded random batches, diluted_mean counts rows times width positions and equals the masked mean times the share of positions that are real; it never exceeds the masked mean and equals it when there is no padding.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_what_shipped_is_the_masked_mean_scaled_by_the_share_of_real_positions"
+  },
+  {
+   "id": "row-means-match-fractions",
+   "kind": "correctness",
+   "description": "On three hundred seeded random batches, mean_of_row_means counts exactly the rows that hold a token, equals the mean of their means in exact fractions to twelve decimal places, and equals the masked mean when every row has the same length.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_mean_of_row_means_matches_exact_fractions_on_seeded_random_batches"
+  },
+  {
+   "id": "shipped-falls-with-width",
+   "kind": "evaluation",
+   "description": "For the lesson's three sequences what shipped reports 7/15 at a width of 5 and 7/24 at a width of 8: a fall of 37.5 percent from padding alone.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_same_sequences_report_a_lower_loss_at_a_larger_width"
+  },
+  {
+   "id": "shipped-under-reports",
+   "kind": "evaluation",
+   "description": "What shipped is the masked mean times 10/15 at a width of 5, 10/24 at a width of 8, and 10/192 at a width of 64.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_what_shipped_under_reports_the_token_loss_by_the_share_of_padding"
+  },
+  {
+   "id": "masked-every-width",
+   "kind": "evaluation",
+   "description": "The masked mean of the lesson's sequences is the identical value, 0.7 over 10 tokens, at every width from 5 to 64.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_masked_mean_is_the_same_at_every_width_from_five_to_sixty_four"
+  },
+  {
+   "id": "equal-loss-different-mix",
+   "kind": "evaluation",
+   "description": "With a loss of 0.7 at every token, three rows of five tokens and rows of five, one, and one token both have a masked mean of 0.7, while what shipped reports 0.7000 and 0.3267.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_two_batches_of_equal_token_loss_differ_under_what_shipped"
+  },
+  {
+   "id": "row-mean-against-token-mean",
+   "kind": "evaluation",
+   "description": "On the lesson batch the mean of the row means is 0.8333 over 3 sequences against a masked mean of 0.7 over 10 tokens, and the first row holds half of the tokens.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_counting_rows_the_same_raises_the_mean_when_short_rows_are_harder"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/MaskViz.jsx",
+   "description": "A short animation of the worked example, a little under half a minute in all. Three rows of cells are the three sequences, each cell showing the loss at one token, with the number of real tokens and the sum of their losses at the right of each row. The short rows are then padded to a width of 5 with dashed cells that hold a number with no meaning, and a small 1 or 0 in the corner of each cell is its mask. An amber outline marks every cell, which is what shipped divides by, and its result is written below: 7.00 / 15 positions = 0.4667. A green outline then marks the ten real tokens, which is what the masked mean divides by: 7.00 / 10 real tokens = 0.7000. The batch grows to a width of 8; what shipped becomes 7.00 / 24 positions = 0.2917 and the masked mean is unchanged. A line states that padding alone moved what shipped, and the last step writes each row's mean at its right and the practice variation's mean of the row means. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/maskModel.js, a JavaScript port of pad_batch, masked_mean, diluted_mean, and the practice answer's mean_of_row_means that runs on python/fixtures/batch.json. tests/mask-padding-in-token-level-loss-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the sequences appear one at a time, the padding in its own step and the wider columns in theirs, that the amber outline marks exactly 15 and then 24 cells and the green outline exactly the 10 real tokens, that the results are written in the order they are explained, that the captions carry the measured numbers, and that the final scene holds the wide batch, both means at both widths, and the practice line. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

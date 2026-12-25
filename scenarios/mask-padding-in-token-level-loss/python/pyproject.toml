@@ -1,0 +1,10 @@
+[project]
+name = "mask-padding-in-token-level-loss"
+version = "0.1.0"
+description = "Pad a ragged batch, build its mask, and average a token-level loss over the real tokens only: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

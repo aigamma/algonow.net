@@ -1,0 +1,259 @@
+{
+ "schemaVersion": 1,
+ "slug": "expected-calibration-error-by-bins",
+ "track": "evaluation",
+ "language": "python",
+ "system": {
+  "context": "Orbit's ticket router reports a confidence with every prediction, and an automation rule closes tickets that were routed with high confidence. The calibration check that shipped compared two averages: mean confidence and accuracy were both 0.667, so the router was declared calibrated. Among the predictions with a confidence of 0.8 or more, half were wrong.",
+  "request": "A worked Python example of one action: expected_calibration_error(predictions, bins), the gap between mean confidence and share right in each confidence bin, weighted by the share of predictions in the bin, built on bin_index and calibration_table, with its exact output on twelve inline predictions at five bins and at one bin, which is the check that shipped, and one practice variation, equal_count_ece.",
+  "inputs": [
+   "PREDICTIONS, written inline in solution.py: twelve pairs of a confidence and whether the prediction was right, in ticket order; eight are right and the confidences add up to 8",
+   "BINS = 5",
+   "The practice variation runs on the same predictions with 1, 2, 3, 4, 6, and 12 bins of equal count"
+  ],
+  "outputs": [
+   "calibration_table returns counts 0, 0, 4, 4, 4 with mean confidences 0.450, 0.675, 0.875 and shares right 0.750, 0.750, 0.500; expected_calibration_error returns 0.250 with five bins and 0.000 with one",
+   "python solution.py prints a row per bin, the error with 5 bins, the error with 1 bin and the two averages behind it, the two rejected calls, and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints the error for 1, 2, 3, 4, 6, and 12 bins of equal count (0.000, 0.153, 0.250, 0.153, 0.297, 0.465) beside the equal-width error for the same bin counts, and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "Every prediction lands in exactly one bin; a confidence of exactly 1.0 belongs to the last bin; the bin number agrees with exact arithmetic for two-decimal confidences at every bin count from 1 to 100; an empty bin has no mean and contributes nothing; the functions never modify their input",
+   "A confidence outside 0 to 1 raises ValueError naming the value, an empty list raises ValueError, a bin count below 1 raises ValueError, and the demonstration prints the first two rejected calls instead of crashing",
+   "Ordinary Python only: a list of tuples, a chained comparison, int, min, round, list repetition, parallel lists indexed by a bin number, a boolean added as a number, dictionaries with None for a missing value, abs, range, enumerate, raise, try and except, f-strings with format specs, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the five rows, the error with five bins and with one, the two rejected lines, and OK",
+   "On three hundred seeded random sets of predictions the error equals the same arithmetic over exact fractions to twelve decimal places; one bin never reports more than any other binning; and bins that split coarser bins never lower the error",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for a version that does not sort and for one that accepts an uneven split; a version with its own sums prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, and equals the exact value on three hundred seeded random sets",
+   "What shipped is measured on the same predictions: one bin reports 0.000 because mean confidence and accuracy are both 0.667, while five bins report 0.250, with the bin from 0.8 to 1.0 right half the time at a mean confidence of 0.875"
+  ]
+ },
+ "python": {
+  "package": "calibration_error",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "a0935f59b6f3b8b5b8acada942f08501344b41887e874d0b53daac64988800a6"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "0a048991fbcb686931958d4b8dfd54b15b211bd8a9850ad4b9351dffc4c536d6"
+  },
+  {
+   "path": "python/fixtures/predictions.json",
+   "description": "The twelve predictions and the bin count exactly as solution.py defines them, and the bin count of the practice variation; the animation runs on this copy and a Python test pins it to the file.",
+   "sha256": "cc023e615e6b6079bb4351b2cd27a75fe0aa6ed85b63079d069f1d8575184c0a"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "Every prediction with its bin, a row per bin with its range, count, mean confidence, share right, and gap, the error with five bins, the one-bin check with its two averages, and the practice answer's four groups with its error, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "2d517b3a1d729c546515a969f2c01fd9ebef5607efa4cafadb26dfd829edd4c1"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is twelve predictions with different confidences, eight of them right; the confidences add up to exactly 8, none sits on an inner bin edge, and one is exactly 1.0.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_twelve_predictions_whose_averages_agree"
+  },
+  {
+   "id": "bin-index",
+   "kind": "correctness",
+   "description": "bin_index puts 0.0 and 0.19 in the first of five bins, 0.2 in the second, 0.8 and 0.999 in the last, and 1.0 in the last as well; with one bin everything is bin 0.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_bin_index_maps_a_confidence_to_its_bin"
+  },
+  {
+   "id": "bin-index-float-edges",
+   "kind": "correctness",
+   "description": "int(0.29 * 100) is 28, yet bin_index(0.29, 100) is 29, and for every two-decimal confidence and every bin count from 1 to 100 the bin equals the one computed in exact arithmetic.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_bin_index_survives_products_that_land_a_hair_under_a_whole_number"
+  },
+  {
+   "id": "calibration-table",
+   "kind": "correctness",
+   "description": "calibration_table gives counts 0, 0, 4, 4, 4, mean confidences 0.45, 0.675, 0.875 and shares right 0.75, 0.75, 0.5 for the occupied bins, None for the empty ones, and equals the table computed over exact fractions.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_calibration_table_of_the_lesson"
+  },
+  {
+   "id": "calibration-error",
+   "kind": "correctness",
+   "description": "expected_calibration_error is 0.25 with five bins, exactly a quarter in fractions, zero with one bin, and equals the exact value to twelve decimal places for every bin count from 1 to 20.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_expected_calibration_error_of_the_lesson"
+  },
+  {
+   "id": "one-bin-is-two-averages",
+   "kind": "correctness",
+   "description": "With one bin the error equals the absolute difference between mean confidence and accuracy for the lesson and for three small hand-made sets.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_one_bin_is_the_gap_between_two_averages"
+  },
+  {
+   "id": "invalid-inputs-rejected",
+   "kind": "failure",
+   "description": "A confidence of 1.2 or -0.1 raises ValueError naming the value, an empty list raises ValueError(\"no predictions\"), and a bin count of 0 or below raises ValueError(\"bins must be at least 1\").",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_invalid_inputs_are_rejected"
+  },
+  {
+   "id": "inputs-not-modified",
+   "kind": "correctness",
+   "description": "No function changes or reorders the predictions it is given, and a table over no predictions is all empty rows.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints a line beginning NOT OK that names the expected and the returned error, and writes nothing to stderr.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-unsorted",
+   "kind": "failure",
+   "description": "An equal_count_ece that groups the predictions in ticket order without sorting still makes starter.py print NOT OK.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_does_not_sort"
+  },
+  {
+   "id": "starter-catches-uneven-split",
+   "kind": "failure",
+   "description": "An equal_count_ece that returns a number for five bins of twelve predictions still makes starter.py print NOT OK, through the check that expects ValueError.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_accepts_an_uneven_split"
+  },
+  {
+   "id": "own-sums-version-reaches-output",
+   "kind": "correctness",
+   "description": "An equal_count_ece written with its own sums in place of a call to the worked function makes starter.py exit 0 and print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_with_its_own_sums_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-equal-count",
+   "kind": "correctness",
+   "description": "equal_count_ece returns 0, 0.153333, 0.25, 0.153333, 0.296667, and 0.465 for 1, 2, 3, 4, 6, and 12 bins, equals the exact value, does not depend on the order of the tickets, and rejects an uneven split, a bin count below 1, and an empty list.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_measures_over_bins_of_equal_count"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, and both carry the worked solution's predictions and three functions unchanged.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "predictions-fixture",
+   "kind": "correctness",
+   "description": "predictions.json, which the animation runs on, holds exactly the predictions and bin count that solution.py defines and the practice bin count.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_predictions_fixture_is_the_lesson_input"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: every prediction with its bin, a row per bin, the error with five bins, the one-bin check with its two averages, and the practice answer's four groups with its error.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "error-matches-fractions",
+   "kind": "correctness",
+   "description": "On three hundred seeded random sets of predictions with 1 to 20 bins, the error equals the exact value to twelve decimal places, lies between 0 and 1, and every prediction lands in exactly one bin.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_error_matches_exact_fractions_on_seeded_random_predictions"
+  },
+  {
+   "id": "one-bin-lower-bound",
+   "kind": "correctness",
+   "description": "On three hundred seeded random sets, one bin never reports more than 2, 5, 10, or 20 bins and reports strictly less in 854 of the 1,200 comparisons; for a set that is too sure in every bin, one bin and five bins both report 0.34.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_one_bin_never_reports_more_than_any_other_binning"
+  },
+  {
+   "id": "refinement-monotone",
+   "kind": "correctness",
+   "description": "On three hundred seeded random sets, the errors with 1, 5, 10, 20, and 40 bins never decrease from one to the next.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_bins_that_split_coarser_bins_never_lower_the_error"
+  },
+  {
+   "id": "calibrated-and-alone",
+   "kind": "correctness",
+   "description": "A set whose share right equals its confidence in every group scores 0 at any bin count, and predictions that are each alone in a bin score the mean distance of confidence from the outcome.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_calibrated_set_scores_zero_and_one_prediction_per_bin_scores_its_distance"
+  },
+  {
+   "id": "equal-count-matches-fractions",
+   "kind": "correctness",
+   "description": "On three hundred seeded random sets that split evenly, equal_count_ece equals the exact value to twelve decimal places, and with one bin equals the worked function with one bin.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_equal_count_bins_match_exact_fractions_on_seeded_random_predictions"
+  },
+  {
+   "id": "shipped-reports-zero",
+   "kind": "evaluation",
+   "description": "On the lesson predictions mean confidence and accuracy are both two thirds, so one bin reports 0, while five bins report 0.25.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_check_that_shipped_reports_zero_for_the_lesson_router"
+  },
+  {
+   "id": "confident-bin-half-right",
+   "kind": "evaluation",
+   "description": "The bin from 0.8 to 1.0 holds four predictions with a mean confidence of 0.875 and a share right of 0.5; a rule that acts at 0.8 acts on those four, two of them wrong.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_most_confident_bin_is_right_half_the_time"
+  },
+  {
+   "id": "modest-bin",
+   "kind": "evaluation",
+   "description": "The bin from 0.4 to 0.6 has a mean confidence of 0.45 and a share right of 0.75, and the signed gaps of all bins, weighted by count, add up to zero.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_least_confident_bin_is_right_more_often_than_it_says"
+  },
+  {
+   "id": "error-depends-on-bins",
+   "kind": "evaluation",
+   "description": "With equal-width bins the lesson predictions score 0, 0.2, 0.153333, 0.25, 0.25, 0.296667, 0.36, and 0.465 for 1, 2, 3, 4, 5, 10, 20, and 100 bins; with 100 bins every prediction is alone.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_error_depends_on_how_the_bins_are_cut"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/CalibrationViz.jsx",
+   "description": "A short animation of the worked example, a little under half a minute in all. A plot has confidence across and the share right up, with a dashed diagonal where a calibrated model would sit. The twelve predictions appear one at a time as dots at their confidence: green at the top when right, red at the bottom when wrong. The check that shipped is drawn first: an amber line at the share right of everything, 0.667, and an amber ring on the diagonal at the mean confidence, 0.667; the line passes through the ring, and the result is written at the right: gap 0.000. The axis is then cut into 5 bins and a table lists them, two with a count of 0. Each bin that holds predictions is revealed in turn: a bar up to its share right, a white point on the diagonal at its mean confidence, and a white line between them with the gap, 0.300, 0.075, and 0.375, while its row of the table fills in and says too modest or too sure. The weighted sum follows, 0.250, then the two results side by side, and the last step states the practice variation. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/calibrationModel.js, a JavaScript port of bin_index, calibration_table, expected_calibration_error, and the practice answer's equal_count_ece that runs on python/fixtures/predictions.json. tests/expected-calibration-error-by-bins-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the dots appear one at a time in ticket order, that the one-bin check is drawn before the bins and fades to a reference when they arrive, that the occupied bins are revealed in turn from the lowest confidence up and the sum only after the last, that the captions carry the measured numbers, and that the final scene holds every dot, every bin, both results, and the practice line. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

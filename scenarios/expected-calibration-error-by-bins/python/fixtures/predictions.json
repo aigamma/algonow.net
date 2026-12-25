@@ -1,0 +1,54 @@
+{
+ "predictions": [
+  [
+   0.83,
+   true
+  ],
+  [
+   0.44,
+   true
+  ],
+  [
+   0.66,
+   false
+  ],
+  [
+   1.0,
+   true
+  ],
+  [
+   0.46,
+   false
+  ],
+  [
+   0.72,
+   true
+  ],
+  [
+   0.82,
+   false
+  ],
+  [
+   0.42,
+   true
+  ],
+  [
+   0.62,
+   true
+  ],
+  [
+   0.85,
+   false
+  ],
+  [
+   0.48,
+   true
+  ],
+  [
+   0.7,
+   true
+  ]
+ ],
+ "bins": 5,
+ "practiceBins": 4
+}

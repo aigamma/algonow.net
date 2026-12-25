@@ -1,0 +1,133 @@
+{
+ "bins": 5,
+ "predictions": [
+  {
+   "confidence": 0.83,
+   "right": true,
+   "bin": 4
+  },
+  {
+   "confidence": 0.44,
+   "right": true,
+   "bin": 2
+  },
+  {
+   "confidence": 0.66,
+   "right": false,
+   "bin": 3
+  },
+  {
+   "confidence": 1.0,
+   "right": true,
+   "bin": 4
+  },
+  {
+   "confidence": 0.46,
+   "right": false,
+   "bin": 2
+  },
+  {
+   "confidence": 0.72,
+   "right": true,
+   "bin": 3
+  },
+  {
+   "confidence": 0.82,
+   "right": false,
+   "bin": 4
+  },
+  {
+   "confidence": 0.42,
+   "right": true,
+   "bin": 2
+  },
+  {
+   "confidence": 0.62,
+   "right": true,
+   "bin": 3
+  },
+  {
+   "confidence": 0.85,
+   "right": false,
+   "bin": 4
+  },
+  {
+   "confidence": 0.48,
+   "right": true,
+   "bin": 2
+  },
+  {
+   "confidence": 0.7,
+   "right": true,
+   "bin": 3
+  }
+ ],
+ "rows": [
+  {
+   "low": 0.0,
+   "high": 0.2,
+   "count": 0
+  },
+  {
+   "low": 0.2,
+   "high": 0.4,
+   "count": 0
+  },
+  {
+   "low": 0.4,
+   "high": 0.6,
+   "count": 4,
+   "confidence": 0.45,
+   "accuracy": 0.75,
+   "gap": 0.3
+  },
+  {
+   "low": 0.6,
+   "high": 0.8,
+   "count": 4,
+   "confidence": 0.675,
+   "accuracy": 0.75,
+   "gap": 0.075
+  },
+  {
+   "low": 0.8,
+   "high": 1.0,
+   "count": 4,
+   "confidence": 0.875,
+   "accuracy": 0.5,
+   "gap": 0.375
+  }
+ ],
+ "error": 0.25,
+ "shipped": {
+  "error": 0.0,
+  "confidence": 0.666667,
+  "accuracy": 0.666667
+ },
+ "practice": {
+  "bins": 4,
+  "groups": [
+   {
+    "confidence": 0.44,
+    "accuracy": 0.666667,
+    "gap": 0.226667
+   },
+   {
+    "confidence": 0.586667,
+    "accuracy": 0.666667,
+    "gap": 0.08
+   },
+   {
+    "confidence": 0.746667,
+    "accuracy": 0.666667,
+    "gap": 0.08
+   },
+   {
+    "confidence": 0.893333,
+    "accuracy": 0.666667,
+    "gap": 0.226667
+   }
+  ],
+  "error": 0.153333
+ }
+}

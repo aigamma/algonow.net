@@ -1,0 +1,10 @@
+the same 12 predictions, binned two ways
+bins  equal count         equal width
+1     0.000 (12 in each)  0.000
+2     0.153 (6 in each)   0.200
+3     0.250 (4 in each)   0.153
+4     0.153 (3 in each)   0.250
+6     0.297 (2 in each)   0.200
+12    0.465 (1 in each)   0.297
+
+OK

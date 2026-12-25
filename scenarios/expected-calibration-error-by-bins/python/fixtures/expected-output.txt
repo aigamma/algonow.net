@@ -1,0 +1,17 @@
+12 predictions, each a confidence and whether it was right
+
+bin  range       count  confidence  accuracy    gap
+1    0.0 to 0.2      0
+2    0.2 to 0.4      0
+3    0.4 to 0.6      4       0.450     0.750  0.300
+4    0.6 to 0.8      4       0.675     0.750  0.075
+5    0.8 to 1.0      4       0.875     0.500  0.375
+
+expected calibration error with 5 bins: 0.250
+with 1 bin, which is the check that shipped: 0.000
+  (mean confidence 0.667, accuracy 0.667)
+
+rejected: confidence 1.2 is not between 0 and 1
+rejected: no predictions
+
+OK

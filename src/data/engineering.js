@@ -1000,6 +1000,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['Money in whole cents, printed with two decimals', 'A function with a side effect on a list that is passed in', 'A dictionary as a record of work done: key in done', 'A tuple stored as a value, a copy with dict, and comparing dictionaries', 'A key from content: json.dumps with sort_keys, and sha256 (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'resume-training-from-a-complete-checkpoint',
+    title: 'Resume a fine-tune from a checkpoint that holds the step and the optimizer state',
+    pageTitle: 'Resume from a complete checkpoint',
+    description: 'A checkpoint held the weights alone, so the resumed run warmed up again and ended somewhere else. A worked Python example saves the step and momentum too.',
+    summary: 'Orbit\'s fine-tune lost its machine after step 10 of 20 and restarted from its last checkpoint, which held the weights alone. The loop counted from step 0 again: the learning-rate schedule warmed up a second time, the momentum was gone, and the first ten batches were trained on twice while the last ten were never seen. The run ended 0.87 away from where an uninterrupted run ends. A worked Python example on one weight puts everything the loop needs into the checkpoint, the weight, the optimizer\'s velocity, and the step, writes it as JSON text, refuses a checkpoint that lacks one of them, and resumes at step 10 to end on exactly the same number as the uninterrupted run. It uses a dictionary of state that a function changes in place, range from a stored step, json.dumps and json.loads, a tuple of required names, and floats compared with a plain equals sign because the same operations in the same order give the same bits. Its exact output, an animation of the three runs, and one practice variation that also saves the state of a random generator.',
+    track: 'fine-tuning',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['A dictionary of state that a function changes in place', 'range from a stored step: a loop that can start in the middle', 'A checkpoint as JSON text: json.dumps and json.loads', 'Refusing a checkpoint that lacks a required name', 'The state of a random generator: getstate, setstate, and tuples (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

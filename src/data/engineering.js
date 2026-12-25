@@ -664,6 +664,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['A confusion matrix as a dictionary of dictionaries', 'Nested loops that build and read a table', 'Precision down a column, recall along a row, and a zero guard', 'Macro F1 beside accuracy, against a majority baseline', 'Weighting classes by support (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'bm25-score-by-hand',
+    title: 'Score keyword matches with BM25 in place of raw word counts',
+    pageTitle: 'BM25 score by hand',
+    description: 'Counting query words ranked a long overview above the paragraph that answers the question. A worked Python example scores five chunks with BM25 by hand.',
+    summary: 'Orbit\'s keyword retriever ranked runbook chunks by how many times the query\'s words appear in them, and a 23-word overview that repeats api and key beat the 8-word paragraph that explains how to rotate one. A worked Python example scores five inline chunks against one query with BM25 written by hand: a weight for each query word from how many chunks contain it, a Counter for how often a word occurs, a saturation step that makes repeats help less and less, a length factor that discounts a long chunk, default arguments for the two constants, and a ranking with sorted and a key function. Its exact output, a trace of each word\'s part of each score, and one practice variation that returns those parts so a ranking can be explained.',
+    track: 'rag',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['Word weights from document frequency with math.log', 'Counting words with collections.Counter', 'Default arguments for tunable constants', 'Ranking with sorted, a key function, and reverse', 'Returning each word\'s part of a score (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

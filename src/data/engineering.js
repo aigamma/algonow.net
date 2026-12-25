@@ -790,6 +790,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['Padding rows with list repetition and concatenation', 'A mask of ones and zeros beside the data', 'Two zips nested to walk two tables together', 'A sum kept with its count, and both returned', 'The mean of the row means (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'filter-by-metadata-before-top-k',
+    title: 'Filter retrieved chunks by workspace before taking the top k, not after',
+    pageTitle: 'Filter before top k',
+    description: 'A shared index took the best 3 chunks first and filtered by workspace after, so small workspaces got nothing. A worked Python example filters first.',
+    summary: 'Orbit keeps the documents of every customer workspace in one shared index. The first search took the best three chunks of the whole index and only then dropped the chunks of other workspaces, so a customer whose chunks ranked fourth and eighth got an answer that said nothing was found. A worked Python example ranks ten inline chunks both ways for three workspaces: filtering first returns three, two, and three chunks, and what shipped returns one, none, and two. It uses a list of dictionaries, a filter loop, sorted with a tuple key that breaks ties by id, a slice for the top k, and one small function reused by two others. Its exact output, a trace of both orders for every workspace, and one practice variation that fetches more and filters after, for an index that cannot filter first.',
+    track: 'rag',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['A list of dictionaries as records', 'A filter loop that builds a new list', 'sorted with a tuple key, then a slice for the top k', 'One small function reused by two others', 'Fetch more, then filter (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

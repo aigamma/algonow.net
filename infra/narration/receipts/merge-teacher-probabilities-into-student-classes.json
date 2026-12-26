@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net merge-teacher-probabilities-into-student-classes preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T09:17:25.319Z",
+  "publication_sha256": "665c48b38ad7221a7a38595a547ce08a96e8056066039d0997a3ad4507f5a375",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 6724792,
+  "objects": [
+    {
+      "stable_id": "puzzle:merge-teacher-probabilities-into-student-classes",
+      "slug": "merge-teacher-probabilities-into-student-classes",
+      "track_id": "algieba",
+      "source_sha256": "43ccf66604052bfc97850ed5f8b9ba1686dbb0d803b79241ff903e5a0807e458",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "a3eef5b2d44529ab22e47d1a5557c1c3e22b983a9287ae2a3c6b3049c002c85d",
+      "object_key": "narration/v1/puzzles/merge-teacher-probabilities-into-student-classes/a3eef5b2d44529ab22e4/algieba-b3372264edf9fef4.mp3",
+      "bytes": 3444716,
+      "sha256": "b3372264edf9fef4ba87ad6f777696093249743274f8679c4f23cadbd5013580",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:merge-teacher-probabilities-into-student-classes",
+      "slug": "merge-teacher-probabilities-into-student-classes",
+      "track_id": "aoede",
+      "source_sha256": "43ccf66604052bfc97850ed5f8b9ba1686dbb0d803b79241ff903e5a0807e458",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "a3eef5b2d44529ab22e47d1a5557c1c3e22b983a9287ae2a3c6b3049c002c85d",
+      "object_key": "narration/v1/puzzles/merge-teacher-probabilities-into-student-classes/a3eef5b2d44529ab22e4/aoede-e251acba521fdef0.mp3",
+      "bytes": 3280076,
+      "sha256": "e251acba521fdef07e3916ac2f14823b95db6567d714b42a6706da417f7c1f36",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

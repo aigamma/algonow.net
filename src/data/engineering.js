@@ -1097,7 +1097,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit\'s teacher sorts a support ticket into nine fine intents, and the student that runs on the phone has three classes: billing, access, and bug. For distillation the teacher\'s nine probabilities have to become three. What shipped took the largest probability among the intents of each class and scaled the three to add up to one, so a class whose weight was spread over several intents came out too small: for two of four tickets the student was taught the wrong class, and a probability was off by up to 0.21. A worked Python example adds the probabilities up, class by class, and refuses a teacher label that has no student class and a set of probabilities that does not add up to one. On two thousand random teacher outputs what shipped changes the top class for 18 percent of them. It uses a dictionary that maps one name to another, a running sum with get and a default, max with a key over a dictionary, zip to pair names with numbers, math.isclose, and two guard clauses. Its exact output, an animation of nine bars becoming three, and one practice variation for a teacher that gives logits.',
     track: 'distillation',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 11,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['A dictionary that maps one name to another', 'A running sum in a dictionary, with get and a default', 'max with a key, to find the entry with the largest value', 'zip to pair names with numbers, and math.isclose to compare floats', 'exp and log, to add up in the right scale (practice)'],

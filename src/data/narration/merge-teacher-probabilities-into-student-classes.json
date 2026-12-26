@@ -1,0 +1,385 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:merge-teacher-probabilities-into-student-classes",
+  "source_path": "src/content/merge-teacher-probabilities-into-student-classes.narration.js",
+  "source_sha256": "43ccf66604052bfc97850ed5f8b9ba1686dbb0d803b79241ff903e5a0807e458",
+  "source_characters": 12684,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "a3eef5b2d44529ab22e47d1a5557c1c3e22b983a9287ae2a3c6b3049c002c85d",
+  "generated_at": "2026-12-26T09:16:21.453Z",
+  "generated_characters": 25368,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 4126,
+      "utf8_bytes": 4138,
+      "sha256": "11be4cc4bc9b93729af1d9fbbf6c0e1e4204d27657a34944d85144acef52f671"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 3163,
+      "utf8_bytes": 3173,
+      "sha256": "7c38c6232140583fe7daabcfd66883502f3c72ccab7054f2b94940f8218a8580"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 3163,
+      "utf8_bytes": 3175,
+      "sha256": "d7fcbd2138deedc613e32eaa43572bcd429fbcdb277a0d78b6233c3f420305c0"
+    },
+    {
+      "id": "request-004",
+      "index": 4,
+      "characters": 2232,
+      "utf8_bytes": 2236,
+      "sha256": "eb4d2fc07738b502b24d437ae9ff20f50b6e932b49c67d222370c47696cf6014"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "merge-teacher-probabilities-into-student-classes.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "merge-teacher-probabilities-into-student-classes.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2280,
+      "sha256": "5859599d2fbc57a681b2527476d5687a592d184b3b440f49ffe95487f4eb8b0b"
+    },
+    {
+      "id": "merge-teacher-probabilities-into-student-classes.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1729,
+      "sha256": "ef03909d16cf2a8dfc0ee5379521b6828e0bbb51d17633b14cdbefb95223d288"
+    },
+    {
+      "id": "merge-teacher-probabilities-into-student-classes.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2042,
+      "sha256": "e734968bbda9cd828dca19e74dce1443b14c7e4b3080c0930eedd6a537c0c3e2"
+    },
+    {
+      "id": "merge-teacher-probabilities-into-student-classes.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1127,
+      "sha256": "3b7664f4fafeba45629f75dcb462dca6421b81f60fcec7108233d175c8c544e8"
+    },
+    {
+      "id": "merge-teacher-probabilities-into-student-classes.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2000,
+      "sha256": "66f61712ef4991d59eaead5de5fe2918e112b336a20ba71a6222ba25b34c4188"
+    },
+    {
+      "id": "merge-teacher-probabilities-into-student-classes.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1171,
+      "sha256": "b5821a45a56b51de779134b161b5bd89cd5a31c9b14f958fb08918b12b2bfae3"
+    },
+    {
+      "id": "merge-teacher-probabilities-into-student-classes.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1922,
+      "sha256": "90ba1a17c603ef4be5c0086af4d994d909cce2a09219a1e050b1536141769431"
+    },
+    {
+      "id": "merge-teacher-probabilities-into-student-classes.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 312,
+      "sha256": "a6ddd527e4714228d7aa75bbd954b7601cf743c2a8eccf3b736ea1c335a89577"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/merge-teacher-probabilities-into-student-classes/a3eef5b2d44529ab22e4/aoede-e251acba521fdef0.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3280076,
+      "sha256": "e251acba521fdef07e3916ac2f14823b95db6567d714b42a6706da417f7c1f36",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "11be4cc4bc9b93729af1d9fbbf6c0e1e4204d27657a34944d85144acef52f671",
+          "bytes": 1143072,
+          "sha256": "4bbd8565f5694151ed46d57448023f0311617d638304687b2459d72d30eaa77d"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "7c38c6232140583fe7daabcfd66883502f3c72ccab7054f2b94940f8218a8580",
+          "bytes": 770112,
+          "sha256": "ab13451c813f29429b784a3919739dfa9ee5afbeea8af04ada1515bbae6c220c"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "d7fcbd2138deedc613e32eaa43572bcd429fbcdb277a0d78b6233c3f420305c0",
+          "bytes": 798624,
+          "sha256": "8948a52e7803c8228f6a95128ad0891bc35a17274e1f79928d4bc8d0e24ebbc6"
+        },
+        {
+          "request_index": 4,
+          "request_sha256": "eb4d2fc07738b502b24d437ae9ff20f50b6e932b49c67d222370c47696cf6014",
+          "bytes": 568032,
+          "sha256": "9a262f037a604401e53b161ef1afece14af98b1e01837653f12cec5f9108abff"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/merge-teacher-probabilities-into-student-classes/a3eef5b2d44529ab22e4/algieba-b3372264edf9fef4.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3444716,
+      "sha256": "b3372264edf9fef4ba87ad6f777696093249743274f8679c4f23cadbd5013580",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "11be4cc4bc9b93729af1d9fbbf6c0e1e4204d27657a34944d85144acef52f671",
+          "bytes": 1150752,
+          "sha256": "a20a38f51d8277a65a30fb3e10e6bad7f91a60f8fe5c0d5a904d8413a1be2580"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "7c38c6232140583fe7daabcfd66883502f3c72ccab7054f2b94940f8218a8580",
+          "bytes": 848064,
+          "sha256": "b9257f269358d8bd77816c7e5d4ae863aad5258aee0603ddcaa940f2617d2b17"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "d7fcbd2138deedc613e32eaa43572bcd429fbcdb277a0d78b6233c3f420305c0",
+          "bytes": 844992,
+          "sha256": "8e0b06181171e0b0f080523bd134f301dc4d20f12460e861cabfa1a5724fcfd5"
+        },
+        {
+          "request_index": 4,
+          "request_sha256": "eb4d2fc07738b502b24d437ae9ff20f50b6e932b49c67d222370c47696cf6014",
+          "bytes": 600672,
+          "sha256": "405606531fdd3a393090a9784da30f6535f403b10316737e90d7922aadb6ac06"
+        }
+      ]
+    }
+  }
+}

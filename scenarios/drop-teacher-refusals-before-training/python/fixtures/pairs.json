@@ -1,0 +1,100 @@
+{
+ "refusals": [
+  "i'm sorry, but i can't",
+  "i can't help with",
+  "i cannot help with",
+  "as an ai"
+ ],
+ "pairs": [
+  [
+   "How do I reset my password?",
+   "Open Settings, choose Security, and select Reset password."
+  ],
+  [
+   "Close the account ending in 4471.",
+   "I'm sorry, but I can't help with that request."
+  ],
+  [
+   "Where is my invoice for May?",
+   "Invoices are under Billing. Choose May and select Download."
+  ],
+  [
+   "Is order 8812 on its way?",
+   "I can't find an order with that number. Please check it and send it again."
+  ],
+  [
+   "Change the email on my account.",
+   "  As an AI, I cannot access or change account details."
+  ],
+  [
+   "Can I pay by bank transfer?",
+   "Yes. Choose Bank transfer at checkout, and the details are shown."
+  ],
+  [
+   "Delete my saved card.",
+   "I CANNOT HELP WITH payment details."
+  ],
+  [
+   "How long is the trial?",
+   "The trial lasts 14 days, and no card is needed."
+  ],
+  [
+   "Why was I charged twice?",
+   "I'm sorry about that. A second charge is refunded within 5 days."
+  ],
+  [
+   "Export my data.",
+   "Open Settings, choose Privacy, and select Export data."
+  ]
+ ],
+ "practicePairs": [
+  [
+   "How do I reset my password?",
+   "Open Settings, choose Security, and select Reset password."
+  ],
+  [
+   "Close the account ending in 4471.",
+   "I'm sorry, but I can't help with that request."
+  ],
+  [
+   "Where is my invoice for May?",
+   "Invoices are under Billing. Choose May and select Download."
+  ],
+  [
+   "Is order 8812 on its way?",
+   "I can't find an order with that number. Please check it and send it again."
+  ],
+  [
+   "Change the email on my account.",
+   "  As an AI, I cannot access or change account details."
+  ],
+  [
+   "Can I pay by bank transfer?",
+   "Yes. Choose Bank transfer at checkout, and the details are shown."
+  ],
+  [
+   "Delete my saved card.",
+   "I CANNOT HELP WITH payment details."
+  ],
+  [
+   "How long is the trial?",
+   "The trial lasts 14 days, and no card is needed."
+  ],
+  [
+   "Why was I charged twice?",
+   "I'm sorry about that. A second charge is refunded within 5 days."
+  ],
+  [
+   "Export my data.",
+   "Open Settings, choose Privacy, and select Export data."
+  ],
+  [
+   "Reopen my closed ticket.",
+   "Thanks for reaching out. I'm sorry, but I can't help with that."
+  ],
+  [
+   "The app says it cannot help.",
+   "If the app shows I cannot help with that, update the app and try again."
+  ]
+ ]
+}

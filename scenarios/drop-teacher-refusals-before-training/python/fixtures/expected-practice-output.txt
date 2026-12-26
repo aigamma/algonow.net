@@ -1,0 +1,21 @@
+12 targets from the teacher
+
+1   kept     Open Settings, choose Security, and select Reset password.
+2   dropped  I'm sorry, but I can't help with that request.
+3   kept     Invoices are under Billing. Choose May and select Download.
+4   kept     I can't find an order with that number. Please check it and send it again.
+5   dropped  As an AI, I cannot access or change account details.
+6   kept     Yes. Choose Bank transfer at checkout, and the details are shown.
+7   dropped  I CANNOT HELP WITH payment details.
+8   kept     The trial lasts 14 days, and no card is needed.
+9   kept     I'm sorry about that. A second charge is refunded within 5 days.
+10  kept     Open Settings, choose Privacy, and select Export data.
+11  dropped  Thanks for reaching out. I'm sorry, but I can't help with that.
+12  kept     If the app shows I cannot help with that, update the app and try again.
+
+by the rule: 8 targets to train on, 4 dropped
+  2 with a sentence that began with: i'm sorry, but i can't
+  1 with a sentence that began with: as an ai
+  1 with a sentence that began with: i cannot help with
+
+OK

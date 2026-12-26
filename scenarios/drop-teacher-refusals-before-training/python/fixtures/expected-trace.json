@@ -1,0 +1,94 @@
+{
+ "phrases": [
+  "i'm sorry, but i can't",
+  "i can't help with",
+  "i cannot help with",
+  "as an ai"
+ ],
+ "targets": [
+  {
+   "text": "Open Settings, choose Security, and select Reset password.",
+   "refusal": false,
+   "phrase": null
+  },
+  {
+   "text": "I'm sorry, but I can't help with that request.",
+   "refusal": true,
+   "phrase": "i'm sorry, but i can't"
+  },
+  {
+   "text": "Invoices are under Billing. Choose May and select Download.",
+   "refusal": false,
+   "phrase": null
+  },
+  {
+   "text": "I can't find an order with that number. Please check it and send it again.",
+   "refusal": false,
+   "phrase": null
+  },
+  {
+   "text": "As an AI, I cannot access or change account details.",
+   "refusal": true,
+   "phrase": "as an ai"
+  },
+  {
+   "text": "Yes. Choose Bank transfer at checkout, and the details are shown.",
+   "refusal": false,
+   "phrase": null
+  },
+  {
+   "text": "I CANNOT HELP WITH payment details.",
+   "refusal": true,
+   "phrase": "i cannot help with"
+  },
+  {
+   "text": "The trial lasts 14 days, and no card is needed.",
+   "refusal": false,
+   "phrase": null
+  },
+  {
+   "text": "I'm sorry about that. A second charge is refunded within 5 days.",
+   "refusal": false,
+   "phrase": null
+  },
+  {
+   "text": "Open Settings, choose Privacy, and select Export data.",
+   "refusal": false,
+   "phrase": null
+  }
+ ],
+ "shipped": {
+  "train": 10,
+  "refusals": 3
+ },
+ "rule": {
+  "train": 7,
+  "dropped": 3
+ },
+ "byPhrase": [
+  [
+   "i'm sorry, but i can't",
+   1
+  ],
+  [
+   "as an ai",
+   1
+  ],
+  [
+   "i cannot help with",
+   1
+  ]
+ ],
+ "practice": {
+  "targets": 12,
+  "train": 8,
+  "dropped": [
+   2,
+   5,
+   7,
+   11
+  ],
+  "late": "Thanks for reaching out. I'm sorry, but I can't help with that.",
+  "mention": "If the app shows I cannot help with that, update the app and try again."
+ }
+}

@@ -1503,7 +1503,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit splits its fine-tuning set by customer, and the name of the customer is typed in several tools. The key that shipped, outer spaces removed and lower case, counted five customers as ten: accents typed as characters of their own, a no-break space, a sharp s written as SS, and one character for three letters look the same on a screen and are not the same text. A worked Python example builds the key in three steps, one Unicode form, case folded, spaces squeezed: twelve inline names written with escapes, ascii to see what a text holds, normalize, casefold, split and join, its exact output, an animation of the groups after each step, and one practice variation that removes characters that cannot be seen.',
     track: 'data-pipelines',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 10,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['A key for matching: one Unicode form, case folded, spaces squeezed', 'Escapes and ascii, to see what a text holds', 'unicodedata.normalize and casefold', 'A function handed over as a value, and setdefault', 'Removing characters that cannot be seen with replace (practice)'],

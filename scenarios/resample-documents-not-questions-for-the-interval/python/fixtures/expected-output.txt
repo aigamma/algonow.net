@@ -1,0 +1,7 @@
+40 questions from 8 documents: 30 right, 75.0%
+2000 resamples each way, with the seed 7
+
+as shipped, question by question:   from 60.0% to 87.5%, 27.5 points wide
+by the rule, document by document:  from 47.5% to 100.0%, 52.5 points wide
+
+OK

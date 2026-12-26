@@ -1,0 +1,6 @@
+24 questions from 6 documents of different sizes: 79.2% right
+2000 resamples of documents, with the seed 7
+
+right answers over questions: from 43.8% to 94.1%
+
+OK

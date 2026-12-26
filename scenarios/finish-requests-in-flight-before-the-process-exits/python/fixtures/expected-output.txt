@@ -1,0 +1,16 @@
+8 requests, a signal to stop at second 20, and 30 seconds of grace
+
+arrives  takes  ends  as shipped      with a drain
+0        12     12    finished        finished
+5        8      13    finished        finished
+9        20     29    cut off at 20   finished
+14       4      18    finished        finished
+16       30     46    cut off at 20   finished
+18       60     78    cut off at 20   cut off at 50
+22       6      28    sent elsewhere  sent elsewhere
+26       10     36    sent elsewhere  sent elsewhere
+
+as shipped: the process exits at second 20; requests cut off: 3
+with a drain: the process exits at second 50; requests cut off: 1
+
+OK

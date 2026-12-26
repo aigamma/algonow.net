@@ -1,0 +1,16 @@
+8 requests, a signal to stop at second 20, 30 seconds of grace,
+and a balancer that goes on sending for 5 seconds
+
+arrives  takes  ends  with a drain
+0        12     12    finished
+5        8      13    finished
+9        20     29    finished
+14       4      18    finished
+16       30     46    finished
+18       60     78    cut off at 50
+22       6      28    finished
+26       10     36    sent elsewhere
+
+requests refused: 0; requests cut off: 1
+
+OK

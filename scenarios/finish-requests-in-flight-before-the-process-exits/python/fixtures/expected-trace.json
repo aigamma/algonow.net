@@ -1,0 +1,85 @@
+{
+ "stop": 20,
+ "grace": 30,
+ "rows": [
+  {
+   "arrives": 0,
+   "takes": 12,
+   "ends": 12,
+   "shipped": "finished",
+   "drained": "finished"
+  },
+  {
+   "arrives": 5,
+   "takes": 8,
+   "ends": 13,
+   "shipped": "finished",
+   "drained": "finished"
+  },
+  {
+   "arrives": 9,
+   "takes": 20,
+   "ends": 29,
+   "shipped": "cut off at 20",
+   "drained": "finished"
+  },
+  {
+   "arrives": 14,
+   "takes": 4,
+   "ends": 18,
+   "shipped": "finished",
+   "drained": "finished"
+  },
+  {
+   "arrives": 16,
+   "takes": 30,
+   "ends": 46,
+   "shipped": "cut off at 20",
+   "drained": "finished"
+  },
+  {
+   "arrives": 18,
+   "takes": 60,
+   "ends": 78,
+   "shipped": "cut off at 20",
+   "drained": "cut off at 50"
+  },
+  {
+   "arrives": 22,
+   "takes": 6,
+   "ends": 28,
+   "shipped": "sent elsewhere",
+   "drained": "sent elsewhere"
+  },
+  {
+   "arrives": 26,
+   "takes": 10,
+   "ends": 36,
+   "shipped": "sent elsewhere",
+   "drained": "sent elsewhere"
+  }
+ ],
+ "exitShipped": 20,
+ "exitDrained": 50,
+ "cutShipped": 3,
+ "cutDrained": 1,
+ "practice": {
+  "notice": 5,
+  "outcomes": [
+   "finished",
+   "finished",
+   "finished",
+   "finished",
+   "finished",
+   "cut off at 50",
+   "finished",
+   "sent elsewhere"
+  ],
+  "refused": 0,
+  "cut": 1,
+  "shipped": {
+   "refused": 1,
+   "cut": 1
+  }
+ }
+}

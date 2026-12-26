@@ -1,0 +1,385 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:confusion-matrix-and-macro-f1",
+  "source_path": "src/content/confusion-matrix-and-macro-f1.narration.js",
+  "source_sha256": "6e51e0b59bf8187539acbc2d45a8e2df730867fc6c1b0c95d5b94389e0f9c225",
+  "source_characters": 14027,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "888700bfc5149eb84bfabdf2c4dc5f3dd2ff9eae269d8f373e3d6de8f8edadaa",
+  "generated_at": "2026-12-26T05:23:00.723Z",
+  "generated_characters": 28054,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 4948,
+      "utf8_bytes": 4952,
+      "sha256": "343ebeec3f5b16eaa3e8fb2ad97922ce9822a29a32d01ea3a97b29840be35dc5"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 4034,
+      "utf8_bytes": 4038,
+      "sha256": "403c7c1cac11c37eb2f7367cf59954e2b3cafefdc4518ae86f632565f96098f6"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 4750,
+      "utf8_bytes": 4756,
+      "sha256": "9a04cd49f2b35f235dc9846f358c5204a2bd175e9bab1c3fc7eeab2a27d11e0b"
+    },
+    {
+      "id": "request-004",
+      "index": 4,
+      "characters": 295,
+      "utf8_bytes": 295,
+      "sha256": "f8d626e39e24277b59e428629238cbbb7cb7abed06ce96c31689abd6633e9265"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "confusion-matrix-and-macro-f1.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "confusion-matrix-and-macro-f1.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2084,
+      "sha256": "aa17fa23f70405c815d3b0d1502a8025ffdfa7b567e6991aec4084e58a7cac39"
+    },
+    {
+      "id": "confusion-matrix-and-macro-f1.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 3037,
+      "sha256": "5756a4d0feb03ea4f22baafd2b089657a1f29dc5c0049c7da6e58cf54631452e"
+    },
+    {
+      "id": "confusion-matrix-and-macro-f1.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2429,
+      "sha256": "df9736275ed4a53ab06f9c64fb93060ce6f8a7a95fce752b34fa8844a8fcd57d"
+    },
+    {
+      "id": "confusion-matrix-and-macro-f1.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1307,
+      "sha256": "c12eb42b247916c146e6a876c13cad002742d9158e6a14d8d5fdc9cc7d24d0c4"
+    },
+    {
+      "id": "confusion-matrix-and-macro-f1.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1943,
+      "sha256": "54742bfb93fd8568a06fd077be9895500552dd4f87770b0d268c219ce0b88811"
+    },
+    {
+      "id": "confusion-matrix-and-macro-f1.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1329,
+      "sha256": "9eee7d64018f6c0738e7afaf0bd61d08001a1c20a5026d20b873b97d6edda65a"
+    },
+    {
+      "id": "confusion-matrix-and-macro-f1.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1478,
+      "sha256": "84c66632a9c47cfa493dfa5dae5a4dc7791a25aef5d2f4632adad15cda32ef1d"
+    },
+    {
+      "id": "confusion-matrix-and-macro-f1.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 295,
+      "sha256": "f8d626e39e24277b59e428629238cbbb7cb7abed06ce96c31689abd6633e9265"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/confusion-matrix-and-macro-f1/888700bfc5149eb84bfa/aoede-687762f5a943c1ee.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3649964,
+      "sha256": "687762f5a943c1eea43d68297c72d8e98c06fd13d2d74b84afe5681a7aa4b17b",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "343ebeec3f5b16eaa3e8fb2ad97922ce9822a29a32d01ea3a97b29840be35dc5",
+          "bytes": 1388544,
+          "sha256": "678731d8d5b8a10115936d46ec7a1a419dc3b345e133a1a617d5614f79332969"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "403c7c1cac11c37eb2f7367cf59954e2b3cafefdc4518ae86f632565f96098f6",
+          "bytes": 1006944,
+          "sha256": "0b5b7a6d32a007c57fadd6a9a5ed8b898771fc1136f8d300002a7003b0f7ff0f"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "9a04cd49f2b35f235dc9846f358c5204a2bd175e9bab1c3fc7eeab2a27d11e0b",
+          "bytes": 1186464,
+          "sha256": "b5297e7e3cdd7a2b7e25533234a1aca28237bcb8bce3d7129d1aca973ab0180c"
+        },
+        {
+          "request_index": 4,
+          "request_sha256": "f8d626e39e24277b59e428629238cbbb7cb7abed06ce96c31689abd6633e9265",
+          "bytes": 67776,
+          "sha256": "c7523b1df3d58d7c5e56758a1ec626cb75e06a50a5e47f6113d2e89016789477"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/confusion-matrix-and-macro-f1/888700bfc5149eb84bfa/algieba-a25e6e905c2100aa.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3831980,
+      "sha256": "a25e6e905c2100aa16f485faabe98470756554505fb910fc63ae97bf410c625f",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "343ebeec3f5b16eaa3e8fb2ad97922ce9822a29a32d01ea3a97b29840be35dc5",
+          "bytes": 1392192,
+          "sha256": "d2908d7a191f81b958e61ea9f4b1cd43591c6de88eeb5be3c1b2b4149f1bfa7c"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "403c7c1cac11c37eb2f7367cf59954e2b3cafefdc4518ae86f632565f96098f6",
+          "bytes": 1092864,
+          "sha256": "9c74f4d93dc036bd1180a50c09070604a4021cd91d0d6270bb817aae44c21881"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "9a04cd49f2b35f235dc9846f358c5204a2bd175e9bab1c3fc7eeab2a27d11e0b",
+          "bytes": 1277856,
+          "sha256": "03609eac05bd7e7533e1f5b0f199458037a4587f6cb47b5caf5df2ebb36f8be4"
+        },
+        {
+          "request_index": 4,
+          "request_sha256": "f8d626e39e24277b59e428629238cbbb7cb7abed06ce96c31689abd6633e9265",
+          "bytes": 68832,
+          "sha256": "f9493a0e530df06b10f3319e5a728f9c1565b243544190d9204c4234a2407c8c"
+        }
+      ]
+    }
+  }
+}

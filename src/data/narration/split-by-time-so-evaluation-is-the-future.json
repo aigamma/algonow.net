@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:split-by-time-so-evaluation-is-the-future",
+  "source_path": "src/content/split-by-time-so-evaluation-is-the-future.narration.js",
+  "source_sha256": "2e1f32528f8ee7f57dd815d4edd4b140e156f44d324a7f738b2567a65d5c26d8",
+  "source_characters": 10765,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "e2e9d337ec6d0b2e54220d62774e3a236a80be09f7d4f5cb41a6a97545c7619d",
+  "generated_at": "2026-12-26T10:56:19.131Z",
+  "generated_characters": 21530,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 3382,
+      "utf8_bytes": 3382,
+      "sha256": "6af7b672cfa59918ecbb733e1e76e8399ee790698a91c3026e0ca8d04aaeeda1"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 4380,
+      "utf8_bytes": 4382,
+      "sha256": "f0acaa5da2afed4a8f7a48155951bf541c1210b7f7aad4dd09f8093e89863e41"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 3003,
+      "utf8_bytes": 3003,
+      "sha256": "d9cba3a120b432b54e8d3833ad9bfe849ee18f2ec2fb7ba925181d39c59da114"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "split-by-time-so-evaluation-is-the-future.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "split-by-time-so-evaluation-is-the-future.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1763,
+      "sha256": "12b08727d08bcb757ff38d70dcd374cf9e441bc1700680e80374a350765b4232"
+    },
+    {
+      "id": "split-by-time-so-evaluation-is-the-future.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1490,
+      "sha256": "4afe353f10a6fa81da72d30f7a64d05bc80ec0bdae5b2fefb1586f2569d393de"
+    },
+    {
+      "id": "split-by-time-so-evaluation-is-the-future.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1638,
+      "sha256": "f7093dc8f7dc0bb4d799ffc2b7b18b3474dd0d65379b81c1ba8e2dfcc99e55c9"
+    },
+    {
+      "id": "split-by-time-so-evaluation-is-the-future.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1005,
+      "sha256": "70eccee3b0a31f4aab08ec11b20ea2c460d0a7d598376366816e00bce1797aa3"
+    },
+    {
+      "id": "split-by-time-so-evaluation-is-the-future.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1733,
+      "sha256": "8c8d8afb34f8233d95e6aafeeb5641edb399ac391f6a2b91348308c2aa2d2a66"
+    },
+    {
+      "id": "split-by-time-so-evaluation-is-the-future.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1040,
+      "sha256": "f3f53c1d1db14139ec6b9fc4564addc1752af9c142cadc580930fdd5237ba6e0"
+    },
+    {
+      "id": "split-by-time-so-evaluation-is-the-future.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1646,
+      "sha256": "a6f29c11d81d24baf49b141ca2ee908f2520e17fe241e331450e39878fa5910b"
+    },
+    {
+      "id": "split-by-time-so-evaluation-is-the-future.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 313,
+      "sha256": "3cdae90eae88c272e16ebc6206f4aa380ea6a80ce8ab2fbf55a8cfdb3a84d3f7"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/split-by-time-so-evaluation-is-the-future/e2e9d337ec6d0b2e5422/aoede-227101a5eb7858c4.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 2730380,
+      "sha256": "227101a5eb7858c4510bb5b720ec0be416014ad6aa5ab096456342cbe6f7ecd2",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "6af7b672cfa59918ecbb733e1e76e8399ee790698a91c3026e0ca8d04aaeeda1",
+          "bytes": 879936,
+          "sha256": "115903bfeb44574f675a4bbc02b0485c12a967f3e9d54399bdf4c95622c4f7ad"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "f0acaa5da2afed4a8f7a48155951bf541c1210b7f7aad4dd09f8093e89863e41",
+          "bytes": 1086336,
+          "sha256": "c21ea6bc49781f97720cc7766a8c80c6e684ec920c33a8ba5e52082c7f87746f"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "d9cba3a120b432b54e8d3833ad9bfe849ee18f2ec2fb7ba925181d39c59da114",
+          "bytes": 763872,
+          "sha256": "4f528e8e11a06dad03e6068f7988e69cdb2807790aedfe336ddf9e4985ec202f"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/split-by-time-so-evaluation-is-the-future/e2e9d337ec6d0b2e5422/algieba-79cccdfcdac1f691.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 2836076,
+      "sha256": "79cccdfcdac1f6919a71b1ce636e5c6dce3acd68d3d5d464621999955d2a00aa",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "6af7b672cfa59918ecbb733e1e76e8399ee790698a91c3026e0ca8d04aaeeda1",
+          "bytes": 965472,
+          "sha256": "51d48d3231ef77d90ca406063110f08fd90fc4456d58c4d3aa0a5632d17a6f0d"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "f0acaa5da2afed4a8f7a48155951bf541c1210b7f7aad4dd09f8093e89863e41",
+          "bytes": 1108992,
+          "sha256": "9118453647bee9b76474ddbfeac4f833163e4bb75063273163856d67335f66d2"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "d9cba3a120b432b54e8d3833ad9bfe849ee18f2ec2fb7ba925181d39c59da114",
+          "bytes": 761376,
+          "sha256": "80febb1d4731d0d6cc056ff2b6ea00cd783791ddd806d836cb822e0ceba5b27f"
+        }
+      ]
+    }
+  }
+}

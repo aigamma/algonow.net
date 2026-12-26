@@ -1335,7 +1335,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit trains a ticket router on the tickets it has and holds some back to grade it. The split that shipped was random, so tickets about one new feature or incident were on both sides, and the router was graded on tickets from before the ones it learned from. A worked Python example splits at a day, so that the evaluation set is the future: twenty inline tickets, date.fromisoformat and comparisons of dates, a function that returns two lists, a seeded shuffle on a copy, its exact output, an animation of both splits, and one practice variation that finds the cutoff day from a share.',
     track: 'data-pipelines',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 9,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['date.fromisoformat, and comparing dates in place of text', 'A function that returns two lists', 'random.Random(seed).shuffle on a copy', 'sorted with a key that is a tuple', 'A place in a sorted list from a share (practice)'],

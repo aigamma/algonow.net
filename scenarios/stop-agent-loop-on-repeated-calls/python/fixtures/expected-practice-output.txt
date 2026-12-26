@@ -1,0 +1,7 @@
+ben@example.com, where the index lists an order that is gone
+  a model that listens:   answered, 4 model calls: I could not find order A-99.
+  the model as it was:    repeated call, 4 model calls
+  the tool ran 2 times for the model that listens: the warning is not a call
+ana@example.com: answered, 3 model calls, as before
+
+OK

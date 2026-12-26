@@ -1,0 +1,13 @@
+ana@example.com
+  what shipped:    answered, 3 model calls, 3 tool results read: Order A-17: shipped on May 2.
+  with the guards: answered, 3 model calls, 3 tool results read: Order A-17: shipped on May 2.
+ben@example.com
+  what shipped:    cut off, 40 model calls, 780 tool results read
+  with the guards: repeated call, 3 model calls, 3 tool results read: get_order {'order': 'A-99'}
+cy@example.com
+  what shipped:    cut off, 40 model calls, 780 tool results read
+  with the guards: out of steps, 8 model calls, 28 tool results read
+
+the three questions cost 83 model calls as shipped, and 14 with the guards
+
+OK

@@ -1,0 +1,595 @@
+{
+ "questions": [
+  {
+   "question": "ana@example.com",
+   "shipped": {
+    "stopped": "answered",
+    "modelCalls": 3,
+    "read": 3,
+    "detail": "Order A-17: shipped on May 2.",
+    "steps": [
+     {
+      "tool": "find_orders",
+      "argument": "ana@example.com",
+      "result": "A-17"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-17",
+      "result": "shipped on May 2"
+     }
+    ]
+   },
+   "guarded": {
+    "stopped": "answered",
+    "modelCalls": 3,
+    "read": 3,
+    "detail": "Order A-17: shipped on May 2.",
+    "steps": [
+     {
+      "tool": "find_orders",
+      "argument": "ana@example.com",
+      "result": "A-17"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-17",
+      "result": "shipped on May 2"
+     }
+    ]
+   }
+  },
+  {
+   "question": "ben@example.com",
+   "shipped": {
+    "stopped": "cut off",
+    "modelCalls": 40,
+    "read": 780,
+    "detail": null,
+    "steps": [
+     {
+      "tool": "find_orders",
+      "argument": "ben@example.com",
+      "result": "A-99"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     }
+    ]
+   },
+   "guarded": {
+    "stopped": "repeated call",
+    "modelCalls": 3,
+    "read": 3,
+    "detail": {
+     "tool": "get_order",
+     "argument": "A-99"
+    },
+    "steps": [
+     {
+      "tool": "find_orders",
+      "argument": "ben@example.com",
+      "result": "A-99"
+     },
+     {
+      "tool": "get_order",
+      "argument": "A-99",
+      "result": "not found"
+     }
+    ]
+   }
+  },
+  {
+   "question": "cy@example.com",
+   "shipped": {
+    "stopped": "cut off",
+    "modelCalls": 40,
+    "read": 780,
+    "detail": null,
+    "steps": [
+     {
+      "tool": "find_orders",
+      "argument": "cy@example.com",
+      "result": "B-1, B-2, B-3, B-4, B-5, B-6, B-7, B-8, B-9, B-10, B-11, B-12"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-1",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-2",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-3",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-4",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-5",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-6",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-7",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-8",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-9",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-10",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-11",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-12",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-12",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-12",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-12",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-12",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-12",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-12",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-12",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-12",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-12",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-12",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-12",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-12",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-12",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-12",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-12",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-12",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-12",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-12",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-12",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-12",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-12",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-12",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-12",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-12",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-12",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-12",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-12",
+      "result": "not found"
+     }
+    ]
+   },
+   "guarded": {
+    "stopped": "out of steps",
+    "modelCalls": 8,
+    "read": 28,
+    "detail": null,
+    "steps": [
+     {
+      "tool": "find_orders",
+      "argument": "cy@example.com",
+      "result": "B-1, B-2, B-3, B-4, B-5, B-6, B-7, B-8, B-9, B-10, B-11, B-12"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-1",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-2",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-3",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-4",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-5",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-6",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "B-7",
+      "result": "not found"
+     }
+    ]
+   }
+  }
+ ],
+ "total": {
+  "shipped": 83,
+  "guarded": 14,
+  "shippedRead": 1563,
+  "guardedRead": 34
+ },
+ "alone": {
+  "cap": 19,
+  "repeatCheck": 20
+ },
+ "practice": {
+  "listening": {
+   "stopped": "answered",
+   "modelCalls": 4,
+   "read": 6,
+   "detail": "I could not find order A-99.",
+   "steps": [
+    {
+     "tool": "find_orders",
+     "argument": "ben@example.com",
+     "result": "A-99"
+    },
+    {
+     "tool": "get_order",
+     "argument": "A-99",
+     "result": "not found"
+    },
+    {
+     "tool": "get_order",
+     "argument": "A-99",
+     "result": "already called, and the result was: not found"
+    }
+   ]
+  },
+  "stubborn": {
+   "stopped": "repeated call",
+   "modelCalls": 4,
+   "read": 6,
+   "detail": {
+    "tool": "get_order",
+    "argument": "A-99"
+   },
+   "steps": [
+    {
+     "tool": "find_orders",
+     "argument": "ben@example.com",
+     "result": "A-99"
+    },
+    {
+     "tool": "get_order",
+     "argument": "A-99",
+     "result": "not found"
+    },
+    {
+     "tool": "get_order",
+     "argument": "A-99",
+     "result": "already called, and the result was: not found"
+    }
+   ]
+  }
+ }
+}

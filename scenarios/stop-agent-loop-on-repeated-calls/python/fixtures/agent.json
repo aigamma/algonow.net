@@ -1,0 +1,35 @@
+{
+ "orders": {
+  "A-17": "shipped on May 2",
+  "A-21": "refunded on May 9"
+ },
+ "index": {
+  "ana@example.com": [
+   "A-17"
+  ],
+  "ben@example.com": [
+   "A-99"
+  ],
+  "cy@example.com": [
+   "B-1",
+   "B-2",
+   "B-3",
+   "B-4",
+   "B-5",
+   "B-6",
+   "B-7",
+   "B-8",
+   "B-9",
+   "B-10",
+   "B-11",
+   "B-12"
+  ]
+ },
+ "questions": [
+  "ana@example.com",
+  "ben@example.com",
+  "cy@example.com"
+ ],
+ "maxSteps": 8,
+ "hardStop": 40
+}

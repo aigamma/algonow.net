@@ -1,0 +1,378 @@
+{
+ "schemaVersion": 1,
+ "slug": "stop-agent-loop-on-repeated-calls",
+ "track": "serving",
+ "language": "python",
+ "system": {
+  "context": "Orbit's support agent answers a question by calling tools until it has an answer. One night the search index listed an order that was gone from the store: the agent asked for it, was told not found, and asked again, 39 times, until the gateway cut the request off after forty model calls. Each of those calls was paid for and read everything before it.",
+  "request": "A worked Python example of one action: run_agent(model, question, tools, max_steps), a loop that stops when the model answers, when it asks for a call it has already made, or when it runs out of steps, and that returns why it stopped; beside run_until_answer, the loop that shipped; with the exact output for three questions and one practice variation, run_agent_with_warning.",
+  "inputs": [
+   "ORDERS and INDEX, written inline in solution.py: a store of two orders and a search index that lists one order that exists and thirteen that are gone",
+   "TOOLS: a dictionary of two functions, find_orders and get_order; model: a stand-in for the model that reads the tool results so far and returns the next action",
+   "QUESTIONS: three addresses, for a healthy request, a request that is stuck on one missing order, and a request that wanders through twelve missing orders"
+  ],
+  "outputs": [
+   "run_agent returns a dictionary with the reason it stopped, a detail (the answer or the refused call), the history of calls that ran, and the number of model calls",
+   "python solution.py prints, for each question, how the loop that shipped ends and how the guarded loop ends, with model calls and tool results read, that the three questions cost 83 model calls as shipped and 14 with the guards, and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints that a model that listens answers at its fourth call, that the model as it was is stopped at its fourth call, and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "The loop never calls the model more often than the cap; no call with the same tool and the same arguments runs twice, whatever the order of the arguments; a request that answers without a repeat ends exactly as it did when shipped; a cap below one raises ValueError; the loops never modify their inputs",
+   "A stop is returned with its reason and is not raised as an error, so that the caller can handle it",
+   "Ordinary Python only: a dictionary of functions, a call with two stars, tuples and their unpacking, a tuple of sorted items as a member of a set, a for loop with returns inside and one after it, a dictionary as a result, dict.get with a default, integer division, raise ValueError, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the six lines for the three questions, the total, and OK",
+   "On three hundred seeded random scripts of actions the loop stops exactly where an independent reading says, at the first answer, at the first call that equals an earlier one, or at the cap; no call runs twice and the model is never called past the cap",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for six wrong versions, among them one that forgets to continue, one that warns every time, and one that runs past the cap; a version with a counter prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, and agrees with an independent reading on three hundred seeded random scripts",
+   "What shipped is measured: the stuck question costs 40 model calls and 780 results read where the guarded loop needs 3 and 3; the three questions cost 83 model calls against 14; and each guard by itself leaves them at 19 or 20"
+  ]
+ },
+ "python": {
+  "package": "agent_loop_guard",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "c40561df89e3d3ea9563e538d0dd4b9bbff6712e50e56bad6e38f9b7a0cc6066"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "3dc08dddadc10be06c455870e091e6979583599e1bcff8d931b650d23acfaa46"
+  },
+  {
+   "path": "python/fixtures/agent.json",
+   "description": "The store, the search index, the three questions, and the two limits exactly as solution.py defines them; the animation runs on this copy and a Python test pins it to the files.",
+   "sha256": "04018e4279a37744c03f71282338dd9006d6c41a6be82de2912fd46c4ca7553e"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "For every question the run of the loop that shipped and the run of the guarded loop, step by step, the totals of model calls and results read, the cost of each guard by itself, and the two runs of the practice answer, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "b9ecfab8854235066615a9734beb6d4a09c97f48326e7b25a30124ef2df2ef3d"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is three questions, two tools in a dictionary, and an index that lists one order that is in the store and thirteen that are gone; the cap defaults to 8 steps and the gateway to 40 model calls.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_two_tools_an_index_and_three_questions"
+  },
+  {
+   "id": "tools",
+   "kind": "correctness",
+   "description": "find_orders returns the orders the index lists for an address, or an empty list; get_order returns the status of an order, or not found; and a dictionary of arguments can be passed with two stars.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_tools_answer_from_the_inline_data"
+  },
+  {
+   "id": "stand-in-model",
+   "kind": "correctness",
+   "description": "The stand-in model first searches, then reads the first order, answers when it has a status, tries the next order of the list after not found, and with nothing left to try asks for the same order again.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_stand_in_model_step_by_step"
+  },
+  {
+   "id": "healthy-unchanged",
+   "kind": "correctness",
+   "description": "For the healthy question the guarded loop returns an answer at the third model call with two entries in the history, and the result equals what the loop that shipped returns.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_healthy_request_ends_with_an_answer_exactly_as_it_did_when_shipped"
+  },
+  {
+   "id": "repeat-stops",
+   "kind": "correctness",
+   "description": "For the stuck question the guarded loop stops at the third model call with the reason repeated call and the call it refused, and the history holds the two calls that ran.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_repeated_call_stops_the_loop_at_the_third_model_call"
+  },
+  {
+   "id": "out-of-steps",
+   "kind": "correctness",
+   "description": "For the wandering question the guarded loop stops out of steps after 8 model calls, having tried seven different orders; with a cap of 20 the twelve orders are tried and the repeat is caught at call 14.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_request_that_never_repeats_runs_out_of_steps"
+  },
+  {
+   "id": "argument-order",
+   "kind": "correctness",
+   "description": "A call with the same arguments written in another order is a repeat: the loop stops at the second model call and the tool ran once.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_same_arguments_in_another_order_are_the_same_call"
+  },
+  {
+   "id": "different-calls",
+   "kind": "correctness",
+   "description": "Another value, another tool, or one argument more makes another call: four such calls all run, and the fifth action answers.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_another_argument_or_another_tool_is_another_call"
+  },
+  {
+   "id": "no-call-twice",
+   "kind": "correctness",
+   "description": "When a call comes back after another call in between, it is refused, and the counting tool has run each call once.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_no_call_runs_twice"
+  },
+  {
+   "id": "shipped-runs-to-the-cut",
+   "kind": "failure",
+   "description": "The loop that shipped is cut off after 40 model calls on the stuck question, 39 of them for the same order, and on the wandering question after twelve different orders and 27 repeats of the last.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_what_shipped_runs_until_the_gateway_cuts_it_off"
+  },
+  {
+   "id": "results-read",
+   "kind": "correctness",
+   "description": "results_read gives 0, 1, 3, 28, and 780 for 1, 2, 3, 8, and 40 model calls, equals the sum of the history lengths for 1 to 59 calls, and equals what a counting model reads on the three questions.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_results_read_counts_what_every_model_call_reads"
+  },
+  {
+   "id": "cap-below-one-refused",
+   "kind": "failure",
+   "description": "run_agent raises ValueError for a cap of 0 or less; a cap of 1 runs one call and stops; and an answer at the last allowed step still counts.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_cap_must_be_at_least_one_step"
+  },
+  {
+   "id": "inputs-not-modified",
+   "kind": "correctness",
+   "description": "No loop changes the store, the index, the questions, the tools, or the arguments the model sent.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified"
+  },
+  {
+   "id": "independent-reading",
+   "kind": "correctness",
+   "description": "For the three questions and nine caps from 1 to 40, the guarded loop stops with the reason and at the model call that an independent reading of the recorded actions gives.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_loop_stops_where_an_independent_reading_of_the_actions_says"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints a line beginning NOT OK that says a model that listens should end with an answer, and writes nothing to stderr.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-no-warning",
+   "kind": "failure",
+   "description": "A version that runs a repeated call again and gives no warning still makes starter.py print NOT OK.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_runs_the_call_again_without_a_warning"
+  },
+  {
+   "id": "starter-catches-missing-continue",
+   "kind": "failure",
+   "description": "A version that appends the warning and then runs the call anyway hides the warning behind a fresh result, and starter.py prints NOT OK.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_forgets_to_go_on_to_the_next_step"
+  },
+  {
+   "id": "starter-catches-bare-warning",
+   "kind": "failure",
+   "description": "A version whose warning leaves out what the call returned passes the first two checks and is caught by the third.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_warning_that_does_not_say_what_the_call_returned"
+  },
+  {
+   "id": "starter-catches-endless-warnings",
+   "kind": "failure",
+   "description": "A version that never sets the flag warns at every repeat, and the stubborn model runs to the cap where it should be stopped at its fourth call.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_warns_every_time_and_never_stops"
+  },
+  {
+   "id": "starter-catches-late-warning",
+   "kind": "failure",
+   "description": "A version that runs the first repeat again and warns at the second ends with an answer at the fifth call where the fourth is wanted.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_warns_only_at_the_second_repeat"
+  },
+  {
+   "id": "starter-catches-broken-cap",
+   "kind": "failure",
+   "description": "A version that takes five steps more than the cap reports 8 model calls and has run 13 tool calls, and starter.py prints NOT OK.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_runs_past_the_cap"
+  },
+  {
+   "id": "counter-version-reaches-output",
+   "kind": "correctness",
+   "description": "A version written another way, with a counter of repeats in place of the flag, makes starter.py exit 0 and print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_with_a_counter_in_place_of_the_flag_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-warns-once",
+   "kind": "correctness",
+   "description": "With the answer, the listening model gets one warning that names the earlier result and answers at its fourth call; the stubborn model is stopped at its fourth; the other two questions end as before; and played-back actions stop where an independent reading with one warning says.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_warns_once_and_then_stops"
+  },
+  {
+   "id": "answer-no-tool-for-warning",
+   "kind": "correctness",
+   "description": "A warning does not run the tool: each call ran once, there is one warning for the whole request, and a second repeat of any call stops the loop.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_does_not_run_a_tool_for_a_warning"
+  },
+  {
+   "id": "listening-model",
+   "kind": "correctness",
+   "description": "The listening model acts like the model of the worked example until its last result is a warning, and then answers that it could not find the order; the model of the worked example asks again.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_listening_model_gives_up_only_after_a_warning"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, and both carry the worked solution's data, tools, model, and guarded loop unchanged.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "agent-fixture",
+   "kind": "correctness",
+   "description": "agent.json, which the animation runs on, holds exactly the store, the index, the questions, and the two limits that solution.py defines.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_agent_fixture_is_the_lesson_input"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: for every question both runs step by step, the totals of model calls and results read, the cost of each guard by itself, and the two runs of the practice answer.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "random-scripts",
+   "kind": "correctness",
+   "description": "On three hundred seeded random scripts with caps from 1 to 12 the guarded loop stops with the reason and at the model call an independent reading gives, and all three ways out occur.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_loop_stops_where_an_independent_reading_says_on_seeded_random_scripts"
+  },
+  {
+   "id": "never-twice-never-past-cap",
+   "kind": "correctness",
+   "description": "On three hundred seeded random scripts no call runs twice, the model is never called more often than the cap, the history has one entry for each call that ran, and results_read equals what the model could read.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_no_call_runs_twice_and_the_model_is_never_called_past_the_cap"
+  },
+  {
+   "id": "healthy-on-random-scripts",
+   "kind": "correctness",
+   "description": "Every seeded random script that answers within the cap without a repeat gives the same result in the guarded loop as in the loop that shipped.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_request_that_answers_without_a_repeat_ends_as_it_did_when_shipped"
+  },
+  {
+   "id": "warning-on-random-scripts",
+   "kind": "correctness",
+   "description": "On three hundred seeded random scripts the practice answer stops where an independent reading with one warning says, never runs a call twice, and gives at most one warning.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_loop_with_a_warning_stops_where_an_independent_reading_says"
+  },
+  {
+   "id": "argument-order-random",
+   "kind": "correctness",
+   "description": "On three hundred seeded random calls with three arguments, the same arguments in a shuffled order are refused as a repeat.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_order_of_the_arguments_never_matters_on_seeded_random_calls"
+  },
+  {
+   "id": "stuck-forty-to-three",
+   "kind": "evaluation",
+   "description": "The stuck question costs 40 model calls and 780 results read as shipped, 39 of the calls for one order, and 3 model calls and 3 results read with the guards.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_stuck_request_cost_forty_model_calls_and_now_costs_three"
+  },
+  {
+   "id": "wandering-stopped-by-cap",
+   "kind": "evaluation",
+   "description": "The wandering question is stopped by the cap at 8 model calls before any call has repeated; 8 calls read 28 results where 40 read 780.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_wandering_request_is_stopped_by_the_cap_and_not_by_the_repeat_check"
+  },
+  {
+   "id": "eighty-three-to-fourteen",
+   "kind": "evaluation",
+   "description": "The three questions cost 3, 40, and 40 model calls as shipped and 3, 3, and 8 with the guards, with 1,563 and 34 tool results read.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_three_questions_cost_eighty_three_model_calls_and_now_fourteen"
+  },
+  {
+   "id": "each-guard-alone",
+   "kind": "evaluation",
+   "description": "With the cap alone the three questions cost 19 model calls, because the stuck one runs to the cap; with the repeat check alone they cost 20, because the wandering one tries all twelve orders; with both, 14.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_each_guard_by_itself_leaves_one_of_the_two_requests_expensive"
+  },
+  {
+   "id": "worth-repeating-is-stopped",
+   "kind": "evaluation",
+   "description": "A script that looks at a running job twice is stopped at its second call: the loop cannot know that the second look would have found the job done.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_call_that_is_worth_repeating_is_stopped_as_well"
+  },
+  {
+   "id": "list-argument",
+   "kind": "evaluation",
+   "description": "A call with a list among its arguments raises TypeError before the tool runs, because a tuple that holds a list cannot go into a set.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_list_among_the_arguments_cannot_be_part_of_the_key"
+  },
+  {
+   "id": "trusts-the-call",
+   "kind": "evaluation",
+   "description": "An unknown tool raises KeyError and a wrong argument name raises TypeError, and the same order number in lower case counts as another call.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_loop_trusts_the_call_it_is_given"
+  },
+  {
+   "id": "healthy-pays-nothing",
+   "kind": "evaluation",
+   "description": "The healthy question gives the same result with and without the guards, and its three model calls read 0, 1, and 2 results.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_healthy_request_pays_nothing_for_the_guards"
+  },
+  {
+   "id": "one-warning",
+   "kind": "evaluation",
+   "description": "With one warning the three questions cost 3, 4, and 8 model calls for the stubborn model; the listening model ends with an answer at its fourth call, where without the warning it is cut short.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_one_warning_costs_one_more_model_call_and_can_end_in_an_answer"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/AgentLoopViz.jsx",
+   "description": "A short animation of the worked example, about thirty-five seconds in all. Every box is one model call, on a scale that counts model calls up to 40. A box with an f is a call to find_orders, a box with a g is a call to get_order, and a green box with an A is the answer. Each of the three questions has two rows, the loop that shipped and the guarded loop under it, and the boxes of a row appear one after another. The first question is answered at call 3 in both rows. For the second, the upper row fills with 38 red boxes, the same call run again, until a red bar marks the cut at call 40, and the lower row ends at call 3 with a box outlined in red, the repeat that the guard refused. For the third, twelve different calls come before 27 red boxes in the upper row, and the lower row ends at a red bar after 8 calls. Four bars then compare 83 model calls with 14 and 1,563 tool results read with 34, beside the cost with one guard only, 19 and 20, and the last step states the practice variation. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/agentLoopModel.js, a JavaScript port of the two tools, the stand-in model, run_until_answer, run_agent, and the practice answer's run_agent_with_warning and listening model, that runs on python/fixtures/agent.json. tests/stop-agent-loop-on-repeated-calls-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the port treats the same arguments in another order as the same call and never runs a call twice, that every row has exactly one box for each model call with repeats and the refused call marked, that the boxes appear one at a time, the loop that shipped before the guarded one and one question after another, that an outcome is stated only when its row is complete, that the captions carry the measured results, and that no step takes anything back. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

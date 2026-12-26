@@ -1775,6 +1775,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['The end marker of a training target, and the room it needs', 'A slice for the first few, and append: the order of two lines', 'Why a slice to minus one is not an empty slice', 'raise ValueError for an argument that cannot work', 'Walking back to the last word that ends a sentence (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'fill-the-context-budget-with-whole-chunks',
+    title: 'Fill the context budget with whole chunks, so that neither a chunk nor the question is cut in the middle',
+    pageTitle: 'Fill the context budget with whole chunks',
+    description: 'A prompt cut at its limit lost half a chunk and the whole question. A worked Python example sets the question\'s room aside and adds only whole chunks.',
+    summary: 'Orbit\'s assistant builds its prompt from the instructions, the retrieved chunks in the order of their rank, and the question at the end, for a room of 60 tokens. What shipped joined all of it and cut the prompt at the limit: the cut went through the fourth chunk and took the question with it. A worked Python example sets the room of the instructions and of the question aside first, and then adds whole chunks while they fit: five inline chunks, plus equals on a list, join, a slice that cuts blindly, a running total, break, min and max to clamp, raise for a limit that cannot work, its exact output, an animation of the parts as bars against the limit, and one practice variation that skips a chunk that does not fit and tries the next.',
+    track: 'rag',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'foundation',
+    durationMinutes: 25,
+    skills: ['A token budget: the fixed parts first, then the chunks in rank order', 'A running total, and break at the first item that does not fit', 'min and max to clamp a value between two bounds', 'join, and a list built from three lists', 'continue in the place of break (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

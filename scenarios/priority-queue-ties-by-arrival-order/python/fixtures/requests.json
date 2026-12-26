@@ -1,0 +1,45 @@
+{
+ "priority": {
+  "chat": 0,
+  "embed": 1,
+  "batch": 2
+ },
+ "requests": [
+  {
+   "id": "k7f",
+   "kind": "batch"
+  },
+  {
+   "id": "m2c",
+   "kind": "chat"
+  },
+  {
+   "id": "d9x",
+   "kind": "batch"
+  },
+  {
+   "id": "b4q",
+   "kind": "chat"
+  },
+  {
+   "id": "t1a",
+   "kind": "embed"
+  },
+  {
+   "id": "w8n",
+   "kind": "chat"
+  },
+  {
+   "id": "p3r",
+   "kind": "batch"
+  },
+  {
+   "id": "e5w",
+   "kind": "embed"
+  }
+ ],
+ "paid": [
+  "p3r",
+  "w8n"
+ ]
+}

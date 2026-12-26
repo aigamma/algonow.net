@@ -1,0 +1,129 @@
+{
+ "arrived": [
+  {
+   "id": "k7f",
+   "kind": "batch"
+  },
+  {
+   "id": "m2c",
+   "kind": "chat"
+  },
+  {
+   "id": "d9x",
+   "kind": "batch"
+  },
+  {
+   "id": "b4q",
+   "kind": "chat"
+  },
+  {
+   "id": "t1a",
+   "kind": "embed"
+  },
+  {
+   "id": "w8n",
+   "kind": "chat"
+  },
+  {
+   "id": "p3r",
+   "kind": "batch"
+  },
+  {
+   "id": "e5w",
+   "kind": "embed"
+  }
+ ],
+ "shipped": [
+  "b4q",
+  "m2c",
+  "w8n",
+  "e5w",
+  "t1a",
+  "d9x",
+  "k7f",
+  "p3r"
+ ],
+ "rule": [
+  "m2c",
+  "b4q",
+  "w8n",
+  "t1a",
+  "e5w",
+  "k7f",
+  "d9x",
+  "p3r"
+ ],
+ "kinds": [
+  {
+   "kind": "chat",
+   "priority": 0,
+   "arrived": [
+    "m2c",
+    "b4q",
+    "w8n"
+   ],
+   "shipped": [
+    "b4q",
+    "m2c",
+    "w8n"
+   ],
+   "rule": [
+    "m2c",
+    "b4q",
+    "w8n"
+   ]
+  },
+  {
+   "kind": "embed",
+   "priority": 1,
+   "arrived": [
+    "t1a",
+    "e5w"
+   ],
+   "shipped": [
+    "e5w",
+    "t1a"
+   ],
+   "rule": [
+    "t1a",
+    "e5w"
+   ]
+  },
+  {
+   "kind": "batch",
+   "priority": 2,
+   "arrived": [
+    "k7f",
+    "d9x",
+    "p3r"
+   ],
+   "shipped": [
+    "d9x",
+    "k7f",
+    "p3r"
+   ],
+   "rule": [
+    "k7f",
+    "d9x",
+    "p3r"
+   ]
+  }
+ ],
+ "outOfTurn": 6,
+ "practice": {
+  "paid": [
+   "p3r",
+   "w8n"
+  ],
+  "order": [
+   "w8n",
+   "m2c",
+   "b4q",
+   "t1a",
+   "e5w",
+   "p3r",
+   "k7f",
+   "d9x"
+  ]
+ }
+}

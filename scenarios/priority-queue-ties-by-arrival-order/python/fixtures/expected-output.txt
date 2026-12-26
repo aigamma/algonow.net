@@ -1,0 +1,12 @@
+arrived:        k7f m2c d9x b4q t1a w8n p3r e5w
+as shipped:     b4q m2c w8n e5w t1a d9x k7f p3r
+with the rule:  m2c b4q w8n t1a e5w k7f d9x p3r
+
+kind   arrived        as shipped     with the rule
+chat   m2c b4q w8n    b4q m2c w8n    m2c b4q w8n
+embed  t1a e5w        e5w t1a        t1a e5w
+batch  k7f d9x p3r    d9x k7f p3r    k7f d9x p3r
+
+served out of their turn inside a kind: 6 of 8 requests as shipped, 0 with the rule
+
+OK

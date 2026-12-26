@@ -1,0 +1,244 @@
+// The lesson's animation, without a DOM: the same key_shipped, key, and served
+// as solution.py (and the practice answer's key_with_plan), run on the same
+// requests (python/fixtures/requests.json), recorded as a trace, laid out on a
+// reading-pace timeline, and turned into a drawable scene for any moment.
+// Tests compare the trace with python/fixtures/expected-trace.json, which the
+// Python suite derives from the real functions, so the picture cannot drift.
+
+export const W = 900;
+export const H = 486;
+export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
+
+// A key is compared as Python compares a tuple: from the left, and a tie goes on to the next thing.
+export function less(one, other) {
+  for (let place = 0; place < Math.min(one.length, other.length); place += 1) {
+    if (one[place] < other[place]) return true;
+    if (one[place] > other[place]) return false;
+  }
+  return one.length < other.length;
+}
+
+// heapq.heappush: the entry goes to the end of the list and climbs while it is smaller than the entry above it.
+export function heappush(heap, entry) {
+  heap.push(entry);
+  let place = heap.length - 1;
+  while (place > 0) {
+    const above = (place - 1) >> 1;
+    if (!less(heap[place], heap[above])) break;
+    [heap[place], heap[above]] = [heap[above], heap[place]];
+    place = above;
+  }
+}
+
+// heapq.heappop: the first entry is the smallest; the last one takes its place and sinks.
+export function heappop(heap) {
+  const smallest = heap[0];
+  const last = heap.pop();
+  if (heap.length > 0) {
+    heap[0] = last;
+    let place = 0;
+    for (;;) {
+      const left = 2 * place + 1;
+      const right = left + 1;
+      let least = place;
+      if (left < heap.length && less(heap[left], heap[least])) least = left;
+      if (right < heap.length && less(heap[right], heap[least])) least = right;
+      if (least === place) break;
+      [heap[place], heap[least]] = [heap[least], heap[place]];
+      place = least;
+    }
+  }
+  return smallest;
+}
+
+// key_shipped, key, and key_with_plan, each for a table of priorities.
+export const keyShipped = (priority) => (request) => [priority[request.kind], request.id];
+export const key = (priority) => (request, arrival) => [priority[request.kind], arrival, request.id];
+export const keyWithPlan = (priority, paid) => (request, arrival) => [priority[request.kind], paid.includes(request.id) ? 0 : 1, arrival, request.id];
+
+// served from solution.py: the ids in the order in which a heap hands the requests out.
+export function served(requests, makeKey) {
+  const heap = [];
+  requests.forEach((request, arrival) => heappush(heap, makeKey(request, arrival)));
+  const order = [];
+  while (heap.length > 0) {
+    const entry = heappop(heap);
+    order.push(entry[entry.length - 1]);
+  }
+  return order;
+}
+
+export function buildTrace(data) {
+  const { priority, requests, paid } = data;
+  const arrived = requests.map((request) => request.id);
+  const kindOf = Object.fromEntries(requests.map((request) => [request.id, request.kind]));
+  const ofKind = (order, kind) => order.filter((id) => kindOf[id] === kind);
+  const old = served(requests, keyShipped(priority));
+  const now = served(requests, key(priority));
+  const kinds = Object.keys(priority).map((kind) => ({ kind, priority: priority[kind], arrived: ofKind(arrived, kind), shipped: ofKind(old, kind), rule: ofKind(now, kind) }));
+  return {
+    arrived: requests.map((request) => ({ id: request.id, kind: request.kind })),
+    shipped: old,
+    rule: now,
+    kinds,
+    outOfTurn: kinds.reduce((sum, entry) => sum + entry.arrived.filter((id, place) => entry.shipped[place] !== id).length, 0),
+    practice: { paid: [...paid].sort(), order: served(requests, keyWithPlan(priority, paid)) },
+  };
+}
+
+// ---------------------------------------------------------------- timeline
+
+// Seconds at the calm setting: a reading pace. The requests as they came,
+// the keys that shipped and the order they give, the tie that the ids decide,
+// the keys of the rule, the order they give, the kinds, the totals, and the
+// practice variation.
+const DURATION = { intro: 4.2, keys: 4.4, tie: 4.4, rule: 4.4, ruleServed: 4.4, kinds: 4.2, totals: 4.0, practice: 4.4 };
+
+const and = (words) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`);
+export const shownKey = (parts) => `(${parts.join(', ')})`;
+const capital = (word) => word[0].toUpperCase() + word.slice(1);
+
+export function buildTimeline(trace) {
+  const beats = [];
+  let t = 0;
+  const push = (kind, caption) => { beats.push({ kind, caption, start: t, duration: DURATION[kind] }); t += DURATION[kind]; };
+  const { arrived, kinds, shipped, outOfTurn, practice } = trace;
+  const first = kinds[0];
+  const arrivalOf = (id) => arrived.findIndex((entry) => entry.id === id);
+  const ruleKey = (id) => shownKey([first.priority, arrivalOf(id), id]);
+  const grouped = (order) => kinds.map((entry) => order.filter((id) => entry.arrived.includes(id)).join(' ')).join(', ');
+  push('intro', `${arrived.length} requests in the order in which they arrived: ${and(kinds.map((entry) => `${entry.arrived.length} ${entry.kind}`))}. ${capital(first.kind)} is served first, and ${kinds[kinds.length - 1].kind} last.`);
+  push('keys', `As shipped, the key of a request is its priority and its id. The heap hands out the smallest key first: ${and(shipped.slice(0, 3).map((id) => shownKey([first.priority, id])))}.`);
+  push('tie', `Inside ${first.kind} the priorities are equal, so the ids decide: ${first.shipped[0]} goes before ${first.arrived[0]}, which came first. ${outOfTurn} of ${arrived.length} requests are served out of their turn.`);
+  push('rule', `With the rule, the number of the arrival stands between the priority and the id: ${and(first.arrived.map(ruleKey))}.`);
+  push('ruleServed', `Now a tie is decided by who came first, and the id is never reached. ${capital(first.kind)} is served ${and(first.rule)}.`);
+  push('kinds', `The kinds are served in the same order either way: ${and(kinds.map((entry) => entry.kind))}. Only the order inside a kind has changed.`);
+  push('totals', `0 requests are out of their turn now, where ${outOfTurn} were.`);
+  push('practice', `Practice variation: paid requests go first inside their kind. With ${and(practice.paid)} on the paid plan, the order is ${grouped(practice.order)}.`);
+  return { beats, duration: t, markers: beats.map((beat) => beat.start) };
+}
+
+// ----------------------------------------------------------------- scene
+
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const ramp = (t, from, duration) => clamp01((t - from) / duration);
+
+// The drawable state at `elapsed` seconds: which requests, keys, and served
+// tiles are on show, and the caption.
+export function sceneAt(timeline, trace, data, elapsed) {
+  const t = Math.max(0, Math.min(elapsed, timeline.duration));
+  let beatIndex = timeline.beats.findIndex((beat) => t < beat.start + beat.duration);
+  if (beatIndex < 0) beatIndex = timeline.beats.length - 1;
+  const beat = timeline.beats[beatIndex];
+  const local = t - beat.start;
+  const finished = t >= timeline.duration;
+  const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
+  const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
+  const kindOf = Object.fromEntries(trace.arrived.map((entry) => [entry.id, entry.kind]));
+  const inTurn = new Set(trace.kinds.flatMap((entry) => entry.arrived.filter((id, place) => entry.shipped[place] === id)));
+  const arrived = trace.arrived.map((entry, arrival) => ({ ...entry, arrival,
+    shippedKey: shownKey([data.priority[entry.kind], entry.id]), ruleKey: shownKey([data.priority[entry.kind], arrival, entry.id]),
+    shown: state('intro', 0.4 + arrival * 0.25, 0.25),
+    keyed: state('keys', 0.3 + arrival * 0.15, 0.25),
+    ruled: state('rule', 0.4 + arrival * 0.2, 0.25) }));
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, arrived, kinds: trace.kinds, outOfTurn: trace.outOfTurn, practice: trace.practice,
+    shipped: trace.shipped.map((id, place) => ({ id, kind: kindOf[id], turn: inTurn.has(id), shown: state('keys', 2.0 + place * 0.28, 0.25) })),
+    rule: trace.rule.map((id, place) => ({ id, kind: kindOf[id], shown: state('ruleServed', 0.5 + place * 0.4, 0.25) })),
+    marked: state('tie', 0.6, 0.5),
+    shippedLine: state('tie', 1.8, 0.5),
+    kindsLine: state('kinds', 0.5, 0.5),
+    ruleLine: state('totals', 0.5, 0.5),
+    practiceLine: state('practice', 0.5, 0.5),
+    finished };
+}
+
+// ------------------------------------------------------------------ drawing
+
+const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119', CELL = '#151c2b';
+const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
+const KIND = { chat: '#5fd4d0', embed: '#b78cff', batch: '#8696b8' };
+const MONO = 'ui-monospace, Menlo, Consolas, monospace';
+const LEFT = 28, X0 = 150, STEP = 92, TILE = 84, ARRIVED_Y = 64, SHIPPED_Y = 178, RULE_Y = 244;
+
+function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
+  ctx.font = `${size}px ${MONO}`;
+  ctx.textAlign = align;
+  ctx.fillStyle = color;
+  ctx.fillText(text, x, y);
+}
+
+// One request as a tile with a band in the color of its kind.
+function tile(ctx, x, y, height, entry, alpha) {
+  if (alpha <= 0) return;
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = CELL;
+  ctx.fillRect(x, y, TILE, height);
+  ctx.fillStyle = KIND[entry.kind] || DIM;
+  ctx.fillRect(x, y, TILE, 4);
+  label(ctx, entry.id, x + TILE / 2, y + 20, INK, 10.5, 'center');
+  ctx.globalAlpha = 1;
+}
+
+export function drawScene(ctx, scene) {
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = BG;
+  ctx.fillRect(0, 0, W, H);
+  ctx.textBaseline = 'alphabetic';
+  ctx.lineWidth = 1;
+  const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
+    if (alpha <= 0) return;
+    ctx.globalAlpha = alpha;
+    label(ctx, text, x, y, color, size, align);
+    ctx.globalAlpha = 1;
+  };
+  label(ctx, 'a queue with priorities, and what decides between two requests of one priority', LEFT, 30, INK, 13);
+
+  // The requests as they arrived, each with its kind and, once they are on show, its two keys.
+  say(scene.arrived[0].shown, 'arrived', LEFT, ARRIVED_Y + 20, INK);
+  say(scene.arrived[0].keyed, 'key as shipped', LEFT, ARRIVED_Y + 54, AMBER);
+  say(scene.arrived[0].ruled, 'key with the rule', LEFT, ARRIVED_Y + 72, GREEN);
+  scene.arrived.forEach((entry, place) => {
+    const x = X0 + place * STEP;
+    tile(ctx, x, ARRIVED_Y, 80, entry, entry.shown);
+    say(entry.shown, entry.kind, x + TILE / 2, ARRIVED_Y + 36, KIND[entry.kind] || DIM, 10.5, 'center');
+    say(entry.keyed, entry.shippedKey, x + TILE / 2, ARRIVED_Y + 54, AMBER, 10.5, 'center');
+    say(entry.ruled, entry.ruleKey, x + TILE / 2, ARRIVED_Y + 72, GREEN, 10.5, 'center');
+  });
+
+  // The order of service as shipped: a red outline for a request that is not in its turn inside its kind.
+  say(scene.shipped[0].shown, 'as shipped', LEFT, SHIPPED_Y + 20, AMBER);
+  scene.shipped.forEach((entry, place) => {
+    const x = X0 + place * STEP;
+    tile(ctx, x, SHIPPED_Y, 30, entry, entry.shown);
+    if (!entry.turn && scene.marked > 0) {
+      ctx.globalAlpha = scene.marked;
+      ctx.strokeStyle = RED;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x - 2, SHIPPED_Y - 2, TILE + 4, 34);
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = 1;
+    }
+  });
+
+  // The order of service with the rule.
+  say(scene.rule[0].shown, 'with the rule', LEFT, RULE_Y + 20, GREEN);
+  scene.rule.forEach((entry, place) => tile(ctx, X0 + place * STEP, RULE_Y, 30, entry, entry.shown));
+
+  const first = scene.kinds[0];
+  say(scene.shippedLine, `as shipped, ${scene.outOfTurn} of ${scene.arrived.length} requests are served out of their turn: ${first.kind} came ${first.arrived.join(' ')}, and is served ${first.shipped.join(' ')}`, LEFT, 306, RED);
+  say(scene.kindsLine, `either way the kinds are served in the order ${scene.kinds.map((entry) => entry.kind).join(', ')}`, LEFT, 324, INK);
+  say(scene.ruleLine, `with the rule, 0 requests are out of their turn: ${scene.kinds.map((entry) => `${entry.kind} ${entry.rule.join(' ')}`).join(', ')}`, LEFT, 342, GREEN);
+  say(scene.practiceLine, `practice: with ${scene.practice.paid.join(' and ')} on the paid plan, the order is ${scene.practice.order.join(' ')}`, LEFT, 360, AMBER);
+
+  // The key.
+  let x = LEFT;
+  for (const kind of scene.kinds.map((entry) => entry.kind)) {
+    ctx.fillStyle = KIND[kind] || DIM;
+    ctx.fillRect(x, 396, 22, 4);
+    label(ctx, kind, x + 30, 402);
+    x += 100;
+  }
+  ctx.strokeStyle = RED; ctx.lineWidth = 2; ctx.strokeRect(x + 1, 391, 22, 14); ctx.lineWidth = 1;
+  label(ctx, 'served out of its turn inside its kind', x + 32, 402);
+  ctx.globalAlpha = 1;
+}

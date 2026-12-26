@@ -1,0 +1,10 @@
+[project]
+name = "priority-queue-ties-by-arrival-order"
+version = "0.1.0"
+description = "A priority queue on a heap whose keys put the number of the arrival after the priority, so that requests of one priority are served first come, first served: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

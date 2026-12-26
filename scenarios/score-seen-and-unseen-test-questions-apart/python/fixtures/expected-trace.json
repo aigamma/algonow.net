@@ -1,0 +1,104 @@
+{
+ "training": 8,
+ "test": [
+  {
+   "question": "What is the refund window for annual plans?",
+   "right": true,
+   "wordForWord": true,
+   "seen": true
+  },
+  {
+   "question": "how do I rotate an API key",
+   "right": true,
+   "wordForWord": false,
+   "seen": true
+  },
+  {
+   "question": "Which regions can store my data?",
+   "right": false,
+   "wordForWord": false,
+   "seen": false
+  },
+  {
+   "question": "Can I export my data as CSV?",
+   "right": true,
+   "wordForWord": true,
+   "seen": true
+  },
+  {
+   "question": "How do I add a second workspace?",
+   "right": true,
+   "wordForWord": false,
+   "seen": false
+  },
+  {
+   "question": "Where do I change the  billing email?",
+   "right": true,
+   "wordForWord": false,
+   "seen": true
+  },
+  {
+   "question": "Is there a limit on API requests per minute?",
+   "right": false,
+   "wordForWord": false,
+   "seen": false
+  },
+  {
+   "question": "How do I turn on single sign-on?",
+   "right": true,
+   "wordForWord": true,
+   "seen": true
+  },
+  {
+   "question": "Can two people share one seat?",
+   "right": true,
+   "wordForWord": false,
+   "seen": false
+  },
+  {
+   "question": "How do I delete a workspace?",
+   "right": true,
+   "wordForWord": false,
+   "seen": false
+  },
+  {
+   "question": "Does the team plan include priority support?",
+   "right": false,
+   "wordForWord": false,
+   "seen": false
+  },
+  {
+   "question": "How long are invoices kept?",
+   "right": true,
+   "wordForWord": false,
+   "seen": false
+  }
+ ],
+ "shipped": {
+  "right": 9,
+  "total": 12
+ },
+ "seen": {
+  "right": 5,
+  "total": 5
+ },
+ "unseen": {
+  "right": 4,
+  "total": 7
+ },
+ "practice": {
+  "limit": 0.7,
+  "seen": {
+   "right": 7,
+   "total": 7
+  },
+  "unseen": {
+   "right": 2,
+   "total": 5
+  },
+  "moved": [
+   9,
+   12
+  ]
+ }
+}

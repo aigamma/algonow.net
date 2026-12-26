@@ -1,0 +1,20 @@
+12 test questions, 8 training questions; seen from an overlap of 0.7
+
+test question                                 overlap  answer
+What is the refund window for annual plans?   1.00     right
+how do I rotate an API key                    1.00     right
+Which regions can store my data?              0.30     wrong
+Can I export my data as CSV?                  1.00     right
+How do I add a second workspace?              0.27     right
+Where do I change the  billing email?         1.00     right
+Is there a limit on API requests per minute?  0.07     wrong
+How do I turn on single sign-on?              1.00     right
+Does the free plan include the audit logs?    1.00     right
+How do I delete a workspace?                  0.30     right
+Does the team plan include priority support?  0.50     wrong
+What happens when my trial ends?              0.71     right
+
+seen in training:      7 of 7 right (100%)
+not seen:              2 of 5 right (40%)
+
+OK

@@ -1,0 +1,10 @@
+[project]
+name = "score-seen-and-unseen-test-questions-apart"
+version = "0.1.0"
+description = "Split a test set into the questions that are also in the training data and the ones that are not, and score the two apart, so that a memorized answer does not count as skill: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

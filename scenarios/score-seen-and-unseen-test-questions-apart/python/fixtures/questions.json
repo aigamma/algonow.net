@@ -1,0 +1,115 @@
+{
+ "training": [
+  "What is the refund window for annual plans?",
+  "How do I rotate an API key?",
+  "Can I export my data as CSV?",
+  "How many seats does the team plan include?",
+  "Where do I change the billing email?",
+  "Does the free plan include audit logs?",
+  "How do I turn on single sign-on?",
+  "What happens when a trial ends?"
+ ],
+ "test": [
+  [
+   "What is the refund window for annual plans?",
+   true
+  ],
+  [
+   "how do I rotate an API key",
+   true
+  ],
+  [
+   "Which regions can store my data?",
+   false
+  ],
+  [
+   "Can I export my data as CSV?",
+   true
+  ],
+  [
+   "How do I add a second workspace?",
+   true
+  ],
+  [
+   "Where do I change the  billing email?",
+   true
+  ],
+  [
+   "Is there a limit on API requests per minute?",
+   false
+  ],
+  [
+   "How do I turn on single sign-on?",
+   true
+  ],
+  [
+   "Can two people share one seat?",
+   true
+  ],
+  [
+   "How do I delete a workspace?",
+   true
+  ],
+  [
+   "Does the team plan include priority support?",
+   false
+  ],
+  [
+   "How long are invoices kept?",
+   true
+  ]
+ ],
+ "practice": {
+  "test": [
+   [
+    "What is the refund window for annual plans?",
+    true
+   ],
+   [
+    "how do I rotate an API key",
+    true
+   ],
+   [
+    "Which regions can store my data?",
+    false
+   ],
+   [
+    "Can I export my data as CSV?",
+    true
+   ],
+   [
+    "How do I add a second workspace?",
+    true
+   ],
+   [
+    "Where do I change the  billing email?",
+    true
+   ],
+   [
+    "Is there a limit on API requests per minute?",
+    false
+   ],
+   [
+    "How do I turn on single sign-on?",
+    true
+   ],
+   [
+    "Does the free plan include the audit logs?",
+    true
+   ],
+   [
+    "How do I delete a workspace?",
+    true
+   ],
+   [
+    "Does the team plan include priority support?",
+    false
+   ],
+   [
+    "What happens when my trial ends?",
+    true
+   ]
+  ],
+  "limit": 0.7
+ }
+}

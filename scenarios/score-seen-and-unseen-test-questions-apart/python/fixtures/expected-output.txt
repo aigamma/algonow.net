@@ -1,0 +1,21 @@
+12 test questions, 8 training questions
+
+test question                                 in training  answer
+What is the refund window for annual plans?   yes          right
+how do I rotate an API key                    yes          right
+Which regions can store my data?              no           wrong
+Can I export my data as CSV?                  yes          right
+How do I add a second workspace?              no           right
+Where do I change the  billing email?         yes          right
+Is there a limit on API requests per minute?  no           wrong
+How do I turn on single sign-on?              yes          right
+Can two people share one seat?                no           right
+How do I delete a workspace?                  no           right
+Does the team plan include priority support?  no           wrong
+How long are invoices kept?                   no           right
+
+as shipped, one score: 9 of 12 right (75%)
+seen in training:      5 of 5 right (100%)
+not seen:              4 of 7 right (57%)
+
+OK

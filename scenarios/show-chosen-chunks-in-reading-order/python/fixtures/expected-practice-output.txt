@@ -1,0 +1,11 @@
+4 chunks in reading order, and what is left out between them
+
+export the data of the old workspace
+[a part of this document is left out here]
+import the file into the new workspace
+delete the data of the old workspace
+moving data does not move the members
+
+gaps marked: 1
+
+OK

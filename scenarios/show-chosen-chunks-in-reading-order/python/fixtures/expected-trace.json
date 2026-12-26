@@ -1,0 +1,127 @@
+{
+ "question": "how do I move my data to another workspace",
+ "k": 4,
+ "chunks": [
+  [
+   "guide",
+   1,
+   0.84,
+   "export the data of the old workspace"
+  ],
+  [
+   "guide",
+   2,
+   0.41,
+   "wait for the mail with the export file"
+  ],
+  [
+   "guide",
+   3,
+   0.79,
+   "import the file into the new workspace"
+  ],
+  [
+   "guide",
+   4,
+   0.88,
+   "delete the data of the old workspace"
+  ],
+  [
+   "faq",
+   1,
+   0.35,
+   "a workspace holds up to fifty members"
+  ],
+  [
+   "faq",
+   2,
+   0.8,
+   "moving data does not move the members"
+  ],
+  [
+   "pricing",
+   1,
+   0.22,
+   "a second workspace is free on the team plan"
+  ]
+ ],
+ "shipped": [
+  [
+   "guide",
+   4,
+   0.88,
+   "delete the data of the old workspace"
+  ],
+  [
+   "guide",
+   1,
+   0.84,
+   "export the data of the old workspace"
+  ],
+  [
+   "faq",
+   2,
+   0.8,
+   "moving data does not move the members"
+  ],
+  [
+   "guide",
+   3,
+   0.79,
+   "import the file into the new workspace"
+  ]
+ ],
+ "ruled": [
+  [
+   "guide",
+   1,
+   0.84,
+   "export the data of the old workspace"
+  ],
+  [
+   "guide",
+   3,
+   0.79,
+   "import the file into the new workspace"
+  ],
+  [
+   "guide",
+   4,
+   0.88,
+   "delete the data of the old workspace"
+  ],
+  [
+   "faq",
+   2,
+   0.8,
+   "moving data does not move the members"
+  ]
+ ],
+ "document": "guide",
+ "stepsShipped": [
+  4,
+  1,
+  3
+ ],
+ "stepsRuled": [
+  1,
+  3,
+  4
+ ],
+ "practice": {
+  "lines": [
+   "export the data of the old workspace",
+   "[a part of this document is left out here]",
+   "import the file into the new workspace",
+   "delete the data of the old workspace",
+   "moving data does not move the members"
+  ],
+  "gaps": 1,
+  "shipped": [
+   "export the data of the old workspace",
+   "import the file into the new workspace",
+   "delete the data of the old workspace",
+   "moving data does not move the members"
+  ]
+ }
+}

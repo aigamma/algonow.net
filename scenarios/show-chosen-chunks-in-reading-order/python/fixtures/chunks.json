@@ -1,0 +1,73 @@
+{
+ "question": "how do I move my data to another workspace",
+ "chunks": [
+  [
+   "guide",
+   1,
+   0.84,
+   "export the data of the old workspace"
+  ],
+  [
+   "guide",
+   2,
+   0.41,
+   "wait for the mail with the export file"
+  ],
+  [
+   "guide",
+   3,
+   0.79,
+   "import the file into the new workspace"
+  ],
+  [
+   "guide",
+   4,
+   0.88,
+   "delete the data of the old workspace"
+  ],
+  [
+   "faq",
+   1,
+   0.35,
+   "a workspace holds up to fifty members"
+  ],
+  [
+   "faq",
+   2,
+   0.8,
+   "moving data does not move the members"
+  ],
+  [
+   "pricing",
+   1,
+   0.22,
+   "a second workspace is free on the team plan"
+  ]
+ ],
+ "k": 4,
+ "practice": {
+  "listing": [
+   [
+    "guide",
+    1,
+    "export the data of the old workspace"
+   ],
+   [
+    "guide",
+    3,
+    "import the file into the new workspace"
+   ],
+   [
+    "guide",
+    4,
+    "delete the data of the old workspace"
+   ],
+   [
+    "faq",
+    2,
+    "moving data does not move the members"
+   ]
+  ],
+  "gap": "[a part of this document is left out here]"
+ }
+}

@@ -1,0 +1,17 @@
+10 examples, 6 inputs each; in training mode, dropout switches off 50% of the inputs
+
+the score of the sixth example
+in training mode, five times: +3.52 +3.06 -1.80 +0.22 +0.00
+in training mode, the mean of 10,000 scores: +1.70
+
+validation  mode        right
+run 1       training    7 of 10
+run 2       training    8 of 10
+run 3       training    6 of 10
+run 4       evaluation  9 of 10
+run 5       evaluation  9 of 10
+
+the score of the sixth example in evaluation mode: +1.67, every time
+after validation the model is in training mode: False
+
+OK

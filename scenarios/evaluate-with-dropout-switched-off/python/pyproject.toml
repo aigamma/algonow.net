@@ -1,0 +1,10 @@
+[project]
+name = "evaluate-with-dropout-switched-off"
+version = "0.1.0"
+description = "Switch a model to evaluation mode before it is scored, so that dropout is off and one checkpoint gets one score: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

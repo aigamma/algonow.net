@@ -1,0 +1,14 @@
+a fine-tune of 6 steps, with a validation after the third
+
+step  mode of the model
+1     training
+2     training
+3     training
+      validation: 9 of 10 right
+4     training
+5     training
+6     training
+
+steps with dropout on: 6 of 6
+
+OK

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net count-adapter-parameters-before-the-run preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T12:28:37.661Z",
+  "publication_sha256": "c885d7d2350629ba753a7215cbd3176d55017afbdcc29eb88be706a3bc646ec9",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 5543512,
+  "objects": [
+    {
+      "stable_id": "puzzle:count-adapter-parameters-before-the-run",
+      "slug": "count-adapter-parameters-before-the-run",
+      "track_id": "algieba",
+      "source_sha256": "8d00e7f0706b3e2de2327e248663a7297b09019d51f0fcd52f1c20e4e1050712",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "c7074505579932e84eba2d52bf1fbca00772facb09504a95b37e2987b491de9f",
+      "object_key": "narration/v1/puzzles/count-adapter-parameters-before-the-run/c7074505579932e84eba/algieba-14e5d8d74faba744.mp3",
+      "bytes": 2825516,
+      "sha256": "14e5d8d74faba744b758925fe36764281b989cff17f1b23e706593c5e3475f9c",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:count-adapter-parameters-before-the-run",
+      "slug": "count-adapter-parameters-before-the-run",
+      "track_id": "aoede",
+      "source_sha256": "8d00e7f0706b3e2de2327e248663a7297b09019d51f0fcd52f1c20e4e1050712",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "c7074505579932e84eba2d52bf1fbca00772facb09504a95b37e2987b491de9f",
+      "object_key": "narration/v1/puzzles/count-adapter-parameters-before-the-run/c7074505579932e84eba/aoede-f95841222be40a02.mp3",
+      "bytes": 2717996,
+      "sha256": "f95841222be40a02be438ba6e007beb33f8d2b6e7022b62fd8eee4a047cdc841",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

@@ -1411,6 +1411,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['The mean loss of a token: weight each batch by its tokens', 'range with a step, and a slice for each batch', 'Two running sums and one division at the end', 'raise ValueError when there is nothing to average', 'Perplexity from the mean loss, not from batch perplexities (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'write-to-a-temporary-file-then-rename',
+    title: 'Write a file under a temporary name and rename it, so that no reader finds half of it',
+    pageTitle: 'Write to a temporary file, then rename',
+    description: 'A nightly export failed part of the way, and the trainer read 3 of 8 records. A worked Python example writes to a temporary file and renames it.',
+    summary: 'Orbit\'s pipeline writes its training tickets to one JSONL file every night, and the trainer reads it in the morning. The job that shipped opened the file itself, so when the source went away part of the way through, the file held the first few records, read cleanly, and yesterday\'s complete file was gone. A worked Python example writes under a temporary name beside the file and puts it in place with one rename when every record is written: eight inline tickets, a generator that fails, with and open, flush and fsync, os.replace, try and except, its exact output, an animation of the three files, and one practice variation that refuses an export with no records.',
+    track: 'data-pipelines',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['A temporary file beside the real one, and one rename', 'with and open: a file that is closed when an error passes', 'flush, then os.fsync, then os.replace', 'A generator that fails part of the way, and try with except', 'Refuse an export with no records (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

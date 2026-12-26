@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net trim-chat-history-to-token-budget preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T05:13:43.113Z",
+  "publication_sha256": "4162db3edfd7d990c34b9d7052f6f58b2562ccf52e5992720d6d212c49293fe6",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 7203352,
+  "objects": [
+    {
+      "stable_id": "puzzle:trim-chat-history-to-token-budget",
+      "slug": "trim-chat-history-to-token-budget",
+      "track_id": "algieba",
+      "source_sha256": "317c8aab09823a31b175d3723d50f46e473df91bd9a9c0f562129fd9682926fb",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "b455523bbb207aad09108db2c3d23a9d1e3a90b8e217e4948c78d1c21b60d80f",
+      "object_key": "narration/v1/puzzles/trim-chat-history-to-token-budget/b455523bbb207aad0910/algieba-175b74674c09eed4.mp3",
+      "bytes": 3670028,
+      "sha256": "175b74674c09eed41316bca3ba14c216f1cd4259e72cf729499c01a384b48125",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:trim-chat-history-to-token-budget",
+      "slug": "trim-chat-history-to-token-budget",
+      "track_id": "aoede",
+      "source_sha256": "317c8aab09823a31b175d3723d50f46e473df91bd9a9c0f562129fd9682926fb",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "b455523bbb207aad09108db2c3d23a9d1e3a90b8e217e4948c78d1c21b60d80f",
+      "object_key": "narration/v1/puzzles/trim-chat-history-to-token-budget/b455523bbb207aad0910/aoede-31af1e7523d06946.mp3",
+      "bytes": 3533324,
+      "sha256": "31af1e7523d069465d65ef1c188c258236b7268cc882ef4c299826e068552548",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

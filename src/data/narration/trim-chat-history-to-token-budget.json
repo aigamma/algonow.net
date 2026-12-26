@@ -1,0 +1,385 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:trim-chat-history-to-token-budget",
+  "source_path": "src/content/trim-chat-history-to-token-budget.narration.js",
+  "source_sha256": "317c8aab09823a31b175d3723d50f46e473df91bd9a9c0f562129fd9682926fb",
+  "source_characters": 13957,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "b455523bbb207aad09108db2c3d23a9d1e3a90b8e217e4948c78d1c21b60d80f",
+  "generated_at": "2026-12-26T05:11:01.345Z",
+  "generated_characters": 27914,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 4967,
+      "utf8_bytes": 4981,
+      "sha256": "30cf61d99225fb8683b74067b45f87871615e10ee8a47076b457df6a148da157"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 3957,
+      "utf8_bytes": 3959,
+      "sha256": "c0be58fc2c75765be1375ff119c659cdfc5a93251d7314f35903f39b0c660e2c"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 4740,
+      "utf8_bytes": 4746,
+      "sha256": "42c2e18bc2aa814151319b587b6b7d51ca97958b6f4051120f45e0e1ff6d78b1"
+    },
+    {
+      "id": "request-004",
+      "index": 4,
+      "characters": 293,
+      "utf8_bytes": 293,
+      "sha256": "cea80f6991e1b5e2a84e9f9b845cef4551bccf91a8aa233eadbd7a79140616b5"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "trim-chat-history-to-token-budget.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "trim-chat-history-to-token-budget.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2263,
+      "sha256": "e1e7d8453f715c3aa51dcc461a1aaf62292906059f4f0b8bf6e1355456eab2b7"
+    },
+    {
+      "id": "trim-chat-history-to-token-budget.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 3224,
+      "sha256": "5331e8f1cb25fe934a7832036a7c425dae7c4ec6fe6e24363b51ccf804ce5d1f"
+    },
+    {
+      "id": "trim-chat-history-to-token-budget.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1972,
+      "sha256": "d977a6f282dae31d55d4de62bf80bc68dc88ebf5b7a967fd46ba2ccf71438f35"
+    },
+    {
+      "id": "trim-chat-history-to-token-budget.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1348,
+      "sha256": "bcbda2e9fdbecbd6ea0c9ce3e65ddc5f661ed7100c29e091c6efb324b8eeb1bf"
+    },
+    {
+      "id": "trim-chat-history-to-token-budget.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1917,
+      "sha256": "83b9ad25aedd9d7b51806b6f94ab0cfadd76cd7c42624b01fbb1ffe1530c8b37"
+    },
+    {
+      "id": "trim-chat-history-to-token-budget.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1279,
+      "sha256": "2a8a9d6fce29028629898680a80f40d6f95828dbfadc791ba03ccf4de5257cb9"
+    },
+    {
+      "id": "trim-chat-history-to-token-budget.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1544,
+      "sha256": "f8532a8afed6c4a9bd50ce4aaab7d826960f40dc0995b7be06b4ff3d0542c036"
+    },
+    {
+      "id": "trim-chat-history-to-token-budget.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 293,
+      "sha256": "cea80f6991e1b5e2a84e9f9b845cef4551bccf91a8aa233eadbd7a79140616b5"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/trim-chat-history-to-token-budget/b455523bbb207aad0910/aoede-31af1e7523d06946.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3533324,
+      "sha256": "31af1e7523d069465d65ef1c188c258236b7268cc882ef4c299826e068552548",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "30cf61d99225fb8683b74067b45f87871615e10ee8a47076b457df6a148da157",
+          "bytes": 1353984,
+          "sha256": "127ec59c8ef1ccaeea5e6fcd056c78cec8c026def995502db863f11cd9a2bdaf"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "c0be58fc2c75765be1375ff119c659cdfc5a93251d7314f35903f39b0c660e2c",
+          "bytes": 991104,
+          "sha256": "2e928cfd4da7660ae01295bfa88a636bb8e492cda8d71c2ebeab77913f2d350f"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "42c2e18bc2aa814151319b587b6b7d51ca97958b6f4051120f45e0e1ff6d78b1",
+          "bytes": 1118784,
+          "sha256": "b2f01c18aea713e2a29cbad347fe6faf161b0408969c4f0fc06278feaefb0fd2"
+        },
+        {
+          "request_index": 4,
+          "request_sha256": "cea80f6991e1b5e2a84e9f9b845cef4551bccf91a8aa233eadbd7a79140616b5",
+          "bytes": 69216,
+          "sha256": "6516043398dc480aa7d295e9bef923a8e10b319a59a7ea579b3773d15a31f41c"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/trim-chat-history-to-token-budget/b455523bbb207aad0910/algieba-175b74674c09eed4.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3670028,
+      "sha256": "175b74674c09eed41316bca3ba14c216f1cd4259e72cf729499c01a384b48125",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "30cf61d99225fb8683b74067b45f87871615e10ee8a47076b457df6a148da157",
+          "bytes": 1358016,
+          "sha256": "0dcd8c945f214849b966024c6bdc9020af18bf2728c7fd011ea20b0740101f7b"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "c0be58fc2c75765be1375ff119c659cdfc5a93251d7314f35903f39b0c660e2c",
+          "bytes": 1042752,
+          "sha256": "b5a3cd9f7b44cbb214903349443303ee826d93fba4852397956890ec30013dd6"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "42c2e18bc2aa814151319b587b6b7d51ca97958b6f4051120f45e0e1ff6d78b1",
+          "bytes": 1202592,
+          "sha256": "cb11485d69e93fc3d19ddbfa4c860dac441b6db032df709db03254ed15f8c05e"
+        },
+        {
+          "request_index": 4,
+          "request_sha256": "cea80f6991e1b5e2a84e9f9b845cef4551bccf91a8aa233eadbd7a79140616b5",
+          "bytes": 66432,
+          "sha256": "e450050a5454fa27db7c952f63d477834b105778b645b062470a3a197b769b9c"
+        }
+      ]
+    }
+  }
+}

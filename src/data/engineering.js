@@ -756,7 +756,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit drew six of twenty tickets at random for a regression set, and the draw held five billing tickets and no outage ticket at all: the evaluation could say nothing about the class that pages people. A worked Python example groups the tickets by label, shares the sample size across the classes in proportion to their sizes with whole numbers and largest remainders first, using divmod and a tuple sort key, and then draws from each class with one seeded generator, so the same seed always gives the same sample. It also works out with math.comb how often a plain draw misses the rare class. Its exact output, a trace of the allocation, and one practice variation that guarantees every class at least one example.',
     track: 'data-pipelines',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-25', listenMinutes: 11,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['Grouping records into a dictionary of lists with setdefault', 'divmod for whole shares and their remainders', 'Sorting by a tuple key: largest remainder first, then name', 'random.Random(seed).sample for a reproducible draw', 'At least one from every class (practice)'],

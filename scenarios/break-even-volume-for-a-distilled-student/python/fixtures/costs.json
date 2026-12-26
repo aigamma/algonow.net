@@ -1,0 +1,36 @@
+{
+ "teacher": {
+  "in": 3.0,
+  "out": 15.0
+ },
+ "student": {
+  "in": 0.1,
+  "out": 0.4
+ },
+ "tokensIn": 700,
+ "tokensOut": 12,
+ "examples": 60000,
+ "project": {
+  "training": 250.0,
+  "evaluation set, labeled by people": 900.0,
+  "engineering, 40 hours": 3600.0
+ },
+ "features": [
+  [
+   "ticket routing",
+   40000,
+   0.15
+  ],
+  [
+   "spam filter",
+   2000000,
+   0.05
+  ],
+  [
+   "legal review",
+   40000,
+   0.97
+  ]
+ ],
+ "hosting": 60.0
+}

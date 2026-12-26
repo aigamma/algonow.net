@@ -1,0 +1,8 @@
+the server of the student costs $60.00 a month, whatever the volume
+
+feature         saved a month  after the server  months
+ticket routing  $74.53         $14.53            336.4
+spam filter     $4,182.40      $4,122.40         1.2
+legal review    -$0.26         -$60.26           none
+
+OK

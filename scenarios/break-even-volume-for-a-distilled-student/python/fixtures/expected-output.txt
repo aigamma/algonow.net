@@ -1,0 +1,11 @@
+one request: 700 tokens in, 12 tokens out
+a million requests cost $2,280.00 with the teacher, and $74.80 with the student alone
+the project costs $4,886.80 once; $136.80 of that are the teacher's labels for 60,000 tickets
+as shipped: the student is cheaper for each request, so it pays for itself
+
+feature         requests a month  escalated  saved a month  repaid after         months
+ticket routing  40,000            15%        $74.53         2,622,800 requests   65.6
+spam filter     2,000,000         5%         $4,182.40      2,336,841 requests   1.2
+legal review    40,000            97%        -$0.26         never                none
+
+OK

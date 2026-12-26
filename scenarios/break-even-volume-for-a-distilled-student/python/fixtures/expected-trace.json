@@ -1,0 +1,45 @@
+{
+ "perMillion": {
+  "teacher": 2280.0,
+  "student": 74.8
+ },
+ "project": {
+  "labels": 136.8,
+  "rest": 4750.0,
+  "total": 4886.8
+ },
+ "shipped": true,
+ "features": [
+  {
+   "name": "ticket routing",
+   "volume": 40000,
+   "escalated": 0.15,
+   "teacherMonth": 91.2,
+   "studentMonth": 16.672,
+   "requests": 2622800,
+   "months": 65.57,
+   "withServer": 336.3711
+  },
+  {
+   "name": "spam filter",
+   "volume": 2000000,
+   "escalated": 0.05,
+   "teacherMonth": 4560.0,
+   "studentMonth": 377.6,
+   "requests": 2336841,
+   "months": 1.1684,
+   "withServer": 1.1854
+  },
+  {
+   "name": "legal review",
+   "volume": 40000,
+   "escalated": 0.97,
+   "teacherMonth": 91.2,
+   "studentMonth": 91.456,
+   "requests": null,
+   "months": null,
+   "withServer": null
+  }
+ ],
+ "hosting": 60.0
+}

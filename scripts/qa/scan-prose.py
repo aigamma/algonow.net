@@ -31,7 +31,10 @@ NUMBER_WORDS = {
     "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "hundred", "thousand", "million",
     "point", "log", "that", "had", "is", "in", "on", "it", "the", "very", "many", "half",
 }
-DOUBLED = re.compile(r"\b([A-Za-z]+) \1\b")
+# A word that stands before its own hyphenated compound is two names, not a
+# doubled word: "small small-rag" lists the configurations small and small-rag
+# (reviewed 2026-12-26, in a check of pareto-front-of-accuracy-and-cost).
+DOUBLED = re.compile(r"(?<!-)\b([A-Za-z]+) \1\b(?!-)")
 A_VOWEL = re.compile(r"\ba ([aeio][a-z]*)\b")
 A_STOP = {
     "and", "are", "its", "into", "onto", "over", "also", "else", "even", "ever", "only", "own", "all", "any",

@@ -1,0 +1,10 @@
+[project]
+name = "partition-events-by-the-utc-day"
+version = "0.1.0"
+description = "Read each timestamp as a moment and take its day in UTC, so that the file of a day holds the events of that day wherever they were stamped: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

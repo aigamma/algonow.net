@@ -700,7 +700,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit\'s fine-tuning recipe calls for batches of eight, and the accelerator holds two examples at a time. The loop that shipped added up four micro-batch gradients and stepped with the sum, so every update was four times too large, and it stepped only when four had arrived, so the last micro-batch of every epoch was thrown away. A worked Python example trains one weight on ten inline examples: it adds each micro-batch\'s gradient sum to a running total, counts the examples behind it, and updates with the mean on every fourth micro-batch and on the last one, using enumerate with a start, the modulo test, and one update site for both cases. Its exact output, a trace of every update, a check that the result equals training on the big batch directly, and one practice variation that triggers on examples seen.',
     track: 'fine-tuning',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-25', listenMinutes: 12,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['enumerate with start=1 and the modulo test for every k-th item', 'Running totals that reset after each update', 'One update site for a full window and for the leftover', 'A list of dictionaries as a trace of the run', 'Triggering on examples seen, not batches (practice)'],

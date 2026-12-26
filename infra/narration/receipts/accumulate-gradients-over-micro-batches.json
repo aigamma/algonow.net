@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net accumulate-gradients-over-micro-batches preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T05:42:40.586Z",
+  "publication_sha256": "fcb619cf5dd95d03a6f5824a591832f7f88093c179fcc0b655e012774ec5f549",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 7420696,
+  "objects": [
+    {
+      "stable_id": "puzzle:accumulate-gradients-over-micro-batches",
+      "slug": "accumulate-gradients-over-micro-batches",
+      "track_id": "algieba",
+      "source_sha256": "67a074c7160b20fd7a82e0fe3eda1f18feab15ac63854fe017020a87ae49aa51",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "4e38142228ffb93a81e0d36279a2290dd02348c6a0fcc46e8df3026ac80d64bc",
+      "object_key": "narration/v1/puzzles/accumulate-gradients-over-micro-batches/4e38142228ffb93a81e0/algieba-d4505b2b981d84c2.mp3",
+      "bytes": 3763244,
+      "sha256": "d4505b2b981d84c2d72d863d3b000cb7ae046666cf3bc4d0fc80326743ff4c48",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:accumulate-gradients-over-micro-batches",
+      "slug": "accumulate-gradients-over-micro-batches",
+      "track_id": "aoede",
+      "source_sha256": "67a074c7160b20fd7a82e0fe3eda1f18feab15ac63854fe017020a87ae49aa51",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "4e38142228ffb93a81e0d36279a2290dd02348c6a0fcc46e8df3026ac80d64bc",
+      "object_key": "narration/v1/puzzles/accumulate-gradients-over-micro-batches/4e38142228ffb93a81e0/aoede-71361a38451c1dcd.mp3",
+      "bytes": 3657452,
+      "sha256": "71361a38451c1dcdb50bd71a1e218f3595869d2d94310189ada3cc57468f048a",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

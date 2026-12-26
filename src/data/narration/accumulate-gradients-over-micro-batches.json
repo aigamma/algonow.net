@@ -1,0 +1,385 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:accumulate-gradients-over-micro-batches",
+  "source_path": "src/content/accumulate-gradients-over-micro-batches.narration.js",
+  "source_sha256": "67a074c7160b20fd7a82e0fe3eda1f18feab15ac63854fe017020a87ae49aa51",
+  "source_characters": 13882,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "4e38142228ffb93a81e0d36279a2290dd02348c6a0fcc46e8df3026ac80d64bc",
+  "generated_at": "2026-12-26T05:41:27.214Z",
+  "generated_characters": 27764,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 4987,
+      "utf8_bytes": 4989,
+      "sha256": "94c07c0fbeb6f83cededf6fb10cbbeb6d130fcab59e8cad2aec453cec7aa1f6d"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 3851,
+      "utf8_bytes": 3851,
+      "sha256": "bada9bc83d09d30f382dd57bffb0b46bac86ee3caf77112f6049c4bcfb82d34b"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 4750,
+      "utf8_bytes": 4750,
+      "sha256": "ce8716d4ed770f6a70a9008f975c69669f8d9976b4f1dbbf3dcf753e2250c4fd"
+    },
+    {
+      "id": "request-004",
+      "index": 4,
+      "characters": 294,
+      "utf8_bytes": 294,
+      "sha256": "576ba327ef1f3cb3be428d97af9304ee382ebe077478e7cdb880b8254acfd01c"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "accumulate-gradients-over-micro-batches.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "accumulate-gradients-over-micro-batches.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2125,
+      "sha256": "8c3d5d019acc50def370d5f732b1543d5b6ebf5fe666f0e93b31c7d12f03c735"
+    },
+    {
+      "id": "accumulate-gradients-over-micro-batches.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2735,
+      "sha256": "c1bef2c9aa5b8f0a6a78da309e7bd659beef6dd035440153babd78a35481fee5"
+    },
+    {
+      "id": "accumulate-gradients-over-micro-batches.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2436,
+      "sha256": "72b7354b9f4ad21fa51366e56cd090e39de1843b31fe61d94d7d7439f447b47e"
+    },
+    {
+      "id": "accumulate-gradients-over-micro-batches.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1411,
+      "sha256": "07fb9fd384faf80faf8c9e719a71b8f2d5468abc982e5f32cc212836692dcdf1"
+    },
+    {
+      "id": "accumulate-gradients-over-micro-batches.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1800,
+      "sha256": "39a80dd5bb246b88e1f10ba72d51104b8778c741a35c11f252691566c133e924"
+    },
+    {
+      "id": "accumulate-gradients-over-micro-batches.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1257,
+      "sha256": "efe2a4a9b447bbe0a15ebcf561b66ecabed53c03966ee85effbb37f328b25897"
+    },
+    {
+      "id": "accumulate-gradients-over-micro-batches.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1687,
+      "sha256": "e8d2d935341c3347cf51b5ad7d65d1e97007cda2fbc57230fe0a08c3f25638d2"
+    },
+    {
+      "id": "accumulate-gradients-over-micro-batches.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 294,
+      "sha256": "576ba327ef1f3cb3be428d97af9304ee382ebe077478e7cdb880b8254acfd01c"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/accumulate-gradients-over-micro-batches/4e38142228ffb93a81e0/aoede-71361a38451c1dcd.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3657452,
+      "sha256": "71361a38451c1dcdb50bd71a1e218f3595869d2d94310189ada3cc57468f048a",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "94c07c0fbeb6f83cededf6fb10cbbeb6d130fcab59e8cad2aec453cec7aa1f6d",
+          "bytes": 1336704,
+          "sha256": "a0a54bf8c192ff2c1f50055a7eca0b7df2be68a66e59e9e501b59f44fc824588"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "bada9bc83d09d30f382dd57bffb0b46bac86ee3caf77112f6049c4bcfb82d34b",
+          "bytes": 1018656,
+          "sha256": "1a017a9d9c86698547ed3e72b558d29b97f5eb2d9260849d4e1e7d46ae9d861b"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "ce8716d4ed770f6a70a9008f975c69669f8d9976b4f1dbbf3dcf753e2250c4fd",
+          "bytes": 1229952,
+          "sha256": "f8f5d52da626a0fbc0b832026c8c764a894b512294d7540e138723798076df39"
+        },
+        {
+          "request_index": 4,
+          "request_sha256": "576ba327ef1f3cb3be428d97af9304ee382ebe077478e7cdb880b8254acfd01c",
+          "bytes": 71904,
+          "sha256": "1dbaf207059dad02b98874e65a525acba9e4234b1bfd35dd8bc0f03c57fa0151"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/accumulate-gradients-over-micro-batches/4e38142228ffb93a81e0/algieba-d4505b2b981d84c2.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3763244,
+      "sha256": "d4505b2b981d84c2d72d863d3b000cb7ae046666cf3bc4d0fc80326743ff4c48",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "94c07c0fbeb6f83cededf6fb10cbbeb6d130fcab59e8cad2aec453cec7aa1f6d",
+          "bytes": 1362144,
+          "sha256": "e02336ffa64e349a1335c8b1c9a414436bd7cb7c45400549d5b1f85d4484b162"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "bada9bc83d09d30f382dd57bffb0b46bac86ee3caf77112f6049c4bcfb82d34b",
+          "bytes": 1038816,
+          "sha256": "16d8d1d26698e399d2c139c05b23987721fbe07f48ff5edace3ec4bf07ef1b19"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "ce8716d4ed770f6a70a9008f975c69669f8d9976b4f1dbbf3dcf753e2250c4fd",
+          "bytes": 1282944,
+          "sha256": "d0d69ba95c1f5538f7bc202764e9bb177dacba0cf22e676c65ec0b190c0ad693"
+        },
+        {
+          "request_index": 4,
+          "request_sha256": "576ba327ef1f3cb3be428d97af9304ee382ebe077478e7cdb880b8254acfd01c",
+          "bytes": 79104,
+          "sha256": "a7cfaf0f6106ca776de67f748675405027ed5b60564aaa5ac220fc1049a0f597"
+        }
+      ]
+    }
+  }
+}

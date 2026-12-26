@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net mask-padding-in-token-level-loss preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T06:18:38.822Z",
+  "publication_sha256": "61a1bc19286a46eee42a115d7578660a4cefd4c4f7ce2893ba51ef7676046093",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 7058200,
+  "objects": [
+    {
+      "stable_id": "puzzle:mask-padding-in-token-level-loss",
+      "slug": "mask-padding-in-token-level-loss",
+      "track_id": "algieba",
+      "source_sha256": "a0d2ee3687e5758ee1fcbcdddc62795e51cd1127e3d0bb0f2f8d0d4f7dd3bdd9",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "ca8438e3884bfb0d225d4c40faffd3457167f18b426d31b4ab4f8aa52416d3ed",
+      "object_key": "narration/v1/puzzles/mask-padding-in-token-level-loss/ca8438e3884bfb0d225d/algieba-04cab4058c46faac.mp3",
+      "bytes": 3604652,
+      "sha256": "04cab4058c46faac173c39c6c94ef744d5ba8f5bbb93d4175f3532bb95f156b8",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:mask-padding-in-token-level-loss",
+      "slug": "mask-padding-in-token-level-loss",
+      "track_id": "aoede",
+      "source_sha256": "a0d2ee3687e5758ee1fcbcdddc62795e51cd1127e3d0bb0f2f8d0d4f7dd3bdd9",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "ca8438e3884bfb0d225d4c40faffd3457167f18b426d31b4ab4f8aa52416d3ed",
+      "object_key": "narration/v1/puzzles/mask-padding-in-token-level-loss/ca8438e3884bfb0d225d/aoede-54d552b35a0aa92f.mp3",
+      "bytes": 3453548,
+      "sha256": "54d552b35a0aa92f91eb977e6ecfe30d5dca9589468a86961e97a4981ff08251",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

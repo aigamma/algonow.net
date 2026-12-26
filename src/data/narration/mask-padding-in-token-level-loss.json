@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:mask-padding-in-token-level-loss",
+  "source_path": "src/content/mask-padding-in-token-level-loss.narration.js",
+  "source_sha256": "a0d2ee3687e5758ee1fcbcdddc62795e51cd1127e3d0bb0f2f8d0d4f7dd3bdd9",
+  "source_characters": 12682,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "ca8438e3884bfb0d225d4c40faffd3457167f18b426d31b4ab4f8aa52416d3ed",
+  "generated_at": "2026-12-26T06:17:27.481Z",
+  "generated_characters": 25364,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 4360,
+      "utf8_bytes": 4366,
+      "sha256": "f651711cc61ab7db09b7a7415eb869aa7dac4e1d39df6b62718dccc48cc29d69"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 4942,
+      "utf8_bytes": 4942,
+      "sha256": "4b75048966e139c2c5afac8d53265dfe18a7c60fa785d1df9e5749575b66aacc"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 3380,
+      "utf8_bytes": 3382,
+      "sha256": "3217e2945fb1cc4cedd0f8fa3d7efdd9f1f7023ee244d782dd767b2ced53b7a4"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "mask-padding-in-token-level-loss.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "mask-padding-in-token-level-loss.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2080,
+      "sha256": "663ad57d1e650313ac3f63e336a01008ff04efb23dab153ff884ff25a0adc5e3"
+    },
+    {
+      "id": "mask-padding-in-token-level-loss.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2157,
+      "sha256": "603fd8ac962ad4baef623d30cdfa995b35960e4c8bd40a79f9344faa4461b17d"
+    },
+    {
+      "id": "mask-padding-in-token-level-loss.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1801,
+      "sha256": "d5cbb99bbfbc00f780f1f6c6b695da053328248e773167530186e1c967cde78d"
+    },
+    {
+      "id": "mask-padding-in-token-level-loss.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1383,
+      "sha256": "d6980bcc33d50be972fa29e3b7691bdf1880ab9d34a5a12c8ac2cbfbd622c035"
+    },
+    {
+      "id": "mask-padding-in-token-level-loss.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1752,
+      "sha256": "7a8cfb0cfeb8bf78deec8e349790e3f1da006ab0ded366630aa4091e041a0d81"
+    },
+    {
+      "id": "mask-padding-in-token-level-loss.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1299,
+      "sha256": "496ea77f7eb373d05b926d01d108a75960e9e631efd4f15a8ec2dda8104581a6"
+    },
+    {
+      "id": "mask-padding-in-token-level-loss.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1782,
+      "sha256": "cc8968554b6d535c8bdf834b55408e6fc15ce094bede3772df4f3d2b2ce2bedb"
+    },
+    {
+      "id": "mask-padding-in-token-level-loss.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 297,
+      "sha256": "021ad80089c2e9187248f1c1da1f08a08bbfb7f177b5ff05315e75138af6c70c"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/mask-padding-in-token-level-loss/ca8438e3884bfb0d225d/aoede-54d552b35a0aa92f.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3453548,
+      "sha256": "54d552b35a0aa92f91eb977e6ecfe30d5dca9589468a86961e97a4981ff08251",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "f651711cc61ab7db09b7a7415eb869aa7dac4e1d39df6b62718dccc48cc29d69",
+          "bytes": 1204992,
+          "sha256": "10b10a04d5e5b759507f69101d2cb14cc5af303269ca15303989dc525fd90fcc"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "4b75048966e139c2c5afac8d53265dfe18a7c60fa785d1df9e5749575b66aacc",
+          "bytes": 1378464,
+          "sha256": "f8648fe952fd2ef715951a227462337e2dcff5b19b91d7f8bba3aebf233ad1bd"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "3217e2945fb1cc4cedd0f8fa3d7efdd9f1f7023ee244d782dd767b2ced53b7a4",
+          "bytes": 869856,
+          "sha256": "1e242956b0bbe25018a8b2e437040698eef50c135032d0dc56cf82c964d9f86f"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/mask-padding-in-token-level-loss/ca8438e3884bfb0d225d/algieba-04cab4058c46faac.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3604652,
+      "sha256": "04cab4058c46faac173c39c6c94ef744d5ba8f5bbb93d4175f3532bb95f156b8",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "f651711cc61ab7db09b7a7415eb869aa7dac4e1d39df6b62718dccc48cc29d69",
+          "bytes": 1267392,
+          "sha256": "d4ecab98390a78dc0324d7bd3e2a91a63fef32c415459b7ad93fe0ef625292ce"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "4b75048966e139c2c5afac8d53265dfe18a7c60fa785d1df9e5749575b66aacc",
+          "bytes": 1427232,
+          "sha256": "8a1808b98935debd4e365e488b5023f3a78ec056efe73ddbe29af0b7e305cfa4"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "3217e2945fb1cc4cedd0f8fa3d7efdd9f1f7023ee244d782dd767b2ced53b7a4",
+          "bytes": 909792,
+          "sha256": "3a9770bce9287f61bed5791d12327b8afb1068987e904f2e8d989c964c17a6cf"
+        }
+      ]
+    }
+  }
+}

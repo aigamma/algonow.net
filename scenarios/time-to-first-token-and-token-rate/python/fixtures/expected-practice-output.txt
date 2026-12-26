@@ -1,0 +1,19 @@
+12 requests; a stream is stalled when two of its chunks are more than 3.0 s apart
+
+request  tokens a second  longest gap  with the two measures  with the gap as well
+r01      47.5             0.3 s        quiet                  quiet
+r02      50.0             2.5 s        quiet                  quiet
+r03      50.0             0.4 s        slow start             slow start
+r04      12.5             2.0 s        slow flow              slow flow
+r05      50.0             0.5 s        quiet                  quiet
+r06      50.0             1.8 s        quiet                  quiet
+r07      24.0             5.2 s        quiet                  stalled
+r08      none             0.0 s        no token               no token
+r09      none             0.0 s        quiet                  quiet
+r10      50.0             2.0 s        slow start             slow start
+r11      50.0             0.5 s        quiet                  quiet
+r12      48.0             0.3 s        slow start             slow start
+
+alerts with the gap as well: 6 (r03 r04 r07 r08 r10 r12)
+
+OK

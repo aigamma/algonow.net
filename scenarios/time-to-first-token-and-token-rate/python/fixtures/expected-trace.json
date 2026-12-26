@@ -1,0 +1,238 @@
+{
+ "limits": {
+  "total": 8000,
+  "first": 2000,
+  "rate": 20,
+  "gap": 3000
+ },
+ "requests": [
+  {
+   "request": "r01",
+   "first": 400,
+   "rate": 47.5,
+   "total": 1200,
+   "tokens": 44,
+   "offsets": [
+    400,
+    700,
+    1000,
+    1200
+   ],
+   "shipped": false,
+   "reasons": [],
+   "gap": 300
+  },
+  {
+   "request": "r02",
+   "first": 500,
+   "rate": 50.0,
+   "total": 12300,
+   "tokens": 600,
+   "offsets": [
+    500,
+    3000,
+    5500,
+    8000,
+    10500,
+    12300
+   ],
+   "shipped": true,
+   "reasons": [],
+   "gap": 2500
+  },
+  {
+   "request": "r03",
+   "first": 6200,
+   "rate": 50.0,
+   "total": 7000,
+   "tokens": 48,
+   "offsets": [
+    6200,
+    6600,
+    7000
+   ],
+   "shipped": false,
+   "reasons": [
+    "slow start"
+   ],
+   "gap": 400
+  },
+  {
+   "request": "r04",
+   "first": 500,
+   "rate": 12.5,
+   "total": 16100,
+   "tokens": 200,
+   "offsets": [
+    500,
+    2500,
+    4500,
+    6500,
+    8500,
+    10500,
+    12500,
+    14500,
+    16100
+   ],
+   "shipped": true,
+   "reasons": [
+    "slow flow"
+   ],
+   "gap": 2000
+  },
+  {
+   "request": "r05",
+   "first": 300,
+   "rate": 50.0,
+   "total": 1300,
+   "tokens": 60,
+   "offsets": [
+    300,
+    800,
+    1300
+   ],
+   "shipped": false,
+   "reasons": [],
+   "gap": 500
+  },
+  {
+   "request": "r06",
+   "first": 600,
+   "rate": 50.0,
+   "total": 9600,
+   "tokens": 470,
+   "offsets": [
+    600,
+    2400,
+    4200,
+    6000,
+    7800,
+    9600
+   ],
+   "shipped": true,
+   "reasons": [],
+   "gap": 1800
+  },
+  {
+   "request": "r07",
+   "first": 400,
+   "rate": 24.0,
+   "total": 12400,
+   "tokens": 300,
+   "offsets": [
+    400,
+    2400,
+    7600,
+    9600,
+    12400
+   ],
+   "shipped": true,
+   "reasons": [],
+   "gap": 5200
+  },
+  {
+   "request": "r08",
+   "first": null,
+   "rate": null,
+   "total": null,
+   "tokens": 0,
+   "offsets": [],
+   "shipped": false,
+   "reasons": [
+    "no token"
+   ],
+   "gap": 0
+  },
+  {
+   "request": "r09",
+   "first": 600,
+   "rate": null,
+   "total": 600,
+   "tokens": 30,
+   "offsets": [
+    600
+   ],
+   "shipped": false,
+   "reasons": [],
+   "gap": 0
+  },
+  {
+   "request": "r10",
+   "first": 5800,
+   "rate": 50.0,
+   "total": 13800,
+   "tokens": 425,
+   "offsets": [
+    5800,
+    7800,
+    9800,
+    11800,
+    13800
+   ],
+   "shipped": true,
+   "reasons": [
+    "slow start"
+   ],
+   "gap": 2000
+  },
+  {
+   "request": "r11",
+   "first": 300,
+   "rate": 50.0,
+   "total": 1100,
+   "tokens": 50,
+   "offsets": [
+    300,
+    800,
+    1100
+   ],
+   "shipped": false,
+   "reasons": [],
+   "gap": 500
+  },
+  {
+   "request": "r12",
+   "first": 7100,
+   "rate": 48.0,
+   "total": 7600,
+   "tokens": 30,
+   "offsets": [
+    7100,
+    7400,
+    7600
+   ],
+   "shipped": false,
+   "reasons": [
+    "slow start"
+   ],
+   "gap": 300
+  }
+ ],
+ "shipped": [
+  "r02",
+  "r04",
+  "r06",
+  "r07",
+  "r10"
+ ],
+ "ours": [
+  "r03",
+  "r04",
+  "r08",
+  "r10",
+  "r12"
+ ],
+ "practice": {
+  "alerts": [
+   "r03",
+   "r04",
+   "r07",
+   "r08",
+   "r10",
+   "r12"
+  ],
+  "stalled": [
+   "r07"
+  ]
+ }
+}

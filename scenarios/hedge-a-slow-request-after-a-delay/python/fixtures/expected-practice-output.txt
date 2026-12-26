@@ -1,0 +1,8 @@
+call   first  second   reply   replica seconds
+   7    2.40    0.34    0.78   1.12, not 2.74
+  14    5.20    0.41    0.85   1.26, not 5.61
+
+20 calls cost 8.69 replica seconds with the losing attempt stopped, and 14.66 with both run to their end
+one attempt for each call, and no second one, costs 13.91
+
+OK

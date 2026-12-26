@@ -1,0 +1,333 @@
+{
+ "reference": "The customer asked for a refund of the second charge.",
+ "referenceWords": [
+  "the",
+  "customer",
+  "asked",
+  "for",
+  "a",
+  "refund",
+  "of",
+  "the",
+  "second",
+  "charge"
+ ],
+ "candidates": [
+  {
+   "name": "close",
+   "text": "The customer asked for a refund of a duplicate charge.",
+   "words": [
+    "the",
+    "customer",
+    "asked",
+    "for",
+    "a",
+    "refund",
+    "of",
+    "a",
+    "duplicate",
+    "charge"
+   ],
+   "shared": 8,
+   "inOrder": 8,
+   "overlap": "0.8000",
+   "rougeL": "0.8000",
+   "named": [
+    "the",
+    "customer",
+    "asked",
+    "for",
+    "a",
+    "refund",
+    "of",
+    "charge"
+   ]
+  },
+  {
+   "name": "jumbled",
+   "text": "Charge refund second: customer the asked of a for the.",
+   "words": [
+    "charge",
+    "refund",
+    "second",
+    "customer",
+    "the",
+    "asked",
+    "of",
+    "a",
+    "for",
+    "the"
+   ],
+   "shared": 10,
+   "inOrder": 4,
+   "overlap": "1.0000",
+   "rougeL": "0.4000",
+   "named": [
+    "customer",
+    "asked",
+    "of",
+    "the"
+   ]
+  },
+  {
+   "name": "short",
+   "text": "Customer asked for a refund.",
+   "words": [
+    "customer",
+    "asked",
+    "for",
+    "a",
+    "refund"
+   ],
+   "shared": 5,
+   "inOrder": 5,
+   "overlap": "0.6667",
+   "rougeL": "0.6667",
+   "named": [
+    "customer",
+    "asked",
+    "for",
+    "a",
+    "refund"
+   ]
+  },
+  {
+   "name": "swapped",
+   "text": "The customer asked for a charge of the second refund.",
+   "words": [
+    "the",
+    "customer",
+    "asked",
+    "for",
+    "a",
+    "charge",
+    "of",
+    "the",
+    "second",
+    "refund"
+   ],
+   "shared": 10,
+   "inOrder": 8,
+   "overlap": "1.0000",
+   "rougeL": "0.8000",
+   "named": [
+    "the",
+    "customer",
+    "asked",
+    "for",
+    "a",
+    "of",
+    "the",
+    "second"
+   ]
+  }
+ ],
+ "focus": "jumbled",
+ "table": [
+  [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   1,
+   1,
+   2,
+   2
+  ],
+  [
+   0,
+   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   2,
+   2
+  ],
+  [
+   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   2,
+   2,
+   2
+  ],
+  [
+   0,
+   1,
+   1,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  [
+   0,
+   1,
+   1,
+   2,
+   2,
+   2,
+   2,
+   3,
+   3,
+   3,
+   3
+  ],
+  [
+   0,
+   1,
+   1,
+   2,
+   2,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  [
+   0,
+   1,
+   1,
+   2,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  [
+   0,
+   1,
+   1,
+   2,
+   3,
+   3,
+   3,
+   3,
+   4,
+   4,
+   4
+  ]
+ ],
+ "path": [
+  [
+   10,
+   10
+  ],
+  [
+   10,
+   9
+  ],
+  [
+   10,
+   8
+  ],
+  [
+   9,
+   7
+  ],
+  [
+   8,
+   7
+  ],
+  [
+   7,
+   7
+  ],
+  [
+   6,
+   6
+  ],
+  [
+   6,
+   5
+  ],
+  [
+   6,
+   4
+  ],
+  [
+   6,
+   3
+  ],
+  [
+   5,
+   2
+  ],
+  [
+   4,
+   2
+  ],
+  [
+   3,
+   1
+  ],
+  [
+   2,
+   1
+  ],
+  [
+   1,
+   1
+  ]
+ ]
+}

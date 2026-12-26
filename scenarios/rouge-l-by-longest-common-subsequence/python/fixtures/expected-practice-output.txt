@@ -1,0 +1,7 @@
+reference: The customer asked for a refund of the second charge.
+close    8 words in order: the customer asked for a refund of charge
+jumbled  4 words in order: customer asked of the
+short    5 words in order: customer asked for a refund
+swapped  8 words in order: the customer asked for a of the second
+
+OK

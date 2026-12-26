@@ -1,0 +1,10 @@
+[project]
+name = "rouge-l-by-longest-common-subsequence"
+version = "0.1.0"
+description = "Score a summary with ROUGE-L, from the longest common subsequence of its words and those of a reference, found with a table: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

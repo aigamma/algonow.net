@@ -1,0 +1,237 @@
+// The lesson's animation, without a DOM: the same words, lcs_table, f1,
+// rouge_l, and overlap as solution.py (and the practice answer's lcs_words),
+// run on the same texts (python/fixtures/texts.json), recorded as a trace,
+// laid out on a reading-pace timeline, and turned into a drawable scene for
+// any moment. Tests compare the trace with python/fixtures/expected-trace.json,
+// which the Python suite derives from the real functions, so the picture
+// cannot drift.
+
+export const W = 900;
+export const H = 486;
+export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
+
+// words from solution.py: lower case, without the punctuation around a word.
+export const words = (text) => text.toLowerCase().split(/\s+/).map((piece) => piece.replace(/^[.,:;!?]+|[.,:;!?]+$/g, '')).filter(Boolean);
+
+// lcs_table from solution.py: the entry in row i and column j is the length
+// of the longest common subsequence of the first i and the first j items.
+export function lcsTable(first, second) {
+  const table = [];
+  for (let i = 0; i <= first.length; i += 1) table.push(Array(second.length + 1).fill(0));
+  for (let i = 1; i <= first.length; i += 1) {
+    for (let j = 1; j <= second.length; j += 1) {
+      table[i][j] = first[i - 1] === second[j - 1] ? table[i - 1][j - 1] + 1 : Math.max(table[i - 1][j], table[i][j - 1]);
+    }
+  }
+  return table;
+}
+
+// f1 from solution.py: the harmonic mean of precision and recall, from a count of matches.
+export function f1(matched, candidateLength, referenceLength) {
+  if (matched === 0) return 0;
+  const precision = matched / candidateLength;
+  const recall = matched / referenceLength;
+  return 2 * precision * recall / (precision + recall);
+}
+
+// The words two lists share wherever they stand; a word counts as often as both have it.
+export function shared(ours, theirs) {
+  const left = [...theirs];
+  let matched = 0;
+  for (const word of ours) {
+    const place = left.indexOf(word);
+    if (place >= 0) { left.splice(place, 1); matched += 1; }
+  }
+  return matched;
+}
+
+// The last entry of the last row: the count for the whole of both lists.
+export const longest = (first, second) => lcsTable(first, second)[first.length][second.length];
+
+// rouge_l and overlap from solution.py.
+export const rougeL = (candidate, reference) => { const ours = words(candidate); const theirs = words(reference); return f1(longest(ours, theirs), ours.length, theirs.length); };
+export const overlap = (candidate, reference) => { const ours = words(candidate); const theirs = words(reference); return f1(shared(ours, theirs), ours.length, theirs.length); };
+
+// The entries a walk back through the table visits, by the rule of
+// practice_answer.py: take a word where the two are the same, and otherwise
+// go up when the entry above is at least as large as the entry to the left.
+export function walkBack(first, second) {
+  const table = lcsTable(first, second);
+  let i = first.length;
+  let j = second.length;
+  const cells = [];
+  while (i > 0 && j > 0) {
+    cells.push([i, j]);
+    if (first[i - 1] === second[j - 1]) { i -= 1; j -= 1; } else if (table[i - 1][j] >= table[i][j - 1]) i -= 1; else j -= 1;
+  }
+  return cells;
+}
+
+// lcs_words from practice_answer.py: the longest common subsequence itself.
+export const lcsWords = (first, second) => walkBack(first, second).filter(([i, j]) => first[i - 1] === second[j - 1]).map(([i]) => first[i - 1]).reverse();
+
+export function buildTrace(data) {
+  const reference = words(data.reference);
+  const candidates = data.candidates.map(({ name, text }) => {
+    const ours = words(text);
+    return { name, text, words: ours, shared: shared(ours, reference), inOrder: longest(ours, reference),
+      overlap: overlap(text, data.reference).toFixed(4), rougeL: rougeL(text, data.reference).toFixed(4), named: lcsWords(ours, reference) };
+  });
+  const focus = words(data.candidates.find((entry) => entry.name === data.focus).text);
+  return { reference: data.reference, referenceWords: reference, candidates, focus: data.focus, table: lcsTable(focus, reference), path: walkBack(focus, reference) };
+}
+
+// ---------------------------------------------------------------- timeline
+
+// Seconds at the calm setting: a reading pace. The two texts, what shipped,
+// the rule on the first two rows, the rest of the table, the score, all four
+// summaries, a limit, and the practice variation.
+const DURATION = { intro: 4.2, shipped: 4.0, rule: 4.8, fill: 4.6, result: 4.2, all: 4.2, limit: 4.2, practice: 4.4 };
+// The table is filled entry by entry: slowly for its first two rows, and then quickly.
+const SLOW_ROWS = 2;
+
+const two = (text) => Number(text).toFixed(2);
+const list = (items) => (items.length > 2 ? `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}` : items.join(' and '));
+
+export function buildTimeline(trace) {
+  const beats = [];
+  let t = 0;
+  const push = (kind, caption) => { beats.push({ kind, caption, start: t, duration: DURATION[kind] }); t += DURATION[kind]; };
+  const { candidates, referenceWords } = trace;
+  const focus = candidates.find((entry) => entry.name === trace.focus);
+  const byName = Object.fromEntries(candidates.map((entry) => [entry.name, entry]));
+  const full = candidates.filter((entry) => two(entry.overlap) === '1.00').map((entry) => entry.name);
+  const lowest = [...candidates].sort((a, b) => Number(a.rougeL) - Number(b.rougeL))[0];
+  push('intro', `A reference, across the top, and a summary with the same ${referenceWords.length} words in another order, down the side.`);
+  push('shipped', `What shipped asks how many words the two have in common, wherever they stand: ${focus.shared} of ${focus.words.length}, so the word overlap is ${two(focus.overlap)}.`);
+  push('rule', 'The table is filled row by row. An entry looks at one word of each text. Same words: the entry up and to the left, plus 1. Other words: the larger of the entry above and the entry to the left.');
+  push('fill', 'Every entry is the answer for the words before it: how many of them the two texts have in common in the same order.');
+  push('result', `The last entry is ${focus.inOrder}. That is ${focus.inOrder} of the summary's ${focus.words.length} words, and ${focus.inOrder} of the reference's ${referenceWords.length}: ROUGE-L is ${two(focus.rougeL)}.`);
+  push('all', `All ${candidates.length} summaries. Word overlap gives ${list(full.map((name) => `the ${name} one`))} ${two(byName[full[0]].overlap)}, above the close one. ROUGE-L puts the ${lowest.name} one last, at ${two(lowest.rougeL)}.`);
+  push('limit', `A limit: the swapped summary changes the meaning, and still scores ${two(byName.swapped.rougeL)}, like the close one. Order is not meaning.`);
+  push('practice', `Practice variation: walk back from the last entry, and take a word wherever the two are the same: ${focus.named.join(', ')}.`);
+  return { beats, duration: t, markers: beats.map((beat) => beat.start) };
+}
+
+// ----------------------------------------------------------------- scene
+
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const ramp = (t, from, duration) => clamp01((t - from) / duration);
+
+// The drawable state at `elapsed` seconds: how many entries of the table are
+// filled, how far the walk back has come, which scores are on show, and the
+// caption.
+export function sceneAt(timeline, trace, data, elapsed) {
+  const t = Math.max(0, Math.min(elapsed, timeline.duration));
+  let beatIndex = timeline.beats.findIndex((beat) => t < beat.start + beat.duration);
+  if (beatIndex < 0) beatIndex = timeline.beats.length - 1;
+  const beat = timeline.beats[beatIndex];
+  const local = t - beat.start;
+  const finished = t >= timeline.duration;
+  const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
+  const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
+  const focus = trace.candidates.find((entry) => entry.name === trace.focus);
+  const columns = trace.referenceWords.length;
+  const rows = focus.words.length;
+  const slow = SLOW_ROWS * columns;
+  // The entries below the first row and right of the first column, counted row by row.
+  const filled = Math.floor(state('rule', 0.6, 4.0) * slow + 1e-9) + Math.floor(state('fill', 0.4, 3.8) * (rows * columns - slow) + 1e-9);
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, table: trace.table, rowWords: focus.words, columnWords: trace.referenceWords,
+    headers: state('intro', 0.3, 0.5), rowsShown: focus.words.map((_, index) => state('intro', 1.0 + index * 0.15, 0.3)), grid: state('intro', 2.6, 0.5),
+    filled, total: rows * columns, last: state('result', 0.4, 0.4),
+    focus: { ...focus, sharedShown: state('shipped', 0.6, 0.4), overlapShown: state('shipped', 1.6, 0.4), inOrderShown: state('result', 1.2, 0.4), scoreShown: state('result', 2.2, 0.4) },
+    candidates: trace.candidates.map((entry, index) => ({ ...entry, shown: state('all', 0.4 + index * 0.5, 0.4) })),
+    limit: state('limit', 0.5, 0.5),
+    path: trace.path, walked: Math.floor(state('practice', 0.5, 2.6) * trace.path.length + 1e-9), named: state('practice', 3.3, 0.4),
+    finished };
+}
+
+// ------------------------------------------------------------------ drawing
+
+const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119', CELL = '#151c2b';
+const GREEN = '#62d98a', AMBER = '#f0b94b', TINT = '#b78cff';
+const MONO = 'ui-monospace, Menlo, Consolas, monospace';
+const LEFT = 28, TABLE_X = 112, TABLE_Y = 78, CELL_W = 50, CELL_H = 22, PANEL_X = 690;
+
+function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
+  ctx.font = `${size}px ${MONO}`;
+  ctx.textAlign = align;
+  ctx.fillStyle = color;
+  ctx.fillText(text, x, y);
+}
+
+export function drawScene(ctx, scene) {
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = BG;
+  ctx.fillRect(0, 0, W, H);
+  ctx.textBaseline = 'alphabetic';
+  ctx.lineWidth = 1;
+  const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
+    if (alpha <= 0) return;
+    ctx.globalAlpha = alpha;
+    label(ctx, text, x, y, color, size, align);
+    ctx.globalAlpha = 1;
+  };
+  const { table, rowWords, columnWords, focus } = scene;
+  const columns = columnWords.length;
+  const cellX = (j) => TABLE_X + j * CELL_W;
+  const cellY = (i) => TABLE_Y + i * CELL_H;
+  label(ctx, 'words in common, in the same order: a table counts them', LEFT, 30, INK, 13);
+
+  // The words of the reference across the top, and of the summary down the side.
+  columnWords.forEach((word, index) => say(scene.headers, word, cellX(index + 1) + CELL_W / 2, 70, INK, 10.5, 'center'));
+  rowWords.forEach((word, index) => say(scene.rowsShown[index], word, TABLE_X - 8, cellY(index + 1) + 15, INK, 10.5, 'right'));
+
+  // The table: the first row and column are zeros, and every other entry appears when it is filled.
+  const walked = scene.path.slice(0, scene.walked);
+  const onPath = (i, j) => walked.some(([row, column]) => row === i && column === j);
+  if (scene.grid > 0) {
+    for (let i = 0; i <= rowWords.length; i += 1) {
+      for (let j = 0; j <= columns; j += 1) {
+        const order = (i - 1) * columns + (j - 1);
+        const edge = i === 0 || j === 0;
+        const there = edge || order < scene.filled;
+        const same = !edge && rowWords[i - 1] === columnWords[j - 1];
+        const isLast = i === rowWords.length && j === columns;
+        ctx.globalAlpha = scene.grid;
+        ctx.fillStyle = isLast && scene.last > 0 ? GREEN : (there && onPath(i, j) && same ? TINT : CELL);
+        ctx.fillRect(cellX(j), cellY(i), CELL_W - 2, CELL_H - 2);
+        ctx.strokeStyle = there && same ? GREEN : (there && onPath(i, j) ? TINT : LINE);
+        ctx.strokeRect(cellX(j) + 0.5, cellY(i) + 0.5, CELL_W - 3, CELL_H - 3);
+        if (there) label(ctx, String(table[i][j]), cellX(j) + CELL_W / 2 - 1, cellY(i) + 15, (isLast && scene.last > 0) || (onPath(i, j) && same) ? BG : (edge ? DIM : INK), 10.5, 'center');
+        ctx.globalAlpha = 1;
+      }
+    }
+  }
+
+  // The scores of the summary in the table, and then of all four.
+  say(focus.sharedShown, `the ${focus.name} summary:`, PANEL_X, 92, INK);
+  say(focus.sharedShown, `${focus.shared} of ${focus.words.length} words shared`, PANEL_X, 110, AMBER);
+  say(focus.overlapShown, `word overlap ${two(focus.overlap)}`, PANEL_X, 128, AMBER);
+  say(focus.inOrderShown, `${focus.inOrder} words in the same order`, PANEL_X, 152, GREEN);
+  say(focus.scoreShown, `ROUGE-L ${two(focus.rougeL)}`, PANEL_X, 170, GREEN);
+  if (scene.candidates[0].shown > 0) {
+    say(scene.candidates[0].shown, 'summary', PANEL_X, 208, DIM);
+    say(scene.candidates[0].shown, 'overlap', PANEL_X + 66, 208, AMBER);
+    say(scene.candidates[0].shown, 'ROUGE-L', PANEL_X + 128, 208, GREEN);
+  }
+  scene.candidates.forEach((entry, index) => {
+    const y = 228 + index * 18;
+    say(entry.shown, entry.name, PANEL_X, y, INK);
+    say(entry.shown, two(entry.overlap), PANEL_X + 66, y, AMBER);
+    say(entry.shown, two(entry.rougeL), PANEL_X + 128, y, GREEN);
+  });
+
+  say(scene.grid, 'same words: the entry up and to the left, plus 1. other words: the larger of the entry above and the one to the left', LEFT, 350, DIM);
+  say(scene.limit, `a limit: the swapped summary says something else, and scores ${two(scene.candidates.find((entry) => entry.name === 'swapped').rougeL)} all the same`, LEFT, 374, INK);
+  say(scene.named, `practice: the walk back names the words: ${focus.named.join(' ')}`, LEFT, 398, AMBER);
+
+  // The key.
+  ctx.strokeStyle = GREEN; ctx.strokeRect(LEFT + 0.5, 448.5, 23, 13);
+  label(ctx, 'the two words are the same', LEFT + 32, 459);
+  ctx.fillStyle = GREEN; ctx.fillRect(250, 448, 24, 14);
+  label(ctx, 'the last entry: the count', 282, 459);
+  ctx.fillStyle = TINT; ctx.fillRect(480, 448, 24, 14);
+  label(ctx, 'a word taken on the walk back (practice)', 512, 459);
+  ctx.globalAlpha = 1;
+}

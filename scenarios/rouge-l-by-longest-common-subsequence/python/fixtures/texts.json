@@ -1,0 +1,22 @@
+{
+ "reference": "The customer asked for a refund of the second charge.",
+ "candidates": [
+  {
+   "name": "close",
+   "text": "The customer asked for a refund of a duplicate charge."
+  },
+  {
+   "name": "jumbled",
+   "text": "Charge refund second: customer the asked of a for the."
+  },
+  {
+   "name": "short",
+   "text": "Customer asked for a refund."
+  },
+  {
+   "name": "swapped",
+   "text": "The customer asked for a charge of the second refund."
+  }
+ ],
+ "focus": "jumbled"
+}

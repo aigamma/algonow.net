@@ -1,0 +1,10 @@
+reference: The customer asked for a refund of the second charge.
+candidate  overlap  ROUGE-L   text
+close         0.80     0.80   The customer asked for a refund of a duplicate charge.
+jumbled       1.00     0.40   Charge refund second: customer the asked of a for the.
+short         0.67     0.67   Customer asked for a refund.
+swapped       1.00     0.80   The customer asked for a charge of the second refund.
+
+the jumbled summary has every word of the reference: overlap 1.00, ROUGE-L 0.40
+
+OK

@@ -1,0 +1,19 @@
+12 messages; New chat or a pause of over 30 minutes starts a session
+
+user  time   conversation  new chat  session
+ana   09:50  refund        new       ana 1
+ana   09:57  refund                  ana 1
+ana   10:03  refund                  ana 1
+ana   10:06  refund                  ana 1
+ana   14:02  login                   ana 2
+ana   14:09  login                   ana 2
+ana   14:21  invoice       new       ana 3
+ana   14:28  invoice                 ana 3
+ben   09:58  export                  ben 1
+ben   10:01  export                  ben 1
+ben   16:20  quota         new       ben 2
+ben   16:24  quota                   ben 2
+
+5 sessions, with 5 of 5 conversations whole
+
+OK

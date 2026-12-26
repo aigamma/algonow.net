@@ -1,0 +1,279 @@
+{
+ "schemaVersion": 1,
+ "slug": "cut-sessions-at-a-pause-not-at-the-full-hour",
+ "track": "data-pipelines",
+ "language": "python",
+ "system": {
+  "context": "Orbit builds fine-tuning conversations from its chat log. A message has a user and a time, and no conversation number. The job that shipped put the messages of one user in one clock hour into one session. So a chat that ran from 09:50 to 10:06 was cut in two at ten o'clock, and two chats in the same hour were glued together. Half a conversation is a bad training example: the answer is there, and the question is not.",
+  "request": "A worked Python example of one action: by_pause(messages, pause), which puts the messages of each user in the order of their times and starts a new session where the gap to the message before is over the pause, with gap, which gives the minutes between two times, and whole, which counts the conversations that come out as exactly one session; beside by_hour, which is what shipped; with the exact output for twelve messages and one practice variation, in which a New chat button starts a session too.",
+  "inputs": [
+   "MESSAGES and PAUSE, written inline in solution.py: twelve messages, each with its user, its time, and the conversation that a person who read the log put it in, and a pause of 30 minutes",
+   "The practice variation adds a fourth part to each message: \"new\" when the user pressed New chat just before it"
+  ],
+  "outputs": [
+   "gap returns minutes; ordered, by_hour, and by_pause return new lists; names returns a dictionary from a message to the name of its session; whole returns two numbers",
+   "python solution.py prints each message with its session by clock hour and by pause, then the number of sessions and of whole conversations each way, and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints each message with its button and its session, the number of sessions and of whole conversations, and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network; no model is called",
+   "A gap of exactly the pause is not over it; the order of the log does not matter; the conversation that a person wrote down is used to score the sessions and never to cut them; the functions never modify their inputs",
+   "What shipped is kept in the file, so that the two ways can be compared on the same messages",
+   "Ordinary Python only: datetime.fromisoformat and a difference of two times in minutes, slices of a text, sorted with a tuple as its key, setdefault, a tuple as a dictionary key, a value carried through a loop, the last list of a list, two values returned together, zip over neighbors, assert inside a loop, and assert with a message; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the twelve rows, the two results, and OK",
+   "Every gap equals one counted with the calendar, and every list of sessions equals one made another way, for the lesson and for a seeded log of 9,966 messages",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for three wrong versions; a version written another way prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0 and matches that file",
+   "What shipped is measured on the seeded log: by clock hour 733 of 1,426 conversations are whole, and with a pause of 30 minutes 948, with both kinds of mistakes counted for nine pauses"
+  ]
+ },
+ "python": {
+  "package": "pause_sessions",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "fee01ae0ca61b6a252b19dd117cae841e60ed029d214bd50c36cc44501ae16e5"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "40cc1b01e0dfa5a0a9f291cb684482f26664db0da122cc391bbfe13cc723df80"
+  },
+  {
+   "path": "python/fixtures/messages.json",
+   "description": "The messages and the pause exactly as solution.py defines them, and the messages of the practice file with the button; the animation runs on this copy and a Python test pins it to the files.",
+   "sha256": "121879a991d0243758344d3a4dad6b614424a3bc2e28a756312e52a5c074202c"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "For each user the messages with their times, their conversations, and the minutes between them, the sessions each way, the counts, and the practice variation, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "ba6d1e645200ff3ac5783ee684a968ddb47e15a85813cec0c03792d042bd78af"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is twelve different messages of two users on one day, in five conversations, in order, and with a pause of 30 minutes.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_twelve_messages_of_two_users_in_five_conversations"
+  },
+  {
+   "id": "python-constructs",
+   "kind": "correctness",
+   "description": "datetime.fromisoformat reads a time, one time minus another is a span whose total seconds divided by 60 are the minutes; a slice gives the hour or the clock time; times written the same way sort as text; setdefault, a tuple as a key, the last list, zip over neighbors, and a slice that turns a list around behave as the file uses them.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_time_is_read_with_fromisoformat_and_a_difference_is_a_number_of_minutes"
+  },
+  {
+   "id": "gap",
+   "kind": "correctness",
+   "description": "gap gives 7 minutes from 09:50 to 09:57, 10 over midnight, 120 over the end of a month, and a negative number backwards, equal to one counted with the calendar for all 144 pairs of the lesson.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_gap_gives_the_minutes_between_two_times"
+  },
+  {
+   "id": "ordered",
+   "kind": "correctness",
+   "description": "ordered puts a mixed log by user and by time for each user, with the date before the clock time, in a new list.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_ordered_puts_the_messages_by_user_and_then_by_time"
+  },
+  {
+   "id": "shipped-by-hour",
+   "kind": "failure",
+   "description": "by_hour gives six sessions for the twelve messages: it parts 09:59 from 10:00, keeps 10:00 and 10:59 together, and takes the same clock hour on another day for another session; equal to sessions made another way.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_what_shipped_makes_a_session_of_one_user_in_one_clock_hour"
+  },
+  {
+   "id": "by-pause",
+   "kind": "correctness",
+   "description": "by_pause gives four sessions for the twelve messages; a gap of exactly the pause is not over it; another user is another session; and for ten pauses the number of sessions is two users and one more for every gap over the pause, equal to sessions made another way.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_by_pause_starts_a_session_where_the_gap_is_over_the_pause"
+  },
+  {
+   "id": "names",
+   "kind": "correctness",
+   "description": "names gives every one of the twelve messages its user and the number of its session, both ways.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_names_gives_every_message_its_user_and_the_number_of_its_session"
+  },
+  {
+   "id": "whole",
+   "kind": "correctness",
+   "description": "whole gives 1 of 5 by clock hour and 3 of 5 by pause; the order inside a session does not matter; a part of a conversation is not whole, and neither is a session with two conversations in it.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_whole_counts_the_conversations_that_come_out_as_exactly_one_session"
+  },
+  {
+   "id": "over-midnight",
+   "kind": "correctness",
+   "description": "Three messages from 23:52 to 00:04 are one session by pause and two by clock hour.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_chat_over_midnight_is_one_session_by_pause_and_two_by_clock_hour"
+  },
+  {
+   "id": "limits",
+   "kind": "failure",
+   "description": "Two conversations twelve minutes apart are one session; a user who comes back after forty-one minutes is cut in two, and a longer pause keeps that chat whole; and with a pause of a day no conversation is whole.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_rule_has_its_limits"
+  },
+  {
+   "id": "inputs-and-order",
+   "kind": "correctness",
+   "description": "The functions do not change the log, the lists they return are new, and a log in another order gives the same sessions.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified_and_the_order_of_the_log_does_not_matter"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints one line beginning NOT OK that shows the number of sessions that by_pause gave, and writes nothing to stderr; as shipped the button is not looked at, and 3 of 5 conversations are whole.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-button-before",
+   "kind": "failure",
+   "description": "A version that looks at the button of the message before is caught by the first check.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_looks_at_the_button_of_the_message_before"
+  },
+  {
+   "id": "starter-catches-empty-session",
+   "kind": "failure",
+   "description": "A version with a second if that appends another list makes an empty session at a first message with the button, and the second check catches it.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_adds_an_empty_session"
+  },
+  {
+   "id": "starter-catches-no-pause",
+   "kind": "failure",
+   "description": "A version in which the button takes the place of the pause is caught by the last check.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_in_which_the_button_takes_the_place_of_the_pause"
+  },
+  {
+   "id": "other-version-reaches-output",
+   "kind": "correctness",
+   "description": "A version written another way, which looks at the last message of the open session, makes starter.py exit 0 and print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_written_another_way_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-by-pause",
+   "kind": "correctness",
+   "description": "The answer gives five sessions with 5 of 5 conversations whole and no empty session; with no button pressed it is the rule of the worked example, and with the button before every message every message is a session; equal to sessions made another way for four pauses and five logs.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_starts_a_session_at_new_chat_and_at_a_pause"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, both carry the gap, the order, the names, and the count of the worked example, and the starter has the condition of the worked example.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "messages-fixture",
+   "kind": "correctness",
+   "description": "messages.json, which the animation runs on, holds exactly the messages and the pause that solution.py defines, and the messages of the practice file with the button.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_messages_fixture_is_the_lesson_input"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: for each user the messages with their times, their conversations, and the minutes between them, the sessions each way as first and last places, the counts, and the practice variation as answered and as shipped.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "simulated-log",
+   "kind": "evaluation",
+   "description": "The measurement is a seeded log of 9,966 different messages from 400 users in 1,426 conversations, from 2026-03-02 to 2026-03-04.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_log_is_9966_seeded_messages_of_400_users_in_1426_conversations"
+  },
+  {
+   "id": "simulated-oracle",
+   "kind": "correctness",
+   "description": "On the seeded log both ways equal sessions made another way, the gap equals one counted with the calendar, a log in another order gives the same sessions, and every message is in exactly one session.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_both_ways_are_the_ones_made_another_way_on_the_log"
+  },
+  {
+   "id": "simulated-hour",
+   "kind": "evaluation",
+   "description": "By clock hour 733 of 1,426 conversations are whole; each of the 588 that run over a full hour is cut there, and 105 sessions hold more than one conversation.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_by_clock_hour_half_of_the_conversations_come_out_whole"
+  },
+  {
+   "id": "simulated-pause",
+   "kind": "evaluation",
+   "description": "With a pause of 30 minutes 948 of 1,426 conversations are whole; 234 are cut at a long gap, and 140 sessions hold more than one conversation.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_by_pause_two_thirds_come_out_whole_and_both_mistakes_remain"
+  },
+  {
+   "id": "simulated-sweep",
+   "kind": "evaluation",
+   "description": "From a pause of 5 minutes to one of 4 hours the cut conversations fall from 909 to 0 and the glued sessions rise from 23 to 323; the most whole conversations, 1,020, are at 15 minutes.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_longer_pause_cuts_less_and_glues_more"
+  },
+  {
+   "id": "simulated-chosen-pause",
+   "kind": "evaluation",
+   "description": "On the 135 conversations of 40 users, 15 minutes is the best pause tried; for the other 360 users it gives 916 of 1,291 whole, where the best pause tried gives 920 and a pause of 30 minutes 861.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_pause_chosen_on_a_read_sample_is_close_to_the_best"
+  },
+  {
+   "id": "simulated-day",
+   "kind": "evaluation",
+   "description": "One session for a user and a calendar day leaves 197 of 1,426 conversations whole: 411 sessions hold more than one conversation, and the 31 conversations that run over midnight are cut.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_calendar_day_glues_where_the_clock_hour_cuts"
+  },
+  {
+   "id": "simulated-button",
+   "kind": "evaluation",
+   "description": "With 168 of 400 users pressing New chat at the start of their 605 conversations, the practice answer makes 1,049 of 1,426 conversations whole, where it is 948 without the button; the glued sessions fall from 140 to 80.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_new_chat_helps_for_the_users_who_press_it"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/PauseSessionsViz.jsx",
+   "description": "A short animation of the worked example, about thirty-one seconds in all. Two rows of boxes show the messages of the two users, each box with its time, and under it the conversation that a person put it in, in a color of its own. Then the minutes between two messages appear between the boxes. Red lines over the boxes mark the six sessions by clock hour: the full hour cuts refund and export in two, and login and invoice share one session. Green lines under the boxes mark the four sessions by pause, which end where the gap is over thirty minutes, and those numbers turn green. Lines at the bottom give both results and the result of the practice variation, whose five sessions are amber lines. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/pauseSessionsModel.js, a JavaScript port of gap, ordered, by_hour, by_pause, and whole, and of the by_pause of the practice answer and of the practice file as shipped, that runs on python/fixtures/messages.json. tests/cut-sessions-at-a-pause-not-at-the-full-hour-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, and that every function equals one made another way for the lesson and for three seeded logs with five pauses. The test also asserts that every message has a box with its time and with the color and the word of its conversation, that the numbers between the boxes are the minutes between those messages, that the red lines are the six sessions by clock hour with the full hour over each place where a conversation is cut, that a green line begins exactly where the number before it is over the pause and that those numbers are green, that an amber line begins at a pause or at a message with New chat, that the steps come in order, and that the captions carry the measured results in the names the Python output prints. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

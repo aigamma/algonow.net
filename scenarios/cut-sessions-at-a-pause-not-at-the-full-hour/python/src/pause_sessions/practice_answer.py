@@ -1,0 +1,103 @@
+"""Answer to the practice variation: a session starts at a pause, or at a
+message that the user began with New chat. Everything outside the marked
+region is the practice starter, unchanged.
+Run alone: python practice_answer.py
+"""
+import sys
+from datetime import datetime
+
+# a message: (the user, the time, the conversation that a person put it in,
+# and "new" when the user pressed New chat before writing it)
+MESSAGES = [
+    ("ana", "2026-03-02T09:50", "refund", "new"), ("ana", "2026-03-02T09:57", "refund", ""),
+    ("ana", "2026-03-02T10:03", "refund", ""), ("ana", "2026-03-02T10:06", "refund", ""),
+    ("ana", "2026-03-02T14:02", "login", ""), ("ana", "2026-03-02T14:09", "login", ""),
+    ("ana", "2026-03-02T14:21", "invoice", "new"), ("ana", "2026-03-02T14:28", "invoice", ""),
+    ("ben", "2026-03-02T09:58", "export", ""), ("ben", "2026-03-02T10:01", "export", ""),
+    ("ben", "2026-03-02T16:20", "quota", "new"), ("ben", "2026-03-02T16:24", "quota", ""),
+]
+PAUSE = 30      # minutes without a message that start a new session
+
+
+def gap(earlier, later):
+    """The minutes from one time to a later one."""
+    return (datetime.fromisoformat(later) - datetime.fromisoformat(earlier)).total_seconds() / 60
+
+
+def ordered(messages):
+    """The messages by user, and by time for each user. Times that are
+    written the same way sort as text."""
+    return sorted(messages, key=lambda message: (message[0], message[1]))
+
+
+# --- answer begins ---
+def by_pause(messages, pause):
+    """A session starts with a new user, with a message that the user
+    began with New chat, or after a gap of over `pause` minutes."""
+    sessions = []
+    previous = None
+    for message in ordered(messages):
+        new_user = previous is None or message[0] != previous[0]
+        if new_user or message[3] == "new" or gap(previous[1], message[1]) > pause:
+            sessions.append([])
+        sessions[-1].append(message)
+        previous = message
+    return sessions
+# --- answer ends ---
+
+
+def names(sessions):
+    """A name for the session of every message: the user and a number
+    that counts the sessions of that user."""
+    count = {}
+    out = {}
+    for session in sessions:
+        user = session[0][0]
+        count[user] = count.get(user, 0) + 1
+        for message in session:
+            out[message] = f"{user} {count[user]}"
+    return out
+
+
+def whole(sessions, messages):
+    """How many conversations come out as exactly one session, and how
+    many conversations there are."""
+    together = {}
+    for message in messages:
+        together.setdefault((message[0], message[2]), []).append(message)
+    count = 0
+    for conversation in together.values():
+        for session in sessions:
+            if sorted(session) == sorted(conversation):
+                count += 1
+    return count, len(together)
+
+
+if __name__ == "__main__":
+    one = ("ana", "2026-03-02T09:00", "refund", "")
+    got = len(by_pause([one, ("ana", "2026-03-02T09:05", "login", "new")], PAUSE))
+    if got != 2:
+        print(f"NOT OK: New chat starts a session, also 5 minutes after a message: 2 sessions; got {got}")
+        sys.exit(1)
+    one = ("ana", "2026-03-02T09:00", "refund", "new")
+    got = len(by_pause([one, ("ana", "2026-03-02T09:05", "refund", "")], PAUSE))
+    if got != 1:
+        print(f"NOT OK: New chat on a first message makes no empty session: 1 session; got {got}")
+        sys.exit(1)
+    one = ("ana", "2026-03-02T09:00", "refund", "")
+    got = len(by_pause([one, ("ana", "2026-03-02T11:00", "login", "")], PAUSE))
+    if got != 2:
+        print(f"NOT OK: a pause of two hours still starts a session: 2 sessions; got {got}")
+        sys.exit(1)
+
+    sessions = by_pause(MESSAGES, PAUSE)
+    name = names(sessions)
+    print(f"{len(MESSAGES)} messages;",
+          f"New chat or a pause of over {PAUSE} minutes starts a session\n")
+    print(f"{'user':<6}{'time':<7}{'conversation':<14}{'new chat':<10}session")
+    for message in ordered(MESSAGES):
+        user, when, conversation, button = message
+        print(f"{user:<6}{when[11:]:<7}{conversation:<14}{button:<10}{name[message]}")
+    right, count = whole(sessions, MESSAGES)
+    print(f"\n{len(sessions)} sessions, with {right} of {count} conversations whole")
+    print("\nOK")

@@ -1,0 +1,10 @@
+[project]
+name = "cut-sessions-at-a-pause-not-at-the-full-hour"
+version = "0.1.0"
+description = "Group the messages of a chat log into sessions by the pause between them, where the clock hour cut conversations in two: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

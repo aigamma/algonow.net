@@ -1,0 +1,171 @@
+{
+ "pause": 30,
+ "lanes": [
+  {
+   "user": "ana",
+   "messages": [
+    {
+     "time": "09:50",
+     "conversation": "refund",
+     "gap": null
+    },
+    {
+     "time": "09:57",
+     "conversation": "refund",
+     "gap": 7.0
+    },
+    {
+     "time": "10:03",
+     "conversation": "refund",
+     "gap": 6.0
+    },
+    {
+     "time": "10:06",
+     "conversation": "refund",
+     "gap": 3.0
+    },
+    {
+     "time": "14:02",
+     "conversation": "login",
+     "gap": 236.0
+    },
+    {
+     "time": "14:09",
+     "conversation": "login",
+     "gap": 7.0
+    },
+    {
+     "time": "14:21",
+     "conversation": "invoice",
+     "gap": 12.0
+    },
+    {
+     "time": "14:28",
+     "conversation": "invoice",
+     "gap": 7.0
+    }
+   ],
+   "byHour": [
+    [
+     0,
+     1
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     4,
+     7
+    ]
+   ],
+   "byPause": [
+    [
+     0,
+     3
+    ],
+    [
+     4,
+     7
+    ]
+   ],
+   "byButton": [
+    [
+     0,
+     3
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     6,
+     7
+    ]
+   ],
+   "pressed": [
+    0,
+    6
+   ]
+  },
+  {
+   "user": "ben",
+   "messages": [
+    {
+     "time": "09:58",
+     "conversation": "export",
+     "gap": null
+    },
+    {
+     "time": "10:01",
+     "conversation": "export",
+     "gap": 3.0
+    },
+    {
+     "time": "16:20",
+     "conversation": "quota",
+     "gap": 379.0
+    },
+    {
+     "time": "16:24",
+     "conversation": "quota",
+     "gap": 4.0
+    }
+   ],
+   "byHour": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   "byPause": [
+    [
+     0,
+     1
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   "byButton": [
+    [
+     0,
+     1
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   "pressed": [
+    2
+   ]
+  }
+ ],
+ "conversations": 5,
+ "shipped": {
+  "sessions": 6,
+  "whole": 1
+ },
+ "ruled": {
+  "sessions": 4,
+  "whole": 3
+ },
+ "practice": {
+  "sessions": 5,
+  "whole": 5,
+  "shipped": {
+   "sessions": 4,
+   "whole": 3
+  }
+ }
+}

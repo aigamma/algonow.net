@@ -1,0 +1,21 @@
+12 messages; a pause of over 30 minutes starts a new session
+
+user  time   conversation  by clock hour  by pause
+ana   09:50  refund        ana 1          ana 1
+ana   09:57  refund        ana 1          ana 1
+ana   10:03  refund        ana 2          ana 1
+ana   10:06  refund        ana 2          ana 1
+ana   14:02  login         ana 3          ana 2
+ana   14:09  login         ana 3          ana 2
+ana   14:21  invoice       ana 3          ana 2
+ana   14:28  invoice       ana 3          ana 2
+ben   09:58  export        ben 1          ben 1
+ben   10:01  export        ben 2          ben 1
+ben   16:20  quota         ben 3          ben 2
+ben   16:24  quota         ben 3          ben 2
+
+as shipped, by clock hour: 6 sessions, with 1 of 5 conversations whole
+by pause: 4 sessions, with 3 of 5 conversations whole
+login and invoice are 12 minutes apart: no pause tells them apart
+
+OK

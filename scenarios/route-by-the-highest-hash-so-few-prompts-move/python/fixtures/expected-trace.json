@@ -1,0 +1,191 @@
+{
+ "replicas": [
+  "node1",
+  "node2",
+  "node3",
+  "node4"
+ ],
+ "added": "node5",
+ "rows": [
+  {
+   "prompt": "support-bot",
+   "remainder": [
+    "node4",
+    "node1"
+   ],
+   "highest": [
+    "node1",
+    "node1"
+   ]
+  },
+  {
+   "prompt": "faq-bot",
+   "remainder": [
+    "node1",
+    "node5"
+   ],
+   "highest": [
+    "node3",
+    "node3"
+   ]
+  },
+  {
+   "prompt": "billing-bot",
+   "remainder": [
+    "node3",
+    "node3"
+   ],
+   "highest": [
+    "node3",
+    "node3"
+   ]
+  },
+  {
+   "prompt": "intake-form",
+   "remainder": [
+    "node2",
+    "node4"
+   ],
+   "highest": [
+    "node4",
+    "node4"
+   ]
+  },
+  {
+   "prompt": "triage",
+   "remainder": [
+    "node4",
+    "node4"
+   ],
+   "highest": [
+    "node2",
+    "node2"
+   ]
+  },
+  {
+   "prompt": "summary",
+   "remainder": [
+    "node4",
+    "node4"
+   ],
+   "highest": [
+    "node1",
+    "node1"
+   ]
+  },
+  {
+   "prompt": "meeting-notes",
+   "remainder": [
+    "node3",
+    "node2"
+   ],
+   "highest": [
+    "node4",
+    "node5"
+   ]
+  },
+  {
+   "prompt": "release-notes",
+   "remainder": [
+    "node2",
+    "node3"
+   ],
+   "highest": [
+    "node2",
+    "node2"
+   ]
+  },
+  {
+   "prompt": "pager-notes",
+   "remainder": [
+    "node4",
+    "node5"
+   ],
+   "highest": [
+    "node1",
+    "node1"
+   ]
+  },
+  {
+   "prompt": "code-review",
+   "remainder": [
+    "node3",
+    "node1"
+   ],
+   "highest": [
+    "node3",
+    "node5"
+   ]
+  },
+  {
+   "prompt": "legal-review",
+   "remainder": [
+    "node3",
+    "node2"
+   ],
+   "highest": [
+    "node2",
+    "node2"
+   ]
+  },
+  {
+   "prompt": "alt-text",
+   "remainder": [
+    "node2",
+    "node5"
+   ],
+   "highest": [
+    "node4",
+    "node4"
+   ]
+  }
+ ],
+ "movedByRemainder": [
+  "support-bot",
+  "faq-bot",
+  "intake-form",
+  "meeting-notes",
+  "release-notes",
+  "pager-notes",
+  "code-review",
+  "legal-review",
+  "alt-text"
+ ],
+ "movedByHighest": [
+  "meeting-notes",
+  "code-review"
+ ],
+ "practice": {
+  "down": [
+   "node3"
+  ],
+  "load": [
+   [
+    "node1",
+    4
+   ],
+   [
+    "node2",
+    4
+   ],
+   [
+    "node4",
+    4
+   ]
+  ],
+  "shipped": [
+   [
+    "node1",
+    6
+   ],
+   [
+    "node2",
+    3
+   ],
+   [
+    "node4",
+    3
+   ]
+  ]
+ }
+}

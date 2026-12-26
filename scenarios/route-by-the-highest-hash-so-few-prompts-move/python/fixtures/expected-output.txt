@@ -1,0 +1,20 @@
+12 prompts, 4 replicas, and then node5 is added
+
+prompt         by remainder       by highest hash
+support-bot    node4 -> node1     node1 -> node1
+faq-bot        node1 -> node5     node3 -> node3
+billing-bot    node3 -> node3     node3 -> node3
+intake-form    node2 -> node4     node4 -> node4
+triage         node4 -> node4     node2 -> node2
+summary        node4 -> node4     node1 -> node1
+meeting-notes  node3 -> node2     node4 -> node5
+release-notes  node2 -> node3     node2 -> node2
+pager-notes    node4 -> node5     node1 -> node1
+code-review    node3 -> node1     node3 -> node5
+legal-review   node3 -> node2     node2 -> node2
+alt-text       node2 -> node5     node4 -> node4
+
+as shipped, by remainder: 9 of 12 prompts move
+by highest hash: 2 of 12 prompts move, every one of them to node5
+
+OK

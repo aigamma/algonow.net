@@ -1,0 +1,26 @@
+{
+ "prompts": [
+  "support-bot",
+  "faq-bot",
+  "billing-bot",
+  "intake-form",
+  "triage",
+  "summary",
+  "meeting-notes",
+  "release-notes",
+  "pager-notes",
+  "code-review",
+  "legal-review",
+  "alt-text"
+ ],
+ "replicas": [
+  "node1",
+  "node2",
+  "node3",
+  "node4"
+ ],
+ "added": "node5",
+ "down": [
+  "node3"
+ ]
+}

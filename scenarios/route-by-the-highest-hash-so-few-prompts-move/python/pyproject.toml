@@ -1,0 +1,10 @@
+[project]
+name = "route-by-the-highest-hash-so-few-prompts-move"
+version = "0.1.0"
+description = "Send each prompt to the replica with the highest hash for it, so that adding a replica moves only the prompts that go to the new one: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

@@ -1,0 +1,21 @@
+12 prompts, 4 replicas, and node3 is down
+
+prompt         replica  with a replica down
+support-bot    node1    node1
+faq-bot        node3    node1
+billing-bot    node3    node2
+intake-form    node4    node4
+triage         node2    node2
+summary        node1    node1
+meeting-notes  node4    node4
+release-notes  node2    node2
+pager-notes    node1    node1
+code-review    node3    node4
+legal-review   node2    node2
+alt-text       node4    node4
+
+node1 has 4 prompts
+node2 has 4 prompts
+node4 has 4 prompts
+
+OK

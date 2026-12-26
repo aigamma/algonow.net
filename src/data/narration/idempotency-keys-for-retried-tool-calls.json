@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:idempotency-keys-for-retried-tool-calls",
+  "source_path": "src/content/idempotency-keys-for-retried-tool-calls.narration.js",
+  "source_sha256": "efa1d67507d16339fe2cc7ae402f6d15e8860346ebd9350ab6939f41c5f21ef4",
+  "source_characters": 11680,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "7c9359a2d5a9df4a8b9b4a90c0352f5923c8922c8b2c4149a4c747693a70ea89",
+  "generated_at": "2026-12-26T08:24:59.650Z",
+  "generated_characters": 23360,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 3785,
+      "utf8_bytes": 3791,
+      "sha256": "3793490333a5d188e07e59db24a375709ab3c665b02dbafff2730e392e4ca441"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 4591,
+      "utf8_bytes": 4591,
+      "sha256": "57ed2ff03b4573d9cb88398db548a949196a2a0e6534e0180a3b362d640de61e"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 3304,
+      "utf8_bytes": 3308,
+      "sha256": "e0c9fa187c649b7d0cde13d38629f0a54784920afe5cc749c1071ac5f4ec9763"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "idempotency-keys-for-retried-tool-calls.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "idempotency-keys-for-retried-tool-calls.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1881,
+      "sha256": "21729a14bc18b8f836ddb74e3ef7606f897171a9fa9f7788f3b43fe1d6fe5ffe"
+    },
+    {
+      "id": "idempotency-keys-for-retried-tool-calls.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1781,
+      "sha256": "fe650414d131eccf9032b20918339a5464610d9296f0ee5502202bba69b2344f"
+    },
+    {
+      "id": "idempotency-keys-for-retried-tool-calls.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1942,
+      "sha256": "f7e972f39c432cbad8521aae4cf86d94a80e7695c286e6f98d647c5127a8b960"
+    },
+    {
+      "id": "idempotency-keys-for-retried-tool-calls.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1148,
+      "sha256": "52ad82f70069aeb578021f4d496cffa5d91776afdb78a9a37e89eaad75bc498d"
+    },
+    {
+      "id": "idempotency-keys-for-retried-tool-calls.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1495,
+      "sha256": "81c7c2c3804d3f7a95a1d6f804befaa9a13b51038bea8b61a17e929b0fbf7b0e"
+    },
+    {
+      "id": "idempotency-keys-for-retried-tool-calls.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1029,
+      "sha256": "9674437d4643ddd4e2726649f4c5bdbfc5a3139ec4b3556d90e8b5d5c80d7bfe"
+    },
+    {
+      "id": "idempotency-keys-for-retried-tool-calls.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1980,
+      "sha256": "cbb8ea6c0a12562524fcb55aae4d08f7b59343fae3842e9dcc768b2c3b516609"
+    },
+    {
+      "id": "idempotency-keys-for-retried-tool-calls.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 295,
+      "sha256": "a708ace2ef03fd922c94b84735ad80c7d4d459ba7217c1937c2f742ca1fef8da"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/idempotency-keys-for-retried-tool-calls/7c9359a2d5a9df4a8b9b/aoede-062e0c5ddefe09a5.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3002540,
+      "sha256": "062e0c5ddefe09a5802cb2f67d9e08d3c4a725c2115bf73d08175951008e7a11",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "3793490333a5d188e07e59db24a375709ab3c665b02dbafff2730e392e4ca441",
+          "bytes": 990144,
+          "sha256": "ebefbb37c0693f4817f1f12fda2effb1f7e0e9bfaf7675559df3d28df63667c8"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "57ed2ff03b4573d9cb88398db548a949196a2a0e6534e0180a3b362d640de61e",
+          "bytes": 1184736,
+          "sha256": "3dfb01229071098d8c02ed2a7ee428a366422bbdb796acb4954d3391bbf09836"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "e0c9fa187c649b7d0cde13d38629f0a54784920afe5cc749c1071ac5f4ec9763",
+          "bytes": 827424,
+          "sha256": "4d7051ef274aa288e30746b8b13dd1832c6b6b8db7eb8de6f5b0f9fccccbda1d"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/idempotency-keys-for-retried-tool-calls/7c9359a2d5a9df4a8b9b/algieba-a806fd093aaecf82.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3181388,
+      "sha256": "a806fd093aaecf82bc55eba2a1bd5386eb27d0c8ed7954ba0d145b61c8aa2cb8",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "3793490333a5d188e07e59db24a375709ab3c665b02dbafff2730e392e4ca441",
+          "bytes": 1045344,
+          "sha256": "0672b8429c683b076f29f42475e80d08594dee335484eb8ad251737b71fac637"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "57ed2ff03b4573d9cb88398db548a949196a2a0e6534e0180a3b362d640de61e",
+          "bytes": 1219872,
+          "sha256": "583f32f6114e21981bd2dc012ca996ac38dca231c9b7a8e6f3d7f2b989b9c6b5"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "e0c9fa187c649b7d0cde13d38629f0a54784920afe5cc749c1071ac5f4ec9763",
+          "bytes": 915936,
+          "sha256": "6474b12abdb7d6249cd2425c200bc1ba891f56c6757d510a39e55dcc77616790"
+        }
+      ]
+    }
+  }
+}

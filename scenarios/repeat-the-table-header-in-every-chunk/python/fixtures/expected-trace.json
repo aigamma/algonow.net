@@ -1,0 +1,69 @@
+{
+ "size": 4,
+ "head": 2,
+ "rows": 7,
+ "lines": 9,
+ "shipped": {
+  "chunks": [
+   [
+    0,
+    1,
+    2,
+    3
+   ],
+   [
+    4,
+    5,
+    6,
+    7
+   ],
+   [
+    8
+   ]
+  ],
+  "team": 1,
+  "readable": 2,
+  "lines": 9
+ },
+ "ruled": {
+  "chunks": [
+   [
+    0,
+    1,
+    2,
+    3
+   ],
+   [
+    0,
+    1,
+    4,
+    5
+   ],
+   [
+    0,
+    1,
+    6,
+    7
+   ],
+   [
+    0,
+    1,
+    8
+   ]
+  ],
+  "team": 1,
+  "readable": 7,
+  "lines": 15
+ },
+ "practice": {
+  "size": 5,
+  "chunks": 4,
+  "begin": 4,
+  "longest": 5,
+  "shipped": {
+   "chunks": 3,
+   "begin": 1,
+   "longest": 6
+  }
+ }
+}

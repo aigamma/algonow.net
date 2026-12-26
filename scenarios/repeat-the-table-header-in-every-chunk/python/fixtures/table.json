@@ -1,0 +1,17 @@
+{
+ "table": [
+  "| plan       | seats | gigabytes | euros |",
+  "|------------|-------|-----------|-------|",
+  "| Free       | 1     | 1         | 0     |",
+  "| Starter    | 3     | 5         | 9     |",
+  "| Team       | 25    | 60        | 99    |",
+  "| Business   | 100   | 200       | 299   |",
+  "| Scale      | 250   | 500       | 599   |",
+  "| Campus     | 500   | 800       | 399   |",
+  "| Enterprise | 1000  | 2000      | 1999  |"
+ ],
+ "size": 4,
+ "head": 2,
+ "caption": "The plans of Orbit, with the price in euros for a month.",
+ "practiceSize": 5
+}

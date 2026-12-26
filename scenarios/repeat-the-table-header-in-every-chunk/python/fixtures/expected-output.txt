@@ -1,0 +1,19 @@
+a table of 7 rows, in chunks of at most 4 lines
+
+as shipped, by lines: 3 chunks, and this one holds the row of Team
+    | Team       | 25    | 60        | 99    |
+    | Business   | 100   | 200       | 299   |
+    | Scale      | 250   | 500       | 599   |
+    | Campus     | 500   | 800       | 399   |
+
+with the header in every chunk: 4 chunks, and this one holds the row of Team
+    | plan       | seats | gigabytes | euros |
+    |------------|-------|-----------|-------|
+    | Team       | 25    | 60        | 99    |
+    | Business   | 100   | 200       | 299   |
+
+as shipped: 2 of 7 rows are in a chunk that says what the columns are
+with the header: 7 of 7 rows
+the price: the header is written 4 times, so there are 15 lines where there were 9
+
+OK

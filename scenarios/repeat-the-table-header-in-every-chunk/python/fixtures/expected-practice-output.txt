@@ -1,0 +1,12 @@
+a table of 7 rows with a caption, in chunks of at most 5 lines
+
+4 chunks, and this one holds the row of Team
+    The plans of Orbit, with the price in euros for a month.
+    | plan       | seats | gigabytes | euros |
+    |------------|-------|-----------|-------|
+    | Team       | 25    | 60        | 99    |
+    | Business   | 100   | 200       | 299   |
+
+4 of 4 chunks begin with the caption, and the longest has 5 lines
+
+OK

@@ -1971,6 +1971,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['Grading a reply by its last number, read as a number', 'Why a text inside a text is no test for a number', 'lstrip, rstrip, and replace before float, with try and except ValueError', 'reversed over the words of a text, and None for nothing found', 'A difference under a tolerance, and True counted as one', 'math.isclose with a tolerance that is a share (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'finish-requests-in-flight-before-the-process-exits',
+    title: 'Finish the requests in flight before the process exits, within a period of grace',
+    pageTitle: 'Finish requests in flight before exiting',
+    description: 'On every deploy the old process exited at once and cut answers off in the middle. A worked Python example drains first, within a period of grace.',
+    summary: 'Orbit puts a new version of its model server in place several times a day, and the old process exited the moment it was told to stop. Every request that it was answering was cut off, and a user who was reading a streamed answer saw it end in the middle of a sentence. A worked Python example drains first: after the signal the process takes no new request, lets the ones in flight finish, and exits when none is left or when a period of grace is over. Eight inline requests, two names from a pair, early returns, a text built with an f-string as a result, min and max to hold a number between two limits, startswith, the last item of a list, its exact output, an animation of both ways on a line of seconds, and one practice variation for the seconds in which the balancer still sends.',
+    track: 'serving',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'foundation',
+    durationMinutes: 25,
+    skills: ['Draining a process: no new requests, the ones in flight finish, and an exit within a grace', 'Two names from a pair, and early returns', 'A text built with an f-string as a result', 'min and max to hold a number between two limits', 'startswith, and the last item of a list', 'One branch less for the seconds of notice (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

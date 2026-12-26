@@ -1,0 +1,141 @@
+{
+ "fields": [
+  "vendor",
+  "date",
+  "total",
+  "currency",
+  "order"
+ ],
+ "expected": [
+  {
+   "vendor": "Northwind",
+   "date": "2026-03-02",
+   "total": "1200.00",
+   "currency": "EUR",
+   "order": "PO-1041"
+  },
+  {
+   "vendor": "Lumen Labs",
+   "date": "2026-03-05",
+   "total": "86.40",
+   "currency": "USD",
+   "order": "PO-1042"
+  },
+  {
+   "vendor": "Northwind",
+   "date": "2026-03-09",
+   "total": "430.00",
+   "currency": "EUR",
+   "order": "PO-1047"
+  },
+  {
+   "vendor": "Harbor Co",
+   "date": "2026-03-12",
+   "total": "59.90",
+   "currency": "USD",
+   "order": "PO-1050"
+  },
+  {
+   "vendor": "Lumen Labs",
+   "date": "2026-03-16",
+   "total": "2310.50",
+   "currency": "USD",
+   "order": "PO-1053"
+  },
+  {
+   "vendor": "Harbor Co",
+   "date": "2026-03-20",
+   "total": "745.00",
+   "currency": "EUR",
+   "order": "PO-1058"
+  }
+ ],
+ "extracted": [
+  {
+   "vendor": "Northwind",
+   "date": "2026-02-03",
+   "total": "1200.00",
+   "currency": "EUR",
+   "order": "PO-1041"
+  },
+  {
+   "vendor": "Lumen Labs",
+   "date": "2026-05-03",
+   "total": "86.40",
+   "currency": "USD",
+   "order": "PO-1042"
+  },
+  {
+   "vendor": "Northwind",
+   "date": "2026-09-03",
+   "total": "430.00",
+   "currency": "EUR"
+  },
+  {
+   "vendor": "Harbor Co",
+   "date": "2026-12-03",
+   "total": "59.90",
+   "currency": "USD",
+   "order": "PO-1050",
+   "terms": "net 30"
+  },
+  {
+   "vendor": "Lumen Labs",
+   "date": "2026-03-16",
+   "total": "2310.50",
+   "currency": "USD"
+  },
+  {
+   "vendor": "Harbor Co",
+   "date": "2026-03-20",
+   "total": "754.00",
+   "currency": "EUR",
+   "order": "PO-1058"
+  }
+ ],
+ "practice": {
+  "extracted": [
+   {
+    "vendor": "Northwind",
+    "date": "2026-02-03",
+    "total": "1,200.00",
+    "currency": "EUR",
+    "order": "PO-1041"
+   },
+   {
+    "vendor": "Lumen Labs",
+    "date": "2026-05-03",
+    "total": "86.4",
+    "currency": "USD",
+    "order": "PO-1042"
+   },
+   {
+    "vendor": "Northwind",
+    "date": "2026-09-03",
+    "total": "430.00",
+    "currency": "EUR"
+   },
+   {
+    "vendor": "Harbor Co",
+    "date": "2026-12-03",
+    "total": "59.90",
+    "currency": "USD",
+    "order": "PO-1050",
+    "terms": "net 30"
+   },
+   {
+    "vendor": "Lumen Labs",
+    "date": "2026-03-16",
+    "total": "2,310.50",
+    "currency": "USD"
+   },
+   {
+    "vendor": "Harbor Co",
+    "date": "2026-03-20",
+    "total": "754.00",
+    "currency": "EUR",
+    "order": "PO-1058"
+   }
+  ]
+ }
+}

@@ -1,0 +1,5 @@
+the total, compared as text:    2 right, 4 wrong
+the total, compared as numbers: 5 right, 1 wrong
+  record 6: 754.00 where 745.00 was expected
+
+OK

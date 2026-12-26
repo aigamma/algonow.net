@@ -1,0 +1,118 @@
+{
+ "fields": [
+  "vendor",
+  "date",
+  "total",
+  "currency",
+  "order"
+ ],
+ "records": [
+  {
+   "verdicts": {
+    "vendor": "right",
+    "date": "wrong",
+    "total": "right",
+    "currency": "right",
+    "order": "right"
+   },
+   "madeUp": [],
+   "whole": false
+  },
+  {
+   "verdicts": {
+    "vendor": "right",
+    "date": "wrong",
+    "total": "right",
+    "currency": "right",
+    "order": "right"
+   },
+   "madeUp": [],
+   "whole": false
+  },
+  {
+   "verdicts": {
+    "vendor": "right",
+    "date": "wrong",
+    "total": "right",
+    "currency": "right",
+    "order": "missing"
+   },
+   "madeUp": [],
+   "whole": false
+  },
+  {
+   "verdicts": {
+    "vendor": "right",
+    "date": "wrong",
+    "total": "right",
+    "currency": "right",
+    "order": "right"
+   },
+   "madeUp": [
+    "terms"
+   ],
+   "whole": false
+  },
+  {
+   "verdicts": {
+    "vendor": "right",
+    "date": "right",
+    "total": "right",
+    "currency": "right",
+    "order": "missing"
+   },
+   "madeUp": [],
+   "whole": false
+  },
+  {
+   "verdicts": {
+    "vendor": "right",
+    "date": "right",
+    "total": "wrong",
+    "currency": "right",
+    "order": "right"
+   },
+   "madeUp": [],
+   "whole": false
+  }
+ ],
+ "counts": {
+  "vendor": {
+   "right": 6,
+   "wrong": 0,
+   "missing": 0
+  },
+  "date": {
+   "right": 2,
+   "wrong": 4,
+   "missing": 0
+  },
+  "total": {
+   "right": 5,
+   "wrong": 1,
+   "missing": 0
+  },
+  "currency": {
+   "right": 6,
+   "wrong": 0,
+   "missing": 0
+  },
+  "order": {
+   "right": 4,
+   "wrong": 0,
+   "missing": 2
+  }
+ },
+ "madeUp": 1,
+ "shipped": {
+  "whole": 0,
+  "of": 6
+ },
+ "precision": 79.3,
+ "recall": 76.7,
+ "practice": {
+  "asText": 2,
+  "asNumbers": 5,
+  "of": 6
+ }
+}

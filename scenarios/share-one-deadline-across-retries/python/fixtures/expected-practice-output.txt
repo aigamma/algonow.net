@@ -1,0 +1,9 @@
+a deadline of 3,000 ms, of which 300 ms are kept for a fallback answer
+request                  the deadline alone      with the reserve
+healthy                  answered  at   600 ms   answered  at   600 ms
+slow, then fast          answered  at 2,900 ms   fallback  at 3,000 ms
+slow twice, then fast    gave up   at 3,000 ms   fallback  at 3,000 ms
+down                     gave up   at 3,000 ms   fallback  at 3,000 ms
+3 requests end with a fallback where 2 ended with nothing; 1 of them had a real answer without the reserve
+
+OK

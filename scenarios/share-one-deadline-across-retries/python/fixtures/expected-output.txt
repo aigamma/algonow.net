@@ -1,0 +1,18 @@
+a deadline of 3,000 ms, attempts of up to 2,000 ms
+healthy
+  as shipped:        answered  at   600 ms   attempts: 1   work after the deadline:     0 ms
+  with the deadline: answered  at   600 ms   attempts: 1   work after the deadline:     0 ms
+slow, then fast
+  as shipped:        answered  at 2,900 ms   attempts: 2   work after the deadline:     0 ms
+  with the deadline: answered  at 2,900 ms   attempts: 2   work after the deadline:     0 ms
+slow twice, then fast
+  as shipped:        answered  at 5,100 ms   attempts: 3   work after the deadline: 1,700 ms
+  with the deadline: gave up   at 3,000 ms   attempts: 2   work after the deadline:     0 ms
+down
+  as shipped:        gave up   at 9,400 ms   attempts: 4   work after the deadline: 5,200 ms
+  with the deadline: gave up   at 3,000 ms   attempts: 2   work after the deadline:     0 ms
+
+answers in time: 2 of 4 as shipped, 2 of 4 with the deadline
+work after the deadline: 6,900 ms as shipped, 0 ms with the deadline
+
+OK

@@ -1,0 +1,38 @@
+{
+ "timeout": 2000,
+ "firstWait": 200,
+ "deadline": 3000,
+ "reserve": 300,
+ "requests": [
+  {
+   "name": "healthy",
+   "attempts": [
+    600
+   ]
+  },
+  {
+   "name": "slow, then fast",
+   "attempts": [
+    5000,
+    700
+   ]
+  },
+  {
+   "name": "slow twice, then fast",
+   "attempts": [
+    5000,
+    5000,
+    500
+   ]
+  },
+  {
+   "name": "down",
+   "attempts": [
+    60000,
+    60000,
+    60000,
+    60000
+   ]
+  }
+ ]
+}

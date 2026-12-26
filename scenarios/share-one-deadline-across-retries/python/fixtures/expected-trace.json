@@ -1,0 +1,239 @@
+{
+ "timeout": 2000,
+ "firstWait": 200,
+ "deadline": 3000,
+ "reserve": 300,
+ "requests": [
+  {
+   "name": "healthy",
+   "shipped": {
+    "outcome": "answered",
+    "elapsed": 600,
+    "log": [
+     [
+      0,
+      600,
+      "answered"
+     ]
+    ],
+    "inTime": true,
+    "late": 0
+   },
+   "shared": {
+    "outcome": "answered",
+    "elapsed": 600,
+    "log": [
+     [
+      0,
+      600,
+      "answered"
+     ]
+    ],
+    "inTime": true,
+    "late": 0
+   },
+   "fallback": {
+    "outcome": "answered",
+    "elapsed": 600,
+    "log": [
+     [
+      0,
+      600,
+      "answered"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "slow, then fast",
+   "shipped": {
+    "outcome": "answered",
+    "elapsed": 2900,
+    "log": [
+     [
+      0,
+      2000,
+      "timed out"
+     ],
+     [
+      2200,
+      2900,
+      "answered"
+     ]
+    ],
+    "inTime": true,
+    "late": 0
+   },
+   "shared": {
+    "outcome": "answered",
+    "elapsed": 2900,
+    "log": [
+     [
+      0,
+      2000,
+      "timed out"
+     ],
+     [
+      2200,
+      2900,
+      "answered"
+     ]
+    ],
+    "inTime": true,
+    "late": 0
+   },
+   "fallback": {
+    "outcome": "fallback",
+    "elapsed": 3000,
+    "log": [
+     [
+      0,
+      2000,
+      "timed out"
+     ],
+     [
+      2200,
+      2700,
+      "timed out"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "slow twice, then fast",
+   "shipped": {
+    "outcome": "answered",
+    "elapsed": 5100,
+    "log": [
+     [
+      0,
+      2000,
+      "timed out"
+     ],
+     [
+      2200,
+      4200,
+      "timed out"
+     ],
+     [
+      4600,
+      5100,
+      "answered"
+     ]
+    ],
+    "inTime": false,
+    "late": 1700
+   },
+   "shared": {
+    "outcome": "gave up",
+    "elapsed": 3000,
+    "log": [
+     [
+      0,
+      2000,
+      "timed out"
+     ],
+     [
+      2200,
+      3000,
+      "timed out"
+     ]
+    ],
+    "inTime": false,
+    "late": 0
+   },
+   "fallback": {
+    "outcome": "fallback",
+    "elapsed": 3000,
+    "log": [
+     [
+      0,
+      2000,
+      "timed out"
+     ],
+     [
+      2200,
+      2700,
+      "timed out"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "down",
+   "shipped": {
+    "outcome": "gave up",
+    "elapsed": 9400,
+    "log": [
+     [
+      0,
+      2000,
+      "timed out"
+     ],
+     [
+      2200,
+      4200,
+      "timed out"
+     ],
+     [
+      4600,
+      6600,
+      "timed out"
+     ],
+     [
+      7400,
+      9400,
+      "timed out"
+     ]
+    ],
+    "inTime": false,
+    "late": 5200
+   },
+   "shared": {
+    "outcome": "gave up",
+    "elapsed": 3000,
+    "log": [
+     [
+      0,
+      2000,
+      "timed out"
+     ],
+     [
+      2200,
+      3000,
+      "timed out"
+     ]
+    ],
+    "inTime": false,
+    "late": 0
+   },
+   "fallback": {
+    "outcome": "fallback",
+    "elapsed": 3000,
+    "log": [
+     [
+      0,
+      2000,
+      "timed out"
+     ],
+     [
+      2200,
+      2700,
+      "timed out"
+     ]
+    ]
+   }
+  }
+ ],
+ "totals": {
+  "inTimeShipped": 2,
+  "inTimeShared": 2,
+  "lateShipped": 6900,
+  "lateShared": 0
+ },
+ "practice": {
+  "fallbacks": 3,
+  "nothing": 2,
+  "lost": 1
+ }
+}

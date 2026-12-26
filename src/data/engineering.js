@@ -1383,6 +1383,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['The front of two counts: what no other one beats', 'and for no worse on both, or for better on one', 'A loop inside a loop over a list of dictionaries', 'Pairs of numbers compared from the left', 'A third count in the same test (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'hedge-a-slow-request-after-a-delay',
+    title: 'Ask a second replica when the first one is slow, and take the answer that comes first',
+    pageTitle: 'Hedge a slow request after a delay',
+    description: 'A slow replica held one reply in a hundred for three seconds. A worked Python example asks a second replica after a delay and takes the first answer.',
+    summary: 'Orbit\'s assistant sends every request to one replica of its model. Most answers come in under half a second, and now and then a replica takes seconds. The client that shipped asked again only after a timeout of three seconds, so a slow call was felt almost in full. A worked Python example asks a second replica once nine in ten first attempts would have answered, and takes whichever answer comes first: twenty inline calls, a percentile by the nearest rank, min of two moments, a function handed to another function, two values returned at once, its exact output, an animation of the calls on one clock, and one practice variation that stops the attempt that lost.',
+    track: 'serving',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['A second attempt after a delay, and the first answer wins', 'The delay from a percentile of the first attempts', 'min of two moments on one clock', 'A function handed to another function', 'Replica seconds when the losing attempt is stopped (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

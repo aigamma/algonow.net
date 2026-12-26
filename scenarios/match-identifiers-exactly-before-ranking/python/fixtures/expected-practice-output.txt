@@ -1,0 +1,6 @@
+query: Where is order 88123?
+identifiers in the query: 88123
+as shipped, the 2 most similar: chunks 1 and 2
+by the rule, the 2 most similar that hold 88123: chunks 2 and 4
+
+OK

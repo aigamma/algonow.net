@@ -1,0 +1,17 @@
+chunk  identifiers
+1      E-4021
+2      E-4012
+3      E-4010 E-4012 E-4019
+4      none
+5      none
+6      E-4012
+
+query: What does error E-4012 mean?
+as shipped, the 2 most similar: chunks 1 and 2
+by the rule, the 2 most similar that hold E-4012: chunks 2 and 6
+
+query: What does error E-4099 mean?
+as shipped, the 2 most similar: chunks 1 and 2
+by the rule: no chunk holds E-4099
+
+OK

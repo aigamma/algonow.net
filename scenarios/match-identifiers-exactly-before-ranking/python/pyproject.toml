@@ -1,0 +1,10 @@
+[project]
+name = "match-identifiers-exactly-before-ranking"
+version = "0.1.0"
+description = "Keep only the chunks that hold every identifier of a query, and rank those by similarity, so that a look-alike error code does not answer for the one that was asked: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

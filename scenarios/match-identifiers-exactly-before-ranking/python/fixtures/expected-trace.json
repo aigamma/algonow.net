@@ -1,0 +1,102 @@
+{
+ "k": 2,
+ "chunks": [
+  {
+   "text": "Error E-4021 means that the card was declined. Ask for another card.",
+   "identifiers": [
+    "E-4021"
+   ]
+  },
+  {
+   "text": "Error E-4012 means that the session has expired. Sign in again.",
+   "identifiers": [
+    "E-4012"
+   ]
+  },
+  {
+   "text": "Errors E-4010 to E-4019 are session errors, and E-4012 is the most common.",
+   "identifiers": [
+    "E-4010",
+    "E-4012",
+    "E-4019"
+   ]
+  },
+  {
+   "text": "If an error code is shown at checkout, note the code and contact support.",
+   "identifiers": []
+  },
+  {
+   "text": "Version 4.0.12 fixes a crash on sign in.",
+   "identifiers": []
+  },
+  {
+   "text": "Error e-4012 can also follow a change of password.",
+   "identifiers": [
+    "E-4012"
+   ]
+  }
+ ],
+ "queries": [
+  {
+   "text": "What does error E-4012 mean?",
+   "wanted": [
+    "E-4012"
+   ],
+   "scores": [
+    0.84,
+    0.82,
+    0.71,
+    0.66,
+    0.58,
+    0.79
+   ],
+   "shipped": [
+    1,
+    2
+   ],
+   "holding": [
+    2,
+    6,
+    3
+   ],
+   "rule": [
+    2,
+    6
+   ]
+  },
+  {
+   "text": "What does error E-4099 mean?",
+   "wanted": [
+    "E-4099"
+   ],
+   "scores": [
+    0.83,
+    0.82,
+    0.7,
+    0.67,
+    0.55,
+    0.78
+   ],
+   "shipped": [
+    1,
+    2
+   ],
+   "holding": [],
+   "rule": []
+  }
+ ],
+ "practice": {
+  "query": "Where is order 88123?",
+  "wanted": [
+   "88123"
+  ],
+  "shipped": [
+   1,
+   2
+  ],
+  "rule": [
+   2,
+   4
+  ]
+ }
+}

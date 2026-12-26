@@ -1,0 +1,51 @@
+{
+ "chunks": [
+  "Error E-4021 means that the card was declined. Ask for another card.",
+  "Error E-4012 means that the session has expired. Sign in again.",
+  "Errors E-4010 to E-4019 are session errors, and E-4012 is the most common.",
+  "If an error code is shown at checkout, note the code and contact support.",
+  "Version 4.0.12 fixes a crash on sign in.",
+  "Error e-4012 can also follow a change of password."
+ ],
+ "queries": [
+  [
+   "What does error E-4012 mean?",
+   [
+    0.84,
+    0.82,
+    0.71,
+    0.66,
+    0.58,
+    0.79
+   ]
+  ],
+  [
+   "What does error E-4099 mean?",
+   [
+    0.83,
+    0.82,
+    0.7,
+    0.67,
+    0.55,
+    0.78
+   ]
+  ]
+ ],
+ "k": 2,
+ "ends": ".,:;?!()",
+ "practice": {
+  "chunks": [
+   "Order 88132 was delivered on Monday.",
+   "Order 88123 has left the warehouse and arrives in 2 days.",
+   "Orders are delivered within 14 days.",
+   "Order 88123 holds 3 items."
+  ],
+  "query": "Where is order 88123?",
+  "scores": [
+   0.86,
+   0.84,
+   0.8,
+   0.75
+  ]
+ }
+}

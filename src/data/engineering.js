@@ -1013,7 +1013,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit distilled a large intent classifier into a small one, and the report had two numbers: the teacher gets 75 percent of twenty test tickets right and the student 70 percent, so five points were lost and the plan was to distill for longer. A worked Python example looks at every ticket instead and gives it one of five outcomes: both right, an error the student inherited by giving the teacher\'s wrong answer, an error of its own where the teacher is right, both wrong with different answers, and a ticket the student fixed. Three of the student\'s six errors are inherited, and a perfect copy of the teacher would still miss five tickets, so more distillation can win back two tickets at most. It uses a list of tuples unpacked in a loop, a function that returns one of several words through early returns, a Counter keyed by those words, and counts turned into shares. Its exact output, an animation of the twenty tickets, and one practice variation that makes the same breakdown for each label.',
     track: 'distillation',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 10,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['A list of tuples unpacked in a for loop', 'Early returns that sort a case into one of several words', 'A Counter keyed by an outcome', 'Accuracy and agreement as shares of the same rows', 'A dictionary of Counters, one for each label (practice)'],

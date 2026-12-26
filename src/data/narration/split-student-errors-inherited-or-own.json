@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:split-student-errors-inherited-or-own",
+  "source_path": "src/content/split-student-errors-inherited-or-own.narration.js",
+  "source_sha256": "86e7a9266fab94aa5bbec76c319e2fd75a4326f87b687488ca9963f37527c40f",
+  "source_characters": 11503,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "b278d58ee5dde6472aa33f880d9d9944cf01eb0a9e69ea0bc2f75467814b3fb1",
+  "generated_at": "2026-12-26T08:41:04.943Z",
+  "generated_characters": 23006,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 3969,
+      "utf8_bytes": 3991,
+      "sha256": "88fa6c7ad65949f1a67c7182d43413015e41fa37dce6a1424b9e0c35dc32442d"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 4660,
+      "utf8_bytes": 4684,
+      "sha256": "77ee70f7d2e3e2b08a8c7ea072d08812223b350d36aa6c6296249a1a031d27d7"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 2874,
+      "utf8_bytes": 2876,
+      "sha256": "58efb70a64edfafed36e3b73c372efb74b05036eb70f1eaa9b5caf61ff5c385a"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "split-student-errors-inherited-or-own.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "split-student-errors-inherited-or-own.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2135,
+      "sha256": "dc64a1be9719971920d15d88e3fc011891c9e2e68f64ad4597f897794630efbd"
+    },
+    {
+      "id": "split-student-errors-inherited-or-own.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1727,
+      "sha256": "a10f0f08b2b2b2fca6a430f0094a2d8a113fdd8d4ae81b86725d924521fa27aa"
+    },
+    {
+      "id": "split-student-errors-inherited-or-own.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1854,
+      "sha256": "beec266ab1450fdeed992ab0cb5d4a31abf5247e60cd88728da02dc95a3362a3"
+    },
+    {
+      "id": "split-student-errors-inherited-or-own.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1108,
+      "sha256": "e8868ea90ed0c156809eb058bcea181df0b5b545a892428277296ea68a990b2e"
+    },
+    {
+      "id": "split-student-errors-inherited-or-own.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1716,
+      "sha256": "b59e6c69875a2de3184b53d4675cafaddf2aa004ec04e19049efcc896f1f8108"
+    },
+    {
+      "id": "split-student-errors-inherited-or-own.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1139,
+      "sha256": "47ccbb41e6d41d7c1b88d6c7997a4772562a45e77abc2673a2e699cbc20bf2f9"
+    },
+    {
+      "id": "split-student-errors-inherited-or-own.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1440,
+      "sha256": "f8c3b3f1f75c14297a132f8ff8ea7e3caa37d6a54db4a4c94be2c303362ab602"
+    },
+    {
+      "id": "split-student-errors-inherited-or-own.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 293,
+      "sha256": "cd4a48155d0827913edaf52207a9e3c0b8a2f3fa47c0c12734c0d0365751fd77"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/split-student-errors-inherited-or-own/b278d58ee5dde6472aa3/aoede-4b2be6301d7e075e.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 2948300,
+      "sha256": "4b2be6301d7e075eb0da92cd56aef42d270dacbb8e5a5194b9f62ce63a374329",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "88fa6c7ad65949f1a67c7182d43413015e41fa37dce6a1424b9e0c35dc32442d",
+          "bytes": 1082304,
+          "sha256": "4b522b48af11404a9eecdac75cb836c13d232dd07465a843b05ac9259eb28e06"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "77ee70f7d2e3e2b08a8c7ea072d08812223b350d36aa6c6296249a1a031d27d7",
+          "bytes": 1143744,
+          "sha256": "7b6bd4cab5393f6b7b1cdf810ef6a6f89b412028d55d563ae7c44ba92561e75c"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "58efb70a64edfafed36e3b73c372efb74b05036eb70f1eaa9b5caf61ff5c385a",
+          "bytes": 722016,
+          "sha256": "ec898326af554d2ebabccb9d8bb31161a793f29b3abfc6ebdd6572bb07088d37"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/split-student-errors-inherited-or-own/b278d58ee5dde6472aa3/algieba-4cef1afc0599ed38.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3015116,
+      "sha256": "4cef1afc0599ed38fdb97209ece211de96f06e0888b6cb09601cb5a604caf6cd",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "88fa6c7ad65949f1a67c7182d43413015e41fa37dce6a1424b9e0c35dc32442d",
+          "bytes": 1088064,
+          "sha256": "47fe59ef5b3f8ba6e4d63a30afbb28db1a712573152b988aae4abcecaed7c288"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "77ee70f7d2e3e2b08a8c7ea072d08812223b350d36aa6c6296249a1a031d27d7",
+          "bytes": 1176864,
+          "sha256": "39656b82865f368876d310eebdd64b4ccdc9efd4fd47fa888cf16d4725b9b9fd"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "58efb70a64edfafed36e3b73c372efb74b05036eb70f1eaa9b5caf61ff5c385a",
+          "bytes": 749952,
+          "sha256": "3323b8a1880f87e68113f86a684ca258da7f42a65f16b9b02b445087f868708e"
+        }
+      ]
+    }
+  }
+}

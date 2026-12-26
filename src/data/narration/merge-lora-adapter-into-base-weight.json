@@ -1,0 +1,385 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:merge-lora-adapter-into-base-weight",
+  "source_path": "src/content/merge-lora-adapter-into-base-weight.narration.js",
+  "source_sha256": "fb599ee64397b5c0825103bbfc63d4a02e8db3a229050d754d8eeecb13590697",
+  "source_characters": 13331,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "3d4e9b0374369e583ba4a03a280c8a0c4b8cd93035a288ca4597cbcd541e641d",
+  "generated_at": "2026-12-26T06:00:07.588Z",
+  "generated_characters": 26662,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 4614,
+      "utf8_bytes": 4614,
+      "sha256": "ab30f10dda77218c4d1268e71d30b1388441d3abc85fc1cdab7167d44fe2d39e"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 3500,
+      "utf8_bytes": 3500,
+      "sha256": "a5ebcad9a6bbfc1cd7c092f37cfe6fbd0ea05c9432be160e421940b3e9b16f04"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 4927,
+      "utf8_bytes": 4927,
+      "sha256": "7a988178f04efe6a40b53637f8d1ad500c032dae2b46a7461ba193deda8999eb"
+    },
+    {
+      "id": "request-004",
+      "index": 4,
+      "characters": 290,
+      "utf8_bytes": 290,
+      "sha256": "6d9cd95ea14985ac03c6110bcc77f3c3e5becda97a945c9f613e8fe1548e4d4c"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "merge-lora-adapter-into-base-weight.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "merge-lora-adapter-into-base-weight.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2049,
+      "sha256": "eb7eb5703aeb0aec09f00f4e378cb27e9219ac4e597fb59016737d33e4013bb5"
+    },
+    {
+      "id": "merge-lora-adapter-into-base-weight.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2436,
+      "sha256": "18eda49e13ce75dd3876fd5398736977636903c18fd7ae07edf125ddb82d2261"
+    },
+    {
+      "id": "merge-lora-adapter-into-base-weight.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2277,
+      "sha256": "cdaab9bbbadd5cb46d5ffd70426ad7597871f7800f988fc7f78c9fe0cffd2546"
+    },
+    {
+      "id": "merge-lora-adapter-into-base-weight.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1219,
+      "sha256": "5d529c95c8e870fc31a67a135323f51eef4a002da7614574d9f67752bc3ae248"
+    },
+    {
+      "id": "merge-lora-adapter-into-base-weight.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1819,
+      "sha256": "01156962fddcc2c888fc2afd865b7924e3eac9e7cdf642c6ca36ff0e2d1e21b9"
+    },
+    {
+      "id": "merge-lora-adapter-into-base-weight.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1352,
+      "sha256": "5499bc082f4e4e6f26f57d74d02df97b771aa862945447cd4db52bba705f23b5"
+    },
+    {
+      "id": "merge-lora-adapter-into-base-weight.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1750,
+      "sha256": "7bf8dfe19b8f7c8cec53f13321c6bbccdc5ec382beea11da8dbf7564732a57b2"
+    },
+    {
+      "id": "merge-lora-adapter-into-base-weight.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 290,
+      "sha256": "6d9cd95ea14985ac03c6110bcc77f3c3e5becda97a945c9f613e8fe1548e4d4c"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/merge-lora-adapter-into-base-weight/3d4e9b0374369e583ba4/aoede-16058be5137bc949.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3557324,
+      "sha256": "16058be5137bc949fec4499bc10017c4bed0e915646604732ab49669c3b38b54",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "ab30f10dda77218c4d1268e71d30b1388441d3abc85fc1cdab7167d44fe2d39e",
+          "bytes": 1276896,
+          "sha256": "719f521df0fdd3cfe195abdb265a43af177667908dfb79180701064464c86622"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "a5ebcad9a6bbfc1cd7c092f37cfe6fbd0ea05c9432be160e421940b3e9b16f04",
+          "bytes": 921312,
+          "sha256": "96f56530aa71b36d62f0e36779154af0665eb04295eaf7002d332f78399224ad"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "7a988178f04efe6a40b53637f8d1ad500c032dae2b46a7461ba193deda8999eb",
+          "bytes": 1288224,
+          "sha256": "7a5feb1c8b6a7cccab45db38f6151c6519595c16349bcc4964abe3020fee2935"
+        },
+        {
+          "request_index": 4,
+          "request_sha256": "6d9cd95ea14985ac03c6110bcc77f3c3e5becda97a945c9f613e8fe1548e4d4c",
+          "bytes": 70656,
+          "sha256": "72c02efd16aa824dc1159380a90312005cffec05924cb03cf96becfd633830a9"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/merge-lora-adapter-into-base-weight/3d4e9b0374369e583ba4/algieba-1f245cfc24d604ce.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3803084,
+      "sha256": "1f245cfc24d604cec3c8582b0c6558b3e39dffd4a1dad4ded2232c5d661aab84",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "ab30f10dda77218c4d1268e71d30b1388441d3abc85fc1cdab7167d44fe2d39e",
+          "bytes": 1398336,
+          "sha256": "b62b6722e2b57a2f83ee2d15c126f7ca00f0978684d07ffa32bf5e39c8f68b73"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "a5ebcad9a6bbfc1cd7c092f37cfe6fbd0ea05c9432be160e421940b3e9b16f04",
+          "bytes": 1003584,
+          "sha256": "68319032bd2c1c22e6059d5885eb4ab079d13b5a685827c20d253e5da8dade5d"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "7a988178f04efe6a40b53637f8d1ad500c032dae2b46a7461ba193deda8999eb",
+          "bytes": 1323072,
+          "sha256": "a173d80dab7bec6d34282e2964c017d731e419fadd0930f7a67f13ac06fbe804"
+        },
+        {
+          "request_index": 4,
+          "request_sha256": "6d9cd95ea14985ac03c6110bcc77f3c3e5becda97a945c9f613e8fe1548e4d4c",
+          "bytes": 77856,
+          "sha256": "fb50c6d1a55dbb2f86b5c5a5f883e1b7a94d153a3cb2ab657b5a97579979cf99"
+        }
+      ]
+    }
+  }
+}

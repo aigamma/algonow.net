@@ -1,0 +1,10 @@
+[project]
+name = "relevance-floor-for-retrieved-chunks"
+version = "0.1.0"
+description = "Return at most k retrieved chunks that reach a floor of similarity, and none when no chunk does: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

@@ -1,0 +1,55 @@
+{
+ "k": 3,
+ "floor": 0.35,
+ "ratio": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "text": "How do I reset my password?",
+   "scores": {
+    "c1": 0.82,
+    "c2": 0.58,
+    "c3": 0.12,
+    "c4": 0.09,
+    "c5": 0.21,
+    "c6": 0.15
+   }
+  },
+  {
+   "id": "q2",
+   "text": "Can I pay in bitcoin?",
+   "scores": {
+    "c1": 0.08,
+    "c2": 0.11,
+    "c3": 0.24,
+    "c4": 0.31,
+    "c5": 0.19,
+    "c6": 0.07
+   }
+  },
+  {
+   "id": "q3",
+   "text": "When will my refund arrive?",
+   "scores": {
+    "c1": 0.1,
+    "c2": 0.06,
+    "c3": 0.77,
+    "c4": 0.35,
+    "c5": 0.33,
+    "c6": 0.14
+   }
+  },
+  {
+   "id": "q4",
+   "text": "How do I change my plan and keep my data?",
+   "scores": {
+    "c1": 0.44,
+    "c2": 0.4,
+    "c3": 0.13,
+    "c4": 0.16,
+    "c5": 0.71,
+    "c6": 0.68
+   }
+  }
+ ]
+}

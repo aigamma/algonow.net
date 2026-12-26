@@ -1,0 +1,219 @@
+// The lesson's animation, without a DOM: the same ranked, top_k_shipped, and
+// top_k as solution.py (and the practice answer's top_k_close), run on the
+// same questions (python/fixtures/questions.json), recorded as a trace, laid
+// out on a reading-pace timeline, and turned into a drawable scene for any
+// moment. Tests compare the trace with python/fixtures/expected-trace.json,
+// which the Python suite derives from the real functions, so the picture
+// cannot drift.
+
+export const W = 900;
+export const H = 486;
+export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
+
+// ranked from solution.py: the highest score first, and equal scores in the order of their names.
+export const ranked = (scores) => Object.entries(scores).sort((one, other) => (other[1] - one[1]) || (one[0] < other[0] ? -1 : (one[0] > other[0] ? 1 : 0)));
+
+// top_k_shipped from solution.py: the k most similar chunks, however similar they are.
+export const topKShipped = (scores, k) => ranked(scores).slice(0, k);
+
+// top_k from solution.py: the most similar chunks at or above the floor, at most k of them.
+export function topK(scores, k, floor) {
+  const kept = [];
+  for (const [chunk, score] of ranked(scores)) {
+    if (score < floor || kept.length >= k) break;
+    kept.push([chunk, score]);
+  }
+  return kept;
+}
+
+// top_k_close from practice_answer.py: a chunk also has to reach `ratio` times the score of the best chunk.
+export function topKClose(scores, k, floor, ratio) {
+  const kept = [];
+  for (const [chunk, score] of ranked(scores)) {
+    if (score < floor || kept.length >= k) break;
+    if (kept.length && score < ratio * kept[0][1]) break;
+    kept.push([chunk, score]);
+  }
+  return kept;
+}
+
+const names = (hits) => hits.map(([chunk]) => chunk);
+
+export function buildTrace(data) {
+  const { k, floor, ratio } = data;
+  const questions = data.questions.map((question) => ({ id: question.id, text: question.text,
+    ranked: ranked(question.scores).map(([chunk, score]) => [chunk, score.toFixed(2)]),
+    shipped: names(topKShipped(question.scores, k)), kept: names(topK(question.scores, k, floor)),
+    close: names(topKClose(question.scores, k, floor, ratio)) }));
+  const count = (key) => questions.reduce((sum, question) => sum + question[key].length, 0);
+  return { k, floor: floor.toFixed(2), ratio: ratio.toFixed(1), questions,
+    handed: { shipped: count('shipped'), floor: count('kept') },
+    below: data.questions.reduce((sum, question) => sum + topKShipped(question.scores, k).filter(([, score]) => score < floor).length, 0),
+    toPerson: questions.filter((question) => question.kept.length === 0).map((question) => question.id) };
+}
+
+// ---------------------------------------------------------------- timeline
+
+// Seconds at the calm setting: a reading pace. The questions and their
+// chunks, what shipped, the question that no chunk is about, the floor, the
+// chunks that reach it, the question that gets none, the totals, and the
+// practice variation.
+const DURATION = { intro: 4.2, shipped: 4.4, uncovered: 4.4, floor: 4.2, kept: 4.4, none: 4.2, totals: 4.2, practice: 4.4 };
+
+const and = (words) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`);
+const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+
+export function buildTimeline(trace) {
+  const beats = [];
+  let t = 0;
+  const push = (kind, caption) => { beats.push({ kind, caption, start: t, duration: DURATION[kind] }); t += DURATION[kind]; };
+  const { questions, k, floor, ratio, handed, below, toPerson } = trace;
+  const none = questions.find((question) => question.id === toPerson[0]);
+  const answered = questions.filter((question) => question.kept.length > 0);
+  const short = answered.filter((question) => question.kept.length < k);
+  const full = answered.find((question) => question.kept.length === k);
+  const atFloor = answered.find((question) => question.ranked.some(([chunk, score]) => score === floor && question.kept.includes(chunk)));
+  const cut = questions.filter((question) => question.close.length < question.kept.length);
+  push('intro', `${questions.length} questions, and for each the similarity of ${questions[0].ranked.length} chunks, the most similar first.`);
+  push('shipped', `As shipped, the ${k} most similar chunks go to the model, however similar they are.`);
+  push('uncovered', `${none.id} asks: ${none.text} No chunk is about that. The best one scores ${none.ranked[0][1]}, and it is handed over all the same, with ${k - 1} more.`);
+  push('floor', `A floor of ${floor}: a chunk below it is not context. ${below} of the ${handed.shipped} chunks that were handed over are below it.`);
+  push('kept', `With the floor, ${and(short.map((question) => `${question.id} keeps ${plural(question.kept.length, 'chunk')}`))}. In ${atFloor.id} one of them scores exactly ${floor}, and that is enough.`);
+  push('none', `${none.id} has no chunk at the floor or above it. Nothing goes to the model, and the question goes to a person.`);
+  push('totals', `${handed.shipped} chunks went to the model as shipped, and ${handed.floor} go with the floor. ${full.id} still gets ${k}: the floor cuts nothing there.`);
+  push('practice', `Practice variation: a chunk also has to reach ${ratio} of the best score. Then ${and(cut.map((question) => `${question.id} keeps ${and(question.close)}`))}.`);
+  return { beats, duration: t, markers: beats.map((beat) => beat.start) };
+}
+
+// ----------------------------------------------------------------- scene
+
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const ramp = (t, from, duration) => clamp01((t - from) / duration);
+
+// The drawable state at `elapsed` seconds: for every question its chunks as
+// bars, and which of them are marked as shipped, as below the floor, as
+// kept, and as cut in the practice variation, and the caption.
+export function sceneAt(timeline, trace, data, elapsed) {
+  const t = Math.max(0, Math.min(elapsed, timeline.duration));
+  let beatIndex = timeline.beats.findIndex((beat) => t < beat.start + beat.duration);
+  if (beatIndex < 0) beatIndex = timeline.beats.length - 1;
+  const beat = timeline.beats[beatIndex];
+  const local = t - beat.start;
+  const finished = t >= timeline.duration;
+  const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
+  const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
+  const floor = Number(trace.floor);
+  let answeredSoFar = 0;
+  const panels = trace.questions.map((question, place) => {
+    const answered = question.kept.length > 0;
+    const order = answered ? answeredSoFar : -1;
+    if (answered) answeredSoFar += 1;
+    const picked = state('shipped', 0.5 + place * 0.6, 0.4);
+    const keeping = answered ? state('kept', 0.5 + order * 1.0, 0.4) : 0;
+    const bars = question.ranked.map(([chunk, score], rank) => {
+      const shipped = question.shipped.includes(chunk);
+      const low = shipped && Number(score) < floor;
+      return { chunk, score, value: Number(score),
+        shown: state('intro', 0.4 + place * 0.5 + rank * 0.08, 0.25),
+        pick: shipped ? picked : 0,
+        bad: low ? (answered ? state('floor', 1.4, 0.4) : state('uncovered', 0.6 + rank * 0.3, 0.3)) : 0,
+        keep: question.kept.includes(chunk) ? keeping : 0,
+        far: question.kept.includes(chunk) && !question.close.includes(chunk) ? state('practice', 0.6, 0.5) : 0 };
+    });
+    return { id: question.id, text: question.text, shipped: question.shipped, kept: question.kept, close: question.close, bars,
+      titled: state('intro', 0.2 + place * 0.5, 0.3), shippedLine: picked, keptLine: answered ? keeping : state('none', 0.6, 0.5) };
+  });
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, panels, k: trace.k, floor: trace.floor, ratio: trace.ratio, handed: trace.handed, below: trace.below, toPerson: trace.toPerson,
+    floorLine: state('floor', 0.4, 0.5),
+    belowLine: state('floor', 2.2, 0.4),
+    totals: state('totals', 0.5, 0.5),
+    practiceLine: state('practice', 1.6, 0.5),
+    finished };
+}
+
+// ------------------------------------------------------------------ drawing
+
+const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119', BAR = '#2a3550';
+const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c', FAR = '#d98ec2';
+const MONO = 'ui-monospace, Menlo, Consolas, monospace';
+const LEFT = 28, PANEL_X = [28, 470], PANEL_Y = [52, 220], BAR_X = 62, UNIT = 300, ROW = 18, BAR_H = 13;
+
+function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
+  ctx.font = `${size}px ${MONO}`;
+  ctx.textAlign = align;
+  ctx.fillStyle = color;
+  ctx.fillText(text, x, y);
+}
+
+export function drawScene(ctx, scene) {
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = BG;
+  ctx.fillRect(0, 0, W, H);
+  ctx.textBaseline = 'alphabetic';
+  ctx.lineWidth = 1;
+  const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
+    if (alpha <= 0) return;
+    ctx.globalAlpha = alpha;
+    label(ctx, text, x, y, color, size, align);
+    ctx.globalAlpha = 1;
+  };
+  const floor = Number(scene.floor);
+  label(ctx, 'the most similar chunks, and the chunks that are similar enough', LEFT, 30, INK, 13);
+
+  scene.panels.forEach((panel, place) => {
+    const x = PANEL_X[place % 2];
+    const y = PANEL_Y[Math.floor(place / 2)];
+    say(panel.titled, `${panel.id}  ${panel.text}`, x, y + 12, INK);
+    panel.bars.forEach((bar, rank) => {
+      if (bar.shown <= 0) return;
+      const top = y + 24 + rank * ROW;
+      const width = Math.max(2, bar.value * UNIT);
+      say(bar.shown, `${bar.chunk} ${bar.score}`, x, top + 11, DIM);
+      ctx.globalAlpha = bar.shown;
+      ctx.fillStyle = BAR;
+      ctx.fillRect(x + BAR_X, top, width, BAR_H);
+      // What became of the chunk: below the floor in red, kept in green.
+      if (bar.bad > 0) { ctx.globalAlpha = bar.bad; ctx.fillStyle = RED; ctx.fillRect(x + BAR_X, top, width, BAR_H); }
+      if (bar.keep > 0) { ctx.globalAlpha = bar.keep; ctx.fillStyle = GREEN; ctx.fillRect(x + BAR_X, top, width, BAR_H); }
+      if (bar.pick > 0) {
+        ctx.globalAlpha = bar.pick;
+        ctx.strokeStyle = AMBER;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + BAR_X - 3, top - 2, width + 6, BAR_H + 4);
+        ctx.lineWidth = 1;
+      }
+      if (bar.far > 0) {
+        ctx.globalAlpha = bar.far;
+        ctx.fillStyle = FAR;
+        ctx.fillRect(x + BAR_X + width + 8, top, 3, BAR_H);
+      }
+      ctx.globalAlpha = 1;
+    });
+    if (scene.floorLine > 0) {
+      ctx.globalAlpha = scene.floorLine;
+      ctx.fillStyle = INK;
+      for (let dash = y + 20; dash < y + 24 + panel.bars.length * ROW; dash += 6) ctx.fillRect(x + BAR_X + floor * UNIT, dash, 1, 3);
+      ctx.globalAlpha = 1;
+    }
+    say(panel.shippedLine, `as shipped: ${panel.shipped.join(' ')}`, x, y + 144, AMBER);
+    say(panel.keptLine, panel.kept.length ? `with a floor: ${panel.kept.join(' ')}` : 'with a floor: no chunk, and the question goes to a person', x, y + 158, GREEN);
+  });
+
+  say(scene.belowLine, `as shipped, ${scene.below} of the ${scene.handed.shipped} chunks that went to the model are below the floor of ${scene.floor}`, LEFT, 400, RED);
+  say(scene.totals, `with the floor, ${scene.handed.floor} chunks go to the model, and ${scene.toPerson.join(' ')} goes to a person`, LEFT, 416, GREEN);
+  const cut = scene.panels.filter((panel) => panel.close.length < panel.kept.length);
+  say(scene.practiceLine, `practice: within ${scene.ratio} of the best score, ${cut.map((panel) => `${panel.id} keeps ${panel.close.join(' ')}`).join(', ')}`, LEFT, 432, AMBER);
+
+  // The key.
+  ctx.strokeStyle = AMBER; ctx.lineWidth = 2; ctx.strokeRect(LEFT + 1, 451, 26, 12); ctx.lineWidth = 1;
+  label(ctx, 'handed over as shipped', LEFT + 36, 461);
+  ctx.fillStyle = RED; ctx.fillRect(210, 450, 28, 14);
+  label(ctx, 'below the floor', 246, 461);
+  ctx.fillStyle = GREEN; ctx.fillRect(368, 450, 28, 14);
+  label(ctx, 'kept with the floor', 404, 461);
+  ctx.fillStyle = INK; for (let dash = 449; dash < 466; dash += 6) ctx.fillRect(552, dash, 1, 3);
+  label(ctx, `the floor, ${scene.floor}`, 562, 461);
+  ctx.fillStyle = FAR; ctx.fillRect(672, 450, 3, 14);
+  label(ctx, 'far from the best (practice)', 684, 461);
+  ctx.globalAlpha = 1;
+}

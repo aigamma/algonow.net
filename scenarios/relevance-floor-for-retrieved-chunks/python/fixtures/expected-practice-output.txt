@@ -1,0 +1,8 @@
+at most 3 chunks, a floor of 0.35, and 0.8 of the best score
+
+q1  with the floor: c1 0.82  c2 0.58             close to the best: c1 0.82
+q2  with the floor: no chunk                     close to the best: no chunk
+q3  with the floor: c3 0.77  c4 0.35             close to the best: c3 0.77
+q4  with the floor: c5 0.71  c6 0.68  c1 0.44    close to the best: c5 0.71  c6 0.68
+
+OK

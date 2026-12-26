@@ -1,0 +1,20 @@
+at most 3 chunks, and a floor of 0.35
+
+q1  How do I reset my password?
+    as shipped:    c1 0.82  c2 0.58  c5 0.21
+    with a floor:  c1 0.82  c2 0.58
+q2  Can I pay in bitcoin?
+    as shipped:    c4 0.31  c3 0.24  c5 0.19
+    with a floor:  no chunk: the question goes to a person
+q3  When will my refund arrive?
+    as shipped:    c3 0.77  c4 0.35  c5 0.33
+    with a floor:  c3 0.77  c4 0.35
+q4  How do I change my plan and keep my data?
+    as shipped:    c5 0.71  c6 0.68  c1 0.44
+    with a floor:  c5 0.71  c6 0.68  c1 0.44
+
+chunks handed to the model: 12 as shipped, 7 with a floor
+chunks below the floor that were handed over as shipped: 5
+questions that go to a person: 0 as shipped, 1 with a floor
+
+OK

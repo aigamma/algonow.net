@@ -672,7 +672,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit\'s keyword retriever ranked runbook chunks by how many times the query\'s words appear in them, and a 23-word overview that repeats api and key beat the 8-word paragraph that explains how to rotate one. A worked Python example scores five inline chunks against one query with BM25 written by hand: a weight for each query word from how many chunks contain it, a Counter for how often a word occurs, a saturation step that makes repeats help less and less, a length factor that discounts a long chunk, default arguments for the two constants, and a ranking with sorted and a key function. Its exact output, a trace of each word\'s part of each score, and one practice variation that returns those parts so a ranking can be explained.',
     track: 'rag',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-25', listenMinutes: 13,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['Word weights from document frequency with math.log', 'Counting words with collections.Counter', 'Default arguments for tunable constants', 'Ranking with sorted, a key function, and reverse', 'Returning each word\'s part of a score (practice)'],

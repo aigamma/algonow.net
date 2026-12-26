@@ -1,0 +1,21 @@
+4 records, 12 columns:
+  id, model, usage.input, usage.output, usage.cache.read, usage.cache.write, tools.0.name, tools.0.ms, tools.1.name, tools.1.ms, error.type, error.after_ms
+
+as CSV:
+id,model,usage.input,usage.output,usage.cache.read,usage.cache.write,tools.0.name,tools.0.ms,tools.1.name,tools.1.ms,error.type,error.after_ms
+r1,small,812,96,0,812,find_orders,41,,,,
+r2,small,20,104,812,0,,,,,,
+r3,large,1490,310,0,1490,find_orders,38,get_order,12,,
+r4,small,15,0,,,,,,,timeout,30000
+
+input tokens: 2,337, and 812 more read from the cache
+requests with an error: r4
+
+what shipped:
+id,model,usage,tools
+r1,small,"{'input': 812, 'output': 96, 'cache': {'read': 0, 'write': 812}}","[{'name': 'find_orders', 'ms': 41}]"
+r2,small,"{'input': 20, 'output': 104, 'cache': {'read': 812, 'write': 0}}",[]
+r3,large,"{'input': 1490, 'output': 310, 'cache': {'read': 0, 'write': 1490}}","[{'name': 'find_orders', 'ms': 38}, {'name': 'get_order', 'ms': 12}]"
+r4,small,"{'input': 15, 'output': 0}",[]
+
+OK

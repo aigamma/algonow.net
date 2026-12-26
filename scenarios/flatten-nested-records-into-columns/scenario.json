@@ -1,0 +1,314 @@
+{
+ "schemaVersion": 1,
+ "slug": "flatten-nested-records-into-columns",
+ "track": "data-pipelines",
+ "language": "python",
+ "system": {
+  "context": "Orbit logs every model call as a record with records inside it: token counts under usage, cache counts one level deeper, and tool calls in a list. The nightly export wrote them to a CSV file with the columns of the first record, so the token counts landed in one cell as the text of a Python dictionary, and the one request that failed lost its error field, because the first record had none.",
+  "request": "A worked Python example of one action: flatten(record), which walks into a nested record with a function that calls itself and gives every value a column named by the way to it, with columns and to_csv to make a table of several records; beside shipped_csv, what shipped; with the exact output for four records and one practice variation, collect_counting.",
+  "inputs": [
+   "RECORDS, written inline in solution.py: four log records with an id, a model, token counts under usage, cache counts under usage.cache in three of them, a list of tool calls, and an error in the last",
+   "The practice variation uses the same records, and one small record with a list inside a dictionary"
+  ],
+  "outputs": [
+   "flatten gives one dictionary for a record, such as usage.cache.read and tools.1.name for the third one; columns gives twelve names for the four rows",
+   "python solution.py prints the twelve columns, the CSV text of four rows, that the input tokens add up to 2,337 with 812 more read from the cache, that r4 has an error, the CSV that shipped with its four columns, and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints nine columns, the tool calls 1, 0, 2, and 0 with 3 in all, and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "Every plain value of a record lands in exactly one column, in the order of the record, and can be read back by walking the column name; a value keeps its type in the row; two values that want one column, and a record that is not a dictionary, raise ValueError; the functions never modify their inputs",
+   "The table has every column that any record has, in the order they are first seen, and a missing value is an empty cell",
+   "Ordinary Python only: a function that calls itself, isinstance, a list made one name longer with +, enumerate, str, join, a dictionary as a row, a list kept in first-seen order, csv.DictWriter with io.StringIO, dict.get with a default, raise ValueError, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the columns, the CSV text, the totals, what shipped, and OK",
+   "On three hundred seeded random nested records every value of a flat row is read back out of its record, and the row equals a walk with a stack that never calls itself; on a hundred random tables the CSV text reads back to the same cells",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for a version that stores the length under the plain name, one that counts and still spreads, and one that counts only at the top; a version written another way prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, and equals flattening with lists replaced by their lengths on three hundred seeded random records",
+   "What shipped is measured: four columns where the records hold values under twelve names, a usage cell that cannot be turned into a number, and an error that is lost only because the failed request is not the first record"
+  ]
+ },
+ "python": {
+  "package": "flat_records",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "8dc8baea7e3c3b051f791962b3662618570192532f5cc54a1830aad96bc87347"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "8fddb0eee7ef7d3bc09b98029581be96adc5a9466cd7137e7deeebe15d46d310"
+  },
+  {
+   "path": "python/fixtures/records.json",
+   "description": "The four records exactly as solution.py defines them, and the cells of the CSV that shipped, which hold the text Python gives a dictionary and a list; the animation runs on this copy, and a Python test pins it to the files and writes those cells again.",
+   "sha256": "3b8ec32fd115b065fd89f85680fbd9f8b872a9323360994cc76a82ffbccc343f"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "The columns, every row as the text of its cells, the walk into the third record value by value, the CSV text, what shipped as cells, the totals, and the practice answer, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "c96bbc5f7d3fbf33869c7361a0d2972d2d082c6ea272c0242dc8fcdadc604422"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is four records of plain JSON with 1, 0, 2, and 0 tool calls; the last one has no cache counts and is the only one with an error.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_four_nested_records"
+  },
+  {
+   "id": "third-record",
+   "kind": "correctness",
+   "description": "flatten gives the third record ten columns in the order of the record, from id to tools.1.ms.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_flat_row_of_the_third_record"
+  },
+  {
+   "id": "read-back",
+   "kind": "correctness",
+   "description": "For the four records every value of the flat row is found again by walking its dotted name into the record, and the row equals, in order, a walk that uses a stack and never calls itself.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_every_value_of_a_flat_row_can_be_read_back_from_its_record"
+  },
+  {
+   "id": "deep-nesting",
+   "kind": "correctness",
+   "description": "A dictionary inside a list inside a dictionary, five names deep, gives columns such as a.b.0.c.d.1.e, and an empty record gives an empty row.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_values_inside_values_inside_values"
+  },
+  {
+   "id": "empty-containers",
+   "kind": "correctness",
+   "description": "An empty dictionary and an empty list leave no column, at the top and deeper down; the second record has no tools column.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_an_empty_dictionary_or_list_leaves_no_column"
+  },
+  {
+   "id": "types-kept",
+   "kind": "correctness",
+   "description": "A number, a float, True, None, a text, zero, and an empty text keep their type and value in the row.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_values_keep_their_type_in_the_row"
+  },
+  {
+   "id": "collision-refused",
+   "kind": "failure",
+   "description": "A key with a dot that lands on the name of a nested value raises ValueError with a message that names the column, in three shapes of record, and put leaves the first value where it was.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_two_values_that_want_one_column_are_refused"
+  },
+  {
+   "id": "record-must-be-dictionary",
+   "kind": "failure",
+   "description": "flatten raises ValueError for a list, a text, a number, and None in place of a record.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_record_has_to_be_a_dictionary"
+  },
+  {
+   "id": "columns-first-seen",
+   "kind": "correctness",
+   "description": "columns gives the twelve names of the lesson in the order they are first seen, each once, and an empty list for no rows.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_columns_are_every_name_in_the_order_first_seen"
+  },
+  {
+   "id": "lesson-csv",
+   "kind": "correctness",
+   "description": "to_csv gives the five lines of the lesson with empty cells for missing values and line feeds as line ends, and the text reads back to totals of 2,337 input tokens, 812 read from the cache, and 2,302 written to it, with one request that has an error.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_csv_of_the_lesson"
+  },
+  {
+   "id": "csv-quoting",
+   "kind": "correctness",
+   "description": "A cell with a comma, with quotation marks, or with a line break is quoted and reads back unchanged, None and a missing value become empty cells, and a column that no row has is still written.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_to_csv_writes_empty_cells_and_quotes_what_needs_it"
+  },
+  {
+   "id": "shipped-csv",
+   "kind": "failure",
+   "description": "What shipped has the columns id, model, usage, and tools; the usage cell is the text Python gives the dictionary, which int refuses; and neither the word error nor the word timeout is anywhere in it.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_what_shipped_puts_a_dictionary_into_one_cell_and_drops_the_error"
+  },
+  {
+   "id": "inputs-not-modified",
+   "kind": "correctness",
+   "description": "No function changes the records, the rows, or the path that is passed in, and flatten returns a new row every time.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints a line beginning NOT OK that asks for the counts 1, 0, 2, and 0, and writes nothing to stderr.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-plain-name",
+   "kind": "failure",
+   "description": "A version that stores the length under the name of the list, without count at the end, still makes starter.py print NOT OK.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_puts_the_length_under_the_name_of_the_list"
+  },
+  {
+   "id": "starter-catches-count-and-spread",
+   "kind": "failure",
+   "description": "A version that counts a list and also gives its items their own columns passes the first check and is caught by the second, which lists the columns it got.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_counts_a_list_and_still_spreads_it_out"
+  },
+  {
+   "id": "starter-catches-top-only",
+   "kind": "failure",
+   "description": "A version that counts a list at the top of a record and calls the old function for what is deeper passes two checks and is caught by the third, where a list sits inside a dictionary.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_counts_only_the_lists_at_the_top"
+  },
+  {
+   "id": "other-version-reaches-output",
+   "kind": "correctness",
+   "description": "A version written another way, which asks for a list first and returns early, makes starter.py exit 0 and print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_that_asks_for_a_list_first_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-counts-lists",
+   "kind": "correctness",
+   "description": "The answer gives nine columns with tools.count of 1, 0, 2, and 0, counts a list inside a dictionary, looks at nothing inside a list, equals flattening a record whose lists were replaced by their lengths, and refuses a count that lands on a taken name.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_turns_a_list_into_its_length"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, and both carry the worked solution's records, put, collect, flatten, and columns unchanged.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "records-fixture",
+   "kind": "correctness",
+   "description": "records.json, which the animation runs on, holds exactly the records that solution.py defines, with their keys in order, and the cells of the CSV that shipped as shipped_csv writes them again.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_records_fixture_is_the_lesson_input_and_what_shipped"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: the columns, every row as the text of its cells, the walk into the third record value by value, the CSV text, what shipped as cells, the totals, and the practice answer.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "random-records",
+   "kind": "correctness",
+   "description": "On three hundred seeded random nested records every value of a flat row is read back from its record, and the row equals a walk with a stack: 1,381 values, none lost and none added.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_every_value_can_be_read_back_and_none_is_lost_on_seeded_random_records"
+  },
+  {
+   "id": "csv-round-trip",
+   "kind": "correctness",
+   "description": "On a hundred seeded random tables the CSV text reads back to the same number of rows and the same cells, with None and missing values as empty cells.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_csv_text_reads_back_to_the_same_cells"
+  },
+  {
+   "id": "columns-any-order",
+   "kind": "correctness",
+   "description": "On a hundred seeded random tables the columns are every name of every row, each once, and the same set when the rows are shuffled.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_columns_are_every_name_once_whatever_the_order_of_the_records"
+  },
+  {
+   "id": "counting-random",
+   "kind": "correctness",
+   "description": "On three hundred seeded random records the practice answer equals flattening the record with every list replaced by its length, and leaves no numbered column.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_counting_lists_equals_flattening_a_record_whose_lists_were_replaced_by_their_lengths"
+  },
+  {
+   "id": "four-columns-for-twelve",
+   "kind": "evaluation",
+   "description": "What shipped has four columns where the flat table has twelve, and its usage cell is text that int refuses.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_what_shipped_has_four_columns_where_the_records_hold_twelve"
+  },
+  {
+   "id": "can-be-added-up",
+   "kind": "evaluation",
+   "description": "Read back as text, the flat table adds up to 2,337 input tokens, 510 output tokens, and 812 tokens read from the cache.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_flat_table_can_be_added_up_after_it_is_read_back_as_text"
+  },
+  {
+   "id": "error-lost-by-position",
+   "kind": "evaluation",
+   "description": "What shipped has no error column for the records as they are, and has one when the failed request comes first; the flat table has the same columns in either order.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_request_that_failed_is_missing_from_what_shipped_because_of_where_it_stood"
+  },
+  {
+   "id": "empty-equals-missing",
+   "kind": "evaluation",
+   "description": "A record with an empty list and a record without the list give the same flat row, and the practice answer tells them apart as 0 and no column.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_an_empty_list_and_a_missing_list_look_the_same_in_the_flat_table"
+  },
+  {
+   "id": "fifty-tool-calls",
+   "kind": "evaluation",
+   "description": "A record with fifty tool calls has 101 columns in the worked example and 2 with the practice answer.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_fifty_tool_calls_add_a_hundred_columns_and_one_with_a_count"
+  },
+  {
+   "id": "dotted-keys",
+   "kind": "evaluation",
+   "description": "A key written with dots and a nested value with the same way to it raise ValueError; by itself the dotted key is kept as it is.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_key_that_already_has_dots_can_collide"
+  },
+  {
+   "id": "recursion-depth",
+   "kind": "evaluation",
+   "description": "A record nested 400 levels deep is flattened, and one nested 3,000 levels deep raises RecursionError.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_record_nested_thousands_of_levels_deep_is_more_than_the_function_can_follow"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/FlatRecordsViz.jsx",
+   "description": "A short animation of the worked example, about thirty-five seconds in all. On the left is the third record as it is logged, a tree of fifteen lines with each name on a line and what is inside it indented under it. Amber lines at the bottom first show what shipped for this record: four columns, of which two hold the text of a Python dictionary and a Python list. Then the walk begins: a white bar marks the value being read, the names on the way to it turn green, and under the record the path is written out as a list and joined by dots. On the right a table turned on its side fills in, with a green line for each column and the values of the four records across; the ten values of the third record land one by one. The other three records then fill their cells, with a short mark for an empty cell, and the last record brings the two error columns. A green line adds up a column, 2,337 input tokens and 812 read from the cache, and the last step states the practice variation. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/flatRecordsModel.js, a JavaScript port of put, collect, flatten, columns, to_csv, and the practice answer's collect_counting, that runs on python/fixtures/records.json. What shipped wrote a nested value as the text Python gives a dictionary, which JavaScript does not produce, so those cells are carried in that fixture, pinned by a Python check that writes them again. tests/flatten-nested-records-into-columns-viz.test.mjs asserts that the trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that every value of a row of the port is read back by walking its name, that the port refuses two values for one column and writes the same CSV text, that the tree on the left has the ten values in the order of the walk, that the walk reads one value at a time, marks exactly the names on the way, and fills the cell of that value, that the captions carry the measured results, and that no step takes anything back. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

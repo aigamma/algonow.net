@@ -1,0 +1,6 @@
+4 records, 9 columns:
+  id, model, usage.input, usage.output, usage.cache.read, usage.cache.write, tools.count, error.type, error.after_ms
+tool calls: [1, 0, 2, 0], 3 in all
+an empty list and a missing list now differ: 0, and an empty cell
+
+OK

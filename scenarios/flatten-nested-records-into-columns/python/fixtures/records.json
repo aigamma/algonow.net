@@ -1,0 +1,104 @@
+{
+ "records": [
+  {
+   "id": "r1",
+   "model": "small",
+   "usage": {
+    "input": 812,
+    "output": 96,
+    "cache": {
+     "read": 0,
+     "write": 812
+    }
+   },
+   "tools": [
+    {
+     "name": "find_orders",
+     "ms": 41
+    }
+   ]
+  },
+  {
+   "id": "r2",
+   "model": "small",
+   "usage": {
+    "input": 20,
+    "output": 104,
+    "cache": {
+     "read": 812,
+     "write": 0
+    }
+   },
+   "tools": []
+  },
+  {
+   "id": "r3",
+   "model": "large",
+   "usage": {
+    "input": 1490,
+    "output": 310,
+    "cache": {
+     "read": 0,
+     "write": 1490
+    }
+   },
+   "tools": [
+    {
+     "name": "find_orders",
+     "ms": 38
+    },
+    {
+     "name": "get_order",
+     "ms": 12
+    }
+   ]
+  },
+  {
+   "id": "r4",
+   "model": "small",
+   "usage": {
+    "input": 15,
+    "output": 0
+   },
+   "tools": [],
+   "error": {
+    "type": "timeout",
+    "after_ms": 30000
+   }
+  }
+ ],
+ "shipped": {
+  "columns": [
+   "id",
+   "model",
+   "usage",
+   "tools"
+  ],
+  "rows": [
+   [
+    "r1",
+    "small",
+    "{'input': 812, 'output': 96, 'cache': {'read': 0, 'write': 812}}",
+    "[{'name': 'find_orders', 'ms': 41}]"
+   ],
+   [
+    "r2",
+    "small",
+    "{'input': 20, 'output': 104, 'cache': {'read': 812, 'write': 0}}",
+    "[]"
+   ],
+   [
+    "r3",
+    "large",
+    "{'input': 1490, 'output': 310, 'cache': {'read': 0, 'write': 1490}}",
+    "[{'name': 'find_orders', 'ms': 38}, {'name': 'get_order', 'ms': 12}]"
+   ],
+   [
+    "r4",
+    "small",
+    "{'input': 15, 'output': 0}",
+    "[]"
+   ]
+  ]
+ }
+}

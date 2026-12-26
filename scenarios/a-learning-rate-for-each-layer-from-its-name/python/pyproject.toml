@@ -1,0 +1,10 @@
+[project]
+name = "a-learning-rate-for-each-layer-from-its-name"
+version = "0.1.0"
+description = "Give each layer of a model its own learning rate, with the number of the layer read from the name of a parameter as a whole number: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

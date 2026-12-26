@@ -1,0 +1,13 @@
+6 names from three models
+
+name                            layer
+encoder.layer.10.output.weight  10
+h.0.attn.weight                 0
+h.11.mlp.weight                 11
+decoder.layers.3.fc1.weight     3
+decoder.layers.12.fc2.weight    12
+classifier.weight               none
+
+5 of 6 names have a layer number
+
+OK

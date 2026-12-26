@@ -1,0 +1,22 @@
+14 parameters, a base rate of 100 millionths, and 0.8 from each layer to the one below
+
+name                            as shipped  by the rule
+classifier.weight               100.00      100.00
+encoder.layer.11.output.weight  8.59        80.00
+encoder.layer.10.output.weight  8.59        64.00
+encoder.layer.9.output.weight   51.20       51.20
+encoder.layer.8.output.weight   40.96       40.96
+encoder.layer.7.output.weight   32.77       32.77
+encoder.layer.6.output.weight   26.21       26.21
+encoder.layer.5.output.weight   20.97       20.97
+encoder.layer.4.output.weight   16.78       16.78
+encoder.layer.3.output.weight   13.42       13.42
+encoder.layer.2.output.weight   10.74       10.74
+encoder.layer.1.output.weight   8.59        8.59
+encoder.layer.0.output.weight   6.87        6.87
+embeddings.word.weight          5.50        5.50
+
+as shipped: layers 10 and 11 train at the rate of layer 1
+by the rule: every layer has a higher rate than the layer below it
+
+OK

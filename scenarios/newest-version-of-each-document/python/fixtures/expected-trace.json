@@ -1,0 +1,154 @@
+{
+ "entries": [
+  {
+   "doc": "refunds",
+   "version": "1.8",
+   "parts": [
+    1,
+    8
+   ]
+  },
+  {
+   "doc": "refunds",
+   "version": "1.9",
+   "parts": [
+    1,
+    9
+   ]
+  },
+  {
+   "doc": "refunds",
+   "version": "1.10",
+   "parts": [
+    1,
+    10
+   ]
+  },
+  {
+   "doc": "shipping",
+   "version": "2.0",
+   "parts": [
+    2,
+    0
+   ]
+  },
+  {
+   "doc": "shipping",
+   "version": "2.1",
+   "parts": [
+    2,
+    1
+   ]
+  },
+  {
+   "doc": "privacy",
+   "version": "9",
+   "parts": [
+    9
+   ]
+  },
+  {
+   "doc": "privacy",
+   "version": "10",
+   "parts": [
+    10
+   ]
+  },
+  {
+   "doc": "warranty",
+   "version": "1.2",
+   "parts": [
+    1,
+    2
+   ]
+  },
+  {
+   "doc": "warranty",
+   "version": "1.2.1",
+   "parts": [
+    1,
+    2,
+    1
+   ]
+  },
+  {
+   "doc": "gift-cards",
+   "version": "1.0",
+   "parts": [
+    1,
+    0
+   ]
+  }
+ ],
+ "documents": [
+  {
+   "doc": "refunds",
+   "shipped": "1.9",
+   "newest": "1.10",
+   "inForce": "1.9"
+  },
+  {
+   "doc": "shipping",
+   "shipped": "2.1",
+   "newest": "2.1",
+   "inForce": "2.1"
+  },
+  {
+   "doc": "privacy",
+   "shipped": "9",
+   "newest": "10",
+   "inForce": "10"
+  },
+  {
+   "doc": "warranty",
+   "shipped": "1.2.1",
+   "newest": "1.2.1",
+   "inForce": "1.2"
+  },
+  {
+   "doc": "gift-cards",
+   "shipped": "1.0",
+   "newest": "1.0",
+   "inForce": null
+  }
+ ],
+ "old": [
+  "refunds",
+  "privacy"
+ ],
+ "compared": {
+  "first": "1.9",
+  "second": "1.10",
+  "characters": [
+   [
+    "1",
+    "1"
+   ],
+   [
+    ".",
+    "."
+   ],
+   [
+    "9",
+    "1"
+   ]
+  ],
+  "numbers": [
+   [
+    1,
+    1
+   ],
+   [
+    9,
+    10
+   ]
+  ],
+  "firstIsLaterAsText": true,
+  "firstIsLaterAsNumbers": false
+ },
+ "answers": {
+  "shipped": "Refunds within 30 days.",
+  "newest": "Refunds within 14 days."
+ },
+ "today": "2026-12-25"
+}

@@ -1,0 +1,107 @@
+{
+ "docs": [
+  {
+   "doc": "refunds",
+   "version": "1.8",
+   "text": "Refunds within 30 days, by mail."
+  },
+  {
+   "doc": "refunds",
+   "version": "1.9",
+   "text": "Refunds within 30 days."
+  },
+  {
+   "doc": "refunds",
+   "version": "1.10",
+   "text": "Refunds within 14 days."
+  },
+  {
+   "doc": "shipping",
+   "version": "2.0",
+   "text": "Orders ship in 3 days."
+  },
+  {
+   "doc": "shipping",
+   "version": "2.1",
+   "text": "Orders ship in 2 days."
+  },
+  {
+   "doc": "privacy",
+   "version": "9",
+   "text": "Data is kept for 12 months."
+  },
+  {
+   "doc": "privacy",
+   "version": "10",
+   "text": "Data is kept for 6 months."
+  },
+  {
+   "doc": "warranty",
+   "version": "1.2",
+   "text": "Two years on all devices."
+  },
+  {
+   "doc": "warranty",
+   "version": "1.2.1",
+   "text": "Two years on all devices, one on batteries."
+  },
+  {
+   "doc": "gift-cards",
+   "version": "1.0",
+   "text": "Gift cards do not expire."
+  }
+ ],
+ "today": "2026-12-25",
+ "from": [
+  {
+   "doc": "refunds",
+   "version": "1.8",
+   "date": "2025-03-01"
+  },
+  {
+   "doc": "refunds",
+   "version": "1.9",
+   "date": "2026-02-01"
+  },
+  {
+   "doc": "refunds",
+   "version": "1.10",
+   "date": "2027-01-01"
+  },
+  {
+   "doc": "shipping",
+   "version": "2.0",
+   "date": "2025-06-01"
+  },
+  {
+   "doc": "shipping",
+   "version": "2.1",
+   "date": "2026-12-25"
+  },
+  {
+   "doc": "privacy",
+   "version": "9",
+   "date": "2024-05-01"
+  },
+  {
+   "doc": "privacy",
+   "version": "10",
+   "date": "2026-05-25"
+  },
+  {
+   "doc": "warranty",
+   "version": "1.2",
+   "date": "2026-01-01"
+  },
+  {
+   "doc": "warranty",
+   "version": "1.2.1",
+   "date": "2026-12-31"
+  },
+  {
+   "doc": "gift-cards",
+   "version": "1.0",
+   "date": "2027-02-01"
+  }
+ ]
+}

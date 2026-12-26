@@ -1,0 +1,13 @@
+document    as shipped  newest
+refunds     1.9         1.10   <- an old version is in the index
+shipping    2.1         2.1
+privacy     9           10   <- an old version is in the index
+warranty    1.2.1       1.2.1
+gift-cards  1.0         1.0
+
+as shipped, 2 of 5 documents are in the index with an old version
+as text, "1.9" > "1.10" is True; as numbers, (1, 9) > (1, 10) is False
+refunds, as shipped: Refunds within 30 days.
+refunds, newest:     Refunds within 14 days.
+
+OK

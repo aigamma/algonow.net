@@ -1,0 +1,9 @@
+document    newest  in force on 2026-12-25
+refunds     1.10    1.9
+shipping    2.1     2.1
+privacy     10      10
+warranty    1.2.1   1.2
+gift-cards  1.0     none: it starts on 2027-02-01
+refunds, in force: Refunds within 30 days.
+
+OK

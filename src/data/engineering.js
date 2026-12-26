@@ -999,7 +999,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit spot-checks the labels of each day\'s ticket export by reading five tickets. The export arrives as a stream in the order the tickets came in, and the check took its first five lines, so every sample was from the small hours and the afternoon was never looked at. A worked Python example draws five tickets in one pass, without knowing how long the stream is: the first five fill a reservoir, and ticket number n then replaces a random slot with a chance of five in n. Every ticket ends in the sample equally often, about one time in four over ten thousand seeds, where what shipped chose the same five every time. It uses a generator function with yield, itertools.islice for the first items of a stream, enumerate that starts at 1, randrange on a generator passed in by the caller, and assignment to one slot of a list. Its exact output, an animation of the reservoir filling and being overwritten, and one practice variation that keeps a reservoir for each label.',
     track: 'data-pipelines',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 10,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['A generator function with yield: a stream that is read once', 'itertools.islice for the first items of a stream', 'enumerate from 1, and randrange on a generator the caller passes in', 'Replacing one slot of a list by its index', 'A dictionary of reservoirs, one for each label (practice)'],

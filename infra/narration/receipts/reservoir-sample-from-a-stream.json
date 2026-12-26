@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net reservoir-sample-from-a-stream preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T08:36:52.074Z",
+  "publication_sha256": "78edfb370408910e86dc4d64e94e22cc67b9353c8007bfbbae60211bc6e83929",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 6143800,
+  "objects": [
+    {
+      "stable_id": "puzzle:reservoir-sample-from-a-stream",
+      "slug": "reservoir-sample-from-a-stream",
+      "track_id": "algieba",
+      "source_sha256": "ec0e610c4a2bf9303ef3b5e276276e97ce5a6265a4111c248fd7527ae8a85336",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "a184de93bb1fedcf96d6467293e1aa76252f73ad03eda7c9aa1c9551fb76ea82",
+      "object_key": "narration/v1/puzzles/reservoir-sample-from-a-stream/a184de93bb1fedcf96d6/algieba-f9bde80fa780688c.mp3",
+      "bytes": 3138668,
+      "sha256": "f9bde80fa780688c75bf7de169676fc9c243fb162e964da2c024566048741115",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:reservoir-sample-from-a-stream",
+      "slug": "reservoir-sample-from-a-stream",
+      "track_id": "aoede",
+      "source_sha256": "ec0e610c4a2bf9303ef3b5e276276e97ce5a6265a4111c248fd7527ae8a85336",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "a184de93bb1fedcf96d6467293e1aa76252f73ad03eda7c9aa1c9551fb76ea82",
+      "object_key": "narration/v1/puzzles/reservoir-sample-from-a-stream/a184de93bb1fedcf96d6/aoede-b5d8149836b1192d.mp3",
+      "bytes": 3005132,
+      "sha256": "b5d8149836b1192d16479a745ac33e7d9b96b16e8044a34b3c6417f43b8c7641",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

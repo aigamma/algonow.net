@@ -1635,6 +1635,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['A release gate: must-pass cases one by one, the rest as a count', 'A list of failures, asked with in and not in', 'A list of reasons as a result, and not on an empty list', 'Two results from one function', 'elif for a case that did not run (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'time-to-first-token-and-token-rate',
+    title: 'Measure the time to the first token and the token rate, so that an alert follows what a user feels and not the length of the answer',
+    pageTitle: 'Time to first token, and tokens per second',
+    description: 'An alert on total time fired for long answers and missed late starts. A worked Python example measures time to first token and tokens a second.',
+    summary: 'Orbit\'s dashboard kept one number for each streamed answer, the time from the request to the last token, and an alert fired above eight seconds. It fired for long answers that streamed well, and it stayed quiet through an incident in which every answer started six seconds late and was short. A worked Python example measures the time to the first token and the tokens a second after the first chunk, each against its own limit, and reports the total without judging it: twelve inline requests with their chunks, the ends of a list, a sum in a loop, None for what cannot be measured, four results from one function, its exact output, an animation of the streams on one axis, and one practice variation for the longest gap between two chunks.',
+    track: 'serving',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['Time to first token and token rate of a streamed answer', 'The first and the last item of a list, with 0 and -1', 'None for what cannot be measured, with is None', 'Four results from one function', 'Neighbors in a list with range and the place before (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

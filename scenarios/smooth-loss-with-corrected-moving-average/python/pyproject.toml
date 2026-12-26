@@ -1,0 +1,10 @@
+[project]
+name = "smooth-loss-with-corrected-moving-average"
+version = "0.1.0"
+description = "Smooth a training loss with a moving average that is divided by the share real losses have filled, so that it is right from the first step: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

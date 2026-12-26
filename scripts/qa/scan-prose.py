@@ -54,10 +54,13 @@ BAD_WORDS = ("heart" + "beat", chr(0x2014), chr(0x2013))   # built, so this file
 # symbols read as words ("k-means plus plus", "C plus plus", "or and and",
 # "dot dot dot"), named conflicts ("first first"), a pair of booleans, a hash
 # that "keeps neighbors neighbors", and a single-letter variable after "a"
-# ("a exclusive or b", "not a implies b", "the all a adversary").
+# ("a exclusive or b", "not a implies b", "the all a adversary"). 2026-12-26:
+# "a alone" is a teacher named a, in "Teacher a alone is right on four of
+# six" (average-teacher-ensemble-soft-labels, page and narration); no article
+# can stand before "alone", so the phrase hides no real defect.
 SPOKEN_FORMS = {
     "plus plus", "first first", "and and", "dot dot", "true true", "false false", "neighbors neighbors",
-    "a exclusive", "a implies", "a adversary",
+    "a exclusive", "a implies", "a adversary", "a alone",
 }
 
 

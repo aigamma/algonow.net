@@ -1,0 +1,88 @@
+{
+ "classOf": {
+  "refund": "billing",
+  "invoice": "billing",
+  "dispute": "billing",
+  "password": "access",
+  "sso": "access",
+  "locked": "access",
+  "crash": "bug",
+  "slow": "bug",
+  "data loss": "bug"
+ },
+ "tickets": [
+  {
+   "text": "charged twice, and the invoice is wrong",
+   "probabilities": [
+    0.22,
+    0.2,
+    0.18,
+    0.3,
+    0.02,
+    0.01,
+    0.04,
+    0.02,
+    0.01
+   ]
+  },
+  {
+   "text": "cannot sign in after the reset",
+   "probabilities": [
+    0.01,
+    0.01,
+    0.0,
+    0.62,
+    0.08,
+    0.25,
+    0.02,
+    0.01,
+    0.0
+   ]
+  },
+  {
+   "text": "the app freezes and then loses my draft",
+   "probabilities": [
+    0.02,
+    0.01,
+    0.01,
+    0.28,
+    0.02,
+    0.02,
+    0.24,
+    0.2,
+    0.2
+   ]
+  },
+  {
+   "text": "refund for the outage last week",
+   "probabilities": [
+    0.5,
+    0.03,
+    0.02,
+    0.02,
+    0.01,
+    0.01,
+    0.2,
+    0.18,
+    0.03
+   ]
+  }
+ ],
+ "logits": [
+  2.1,
+  2.0,
+  1.9,
+  2.4,
+  -0.3,
+  -1.0,
+  0.4,
+  -0.3,
+  -1.0
+ ],
+ "random": {
+  "seed": 1601,
+  "runs": 2000,
+  "alpha": 1.0,
+  "flips": 360
+ }
+}

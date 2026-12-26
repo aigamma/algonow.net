@@ -1,0 +1,315 @@
+{
+ "schemaVersion": 1,
+ "slug": "merge-teacher-probabilities-into-student-classes",
+ "track": "distillation",
+ "language": "python",
+ "system": {
+  "context": "Orbit's teacher sorts a support ticket into nine fine intents, and the student that runs on the phone has three classes: billing, access, and bug. What shipped took the largest probability among the intents of each class and scaled the three to add up to one, so a class whose weight was spread over several intents came out too small, and for two of four tickets the student was taught the wrong class.",
+  "request": "A worked Python example of one action: merge(fine, class_of), which adds up the teacher's probabilities for the intents of each student class and refuses a label with no class and probabilities that do not add up to one; beside merge_by_max, what shipped, and top; with the exact output for four tickets and one practice variation, merge_logits.",
+  "inputs": [
+   "CLASS_OF, written inline in solution.py: the student class of each of nine teacher intents, three for billing, three for access, and three for bug",
+   "TICKETS: the teacher's nine probabilities for four tickets, in the order of CLASS_OF",
+   "The practice variation adds LOGITS, the teacher's logits for one ticket, and TWO_CLASSES, a student with classes of three and six intents"
+  ],
+  "outputs": [
+   "merge gives a dictionary from each student class to its probability: billing 0.60, access 0.33, and bug 0.07 for the first ticket",
+   "python solution.py prints, for each ticket, the three probabilities added up and as shipped with the top class of each, that what shipped teaches the wrong class for 2 of 4 tickets, that it is off by up to 20.7 points, and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints the student's logits, the same probabilities as from the worked example, what adding the logits up gives, and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "A merged probability is the sum over the intents of its class; the total stays one; merging in two stages is merging once; a teacher label with no student class and probabilities that do not add up to one raise ValueError; the functions never modify their inputs",
+   "The class map is data, a dictionary, so that an intent nobody mapped is an error and not a silent loss",
+   "Ordinary Python only: a dictionary that maps names to names, dict and zip, a running sum with get and a default, the in test on a dictionary, math.isclose, sum, max with a key, a loop that changes the values of a dictionary, join, raise ValueError, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: eight lines for the four tickets, the two counts, and OK",
+   "On three hundred seeded random teacher outputs and random students every merged probability equals an independent sum that goes through the classes one at a time, and merging in two stages gives what merging once gives",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for a version that takes the largest logit and one that takes the logarithm of the mean; a version that takes the largest logit out first prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, and gives the merged probabilities on three hundred seeded random logits",
+   "What shipped is measured: the wrong class for 2 of 4 tickets, a gap of up to 20.7 points, the top class changed for 360 of two thousand random teacher outputs, and 16 points too little on average for a class with five intents"
+  ]
+ },
+ "python": {
+  "package": "label_merge",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "f63d20b3ee0ac3d59c35eecc556ec6b7f916337bed496265bd303589a96f1011"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "49176e0fcc3bfc1f9798f50fa01d8d5a21689731e5e5341fd24e5c1fd2be8def"
+  },
+  {
+   "path": "python/fixtures/tickets.json",
+   "description": "The class map, the four tickets, and the logits of the practice exactly as the lesson files define them, and the count from two thousand teacher outputs drawn with a seeded random generator; the animation runs on this copy, and a Python test pins it to the files and draws the outputs again.",
+   "sha256": "0563cb14cf1e61e4db82540413982ba84afa6cfb1fcb70a901a4f6fb0ff4eff7"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "The intents with their classes, every ticket with the nine probabilities and the three merged ones both ways, the tickets taught the wrong class, the largest gap, the count on random outputs, and the practice answer, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "ea4bce7842a47c5f371ad2c8cf313987f6ebd1bc61a44e2d1ebdfd0aa699e0cb"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is nine intents, three for each of three classes, and four tickets with nine probabilities each that add up to one.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_nine_intents_in_three_classes_and_four_tickets"
+  },
+  {
+   "id": "lesson-merged",
+   "kind": "correctness",
+   "description": "merge gives 0.60, 0.33, 0.07 for the first ticket, 0.02, 0.95, 0.03 for the second, 0.04, 0.32, 0.64 for the third, and 0.55, 0.04, 0.41 for the fourth, with billing, access, bug, and billing as the top classes.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_merged_probabilities_of_the_four_tickets"
+  },
+  {
+   "id": "sum-by-class",
+   "kind": "correctness",
+   "description": "For the four tickets every merged probability equals an independent sum that goes through the classes one at a time, the classes come in the order their first intent appears, and the total stays one.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_merge_is_the_sum_over_the_intents_of_each_class"
+  },
+  {
+   "id": "identity-and-one-class",
+   "kind": "correctness",
+   "description": "A map that gives every intent a class of its own returns the teacher's probabilities unchanged, and a map with one class for all gives that class everything.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_class_for_every_intent_changes_nothing_and_one_class_for_all_gets_everything"
+  },
+  {
+   "id": "two-stages",
+   "kind": "correctness",
+   "description": "Merging the nine intents into five groups and those into three classes gives what merging once gives.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_merging_in_two_stages_is_merging_once"
+  },
+  {
+   "id": "unknown-label-refused",
+   "kind": "failure",
+   "description": "merge raises ValueError with a message that names the label when the teacher has a label the map does not know.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_teacher_label_with_no_student_class_is_refused"
+  },
+  {
+   "id": "not-a-distribution-refused",
+   "kind": "failure",
+   "description": "merge raises ValueError with the total in its message for three probabilities that add up to 0.72, for a total that is off in the fifth decimal, and for no probabilities at all; a difference in the seventh decimal is accepted.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_probabilities_that_do_not_add_up_to_one_are_refused"
+  },
+  {
+   "id": "shipped-largest",
+   "kind": "failure",
+   "description": "What shipped gives 0.3929, 0.5357, 0.0714 for the first ticket, adds up to one, and names access, access, access, and billing as the top classes of the four tickets.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_what_shipped_takes_the_largest_intent_of_each_class"
+  },
+  {
+   "id": "top",
+   "kind": "correctness",
+   "description": "top returns the class with the largest probability, and the first of two that are equal.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_top_is_the_class_with_the_largest_probability"
+  },
+  {
+   "id": "show",
+   "kind": "correctness",
+   "description": "show writes each class with its probability to two decimals, separated by commas.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_show_writes_probabilities_with_two_decimals"
+  },
+  {
+   "id": "inputs-not-modified",
+   "kind": "correctness",
+   "description": "No function changes the teacher's probabilities, the class map, or the tickets.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints a line beginning NOT OK that says billing should be 0.60 and is 0.99 from the merged logits, and writes nothing to stderr.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-largest-logit",
+   "kind": "failure",
+   "description": "A merge_logits that takes the largest logit of each class gives billing 0.39, and starter.py prints NOT OK.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_takes_the_largest_logit"
+  },
+  {
+   "id": "starter-catches-log-mean",
+   "kind": "failure",
+   "description": "A merge_logits that takes the logarithm of the mean passes the first check, where the classes have three intents each, and is caught by the second, where they have three and six.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_takes_the_logarithm_of_the_mean"
+  },
+  {
+   "id": "stable-version-reaches-output",
+   "kind": "correctness",
+   "description": "A merge_logits written another way, which takes the largest logit of a class out before the exponential, makes starter.py exit 0 and print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_that_takes_the_largest_logit_out_first_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-merged-logits",
+   "kind": "correctness",
+   "description": "The answer gives the logits 3.1019, 2.4958, and 0.9557, whose softmax is the merge of the softmax; each equals a stable form of the logarithm of a sum of exponentials; a shift of every teacher logit shifts every student logit by the same amount; and an unknown label is refused.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_merges_logits_so_that_the_probabilities_are_the_merged_probabilities"
+  },
+  {
+   "id": "practice-helpers",
+   "kind": "correctness",
+   "description": "The softmax of the practice file adds up to one and agrees with an independent one, and adding the logits up gives 0.9916, 0.0074, and 0.0010.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_softmax_and_the_first_try_of_the_practice_file"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, and both carry the worked solution's class map, merge, and show unchanged.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "tickets-fixture",
+   "kind": "correctness",
+   "description": "tickets.json, which the animation runs on, holds exactly the class map, the tickets, and the logits that the lesson files define, and the count that the seeded random teacher outputs give when they are drawn again.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_tickets_fixture_is_the_lesson_input_and_the_seeded_count"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: the intents with their classes, every ticket with the nine probabilities and the three merged ones both ways, the tickets taught the wrong class, the largest gap, the count on random outputs, and the practice answer.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "random-outputs",
+   "kind": "correctness",
+   "description": "On three hundred seeded random teacher outputs and random students of one to five classes every merged probability equals the independent sum, and the total stays one.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_merged_probability_is_the_sum_over_its_class_on_seeded_random_outputs"
+  },
+  {
+   "id": "linear",
+   "kind": "correctness",
+   "description": "On three hundred seeded pairs of teacher outputs, merging a weighted mix of the two gives the same mix of the two merged results.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_merging_a_mix_of_two_outputs_is_the_mix_of_the_two_merged"
+  },
+  {
+   "id": "two-stages-random",
+   "kind": "correctness",
+   "description": "On three hundred seeded random students, merging in two stages gives what merging once gives.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_merging_in_two_stages_is_merging_once_on_seeded_random_students"
+  },
+  {
+   "id": "shipped-right-for-single-intents",
+   "kind": "correctness",
+   "description": "On a hundred seeded random teacher outputs, what shipped equals adding up when every class has exactly one intent.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_what_shipped_is_right_when_every_class_has_one_intent"
+  },
+  {
+   "id": "merged-logits-random",
+   "kind": "correctness",
+   "description": "On three hundred seeded random logits and students, the softmax of the practice answer's logits equals the merge of the softmax, and each logit equals the stable form.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_merged_logits_give_the_merged_probabilities_on_seeded_random_logits"
+  },
+  {
+   "id": "two-of-four-wrong",
+   "kind": "evaluation",
+   "description": "What shipped teaches access where the teacher says billing for the first ticket and access where it says bug for the third, and its largest gap in a probability is 0.2071.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_two_of_the_four_tickets_are_taught_as_the_wrong_class"
+  },
+  {
+   "id": "right-class-wrong-weight",
+   "kind": "evaluation",
+   "description": "For the fourth ticket both give billing as the top class, with 0.55 added up and 0.69 as shipped, and bug with 0.41 and 0.28.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_right_class_can_still_carry_the_wrong_probability"
+  },
+  {
+   "id": "eighteen-percent",
+   "kind": "evaluation",
+   "description": "On two thousand seeded random teacher outputs what shipped changes the top class for 360, and its largest gap in a probability is 0.0685 on average.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_on_two_thousand_random_teacher_outputs_the_top_class_changes_for_eighteen_percent"
+  },
+  {
+   "id": "flat-versus-peaked",
+   "kind": "evaluation",
+   "description": "The top class changes for 185, 360, and 457 of two thousand teacher outputs as they go from peaked to flat.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_flat_teacher_outputs_are_changed_more_often_than_peaked_ones"
+  },
+  {
+   "id": "many-intents-lose",
+   "kind": "evaluation",
+   "description": "With one class of five intents and two classes of one, what shipped changes the top class for 450 of two thousand outputs and gives the class of five 0.1606 less than the teacher does, on average.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_class_with_many_intents_loses_the_most"
+  },
+  {
+   "id": "left-out-label",
+   "kind": "evaluation",
+   "description": "A tenth label with a probability of 0.10 is refused, and skipping it would have left 0.90 for the student's classes.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_label_that_is_left_out_takes_its_weight_with_it"
+  },
+  {
+   "id": "overflow",
+   "kind": "evaluation",
+   "description": "The practice answer raises OverflowError for logits near 1,000, where the stable form gives 1000.4076.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_very_large_logit_is_more_than_the_exponential_can_hold"
+  },
+  {
+   "id": "added-logits-multiply",
+   "kind": "evaluation",
+   "description": "Adding the logits up gives billing 0.99 where the right answer is 0.60, and equals the product of the probabilities of each class, scaled to add up to one.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_adding_logits_up_multiplies_the_probabilities"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/LabelMergeViz.jsx",
+   "description": "A short animation of the worked example, about thirty-five seconds in all. Nine bars at the top are the teacher's probabilities for the first ticket, in three groups of three, one group for each class of the student, with each value above its bar. An amber outline first marks the largest bar of each group, 0.22, 0.30, and 0.04, and three amber bars for the student show what shipped made of those: billing 0.39, access 0.54, bug 0.07. Then the bars of billing are added up, the sum is written under the group in green, and a green bar of 0.60 appears above the amber one; access and bug follow with 0.33 and 0.07. Two lines state the class the student is taught, billing, and the class it was taught as shipped, access. A table of the four tickets shows both results for each, with the two wrong classes marked in red. The last two steps give the count from two thousand random teacher outputs, 360, and state the practice variation. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/labelMergeModel.js, a JavaScript port of merge, merge_by_max, top, and the practice files' softmax, add_up, and merge_logits, that runs on python/fixtures/tickets.json. The two thousand random teacher outputs come from Python's seeded random generator, which JavaScript cannot replay, so the count of outputs whose top class changes is carried in that fixture, pinned by a Python check that draws them again. tests/merge-teacher-probabilities-into-student-classes-viz.test.mjs asserts that the trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that every merged probability of the port is the sum over the intents of its class, that the port refuses what the Python refuses, that the amber outlines mark the largest bar of each class and each amber bar is that value scaled, that the sums are written class by class after what shipped, that the captions carry the measured results, and that no step takes anything back. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

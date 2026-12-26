@@ -1,0 +1,7 @@
+the teacher's logits for one ticket, merged for a student with three classes
+  the student's logits:  billing 3.10, access 2.50, bug 0.96
+  as probabilities:      billing 0.60, access 0.33, bug 0.07
+  adding the logits up:  billing 0.99, access 0.01, bug 0.00
+for a student with two classes of unequal size: money 0.60, other 0.40
+
+OK

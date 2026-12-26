@@ -1,0 +1,17 @@
+charged twice, and the invoice is wrong
+  added up:   billing 0.60, access 0.33, bug 0.07   -> billing
+  as shipped: billing 0.39, access 0.54, bug 0.07   -> access   the wrong class
+cannot sign in after the reset
+  added up:   billing 0.02, access 0.95, bug 0.03   -> access
+  as shipped: billing 0.02, access 0.95, bug 0.03   -> access
+the app freezes and then loses my draft
+  added up:   billing 0.04, access 0.32, bug 0.64   -> bug
+  as shipped: billing 0.04, access 0.52, bug 0.44   -> access   the wrong class
+refund for the outage last week
+  added up:   billing 0.55, access 0.04, bug 0.41   -> billing
+  as shipped: billing 0.69, access 0.03, bug 0.28   -> billing
+
+what shipped teaches the student the wrong class for 2 of 4 tickets
+and it is off by up to 20.7 points in the probability of a class
+
+OK

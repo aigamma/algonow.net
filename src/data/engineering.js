@@ -1279,7 +1279,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit\'s help assistant hands the model the three chunks most similar to a question, and most similar is not similar: a question that the help center does not cover got three chunks all the same, and the model answered from them. A worked Python example puts a floor under the similarity and may return no chunk, so that the question goes to a person: four inline questions with six scored chunks each, sorted with a tuple as the key, a loop that stops at the first item that fails, its exact output, an animation of both selections, and one practice variation that also cuts chunks far below the best one.',
     track: 'rag',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 10,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['Sorting pairs by score, highest first, with a tuple as the key', 'break to stop a loop at the first item that fails', 'A result that may be empty, and if not', 'A list of pairs, taken apart in the for line', 'A cut relative to the best score (practice)'],

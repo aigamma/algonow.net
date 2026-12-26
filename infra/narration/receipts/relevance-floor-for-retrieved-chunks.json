@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net relevance-floor-for-retrieved-chunks preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T10:32:18.917Z",
+  "publication_sha256": "e07c03cc8899fb85fd88a601deec52695ebbea429a96aca74724f90c9de0fc82",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 6029752,
+  "objects": [
+    {
+      "stable_id": "puzzle:relevance-floor-for-retrieved-chunks",
+      "slug": "relevance-floor-for-retrieved-chunks",
+      "track_id": "algieba",
+      "source_sha256": "bc66fc3d135b4d1959130c503b1f88093a22e9a22a0b4005c027fcab521eb758",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "bf45714d895f95ee0a85ae4c966b5ba982a9823840da172e5146d1c50cf58934",
+      "object_key": "narration/v1/puzzles/relevance-floor-for-retrieved-chunks/bf45714d895f95ee0a85/algieba-e0558f6361c3b057.mp3",
+      "bytes": 3051404,
+      "sha256": "e0558f6361c3b057c92ff1b3f12be3a400986b6687c7a271f88c18b78f429cf0",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:relevance-floor-for-retrieved-chunks",
+      "slug": "relevance-floor-for-retrieved-chunks",
+      "track_id": "aoede",
+      "source_sha256": "bc66fc3d135b4d1959130c503b1f88093a22e9a22a0b4005c027fcab521eb758",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "bf45714d895f95ee0a85ae4c966b5ba982a9823840da172e5146d1c50cf58934",
+      "object_key": "narration/v1/puzzles/relevance-floor-for-retrieved-chunks/bf45714d895f95ee0a85/aoede-003bba99ddc0e081.mp3",
+      "bytes": 2978348,
+      "sha256": "003bba99ddc0e0819db0db63c722faf3e85d6c5abb22bd90d7b77cf890eeef67",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

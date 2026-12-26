@@ -1831,6 +1831,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['The loss of each example as a review order: the highest first', 'math.log, with a floor for a probability of 0', 'A sort key of two parts, with a minus sign for highest first', 'A set and the word in', 'enumerate from one, with a pair taken apart in the for line', 'max over a dictionary with a key (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'measure-drift-bin-by-bin',
+    title: 'Measure drift bin by bin, so that a change that leaves the mean in place is seen',
+    pageTitle: 'Measure drift bin by bin',
+    description: 'Traffic changed to short and long prompts, the mean stayed put, and no alert fired. A worked Python example compares the two sets bin by bin.',
+    summary: 'Orbit watches the length of the prompts that reach its model, and alerts when the mean of a live day is more than 10% from the mean of the training data. Then the traffic changed to many short questions and many long ones: the mean stayed where it was, and the alert stayed silent. A worked Python example puts both sets into the same bins and adds up the population stability index: counts of 2,000 and 200 prompts inline, a dictionary of counts, a mean with weights, bisect for the bin, zip over two lists, a floor for an empty bin, percent formats, its exact output, an animation of the two means and the five bins, and one practice variation for a feature with names, where a name that only the live data has must count.',
+    track: 'data-pipelines',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['The population stability index: shares in bins, and a sum over the bins', 'A dictionary of counts, with items and values', 'bisect_right for the bin of a value', 'zip over two lists, and over a list beside itself', 'Percent formats', 'The union of the keys of two dictionaries (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

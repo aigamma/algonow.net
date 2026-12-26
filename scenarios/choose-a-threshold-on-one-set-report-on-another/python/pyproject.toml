@@ -1,0 +1,10 @@
+[project]
+name = "choose-a-threshold-on-one-set-report-on-another"
+version = "0.1.0"
+description = "Choose a threshold on one part of the labeled tickets and report its accuracy on the part that the choice never saw: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

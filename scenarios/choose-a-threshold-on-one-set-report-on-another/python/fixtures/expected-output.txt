@@ -1,0 +1,18 @@
+24 labeled tickets, 11 of them urgent; 9 thresholds to try
+
+threshold  right of all 24  right of the first 12  right of the other 12
+0.1        11               4                      7
+0.2        12               5                      7
+0.3        14               5                      9
+0.4        18               8                      10
+0.5        20               9                      11
+0.6        19               9                      10
+0.7        19               11                     8
+0.8        18               10                     8
+0.9        16               9                      7
+
+as shipped, chosen on all 24 and reported on the same 24: threshold 0.5, 83.3%
+with the rule, chosen on the first 12:                    threshold 0.7, 91.7% on those 12
+               and reported on the other 12:              threshold 0.7, 66.7%
+
+OK

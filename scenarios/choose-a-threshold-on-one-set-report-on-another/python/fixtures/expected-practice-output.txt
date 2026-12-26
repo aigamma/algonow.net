@@ -1,0 +1,5 @@
+a miss costs 5, and a false alarm costs 1
+chosen on the first 12 tickets: threshold 0.4, which costs 4 there
+on the other 12 tickets it costs 2, where the threshold 0.7 costs 20
+
+OK

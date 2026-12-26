@@ -47,7 +47,8 @@ const checks = {
   solutionHasDownload: Boolean(refName) && section('solution').includes(`download="${refName}"`) && section('solution').includes(`>${refName}<`),
   practiceClosed: /<details><summary>Open optional practice<\/summary>/.test(section('starter')) && Boolean(starterName) && section('starter').includes(`download="${starterName}"`),
   answerRevealable: section('starter').includes('<summary>Show the answer</summary>'),
-  answerMarkersHidden: !html.includes('answer begins') && !html.includes('answer ends'),
+  // The two marker lines of practice_answer.py themselves, with their dashes: a lesson may well say that an answer ends.
+  answerMarkersHidden: !html.includes('--- answer begins') && !html.includes('--- answer ends'),
   expectedOutputInBrief: section('brief').includes('class="expected-output"') && /\bOK\b/.test(section('brief')),
   vizInVisual: section('visual').includes('class="viz-frame"') && section('visual').includes('<canvas') && section('visual').includes('Previous step') && section('visual').includes('class="viz-caption"'),
   tradeoffsCount: (section('tradeoffs').match(/<li>/g) || []).length >= 2 && (section('tradeoffs').match(/<li>/g) || []).length <= 3,

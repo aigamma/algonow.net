@@ -1,0 +1,385 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:average-teacher-ensemble-soft-labels",
+  "source_path": "src/content/average-teacher-ensemble-soft-labels.narration.js",
+  "source_sha256": "b6df53fa93141270245104d6dea7ea1d3c01c3e8ddf9541f953c1a2e5f812161",
+  "source_characters": 13950,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "bed79c3ce37630bfcf855cd598d2c5ca03f6b0fef98595f43232d5ef870e4689",
+  "generated_at": "2026-12-26T05:35:35.069Z",
+  "generated_characters": 27900,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 4556,
+      "utf8_bytes": 4556,
+      "sha256": "0745e6dd807f7e84c64eb3f05a1a432844d99264ce8d52d1110fa49ed1ba6c70"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 3822,
+      "utf8_bytes": 3822,
+      "sha256": "7d226638c29d8a54d2c7e1d5ce858f262790384a9aba8a561769c8e005c96415"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 3449,
+      "utf8_bytes": 3449,
+      "sha256": "a83f88cc4f8a56c05d6496409e9b66388e13368bfd956c74495a08bb893f4a2e"
+    },
+    {
+      "id": "request-004",
+      "index": 4,
+      "characters": 2123,
+      "utf8_bytes": 2123,
+      "sha256": "7117fd2e6a53a0c121f1b6815bf25a8783f59b7104279361d611f658639fdcef"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "average-teacher-ensemble-soft-labels.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "average-teacher-ensemble-soft-labels.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1828,
+      "sha256": "aab0f6075bfe465826450715870ae6288fc7d49ce436918e5adc0a8dbaabd73c"
+    },
+    {
+      "id": "average-teacher-ensemble-soft-labels.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2599,
+      "sha256": "f3d428ae86e775dc35282f6f04e3efbbc7edb85520348884caced2a12fce84fd"
+    },
+    {
+      "id": "average-teacher-ensemble-soft-labels.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2375,
+      "sha256": "8c3309193fe47b7c1ed440768bc97426d53198c053d298f90f727ab675cb1ebe"
+    },
+    {
+      "id": "average-teacher-ensemble-soft-labels.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1443,
+      "sha256": "4ed047903325162a7d09b9f7c72e52695a289cdd3406aed65a1e030f8fb2ba3e"
+    },
+    {
+      "id": "average-teacher-ensemble-soft-labels.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2057,
+      "sha256": "b300264ce39a39754a74955e74933a59a0ce1167ca23837ef1cf58d34fee6e5c"
+    },
+    {
+      "id": "average-teacher-ensemble-soft-labels.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1388,
+      "sha256": "d67579e031918dc0e906fab7da5594cb46be5b68af819c715e565c84e2f02c11"
+    },
+    {
+      "id": "average-teacher-ensemble-soft-labels.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1828,
+      "sha256": "e9f15d90f76057da2a300644fbf45bd698bbad4413d20985c956d4f471c198a9"
+    },
+    {
+      "id": "average-teacher-ensemble-soft-labels.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 293,
+      "sha256": "a50aaf87f4d46cec7810158475b8fbd3394b98d3c8295afc03d0a90f2cae7a3d"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/average-teacher-ensemble-soft-labels/bed79c3ce37630bfcf85/aoede-3715ac7246b4c4d3.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3637196,
+      "sha256": "3715ac7246b4c4d3b7b466a9c8f4823cb2df456643f45e9a19df42c80f5dcb6e",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "0745e6dd807f7e84c64eb3f05a1a432844d99264ce8d52d1110fa49ed1ba6c70",
+          "bytes": 1279104,
+          "sha256": "b8015650444e892efd163294b5374fa131708cdb43b2d378bedccb7940fb9ba8"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "7d226638c29d8a54d2c7e1d5ce858f262790384a9aba8a561769c8e005c96415",
+          "bytes": 952704,
+          "sha256": "7d6ce74f87eb54c5980d360db3c1a310ae6707707e1d5aa9e2fb03dfbb25de73"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "a83f88cc4f8a56c05d6496409e9b66388e13368bfd956c74495a08bb893f4a2e",
+          "bytes": 861696,
+          "sha256": "db870efdd0f893e815b1240224bd26be4b081d96dbf38fa15c8e0cbabb4af7db"
+        },
+        {
+          "request_index": 4,
+          "request_sha256": "7117fd2e6a53a0c121f1b6815bf25a8783f59b7104279361d611f658639fdcef",
+          "bytes": 543456,
+          "sha256": "94e90e84e18d753300b36599ea4f460e884652055a2b3da380184f02f7a4fa6a"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/average-teacher-ensemble-soft-labels/bed79c3ce37630bfcf85/algieba-24d2515c2dd63bd7.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3846476,
+      "sha256": "24d2515c2dd63bd767257a457091c5cfc93da8f3315f88c67a393ff572ae94cc",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "0745e6dd807f7e84c64eb3f05a1a432844d99264ce8d52d1110fa49ed1ba6c70",
+          "bytes": 1316736,
+          "sha256": "805398331d19ec1014bfc90476bed99e8c0f6007063bd28a8bf1eb04eafc562f"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "7d226638c29d8a54d2c7e1d5ce858f262790384a9aba8a561769c8e005c96415",
+          "bytes": 1008384,
+          "sha256": "6c92630baa3d2131f1bf71b31ccc247076a442f2eac6921fbeb78f715057fe7f"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "a83f88cc4f8a56c05d6496409e9b66388e13368bfd956c74495a08bb893f4a2e",
+          "bytes": 961536,
+          "sha256": "3eae0e2edae2447afd3632f05a176220c8e978e4964aceca1cbdf3b03ee18b1d"
+        },
+        {
+          "request_index": 4,
+          "request_sha256": "7117fd2e6a53a0c121f1b6815bf25a8783f59b7104279361d611f658639fdcef",
+          "bytes": 559584,
+          "sha256": "ad80c73808938ba9957ec4d8cd3be97e0a5791644d57e1fad2261c3d5939ef82"
+        }
+      ]
+    }
+  }
+}

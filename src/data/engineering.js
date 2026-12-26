@@ -859,7 +859,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit cuts its documents into overlapping windows, so that no sentence is lost at a boundary. When a query retrieves neighbouring windows, the prompt that shipped pasted each one in full: of the 40 words it sent for one query, 8 were there a second time, and with room for 32 words the last hit had to be dropped. A worked Python example takes the five inline hits as spans of word positions, sorts them by document and start, merges the ones that overlap or touch into one span that keeps the best score, and cuts the text once: three passages, 32 words, nothing repeated. It uses tuples that sort by their first items, the last item of a list as the span being built, replacing a tuple, max, and a slice of a list of words joined back into text. Its exact output, a trace of every hit, and one practice variation that also bridges a small gap between two spans.',
     track: 'rag',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 11,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['Tuples that sort by their first item, then the next', 'The last item of a list as the span being built', 'Replacing a tuple, because a tuple cannot be changed', 'A slice of a list of words, joined back into text', 'Bridging a small gap between two spans (practice)'],

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net merge-overlapping-retrieved-chunks preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T07:41:37.209Z",
+  "publication_sha256": "37a49d8c0318918d8677c62eb6c90888b2e5bddb898d958792b34de84a397861",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 6398008,
+  "objects": [
+    {
+      "stable_id": "puzzle:merge-overlapping-retrieved-chunks",
+      "slug": "merge-overlapping-retrieved-chunks",
+      "track_id": "algieba",
+      "source_sha256": "18c51041c6d3d316029481f978a184873dbe281f1e59fedb15f2bbc3cd300c06",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "251c796df26a7c94c375f2e36e38c1de82e4c3820e288f56a72ee1cd6781de5a",
+      "object_key": "narration/v1/puzzles/merge-overlapping-retrieved-chunks/251c796df26a7c94c375/algieba-6c345f2b56a5e843.mp3",
+      "bytes": 3240140,
+      "sha256": "6c345f2b56a5e84349fd6ce2db00db07b019b01ffa81f60a6477745c7c1e0ac7",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:merge-overlapping-retrieved-chunks",
+      "slug": "merge-overlapping-retrieved-chunks",
+      "track_id": "aoede",
+      "source_sha256": "18c51041c6d3d316029481f978a184873dbe281f1e59fedb15f2bbc3cd300c06",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "251c796df26a7c94c375f2e36e38c1de82e4c3820e288f56a72ee1cd6781de5a",
+      "object_key": "narration/v1/puzzles/merge-overlapping-retrieved-chunks/251c796df26a7c94c375/aoede-e761e7467326277c.mp3",
+      "bytes": 3157868,
+      "sha256": "e761e7467326277c8cd65f7a746b9facbe68c6a4a020de443fdec42dfaa5db40",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

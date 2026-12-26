@@ -1,0 +1,10 @@
+[project]
+name = "compare-recipes-over-several-seeds"
+version = "0.1.0"
+description = "Run each training recipe with several seeds, show the spread beside the mean, and count the splits of the runs that are as far apart as the two recipes: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

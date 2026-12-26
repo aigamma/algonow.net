@@ -1,0 +1,8 @@
+4 recipes, 5 seeds each; the question is whether a recipe is ahead of old
+
+against old  the means            splits as far ahead  chance
+new          0.5 points ahead     48 of 252            0.190, not shown to be ahead
+wide         2.4 points ahead     1 of 252             0.004, ahead
+thin         2.2 points behind    252 of 252           1.000, not shown to be ahead
+
+OK

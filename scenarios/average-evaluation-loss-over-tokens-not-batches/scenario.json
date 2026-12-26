@@ -1,0 +1,301 @@
+{
+ "schemaVersion": 1,
+ "slug": "average-evaluation-loss-over-tokens-not-batches",
+ "track": "fine-tuning",
+ "language": "python",
+ "system": {
+  "context": "Orbit evaluates every checkpoint of its fine-tuned model on a held-out set. The loop that shipped asked the model for the mean loss of each batch and averaged those means. Batches do not hold the same number of tokens, so a batch of short examples counted as much as a batch of long ones, the reported loss moved when only the batch size changed, and two checkpoints evaluated on different machines could not be compared.",
+  "request": "A worked Python example of one action: loss_by_tokens(batches), which weights the mean loss of every batch by its tokens and divides once, at the end; with batched, which makes the batches a model would report for a batch size; beside loss_shipped, what shipped; with the exact output for ten examples and three batch sizes, and one practice variation, perplexity from the mean loss of a token.",
+  "inputs": [
+   "EXAMPLES, written inline in solution.py: ten pairs of the tokens of an example and the mean loss of a token in it, shortest first",
+   "SIZES = [1, 4, 10]: the examples in a batch",
+   "The practice variation takes the same examples and batch sizes"
+  ],
+  "outputs": [
+   "batched returns a list of pairs, the tokens of each batch and the mean loss of a token in it; loss_shipped and loss_by_tokens return a number",
+   "python solution.py prints the tokens (650) and the mean loss of a token (2.0334), a table of the loss as shipped (2.4300, 2.2943, 2.0334) and by tokens (2.0334 three times) for batches of 1, 4, and 10, the spread of each (0.3966 and 0.0000), and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints the perplexity as shipped (12.51, 10.90, 7.64) and from the mean loss of a token (7.64 three times), and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "A set with no tokens raises ValueError; a batch without tokens does not move the mean; a loss of zero is a loss; the functions never modify their inputs",
+   "What shipped is kept in the file, so that the two averages can be compared on the same batches",
+   "Ordinary Python only: a list of pairs, range with a step, a slice, two names in a for, += for running sums, a tuple appended to a list, raise ValueError, the last place of a list, max and min, f-string widths, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the first line, the table for three batch sizes, the spread both ways, and OK",
+   "For three thousand seeded random sets of examples and batch sizes the rule equals the plain mean of a list with the loss of every single token, and no token is lost or counted twice",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for four wrong versions; a version written another way prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0 and matches that file",
+   "What shipped is measured on 1,000 simulated evaluation sets of 200 examples each: too high in every set with a loader that sorts by length, by 0.38 on average with batches of 32 on a true loss of 1.71; a checkpoint that is better by 0.03 on every token looks worse in all 1,000 when its batches are smaller"
+  ]
+ },
+ "python": {
+  "package": "token_mean_loss",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "7d37f853bcb2928c6dd6aee1aa168ae2b563606abe015277769db5e6f4b00c92"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "a57848c928b63c0d63b3119fad5069a0abc90d71dcb6e70a2ce7e7bccf7f584b"
+  },
+  {
+   "path": "python/fixtures/examples.json",
+   "description": "The batch sizes and the ten examples exactly as solution.py defines them; the animation runs on this copy and a Python test pins it to the file.",
+   "sha256": "70e855912d35b05176ca20726cd3817519bf47798d07ca7c166f82200594f441"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "The ten examples, and for every batch size the batches with their tokens and their mean loss, the loss both ways, and the perplexity both ways, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "5660cf44a551983e2e07a604029570ce7aa6d40e175d13597020ff42c5801158"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is ten examples of 8 to 220 tokens, 650 in all, shortest first, with mean losses that fall from 3.10 to 1.85 as the examples get longer; the batch sizes are 1, 4, and 10.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_ten_examples_shortest_first"
+  },
+  {
+   "id": "python-constructs",
+   "kind": "correctness",
+   "description": "range with a step gives the start of every batch; a slice that reaches past the end stops at the end; a pair is taken apart into two names; += adds to a running sum; minus one is the last place of a list; and the widths of the output are those of the f-strings.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_range_steps_by_the_size_and_a_slice_past_the_end_is_just_shorter"
+  },
+  {
+   "id": "batched",
+   "kind": "correctness",
+   "description": "batched gives 46, 224, and 380 tokens with mean losses of 2.8761, 2.1357, and 1.8711 for batches of four, a last batch that holds what is left, the examples themselves for batches of one, one batch of 650 tokens for a size of ten or more, and an empty list for no examples.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_batched_reports_the_tokens_and_the_mean_loss_of_every_batch"
+  },
+  {
+   "id": "shipped-counts-batches",
+   "kind": "failure",
+   "description": "loss_shipped gives 2.43, 2.2943, and 2.0334 for batches of one, four, and ten, 2.5 for one token at 4.0 beside 999 tokens at 1.0, and the mean of the examples when every batch holds one.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_what_shipped_counts_every_batch_once"
+  },
+  {
+   "id": "rule-counts-tokens",
+   "kind": "correctness",
+   "description": "loss_by_tokens gives 2.0334 for the ten examples, the plain mean of a list with the loss of every single token, 1.003 for one token at 4.0 beside 999 at 1.0, and the same as what shipped when the batches are equal.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_rule_counts_every_batch_by_its_tokens"
+  },
+  {
+   "id": "any-batch-size",
+   "kind": "correctness",
+   "description": "For batch sizes of 1 to 12, and for the examples shuffled and reversed, loss_by_tokens gives the same mean to twelve places, while what shipped moves with the order as well.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_rule_does_not_depend_on_the_batch_size_or_the_order"
+  },
+  {
+   "id": "no-tokens",
+   "kind": "correctness",
+   "description": "loss_by_tokens raises ValueError with a message for no batches and for batches without tokens, is not moved by a batch without tokens beside others, and returns 0.0 for a loss of zero; as shipped the empty batch counts as much as any other.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_no_tokens_at_all_is_an_error_and_an_empty_batch_adds_nothing"
+  },
+  {
+   "id": "two-ways",
+   "kind": "failure",
+   "description": "As shipped the loss is 2.43, 2.2943, and 2.0334 for the three batch sizes, a spread of 0.3966, and 12.8 percent too high with batches of four; by tokens it is 2.0334 every time; the two agree when one batch holds everything.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_two_ways_on_the_ten_examples"
+  },
+  {
+   "id": "too-high-or-too-low",
+   "kind": "failure",
+   "description": "What shipped is above the mean of a token for batches of one to eight and below it, at 1.9886, for batches of nine, whose last batch is the one longest example; it is the other way round when long examples have the higher loss, and right when every example has the same loss.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_what_shipped_is_too_high_for_most_batch_sizes_and_too_low_for_one"
+  },
+  {
+   "id": "inputs-not-modified",
+   "kind": "correctness",
+   "description": "No function changes the examples, and every call of batched returns a new list.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified_and_every_call_returns_a_new_list"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints one line beginning NOT OK that says two batches of 10 tokens have a perplexity of 7.39 and that it got 11.40, and writes nothing to stderr.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-sum",
+   "kind": "failure",
+   "description": "A version that takes the exponential of the summed loss, without dividing by the tokens, is caught by the first check.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_takes_the_exponential_of_the_summed_loss"
+  },
+  {
+   "id": "starter-catches-unweighted",
+   "kind": "failure",
+   "description": "A version that adds up the batch means without weighting them, and divides by the tokens, is caught by the first check.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_does_not_weight_the_losses"
+  },
+  {
+   "id": "starter-catches-weighted-perplexities",
+   "kind": "failure",
+   "description": "A version that weights the perplexities of the batches by tokens, still a mean of exponentials, is caught by the second check.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_weights_the_perplexities_of_the_batches"
+  },
+  {
+   "id": "starter-catches-mean-of-means",
+   "kind": "failure",
+   "description": "A version that takes the exponential of the mean of the batch means has the two equal batches right and is caught by the third check.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_takes_the_exponential_of_the_mean_of_the_batch_means"
+  },
+  {
+   "id": "other-version-reaches-output",
+   "kind": "correctness",
+   "description": "A version written another way, as a product of every batch's exponential raised to its share of the tokens, makes starter.py exit 0 and print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_written_another_way_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-perplexity",
+   "kind": "correctness",
+   "description": "perplexity gives 7.64 for the ten examples and for batches of every size from 1 to 12, e for one batch at a loss of 1.0, and the exponential of 1.5 for 30 tokens at 1.0 with 10 at 3.0; perplexity_shipped gives 12.51, 10.90, and 7.64 for the three batch sizes.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_is_the_exponential_of_the_mean_loss_over_tokens"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, both carry the examples, the sizes, and the batched of the worked solution unchanged, and the starter's perplexity is perplexity_shipped.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "examples-fixture",
+   "kind": "correctness",
+   "description": "examples.json, which the animation runs on, holds exactly the batch sizes and the ten examples that solution.py defines.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_examples_fixture_is_the_lesson_input"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: the ten examples, and for every batch size the batches with their tokens and their mean loss, the loss both ways, and the perplexity both ways.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "random-means",
+   "kind": "correctness",
+   "description": "For three thousand seeded random sets of examples and batch sizes, loss_by_tokens equals the plain mean of a list with the loss of every single token, no token is lost or counted twice, and what shipped differs from it in 2,110.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_random_batches_have_the_mean_that_token_by_token_gives"
+  },
+  {
+   "id": "equal-batches",
+   "kind": "correctness",
+   "description": "For two thousand seeded random lists of batches that all hold the same number of tokens, what shipped equals the rule.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_what_shipped_equals_the_rule_when_every_batch_has_the_same_tokens"
+  },
+  {
+   "id": "means-in-range",
+   "kind": "correctness",
+   "description": "For three thousand seeded random sets, both means lie between the lowest and the highest loss of an example.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_both_means_lie_between_the_lowest_and_the_highest_loss"
+  },
+  {
+   "id": "random-perplexity",
+   "kind": "correctness",
+   "description": "For three thousand seeded random sets the practice answer is the exponential of the mean loss found token by token, and what shipped is above it in 1,466; for batches of equal tokens a mean of exponentials is never under the exponential of the mean.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_practice_answer_is_the_exponential_of_the_mean_of_a_token"
+  },
+  {
+   "id": "simulated-sets",
+   "kind": "evaluation",
+   "description": "The measurement is 1,000 simulated evaluation sets of 200 examples each from a fixed seed, sorted by length, with 20,898.8 tokens on average and a mean loss of a token of 1.7084; the mean over examples is 2.1634.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_simulated_sets_are_1_000_of_200_examples_sorted_by_length"
+  },
+  {
+   "id": "simulated-sorted-loader",
+   "kind": "evaluation",
+   "description": "With a loader that sorts by length, what shipped is too high in all 1,000 sets: by 0.452 on average with batches of 8, 0.4278 with 16, 0.3802 with 32, and 0.2881 with 64; with one batch of 200 there is no gap.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_with_a_loader_that_sorts_by_length_what_shipped_is_too_high_in_every_set"
+  },
+  {
+   "id": "simulated-rule",
+   "kind": "evaluation",
+   "description": "For six batch sizes from 1 to 200 and all 1,000 sets, loss_by_tokens differs from the mean found token by token by less than one part in a million million.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_rule_gives_the_same_loss_for_every_batch_size"
+  },
+  {
+   "id": "simulated-shuffled-loader",
+   "kind": "evaluation",
+   "description": "With a shuffled loader the gap is 0.0383 on average with batches of 8, too high in all 1,000 sets, and 0.0109 with batches of 32, too high in 743 and off by as much as 0.1471.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_with_a_shuffled_loader_the_gap_is_smaller_and_still_there"
+  },
+  {
+   "id": "simulated-checkpoints",
+   "kind": "evaluation",
+   "description": "A checkpoint that is better by 0.03 on every token looks worse as shipped in all 1,000 sets when it is evaluated with batches of 8 and the other with batches of 32, in none with the same batch size, and in none by tokens.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_better_checkpoint_looks_worse_when_its_batches_are_smaller"
+  },
+  {
+   "id": "simulated-perplexity",
+   "kind": "evaluation",
+   "description": "In the simulated sets the perplexity as shipped is 9.831 on average with batches of 8 and 9.154 with batches of 32, against 5.522 from the mean loss of a token, and higher in every set.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_perplexity_as_shipped_is_far_above_the_exponential_of_the_mean_loss"
+  },
+  {
+   "id": "lesson-numbers",
+   "kind": "evaluation",
+   "description": "For the ten examples of the lesson: 650 tokens, a mean loss of a token of 2.0334, a mean over examples of 2.43, and 380 tokens, 58 percent, in the two longest; perplexity 10.90 as shipped with batches of four and 7.64 from the mean loss.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_ten_examples_of_the_lesson_in_numbers"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/TokenMeanLossViz.jsx",
+   "description": "A short animation of the worked example, about thirty-one seconds in all. The ten examples rise as columns that are as wide as their tokens and as high as their mean loss, so the short examples are narrow and high. The columns level into three batches of four at 2.88, 2.14, and 1.87, with the tokens of each batch written under it: 46, 224, and 380. A red dotted line is drawn at the mean of the three heights, 2.2943, which is what shipped, and then a green line at the mean loss of a token, 2.0334, the area of the bars over their width. The batches change to ten of one example, and the red line moves up to 2.4300; then to one batch of ten, and it comes down to meet the green line at 2.0334. A table fills in with both numbers for the three batch sizes, and a line gives the spread of each. For the last step the picture returns to the batches of four, and a line gives the result of the practice variation: a perplexity of 10.90 as a mean over the batches, and 7.64 from the mean loss of a token. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/tokenMeanLossModel.js, a JavaScript port of batched, loss_shipped, loss_by_tokens, and the practice file's two perplexities, that runs on python/fixtures/examples.json. tests/average-evaluation-loss-over-tokens-not-batches-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the port gives the mean of a list with the loss of every single token for twelve batch sizes, that at the end of every step each column stands at the mean of its batch and the line of what shipped rests at the value for that batch size, that every bar is drawn as wide as its tokens and as high as its mean loss so that the area of the bars over their width is the mean loss of a token and the mean of their heights is what shipped, that the two lines stand at the two averages and their names do not meet when the lines do, and that the captions carry the measured results in the names the Python output prints. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+batch size   batches   as shipped   exp of the mean loss
+         1        10        12.51                   7.64
+         4         3        10.90                   7.64
+        10         1         7.64                   7.64
+
+the perplexity of the 10 examples is 7.64 for every batch size
+
+OK

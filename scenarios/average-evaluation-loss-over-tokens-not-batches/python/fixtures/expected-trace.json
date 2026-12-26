@@ -1,0 +1,135 @@
+{
+ "examples": [
+  {
+   "tokens": 8,
+   "loss": 3.1
+  },
+  {
+   "tokens": 10,
+   "loss": 2.95
+  },
+  {
+   "tokens": 12,
+   "loss": 2.9
+  },
+  {
+   "tokens": 16,
+   "loss": 2.7
+  },
+  {
+   "tokens": 24,
+   "loss": 2.5
+  },
+  {
+   "tokens": 40,
+   "loss": 2.3
+  },
+  {
+   "tokens": 64,
+   "loss": 2.1
+  },
+  {
+   "tokens": 96,
+   "loss": 2.0
+  },
+  {
+   "tokens": 160,
+   "loss": 1.9
+  },
+  {
+   "tokens": 220,
+   "loss": 1.85
+  }
+ ],
+ "tokens": 650,
+ "byTokens": 2.0334,
+ "sizes": [
+  {
+   "size": 1,
+   "batches": [
+    {
+     "tokens": 8,
+     "loss": 3.1
+    },
+    {
+     "tokens": 10,
+     "loss": 2.95
+    },
+    {
+     "tokens": 12,
+     "loss": 2.9
+    },
+    {
+     "tokens": 16,
+     "loss": 2.7
+    },
+    {
+     "tokens": 24,
+     "loss": 2.5
+    },
+    {
+     "tokens": 40,
+     "loss": 2.3
+    },
+    {
+     "tokens": 64,
+     "loss": 2.1
+    },
+    {
+     "tokens": 96,
+     "loss": 2.0
+    },
+    {
+     "tokens": 160,
+     "loss": 1.9
+    },
+    {
+     "tokens": 220,
+     "loss": 1.85
+    }
+   ],
+   "shipped": 2.43,
+   "byTokens": 2.0334,
+   "perplexityShipped": 12.51,
+   "perplexity": 7.64
+  },
+  {
+   "size": 4,
+   "batches": [
+    {
+     "tokens": 46,
+     "loss": 2.8761
+    },
+    {
+     "tokens": 224,
+     "loss": 2.1357
+    },
+    {
+     "tokens": 380,
+     "loss": 1.8711
+    }
+   ],
+   "shipped": 2.2943,
+   "byTokens": 2.0334,
+   "perplexityShipped": 10.9,
+   "perplexity": 7.64
+  },
+  {
+   "size": 10,
+   "batches": [
+    {
+     "tokens": 650,
+     "loss": 2.0334
+    }
+   ],
+   "shipped": 2.0334,
+   "byTokens": 2.0334,
+   "perplexityShipped": 7.64,
+   "perplexity": 7.64
+  }
+ ],
+ "spread": {
+  "shipped": 0.3966,
+  "byTokens": 0.0
+ }
+}

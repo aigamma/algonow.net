@@ -1,0 +1,10 @@
+10 examples, 650 tokens; the mean loss of a token is 2.0334
+
+batch size   batches   as shipped   by tokens
+         1        10       2.4300      2.0334
+         4         3       2.2943      2.0334
+        10         1       2.0334      2.0334
+
+as shipped, the loss moves by 0.3966 with the batch size; by tokens it moves by 0.0000
+
+OK

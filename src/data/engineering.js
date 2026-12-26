@@ -1733,6 +1733,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['One queue for all replicas: a request is bound to a replica only when one is free', 'min with a key for the place of the lowest value', 'A function handed over as a value', 'A list times a number, and one entry replaced', 'A copy of a list in place of a second name (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'evaluate-with-dropout-switched-off',
+    title: 'Evaluate with dropout switched off, so that one checkpoint gets one score',
+    pageTitle: 'Evaluate with dropout switched off',
+    description: 'One checkpoint scored 7, 8, and 6 of 10 in three validations: dropout was on. A worked Python example switches the model to evaluation mode first.',
+    summary: 'Orbit validates every checkpoint of a fine-tune and keeps the best one. The validation script scored one checkpoint three times and got 7, 8, and 6 of 10 examples right, where the exported model got 9: the script never switched the model to evaluation mode, so dropout was still switching off half of the inputs of the last layer. A worked Python example switches the model to evaluation mode before it scores it, and shows what dropout does in each mode: a model as an inline dictionary and ten examples, a flag, a function that changes the dictionary it is handed, a seeded generator, the division that keeps the size, its exact output, an animation of four validations of one checkpoint, and one practice variation that puts the mode back with try and finally.',
+    track: 'fine-tuning',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['Training mode and evaluation mode: dropout on, and dropout off', 'A flag in a dictionary that a function changes for its caller', 'A seeded generator, and a chance as a comparison', 'The division that keeps the size of the inputs', 'try and finally to put a mode back (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

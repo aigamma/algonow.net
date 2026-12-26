@@ -1,0 +1,36 @@
+{
+ "old": "Label the ticket as billing, outage, or account.",
+ "new": "Label the ticket as billing, refund, outage, or account.",
+ "runs": [
+  [
+   "teacher-v1",
+   "Label the ticket as billing, outage, or account."
+  ],
+  [
+   "teacher-v1",
+   "Label the ticket as billing, outage, or account."
+  ],
+  [
+   "teacher-v2",
+   "Label the ticket as billing, refund, outage, or account."
+  ],
+  [
+   "teacher-v2",
+   "Label the ticket as billing, refund, outage, or account."
+  ]
+ ],
+ "prompts": [
+  "refund for a double charge",
+  "the invoice shows the wrong tax",
+  "dashboard is down since noon",
+  "cannot log in after the update",
+  "change the email on my profile",
+  "refund the unused seats",
+  "error 502 on every page",
+  "charge appeared twice this month",
+  "log in loop on the mobile app",
+  "where is my refund",
+  "add a teammate to the workspace",
+  "export is down for one region"
+ ]
+}

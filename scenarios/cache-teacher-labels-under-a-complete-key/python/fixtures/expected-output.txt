@@ -1,0 +1,12 @@
+12 prompts; the teacher changes from teacher-v1 to teacher-v2, and the instruction gains a class
+
+run                               as shipped: calls  stale    with the rule: calls  stale
+1  teacher-v1, old instruction                   12      0                      12      0
+2  teacher-v1, old instruction                    0      0                       0      0
+3  teacher-v2, new instruction                    0      5                      12      0
+4  teacher-v2, new instruction                    0      5                       0      0
+
+as shipped, 5 of 12 labels in the new set are not what the new teacher gives; with the rule, 0
+the cache holds 12 labels as shipped, and 24 with the rule
+
+OK

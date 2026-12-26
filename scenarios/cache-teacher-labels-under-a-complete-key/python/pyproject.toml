@@ -1,0 +1,10 @@
+[project]
+name = "cache-teacher-labels-under-a-complete-key"
+version = "0.1.0"
+description = "Key cached teacher labels by the teacher, the instruction, and the prompt, so that a new teacher is asked again: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

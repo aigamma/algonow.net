@@ -1,0 +1,6 @@
+as shipped, two requests share the key 'mabc'
+with the change they have the keys ["m", "ab", "c"] and ["m", "a", "bc"]
+
+12 prompts under 2 teachers: 24 keys, all different, and each of them text
+
+OK

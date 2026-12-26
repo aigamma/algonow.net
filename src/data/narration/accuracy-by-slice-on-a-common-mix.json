@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:accuracy-by-slice-on-a-common-mix",
+  "source_path": "src/content/accuracy-by-slice-on-a-common-mix.narration.js",
+  "source_sha256": "674e4f01aa4a51da71778a06440596a6434f13b4d0b2202188acaa9bd4cfe4f8",
+  "source_characters": 11847,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "20f726783378ce4ccfd285c799121c8191d23d7a09cdeba1e47364e2e4d498bf",
+  "generated_at": "2026-12-26T07:45:57.211Z",
+  "generated_characters": 23694,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 3697,
+      "utf8_bytes": 3697,
+      "sha256": "fb8f2f0ea23159d878f63e1139fd43a5db385efefdd67a33907535fdaf746eb0"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 3400,
+      "utf8_bytes": 3400,
+      "sha256": "062e8cf5953af9ecd938a1808eadf0f305e8b9b971238a5f527b82a4b05b105b"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 4750,
+      "utf8_bytes": 4752,
+      "sha256": "5c76d156b6c11901a5b31e548e18bdf0b14cc15521f3083718ac664095a8f790"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "accuracy-by-slice-on-a-common-mix.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "accuracy-by-slice-on-a-common-mix.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1811,
+      "sha256": "d70edfd501e6b742585222211e230f337f4e33530c88a4c1ab9b560d9faa25b5"
+    },
+    {
+      "id": "accuracy-by-slice-on-a-common-mix.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1757,
+      "sha256": "e5600d5480b6a342406977741f1d82a02271a5bf93cac2b8272850b806be276c"
+    },
+    {
+      "id": "accuracy-by-slice-on-a-common-mix.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2173,
+      "sha256": "e4c6f090bb97b1cdacae4b17ef780c7705afb2f87cf606ae3bdad0a2fb30b0cf"
+    },
+    {
+      "id": "accuracy-by-slice-on-a-common-mix.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1223,
+      "sha256": "7339d40bf2aeacc81c7142f2baefc24ea626c7698e2b4b397f4bbccfd4c990e3"
+    },
+    {
+      "id": "accuracy-by-slice-on-a-common-mix.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1723,
+      "sha256": "2aae6055e45a0bcd6eec741afa7aade4822516375a950fdc1234cef3fad2bc3d"
+    },
+    {
+      "id": "accuracy-by-slice-on-a-common-mix.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1172,
+      "sha256": "70978d67dd5cf3e09b0fb8a31119e81276c93c1ece610049b91465f179d4648d"
+    },
+    {
+      "id": "accuracy-by-slice-on-a-common-mix.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1560,
+      "sha256": "f6c7a7fffb0731f8d4f8304709af3e8508f88c2fb7cbac1e6e8dbe14dd2e1e88"
+    },
+    {
+      "id": "accuracy-by-slice-on-a-common-mix.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 291,
+      "sha256": "deb5d18b5b5664d31eafee5be0fb951f66dc9179048b0013d836c26c09bdab7e"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/accuracy-by-slice-on-a-common-mix/20f726783378ce4ccfd2/aoede-b25903c0cca37caf.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3170636,
+      "sha256": "b25903c0cca37caf326087af0123ed9c5aed522655e79035137c3718d42a5b2d",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "fb8f2f0ea23159d878f63e1139fd43a5db385efefdd67a33907535fdaf746eb0",
+          "bytes": 1066464,
+          "sha256": "948435b618f2a61c190b4c2095f9d4a1fe1717c3703208ea835166dc92903732"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "062e8cf5953af9ecd938a1808eadf0f305e8b9b971238a5f527b82a4b05b105b",
+          "bytes": 881472,
+          "sha256": "0b5fd03482842c8e52bf71886aed45f425e36c433662ad37b3305d1d26191a7a"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "5c76d156b6c11901a5b31e548e18bdf0b14cc15521f3083718ac664095a8f790",
+          "bytes": 1222464,
+          "sha256": "372237de13bedd8c3da41a652822135562090c1a6b8a82ba5c7a85b6ad05fc56"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/accuracy-by-slice-on-a-common-mix/20f726783378ce4ccfd2/algieba-ac9e951bc899ed68.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3215276,
+      "sha256": "ac9e951bc899ed68c131e134f6c3748f737f48ea72632dbee8d5e3e67475a2a1",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "fb8f2f0ea23159d878f63e1139fd43a5db385efefdd67a33907535fdaf746eb0",
+          "bytes": 1062432,
+          "sha256": "5ca4d2c70e2eb1133a2296c217d82aa8a2bc61ab83a96212703a92040a5e8cec"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "062e8cf5953af9ecd938a1808eadf0f305e8b9b971238a5f527b82a4b05b105b",
+          "bytes": 900096,
+          "sha256": "881766b988719a2fd5a87944f362c6565fdbab2a595f956529989c5104b1356e"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "5c76d156b6c11901a5b31e548e18bdf0b14cc15521f3083718ac664095a8f790",
+          "bytes": 1252512,
+          "sha256": "7efe1bf11d3f8284b36ade7948b8d638899916a507c1d4579c97e4dd37fd3695"
+        }
+      ]
+    }
+  }
+}

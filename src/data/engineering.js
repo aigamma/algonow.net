@@ -1447,7 +1447,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit\'s assistant answers from five retrieved chunks. The retriever that shipped took the five best scores, and one long handbook that uses the words of nearly every question took four of them, so a chunk with half of the answer stayed outside. A worked Python example walks the chunks in order of score and passes over a chunk whose document already has two in the context: twelve inline chunks, sorted with a key, a dictionary of counts with get, continue and break, zip for two columns, its exact output, an animation of the walk, and one practice variation that fills the places a cap leaves free.',
     track: 'rag',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 10,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['A cap on the chunks of one document in the context', 'sorted with a key of a pair, best score first', 'A dictionary of counts with get', 'continue to pass over, break to stop', 'Fill the places that a cap leaves free (practice)'],

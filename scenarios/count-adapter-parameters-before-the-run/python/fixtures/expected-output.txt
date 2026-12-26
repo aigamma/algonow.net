@@ -1,0 +1,19 @@
+10 layers, 35,962,880 parameters; adapters of rank 16 on 9 of them
+
+layer                  shape   adapter
+embedding        30000 x 512      none
+block0.q           512 x 512    16,384
+block0.v           512 x 512    16,384
+block0.up         2048 x 512    40,960
+block0.down       512 x 2048    40,960
+block1.q           512 x 512    16,384
+block1.v           512 x 512    16,384
+block1.up         2048 x 512    40,960
+block1.down       512 x 2048    40,960
+head             30000 x 512   488,192
+
+as shipped, the estimate:   147,456 parameters to train, 0.41 percent of the model
+counted layer by layer:     717,568 parameters to train, 2.00 percent of the model
+the adapter of head alone is 488,192: 68 percent of them
+
+OK

@@ -1,0 +1,87 @@
+{
+ "rank": 16,
+ "hidden": 512,
+ "layers": [
+  {
+   "name": "embedding",
+   "rows": 30000,
+   "columns": 512,
+   "adapter": null
+  },
+  {
+   "name": "block0.q",
+   "rows": 512,
+   "columns": 512,
+   "adapter": 16384
+  },
+  {
+   "name": "block0.v",
+   "rows": 512,
+   "columns": 512,
+   "adapter": 16384
+  },
+  {
+   "name": "block0.up",
+   "rows": 2048,
+   "columns": 512,
+   "adapter": 40960
+  },
+  {
+   "name": "block0.down",
+   "rows": 512,
+   "columns": 2048,
+   "adapter": 40960
+  },
+  {
+   "name": "block1.q",
+   "rows": 512,
+   "columns": 512,
+   "adapter": 16384
+  },
+  {
+   "name": "block1.v",
+   "rows": 512,
+   "columns": 512,
+   "adapter": 16384
+  },
+  {
+   "name": "block1.up",
+   "rows": 2048,
+   "columns": 512,
+   "adapter": 40960
+  },
+  {
+   "name": "block1.down",
+   "rows": 512,
+   "columns": 2048,
+   "adapter": 40960
+  },
+  {
+   "name": "head",
+   "rows": 30000,
+   "columns": 512,
+   "adapter": 488192
+  }
+ ],
+ "base": 35962880,
+ "assumed": 16384,
+ "shipped": {
+  "parameters": 147456,
+  "percent": 0.41
+ },
+ "rule": {
+  "parameters": 717568,
+  "percent": 2.0
+ },
+ "largest": {
+  "name": "head",
+  "parameters": 488192,
+  "percent": 68
+ },
+ "practice": {
+  "rank": 4,
+  "head": 122048,
+  "parameters": 351424,
+  "percent": 0.98
+ }
+}

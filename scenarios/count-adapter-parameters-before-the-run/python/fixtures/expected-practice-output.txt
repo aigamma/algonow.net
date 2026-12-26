@@ -1,0 +1,6 @@
+a rank of 4 for the head, and 16 for every other kind of layer
+the adapter of the head:   122,048 parameters, where rank 16 gave 488,192
+all adapters together:     351,424 parameters, where rank 16 gave 717,568
+that is 0.98 percent of the model
+
+OK

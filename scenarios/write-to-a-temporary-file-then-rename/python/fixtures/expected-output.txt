@@ -1,0 +1,8 @@
+yesterday's file holds 6 records; today's run writes 8, and the source goes away after 3
+
+as shipped:    the file holds 3 records and reads cleanly; yesterday it held 6
+with the rule: the file still holds yesterday's 6; the 3 new records are in a temporary file
+
+today's run again, to its end: the file holds 8 records, and no temporary file is left
+
+OK

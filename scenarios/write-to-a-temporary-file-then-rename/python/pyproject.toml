@@ -1,0 +1,10 @@
+[project]
+name = "write-to-a-temporary-file-then-rename"
+version = "0.1.0"
+description = "Write a file under a temporary name beside it and rename it when every record is written, so that no reader finds half a file: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

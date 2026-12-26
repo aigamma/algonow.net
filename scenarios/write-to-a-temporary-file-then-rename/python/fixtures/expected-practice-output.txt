@@ -1,0 +1,6 @@
+yesterday's file holds 6 records; today's export is empty
+the write is refused: no records: the file is left as it was
+the file still holds 6 records, and no temporary file is left
+an export of 8 records replaces the file as before: 8 records
+
+OK

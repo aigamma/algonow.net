@@ -1,0 +1,108 @@
+{
+ "yesterday": [
+  "t01",
+  "t02",
+  "t03",
+  "t04",
+  "t05",
+  "t06"
+ ],
+ "today": [
+  "t01",
+  "t02",
+  "t03",
+  "t04",
+  "t05",
+  "t06",
+  "t07",
+  "t08"
+ ],
+ "failsAfter": 3,
+ "shipped": {
+  "file": [
+   "t01",
+   "t02",
+   "t03"
+  ]
+ },
+ "rule": {
+  "file": [
+   "t01",
+   "t02",
+   "t03",
+   "t04",
+   "t05",
+   "t06"
+  ],
+  "temporary": [
+   "t01",
+   "t02",
+   "t03"
+  ]
+ },
+ "again": {
+  "file": [
+   "t01",
+   "t02",
+   "t03",
+   "t04",
+   "t05",
+   "t06",
+   "t07",
+   "t08"
+  ],
+  "temporary": false
+ },
+ "moments": [
+  {
+   "written": 0,
+   "shipped": 0,
+   "rule": 6
+  },
+  {
+   "written": 1,
+   "shipped": 1,
+   "rule": 6
+  },
+  {
+   "written": 2,
+   "shipped": 2,
+   "rule": 6
+  },
+  {
+   "written": 3,
+   "shipped": 3,
+   "rule": 6
+  },
+  {
+   "written": 4,
+   "shipped": 4,
+   "rule": 6
+  },
+  {
+   "written": 5,
+   "shipped": 5,
+   "rule": 6
+  },
+  {
+   "written": 6,
+   "shipped": 6,
+   "rule": 6
+  },
+  {
+   "written": 7,
+   "shipped": 7,
+   "rule": 6
+  },
+  {
+   "written": 8,
+   "shipped": 8,
+   "rule": 8
+  }
+ ],
+ "practice": {
+  "refused": "no records: the file is left as it was",
+  "file": 6,
+  "temporary": false
+ }
+}

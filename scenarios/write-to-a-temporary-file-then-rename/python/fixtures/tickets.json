@@ -1,0 +1,63 @@
+{
+ "failsAfter": 3,
+ "yesterday": [
+  {
+   "id": "t01",
+   "label": "billing"
+  },
+  {
+   "id": "t02",
+   "label": "outage"
+  },
+  {
+   "id": "t03",
+   "label": "billing"
+  },
+  {
+   "id": "t04",
+   "label": "account"
+  },
+  {
+   "id": "t05",
+   "label": "outage"
+  },
+  {
+   "id": "t06",
+   "label": "billing"
+  }
+ ],
+ "today": [
+  {
+   "id": "t01",
+   "label": "billing"
+  },
+  {
+   "id": "t02",
+   "label": "outage"
+  },
+  {
+   "id": "t03",
+   "label": "billing"
+  },
+  {
+   "id": "t04",
+   "label": "account"
+  },
+  {
+   "id": "t05",
+   "label": "outage"
+  },
+  {
+   "id": "t06",
+   "label": "billing"
+  },
+  {
+   "id": "t07",
+   "label": "account"
+  },
+  {
+   "id": "t08",
+   "label": "billing"
+  }
+ ]
+}

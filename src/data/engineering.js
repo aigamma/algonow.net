@@ -943,7 +943,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit\'s help center is indexed sentence by sentence, because a small chunk matches a question precisely, and the retriever\'s four best sentences went straight into the prompt. For a question about resetting a password they held two of the four steps of the procedure, and the model made up the rest. A worked Python example keeps the small chunks for matching and hands the model their parents: it maps each of the best hits to its section, keeps every section once in the order of its best hit, and sends whole sections, which brings all four steps into the prompt at the price of more words. It uses a dictionary of lists read with two indexes, a list of tuples sorted by one field, nested unpacking with enumerate, and setdefault on a dictionary that remembers the order in which its keys arrived. Its exact output, an animation of both prompts, and one practice variation that ranks the sections by the total score of their hits.',
     track: 'rag',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 10,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['A dictionary of lists read with two indexes', 'Sorting a list of tuples by one field, then slicing', 'Nested unpacking with enumerate: rank, (name, index, score)', 'setdefault on a dictionary that keeps the order of its keys', 'Running totals in a dictionary, and sorting keys by them (practice)'],

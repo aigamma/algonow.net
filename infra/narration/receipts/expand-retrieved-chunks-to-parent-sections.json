@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net expand-retrieved-chunks-to-parent-sections preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T08:15:18.493Z",
+  "publication_sha256": "29c346d37afc3ec1e8cf434a0c4bf8a05f4bd3214830f2049b49d0a39a41186b",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 6278392,
+  "objects": [
+    {
+      "stable_id": "puzzle:expand-retrieved-chunks-to-parent-sections",
+      "slug": "expand-retrieved-chunks-to-parent-sections",
+      "track_id": "algieba",
+      "source_sha256": "d2f414d7c71d27eced34b01773cf0232b888d01db0370d59385663883626f716",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "56307babfb3507260724c9c8eb4af37901d3bc0ea0a1d65e85b5923c557313be",
+      "object_key": "narration/v1/puzzles/expand-retrieved-chunks-to-parent-sections/56307babfb3507260724/algieba-d653bd5b32d41108.mp3",
+      "bytes": 3215468,
+      "sha256": "d653bd5b32d411087819232d3d4594a7eb7abeefe3891ca63ca675c3eac0924c",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:expand-retrieved-chunks-to-parent-sections",
+      "slug": "expand-retrieved-chunks-to-parent-sections",
+      "track_id": "aoede",
+      "source_sha256": "d2f414d7c71d27eced34b01773cf0232b888d01db0370d59385663883626f716",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "56307babfb3507260724c9c8eb4af37901d3bc0ea0a1d65e85b5923c557313be",
+      "object_key": "narration/v1/puzzles/expand-retrieved-chunks-to-parent-sections/56307babfb3507260724/aoede-8f39714091f96d4d.mp3",
+      "bytes": 3062924,
+      "sha256": "8f39714091f96d4da91e7f40cfcc132d063aa137c3e04ed1bc4ff8f45de4a3e7",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

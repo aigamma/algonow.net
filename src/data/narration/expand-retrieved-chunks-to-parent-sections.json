@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:expand-retrieved-chunks-to-parent-sections",
+  "source_path": "src/content/expand-retrieved-chunks-to-parent-sections.narration.js",
+  "source_sha256": "d2f414d7c71d27eced34b01773cf0232b888d01db0370d59385663883626f716",
+  "source_characters": 11607,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "56307babfb3507260724c9c8eb4af37901d3bc0ea0a1d65e85b5923c557313be",
+  "generated_at": "2026-12-26T08:14:13.298Z",
+  "generated_characters": 23214,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 3985,
+      "utf8_bytes": 3989,
+      "sha256": "fc68799b8e6ecf8fb9cd22679d80f8a14d3b5fe4b8e525f7e9c999dfa667e19d"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 4553,
+      "utf8_bytes": 4555,
+      "sha256": "7c011286e3f7efdd981fddc400666c4698b0520834cfc7b26f818ba19aa6cb8b"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 3069,
+      "utf8_bytes": 3069,
+      "sha256": "ff48540b4b2c09c2527e455589ab0de08c6a87897fd9520d1eafac77ff5562d4"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "expand-retrieved-chunks-to-parent-sections.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "expand-retrieved-chunks-to-parent-sections.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1985,
+      "sha256": "2cd859e0a7da4a9b14f5369fcc1a7ba1d64846a016e185dcf353f38c2df64084"
+    },
+    {
+      "id": "expand-retrieved-chunks-to-parent-sections.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1875,
+      "sha256": "38403300debde73e93026bf494317d3473862c841d184c3ec122b6c19a72d113"
+    },
+    {
+      "id": "expand-retrieved-chunks-to-parent-sections.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1762,
+      "sha256": "fe8e56d39119f1b8cd55b17d6b648332d089f2517e6d09c2d8a4fc09be937608"
+    },
+    {
+      "id": "expand-retrieved-chunks-to-parent-sections.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1052,
+      "sha256": "d98bde4837312971f00e0bf63459aa4a274fbec72108d065ceb049a04368c9fb"
+    },
+    {
+      "id": "expand-retrieved-chunks-to-parent-sections.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1735,
+      "sha256": "51d42c3f04151e8b86215b87b3a39ce1773d25c378df7239ea416deafc669520"
+    },
+    {
+      "id": "expand-retrieved-chunks-to-parent-sections.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1056,
+      "sha256": "1e93d7906dd3dcb7e76020e3952cf66b315173b7d421111d9732dc628d01d924"
+    },
+    {
+      "id": "expand-retrieved-chunks-to-parent-sections.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1707,
+      "sha256": "6377e75cc328985aa9a6f458b9eef51a12d4a9ddcd97e769457faed73221427d"
+    },
+    {
+      "id": "expand-retrieved-chunks-to-parent-sections.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 302,
+      "sha256": "3f4fd436122372f0bf58f857c7bce45ad29ae1c87156e13335567221df97bfae"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/expand-retrieved-chunks-to-parent-sections/56307babfb3507260724/aoede-8f39714091f96d4d.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3062924,
+      "sha256": "8f39714091f96d4da91e7f40cfcc132d063aa137c3e04ed1bc4ff8f45de4a3e7",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "fc68799b8e6ecf8fb9cd22679d80f8a14d3b5fe4b8e525f7e9c999dfa667e19d",
+          "bytes": 1130112,
+          "sha256": "d17b4a8e4f11c5424e936bea3c88e2733d1f7f5b5ee33369468e77d85cd6268e"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "7c011286e3f7efdd981fddc400666c4698b0520834cfc7b26f818ba19aa6cb8b",
+          "bytes": 1148352,
+          "sha256": "142be52e70fa38ef83feaeda8f5be7fa5b7eaa1d552be6bf1eb89239c39a8ff1"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "ff48540b4b2c09c2527e455589ab0de08c6a87897fd9520d1eafac77ff5562d4",
+          "bytes": 784224,
+          "sha256": "8ce29ab2744fc0581739296d92f582cbcd4196300c934ac05cf8eda47c8b9a9e"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/expand-retrieved-chunks-to-parent-sections/56307babfb3507260724/algieba-d653bd5b32d41108.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3215468,
+      "sha256": "d653bd5b32d411087819232d3d4594a7eb7abeefe3891ca63ca675c3eac0924c",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "fc68799b8e6ecf8fb9cd22679d80f8a14d3b5fe4b8e525f7e9c999dfa667e19d",
+          "bytes": 1108416,
+          "sha256": "cecbc0821cc74717a73b603278ff174ca47d53c58060fa3f508c87c5a83f9904"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "7c011286e3f7efdd981fddc400666c4698b0520834cfc7b26f818ba19aa6cb8b",
+          "bytes": 1264992,
+          "sha256": "c42234e9e77d24e72593125755ac64ef998a244ef0214f34a3c6161c34f6c1af"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "ff48540b4b2c09c2527e455589ab0de08c6a87897fd9520d1eafac77ff5562d4",
+          "bytes": 841824,
+          "sha256": "9749e1190d3ab4d7d3dd740d4fbe2f9858872bd892fcc25e11c6ab095c26c7ef"
+        }
+      ]
+    }
+  }
+}

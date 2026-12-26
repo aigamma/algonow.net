@@ -1,0 +1,17 @@
+after step   loss   on disk as shipped    on disk with the rule
+      1000   1.92   1000                  1000
+      2000   1.41   1000 2000             1000 2000
+      3000   1.18   1000 2000 3000        1000 2000 3000
+      4000   1.07   2000 3000 4000        2000 3000 4000
+      5000   1.11   3000 4000 5000        3000 4000 5000
+      6000   1.16   4000 5000 6000        4000 5000 6000
+      7000   1.24   5000 6000 7000        4000 5000 6000 7000
+      8000   1.31   6000 7000 8000        4000 5000 6000 8000
+      9000   1.42   7000 8000 9000        4000 5000 6000 9000
+     10000   1.55   8000 9000 10000       4000 5000 6000 10000
+
+the lowest loss of the run: 1.07, at step 4000
+the lowest loss left on disk: 1.31 as shipped (step 8000), 1.07 with the rule (step 4000)
+checkpoints on disk at the end: 3 as shipped, 4 with the rule
+
+OK

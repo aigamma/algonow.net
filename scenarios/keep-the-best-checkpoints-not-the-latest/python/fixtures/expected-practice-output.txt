@@ -1,0 +1,12 @@
+  step   loss
+  1000   1.20
+  2000   1.00
+  3000   1.10
+  4000    nan
+  5000   1.15
+
+nan is below 1.00: False, above 1.00: False, equal to itself: False
+on disk with room for two:   2000 3000 5000
+on disk with room for five:  1000 2000 3000 5000
+
+OK

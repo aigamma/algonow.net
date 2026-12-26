@@ -1307,7 +1307,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit\'s model gateway serves chat before embedding jobs, and those before batch jobs, from a heap of pairs of a priority and an id. When two priorities are equal a heap compares the ids, so inside a kind the requests were served in the order of their ids, and a job could wait while newer ones went past it. A worked Python example puts the number of the arrival into the key: eight inline requests, heapq.heappush and heapq.heappop on a list, tuples as keys, enumerate, its exact output, an animation of both orders, and one practice variation that serves paid requests first.',
     track: 'serving',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 9,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['heapq.heappush and heapq.heappop on a plain list', 'Tuples as keys, compared from the left', 'enumerate for a number that never repeats', 'A function passed as an argument', 'One more thing in a key, and where it has to stand (practice)'],

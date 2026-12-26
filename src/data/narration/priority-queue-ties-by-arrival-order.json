@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:priority-queue-ties-by-arrival-order",
+  "source_path": "src/content/priority-queue-ties-by-arrival-order.narration.js",
+  "source_sha256": "a1ab09af0266fc6b6d6c76c8e379ddacfcddd3ca39c8b8af409d5e39cb7ad2ef",
+  "source_characters": 10627,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "b01f5939688c5727c7ea8d01942106c5522e9106f0a7470a7c54be9aeeaba073",
+  "generated_at": "2026-12-26T10:45:24.018Z",
+  "generated_characters": 21254,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 4967,
+      "utf8_bytes": 4969,
+      "sha256": "716af5b37065c3b684d43bf2c202542537bc23228c0650a902b70383f0ba11d9"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 3855,
+      "utf8_bytes": 3855,
+      "sha256": "f0c2663919298e03e59aba7492fcf1f59629fa62b4eae4b2461f96db4037b8ac"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 1805,
+      "utf8_bytes": 1805,
+      "sha256": "931a11da20613305465bcf72d5580280f1adb0655b5de0612958dd9472b9f545"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "priority-queue-ties-by-arrival-order.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "priority-queue-ties-by-arrival-order.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1759,
+      "sha256": "cb471d3a719c855fe9c9497a8b703c1272f60ebbbfa0635ba9721e8d00538a3c"
+    },
+    {
+      "id": "priority-queue-ties-by-arrival-order.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1511,
+      "sha256": "63886e8aa3714e0b02e3111b920c5eac036c0cd802c3654c20fba3fbd43a4413"
+    },
+    {
+      "id": "priority-queue-ties-by-arrival-order.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1568,
+      "sha256": "17740583083d6ff9ce4edc255826cb95a68d2f33a6664f7e4ab5aeab15c1e0b1"
+    },
+    {
+      "id": "priority-queue-ties-by-arrival-order.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 930,
+      "sha256": "139fec65058098d396c323bd0b5e6e754421fc4b85e7aca6d114b3640df4205f"
+    },
+    {
+      "id": "priority-queue-ties-by-arrival-order.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1667,
+      "sha256": "42326bd598dc0b7b4ec556059b8672648db9f4d6d167b54ffbf4337a22af4ee3"
+    },
+    {
+      "id": "priority-queue-ties-by-arrival-order.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1252,
+      "sha256": "a0d9b08d68bba6b77ce7eace2acc0c15d6cc618a054a665fc22a080f1895835a"
+    },
+    {
+      "id": "priority-queue-ties-by-arrival-order.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1486,
+      "sha256": "da97e9a685cc3e7cb4e7af44c32dd3f23fd929a00c37d912ceee5b9a790bc0d6"
+    },
+    {
+      "id": "priority-queue-ties-by-arrival-order.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 317,
+      "sha256": "627f0a00de3d24b6d195b9adb522d56a64e7ec331b37575f9fb2fc01489caf1d"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/priority-queue-ties-by-arrival-order/b01f5939688c5727c7ea/aoede-7e730015f2d145ce.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 2686796,
+      "sha256": "7e730015f2d145ceeeab5166670e6dc4c17dabfd780cd603b392665946ec9759",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "716af5b37065c3b684d43bf2c202542537bc23228c0650a902b70383f0ba11d9",
+          "bytes": 1338144,
+          "sha256": "9e4d0d6c7c822097f44d3fdde0a711769ceac2809f31307d9d0948b37950a60a"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "f0c2663919298e03e59aba7492fcf1f59629fa62b4eae4b2461f96db4037b8ac",
+          "bytes": 917184,
+          "sha256": "3e450ff9d607bdd765b147e26e912e761788d45225459cd02d25839a092c555c"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "931a11da20613305465bcf72d5580280f1adb0655b5de0612958dd9472b9f545",
+          "bytes": 431232,
+          "sha256": "0e8794fbd1e3c52252a7353309cbea557bb0306c20234391cd3a95cf0fc9a595"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/priority-queue-ties-by-arrival-order/b01f5939688c5727c7ea/algieba-5a863eae979e78b8.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 2939084,
+      "sha256": "5a863eae979e78b821b333c08f6bc514bda7d07cad7574d528ab80a96fa9c6ec",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "716af5b37065c3b684d43bf2c202542537bc23228c0650a902b70383f0ba11d9",
+          "bytes": 1465632,
+          "sha256": "745a3e48a2a6f74f4531572f3a918c3dea7faab58b125f71e5af188fe7e93f07"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "f0c2663919298e03e59aba7492fcf1f59629fa62b4eae4b2461f96db4037b8ac",
+          "bytes": 995424,
+          "sha256": "89ea90a8f0ffb910bbab42e8c52aa2a7ee72fd6820cc044b83d80bb50af053af"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "931a11da20613305465bcf72d5580280f1adb0655b5de0612958dd9472b9f545",
+          "bytes": 477792,
+          "sha256": "615cdbb5a951123dc9b812d4a6bd1fd0d629f39f649554d2343d98abbc3cbea5"
+        }
+      ]
+    }
+  }
+}

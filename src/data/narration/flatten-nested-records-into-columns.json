@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:flatten-nested-records-into-columns",
+  "source_path": "src/content/flatten-nested-records-into-columns.narration.js",
+  "source_sha256": "d47c4454a2e27b2c0eda28722224e9552a14c1de1ba0adf426bbe54dbe6866ae",
+  "source_characters": 11875,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "bfbf058df6aa039952978809c37b013e5bf65799e37e94796afcd5cded7ba8bb",
+  "generated_at": "2026-12-26T09:10:39.610Z",
+  "generated_characters": 23750,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 4067,
+      "utf8_bytes": 4067,
+      "sha256": "be47c129a97646e9c670845781f20283e94d5707fb06d86bc5a0bcc89ea1e41b"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 4598,
+      "utf8_bytes": 4598,
+      "sha256": "9d071e176617ad9180794880eed23c9eb91c6a13bd790395a9625aa4186a337f"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 3210,
+      "utf8_bytes": 3210,
+      "sha256": "21b337a5512e48b9782166212cdee325f025e618e54ba646f0953b8c559a6e1c"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "flatten-nested-records-into-columns.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "flatten-nested-records-into-columns.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1897,
+      "sha256": "6549a0436176ead42a42f998aac8db82061b61a3651611b7152531a010805216"
+    },
+    {
+      "id": "flatten-nested-records-into-columns.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2041,
+      "sha256": "07a293bd2690dd587746e139683b5e8531428d18323ea12c52eada5e1b94fd2e"
+    },
+    {
+      "id": "flatten-nested-records-into-columns.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1746,
+      "sha256": "0876439fef180718df5d016f78bea1df68e9cf580f6a2b54026beb832ee3a1b7"
+    },
+    {
+      "id": "flatten-nested-records-into-columns.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1189,
+      "sha256": "ed147dbeabc2bb4650c3340127ba320a4b4c9762b9f7878da5bb08ea926de2e2"
+    },
+    {
+      "id": "flatten-nested-records-into-columns.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1657,
+      "sha256": "6d20a2443459a4caa468258bc4697a8dae30e0a77d144c4463c14c0ff5bfa9d2"
+    },
+    {
+      "id": "flatten-nested-records-into-columns.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1200,
+      "sha256": "1be7b7a5c780213a312cfc3c49a99b0d629cd96afe16632a8fff0b76ededab03"
+    },
+    {
+      "id": "flatten-nested-records-into-columns.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1712,
+      "sha256": "2207a27888e107d25c02a2e5c59ff7ac71a70cd9238f3ce3f3010775efc72749"
+    },
+    {
+      "id": "flatten-nested-records-into-columns.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 294,
+      "sha256": "a921759e06ec5c689f7f12d6becab57de5b4258f1ebf7c0e53a7197fa4d3d794"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/flatten-nested-records-into-columns/bfbf058df6aa03995297/aoede-86aa107bed4ebad7.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3090860,
+      "sha256": "86aa107bed4ebad72651224cc857d687342987b5bb4ba692c96ad357a1b9f8b4",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "be47c129a97646e9c670845781f20283e94d5707fb06d86bc5a0bcc89ea1e41b",
+          "bytes": 1098336,
+          "sha256": "4eaedd6d482192fab70dbb7e35c0003f20a23f9e24f0dc4300f2e8b97189e0ca"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "9d071e176617ad9180794880eed23c9eb91c6a13bd790395a9625aa4186a337f",
+          "bytes": 1164192,
+          "sha256": "9da1302370cfff77658a081c8297770b9214fbfe5add1ee98f74622b13a56744"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "21b337a5512e48b9782166212cdee325f025e618e54ba646f0953b8c559a6e1c",
+          "bytes": 828096,
+          "sha256": "17af6d6a140f35ca90a679043141af7316120007f32b895a0763ac21a3468bdf"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/flatten-nested-records-into-columns/bfbf058df6aa03995297/algieba-cfcdb46179dbfa9c.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3257228,
+      "sha256": "cfcdb46179dbfa9ce3be0dac456b0bd86c74ef078e34c685977f0b8b75cf7b5e",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "be47c129a97646e9c670845781f20283e94d5707fb06d86bc5a0bcc89ea1e41b",
+          "bytes": 1154976,
+          "sha256": "25f94ea54b9ef70cd956c6883e02082c025e41176801f99c5f6397fa4820e9a0"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "9d071e176617ad9180794880eed23c9eb91c6a13bd790395a9625aa4186a337f",
+          "bytes": 1308384,
+          "sha256": "8434dfaa95b68209f997ea88335e835f6cd9b43236a0937634af48c6da250d11"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "21b337a5512e48b9782166212cdee325f025e618e54ba646f0953b8c559a6e1c",
+          "bytes": 793632,
+          "sha256": "425a5395431c9d351204251e4be722a79a526e622d8f67af11a9f1548697c9aa"
+        }
+      ]
+    }
+  }
+}

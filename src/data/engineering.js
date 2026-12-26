@@ -1083,7 +1083,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit logs every model call as a record with records inside it: token counts under usage, cache counts one level deeper, and tool calls in a list. The nightly export wrote them to a CSV file with the columns of the first record, so the token counts landed in one cell as the text of a Python dictionary, which no spreadsheet can add up, and the one request that failed lost its error field. A worked Python example walks into each record with a function that calls itself, keeps the names on the way in a list, and gives every value a column named by that path: four records become four rows of twelve columns, and 2,337 input tokens can be added up. It uses recursion, isinstance, a list that is one name longer at every level, enumerate, a dictionary as a row, csv.DictWriter with io.StringIO, and a ValueError for two values that want one column. Its exact output, an animation of the walk into one record, and one practice variation that turns a list into a count.',
     track: 'data-pipelines',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 10,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['A function that calls itself, for values inside values', 'isinstance to ask what kind of value this is', 'A path as a list that is one name longer at every level', 'csv.DictWriter writing into a string with io.StringIO', 'Changing one branch of a recursive function (practice)'],

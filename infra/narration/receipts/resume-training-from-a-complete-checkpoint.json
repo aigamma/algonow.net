@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net resume-training-from-a-complete-checkpoint preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T08:31:36.548Z",
+  "publication_sha256": "56b8d0ca6eb430ddecc65256aa5c9f4a9287ce54b72bc27e70acce419509ba2b",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 6602488,
+  "objects": [
+    {
+      "stable_id": "puzzle:resume-training-from-a-complete-checkpoint",
+      "slug": "resume-training-from-a-complete-checkpoint",
+      "track_id": "algieba",
+      "source_sha256": "b4d48442aadab8dd54633f0b577912bc38fb637ab8bfa6943e67634f3a49a4a0",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "4bd2f07d333bed2a40fb9d86b860c922b9e492d370e5eea88c56c724bc69b419",
+      "object_key": "narration/v1/puzzles/resume-training-from-a-complete-checkpoint/4bd2f07d333bed2a40fb/algieba-f7176a0740fe0b83.mp3",
+      "bytes": 3405356,
+      "sha256": "f7176a0740fe0b83c51021cafd979001edffcbb457b6893fb35f6e2e3e43d676",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:resume-training-from-a-complete-checkpoint",
+      "slug": "resume-training-from-a-complete-checkpoint",
+      "track_id": "aoede",
+      "source_sha256": "b4d48442aadab8dd54633f0b577912bc38fb637ab8bfa6943e67634f3a49a4a0",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "4bd2f07d333bed2a40fb9d86b860c922b9e492d370e5eea88c56c724bc69b419",
+      "object_key": "narration/v1/puzzles/resume-training-from-a-complete-checkpoint/4bd2f07d333bed2a40fb/aoede-ecdcc79bae7e050f.mp3",
+      "bytes": 3197132,
+      "sha256": "ecdcc79bae7e050fc83902aa9207032f2fe0ae1cf728e70689cfcf7a1aa4a5e5",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

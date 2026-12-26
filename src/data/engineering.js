@@ -1181,7 +1181,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit distills a large model into a small one that turns a support ticket into a short JSON answer. To save money the teacher was run with a limit of 32 output tokens, and for long tickets its answer was cut off in the middle. Every output went into the training file, so the student learned from answers that stop in the middle. A worked Python example keeps an output only when the teacher finished it and the text is a complete JSON object, and counts the others by reason. Of seven outputs it keeps three: two were cut off at the limit, one broke off although the teacher reported that it was done, and one was stopped by a filter. The tickets of the outputs that were cut off are more than four times as long as the others, so dropping them is not neutral: in a simulated run of 2,000 tickets only 30 outputs are cut off, and they are 30 of the 100 longest tickets. It uses a list of dictionaries, a function that returns a reason or None, is None, json.loads with try and except, isinstance, a dictionary of counts built with get, and dict made from a list of pairs. Its exact output, an animation of the seven outputs, and one practice variation that lists what to send to the teacher again.',
     track: 'distillation',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 11,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['A function that returns a reason, or None when all is well', 'is None, to tell no reason from any other value', 'json.loads under try and except, as a test of completeness', 'A dictionary of counts built with get', 'dict made from a list of pairs, for looking things up'],

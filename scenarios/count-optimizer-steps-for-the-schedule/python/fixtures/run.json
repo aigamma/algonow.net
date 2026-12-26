@@ -1,0 +1,16 @@
+{
+ "examples": 9973,
+ "batchSize": 8,
+ "accumulate": 4,
+ "epochs": 3,
+ "warmupShare": 0.1,
+ "samples": [
+  0,
+  93,
+  94,
+  373,
+  374,
+  655,
+  935
+ ]
+}

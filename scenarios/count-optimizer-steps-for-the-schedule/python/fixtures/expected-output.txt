@@ -1,0 +1,10 @@
+9,973 examples, micro-batches of 8, 4 of them for a step, 3 epochs
+  micro-batches in an epoch:   1,247   (the last one holds 5 examples)
+  optimizer steps in an epoch: 312     (the last one sums 3 micro-batches)
+  optimizer steps in the run:  936
+
+the schedule that shipped was built for 3,739 steps, and the run stopped at 936
+  as shipped:     warmup takes 374 steps, 40% of the run; the last step runs at 93.3% of the peak
+  with the count: warmup takes  94 steps, 10% of the run; the last step runs at 0.0% of the peak
+
+OK

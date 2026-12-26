@@ -1,0 +1,294 @@
+{
+ "schemaVersion": 1,
+ "slug": "count-optimizer-steps-for-the-schedule",
+ "track": "fine-tuning",
+ "language": "python",
+ "system": {
+  "context": "Orbit fine-tunes a support model on 9,973 examples for 3 epochs, in micro-batches of 8, with gradients accumulated over 4 micro-batches. The learning-rate schedule was told that the run has 3,739 steps, examples times epochs divided by the batch size. The optimizer steps once for every 4 micro-batches, so the run has 936, and training ended at 93.3 percent of the peak learning rate.",
+  "request": "A worked Python example of one action: optimizer_steps(examples, batch_size, accumulate, epochs), the number of steps the optimizer takes in a run, built on groups, which counts groups with a short last one; beside shipped_steps, the count that shipped, and learning_rate, a schedule that warms up and falls to zero; with the exact output for one run and one practice variation, optimizer_steps_dropping.",
+  "inputs": [
+   "EXAMPLES, BATCH_SIZE, ACCUMULATE, and EPOCHS, written inline in solution.py: 9,973 examples, micro-batches of 8, 4 micro-batches for a step, 3 epochs",
+   "WARMUP_SHARE: 0.1, the part of the schedule that warms up",
+   "The practice variation uses the same run, a run of 9,984 examples that divides evenly, and a run of 30 examples"
+  ],
+  "outputs": [
+   "optimizer_steps gives 936: 1,247 micro-batches in an epoch, the last of 5 examples, and 312 steps in an epoch, the last from 3 micro-batches",
+   "python solution.py prints the count, that the schedule that shipped was built for 3,739 steps, and for each schedule the warmup in steps and as a share of the run and the rate at the last step, 93.3 percent of the peak as shipped and 0.0 percent with the count, and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints that a loop that drops what is left over steps 933 times, that 9,984 examples give 936 either way, that 30 examples give no step, and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "The count equals the steps a training loop takes when it is walked one micro-batch at a time: a short last micro-batch counts, and the micro-batches left over at the end of an epoch get a step; a group size below 1, a run of no examples or no epochs, and a step outside the schedule raise ValueError",
+   "The count works in whole numbers, so that it stays exact for numbers too large for a float",
+   "Ordinary Python only: constants, divmod and its unpacking, a number as a condition, a function used twice, guard clauses with raise ValueError, integer division, a chained comparison, math.cos and math.pi, round, a for loop over pairs, f-string formats with a thousands separator, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the count, the two schedules at the end of the run, and OK",
+   "On five hundred seeded random runs the count equals the steps of a training loop walked one micro-batch at a time, and a schedule built from the count has a rate for every step of the run and refuses the next one",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for a version that rounds down once for the whole run, one that keeps the short micro-batch, and one that is right only for the lesson run; a version with divmod prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, and equals a walked loop that drops what is left over on five hundred seeded random runs",
+   "What shipped is measured: a schedule for 3,739 steps met a run of 936, warmup took 40 percent of the run, the last step ran at 93.3 percent of the peak, and the mean rate of the run was 78.7 percent of the peak where 50.1 was designed"
+  ]
+ },
+ "python": {
+  "package": "step_count",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "2c48fe12c93544df2b3e35e36a767ae07413a8d7e9783c7204d4f369d58dff8d"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "acb801d7c6b6741e8b81ea19f8339a7ef40483add4460eb6c6dbe4e3932f5169"
+  },
+  {
+   "path": "python/fixtures/run.json",
+   "description": "The size of the run and the warmup share exactly as solution.py defines them, and the steps at which the animation's curves are compared with the Python run; a Python test pins it to the files.",
+   "sha256": "75a083a930387c8374199d42d8b56d58c89fa01ed0bff4b3611844b1633c4513"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "The count with what is left over at each division, both schedules with their warmup, seven sampled rates, the rate at the last step and the mean rate of the run, and the practice answer, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "584e3ed32432a23b9353d83f6b020e92ae4bb5188585f51a697454a5d876b6ce"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is a run of 9,973 examples, micro-batches of 8, 4 micro-batches for a step, and 3 epochs, with a warmup share of 0.1; both divisions leave something over, 5 examples and 3 micro-batches.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_one_run"
+  },
+  {
+   "id": "groups",
+   "kind": "correctness",
+   "description": "groups counts a short last group, agrees with rounding up for 200 item counts and 19 sizes, and stays exact for a number of thirty digits, where rounding up a division of floats loses the item that is left over.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_groups_counts_a_short_last_group"
+  },
+  {
+   "id": "lesson-count",
+   "kind": "correctness",
+   "description": "optimizer_steps gives 936 for the lesson run, from 1,247 micro-batches and 312 steps in an epoch, and a training loop walked one micro-batch at a time takes 936 steps, uses 3,741 micro-batches, and ends on a micro-batch of 5 and a group of 3.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_count_of_the_lesson_run"
+  },
+  {
+   "id": "other-runs",
+   "kind": "correctness",
+   "description": "For nine other runs the count equals what the walked loop takes; with 1, 2, 4, 8, and 16 micro-batches for a step the lesson run has 3,741, 1,872, 936, 468, and 234 steps.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_count_for_other_runs_is_what_a_walked_loop_takes"
+  },
+  {
+   "id": "step-per-epoch",
+   "kind": "correctness",
+   "description": "Two micro-batches in an epoch never fill a group of 4 and still make one step in each epoch; the count for three epochs is three times the count for one; and the epochs are not counted as one long stream.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_every_epoch_ends_with_a_step_for_what_is_left_over"
+  },
+  {
+   "id": "impossible-counts-refused",
+   "kind": "failure",
+   "description": "groups raises ValueError with a message that names the items and the size for a negative number of items and for a size below 1, and optimizer_steps raises ValueError for a run of no examples, of no epochs, or with a batch size or an accumulation of zero.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_counts_that_cannot_be_are_refused"
+  },
+  {
+   "id": "shipped-count",
+   "kind": "failure",
+   "description": "The count that shipped is 3,739, which is not even the 3,741 micro-batches of the run; it is right only when everything divides evenly and nothing is accumulated.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_what_shipped_counted_micro_batches_and_rounded_down"
+  },
+  {
+   "id": "schedule-shape",
+   "kind": "correctness",
+   "description": "learning_rate climbs in equal steps to the peak at the end of the warmup, falls from the peak without ever rising, is half the peak half way down, ends just above zero, and equals another form of the same curve to twelve decimals.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_schedule_climbs_in_a_straight_line_and_falls_in_half_a_cosine"
+  },
+  {
+   "id": "step-outside-refused",
+   "kind": "failure",
+   "description": "learning_rate raises ValueError with a message that names the step and the length of the schedule for the step after the last, for a negative step, and for a schedule of no steps.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_step_outside_the_schedule_is_refused"
+  },
+  {
+   "id": "end-of-run",
+   "kind": "correctness",
+   "description": "The warmup is 374 steps for the count that shipped and 94 for the right count, 40 and 10 percent of the run, and the last step of the run is at 0.9330 of the peak with one and 0.0000 with the other.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_end_of_the_run_with_each_count"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints a line beginning NOT OK that asks for 933 steps and shows the 936 it got, and writes nothing to stderr.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-one-rounding",
+   "kind": "failure",
+   "description": "A version that divides the whole run by the batch size times the accumulation answers 934, and starter.py prints NOT OK.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_rounds_down_once_for_the_whole_run"
+  },
+  {
+   "id": "starter-catches-short-batch-kept",
+   "kind": "failure",
+   "description": "A version that still counts the short micro-batch is right for the lesson run and for a run that divides evenly, and is caught by the run of 30 examples, where it answers 2.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_keeps_the_short_micro_batch"
+  },
+  {
+   "id": "starter-catches-fixed-offset",
+   "kind": "failure",
+   "description": "A version that takes one step off every epoch is right for the lesson run and is caught by the run that divides evenly, where both loops take 936 steps.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_is_right_only_for_the_lesson_run"
+  },
+  {
+   "id": "divmod-version-reaches-output",
+   "kind": "correctness",
+   "description": "A version written with divmod, which throws the two remainders away, makes starter.py exit 0 and print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_with_divmod_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-dropping",
+   "kind": "correctness",
+   "description": "The answer gives 933 for the lesson run, as a walked loop that drops what is left over does; it agrees with the worked count when nothing is left over; a step needs 32 examples; it never exceeds the worked count; and it refuses a run of nothing.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_counts_for_a_loop_that_drops_what_is_left_over"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, and both carry the worked solution's run, groups, and optimizer_steps unchanged.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "run-fixture",
+   "kind": "correctness",
+   "description": "run.json, which the animation runs on, holds exactly the run and the warmup share that solution.py defines, and the steps at which the curves are compared.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_run_fixture_is_the_lesson_input"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: the count with what is left over at each division, both schedules with their warmup, seven sampled rates, the rate at the last step and the mean rate of the run, and the practice answer.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "walked-loop-random",
+   "kind": "correctness",
+   "description": "On five hundred seeded random runs the count equals the steps a walked loop takes, and the micro-batches used and the sizes of the last micro-batch and the last group are what the divisions say.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_count_is_what_a_walked_loop_takes_on_seeded_random_runs"
+  },
+  {
+   "id": "walked-loop-dropping",
+   "kind": "correctness",
+   "description": "On five hundred seeded random runs the practice answer equals the steps of a walked loop that drops what is left over, never exceeds the worked count, and falls short of it by at most one step in an epoch.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_count_for_a_loop_that_drops_is_what_a_walked_loop_takes"
+  },
+  {
+   "id": "monotone",
+   "kind": "correctness",
+   "description": "On three hundred seeded random runs one more example never means fewer steps, one more epoch always means more, a larger group never means more, and every epoch has at least one step.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_more_examples_or_more_epochs_never_mean_fewer_steps"
+  },
+  {
+   "id": "schedule-fits-run",
+   "kind": "correctness",
+   "description": "On three hundred seeded random runs a schedule built from the count has a rate between 0 and the peak for every step the walked loop takes, and refuses the step after the last.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_schedule_built_from_the_count_ends_at_the_last_step_of_the_run"
+  },
+  {
+   "id": "four-times-too-long",
+   "kind": "evaluation",
+   "description": "The schedule that shipped was built for 3,739 steps and the run has 936: 3.99 times too long, so that the run got a quarter of the way through it.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_schedule_that_shipped_was_four_times_too_long"
+  },
+  {
+   "id": "warmup-forty-percent",
+   "kind": "evaluation",
+   "description": "As shipped the warmup took 0.3996 of the run and the rate never fell below 0.933 of the peak after it; with the count the warmup takes 0.1004 of the run and the last step is at 0.0.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_warmup_took_forty_percent_of_the_run_and_the_rate_never_came_down"
+  },
+  {
+   "id": "mean-rate",
+   "kind": "evaluation",
+   "description": "The mean rate over the 936 steps of the run is 0.7872 of the peak as shipped and 0.5011 with the count.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_run_trained_at_a_higher_rate_than_the_schedule_was_designed_for"
+  },
+  {
+   "id": "ignores-accumulation",
+   "kind": "evaluation",
+   "description": "With 1, 2, 4, 8, and 16 micro-batches for a step the run has 3,741, 1,872, 936, 468, and 234 steps, and the count that shipped is 3,739 for every one of them.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_count_that_shipped_ignores_the_accumulation"
+  },
+  {
+   "id": "two-steps-short",
+   "kind": "evaluation",
+   "description": "With no accumulation the count that shipped is two steps short of the run, and the schedule built from it raises ValueError for step 3,739.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_count_that_is_two_steps_short_makes_the_schedule_refuse_the_last_steps"
+  },
+  {
+   "id": "three-steps-fewer",
+   "kind": "evaluation",
+   "description": "A loop that drops what is left over takes 933 steps where the other takes 936, and none at all on 30 examples where the other takes 2; a schedule for 933 steps refuses step 933.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_loop_that_drops_what_is_left_over_takes_three_steps_fewer"
+  },
+  {
+   "id": "stream-by-chance",
+   "kind": "evaluation",
+   "description": "Counting the epochs as one long stream gives 936 for the lesson run by chance, and 2 where the loop takes 3 steps for a run of 9 examples.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_one_long_stream_would_give_the_same_count_here_by_chance_and_not_in_general"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/StepCountViz.jsx",
+   "description": "A short animation of the worked example, about thirty-five seconds in all. Three lines at the top count the steps one division at a time: 9,973 examples make 1,247 micro-batches in an epoch, with one of 5 examples; 1,247 micro-batches make 312 optimizer steps in an epoch, with one from 3 micro-batches; and 3 epochs make 936 steps. Under them a chart shows the learning rate as a share of its peak over optimizer steps, on a scale that ends at step 3,739. The amber curve, the schedule that shipped, is drawn from left to right: it climbs for 374 steps and then falls slowly. A white line then marks step 936, where the run ends, the steps that ran are shaded, the rest of the amber curve turns faint, and an amber dot marks the rate at the last step, 93.3 percent of the peak. The green curve, the schedule built from the count, climbs for 94 steps and comes down to zero at the white line. Three lines under the chart state what each schedule did to the run, with the mean rate of 78.7 percent against 50.1, and the last step states the practice variation. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/stepCountModel.js, a JavaScript port of groups, optimizer_steps, shipped_steps, learning_rate, and the practice answer's optimizer_steps_dropping, that runs on python/fixtures/run.json. tests/count-optimizer-steps-for-the-schedule-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that both counts of the port equal a loop walked one micro-batch at a time on a grid of small runs, that the curves it draws pass through the sampled rates of the trace, that the count is stated before any schedule is drawn and the schedule that shipped before the end of the run is marked, that the captions carry the measured results in the numbers solution.py prints, and that no step takes anything back. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

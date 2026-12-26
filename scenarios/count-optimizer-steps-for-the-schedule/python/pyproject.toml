@@ -1,0 +1,10 @@
+[project]
+name = "count-optimizer-steps-for-the-schedule"
+version = "0.1.0"
+description = "Count the optimizer steps of a training run the way the loop takes them, so that the learning-rate schedule ends when training does: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

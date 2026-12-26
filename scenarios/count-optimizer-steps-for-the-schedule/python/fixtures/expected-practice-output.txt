@@ -1,0 +1,7 @@
+9,973 examples, micro-batches of 8, 4 of them for a step, 3 epochs
+  a loop that keeps what is left over steps 936 times
+  a loop that drops what is left over steps 933 times: 311 in each epoch
+9,984 examples divide evenly, and both loops step 936 times
+30 examples in a loop that drops what is left over: 0 steps in 2 epochs, so the model never changes
+
+OK

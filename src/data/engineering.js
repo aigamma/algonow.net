@@ -1111,7 +1111,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit\'s answer bot shows a citation such as [2] as a link to its source. The retriever returned five passages, the three that fit the prompt were numbered 1 to 3 there, and the page looked each citation up in the retriever\'s list of five. The link under [2] opened a passage the model had never seen, and a citation of [4], which no passage in the prompt had, opened a document all the same: three of the four links in one answer pointed at the wrong thing. A worked Python example packs the passages that fit a budget, builds the numbered context and the list of sources in one loop so that they cannot disagree, and finds every number in square brackets in an answer to check it against that list. On a thousand random result lists the lookup that shipped points at the wrong passage for 19.4 percent of the numbers. It uses tuples unpacked in a for line, enumerate that starts at 1, a function that returns two things, split to find what is inside brackets, isdecimal, and the difference of two sets. Its exact output, an animation of the packing and of each citation, and one practice variation for brackets that hold several numbers.',
     track: 'rag',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 10,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['enumerate that starts at 1, and tuples unpacked in the for line', 'One loop that builds two things, returned together', 'split to find what is inside brackets, and isdecimal to ask whether it is a number', 'The difference of two sets, sorted', 'extend, strip, and splitting what was split (practice)'],

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net count-optimizer-steps-for-the-schedule preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T09:06:10.835Z",
+  "publication_sha256": "a98b759bcc20df401bfc2e006b2e5d51fd5bd5d1789cba9a6115148e0e7a3f48",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 6889912,
+  "objects": [
+    {
+      "stable_id": "puzzle:count-optimizer-steps-for-the-schedule",
+      "slug": "count-optimizer-steps-for-the-schedule",
+      "track_id": "algieba",
+      "source_sha256": "dbb6b6f2ffe3b686620dec963bee9fb4b998eb15159bd0abc7a9504ebd636e9b",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "33cf26055ecebbc49d3512fe3716a7df9b94dcc21006ec9a4b15823a8e787679",
+      "object_key": "narration/v1/puzzles/count-optimizer-steps-for-the-schedule/33cf26055ecebbc49d35/algieba-1cf55cc73c99dad9.mp3",
+      "bytes": 3502220,
+      "sha256": "1cf55cc73c99dad91919cfda037c105902e55811cc85990159a4cc9248e65b27",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:count-optimizer-steps-for-the-schedule",
+      "slug": "count-optimizer-steps-for-the-schedule",
+      "track_id": "aoede",
+      "source_sha256": "dbb6b6f2ffe3b686620dec963bee9fb4b998eb15159bd0abc7a9504ebd636e9b",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "33cf26055ecebbc49d3512fe3716a7df9b94dcc21006ec9a4b15823a8e787679",
+      "object_key": "narration/v1/puzzles/count-optimizer-steps-for-the-schedule/33cf26055ecebbc49d35/aoede-a6880d96cb526052.mp3",
+      "bytes": 3387692,
+      "sha256": "a6880d96cb526052de52b3429dd5f8418dc6a4055921c991d413d8f1d962d08c",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

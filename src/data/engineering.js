@@ -1069,7 +1069,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit fine-tunes a support model on 9,973 examples for 3 epochs, in micro-batches of 8, with gradients accumulated over 4 micro-batches. The config told the learning-rate schedule that the run has 3,739 steps: examples times epochs divided by the batch size. But the optimizer steps once for every 4 micro-batches, so the run has 936. Warmup took 374 of those 936 steps, and the last step ran at 93.3 percent of the peak learning rate, where the schedule is meant to end near zero. A worked Python example counts the steps the way the training loop takes them: 1,247 micro-batches in an epoch, the last one short, 312 optimizer steps in an epoch, the last one from 3 micro-batches, and 936 in the run. It uses divmod, a small function used twice, guard clauses, math.cos, round, and number formats with a thousands separator. Its exact output, an animation of the two schedules against the steps that ran, and one practice variation for a loop that drops what is left over.',
     track: 'fine-tuning',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 11,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['divmod: a quotient and a remainder from one call', 'A small function used twice, in place of a formula written twice', 'Guard clauses that name a count that cannot be', 'math.cos and round for a schedule', 'Integer division that rounds down, on purpose (practice)'],

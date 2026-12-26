@@ -1,0 +1,13 @@
+20 tickets, 2 of them need a person
+weights: 0.56 for a ticket that needs nobody, and 5.00 for one that needs a person
+each class weighs 10.0 in total
+
+checkpoint  plain loss  weighted loss  flags  found   false alarms  accuracy
+step 300    0.271       0.930          0      0 of 2  0             90.0%
+step 500    0.325       0.427          5      2 of 2  3             85.0%
+
+as shipped, the lower plain loss keeps step 300, which finds 0 of 2
+with the weights, the lower loss keeps step 500, which finds 2 of 2
+one chance for every ticket does best at 0.10 by the plain loss, and at 0.50 by the weighted loss
+
+OK

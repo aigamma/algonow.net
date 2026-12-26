@@ -1,0 +1,10 @@
+[project]
+name = "weight-the-loss-by-class-frequency"
+version = "0.1.0"
+description = "Weight each example of a rare class so that the classes weigh the same in total, and compare the checkpoint that each loss keeps: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

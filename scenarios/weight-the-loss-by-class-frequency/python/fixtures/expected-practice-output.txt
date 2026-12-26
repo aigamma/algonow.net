@@ -1,0 +1,8 @@
+20 tickets, 2 of them need a person; the weight of a class is raised to a power
+
+power  weight of 0  weight of 1  one chance does best at  step 300  step 500  keeps
+0      1.00         1.00         0.10                     0.271     0.325     step 300
+0.5    0.75         2.24         0.25                     0.518     0.363     step 500
+1      0.56         5.00         0.50                     0.930     0.427     step 500
+
+OK

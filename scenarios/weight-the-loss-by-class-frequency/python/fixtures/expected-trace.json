@@ -1,0 +1,186 @@
+{
+ "threshold": 0.5,
+ "tickets": [
+  {
+   "ticket": "t01",
+   "label": 0,
+   "early": 0.1,
+   "late": 0.2
+  },
+  {
+   "ticket": "t02",
+   "label": 0,
+   "early": 0.05,
+   "late": 0.1
+  },
+  {
+   "ticket": "t03",
+   "label": 0,
+   "early": 0.15,
+   "late": 0.55
+  },
+  {
+   "ticket": "t04",
+   "label": 0,
+   "early": 0.1,
+   "late": 0.2
+  },
+  {
+   "ticket": "t05",
+   "label": 0,
+   "early": 0.1,
+   "late": 0.2
+  },
+  {
+   "ticket": "t06",
+   "label": 0,
+   "early": 0.1,
+   "late": 0.2
+  },
+  {
+   "ticket": "t07",
+   "label": 1,
+   "early": 0.15,
+   "late": 0.6
+  },
+  {
+   "ticket": "t08",
+   "label": 0,
+   "early": 0.05,
+   "late": 0.1
+  },
+  {
+   "ticket": "t09",
+   "label": 0,
+   "early": 0.1,
+   "late": 0.2
+  },
+  {
+   "ticket": "t10",
+   "label": 0,
+   "early": 0.1,
+   "late": 0.2
+  },
+  {
+   "ticket": "t11",
+   "label": 0,
+   "early": 0.15,
+   "late": 0.55
+  },
+  {
+   "ticket": "t12",
+   "label": 0,
+   "early": 0.1,
+   "late": 0.2
+  },
+  {
+   "ticket": "t13",
+   "label": 0,
+   "early": 0.1,
+   "late": 0.2
+  },
+  {
+   "ticket": "t14",
+   "label": 0,
+   "early": 0.05,
+   "late": 0.1
+  },
+  {
+   "ticket": "t15",
+   "label": 1,
+   "early": 0.2,
+   "late": 0.55
+  },
+  {
+   "ticket": "t16",
+   "label": 0,
+   "early": 0.1,
+   "late": 0.2
+  },
+  {
+   "ticket": "t17",
+   "label": 0,
+   "early": 0.1,
+   "late": 0.2
+  },
+  {
+   "ticket": "t18",
+   "label": 0,
+   "early": 0.15,
+   "late": 0.55
+  },
+  {
+   "ticket": "t19",
+   "label": 0,
+   "early": 0.1,
+   "late": 0.2
+  },
+  {
+   "ticket": "t20",
+   "label": 0,
+   "early": 0.1,
+   "late": 0.2
+  }
+ ],
+ "weights": {
+  "nobody": 0.555556,
+  "person": 5.0
+ },
+ "checkpoints": [
+  {
+   "name": "step 300",
+   "nobody": 1.905763,
+   "person": 3.506558,
+   "plain": 0.270616,
+   "weighted": 0.929577,
+   "flagged": 0,
+   "found": 0,
+   "falseAlarms": 0
+  },
+  {
+   "name": "step 500",
+   "nobody": 5.389327,
+   "person": 1.108663,
+   "plain": 0.324899,
+   "weighted": 0.426869,
+   "flagged": 5,
+   "found": 2,
+   "falseAlarms": 3
+  }
+ ],
+ "keptShipped": "step 300",
+ "keptWeighted": "step 500",
+ "best": {
+  "plain": 0.1,
+  "weighted": 0.5
+ },
+ "practice": [
+  {
+   "power": 0,
+   "nobody": 1.0,
+   "person": 1.0,
+   "best": 0.1,
+   "early": 0.270616,
+   "late": 0.324899,
+   "kept": "step 300"
+  },
+  {
+   "power": 0.5,
+   "nobody": 0.745356,
+   "person": 2.236068,
+   "best": 0.25,
+   "early": 0.517727,
+   "late": 0.363138,
+   "kept": "step 500"
+  },
+  {
+   "power": 1,
+   "nobody": 0.555556,
+   "person": 5.0,
+   "best": 0.5,
+   "early": 0.929577,
+   "late": 0.426869,
+   "kept": "step 500"
+  }
+ ]
+}

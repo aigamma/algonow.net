@@ -1,0 +1,429 @@
+{
+ "end": "<end>",
+ "limit": 12,
+ "replies": [
+  {
+   "words": [
+    "Your",
+    "refund",
+    "was",
+    "sent",
+    "today."
+   ],
+   "shipped": [
+    "Your",
+    "refund",
+    "was",
+    "sent",
+    "today.",
+    "<end>"
+   ],
+   "fixed": [
+    "Your",
+    "refund",
+    "was",
+    "sent",
+    "today.",
+    "<end>"
+   ],
+   "cut": false,
+   "sentence": [
+    "Your",
+    "refund",
+    "was",
+    "sent",
+    "today.",
+    "<end>"
+   ]
+  },
+  {
+   "words": [
+    "Please",
+    "restart",
+    "the",
+    "app",
+    "and",
+    "sign",
+    "in",
+    "again."
+   ],
+   "shipped": [
+    "Please",
+    "restart",
+    "the",
+    "app",
+    "and",
+    "sign",
+    "in",
+    "again.",
+    "<end>"
+   ],
+   "fixed": [
+    "Please",
+    "restart",
+    "the",
+    "app",
+    "and",
+    "sign",
+    "in",
+    "again.",
+    "<end>"
+   ],
+   "cut": false,
+   "sentence": [
+    "Please",
+    "restart",
+    "the",
+    "app",
+    "and",
+    "sign",
+    "in",
+    "again.",
+    "<end>"
+   ]
+  },
+  {
+   "words": [
+    "We",
+    "have",
+    "reset",
+    "your",
+    "password.",
+    "Check",
+    "your",
+    "email",
+    "for",
+    "the",
+    "link."
+   ],
+   "shipped": [
+    "We",
+    "have",
+    "reset",
+    "your",
+    "password.",
+    "Check",
+    "your",
+    "email",
+    "for",
+    "the",
+    "link.",
+    "<end>"
+   ],
+   "fixed": [
+    "We",
+    "have",
+    "reset",
+    "your",
+    "password.",
+    "Check",
+    "your",
+    "email",
+    "for",
+    "the",
+    "link.",
+    "<end>"
+   ],
+   "cut": false,
+   "sentence": [
+    "We",
+    "have",
+    "reset",
+    "your",
+    "password.",
+    "Check",
+    "your",
+    "email",
+    "for",
+    "the",
+    "link.",
+    "<end>"
+   ]
+  },
+  {
+   "words": [
+    "The",
+    "outage",
+    "is",
+    "fixed.",
+    "All",
+    "services",
+    "have",
+    "been",
+    "running",
+    "normally",
+    "since",
+    "nine",
+    "this",
+    "morning."
+   ],
+   "shipped": [
+    "The",
+    "outage",
+    "is",
+    "fixed.",
+    "All",
+    "services",
+    "have",
+    "been",
+    "running",
+    "normally",
+    "since",
+    "nine"
+   ],
+   "fixed": [
+    "The",
+    "outage",
+    "is",
+    "fixed.",
+    "All",
+    "services",
+    "have",
+    "been",
+    "running",
+    "normally",
+    "since",
+    "<end>"
+   ],
+   "cut": true,
+   "sentence": [
+    "The",
+    "outage",
+    "is",
+    "fixed.",
+    "<end>"
+   ]
+  },
+  {
+   "words": [
+    "Thanks",
+    "for",
+    "the",
+    "report.",
+    "Our",
+    "engineers",
+    "are",
+    "looking",
+    "into",
+    "the",
+    "sync",
+    "problem",
+    "and",
+    "will",
+    "write",
+    "to",
+    "you",
+    "as",
+    "soon",
+    "as",
+    "it",
+    "is",
+    "fixed."
+   ],
+   "shipped": [
+    "Thanks",
+    "for",
+    "the",
+    "report.",
+    "Our",
+    "engineers",
+    "are",
+    "looking",
+    "into",
+    "the",
+    "sync",
+    "problem"
+   ],
+   "fixed": [
+    "Thanks",
+    "for",
+    "the",
+    "report.",
+    "Our",
+    "engineers",
+    "are",
+    "looking",
+    "into",
+    "the",
+    "sync",
+    "<end>"
+   ],
+   "cut": true,
+   "sentence": [
+    "Thanks",
+    "for",
+    "the",
+    "report.",
+    "<end>"
+   ]
+  },
+  {
+   "words": [
+    "You",
+    "can",
+    "export",
+    "notes",
+    "from",
+    "the",
+    "share",
+    "menu."
+   ],
+   "shipped": [
+    "You",
+    "can",
+    "export",
+    "notes",
+    "from",
+    "the",
+    "share",
+    "menu.",
+    "<end>"
+   ],
+   "fixed": [
+    "You",
+    "can",
+    "export",
+    "notes",
+    "from",
+    "the",
+    "share",
+    "menu.",
+    "<end>"
+   ],
+   "cut": false,
+   "sentence": [
+    "You",
+    "can",
+    "export",
+    "notes",
+    "from",
+    "the",
+    "share",
+    "menu.",
+    "<end>"
+   ]
+  },
+  {
+   "words": [
+    "Your",
+    "plan",
+    "renews",
+    "on",
+    "the",
+    "first",
+    "of",
+    "May.",
+    "To",
+    "cancel",
+    "before",
+    "then,",
+    "open",
+    "the",
+    "billing",
+    "page",
+    "and",
+    "choose",
+    "cancel."
+   ],
+   "shipped": [
+    "Your",
+    "plan",
+    "renews",
+    "on",
+    "the",
+    "first",
+    "of",
+    "May.",
+    "To",
+    "cancel",
+    "before",
+    "then,"
+   ],
+   "fixed": [
+    "Your",
+    "plan",
+    "renews",
+    "on",
+    "the",
+    "first",
+    "of",
+    "May.",
+    "To",
+    "cancel",
+    "before",
+    "<end>"
+   ],
+   "cut": true,
+   "sentence": [
+    "Your",
+    "plan",
+    "renews",
+    "on",
+    "the",
+    "first",
+    "of",
+    "May.",
+    "<end>"
+   ]
+  },
+  {
+   "words": [
+    "That",
+    "feature",
+    "is",
+    "not",
+    "part",
+    "of",
+    "the",
+    "free",
+    "plan."
+   ],
+   "shipped": [
+    "That",
+    "feature",
+    "is",
+    "not",
+    "part",
+    "of",
+    "the",
+    "free",
+    "plan.",
+    "<end>"
+   ],
+   "fixed": [
+    "That",
+    "feature",
+    "is",
+    "not",
+    "part",
+    "of",
+    "the",
+    "free",
+    "plan.",
+    "<end>"
+   ],
+   "cut": false,
+   "sentence": [
+    "That",
+    "feature",
+    "is",
+    "not",
+    "part",
+    "of",
+    "the",
+    "free",
+    "plan.",
+    "<end>"
+   ]
+  }
+ ],
+ "totals": {
+  "shipped": 5,
+  "fixed": 8,
+  "cut": 3,
+  "wholeFixed": 5,
+  "wholeSentence": 8,
+  "keptFixed": 74,
+  "keptSentence": 57
+ }
+}

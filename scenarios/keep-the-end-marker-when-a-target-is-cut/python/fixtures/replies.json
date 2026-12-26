@@ -1,0 +1,14 @@
+{
+ "end": "<end>",
+ "limit": 12,
+ "replies": [
+  "Your refund was sent today.",
+  "Please restart the app and sign in again.",
+  "We have reset your password. Check your email for the link.",
+  "The outage is fixed. All services have been running normally since nine this morning.",
+  "Thanks for the report. Our engineers are looking into the sync problem and will write to you as soon as it is fixed.",
+  "You can export notes from the share menu.",
+  "Your plan renews on the first of May. To cancel before then, open the billing page and choose cancel.",
+  "That feature is not part of the free plan."
+ ]
+}

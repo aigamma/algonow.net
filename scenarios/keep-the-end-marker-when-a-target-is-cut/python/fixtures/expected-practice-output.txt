@@ -1,0 +1,17 @@
+8 replies of the teacher; a target has room for 12 tokens
+
+reply  words  the plain cut                 cut at the end of a sentence
+1      5      6 tokens, last word today.    6 tokens, last word today.
+2      8      9 tokens, last word again.    9 tokens, last word again.
+3      11     12 tokens, last word link.    12 tokens, last word link.
+4      14     12 tokens, last word since    5 tokens, last word fixed.
+5      23     12 tokens, last word sync     5 tokens, last word report.
+6      8      9 tokens, last word menu.     9 tokens, last word menu.
+7      19     12 tokens, last word before   9 tokens, last word May.
+8      9      10 tokens, last word plan.    10 tokens, last word plan.
+
+                              the plain cut   at the end of a sentence
+targets that end a sentence   5 of 8          8 of 8
+words of the teacher kept     74              57
+
+OK

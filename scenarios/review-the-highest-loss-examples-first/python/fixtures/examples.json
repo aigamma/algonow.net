@@ -1,0 +1,106 @@
+{
+ "examples": [
+  [
+   "bug",
+   {
+    "bug": 0.86,
+    "billing": 0.08,
+    "account": 0.06
+   }
+  ],
+  [
+   "billing",
+   {
+    "bug": 0.91,
+    "billing": 0.05,
+    "account": 0.04
+   }
+  ],
+  [
+   "account",
+   {
+    "bug": 0.1,
+    "billing": 0.12,
+    "account": 0.78
+   }
+  ],
+  [
+   "billing",
+   {
+    "bug": 0.04,
+    "billing": 0.93,
+    "account": 0.03
+   }
+  ],
+  [
+   "account",
+   {
+    "bug": 0.55,
+    "billing": 0.15,
+    "account": 0.3
+   }
+  ],
+  [
+   "bug",
+   {
+    "bug": 0.72,
+    "billing": 0.18,
+    "account": 0.1
+   }
+  ],
+  [
+   "bug",
+   {
+    "bug": 0.03,
+    "billing": 0.09,
+    "account": 0.88
+   }
+  ],
+  [
+   "billing",
+   {
+    "bug": 0.07,
+    "billing": 0.81,
+    "account": 0.12
+   }
+  ],
+  [
+   "account",
+   {
+    "bug": 0.05,
+    "billing": 0.06,
+    "account": 0.89
+   }
+  ],
+  [
+   "account",
+   {
+    "bug": 0.12,
+    "billing": 0.8,
+    "account": 0.08
+   }
+  ],
+  [
+   "bug",
+   {
+    "bug": 0.64,
+    "billing": 0.21,
+    "account": 0.15
+   }
+  ],
+  [
+   "billing",
+   {
+    "bug": 0.2,
+    "billing": 0.58,
+    "account": 0.22
+   }
+  ]
+ ],
+ "wrong": [
+  2,
+  7,
+  10
+ ],
+ "budget": 4
+}

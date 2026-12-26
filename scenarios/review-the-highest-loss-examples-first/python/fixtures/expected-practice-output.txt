@@ -1,0 +1,9 @@
+the 4 examples with the highest loss, and what the model says
+
+example  label    loss   the model says
+7        bug      3.507  account, at 0.88
+2        billing  2.996  bug, at 0.91
+10       account  2.526  billing, at 0.80
+5        account  1.204  bug, at 0.55
+
+OK

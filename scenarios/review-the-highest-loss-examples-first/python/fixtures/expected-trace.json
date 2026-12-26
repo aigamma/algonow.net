@@ -1,0 +1,141 @@
+{
+ "budget": 4,
+ "classes": [
+  "bug",
+  "billing",
+  "account"
+ ],
+ "examples": [
+  {
+   "label": "bug",
+   "given": 0.86,
+   "loss": 0.150823,
+   "wrong": false
+  },
+  {
+   "label": "billing",
+   "given": 0.05,
+   "loss": 2.995732,
+   "wrong": true
+  },
+  {
+   "label": "account",
+   "given": 0.78,
+   "loss": 0.248461,
+   "wrong": false
+  },
+  {
+   "label": "billing",
+   "given": 0.93,
+   "loss": 0.072571,
+   "wrong": false
+  },
+  {
+   "label": "account",
+   "given": 0.3,
+   "loss": 1.203973,
+   "wrong": false
+  },
+  {
+   "label": "bug",
+   "given": 0.72,
+   "loss": 0.328504,
+   "wrong": false
+  },
+  {
+   "label": "bug",
+   "given": 0.03,
+   "loss": 3.506558,
+   "wrong": true
+  },
+  {
+   "label": "billing",
+   "given": 0.81,
+   "loss": 0.210721,
+   "wrong": false
+  },
+  {
+   "label": "account",
+   "given": 0.89,
+   "loss": 0.116534,
+   "wrong": false
+  },
+  {
+   "label": "account",
+   "given": 0.08,
+   "loss": 2.525729,
+   "wrong": true
+  },
+  {
+   "label": "bug",
+   "given": 0.64,
+   "loss": 0.446287,
+   "wrong": false
+  },
+  {
+   "label": "billing",
+   "given": 0.58,
+   "loss": 0.544727,
+   "wrong": false
+  }
+ ],
+ "order": [
+  7,
+  2,
+  10,
+  5,
+  12,
+  11,
+  6,
+  3,
+  8,
+  1,
+  9,
+  4
+ ],
+ "wrong": [
+  2,
+  7,
+  10
+ ],
+ "shipped": {
+  "numbers": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "found": 1
+ },
+ "byLoss": {
+  "numbers": [
+   7,
+   2,
+   10,
+   5
+  ],
+  "found": 3
+ },
+ "practice": [
+  {
+   "number": 7,
+   "says": "account",
+   "at": 0.88
+  },
+  {
+   "number": 2,
+   "says": "bug",
+   "at": 0.91
+  },
+  {
+   "number": 10,
+   "says": "billing",
+   "at": 0.8
+  },
+  {
+   "number": 5,
+   "says": "bug",
+   "at": 0.55
+  }
+ ]
+}

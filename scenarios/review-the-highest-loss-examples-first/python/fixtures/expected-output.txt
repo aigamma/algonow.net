@@ -1,0 +1,20 @@
+12 examples, and time to review 4 of them
+
+example  label    the model gives it  loss
+1        bug      0.86                0.151
+2        billing  0.05                2.996   a wrong label, as a full review found later
+3        account  0.78                0.248
+4        billing  0.93                0.073
+5        account  0.30                1.204
+6        bug      0.72                0.329
+7        bug      0.03                3.507   a wrong label, as a full review found later
+8        billing  0.81                0.211
+9        account  0.89                0.117
+10       account  0.08                2.526   a wrong label, as a full review found later
+11       bug      0.64                0.446
+12       billing  0.58                0.545
+
+as shipped, the first 4 in the file: examples 1 2 3 4, with 1 of the 3 wrong labels
+by loss, the highest 4: examples 7 2 10 5, with 3 of the 3 wrong labels
+
+OK

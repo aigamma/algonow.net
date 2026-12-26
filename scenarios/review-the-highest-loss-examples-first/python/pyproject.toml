@@ -1,0 +1,10 @@
+[project]
+name = "review-the-highest-loss-examples-first"
+version = "0.1.0"
+description = "Review the training examples with the highest loss first, so that a small review budget finds the wrong labels: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

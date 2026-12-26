@@ -901,7 +901,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit fine-tunes on tickets whose length varies from 9 to 51 tokens. Every batch is padded to its longest example, and the batches were taken in file order, so short and long tickets shared a batch: of the 596 token positions the model processed, 256 were padding. A worked Python example sorts the indexes of twelve inline examples by length before cutting them into batches of four, which brings the same 340 real tokens down to 384 positions, 44 of them padding. Because it sorts indexes and not the lengths themselves, every batch still says which examples to load. It uses sorted over a range with a key, max with the same key, range with a step, slices, and a function that returns three counts. Its exact output, an animation of both ways of batching, and one practice variation that shuffles first and sorts only inside buckets, so that the batches still change from one epoch to the next.',
     track: 'fine-tuning',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 12,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['Sorting indexes by a value: sorted(range(n), key=...)', 'range with a step and slices to cut a list into batches', 'max with the same key, and a count of padded positions', 'A function that returns three counts, unpacked by the caller', 'Shuffle, then sort inside buckets (practice)'],

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net batch-by-length-to-cut-padding preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T07:58:39.952Z",
+  "publication_sha256": "3f2395733a3a7f3c3a96b31a68054c806f2bc2462c96f5ebf2e318dd28228d5c",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 7384024,
+  "objects": [
+    {
+      "stable_id": "puzzle:batch-by-length-to-cut-padding",
+      "slug": "batch-by-length-to-cut-padding",
+      "track_id": "algieba",
+      "source_sha256": "04c822f3a4d9c31d270af5605ef94edce0dbabc551e2f93b67dc6af11cd46af6",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "a8ba3bb6b80b4c2c3282d47b062dc12ef323b1060a30860b2138f7e387818230",
+      "object_key": "narration/v1/puzzles/batch-by-length-to-cut-padding/a8ba3bb6b80b4c2c3282/algieba-b094a3ef45769412.mp3",
+      "bytes": 3728204,
+      "sha256": "b094a3ef4576941259b9c420d66116216d5a3c136d396ccf0ca081d25971d854",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:batch-by-length-to-cut-padding",
+      "slug": "batch-by-length-to-cut-padding",
+      "track_id": "aoede",
+      "source_sha256": "04c822f3a4d9c31d270af5605ef94edce0dbabc551e2f93b67dc6af11cd46af6",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "a8ba3bb6b80b4c2c3282d47b062dc12ef323b1060a30860b2138f7e387818230",
+      "object_key": "narration/v1/puzzles/batch-by-length-to-cut-padding/a8ba3bb6b80b4c2c3282/aoede-1d9495548012656e.mp3",
+      "bytes": 3655820,
+      "sha256": "1d9495548012656e11dffb158b3a011decd8b3028282502bbd7a08f635fe4555",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

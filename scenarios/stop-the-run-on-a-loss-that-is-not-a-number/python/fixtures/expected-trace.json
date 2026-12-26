@@ -1,0 +1,100 @@
+{
+ "limit": 10.0,
+ "rows": [
+  {
+   "step": 1,
+   "loss": 2.31,
+   "shipped": "go on",
+   "ruled": "go on"
+  },
+  {
+   "step": 2,
+   "loss": 1.87,
+   "shipped": "go on",
+   "ruled": "go on"
+  },
+  {
+   "step": 3,
+   "loss": 1.52,
+   "shipped": "go on",
+   "ruled": "go on"
+  },
+  {
+   "step": 4,
+   "loss": 1.31,
+   "shipped": "go on",
+   "ruled": "go on"
+  },
+  {
+   "step": 5,
+   "loss": 1.18,
+   "shipped": "go on",
+   "ruled": "go on"
+  },
+  {
+   "step": 6,
+   "loss": 1.09,
+   "shipped": "go on",
+   "ruled": "go on"
+  },
+  {
+   "step": 7,
+   "loss": "nan",
+   "shipped": "go on",
+   "ruled": "stop"
+  },
+  {
+   "step": 8,
+   "loss": "nan",
+   "shipped": "go on",
+   "ruled": "stop"
+  },
+  {
+   "step": 9,
+   "loss": "nan",
+   "shipped": "go on",
+   "ruled": "stop"
+  },
+  {
+   "step": 10,
+   "loss": "nan",
+   "shipped": "go on",
+   "ruled": "stop"
+  },
+  {
+   "step": 11,
+   "loss": "nan",
+   "shipped": "go on",
+   "ruled": "stop"
+  },
+  {
+   "step": 12,
+   "loss": "nan",
+   "shipped": "go on",
+   "ruled": "stop"
+  }
+ ],
+ "comparisons": {
+  "over": false,
+  "under": false,
+  "equal": false
+ },
+ "stopShipped": null,
+ "stopRule": 7,
+ "kept": 6,
+ "keptLoss": 1.09,
+ "wasted": 6,
+ "practice": {
+  "losses": [
+   "nan",
+   1.21,
+   1.14,
+   1.19,
+   1.08,
+   1.11
+  ],
+  "best": 5,
+  "lowest": 1.08,
+  "shipped": 1
+ }
+}

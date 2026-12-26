@@ -1,0 +1,20 @@
+nan > 10.0: False    nan < 10.0: False    nan == nan: False
+
+step  loss    as shipped  by the rule
+1     2.31    go on       go on
+2     1.87    go on       go on
+3     1.52    go on       go on
+4     1.31    go on       go on
+5     1.18    go on       go on
+6     1.09    go on       go on
+7     nan     go on       stop
+8     nan     go on       stop
+9     nan     go on       stop
+10    nan     go on       stop
+11    nan     go on       stop
+12    nan     go on       stop
+
+as shipped: the check never says stop, and 6 steps run on a loss that is not a number
+by the rule: stop at step 7, and keep the checkpoint of step 6, with a loss of 1.09
+
+OK

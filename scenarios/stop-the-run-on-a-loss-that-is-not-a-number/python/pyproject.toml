@@ -1,0 +1,10 @@
+[project]
+name = "stop-the-run-on-a-loss-that-is-not-a-number"
+version = "0.1.0"
+description = "Ask whether a training loss is a finite number before comparing it with a limit, because every comparison with NaN is false: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

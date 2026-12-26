@@ -1,0 +1,13 @@
+6 losses of a run that was started again
+
+step  loss
+1     nan
+2     1.21
+3     1.14
+4     1.19
+5     1.08
+6     1.11
+
+the lowest loss is 1.08, at step 5
+
+OK

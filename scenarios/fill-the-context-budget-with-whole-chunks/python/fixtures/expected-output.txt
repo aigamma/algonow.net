@@ -1,0 +1,16 @@
+5 chunks in the order of their rank; the prompt has room for 60 tokens, and all the parts have 82
+
+part          tokens  as shipped  whole chunks
+instructions  8       8           8
+chunk 1       17      17          17
+chunk 2       22      22          22
+chunk 3       9       9           0
+chunk 4       14      4           0
+chunk 5       5       0           0
+question      7       0           7
+in the prompt         60          54
+
+as shipped the prompt ends with: vouchers. A yearly plan can
+by the rule the prompt ends with: I get my money back?
+
+OK

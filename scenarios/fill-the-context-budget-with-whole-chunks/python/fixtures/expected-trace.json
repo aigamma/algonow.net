@@ -1,0 +1,56 @@
+{
+ "limit": 60,
+ "room": 45,
+ "parts": [
+  {
+   "name": "instructions",
+   "tokens": 8
+  },
+  {
+   "name": "chunk 1",
+   "tokens": 17
+  },
+  {
+   "name": "chunk 2",
+   "tokens": 22
+  },
+  {
+   "name": "chunk 3",
+   "tokens": 9
+  },
+  {
+   "name": "chunk 4",
+   "tokens": 14
+  },
+  {
+   "name": "chunk 5",
+   "tokens": 5
+  },
+  {
+   "name": "question",
+   "tokens": 7
+  }
+ ],
+ "shipped": [
+  8,
+  17,
+  22,
+  9,
+  4,
+  0,
+  0
+ ],
+ "kept": [
+  1,
+  2
+ ],
+ "used": 54,
+ "practice": {
+  "kept": [
+   1,
+   2,
+   5
+  ],
+  "used": 59
+ }
+}

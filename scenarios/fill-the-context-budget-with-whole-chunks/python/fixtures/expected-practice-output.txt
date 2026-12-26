@@ -1,0 +1,11 @@
+5 chunks in the order of their rank; they have room for 45 of the 60 tokens of the prompt
+
+chunk  tokens  stop at the first that does not fit  skip it, and try the next
+1      17      kept                                 kept
+2      22      kept                                 kept
+3      9       left out                             left out
+4      14      left out                             left out
+5      5       left out                             kept
+room used      39 of 45                             44 of 45
+
+OK

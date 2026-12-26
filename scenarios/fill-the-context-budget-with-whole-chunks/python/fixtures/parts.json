@@ -1,0 +1,12 @@
+{
+ "limit": 60,
+ "instructions": "Answer the question from the notes below only.",
+ "chunks": [
+  "A refund is paid to the card that was used for the payment, within five working days.",
+  "To ask for a refund, open the billing page, choose the payment, and press the refund button. A short form asks why.",
+  "Refunds are not possible for gift cards and vouchers.",
+  "A yearly plan can be refunded in part, for the months that are left.",
+  "Support can approve refunds too."
+ ],
+ "question": "How do I get my money back?"
+}

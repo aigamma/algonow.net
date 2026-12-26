@@ -1,0 +1,21 @@
+limit: 150 bytes for a shard
+
+as shipped, measured in characters:
+  shard 0   t1 t2     118 characters  121 bytes
+  shard 1   t3 t4     114 characters  152 bytes   over the limit
+  shard 2   t5         53 characters   53 bytes
+  shard 3   t6        158 characters  158 bytes   over the limit
+  shard 4   t7 t8 t9  147 characters  182 bytes   over the limit
+
+measured in bytes:
+  shard 0   t1 t2     118 characters  121 bytes
+  shard 1   t3         67 characters   69 bytes
+  shard 2   t4 t5     100 characters  136 bytes
+  shard 3   t7 t8      98 characters  130 bytes
+  shard 4   t9         49 characters   52 bytes
+  too big for any shard: t6
+
+shards over the limit: 3 of 5 as shipped, 0 of 5 measured in bytes
+the line of t4: 47 characters, 83 bytes
+
+OK

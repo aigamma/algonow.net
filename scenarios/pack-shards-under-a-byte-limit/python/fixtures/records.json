@@ -1,0 +1,48 @@
+{
+ "limit": 150,
+ "records": [
+  {
+   "id": "t1",
+   "text": "Refund for order 1182, please."
+  },
+  {
+   "id": "t2",
+   "text": "Où est ma commande ? Débité deux fois."
+  },
+  {
+   "id": "t3",
+   "text": "Rückerstattung für Bestellung 2291, bitte."
+  },
+  {
+   "id": "t4",
+   "text": "返金をお願いします。注文番号は3310です。"
+  },
+  {
+   "id": "t5",
+   "text": "Password reset link expired."
+  },
+  {
+   "id": "t6",
+   "text": "Trace: connect timed out after 30000 ms; retry 1 timed out; retry 2 timed out; retry 3 timed out; gave up on request 88121 at step 4."
+  },
+  {
+   "id": "t7",
+   "text": "¿Dónde está mi pedido número 4412?"
+  },
+  {
+   "id": "t8",
+   "text": "カードが二回請求されました。"
+  },
+  {
+   "id": "t9",
+   "text": "Thanks, all sorted now 🙏"
+  }
+ ],
+ "digests": [
+  "d3b76028451d1fdd924ae1ff7da8bcbfe51e7518b9ee2df99bfe42a6d00ff196",
+  "bcca635f9dabc53935c8274d652b9f6d9c341c37bd9e285c19416a8ec08d4167",
+  "24f056260cc0f8d48db23012a9fa621c48098218398b5e9b6893aae62ff7c3b6",
+  "5d16a002484773099ac91dd49d063c74860b27a8f9aba72546f640d3ed2b313b",
+  "43b4efeb1e920e7cb17154efacaed6bff50c1c9fbdea4627f607a4372b4240a2"
+ ]
+}

@@ -1,0 +1,180 @@
+{
+ "limit": 150,
+ "lines": [
+  {
+   "id": "t1",
+   "chars": 55,
+   "bytes": 55
+  },
+  {
+   "id": "t2",
+   "chars": 63,
+   "bytes": 66
+  },
+  {
+   "id": "t3",
+   "chars": 67,
+   "bytes": 69
+  },
+  {
+   "id": "t4",
+   "chars": 47,
+   "bytes": 83
+  },
+  {
+   "id": "t5",
+   "chars": 53,
+   "bytes": 53
+  },
+  {
+   "id": "t6",
+   "chars": 158,
+   "bytes": 158
+  },
+  {
+   "id": "t7",
+   "chars": 59,
+   "bytes": 63
+  },
+  {
+   "id": "t8",
+   "chars": 39,
+   "bytes": 67
+  },
+  {
+   "id": "t9",
+   "chars": 49,
+   "bytes": 52
+  }
+ ],
+ "shipped": [
+  {
+   "ids": [
+    "t1",
+    "t2"
+   ],
+   "chars": 118,
+   "bytes": 121,
+   "over": false
+  },
+  {
+   "ids": [
+    "t3",
+    "t4"
+   ],
+   "chars": 114,
+   "bytes": 152,
+   "over": true
+  },
+  {
+   "ids": [
+    "t5"
+   ],
+   "chars": 53,
+   "bytes": 53,
+   "over": false
+  },
+  {
+   "ids": [
+    "t6"
+   ],
+   "chars": 158,
+   "bytes": 158,
+   "over": true
+  },
+  {
+   "ids": [
+    "t7",
+    "t8",
+    "t9"
+   ],
+   "chars": 147,
+   "bytes": 182,
+   "over": true
+  }
+ ],
+ "packed": [
+  {
+   "ids": [
+    "t1",
+    "t2"
+   ],
+   "chars": 118,
+   "bytes": 121,
+   "over": false
+  },
+  {
+   "ids": [
+    "t3"
+   ],
+   "chars": 67,
+   "bytes": 69,
+   "over": false
+  },
+  {
+   "ids": [
+    "t4",
+    "t5"
+   ],
+   "chars": 100,
+   "bytes": 136,
+   "over": false
+  },
+  {
+   "ids": [
+    "t7",
+    "t8"
+   ],
+   "chars": 98,
+   "bytes": 130,
+   "over": false
+  },
+  {
+   "ids": [
+    "t9"
+   ],
+   "chars": 49,
+   "bytes": 52,
+   "over": false
+  }
+ ],
+ "tooBig": [
+  "t6"
+ ],
+ "over": {
+  "shipped": 3,
+  "packed": 0
+ },
+ "manifest": [
+  {
+   "name": "shard-000.jsonl",
+   "records": 2,
+   "bytes": 121,
+   "sha256": "d3b76028451d"
+  },
+  {
+   "name": "shard-001.jsonl",
+   "records": 1,
+   "bytes": 69,
+   "sha256": "bcca635f9dab"
+  },
+  {
+   "name": "shard-002.jsonl",
+   "records": 2,
+   "bytes": 136,
+   "sha256": "24f056260cc0"
+  },
+  {
+   "name": "shard-003.jsonl",
+   "records": 2,
+   "bytes": 130,
+   "sha256": "5d16a0024847"
+  },
+  {
+   "name": "shard-004.jsonl",
+   "records": 1,
+   "bytes": 52,
+   "sha256": "43b4efeb1e92"
+  }
+ ]
+}

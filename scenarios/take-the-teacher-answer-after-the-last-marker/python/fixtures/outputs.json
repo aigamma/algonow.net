@@ -1,0 +1,75 @@
+{
+ "marker": "Answer:",
+ "labels": [
+  "account",
+  "exchange",
+  "refund",
+  "shipping"
+ ],
+ "outputs": [
+  [
+   "t01",
+   "The customer was charged twice and wants the second charge back.\nAnswer: refund"
+  ],
+  [
+   "t02",
+   "The parcel has not arrived after nine days.\nAnswer: shipping"
+  ],
+  [
+   "t03",
+   "I must finish with a line that starts with Answer: and one label. The shoes are too small, and the customer wants a bigger pair.\nAnswer: exchange"
+  ],
+  [
+   "t04",
+   "The customer cannot log in after a password reset.\nAnswer: Account."
+  ],
+  [
+   "t05",
+   "Answer: shipping? The tracking page shows the parcel as delivered, so no. The customer wants the money back.\nAnswer: refund"
+  ],
+  [
+   "t06",
+   "The customer asks to change the email address on the profile.\nAnswer: account"
+  ],
+  [
+   "t07",
+   "The customer asks where the invoice can be downloaded. None of the labels fits well.\nAnswer: billing"
+  ],
+  [
+   "t08",
+   "The jacket arrived in the wrong color, and the customer wants the right one.\nAnswer: exchange"
+  ],
+  [
+   "t09",
+   "The parcel is late, and the customer wants the money back if it does not arrive by Friday. This could be shipping or refund"
+  ],
+  [
+   "t10",
+   "The blender was sent back. The customer would take the money or another blender.\nAnswer: refund or exchange"
+  ],
+  [
+   "t11",
+   "The customer wants to close the account and to have all data deleted.\nAnswer: ACCOUNT"
+  ],
+  [
+   "t12",
+   "The order was sent to an old address.\nAnswer: shipping"
+  ]
+ ],
+ "practice": {
+  "more": [
+   [
+    "t13",
+    "The customer was charged for a plan that had been cancelled.\nAnswer: refund\n(confidence: high)"
+   ],
+   [
+    "t14",
+    "The trousers are too long, and the customer wants the shorter cut.\nAnswer:\nexchange\n\nI am fairly sure about this one."
+   ],
+   [
+    "t15",
+    "The customer asks how to pay by bank transfer.\nAnswer:\n"
+   ]
+  ]
+ }
+}

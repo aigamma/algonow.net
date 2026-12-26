@@ -1,0 +1,7 @@
+15 outputs: the twelve of the worked example, and three more
+t13  kept as refund
+t14  kept as exchange
+t15  set aside: not a label
+kept: 11; set aside: 4
+
+OK

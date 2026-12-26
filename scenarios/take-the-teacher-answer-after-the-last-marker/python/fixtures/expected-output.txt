@@ -1,0 +1,20 @@
+12 outputs of the teacher, and 4 labels: account, exchange, refund, shipping
+
+ticket  as shipped                        after the last marker
+t01     refund                            refund
+t02     shipping                          shipping
+t03     and one label. The shoes are...   exchange
+t04     Account.                          account
+t05     shipping? The tracking page ...   refund
+t06     account                           account
+t07     billing                           set aside: not a label
+t08     exchange                          exchange
+t09     The parcel is late, and the ...   set aside: no marker
+t10     refund or exchange                set aside: not a label
+t11     ACCOUNT                           account
+t12     shipping                          shipping
+
+as shipped:    12 examples with 11 different labels; 5 examples have one of the 4 labels
+with the rule: 9 examples with 4 different labels; 3 outputs are set aside
+
+OK

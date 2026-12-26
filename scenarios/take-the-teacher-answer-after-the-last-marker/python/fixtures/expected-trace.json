@@ -1,0 +1,255 @@
+{
+ "marker": "Answer:",
+ "labels": [
+  "account",
+  "exchange",
+  "refund",
+  "shipping"
+ ],
+ "outputs": [
+  {
+   "ticket": "t01",
+   "length": 79,
+   "markers": [
+    65
+   ],
+   "shipped": {
+    "from": 72,
+    "text": "refund",
+    "known": true
+   },
+   "rule": {
+    "from": 72,
+    "after": "' refund'",
+    "cleaned": "refund",
+    "label": "refund",
+    "reason": null
+   }
+  },
+  {
+   "ticket": "t02",
+   "length": 60,
+   "markers": [
+    44
+   ],
+   "shipped": {
+    "from": 51,
+    "text": "shipping",
+    "known": true
+   },
+   "rule": {
+    "from": 51,
+    "after": "' shipping'",
+    "cleaned": "shipping",
+    "label": "shipping",
+    "reason": null
+   }
+  },
+  {
+   "ticket": "t03",
+   "length": 145,
+   "markers": [
+    43,
+    129
+   ],
+   "shipped": {
+    "from": 50,
+    "text": "and one label. The shoes are...",
+    "known": false
+   },
+   "rule": {
+    "from": 136,
+    "after": "' exchange'",
+    "cleaned": "exchange",
+    "label": "exchange",
+    "reason": null
+   }
+  },
+  {
+   "ticket": "t04",
+   "length": 67,
+   "markers": [
+    51
+   ],
+   "shipped": {
+    "from": 58,
+    "text": "Account.",
+    "known": false
+   },
+   "rule": {
+    "from": 58,
+    "after": "' Account.'",
+    "cleaned": "account",
+    "label": "account",
+    "reason": null
+   }
+  },
+  {
+   "ticket": "t05",
+   "length": 123,
+   "markers": [
+    0,
+    109
+   ],
+   "shipped": {
+    "from": 7,
+    "text": "shipping? The tracking page ...",
+    "known": false
+   },
+   "rule": {
+    "from": 116,
+    "after": "' refund'",
+    "cleaned": "refund",
+    "label": "refund",
+    "reason": null
+   }
+  },
+  {
+   "ticket": "t06",
+   "length": 77,
+   "markers": [
+    62
+   ],
+   "shipped": {
+    "from": 69,
+    "text": "account",
+    "known": true
+   },
+   "rule": {
+    "from": 69,
+    "after": "' account'",
+    "cleaned": "account",
+    "label": "account",
+    "reason": null
+   }
+  },
+  {
+   "ticket": "t07",
+   "length": 100,
+   "markers": [
+    85
+   ],
+   "shipped": {
+    "from": 92,
+    "text": "billing",
+    "known": false
+   },
+   "rule": {
+    "from": 92,
+    "after": "' billing'",
+    "cleaned": "billing",
+    "label": null,
+    "reason": "not a label"
+   }
+  },
+  {
+   "ticket": "t08",
+   "length": 93,
+   "markers": [
+    77
+   ],
+   "shipped": {
+    "from": 84,
+    "text": "exchange",
+    "known": true
+   },
+   "rule": {
+    "from": 84,
+    "after": "' exchange'",
+    "cleaned": "exchange",
+    "label": "exchange",
+    "reason": null
+   }
+  },
+  {
+   "ticket": "t09",
+   "length": 123,
+   "markers": [],
+   "shipped": {
+    "from": 0,
+    "text": "The parcel is late, and the ...",
+    "known": false
+   },
+   "rule": {
+    "from": null,
+    "after": null,
+    "cleaned": null,
+    "label": null,
+    "reason": "no marker"
+   }
+  },
+  {
+   "ticket": "t10",
+   "length": 107,
+   "markers": [
+    81
+   ],
+   "shipped": {
+    "from": 88,
+    "text": "refund or exchange",
+    "known": false
+   },
+   "rule": {
+    "from": 88,
+    "after": "' refund or exchange'",
+    "cleaned": "refund or exchange",
+    "label": null,
+    "reason": "not a label"
+   }
+  },
+  {
+   "ticket": "t11",
+   "length": 85,
+   "markers": [
+    70
+   ],
+   "shipped": {
+    "from": 77,
+    "text": "ACCOUNT",
+    "known": false
+   },
+   "rule": {
+    "from": 77,
+    "after": "' ACCOUNT'",
+    "cleaned": "account",
+    "label": "account",
+    "reason": null
+   }
+  },
+  {
+   "ticket": "t12",
+   "length": 54,
+   "markers": [
+    38
+   ],
+   "shipped": {
+    "from": 45,
+    "text": "shipping",
+    "known": true
+   },
+   "rule": {
+    "from": 45,
+    "after": "' shipping'",
+    "cleaned": "shipping",
+    "label": "shipping",
+    "reason": null
+   }
+  }
+ ],
+ "shipped": {
+  "examples": 12,
+  "different": 11,
+  "known": 5
+ },
+ "rule": {
+  "kept": 9,
+  "different": 4,
+  "rejected": 3
+ },
+ "practice": {
+  "outputs": 15,
+  "before": 9,
+  "after": 11,
+  "rejected": 4
+ }
+}

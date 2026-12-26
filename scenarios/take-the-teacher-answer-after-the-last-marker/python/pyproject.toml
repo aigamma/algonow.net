@@ -1,0 +1,10 @@
+[project]
+name = "take-the-teacher-answer-after-the-last-marker"
+version = "0.1.0"
+description = "Read the label out of a teacher output: what follows the last marker, kept only when it is one of the labels, with every other output set aside and its reason: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

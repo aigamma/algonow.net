@@ -1126,6 +1126,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['A dictionary that maps one name to another', 'A running sum in a dictionary, with get and a default', 'max with a key, to find the entry with the largest value', 'zip to pair names with numbers, and math.isclose to compare floats', 'exp and log, to add up in the right scale (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'number-sources-and-check-citations',
+    title: 'Number the sources in one place, and check every citation in the answer against that list',
+    pageTitle: 'Number sources and check citations',
+    description: 'The link under citation [2] opened a passage the model never saw. A worked Python example numbers the sources once and checks every citation against them.',
+    summary: 'Orbit\'s answer bot shows a citation such as [2] as a link to its source. The retriever returned five passages, the three that fit the prompt were numbered 1 to 3 there, and the page looked each citation up in the retriever\'s list of five. The link under [2] opened a passage the model had never seen, and a citation of [4], which no passage in the prompt had, opened a document all the same: three of the four links in one answer pointed at the wrong thing. A worked Python example packs the passages that fit a budget, builds the numbered context and the list of sources in one loop so that they cannot disagree, and finds every number in square brackets in an answer to check it against that list. On a thousand random result lists the lookup that shipped points at the wrong passage for 19.4 percent of the numbers. It uses tuples unpacked in a for line, enumerate that starts at 1, a function that returns two things, split to find what is inside brackets, isdigit, and the difference of two sets. Its exact output, an animation of the packing and of each citation, and one practice variation for brackets that hold several numbers.',
+    track: 'rag',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['enumerate that starts at 1, and tuples unpacked in the for line', 'One loop that builds two things, returned together', 'split to find what is inside brackets, and isdigit to ask whether it is a number', 'The difference of two sets, sorted', 'extend, strip, and splitting what was split (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

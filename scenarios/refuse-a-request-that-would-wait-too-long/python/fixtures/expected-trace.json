@@ -1,0 +1,101 @@
+{
+ "service": 2.0,
+ "patience": 5.0,
+ "requests": [
+  {
+   "arrive": 0.0,
+   "shipped": 2.0,
+   "late": false,
+   "rule": 2.0
+  },
+  {
+   "arrive": 0.5,
+   "shipped": 4.0,
+   "late": false,
+   "rule": 4.0
+  },
+  {
+   "arrive": 1.0,
+   "shipped": 6.0,
+   "late": false,
+   "rule": 6.0
+  },
+  {
+   "arrive": 1.5,
+   "shipped": 8.0,
+   "late": true,
+   "rule": null
+  },
+  {
+   "arrive": 2.0,
+   "shipped": 10.0,
+   "late": true,
+   "rule": null
+  },
+  {
+   "arrive": 2.5,
+   "shipped": 12.0,
+   "late": true,
+   "rule": null
+  },
+  {
+   "arrive": 3.0,
+   "shipped": 14.0,
+   "late": true,
+   "rule": 8.0
+  },
+  {
+   "arrive": 3.5,
+   "shipped": 16.0,
+   "late": true,
+   "rule": null
+  },
+  {
+   "arrive": 4.0,
+   "shipped": 18.0,
+   "late": true,
+   "rule": null
+  },
+  {
+   "arrive": 4.5,
+   "shipped": 20.0,
+   "late": true,
+   "rule": null
+  },
+  {
+   "arrive": 5.0,
+   "shipped": 22.0,
+   "late": true,
+   "rule": 10.0
+  },
+  {
+   "arrive": 5.5,
+   "shipped": 24.0,
+   "late": true,
+   "rule": null
+  }
+ ],
+ "shipped": {
+  "inTime": 3,
+  "late": 9,
+  "busyUntil": 24.0
+ },
+ "rule": {
+  "inTime": 5,
+  "refused": 7,
+  "busyUntil": 10.0
+ },
+ "practice": {
+  "hints": [
+   1.5,
+   1.0,
+   0.5,
+   1.5,
+   1.0,
+   0.5,
+   1.5
+  ],
+  "early": 3,
+  "late": 2
+ }
+}

@@ -1,0 +1,12 @@
+request  arrives  busy until  come back in
+      4      1.5         6.0           1.5
+      5      2.0         6.0           1.0
+      6      2.5         6.0           0.5
+      8      3.5         8.0           1.5
+      9      4.0         8.0           1.0
+     10      4.5         8.0           0.5
+     12      5.5        10.0           1.5
+
+told one second, 3 of the 7 would have come back too early, and 2 later than they had to
+
+OK

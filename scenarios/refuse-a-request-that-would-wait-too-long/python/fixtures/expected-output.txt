@@ -1,0 +1,20 @@
+12 requests, one every 0.5 seconds; one takes 2.0 seconds, and a caller waits 5.0
+
+request  arrives   as shipped                  with the rule
+      1      0.0   answered at  2.0            answered at  2.0
+      2      0.5   answered at  4.0            answered at  4.0
+      3      1.0   answered at  6.0            answered at  6.0
+      4      1.5   answered at  8.0, too late  refused at 1.5
+      5      2.0   answered at 10.0, too late  refused at 2.0
+      6      2.5   answered at 12.0, too late  refused at 2.5
+      7      3.0   answered at 14.0, too late  answered at  8.0
+      8      3.5   answered at 16.0, too late  refused at 3.5
+      9      4.0   answered at 18.0, too late  refused at 4.0
+     10      4.5   answered at 20.0, too late  refused at 4.5
+     11      5.0   answered at 22.0, too late  answered at 10.0
+     12      5.5   answered at 24.0, too late  refused at 5.5
+
+as shipped:    3 of 12 answered in time, 9 answered after the caller left, busy until 24.0
+with the rule: 5 of 12 answered in time, 7 refused at the door, busy until 10.0
+
+OK

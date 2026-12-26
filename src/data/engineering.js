@@ -1363,7 +1363,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit\'s help search ranks chunks by the sum of a keyword score and a vector similarity. The keyword score runs past ten and the similarity stays under one, so the sum that shipped was the keyword order, and a chunk that only the vector search had found stood at the bottom. A worked Python example brings each list to the scale from 0 to 1 and adds then: seven inline chunks, get with a default, a set of the names of two dictionaries, min and max of the values, a guard before a division, its exact output, an animation of both sums, and one practice variation that adds any number of lists with weights.',
     track: 'rag',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 10,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['Min-max scaling of a list of scores', 'dict.get with a default for a missing key', 'A set of the names of two dictionaries', 'A guard before a division', 'zip with strict=True over lists and weights (practice)'],

@@ -957,7 +957,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit compares two prompts by asking a judge model which of two answers is better, and the harness always showed prompt A\'s answer first. A judge tends to favor the answer it reads first, so A won 9 of 12 questions, and the team was about to ship it. A worked Python example asks every question twice, once in each order, and gives a prompt the win only when the judge picks it both times: A wins 4, B wins 3, and on 5 questions the judge simply picked whatever came first, which makes them ties. Shown second, the same A would have lost 4 to 8. It uses a list of tuples unpacked in a loop, a string indexed to translate a position into a prompt, a Counter for the tallies, a conditional expression, and a ValueError for a verdict that is neither first nor second. Its exact output, an animation of both passes, and one practice variation that gives each judgment half a point instead of discarding the questions where the judge disagreed with itself.',
     track: 'evaluation',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 10,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['A list of tuples unpacked in a for loop', 'Indexing a string to turn a position into a name', 'A Counter for tallies, and a conditional expression as its key', 'Refusing a value that is not one of the allowed ones', 'Half points in a dictionary of floats (practice)'],

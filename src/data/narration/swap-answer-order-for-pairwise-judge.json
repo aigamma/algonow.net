@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:swap-answer-order-for-pairwise-judge",
+  "source_path": "src/content/swap-answer-order-for-pairwise-judge.narration.js",
+  "source_sha256": "2522e84b6304dc295b876623f536b38fa52b47f7a103fe7ee1f131538624aa82",
+  "source_characters": 11909,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "23c0e7b10769a158900111778cd3544142dad6c19e85e48dc4bf552da59fb384",
+  "generated_at": "2026-12-26T08:19:42.525Z",
+  "generated_characters": 23818,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 3915,
+      "utf8_bytes": 3925,
+      "sha256": "bb977fc6fa081199b4d8c98c084e39931526233088507ec25e4a4fe15e26aac8"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 4880,
+      "utf8_bytes": 4900,
+      "sha256": "8a325d5c74af94e61e80000a6c0a1d5ca86e9bfd15724af0ae68a84aa4c62e8a"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 3114,
+      "utf8_bytes": 3114,
+      "sha256": "51d61bbc70db007245091ba14dba5825406700a480a3efd59670d9bf02b17d01"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "swap-answer-order-for-pairwise-judge.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "swap-answer-order-for-pairwise-judge.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1887,
+      "sha256": "194becb2fee1c1ab40260037f62c8b454738f03e645622c0e22e9cc6e10a1524"
+    },
+    {
+      "id": "swap-answer-order-for-pairwise-judge.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1909,
+      "sha256": "6a4c041bf0f94461f97f83b22efd166748061e412198f843faad865c5fd93f3a"
+    },
+    {
+      "id": "swap-answer-order-for-pairwise-judge.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1883,
+      "sha256": "201aea03f574384ff850d088962dec51489f87198617dd67a7da6fca00b617e3"
+    },
+    {
+      "id": "swap-answer-order-for-pairwise-judge.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1154,
+      "sha256": "5fef04c8c387463073083ed8b8bcaab730fada7462f98bda472f8f9495d27566"
+    },
+    {
+      "id": "swap-answer-order-for-pairwise-judge.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1857,
+      "sha256": "da4b90cbe064d5d6e83da73209219787390535bfd54247f217096b63d3d98b1d"
+    },
+    {
+      "id": "swap-answer-order-for-pairwise-judge.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1191,
+      "sha256": "fb6ad99157003179b1bbabb4504751cf1240760d68721b3c8c20095c04bed629"
+    },
+    {
+      "id": "swap-answer-order-for-pairwise-judge.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1613,
+      "sha256": "1b09e0cb0d3d7bb65c1e0490aa1c10e7c39f9f4f7b401a428911d38008968e0d"
+    },
+    {
+      "id": "swap-answer-order-for-pairwise-judge.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 306,
+      "sha256": "56e5aa5076c3814e651a2ee42cbf2384532344043679cdb4681673f95338fbda"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/swap-answer-order-for-pairwise-judge/23c0e7b10769a1589001/aoede-7b60f3a649407268.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3087692,
+      "sha256": "7b60f3a64940726816dd9f52f866fe6ffa93dc2b75dbf239cb3468b8f2f1fa9c",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "bb977fc6fa081199b4d8c98c084e39931526233088507ec25e4a4fe15e26aac8",
+          "bytes": 1092576,
+          "sha256": "3ca0229ae058a93b666fa76c8d99e444a5309a7f4ac594e5452823ea0131a7ad"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "8a325d5c74af94e61e80000a6c0a1d5ca86e9bfd15724af0ae68a84aa4c62e8a",
+          "bytes": 1226496,
+          "sha256": "2d357ed98da32df8400458990382ccf98deaa4c63cb4c687c6463cfd772483bb"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "51d61bbc70db007245091ba14dba5825406700a480a3efd59670d9bf02b17d01",
+          "bytes": 768384,
+          "sha256": "a5d2be991a5e20fdb94ebb9c4853e8033a17404d67cabb369159068920518cd9"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/swap-answer-order-for-pairwise-judge/23c0e7b10769a1589001/algieba-e347e126d14b6194.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3388748,
+      "sha256": "e347e126d14b61945dd83ba96c5db97d42dbd162ee8853fefe62b81c9397821e",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "bb977fc6fa081199b4d8c98c084e39931526233088507ec25e4a4fe15e26aac8",
+          "bytes": 1088352,
+          "sha256": "e709ed4c728d0adcca924c9269e351c33949d133110f0c940a054beccbd39202"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "8a325d5c74af94e61e80000a6c0a1d5ca86e9bfd15724af0ae68a84aa4c62e8a",
+          "bytes": 1419456,
+          "sha256": "ac859293bc3a838335a0873ca6752ed00725e19f392270e8dda9c7991ccc45d9"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "51d61bbc70db007245091ba14dba5825406700a480a3efd59670d9bf02b17d01",
+          "bytes": 880704,
+          "sha256": "0439d4f1450f04d81c3d1e9c9726041d50eceb2508d2facace521a898d58a6fe"
+        }
+      ]
+    }
+  }
+}

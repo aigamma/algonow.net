@@ -1,0 +1,385 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:share-one-deadline-across-retries",
+  "source_path": "src/content/share-one-deadline-across-retries.narration.js",
+  "source_sha256": "808cc298793a0a665366a2524b136b24a20c4c493e9ab385900fc5840b165004",
+  "source_characters": 14923,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "ff4112a9adab7888474eca2c34beb0abe5277576b0063326b54fcf3ff79f528f",
+  "generated_at": "2026-12-26T09:34:01.447Z",
+  "generated_characters": 29846,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 2796,
+      "utf8_bytes": 2798,
+      "sha256": "54010c65b2cb51a16dafccc60be30b277be4633b73daf226fcc35dd78dd4f55d"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 4603,
+      "utf8_bytes": 4603,
+      "sha256": "9c261dec09eb5f3945231b6035fb794c7ec1e111050e6971671a6adab14ace8d"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 4796,
+      "utf8_bytes": 4796,
+      "sha256": "8b42fa5e23f9e008cc0fbd89febbc38bd1293d37f0c9ce96d66f7808ef7a084c"
+    },
+    {
+      "id": "request-004",
+      "index": 4,
+      "characters": 2728,
+      "utf8_bytes": 2728,
+      "sha256": "17fa25ac5b865c95d8e93504a81c1960d4254f2824f9855c88099d2cab9b0e04"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "share-one-deadline-across-retries.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "share-one-deadline-across-retries.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2671,
+      "sha256": "ead7a6edecb56f8ce627a03685ad0d41a3d0b2fb05af0a0fd7e0a2d7575f9839"
+    },
+    {
+      "id": "share-one-deadline-across-retries.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2236,
+      "sha256": "04ec0952ec18e7ead17f60310827ed5dfa3bded497a2de07460728f7ac91683e"
+    },
+    {
+      "id": "share-one-deadline-across-retries.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2363,
+      "sha256": "635fd350ea1fa9e2013ac959b6dc11ca986251575c2cbd7812394f8e880ffd79"
+    },
+    {
+      "id": "share-one-deadline-across-retries.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1145,
+      "sha256": "911d7fa1767fc9ec540b20d2858373d8fdcb4cc587f5a8dea7612afedc547e95"
+    },
+    {
+      "id": "share-one-deadline-across-retries.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2469,
+      "sha256": "19a92fa77f09974c3764fa1355ffe33e767a4e1dbfafcee24eb3a0fe7c3c669b"
+    },
+    {
+      "id": "share-one-deadline-across-retries.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1176,
+      "sha256": "3a058ab9dd06205ed7722e69ee2fb14a96460b6552a75289a3bc66dd8708c4fc"
+    },
+    {
+      "id": "share-one-deadline-across-retries.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2408,
+      "sha256": "8d0236f0ad8bc6d64268a73cb70f7b32d12675c442b447ea6bd608b4f2374916"
+    },
+    {
+      "id": "share-one-deadline-across-retries.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 318,
+      "sha256": "6090608e02a502640b7d3f5f3a260538c9d06d9da67a2df51d99ca8149d068b5"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/share-one-deadline-across-retries/ff4112a9adab7888474e/aoede-0e7e2d9da5990bb9.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3803564,
+      "sha256": "0e7e2d9da5990bb992d0a6bb0ffb1b53c5158217a8b15e423f9fc25c9e6aa66c",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "54010c65b2cb51a16dafccc60be30b277be4633b73daf226fcc35dd78dd4f55d",
+          "bytes": 663552,
+          "sha256": "751a497ebd2bd7d2b2caaa39755d6a55c1b042ac6b31e0a444f8c6be81f91991"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "9c261dec09eb5f3945231b6035fb794c7ec1e111050e6971671a6adab14ace8d",
+          "bytes": 1312224,
+          "sha256": "546d8d813c71b5163bcbd3988b08398829e18c4daac8c0ecf3992456ef60b37f"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "8b42fa5e23f9e008cc0fbd89febbc38bd1293d37f0c9ce96d66f7808ef7a084c",
+          "bytes": 1195296,
+          "sha256": "399fec4feabc37c8e457ef7d8892945640a959a2f45762b36ab5d77efaebbc5b"
+        },
+        {
+          "request_index": 4,
+          "request_sha256": "17fa25ac5b865c95d8e93504a81c1960d4254f2824f9855c88099d2cab9b0e04",
+          "bytes": 632256,
+          "sha256": "7605004a812dcce882fb1725069fc3cd90db488dcc45d83e4e84c2997c904084"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/share-one-deadline-across-retries/ff4112a9adab7888474e/algieba-717829b7f192e45f.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3994988,
+      "sha256": "717829b7f192e45f24a45cb73ecfdcf9dfa75408f19f861304154ac2e259eb81",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "54010c65b2cb51a16dafccc60be30b277be4633b73daf226fcc35dd78dd4f55d",
+          "bytes": 750336,
+          "sha256": "1f59e410d242de9cb26ffe27095084ccd04d9788629021e0aa71be9557179a3a"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "9c261dec09eb5f3945231b6035fb794c7ec1e111050e6971671a6adab14ace8d",
+          "bytes": 1267872,
+          "sha256": "b78cd51d8660c8c184294964f85399b9e057bda6178c023b7e56cc1fc1602c0b"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "8b42fa5e23f9e008cc0fbd89febbc38bd1293d37f0c9ce96d66f7808ef7a084c",
+          "bytes": 1257312,
+          "sha256": "8995527ae4b57cd2f06d1841eef9e279d1fbc63c4f5ba6bed12ea5d5f31434a7"
+        },
+        {
+          "request_index": 4,
+          "request_sha256": "17fa25ac5b865c95d8e93504a81c1960d4254f2824f9855c88099d2cab9b0e04",
+          "bytes": 719232,
+          "sha256": "3402fc2af34fd08e1f9cf5c15d17f8df5e86d380db8a619862c2688873531d52"
+        }
+      ]
+    }
+  }
+}

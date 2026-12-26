@@ -1139,7 +1139,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit\'s API promises an answer within 3 seconds, and the gateway cuts the connection at 3,000 milliseconds. The model client retries a call that times out, up to four attempts, each with its own timeout of 2,000 milliseconds and a wait before the next. So a request could stay busy for 9.4 seconds, most of it after its caller had gone. A worked Python example gives all the attempts of a request one deadline to share: an attempt gets no more time than is left, a wait is cut to what is left, and no attempt starts once nothing is left. Four requests that did 6,900 milliseconds of work after the deadline now do none, and every request that was answered in time is answered exactly as before. In a simulated incident of a thousand requests, 824 attempts started after the deadline as shipped, and the requests were busy for 4,990 seconds where they are now busy for 2,412. It uses whole milliseconds, min to cap a timeout, enumerate, a power for a wait that doubles, break, a list of tuples as a log, and a dictionary as a result. Its exact output, an animation of the attempts on a time line, and one practice variation that leaves room for a fallback answer.',
     track: 'serving',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 13,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['Time kept in whole milliseconds, so that sums are exact', 'min to cap a value by what is left', 'A loop that ends by return, by break, or by running out', 'A log as a list of tuples, read back to measure a run', 'Reusing a function with another argument (practice)'],

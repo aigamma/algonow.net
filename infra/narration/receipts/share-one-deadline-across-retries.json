@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net share-one-deadline-across-retries preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T09:35:12.243Z",
+  "publication_sha256": "5aa3c018eaefa3bd5d2da22881c789881f600ba3f4e9ce913e81f789e361520a",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 7798552,
+  "objects": [
+    {
+      "stable_id": "puzzle:share-one-deadline-across-retries",
+      "slug": "share-one-deadline-across-retries",
+      "track_id": "algieba",
+      "source_sha256": "808cc298793a0a665366a2524b136b24a20c4c493e9ab385900fc5840b165004",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "ff4112a9adab7888474eca2c34beb0abe5277576b0063326b54fcf3ff79f528f",
+      "object_key": "narration/v1/puzzles/share-one-deadline-across-retries/ff4112a9adab7888474e/algieba-717829b7f192e45f.mp3",
+      "bytes": 3994988,
+      "sha256": "717829b7f192e45f24a45cb73ecfdcf9dfa75408f19f861304154ac2e259eb81",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:share-one-deadline-across-retries",
+      "slug": "share-one-deadline-across-retries",
+      "track_id": "aoede",
+      "source_sha256": "808cc298793a0a665366a2524b136b24a20c4c493e9ab385900fc5840b165004",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "ff4112a9adab7888474eca2c34beb0abe5277576b0063326b54fcf3ff79f528f",
+      "object_key": "narration/v1/puzzles/share-one-deadline-across-retries/ff4112a9adab7888474e/aoede-0e7e2d9da5990bb9.mp3",
+      "bytes": 3803564,
+      "sha256": "0e7e2d9da5990bb992d0a6bb0ffb1b53c5158217a8b15e423f9fc25c9e6aa66c",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

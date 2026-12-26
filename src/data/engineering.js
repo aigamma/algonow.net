@@ -1210,6 +1210,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['A function that returns a reason, or None when all is well', 'is None, to tell no reason from any other value', 'json.loads under try and except, as a test of completeness', 'A dictionary of counts built with get', 'dict made from a list of pairs, for looking things up'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'newest-version-of-each-document',
+    title: 'Keep only the newest version of each document, so the assistant does not answer from a policy that was replaced',
+    pageTitle: 'Newest version of each document',
+    description: 'An index job compared versions as text, so 1.9 beat 1.10 and the assistant quoted a replaced policy. A worked Python example compares them as numbers.',
+    summary: 'Orbit\'s help assistant answers from an index of policy documents, and a job keeps the highest version of each document for the index. The job compared versions as text, and as text 1.9 comes after 1.10. So when the refund policy reached version 1.10 with a shorter refund window, the index kept version 1.9, and the assistant went on quoting the old window. A worked Python example turns a version into a tuple of whole numbers and compares the tuples, part by part. Of five documents, two are in the index with an old version as shipped, and none with the tuples. On a thousand simulated version histories, text comparison picks an old version for 167, and for none of the 775 histories in which every part keeps its number of digits. It uses str.split, isdecimal and int, a tuple built from a list, the comparison of tuples, a dictionary that keeps the best entry for each key, and raise ValueError. Its exact output, an animation of the two comparisons, and one practice variation that counts only the versions that are in force today.',
+    track: 'rag',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['Why text orders versions wrongly, character by character', 'A version as a tuple of whole numbers, compared part by part', 'A dictionary that keeps the best entry for each key', 'isdecimal before int, to refuse what is not a number', 'Tuples as dictionary keys, and dates compared as text (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

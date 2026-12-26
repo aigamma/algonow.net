@@ -1761,6 +1761,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['Label leakage: a field that is filled in after the decision', 'A slice with a step for two halves without a random number', 'setdefault to group, and get with a fallback', 'A rule scored on records that did not make it', 'A copy of each dictionary, and what counts as empty (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'keep-the-end-marker-when-a-target-is-cut',
+    title: 'Keep the end marker when a target is cut, so that the student learns where a reply stops',
+    pageTitle: 'Keep the end marker when a target is cut',
+    description: 'Targets were cut after the end marker was added, so long replies lost it and the student never stopped. A worked Python example cuts first, then ends.',
+    summary: 'Orbit distills a large model into a small one that writes short replies. The replies of the teacher are the targets, with room for 12 tokens, and the script added the end marker to each reply and then cut the target. Every reply of more than 11 words lost its marker, and the student learned that a long reply never ends. A worked Python example cuts first and ends afterwards, so that every target ends with the marker: eight inline replies, split, a slice for the first few, append, the order of two lines, why a slice to minus one makes a limit of zero dangerous, raise for a limit that cannot work, the last item of a list, its exact output, an animation of every reply as a row of tokens both ways, and one practice variation that cuts at the end of a sentence.',
+    track: 'distillation',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'foundation',
+    durationMinutes: 25,
+    skills: ['The end marker of a training target, and the room it needs', 'A slice for the first few, and append: the order of two lines', 'Why a slice to minus one is not an empty slice', 'raise ValueError for an argument that cannot work', 'Walking back to the last word that ends a sentence (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

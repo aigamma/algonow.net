@@ -1,0 +1,7 @@
+evaluation starts on 2026-04-09
+  train       p01 p02 p03 p04 p05 p06 p07 p08
+  evaluation  p09 p10 p11 p12
+a share of 0.75 of 12 tickets is 9, and training has 8: a day is never cut in two
+with a share of 0.5, evaluation starts on 2026-04-08
+
+OK

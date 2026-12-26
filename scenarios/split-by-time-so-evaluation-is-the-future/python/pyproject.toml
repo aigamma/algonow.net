@@ -1,0 +1,10 @@
+[project]
+name = "split-by-time-so-evaluation-is-the-future"
+version = "0.1.0"
+description = "Split tickets at a day, so that the evaluation set is the future of the training set: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

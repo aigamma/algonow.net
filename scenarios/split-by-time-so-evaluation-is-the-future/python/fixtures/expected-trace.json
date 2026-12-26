@@ -1,0 +1,202 @@
+{
+ "tickets": [
+  {
+   "id": "t01",
+   "day": "2026-03-02",
+   "topic": "refund"
+  },
+  {
+   "id": "t02",
+   "day": "2026-03-03",
+   "topic": "login"
+  },
+  {
+   "id": "t03",
+   "day": "2026-03-04",
+   "topic": "billing"
+  },
+  {
+   "id": "t04",
+   "day": "2026-03-05",
+   "topic": "refund"
+  },
+  {
+   "id": "t05",
+   "day": "2026-03-06",
+   "topic": "export"
+  },
+  {
+   "id": "t06",
+   "day": "2026-03-09",
+   "topic": "login"
+  },
+  {
+   "id": "t07",
+   "day": "2026-03-10",
+   "topic": "refund"
+  },
+  {
+   "id": "t08",
+   "day": "2026-03-11",
+   "topic": "billing"
+  },
+  {
+   "id": "t09",
+   "day": "2026-03-12",
+   "topic": "login"
+  },
+  {
+   "id": "t10",
+   "day": "2026-03-13",
+   "topic": "refund"
+  },
+  {
+   "id": "t11",
+   "day": "2026-03-16",
+   "topic": "export"
+  },
+  {
+   "id": "t12",
+   "day": "2026-03-17",
+   "topic": "billing"
+  },
+  {
+   "id": "t13",
+   "day": "2026-03-18",
+   "topic": "login"
+  },
+  {
+   "id": "t14",
+   "day": "2026-03-19",
+   "topic": "refund"
+  },
+  {
+   "id": "t15",
+   "day": "2026-03-20",
+   "topic": "login"
+  },
+  {
+   "id": "t16",
+   "day": "2026-03-23",
+   "topic": "passkey"
+  },
+  {
+   "id": "t17",
+   "day": "2026-03-24",
+   "topic": "passkey"
+  },
+  {
+   "id": "t18",
+   "day": "2026-03-25",
+   "topic": "login"
+  },
+  {
+   "id": "t19",
+   "day": "2026-03-26",
+   "topic": "passkey"
+  },
+  {
+   "id": "t20",
+   "day": "2026-03-27",
+   "topic": "refund"
+  }
+ ],
+ "share": 0.75,
+ "seed": 4,
+ "cutoff": "2026-03-23",
+ "shipped": {
+  "train": [
+   "t18",
+   "t20",
+   "t11",
+   "t15",
+   "t06",
+   "t19",
+   "t17",
+   "t12",
+   "t05",
+   "t09",
+   "t07",
+   "t01",
+   "t14",
+   "t02",
+   "t03"
+  ],
+  "evaluation": [
+   "t16",
+   "t13",
+   "t04",
+   "t10",
+   "t08"
+  ],
+  "fromThePast": 5,
+  "neverSeen": []
+ },
+ "byTime": {
+  "train": [
+   "t01",
+   "t02",
+   "t03",
+   "t04",
+   "t05",
+   "t06",
+   "t07",
+   "t08",
+   "t09",
+   "t10",
+   "t11",
+   "t12",
+   "t13",
+   "t14",
+   "t15"
+  ],
+  "evaluation": [
+   "t16",
+   "t17",
+   "t18",
+   "t19",
+   "t20"
+  ],
+  "fromThePast": 0,
+  "neverSeen": [
+   "passkey"
+  ]
+ },
+ "newTopic": {
+  "topic": "passkey",
+  "tickets": [
+   "t16",
+   "t17",
+   "t19"
+  ],
+  "evaluationAsShipped": [
+   "t16"
+  ],
+  "trainingAsShipped": [
+   "t17",
+   "t19"
+  ]
+ },
+ "practice": {
+  "share": 0.75,
+  "tickets": 12,
+  "cutoff": "2026-04-09",
+  "half": "2026-04-08",
+  "train": [
+   "p01",
+   "p02",
+   "p03",
+   "p04",
+   "p05",
+   "p06",
+   "p07",
+   "p08"
+  ],
+  "evaluation": [
+   "p09",
+   "p10",
+   "p11",
+   "p12"
+  ]
+ }
+}

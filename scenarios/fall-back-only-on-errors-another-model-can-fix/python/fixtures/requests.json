@@ -1,0 +1,38 @@
+{
+ "models": [
+  "large",
+  "medium",
+  "small"
+ ],
+ "requests": [
+  {
+   "id": "r1",
+   "what": "all is well",
+   "does": {}
+  },
+  {
+   "id": "r2",
+   "what": "the large model is slow",
+   "does": {
+    "large": "times out"
+   }
+  },
+  {
+   "id": "r3",
+   "what": "a field is missing",
+   "does": {
+    "large": "refuses",
+    "medium": "refuses"
+   }
+  },
+  {
+   "id": "r4",
+   "what": "two models are down",
+   "does": {
+    "large": "is busy",
+    "medium": "times out"
+   }
+  }
+ ],
+ "floor": "medium"
+}

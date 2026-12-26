@@ -1,0 +1,7 @@
+request  any model                 no further than medium
+r1       large answers             large answers
+r2       medium answers            medium answers
+r3       passed on: ValueError     passed on: ValueError
+r4       small answers             no model answers
+
+OK

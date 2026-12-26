@@ -1,0 +1,16 @@
+as shipped:
+  r1  all is well              large answers           calls: 1
+  r2  the large model is slow  medium answers          calls: 2
+  r3  a field is missing       small answers           calls: 3
+  r4  two models are down      small answers           calls: 3
+with the rule:
+  r1  all is well              large answers           calls: 1
+  r2  the large model is slow  medium answers          calls: 2
+  r3  a field is missing       passed on: ValueError   calls: 1
+  r4  two models are down      small answers           calls: 3
+
+calls for the four requests: 9 as shipped, 7 with the rule
+r4, what failed before the answer: large: ConnectionError; medium: TimeoutError
+r3, the error that is passed on: large refused the request: the field messages is missing
+
+OK

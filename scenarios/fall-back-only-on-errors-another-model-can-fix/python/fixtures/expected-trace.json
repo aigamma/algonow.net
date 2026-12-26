@@ -1,0 +1,175 @@
+{
+ "models": [
+  "large",
+  "medium",
+  "small"
+ ],
+ "requests": [
+  {
+   "id": "r1",
+   "what": "all is well",
+   "does": [
+    "answers",
+    "answers",
+    "answers"
+   ],
+   "shipped": {
+    "outcome": "answered",
+    "model": "large",
+    "called": [
+     "large"
+    ],
+    "failed": [],
+    "error": null
+   },
+   "rule": {
+    "outcome": "answered",
+    "model": "large",
+    "called": [
+     "large"
+    ],
+    "failed": [],
+    "error": null
+   },
+   "floor": {
+    "outcome": "answered",
+    "model": "large",
+    "called": [
+     "large"
+    ],
+    "failed": [],
+    "error": null
+   }
+  },
+  {
+   "id": "r2",
+   "what": "the large model is slow",
+   "does": [
+    "times out",
+    "answers",
+    "answers"
+   ],
+   "shipped": {
+    "outcome": "answered",
+    "model": "medium",
+    "called": [
+     "large",
+     "medium"
+    ],
+    "failed": [],
+    "error": null
+   },
+   "rule": {
+    "outcome": "answered",
+    "model": "medium",
+    "called": [
+     "large",
+     "medium"
+    ],
+    "failed": [
+     "large: TimeoutError"
+    ],
+    "error": null
+   },
+   "floor": {
+    "outcome": "answered",
+    "model": "medium",
+    "called": [
+     "large",
+     "medium"
+    ],
+    "failed": [
+     "large: TimeoutError"
+    ],
+    "error": null
+   }
+  },
+  {
+   "id": "r3",
+   "what": "a field is missing",
+   "does": [
+    "refuses",
+    "refuses",
+    "answers"
+   ],
+   "shipped": {
+    "outcome": "answered",
+    "model": "small",
+    "called": [
+     "large",
+     "medium",
+     "small"
+    ],
+    "failed": [],
+    "error": null
+   },
+   "rule": {
+    "outcome": "passed on",
+    "model": null,
+    "called": [
+     "large"
+    ],
+    "failed": [],
+    "error": "large refused the request: the field messages is missing"
+   },
+   "floor": {
+    "outcome": "passed on",
+    "model": null,
+    "called": [
+     "large"
+    ],
+    "failed": [],
+    "error": "large refused the request: the field messages is missing"
+   }
+  },
+  {
+   "id": "r4",
+   "what": "two models are down",
+   "does": [
+    "is busy",
+    "times out",
+    "answers"
+   ],
+   "shipped": {
+    "outcome": "answered",
+    "model": "small",
+    "called": [
+     "large",
+     "medium",
+     "small"
+    ],
+    "failed": [],
+    "error": null
+   },
+   "rule": {
+    "outcome": "answered",
+    "model": "small",
+    "called": [
+     "large",
+     "medium",
+     "small"
+    ],
+    "failed": [
+     "large: ConnectionError",
+     "medium: TimeoutError"
+    ],
+    "error": null
+   },
+   "floor": {
+    "outcome": "no model answered",
+    "model": null,
+    "called": [
+     "large",
+     "medium"
+    ],
+    "failed": [],
+    "error": null
+   }
+  }
+ ],
+ "floor": "medium",
+ "calls": {
+  "shipped": 9,
+  "rule": 7
+ }
+}

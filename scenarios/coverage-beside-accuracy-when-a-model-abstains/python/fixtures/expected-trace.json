@@ -1,0 +1,77 @@
+{
+ "questions": 12,
+ "outcomes": {
+  "A": [
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "wrong",
+   "wrong",
+   "correct",
+   "correct",
+   "correct",
+   "wrong",
+   "correct"
+  ],
+  "B": [
+   "correct",
+   "correct",
+   "open",
+   "correct",
+   "correct",
+   "open",
+   "open",
+   "open",
+   "open",
+   "open",
+   "open",
+   "correct"
+  ]
+ },
+ "models": {
+  "A": {
+   "answered": 12,
+   "correct": 9,
+   "wrong": 3,
+   "abstained": 0,
+   "shipped": "75%",
+   "coverage": "100%",
+   "whenAnswering": "75%",
+   "ofAll": "75%"
+  },
+  "B": {
+   "answered": 5,
+   "correct": 5,
+   "wrong": 0,
+   "abstained": 7,
+   "shipped": "100%",
+   "coverage": "42%",
+   "whenAnswering": "100%",
+   "ofAll": "42%"
+  }
+ },
+ "practice": [
+  {
+   "penalty": 0,
+   "A": 9,
+   "B": 5
+  },
+  {
+   "penalty": 1,
+   "A": 6,
+   "B": 5
+  },
+  {
+   "penalty": 2,
+   "A": 3,
+   "B": 5
+  },
+  {
+   "penalty": 3,
+   "A": 0,
+   "B": 5
+  }
+ ]
+}

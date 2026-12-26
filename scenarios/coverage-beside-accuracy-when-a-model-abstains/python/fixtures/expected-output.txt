@@ -1,0 +1,9 @@
+model  answered  correct  wrong  abstained  as shipped  coverage  when answering  of all
+A            12        9      3          0         75%      100%             75%     75%
+B             5        5      0          7        100%       42%            100%     42%
+
+as shipped, B is ahead: 100% against 75%
+of all 12 questions, A answers 9 correctly and B answers 5
+A gives 3 wrong answers and leaves 0 questions open; B gives 0 and leaves 7
+
+OK

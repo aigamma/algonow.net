@@ -1,0 +1,52 @@
+{
+ "gold": [
+  "refund",
+  "login",
+  "billing",
+  "refund",
+  "shipping",
+  "login",
+  "chargeback",
+  "billing",
+  "refund",
+  "shipping",
+  "chargeback",
+  "login"
+ ],
+ "models": {
+  "A": [
+   "refund",
+   "login",
+   "billing",
+   "refund",
+   "shipping",
+   "billing",
+   "refund",
+   "billing",
+   "refund",
+   "shipping",
+   "refund",
+   "login"
+  ],
+  "B": [
+   "refund",
+   "login",
+   null,
+   "refund",
+   "shipping",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   "login"
+  ]
+ },
+ "penalties": [
+  0,
+  1,
+  2,
+  3
+ ]
+}

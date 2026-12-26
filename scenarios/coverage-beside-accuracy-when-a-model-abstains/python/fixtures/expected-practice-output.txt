@@ -1,0 +1,9 @@
+penalty     A     B
+      0     9     5
+      1     6     5
+      2     3     5
+      3     0     5
+
+B is ahead once a wrong answer costs more than 1.33 correct ones
+
+OK

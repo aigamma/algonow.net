@@ -1,0 +1,12 @@
+6 tickets with a chance for each queue
+
+ticket  outage  billing  question  most probable           lowest expected cost
+1       0.90    0.05     0.05      outage, 1.5 minutes     outage, 1.5 minutes
+2       0.30    0.10     0.60      question, 19.0 minutes  outage, 10.5 minutes
+3       0.01    0.01     0.98      question, 0.7 minutes   question, 0.7 minutes
+4       0.00    0.40     0.60      question, 4.0 minutes   billing, 3.0 minutes
+5       0.10    0.80     0.10      billing, 6.5 minutes    billing, 6.5 minutes
+6       0.04    0.06     0.90      question, 3.0 minutes   question, 3.0 minutes
+in all                             34.7 minutes            25.2 minutes
+
+OK

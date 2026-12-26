@@ -1,0 +1,139 @@
+{
+ "queues": [
+  "outage",
+  "billing",
+  "question"
+ ],
+ "cost": [
+  [
+   "outage",
+   "billing",
+   60
+  ],
+  [
+   "outage",
+   "question",
+   60
+  ],
+  [
+   "billing",
+   "outage",
+   15
+  ],
+  [
+   "billing",
+   "question",
+   10
+  ],
+  [
+   "question",
+   "outage",
+   15
+  ],
+  [
+   "question",
+   "billing",
+   5
+  ]
+ ],
+ "truth": [
+  "outage",
+  "question",
+  "billing",
+  "question",
+  "outage",
+  "billing",
+  "question",
+  "question",
+  "billing",
+  "outage",
+  "question",
+  "billing",
+  "outage",
+  "question",
+  "billing",
+  "question",
+  "outage",
+  "billing",
+  "question",
+  "outage"
+ ],
+ "models": {
+  "A": [
+   "outage",
+   "question",
+   "billing",
+   "question",
+   "question",
+   "billing",
+   "question",
+   "question",
+   "billing",
+   "outage",
+   "question",
+   "billing",
+   "outage",
+   "question",
+   "billing",
+   "question",
+   "question",
+   "billing",
+   "question",
+   "outage"
+  ],
+  "B": [
+   "outage",
+   "question",
+   "billing",
+   "outage",
+   "outage",
+   "billing",
+   "question",
+   "question",
+   "question",
+   "outage",
+   "question",
+   "billing",
+   "outage",
+   "question",
+   "billing",
+   "outage",
+   "outage",
+   "billing",
+   "question",
+   "outage"
+  ]
+ },
+ "chances": [
+  {
+   "outage": 0.9,
+   "billing": 0.05,
+   "question": 0.05
+  },
+  {
+   "outage": 0.3,
+   "billing": 0.1,
+   "question": 0.6
+  },
+  {
+   "outage": 0.01,
+   "billing": 0.01,
+   "question": 0.98
+  },
+  {
+   "outage": 0.0,
+   "billing": 0.4,
+   "question": 0.6
+  },
+  {
+   "outage": 0.1,
+   "billing": 0.8,
+   "question": 0.1
+  },
+  {
+   "outage": 0.04,
+   "billing": 0.06,
+   "question": 0.9
+  }
+ ]
+}

@@ -1,0 +1,94 @@
+{
+ "queues": [
+  "outage",
+  "billing",
+  "question"
+ ],
+ "tickets": 20,
+ "cost": [
+  [
+   "outage",
+   "billing",
+   60
+  ],
+  [
+   "outage",
+   "question",
+   60
+  ],
+  [
+   "billing",
+   "outage",
+   15
+  ],
+  [
+   "billing",
+   "question",
+   10
+  ],
+  [
+   "question",
+   "outage",
+   15
+  ],
+  [
+   "question",
+   "billing",
+   5
+  ]
+ ],
+ "models": [
+  {
+   "name": "A",
+   "right": 18,
+   "table": [
+    [
+     4,
+     0,
+     2
+    ],
+    [
+     0,
+     6,
+     0
+    ],
+    [
+     0,
+     0,
+     8
+    ]
+   ],
+   "cost": 120
+  },
+  {
+   "name": "B",
+   "right": 17,
+   "table": [
+    [
+     6,
+     0,
+     0
+    ],
+    [
+     0,
+     5,
+     1
+    ],
+    [
+     2,
+     0,
+     6
+    ]
+   ],
+   "cost": 40
+  }
+ ],
+ "shipped": "A",
+ "cheapest": "B",
+ "practice": {
+  "tickets": 6,
+  "changed": 2,
+  "plain": 34.7,
+  "best": 25.2
+ }
+}

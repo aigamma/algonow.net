@@ -1,0 +1,20 @@
+20 tickets, 3 queues, 2 models
+
+model A: 18 of 20 right, 90%
+true, and chosen:  outage    billing   question
+outage             4         0         2
+billing            0         6         0
+question           0         0         8
+mistakes: 2, and they cost 120 minutes
+
+model B: 17 of 20 right, 85%
+true, and chosen:  outage    billing   question
+outage             6         0         0
+billing            0         5         1
+question           2         0         6
+mistakes: 3, and they cost 40 minutes
+
+as shipped, by right answers: model A
+by the cost of the mistakes: model B, with 40 minutes against 120
+
+OK

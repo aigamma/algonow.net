@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net escalate-to-teacher-below-confidence-threshold preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T05:54:10.081Z",
+  "publication_sha256": "fa8d77590d9c967c06632bef510009ce3a84dde4d45dceaf7c74968fdf884fdd",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 7268632,
+  "objects": [
+    {
+      "stable_id": "puzzle:escalate-to-teacher-below-confidence-threshold",
+      "slug": "escalate-to-teacher-below-confidence-threshold",
+      "track_id": "algieba",
+      "source_sha256": "206fbb26421ec3121583c8484b0794446ad9f2495cc2a4a18c7966115a1a4956",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "c342bc116c2aafb7e82a7f6fe0d2cc070d166aa0202cda06288580aed09eaf88",
+      "object_key": "narration/v1/puzzles/escalate-to-teacher-below-confidence-threshold/c342bc116c2aafb7e82a/algieba-acabe8ddcf3aa317.mp3",
+      "bytes": 3759212,
+      "sha256": "acabe8ddcf3aa317c8f2e01cabaaf92011eecdf866095f0230817976ce3de5a1",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:escalate-to-teacher-below-confidence-threshold",
+      "slug": "escalate-to-teacher-below-confidence-threshold",
+      "track_id": "aoede",
+      "source_sha256": "206fbb26421ec3121583c8484b0794446ad9f2495cc2a4a18c7966115a1a4956",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "c342bc116c2aafb7e82a7f6fe0d2cc070d166aa0202cda06288580aed09eaf88",
+      "object_key": "narration/v1/puzzles/escalate-to-teacher-below-confidence-threshold/c342bc116c2aafb7e82a/aoede-f145cf74bf8bc5ca.mp3",
+      "bytes": 3509420,
+      "sha256": "f145cf74bf8bc5cafd73cf381c677cf392ebfcc73f9aec9dd287410390c6c762",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

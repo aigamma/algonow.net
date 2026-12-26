@@ -728,7 +728,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit serves a distilled student and keeps its teacher as a fallback: when the student\'s confidence is at or below a threshold, the request is escalated. The threshold that shipped, 0.50, was picked by feel, and on ten audited requests the cascade answered seven right. A worked Python example runs the cascade at every threshold the audit can tell apart, counting the requests escalated, the accuracy, and the cost per request, and returns the cheapest threshold that reaches a target accuracy, using a function that returns a record, default arguments for the two costs, a set to collect the distinct confidences, and an early return. Its exact output, a trace of the sweep, and one practice variation that maximizes accuracy within a cost budget.',
     track: 'distillation',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-25', listenMinutes: 12,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['A cascade as one if inside a loop, with counters', 'A function that returns a record of its results', 'Candidate thresholds from a set of the values seen', 'An early return for the first candidate that qualifies', 'Best so far under a cost budget (practice)'],

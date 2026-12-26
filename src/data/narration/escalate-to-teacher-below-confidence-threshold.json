@@ -1,0 +1,385 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:escalate-to-teacher-below-confidence-threshold",
+  "source_path": "src/content/escalate-to-teacher-below-confidence-threshold.narration.js",
+  "source_sha256": "206fbb26421ec3121583c8484b0794446ad9f2495cc2a4a18c7966115a1a4956",
+  "source_characters": 13921,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "c342bc116c2aafb7e82a7f6fe0d2cc070d166aa0202cda06288580aed09eaf88",
+  "generated_at": "2026-12-26T05:53:04.062Z",
+  "generated_characters": 27842,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 4551,
+      "utf8_bytes": 4551,
+      "sha256": "179c92881f0f990d5e476173e78b464dd77949e59343e2e130e6b52e43715578"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 3840,
+      "utf8_bytes": 3840,
+      "sha256": "e8c21c6b55034c26aff1db09839fccce24598a46f22dab4833adbd936335a80f"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 3284,
+      "utf8_bytes": 3284,
+      "sha256": "302a26685493310daf48f6c7100689db7146aa87892d0fe9125360b8a9bae206"
+    },
+    {
+      "id": "request-004",
+      "index": 4,
+      "characters": 2246,
+      "utf8_bytes": 2246,
+      "sha256": "8a7f075f2e3d57b05d30e7393ef517aea3121411a0d57d486fe1efffce6c5f90"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "escalate-to-teacher-below-confidence-threshold.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "escalate-to-teacher-below-confidence-threshold.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2120,
+      "sha256": "932204a04a2eb651845b10ac81f7376612f8329e807c6c9833c6950de5350f9e"
+    },
+    {
+      "id": "escalate-to-teacher-below-confidence-threshold.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2302,
+      "sha256": "901e10896098a1a35036a41b3c90c713af10f98244b03832deb35dea53492b58"
+    },
+    {
+      "id": "escalate-to-teacher-below-confidence-threshold.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2401,
+      "sha256": "da097fbe811d8c126c7467286b5ed2d0fec119216c159f52f8488356292301f3"
+    },
+    {
+      "id": "escalate-to-teacher-below-confidence-threshold.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1435,
+      "sha256": "93df6ce3ce8738bfc8702f29edfaf13f404fc26454310ab1d1e6f9cb0299ac61"
+    },
+    {
+      "id": "escalate-to-teacher-below-confidence-threshold.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1929,
+      "sha256": "9ed40e95aadbcebfe6f67d8688bc3c9b2a87050e1313b6f0efef319ff3cabe06"
+    },
+    {
+      "id": "escalate-to-teacher-below-confidence-threshold.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1351,
+      "sha256": "d65de96775c1e112d030129ab4b9e701f4e61814f052a7a0de8b4c864aa21ac2"
+    },
+    {
+      "id": "escalate-to-teacher-below-confidence-threshold.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1942,
+      "sha256": "da3b66f350a1724fd583d8fe5619d658c6e39834f28581dbb69866b36adb2101"
+    },
+    {
+      "id": "escalate-to-teacher-below-confidence-threshold.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 302,
+      "sha256": "fdfe93f3664d4b2fe75bf0e26bb5aa28715a0416e6cf9f67186c8f7780df5304"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/escalate-to-teacher-below-confidence-threshold/c342bc116c2aafb7e82a/aoede-f145cf74bf8bc5ca.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3509420,
+      "sha256": "f145cf74bf8bc5cafd73cf381c677cf392ebfcc73f9aec9dd287410390c6c762",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "179c92881f0f990d5e476173e78b464dd77949e59343e2e130e6b52e43715578",
+          "bytes": 1170144,
+          "sha256": "ea135e89534a92fefb0791296e7d5002ef1103b77996cc21d73d40cf44c83922"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "e8c21c6b55034c26aff1db09839fccce24598a46f22dab4833adbd936335a80f",
+          "bytes": 967872,
+          "sha256": "1c07fb0bcd30ada76ce14d659e5ca802fca9bacc77a09ba8f99b7c8a1cf4e780"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "302a26685493310daf48f6c7100689db7146aa87892d0fe9125360b8a9bae206",
+          "bytes": 815232,
+          "sha256": "5d9c182f21831f82a240f8182553975671eae2f4ad8e57fc24e326e3842805e0"
+        },
+        {
+          "request_index": 4,
+          "request_sha256": "8a7f075f2e3d57b05d30e7393ef517aea3121411a0d57d486fe1efffce6c5f90",
+          "bytes": 555936,
+          "sha256": "b258cc6bd8fc243112ebb47892af1170b541a51d94a583237ef984dab3f8a6db"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/escalate-to-teacher-below-confidence-threshold/c342bc116c2aafb7e82a/algieba-acabe8ddcf3aa317.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3759212,
+      "sha256": "acabe8ddcf3aa317c8f2e01cabaaf92011eecdf866095f0230817976ce3de5a1",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "179c92881f0f990d5e476173e78b464dd77949e59343e2e130e6b52e43715578",
+          "bytes": 1289376,
+          "sha256": "b4434694251fa9a003cece1c6da081a9e756830b3b62461c1ac53011c859c5d2"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "e8c21c6b55034c26aff1db09839fccce24598a46f22dab4833adbd936335a80f",
+          "bytes": 993792,
+          "sha256": "2f6f964952d9d3c7958c03743e72b5d3eeaf390a5bb2df255fea8180ed916279"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "302a26685493310daf48f6c7100689db7146aa87892d0fe9125360b8a9bae206",
+          "bytes": 909024,
+          "sha256": "5eb1c83128840de31faa88397b1cfd221ff375cfcb1c7888fcb8ce9782a70843"
+        },
+        {
+          "request_index": 4,
+          "request_sha256": "8a7f075f2e3d57b05d30e7393ef517aea3121411a0d57d486fe1efffce6c5f90",
+          "bytes": 566784,
+          "sha256": "1a915e2b0cd555f8ef435350fb77d03fa7833e8666b19c702595b52f6b1fee61"
+        }
+      ]
+    }
+  }
+}

@@ -1125,7 +1125,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit compared two rankers for help search with MRR, counting any related page as relevant, and the new ranker won, 1.00 against 0.81. But users had to scroll: the new ranker put a page that only relates to the question first, and the page that answers it third or fourth. A worked Python example computes nDCG at 5 from grades of 0, 1, and 2: every result adds a gain for its grade, discounted by its rank, and the sum is divided by the sum of the best possible ranking of everything that was judged. On four queries the old ranker scores 0.82 and the new one 0.68. It uses enumerate from 1, math.log2, a power, a slice, sorted in reverse, dict.get with a default, and tuples of four unpacked in a for line. Its exact output, an animation of one query scored rank by rank, and one practice variation that leaves out results nobody judged.',
     track: 'evaluation',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 11,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['enumerate from 1, for ranks', 'math.log2 and a power, for a discount and a gain', 'sorted in reverse and a slice, for the best possible ranking', 'dict.get with a default, for a result nobody judged', 'Filtering a list with a loop before scoring it (practice)'],

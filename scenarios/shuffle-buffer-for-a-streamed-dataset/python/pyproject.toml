@@ -1,0 +1,10 @@
+[project]
+name = "shuffle-buffer-for-a-streamed-dataset"
+version = "0.1.0"
+description = "Mix a stream with a buffer that holds a few items and hands out one of them at random: a worked Python example with generators, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

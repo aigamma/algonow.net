@@ -1,0 +1,8 @@
+the files read in turn: b1 o1 r1 b2 o2 r2 b3 o3 r3 b4 o4 r4
+in turn, and through a buffer of 4:
+  batch 1: b2 o2 b1 r1   labels: b o r
+  batch 2: r2 r3 o3 b4   labels: b o r
+  batch 3: o1 b3 r4 o4   labels: b o r
+batches with one label only: 0 of 3
+
+OK

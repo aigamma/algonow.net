@@ -1,0 +1,13 @@
+as shipped, in the order of the files:
+  batch 1: b1 b2 b3 b4   labels: b
+  batch 2: o1 o2 o3 o4   labels: o
+  batch 3: r1 r2 r3 r4   labels: r
+with a buffer of 4:
+  batch 1: b4 o1 b1 b3   labels: b o
+  batch 2: o2 r1 o4 r2   labels: o r
+  batch 3: b2 o3 r4 r3   labels: b o r
+batches with one label only: 3 of 3 as shipped, 0 of 3 with the buffer
+a ticket came out at most 3 places early and 7 places late: a buffer of 4 can do no more than 3 early
+a buffer of 0 is refused: the buffer has to hold at least 1 item
+
+OK

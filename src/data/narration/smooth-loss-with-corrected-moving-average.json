@@ -1,0 +1,385 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:smooth-loss-with-corrected-moving-average",
+  "source_path": "src/content/smooth-loss-with-corrected-moving-average.narration.js",
+  "source_sha256": "e5b1c0941f480039ac80b144c5068f504925bafc9fa41eb2aed0a1477e88cac8",
+  "source_characters": 13164,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "792c5ff8d90c3e7bccb363c9912ca80a88fb628db2e677b1f560e9601668bda1",
+  "generated_at": "2026-12-26T10:14:28.413Z",
+  "generated_characters": 26328,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 4595,
+      "utf8_bytes": 4597,
+      "sha256": "bff00b4b18cb261b63bfdcc30a7b93926ef4f1404955785c79218e8f843a452f"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 3407,
+      "utf8_bytes": 3407,
+      "sha256": "066f4b2e481a484ea2d4b4e8c79b8a73e1e4c3f59c96ba12b6e1e13e047c3649"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 4854,
+      "utf8_bytes": 4854,
+      "sha256": "92def7123bccf2a6a5f5f89786b90e4b746d51be579c22bbb7d3b2c700db82f5"
+    },
+    {
+      "id": "request-004",
+      "index": 4,
+      "characters": 308,
+      "utf8_bytes": 308,
+      "sha256": "0ecd4291b9e050e6f228df4818cb83915695dcae9b9bea19b5a72cf0a2a84d8a"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "smooth-loss-with-corrected-moving-average.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "smooth-loss-with-corrected-moving-average.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2248,
+      "sha256": "44f10d7e623620d7a2d309a70b1432f07ab09524f586ad893c654cd3ff37052f"
+    },
+    {
+      "id": "smooth-loss-with-corrected-moving-average.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2220,
+      "sha256": "294b632a67df055676f874878d318609f75f4618deb351370395df8d036341dd"
+    },
+    {
+      "id": "smooth-loss-with-corrected-moving-average.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2391,
+      "sha256": "6effbcb087d70db5064e2595176bbb70ed06ecc62592ea13c78d17f1476f5ef3"
+    },
+    {
+      "id": "smooth-loss-with-corrected-moving-average.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1012,
+      "sha256": "a39bf4a6b691fcfd762ef657d9782c467e27ce8502e28dbbe4d3e537bfc1b194"
+    },
+    {
+      "id": "smooth-loss-with-corrected-moving-average.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1821,
+      "sha256": "167351a4b73f9b7056498429746404facfe681c95eac1b3dc280df2c50bc2e5a"
+    },
+    {
+      "id": "smooth-loss-with-corrected-moving-average.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1170,
+      "sha256": "b163c11aaf994559389f4f3c86b7af20ae51c187a520011fb8ab6fadc4caee98"
+    },
+    {
+      "id": "smooth-loss-with-corrected-moving-average.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1857,
+      "sha256": "e420617c5fc88d8c5382469d0e6a9bbbbe101d748c2070390d09d99bffc174a3"
+    },
+    {
+      "id": "smooth-loss-with-corrected-moving-average.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 308,
+      "sha256": "0ecd4291b9e050e6f228df4818cb83915695dcae9b9bea19b5a72cf0a2a84d8a"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/smooth-loss-with-corrected-moving-average/792c5ff8d90c3e7bccb3/aoede-244db251987986ee.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3417932,
+      "sha256": "244db251987986ee644e9abe107cae09eb727fe8d6bc7a15b6761806d23e92d6",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "bff00b4b18cb261b63bfdcc30a7b93926ef4f1404955785c79218e8f843a452f",
+          "bytes": 1199904,
+          "sha256": "2f9a52cc5d6507d5e9c8ac4e0b0d2ea3f11114b54bebb0b828670bd01993adb1"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "066f4b2e481a484ea2d4b4e8c79b8a73e1e4c3f59c96ba12b6e1e13e047c3649",
+          "bytes": 901536,
+          "sha256": "c8c343aed1abd1c12b4c20fd8f59dfe9aab3bb7c3fd56d069f7c0fe6cf77220c"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "92def7123bccf2a6a5f5f89786b90e4b746d51be579c22bbb7d3b2c700db82f5",
+          "bytes": 1240704,
+          "sha256": "221688c94d808582d6e2d862063486a1275b3a494ffc7feaaf7cd4044e3552ca"
+        },
+        {
+          "request_index": 4,
+          "request_sha256": "0ecd4291b9e050e6f228df4818cb83915695dcae9b9bea19b5a72cf0a2a84d8a",
+          "bytes": 75552,
+          "sha256": "4fd987587bcb4c2741c40cd71fc3b4a83ea7c9eb6a4f8eb8ec51d3e4fb4613aa"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/smooth-loss-with-corrected-moving-average/792c5ff8d90c3e7bccb3/algieba-c1ae075fc8e38536.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3608684,
+      "sha256": "c1ae075fc8e385360f228a6a2a0c10309ff1eb97118ee186d439c6b8600855c5",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "bff00b4b18cb261b63bfdcc30a7b93926ef4f1404955785c79218e8f843a452f",
+          "bytes": 1300704,
+          "sha256": "dd266025d2fae3235c84a6859378ef2fa2fcea2a656ba9c16385552486583b30"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "066f4b2e481a484ea2d4b4e8c79b8a73e1e4c3f59c96ba12b6e1e13e047c3649",
+          "bytes": 934656,
+          "sha256": "d3beecf425eda2d66aa1727b153c61890738cdf822d695097ac0da2111e3c424"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "92def7123bccf2a6a5f5f89786b90e4b746d51be579c22bbb7d3b2c700db82f5",
+          "bytes": 1298112,
+          "sha256": "b8632d862974400dd03bec3fd155e84664f0e4698afbbc11d707eefcbb0c8643"
+        },
+        {
+          "request_index": 4,
+          "request_sha256": "0ecd4291b9e050e6f228df4818cb83915695dcae9b9bea19b5a72cf0a2a84d8a",
+          "bytes": 74976,
+          "sha256": "22221d8642209a7608375c9232d7b155b5108981688dfe99dd7677175450310b"
+        }
+      ]
+    }
+  }
+}

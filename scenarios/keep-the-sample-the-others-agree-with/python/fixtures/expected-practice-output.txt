@@ -1,0 +1,25 @@
+4 prompts, 3 teacher samples each; samples with different numbers do not agree
+
+How long does a refund take?
+  0.00          A refund takes 30 business days to arrive.
+  0.10  agreed  A refund takes 5 business days.
+  0.10          Refunds take 5 days to arrive.
+
+How many seats does the team plan have?
+  0.27  agreed  The team plan has 10 seats.
+  0.27          The team plan has 10 seats and you can add more.
+  0.00          The team plan has 25 seats.
+
+When is support open?
+  0.65  agreed  Support is open from 9 to 17 on weekdays.
+  0.52          Support is open 9 to 17.
+  0.50          We are open from 9 to 17 on weekdays.
+
+How do I reset my password?
+  0.75  agreed  Use the reset link on the sign in page.
+  0.69          Use the reset link on the sign in page of the app.
+  0.64          Open the sign in page and use the reset link.
+
+by agreement: 0 of 4 kept samples were marked as off
+
+OK

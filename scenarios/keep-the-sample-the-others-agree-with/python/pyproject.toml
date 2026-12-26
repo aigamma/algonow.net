@@ -1,0 +1,10 @@
+[project]
+name = "keep-the-sample-the-others-agree-with"
+version = "0.1.0"
+description = "Of several teacher samples for one prompt, keep the one that shares the most words with the others, where the first one was kept: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

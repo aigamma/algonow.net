@@ -1,0 +1,26 @@
+4 prompts, 3 teacher samples each
+
+How long does a refund take?
+  0.00  shipped  Please contact your bank about this charge.
+  0.43  agreed   A refund takes 5 business days.
+  0.43           A refund usually takes 5 business days.
+
+Can I change my plan?
+  0.69  both     You can change your plan in the settings.
+  0.68           Yes you can change your plan in the settings.
+  0.48           You can change your plan under settings at any time.
+
+Where is my invoice?
+  0.36  both     Your invoice is under billing in your account.
+  0.36           Your invoice is under billing.
+  0.00           I am sorry but I cannot help with that.
+
+How do I reset my password?
+  0.00  shipped  A password needs at least 12 characters.
+  0.40  agreed   Use the reset link on the sign in page.
+  0.40           Use the reset link on the sign in page of the app.
+
+as shipped, the first sample: 2 of 4 kept samples were marked as off
+by agreement: 0 of 4 kept samples were marked as off
+
+OK

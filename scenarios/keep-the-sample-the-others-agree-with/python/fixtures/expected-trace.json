@@ -1,0 +1,233 @@
+{
+ "rows": [
+  {
+   "prompt": "How long does a refund take?",
+   "samples": [
+    {
+     "text": "Please contact your bank about this charge.",
+     "agreement": 0.0,
+     "off": true
+    },
+    {
+     "text": "A refund takes 5 business days.",
+     "agreement": 0.428571,
+     "off": false
+    },
+    {
+     "text": "A refund usually takes 5 business days.",
+     "agreement": 0.428571,
+     "off": false
+    }
+   ],
+   "pairs": [
+    {
+     "one": 0,
+     "other": 1,
+     "both": 0,
+     "either": 13,
+     "overlap": 0.0
+    },
+    {
+     "one": 0,
+     "other": 2,
+     "both": 0,
+     "either": 14,
+     "overlap": 0.0
+    },
+    {
+     "one": 1,
+     "other": 2,
+     "both": 6,
+     "either": 7,
+     "overlap": 0.857143
+    }
+   ],
+   "first": 0,
+   "agreed": 1
+  },
+  {
+   "prompt": "Can I change my plan?",
+   "samples": [
+    {
+     "text": "You can change your plan in the settings.",
+     "agreement": 0.694444,
+     "off": false
+    },
+    {
+     "text": "Yes you can change your plan in the settings.",
+     "agreement": 0.675214,
+     "off": false
+    },
+    {
+     "text": "You can change your plan under settings at any time.",
+     "agreement": 0.480769,
+     "off": false
+    }
+   ],
+   "pairs": [
+    {
+     "one": 0,
+     "other": 1,
+     "both": 8,
+     "either": 9,
+     "overlap": 0.888889
+    },
+    {
+     "one": 0,
+     "other": 2,
+     "both": 6,
+     "either": 12,
+     "overlap": 0.5
+    },
+    {
+     "one": 1,
+     "other": 2,
+     "both": 6,
+     "either": 13,
+     "overlap": 0.461538
+    }
+   ],
+   "first": 0,
+   "agreed": 0
+  },
+  {
+   "prompt": "Where is my invoice?",
+   "samples": [
+    {
+     "text": "Your invoice is under billing in your account.",
+     "agreement": 0.357143,
+     "off": false
+    },
+    {
+     "text": "Your invoice is under billing.",
+     "agreement": 0.357143,
+     "off": false
+    },
+    {
+     "text": "I am sorry but I cannot help with that.",
+     "agreement": 0.0,
+     "off": true
+    }
+   ],
+   "pairs": [
+    {
+     "one": 0,
+     "other": 1,
+     "both": 5,
+     "either": 7,
+     "overlap": 0.714286
+    },
+    {
+     "one": 0,
+     "other": 2,
+     "both": 0,
+     "either": 15,
+     "overlap": 0.0
+    },
+    {
+     "one": 1,
+     "other": 2,
+     "both": 0,
+     "either": 13,
+     "overlap": 0.0
+    }
+   ],
+   "first": 0,
+   "agreed": 0
+  },
+  {
+   "prompt": "How do I reset my password?",
+   "samples": [
+    {
+     "text": "A password needs at least 12 characters.",
+     "agreement": 0.0,
+     "off": true
+    },
+    {
+     "text": "Use the reset link on the sign in page.",
+     "agreement": 0.4,
+     "off": false
+    },
+    {
+     "text": "Use the reset link on the sign in page of the app.",
+     "agreement": 0.4,
+     "off": false
+    }
+   ],
+   "pairs": [
+    {
+     "one": 0,
+     "other": 1,
+     "both": 0,
+     "either": 15,
+     "overlap": 0.0
+    },
+    {
+     "one": 0,
+     "other": 2,
+     "both": 0,
+     "either": 17,
+     "overlap": 0.0
+    },
+    {
+     "one": 1,
+     "other": 2,
+     "both": 8,
+     "either": 10,
+     "overlap": 0.8
+    }
+   ],
+   "first": 0,
+   "agreed": 1
+  }
+ ],
+ "prompts": 4,
+ "shipped": 2,
+ "ruled": 0,
+ "practice": {
+  "rows": [
+   {
+    "prompt": "How long does a refund take?",
+    "kept": 1,
+    "shipped": 0,
+    "off": [
+     true,
+     false,
+     false
+    ]
+   },
+   {
+    "prompt": "How many seats does the team plan have?",
+    "kept": 0,
+    "shipped": 0,
+    "off": [
+     false,
+     false,
+     true
+    ]
+   },
+   {
+    "prompt": "When is support open?",
+    "kept": 0,
+    "shipped": 0,
+    "off": [
+     false,
+     false,
+     false
+    ]
+   },
+   {
+    "prompt": "How do I reset my password?",
+    "kept": 0,
+    "shipped": 0,
+    "off": [
+     false,
+     false,
+     false
+    ]
+   }
+  ],
+  "off": 0,
+  "shippedOff": 1
+ }
+}

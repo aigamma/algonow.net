@@ -1,0 +1,81 @@
+{
+ "samples": [
+  [
+   "How long does a refund take?",
+   [
+    "Please contact your bank about this charge.",
+    "A refund takes 5 business days.",
+    "A refund usually takes 5 business days."
+   ]
+  ],
+  [
+   "Can I change my plan?",
+   [
+    "You can change your plan in the settings.",
+    "Yes you can change your plan in the settings.",
+    "You can change your plan under settings at any time."
+   ]
+  ],
+  [
+   "Where is my invoice?",
+   [
+    "Your invoice is under billing in your account.",
+    "Your invoice is under billing.",
+    "I am sorry but I cannot help with that."
+   ]
+  ],
+  [
+   "How do I reset my password?",
+   [
+    "A password needs at least 12 characters.",
+    "Use the reset link on the sign in page.",
+    "Use the reset link on the sign in page of the app."
+   ]
+  ]
+ ],
+ "off": [
+  "A password needs at least 12 characters.",
+  "I am sorry but I cannot help with that.",
+  "Please contact your bank about this charge."
+ ],
+ "practice": {
+  "samples": [
+   [
+    "How long does a refund take?",
+    [
+     "A refund takes 30 business days to arrive.",
+     "A refund takes 5 business days.",
+     "Refunds take 5 days to arrive."
+    ]
+   ],
+   [
+    "How many seats does the team plan have?",
+    [
+     "The team plan has 10 seats.",
+     "The team plan has 10 seats and you can add more.",
+     "The team plan has 25 seats."
+    ]
+   ],
+   [
+    "When is support open?",
+    [
+     "Support is open from 9 to 17 on weekdays.",
+     "Support is open 9 to 17.",
+     "We are open from 9 to 17 on weekdays."
+    ]
+   ],
+   [
+    "How do I reset my password?",
+    [
+     "Use the reset link on the sign in page.",
+     "Use the reset link on the sign in page of the app.",
+     "Open the sign in page and use the reset link."
+    ]
+   ]
+  ],
+  "off": [
+   "A refund takes 30 business days to arrive.",
+   "The team plan has 25 seats."
+  ]
+ }
+}

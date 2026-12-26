@@ -80,7 +80,7 @@ import sys, pathlib
 slug, listen, date = sys.argv[1:4]
 import re
 p = pathlib.Path("src/data/engineering.js"); s = p.read_text(encoding="utf-8")
-i = s.index(f"slug: '{slug}'"); end = s.index("},", i)
+i = s.index(f"slug: '{slug}'"); end = s.index("\n  },", i)   # the closing line of the record: a summary may hold a brace of its own
 record = s[i:end]
 if "status: 'draft'," in record:
     record = record.replace("status: 'draft',", f"status: 'published', added: '{date}', listenMinutes: {int(listen)},", 1)

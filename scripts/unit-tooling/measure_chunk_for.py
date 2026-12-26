@@ -19,7 +19,7 @@ original = registry.read_text(encoding="utf-8")
 created_stub = False
 try:
     i = original.index(f"slug: '{SLUG}'")
-    end = original.index("},", i)
+    end = original.index("\n  },", i)      # the closing line of the record: a summary may hold a brace and a comma of its own
     record = original[i:end]
     assert "status: 'draft'," in record, "record is not a draft"
     flipped = original[:i] + record.replace("status: 'draft',", "status: 'published', added: '2026-10-17', listenMinutes: 10,", 1) + original[end:]

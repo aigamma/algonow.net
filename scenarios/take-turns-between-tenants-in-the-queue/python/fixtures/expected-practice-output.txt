@@ -1,0 +1,18 @@
+11 requests; one tenant may have 5 requests waiting
+
+request  tenant  arrives  served in the tick
+1        acme    0        0
+2        acme    0        3
+3        acme    0        5
+4        acme    0        6
+5        acme    0        7
+6        acme    0        refused
+7        acme    0        refused
+8        acme    0        refused
+9        bolt    1        1
+10       core    2        2
+11       bolt    4        4
+
+refused: 3 of 11; the last request is served in the tick 7
+
+OK

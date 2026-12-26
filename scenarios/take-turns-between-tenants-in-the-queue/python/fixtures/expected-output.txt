@@ -1,0 +1,23 @@
+11 requests of 3 tenants; one request is served in each tick
+
+tick  first come  take turns
+0     acme        acme
+1     acme        bolt
+2     acme        core
+3     acme        acme
+4     acme        bolt
+5     acme        acme
+6     acme        acme
+7     acme        acme
+8     bolt        acme
+9     core        acme
+10    bolt        acme
+
+                  mean wait, and the longest
+tenant  requests  first come  take turns
+acme    8         3.5, 7      6.0, 10
+bolt    2         6.5, 7      0.0, 0
+core    1         7.0, 7      0.0, 0
+all     11        4.4, 7      4.4, 10
+
+OK

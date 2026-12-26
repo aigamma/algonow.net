@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net prefix-chunks-with-heading-path preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T08:48:10.793Z",
+  "publication_sha256": "f1c9760894725cd53fe82c932d9056ea9eaa08a5bc792fb5990077f7ff8404d7",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 7331224,
+  "objects": [
+    {
+      "stable_id": "puzzle:prefix-chunks-with-heading-path",
+      "slug": "prefix-chunks-with-heading-path",
+      "track_id": "algieba",
+      "source_sha256": "1d7572fd6c0dda63d2448cac4aa96abd9a660f8c2ed99d787d548ee69235ee5f",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "95b84b1d3ec45f05ea336a624f5f495686063bef5f9b201e1eae71b291bd2f9d",
+      "object_key": "narration/v1/puzzles/prefix-chunks-with-heading-path/95b84b1d3ec45f05ea33/algieba-8170d4944cae5a69.mp3",
+      "bytes": 3770252,
+      "sha256": "8170d4944cae5a6967d9a5b73d9b85e56e91eb58b86cf5ec850fdd0e07592119",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:prefix-chunks-with-heading-path",
+      "slug": "prefix-chunks-with-heading-path",
+      "track_id": "aoede",
+      "source_sha256": "1d7572fd6c0dda63d2448cac4aa96abd9a660f8c2ed99d787d548ee69235ee5f",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "95b84b1d3ec45f05ea336a624f5f495686063bef5f9b201e1eae71b291bd2f9d",
+      "object_key": "narration/v1/puzzles/prefix-chunks-with-heading-path/95b84b1d3ec45f05ea33/aoede-ed54b1f36bb7b7e1.mp3",
+      "bytes": 3560972,
+      "sha256": "ed54b1f36bb7b7e1468a97e6858b02f8a56b92c5af7fb7a57a2751619d4b315f",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

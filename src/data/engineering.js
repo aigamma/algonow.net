@@ -1027,7 +1027,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit\'s help center is cut into one chunk for each paragraph. Two paragraphs say almost the same thing about refunds, one under the United States heading and one under Europe, and once the headings were cut away nothing told them apart: a question about refunds in Europe got the paragraph for the United States, with the wrong number of days. A worked Python example walks the lines of the page, keeps the path of headings that is open at each paragraph, and puts that path in front of the chunk, so that the chunk for Europe contains the word Europe. A plain word-overlap retriever then answers five of five test questions, where it had three of five, two of them only because one region comes first in the file. It uses splitlines, startswith, a count of leading characters, a list used as a stack with del and append, a copy of that list for each chunk, join, and sets of words. Its exact output, an animation of the path as the page is read, and one practice variation that joins the lines of a paragraph into one chunk.',
     track: 'rag',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 12,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['Counting the characters at the start of a line', 'A list as a stack of open headings: del with a slice, and append', 'A copy of a list that goes on changing', 'Sets of words, and the size of what two sets share', 'Collecting lines until a paragraph ends (practice)'],

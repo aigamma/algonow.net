@@ -1,0 +1,21 @@
+12 requests, 3 replicas that are ready at the seconds [0, 0, 12]
+
+request  arrives  needs  all ready from the start  the third ready at 12
+1        0        30     replica 0, waits 0        replica 0, waits 0
+2        2        3      replica 1, waits 0        replica 1, waits 0
+3        4        3      replica 2, waits 0        replica 1, waits 1
+4        6        3      replica 1, waits 0        replica 1, waits 2
+5        8        3      replica 2, waits 0        replica 1, waits 3
+6        10       30     replica 1, waits 0        replica 2, waits 2
+7        12       3      replica 2, waits 0        replica 1, waits 2
+8        14       3      replica 2, waits 1        replica 1, waits 3
+9        16       3      replica 2, waits 2        replica 1, waits 4
+10       18       3      replica 2, waits 3        replica 1, waits 5
+11       20       3      replica 2, waits 4        replica 1, waits 6
+12       22       3      replica 2, waits 5        replica 1, waits 7
+
+                          mean wait  longest wait
+all ready from the start  1.25       5
+the third ready at 12     2.92       7
+
+OK

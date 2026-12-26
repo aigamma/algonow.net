@@ -1,0 +1,21 @@
+12 requests, 3 replicas; a replica works on one request at a time
+
+request  arrives  needs  in turn               one queue
+1        0        30     replica 0, waits 0    replica 0, waits 0
+2        2        3      replica 1, waits 0    replica 1, waits 0
+3        4        3      replica 2, waits 0    replica 2, waits 0
+4        6        3      replica 0, waits 24   replica 1, waits 0
+5        8        3      replica 1, waits 0    replica 2, waits 0
+6        10       30     replica 2, waits 0    replica 1, waits 0
+7        12       3      replica 0, waits 21   replica 2, waits 0
+8        14       3      replica 1, waits 0    replica 2, waits 1
+9        16       3      replica 2, waits 24   replica 2, waits 2
+10       18       3      replica 0, waits 18   replica 2, waits 3
+11       20       3      replica 1, waits 0    replica 2, waits 4
+12       22       3      replica 2, waits 21   replica 2, waits 5
+
+           mean wait  longest wait  all waits together
+in turn    9.00       24            108 seconds
+one queue  1.25       5             15 seconds
+
+OK

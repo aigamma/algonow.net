@@ -714,7 +714,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit\'s nightly export of labeled support tickets passed the loader\'s only check, that every record has an id and a text, and then a filter on score failed three hours into the fine-tuning job: two of today\'s scores were strings. The same export had renamed one field and left another empty. A worked Python example profiles two inline batches, collecting for each field the names of the types seen in a dictionary of sets and the number of records that carry it, and reports the fields added, removed, retyped, and only partly present, using type and its name, setdefault, set operations, and sorted for a stable report. Its exact output, a trace of each field, and one practice variation that treats whole and decimal numbers as one kind.',
     track: 'data-pipelines',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-25', listenMinutes: 11,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['type(value).__name__ to name what a field holds', 'A dictionary of sets built with setdefault', 'Counting how many records carry each field', 'Set union and sorted for a stable field-by-field report', 'One kind for whole and decimal numbers (practice)'],

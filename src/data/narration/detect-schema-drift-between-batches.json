@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:detect-schema-drift-between-batches",
+  "source_path": "src/content/detect-schema-drift-between-batches.narration.js",
+  "source_sha256": "6b5b3c4faad97b135b225154a7c0a9befda567559bc17a40e5c25bacd9a0a6e7",
+  "source_characters": 12877,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "3fda74aaa658eb370fbf7d6796239b6e5552a4632fce488100d221004ba45acd",
+  "generated_at": "2026-12-26T05:47:10.848Z",
+  "generated_characters": 25754,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 4571,
+      "utf8_bytes": 4585,
+      "sha256": "c7c71baea3c618a5ae00f84ed6d7ed479974f62ce32f6baa76dc18ab1c066aa4"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 3472,
+      "utf8_bytes": 3478,
+      "sha256": "b88b0220587714876b1a52e0ecbe1a5f458fa7e158f6a65effb5d55be4094d35"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 4834,
+      "utf8_bytes": 4844,
+      "sha256": "4fca80dca3a2b6247aacc4c4613053bc65108c722ba2bb12abf8d74a271b62ad"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "detect-schema-drift-between-batches.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "detect-schema-drift-between-batches.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1971,
+      "sha256": "9968b6dea2e641ac8576f51b24d0c4ffab72d8e01ee87db332adf7f9e4b16a4d"
+    },
+    {
+      "id": "detect-schema-drift-between-batches.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2485,
+      "sha256": "8529220404120b501a928749e1b765014a58c82efc4250d718a14fbd847475c7"
+    },
+    {
+      "id": "detect-schema-drift-between-batches.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2077,
+      "sha256": "929e685704a47d6459b7e2543c67295a99e0d13a7dbd7e9ef5470131c95015ed"
+    },
+    {
+      "id": "detect-schema-drift-between-batches.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1397,
+      "sha256": "99f2a0bebdc70366df5a98bdaa8fadb82357166b28185d6c94a319f9e9ea2ebd"
+    },
+    {
+      "id": "detect-schema-drift-between-batches.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1669,
+      "sha256": "e465e7ceeb774600c545038fa03b591c57138da2e7781adf4e68b1c737c1136e"
+    },
+    {
+      "id": "detect-schema-drift-between-batches.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1338,
+      "sha256": "e2514a444d84c096be38e581057d5d6d8225f6b58f86a8b423440e15ebfbf2d8"
+    },
+    {
+      "id": "detect-schema-drift-between-batches.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1538,
+      "sha256": "e154fc4107d0e21d5ee3f8decc5909c03f4bca6a39efa853d4832014ebf145b2"
+    },
+    {
+      "id": "detect-schema-drift-between-batches.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 293,
+      "sha256": "daa73e214fc1ad07dd7a28fdb19ec00695d8888ef2fb954f74619460cc0db3ac"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/detect-schema-drift-between-batches/3fda74aaa658eb370fbf/aoede-eb7078dc49b9e53c.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3429452,
+      "sha256": "eb7078dc49b9e53c59e13e3c0e7128581888c40afde7287925e124ef897d0a57",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "c7c71baea3c618a5ae00f84ed6d7ed479974f62ce32f6baa76dc18ab1c066aa4",
+          "bytes": 1239456,
+          "sha256": "f34e3c26fb797c371e55a8d7b8a37eb74573f812390d3ff7180c110e02bb989a"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "b88b0220587714876b1a52e0ecbe1a5f458fa7e158f6a65effb5d55be4094d35",
+          "bytes": 931776,
+          "sha256": "922a06267b4a1d8d4935e40bb59aa27f4a2e5ec9e89c4d285dacbe20f1262f21"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "4fca80dca3a2b6247aacc4c4613053bc65108c722ba2bb12abf8d74a271b62ad",
+          "bytes": 1257984,
+          "sha256": "f0cdb8effb85e49c86557eb51c2639ccd2260e83f86c3c57ea751ad4ce5e479b"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/detect-schema-drift-between-batches/3fda74aaa658eb370fbf/algieba-11ad910d8c9962b9.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3522092,
+      "sha256": "11ad910d8c9962b9471b20ac31ebb01b410f8e608d807cec55e6b4c6de2f91d7",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "c7c71baea3c618a5ae00f84ed6d7ed479974f62ce32f6baa76dc18ab1c066aa4",
+          "bytes": 1293984,
+          "sha256": "c3e9415c88960c9cae2427b24e99da1c572a8e8a8326f27989ceebbac253b99e"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "b88b0220587714876b1a52e0ecbe1a5f458fa7e158f6a65effb5d55be4094d35",
+          "bytes": 920256,
+          "sha256": "fcc5817bc25f11a25612974cf5588e1920a64bc5809aa3270022e1f8a8870627"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "4fca80dca3a2b6247aacc4c4613053bc65108c722ba2bb12abf8d74a271b62ad",
+          "bytes": 1307616,
+          "sha256": "4fadd7cf90690c0ed658010a8a227e309c8630c2e33dc4683e464fd0bb0043b8"
+        }
+      ]
+    }
+  }
+}

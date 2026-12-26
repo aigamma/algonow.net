@@ -845,7 +845,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit distills a slow reranker into a fast retriever by showing the student pairs of passages and which one the teacher scored higher. The pairs that shipped were every pair of passages of every query. But the teacher\'s scores move by up to 0.03 between two runs, so a pair whose scores differ by 0.02 can come out the other way round, and the student was being trained to reproduce noise. A worked Python example builds the pairs for two inline queries with itertools.combinations, the better passage first, and keeps only the pairs whose scores differ by at least a minimum margin: 10 of the 13. It uses a dictionary of lists of pairs, sorted with a tuple key, combinations for every pair exactly once, nested unpacking in a for line, and rounding a difference before comparing it. Its exact output, a trace of every pair, and one practice variation that keeps the hardest few pairs of each query.',
     track: 'distillation',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 11,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['itertools.combinations: every pair exactly once', 'sorted with a tuple key, so the better one comes first', 'Nested unpacking of a pair of pairs', 'Rounding a difference before comparing it', 'The hardest few pairs of each query (practice)'],

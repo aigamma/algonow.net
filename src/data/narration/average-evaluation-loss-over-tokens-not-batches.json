@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:average-evaluation-loss-over-tokens-not-batches",
+  "source_path": "src/content/average-evaluation-loss-over-tokens-not-batches.narration.js",
+  "source_sha256": "13f92642af144f5d78de250cf60e5e51087bf9b1e6708fa0396c7baaf2276966",
+  "source_characters": 10994,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "94f3be86e739a63b71ae022451a4d6a627e1892aea68202056e4a03f80811aaa",
+  "generated_at": "2026-12-26T11:53:18.656Z",
+  "generated_characters": 21988,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 3282,
+      "utf8_bytes": 3282,
+      "sha256": "4de454a05c8be31dc839da38196d7f5167fb715bd80e546b607f8ee8533c4d3e"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 4625,
+      "utf8_bytes": 4625,
+      "sha256": "6c757486b5bdb841f5d853bb692e03e9f28e492277e2206512e905533a842fb5"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 3087,
+      "utf8_bytes": 3087,
+      "sha256": "ae2ab45812d4d478f06ac76ba1596cd199c231a592aadd2ae84d44db6e3bff44"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "average-evaluation-loss-over-tokens-not-batches.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "average-evaluation-loss-over-tokens-not-batches.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1796,
+      "sha256": "bb443df9d7c77e1ab43173c556d199dff131480d5dbf389d9a8c9ccc2d6c2d08"
+    },
+    {
+      "id": "average-evaluation-loss-over-tokens-not-batches.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1357,
+      "sha256": "dc831313cb7df94703c39d450ce2805123bfd4b8fe5fe11053eba0f68854aa0f"
+    },
+    {
+      "id": "average-evaluation-loss-over-tokens-not-batches.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1729,
+      "sha256": "750d02aaec781c2a5d3c0400f3fc244c6765cf22ad3c16f62eaa937e9fe4216e"
+    },
+    {
+      "id": "average-evaluation-loss-over-tokens-not-batches.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1110,
+      "sha256": "ad8df7b46ceaff7c96f704db6a9fad4f8e4846a474a9b178e54c1dd447214322"
+    },
+    {
+      "id": "average-evaluation-loss-over-tokens-not-batches.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1780,
+      "sha256": "6d71019b818963d336f736bd39be3b422fe336cdd2d50d892621cde373d531de"
+    },
+    {
+      "id": "average-evaluation-loss-over-tokens-not-batches.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1166,
+      "sha256": "4e0a9de3b66f6d90b570038e5742ad4cb7c489367a9b7937194d9e27acc440b7"
+    },
+    {
+      "id": "average-evaluation-loss-over-tokens-not-batches.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1607,
+      "sha256": "de7c82568188b2f0f71c5861f26da099e066023fdc011f064da77e412985afbd"
+    },
+    {
+      "id": "average-evaluation-loss-over-tokens-not-batches.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 310,
+      "sha256": "0adec303a70213840ed87ab0bc5f39c4fe984a4d9eeeaa45e26c0e4fba44e85b"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/average-evaluation-loss-over-tokens-not-batches/94f3be86e739a63b71ae/aoede-be85cd014f4568d6.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 2815916,
+      "sha256": "be85cd014f4568d69fd82bb65d04c2ea14de9b749794df9982b977eb1b88bc9a",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "4de454a05c8be31dc839da38196d7f5167fb715bd80e546b607f8ee8533c4d3e",
+          "bytes": 867264,
+          "sha256": "40ade50d1d2aed82e75120be8b008ec5237cc93a5665d9333b559b434ac29018"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "6c757486b5bdb841f5d853bb692e03e9f28e492277e2206512e905533a842fb5",
+          "bytes": 1157472,
+          "sha256": "e34afae224b93943a6543bf2ef9f8286d1d06e922b5bcc437751d1e6d87def2d"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "ae2ab45812d4d478f06ac76ba1596cd199c231a592aadd2ae84d44db6e3bff44",
+          "bytes": 790944,
+          "sha256": "6ff16197eb146af3828b9dee8ddc962722af3902d4b4887202f39f865a21243b"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/average-evaluation-loss-over-tokens-not-batches/94f3be86e739a63b71ae/algieba-168cee86072b6049.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3021644,
+      "sha256": "168cee86072b6049d966ef03ca4c15f63a3ca2eedc61e0e8134976b588bea9df",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "4de454a05c8be31dc839da38196d7f5167fb715bd80e546b607f8ee8533c4d3e",
+          "bytes": 971136,
+          "sha256": "0fef5ddc34429b2cad1c043e7c70eb82d493f36c4f26020e170ac1b8d9f62a43"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "6c757486b5bdb841f5d853bb692e03e9f28e492277e2206512e905533a842fb5",
+          "bytes": 1225056,
+          "sha256": "fcef754ad108d589978e26f8e70eb88453e2032566549d4e389c910af1877ee9"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "ae2ab45812d4d478f06ac76ba1596cd199c231a592aadd2ae84d44db6e3bff44",
+          "bytes": 825216,
+          "sha256": "804aa756e28e06bae090db1a4b289608da76d3edacba524f52df5044f4841fe1"
+        }
+      ]
+    }
+  }
+}

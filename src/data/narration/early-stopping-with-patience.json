@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:early-stopping-with-patience",
+  "source_path": "src/content/early-stopping-with-patience.narration.js",
+  "source_sha256": "d934bca6281d3e7c5ccb64e4c7d18fe2f7b311e0a665b8c2371d4222b90f1273",
+  "source_characters": 11664,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "f38762ce6784c76b2bbffe5c235d07f6ada9d9e35bba7eb12dfd9d93d5bc9fa1",
+  "generated_at": "2026-12-26T06:39:52.633Z",
+  "generated_characters": 23328,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 3608,
+      "utf8_bytes": 3608,
+      "sha256": "4d3c113589ed199d13ef511f7bbd45600802a31fc81289d6f1acda9f22dfba70"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 4709,
+      "utf8_bytes": 4709,
+      "sha256": "ba3d0df28b75c463b68bc241dfcde4e0e07f573ce8350d48a54394335caa6e65"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 3347,
+      "utf8_bytes": 3347,
+      "sha256": "c417de0ceaae179e7378ada11a66bbf8cd9313b77e909a483c7a9be27d29b482"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "early-stopping-with-patience.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "early-stopping-with-patience.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1826,
+      "sha256": "647569b7bf2fa76270a291e16d143b71fae45334d3776b6896e033e7920f5ca4"
+    },
+    {
+      "id": "early-stopping-with-patience.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1653,
+      "sha256": "d7b7d30f7b48110f6b7ff6c8c8561181a4b4a0cd283831fe3b77729042b47dec"
+    },
+    {
+      "id": "early-stopping-with-patience.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1910,
+      "sha256": "5512585fd869f6985f63e4bbc3df0653e6be83207d575cf40e491b8374935b95"
+    },
+    {
+      "id": "early-stopping-with-patience.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1229,
+      "sha256": "fb26e36f5d3af8d43cd5b81ce36f55572d2167a0427711c29a4905c0aae21f64"
+    },
+    {
+      "id": "early-stopping-with-patience.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1564,
+      "sha256": "a31252397f9b5f1f419bd5ae2583e088fb3099ea8202bea25aee73ec3d71f640"
+    },
+    {
+      "id": "early-stopping-with-patience.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1282,
+      "sha256": "b11963898ce09494cf71d52bd64a1f3b24174da1a1a234eb08c3c9cdf5501e59"
+    },
+    {
+      "id": "early-stopping-with-patience.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1769,
+      "sha256": "c92d8bdda6427ebad5f33ee5bc4621bf6337951e920c9b806369d02a4faaf028"
+    },
+    {
+      "id": "early-stopping-with-patience.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 292,
+      "sha256": "a6c17385844c742db647482669af3fc43af91055ef50f4bf33d35fb7fdf170d5"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/early-stopping-with-patience/f38762ce6784c76b2bbf/aoede-988f4b3e9cf3751f.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3012524,
+      "sha256": "988f4b3e9cf3751fd29f5d2e11a1e76aba36b95a59e6e6a380603fd9360c3627",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "4d3c113589ed199d13ef511f7bbd45600802a31fc81289d6f1acda9f22dfba70",
+          "bytes": 976704,
+          "sha256": "a559f41c754f393a2f19db82670b02c4388a8b4ade10cea6ef7937c512ee822d"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "ba3d0df28b75c463b68bc241dfcde4e0e07f573ce8350d48a54394335caa6e65",
+          "bytes": 1178592,
+          "sha256": "bb340f5f6b681a6d7ab15a1c4de5d97a1f3acaed550c7fe2218e3c9336bc1d9f"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "c417de0ceaae179e7378ada11a66bbf8cd9313b77e909a483c7a9be27d29b482",
+          "bytes": 856992,
+          "sha256": "42183611959a075c986a2d46aac7c66fbc45f5a2f25efa681bf319a957fca255"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/early-stopping-with-patience/f38762ce6784c76b2bbf/algieba-f8b18f89622ee23e.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3305804,
+      "sha256": "f8b18f89622ee23ee72f332192bd6f0c1ef3f32ae9a093babd371076d998abd3",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "4d3c113589ed199d13ef511f7bbd45600802a31fc81289d6f1acda9f22dfba70",
+          "bytes": 1035936,
+          "sha256": "d515280a36e18c87f19a6a18bfd335c127f19624e907afe955e2267ed6e2ed3d"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "ba3d0df28b75c463b68bc241dfcde4e0e07f573ce8350d48a54394335caa6e65",
+          "bytes": 1331136,
+          "sha256": "dd3bc018f19511be7fc8bae4acde92d439081eabead0a1f09fe6dcb5852bb5ef"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "c417de0ceaae179e7378ada11a66bbf8cd9313b77e909a483c7a9be27d29b482",
+          "bytes": 938496,
+          "sha256": "e6e7384cf02bed7c5b63ca5f091bec2474094ed78c5cbe0069acb04114265eb1"
+        }
+      ]
+    }
+  }
+}

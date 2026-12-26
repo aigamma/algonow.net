@@ -817,7 +817,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit fine-tunes its ticket router and measures validation loss after every epoch. The run that shipped trained for a fixed ten epochs and deployed the last checkpoint, with a loss of 0.66, although the loss had reached 0.55 at epoch 5 and climbed from there. A worked Python example walks the ten inline losses epoch by epoch: it remembers the best epoch so far, counts the epochs in a row without a new best, stops when that count reaches the patience, and returns the checkpoint to keep. With a patience of 2 it stops after 7 epochs and keeps epoch 5; with a patience of 1 it stops at epoch 3 and misses the real minimum. It uses float infinity as a starting best, enumerate from 1, a counter that resets, break, and a dictionary as the result. Its exact output, a trace of every epoch, and one practice variation that asks an improvement to be at least a minimum size.',
     track: 'fine-tuning',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-25', listenMinutes: 10,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['float infinity as the first best so far', 'enumerate from 1 to number the epochs', 'A counter that resets on every new best', 'break to stop a loop early, and a dictionary as the result', 'A minimum improvement (practice)'],

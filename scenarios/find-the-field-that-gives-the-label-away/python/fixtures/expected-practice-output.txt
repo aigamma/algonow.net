@@ -1,0 +1,7 @@
+16 tickets: 8 to make each rule, and 8 held back to score it
+
+incident_id      values  right on its own
+by its value     4       5 of 8
+filled or empty  2       8 of 8, above the limit: read how this field is made
+
+OK

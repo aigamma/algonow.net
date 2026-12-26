@@ -1,0 +1,14 @@
+16 tickets: 8 to make each rule, and 8 held back to score it
+the label is escalated; the most frequent label is no, which is right for 5 of the 8 held back
+
+field        values  right on its own
+resolved_by  2       7 of 8, above the limit: read how this field is made
+plan         3       6 of 8
+channel      3       5 of 8
+id           8       5 of 8
+incident_id  4       5 of 8
+
+as shipped, every field was a feature: id, channel, plan, resolved_by, incident_id
+read before training: resolved_by
+
+OK

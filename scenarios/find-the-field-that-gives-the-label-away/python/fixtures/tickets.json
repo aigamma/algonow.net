@@ -1,0 +1,134 @@
+{
+ "label": "escalated",
+ "limit": 0.8,
+ "records": [
+  {
+   "id": "t01",
+   "channel": "email",
+   "plan": "free",
+   "resolved_by": "agent",
+   "incident_id": "",
+   "escalated": "no"
+  },
+  {
+   "id": "t02",
+   "channel": "chat",
+   "plan": "pro",
+   "resolved_by": "agent",
+   "incident_id": "",
+   "escalated": "no"
+  },
+  {
+   "id": "t03",
+   "channel": "web",
+   "plan": "team",
+   "resolved_by": "engineer",
+   "incident_id": "i-311",
+   "escalated": "yes"
+  },
+  {
+   "id": "t04",
+   "channel": "email",
+   "plan": "team",
+   "resolved_by": "engineer",
+   "incident_id": "i-312",
+   "escalated": "yes"
+  },
+  {
+   "id": "t05",
+   "channel": "chat",
+   "plan": "free",
+   "resolved_by": "agent",
+   "incident_id": "",
+   "escalated": "no"
+  },
+  {
+   "id": "t06",
+   "channel": "web",
+   "plan": "free",
+   "resolved_by": "agent",
+   "incident_id": "",
+   "escalated": "no"
+  },
+  {
+   "id": "t07",
+   "channel": "email",
+   "plan": "pro",
+   "resolved_by": "engineer",
+   "incident_id": "i-316",
+   "escalated": "yes"
+  },
+  {
+   "id": "t08",
+   "channel": "chat",
+   "plan": "pro",
+   "resolved_by": "agent",
+   "incident_id": "i-320",
+   "escalated": "yes"
+  },
+  {
+   "id": "t09",
+   "channel": "web",
+   "plan": "pro",
+   "resolved_by": "agent",
+   "incident_id": "",
+   "escalated": "no"
+  },
+  {
+   "id": "t10",
+   "channel": "email",
+   "plan": "pro",
+   "resolved_by": "agent",
+   "incident_id": "",
+   "escalated": "no"
+  },
+  {
+   "id": "t11",
+   "channel": "chat",
+   "plan": "team",
+   "resolved_by": "engineer",
+   "incident_id": "i-324",
+   "escalated": "yes"
+  },
+  {
+   "id": "t12",
+   "channel": "web",
+   "plan": "team",
+   "resolved_by": "engineer",
+   "incident_id": "i-327",
+   "escalated": "yes"
+  },
+  {
+   "id": "t13",
+   "channel": "email",
+   "plan": "free",
+   "resolved_by": "agent",
+   "incident_id": "",
+   "escalated": "no"
+  },
+  {
+   "id": "t14",
+   "channel": "chat",
+   "plan": "team",
+   "resolved_by": "agent",
+   "incident_id": "",
+   "escalated": "no"
+  },
+  {
+   "id": "t15",
+   "channel": "web",
+   "plan": "pro",
+   "resolved_by": "agent",
+   "incident_id": "",
+   "escalated": "no"
+  },
+  {
+   "id": "t16",
+   "channel": "email",
+   "plan": "pro",
+   "resolved_by": "agent",
+   "incident_id": "",
+   "escalated": "no"
+  }
+ ]
+}

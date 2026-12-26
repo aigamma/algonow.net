@@ -1,0 +1,196 @@
+{
+ "label": "escalated",
+ "limit": 0.8,
+ "fallback": "no",
+ "guess": 5,
+ "made": 8,
+ "ids": [
+  "t02",
+  "t04",
+  "t06",
+  "t08",
+  "t10",
+  "t12",
+  "t14",
+  "t16"
+ ],
+ "labels": [
+  "no",
+  "yes",
+  "no",
+  "yes",
+  "no",
+  "yes",
+  "no",
+  "no"
+ ],
+ "shipped": [
+  "id",
+  "channel",
+  "plan",
+  "resolved_by",
+  "incident_id"
+ ],
+ "fields": [
+  {
+   "field": "resolved_by",
+   "rule": {
+    "agent": "no",
+    "engineer": "yes"
+   },
+   "values": [
+    "agent",
+    "engineer",
+    "agent",
+    "agent",
+    "agent",
+    "engineer",
+    "agent",
+    "agent"
+   ],
+   "answers": [
+    "no",
+    "yes",
+    "no",
+    "no",
+    "no",
+    "yes",
+    "no",
+    "no"
+   ],
+   "right": 7,
+   "flagged": true
+  },
+  {
+   "field": "plan",
+   "rule": {
+    "free": "no",
+    "team": "yes",
+    "pro": "no"
+   },
+   "values": [
+    "pro",
+    "team",
+    "free",
+    "pro",
+    "pro",
+    "team",
+    "team",
+    "pro"
+   ],
+   "answers": [
+    "no",
+    "yes",
+    "no",
+    "no",
+    "no",
+    "yes",
+    "yes",
+    "no"
+   ],
+   "right": 6,
+   "flagged": false
+  },
+  {
+   "field": "channel",
+   "rule": {
+    "email": "no",
+    "web": "no",
+    "chat": "no"
+   },
+   "values": [
+    "chat",
+    "email",
+    "web",
+    "chat",
+    "email",
+    "web",
+    "chat",
+    "email"
+   ],
+   "answers": [
+    "no",
+    "no",
+    "no",
+    "no",
+    "no",
+    "no",
+    "no",
+    "no"
+   ],
+   "right": 5,
+   "flagged": false
+  },
+  {
+   "field": "id",
+   "rule": {
+    "t01": "no",
+    "t03": "yes",
+    "t05": "no",
+    "t07": "yes",
+    "t09": "no",
+    "t11": "yes",
+    "t13": "no",
+    "t15": "no"
+   },
+   "values": [
+    "t02",
+    "t04",
+    "t06",
+    "t08",
+    "t10",
+    "t12",
+    "t14",
+    "t16"
+   ],
+   "answers": [
+    "no",
+    "no",
+    "no",
+    "no",
+    "no",
+    "no",
+    "no",
+    "no"
+   ],
+   "right": 5,
+   "flagged": false
+  },
+  {
+   "field": "incident_id",
+   "rule": {
+    "": "no",
+    "i-311": "yes",
+    "i-316": "yes",
+    "i-324": "yes"
+   },
+   "values": [
+    "",
+    "i-312",
+    "",
+    "i-320",
+    "",
+    "i-327",
+    "",
+    ""
+   ],
+   "answers": [
+    "no",
+    "no",
+    "no",
+    "no",
+    "no",
+    "no",
+    "no",
+    "no"
+   ],
+   "right": 5,
+   "flagged": false
+  }
+ ],
+ "practice": {
+  "field": "incident_id",
+  "byValue": 5,
+  "asFilled": 8
+ }
+}

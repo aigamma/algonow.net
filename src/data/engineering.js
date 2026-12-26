@@ -929,7 +929,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit distills a large intent classifier into a small one with a loss of two terms: the usual loss against the label, and a soft loss that pulls the student toward the teacher\'s whole distribution, softened by a temperature. The training code weighted them half and half and raised the temperature to 4, and the student stopped learning from the teacher: softened distributions give a flatter loss, so at that temperature the teacher supplied 4.8 percent of the pull on the student\'s logits where it had supplied 41.9 percent at temperature 1. A worked Python example measures the pull of each term by nudging one logit at a time, then multiplies the soft loss by the temperature squared, which keeps the teacher\'s share at 41.9, 44.9, and 44.7 percent at temperatures 1, 2, and 4. It uses math.exp and math.log, zip over two lists, a function passed as an argument, a lambda that remembers its surroundings, and a slope measured by central differences. Its exact output, an animation of the shares, and one practice variation that averages a batch over its examples, not over every entry.',
     track: 'distillation',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 11,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['A softmax with a temperature, and two losses built on it', 'A function passed as an argument, and a lambda that remembers values', 'A slope measured by nudging: central differences', 'The T squared factor that keeps a soft loss at its weight', 'A mean over examples, not over every entry (practice)'],

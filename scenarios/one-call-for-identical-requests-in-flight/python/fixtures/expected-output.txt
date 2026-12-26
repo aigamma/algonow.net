@@ -1,0 +1,20 @@
+12 requests for 2 different prompts; a model call takes 3.0 seconds
+
+arrives  prompt          as shipped            with the rule
+0.0      refund policy   call, answered 3.0    call, answered 3.0
+0.2      refund policy   call, answered 3.2    wait, answered 3.0
+0.5      refund policy   call, answered 3.5    wait, answered 3.0
+0.9      opening hours   call, answered 3.9    call, answered 3.9
+1.1      refund policy   call, answered 4.1    wait, answered 3.0
+1.4      refund policy   call, answered 4.4    wait, answered 3.0
+2.0      opening hours   call, answered 5.0    wait, answered 3.9
+2.6      refund policy   call, answered 5.6    wait, answered 3.0
+3.4      refund policy   cache, answered 3.4   cache, answered 3.4
+3.6      opening hours   call, answered 6.6    wait, answered 3.9
+4.2      opening hours   cache, answered 4.2   cache, answered 4.2
+5.0      refund policy   cache, answered 5.0   cache, answered 5.0
+
+as shipped:    9 model calls; the requests waited 27.0 seconds in all
+with the rule: 2 model calls; the requests waited 17.4 seconds in all
+
+OK

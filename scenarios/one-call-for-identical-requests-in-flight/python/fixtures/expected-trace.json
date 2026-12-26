@@ -1,0 +1,169 @@
+{
+ "duration": 3.0,
+ "prompts": [
+  "refund policy",
+  "opening hours"
+ ],
+ "requests": [
+  {
+   "arrival": 0.0,
+   "prompt": "refund policy",
+   "shipped": {
+    "how": "call",
+    "at": 3.0
+   },
+   "rule": {
+    "how": "call",
+    "at": 3.0
+   }
+  },
+  {
+   "arrival": 0.2,
+   "prompt": "refund policy",
+   "shipped": {
+    "how": "call",
+    "at": 3.2
+   },
+   "rule": {
+    "how": "wait",
+    "at": 3.0
+   }
+  },
+  {
+   "arrival": 0.5,
+   "prompt": "refund policy",
+   "shipped": {
+    "how": "call",
+    "at": 3.5
+   },
+   "rule": {
+    "how": "wait",
+    "at": 3.0
+   }
+  },
+  {
+   "arrival": 0.9,
+   "prompt": "opening hours",
+   "shipped": {
+    "how": "call",
+    "at": 3.9
+   },
+   "rule": {
+    "how": "call",
+    "at": 3.9
+   }
+  },
+  {
+   "arrival": 1.1,
+   "prompt": "refund policy",
+   "shipped": {
+    "how": "call",
+    "at": 4.1
+   },
+   "rule": {
+    "how": "wait",
+    "at": 3.0
+   }
+  },
+  {
+   "arrival": 1.4,
+   "prompt": "refund policy",
+   "shipped": {
+    "how": "call",
+    "at": 4.4
+   },
+   "rule": {
+    "how": "wait",
+    "at": 3.0
+   }
+  },
+  {
+   "arrival": 2.0,
+   "prompt": "opening hours",
+   "shipped": {
+    "how": "call",
+    "at": 5.0
+   },
+   "rule": {
+    "how": "wait",
+    "at": 3.9
+   }
+  },
+  {
+   "arrival": 2.6,
+   "prompt": "refund policy",
+   "shipped": {
+    "how": "call",
+    "at": 5.6
+   },
+   "rule": {
+    "how": "wait",
+    "at": 3.0
+   }
+  },
+  {
+   "arrival": 3.4,
+   "prompt": "refund policy",
+   "shipped": {
+    "how": "cache",
+    "at": 3.4
+   },
+   "rule": {
+    "how": "cache",
+    "at": 3.4
+   }
+  },
+  {
+   "arrival": 3.6,
+   "prompt": "opening hours",
+   "shipped": {
+    "how": "call",
+    "at": 6.6
+   },
+   "rule": {
+    "how": "wait",
+    "at": 3.9
+   }
+  },
+  {
+   "arrival": 4.2,
+   "prompt": "opening hours",
+   "shipped": {
+    "how": "cache",
+    "at": 4.2
+   },
+   "rule": {
+    "how": "cache",
+    "at": 4.2
+   }
+  },
+  {
+   "arrival": 5.0,
+   "prompt": "refund policy",
+   "shipped": {
+    "how": "cache",
+    "at": 5.0
+   },
+   "rule": {
+    "how": "cache",
+    "at": 5.0
+   }
+  }
+ ],
+ "shipped": {
+  "calls": 9,
+  "waited": 27.0
+ },
+ "rule": {
+  "calls": 2,
+  "waited": 17.4,
+  "waits": 7,
+  "hits": 3
+ },
+ "practice": {
+  "requests": 18,
+  "ttl": 60.0,
+  "calls": 5,
+  "callsBefore": 2
+ }
+}

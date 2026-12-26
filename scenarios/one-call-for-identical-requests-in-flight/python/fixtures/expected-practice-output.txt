@@ -1,0 +1,10 @@
+18 requests over 130 seconds; an answer in the cache may be used for 60 seconds
+61.0   refund policy   cache, answered 61.0
+62.5   opening hours   cache, answered 62.5
+64.3   refund policy   call, answered 67.3
+64.8   refund policy   wait, answered 67.3
+66.0   opening hours   call, answered 69.0
+130.0  opening hours   call, answered 133.0
+model calls: 5
+
+OK

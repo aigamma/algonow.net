@@ -1,0 +1,82 @@
+{
+ "duration": 3.0,
+ "requests": [
+  [
+   0.0,
+   "refund policy"
+  ],
+  [
+   0.2,
+   "refund policy"
+  ],
+  [
+   0.5,
+   "refund policy"
+  ],
+  [
+   0.9,
+   "opening hours"
+  ],
+  [
+   1.1,
+   "refund policy"
+  ],
+  [
+   1.4,
+   "refund policy"
+  ],
+  [
+   2.0,
+   "opening hours"
+  ],
+  [
+   2.6,
+   "refund policy"
+  ],
+  [
+   3.4,
+   "refund policy"
+  ],
+  [
+   3.6,
+   "opening hours"
+  ],
+  [
+   4.2,
+   "opening hours"
+  ],
+  [
+   5.0,
+   "refund policy"
+  ]
+ ],
+ "practice": {
+  "ttl": 60.0,
+  "later": [
+   [
+    61.0,
+    "refund policy"
+   ],
+   [
+    62.5,
+    "opening hours"
+   ],
+   [
+    64.3,
+    "refund policy"
+   ],
+   [
+    64.8,
+    "refund policy"
+   ],
+   [
+    66.0,
+    "opening hours"
+   ],
+   [
+    130.0,
+    "opening hours"
+   ]
+  ]
+ }
+}

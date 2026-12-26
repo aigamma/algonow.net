@@ -2013,6 +2013,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['A sentinel, a value that stands for no value, turned into None before any number is computed', 'None, is None, and is not None', 'A function that returns a pair: the mean and the count of what was present', 'and before a comparison, so that None is never compared with a number', 'A dictionary of lists, with items', 'A set of sentinels, tested with in (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'notice-a-changed-teacher-with-a-canary-set',
+    title: 'Notice a changed teacher: label a small fixed set of tickets again before every part of a run, and stop when too few labels are the same',
+    pageTitle: 'A canary set for a changed teacher',
+    description: 'The name of the teacher stayed and the model behind it changed, so half of a labeling run went wrong. A worked Python example checks a canary set.',
+    summary: 'Orbit labels support tickets with a teacher model over four days, to train a student. On the third day another model stood behind the name of the teacher; the script that shipped checked the name and went on, so half of the labels came from a teacher that files refund tickets under billing. A worked Python example keeps a canary set, ten tickets with the labels of the start, labels it again before each part, and stops when too few labels are the same: inline labels for four days, a loop over triples, zip with strict=True so that a missing label is refused, a count in a loop, a share against a limit, raise ValueError for an empty list, its exact output, an animation of the labels of each day, and one practice variation that counts what changed by pairs.',
+    track: 'distillation',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'foundation',
+    durationMinutes: 25,
+    skills: ['A canary set: a small fixed set of inputs with trusted outputs, run again before each part of a job', 'zip over two lists, and strict=True so that a missing item is refused', 'A count in a loop, and a share compared with a limit', 'A loop over triples, each taken apart into three names', 'raise ValueError for an empty list, before a division', 'A dictionary with a pair as its key (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

@@ -1957,6 +1957,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['Cutting a table into chunks that each begin with its header', 'range with a step, and slices that run past the end of a list', 'Two names set from two slices, and a list plus a list', 'raise ValueError for a size that cannot work', 'split and strip for the cells of a row, and join with a line break', 'One line less of room for a caption (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'grade-the-last-number-of-a-reply',
+    title: 'Grade the last number of a reply, and not a number that it happens to contain',
+    pageTitle: 'Grade the last number of a reply',
+    description: 'A grader looked for the gold answer anywhere in a reply, and found 5 inside 15. A worked Python example grades the last number of a reply as a number.',
+    summary: 'Orbit tests an assistant on questions whose answer is a number, and the grader that shipped marked a reply as right when the gold answer was somewhere in its text. Replies show their working, so one that passed 12 on its way to 21 was marked right, a 5 was found inside 15, and a right 1,200 was marked wrong for 1200. A worked Python example takes the last number of a reply, reads it as a number, and compares numbers: eight inline replies, a text inside a text, lstrip, rstrip, and replace, float inside try and except ValueError, reversed over the words, None for nothing found, a difference under a tolerance, True counted as one, its exact output, an animation of both graders beside the grade of a person, and one practice variation that takes a rounded reply with math.isclose.',
+    track: 'evaluation',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'foundation',
+    durationMinutes: 25,
+    skills: ['Grading a reply by its last number, read as a number', 'Why a text inside a text is no test for a number', 'lstrip, rstrip, and replace before float, with try and except ValueError', 'reversed over the words of a text, and None for nothing found', 'A difference under a tolerance, and True counted as one', 'math.isclose with a tolerance that is a share (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

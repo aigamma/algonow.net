@@ -1747,6 +1747,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['Training mode and evaluation mode: dropout on, and dropout off', 'A flag in a dictionary that a function changes for its caller', 'A seeded generator, and a chance as a comparison', 'The division that keeps the size of the inputs', 'try and finally to put a mode back (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'find-the-field-that-gives-the-label-away',
+    title: 'Find the field that gives the label away, before a model learns to lean on it',
+    pageTitle: 'Find the field that gives the label away',
+    description: 'A classifier read 98 percent in validation and 71 in use: one field was the label under another name. A worked Python example scores every field alone.',
+    summary: 'Orbit trains a classifier that says whether a ticket has to be escalated. It was right for 98 percent of its validation tickets and for 71 percent in use: the export held a field that names who closed the ticket, which is filled in after a person has decided and is empty in use. A worked Python example asks of every field, before any training, how well it predicts the label on its own: a rule for each field from half of sixteen inline tickets, scored on the other half, with a slice that takes every second item, setdefault to group, get with a fallback, sorted for a steady tie, a tuple as a sort key, its exact output, an animation of each field\'s answers for the eight tickets held back, and one practice variation that scores a field as filled or empty.',
+    track: 'data-pipelines',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['Label leakage: a field that is filled in after the decision', 'A slice with a step for two halves without a random number', 'setdefault to group, and get with a fallback', 'A rule scored on records that did not make it', 'A copy of each dictionary, and what counts as empty (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

@@ -887,7 +887,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit\'s assistant can issue refunds by calling a tool, and the arguments of each call come from the model. What shipped passed them straight to the function. Of five calls, one was right, two crashed deep inside with errors nobody could act on, and two ran: a refund of minus 20, and a refund of 1.00 for an amount of true. A worked Python example checks each call against a small schema before anything runs: arguments that are missing or unknown, a wrong type, a number out of range, and a value outside the allowed list. It collects every problem as a sentence the model can read and act on, and only a call with no problems is run. It uses a dictionary of rules, set arithmetic on dictionary keys, isinstance with a tuple of types, the trap that a bool passes as an int, and calling a function with a dictionary of arguments. Its exact output, a trace of every call, and one practice variation that allows optional arguments.',
     track: 'serving',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 10,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['A dictionary of rules as a schema', 'Set arithmetic on keys: missing and unknown arguments', 'isinstance with a tuple, and why a bool passes as an int', 'Calling a function with a dictionary of arguments', 'Optional arguments (practice)'],

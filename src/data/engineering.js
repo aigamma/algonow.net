@@ -1677,6 +1677,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['A ledger of in, kept, and dropped for every stage', 'Two lists built in one loop, and pairs of a record and a reason', 'Functions as values in a list of stages', 'A dictionary inside a dictionary with setdefault', 'get on a dictionary, and a record that is replaced (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'break-even-volume-for-a-distilled-student',
+    title: 'Work out the break-even volume of a distilled student, so that a cheaper request is not mistaken for a project that pays',
+    pageTitle: 'Break-even volume for a distilled student',
+    description: 'A student model was thirty times cheaper for a request, and the project still took five years to pay back. A worked Python example finds the break-even.',
+    summary: 'Orbit pays a large model for every ticket that it classifies, and a proposal to distill a small student compared two prices: the student costs a thirtieth of the teacher for each request, so it pays for itself. It left out what the project costs once, and the requests that the student still hands to the teacher. A worked Python example works out the saving of one request, the volume at which the project is repaid, and the months that takes: more than five years for one feature, five weeks for another, and never for a third. Inline prices, units in one place, a guard before a division, None for no answer, formats for money, its exact output, an animation of two bills over time, and one practice variation for a server with a fixed monthly cost.',
+    track: 'distillation',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'foundation',
+    durationMinutes: 25,
+    skills: ['Break-even volume: a one-time cost over the saving of a request', 'Prices for a million tokens turned into the cost of a request', 'A guard before a division, and None for no answer', 'Formats for money, with commas and two decimals', 'A fixed monthly cost in the sum (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

@@ -1153,7 +1153,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit fine-tunes a small language model with a training script from an older project. The script holds a list of name pieces that get no weight decay: bias and LayerNorm.weight. The new model calls its normalization layers ln_1, ln_2, and ln_f, so the second piece matched no name, and three normalization weights were decayed at every step. Nothing failed and nothing was logged. A worked Python example makes the choice by shape: a parameter with two or more dimensions gets weight decay, and every other one does not. On a model of twelve parameters the list from the older project decays seven where the shape rule decays four, and decay alone would leave 55 percent of a mistaken weight after 20,000 steps. The example counts what each piece of the list matched, and checks that every parameter is in exactly one group. It uses a dictionary of tuples as shapes, len of a tuple, in for a piece of text, two lists built in one loop, list.count, raise ValueError with try and except, math.prod, and a power. Its exact output, an animation of both rules on the twelve parameters, and one practice variation that also spares the embeddings.',
     track: 'fine-tuning',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 11,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['Shapes as tuples, and len to count dimensions', 'in to look for a piece of text in a name', 'One loop that builds two lists, returned as a pair', 'A check that raises ValueError, and try with except to report it', 'str.startswith to choose by the start of a name (practice)'],

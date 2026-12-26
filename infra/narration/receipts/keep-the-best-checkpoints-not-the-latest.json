@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net keep-the-best-checkpoints-not-the-latest preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T10:52:01.337Z",
+  "publication_sha256": "d2b82665846df7ab68952f6b9d61b10baca7db7411cb392e5f76c1ed16966463",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 6109240,
+  "objects": [
+    {
+      "stable_id": "puzzle:keep-the-best-checkpoints-not-the-latest",
+      "slug": "keep-the-best-checkpoints-not-the-latest",
+      "track_id": "algieba",
+      "source_sha256": "9192dbb5b596235a516602e2f7f62b16f57e5e1764c83c7c0cc4382aaeab4545",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "2ac425f5329421c19fa9a634a23a9a010a635e810c9fec59e9babd8085c9c38b",
+      "object_key": "narration/v1/puzzles/keep-the-best-checkpoints-not-the-latest/2ac425f5329421c19fa9/algieba-a6e6d4d882807fbf.mp3",
+      "bytes": 3112652,
+      "sha256": "a6e6d4d882807fbf04c925de5d82bfe05ec9d68c4251c72e0ec9c0b6724304b9",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:keep-the-best-checkpoints-not-the-latest",
+      "slug": "keep-the-best-checkpoints-not-the-latest",
+      "track_id": "aoede",
+      "source_sha256": "9192dbb5b596235a516602e2f7f62b16f57e5e1764c83c7c0cc4382aaeab4545",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "2ac425f5329421c19fa9a634a23a9a010a635e810c9fec59e9babd8085c9c38b",
+      "object_key": "narration/v1/puzzles/keep-the-best-checkpoints-not-the-latest/2ac425f5329421c19fa9/aoede-8b791ad1555d65f8.mp3",
+      "bytes": 2996588,
+      "sha256": "8b791ad1555d65f8395cd83c3d3f2a7892968755da43c2e62593e9bfa6af4237",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

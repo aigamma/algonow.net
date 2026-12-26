@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:keep-the-best-checkpoints-not-the-latest",
+  "source_path": "src/content/keep-the-best-checkpoints-not-the-latest.narration.js",
+  "source_sha256": "9192dbb5b596235a516602e2f7f62b16f57e5e1764c83c7c0cc4382aaeab4545",
+  "source_characters": 11502,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "2ac425f5329421c19fa9a634a23a9a010a635e810c9fec59e9babd8085c9c38b",
+  "generated_at": "2026-12-26T10:50:58.373Z",
+  "generated_characters": 23004,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 3675,
+      "utf8_bytes": 3677,
+      "sha256": "ba6204292c8dd08b8bb037ba27a054ef525a294f7c295bae0a54f9f2ba1769ef"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 4659,
+      "utf8_bytes": 4659,
+      "sha256": "f7656c1a126979f117f8f038b78147d2625b85ec986529ca76288493eeb8250d"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 3168,
+      "utf8_bytes": 3168,
+      "sha256": "2a16959542a368510b8652b83b5bb452f885703cfec78f8290ed97b381cd6a8b"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "keep-the-best-checkpoints-not-the-latest.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "keep-the-best-checkpoints-not-the-latest.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1955,
+      "sha256": "130a0ff5a4de63a74df33c640791cbc3996bee4bfbe66aed1532ec183b1b5c6d"
+    },
+    {
+      "id": "keep-the-best-checkpoints-not-the-latest.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1593,
+      "sha256": "e1fa3349003ffb93fef298f5c6f1b01c1c0bdc3e0bb09208987d8c2dd071c935"
+    },
+    {
+      "id": "keep-the-best-checkpoints-not-the-latest.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1629,
+      "sha256": "8115825873feba12b24dbfc93635b6a2a739bfe0d298d1defad2040898bcde22"
+    },
+    {
+      "id": "keep-the-best-checkpoints-not-the-latest.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1143,
+      "sha256": "b36b2978e71f92925a0ff1e09185d5e60690e3768e58e73797b30312054839c0"
+    },
+    {
+      "id": "keep-the-best-checkpoints-not-the-latest.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1881,
+      "sha256": "f94855dd997ff330d370e029771e845c2c4a9dbf533d40fe8228c64a32ccd879"
+    },
+    {
+      "id": "keep-the-best-checkpoints-not-the-latest.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1213,
+      "sha256": "e04d936cdfbddb71ca8ce755ec552c2c7d9eec8f0a46a66f7dd802e65d76cc3d"
+    },
+    {
+      "id": "keep-the-best-checkpoints-not-the-latest.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1633,
+      "sha256": "f04f06b7c90cdfc0961174424563ccd9accb5dd43650c725fe31af115211a267"
+    },
+    {
+      "id": "keep-the-best-checkpoints-not-the-latest.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 318,
+      "sha256": "37aeb22cdcfe5cf74847a68eb0cf81402ca12d92da7114cc035660a77927d4ae"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/keep-the-best-checkpoints-not-the-latest/2ac425f5329421c19fa9/aoede-8b791ad1555d65f8.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 2996588,
+      "sha256": "8b791ad1555d65f8395cd83c3d3f2a7892968755da43c2e62593e9bfa6af4237",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "ba6204292c8dd08b8bb037ba27a054ef525a294f7c295bae0a54f9f2ba1769ef",
+          "bytes": 966816,
+          "sha256": "e7d2ca3d1659e4654ac38012d6939717ffe8ac88387f3f7280944955fd5e5990"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "f7656c1a126979f117f8f038b78147d2625b85ec986529ca76288493eeb8250d",
+          "bytes": 1216992,
+          "sha256": "1812735a5c20429fe737d264885dfc06c34e14b50d41ed9e2e9550b3055eeab8"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "2a16959542a368510b8652b83b5bb452f885703cfec78f8290ed97b381cd6a8b",
+          "bytes": 812544,
+          "sha256": "14a795695e80a62d3f46e9a34f5818a7634f48e7e91242309e7f0538b6784abc"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/keep-the-best-checkpoints-not-the-latest/2ac425f5329421c19fa9/algieba-a6e6d4d882807fbf.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3112652,
+      "sha256": "a6e6d4d882807fbf04c925de5d82bfe05ec9d68c4251c72e0ec9c0b6724304b9",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "ba6204292c8dd08b8bb037ba27a054ef525a294f7c295bae0a54f9f2ba1769ef",
+          "bytes": 1018464,
+          "sha256": "6c775d5e4603bbb368ec129636d44a150394f402047a0e6e70edd939de5a355f"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "f7656c1a126979f117f8f038b78147d2625b85ec986529ca76288493eeb8250d",
+          "bytes": 1276896,
+          "sha256": "0ccaae27e73e835fb2509176e128fa46850e2370a0058b6444ad263e1f041874"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "2a16959542a368510b8652b83b5bb452f885703cfec78f8290ed97b381cd6a8b",
+          "bytes": 817056,
+          "sha256": "77da1f42e8c9aa5ff9019cceabe221f6b59455215b63ea86aa19d7ad2877ea21"
+        }
+      ]
+    }
+  }
+}

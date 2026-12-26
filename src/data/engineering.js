@@ -1517,7 +1517,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit distills a large model into a small classifier, and its teacher reasons first and ends with a marked answer. The parser that shipped took whatever followed the first marker: where the reasoning held the marker too, a piece of the reasoning became the label, and the training file had eleven different labels where the task has four. A worked Python example takes what follows the last marker, cleans it, keeps it only when it is one of the labels, and sets every other output aside with its reason: twelve inline outputs, partition and rpartition, strip with a value, two values returned, is None, its exact output, an animation of where each way cuts, and one practice variation for a note under the answer.',
     track: 'distillation',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 10,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['Reading a label out of a model output: the last marker, checked against a set', 'partition and rpartition, and three names for three parts', 'strip with a value, and lower', 'Two values returned, and is None', 'The first line that holds any text, with splitlines (practice)'],

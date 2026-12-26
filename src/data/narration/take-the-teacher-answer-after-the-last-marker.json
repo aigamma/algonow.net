@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:take-the-teacher-answer-after-the-last-marker",
+  "source_path": "src/content/take-the-teacher-answer-after-the-last-marker.narration.js",
+  "source_sha256": "0ba02cb7aec69de6171001aa0eeeb30b9bf6eea628e5afed6a7a7c5894c6dc70",
+  "source_characters": 11692,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "d09af5d0a025ce351d303ce0c3f0220968237c04b5e0f51e381ac6e263dc91d1",
+  "generated_at": "2026-12-26T12:39:26.205Z",
+  "generated_characters": 23384,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 3376,
+      "utf8_bytes": 3376,
+      "sha256": "d78f9562a1444ae9ae3ebee8b83eeb1ec1db2da1745e07f65e6aaea331ca2ccf"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 4974,
+      "utf8_bytes": 4974,
+      "sha256": "51f94f91700ce3313b07956dc69fffd820c7080108cb00c37edc4fb8569c17c6"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 3342,
+      "utf8_bytes": 3342,
+      "sha256": "2419f00499f94c6c77384eab469bf865f9fc3c09df34bdebdbb2332b6888cb68"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "take-the-teacher-answer-after-the-last-marker.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "take-the-teacher-answer-after-the-last-marker.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1866,
+      "sha256": "c13bda642a1335a65d62d7a2ba25dc5a26d94a3e444d12b06d2d98067b9821d4"
+    },
+    {
+      "id": "take-the-teacher-answer-after-the-last-marker.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1381,
+      "sha256": "935c6bdcc077cfa2e80a5887f71a682ff690785c62af4cc5e031a665aee7acf2"
+    },
+    {
+      "id": "take-the-teacher-answer-after-the-last-marker.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2177,
+      "sha256": "334c50e613efd37fe6ffe0bbc3a53c34b4a1516b0121f573b9b83167979635a8"
+    },
+    {
+      "id": "take-the-teacher-answer-after-the-last-marker.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 975,
+      "sha256": "f3b2a1b8963f12673e98dab77ac63d4fc1066db97bc0380593a23593e96b03c9"
+    },
+    {
+      "id": "take-the-teacher-answer-after-the-last-marker.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1816,
+      "sha256": "31d629c3c05a28313fae4cab657df4cba19d9ba1d246289be7589b57db468924"
+    },
+    {
+      "id": "take-the-teacher-answer-after-the-last-marker.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1228,
+      "sha256": "00ef27da22d6b35d3f8c140400a666bbd483b12ba32ca4c91f1269c7fca72e5f"
+    },
+    {
+      "id": "take-the-teacher-answer-after-the-last-marker.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1794,
+      "sha256": "324cc6ac1651b502f70ac61832db25b36fba86f0e0d3eae915d34c75ede7e9fc"
+    },
+    {
+      "id": "take-the-teacher-answer-after-the-last-marker.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 316,
+      "sha256": "d88e742ff78c55d854e04343e6f2c55fd21d45b0a6791f66012b7907d9de96c3"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/take-the-teacher-answer-after-the-last-marker/d09af5d0a025ce351d30/aoede-9554e3f043783417.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 2933036,
+      "sha256": "9554e3f0437834170fbb3fc3122c130b7e12b0fb0470c877518da289c9f374cb",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "d78f9562a1444ae9ae3ebee8b83eeb1ec1db2da1745e07f65e6aaea331ca2ccf",
+          "bytes": 941952,
+          "sha256": "a3e2f4a50035ffc63ab477852237a8c37f3652a5617a36c741cb269ad8af8806"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "51f94f91700ce3313b07956dc69fffd820c7080108cb00c37edc4fb8569c17c6",
+          "bytes": 1214496,
+          "sha256": "50876c5e8bbaf5f96876fc5a8cab392841da3b0f688dd60a66c11b1b14ffe377"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "2419f00499f94c6c77384eab469bf865f9fc3c09df34bdebdbb2332b6888cb68",
+          "bytes": 776352,
+          "sha256": "70fc46d67ef55fe4692ad4e4310e0402e2f4bb5d30e7867fc7f8d0bee1f8f64f"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/take-the-teacher-answer-after-the-last-marker/d09af5d0a025ce351d30/algieba-92427667ba4880b3.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3056876,
+      "sha256": "92427667ba4880b339fc5e45c8f1267b2858da8c0426c977de12fea5fc786c77",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "d78f9562a1444ae9ae3ebee8b83eeb1ec1db2da1745e07f65e6aaea331ca2ccf",
+          "bytes": 940032,
+          "sha256": "5859edccd6ec5af156302dc13c6a2eb51b83c02861e04e41abebba11276f0839"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "51f94f91700ce3313b07956dc69fffd820c7080108cb00c37edc4fb8569c17c6",
+          "bytes": 1290432,
+          "sha256": "ca3c9d16b77ccfea46588d572db38a328eafd9c5aa78bdcc468a3348c8419ef9"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "2419f00499f94c6c77384eab469bf865f9fc3c09df34bdebdbb2332b6888cb68",
+          "bytes": 826176,
+          "sha256": "f2c266f81455bc025267474d4e3481084012b4a8c59eaacc8e7495739786c9ca"
+        }
+      ]
+    }
+  }
+}

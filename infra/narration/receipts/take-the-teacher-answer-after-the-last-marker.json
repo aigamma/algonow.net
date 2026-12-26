@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net take-the-teacher-answer-after-the-last-marker preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T12:40:27.230Z",
+  "publication_sha256": "d29bcab99e8bb4e38be368c50c9b1753d85594ae40f92f2b8f725f111a6ebb37",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 5989912,
+  "objects": [
+    {
+      "stable_id": "puzzle:take-the-teacher-answer-after-the-last-marker",
+      "slug": "take-the-teacher-answer-after-the-last-marker",
+      "track_id": "algieba",
+      "source_sha256": "0ba02cb7aec69de6171001aa0eeeb30b9bf6eea628e5afed6a7a7c5894c6dc70",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "d09af5d0a025ce351d303ce0c3f0220968237c04b5e0f51e381ac6e263dc91d1",
+      "object_key": "narration/v1/puzzles/take-the-teacher-answer-after-the-last-marker/d09af5d0a025ce351d30/algieba-92427667ba4880b3.mp3",
+      "bytes": 3056876,
+      "sha256": "92427667ba4880b339fc5e45c8f1267b2858da8c0426c977de12fea5fc786c77",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:take-the-teacher-answer-after-the-last-marker",
+      "slug": "take-the-teacher-answer-after-the-last-marker",
+      "track_id": "aoede",
+      "source_sha256": "0ba02cb7aec69de6171001aa0eeeb30b9bf6eea628e5afed6a7a7c5894c6dc70",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "d09af5d0a025ce351d303ce0c3f0220968237c04b5e0f51e381ac6e263dc91d1",
+      "object_key": "narration/v1/puzzles/take-the-teacher-answer-after-the-last-marker/d09af5d0a025ce351d30/aoede-9554e3f043783417.mp3",
+      "bytes": 2933036,
+      "sha256": "9554e3f0437834170fbb3fc3122c130b7e12b0fb0470c877518da289c9f374cb",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+finished by t2: p03 refund, p01 invoice
+finished by t1: p01 billing, p02 login
+finished by t3: none
+lines that are no record: 1; the file ends with a whole line: False
+
+OK

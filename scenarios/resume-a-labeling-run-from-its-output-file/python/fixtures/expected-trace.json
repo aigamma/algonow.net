@@ -1,0 +1,108 @@
+{
+ "prompts": [
+  {
+   "id": "p01",
+   "text": "I was charged twice this month",
+   "label": "billing"
+  },
+  {
+   "id": "p02",
+   "text": "The reset link never arrives",
+   "label": "login"
+  },
+  {
+   "id": "p03",
+   "text": "Where is my refund",
+   "label": "refund"
+  },
+  {
+   "id": "p04",
+   "text": "Export the invoices as CSV",
+   "label": "export"
+  },
+  {
+   "id": "p05",
+   "text": "My card was declined",
+   "label": "billing"
+  },
+  {
+   "id": "p06",
+   "text": "I cannot sign in on my phone",
+   "label": "login"
+  },
+  {
+   "id": "p07",
+   "text": "Cancel my plan",
+   "label": "plan"
+  },
+  {
+   "id": "p08",
+   "text": "The export is missing a column",
+   "label": "export"
+  }
+ ],
+ "killedAt": 6,
+ "cut": "{\"id\": \"p06\", \"lab",
+ "shipped": {
+  "first": {
+   "calls": 6,
+   "labels": 0
+  },
+  "second": {
+   "calls": 8,
+   "labels": 8
+  },
+  "calls": 14,
+  "twice": 5
+ },
+ "rule": {
+  "first": {
+   "calls": 6,
+   "labels": [
+    "p01",
+    "p02",
+    "p03",
+    "p04",
+    "p05"
+   ],
+   "broken": 1,
+   "whole": false
+  },
+  "second": {
+   "calls": 3,
+   "asked": [
+    "p06",
+    "p07",
+    "p08"
+   ],
+   "labels": 8,
+   "broken": 1,
+   "whole": true
+  },
+  "calls": 9,
+  "twice": 0,
+  "lines": [
+   "{\"id\": \"p01\", \"label\": \"billing\"}",
+   "{\"id\": \"p02\", \"label\": \"login\"}",
+   "{\"id\": \"p03\", \"label\": \"refund\"}",
+   "{\"id\": \"p04\", \"label\": \"export\"}",
+   "{\"id\": \"p05\", \"label\": \"billing\"}",
+   "{\"id\": \"p06\", \"lab",
+   "{\"id\": \"p06\", \"label\": \"login\"}",
+   "{\"id\": \"p07\", \"label\": \"plan\"}",
+   "{\"id\": \"p08\", \"label\": \"export\"}"
+  ]
+ },
+ "practice": {
+  "t1": {
+   "p01": "billing",
+   "p02": "login"
+  },
+  "t2": {
+   "p03": "refund",
+   "p01": "invoice"
+  },
+  "broken": 1,
+  "whole": false
+ }
+}

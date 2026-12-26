@@ -1,0 +1,15 @@
+8 prompts, and a first run that is killed during call 6
+
+as shipped: the labels are written when the run is done
+  run 1: 6 calls, killed; the file has 0 labels
+  run 2: 8 calls; the file has 8 labels
+  14 calls for 8 labels: 5 labels were paid for twice
+
+with the rule: a label is written as it arrives, and a run reads the file first
+  run 1: 6 calls, killed; the file has 5 labels and 1 line that is no record
+  run 2: 3 calls; the file has 8 labels and 1 line that is no record
+  9 calls for 8 labels: 0 labels were paid for twice
+
+labels: p01 billing, p02 login, p03 refund, p04 export, p05 billing, p06 login, p07 plan, p08 export
+
+OK

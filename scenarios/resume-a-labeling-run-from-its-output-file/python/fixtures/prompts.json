@@ -1,0 +1,78 @@
+{
+ "prompts": [
+  {
+   "id": "p01",
+   "text": "I was charged twice this month"
+  },
+  {
+   "id": "p02",
+   "text": "The reset link never arrives"
+  },
+  {
+   "id": "p03",
+   "text": "Where is my refund"
+  },
+  {
+   "id": "p04",
+   "text": "Export the invoices as CSV"
+  },
+  {
+   "id": "p05",
+   "text": "My card was declined"
+  },
+  {
+   "id": "p06",
+   "text": "I cannot sign in on my phone"
+  },
+  {
+   "id": "p07",
+   "text": "Cancel my plan"
+  },
+  {
+   "id": "p08",
+   "text": "The export is missing a column"
+  }
+ ],
+ "words": [
+  [
+   "charged",
+   "billing"
+  ],
+  [
+   "declined",
+   "billing"
+  ],
+  [
+   "reset",
+   "login"
+  ],
+  [
+   "sign in",
+   "login"
+  ],
+  [
+   "refund",
+   "refund"
+  ],
+  [
+   "export",
+   "export"
+  ],
+  [
+   "cancel",
+   "plan"
+  ]
+ ],
+ "killedAt": 6,
+ "cut": "{\"id\": \"p06\", \"lab",
+ "practice": {
+  "lines": [
+   "{\"id\": \"p01\", \"label\": \"billing\", \"teacher\": \"t1\"}",
+   "{\"id\": \"p02\", \"label\": \"login\", \"teacher\": \"t1\"}",
+   "{\"id\": \"p03\", \"label\": \"refund\", \"teacher\": \"t2\"}",
+   "{\"id\": \"p01\", \"label\": \"invoice\", \"teacher\": \"t2\"}",
+   "{\"id\": \"p04\", \"label\": \"export\"}",
+   "{\"id\": \"p05\", \"lab"
+  ]
+ }
+}

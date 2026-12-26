@@ -42,6 +42,7 @@ const render = (Component, props = {}) => renderToStaticMarkup(React.createEleme
 // catalog entries, authored learning scenarios, or publishable content.
 const metadata = {
   slug: 'unit-test-card', title: 'Unit test published card', summary: 'UI fixture only.',
+  description: 'CARD_DESCRIPTION_FIXTURE',
   track: 'rag', difficulty: 'advanced', durationMinutes: 45, listenMinutes: 4,
   skills: ['unit-test-marker'], status: 'published',
 };
@@ -127,6 +128,8 @@ test('published scenario metadata produces canonical cards while draft fixtures 
   assert.match(html, /aria-pressed="false">Distillation/);
   assert.match(html, /role="img" aria-label="Retrieval and RAG: Documents to Chunks to Retrieval"/);
   assert.match(html, /aria-label="Skills practiced"><li>unit-test-marker/);
+  assert.equal((html.match(/<p>CARD_DESCRIPTION_FIXTURE<\/p>/g) || []).length, 2, 'a card carries the short description');
+  assert.doesNotMatch(html, /UI fixture only/, 'and not the summary, which is the lead of the scenario page');
   assert.doesNotMatch(html, /type="search"|>Fine-tuning</);
   assert.doesNotMatch(html, /DRAFT_CARD_FIXTURE|unit-test-draft|class="collection-empty"/);
 });

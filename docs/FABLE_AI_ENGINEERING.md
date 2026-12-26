@@ -145,8 +145,14 @@ page may expose this answer-containing archive as an optional advanced download.
 contains only published records and derives `href`, `html`, and `vite`.
 Home, build entries, and discovery consume this published projection.
 
+In the built site the registry reaches the browser in two forms
+(`scripts/published-scenarios.mjs`). Home downloads the catalog: the published
+records without `summary` and `pageTitle`. A scenario page downloads no
+catalog: its entry gets its own complete record. The entry files, the dev
+server, and the tests read the registry as it is written.
+
 Home leads with scenario cards, not empty category panels. Each card renders
-the registry title, summary, first three skills, difficulty, and task duration,
+the registry title, description, first three skills, difficulty, and task duration,
 alongside a small conceptual workflow for its practice area. These workflow
 icons are navigation cues, not the scenario's checked teaching visual or a
 claim about measured results. No extra card assets are required from contributors.
@@ -155,14 +161,23 @@ grid. Area filters list only populated tracks, and search appears at four
 published scenarios. Drafts remain absent, with a compact empty state until
 the first publication. Keep the `scenarios` and `tracks` anchors stable.
 
+The card carried the summary until December 25, 2026. At 54 published
+scenarios the registry chunk crossed its 20 KB budget in the middle of a
+publication run, with the owner away, and the homepage HTML was 21.6 KB of its
+24 KB. No ceiling was raised: the card took the description, and scenario
+pages stopped downloading the catalog. At about 0.2 KB a scenario, the catalog
+chunk and the homepage HTML both meet their limits near 110 published
+scenarios. What Home does then (pages, shorter cards, or a larger budget) is
+the owner's decision; see the notes beside the budgets in `scripts/check.mjs`.
+
 Each authored registry record has these fields:
 
 | Field | Contract |
 | --- | --- |
 | `slug` | Unique lowercase words separated by single hyphens; no collision with a legacy lesson or its narration identity |
-| `title`, `summary` | Actual scenario title and concise engineering request: the page headline, the lead paragraph, and the Home card |
+| `title`, `summary` | Actual scenario title and concise engineering request: the page headline and the lead paragraph. The title is also on the Home card |
 | `pageTitle` | The task's short name, at most 50 characters. The entry's document title and social title read `<pageTitle> \| algonow` |
-| `description` | The search-facing summary, 60 to 155 characters: the entry's meta description and social description. Write a separate description instead of truncating `summary` |
+| `description` | The search-facing summary, 60 to 155 characters: the entry's meta description and social description, and the text of the Home card. Write a separate description instead of truncating `summary` |
 | `track` | One of the six track IDs |
 | `language` | Exactly `python` |
 | `status` | `draft` or `published` |

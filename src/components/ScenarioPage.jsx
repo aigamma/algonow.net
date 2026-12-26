@@ -1,7 +1,7 @@
 import SiteShell from './SiteShell.jsx';
 import { useEffect } from 'react';
 import CodeBlock from './CodeBlock.jsx';
-import { ENGINEERING_TRACKS } from '../data/engineering.js';
+import { ENGINEERING_TRACKS } from '../data/engineering-meta.js';   // not the registry: a scenario page does not download the catalog
 import '../pages/engineering.css';
 import { initTelemetry } from '../lib/telemetry.js';
 

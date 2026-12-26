@@ -12,12 +12,16 @@ const PRACTICE_STEPS = [
   ['Explain the choices', 'Compare alternatives and defend the engineering tradeoffs.'],
 ];
 
+// A card carries the short description of a scenario, not its summary: the
+// summary is the lead of the scenario's own page, and the catalog here ships
+// in the homepage's HTML and again in its data chunk (see
+// scripts/published-scenarios.mjs and the budgets in scripts/check.mjs).
 export function ScenarioCatalog({ scenarios = LIVE_SCENARIOS }) {
   const [track, setTrack] = useState('all');
   const [query, setQuery] = useState('');
   const populatedTracks = ENGINEERING_TRACKS.filter((area) => scenarios.some((s) => s.track === area.id));
   const visible = scenarios.filter((s) => (track === 'all' || s.track === track)
-    && `${s.title} ${s.summary} ${s.skills.join(' ')}`.toLowerCase().includes(query.trim().toLowerCase()));
+    && `${s.title} ${s.description} ${s.skills.join(' ')}`.toLowerCase().includes(query.trim().toLowerCase()));
   return (
     <section id="scenarios" className="engineering-section" aria-labelledby="scenario-heading">
       <div className="section-heading">
@@ -42,7 +46,7 @@ export function ScenarioCatalog({ scenarios = LIVE_SCENARIOS }) {
               <ScenarioThumbnail track={s.track} title={area?.title || 'AI engineering'} />
               <div className="scenario-card-body">
                 <span className="section-kicker">{area?.title}</span>
-                <h3>{s.title}</h3><p>{s.summary}</p>
+                <h3>{s.title}</h3><p>{s.description}</p>
                 <ul className="scenario-skills" aria-label="Skills practiced">{s.skills.slice(0, 3).map((skill) => <li key={skill}>{skill}</li>)}</ul>
                 <div className="scenario-card-footer">
                   <span className="scenario-meta">{s.difficulty} · {s.durationMinutes} min · Python</span>

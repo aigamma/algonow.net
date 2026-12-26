@@ -3,6 +3,7 @@
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { PUZZLES, SOCIAL_CARD } from '../src/data/puzzles.js';
+import { LIVE_SCENARIOS } from '../src/data/engineering.js';
 import { CATEGORIES, CATEGORY_OF_TOPIC } from '../src/data/atlas-categories.js';
 import { REGISTRY_KEYS } from '../src/data/atlas-registry.js';
 import { CREATOR_LINK, HEADER_LINKS } from '../src/data/site-chrome.js';
@@ -285,7 +286,59 @@ if (!existsSync('dist/assets')) {
     // cross-links); that split is flagged to the owner alongside the homepage
     // pagination decision. This raise buys the 164-pair session headroom.
     else if (a.startsWith('puzzles-')) budget(`registry chunk ${a}`, size, 56 * 1024);
+    // Home's scenario catalog: the engineering registry as the build trims it
+    // (scripts/published-scenarios.mjs). It has no ceiling of its own; it owes
+    // the same 20KB as any chunk, and is named here only so that its growth
+    // reads as one line. 2026-12-25: the registry crossed 20KB at 54 published
+    // scenarios (20.1KB gz) in the middle of a publication run, with the owner
+    // away. No ceiling was raised. The remedy was structural, with one trim of
+    // the cards: a scenario page no longer downloads the catalog (its entry
+    // gets its own record), and the catalog and Home's cards carry the short
+    // description in place of the summary. That took this chunk to about 10KB
+    // and the homepage HTML from 21.6KB to 13.5KB at the same 54 scenarios.
+    // Both grow by about 0.2KB a scenario, so both meet their limits near 110
+    // published scenarios. What happens then (paginate Home, trim the cards
+    // again, or accept a larger homepage) is the owner's decision, flagged in
+    // that session's report; raising a number here is not the remedy.
+    else if (a.startsWith('catalog-engineering-')) budget(`scenario catalog chunk ${a}`, size, 20 * 1024);
     else if (a.endsWith('.js')) budget(`chunk ${a}`, size, 20 * 1024);
+  }
+  // A scenario's summary is the lead of its own page, and ships in that page's
+  // chunk and in no chunk of another page; and a scenario page references no chunk that
+  // carries another scenario's record, which is how the whole catalog once
+  // rode along on every scenario page. Tests see modules, not bundle bytes, so
+  // the emitted files are the only oracle for either.
+  if (LIVE_SCENARIOS.length > 0) {
+    const scripts = Object.fromEntries(assets.filter((a) => a.endsWith('.js')).map((a) => [a, readFileSync(`dist/assets/${a}`, 'utf8')]));
+    // Runs of plain ASCII without a quote, a backtick, or a backslash: text
+    // that reads the same inside any string literal the bundler may write.
+    const runs = (text) => (text.match(/[ !#-&(-[\]-_a-~]{28,}/g) || []).map((run) => run.slice(0, 60));
+    const prose = (scenario) => `${scenario.title}\n${scenario.summary}\n${scenario.description}`;
+    let summariesChecked = 0;
+    let pagesChecked = 0;
+    for (const scenario of LIVE_SCENARIOS) {
+      // A run of this summary that no other scenario's text has.
+      const others = LIVE_SCENARIOS.filter((other) => other.slug !== scenario.slug);
+      const own = runs(scenario.summary).find((run) => !scenario.title.includes(run) && !scenario.description.includes(run) && others.every((other) => !prose(other).includes(run)));
+      if (!own) { fail(`scenario ${scenario.slug}: its summary has no run of plain text of its own to look for in the bundle`); continue; }
+      const holders = Object.keys(scripts).filter((a) => scripts[a].includes(own));
+      const page = holders.filter((a) => a.startsWith(`scenario-${scenario.slug}-`));
+      // The page's own narration text loads with its player and may say a sentence of the summary again.
+      const foreign = holders.filter((a) => !page.includes(a) && !a.startsWith(`${scenario.slug}.narration-`));
+      if (page.length !== 1) fail(`scenario ${scenario.slug}: its summary is in ${page.length} of its page chunks, expected one`);
+      else if (foreign.length > 0) fail(`scenario ${scenario.slug}: its summary also ships in ${foreign.join(', ')}`);
+      else summariesChecked += 1;
+      const htmlPath = `dist/scenarios/${scenario.slug}/index.html`;
+      if (!existsSync(htmlPath)) { fail(`scenario ${scenario.slug}: no built page`); continue; }
+      const referenced = [...readFileSync(htmlPath, 'utf8').matchAll(/\/assets\/([A-Za-z0-9_.-]+\.js)/g)].map((match) => match[1]);
+      // A record's slug stands in the bundle as a string of its own; a link to another page does not.
+      const carriers = referenced.filter((a) => others.some((other) => scripts[a]?.includes(`"${other.slug}"`) || scripts[a]?.includes(`'${other.slug}'`)));
+      if (referenced.length === 0) fail(`scenario ${scenario.slug}: its page references no script`);
+      else if (carriers.length > 0) fail(`scenario ${scenario.slug}: its page downloads ${carriers.join(', ')}, which carries another scenario's record`);
+      else pagesChecked += 1;
+    }
+    if (summariesChecked === LIVE_SCENARIOS.length) ok(`scenario summaries: each of ${summariesChecked} ships with its own page only`);
+    if (pagesChecked === LIVE_SCENARIOS.length) ok(`scenario pages: none of ${pagesChecked} downloads the catalog`);
   }
   // The homepage carries its own prerendered markup, so it is not a 2KB shell
   // any more: it trades ~10KB gz of HTML for not waiting on ~80KB gz of

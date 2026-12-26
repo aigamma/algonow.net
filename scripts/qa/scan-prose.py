@@ -182,7 +182,7 @@ def main():
     total = 0
     total += scan_text_files(sorted(glob.glob("scenarios/*/content.jsx")), "PAGE")
     total += scan_text_files(sorted(glob.glob("src/content/*.narration.js")), "NARR")
-    total += scan_text_files(["src/data/engineering.js"], "REG")
+    total += scan_text_files(["src/data/engineering.js", "src/data/engineering-meta.js"], "REG")
     total += scan_text_files(sorted(glob.glob("scenarios/*/python/src/*/*.py")), "PY")
     total += scan_links()
     total += scan_minutes()

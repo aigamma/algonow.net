@@ -159,6 +159,14 @@ export default defineConfig({
           // cacheable, outside the lesson's code and authored text chunk.
           const manifest = id.replace(/\\/g, '/').match(/\/src\/data\/narration\/([a-z0-9-]+)\.json$/);
           if (manifest) return `narration-${manifest[1]}`;
+          // Home's scenario catalog (the registry as scripts/published-scenarios.mjs
+          // trims it) stays a chunk of its own, so that its growth with the catalog
+          // shows as one line of the budget report instead of hiding inside the
+          // homepage's code. The small fixed part that scenario pages share with
+          // Home gets a name of its own for the same reason.
+          const file = id.replace(/\\/g, '/').split('?')[0];
+          if (file.endsWith('/src/data/engineering.js')) return 'catalog-engineering';
+          if (file.endsWith('/src/data/engineering-meta.js')) return 'engineering-meta';
           return undefined;
         },
       },

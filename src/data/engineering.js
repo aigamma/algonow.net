@@ -1391,7 +1391,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit\'s assistant sends every request to one replica of its model. Most answers come in under half a second, and now and then a replica takes seconds. The client that shipped asked again only after a timeout of three seconds, so a slow call was felt almost in full. A worked Python example asks a second replica once nine in ten first attempts would have answered, and takes whichever answer comes first: twenty inline calls, a percentile by the nearest rank, min of two moments, a function handed to another function, two values returned at once, its exact output, an animation of the calls on one clock, and one practice variation that stops the attempt that lost.',
     track: 'serving',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 10,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['A second attempt after a delay, and the first answer wins', 'The delay from a percentile of the first attempts', 'min of two moments on one clock', 'A function handed to another function', 'Replica seconds when the losing attempt is stopped (practice)'],

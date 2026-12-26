@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net hedge-a-slow-request-after-a-delay preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T11:48:48.082Z",
+  "publication_sha256": "7abafa1e30ad1e95577ba069b3741fdce2fae20cc0af6c3b59d277180639a875",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 6322360,
+  "objects": [
+    {
+      "stable_id": "puzzle:hedge-a-slow-request-after-a-delay",
+      "slug": "hedge-a-slow-request-after-a-delay",
+      "track_id": "algieba",
+      "source_sha256": "21e6cd81500e2c3578fc4b5fa91ac8a06da210c8763b09f57b1532b52328f053",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "74b8ab9cb0b4906747be7bf6bfc1ae0dc61139a221a65edcf4e7469212465e73",
+      "object_key": "narration/v1/puzzles/hedge-a-slow-request-after-a-delay/74b8ab9cb0b4906747be/algieba-ac55e77d93d4c921.mp3",
+      "bytes": 3250124,
+      "sha256": "ac55e77d93d4c921053c354363fed554b69809968c914a8137924afd0fec45dd",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:hedge-a-slow-request-after-a-delay",
+      "slug": "hedge-a-slow-request-after-a-delay",
+      "track_id": "aoede",
+      "source_sha256": "21e6cd81500e2c3578fc4b5fa91ac8a06da210c8763b09f57b1532b52328f053",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "74b8ab9cb0b4906747be7bf6bfc1ae0dc61139a221a65edcf4e7469212465e73",
+      "object_key": "narration/v1/puzzles/hedge-a-slow-request-after-a-delay/74b8ab9cb0b4906747be/aoede-b0d3e183654b9dee.mp3",
+      "bytes": 3072236,
+      "sha256": "b0d3e183654b9deed0b2cdc7b3ecb697cbb0bef966a00589b56ed3f38d345ba4",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

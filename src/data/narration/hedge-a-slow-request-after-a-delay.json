@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:hedge-a-slow-request-after-a-delay",
+  "source_path": "src/content/hedge-a-slow-request-after-a-delay.narration.js",
+  "source_sha256": "21e6cd81500e2c3578fc4b5fa91ac8a06da210c8763b09f57b1532b52328f053",
+  "source_characters": 12246,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "74b8ab9cb0b4906747be7bf6bfc1ae0dc61139a221a65edcf4e7469212465e73",
+  "generated_at": "2026-12-26T11:47:46.269Z",
+  "generated_characters": 24492,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 3861,
+      "utf8_bytes": 3863,
+      "sha256": "1c430e115d92916a34346a6e4d52c9a8496a23046e40dd138819d31e3a334126"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 4978,
+      "utf8_bytes": 4978,
+      "sha256": "68bbe7f8d1f167c7b2f3a2bf522cb23391ff753ef54905e301af1b8d32b4f9ba"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 3407,
+      "utf8_bytes": 3407,
+      "sha256": "10e762fd97465e69c99b1ab27de88d08ec92e0282df48878fb357c5aaa42c423"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "hedge-a-slow-request-after-a-delay.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "hedge-a-slow-request-after-a-delay.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2191,
+      "sha256": "85403d778414474be1854d50854ebd19c7efa60f2a241156e38eeaec747da1f6"
+    },
+    {
+      "id": "hedge-a-slow-request-after-a-delay.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1543,
+      "sha256": "a6fd723da7a1e6d3215dcff5b49ce950b8bdc8640898f26de9caf41f1877db7f"
+    },
+    {
+      "id": "hedge-a-slow-request-after-a-delay.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2169,
+      "sha256": "80efe267286e869792e36e2339c51c7e82ef1f2033a1b3dc6baa5145f89b687c"
+    },
+    {
+      "id": "hedge-a-slow-request-after-a-delay.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1004,
+      "sha256": "2d82da00b907dc4bee1936c0a68325db252bf03a408b2a03c8d8f58c258a3448"
+    },
+    {
+      "id": "hedge-a-slow-request-after-a-delay.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1799,
+      "sha256": "17f558c540cee1c3d7c89bc792e41bf178c2c831999eb9c670db764049f60bed"
+    },
+    {
+      "id": "hedge-a-slow-request-after-a-delay.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1224,
+      "sha256": "109ef22b9e78c6d418889f2c9acdca14e20230fa196fe5f756c4fb4d8a3ac1b5"
+    },
+    {
+      "id": "hedge-a-slow-request-after-a-delay.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1857,
+      "sha256": "8febc3582576f00838f9a2aeef84c30543fa3f4e5c546587824eefb8fea852d9"
+    },
+    {
+      "id": "hedge-a-slow-request-after-a-delay.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 322,
+      "sha256": "72b6d0ad9892f733f56ad15218bc943ed7c2e92f5d477aab3e11d38d08e8c736"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/hedge-a-slow-request-after-a-delay/74b8ab9cb0b4906747be/aoede-b0d3e183654b9dee.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3072236,
+      "sha256": "b0d3e183654b9deed0b2cdc7b3ecb697cbb0bef966a00589b56ed3f38d345ba4",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "1c430e115d92916a34346a6e4d52c9a8496a23046e40dd138819d31e3a334126",
+          "bytes": 991872,
+          "sha256": "aaa248962bfc077fdb202a7ce4d0fccc7ee995031cef00ae377b439f1e4b2dff"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "68bbe7f8d1f167c7b2f3a2bf522cb23391ff753ef54905e301af1b8d32b4f9ba",
+          "bytes": 1257024,
+          "sha256": "20f8a96b26e73fc9c6b8048d1c3406f0673248701b609dd1f4ca409143a7c0c0"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "10e762fd97465e69c99b1ab27de88d08ec92e0282df48878fb357c5aaa42c423",
+          "bytes": 823104,
+          "sha256": "82ee1f731bc5822288fb1c25506abc4cb6687dc88342a07b75be4004938bbb71"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/hedge-a-slow-request-after-a-delay/74b8ab9cb0b4906747be/algieba-ac55e77d93d4c921.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3250124,
+      "sha256": "ac55e77d93d4c921053c354363fed554b69809968c914a8137924afd0fec45dd",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "1c430e115d92916a34346a6e4d52c9a8496a23046e40dd138819d31e3a334126",
+          "bytes": 1003872,
+          "sha256": "0cd58a0cf34c22bd966c9ffb23cb1b834bd750c6b4a85fc0ac0f4c18471b447d"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "68bbe7f8d1f167c7b2f3a2bf522cb23391ff753ef54905e301af1b8d32b4f9ba",
+          "bytes": 1310304,
+          "sha256": "3d8fca9c027e702ed85cab2f688f7725b0f0f0bd8231c37cc947ea37a9ef5a05"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "10e762fd97465e69c99b1ab27de88d08ec92e0282df48878fb357c5aaa42c423",
+          "bytes": 935712,
+          "sha256": "132c2e66ebdb2310acc020526daaafb486ad6264ca014101abb61ac6f8c851c2"
+        }
+      ]
+    }
+  }
+}

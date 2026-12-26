@@ -1,0 +1,354 @@
+{
+ "records": [
+  {
+   "id": "c01",
+   "shown": "'Jos\\xe9 Pe\\xf1a'",
+   "length": 9,
+   "customer": 1,
+   "shipped": {
+    "group": 1,
+    "whole": false
+   },
+   "steps": [
+    {
+     "text": "'Jos\\xe9 Pe\\xf1a'",
+     "group": 1,
+     "whole": false
+    },
+    {
+     "text": "'jos\\xe9 pe\\xf1a'",
+     "group": 1,
+     "whole": true
+    },
+    {
+     "text": "'jos\\xe9 pe\\xf1a'",
+     "group": 1,
+     "whole": true
+    }
+   ]
+  },
+  {
+   "id": "c02",
+   "shown": "'Jose\\u0301 Pen\\u0303a'",
+   "length": 11,
+   "customer": 1,
+   "shipped": {
+    "group": 2,
+    "whole": false
+   },
+   "steps": [
+    {
+     "text": "'Jos\\xe9 Pe\\xf1a'",
+     "group": 1,
+     "whole": false
+    },
+    {
+     "text": "'jos\\xe9 pe\\xf1a'",
+     "group": 1,
+     "whole": true
+    },
+    {
+     "text": "'jos\\xe9 pe\\xf1a'",
+     "group": 1,
+     "whole": true
+    }
+   ]
+  },
+  {
+   "id": "c03",
+   "shown": "'JOS\\xc9 PE\\xd1A'",
+   "length": 9,
+   "customer": 1,
+   "shipped": {
+    "group": 1,
+    "whole": false
+   },
+   "steps": [
+    {
+     "text": "'JOS\\xc9 PE\\xd1A'",
+     "group": 2,
+     "whole": false
+    },
+    {
+     "text": "'jos\\xe9 pe\\xf1a'",
+     "group": 1,
+     "whole": true
+    },
+    {
+     "text": "'jos\\xe9 pe\\xf1a'",
+     "group": 1,
+     "whole": true
+    }
+   ]
+  },
+  {
+   "id": "c04",
+   "shown": "'Zo\\xeb Lambert'",
+   "length": 11,
+   "customer": 2,
+   "shipped": {
+    "group": 3,
+    "whole": false
+   },
+   "steps": [
+    {
+     "text": "'Zo\\xeb Lambert'",
+     "group": 3,
+     "whole": true
+    },
+    {
+     "text": "'zo\\xeb lambert'",
+     "group": 2,
+     "whole": true
+    },
+    {
+     "text": "'zo\\xeb lambert'",
+     "group": 2,
+     "whole": true
+    }
+   ]
+  },
+  {
+   "id": "c05",
+   "shown": "'Zo\\xeb\\xa0Lambert'",
+   "length": 11,
+   "customer": 2,
+   "shipped": {
+    "group": 4,
+    "whole": false
+   },
+   "steps": [
+    {
+     "text": "'Zo\\xeb Lambert'",
+     "group": 3,
+     "whole": true
+    },
+    {
+     "text": "'zo\\xeb lambert'",
+     "group": 2,
+     "whole": true
+    },
+    {
+     "text": "'zo\\xeb lambert'",
+     "group": 2,
+     "whole": true
+    }
+   ]
+  },
+  {
+   "id": "c06",
+   "shown": "'J\\xf6rg Wei\\xdf'",
+   "length": 9,
+   "customer": 3,
+   "shipped": {
+    "group": 5,
+    "whole": false
+   },
+   "steps": [
+    {
+     "text": "'J\\xf6rg Wei\\xdf'",
+     "group": 4,
+     "whole": false
+    },
+    {
+     "text": "'j\\xf6rg weiss'",
+     "group": 3,
+     "whole": false
+    },
+    {
+     "text": "'j\\xf6rg weiss'",
+     "group": 3,
+     "whole": true
+    }
+   ]
+  },
+  {
+   "id": "c07",
+   "shown": "'J\\xd6RG WEISS'",
+   "length": 10,
+   "customer": 3,
+   "shipped": {
+    "group": 6,
+    "whole": false
+   },
+   "steps": [
+    {
+     "text": "'J\\xd6RG WEISS'",
+     "group": 5,
+     "whole": false
+    },
+    {
+     "text": "'j\\xf6rg weiss'",
+     "group": 3,
+     "whole": false
+    },
+    {
+     "text": "'j\\xf6rg weiss'",
+     "group": 3,
+     "whole": true
+    }
+   ]
+  },
+  {
+   "id": "c08",
+   "shown": "'  J\\xf6rg  Wei\\xdf '",
+   "length": 13,
+   "customer": 3,
+   "shipped": {
+    "group": 7,
+    "whole": false
+   },
+   "steps": [
+    {
+     "text": "'  J\\xf6rg  Wei\\xdf '",
+     "group": 6,
+     "whole": false
+    },
+    {
+     "text": "'  j\\xf6rg  weiss '",
+     "group": 4,
+     "whole": false
+    },
+    {
+     "text": "'j\\xf6rg weiss'",
+     "group": 3,
+     "whole": true
+    }
+   ]
+  },
+  {
+   "id": "c09",
+   "shown": "'Griffin Shaw'",
+   "length": 12,
+   "customer": 4,
+   "shipped": {
+    "group": 8,
+    "whole": false
+   },
+   "steps": [
+    {
+     "text": "'Griffin Shaw'",
+     "group": 7,
+     "whole": true
+    },
+    {
+     "text": "'griffin shaw'",
+     "group": 5,
+     "whole": true
+    },
+    {
+     "text": "'griffin shaw'",
+     "group": 4,
+     "whole": true
+    }
+   ]
+  },
+  {
+   "id": "c10",
+   "shown": "'Gri\\ufb03n Shaw'",
+   "length": 10,
+   "customer": 4,
+   "shipped": {
+    "group": 9,
+    "whole": false
+   },
+   "steps": [
+    {
+     "text": "'Griffin Shaw'",
+     "group": 7,
+     "whole": true
+    },
+    {
+     "text": "'griffin shaw'",
+     "group": 5,
+     "whole": true
+    },
+    {
+     "text": "'griffin shaw'",
+     "group": 4,
+     "whole": true
+    }
+   ]
+  },
+  {
+   "id": "c11",
+   "shown": "'Max Berg'",
+   "length": 8,
+   "customer": 5,
+   "shipped": {
+    "group": 10,
+    "whole": true
+   },
+   "steps": [
+    {
+     "text": "'Max Berg'",
+     "group": 8,
+     "whole": false
+    },
+    {
+     "text": "'max berg'",
+     "group": 6,
+     "whole": false
+    },
+    {
+     "text": "'max berg'",
+     "group": 5,
+     "whole": true
+    }
+   ]
+  },
+  {
+   "id": "c12",
+   "shown": "'max berg '",
+   "length": 9,
+   "customer": 5,
+   "shipped": {
+    "group": 10,
+    "whole": true
+   },
+   "steps": [
+    {
+     "text": "'max berg '",
+     "group": 9,
+     "whole": false
+    },
+    {
+     "text": "'max berg '",
+     "group": 7,
+     "whole": false
+    },
+    {
+     "text": "'max berg'",
+     "group": 5,
+     "whole": true
+    }
+   ]
+  }
+ ],
+ "labels": [
+  "one form",
+  "case folded",
+  "spaces squeezed"
+ ],
+ "counts": {
+  "exported": 12,
+  "shipped": 10,
+  "steps": [
+   9,
+   7,
+   5
+  ]
+ },
+ "keys": [
+  "'jos\\xe9 pe\\xf1a'",
+  "'zo\\xeb lambert'",
+  "'j\\xf6rg weiss'",
+  "'griffin shaw'",
+  "'max berg'"
+ ],
+ "practice": {
+  "conversations": 15,
+  "before": 8,
+  "after": 5
+ }
+}

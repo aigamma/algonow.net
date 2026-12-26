@@ -1,0 +1,25 @@
+12 conversations, each with the name of the customer as exported
+
+id   name as exported          key as shipped            key
+c01  'Jos\xe9 Pe\xf1a'         'jos\xe9 pe\xf1a'         'jos\xe9 pe\xf1a'
+c02  'Jose\u0301 Pen\u0303a'   'jose\u0301 pen\u0303a'   'jos\xe9 pe\xf1a'
+c03  'JOS\xc9 PE\xd1A'         'jos\xe9 pe\xf1a'         'jos\xe9 pe\xf1a'
+c04  'Zo\xeb Lambert'          'zo\xeb lambert'          'zo\xeb lambert'
+c05  'Zo\xeb\xa0Lambert'       'zo\xeb\xa0lambert'       'zo\xeb lambert'
+c06  'J\xf6rg Wei\xdf'         'j\xf6rg wei\xdf'         'j\xf6rg weiss'
+c07  'J\xd6RG WEISS'           'j\xf6rg weiss'           'j\xf6rg weiss'
+c08  '  J\xf6rg  Wei\xdf '     'j\xf6rg  wei\xdf'        'j\xf6rg weiss'
+c09  'Griffin Shaw'            'griffin shaw'            'griffin shaw'
+c10  'Gri\ufb03n Shaw'         'gri\ufb03n shaw'         'griffin shaw'
+c11  'Max Berg'                'max berg'                'max berg'
+c12  'max berg '               'max berg'                'max berg'
+
+as shipped:    10 customers
+with the rule:  5 customers
+  'jos\xe9 pe\xf1a'   c01 c02 c03
+  'zo\xeb lambert'    c04 c05
+  'j\xf6rg weiss'     c06 c07 c08
+  'griffin shaw'      c09 c10
+  'max berg'          c11 c12
+
+OK

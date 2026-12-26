@@ -1,0 +1,73 @@
+{
+ "records": [
+  [
+   "c01",
+   "Jos\u00e9 Pe\u00f1a"
+  ],
+  [
+   "c02",
+   "Jose\u0301 Pen\u0303a"
+  ],
+  [
+   "c03",
+   "JOS\u00c9 PE\u00d1A"
+  ],
+  [
+   "c04",
+   "Zo\u00eb Lambert"
+  ],
+  [
+   "c05",
+   "Zo\u00eb\u00a0Lambert"
+  ],
+  [
+   "c06",
+   "J\u00f6rg Wei\u00df"
+  ],
+  [
+   "c07",
+   "J\u00d6RG WEISS"
+  ],
+  [
+   "c08",
+   "  J\u00f6rg  Wei\u00df "
+  ],
+  [
+   "c09",
+   "Griffin Shaw"
+  ],
+  [
+   "c10",
+   "Gri\ufb03n Shaw"
+  ],
+  [
+   "c11",
+   "Max Berg"
+  ],
+  [
+   "c12",
+   "max berg "
+  ]
+ ],
+ "practice": {
+  "more": [
+   [
+    "c13",
+    "\ufeffMax Berg"
+   ],
+   [
+    "c14",
+    "Zo\u00eb\u200b Lambert"
+   ],
+   [
+    "c15",
+    "Grif\u00adfin Shaw"
+   ]
+  ],
+  "invisible": [
+   "\ufeff",
+   "\u200b",
+   "\u00ad"
+  ]
+ }
+}

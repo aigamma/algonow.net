@@ -1,0 +1,10 @@
+[project]
+name = "normalize-text-before-using-it-as-a-key"
+version = "0.1.0"
+description = "Make a key for matching from a text: one Unicode form, case folded, spaces squeezed, so that one name is one key however it was typed: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

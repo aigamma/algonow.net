@@ -1,0 +1,10 @@
+15 conversations: the twelve of the worked example, and three more
+without the change: 8 customers
+with the change:    5 customers
+  'jos\xe9 pe\xf1a'   c01 c02 c03
+  'zo\xeb lambert'    c04 c05 c14
+  'j\xf6rg weiss'     c06 c07 c08
+  'griffin shaw'      c09 c10 c15
+  'max berg'          c11 c12 c13
+
+OK

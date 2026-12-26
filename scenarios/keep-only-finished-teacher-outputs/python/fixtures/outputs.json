@@ -1,0 +1,59 @@
+{
+ "limit": 32,
+ "why": {
+  "length": "cut off at the limit of 32 tokens",
+  "filtered": "stopped by a filter",
+  "broken": "the text is not a complete JSON object"
+ },
+ "outputs": [
+  {
+   "id": "t1",
+   "finish": "stop",
+   "tokens": 22,
+   "words": 38,
+   "text": "{\"category\": \"billing\", \"summary\": \"charged twice in May\", \"next\": \"refund one charge\"}"
+  },
+  {
+   "id": "t2",
+   "finish": "length",
+   "tokens": 32,
+   "words": 212,
+   "text": "{\"category\": \"outage\", \"summary\": \"dashboard down for all users in the EU since 9:00, the API still answers, the status page was"
+  },
+  {
+   "id": "t3",
+   "finish": "stop",
+   "tokens": 23,
+   "words": 45,
+   "text": "{\"category\": \"access\", \"summary\": \"cannot reset the password\", \"next\": \"send a reset link\"}"
+  },
+  {
+   "id": "t4",
+   "finish": "stop",
+   "tokens": 25,
+   "words": 52,
+   "text": "{\"category\": \"billing\", \"summary\": \"wants the invoice as a PDF\", \"next\": \"send the March invoice\"}"
+  },
+  {
+   "id": "t5",
+   "finish": "length",
+   "tokens": 32,
+   "words": 180,
+   "text": "{\"category\": \"billing\", \"summary\": \"three invoices for March disagree with the usage export, asks for a corrected invoice and a"
+  },
+  {
+   "id": "t6",
+   "finish": "stop",
+   "tokens": 12,
+   "words": 41,
+   "text": "{\"category\": \"access\", \"summary\": \"a new admin can"
+  },
+  {
+   "id": "t7",
+   "finish": "filtered",
+   "tokens": 0,
+   "words": 64,
+   "text": ""
+  }
+ ]
+}

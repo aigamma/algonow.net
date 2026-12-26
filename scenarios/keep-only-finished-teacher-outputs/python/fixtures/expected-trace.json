@@ -1,0 +1,107 @@
+{
+ "limit": 32,
+ "outputs": [
+  {
+   "id": "t1",
+   "finish": "stop",
+   "tokens": 22,
+   "words": 38,
+   "tail": "efund one charge\"}",
+   "problem": null,
+   "why": null,
+   "again": false
+  },
+  {
+   "id": "t2",
+   "finish": "length",
+   "tokens": 32,
+   "words": 212,
+   "tail": "he status page was",
+   "problem": "length",
+   "why": "cut off at the limit of 32 tokens",
+   "again": true
+  },
+  {
+   "id": "t3",
+   "finish": "stop",
+   "tokens": 23,
+   "words": 45,
+   "tail": "end a reset link\"}",
+   "problem": null,
+   "why": null,
+   "again": false
+  },
+  {
+   "id": "t4",
+   "finish": "stop",
+   "tokens": 25,
+   "words": 52,
+   "tail": "he March invoice\"}",
+   "problem": null,
+   "why": null,
+   "again": false
+  },
+  {
+   "id": "t5",
+   "finish": "length",
+   "tokens": 32,
+   "words": 180,
+   "tail": "cted invoice and a",
+   "problem": "length",
+   "why": "cut off at the limit of 32 tokens",
+   "again": true
+  },
+  {
+   "id": "t6",
+   "finish": "stop",
+   "tokens": 12,
+   "words": 41,
+   "tail": ": \"a new admin can",
+   "problem": "broken",
+   "why": "the text is not a complete JSON object",
+   "again": true
+  },
+  {
+   "id": "t7",
+   "finish": "filtered",
+   "tokens": 0,
+   "words": 64,
+   "tail": "",
+   "problem": "filtered",
+   "why": "stopped by a filter",
+   "again": false
+  }
+ ],
+ "kept": [
+  "t1",
+  "t3",
+  "t4"
+ ],
+ "reasons": [
+  {
+   "problem": "length",
+   "why": "cut off at the limit of 32 tokens",
+   "count": 2
+  },
+  {
+   "problem": "broken",
+   "why": "the text is not a complete JSON object",
+   "count": 1
+  },
+  {
+   "problem": "filtered",
+   "why": "stopped by a filter",
+   "count": 1
+  }
+ ],
+ "meanKept": "45",
+ "meanCut": "196",
+ "again": [
+  "t2",
+  "t5",
+  "t6"
+ ],
+ "forGood": [
+  "t7"
+ ]
+}

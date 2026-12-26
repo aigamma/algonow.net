@@ -1,0 +1,17 @@
+id  finish    tokens  the text ends with    verdict
+t1  stop          22  efund one charge"}    kept
+t2  length        32  he status page was    dropped: cut off at the limit of 32 tokens
+t3  stop          23  end a reset link"}    kept
+t4  stop          25  he March invoice"}    kept
+t5  length        32  cted invoice and a    dropped: cut off at the limit of 32 tokens
+t6  stop          12  : "a new admin can    dropped: the text is not a complete JSON object
+t7  filtered       0                        dropped: stopped by a filter
+
+as shipped, all 7 outputs were training targets, and 4 of them were not finished answers
+kept: 3 of 7
+dropped: 2, cut off at the limit of 32 tokens
+dropped: 1, the text is not a complete JSON object
+dropped: 1, stopped by a filter
+the tickets of the kept outputs have 45 words on average, those of the outputs that were cut off have 196
+
+OK

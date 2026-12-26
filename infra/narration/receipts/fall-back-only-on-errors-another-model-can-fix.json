@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net fall-back-only-on-errors-another-model-can-fix preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T10:09:32.705Z",
+  "publication_sha256": "1675b5b01aaf7d755c3437b4de666bfb3c2e8cb4467d4f8b3d9a17c68015219c",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 6495928,
+  "objects": [
+    {
+      "stable_id": "puzzle:fall-back-only-on-errors-another-model-can-fix",
+      "slug": "fall-back-only-on-errors-another-model-can-fix",
+      "track_id": "algieba",
+      "source_sha256": "b63842f39b8dcbd2b02bce12e3f6accc626b354569d61614b030291ec971a485",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "886159d58e2377f0952225c8fa9112e75d218b765837a908495f3e2dc7c1f658",
+      "object_key": "narration/v1/puzzles/fall-back-only-on-errors-another-model-can-fix/886159d58e2377f09522/algieba-60750354ad3f75b4.mp3",
+      "bytes": 3375500,
+      "sha256": "60750354ad3f75b49857c4a018646da81f90c6234cdc3104a0c6f325b0498eb0",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:fall-back-only-on-errors-another-model-can-fix",
+      "slug": "fall-back-only-on-errors-another-model-can-fix",
+      "track_id": "aoede",
+      "source_sha256": "b63842f39b8dcbd2b02bce12e3f6accc626b354569d61614b030291ec971a485",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "886159d58e2377f0952225c8fa9112e75d218b765837a908495f3e2dc7c1f658",
+      "object_key": "narration/v1/puzzles/fall-back-only-on-errors-another-model-can-fix/886159d58e2377f09522/aoede-36f6a0ce2ac94ae9.mp3",
+      "bytes": 3120428,
+      "sha256": "36f6a0ce2ac94ae9d7c208ddcbe8b01339de73c869906332cfcd9be3558a065d",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

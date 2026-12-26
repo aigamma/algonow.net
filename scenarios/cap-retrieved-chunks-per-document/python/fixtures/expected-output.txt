@@ -1,0 +1,13 @@
+12 scored chunks from 4 documents; room for 5 in the context, and 2 chunks answer the question
+
+as shipped: the 5 best            with the rule: at most 2 from one document
+  handbook#12      0.82             handbook#12      0.82
+  handbook#13      0.80             handbook#13      0.80
+  handbook#07      0.79             refund-policy#2  0.77  answers
+  refund-policy#2  0.77  answers    billing-faq#4    0.73  answers
+  handbook#14      0.76             release-notes#5  0.66
+
+as shipped:    4 of 5 chunks are from the handbook, and 1 of 2 answering chunks is in the context
+with the rule: 2 of 5 chunks are from the handbook, and 2 of 2 answering chunks are in the context
+
+OK

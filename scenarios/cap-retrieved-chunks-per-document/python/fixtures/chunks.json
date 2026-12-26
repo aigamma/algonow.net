@@ -1,0 +1,70 @@
+{
+ "k": 5,
+ "cap": 2,
+ "answers": [
+  "refund-policy#2",
+  "billing-faq#4"
+ ],
+ "scored": [
+  {
+   "id": "handbook#12",
+   "document": "handbook",
+   "score": 0.82
+  },
+  {
+   "id": "handbook#13",
+   "document": "handbook",
+   "score": 0.8
+  },
+  {
+   "id": "handbook#07",
+   "document": "handbook",
+   "score": 0.79
+  },
+  {
+   "id": "refund-policy#2",
+   "document": "refund-policy",
+   "score": 0.77
+  },
+  {
+   "id": "handbook#14",
+   "document": "handbook",
+   "score": 0.76
+  },
+  {
+   "id": "handbook#03",
+   "document": "handbook",
+   "score": 0.74
+  },
+  {
+   "id": "billing-faq#4",
+   "document": "billing-faq",
+   "score": 0.73
+  },
+  {
+   "id": "handbook#21",
+   "document": "handbook",
+   "score": 0.71
+  },
+  {
+   "id": "release-notes#5",
+   "document": "release-notes",
+   "score": 0.66
+  },
+  {
+   "id": "refund-policy#1",
+   "document": "refund-policy",
+   "score": 0.64
+  },
+  {
+   "id": "handbook#02",
+   "document": "handbook",
+   "score": 0.61
+  },
+  {
+   "id": "billing-faq#1",
+   "document": "billing-faq",
+   "score": 0.58
+  }
+ ]
+}

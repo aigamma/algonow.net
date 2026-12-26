@@ -1,0 +1,10 @@
+at most 1 chunk from a document: the cap alone fills 4 of the 5 places
+  handbook#12      0.82
+  handbook#13      0.80  filled in
+  refund-policy#2  0.77  answers
+  billing-faq#4    0.73  answers
+  release-notes#5  0.66
+
+at most 2 from a document: the cap fills all 5 places, and nothing is filled in
+
+OK

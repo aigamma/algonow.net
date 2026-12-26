@@ -1,0 +1,385 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:pack-shards-under-a-byte-limit",
+  "source_path": "src/content/pack-shards-under-a-byte-limit.narration.js",
+  "source_sha256": "55d5e2381e29a8ab1010c067455eec13c502592fd42d88090fc79abb3460f84b",
+  "source_characters": 12832,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "7649b8835ebe972803b97ab9177943f7e5004707ec2b6bac168b5f53982844b2",
+  "generated_at": "2026-12-26T10:20:17.438Z",
+  "generated_characters": 25664,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 4535,
+      "utf8_bytes": 4535,
+      "sha256": "666224edcabadc957063b09235d2aef1ca4f008c4c7b372f32dfe0babc402a19"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 3246,
+      "utf8_bytes": 3246,
+      "sha256": "6b1bafd62c1f2a011dbe515232f0c848a5fc69f63b2e5088c849f6302f35971a"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 4743,
+      "utf8_bytes": 4743,
+      "sha256": "a59a532dcf9be2d50f08b1b223cb7eebc10b7688525a85ecc91f8b462b9d46cd"
+    },
+    {
+      "id": "request-004",
+      "index": 4,
+      "characters": 308,
+      "utf8_bytes": 308,
+      "sha256": "85417bcf8053cbfa7bcbf8099b588cbbbf117b2911897745acd303725302039d"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "pack-shards-under-a-byte-limit.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "pack-shards-under-a-byte-limit.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2336,
+      "sha256": "3cea684fd7e8982c165f3cdde353e60d09db3927bb538455809130f03011dc2a"
+    },
+    {
+      "id": "pack-shards-under-a-byte-limit.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2070,
+      "sha256": "cbbe8d50f2ace766ba84f8fddf29af841b5cb92be025fafe9f82f88a2fb8d0e6"
+    },
+    {
+      "id": "pack-shards-under-a-byte-limit.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2217,
+      "sha256": "5a964ecb538988be643ef784b8323210feb92de00ac8ae75a4317b066c8dce0f"
+    },
+    {
+      "id": "pack-shards-under-a-byte-limit.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1025,
+      "sha256": "9e88b45ad29d64eb37f3adf787189dbd16eedf91fa9fa97964a791d02c58b374"
+    },
+    {
+      "id": "pack-shards-under-a-byte-limit.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1776,
+      "sha256": "d2a12ab58a31ac6ce32897a52ca4e097212f524ecac1366a230bc44bb88aa3ea"
+    },
+    {
+      "id": "pack-shards-under-a-byte-limit.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1246,
+      "sha256": "a02d8dc02610fbdb6ee39b4fd83e5d7b8eebdbbb13ebd1abf219d43e53bc2d89"
+    },
+    {
+      "id": "pack-shards-under-a-byte-limit.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1715,
+      "sha256": "717d5a5b0ac21c555b47a5ed2ba13db982c23869ac113ead8fa1b04644c797ef"
+    },
+    {
+      "id": "pack-shards-under-a-byte-limit.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 308,
+      "sha256": "85417bcf8053cbfa7bcbf8099b588cbbbf117b2911897745acd303725302039d"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/pack-shards-under-a-byte-limit/7649b8835ebe972803b9/aoede-a39e6d239838a6df.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3203564,
+      "sha256": "a39e6d239838a6df2fec0697821f89569de7e263c4eb2e796aa07bacf5567260",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "666224edcabadc957063b09235d2aef1ca4f008c4c7b372f32dfe0babc402a19",
+          "bytes": 1154304,
+          "sha256": "8a02085e0693461cebed044ce3f3f2c4ee956ddd55afb50aaf9bab4720733904"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "6b1bafd62c1f2a011dbe515232f0c848a5fc69f63b2e5088c849f6302f35971a",
+          "bytes": 785856,
+          "sha256": "e8d92ee43d029368c9b3c82e07723ba8ac8b0d3be9f960240d001224c6508604"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "a59a532dcf9be2d50f08b1b223cb7eebc10b7688525a85ecc91f8b462b9d46cd",
+          "bytes": 1196352,
+          "sha256": "daecdd498747690c0600c34bca998532e3a63a15b1401689e3378184b8606bca"
+        },
+        {
+          "request_index": 4,
+          "request_sha256": "85417bcf8053cbfa7bcbf8099b588cbbbf117b2911897745acd303725302039d",
+          "bytes": 66816,
+          "sha256": "a5b142c88dae249b39f0f35a6a34c19399a59faea83afe138ed080097ed872a8"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/pack-shards-under-a-byte-limit/7649b8835ebe972803b9/algieba-c14e55ac202b1d8e.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3414092,
+      "sha256": "c14e55ac202b1d8e56f0611564ee30b1e7df0f00e29927084e1f4b62e62ff76d",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "666224edcabadc957063b09235d2aef1ca4f008c4c7b372f32dfe0babc402a19",
+          "bytes": 1240992,
+          "sha256": "d6646328f3b139f248177ee94052ecca424777c3466ca4692be713c80bb933db"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "6b1bafd62c1f2a011dbe515232f0c848a5fc69f63b2e5088c849f6302f35971a",
+          "bytes": 819264,
+          "sha256": "17218c9fa3f1295a304fc2788a88de76a68f2b68a1d785b168793b0b3dd5b6a3"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "a59a532dcf9be2d50f08b1b223cb7eebc10b7688525a85ecc91f8b462b9d46cd",
+          "bytes": 1278144,
+          "sha256": "89fa5784e3c71d6de401cbe560c61d815aa8ddce42c05d8e634d5aa17b87502a"
+        },
+        {
+          "request_index": 4,
+          "request_sha256": "85417bcf8053cbfa7bcbf8099b588cbbbf117b2911897745acd303725302039d",
+          "bytes": 75456,
+          "sha256": "196535021bb22b7c898a0bb459aac04abfa760d4afda220661abfb7066b9565c"
+        }
+      ]
+    }
+  }
+}

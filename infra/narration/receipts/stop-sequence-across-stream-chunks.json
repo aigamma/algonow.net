@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net stop-sequence-across-stream-chunks preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T06:35:34.770Z",
+  "publication_sha256": "f010b72a5ea67c45176ca1a3032e8f52f6cc3e5ff047e68fee24bd3ab4205b35",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 6556792,
+  "objects": [
+    {
+      "stable_id": "puzzle:stop-sequence-across-stream-chunks",
+      "slug": "stop-sequence-across-stream-chunks",
+      "track_id": "algieba",
+      "source_sha256": "3eb759a22b3004341704621c01887322d8221f1f16eb169696485eb8225a424a",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "3f6e9a5cc5e774ace43920deeb82d5286dfdd0cc9e23ab5049a78df12d8a47b3",
+      "object_key": "narration/v1/puzzles/stop-sequence-across-stream-chunks/3f6e9a5cc5e774ace439/algieba-a42e4f2d47ad7ffe.mp3",
+      "bytes": 3418892,
+      "sha256": "a42e4f2d47ad7ffe21b2767ed58a6fe185af109c2a16e5e976aaebe9dc8ffb14",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:stop-sequence-across-stream-chunks",
+      "slug": "stop-sequence-across-stream-chunks",
+      "track_id": "aoede",
+      "source_sha256": "3eb759a22b3004341704621c01887322d8221f1f16eb169696485eb8225a424a",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "3f6e9a5cc5e774ace43920deeb82d5286dfdd0cc9e23ab5049a78df12d8a47b3",
+      "object_key": "narration/v1/puzzles/stop-sequence-across-stream-chunks/3f6e9a5cc5e774ace439/aoede-8d06b495009d0537.mp3",
+      "bytes": 3137900,
+      "sha256": "8d06b495009d0537e3f34e927b3db5bf473c678d548acc0224e422b57bf94fe1",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

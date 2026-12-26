@@ -1,0 +1,301 @@
+{
+ "schemaVersion": 1,
+ "slug": "number-sources-and-check-citations",
+ "track": "rag",
+ "language": "python",
+ "system": {
+  "context": "Orbit's answer bot shows a citation such as [2] as a link to its source. The retriever returned five passages, the three that fit the prompt were numbered 1 to 3 there, and the page looked each citation up in the retriever's list of five. The link under [2] opened a passage the model had never seen, and a citation of [4], which no passage in the prompt had, opened a document all the same.",
+  "request": "A worked Python example of one action: numbered_context(kept), which builds the numbered text for the prompt and the source behind each number in one loop, with pack before it and cited and unknown_citations after it; beside shipped_link, the lookup that shipped; with the exact output for five hits and one answer, and one practice variation, cited_lists.",
+  "inputs": [
+   "HITS, written inline in solution.py: five pairs of a document name and a passage, best first, with 10, 32, 10, 18, and 8 words",
+   "BUDGET: 32 words of context; ANSWER: one answer of the model that cites 1, 2, 3, and 4",
+   "The practice variation uses a list of three sources and an answer that cites two sources in one pair of brackets"
+  ],
+  "outputs": [
+   "numbered_context gives the text of three numbered passages and a dictionary from each number to its document: 1 to refunds-eu.md, 2 to refunds-calendar.md, 3 to cards.md",
+   "python solution.py prints the context, the source behind each number, what each citation of the answer points at as shipped and with the list, that 3 of 4 links are wrong as shipped, that 4 has no passage, and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints that the answer cites 1, 2, 3, and 5, that the worked example finds only 3 and 5, that 5 has no passage, and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "The kept passages never go over the budget and keep the order of their rank; the numbers of the context are the numbers of the list, from 1 with no gaps; a citation is a pair of brackets that holds digits and nothing else; a budget that no passage fits raises ValueError; the functions never modify their inputs",
+   "The text for the prompt and the list of sources are built in one loop and returned together",
+   "Ordinary Python only: a list of pairs unpacked in a for line, continue, enumerate with start, a function that returns two things, split and a slice to find what is inside brackets, isdecimal, the difference of two sets, sorted, dict.get with a default, raise ValueError, and assert; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the context, the sources, the four citations, the two counts, and OK",
+   "On a thousand seeded random result lists the packing keeps what an independent walk keeps, and on two thousand seeded random answers the citations found are the ones a regular expression finds",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for a version that keeps the numbers of a mixed bracket, one that leaves the spaces on a piece, and one that reads a bracket that never closes; a version with a flag prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0, matches that file, and agrees with a regular expression for lists on two thousand seeded random answers",
+   "What shipped is measured: 3 of 4 links of the answer open the wrong thing, and on a thousand random result lists 500 of 2,572 numbers point at the wrong passage, 19.4 percent"
+  ]
+ },
+ "python": {
+  "package": "cited_sources",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "b9fcbc1e85184bd1222e4ebb45077a83ee98421b3b5fb38acad3cf5baa85563f"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "79cda33519a38a578e2af256cb4cb89fd58d5060e877aefe07fd71052cdb4353"
+  },
+  {
+   "path": "python/fixtures/hits.json",
+   "description": "The five hits, the budget, the answer, and the practice answer exactly as the lesson files define them, and the counts from a thousand result lists drawn with a seeded random generator; the animation runs on this copy, and a Python test pins it to the files and draws the lists again.",
+   "sha256": "1ead1db4702a30cf6a04561a02c27aea9c05666603569268a2711104f106600d"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "Every hit with its words and whether it fits, the numbered context, the source behind each number, what each citation points at both ways, the counts on random result lists, and the practice answer, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "dfc2dd64b8d5d467db4e43455b409d72407d34615494fae689c71161cb6721df"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is five hits from five documents with 10, 32, 10, 18, and 8 words, a budget of 32 words, and an answer that cites 1, 2, 3, and 4.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_five_hits_a_budget_and_one_answer"
+  },
+  {
+   "id": "three-passages-fit",
+   "kind": "correctness",
+   "description": "pack keeps the first, third, and fifth hit, 28 words in all, and an independent walk over the hits keeps the same ones.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_three_passages_that_fit"
+  },
+  {
+   "id": "skip-and-go-on",
+   "kind": "correctness",
+   "description": "A hit that does not fit is skipped and shorter hits after it are kept; a hit that fills the budget exactly is kept; the best hit may be too long while a later one fits; and no hits give an empty list.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_hit_that_does_not_fit_is_skipped_and_a_shorter_one_after_it_is_kept"
+  },
+  {
+   "id": "nothing-fits-refused",
+   "kind": "failure",
+   "description": "pack raises ValueError with a message that names the budget when no passage fits, for 7 words and for none, and keeps the shortest passage at 8 words.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_budget_that_no_passage_fits_is_refused"
+  },
+  {
+   "id": "context-and-sources",
+   "kind": "correctness",
+   "description": "numbered_context gives three lines that begin with [1], [2], and [3] and the source behind each number, and the text after a number is the text of the source the list names for it.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_numbered_context_and_its_sources_come_from_one_loop"
+  },
+  {
+   "id": "cited",
+   "kind": "correctness",
+   "description": "cited returns the numbers in order with repeats, ignores brackets that hold anything but digits and a bracket that never closes, and agrees with a regular expression on twenty-two odd cases.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_cited_finds_the_numbers_in_brackets_in_order"
+  },
+  {
+   "id": "looks-like-a-digit",
+   "kind": "correctness",
+   "description": "A superscript two in brackets is a digit that int refuses, and cited passes over it without an error; a digit of another script is read as a number.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_character_that_only_looks_like_a_digit_is_not_a_citation"
+  },
+  {
+   "id": "unknown-citations",
+   "kind": "correctness",
+   "description": "unknown_citations returns 4 for the lesson answer, each unknown number once and in order, an empty list when every citation has a source or there is none, and 0 as unknown.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_unknown_citations_are_the_numbers_with_no_source"
+  },
+  {
+   "id": "citations-with-the-list",
+   "kind": "correctness",
+   "description": "With the list, the citations 1, 2, and 3 of the answer are refunds-eu.md, refunds-calendar.md, and cards.md, and 4 has no source.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_every_citation_of_the_answer_with_the_list"
+  },
+  {
+   "id": "shipped-lookup",
+   "kind": "failure",
+   "description": "What shipped gives refunds-eu.md, refunds-policy.md, refunds-calendar.md, and refunds-us.md for the four citations, raises IndexError for 6, and opens the last hit for 0.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_what_shipped_looks_a_citation_up_among_all_the_hits"
+  },
+  {
+   "id": "inputs-not-modified",
+   "kind": "correctness",
+   "description": "No function changes the hits, the kept passages, or the answer.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints a line beginning NOT OK that asks for 1, 2, 3, and 5 and shows the 3 and 5 it got, and writes nothing to stderr.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-mixed-brackets",
+   "kind": "failure",
+   "description": "A version that keeps the 2 of a pair of brackets that also holds an x still makes starter.py print NOT OK.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_keeps_the_numbers_of_a_bracket_that_holds_something_else"
+  },
+  {
+   "id": "starter-catches-unstripped",
+   "kind": "failure",
+   "description": "A version that leaves the space on a piece does not read the second number of [1, 2], and starter.py prints NOT OK.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_leaves_the_spaces_on_a_piece"
+  },
+  {
+   "id": "starter-catches-unclosed",
+   "kind": "failure",
+   "description": "A version that reads a bracket that never closes passes the first check and is caught by the second, where it finds a 7.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_reads_a_bracket_that_never_closes"
+  },
+  {
+   "id": "flag-version-reaches-output",
+   "kind": "correctness",
+   "description": "A version written another way, with a flag that is cleared by a piece that is no number, makes starter.py exit 0 and print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_with_a_flag_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-lists",
+   "kind": "correctness",
+   "description": "The answer finds 1, 2, 3, and 5 where the worked function finds 3 and 5, reads numbers with and without spaces, passes over brackets with an empty piece or another character, agrees with a regular expression for lists on twenty-six cases, and reads a single number as before.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_reads_several_numbers_from_one_pair_of_brackets"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, and both carry the worked solution's cited unchanged.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "hits-fixture",
+   "kind": "correctness",
+   "description": "hits.json, which the animation runs on, holds exactly the hits, the budget, and the answers that the lesson files define, and the counts that the seeded random result lists give when they are drawn again.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_hits_fixture_is_the_lesson_input_and_the_seeded_counts"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: every hit with its words and whether it fits, the numbered context, the source behind each number, what each citation points at both ways, the counts on random result lists, and the practice answer.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "packing-random",
+   "kind": "correctness",
+   "description": "On a thousand seeded random result lists the packing keeps exactly the hits an independent walk keeps, in their order, never goes over the budget, and refuses the six lists that nothing fits.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_packing_keeps_what_an_independent_walk_keeps_and_never_goes_over_the_budget"
+  },
+  {
+   "id": "numbers-random",
+   "kind": "correctness",
+   "description": "On three hundred seeded random result lists the numbers of the context are the numbers of the list, once and in order, and each line holds the text of its source.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_numbers_of_the_context_are_the_numbers_of_the_sources"
+  },
+  {
+   "id": "cited-random",
+   "kind": "correctness",
+   "description": "On two thousand seeded random answers made of pieces that look like citations and pieces that nearly do, cited finds what a regular expression finds.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_citations_found_are_the_ones_a_pattern_finds_on_seeded_random_answers"
+  },
+  {
+   "id": "lists-random",
+   "kind": "correctness",
+   "description": "On two thousand seeded random answers the practice answer finds what a regular expression for lists finds, and more than the worked function in over five hundred of them.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_practice_answer_finds_what_a_pattern_for_lists_finds_on_seeded_random_answers"
+  },
+  {
+   "id": "unknown-random",
+   "kind": "correctness",
+   "description": "On five hundred seeded random answers and lists, no citation is unknown exactly when every cited number is a source, and every unknown number is cited and has no source.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_no_citation_is_unknown_exactly_when_every_cited_number_is_a_source"
+  },
+  {
+   "id": "three-of-four-wrong",
+   "kind": "evaluation",
+   "description": "As shipped the links under 2, 3, and 4 open something other than what the citation stands for, and the link under 2 opens the passage that did not fit into the prompt.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_three_of_the_four_links_of_the_answer_open_the_wrong_thing"
+  },
+  {
+   "id": "unknown-still-opens",
+   "kind": "evaluation",
+   "description": "As shipped the citation of 4 opens refunds-us.md although no passage has that number, a citation of 0 opens the last hit, and a citation past the last hit raises IndexError.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_citation_that_no_passage_has_still_opens_a_document_as_shipped"
+  },
+  {
+   "id": "a-fifth-wrong",
+   "kind": "evaluation",
+   "description": "On a thousand seeded random result lists, 407 of 994 prompts have at least one wrong link as shipped, and 500 of 2,572 numbers point at the wrong passage, 19.4 percent.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_on_a_thousand_random_result_lists_a_fifth_of_the_numbers_point_at_the_wrong_passage"
+  },
+  {
+   "id": "right-only-without-skips",
+   "kind": "evaluation",
+   "description": "On three hundred seeded random result lists a link is right as shipped exactly when the passage stands at the same place among the hits as in the prompt.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_link_is_right_as_shipped_exactly_when_no_hit_before_it_was_skipped"
+  },
+  {
+   "id": "year-in-brackets",
+   "kind": "evaluation",
+   "description": "A year in brackets is read as a citation and reported as having no source: a limit of the worked example.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_year_in_brackets_is_taken_for_a_citation"
+  },
+  {
+   "id": "two-in-one-bracket",
+   "kind": "evaluation",
+   "description": "The worked function finds 3 and 5 in the practice answer where the practice answer finds 1, 2, 3, and 5, so that two citations are never checked.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_worked_example_misses_two_numbers_that_share_a_pair_of_brackets"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/CitedSourcesViz.jsx",
+   "description": "A short animation of the worked example, about thirty-five seconds in all. The five hits are listed at the top with their documents and word counts. Each is tried in turn: a green line gives the sum and says that it fits, a red line says that it is skipped, and a meter fills to 28 of 32 words. The three hits that were kept then get the numbers 1, 2, and 3, the context of the prompt is written out under them, and beside each line stands the source behind its number. The answer of the model appears on two lines, and under it a row for each of the four numbers it cites. The amber column shows the document that the lookup that shipped opens, and then the green column shows the source from the list, with a note in red where the two differ: the wrong passage for 2 and 3, and a passage that is not in the prompt for 4. The last steps give the counts, 3 of 4 links in this answer and 500 of 2,572 numbers on random result lists, and state the practice variation. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/citedSourcesModel.js, a JavaScript port of pack, numbered_context, cited, unknown_citations, shipped_link, and the practice answer's cited_lists, that runs on python/fixtures/hits.json. The thousand random result lists come from Python's seeded random generator, which JavaScript cannot replay, so their counts are carried in that fixture, pinned by a Python check that draws the lists again. tests/number-sources-and-check-citations-viz.test.mjs asserts that the trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the port packs, numbers, and finds citations as the Python does, that each line of the context holds the text of the source the list names, that the hits are tried in order with the meter holding the words kept so far, that the lookup that shipped is shown before the lookup in the list, that the two lines of the answer are the whole answer, that the captions carry the measured results, and that no step takes anything back. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

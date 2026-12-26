@@ -1,0 +1,20 @@
+5 hits, a budget of 32 words, 3 passages in the prompt:
+[1] Refunds in Europe reach your card within 5 working days.
+[2] Weekends and public holidays do not count as working days.
+[3] A refund goes to the card that paid.
+
+the source behind each number:
+  [1] refunds-eu.md
+  [2] refunds-calendar.md
+  [3] cards.md
+
+what each citation in the answer points at:
+  [1]  as shipped: refunds-eu.md        with the list: refunds-eu.md
+  [2]  as shipped: refunds-policy.md    with the list: refunds-calendar.md
+  [3]  as shipped: refunds-calendar.md  with the list: cards.md
+  [4]  as shipped: refunds-us.md        with the list: no such source
+
+as shipped, 3 of 4 links open something the citation does not stand for
+citations that no passage in the prompt has: [4]
+
+OK

@@ -1,0 +1,42 @@
+{
+ "hits": [
+  [
+   "refunds-eu.md",
+   "Refunds in Europe reach your card within 5 working days."
+  ],
+  [
+   "refunds-policy.md",
+   "A refund is possible within 30 days of a charge, for any plan, if the account is in good standing and the charge was not for usage that has already been delivered."
+  ],
+  [
+   "refunds-calendar.md",
+   "Weekends and public holidays do not count as working days."
+  ],
+  [
+   "refunds-us.md",
+   "Refunds in the United States reach your card within 10 working days, and some banks add 2 more."
+  ],
+  [
+   "cards.md",
+   "A refund goes to the card that paid."
+  ]
+ ],
+ "budget": 32,
+ "answer": "A refund takes 5 working days in Europe [1]. Weekends do not count [2]. It goes to the card that paid [3], or to another card [4].",
+ "practice": {
+  "answer": "A refund takes 5 working days, and weekends do not count [1, 2]. It goes to the card that paid [3][5]. See the note [a] and the table [2, x].",
+  "sources": {
+   "1": "refunds-eu.md",
+   "2": "refunds-calendar.md",
+   "3": "cards.md"
+  }
+ },
+ "random": {
+  "lists": 1000,
+  "prompts": 994,
+  "withWrong": 407,
+  "numbers": 2572,
+  "wrong": 500,
+  "empty": 6
+ }
+}

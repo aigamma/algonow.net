@@ -1,0 +1,120 @@
+{
+ "budget": 32,
+ "used": 28,
+ "hits": [
+  {
+   "doc": "refunds-eu.md",
+   "text": "Refunds in Europe reach your card within 5 working days.",
+   "words": 10,
+   "before": 0,
+   "fits": true,
+   "number": 1
+  },
+  {
+   "doc": "refunds-policy.md",
+   "text": "A refund is possible within 30 days of a charge, for any plan, if the account is in good standing and the charge was not for usage that has already been delivered.",
+   "words": 32,
+   "before": 10,
+   "fits": false,
+   "number": null
+  },
+  {
+   "doc": "refunds-calendar.md",
+   "text": "Weekends and public holidays do not count as working days.",
+   "words": 10,
+   "before": 10,
+   "fits": true,
+   "number": 2
+  },
+  {
+   "doc": "refunds-us.md",
+   "text": "Refunds in the United States reach your card within 10 working days, and some banks add 2 more.",
+   "words": 18,
+   "before": 20,
+   "fits": false,
+   "number": null
+  },
+  {
+   "doc": "cards.md",
+   "text": "A refund goes to the card that paid.",
+   "words": 8,
+   "before": 20,
+   "fits": true,
+   "number": 3
+  }
+ ],
+ "context": [
+  "[1] Refunds in Europe reach your card within 5 working days.",
+  "[2] Weekends and public holidays do not count as working days.",
+  "[3] A refund goes to the card that paid."
+ ],
+ "sources": [
+  {
+   "number": 1,
+   "doc": "refunds-eu.md"
+  },
+  {
+   "number": 2,
+   "doc": "refunds-calendar.md"
+  },
+  {
+   "number": 3,
+   "doc": "cards.md"
+  }
+ ],
+ "answer": "A refund takes 5 working days in Europe [1]. Weekends do not count [2]. It goes to the card that paid [3], or to another card [4].",
+ "citations": [
+  {
+   "number": 1,
+   "shipped": "refunds-eu.md",
+   "right": "refunds-eu.md",
+   "same": true
+  },
+  {
+   "number": 2,
+   "shipped": "refunds-policy.md",
+   "right": "refunds-calendar.md",
+   "same": false
+  },
+  {
+   "number": 3,
+   "shipped": "refunds-calendar.md",
+   "right": "cards.md",
+   "same": false
+  },
+  {
+   "number": 4,
+   "shipped": "refunds-us.md",
+   "right": "no such source",
+   "same": false
+  }
+ ],
+ "wrong": 3,
+ "unknown": [
+  4
+ ],
+ "random": {
+  "lists": 1000,
+  "prompts": 994,
+  "withWrong": 407,
+  "numbers": 2572,
+  "wrong": 500,
+  "empty": 6,
+  "percent": "19.4"
+ },
+ "practice": {
+  "cited": [
+   1,
+   2,
+   3,
+   5
+  ],
+  "worked": [
+   3,
+   5
+  ],
+  "unknown": [
+   5
+  ]
+ }
+}

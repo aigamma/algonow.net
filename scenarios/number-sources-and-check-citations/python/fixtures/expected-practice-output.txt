@@ -1,0 +1,5 @@
+the answer cites: [1, 2, 3, 5]
+the worked example finds only: [3, 5]
+citations that no passage in the prompt has: [5]
+
+OK

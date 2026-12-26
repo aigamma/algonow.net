@@ -915,7 +915,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit holds out a quarter of its labeled tickets to validate each fine-tune, and the split shuffled the tickets, so tickets from one customer landed on both sides: all 4 validation tickets came from customers the model had trained on, and a lookup table that reads no ticket at all gets every one of them right. A worked Python example shuffles the customers instead of the tickets and keeps each customer whole, walking them in shuffled order and sending one to validation while it still fits under the target, then checks with a set intersection that no customer is on both sides. It uses setdefault to group rows into a dictionary of lists, a seeded shuffle of the keys, a conditional expression that picks which list to extend, and sets with add, in, and the ampersand operator. Its exact output, an animation of both splits, and one practice variation that decides each customer alone from a hash of its name, so that nobody changes sides when new customers arrive.',
     track: 'data-pipelines',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 11,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['Grouping rows into a dictionary of lists with setdefault', 'Shuffling the keys, not the rows, with a seeded generator', 'A conditional expression that picks which list to extend', 'Sets: add, in, and the & operator for what two sides share', 'A stable side from a hash of the group name (practice)'],

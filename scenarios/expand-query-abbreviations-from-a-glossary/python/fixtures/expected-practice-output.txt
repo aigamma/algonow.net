@@ -1,0 +1,16 @@
+10 pages, 4 abbreviations with 6 long forms in the glossary, 8 queries
+
+query        with every long form of the glossary
+sso          p03 0.5
+2fa portal   p04 1.5
+wfh days     p05 1.5, p10 0.5
+pto balance  p01 2.0, p02 0.5, p09 0.5
+pto rules    p02 1.5, p01 1.0, p09 0.5
+wfh          p05 0.5, p10 0.5
+2fa          p04 0.5
+laptop       p06 1.0
+
+pages found for the 8 queries: 14
+queries that have their page first: 8 of 8
+
+OK

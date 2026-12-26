@@ -1,0 +1,276 @@
+{
+ "added": 0.5,
+ "queries": [
+  {
+   "query": "sso",
+   "answer": "p03",
+   "added": [
+    "single sign on"
+   ],
+   "typed": [],
+   "glossary": [
+    [
+     "p03",
+     0.5
+    ]
+   ],
+   "typedRight": false,
+   "glossaryRight": true
+  },
+  {
+   "query": "2fa portal",
+   "answer": "p04",
+   "added": [
+    "two factor authentication"
+   ],
+   "typed": [
+    [
+     "p04",
+     1.0
+    ]
+   ],
+   "glossary": [
+    [
+     "p04",
+     1.5
+    ]
+   ],
+   "typedRight": true,
+   "glossaryRight": true
+  },
+  {
+   "query": "wfh days",
+   "answer": "p05",
+   "added": [
+    "work from home"
+   ],
+   "typed": [
+    [
+     "p05",
+     1.0
+    ]
+   ],
+   "glossary": [
+    [
+     "p05",
+     1.5
+    ]
+   ],
+   "typedRight": true,
+   "glossaryRight": true
+  },
+  {
+   "query": "pto balance",
+   "answer": "p01",
+   "added": [
+    "paid time off"
+   ],
+   "typed": [
+    [
+     "p01",
+     2.0
+    ]
+   ],
+   "glossary": [
+    [
+     "p01",
+     2.0
+    ],
+    [
+     "p02",
+     0.5
+    ]
+   ],
+   "typedRight": true,
+   "glossaryRight": true
+  },
+  {
+   "query": "pto rules",
+   "answer": "p02",
+   "added": [
+    "paid time off"
+   ],
+   "typed": [
+    [
+     "p01",
+     1.0
+    ],
+    [
+     "p02",
+     1.0
+    ]
+   ],
+   "glossary": [
+    [
+     "p02",
+     1.5
+    ],
+    [
+     "p01",
+     1.0
+    ]
+   ],
+   "typedRight": false,
+   "glossaryRight": true
+  },
+  {
+   "query": "wfh",
+   "answer": "p05",
+   "added": [
+    "work from home"
+   ],
+   "typed": [],
+   "glossary": [
+    [
+     "p05",
+     0.5
+    ]
+   ],
+   "typedRight": false,
+   "glossaryRight": true
+  },
+  {
+   "query": "2fa",
+   "answer": "p04",
+   "added": [
+    "two factor authentication"
+   ],
+   "typed": [],
+   "glossary": [
+    [
+     "p04",
+     0.5
+    ]
+   ],
+   "typedRight": false,
+   "glossaryRight": true
+  },
+  {
+   "query": "laptop",
+   "answer": "p06",
+   "added": [],
+   "typed": [
+    [
+     "p06",
+     1.0
+    ]
+   ],
+   "glossary": [
+    [
+     "p06",
+     1.0
+    ]
+   ],
+   "typedRight": true,
+   "glossaryRight": true
+  }
+ ],
+ "typedRight": 4,
+ "glossaryRight": 8,
+ "typedFound": 6,
+ "glossaryFound": 10,
+ "example": {
+  "query": "pto rules",
+  "pages": [
+   {
+    "page": "p01",
+    "text": "Your PTO balance is printed on the payslip.",
+    "typed": [
+     "pto"
+    ],
+    "added": [],
+    "points": 1.0
+   },
+   {
+    "page": "p02",
+    "text": "The rules for paid time off: ask your manager two weeks ahead.",
+    "typed": [
+     "rules"
+    ],
+    "added": [
+     "paid time off"
+    ],
+    "points": 1.5
+   }
+  ]
+ },
+ "practice": {
+  "forms": 6,
+  "found": 14,
+  "right": 8,
+  "results": {
+   "sso": [
+    [
+     "p03",
+     0.5
+    ]
+   ],
+   "2fa portal": [
+    [
+     "p04",
+     1.5
+    ]
+   ],
+   "wfh days": [
+    [
+     "p05",
+     1.5
+    ],
+    [
+     "p10",
+     0.5
+    ]
+   ],
+   "pto balance": [
+    [
+     "p01",
+     2.0
+    ],
+    [
+     "p02",
+     0.5
+    ],
+    [
+     "p09",
+     0.5
+    ]
+   ],
+   "pto rules": [
+    [
+     "p02",
+     1.5
+    ],
+    [
+     "p01",
+     1.0
+    ],
+    [
+     "p09",
+     0.5
+    ]
+   ],
+   "wfh": [
+    [
+     "p05",
+     0.5
+    ],
+    [
+     "p10",
+     0.5
+    ]
+   ],
+   "2fa": [
+    [
+     "p04",
+     0.5
+    ]
+   ],
+   "laptop": [
+    [
+     "p06",
+     1.0
+    ]
+   ]
+  }
+ }
+}

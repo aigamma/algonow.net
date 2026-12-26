@@ -1,0 +1,18 @@
+10 pages, 4 abbreviations in the glossary, 8 queries
+
+query        added from the glossary    as typed            with the glossary
+sso          single sign on             nothing             p03 0.5
+2fa portal   two factor authentication  p04 1.0             p04 1.5
+wfh days     work from home             p05 1.0             p05 1.5
+pto balance  paid time off              p01 2.0             p01 2.0, p02 0.5
+pto rules    paid time off              p01 1.0, p02 1.0    p02 1.5, p01 1.0
+wfh          work from home             nothing             p05 0.5
+2fa          two factor authentication  nothing             p04 0.5
+laptop       nothing                    p06 1.0             p06 1.0
+
+as typed:           4 of 8 queries have their page first
+with the glossary:  8 of 8 queries have their page first
+pages found for the 8 queries: 6 as typed, 10 with the glossary
+what was typed stands before what was added, for the query pto: p01 1.0, p02 0.5
+
+OK

@@ -1,0 +1,101 @@
+{
+ "added": 0.5,
+ "pages": [
+  [
+   "p01",
+   "Your PTO balance is printed on the payslip."
+  ],
+  [
+   "p02",
+   "The rules for paid time off: ask your manager two weeks ahead."
+  ],
+  [
+   "p03",
+   "Single sign on is set up by the help desk for every new account."
+  ],
+  [
+   "p04",
+   "Two factor authentication is required for the staff portal."
+  ],
+  [
+   "p05",
+   "You may work from home on two days of the week."
+  ],
+  [
+   "p06",
+   "Turn off the laptop at the end of the day and take time to save your work."
+  ],
+  [
+   "p07",
+   "The sign on the door shows the opening hours of the office."
+  ],
+  [
+   "p08",
+   "Travel costs are paid back on request after the trip."
+  ],
+  [
+   "p09",
+   "Annual leave that is not taken by March is lost."
+  ],
+  [
+   "p10",
+   "Remote work needs a quiet room and a stable line."
+  ]
+ ],
+ "glossary": {
+  "pto": "paid time off",
+  "sso": "single sign on",
+  "2fa": "two factor authentication",
+  "wfh": "work from home"
+ },
+ "queries": [
+  [
+   "sso",
+   "p03"
+  ],
+  [
+   "2fa portal",
+   "p04"
+  ],
+  [
+   "wfh days",
+   "p05"
+  ],
+  [
+   "pto balance",
+   "p01"
+  ],
+  [
+   "pto rules",
+   "p02"
+  ],
+  [
+   "wfh",
+   "p05"
+  ],
+  [
+   "2fa",
+   "p04"
+  ],
+  [
+   "laptop",
+   "p06"
+  ]
+ ],
+ "practiceGlossary": {
+  "pto": [
+   "paid time off",
+   "annual leave"
+  ],
+  "sso": [
+   "single sign on"
+  ],
+  "2fa": [
+   "two factor authentication"
+  ],
+  "wfh": [
+   "work from home",
+   "remote work"
+  ]
+ }
+}

@@ -1,0 +1,10 @@
+[project]
+name = "expand-query-abbreviations-from-a-glossary"
+version = "0.1.0"
+description = "Look each typed word of a query up in a glossary, add its long form as a phrase that counts half, and compare the pages found with the words as typed: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

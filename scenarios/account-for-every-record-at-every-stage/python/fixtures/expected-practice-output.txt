@@ -1,0 +1,12 @@
+24 tickets and 3 later versions
+
+stage   in   kept  dropped  reason
+newest  27   24    3        older version
+parse   24   22    2        no text
+filter  22   20    2        too short
+dedupe  20   18    2        duplicate
+join    18   12    6        no label
+every stage accounts for all that it got
+written: 12 examples
+
+OK

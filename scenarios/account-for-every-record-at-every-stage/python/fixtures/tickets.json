@@ -1,0 +1,165 @@
+{
+ "shortest": 3,
+ "records": [
+  {
+   "id": "r01",
+   "product": "app",
+   "text": "The app closes when I open settings"
+  },
+  {
+   "id": "r02",
+   "product": "web",
+   "text": "I cannot find the export button"
+  },
+  {
+   "id": "r03",
+   "product": "billing",
+   "text": "I was charged twice in March"
+  },
+  {
+   "id": "r04",
+   "product": "app",
+   "text": "Dark mode does not stay on"
+  },
+  {
+   "id": "r05",
+   "product": "app",
+   "text": ""
+  },
+  {
+   "id": "r06",
+   "product": "web",
+   "text": "The page is slow since Monday"
+  },
+  {
+   "id": "r07",
+   "product": "billing",
+   "text": "Please send the invoice for April"
+  },
+  {
+   "id": "r08",
+   "product": "web",
+   "text": "How do I change my email address"
+  },
+  {
+   "id": "r09",
+   "product": "app",
+   "text": "help"
+  },
+  {
+   "id": "r10",
+   "product": "app",
+   "text": "Notifications arrive an hour late"
+  },
+  {
+   "id": "r11",
+   "product": "billing",
+   "text": "My card was declined and it is valid"
+  },
+  {
+   "id": "r12",
+   "product": "web",
+   "text": "I cannot find the export button"
+  },
+  {
+   "id": "r13",
+   "product": "app",
+   "text": "The widget shows the wrong day"
+  },
+  {
+   "id": "r14",
+   "product": "web",
+   "text": "Search finds nothing for my name"
+  },
+  {
+   "id": "r15",
+   "product": "billing",
+   "text": "I want to move to the yearly plan"
+  },
+  {
+   "id": "r16",
+   "product": "app",
+   "text": "Login asks for the code twice"
+  },
+  {
+   "id": "r17",
+   "product": "web",
+   "text": ""
+  },
+  {
+   "id": "r18",
+   "product": "app",
+   "text": "The app closes when I open settings"
+  },
+  {
+   "id": "r19",
+   "product": "billing",
+   "text": "The refund has not arrived yet"
+  },
+  {
+   "id": "r20",
+   "product": "web",
+   "text": "not working"
+  },
+  {
+   "id": "r21",
+   "product": "web",
+   "text": "The table loses its last column"
+  },
+  {
+   "id": "r22",
+   "product": "app",
+   "text": "Photos upload upside down"
+  },
+  {
+   "id": "r23",
+   "product": "app",
+   "text": "The share menu is empty"
+  },
+  {
+   "id": "r24",
+   "product": "web",
+   "text": "Printing cuts the page in half"
+  }
+ ],
+ "labels": {
+  "r01": "bug",
+  "r02": "question",
+  "r04": "bug",
+  "r06": "bug",
+  "r08": "question",
+  "r10": "bug",
+  "r13": "bug",
+  "r14": "bug",
+  "r16": "bug",
+  "r21": "bug",
+  "r22": "bug",
+  "r24": "bug",
+  "r05": "bug",
+  "r09": "question",
+  "r12": "question",
+  "r17": "question",
+  "r18": "bug",
+  "r20": "bug"
+ },
+ "edits": [
+  {
+   "id": "r04",
+   "product": "app",
+   "text": "Dark mode does not stay on after a restart",
+   "version": 2
+  },
+  {
+   "id": "r14",
+   "product": "web",
+   "text": "Search finds nothing for my last name",
+   "version": 2
+  },
+  {
+   "id": "r04",
+   "product": "app",
+   "text": "Dark mode turns off after every restart",
+   "version": 3
+  }
+ ]
+}

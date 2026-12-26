@@ -1,0 +1,299 @@
+{
+ "tickets": [
+  {
+   "id": "r01",
+   "product": "app"
+  },
+  {
+   "id": "r02",
+   "product": "web"
+  },
+  {
+   "id": "r03",
+   "product": "billing"
+  },
+  {
+   "id": "r04",
+   "product": "app"
+  },
+  {
+   "id": "r05",
+   "product": "app"
+  },
+  {
+   "id": "r06",
+   "product": "web"
+  },
+  {
+   "id": "r07",
+   "product": "billing"
+  },
+  {
+   "id": "r08",
+   "product": "web"
+  },
+  {
+   "id": "r09",
+   "product": "app"
+  },
+  {
+   "id": "r10",
+   "product": "app"
+  },
+  {
+   "id": "r11",
+   "product": "billing"
+  },
+  {
+   "id": "r12",
+   "product": "web"
+  },
+  {
+   "id": "r13",
+   "product": "app"
+  },
+  {
+   "id": "r14",
+   "product": "web"
+  },
+  {
+   "id": "r15",
+   "product": "billing"
+  },
+  {
+   "id": "r16",
+   "product": "app"
+  },
+  {
+   "id": "r17",
+   "product": "web"
+  },
+  {
+   "id": "r18",
+   "product": "app"
+  },
+  {
+   "id": "r19",
+   "product": "billing"
+  },
+  {
+   "id": "r20",
+   "product": "web"
+  },
+  {
+   "id": "r21",
+   "product": "web"
+  },
+  {
+   "id": "r22",
+   "product": "app"
+  },
+  {
+   "id": "r23",
+   "product": "app"
+  },
+  {
+   "id": "r24",
+   "product": "web"
+  }
+ ],
+ "stages": [
+  {
+   "stage": "parse",
+   "in": 24,
+   "kept": [
+    "r01",
+    "r02",
+    "r03",
+    "r04",
+    "r06",
+    "r07",
+    "r08",
+    "r09",
+    "r10",
+    "r11",
+    "r12",
+    "r13",
+    "r14",
+    "r15",
+    "r16",
+    "r18",
+    "r19",
+    "r20",
+    "r21",
+    "r22",
+    "r23",
+    "r24"
+   ],
+   "dropped": [
+    [
+     "r05",
+     "no text"
+    ],
+    [
+     "r17",
+     "no text"
+    ]
+   ]
+  },
+  {
+   "stage": "filter",
+   "in": 22,
+   "kept": [
+    "r01",
+    "r02",
+    "r03",
+    "r04",
+    "r06",
+    "r07",
+    "r08",
+    "r10",
+    "r11",
+    "r12",
+    "r13",
+    "r14",
+    "r15",
+    "r16",
+    "r18",
+    "r19",
+    "r21",
+    "r22",
+    "r23",
+    "r24"
+   ],
+   "dropped": [
+    [
+     "r09",
+     "too short"
+    ],
+    [
+     "r20",
+     "too short"
+    ]
+   ]
+  },
+  {
+   "stage": "dedupe",
+   "in": 20,
+   "kept": [
+    "r01",
+    "r02",
+    "r03",
+    "r04",
+    "r06",
+    "r07",
+    "r08",
+    "r10",
+    "r11",
+    "r13",
+    "r14",
+    "r15",
+    "r16",
+    "r19",
+    "r21",
+    "r22",
+    "r23",
+    "r24"
+   ],
+   "dropped": [
+    [
+     "r12",
+     "duplicate"
+    ],
+    [
+     "r18",
+     "duplicate"
+    ]
+   ]
+  },
+  {
+   "stage": "join",
+   "in": 18,
+   "kept": [
+    "r01",
+    "r02",
+    "r04",
+    "r06",
+    "r08",
+    "r10",
+    "r13",
+    "r14",
+    "r16",
+    "r21",
+    "r22",
+    "r24"
+   ],
+   "dropped": [
+    [
+     "r03",
+     "no label"
+    ],
+    [
+     "r07",
+     "no label"
+    ],
+    [
+     "r11",
+     "no label"
+    ],
+    [
+     "r15",
+     "no label"
+    ],
+    [
+     "r19",
+     "no label"
+    ],
+    [
+     "r23",
+     "no label"
+    ]
+   ]
+  }
+ ],
+ "problems": [],
+ "tally": {
+  "no text": {
+   "app": 1,
+   "web": 1
+  },
+  "too short": {
+   "app": 1,
+   "web": 1
+  },
+  "duplicate": {
+   "web": 1,
+   "app": 1
+  },
+  "no label": {
+   "billing": 5,
+   "app": 1
+  }
+ },
+ "products": [
+  {
+   "product": "app",
+   "in": 10,
+   "written": 6
+  },
+  {
+   "product": "billing",
+   "in": 5,
+   "written": 0
+  },
+  {
+   "product": "web",
+   "in": 9,
+   "written": 6
+  }
+ ],
+ "shipped": 12,
+ "practice": {
+  "in": 27,
+  "kept": 24,
+  "dropped": 3,
+  "silent": [
+   "newest: 27 came in, 24 were kept, and 0 were dropped"
+  ]
+ }
+}

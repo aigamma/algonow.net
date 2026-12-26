@@ -1,0 +1,23 @@
+24 tickets, 18 labels in the export
+
+stage   in   kept  dropped  reason
+parse   24   22    2        no text
+filter  22   20    2        too short
+dedupe  20   18    2        duplicate
+join    18   12    6        no label
+every stage accounts for all that it got
+
+dropped for  app      billing  web
+no text      1        0        1
+too short    1        0        1
+duplicate    1        0        1
+no label     1        5        0
+
+product  in   written  share
+app      10   6        60.0%
+billing  5    0        0.0%
+web      9    6        66.7%
+
+as shipped, the pipeline printed one line: 12 examples written
+
+OK

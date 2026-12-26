@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:rouge-l-by-longest-common-subsequence",
+  "source_path": "src/content/rouge-l-by-longest-common-subsequence.narration.js",
+  "source_sha256": "d77236d4522501130799053a886d524221289214a812cabc037d35a81cbee1cd",
+  "source_characters": 11964,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "74b1e2dfd022ef9139c210b1be31fae1012058e66978e99e8750bcd32c7c39be",
+  "generated_at": "2026-12-26T10:02:53.521Z",
+  "generated_characters": 23928,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 3926,
+      "utf8_bytes": 3926,
+      "sha256": "a6965e960aef9418a15a515afb296b762d5ec3b4121a502e6258c4b727db8312"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 4585,
+      "utf8_bytes": 4585,
+      "sha256": "acae74e6bc3c5ac59d5c3d63effd790c0f5583741b8e19a0525ac802019fa066"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 3453,
+      "utf8_bytes": 3453,
+      "sha256": "6caf182253236c675f7b8d463e729bfa2504b53910e0004a591b2160737e50cb"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "rouge-l-by-longest-common-subsequence.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "rouge-l-by-longest-common-subsequence.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2026,
+      "sha256": "f45a640d54d06235cabd7fde64ee32fa9b956741f50a2d441720369e73c9eb88"
+    },
+    {
+      "id": "rouge-l-by-longest-common-subsequence.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1771,
+      "sha256": "605cc70a98dd1ef501a6ac50645fc6282ff16e86c6c1572fb4a82de13250d629"
+    },
+    {
+      "id": "rouge-l-by-longest-common-subsequence.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1979,
+      "sha256": "865e197c5aa81de9f93d44a0f7a4c04dba8135391da31dda530209cfd5ed17d8"
+    },
+    {
+      "id": "rouge-l-by-longest-common-subsequence.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1037,
+      "sha256": "909d68aafe104d09ea291d790309bb20f3fd102496051a7c590940704430cead"
+    },
+    {
+      "id": "rouge-l-by-longest-common-subsequence.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1563,
+      "sha256": "15f985c2deff81f5c358c71635ec4534658ffcefad6134fdf30edbaba0cb4a62"
+    },
+    {
+      "id": "rouge-l-by-longest-common-subsequence.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1167,
+      "sha256": "ab2eedd55f87c17e2f7fb1dc4dfeea0ea44a7e3255bb4e55b043871162ff2a90"
+    },
+    {
+      "id": "rouge-l-by-longest-common-subsequence.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1967,
+      "sha256": "feec8b4c2d241d6e05c3f376b85df09212a752fd145d40137cf7a25a76713ace"
+    },
+    {
+      "id": "rouge-l-by-longest-common-subsequence.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 315,
+      "sha256": "a3144e8daaa0da51edb2ca17a0e919fccf971586f84879cb32ecb64fe6445a40"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/rouge-l-by-longest-common-subsequence/74b1e2dfd022ef9139c2/aoede-7e439685fb5c4aab.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3125516,
+      "sha256": "7e439685fb5c4aab610203e8fd38b55f13406e99a5df4bfe48ea13d0cc2264cc",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "a6965e960aef9418a15a515afb296b762d5ec3b4121a502e6258c4b727db8312",
+          "bytes": 1030176,
+          "sha256": "8f4905669ccc13165028825c9531c44a80fe09ae2cc2bc1ddf576cd8092b91e5"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "acae74e6bc3c5ac59d5c3d63effd790c0f5583741b8e19a0525ac802019fa066",
+          "bytes": 1225152,
+          "sha256": "fae60f9268989bc002c8226fc4f4cd7b087cf4de8cbc01acd70c7c1c2f5cf972"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "6caf182253236c675f7b8d463e729bfa2504b53910e0004a591b2160737e50cb",
+          "bytes": 869952,
+          "sha256": "6a186f55f1a4dd0d44535906972f3ad94b3f069bf7cb3f1d3a7d9cac375089a5"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/rouge-l-by-longest-common-subsequence/74b1e2dfd022ef9139c2/algieba-04cf772e2093dc78.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3385196,
+      "sha256": "04cf772e2093dc78f0063ff4d5732b4eec70704e18beff9c9aaf64333dab6d6d",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "a6965e960aef9418a15a515afb296b762d5ec3b4121a502e6258c4b727db8312",
+          "bytes": 1122624,
+          "sha256": "695c78d2cf279d624f80306d2e3a76fb8ba1facf59c2ce080231e8304bb1b672"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "acae74e6bc3c5ac59d5c3d63effd790c0f5583741b8e19a0525ac802019fa066",
+          "bytes": 1313184,
+          "sha256": "a2dd43fa5c3b66283ff36e976889de509714b7c982714ad756658b42afa81841"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "6caf182253236c675f7b8d463e729bfa2504b53910e0004a591b2160737e50cb",
+          "bytes": 949152,
+          "sha256": "7ef2b1d565e2f12765fd366faadd82b82e970ac55f1b8b25005be1c578dd50d3"
+        }
+      ]
+    }
+  }
+}

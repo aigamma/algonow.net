@@ -1,0 +1,13 @@
+configuration   accuracy   cost  seconds   on the front
+small               71.0   0.40      0.4   yes
+small-rag           78.5   0.55      0.6   yes
+small-rag-8k        79.0   0.90      0.9   yes
+medium              80.5   1.60      0.7   yes
+medium-rag          86.0   1.90      1.0   yes
+medium-rag-8k       85.5   2.60      1.5   no: medium-rag is no worse on all three, and better on one
+large               84.0   5.20      0.8   yes
+large-rag           86.4   6.10      1.2   yes
+
+7 of 8 configurations are on the front with the seconds counted
+
+OK

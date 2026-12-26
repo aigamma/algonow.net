@@ -1,0 +1,97 @@
+{
+ "target": 85.0,
+ "configs": [
+  {
+   "name": "small",
+   "accuracy": 71.0,
+   "cost": 0.4,
+   "onFront": true,
+   "beatenBy": null
+  },
+  {
+   "name": "small-rag",
+   "accuracy": 78.5,
+   "cost": 0.55,
+   "onFront": true,
+   "beatenBy": null
+  },
+  {
+   "name": "small-rag-8k",
+   "accuracy": 79.0,
+   "cost": 0.9,
+   "onFront": true,
+   "beatenBy": null
+  },
+  {
+   "name": "medium",
+   "accuracy": 80.5,
+   "cost": 1.6,
+   "onFront": true,
+   "beatenBy": null
+  },
+  {
+   "name": "medium-rag",
+   "accuracy": 86.0,
+   "cost": 1.9,
+   "onFront": true,
+   "beatenBy": null
+  },
+  {
+   "name": "medium-rag-8k",
+   "accuracy": 85.5,
+   "cost": 2.6,
+   "onFront": false,
+   "beatenBy": "medium-rag"
+  },
+  {
+   "name": "large",
+   "accuracy": 84.0,
+   "cost": 5.2,
+   "onFront": false,
+   "beatenBy": "medium-rag"
+  },
+  {
+   "name": "large-rag",
+   "accuracy": 86.4,
+   "cost": 6.1,
+   "onFront": true,
+   "beatenBy": null
+  }
+ ],
+ "front": [
+  "small",
+  "small-rag",
+  "small-rag-8k",
+  "medium",
+  "medium-rag",
+  "large-rag"
+ ],
+ "shipped": {
+  "name": "large-rag",
+  "accuracy": 86.4,
+  "cost": 6.1
+ },
+ "rule": {
+  "name": "medium-rag",
+  "accuracy": 86.0,
+  "cost": 1.9
+ },
+ "difference": {
+  "points": 0.4,
+  "cost": 4.2
+ },
+ "practice": {
+  "front": [
+   "small",
+   "small-rag",
+   "small-rag-8k",
+   "medium",
+   "medium-rag",
+   "large",
+   "large-rag"
+  ],
+  "back": [
+   "large"
+  ]
+ }
+}

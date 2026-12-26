@@ -1,0 +1,15 @@
+configuration   accuracy   cost   on the front
+small               71.0   0.40   yes
+small-rag           78.5   0.55   yes
+small-rag-8k        79.0   0.90   yes
+medium              80.5   1.60   yes
+medium-rag          86.0   1.90   yes
+medium-rag-8k       85.5   2.60   no: medium-rag is better on both counts
+large               84.0   5.20   no: medium-rag is better on both counts
+large-rag           86.4   6.10   yes
+
+as shipped, the most accurate one: large-rag, 86.4 at 6.10
+the cheapest one on the front with 85.0 or more: medium-rag, 86.0 at 1.90
+that is 0.4 points less, for 4.20 less a thousand requests
+
+OK

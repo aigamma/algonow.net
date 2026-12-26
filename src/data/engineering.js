@@ -1433,7 +1433,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit labels its distillation set with a teacher model and caches the labels, so that a repeated run does not pay twice. The cache that shipped was keyed by the prompt alone, so when the team moved to a newer teacher with a new instruction, every prompt was found and the new teacher was never asked: 5 of 12 labels in the new set were the old teacher\'s. A worked Python example makes the key out of the teacher, the instruction, and the prompt: twelve inline prompts, a dictionary as a cache, a tuple as a key, a function handed to a function, calls counted in a list, its exact output, an animation of both caches, and one practice variation that writes the key as text for a cache in a file.',
     track: 'distillation',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 10,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['A cache key that holds everything the answer depends on', 'A dictionary as a cache, and not in', 'A tuple as a dictionary key', 'A function handed to a function', 'A key of text in which no part runs into the next (practice)'],

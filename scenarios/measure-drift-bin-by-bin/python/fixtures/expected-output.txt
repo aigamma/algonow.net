@@ -1,0 +1,13 @@
+training: 2000 prompts, mean length 220.4 tokens
+live:     200 prompts, mean length 222.5 tokens
+as shipped, the means are 1.0% apart: no alert at 10%
+
+tokens      training  live   part of the index
+under 100   10%       35%    0.313
+100 to 199  30%       15%    0.104
+200 to 299  40%       10%    0.416
+300 to 399  15%       10%    0.020
+400 and up  5%        30%    0.448
+population stability index: 1.301, alert at 0.25
+
+OK

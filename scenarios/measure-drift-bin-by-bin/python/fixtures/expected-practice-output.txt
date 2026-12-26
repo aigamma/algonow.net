@@ -1,0 +1,10 @@
+training: 2000 prompts in 3 languages; live: 200 prompts in 4 languages
+
+language  training  live   part of the index
+de        20%       17%    0.005
+en        70%       60%    0.015
+fr        10%       8%     0.004
+ja        0%        15%    0.747
+population stability index: 0.771, alert at 0.25
+
+OK

@@ -1817,6 +1817,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['Turns between tenants: the next request is the first one of the tenant that was served longest ago', 'pop with a place, and a tuple taken apart into three names', 'get with a default for a key that is not there yet', 'while with or, and a list as a condition', 'setdefault to group values by key', 'A limit on the waiting requests of one tenant (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'review-the-highest-loss-examples-first',
+    title: 'Review the examples with the highest loss first, so that a short review finds the wrong labels',
+    pageTitle: 'Review the highest-loss examples first',
+    description: 'A spot check of the first rows found one of three wrong labels. A worked Python example reviews the examples with the highest loss first.',
+    summary: 'Orbit is about to fine-tune a model on labeled messages, some labels are wrong, and there is time to review only a few examples. A spot check of the first rows found one wrong label, and the run went ahead with the others still in the set. A worked Python example asks a checkpoint that has not seen the examples how probable it finds each label, and reviews the examples with the highest loss first: twelve inline examples, math.log with a floor, a set and the word in, enumerate from one, a sort key of two parts, a slice for the first few, its exact output, an animation of the same examples in the order of the file and sorted by loss, and one practice variation in which the list also shows what the model would have said.',
+    track: 'fine-tuning',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'foundation',
+    durationMinutes: 25,
+    skills: ['The loss of each example as a review order: the highest first', 'math.log, with a floor for a probability of 0', 'A sort key of two parts, with a minus sign for highest first', 'A set and the word in', 'enumerate from one, with a pair taken apart in the for line', 'max over a dictionary with a key (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

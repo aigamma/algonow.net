@@ -1,0 +1,130 @@
+{
+ "tickets": [
+  {
+   "id": "t01",
+   "teacher": "refund",
+   "gold": null,
+   "shipped": "refund",
+   "rule": "refund",
+   "source": "teacher",
+   "replaced": false
+  },
+  {
+   "id": "t02",
+   "teacher": "login",
+   "gold": "login",
+   "shipped": "login",
+   "rule": "login",
+   "source": "gold",
+   "replaced": false
+  },
+  {
+   "id": "t03",
+   "teacher": "billing",
+   "gold": null,
+   "shipped": "billing",
+   "rule": "billing",
+   "source": "teacher",
+   "replaced": false
+  },
+  {
+   "id": "t04",
+   "teacher": "refund",
+   "gold": null,
+   "shipped": "refund",
+   "rule": "refund",
+   "source": "teacher",
+   "replaced": false
+  },
+  {
+   "id": "t05",
+   "teacher": "refund",
+   "gold": "chargeback",
+   "shipped": "refund",
+   "rule": "chargeback",
+   "source": "gold",
+   "replaced": true
+  },
+  {
+   "id": "t06",
+   "teacher": "login",
+   "gold": null,
+   "shipped": "login",
+   "rule": "login",
+   "source": "teacher",
+   "replaced": false
+  },
+  {
+   "id": "t07",
+   "teacher": "shipping",
+   "gold": "shipping",
+   "shipped": "shipping",
+   "rule": "shipping",
+   "source": "gold",
+   "replaced": false
+  },
+  {
+   "id": "t08",
+   "teacher": "billing",
+   "gold": null,
+   "shipped": "billing",
+   "rule": "billing",
+   "source": "teacher",
+   "replaced": false
+  },
+  {
+   "id": "t09",
+   "teacher": "billing",
+   "gold": "refund",
+   "shipped": "billing",
+   "rule": "refund",
+   "source": "gold",
+   "replaced": true
+  },
+  {
+   "id": "t10",
+   "teacher": "shipping",
+   "gold": null,
+   "shipped": "shipping",
+   "rule": "shipping",
+   "source": "teacher",
+   "replaced": false
+  },
+  {
+   "id": "t11",
+   "teacher": null,
+   "gold": "chargeback",
+   "shipped": "chargeback",
+   "rule": "chargeback",
+   "source": "gold",
+   "replaced": false
+  }
+ ],
+ "gold": {
+  "count": 5,
+  "shipped": 3,
+  "rule": 5
+ },
+ "both": 4,
+ "differ": [
+  {
+   "id": "t05",
+   "gold": "chargeback",
+   "teacher": "refund"
+  },
+  {
+   "id": "t09",
+   "gold": "refund",
+   "teacher": "billing"
+  }
+ ],
+ "practice": {
+  "heldOut": [
+   "t05",
+   "t07"
+  ],
+  "tickets": 9,
+  "gold": 3,
+  "teacher": 6
+ }
+}

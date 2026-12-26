@@ -1,0 +1,5 @@
+held out for evaluation: t05 t07
+the training table: 9 tickets, 3 with a gold label and 6 with the teacher's
+t09 is in it with the label refund, from gold
+
+OK

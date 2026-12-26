@@ -1,0 +1,10 @@
+[project]
+name = "gold-labels-win-over-teacher-labels"
+version = "0.1.0"
+description = "Merge gold labels and teacher labels so that the gold label wins and every label keeps its source: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

@@ -1,0 +1,25 @@
+{
+ "teacher": {
+  "t01": "refund",
+  "t02": "login",
+  "t03": "billing",
+  "t04": "refund",
+  "t05": "refund",
+  "t06": "login",
+  "t07": "shipping",
+  "t08": "billing",
+  "t09": "billing",
+  "t10": "shipping"
+ },
+ "gold": {
+  "t02": "login",
+  "t05": "chargeback",
+  "t07": "shipping",
+  "t09": "refund",
+  "t11": "chargeback"
+ },
+ "heldOut": [
+  "t05",
+  "t07"
+ ]
+}

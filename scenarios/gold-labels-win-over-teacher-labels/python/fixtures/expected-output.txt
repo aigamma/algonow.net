@@ -1,0 +1,20 @@
+ticket  teacher   gold        as shipped  with the rule source
+t01     refund    -           refund      refund        teacher
+t02     login     login       login       login         gold
+t03     billing   -           billing     billing       teacher
+t04     refund    -           refund      refund        teacher
+t05     refund    chargeback  refund      chargeback    gold   as shipped, the gold label was replaced
+t06     login     -           login       login         teacher
+t07     shipping  shipping    shipping    shipping      gold
+t08     billing   -           billing     billing       teacher
+t09     billing   refund      billing     refund        gold   as shipped, the gold label was replaced
+t10     shipping  -           shipping    shipping      teacher
+t11     -         chargeback  chargeback  chargeback    gold
+
+gold labels in the table: 3 of 5 as shipped, 5 of 5 with the rule
+sources with the rule: 5 gold, 6 teacher
+both labeled 4 tickets, and disagree on 2:
+  t05: gold says chargeback, the teacher says refund
+  t09: gold says refund, the teacher says billing
+
+OK

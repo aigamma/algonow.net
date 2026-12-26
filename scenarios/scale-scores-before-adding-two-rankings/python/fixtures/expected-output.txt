@@ -1,0 +1,17 @@
+How do I move my sign-in codes to a new phone?
+
+chunk  keyword  vector  as shipped  |  keyword  vector  with the rule
+c1       14.20    0.42       7.310  |     1.00    0.05           0.52
+c2       11.80    0.79       6.295  |     0.79    0.91           0.85
+c3        9.50    0.40       4.950  |     0.58    0.00           0.29
+c4        7.10       -       3.550  |     0.37       -           0.18
+c5        3.00       -       1.500  |     0.00       -           0.00
+c6           -    0.83       0.415  |        -    1.00           0.50
+c7           -    0.71       0.355  |        -    0.72           0.36
+
+first 3 by the keyword score alone: c1 c2 c3
+first 3 as shipped:                 c1 c2 c3
+first 3 with the rule:              c2 c1 c6
+chunks that answer the question, c2 and c6: 1 of 2 as shipped, 2 of 2 with the rule
+
+OK

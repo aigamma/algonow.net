@@ -1,0 +1,128 @@
+{
+ "question": "How do I move my sign-in codes to a new phone?",
+ "weight": 0.5,
+ "top": 3,
+ "answers": [
+  "c2",
+  "c6"
+ ],
+ "chunks": [
+  {
+   "name": "c1",
+   "keyword": 14.2,
+   "vector": 0.42,
+   "shipped": 7.31,
+   "scaledKeyword": 1.0,
+   "scaledVector": 0.04651162790697666,
+   "rule": 0.5232558139534883
+  },
+  {
+   "name": "c2",
+   "keyword": 11.8,
+   "vector": 0.79,
+   "shipped": 6.295,
+   "scaledKeyword": 0.7857142857142858,
+   "scaledVector": 0.9069767441860467,
+   "rule": 0.8463455149501662
+  },
+  {
+   "name": "c3",
+   "keyword": 9.5,
+   "vector": 0.4,
+   "shipped": 4.95,
+   "scaledKeyword": 0.5803571428571429,
+   "scaledVector": 0.0,
+   "rule": 0.29017857142857145
+  },
+  {
+   "name": "c4",
+   "keyword": 7.1,
+   "vector": null,
+   "shipped": 3.55,
+   "scaledKeyword": 0.36607142857142855,
+   "scaledVector": null,
+   "rule": 0.18303571428571427
+  },
+  {
+   "name": "c5",
+   "keyword": 3.0,
+   "vector": null,
+   "shipped": 1.5,
+   "scaledKeyword": 0.0,
+   "scaledVector": null,
+   "rule": 0.0
+  },
+  {
+   "name": "c6",
+   "keyword": null,
+   "vector": 0.83,
+   "shipped": 0.415,
+   "scaledKeyword": null,
+   "scaledVector": 1.0,
+   "rule": 0.5
+  },
+  {
+   "name": "c7",
+   "keyword": null,
+   "vector": 0.71,
+   "shipped": 0.355,
+   "scaledKeyword": null,
+   "scaledVector": 0.7209302325581395,
+   "rule": 0.36046511627906974
+  }
+ ],
+ "keywordOrder": [
+  "c1",
+  "c2",
+  "c3",
+  "c4",
+  "c5"
+ ],
+ "shippedOrder": [
+  "c1",
+  "c2",
+  "c3",
+  "c4",
+  "c5",
+  "c6",
+  "c7"
+ ],
+ "ruleOrder": [
+  "c2",
+  "c1",
+  "c6",
+  "c7",
+  "c3",
+  "c4",
+  "c5"
+ ],
+ "found": {
+  "shipped": 1,
+  "rule": 2
+ },
+ "practice": {
+  "weights": [
+   0.4,
+   0.4,
+   0.2
+  ],
+  "order": [
+   "c2",
+   "c6",
+   "c1",
+   "c7",
+   "c4",
+   "c3",
+   "c5"
+  ],
+  "scores": {
+   "c1": 0.41860465116279066,
+   "c2": 0.677076411960133,
+   "c3": 0.23214285714285718,
+   "c4": 0.24642857142857144,
+   "c5": 0.0,
+   "c6": 0.6000000000000001,
+   "c7": 0.4133720930232558
+  }
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "question": "How do I move my sign-in codes to a new phone?",
+ "weight": 0.5,
+ "top": 3,
+ "answers": [
+  "c2",
+  "c6"
+ ],
+ "keyword": {
+  "c1": 14.2,
+  "c2": 11.8,
+  "c3": 9.5,
+  "c4": 7.1,
+  "c5": 3.0
+ },
+ "vector": {
+  "c6": 0.83,
+  "c2": 0.79,
+  "c7": 0.71,
+  "c1": 0.42,
+  "c3": 0.4
+ },
+ "practice": {
+  "recent": {
+   "c6": 0.9,
+   "c7": 0.6,
+   "c4": 0.5,
+   "c2": 0.1
+  },
+  "weights": [
+   0.4,
+   0.4,
+   0.2
+  ]
+ }
+}

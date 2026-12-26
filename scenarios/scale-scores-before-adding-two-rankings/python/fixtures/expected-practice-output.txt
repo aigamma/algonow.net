@@ -1,0 +1,5 @@
+keyword and vector: c2 0.85, c1 0.52, c6 0.50, c7 0.36, c3 0.29, c4 0.18, c5 0.00
+with how recent:    c2 0.68, c6 0.60, c1 0.42, c7 0.41, c4 0.25, c3 0.23, c5 0.00
+first three: c2 c1 c6 with two lists, c2 c6 c1 with three
+
+OK

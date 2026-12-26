@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:pareto-front-of-accuracy-and-cost",
+  "source_path": "src/content/pareto-front-of-accuracy-and-cost.narration.js",
+  "source_sha256": "b0912cfa10fa4ab0e76979f76b70758f88166466f05156835a4b52a85d0f894b",
+  "source_characters": 11264,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "fca79e72687937b076a43fcd09d260590581f9744f584669fd63b1248a2ead87",
+  "generated_at": "2026-12-26T11:41:55.892Z",
+  "generated_characters": 22528,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 3544,
+      "utf8_bytes": 3544,
+      "sha256": "34e63fb2ea7bab520e075d5b37269cd5dd76e1d162cf4dba0913bda8c1553d41"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 4460,
+      "utf8_bytes": 4460,
+      "sha256": "d569d8fa6cd91e09d557961494792295a09562eb613682621e4945a43896ac19"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 3260,
+      "utf8_bytes": 3262,
+      "sha256": "b148642dd03e2a5a05a7521363831dd526b9175612eb2dc5ce343b866ab44f83"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "pareto-front-of-accuracy-and-cost.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "pareto-front-of-accuracy-and-cost.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1917,
+      "sha256": "948fa98ec0800cff562708d8b9dab6ed4b85f5a8e0c8fed913e196e55d8d5941"
+    },
+    {
+      "id": "pareto-front-of-accuracy-and-cost.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1498,
+      "sha256": "8f3c43b3bc6ab496c602ae16572d4ca006b54acf378e87fa72e756446d351e5b"
+    },
+    {
+      "id": "pareto-front-of-accuracy-and-cost.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1707,
+      "sha256": "47eef966d0db643d5f858124237778908725e6431a290171e123a7aa2e0796bf"
+    },
+    {
+      "id": "pareto-front-of-accuracy-and-cost.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 977,
+      "sha256": "f52e4ab5269d90ef8ecdea10ee00778be72944858514cc8248236e9cf79679ca"
+    },
+    {
+      "id": "pareto-front-of-accuracy-and-cost.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1770,
+      "sha256": "12a8104f569db0cf909f8c5f25ac281ef24d13f7739df0ac8a8a7ab741840b2e"
+    },
+    {
+      "id": "pareto-front-of-accuracy-and-cost.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1232,
+      "sha256": "e164c32aef05521beace448db7a7dab8fea74c6e30f0443c40ca8f84b51096d2"
+    },
+    {
+      "id": "pareto-front-of-accuracy-and-cost.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1709,
+      "sha256": "6eaf8ca82b046981e055689506aabbd75f36f6b3510174c309779d861b2119e4"
+    },
+    {
+      "id": "pareto-front-of-accuracy-and-cost.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 317,
+      "sha256": "d7dc08e47ec2f77c86eba00b33a1ea29eecbf24dc6177378c3a7e46ac5f9c9d6"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/pareto-front-of-accuracy-and-cost/fca79e72687937b076a4/aoede-26a7f31c4c6bcb13.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 2895308,
+      "sha256": "26a7f31c4c6bcb1389869cb3898dcca4be4ba0a8e2a6f62ff889109a5fc1e352",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "34e63fb2ea7bab520e075d5b37269cd5dd76e1d162cf4dba0913bda8c1553d41",
+          "bytes": 917184,
+          "sha256": "fcae4c8bcea8987f05799041a25fe2141d07e6465fd4fb2be1b6cb5d03d39997"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "d569d8fa6cd91e09d557961494792295a09562eb613682621e4945a43896ac19",
+          "bytes": 1150944,
+          "sha256": "ba4645da700d6dbf0f0d846249bf2d48ca52560668375a4bde9fcb5b5a296871"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "b148642dd03e2a5a05a7521363831dd526b9175612eb2dc5ce343b866ab44f83",
+          "bytes": 826944,
+          "sha256": "0b3e611c1964fc4f0aaab52d1da880cb41dd175023d6119679ebf45b3d04f3e2"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/pareto-front-of-accuracy-and-cost/fca79e72687937b076a4/algieba-353137156ec7fe3a.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3049676,
+      "sha256": "353137156ec7fe3a44c57857323deba0e7fca4d639930fe642b0f423ff3d563a",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "34e63fb2ea7bab520e075d5b37269cd5dd76e1d162cf4dba0913bda8c1553d41",
+          "bytes": 988416,
+          "sha256": "3dc6400da4d2dc610a6c932fb5e1f8dc47576834eb90a6d4f4edb1d4414d285c"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "d569d8fa6cd91e09d557961494792295a09562eb613682621e4945a43896ac19",
+          "bytes": 1164672,
+          "sha256": "6be264b4ec8857d20db7b2736d7db659035cc3669aaac32fafac23ad216aa774"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "b148642dd03e2a5a05a7521363831dd526b9175612eb2dc5ce343b866ab44f83",
+          "bytes": 896352,
+          "sha256": "e6fcf21f57704de355754764e15206553399a4b32f9a6186fe6de29cd98549b0"
+        }
+      ]
+    }
+  }
+}

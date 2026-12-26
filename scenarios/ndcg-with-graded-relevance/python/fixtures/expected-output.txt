@@ -1,0 +1,12 @@
+query                        MRR old   new  nDCG old   new
+how long do refunds take        1.00  1.00      0.88  0.71
+reset my password               1.00  1.00      0.96  0.69
+export my data                  1.00  1.00      0.99  0.68
+change the invoice address      0.25  1.00      0.44  0.63
+mean                            0.81  1.00      0.82  0.68
+
+MRR says the new ranker is better, by 0.19
+nDCG at 5 says it is worse, by 0.14
+for the first query the new ranker puts a page of grade 1 first, and the page of grade 2 fourth
+
+OK

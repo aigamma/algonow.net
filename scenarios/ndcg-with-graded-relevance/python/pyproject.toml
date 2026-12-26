@@ -1,0 +1,10 @@
+[project]
+name = "ndcg-with-graded-relevance"
+version = "0.1.0"
+description = "Score a ranking with nDCG from graded relevance, where MRR only sees the first result with any grade: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

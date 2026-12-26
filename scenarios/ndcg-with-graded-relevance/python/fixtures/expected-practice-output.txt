@@ -1,0 +1,9 @@
+nDCG at 5 of the new ranker: a page nobody judged counted as grade 0, and left out
+  how long do refunds take      0.71  0.71   0 not judged
+  reset my password             0.69  0.69   0 not judged
+  export my data                0.68  0.78   1 not judged
+  change the invoice address    0.63  0.80   2 not judged
+  mean                          0.68  0.74
+the old ranker has 0.82 either way: every one of its pages was judged
+
+OK

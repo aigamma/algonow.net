@@ -798,7 +798,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit keeps the documents of every customer workspace in one shared index. The first search took the best three chunks of the whole index and only then dropped the chunks of other workspaces, so a customer whose chunks ranked fourth and eighth got an answer that said nothing was found. A worked Python example ranks ten inline chunks both ways for three workspaces: filtering first returns three, two, and three chunks, and what shipped returns one, none, and two. It uses a list of dictionaries, a filter loop, sorted with a tuple key that breaks ties by id, a slice for the top k, and one small function reused by two others. Its exact output, a trace of both orders for every workspace, and one practice variation that fetches more and filters after, for an index that cannot filter first.',
     track: 'rag',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-25', listenMinutes: 10,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['A list of dictionaries as records', 'A filter loop that builds a new list', 'sorted with a tuple key, then a slice for the top k', 'One small function reused by two others', 'Fetch more, then filter (practice)'],

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net filter-by-metadata-before-top-k preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T06:24:04.730Z",
+  "publication_sha256": "00a592a8655def02cda390f67bcea843fa91e3be0f6abbd760cfb7acd220f6a0",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 6472984,
+  "objects": [
+    {
+      "stable_id": "puzzle:filter-by-metadata-before-top-k",
+      "slug": "filter-by-metadata-before-top-k",
+      "track_id": "algieba",
+      "source_sha256": "a8cf922d4e4d26468e338d6ec10270f1a9c85cb908df5d3a43efa65f3c98c110",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "c27b326354b4d7f5ed6b70da2d5c65a6b43b01848618e66f8a389f61d01fa7de",
+      "object_key": "narration/v1/puzzles/filter-by-metadata-before-top-k/c27b326354b4d7f5ed6b/algieba-7d604ee31b14746a.mp3",
+      "bytes": 3340652,
+      "sha256": "7d604ee31b14746a1123cd6f1dd831dc855b234ab53bc178a8a9c5fc7e5ed86c",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:filter-by-metadata-before-top-k",
+      "slug": "filter-by-metadata-before-top-k",
+      "track_id": "aoede",
+      "source_sha256": "a8cf922d4e4d26468e338d6ec10270f1a9c85cb908df5d3a43efa65f3c98c110",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "c27b326354b4d7f5ed6b70da2d5c65a6b43b01848618e66f8a389f61d01fa7de",
+      "object_key": "narration/v1/puzzles/filter-by-metadata-before-top-k/c27b326354b4d7f5ed6b/aoede-187294741fc7dbeb.mp3",
+      "bytes": 3132332,
+      "sha256": "187294741fc7dbebeacbab0141c79a680815a04c28ea3346c94a0e92e96134b0",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

@@ -1719,6 +1719,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['Seed variance: several runs of each recipe, and the spread beside the mean', 'itertools.combinations for every split of the pooled runs', 'A gap kept as a whole number, so that a tie is a tie', 'Three results from one function', 'One direction: is the recipe ahead (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'one-queue-in-front-of-all-replicas',
+    title: 'Hold requests in one queue in front of all replicas, so that a short request does not wait behind a long one while another replica is idle',
+    pageTitle: 'One queue in front of all replicas',
+    description: 'In turn, a short request waited 24 seconds behind a long one beside an idle replica. A worked Python example holds one queue for all the replicas.',
+    summary: 'Orbit serves its model from three replicas, and the balancer hands out requests in turn. Most requests need three seconds and a few are long generations of half a minute, so a short request was handed to a replica in the middle of a long one and waited 24 seconds while another replica stood idle. A worked Python example holds the requests in one queue and gives each to the replica that is free first: twelve inline requests, a list times a number, the remainder for taking turns, min with a key, a function handed over as a value, max of two seconds, its exact output, an animation of the same requests both ways on one axis of seconds, and one practice variation in which a new replica is not ready from the start.',
+    track: 'serving',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'foundation',
+    durationMinutes: 25,
+    skills: ['One queue for all replicas: a request is bound to a replica only when one is free', 'min with a key for the place of the lowest value', 'A function handed over as a value', 'A list times a number, and one entry replaced', 'A copy of a list in place of a second name (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

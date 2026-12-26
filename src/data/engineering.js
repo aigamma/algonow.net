@@ -770,7 +770,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit distills a slow reranker into a fast retriever, and the first loss compared each student score with the teacher\'s score. The student scores on another scale, so that loss stayed enormous for a student that ranked every pair correctly and looked small for one that could barely tell the pairs apart. A worked Python example computes both losses by hand on four inline pairs: the loss on raw scores that shipped, and the margin loss, which compares the gap between the relevant passage and the other one in the student with the same gap in the teacher. It uses nested tuple unpacking in a for line, zip with strict, a running sum of squares, and a count of the pairs ranked in order. Its exact output, a trace of every margin, and one practice variation that finds the pair with the largest error.',
     track: 'distillation',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-25', listenMinutes: 12,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['Nested tuple unpacking in a for line', 'zip with strict=True over two lists of pairs', 'A mean of squared differences as a running sum', 'Two losses on the same data, and what each one prefers', 'The pair with the largest error (practice)'],

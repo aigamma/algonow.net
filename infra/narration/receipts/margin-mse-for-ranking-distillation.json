@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net margin-mse-for-ranking-distillation preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T06:12:53.062Z",
+  "publication_sha256": "ca93ee219d403f2dcd73a3079816678670ad6c3dbeb63896ea194973c64aff09",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 7302808,
+  "objects": [
+    {
+      "stable_id": "puzzle:margin-mse-for-ranking-distillation",
+      "slug": "margin-mse-for-ranking-distillation",
+      "track_id": "algieba",
+      "source_sha256": "a1fde548f1b743164a346ef237522d97cc5f294914746f700ad60ab449988b26",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "2c681e8a744b201c7a07c7f0a682cc6cf32575d4eca82af5c1134e1ea7a2f224",
+      "object_key": "narration/v1/puzzles/margin-mse-for-ranking-distillation/2c681e8a744b201c7a07/algieba-c8c99758958f2eea.mp3",
+      "bytes": 3845804,
+      "sha256": "c8c99758958f2eea1968dbc144e1e3607b88dc43ce38a3d3024ee2c87ce67b1c",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:margin-mse-for-ranking-distillation",
+      "slug": "margin-mse-for-ranking-distillation",
+      "track_id": "aoede",
+      "source_sha256": "a1fde548f1b743164a346ef237522d97cc5f294914746f700ad60ab449988b26",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "2c681e8a744b201c7a07c7f0a682cc6cf32575d4eca82af5c1134e1ea7a2f224",
+      "object_key": "narration/v1/puzzles/margin-mse-for-ranking-distillation/2c681e8a744b201c7a07/aoede-26db7d341b3b70f6.mp3",
+      "bytes": 3457004,
+      "sha256": "26db7d341b3b70f682bff87ab66654230013bc38073ed787ebdf5fe859315118",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

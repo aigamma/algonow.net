@@ -1,0 +1,147 @@
+{
+ "total": 120.0,
+ "idle": 10.0,
+ "rows": [
+  {
+   "name": "short answer",
+   "times": [
+    0.4,
+    0.6,
+    0.8,
+    1.0
+   ],
+   "done": true,
+   "shipped": [
+    "finished",
+    1.0
+   ],
+   "ruled": [
+    "finished",
+    1.0
+   ]
+  },
+  {
+   "name": "long answer",
+   "times": [
+    0.5,
+    9.0,
+    18.0,
+    27.0,
+    36.0,
+    45.0,
+    54.0,
+    63.0,
+    72.0,
+    81.0,
+    90.0
+   ],
+   "done": true,
+   "shipped": [
+    "finished",
+    90.0
+   ],
+   "ruled": [
+    "finished",
+    90.0
+   ]
+  },
+  {
+   "name": "slow start",
+   "times": [
+    8.0,
+    8.5,
+    9.0,
+    9.5
+   ],
+   "done": true,
+   "shipped": [
+    "finished",
+    9.5
+   ],
+   "ruled": [
+    "finished",
+    9.5
+   ]
+  },
+  {
+   "name": "stalled",
+   "times": [
+    0.5,
+    1.0,
+    1.4
+   ],
+   "done": false,
+   "shipped": [
+    "timed out",
+    120.0
+   ],
+   "ruled": [
+    "stalled",
+    11.4
+   ]
+  },
+  {
+   "name": "never started",
+   "times": [],
+   "done": false,
+   "shipped": [
+    "timed out",
+    120.0
+   ],
+   "ruled": [
+    "stalled",
+    10.0
+   ]
+  }
+ ],
+ "waitedShipped": 340.5,
+ "waitedRuled": 121.9,
+ "practice": {
+  "idle": 5.0,
+  "first": 30.0,
+  "rows": [
+   [
+    "quick",
+    "finished",
+    0.8
+   ],
+   [
+    "thinks first",
+    "finished",
+    23.2
+   ],
+   [
+    "stalls after thinking",
+    "stalled",
+    23.5
+   ],
+   [
+    "never starts",
+    "stalled",
+    30.0
+   ]
+  ],
+  "shipped": [
+   [
+    "quick",
+    "finished",
+    0.8
+   ],
+   [
+    "thinks first",
+    "stalled",
+    5.0
+   ],
+   [
+    "stalls after thinking",
+    "stalled",
+    5.0
+   ],
+   [
+    "never starts",
+    "stalled",
+    5.0
+   ]
+  ]
+ }
+}

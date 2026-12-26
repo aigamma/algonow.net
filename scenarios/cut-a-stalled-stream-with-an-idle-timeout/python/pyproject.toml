@@ -1,0 +1,10 @@
+[project]
+name = "cut-a-stalled-stream-with-an-idle-timeout"
+version = "0.1.0"
+description = "End the wait for a streamed answer when no chunk has come for a set time, beside the limit for the whole answer: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

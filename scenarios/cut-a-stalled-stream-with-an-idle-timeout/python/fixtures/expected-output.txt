@@ -1,0 +1,13 @@
+5 streams, a total limit of 120 seconds, and an idle limit of 10 seconds
+
+stream         chunks  as shipped            by the rule
+short answer   4       finished at 1.0       finished at 1.0
+long answer    11      finished at 90.0      finished at 90.0
+slow start     4       finished at 9.5       finished at 9.5
+stalled        3       timed out at 120.0    stalled at 11.4
+never started  0       timed out at 120.0    stalled at 10.0
+
+as shipped: 340.5 seconds of waiting in all
+by the rule: 121.9 seconds of waiting in all
+
+OK

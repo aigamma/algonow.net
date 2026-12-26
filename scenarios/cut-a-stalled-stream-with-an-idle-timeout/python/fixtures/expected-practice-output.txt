@@ -1,0 +1,9 @@
+4 streams, an idle limit of 5 seconds, and 30 seconds for the first chunk
+
+stream                 chunks  by the rule
+quick                  3       finished at 0.8
+thinks first           4       finished at 23.2
+stalls after thinking  2       stalled at 23.5
+never starts           0       stalled at 30.0
+
+OK

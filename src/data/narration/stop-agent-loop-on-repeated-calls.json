@@ -1,0 +1,385 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:stop-agent-loop-on-repeated-calls",
+  "source_path": "src/content/stop-agent-loop-on-repeated-calls.narration.js",
+  "source_sha256": "4c370e1ab38f9512af77d8b680edc8e346583723c4938ff5f4d292328cef8fb9",
+  "source_characters": 13239,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "a8784f75a2fb091473a961f51e20d8be54ce8f7ca444b3d67c13790dfd9a21b3",
+  "generated_at": "2026-12-26T08:59:12.618Z",
+  "generated_characters": 26478,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 4586,
+      "utf8_bytes": 4588,
+      "sha256": "7b186324389ef4ec007a0c429ec55f75ab7981203a196b3ce99da34a019a37d8"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 3428,
+      "utf8_bytes": 3428,
+      "sha256": "c80ee79a750358e9fcf828c317d3606a9fc2e26032ce06bc3e9756f973691a00"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 4916,
+      "utf8_bytes": 4916,
+      "sha256": "05abbfcb2efef0262d53818458193c917bfc7a69ccc66b5bd4e46400c40fe0e5"
+    },
+    {
+      "id": "request-004",
+      "index": 4,
+      "characters": 309,
+      "utf8_bytes": 309,
+      "sha256": "ae5abfad99d29319356a58686b693402d6725573ad8007935794c0dc11bf50d7"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "stop-agent-loop-on-repeated-calls.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "stop-agent-loop-on-repeated-calls.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2243,
+      "sha256": "7c9ea2f83fe7a78d603f433ce3506f9421b7456d795925695314bcbcf2eb2223"
+    },
+    {
+      "id": "stop-agent-loop-on-repeated-calls.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2216,
+      "sha256": "32aaa57a48951692478cd92a19c889fc9578dda7c3f25be028b67bbbdea73405"
+    },
+    {
+      "id": "stop-agent-loop-on-repeated-calls.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2119,
+      "sha256": "016cd1afdbcfc760f3b3e14483a5ffb873c039a43a84b9f3eea3aeef1e5533e7"
+    },
+    {
+      "id": "stop-agent-loop-on-repeated-calls.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1305,
+      "sha256": "cfc2821655495b6bbf21ad1f66b60dfe0be8707c74ff24009aa766b8a83411f0"
+    },
+    {
+      "id": "stop-agent-loop-on-repeated-calls.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1683,
+      "sha256": "58d00fa6c8d310990ec0524b8188da009b7b6d18b4b5e68e47a1f0fe838dfeb3"
+    },
+    {
+      "id": "stop-agent-loop-on-repeated-calls.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1243,
+      "sha256": "597507c5b059f9f05518cd27692eee43fe305f3056d070c17d7680f037f3aa66"
+    },
+    {
+      "id": "stop-agent-loop-on-repeated-calls.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1984,
+      "sha256": "c0a5de91eec326291e06ecb34b1892d0e304730b671e84f84f4c8d0f40c463e7"
+    },
+    {
+      "id": "stop-agent-loop-on-repeated-calls.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 309,
+      "sha256": "ae5abfad99d29319356a58686b693402d6725573ad8007935794c0dc11bf50d7"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/stop-agent-loop-on-repeated-calls/a8784f75a2fb091473a9/aoede-ba0509e3b295df2a.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3428492,
+      "sha256": "ba0509e3b295df2a7c27dc4dd5fb7d7367beb74b4d5536c0d777040cbc4d0952",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "7b186324389ef4ec007a0c429ec55f75ab7981203a196b3ce99da34a019a37d8",
+          "bytes": 1213056,
+          "sha256": "e0871d1944cdd7504cd732c07d6237c439540c8e7a518765c5d5981ff62273d0"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "c80ee79a750358e9fcf828c317d3606a9fc2e26032ce06bc3e9756f973691a00",
+          "bytes": 896352,
+          "sha256": "bba812d9f67601bb9eed8302489410a31a06ea1212eccc4c7e3385fa59c99135"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "05abbfcb2efef0262d53818458193c917bfc7a69ccc66b5bd4e46400c40fe0e5",
+          "bytes": 1246272,
+          "sha256": "674b7132c04b03f8ec83de6c4ae6149a39e7e73de595c5ff9f7985157ab45aa7"
+        },
+        {
+          "request_index": 4,
+          "request_sha256": "ae5abfad99d29319356a58686b693402d6725573ad8007935794c0dc11bf50d7",
+          "bytes": 72576,
+          "sha256": "4484c2c3796d44f39ec63e680db4bb997a9c7af3a7fa1b1f4cd29e95514ec2d7"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/stop-agent-loop-on-repeated-calls/a8784f75a2fb091473a9/algieba-cac01f13a3c913b5.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3636140,
+      "sha256": "cac01f13a3c913b559a314659d7c2ab0167396b17abafbe47f0f81e61eb44ea3",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "7b186324389ef4ec007a0c429ec55f75ab7981203a196b3ce99da34a019a37d8",
+          "bytes": 1324704,
+          "sha256": "a53c0d647db0719cc58f865418c149c99da247ec937ad5ef506525f0789751ab"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "c80ee79a750358e9fcf828c317d3606a9fc2e26032ce06bc3e9756f973691a00",
+          "bytes": 928704,
+          "sha256": "7fa2876be1f49b5812564a9f5078ae274ca222f60dcd8265b6f1d6ce38698731"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "05abbfcb2efef0262d53818458193c917bfc7a69ccc66b5bd4e46400c40fe0e5",
+          "bytes": 1309152,
+          "sha256": "210eaaad456db2a88b98171e61f0c75099a51d239babadecb0a8b9fca92323f8"
+        },
+        {
+          "request_index": 4,
+          "request_sha256": "ae5abfad99d29319356a58686b693402d6725573ad8007935794c0dc11bf50d7",
+          "bytes": 73344,
+          "sha256": "c455acd6b27b2b90fcae3956452d483ba5f1cdd59185c09a29bef3a98c51461d"
+        }
+      ]
+    }
+  }
+}

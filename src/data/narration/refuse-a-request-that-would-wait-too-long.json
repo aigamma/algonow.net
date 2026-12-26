@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:refuse-a-request-that-would-wait-too-long",
+  "source_path": "src/content/refuse-a-request-that-would-wait-too-long.narration.js",
+  "source_sha256": "71a84fa75856a76609237d9d98094e4945343f34ec13dc56e2f53f3eb5e51073",
+  "source_characters": 11577,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "cd34755f7044517658f376b9ae8d4a1fb78857502a798814131cab8287142886",
+  "generated_at": "2026-12-26T12:21:57.197Z",
+  "generated_characters": 23154,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 3447,
+      "utf8_bytes": 3449,
+      "sha256": "043fa33d52b97cb9c3bbeb6de25fb06b7010c69afb81f0b159ed639314ec06f6"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 4628,
+      "utf8_bytes": 4628,
+      "sha256": "ef5cfa3b1e12b860008daaab2db616893ad9f67aa7e1033a06f4e4a2ea75b55d"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 3502,
+      "utf8_bytes": 3502,
+      "sha256": "d7bc9c138f3fc8cf91c2de27fc41403167d5258b77a34f2f63eac063a3507ce5"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "refuse-a-request-that-would-wait-too-long.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "refuse-a-request-that-would-wait-too-long.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2037,
+      "sha256": "282f79bd9ea92775630f28a27bc7ff296e596b05e52bafc09ba3a7b76cfcbddf"
+    },
+    {
+      "id": "refuse-a-request-that-would-wait-too-long.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1283,
+      "sha256": "99033289529ca4e72d773e7d85c709ccd1d2fa7826de301a6dce2d731e82fdcf"
+    },
+    {
+      "id": "refuse-a-request-that-would-wait-too-long.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1869,
+      "sha256": "0fef83e9a8cf8e90ad20e536280b100daef6857e6434fa79b029f3818555b332"
+    },
+    {
+      "id": "refuse-a-request-that-would-wait-too-long.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1087,
+      "sha256": "f767058bf3c2d05030b00336757c5e0882aad48c47d333ada85b538252d4556d"
+    },
+    {
+      "id": "refuse-a-request-that-would-wait-too-long.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1666,
+      "sha256": "36a5197cb35b3ad2d850b1bff82b23d60191fc058e780464dfb5a94354fcdae1"
+    },
+    {
+      "id": "refuse-a-request-that-would-wait-too-long.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1255,
+      "sha256": "3701c3e404be463489ecfde9276ec4bcf7527acfd6f7049dbef831afa6b6efa2"
+    },
+    {
+      "id": "refuse-a-request-that-would-wait-too-long.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1910,
+      "sha256": "04f0ebf902904c5c27a8e1e0bdc22efbf86d24affb40fa613e055e963f43ab3c"
+    },
+    {
+      "id": "refuse-a-request-that-would-wait-too-long.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 333,
+      "sha256": "2a75f0e555864d446930abf7e1c681d59a60411b232eca4ffe2d4510c7e8ec2a"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/refuse-a-request-that-would-wait-too-long/cd34755f7044517658f3/aoede-0ea994347832a5cd.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 2989676,
+      "sha256": "0ea994347832a5cd9986697296900bba6ce521f0102e189b618e18d844f5e070",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "043fa33d52b97cb9c3bbeb6de25fb06b7010c69afb81f0b159ed639314ec06f6",
+          "bytes": 965952,
+          "sha256": "3ea83995dff50b15fbb5ec1e6245a4cd431056ccec0eda928bb9c2d83b1ffa3d"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "ef5cfa3b1e12b860008daaab2db616893ad9f67aa7e1033a06f4e4a2ea75b55d",
+          "bytes": 1150656,
+          "sha256": "af600ad1e9a00728e8fdeb6d59fa34424d0586d8157ddd2483757edc30ee0eca"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "d7bc9c138f3fc8cf91c2de27fc41403167d5258b77a34f2f63eac063a3507ce5",
+          "bytes": 872832,
+          "sha256": "b6c47028f4fcffeceb1f0b60e8ad4ae305be0933ade694dba591ded719810d02"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/refuse-a-request-that-would-wait-too-long/cd34755f7044517658f3/algieba-04fc97df48d2be88.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3083564,
+      "sha256": "04fc97df48d2be88eec3927f627021d5992300b15d005568e736578d4eec7134",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "043fa33d52b97cb9c3bbeb6de25fb06b7010c69afb81f0b159ed639314ec06f6",
+          "bytes": 934656,
+          "sha256": "24602dacdc83041fb70b50909d9f6d06baa490de7737ee9260e86bf535214724"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "ef5cfa3b1e12b860008daaab2db616893ad9f67aa7e1033a06f4e4a2ea75b55d",
+          "bytes": 1250496,
+          "sha256": "07a267dad54756f6c86507c9b3e582f76a7c1d5affa714db1055dfcec140809a"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "d7bc9c138f3fc8cf91c2de27fc41403167d5258b77a34f2f63eac063a3507ce5",
+          "bytes": 898176,
+          "sha256": "684771ded335f04f2e9319772ef4babb231e69383366529970279b840db96729"
+        }
+      ]
+    }
+  }
+}

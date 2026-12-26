@@ -1475,7 +1475,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit\'s model replica answers one request at a time, in two seconds, and a caller waits five. The server that shipped put every request in line, so in a burst the line grew past five seconds and the replica worked on answers that nobody was waiting for: 3 of 12 came in time. A worked Python example looks at the line when a request arrives and refuses it at once when its answer could not come in time: twelve inline arrivals, max of two moments, one number that carries the state of the line, None for a refusal, continue, its exact output, an animation of both runs on one clock, and one practice variation that tells a refused caller when to come back.',
     track: 'serving',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 10,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['Refuse at arrival when the wait would pass the caller\'s patience', 'One number for the state of a line: when the replica is free', 'max of two moments, and None for a refusal', 'continue, and counting with is not None', 'Tell a refused caller when to come back (practice)'],

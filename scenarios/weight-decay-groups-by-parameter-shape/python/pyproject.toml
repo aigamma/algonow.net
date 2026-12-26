@@ -1,0 +1,10 @@
+[project]
+name = "weight-decay-groups-by-parameter-shape"
+version = "0.1.0"
+description = "Choose which parameters get weight decay by their shape, and check that every parameter is in exactly one group: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

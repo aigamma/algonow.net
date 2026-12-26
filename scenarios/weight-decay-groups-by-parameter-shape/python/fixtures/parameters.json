@@ -1,0 +1,87 @@
+{
+ "pieces": [
+  "bias",
+  "LayerNorm.weight"
+ ],
+ "rate": 0.0003,
+ "decay": 0.1,
+ "steps": 20000,
+ "parameters": [
+  {
+   "name": "embed.weight",
+   "shape": [
+    1000,
+    32
+   ]
+  },
+  {
+   "name": "h.0.ln_1.weight",
+   "shape": [
+    32
+   ]
+  },
+  {
+   "name": "h.0.ln_1.bias",
+   "shape": [
+    32
+   ]
+  },
+  {
+   "name": "h.0.attn.weight",
+   "shape": [
+    96,
+    32
+   ]
+  },
+  {
+   "name": "h.0.attn.bias",
+   "shape": [
+    96
+   ]
+  },
+  {
+   "name": "h.0.ln_2.weight",
+   "shape": [
+    32
+   ]
+  },
+  {
+   "name": "h.0.ln_2.bias",
+   "shape": [
+    32
+   ]
+  },
+  {
+   "name": "h.0.mlp.weight",
+   "shape": [
+    128,
+    32
+   ]
+  },
+  {
+   "name": "h.0.mlp.bias",
+   "shape": [
+    128
+   ]
+  },
+  {
+   "name": "ln_f.weight",
+   "shape": [
+    32
+   ]
+  },
+  {
+   "name": "ln_f.bias",
+   "shape": [
+    32
+   ]
+  },
+  {
+   "name": "head.weight",
+   "shape": [
+    1000,
+    32
+   ]
+  }
+ ]
+}

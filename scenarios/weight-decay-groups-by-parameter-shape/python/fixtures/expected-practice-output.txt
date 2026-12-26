@@ -1,0 +1,18 @@
+parameter         shape       by shape   sparing the embeddings
+embed.weight      (1000, 32)  decay      no decay   <- differs
+h.0.ln_1.weight   (32,)       no decay   no decay
+h.0.ln_1.bias     (32,)       no decay   no decay
+h.0.attn.weight   (96, 32)    decay      decay
+h.0.attn.bias     (96,)       no decay   no decay
+h.0.ln_2.weight   (32,)       no decay   no decay
+h.0.ln_2.bias     (32,)       no decay   no decay
+h.0.mlp.weight    (128, 32)   decay      decay
+h.0.mlp.bias      (128,)      no decay   no decay
+ln_f.weight       (32,)       no decay   no decay
+ln_f.bias         (32,)       no decay   no decay
+head.weight       (1000, 32)  decay      decay
+
+by shape:               4 parameters with decay, 8 without
+sparing the embeddings: 3 parameters with decay, 9 without
+
+OK

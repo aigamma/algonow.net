@@ -1,0 +1,23 @@
+parameter         shape        values   as shipped by shape
+embed.weight      (1000, 32)   32,000   decay      decay
+h.0.ln_1.weight   (32,)            32   decay      no decay   <- differs
+h.0.ln_1.bias     (32,)            32   no decay   no decay
+h.0.attn.weight   (96, 32)      3,072   decay      decay
+h.0.attn.bias     (96,)            96   no decay   no decay
+h.0.ln_2.weight   (32,)            32   decay      no decay   <- differs
+h.0.ln_2.bias     (32,)            32   no decay   no decay
+h.0.mlp.weight    (128, 32)     4,096   decay      decay
+h.0.mlp.bias      (128,)          128   no decay   no decay
+ln_f.weight       (32,)            32   decay      no decay   <- differs
+ln_f.bias         (32,)            32   no decay   no decay
+head.weight       (1000, 32)   32,000   decay      decay
+
+the piece "bias" is in 5 names
+the piece "LayerNorm.weight" is in 0 names
+as shipped: 7 parameters with decay, 5 without
+by shape:   4 parameters with decay, 8 without
+decayed by mistake: h.0.ln_1.weight, h.0.ln_2.weight, ln_f.weight
+decay alone leaves 55% of such a weight after 20,000 steps
+a grouping that forgets the head is refused: head.weight is in the groups 0 times, and has to be there exactly once
+
+OK

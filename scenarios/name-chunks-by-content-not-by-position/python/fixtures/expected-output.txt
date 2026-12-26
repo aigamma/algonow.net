@@ -1,0 +1,19 @@
+6 chunks before the edit, 7 after it; 5 questions, each with a gold chunk
+
+q1  How fast do orders ship?        Orders ship in two working days.
+q2  Where can I track my parcel?    Track a parcel on the account page.
+q3  How long can I return an item?  Returns are accepted for 30 days.
+q4  Where does my refund go?        Refunds go to the card that was used.
+q5  Can I return a gift card?       Gift cards cannot be returned.
+
+    as shipped   now points at   by content              now points at
+q1  handbook#0   same text       handbook-a917d873640f   same text
+q2  handbook#1   another text    handbook-065e137d61b7   same text
+q3  handbook#2   another text    handbook-f2ff1a6f1c6a   gone
+q4  handbook#3   another text    handbook-4d20a6bb58cc   same text
+q5  handbook#4   another text    handbook-4bfe240810b3   same text
+
+as shipped: 1 same text, 4 another text, 0 gone
+by content: 4 same text, 0 another text, 1 gone
+
+OK

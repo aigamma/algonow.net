@@ -1,0 +1,11 @@
+6 chunks, and one sentence three times
+without the change: 4 different ids
+with the change:    6 different ids
+  handbook-a917d873640f     Orders ship in two working days.
+  handbook-f65b0456b8c6     Keep the receipt.
+  handbook-15aad018a883     Returns are accepted for 60 days.
+  handbook-f65b0456b8c6-2   Keep the receipt.
+  handbook-4d20a6bb58cc     Refunds go to the card that was used.
+  handbook-f65b0456b8c6-3   Keep  the receipt.
+
+OK

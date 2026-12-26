@@ -1,0 +1,63 @@
+{
+ "document": "handbook",
+ "before": [
+  "Orders ship in two working days.",
+  "Track a parcel on the account page.",
+  "Returns are accepted for 30 days.",
+  "Refunds go to the card that was used.",
+  "Gift cards cannot be returned.",
+  "Support answers in one working day."
+ ],
+ "after": [
+  "Orders ship in two working days.",
+  "Orders after 3 pm ship the next day.",
+  "Track a parcel on the account page.",
+  "Returns are accepted for 60 days.",
+  "Refunds go to the card that was used.",
+  "Gift cards cannot be returned.",
+  "Support answers in one working day."
+ ],
+ "gold": [
+  [
+   "How fast do orders ship?",
+   0
+  ],
+  [
+   "Where can I track my parcel?",
+   1
+  ],
+  [
+   "How long can I return an item?",
+   2
+  ],
+  [
+   "Where does my refund go?",
+   3
+  ],
+  [
+   "Can I return a gift card?",
+   4
+  ]
+ ],
+ "practice": {
+  "chunks": [
+   "Orders ship in two working days.",
+   "Keep the receipt.",
+   "Returns are accepted for 60 days.",
+   "Keep the receipt.",
+   "Refunds go to the card that was used.",
+   "Keep  the receipt."
+  ]
+ },
+ "digests": {
+  "Orders ship in two working days.": "a917d873640f",
+  "Track a parcel on the account page.": "065e137d61b7",
+  "Returns are accepted for 30 days.": "f2ff1a6f1c6a",
+  "Refunds go to the card that was used.": "4d20a6bb58cc",
+  "Gift cards cannot be returned.": "4bfe240810b3",
+  "Support answers in one working day.": "8c679a5ab199",
+  "Orders after 3 pm ship the next day.": "7b5c9b46520e",
+  "Returns are accepted for 60 days.": "15aad018a883",
+  "Keep the receipt.": "f65b0456b8c6"
+ }
+}

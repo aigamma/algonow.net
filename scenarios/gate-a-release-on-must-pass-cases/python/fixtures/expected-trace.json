@@ -1,0 +1,125 @@
+{
+ "allowed": 1,
+ "must": [
+  "c01",
+  "c02",
+  "c03",
+  "c04",
+  "c05",
+  "c06"
+ ],
+ "other": [
+  "c07",
+  "c08",
+  "c09",
+  "c10",
+  "c11",
+  "c12",
+  "c13",
+  "c14",
+  "c15",
+  "c16",
+  "c17",
+  "c18",
+  "c19",
+  "c20",
+  "c21",
+  "c22",
+  "c23",
+  "c24"
+ ],
+ "runs": [
+  {
+   "name": "baseline",
+   "failed": [
+    "c10",
+    "c13",
+    "c17",
+    "c21"
+   ],
+   "average": "83.3%",
+   "must": 6,
+   "other": 14
+  },
+  {
+   "name": "A",
+   "failed": [
+    "c03",
+    "c05",
+    "c15"
+   ],
+   "average": "87.5%",
+   "must": 4,
+   "other": 17,
+   "broken": [
+    "c03",
+    "c05",
+    "c15"
+   ],
+   "fixed": [
+    "c10",
+    "c13",
+    "c17",
+    "c21"
+   ],
+   "shipped": "release",
+   "gate": "block",
+   "reasons": [
+    "must-pass case c03 fails",
+    "must-pass case c05 fails"
+   ],
+   "change": 3
+  },
+  {
+   "name": "B",
+   "failed": [
+    "c13",
+    "c15",
+    "c21"
+   ],
+   "average": "87.5%",
+   "must": 6,
+   "other": 15,
+   "broken": [
+    "c15"
+   ],
+   "fixed": [
+    "c10",
+    "c17"
+   ],
+   "shipped": "release",
+   "gate": "release",
+   "reasons": [],
+   "change": 1
+  },
+  {
+   "name": "C",
+   "failed": [
+    "c10",
+    "c13",
+    "c15",
+    "c17",
+    "c21"
+   ],
+   "average": "79.2%",
+   "must": 6,
+   "other": 13,
+   "broken": [
+    "c15"
+   ],
+   "fixed": [],
+   "shipped": "block",
+   "gate": "release",
+   "reasons": [],
+   "change": -1
+  }
+ ],
+ "practice": {
+  "ran": 19,
+  "failed": 1,
+  "passed": 23,
+  "reasons": [
+   "must-pass case c06 did not run"
+  ]
+ }
+}

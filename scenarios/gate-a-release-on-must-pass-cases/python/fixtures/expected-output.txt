@@ -1,0 +1,13 @@
+24 cases: 6 that must pass, and 18 others, which may pass 1 fewer; one case of the others is 5.6 points
+
+run       average  must-pass  others    pass to fail  fail to pass     as shipped  with the gate
+baseline  83.3%    6 of 6     14 of 18
+A         87.5%    4 of 6     17 of 18  c03 c05 c15   c10 c13 c17 c21  release     block
+B         87.5%    6 of 6     15 of 18  c15           c10 c17          release     release
+C         79.2%    6 of 6     13 of 18  c15                            block       release
+
+A is blocked: must-pass case c03 fails; must-pass case c05 fails
+B is released: every must-pass case passes, and the count of the others changes by +1
+C is released: every must-pass case passes, and the count of the others changes by -1
+
+OK

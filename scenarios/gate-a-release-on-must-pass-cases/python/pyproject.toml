@@ -1,0 +1,10 @@
+[project]
+name = "gate-a-release-on-must-pass-cases"
+version = "0.1.0"
+description = "Check the cases that must pass one by one, compare the others as a rate with a tolerance, and name the cases that went from pass to fail: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

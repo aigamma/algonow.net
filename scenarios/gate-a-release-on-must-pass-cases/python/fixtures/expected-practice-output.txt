@@ -1,0 +1,10 @@
+the run of D stopped early: 19 of 24 cases ran, and 1 of them failed
+counted without the list of what ran, D passes 23 of 24, 95.8%
+with the list, D is blocked: must-pass case c06 did not run
+
+the three candidates of the worked example ran every case, and their verdicts stay:
+  A  block
+  B  release
+  C  release
+
+OK

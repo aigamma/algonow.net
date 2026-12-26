@@ -1,0 +1,96 @@
+{
+ "name": "teacher-large",
+ "canary": [
+  "refund",
+  "billing",
+  "login",
+  "refund",
+  "order",
+  "login",
+  "refund",
+  "billing",
+  "order",
+  "refund"
+ ],
+ "parts": [
+  [
+   "monday",
+   "teacher-large",
+   [
+    "refund",
+    "billing",
+    "login",
+    "refund",
+    "order",
+    "login",
+    "refund",
+    "billing",
+    "order",
+    "refund"
+   ]
+  ],
+  [
+   "tuesday",
+   "teacher-large",
+   [
+    "refund",
+    "billing",
+    "login",
+    "refund",
+    "order",
+    "billing",
+    "refund",
+    "billing",
+    "order",
+    "refund"
+   ]
+  ],
+  [
+   "wednesday",
+   "teacher-large",
+   [
+    "billing",
+    "billing",
+    "login",
+    "billing",
+    "order",
+    "login",
+    "billing",
+    "billing",
+    "order",
+    "billing"
+   ]
+  ],
+  [
+   "thursday",
+   "teacher-large",
+   [
+    "billing",
+    "billing",
+    "order",
+    "billing",
+    "order",
+    "login",
+    "billing",
+    "billing",
+    "order",
+    "refund"
+   ]
+  ]
+ ],
+ "limit": 0.8,
+ "practice": {
+  "today": [
+   "billing",
+   "billing",
+   "order",
+   "billing",
+   "order",
+   "login",
+   "billing",
+   "billing",
+   "order",
+   "refund"
+  ]
+ }
+}

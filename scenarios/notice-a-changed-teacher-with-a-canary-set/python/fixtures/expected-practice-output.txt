@@ -1,0 +1,7 @@
+10 canary tickets, 4 of them with another label than at the start
+
+was      became   tickets
+refund   billing  3
+login    order    1
+
+OK

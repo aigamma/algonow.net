@@ -1,0 +1,279 @@
+{
+ "schemaVersion": 1,
+ "slug": "notice-a-changed-teacher-with-a-canary-set",
+ "track": "distillation",
+ "language": "python",
+ "system": {
+  "context": "Orbit labels support tickets with a large teacher model, to train a small student on the labels. The run takes four days, one part a day. The teacher is called by a name, and on the third day another model stood behind that name. The script that shipped checked the name, which was the same, and went on: half of the labels come from a teacher that files refund tickets under billing, and the student learned two rules for the same tickets.",
+  "request": "A worked Python example of one action: same(before, now), which counts the canary tickets that get the label that they got at the start, and goes_on(before, now, limit), which lets the run go on when the share of same labels reaches the limit; beside same_name, which is what shipped; with the exact output for four parts of a run and one practice variation that counts what changed by pairs.",
+  "inputs": [
+   "NAME, CANARY, PARTS, and LIMIT, written inline in solution.py: the name of the teacher, ten canary labels from the start, four parts with the name of the teacher and its ten labels of that day, and a limit of 0.8",
+   "The practice variation has the canary labels of the start and of the day the run was stopped"
+  ],
+  "outputs": [
+   "same_name returns True or False; same returns a count; goes_on returns True or False",
+   "python solution.py prints each part with the name of the teacher, the decision as shipped, the count of same labels, and the decision by the rule, then the two results, and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints each pair of what a label was and what it became with its count, and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network; no model is called",
+   "The labels are compared place by place; two lists of different lengths raise ValueError, and so does an empty canary; exactly at the limit the run goes on; the functions never modify their inputs",
+   "What shipped is kept in the file, so that the two checks can be compared on the same days",
+   "Ordinary Python only: a loop over triples that takes each apart into three names, zip with strict=True, a count in a loop, not on an empty list with raise ValueError, a share compared with a limit, is None, append, a conditional expression, and assert with a message; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: the four rows, the two results, and OK",
+   "Every count equals one made by the place in the lists, for the lesson and for 4,000 seeded checks",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for three wrong versions; a version written another way prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0 and matches that file",
+   "What shipped is measured on seeded checks: the name check notices none of 2,000 changes; a canary of ten tickets misses 563 of them and stops 106 runs of an unchanged teacher, and one of fifty misses 37 and stops 17"
+  ]
+ },
+ "python": {
+  "package": "canary_set",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "e463f8d73fb17715e2973a786a4b1b933ef276485c0eb2eb02dd4dee54581639"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "490af1ad97f3a023473fb7cbd1035b54755df943105c5f9f8bbc4a0062ac2475"
+  },
+  {
+   "path": "python/fixtures/canary.json",
+   "description": "The name, the canary labels, the four parts, and the limit exactly as solution.py defines them, and the labels of the practice file; the animation runs on this copy and a Python test pins it to the files.",
+   "sha256": "c4c209bf16d38e9aa03fba84359c2861a2d17ff0d5ff8b4a36d243b46f016f20"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "Each part with its labels, the places that differ from the start, the count of same labels, and both decisions, where the run stops, and the practice variation, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "1f48222e49ef657b38c2f3e343f37d54d41a5ae74b322d32c2380ecbd61dad05"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is ten canary labels of four kinds, and four parts that all carry the name teacher-large, each with ten labels; on monday the labels are those of the start; the limit is 0.8.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_ten_canary_labels_and_four_parts_with_one_name"
+  },
+  {
+   "id": "python-constructs",
+   "kind": "correctness",
+   "description": "zip leaves out the third item of a longer list without a word, and with strict=True it raises ValueError; a triple gives three names in the line of a loop; 8 of 10 reaches a limit of 0.8 and 7 of 10 does not; and a pair can be the key of a dictionary.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_zip_stops_at_the_shorter_list_unless_it_is_strict"
+  },
+  {
+   "id": "shipped-name-check",
+   "kind": "failure",
+   "description": "same_name is True on all four days, because the name never changed, and False for another name or other capital letters.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_what_shipped_checks_the_name_and_the_name_never_changed"
+  },
+  {
+   "id": "same",
+   "kind": "correctness",
+   "description": "same gives 10, 9, 6, and 6 for the four days; the labels are compared place by place, so the same labels in another order do not count; equal to a count made by the place in the lists, both ways round.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_same_counts_the_places_where_both_lists_have_the_same_label"
+  },
+  {
+   "id": "same-refuses-lengths",
+   "kind": "failure",
+   "description": "same raises ValueError for four pairs of lists of different lengths, where a zip that is not strict would count 9 same labels for a canary with one label missing.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_same_refuses_two_lists_of_different_lengths"
+  },
+  {
+   "id": "goes-on",
+   "kind": "correctness",
+   "description": "goes_on is True, True, False, False for the four days; exactly at the limit the run goes on, with 8 of 10 and with 4 of 5; an empty canary raises ValueError with its message, and a list with labels missing is refused.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_goes_on_from_the_limit_and_refuses_an_empty_canary"
+  },
+  {
+   "id": "shipped-all-run",
+   "kind": "failure",
+   "description": "As shipped all four parts run, two of them after the canary fell under the limit; by the rule the run stops before wednesday, after two parts.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_as_shipped_all_four_parts_run_and_by_the_rule_the_run_stops_before_wednesday"
+  },
+  {
+   "id": "what-changed",
+   "kind": "correctness",
+   "description": "No label differs on monday, one on tuesday, the four refund tickets on wednesday, all of them filed under billing, and four tickets on thursday.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_labels_that_changed_on_wednesday_are_the_four_refund_tickets"
+  },
+  {
+   "id": "output-table",
+   "kind": "correctness",
+   "description": "Every row of the printed table equals the day with its name, the decision as shipped, the count made another way, and the decision by the rule, and the two lines of the result are the ones the page quotes.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_table_in_the_output_is_the_one_made_another_way"
+  },
+  {
+   "id": "limits",
+   "kind": "failure",
+   "description": "A change that touches two tickets in ten passes under this limit; another model that gives the same labels goes on, since the canary looks at labels and not at names; and with four tickets one label that differs stops the run.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_rule_has_its_limits"
+  },
+  {
+   "id": "inputs-not-modified",
+   "kind": "correctness",
+   "description": "The functions do not change the canary labels or the parts.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints one line beginning NOT OK that shows the value it got, and writes nothing to stderr; as shipped the count says which labels changed and not what they became.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-unchanged-pairs",
+   "kind": "failure",
+   "description": "A version that counts every pair counts the labels that stayed as well, and the second check catches it.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_counts_the_labels_that_stayed"
+  },
+  {
+   "id": "starter-catches-reversed-pair",
+   "kind": "failure",
+   "description": "A version that puts the new label first in the pair is caught by the last check, which shows the pair it got.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_puts_the_new_label_first"
+  },
+  {
+   "id": "starter-catches-joined-text",
+   "kind": "failure",
+   "description": "A version that joins the two labels into one text passes the first two checks and is caught by the last one.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_joins_the_two_labels_into_one_text"
+  },
+  {
+   "id": "other-version-reaches-output",
+   "kind": "correctness",
+   "description": "A version written another way, with continue for a label that stayed and a test for a pair that is new, makes starter.py exit 0 and print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_written_another_way_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-pairs",
+   "kind": "correctness",
+   "description": "The answer gives refund to billing 3 times and login to order once for the practice labels, and the right pairs for each of the four days; every label is either the same or in one pair; equal to a Counter over the changed pairs; lists of different lengths are refused.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_counts_the_changed_labels_by_what_they_were_and_what_they_became"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, the starter counts by the old label alone, and both carry the canary of the worked example and its labels of thursday.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "canary-fixture",
+   "kind": "correctness",
+   "description": "canary.json, which the animation runs on, holds exactly the name, the canary labels, the four parts, and the limit that solution.py defines, and the labels of the practice file.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_canary_fixture_is_the_lesson_input"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: each part with its labels, the places that differ, the count of same labels, and both decisions; where the run stops; and the practice variation as answered and as shipped.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "seeded-world",
+   "kind": "evaluation",
+   "description": "The measurement is 2,000 seeded checks for each setting, with tickets of four kinds: two runs of the same teacher give the same label for 18,080 of 20,000 canary tickets, and a changed teacher for 13,202.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_world_is_2000_seeded_checks_of_a_teacher_that_repeats_nine_labels_in_ten"
+  },
+  {
+   "id": "seeded-oracle",
+   "kind": "correctness",
+   "description": "For 4,000 seeded checks the count of same labels equals one made by the place in the lists.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_on_the_seeded_checks_the_count_is_the_one_made_another_way"
+  },
+  {
+   "id": "seeded-shipped",
+   "kind": "failure",
+   "description": "The name is the same in every check, so as shipped none of 2,000 changes is noticed; a canary of ten tickets notices 1,437 of them.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_what_shipped_notices_none_of_2000_changes"
+  },
+  {
+   "id": "seeded-sizes",
+   "kind": "evaluation",
+   "description": "In 2,000 checks each, a canary of 5, 10, 20, 50, and 100 tickets stops 158, 106, 75, 17, and 2 runs of an unchanged teacher, and misses 832, 563, 241, 37, and 0 changes.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_small_canary_misses_changes_and_raises_false_alarms"
+  },
+  {
+   "id": "seeded-limits",
+   "kind": "evaluation",
+   "description": "With 20 tickets, limits of 0.7, 0.8, 0.9, and 1.0 stop 5, 75, 578, and 1,723 runs of an unchanged teacher, and miss 847, 241, 24, and 0 changes.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_limit_trades_false_alarms_for_misses"
+  },
+  {
+   "id": "seeded-rare-kind",
+   "kind": "failure",
+   "description": "With one limit for all tickets at least 1,297 of 2,000 changes in the rarest kind pass, whatever the size of the canary; with 25 tickets of each kind and a limit for each kind none passes, and 224 runs of an unchanged teacher are stopped.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_change_in_a_rare_kind_passes_under_one_limit_for_all_kinds"
+  },
+  {
+   "id": "seeded-shares",
+   "kind": "evaluation",
+   "description": "A rule without a canary, on the shares of the labels of 500 tickets, raises 25 false alarms, misses no change in the most frequent kind and 93 in the rarest, and stops 1,968 of 2,000 runs on a day with another mix of tickets and the same teacher.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_shares_of_the_labels_notice_a_change_and_take_a_changed_mix_for_one"
+  },
+  {
+   "id": "seeded-pairs",
+   "kind": "evaluation",
+   "description": "In 1,979 of 2,000 changed checks with 20 tickets the most frequent pair of the practice answer is refund to billing; as the practice file ships, the count names the old label alone.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_pairs_of_the_practice_answer_name_the_change"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/CanarySetViz.jsx",
+   "description": "A short animation of the worked example, about thirty seconds in all. The ten labels of the start come in as a row of boxes, one for each canary ticket. Then the four days appear, each with the decision as shipped, which is go on all of them because the name is the same. Then the labels of each day fill their row, in red where a label is another one than at the start: one on tuesday, four on wednesday, and four on thursday. The counts of same labels follow, then the decision by the rule, go, go, stop, stop, and a green line above wednesday, where the run stops. Lines at the bottom give both results and the result of the practice variation. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/canarySetModel.js, a JavaScript port of same_name, same, and goes_on, and of the moved of the practice answer and of the practice file as shipped, that runs on python/fixtures/canary.json. tests/notice-a-changed-teacher-with-a-canary-set-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, and that for the lesson and 500 seeded pairs of lists every count, every decision at four limits, and every pair that changed equal those made another way, and that lists of different lengths and an empty canary are refused. The test also asserts that every box holds the label of its ticket and its day, that the red boxes are exactly the places that differ from the start, that the count of a day is ten less its red boxes, that the decision as shipped is go on all four days and red on the two that the summary counts, that the decision by the rule follows the count and the limit, that the green line lies in the gap above the first day that stops, that the steps come in order, and that the captions carry the measured results in the names the Python output prints. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

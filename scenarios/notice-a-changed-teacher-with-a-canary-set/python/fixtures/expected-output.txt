@@ -1,0 +1,12 @@
+10 canary tickets, labeled again before each part of the run; the run goes on when at least 0.8 of the labels are the same
+
+part       teacher        as shipped  same labels  by the rule
+monday     teacher-large  go          10 of 10     go
+tuesday    teacher-large  go          9 of 10      go
+wednesday  teacher-large  go          6 of 10      stop
+thursday   teacher-large  go          6 of 10      stop
+
+as shipped: 4 of 4 parts run, 2 of them after the canary fell under the limit
+by the rule: the run stops before wednesday, after 2 of 4 parts
+
+OK

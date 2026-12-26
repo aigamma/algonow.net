@@ -1,0 +1,138 @@
+{
+ "canary": [
+  "refund",
+  "billing",
+  "login",
+  "refund",
+  "order",
+  "login",
+  "refund",
+  "billing",
+  "order",
+  "refund"
+ ],
+ "limit": 0.8,
+ "name": "teacher-large",
+ "rows": [
+  {
+   "day": "monday",
+   "name": "teacher-large",
+   "labels": [
+    "refund",
+    "billing",
+    "login",
+    "refund",
+    "order",
+    "login",
+    "refund",
+    "billing",
+    "order",
+    "refund"
+   ],
+   "differs": [],
+   "same": 10,
+   "shipped": true,
+   "goes": true
+  },
+  {
+   "day": "tuesday",
+   "name": "teacher-large",
+   "labels": [
+    "refund",
+    "billing",
+    "login",
+    "refund",
+    "order",
+    "billing",
+    "refund",
+    "billing",
+    "order",
+    "refund"
+   ],
+   "differs": [
+    5
+   ],
+   "same": 9,
+   "shipped": true,
+   "goes": true
+  },
+  {
+   "day": "wednesday",
+   "name": "teacher-large",
+   "labels": [
+    "billing",
+    "billing",
+    "login",
+    "billing",
+    "order",
+    "login",
+    "billing",
+    "billing",
+    "order",
+    "billing"
+   ],
+   "differs": [
+    0,
+    3,
+    6,
+    9
+   ],
+   "same": 6,
+   "shipped": true,
+   "goes": false
+  },
+  {
+   "day": "thursday",
+   "name": "teacher-large",
+   "labels": [
+    "billing",
+    "billing",
+    "order",
+    "billing",
+    "order",
+    "login",
+    "billing",
+    "billing",
+    "order",
+    "refund"
+   ],
+   "differs": [
+    0,
+    2,
+    3,
+    6
+   ],
+   "same": 6,
+   "shipped": true,
+   "goes": false
+  }
+ ],
+ "stopped": "wednesday",
+ "ran": 2,
+ "late": 2,
+ "practice": {
+  "changed": 4,
+  "moved": [
+   [
+    "refund",
+    "billing",
+    3
+   ],
+   [
+    "login",
+    "order",
+    1
+   ]
+  ],
+  "shipped": [
+   [
+    "refund",
+    3
+   ],
+   [
+    "login",
+    1
+   ]
+  ]
+ }
+}

@@ -1,0 +1,385 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:wilson-interval-for-a-pass-rate",
+  "source_path": "src/content/wilson-interval-for-a-pass-rate.narration.js",
+  "source_sha256": "02128879d36ba3cf2f172a1fe29e798d7f2a862e2e7a2f34bfab397722c241f2",
+  "source_characters": 14829,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "d5b0181129a44f6fcd484ca52cf4208213039052668ff07473b2090872cf0041",
+  "generated_at": "2026-12-26T08:53:16.128Z",
+  "generated_characters": 29658,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 4643,
+      "utf8_bytes": 4645,
+      "sha256": "2997a91848d740076121b3a1a33c9555744443ad2ccc5787101c68fab94beff4"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 4057,
+      "utf8_bytes": 4061,
+      "sha256": "815673fb751d8971910adaa696541e2230714f2e3cde3ba5b056d0c7eac7454d"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 3775,
+      "utf8_bytes": 3777,
+      "sha256": "66204006fa61d536fec1ee001f86b77f51803cd718997f3d174ef2416fc8a36b"
+    },
+    {
+      "id": "request-004",
+      "index": 4,
+      "characters": 2354,
+      "utf8_bytes": 2354,
+      "sha256": "363f14bf529ecaa1fa61fd38dc149c61ccf50abe6c70b83530b0ebab07db546f"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "wilson-interval-for-a-pass-rate.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "wilson-interval-for-a-pass-rate.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2506,
+      "sha256": "441b42aa1734bf0c605f8050ad44165c4c4c7256d64b058ad9283b25a4d01bee"
+    },
+    {
+      "id": "wilson-interval-for-a-pass-rate.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2010,
+      "sha256": "f9ce2bc0fd52bbc7d304fecebb3249d8109de19eea36834e1fc6951dd0b071a7"
+    },
+    {
+      "id": "wilson-interval-for-a-pass-rate.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2697,
+      "sha256": "136d5bc8dd728b30c5886db90b7f43c5e885344a87798e9b54217b2411eec93e"
+    },
+    {
+      "id": "wilson-interval-for-a-pass-rate.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1360,
+      "sha256": "9546cdedd817ec6c294e9deb6374b08123d093d4bbf1f344a629bd3e09ae15ff"
+    },
+    {
+      "id": "wilson-interval-for-a-pass-rate.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2347,
+      "sha256": "4765e3de9518d4992ed07ea7e99a64964ccbc3554adf6dc89d12de40f292d085"
+    },
+    {
+      "id": "wilson-interval-for-a-pass-rate.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1426,
+      "sha256": "055abe018a1eefc2da021653e4828fd7231595d95db8df6cef31cb42adf5514e"
+    },
+    {
+      "id": "wilson-interval-for-a-pass-rate.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2064,
+      "sha256": "369b3d2d429b7451664ea269360c9651e1b4847aaa16af8153a64b5fd5a31362"
+    },
+    {
+      "id": "wilson-interval-for-a-pass-rate.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 288,
+      "sha256": "34932ff376f549893db50471a62d7ee0de6a3e5584185eb7b778805d8669dfeb"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/wilson-interval-for-a-pass-rate/d5b0181129a44f6fcd48/aoede-edf07ff1b76b3312.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3586316,
+      "sha256": "edf07ff1b76b3312977d2b0fca06c2807895bab9d56c4eb1e4110e9dfa67f546",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "2997a91848d740076121b3a1a33c9555744443ad2ccc5787101c68fab94beff4",
+          "bytes": 1171296,
+          "sha256": "f46bfc9a8890629c3db6bb722afbaac288841f29945184d03df731af8dc4d8d9"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "815673fb751d8971910adaa696541e2230714f2e3cde3ba5b056d0c7eac7454d",
+          "bytes": 963936,
+          "sha256": "253929a94ace7c6ff5515fda21edf0aa20d9812478c6c4b416c57ceb81881650"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "66204006fa61d536fec1ee001f86b77f51803cd718997f3d174ef2416fc8a36b",
+          "bytes": 902592,
+          "sha256": "2515cbeeaccdaf0306ef04938e7488f9989756dfce4f2e9d2fe52ed7839f74e6"
+        },
+        {
+          "request_index": 4,
+          "request_sha256": "363f14bf529ecaa1fa61fd38dc149c61ccf50abe6c70b83530b0ebab07db546f",
+          "bytes": 548256,
+          "sha256": "19c22a789d0b0ab691412d08da36d6042668ad6f6f11351314075d5a80a0b907"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/wilson-interval-for-a-pass-rate/d5b0181129a44f6fcd48/algieba-4c7e9ad4ddf140f0.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 3834956,
+      "sha256": "4c7e9ad4ddf140f0a57e0ff083c41423c3f1fb3820270c76f760847a44dde274",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "2997a91848d740076121b3a1a33c9555744443ad2ccc5787101c68fab94beff4",
+          "bytes": 1211616,
+          "sha256": "d6b86c52684a368409a8e82ec65bb857e3f0b35c6cdaf447fe8531b226ae4d4d"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "815673fb751d8971910adaa696541e2230714f2e3cde3ba5b056d0c7eac7454d",
+          "bytes": 1040736,
+          "sha256": "32eb467768295480bb09a849c70fa9473b26cf25703038ccc40910c49717d315"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "66204006fa61d536fec1ee001f86b77f51803cd718997f3d174ef2416fc8a36b",
+          "bytes": 977376,
+          "sha256": "fd449f8a72e0f43867975d459194b6ab6274ec6a46112e3dba46e810883c088a"
+        },
+        {
+          "request_index": 4,
+          "request_sha256": "363f14bf529ecaa1fa61fd38dc149c61ccf50abe6c70b83530b0ebab07db546f",
+          "bytes": 604992,
+          "sha256": "13a43650e10bc505c815081350b1e27401b2fd389c5509b504ffb6a359149f7e"
+        }
+      ]
+    }
+  }
+}

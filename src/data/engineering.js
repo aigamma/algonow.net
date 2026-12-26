@@ -1041,7 +1041,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit\'s nightly eval has twenty cases. The new prompt passed all twenty, the dashboard showed a pass rate of 100 percent plus or minus zero, and the team dropped the manual review. But a prompt that fails one case in twenty still passes all twenty in 36 percent of such evals. A worked Python example computes the Wilson interval, which for 20 of 20 runs from 83.9 to 100 percent, and shows that it shares the range from 83.9 to 94.8 percent with the old prompt\'s 17 of 20: twenty cases cannot tell the two apart. Over ten thousand simulated evals with a true rate of 95 percent, the dashboard\'s interval holds the truth 6,396 times and the Wilson interval 9,226 times. It uses math.sqrt, a default argument, two guard clauses, a function that returns two values, max and min to find what two ranges share, None for an empty answer, and percent formats. Its exact output, an animation of the intervals on one scale, and one practice variation that finds how many cases an eval needs.',
     track: 'evaluation',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 12,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['A function that returns two values, and taking them apart', 'A default argument for a value that rarely changes', 'Guard clauses that refuse an impossible count', 'max and min to find what two ranges share, and None when they share nothing', 'A bounded search with for, range, and return (practice)'],

@@ -1,0 +1,21 @@
+two weights that start at 2.0; learning rate 0.01, weight decay 0.1: 0.1% of a weight at every step
+
+busy: gradients of 4.0, with a change of sign at every step
+steps   no decay   decay in the gradient   decay taken from the weight
+1       1.9900     1.9900                  1.9880
+10      1.9845     1.9802                  1.9648
+50      1.9824     1.9584                  1.8856
+100     1.9824     1.9341                  1.7936
+
+quiet: gradients of 0.04, with a change of sign at every step
+steps   no decay   decay in the gradient   decay taken from the weight
+1       1.9900     1.9900                  1.9880
+10      1.9845     1.9024                  1.9648
+50      1.9824     1.5281                  1.8856
+100     1.9824     1.1200                  1.7936
+
+what the decay took from each weight in 100 steps
+busy   as shipped 0.0483; taken from the weight 0.1888
+quiet  as shipped 0.8624; taken from the weight 0.1888
+
+OK

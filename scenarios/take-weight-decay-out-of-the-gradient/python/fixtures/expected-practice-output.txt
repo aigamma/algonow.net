@@ -1,0 +1,5 @@
+a weight that starts at 2.0, 100 steps, gradients of 4.0 that change their sign at every step
+decay toward zero:               1.7936
+decay toward the starting value: 1.9840
+
+OK

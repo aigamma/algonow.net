@@ -1,0 +1,16 @@
+{
+ "lr": 0.01,
+ "decay": 0.1,
+ "beta1": 0.9,
+ "beta2": 0.999,
+ "tiny": 1e-08,
+ "start": 2.0,
+ "steps": 100,
+ "gradients": {
+  "busy": 4.0,
+  "quiet": 0.04
+ },
+ "practice": {
+  "size": 4.0
+ }
+}

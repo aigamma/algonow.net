@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "content_id": "puzzle:gold-labels-win-over-teacher-labels",
+  "source_path": "src/content/gold-labels-win-over-teacher-labels.narration.js",
+  "source_sha256": "6cda6623af626bae74aeb6d6497aa6042d7344158b1cd3f7872c7f0320592da6",
+  "source_characters": 11277,
+  "recipe": {
+    "schema_version": 1,
+    "provider": "Google Cloud Text-to-Speech",
+    "model": "Chirp 3 HD",
+    "language_code": "en-US",
+    "input_type": "text",
+    "audio_encoding": "MP3",
+    "speaking_rate": 1,
+    "pitch": "provider-default",
+    "adapter": "canonical-authored-narration-array-v1",
+    "normalizer": "puzzle-narration-v1",
+    "tracks": {
+      "aoede": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Aoede"
+      },
+      "algieba": {
+        "language_code": "en-US",
+        "voice_id": "en-US-Chirp3-HD-Algieba"
+      }
+    },
+    "request_segmentation": {
+      "mode": "utf8-soft-boundary-v1",
+      "maximum_utf8_bytes": 5000,
+      "preferred_boundaries": [
+        "paragraph",
+        "sentence",
+        "whitespace",
+        "code-point"
+      ]
+    },
+    "multipart_assembly": {
+      "mode": "ffmpeg-concat-remux-v1",
+      "audio_codec": "copy",
+      "container": "mp3"
+    }
+  },
+  "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+  "release_sha256": "51f54095d51787fbc2fa3495e9b29eac5c7a9b3f034f1ff4050c5b5b2a829d5a",
+  "generated_at": "2026-12-26T10:25:39.274Z",
+  "generated_characters": 22554,
+  "default_voice": "aoede",
+  "default_rate": 1.25,
+  "rate_options": [
+    {
+      "value": 1,
+      "label": "1.00x"
+    },
+    {
+      "value": 1.25,
+      "label": "1.25x"
+    },
+    {
+      "value": 1.5,
+      "label": "1.50x"
+    },
+    {
+      "value": 1.75,
+      "label": "1.75x"
+    }
+  ],
+  "request_chunks": [
+    {
+      "id": "request-001",
+      "index": 1,
+      "characters": 3923,
+      "utf8_bytes": 3937,
+      "sha256": "be26b77e9e9f7113189c6cc344c4c67a7efc60ed63e6832c09a2b3f81ad569f1"
+    },
+    {
+      "id": "request-002",
+      "index": 2,
+      "characters": 4534,
+      "utf8_bytes": 4548,
+      "sha256": "f7722d337faaf5bc2237ef350085f192dd3bf936c6eaf0ea51d286fbf76b4b0a"
+    },
+    {
+      "id": "request-003",
+      "index": 3,
+      "characters": 2820,
+      "utf8_bytes": 2820,
+      "sha256": "729f55509772ef8fc9f7d0d2960756e9420383f90f8320cc200fd744555195e9"
+    }
+  ],
+  "assembly": {
+    "mode": "ffmpeg-concat-remux-v1",
+    "audio_codec": "copy",
+    "container": "mp3"
+  },
+  "segments": [
+    {
+      "id": "gold-labels-win-over-teacher-labels.00-disclosure",
+      "label": "AI Narration Disclosure",
+      "source_fields": [],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 123,
+      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
+    },
+    {
+      "id": "gold-labels-win-over-teacher-labels.01-brief",
+      "label": "Engineering Brief",
+      "source_fields": [
+        "narration[0].section",
+        "narration[0].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 2077,
+      "sha256": "76bb8895f3d5d419347e80b5d5568dce44b599ed8202aa52bcb6e9063ab98637"
+    },
+    {
+      "id": "gold-labels-win-over-teacher-labels.02-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[1].section",
+        "narration[1].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1731,
+      "sha256": "e0106e502a5c6549614b636183241813ce2a822e117e50da6ddefa62887fc8ac"
+    },
+    {
+      "id": "gold-labels-win-over-teacher-labels.03-solution",
+      "label": "Reference Approach",
+      "source_fields": [
+        "narration[2].section",
+        "narration[2].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1774,
+      "sha256": "93e62ed135e7a9f329212df67a83224d32fcb853a2d70150f30d2f065ca27ebc"
+    },
+    {
+      "id": "gold-labels-win-over-teacher-labels.04-visual",
+      "label": "System Diagram",
+      "source_fields": [
+        "narration[3].section",
+        "narration[3].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1026,
+      "sha256": "b590dd8eab4eb25431df797b5a865b70f955b867084376ccd3e07d9db65d0b40"
+    },
+    {
+      "id": "gold-labels-win-over-teacher-labels.05-evidence",
+      "label": "Validation Evidence",
+      "source_fields": [
+        "narration[4].section",
+        "narration[4].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1742,
+      "sha256": "2ce2db67a300628fe2e5b1f58c1c91e1538280ac239701de27297727f437626f"
+    },
+    {
+      "id": "gold-labels-win-over-teacher-labels.06-tradeoffs",
+      "label": "Tradeoffs and Rivals",
+      "source_fields": [
+        "narration[5].section",
+        "narration[5].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1146,
+      "sha256": "dbcd5f757701a1c7cd7aba60c3bf5870a14a773ef062e787034756dfefbb13af"
+    },
+    {
+      "id": "gold-labels-win-over-teacher-labels.07-starter",
+      "label": "Starting Point",
+      "source_fields": [
+        "narration[6].section",
+        "narration[6].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 1370,
+      "sha256": "f683965c6db5795ff9fd361aaece1863172de35f612e1bdcd76be93963cbe856"
+    },
+    {
+      "id": "gold-labels-win-over-teacher-labels.08-files",
+      "label": "Working Files",
+      "source_fields": [
+        "narration[7].section",
+        "narration[7].text"
+      ],
+      "excluded_fields": [
+        "content.code",
+        "solution source",
+        "inline literal code tokens",
+        "rendered code editor payloads",
+        "copy controls",
+        "language badges",
+        "line numbers",
+        "output consoles",
+        "syntax highlighting labels",
+        "navigation",
+        "player controls"
+      ],
+      "utf8_bytes": 300,
+      "sha256": "880f6a38056fd7a9a5699c96846adb5865ef30199922ab347105d30c24758e66"
+    }
+  ],
+  "tracks": {
+    "aoede": {
+      "label": "Aoede",
+      "gender": "female",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Aoede",
+      "object_key": "narration/v1/puzzles/gold-labels-win-over-teacher-labels/51f54095d51787fbc2fa/aoede-6d57afa9053645f2.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 2814668,
+      "sha256": "6d57afa9053645f2fbb0cc759d33e19597e784d8ff1e728b2e9ad8ae2971f907",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "be26b77e9e9f7113189c6cc344c4c67a7efc60ed63e6832c09a2b3f81ad569f1",
+          "bytes": 1103424,
+          "sha256": "84aa19bb824b075789ca048188ff2ab6ca2dec9ad995de95b3a9dc6cc168d06e"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "f7722d337faaf5bc2237ef350085f192dd3bf936c6eaf0ea51d286fbf76b4b0a",
+          "bytes": 1046784,
+          "sha256": "1ff3ffdde4f1d7913f5460635de42059e9cfd7a6389004464925dc74fd702898"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "729f55509772ef8fc9f7d0d2960756e9420383f90f8320cc200fd744555195e9",
+          "bytes": 664224,
+          "sha256": "f11c34e64d2844e435bf6e1abbf4ed924e095cffa7f964868473ed35afb3939d"
+        }
+      ]
+    },
+    "algieba": {
+      "label": "Algieba",
+      "gender": "male",
+      "language_code": "en-US",
+      "voice_id": "en-US-Chirp3-HD-Algieba",
+      "object_key": "narration/v1/puzzles/gold-labels-win-over-teacher-labels/51f54095d51787fbc2fa/algieba-af1c464f22b690b9.mp3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "bytes": 2921036,
+      "sha256": "af1c464f22b690b9f8dd5447f1748fdfc4fc82709ac0fe593ba5632cc431b2b3",
+      "request_parts": [
+        {
+          "request_index": 1,
+          "request_sha256": "be26b77e9e9f7113189c6cc344c4c67a7efc60ed63e6832c09a2b3f81ad569f1",
+          "bytes": 1087296,
+          "sha256": "d1be9108bc6b71dc72ab82623d7e8d25a85bcf87fe71caabe2df1e0cbe3aeae1"
+        },
+        {
+          "request_index": 2,
+          "request_sha256": "f7722d337faaf5bc2237ef350085f192dd3bf936c6eaf0ea51d286fbf76b4b0a",
+          "bytes": 1114752,
+          "sha256": "e898cdf81ba99032a48fa5de9838f8b12bc0efd7355bb1b44d40cb67bb17e90c"
+        },
+        {
+          "request_index": 3,
+          "request_sha256": "729f55509772ef8fc9f7d0d2960756e9420383f90f8320cc200fd744555195e9",
+          "bytes": 718752,
+          "sha256": "4284f11037e69f0af0e86a406bf11864f27228eaa866a767d2d061b5f84164fb"
+        }
+      ]
+    }
+  }
+}

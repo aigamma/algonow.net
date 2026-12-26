@@ -1,0 +1,115 @@
+{
+ "limit": 12,
+ "tickets": [
+  {
+   "ticket": "t01",
+   "words": 12,
+   "decides": 1,
+   "whole": "cancel",
+   "seen": "cancel",
+   "changed": false
+  },
+  {
+   "ticket": "t02",
+   "words": 15,
+   "decides": 10,
+   "whole": "refund",
+   "seen": "refund",
+   "changed": false
+  },
+  {
+   "ticket": "t03",
+   "words": 14,
+   "decides": 4,
+   "whole": "bug",
+   "seen": "bug",
+   "changed": false
+  },
+  {
+   "ticket": "t04",
+   "words": 20,
+   "decides": 17,
+   "whole": "cancel",
+   "seen": "question",
+   "changed": true
+  },
+  {
+   "ticket": "t05",
+   "words": 10,
+   "decides": null,
+   "whole": "question",
+   "seen": "question",
+   "changed": false
+  },
+  {
+   "ticket": "t06",
+   "words": 22,
+   "decides": 19,
+   "whole": "refund",
+   "seen": "question",
+   "changed": true
+  },
+  {
+   "ticket": "t07",
+   "words": 19,
+   "decides": 18,
+   "whole": "bug",
+   "seen": "question",
+   "changed": true
+  },
+  {
+   "ticket": "t08",
+   "words": 9,
+   "decides": null,
+   "whole": "question",
+   "seen": "question",
+   "changed": false
+  },
+  {
+   "ticket": "t09",
+   "words": 22,
+   "decides": 18,
+   "whole": "cancel",
+   "seen": "question",
+   "changed": true
+  },
+  {
+   "ticket": "t10",
+   "words": 13,
+   "decides": 3,
+   "whole": "refund",
+   "seen": "refund",
+   "changed": false
+  },
+  {
+   "ticket": "t11",
+   "words": 26,
+   "decides": 18,
+   "whole": "cancel",
+   "seen": "question",
+   "changed": true
+  },
+  {
+   "ticket": "t12",
+   "words": 9,
+   "decides": 5,
+   "whole": "bug",
+   "seen": "bug",
+   "changed": false
+  }
+ ],
+ "changed": [
+  "t04",
+  "t06",
+  "t07",
+  "t09",
+  "t11"
+ ],
+ "practice": {
+  "head": 6,
+  "tail": 6,
+  "changed": [
+   "t11"
+  ]
+ }
+}

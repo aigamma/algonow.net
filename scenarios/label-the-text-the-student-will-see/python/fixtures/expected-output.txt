@@ -1,0 +1,20 @@
+12 tickets; the student reads the first 12 words of each
+
+ticket  words  from the whole text  from the cut text  the student sees
+t01     12     cancel               cancel             all of it
+t02     15     refund               refund             12 of 15 words
+t03     14     bug                  bug                12 of 14 words
+t04     20     cancel               question           12 of 20 words, and not the request
+t05     10     question             question           all of it
+t06     22     refund               question           12 of 22 words, and not the request
+t07     19     bug                  question           12 of 19 words, and not the request
+t08     9      question             question           all of it
+t09     22     cancel               question           12 of 22 words, and not the request
+t10     13     refund               refund             12 of 13 words
+t11     26     cancel               question           12 of 26 words, and not the request
+t12     9      bug                  bug                all of it
+
+as shipped:  5 of 12 labels name something that the student never sees
+with the cut: every label can be read from the student's text; 5 tickets are known to need a longer look
+
+OK

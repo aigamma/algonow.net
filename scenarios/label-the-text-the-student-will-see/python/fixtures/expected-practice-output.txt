@@ -1,0 +1,5 @@
+12 tickets; the student reads 6 words from the start and 6 from the end
+labels that depend on words the student never sees: 1
+  t11  from the whole text cancel, from the cut text question
+
+OK

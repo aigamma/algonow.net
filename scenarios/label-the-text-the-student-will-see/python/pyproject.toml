@@ -1,0 +1,10 @@
+[project]
+name = "label-the-text-the-student-will-see"
+version = "0.1.0"
+description = "Cut each text as the student will see it before the teacher labels it, and count the labels that depend on words past the cut: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

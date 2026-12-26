@@ -1,0 +1,117 @@
+{
+ "keep": 5,
+ "wide": 10,
+ "floor": 0.05,
+ "chunks": [
+  [
+   "c01",
+   "After a password reset, every device is signed out."
+  ],
+  [
+   "c02",
+   "Reset a password from the sign in page with the forgot password link."
+  ],
+  [
+   "c03",
+   "A password needs twelve characters and one number."
+  ],
+  [
+   "c04",
+   "Password managers can fill the sign in page."
+  ],
+  [
+   "c05",
+   "The reset button on a router does not change an account."
+  ],
+  [
+   "c06",
+   "Cancel a subscription in the billing page before the renewal date."
+  ],
+  [
+   "c07",
+   "A refund for a subscription is paid to the same card."
+  ],
+  [
+   "c08",
+   "Refund requests are answered within three working days."
+  ],
+  [
+   "c09",
+   "A subscription renews every year on the same date."
+  ],
+  [
+   "c10",
+   "Cancel an upload with the stop button."
+  ],
+  [
+   "c11",
+   "Gift cards cannot be exchanged for a refund."
+  ],
+  [
+   "c12",
+   "A yearly subscription can be shared by five people."
+  ],
+  [
+   "c13",
+   "After you cancel, money for the unused months comes back within a week."
+  ],
+  [
+   "c14",
+   "Any page can be saved as a document for printing from the share menu."
+  ],
+  [
+   "c15",
+   "Notes sync between devices every minute."
+  ],
+  [
+   "c16",
+   "Export is not available in the free plan."
+  ]
+ ],
+ "queries": [
+  [
+   "reset password",
+   "c02"
+  ],
+  [
+   "cancel subscription refund",
+   "c13"
+  ],
+  [
+   "export notes pdf",
+   "c14"
+  ],
+  [
+   "sync devices",
+   "c15"
+  ]
+ ],
+ "slow": {
+  "reset password": {
+   "c02": 0.96,
+   "c01": 0.71,
+   "c03": 0.4,
+   "c04": 0.22,
+   "c05": 0.08
+  },
+  "cancel subscription refund": {
+   "c13": 0.93,
+   "c07": 0.74,
+   "c06": 0.7,
+   "c08": 0.45,
+   "c11": 0.3,
+   "c09": 0.25,
+   "c12": 0.12,
+   "c10": 0.06
+  },
+  "export notes pdf": {
+   "c14": 0.88,
+   "c16": 0.52,
+   "c15": 0.2
+  },
+  "sync devices": {
+   "c15": 0.97,
+   "c01": 0.31
+  }
+ }
+}

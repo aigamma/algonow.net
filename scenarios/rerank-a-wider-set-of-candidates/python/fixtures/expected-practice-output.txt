@@ -1,0 +1,8 @@
+16 chunks, 4 queries; 5 chunks go to the model
+
+width  the first stage passes on  the rerank keeps
+5      2 of 4, 50%                2 of 4
+10     3 of 4, 75%                3 of 4
+16     4 of 4, 100%               4 of 4
+
+OK

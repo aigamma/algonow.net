@@ -1,0 +1,14 @@
+16 chunks, 4 queries; 5 chunks go to the model
+
+query                       answer  fast place  as shipped       reranked from 10   slow reads
+reset password              c02     2           found, place 2   found, place 1     10
+cancel subscription refund  c13     8           missing          found, place 1     10
+export notes pdf            c14     16          missing          missing            10
+sync devices                c15     1           found, place 1   found, place 1     10
+
+width  answers among the five  slow reads
+5      2 of 4                  20
+10     3 of 4                  40
+16     4 of 4                  64
+
+OK

@@ -1419,7 +1419,7 @@ export const SCENARIOS = Object.freeze([
     summary: 'Orbit\'s pipeline writes its training tickets to one JSONL file every night, and the trainer reads it in the morning. The job that shipped opened the file itself, so when the source went away part of the way through, the file held the first few records, read cleanly, and yesterday\'s complete file was gone. A worked Python example writes under a temporary name beside the file and puts it in place with one rename when every record is written: eight inline tickets, a generator that fails, with and open, flush and fsync, os.replace, try and except, its exact output, an animation of the three files, and one practice variation that refuses an export with no records.',
     track: 'data-pipelines',
     language: 'python',
-    status: 'draft',
+    status: 'published', added: '2026-12-26', listenMinutes: 10,
     difficulty: 'intermediate',
     durationMinutes: 30,
     skills: ['A temporary file beside the real one, and one rename', 'with and open: a file that is closed when an error passes', 'flush, then os.fsync, then os.replace', 'A generator that fails part of the way, and try with except', 'Refuse an export with no records (practice)'],

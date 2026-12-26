@@ -1,0 +1,16 @@
+8 replies, each with the answer that it should end on
+
+gold  as shipped  by the rule  a person  reply
+12    right       right        right     3 boxes of 4 make 12.
+12    right       wrong        wrong     First I got 12, but the tax makes it 21.
+5     right       wrong        wrong     The plan needs 15 seats.
+1200  wrong       right        right     That is 1,200 euros a year.
+0.50  wrong       right        right     Half a euro, so 0.5.
+40    right       wrong        wrong     40 hours a week for 2 weeks is 80.
+7     wrong       wrong        wrong     I cannot work that out.
+30    right       wrong        right     It is 30 percent, so 3 in 10.
+
+as shipped: 3 of 8 grades are the ones that a person gave
+by the rule: 7 of 8 grades are the ones that a person gave
+
+OK

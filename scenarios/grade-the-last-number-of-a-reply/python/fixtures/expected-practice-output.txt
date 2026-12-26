@@ -1,0 +1,14 @@
+7 replies; within 1% of the gold answer counts as right
+
+gold     by the rule  a person  reply
+66.6667  right        right     Two thirds, so 66.7 percent.
+1199.88  right        right     About 1,200 euros a year.
+3.14159  right        right     The ratio is 3.14.
+100      wrong        wrong     With the fee it comes to 105.
+0.3333   right        right     One third, so 0.333.
+250      wrong        wrong     250 for the plan and 25 for tax: 275.
+48       right        right     Four dozen is 48.
+
+7 of 7 grades are the ones that a person gave
+
+OK

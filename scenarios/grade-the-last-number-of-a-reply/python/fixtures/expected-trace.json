@@ -1,0 +1,93 @@
+{
+ "rows": [
+  {
+   "gold": "12",
+   "reply": "3 boxes of 4 make 12.",
+   "right": true,
+   "shipped": true,
+   "ruled": true,
+   "found": 18,
+   "last": 12.0,
+   "lastWord": 5
+  },
+  {
+   "gold": "12",
+   "reply": "First I got 12, but the tax makes it 21.",
+   "right": false,
+   "shipped": true,
+   "ruled": false,
+   "found": 12,
+   "last": 21.0,
+   "lastWord": 9
+  },
+  {
+   "gold": "5",
+   "reply": "The plan needs 15 seats.",
+   "right": false,
+   "shipped": true,
+   "ruled": false,
+   "found": 16,
+   "last": 15.0,
+   "lastWord": 3
+  },
+  {
+   "gold": "1200",
+   "reply": "That is 1,200 euros a year.",
+   "right": true,
+   "shipped": false,
+   "ruled": true,
+   "found": -1,
+   "last": 1200.0,
+   "lastWord": 2
+  },
+  {
+   "gold": "0.50",
+   "reply": "Half a euro, so 0.5.",
+   "right": true,
+   "shipped": false,
+   "ruled": true,
+   "found": -1,
+   "last": 0.5,
+   "lastWord": 4
+  },
+  {
+   "gold": "40",
+   "reply": "40 hours a week for 2 weeks is 80.",
+   "right": false,
+   "shipped": true,
+   "ruled": false,
+   "found": 0,
+   "last": 80.0,
+   "lastWord": 8
+  },
+  {
+   "gold": "7",
+   "reply": "I cannot work that out.",
+   "right": false,
+   "shipped": false,
+   "ruled": false,
+   "found": -1,
+   "last": null,
+   "lastWord": null
+  },
+  {
+   "gold": "30",
+   "reply": "It is 30 percent, so 3 in 10.",
+   "right": true,
+   "shipped": true,
+   "ruled": false,
+   "found": 6,
+   "last": 10.0,
+   "lastWord": 7
+  }
+ ],
+ "cases": 8,
+ "shipped": 3,
+ "ruled": 7,
+ "practice": {
+  "cases": 7,
+  "agree": 7,
+  "shipped": 3,
+  "tolerance": 0.01
+ }
+}

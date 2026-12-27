@@ -1,0 +1,105 @@
+{
+ "end": "<end>",
+ "chats": [
+  [
+   [
+    "user",
+    "where is my refund"
+   ],
+   [
+    "assistant",
+    "refunds take five days"
+   ]
+  ],
+  [
+   [
+    "user",
+    "how do I reset my password"
+   ],
+   [
+    "assistant",
+    "use the reset link"
+   ]
+  ],
+  [
+   [
+    "user",
+    "can I change my plan"
+   ],
+   [
+    "assistant",
+    "yes, under billing"
+   ],
+   [
+    "user",
+    "when does it start"
+   ],
+   [
+    "assistant",
+    "with the next invoice"
+   ]
+  ],
+  [
+   [
+    "user",
+    "my export is empty"
+   ],
+   [
+    "assistant",
+    "choose a wider date range"
+   ]
+  ]
+ ],
+ "practice": {
+  "chats": [
+   [
+    [
+     "user",
+     "where is my refund"
+    ],
+    [
+     "assistant",
+     "refunds take five days"
+    ]
+   ],
+   [
+    [
+     "user",
+     "how do I reset my password \n"
+    ],
+    [
+     "assistant",
+     "use the reset link"
+    ]
+   ],
+   [
+    [
+     "user",
+     "can I change my plan"
+    ],
+    [
+     "assistant",
+     "yes, under billing"
+    ],
+    [
+     "user",
+     " when does it start"
+    ],
+    [
+     "assistant",
+     "with the next invoice"
+    ]
+   ],
+   [
+    [
+     "user",
+     "my export is empty"
+    ],
+    [
+     "assistant",
+     "choose a wider date range"
+    ]
+   ]
+  ]
+ }
+}

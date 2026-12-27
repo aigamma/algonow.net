@@ -1,0 +1,12 @@
+a training text, and the two prompts for its question, as repr shows them
+  training:   'user: where is my refund\nassistant: refunds take five days <end>\n'
+  as shipped: 'user: where is my refund\n\nassistant: '
+  the rule:   'user: where is my refund\nassistant:'
+
+as shipped: the check passes for 0 of 4 chats
+  chat 1: at character 25 training has 'a', serving '\n'
+  chat 2: at character 33 training has 'a', serving '\n'
+  chat 3: at character 27 training has 'a', serving '\n'
+  chat 4: at character 25 training has 'a', serving '\n'
+with the rule: the check passes for 4 of 4 chats
+OK

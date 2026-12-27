@@ -1,0 +1,173 @@
+{
+ "end": "<end>",
+ "chats": [
+  [
+   [
+    "user",
+    "where is my refund"
+   ],
+   [
+    "assistant",
+    "refunds take five days"
+   ]
+  ],
+  [
+   [
+    "user",
+    "how do I reset my password"
+   ],
+   [
+    "assistant",
+    "use the reset link"
+   ]
+  ],
+  [
+   [
+    "user",
+    "can I change my plan"
+   ],
+   [
+    "assistant",
+    "yes, under billing"
+   ],
+   [
+    "user",
+    "when does it start"
+   ],
+   [
+    "assistant",
+    "with the next invoice"
+   ]
+  ],
+  [
+   [
+    "user",
+    "my export is empty"
+   ],
+   [
+    "assistant",
+    "choose a wider date range"
+   ]
+  ]
+ ],
+ "texts": [
+  "user: where is my refund\nassistant: refunds take five days <end>\n",
+  "user: how do I reset my password\nassistant: use the reset link <end>\n",
+  "user: can I change my plan\nassistant: yes, under billing <end>\nuser: when does it start\nassistant: with the next invoice <end>\n",
+  "user: my export is empty\nassistant: choose a wider date range <end>\n"
+ ],
+ "versions": {
+  "shipped": {
+   "prompts": [
+    "user: where is my refund\n\nassistant: ",
+    "user: how do I reset my password\n\nassistant: ",
+    "user: can I change my plan\n\nassistant: yes, under billing\n\nuser: when does it start\n\nassistant: ",
+    "user: my export is empty\n\nassistant: "
+   ],
+   "places": [
+    25,
+    33,
+    27,
+    25
+   ],
+   "passed": 0,
+   "notes": [
+    "chat 1: at character 25 training has 'a', serving '\\n'",
+    "chat 2: at character 33 training has 'a', serving '\\n'",
+    "chat 3: at character 27 training has 'a', serving '\\n'",
+    "chat 4: at character 25 training has 'a', serving '\\n'"
+   ]
+  },
+  "rule": {
+   "prompts": [
+    "user: where is my refund\nassistant:",
+    "user: how do I reset my password\nassistant:",
+    "user: can I change my plan\nassistant: yes, under billing <end>\nuser: when does it start\nassistant:",
+    "user: my export is empty\nassistant:"
+   ],
+   "places": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "passed": 4,
+   "notes": []
+  }
+ },
+ "practice": {
+  "chats": [
+   [
+    [
+     "user",
+     "where is my refund"
+    ],
+    [
+     "assistant",
+     "refunds take five days"
+    ]
+   ],
+   [
+    [
+     "user",
+     "how do I reset my password \n"
+    ],
+    [
+     "assistant",
+     "use the reset link"
+    ]
+   ],
+   [
+    [
+     "user",
+     "can I change my plan"
+    ],
+    [
+     "assistant",
+     "yes, under billing"
+    ],
+    [
+     "user",
+     " when does it start"
+    ],
+    [
+     "assistant",
+     "with the next invoice"
+    ]
+   ],
+   [
+    [
+     "user",
+     "my export is empty"
+    ],
+    [
+     "assistant",
+     "choose a wider date range"
+    ]
+   ]
+  ],
+  "shipped": {
+   "places": [
+    null,
+    32,
+    69,
+    null
+   ],
+   "passed": 2,
+   "notes": [
+    "chat 2: at character 32 training has '\\n', serving ' '",
+    "chat 3: at character 69 training has 'w', serving ' '"
+   ]
+  },
+  "answer": {
+   "places": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "passed": 4,
+   "notes": []
+  }
+ }
+}

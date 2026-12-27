@@ -1,0 +1,3 @@
+two prompts on different questions, 80 and 83 percent right: 2,623 questions for each
+on the same questions, where they disagree on 20 percent: 1,735 questions for both
+OK

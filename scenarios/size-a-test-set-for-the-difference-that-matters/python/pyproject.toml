@@ -1,0 +1,10 @@
+[project]
+name = "size-a-test-set-for-the-difference-that-matters"
+version = "0.1.0"
+description = "How many questions a comparison of two prompts needs, from the difference that matters and the share of questions on which they disagree: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

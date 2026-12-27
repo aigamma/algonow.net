@@ -1,0 +1,12 @@
+the pilot: 40 questions, and the two prompts disagree on 8 of them: 20 percent
+to see a difference of 3 points there, a comparison needs 1,735 questions
+
+shipped: 200 questions, the new prompt ahead by 3: 1.5 points, could well be -4.6 to 7.6
+  200 questions can show 8.7 points or more
+  as shipped: the new prompt is better
+  with the rule: cannot tell
+run again: 1,735 questions, the new prompt ahead by 56: 3.2 points, could well be 1.1 to 5.4
+  1,735 questions can show 3.0 points or more
+  as shipped: the new prompt is better
+  with the rule: the new prompt is better
+OK

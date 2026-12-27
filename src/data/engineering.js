@@ -2643,6 +2643,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['A task asks for a state of the world, so the state is what a grader compares', 'Replay the calls of a run on a fresh copy, and the reference calls on another', 'A dictionary of functions, and a star that hands a tuple to a call', 'copy.deepcopy copies all the way down; dict copies the outside only', 'A set of pairs, its minus sign, and == on dictionaries', 'Compare what may not differ, and count what may (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'send-a-request-to-the-less-busy-of-two-replicas',
+    title: 'Send a request to the less busy of two replicas picked at random, when the report of the loads is old',
+    pageTitle: 'Send a request to the less busy of two replicas',
+    description: 'Every balancer sent every request to the replica an old report called least busy. A worked Python example picks two at random and takes the less busy.',
+    summary: 'Orbit\'s balancers shared one report of the loads, written every few seconds, and each sent every request to the replica that the report called the least busy: until the next report all of them sent everything to the same replica, and it drowned while the others stood idle. A worked Python example picks two replicas at random for each request and sends it to the one that the report calls the less busy: of a burst of eight requests the least busy replica gets five, where as shipped it got all eight. min with a key, a generator with a seed, two results from one function, an empty list that counts as false, sorted and dict on a dictionary, max of the values, a list times a number, its exact output, an animation of the burst both ways, and one practice variation that counts what the balancer has sent since the report. Measured in a seeded run of 8 replicas behind 4 balancers.',
+    track: 'serving',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'foundation',
+    durationMinutes: 25,
+    skills: ['An old report that every balancer reads sends everything to one replica', 'Pick two replicas at random and send to the less busy of the two', 'min with a key, and max of the values of a dictionary', 'A generator with a seed gives the same numbers again', 'Two results from one function, and an empty list that counts as false', 'Count what you have sent since the report on top of the report (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

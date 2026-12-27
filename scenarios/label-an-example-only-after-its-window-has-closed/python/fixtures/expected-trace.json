@@ -1,0 +1,132 @@
+{
+ "today": "2026-03-31",
+ "window": 14,
+ "monthLater": "2026-04-30",
+ "tickets": [
+  {
+   "name": "t1",
+   "opened": "2026-03-02",
+   "escalated": "2026-03-05",
+   "escalatedLater": "2026-03-05",
+   "days": 29,
+   "shipped": 1,
+   "rule": 1,
+   "shippedLater": 1,
+   "ruleLater": 1,
+   "readyOn": "2026-03-16"
+  },
+  {
+   "name": "t2",
+   "opened": "2026-03-04",
+   "escalated": null,
+   "escalatedLater": null,
+   "days": 27,
+   "shipped": 0,
+   "rule": 0,
+   "shippedLater": 0,
+   "ruleLater": 0,
+   "readyOn": "2026-03-18"
+  },
+  {
+   "name": "t3",
+   "opened": "2026-03-06",
+   "escalated": "2026-03-28",
+   "escalatedLater": "2026-03-28",
+   "days": 25,
+   "shipped": 1,
+   "rule": 0,
+   "shippedLater": 1,
+   "ruleLater": 0,
+   "readyOn": "2026-03-20"
+  },
+  {
+   "name": "t4",
+   "opened": "2026-03-10",
+   "escalated": null,
+   "escalatedLater": null,
+   "days": 21,
+   "shipped": 0,
+   "rule": 0,
+   "shippedLater": 0,
+   "ruleLater": 0,
+   "readyOn": "2026-03-24"
+  },
+  {
+   "name": "t5",
+   "opened": "2026-03-14",
+   "escalated": "2026-03-20",
+   "escalatedLater": "2026-03-20",
+   "days": 17,
+   "shipped": 1,
+   "rule": 1,
+   "shippedLater": 1,
+   "ruleLater": 1,
+   "readyOn": "2026-03-28"
+  },
+  {
+   "name": "t6",
+   "opened": "2026-03-20",
+   "escalated": null,
+   "escalatedLater": "2026-04-01",
+   "days": 11,
+   "shipped": 0,
+   "rule": null,
+   "shippedLater": 1,
+   "ruleLater": 1,
+   "readyOn": "2026-04-03"
+  },
+  {
+   "name": "t7",
+   "opened": "2026-03-24",
+   "escalated": "2026-03-26",
+   "escalatedLater": "2026-03-26",
+   "days": 7,
+   "shipped": 1,
+   "rule": null,
+   "shippedLater": 1,
+   "ruleLater": 1,
+   "readyOn": "2026-04-07"
+  },
+  {
+   "name": "t8",
+   "opened": "2026-03-29",
+   "escalated": null,
+   "escalatedLater": null,
+   "days": 2,
+   "shipped": 0,
+   "rule": null,
+   "shippedLater": 0,
+   "ruleLater": 0,
+   "readyOn": "2026-04-12"
+  }
+ ],
+ "shipped": {
+  "yes": 4,
+  "no": 4,
+  "changed": [
+   "t6"
+  ]
+ },
+ "rule": {
+  "yes": 2,
+  "no": 3,
+  "waiting": 3,
+  "changed": [],
+  "waitedYes": 2,
+  "waitedNo": 1
+ },
+ "practice": [
+  [
+   "t6",
+   "2026-04-03"
+  ],
+  [
+   "t7",
+   "2026-04-07"
+  ],
+  [
+   "t8",
+   "2026-04-12"
+  ]
+ ]
+}

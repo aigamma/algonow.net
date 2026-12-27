@@ -1,0 +1,10 @@
+[project]
+name = "send-a-request-to-the-less-busy-of-two-replicas"
+version = "0.1.0"
+description = "For each request two replicas are picked at random and the request goes to the one that an old report of the loads calls the less busy, in place of the least busy of all: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

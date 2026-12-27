@@ -1,0 +1,17 @@
+the report, written a moment ago: r1 2, r2 0, r3 3, r4 1
+then 8 requests come in before the next report
+
+as shipped, every request goes to the least busy replica of the report
+  all 8 go to r2
+  after the burst: r1 2, r2 8, r3 3, r4 1; the busiest holds 8
+with the rule, a request goes to the less busy of two replicas picked at random
+  request 1: r2 or r1, to r2
+  request 2: r3 or r1, to r1
+  request 3: r3 or r2, to r2
+  request 4: r1 or r3, to r1
+  request 5: r1 or r3, to r1
+  request 6: r1 or r2, to r2
+  request 7: r2 or r4, to r2
+  request 8: r1 or r2, to r2
+  after the burst: r1 5, r2 5, r3 3, r4 1; the busiest holds 5
+OK

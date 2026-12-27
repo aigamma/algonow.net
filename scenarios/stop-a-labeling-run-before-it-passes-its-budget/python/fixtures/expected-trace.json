@@ -1,0 +1,143 @@
+{
+ "budget": 20000,
+ "prices": [
+  3,
+  15
+ ],
+ "limit": 400,
+ "tickets": [
+  [
+   "t1",
+   620,
+   310
+  ],
+  [
+   "t2",
+   480,
+   180
+  ],
+  [
+   "t3",
+   900,
+   400
+  ],
+  [
+   "t4",
+   350,
+   240
+  ],
+  [
+   "t5",
+   700,
+   330
+  ],
+  [
+   "t6",
+   520,
+   150
+  ],
+  [
+   "t7",
+   810,
+   390
+  ],
+  [
+   "t8",
+   440,
+   260
+  ]
+ ],
+ "rows": [
+  {
+   "name": "t1",
+   "input": 1860,
+   "cost": 6510,
+   "worst": 7860
+  },
+  {
+   "name": "t2",
+   "input": 1440,
+   "cost": 4140,
+   "worst": 7440
+  },
+  {
+   "name": "t3",
+   "input": 2700,
+   "cost": 8700,
+   "worst": 8700
+  },
+  {
+   "name": "t4",
+   "input": 1050,
+   "cost": 4650,
+   "worst": 7050
+  },
+  {
+   "name": "t5",
+   "input": 2100,
+   "cost": 7050,
+   "worst": 8100
+  },
+  {
+   "name": "t6",
+   "input": 1560,
+   "cost": 3810,
+   "worst": 7560
+  },
+  {
+   "name": "t7",
+   "input": 2430,
+   "cost": 8280,
+   "worst": 8430
+  },
+  {
+   "name": "t8",
+   "input": 1320,
+   "cost": 5220,
+   "worst": 7320
+  }
+ ],
+ "shipped": {
+  "estimate": 14460,
+  "labeled": 8,
+  "spent": 48360
+ },
+ "rule": {
+  "labeled": 3,
+  "spent": 19350,
+  "stopped": "t4",
+  "steps": [
+   {
+    "name": "t1",
+    "before": 0,
+    "set_aside": 7860,
+    "after": 6510
+   },
+   {
+    "name": "t2",
+    "before": 6510,
+    "set_aside": 13950,
+    "after": 10650
+   },
+   {
+    "name": "t3",
+    "before": 10650,
+    "set_aside": 19350,
+    "after": 19350
+   }
+  ]
+ },
+ "practice": {
+  "at_once": 4,
+  "shipped": {
+   "labeled": 4,
+   "spent": 24000,
+   "groups": 1
+  },
+  "answer": {
+   "labeled": 3,
+   "spent": 19350,
+   "groups": 2
+  }
+ }
+}

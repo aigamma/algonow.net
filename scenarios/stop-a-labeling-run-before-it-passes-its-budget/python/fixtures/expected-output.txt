@@ -1,0 +1,7 @@
+8 tickets, a budget of $0.020000; a million tokens cost $3 to read and $15 to write
+
+as shipped: the input alone was estimated at $0.014460, so the run began
+  8 of 8 tickets labeled for $0.048360: $0.028360 over the budget
+with the rule: 3 of 8 tickets labeled for $0.019350, and $0.000650 is left
+  the run stopped before t4, whose call could have cost $0.007050
+OK

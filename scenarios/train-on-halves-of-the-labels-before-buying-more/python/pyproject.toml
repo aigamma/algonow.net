@@ -1,0 +1,10 @@
+[project]
+name = "train-on-halves-of-the-labels-before-buying-more"
+version = "0.1.0"
+description = "Train a student on equal parts of the labels that are there, read the gain of each doubling from the mean of each size, and buy more only if the last doubling gained at least the bar: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

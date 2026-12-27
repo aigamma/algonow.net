@@ -1,0 +1,21 @@
+the cut, shown on 8 tickets:
+  2 parts: [['t1', 't2', 't3', 't4'], ['t5', 't6', 't7', 't8']]
+  4 parts: [['t1', 't2'], ['t3', 't4'], ['t5', 't6'], ['t7', 't8']]
+
+accuracy on 1,000 gold tickets, in percent, for a student trained on each part
+
+labels  runs  lowest   mean     highest
+400     8     73.4     76.3     78.8
+800     4     77.8     79.4     80.4
+1600    2     80.9     81.9     82.9
+3200    1     83.5     83.5     83.5
+
+doubling        gained
+400 to 800      +3.1 points
+800 to 1600     +2.5 points
+1600 to 3200    +1.6 points
+
+as shipped: one run of 3200 after one run of 1600: +0.6 points: stop
+by the rule: the mean of each size: +1.6 points: buy the next 3200 labels
+
+OK

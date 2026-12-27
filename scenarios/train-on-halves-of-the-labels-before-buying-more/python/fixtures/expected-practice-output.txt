@@ -1,0 +1,9 @@
+doubling        gained
+400 to 800      +3.1 points
+800 to 1600     +2.5 points
+1600 to 3200    +1.6 points
+
+with a bar of 2.0 points, 1600 labels were enough
+with a bar of 1.0 points, every doubling was worth its price
+
+OK

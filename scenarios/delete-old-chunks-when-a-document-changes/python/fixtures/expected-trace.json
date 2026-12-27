@@ -1,0 +1,105 @@
+{
+ "question": "within how many days are refunds possible",
+ "live": 6,
+ "before": [
+  "exports#1",
+  "exports#2",
+  "refunds#1",
+  "refunds#2",
+  "refunds#3",
+  "refunds#4",
+  "refunds#5",
+  "trials#1",
+  "trials#2"
+ ],
+ "shipped": {
+  "keys": [
+   "exports#1",
+   "exports#2",
+   "exports#3",
+   "refunds#1",
+   "refunds#2",
+   "refunds#3",
+   "refunds#4",
+   "refunds#5",
+   "trials#1",
+   "trials#2"
+  ],
+  "found": [
+   [
+    "refunds#2",
+    "Refunds are possible within 30 days."
+   ],
+   [
+    "refunds#4",
+    "Refunds are possible within 60 days."
+   ]
+  ]
+ },
+ "rule": {
+  "keys": [
+   "exports#1",
+   "exports#2",
+   "exports#3",
+   "refunds#1",
+   "refunds#2",
+   "refunds#3"
+  ],
+  "found": [
+   [
+    "refunds#2",
+    "Refunds are possible within 30 days."
+   ],
+   [
+    "refunds#1",
+    "Refunds are for annual plans."
+   ]
+  ]
+ },
+ "removed": [
+  "refunds#4",
+  "refunds#5",
+  "trials#1",
+  "trials#2"
+ ],
+ "practice": {
+  "shipped": {
+   "removed": [
+    "refunds#4",
+    "refunds#5",
+    "exports#1",
+    "exports#2",
+    "trials#1",
+    "trials#2",
+    "faq#1",
+    "faq#2"
+   ],
+   "unread": [],
+   "keys": [
+    "refunds#1",
+    "refunds#2",
+    "refunds#3"
+   ]
+  },
+  "answer": {
+   "removed": [
+    "refunds#4",
+    "refunds#5",
+    "trials#1",
+    "trials#2",
+    "faq#1",
+    "faq#2"
+   ],
+   "unread": [
+    "exports"
+   ],
+   "keys": [
+    "exports#1",
+    "exports#2",
+    "refunds#1",
+    "refunds#2",
+    "refunds#3"
+   ]
+  }
+ }
+}

@@ -1,0 +1,10 @@
+[project]
+name = "delete-old-chunks-when-a-document-changes"
+version = "0.1.0"
+description = "When a document is written to a search index again, the chunks that the index holds for it and the new text does not have are removed, and so are the chunks of a document that was taken down: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

@@ -1,0 +1,56 @@
+{
+ "before": {
+  "refunds": [
+   "Refunds are for annual plans.",
+   "Ask for a refund in the billing page.",
+   "A refund takes five days to arrive.",
+   "Refunds are possible within 60 days.",
+   "After 60 days a credit is given."
+  ],
+  "exports": [
+   "An export has up to 10,000 rows.",
+   "Exports are made as CSV files."
+  ],
+  "trials": [
+   "A trial lasts 14 days.",
+   "A trial needs no card."
+  ]
+ },
+ "now": {
+  "refunds": [
+   "Refunds are for annual plans.",
+   "Refunds are possible within 30 days.",
+   "Ask for a refund in the billing page."
+  ],
+  "exports": [
+   "An export has up to 10,000 rows.",
+   "Exports are made as CSV files.",
+   "Large exports are sent by mail."
+  ]
+ },
+ "question": "within how many days are refunds possible",
+ "practice": {
+  "index": {
+   "refunds#1": "Refunds are for annual plans.",
+   "refunds#2": "Ask for a refund in the billing page.",
+   "refunds#3": "A refund takes five days to arrive.",
+   "refunds#4": "Refunds are possible within 60 days.",
+   "refunds#5": "After 60 days a credit is given.",
+   "exports#1": "An export has up to 10,000 rows.",
+   "exports#2": "Exports are made as CSV files.",
+   "trials#1": "A trial lasts 14 days.",
+   "trials#2": "A trial needs no card.",
+   "faq#1": "Plans are billed by the month.",
+   "faq#2": "A seat is one person."
+  },
+  "tonight": {
+   "refunds": [
+    "Refunds are for annual plans.",
+    "Refunds are possible within 30 days.",
+    "Ask for a refund in the billing page."
+   ],
+   "exports": null,
+   "trials": []
+  }
+ }
+}

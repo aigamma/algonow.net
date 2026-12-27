@@ -1,0 +1,12 @@
+2 documents with 6 chunks today; the question: within how many days are refunds possible
+
+as shipped, the chunks of a changed document are written and none is removed
+  the index holds 10 chunks, 4 of them from text that is gone
+  found refunds#2: Refunds are possible within 30 days.
+  found refunds#4: Refunds are possible within 60 days.
+with the rule, the chunks that a document no longer has are removed
+  4 chunks removed: refunds#4, refunds#5, trials#1, trials#2
+  the index holds 6 chunks
+  found refunds#2: Refunds are possible within 30 days.
+  found refunds#1: Refunds are for annual plans.
+OK

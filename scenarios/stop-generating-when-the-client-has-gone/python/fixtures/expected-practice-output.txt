@@ -1,0 +1,4 @@
+two callers, one leaves after 30 tokens and one stays: 200 tokens
+two callers, who leave after 30 and after 100 tokens: 104 tokens
+one caller, who leaves after 30 tokens: 32 tokens
+OK

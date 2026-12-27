@@ -1,0 +1,14 @@
+request  answer  client   as shipped      with the rule
+                 leaves   made  unread    made  unread
+r1          120  stays     120       0     120       0
+r2          200  30        200     170      32       2
+r3           80  stays      80       0      80       0
+r4          160  0         160     160       0       0
+r5          240  100       240     140     104       4
+r6           60  stays      60       0      60       0
+r7          180  45        180     135      48       3
+r8          100  stays     100       0     100       0
+
+as shipped: 1140 tokens made, 605 of them unread; the last request starts after 1040
+the rule: 544 tokens made, 9 of them unread; the last request starts after 444
+OK

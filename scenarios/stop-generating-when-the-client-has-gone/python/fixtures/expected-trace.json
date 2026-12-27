@@ -1,0 +1,222 @@
+{
+ "every": 8,
+ "requests": [
+  {
+   "name": "r1",
+   "length": 120,
+   "leaves": null,
+   "shipped": 120,
+   "ruled": 120,
+   "shippedUnread": 0,
+   "ruledUnread": 0,
+   "looks": [
+    0,
+    8,
+    16,
+    24,
+    32,
+    40,
+    48,
+    56,
+    64,
+    72,
+    80,
+    88,
+    96,
+    104,
+    112
+   ],
+   "shippedStart": 0,
+   "ruledStart": 0
+  },
+  {
+   "name": "r2",
+   "length": 200,
+   "leaves": 30,
+   "shipped": 200,
+   "ruled": 32,
+   "shippedUnread": 170,
+   "ruledUnread": 2,
+   "looks": [
+    0,
+    8,
+    16,
+    24,
+    32
+   ],
+   "shippedStart": 120,
+   "ruledStart": 120
+  },
+  {
+   "name": "r3",
+   "length": 80,
+   "leaves": null,
+   "shipped": 80,
+   "ruled": 80,
+   "shippedUnread": 0,
+   "ruledUnread": 0,
+   "looks": [
+    0,
+    8,
+    16,
+    24,
+    32,
+    40,
+    48,
+    56,
+    64,
+    72
+   ],
+   "shippedStart": 320,
+   "ruledStart": 152
+  },
+  {
+   "name": "r4",
+   "length": 160,
+   "leaves": 0,
+   "shipped": 160,
+   "ruled": 0,
+   "shippedUnread": 160,
+   "ruledUnread": 0,
+   "looks": [
+    0
+   ],
+   "shippedStart": 400,
+   "ruledStart": 232
+  },
+  {
+   "name": "r5",
+   "length": 240,
+   "leaves": 100,
+   "shipped": 240,
+   "ruled": 104,
+   "shippedUnread": 140,
+   "ruledUnread": 4,
+   "looks": [
+    0,
+    8,
+    16,
+    24,
+    32,
+    40,
+    48,
+    56,
+    64,
+    72,
+    80,
+    88,
+    96,
+    104
+   ],
+   "shippedStart": 560,
+   "ruledStart": 232
+  },
+  {
+   "name": "r6",
+   "length": 60,
+   "leaves": null,
+   "shipped": 60,
+   "ruled": 60,
+   "shippedUnread": 0,
+   "ruledUnread": 0,
+   "looks": [
+    0,
+    8,
+    16,
+    24,
+    32,
+    40,
+    48,
+    56
+   ],
+   "shippedStart": 800,
+   "ruledStart": 336
+  },
+  {
+   "name": "r7",
+   "length": 180,
+   "leaves": 45,
+   "shipped": 180,
+   "ruled": 48,
+   "shippedUnread": 135,
+   "ruledUnread": 3,
+   "looks": [
+    0,
+    8,
+    16,
+    24,
+    32,
+    40,
+    48
+   ],
+   "shippedStart": 860,
+   "ruledStart": 396
+  },
+  {
+   "name": "r8",
+   "length": 100,
+   "leaves": null,
+   "shipped": 100,
+   "ruled": 100,
+   "shippedUnread": 0,
+   "ruledUnread": 0,
+   "looks": [
+    0,
+    8,
+    16,
+    24,
+    32,
+    40,
+    48,
+    56,
+    64,
+    72,
+    80,
+    88,
+    96
+   ],
+   "shippedStart": 1040,
+   "ruledStart": 444
+  }
+ ],
+ "made": {
+  "shipped": 1140,
+  "ruled": 544
+ },
+ "unread": {
+  "shipped": 605,
+  "ruled": 9
+ },
+ "lastStart": {
+  "shipped": 1040,
+  "ruled": 444
+ },
+ "practice": {
+  "length": 200,
+  "calls": [
+   {
+    "callers": [
+     30,
+     null
+    ],
+    "first": 32,
+    "all": 200
+   },
+   {
+    "callers": [
+     30,
+     100
+    ],
+    "first": 32,
+    "all": 104
+   },
+   {
+    "callers": [
+     30
+    ],
+    "first": 32,
+    "all": 32
+   }
+  ]
+ }
+}

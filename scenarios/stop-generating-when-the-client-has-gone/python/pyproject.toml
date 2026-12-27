@@ -1,0 +1,10 @@
+[project]
+name = "stop-generating-when-the-client-has-gone"
+version = "0.1.0"
+description = "A streamed answer that stops when its client has left, with a look at the connection every few tokens and before the first one: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

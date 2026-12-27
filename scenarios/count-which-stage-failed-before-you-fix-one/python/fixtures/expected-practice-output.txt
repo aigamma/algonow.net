@@ -1,0 +1,2 @@
+of 5 wrong answers: 1 never a candidate, 3 lost at the cut, 1 with the generator
+OK

@@ -1,0 +1,184 @@
+{
+ "rows": [
+  {
+   "name": "q1",
+   "gold": "c4",
+   "retrieved": [
+    "c4",
+    "c9",
+    "c2"
+   ],
+   "graded": true,
+   "found": true,
+   "stage": null
+  },
+  {
+   "name": "q2",
+   "gold": "c7",
+   "retrieved": [
+    "c1",
+    "c3",
+    "c8"
+   ],
+   "graded": false,
+   "found": false,
+   "stage": "retriever"
+  },
+  {
+   "name": "q3",
+   "gold": "c2",
+   "retrieved": [
+    "c5",
+    "c2",
+    "c6"
+   ],
+   "graded": true,
+   "found": true,
+   "stage": null
+  },
+  {
+   "name": "q4",
+   "gold": "c11",
+   "retrieved": [
+    "c11",
+    "c4",
+    "c1"
+   ],
+   "graded": false,
+   "found": true,
+   "stage": "generator"
+  },
+  {
+   "name": "q5",
+   "gold": "c9",
+   "retrieved": [
+    "c3",
+    "c12",
+    "c5"
+   ],
+   "graded": false,
+   "found": false,
+   "stage": "retriever"
+  },
+  {
+   "name": "q6",
+   "gold": "c6",
+   "retrieved": [
+    "c6",
+    "c7",
+    "c10"
+   ],
+   "graded": true,
+   "found": true,
+   "stage": null
+  },
+  {
+   "name": "q7",
+   "gold": "c13",
+   "retrieved": [
+    "c2",
+    "c8",
+    "c4"
+   ],
+   "graded": true,
+   "found": false,
+   "stage": null
+  },
+  {
+   "name": "q8",
+   "gold": "c1",
+   "retrieved": [
+    "c9",
+    "c1",
+    "c14"
+   ],
+   "graded": true,
+   "found": true,
+   "stage": null
+  },
+  {
+   "name": "q9",
+   "gold": "c15",
+   "retrieved": [
+    "c6",
+    "c11",
+    "c3"
+   ],
+   "graded": false,
+   "found": false,
+   "stage": "retriever"
+  },
+  {
+   "name": "q10",
+   "gold": "c3",
+   "retrieved": [
+    "c3",
+    "c15",
+    "c7"
+   ],
+   "graded": true,
+   "found": true,
+   "stage": null
+  },
+  {
+   "name": "q11",
+   "gold": "c8",
+   "retrieved": [
+    "c10",
+    "c2",
+    "c13"
+   ],
+   "graded": false,
+   "found": false,
+   "stage": "retriever"
+  },
+  {
+   "name": "q12",
+   "gold": "c10",
+   "retrieved": [
+    "c12",
+    "c10",
+    "c5"
+   ],
+   "graded": true,
+   "found": true,
+   "stage": null
+  }
+ ],
+ "right": 7,
+ "total": 12,
+ "failed": {
+  "retriever": 4,
+  "generator": 1
+ },
+ "counts": {
+  "foundRight": 6,
+  "foundWrong": 1,
+  "missedRight": 1,
+  "missedWrong": 4
+ },
+ "ceilings": {
+  "now": 0.583333,
+  "retriever": 0.857143,
+  "generator": 0.666667
+ },
+ "practice": {
+  "steps": [
+   null,
+   "cut",
+   null,
+   "generator",
+   "candidates",
+   null,
+   null,
+   null,
+   "cut",
+   null,
+   "cut",
+   null
+  ],
+  "candidates": 1,
+  "cut": 3,
+  "generator": 1
+ }
+}

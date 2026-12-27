@@ -1,0 +1,20 @@
+question  gold  retrieved      graded  stage that failed
+q1        c4    c4 c9 c2       right
+q2        c7    c1 c3 c8       wrong   retriever
+q3        c2    c5 c2 c6       right
+q4        c11   c11 c4 c1      wrong   generator
+q5        c9    c3 c12 c5      wrong   retriever
+q6        c6    c6 c7 c10      right
+q7        c13   c2 c8 c4       right
+q8        c1    c9 c1 c14      right
+q9        c15   c6 c11 c3      wrong   retriever
+q10       c3    c3 c15 c7      right
+q11       c8    c10 c2 c13     wrong   retriever
+q12       c10   c12 c10 c5     right
+
+as shipped: 7 of 12 right, so 5 wrong answers, and nothing says where they went wrong
+the rule: of 5 wrong answers, 4 had no passage to answer from and 1 had it
+the passage was retrieved for 7 of 12 questions; right for 6 of 7 with it and 1 of 5 without
+a perfect retriever: about 86% right, 27 points more
+a perfect generator: at most 67% right, 8 points more
+OK

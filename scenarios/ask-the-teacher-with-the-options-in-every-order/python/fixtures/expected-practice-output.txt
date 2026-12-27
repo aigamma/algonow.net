@@ -1,0 +1,3 @@
+shares by place, first to last: 0.40, 0.20, 0.20, 0.20
+a teacher that favors no place: 0.25, 0.25, 0.25, 0.25
+OK

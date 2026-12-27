@@ -1,0 +1,14 @@
+ticket  gold      as shipped       with the rule
+t1      billing   billing  0.75    billing  0.56
+t2      access    billing  0.45    access   0.43
+t3      bug       bug      0.54    bug      0.60
+t4      other     billing  0.45    other    0.43
+t5      access    access   0.51    access   0.56
+t6      bug       billing  0.44    bug      0.46
+t7      billing   billing  0.62    billing  0.41
+t8      other     other    0.48    other    0.54
+
+as shipped: the top label is the gold label for 5 of 8 tickets; billing gets 0.42 of all shares
+the rule: the top label is the gold label for 8 of 8 tickets; billing gets 0.27 of all shares
+asks for a ticket: 1 as shipped, 4 with the rule
+OK

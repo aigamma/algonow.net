@@ -1,0 +1,10 @@
+[project]
+name = "ask-the-teacher-with-the-options-in-every-order"
+version = "0.1.0"
+description = "Soft labels from a teacher that is asked once for every rotation of its options, so that what a place adds is shared by all labels: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

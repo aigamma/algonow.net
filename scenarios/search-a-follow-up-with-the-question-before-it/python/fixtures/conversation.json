@@ -1,0 +1,105 @@
+{
+ "k": 2,
+ "stop": [
+  "a",
+  "can",
+  "do",
+  "how",
+  "i",
+  "is",
+  "my",
+  "of",
+  "the",
+  "them",
+  "there",
+  "they",
+  "to",
+  "what"
+ ],
+ "pages": [
+  [
+   "schedule",
+   "Export invoices to a file on a schedule: every week or every month."
+  ],
+  [
+   "export",
+   "Export invoices as a file from the Billing page."
+  ],
+  [
+   "report",
+   "Get a usage report by mail every month."
+  ],
+  [
+   "calendar",
+   "See the team calendar and get a view of every month."
+  ],
+  [
+   "plans",
+   "The cost of the annual plan is 190 dollars for a year."
+  ],
+  [
+   "students",
+   "Students pay half the cost of the annual plan."
+  ],
+  [
+   "card",
+   "Pay by card or by bank transfer: either way works."
+  ],
+  [
+   "archive",
+   "The cheaper way to keep old files is the archive."
+  ]
+ ],
+ "questions": [
+  [
+   "How do I export my invoices to a file?",
+   "export"
+  ],
+  [
+   "Can I get them every month?",
+   "schedule"
+  ],
+  [
+   "What is the cost of the annual plan?",
+   "plans"
+  ],
+  [
+   "Is there a cheaper way to pay?",
+   "students"
+  ]
+ ],
+ "practice": {
+  "pages": [
+   [
+    "arrival",
+    "A scheduled export puts invoices in a file on the first day of the month."
+   ],
+   [
+    "guests",
+    "Guests arrive on the day of the event."
+   ],
+   [
+    "letters",
+    "Letters can arrive a day late."
+   ]
+  ],
+  "questions": [
+   [
+    "How do I export my invoices to a file?",
+    "export"
+   ],
+   [
+    "Can I get them every month?",
+    "schedule"
+   ],
+   [
+    "What day do they arrive?",
+    "arrival"
+   ]
+  ],
+  "next": [
+   "What is the cost of the annual plan?",
+   "plans"
+  ]
+ }
+}

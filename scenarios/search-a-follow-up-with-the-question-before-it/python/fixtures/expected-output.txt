@@ -1,0 +1,14 @@
+4 questions in one conversation, and the 2 best of 8 pages for each
+
+as shipped, each question is searched alone
+  How do I export my invoices to a file?  schedule, export    found
+  Can I get them every month?             report, calendar    not found: schedule
+  What is the cost of the annual plan?    plans, students     found
+  Is there a cheaper way to pay?          card, archive       not found: students
+with the rule, the question before it counts half
+  How do I export my invoices to a file?  schedule, export    found
+  Can I get them every month?             schedule, report    found
+  What is the cost of the annual plan?    plans, students     found
+  Is there a cheaper way to pay?          students, card      found
+as shipped 2 of 4 questions find their page; with the rule 4 of 4
+OK

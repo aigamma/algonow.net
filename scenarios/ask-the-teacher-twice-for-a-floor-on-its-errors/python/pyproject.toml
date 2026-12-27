@@ -1,0 +1,10 @@
+[project]
+name = "ask-the-teacher-twice-for-a-floor-on-its-errors"
+version = "0.1.0"
+description = "A teacher model is asked twice about the same tickets, and the tickets whose two labels differ are read as a floor under its wrong labels and not as its accuracy: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

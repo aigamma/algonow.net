@@ -1,0 +1,11 @@
+20 tickets, each labeled twice by the teacher
+
+as shipped, a label that comes twice is taken for right
+  the same twice for 17 of 20 tickets: the plan says that 85.0% of the labels are right
+with the rule, two labels that differ hold at least one wrong label
+  3 tickets differ: at least 3 of the 40 labels are wrong, 7.5% or more
+  the teacher wavers between billing and refund (2), access and bug (1)
+checked by hand afterwards
+  the first asking is right for 14 of 20 tickets: 70.0%
+  11 of the 40 labels are wrong, and 8 of them are in the 17 tickets with the same label twice
+OK

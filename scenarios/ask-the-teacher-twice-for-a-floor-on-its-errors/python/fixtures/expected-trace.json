@@ -1,0 +1,125 @@
+{
+ "tickets": 20,
+ "first": [
+  "billing",
+  "billing",
+  "billing",
+  "access",
+  "bug",
+  "billing",
+  "billing",
+  "access",
+  "bug",
+  "billing",
+  "billing",
+  "access",
+  "refund",
+  "access",
+  "billing",
+  "billing",
+  "access",
+  "refund",
+  "bug",
+  "billing"
+ ],
+ "second": [
+  "billing",
+  "billing",
+  "billing",
+  "access",
+  "bug",
+  "refund",
+  "billing",
+  "bug",
+  "bug",
+  "billing",
+  "billing",
+  "access",
+  "refund",
+  "access",
+  "billing",
+  "billing",
+  "access",
+  "billing",
+  "bug",
+  "billing"
+ ],
+ "byHand": [
+  "billing",
+  "billing",
+  "refund",
+  "access",
+  "bug",
+  "refund",
+  "billing",
+  "access",
+  "bug",
+  "refund",
+  "billing",
+  "access",
+  "refund",
+  "bug",
+  "billing",
+  "refund",
+  "access",
+  "billing",
+  "bug",
+  "billing"
+ ],
+ "differing": 3,
+ "shipped": 0.85,
+ "floor": 0.075,
+ "pairs": [
+  [
+   [
+    "billing",
+    "refund"
+   ],
+   2
+  ],
+  [
+   [
+    "access",
+    "bug"
+   ],
+   1
+  ]
+ ],
+ "wrong": {
+  "first": 6,
+  "second": 5,
+  "hidden": 4
+ },
+ "practice": {
+  "third": [
+   "billing",
+   "billing",
+   "billing",
+   "access",
+   "access",
+   "refund",
+   "billing",
+   "access",
+   "bug",
+   "billing",
+   "billing",
+   "access",
+   "billing",
+   "access",
+   "billing",
+   "billing",
+   "access",
+   "billing",
+   "bug",
+   "billing"
+  ],
+  "shipped": {
+   "count": 3,
+   "two": 3
+  },
+  "answer": {
+   "count": 5,
+   "two": 3
+  }
+ }
+}

@@ -1,0 +1,4 @@
+20 tickets, each labeled 3 times by the teacher
+at least 5 of the 60 labels are wrong: 8.3% or more
+with the first two askings alone: at least 3 of 40, 7.5% or more
+OK

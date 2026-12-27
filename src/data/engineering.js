@@ -2503,6 +2503,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['One function that writes a chat as text, for training and for serving', 'A check that a training text is the serving prompt followed by the answer', 'The first place at which two texts differ, with a slice that cannot fail', 'repr and !r to see a line break and a space at the end', 'enumerate from 1, and all but the last item of a list', 'Clean a message inside the one function (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'check-every-shard-against-its-manifest',
+    title: 'Check every shard against its manifest, so that a copy that went wrong is refused before a record is read',
+    pageTitle: 'Check every shard against its manifest',
+    description: 'A copy lost a shard, cut one, and changed a byte, and the loader read it all. A worked Python example checks names, sizes, and hashes before a record.',
+    summary: 'Orbit\'s training set is written every night as shards and copied to the training machine, and the loader that shipped read every file that it found. One night a shard was missing, one stopped in the middle of a record, one had a changed byte, and one arrived twice: the loader left out the half record and trained on 10 records where the source had written 12, with 3 twice, 1 changed, and 5 missing. A worked Python example has the source write a manifest with the size and the SHA-256 of every shard, and a loader that checks names, sizes, and hashes and reads no record until all are right: it names all four problems. Text and bytes, a number with three digits, a dictionary of dictionaries, hashlib, a slice of bytes, continue and elif, raise and try, its exact output, an animation of the source and the copy, and one practice variation that computes no hash while a name or a size is wrong.',
+    track: 'data-pipelines',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'foundation',
+    durationMinutes: 25,
+    skills: ['A manifest written at the source: the size and the SHA-256 of every shard', 'Check names, then sizes, then hashes, and read nothing until all are right', 'Text and bytes: encode, decode, len, and a slice of bytes', 'hashlib.sha256 and hexdigest', 'Names with three digits, so that they sort as the numbers do', 'The cheap checks first (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

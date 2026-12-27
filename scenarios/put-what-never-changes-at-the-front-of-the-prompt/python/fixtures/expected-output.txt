@@ -1,0 +1,28 @@
+8 requests, 3,000 tokens that never change, and a cache that lives 5 minutes
+
+as shipped: the time of day comes first
+  minute  front  cache  billed like
+       0  3,008  write        3,920
+       1  3,008  write        3,950
+       2  3,008  write        3,890
+       3  3,008  write        3,970
+       4  3,008  write        3,930
+      12  3,008  write        3,910
+      13  3,008  write        3,940
+      14  3,008  write        3,900
+
+with the rule: what never changes comes first
+  minute  front  cache  billed like
+       0  3,000  write        3,918
+       1  3,000  hit            498
+       2  3,000  hit            438
+       3  3,000  hit            518
+       4  3,000  hit            478
+      12  3,000  write        3,908
+      13  3,000  hit            488
+      14  3,000  hit            448
+
+without a cache: billed like 25,394 plain tokens
+as shipped: 0 hits and 8 writes, billed like 31,410: 24 percent more than without a cache
+with the rule: 6 hits and 2 writes, billed like 10,694: 58 percent less than without a cache
+OK

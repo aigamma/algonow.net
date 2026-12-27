@@ -1,0 +1,5 @@
+a provider that does not cache a front under 1,024 tokens
+
+a front of 700 tokens: 0 hits, 0 writes, billed like 6,994
+a front of 1,100 tokens: 6 hits, 2 writes, billed like 4,804
+OK

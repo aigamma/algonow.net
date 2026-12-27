@@ -1,0 +1,564 @@
+{
+ "write": 125,
+ "read": 10,
+ "lifetime": 5,
+ "stableTokens": 3000,
+ "without": 2539400,
+ "shipped": {
+  "requests": [
+   {
+    "minute": 0,
+    "blocks": [
+     [
+      "the time is 14:00",
+      8
+     ],
+     [
+      "rules",
+      1400
+     ],
+     [
+      "tools",
+      900
+     ],
+     [
+      "examples",
+      700
+     ],
+     [
+      "the customer is Ada",
+      10
+     ],
+     [
+      "question 0",
+      150
+     ]
+    ],
+    "front": 4,
+    "frontTokens": 3008,
+    "kind": "write",
+    "billed": 392000
+   },
+   {
+    "minute": 1,
+    "blocks": [
+     [
+      "the time is 14:01",
+      8
+     ],
+     [
+      "rules",
+      1400
+     ],
+     [
+      "tools",
+      900
+     ],
+     [
+      "examples",
+      700
+     ],
+     [
+      "the customer is Bo",
+      10
+     ],
+     [
+      "question 1",
+      180
+     ]
+    ],
+    "front": 4,
+    "frontTokens": 3008,
+    "kind": "write",
+    "billed": 395000
+   },
+   {
+    "minute": 2,
+    "blocks": [
+     [
+      "the time is 14:02",
+      8
+     ],
+     [
+      "rules",
+      1400
+     ],
+     [
+      "tools",
+      900
+     ],
+     [
+      "examples",
+      700
+     ],
+     [
+      "the customer is Ada",
+      10
+     ],
+     [
+      "question 2",
+      120
+     ]
+    ],
+    "front": 4,
+    "frontTokens": 3008,
+    "kind": "write",
+    "billed": 389000
+   },
+   {
+    "minute": 3,
+    "blocks": [
+     [
+      "the time is 14:03",
+      8
+     ],
+     [
+      "rules",
+      1400
+     ],
+     [
+      "tools",
+      900
+     ],
+     [
+      "examples",
+      700
+     ],
+     [
+      "the customer is Cy",
+      10
+     ],
+     [
+      "question 3",
+      200
+     ]
+    ],
+    "front": 4,
+    "frontTokens": 3008,
+    "kind": "write",
+    "billed": 397000
+   },
+   {
+    "minute": 4,
+    "blocks": [
+     [
+      "the time is 14:04",
+      8
+     ],
+     [
+      "rules",
+      1400
+     ],
+     [
+      "tools",
+      900
+     ],
+     [
+      "examples",
+      700
+     ],
+     [
+      "the customer is Di",
+      10
+     ],
+     [
+      "question 4",
+      160
+     ]
+    ],
+    "front": 4,
+    "frontTokens": 3008,
+    "kind": "write",
+    "billed": 393000
+   },
+   {
+    "minute": 12,
+    "blocks": [
+     [
+      "the time is 14:12",
+      8
+     ],
+     [
+      "rules",
+      1400
+     ],
+     [
+      "tools",
+      900
+     ],
+     [
+      "examples",
+      700
+     ],
+     [
+      "the customer is Bo",
+      10
+     ],
+     [
+      "question 12",
+      140
+     ]
+    ],
+    "front": 4,
+    "frontTokens": 3008,
+    "kind": "write",
+    "billed": 391000
+   },
+   {
+    "minute": 13,
+    "blocks": [
+     [
+      "the time is 14:13",
+      8
+     ],
+     [
+      "rules",
+      1400
+     ],
+     [
+      "tools",
+      900
+     ],
+     [
+      "examples",
+      700
+     ],
+     [
+      "the customer is Eve",
+      10
+     ],
+     [
+      "question 13",
+      170
+     ]
+    ],
+    "front": 4,
+    "frontTokens": 3008,
+    "kind": "write",
+    "billed": 394000
+   },
+   {
+    "minute": 14,
+    "blocks": [
+     [
+      "the time is 14:14",
+      8
+     ],
+     [
+      "rules",
+      1400
+     ],
+     [
+      "tools",
+      900
+     ],
+     [
+      "examples",
+      700
+     ],
+     [
+      "the customer is Ada",
+      10
+     ],
+     [
+      "question 14",
+      130
+     ]
+    ],
+    "front": 4,
+    "frontTokens": 3008,
+    "kind": "write",
+    "billed": 390000
+   }
+  ],
+  "hits": 0,
+  "writes": 8,
+  "billed": 3141000
+ },
+ "rule": {
+  "requests": [
+   {
+    "minute": 0,
+    "blocks": [
+     [
+      "rules",
+      1400
+     ],
+     [
+      "tools",
+      900
+     ],
+     [
+      "examples",
+      700
+     ],
+     [
+      "the time is 14:00",
+      8
+     ],
+     [
+      "the customer is Ada",
+      10
+     ],
+     [
+      "question 0",
+      150
+     ]
+    ],
+    "front": 3,
+    "frontTokens": 3000,
+    "kind": "write",
+    "billed": 391800
+   },
+   {
+    "minute": 1,
+    "blocks": [
+     [
+      "rules",
+      1400
+     ],
+     [
+      "tools",
+      900
+     ],
+     [
+      "examples",
+      700
+     ],
+     [
+      "the time is 14:01",
+      8
+     ],
+     [
+      "the customer is Bo",
+      10
+     ],
+     [
+      "question 1",
+      180
+     ]
+    ],
+    "front": 3,
+    "frontTokens": 3000,
+    "kind": "hit",
+    "billed": 49800
+   },
+   {
+    "minute": 2,
+    "blocks": [
+     [
+      "rules",
+      1400
+     ],
+     [
+      "tools",
+      900
+     ],
+     [
+      "examples",
+      700
+     ],
+     [
+      "the time is 14:02",
+      8
+     ],
+     [
+      "the customer is Ada",
+      10
+     ],
+     [
+      "question 2",
+      120
+     ]
+    ],
+    "front": 3,
+    "frontTokens": 3000,
+    "kind": "hit",
+    "billed": 43800
+   },
+   {
+    "minute": 3,
+    "blocks": [
+     [
+      "rules",
+      1400
+     ],
+     [
+      "tools",
+      900
+     ],
+     [
+      "examples",
+      700
+     ],
+     [
+      "the time is 14:03",
+      8
+     ],
+     [
+      "the customer is Cy",
+      10
+     ],
+     [
+      "question 3",
+      200
+     ]
+    ],
+    "front": 3,
+    "frontTokens": 3000,
+    "kind": "hit",
+    "billed": 51800
+   },
+   {
+    "minute": 4,
+    "blocks": [
+     [
+      "rules",
+      1400
+     ],
+     [
+      "tools",
+      900
+     ],
+     [
+      "examples",
+      700
+     ],
+     [
+      "the time is 14:04",
+      8
+     ],
+     [
+      "the customer is Di",
+      10
+     ],
+     [
+      "question 4",
+      160
+     ]
+    ],
+    "front": 3,
+    "frontTokens": 3000,
+    "kind": "hit",
+    "billed": 47800
+   },
+   {
+    "minute": 12,
+    "blocks": [
+     [
+      "rules",
+      1400
+     ],
+     [
+      "tools",
+      900
+     ],
+     [
+      "examples",
+      700
+     ],
+     [
+      "the time is 14:12",
+      8
+     ],
+     [
+      "the customer is Bo",
+      10
+     ],
+     [
+      "question 12",
+      140
+     ]
+    ],
+    "front": 3,
+    "frontTokens": 3000,
+    "kind": "write",
+    "billed": 390800
+   },
+   {
+    "minute": 13,
+    "blocks": [
+     [
+      "rules",
+      1400
+     ],
+     [
+      "tools",
+      900
+     ],
+     [
+      "examples",
+      700
+     ],
+     [
+      "the time is 14:13",
+      8
+     ],
+     [
+      "the customer is Eve",
+      10
+     ],
+     [
+      "question 13",
+      170
+     ]
+    ],
+    "front": 3,
+    "frontTokens": 3000,
+    "kind": "hit",
+    "billed": 48800
+   },
+   {
+    "minute": 14,
+    "blocks": [
+     [
+      "rules",
+      1400
+     ],
+     [
+      "tools",
+      900
+     ],
+     [
+      "examples",
+      700
+     ],
+     [
+      "the time is 14:14",
+      8
+     ],
+     [
+      "the customer is Ada",
+      10
+     ],
+     [
+      "question 14",
+      130
+     ]
+    ],
+    "front": 3,
+    "frontTokens": 3000,
+    "kind": "hit",
+    "billed": 44800
+   }
+  ],
+  "hits": 6,
+  "writes": 2,
+  "billed": 1069400
+ },
+ "practice": {
+  "minimum": 1024,
+  "short": {
+   "tokens": 700,
+   "hits": 0,
+   "writes": 0,
+   "billed": 699400
+  },
+  "longer": {
+   "tokens": 1100,
+   "hits": 6,
+   "writes": 2,
+   "billed": 480400
+  }
+ }
+}

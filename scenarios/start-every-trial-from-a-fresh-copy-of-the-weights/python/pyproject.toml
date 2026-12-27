@@ -1,0 +1,10 @@
+[project]
+name = "start-every-trial-from-a-fresh-copy-of-the-weights"
+version = "0.1.0"
+description = "A learning rate sweep in which every trial trains its own copy of the starting weights, where a second name for one list made every trial begin where the last had stopped: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

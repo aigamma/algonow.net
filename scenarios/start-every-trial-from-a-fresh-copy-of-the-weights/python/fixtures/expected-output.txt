@@ -1,0 +1,13 @@
+rate    as shipped   from a fresh copy
+3.0     0.947        0.947
+1.0     0.487        0.371
+0.3     0.480        0.331
+0.1     0.478        0.404
+0.03    0.477        0.555
+
+as shipped: the lowest loss is at 0.03, the rate that was tried last
+  the starting weights went in as [0.1, -0.2, 0.3] and came out as [2.79, 1.79, 4.34]
+with the rule: the lowest loss is at 0.3
+  from a fresh copy, 0.03 reaches 0.555 and 0.3 reaches 0.331
+tried in the other order: as shipped picks 3.0, and the rule picks 0.3
+OK

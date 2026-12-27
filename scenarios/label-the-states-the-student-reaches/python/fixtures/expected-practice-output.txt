@@ -1,0 +1,3 @@
+room for 2: policy_checked after ask_reason and start after refund; 11 of 12 tasks done
+by name: has_reason after ask_order and policy_checked after ask_reason; 10 of 12 tasks done
+OK

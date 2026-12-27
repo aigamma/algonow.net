@@ -1,0 +1,10 @@
+[project]
+name = "label-the-states-the-student-reaches"
+version = "0.1.0"
+description = "A student that was trained on the teacher's own runs has no row for the states that its own slips lead to; the states that the student reached are collected and the teacher is asked there: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

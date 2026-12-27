@@ -1,0 +1,660 @@
+{
+ "shown": [
+  [
+   "has_order",
+   ""
+  ],
+  [
+   "has_reason",
+   ""
+  ],
+  [
+   "policy_checked",
+   ""
+  ],
+  [
+   "start",
+   ""
+  ]
+ ],
+ "teacher": 40,
+ "shipped": {
+  "rows": [
+   {
+    "task": 1,
+    "done": true,
+    "moves": 4,
+    "states": [
+     [
+      "start",
+      ""
+     ],
+     [
+      "has_order",
+      ""
+     ],
+     [
+      "has_reason",
+      ""
+     ],
+     [
+      "policy_checked",
+      ""
+     ]
+    ]
+   },
+   {
+    "task": 2,
+    "done": false,
+    "moves": 8,
+    "states": [
+     [
+      "start",
+      ""
+     ],
+     [
+      "has_order",
+      ""
+     ],
+     [
+      "has_order",
+      "refund"
+     ],
+     [
+      "has_order",
+      "refund"
+     ],
+     [
+      "has_order",
+      "refund"
+     ],
+     [
+      "has_order",
+      "refund"
+     ],
+     [
+      "has_order",
+      "refund"
+     ],
+     [
+      "has_order",
+      "refund"
+     ]
+    ]
+   },
+   {
+    "task": 3,
+    "done": true,
+    "moves": 4,
+    "states": [
+     [
+      "start",
+      ""
+     ],
+     [
+      "has_order",
+      ""
+     ],
+     [
+      "has_reason",
+      ""
+     ],
+     [
+      "policy_checked",
+      ""
+     ]
+    ]
+   },
+   {
+    "task": 4,
+    "done": false,
+    "moves": 8,
+    "states": [
+     [
+      "start",
+      ""
+     ],
+     [
+      "has_order",
+      ""
+     ],
+     [
+      "has_reason",
+      ""
+     ],
+     [
+      "has_reason",
+      "ask_order"
+     ],
+     [
+      "has_reason",
+      "ask_order"
+     ],
+     [
+      "has_reason",
+      "ask_order"
+     ],
+     [
+      "has_reason",
+      "ask_order"
+     ],
+     [
+      "has_reason",
+      "ask_order"
+     ]
+    ]
+   },
+   {
+    "task": 5,
+    "done": false,
+    "moves": 8,
+    "states": [
+     [
+      "start",
+      ""
+     ],
+     [
+      "has_order",
+      ""
+     ],
+     [
+      "has_reason",
+      ""
+     ],
+     [
+      "policy_checked",
+      ""
+     ],
+     [
+      "policy_checked",
+      "ask_reason"
+     ],
+     [
+      "policy_checked",
+      "ask_reason"
+     ],
+     [
+      "policy_checked",
+      "ask_reason"
+     ],
+     [
+      "policy_checked",
+      "ask_reason"
+     ]
+    ]
+   },
+   {
+    "task": 6,
+    "done": true,
+    "moves": 4,
+    "states": [
+     [
+      "start",
+      ""
+     ],
+     [
+      "has_order",
+      ""
+     ],
+     [
+      "has_reason",
+      ""
+     ],
+     [
+      "policy_checked",
+      ""
+     ]
+    ]
+   },
+   {
+    "task": 7,
+    "done": false,
+    "moves": 8,
+    "states": [
+     [
+      "start",
+      ""
+     ],
+     [
+      "has_order",
+      ""
+     ],
+     [
+      "has_order",
+      "refund"
+     ],
+     [
+      "has_order",
+      "refund"
+     ],
+     [
+      "has_order",
+      "refund"
+     ],
+     [
+      "has_order",
+      "refund"
+     ],
+     [
+      "has_order",
+      "refund"
+     ],
+     [
+      "has_order",
+      "refund"
+     ]
+    ]
+   },
+   {
+    "task": 8,
+    "done": true,
+    "moves": 4,
+    "states": [
+     [
+      "start",
+      ""
+     ],
+     [
+      "has_order",
+      ""
+     ],
+     [
+      "has_reason",
+      ""
+     ],
+     [
+      "policy_checked",
+      ""
+     ]
+    ]
+   },
+   {
+    "task": 9,
+    "done": false,
+    "moves": 8,
+    "states": [
+     [
+      "start",
+      ""
+     ],
+     [
+      "has_order",
+      ""
+     ],
+     [
+      "has_reason",
+      ""
+     ],
+     [
+      "has_reason",
+      "ask_order"
+     ],
+     [
+      "has_reason",
+      "ask_order"
+     ],
+     [
+      "has_reason",
+      "ask_order"
+     ],
+     [
+      "has_reason",
+      "ask_order"
+     ],
+     [
+      "has_reason",
+      "ask_order"
+     ]
+    ]
+   },
+   {
+    "task": 10,
+    "done": true,
+    "moves": 4,
+    "states": [
+     [
+      "start",
+      ""
+     ],
+     [
+      "has_order",
+      ""
+     ],
+     [
+      "has_reason",
+      ""
+     ],
+     [
+      "policy_checked",
+      ""
+     ]
+    ]
+   }
+  ],
+  "done": 5,
+  "moves": 60,
+  "table": 4
+ },
+ "asked": [
+  [
+   "has_order",
+   "refund"
+  ],
+  [
+   "has_reason",
+   "ask_order"
+  ],
+  [
+   "policy_checked",
+   "ask_reason"
+  ]
+ ],
+ "rule": {
+  "rows": [
+   {
+    "task": 1,
+    "done": true,
+    "moves": 4,
+    "states": [
+     [
+      "start",
+      ""
+     ],
+     [
+      "has_order",
+      ""
+     ],
+     [
+      "has_reason",
+      ""
+     ],
+     [
+      "policy_checked",
+      ""
+     ]
+    ]
+   },
+   {
+    "task": 2,
+    "done": true,
+    "moves": 6,
+    "states": [
+     [
+      "start",
+      ""
+     ],
+     [
+      "has_order",
+      ""
+     ],
+     [
+      "has_order",
+      "refund"
+     ],
+     [
+      "has_order",
+      ""
+     ],
+     [
+      "has_reason",
+      ""
+     ],
+     [
+      "policy_checked",
+      ""
+     ]
+    ]
+   },
+   {
+    "task": 3,
+    "done": true,
+    "moves": 4,
+    "states": [
+     [
+      "start",
+      ""
+     ],
+     [
+      "has_order",
+      ""
+     ],
+     [
+      "has_reason",
+      ""
+     ],
+     [
+      "policy_checked",
+      ""
+     ]
+    ]
+   },
+   {
+    "task": 4,
+    "done": true,
+    "moves": 6,
+    "states": [
+     [
+      "start",
+      ""
+     ],
+     [
+      "has_order",
+      ""
+     ],
+     [
+      "has_reason",
+      ""
+     ],
+     [
+      "has_reason",
+      "ask_order"
+     ],
+     [
+      "has_reason",
+      ""
+     ],
+     [
+      "policy_checked",
+      ""
+     ]
+    ]
+   },
+   {
+    "task": 5,
+    "done": true,
+    "moves": 6,
+    "states": [
+     [
+      "start",
+      ""
+     ],
+     [
+      "has_order",
+      ""
+     ],
+     [
+      "has_reason",
+      ""
+     ],
+     [
+      "policy_checked",
+      ""
+     ],
+     [
+      "policy_checked",
+      "ask_reason"
+     ],
+     [
+      "policy_checked",
+      ""
+     ]
+    ]
+   },
+   {
+    "task": 6,
+    "done": true,
+    "moves": 4,
+    "states": [
+     [
+      "start",
+      ""
+     ],
+     [
+      "has_order",
+      ""
+     ],
+     [
+      "has_reason",
+      ""
+     ],
+     [
+      "policy_checked",
+      ""
+     ]
+    ]
+   },
+   {
+    "task": 7,
+    "done": true,
+    "moves": 6,
+    "states": [
+     [
+      "start",
+      ""
+     ],
+     [
+      "has_order",
+      ""
+     ],
+     [
+      "has_order",
+      "refund"
+     ],
+     [
+      "has_order",
+      ""
+     ],
+     [
+      "has_reason",
+      ""
+     ],
+     [
+      "policy_checked",
+      ""
+     ]
+    ]
+   },
+   {
+    "task": 8,
+    "done": true,
+    "moves": 4,
+    "states": [
+     [
+      "start",
+      ""
+     ],
+     [
+      "has_order",
+      ""
+     ],
+     [
+      "has_reason",
+      ""
+     ],
+     [
+      "policy_checked",
+      ""
+     ]
+    ]
+   },
+   {
+    "task": 9,
+    "done": true,
+    "moves": 6,
+    "states": [
+     [
+      "start",
+      ""
+     ],
+     [
+      "has_order",
+      ""
+     ],
+     [
+      "has_reason",
+      ""
+     ],
+     [
+      "has_reason",
+      "ask_order"
+     ],
+     [
+      "has_reason",
+      ""
+     ],
+     [
+      "policy_checked",
+      ""
+     ]
+    ]
+   },
+   {
+    "task": 10,
+    "done": true,
+    "moves": 4,
+    "states": [
+     [
+      "start",
+      ""
+     ],
+     [
+      "has_order",
+      ""
+     ],
+     [
+      "has_reason",
+      ""
+     ],
+     [
+      "policy_checked",
+      ""
+     ]
+    ]
+   }
+  ],
+  "done": 10,
+  "moves": 50,
+  "table": 7
+ },
+ "next": [],
+ "practice": {
+  "shipped": {
+   "asked": [
+    [
+     "has_reason",
+     "ask_order"
+    ],
+    [
+     "policy_checked",
+     "ask_reason"
+    ]
+   ],
+   "done": 10,
+   "tasks": 12
+  },
+  "answer": {
+   "asked": [
+    [
+     "policy_checked",
+     "ask_reason"
+    ],
+    [
+     "start",
+     "refund"
+    ]
+   ],
+   "done": 11,
+   "tasks": 12
+  }
+ }
+}

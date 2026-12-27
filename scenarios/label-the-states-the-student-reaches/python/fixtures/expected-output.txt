@@ -1,0 +1,8 @@
+the teacher's 10 runs show 4 states, and 100 runs show 4
+
+as shipped, the student is trained on the teacher's runs alone
+  5 of 10 tasks done; 5 ended in a state that no run of the teacher shows
+with the rule, the teacher is asked at the states that the student reached
+  3 states asked: has_order after refund, has_reason after ask_order, policy_checked after ask_reason
+  10 of 10 tasks done, in 50 moves where the teacher needs 40
+OK

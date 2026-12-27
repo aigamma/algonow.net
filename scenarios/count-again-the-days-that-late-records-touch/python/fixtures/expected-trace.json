@@ -1,0 +1,332 @@
+{
+ "days": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "nights": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "tickets": [
+  [
+   "t1",
+   1,
+   1,
+   "web"
+  ],
+  [
+   "t2",
+   1,
+   1,
+   "web"
+  ],
+  [
+   "t3",
+   1,
+   2,
+   "mobile"
+  ],
+  [
+   "t4",
+   1,
+   4,
+   "mobile"
+  ],
+  [
+   "t5",
+   2,
+   2,
+   "web"
+  ],
+  [
+   "t6",
+   2,
+   2,
+   "web"
+  ],
+  [
+   "t7",
+   2,
+   3,
+   "mobile"
+  ],
+  [
+   "t8",
+   3,
+   3,
+   "web"
+  ],
+  [
+   "t9",
+   3,
+   3,
+   "mobile"
+  ],
+  [
+   "t10",
+   3,
+   5,
+   "mobile"
+  ],
+  [
+   "t11",
+   4,
+   4,
+   "web"
+  ],
+  [
+   "t12",
+   4,
+   4,
+   "web"
+  ]
+ ],
+ "truth": [
+  4,
+  3,
+  3,
+  2
+ ],
+ "shipped": {
+  "nights": [
+   {
+    "night": 1,
+    "counted": [
+     1
+    ],
+    "totals": [
+     2,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "night": 2,
+    "counted": [
+     2
+    ],
+    "totals": [
+     2,
+     2,
+     null,
+     null
+    ]
+   },
+   {
+    "night": 3,
+    "counted": [
+     3
+    ],
+    "totals": [
+     2,
+     2,
+     2,
+     null
+    ]
+   },
+   {
+    "night": 4,
+    "counted": [
+     4
+    ],
+    "totals": [
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   {
+    "night": 5,
+    "counted": [
+     5
+    ],
+    "totals": [
+     2,
+     2,
+     2,
+     2
+    ]
+   }
+  ],
+  "inTotal": 8,
+  "counts": 5
+ },
+ "adding": {
+  "nights": [
+   {
+    "night": 1,
+    "counted": [
+     1
+    ],
+    "totals": [
+     2,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "night": 2,
+    "counted": [
+     1,
+     2
+    ],
+    "totals": [
+     3,
+     2,
+     null,
+     null
+    ]
+   },
+   {
+    "night": 3,
+    "counted": [
+     2,
+     3
+    ],
+    "totals": [
+     3,
+     3,
+     2,
+     null
+    ]
+   },
+   {
+    "night": 4,
+    "counted": [
+     1,
+     4
+    ],
+    "totals": [
+     4,
+     3,
+     2,
+     2
+    ]
+   },
+   {
+    "night": 5,
+    "counted": [
+     3
+    ],
+    "totals": [
+     4,
+     3,
+     3,
+     2
+    ]
+   }
+  ],
+  "inTotal": 12,
+  "counts": 8
+ },
+ "rule": {
+  "nights": [
+   {
+    "night": 1,
+    "counted": [
+     1
+    ],
+    "totals": [
+     2,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "night": 2,
+    "counted": [
+     1,
+     2
+    ],
+    "totals": [
+     3,
+     2,
+     null,
+     null
+    ]
+   },
+   {
+    "night": 3,
+    "counted": [
+     2,
+     3
+    ],
+    "totals": [
+     3,
+     3,
+     2,
+     null
+    ]
+   },
+   {
+    "night": 4,
+    "counted": [
+     1,
+     4
+    ],
+    "totals": [
+     4,
+     3,
+     2,
+     2
+    ]
+   },
+   {
+    "night": 5,
+    "counted": [
+     3
+    ],
+    "totals": [
+     4,
+     3,
+     3,
+     2
+    ]
+   }
+  ],
+  "inTotal": 12,
+  "counts": 8
+ },
+ "late": [
+  "t3",
+  "t4",
+  "t7",
+  "t10"
+ ],
+ "lateSources": [
+  "mobile"
+ ],
+ "again": {
+  "night": 4,
+  "adding": 15,
+  "rule": 12
+ },
+ "skipped": {
+  "night": 4,
+  "shippedHasDay": false,
+  "rule": 12
+ },
+ "practice": {
+  "back": 2,
+  "totals": [
+   3,
+   3,
+   3,
+   2
+  ],
+  "inTotal": 11,
+  "counts": 12,
+  "missed": [
+   "t4"
+  ]
+ }
+}

@@ -1,0 +1,22 @@
+12 tickets written on days 1 to 4, and a job on the nights 1 to 5
+
+what each night counts
+  night  as shipped  with the rule
+      1  day 1       day 1
+      2  day 2       days 1, 2
+      3  day 3       days 2, 3
+      4  day 4       days 1, 4
+      5  day 5       day 3
+
+the totals after night 5
+  day  tickets  as shipped  by adding  with the rule
+    1        4           2          4              4
+    2        3           2          3              3
+    3        3           2          3              3
+    4        2           2          2              2
+
+as shipped: 8 of 12 tickets are in a total; the 4 that are not are all from the mobile app
+with the rule: 12 of 12, with 8 counts of a day where the job as shipped made 5
+night 4 run a second time: by adding 15 tickets are in the totals, and with the rule still 12
+night 4 not run at all: as shipped day 4 has no total; with the rule still 12 of 12 in a total
+OK

@@ -1,0 +1,4 @@
+counting the last 2 days again every night: 11 of 12 tickets are in a total
+a day was counted 12 times
+in no total: t4, which was written on day 1 and arrived on day 4
+OK

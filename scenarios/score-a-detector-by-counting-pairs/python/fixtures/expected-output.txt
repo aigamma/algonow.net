@@ -1,0 +1,9 @@
+at the threshold 0.50: A gets 10 of 12 tickets right, B gets 8 of 12
+by pairs: A has 26.5 of 32 pairs in the right order, 0.83
+by pairs: B has 31.0 of 32 pairs in the right order, 0.97
+at its own best threshold, 0.55: A gets 10 of 12 right
+at its own best threshold, 0.30: B gets 11 of 12 right
+
+A, highest score first: u u n u n n n u=n n=n n
+B, highest score first: u u u n u n n=n n n=n n
+OK

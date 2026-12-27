@@ -1,0 +1,168 @@
+{
+ "limit": 3,
+ "requests": [
+  "r01",
+  "r02",
+  "r03",
+  "r04",
+  "r05",
+  "r06",
+  "r07",
+  "r08",
+  "r09",
+  "r10"
+ ],
+ "fails": {
+  "r02": "timeout",
+  "r05": "reset",
+  "r07": "timeout"
+ },
+ "versions": {
+  "shipped": {
+   "log": [
+    [
+     "r01",
+     "answered"
+    ],
+    [
+     "r02",
+     "failed"
+    ],
+    [
+     "r03",
+     "answered"
+    ],
+    [
+     "r04",
+     "answered"
+    ],
+    [
+     "r05",
+     "failed"
+    ],
+    [
+     "r06",
+     "answered"
+    ],
+    [
+     "r07",
+     "failed"
+    ],
+    [
+     "r08",
+     "refused"
+    ],
+    [
+     "r09",
+     "refused"
+    ],
+    [
+     "r10",
+     "refused"
+    ]
+   ],
+   "during": [
+    1,
+    1,
+    2,
+    2,
+    2,
+    3,
+    3,
+    null,
+    null,
+    null
+   ],
+   "taken": [
+    0,
+    1,
+    1,
+    1,
+    2,
+    2,
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  "rule": {
+   "log": [
+    [
+     "r01",
+     "answered"
+    ],
+    [
+     "r02",
+     "failed"
+    ],
+    [
+     "r03",
+     "answered"
+    ],
+    [
+     "r04",
+     "answered"
+    ],
+    [
+     "r05",
+     "failed"
+    ],
+    [
+     "r06",
+     "answered"
+    ],
+    [
+     "r07",
+     "failed"
+    ],
+    [
+     "r08",
+     "answered"
+    ],
+    [
+     "r09",
+     "answered"
+    ],
+    [
+     "r10",
+     "answered"
+    ]
+   ],
+   "during": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "taken": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "practice": {
+  "counts": {
+   "answered": 7,
+   "failed": 3,
+   "refused": 0
+  },
+  "timeouts": 2,
+  "taken": 0,
+  "shipped": 0
+ }
+}

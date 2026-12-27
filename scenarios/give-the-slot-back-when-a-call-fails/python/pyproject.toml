@@ -1,0 +1,10 @@
+[project]
+name = "give-the-slot-back-when-a-call-fails"
+version = "0.1.0"
+description = "A limit on the calls in flight, with the slot taken before try and given back in finally, beside a version that loses a slot with every failed call: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

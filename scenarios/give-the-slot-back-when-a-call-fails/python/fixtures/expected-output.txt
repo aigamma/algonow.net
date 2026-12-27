@@ -1,0 +1,12 @@
+3 slots, 10 requests one after another; the calls of r02, r05, r07 fail
+
+as shipped
+  slots taken after each request: 0 1 1 1 2 2 3 3 3 3
+  answered 4, failed 3 (r02 r05 r07), refused 3 (r08 r09 r10)
+  slots taken at the end, with no call running: 3
+
+with the rule
+  slots taken after each request: 0 0 0 0 0 0 0 0 0 0
+  answered 7, failed 3 (r02 r05 r07), refused 0
+  slots taken at the end, with no call running: 0
+OK

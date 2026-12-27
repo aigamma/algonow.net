@@ -224,10 +224,11 @@ export const content = {
         template and every cut. The Transformers documentation warns of the opposite
         fault as well: a chat template writes its own special tokens, and a tokenizer
         that adds them again writes them twice. The check refuses that too, because the
-        first of the two stands before the end of its row. An answer that was cut to fit
-        a length must not be given an end token, or the model learns to stop in the
-        middle; that follows from the rule and is not measured here. And the end token
-        must also be among the positions that the loss is taken over.
+        first of the two stands before the end of its row. An answer that was cut in
+        the middle of a sentence to fit a length must not get an end token there, or
+        the model learns to stop in the middle: cut it at the end of a sentence, or
+        leave it out. That follows from the rule and is not measured here. And the end
+        token must also be among the positions that the loss is taken over.
       </p>
     </>
   ),

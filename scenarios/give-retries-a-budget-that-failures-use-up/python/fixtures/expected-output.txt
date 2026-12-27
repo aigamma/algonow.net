@@ -1,0 +1,10 @@
+20 requests; the backend is down for r07 to r14, and r03 and r18 fail once
+
+as shipped, a call that fails is tried again, up to 3 times in all
+  38 calls for 20 requests; 12 answered, 8 failed
+  during the outage: 24 calls for 8 requests
+with the rule, a retry is sent only while the budget is over half
+  22 calls for 20 requests; 11 answered, 9 failed
+  during the outage: 9 calls for 8 requests
+  not retried after the outage, and failed: r18
+OK

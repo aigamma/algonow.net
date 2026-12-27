@@ -1,0 +1,47 @@
+// The spoken form of the end state lesson, written for the ear.
+// Authored by Claude Fable 5.2 in the main thread. Every number is spelled
+// out, every result was produced by running the lesson files, and no line of
+// code is read aloud: the narration explains what each construct does and why.
+
+export const narration = [
+  {
+    section: 'brief',
+    text:
+      'Grade an agent by the state it leaves. Here is the setting. Orbit has a support agent that works with tools. It can look an order up, refund it, cancel it, and send an email. The test for it kept one list of calls for each task, called the reference. A run passed when its calls were that list. Then a new version of the agent began to look an order up before changing it. It did the tasks better, and it failed nearly every test. The action to practice is to grade an agent by the state it leaves. The rule fits in three sentences. Run the calls of a run on a fresh copy of the starting state, and the reference calls on another fresh copy. The run passes when the two states are equal. When they are not, say what differs. The input is small and lives inside the file. It is one task, the three calls of its reference, and the calls of five runs. The task is to refund order seventeen and tell the customer, and to cancel order eighteen. Running the solution file prints a table with two verdicts for every run. Run one makes the reference calls, and passes both ways. Run two makes two more calls that only read. Run three makes the same calls in another order. Both fail by their steps, and pass by the state they leave. Run four cancels the wrong order and tells the wrong customer. Run five sends no email. Both fail either way, and the file says what differs. One run of five passes by its steps, and three pass by the state. Then the file prints the word OK.',
+  },
+  {
+    section: 'solution',
+    text:
+      'Read the file top to bottom: the task, the start, the reference, five runs, four tools, a dictionary of the tools, the replay, the two graders, a function that says what differs, and a demonstration. Here is its Python, construct by construct, in words rather than code. First, a call written as a tuple: the name of a tool, and then what it is called with. Index zero is the name, and a slice gives the rest. Second, a dictionary of functions. A function is a value like any other, so a dictionary can map the name of a tool to the tool itself. Third, a star in a call. It hands the parts of a tuple to a function one by one, so the same line calls a tool with one argument or with two. Fourth, a deep copy. It copies a state all the way down. A plain copy of a dictionary copies the outside only, and the dictionaries inside are still shared. Fifth, a set of pairs. The same pair twice is in it once, two sets are equal whatever the order, and a minus sign gives what only the first set has. Sixth, the equals sign on dictionaries. Two states are equal when every key has an equal value, all the way down. That one comparison is the grader. Seventh, a pair taken apart in the line of a loop. And last, widths in a formatted string, and assert with a message.',
+  },
+  {
+    section: 'solution',
+    text:
+      'Now trace run two through the replay. It starts from a fresh copy. Orders seventeen and eighteen are paid, order nineteen is shipped, and no email is sent. The first call looks order seventeen up, and nothing changes. The second refunds it. The third sends the email. The fourth looks order eighteen up, and nothing changes. The fifth cancels it. The state is now the state that the three reference calls leave, so the run passes. Why these decisions? The state is what the task asked for, so the state is what is compared. Each replay starts from a fresh copy, so that no run sees what another left. The expected state is not typed in. It is what the reference calls leave, so the reference and the tools cannot drift apart. And the texts that say what differs are kept apart from the verdict. The verdict is one comparison of everything, and the texts are for the person who reads a failure. The pattern is worth keeping. Grade the outcome, and keep the path for the report. It has limits. The grader needs a world that can be run again from a known start. It takes one state as right, and a task with several right outcomes needs a looser comparison. And it sees nothing that leaves no trace: a call that a tool refused, or how many calls a run made. So count the calls beside the verdict.',
+  },
+  {
+    section: 'visual',
+    text:
+      'The figure really replays every run in the browser, at a reading pace, about thirty seconds in all. There are six rows. The first is the reference, and under it is a row for each of the five runs. A row has a box for each call, and a darker box for a call that only reads. First come the verdicts by the steps: pass for run one, and fail for the four others. Then the state of every run appears on the right: a cell for each order, and one for the emails. Runs one, two, and three leave the state of the reference. Run four leaves order eighteen paid, and has an email too many. Run five has no email. Those cells are red. Then come the verdicts by the state: pass for the first three runs, and fail for the last two. A mark stands before run two and run three, which fail only by their steps. Three lines give the results, and a last line gives the practice variation. You can step through with the buttons. The figure rests for two minutes before it plays again, and the motion setting in the site header can slow it or stop it. Every result comes from the same functions in the browser, and is compared with the Python run.',
+  },
+  {
+    section: 'evidence',
+    text:
+      'What does the file check before it prints OK? That the start is as it was after every replay. That one run passes by its steps, and three by their state. That a read changes nothing. That the same calls in another order leave the same state. That a plain copy of a dictionary shares what is inside it. That a call on an order that does not exist changes nothing. And that an email nobody asked for is named. Run your copy and compare its output with the expected output, line for line. The failure case is a test that fails the better agent. Nothing crashes, and a number goes down. The team sees the pass rate fall, and takes the new version for the worse one. How was this checked? The measurement is two thousand seeded tasks, and two agents that are made up. The careful one looks an order up before most of its jobs, often does them in another order, and slips in one run in ten. The terse one makes the reference calls, and slips in three runs in ten. By the state, the careful agent was right in one thousand eight hundred twenty six runs, and the terse one in one thousand four hundred eighty seven. By their steps, the careful one passed sixteen runs, and the terse one passed one thousand four hundred ten. The test that shipped ranks the two the wrong way round.',
+  },
+  {
+    section: 'tradeoffs',
+    text:
+      'There are three ways to grade a run. The first is what shipped: match the calls of a reference. Prefer it when the path itself is the requirement, such as a check that must come before a payment. Its cost is that it fails every path but one. It failed nearly all of the right runs of the careful agent. The second is this lesson: compare the state at the end. Prefer it when a task is done once the world is as it should be, and the tools can be run again on a copy. Its cost is a world that can be replayed, and one state taken as right. And it does not see a call that a tool refused, or how many calls a run made. The third is a checklist: every reference call was made, in any order. Prefer it when there is no world to replay, only a log of calls. It failed no right run in the measurement. But it passed about one wrong run in four. Those runs made a call too many that did harm, or made the right calls in an order that matters.',
+  },
+  {
+    section: 'starter',
+    text:
+      'There is one optional practice variation, and it changes one behavior. The agent can now write a note on an order, in its own words. The grader compares the whole state. So a run that did the task, and wrote its note in other words than the reference, fails. Change the function that says what is compared, so that two states compare by how many notes each order has, and not by what the notes say. A run with no note, with its note on another order, or with two notes where one is expected must still fail. And the state that the function is given must stay as it is. The practice file has the task, four runs, the tools, the replay, the function as shipped, and five checks at the bottom. As shipped it prints NOT OK and stops. The expected result: two of four runs pass. Look at the answer. It makes a deep copy of the state, and puts the number of the notes in place of the notes, order by order. The copy is the point. A plain copy of the dictionary would share the notes with the state it was made from, and the function would change what it was given.',
+  },
+  {
+    section: 'files',
+    text:
+      'Everything you need is in one file. The solution holds its own task, its reference, and five runs, and runs by itself with a recent Python, with nothing to install. The practice file is just as self contained. If you want more, the optional project download adds the practice answer and the tests behind this page.',
+  },
+];

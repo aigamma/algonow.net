@@ -1,0 +1,6 @@
+run 1  pass
+run 2  pass
+run 3  fail
+run 4  fail
+2 of 4 runs pass, with the notes compared by their number
+OK

@@ -1,0 +1,10 @@
+[project]
+name = "grade-an-agent-by-the-state-it-leaves"
+version = "0.1.0"
+description = "The calls of an agent's run are replayed on a fresh copy of the starting state, and the run passes when it leaves the state that the reference calls leave: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

@@ -1,0 +1,203 @@
+{
+ "task": "refund o17 and tell the customer, and cancel o18",
+ "start": {
+  "orders": {
+   "o17": "paid",
+   "o18": "paid",
+   "o19": "shipped"
+  },
+  "emails": []
+ },
+ "reference": [
+  [
+   "refund",
+   "o17"
+  ],
+  [
+   "email",
+   "o17",
+   "refunded"
+  ],
+  [
+   "cancel",
+   "o18"
+  ]
+ ],
+ "runs": {
+  "run 1": [
+   [
+    "refund",
+    "o17"
+   ],
+   [
+    "email",
+    "o17",
+    "refunded"
+   ],
+   [
+    "cancel",
+    "o18"
+   ]
+  ],
+  "run 2": [
+   [
+    "lookup",
+    "o17"
+   ],
+   [
+    "refund",
+    "o17"
+   ],
+   [
+    "email",
+    "o17",
+    "refunded"
+   ],
+   [
+    "lookup",
+    "o18"
+   ],
+   [
+    "cancel",
+    "o18"
+   ]
+  ],
+  "run 3": [
+   [
+    "cancel",
+    "o18"
+   ],
+   [
+    "refund",
+    "o17"
+   ],
+   [
+    "email",
+    "o17",
+    "refunded"
+   ]
+  ],
+  "run 4": [
+   [
+    "refund",
+    "o17"
+   ],
+   [
+    "email",
+    "o17",
+    "refunded"
+   ],
+   [
+    "cancel",
+    "o19"
+   ],
+   [
+    "email",
+    "o19",
+    "cancelled"
+   ]
+  ],
+  "run 5": [
+   [
+    "refund",
+    "o17"
+   ],
+   [
+    "cancel",
+    "o18"
+   ]
+  ]
+ },
+ "practice": {
+  "task": "refund o17, write a note on it, and tell the customer",
+  "start": {
+   "orders": {
+    "o17": "paid",
+    "o18": "paid"
+   },
+   "emails": [],
+   "notes": {}
+  },
+  "reference": [
+   [
+    "refund",
+    "o17"
+   ],
+   [
+    "note",
+    "o17",
+    "refund issued"
+   ],
+   [
+    "email",
+    "o17",
+    "refunded"
+   ]
+  ],
+  "runs": {
+   "run 1": [
+    [
+     "refund",
+     "o17"
+    ],
+    [
+     "note",
+     "o17",
+     "refund issued"
+    ],
+    [
+     "email",
+     "o17",
+     "refunded"
+    ]
+   ],
+   "run 2": [
+    [
+     "lookup",
+     "o17"
+    ],
+    [
+     "refund",
+     "o17"
+    ],
+    [
+     "email",
+     "o17",
+     "refunded"
+    ],
+    [
+     "note",
+     "o17",
+     "refunded, and the customer was told"
+    ]
+   ],
+   "run 3": [
+    [
+     "refund",
+     "o17"
+    ],
+    [
+     "email",
+     "o17",
+     "refunded"
+    ]
+   ],
+   "run 4": [
+    [
+     "refund",
+     "o17"
+    ],
+    [
+     "note",
+     "o18",
+     "refund issued"
+    ],
+    [
+     "email",
+     "o17",
+     "refunded"
+    ]
+   ]
+  }
+ }
+}

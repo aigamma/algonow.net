@@ -1,0 +1,257 @@
+{
+ "task": "refund o17 and tell the customer, and cancel o18",
+ "reference": [
+  [
+   "refund",
+   "o17"
+  ],
+  [
+   "email",
+   "o17",
+   "refunded"
+  ],
+  [
+   "cancel",
+   "o18"
+  ]
+ ],
+ "expected": {
+  "orders": {
+   "o17": "refunded",
+   "o18": "cancelled",
+   "o19": "shipped"
+  },
+  "emails": [
+   [
+    "o17",
+    "refunded"
+   ]
+  ]
+ },
+ "runs": [
+  {
+   "name": "run 1",
+   "calls": [
+    [
+     "refund",
+     "o17"
+    ],
+    [
+     "email",
+     "o17",
+     "refunded"
+    ],
+    [
+     "cancel",
+     "o18"
+    ]
+   ],
+   "state": {
+    "orders": {
+     "o17": "refunded",
+     "o18": "cancelled",
+     "o19": "shipped"
+    },
+    "emails": [
+     [
+      "o17",
+      "refunded"
+     ]
+    ]
+   },
+   "steps": true,
+   "same": true,
+   "differs": []
+  },
+  {
+   "name": "run 2",
+   "calls": [
+    [
+     "lookup",
+     "o17"
+    ],
+    [
+     "refund",
+     "o17"
+    ],
+    [
+     "email",
+     "o17",
+     "refunded"
+    ],
+    [
+     "lookup",
+     "o18"
+    ],
+    [
+     "cancel",
+     "o18"
+    ]
+   ],
+   "state": {
+    "orders": {
+     "o17": "refunded",
+     "o18": "cancelled",
+     "o19": "shipped"
+    },
+    "emails": [
+     [
+      "o17",
+      "refunded"
+     ]
+    ]
+   },
+   "steps": false,
+   "same": true,
+   "differs": []
+  },
+  {
+   "name": "run 3",
+   "calls": [
+    [
+     "cancel",
+     "o18"
+    ],
+    [
+     "refund",
+     "o17"
+    ],
+    [
+     "email",
+     "o17",
+     "refunded"
+    ]
+   ],
+   "state": {
+    "orders": {
+     "o17": "refunded",
+     "o18": "cancelled",
+     "o19": "shipped"
+    },
+    "emails": [
+     [
+      "o17",
+      "refunded"
+     ]
+    ]
+   },
+   "steps": false,
+   "same": true,
+   "differs": []
+  },
+  {
+   "name": "run 4",
+   "calls": [
+    [
+     "refund",
+     "o17"
+    ],
+    [
+     "email",
+     "o17",
+     "refunded"
+    ],
+    [
+     "cancel",
+     "o19"
+    ],
+    [
+     "email",
+     "o19",
+     "cancelled"
+    ]
+   ],
+   "state": {
+    "orders": {
+     "o17": "refunded",
+     "o18": "paid",
+     "o19": "shipped"
+    },
+    "emails": [
+     [
+      "o17",
+      "refunded"
+     ],
+     [
+      "o19",
+      "cancelled"
+     ]
+    ]
+   },
+   "steps": false,
+   "same": false,
+   "differs": [
+    "o18 is paid where cancelled is expected",
+    "a cancelled email for o19 that was not asked for"
+   ]
+  },
+  {
+   "name": "run 5",
+   "calls": [
+    [
+     "refund",
+     "o17"
+    ],
+    [
+     "cancel",
+     "o18"
+    ]
+   ],
+   "state": {
+    "orders": {
+     "o17": "refunded",
+     "o18": "cancelled",
+     "o19": "shipped"
+    },
+    "emails": []
+   },
+   "steps": false,
+   "same": false,
+   "differs": [
+    "no refunded email for o17"
+   ]
+  }
+ ],
+ "passed": {
+  "steps": 1,
+  "state": 3
+ },
+ "practice": {
+  "shipped": [
+   [
+    "run 1",
+    true
+   ],
+   [
+    "run 2",
+    false
+   ],
+   [
+    "run 3",
+    false
+   ],
+   [
+    "run 4",
+    false
+   ]
+  ],
+  "answer": [
+   [
+    "run 1",
+    true
+   ],
+   [
+    "run 2",
+    true
+   ],
+   [
+    "run 3",
+    false
+   ],
+   [
+    "run 4",
+    false
+   ]
+  ]
+ }
+}

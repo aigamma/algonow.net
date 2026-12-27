@@ -1,0 +1,13 @@
+the task: refund o17 and tell the customer, and cancel o18
+
+run    calls  by its steps  by the state it leaves
+run 1      3  pass          pass
+run 2      5  fail          pass
+run 3      3  fail          pass
+run 4      4  fail          fail
+           o18 is paid where cancelled is expected
+           a cancelled email for o19 that was not asked for
+run 5      2  fail          fail
+           no refunded email for o17
+passed by their steps: 1 of 5 runs; by the state they leave: 3 of 5
+OK

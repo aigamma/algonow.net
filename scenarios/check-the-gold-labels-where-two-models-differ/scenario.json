@@ -1,0 +1,307 @@
+{
+ "schemaVersion": 1,
+ "slug": "check-the-gold-labels-where-two-models-differ",
+ "track": "evaluation",
+ "language": "python",
+ "system": {
+  "context": "Orbit compares a new ticket model with the old one on a test set with a gold label for every ticket. The gold labels were made in a hurry: the old model proposed a label, and a person kept it or changed it, so some gold labels are copies of the old model's mistakes. On those labels the old model scored 11 of 12 and the new one 9, and the new model was about to be rejected.",
+  "request": "A worked Python example of one action: differing, which lists the test cases where the two models give different answers, and checked, which corrects a copy of the gold labels by what a person says about those cases, so that both models can be scored again. With the scores on the gold labels as they are beside it, the exact output for twelve cases, and one practice variation that also samples the cases on which the models agree.",
+  "inputs": [
+   "CASES, written inline in solution.py: twelve test cases, each with its name, its gold label, the answer of the old model, the answer of the new model, and what a careful person says when asked",
+   "No model and no annotator: the answers and what the person says are in the table"
+  ],
+  "outputs": [
+   "score returns how many answers are the gold label; differing returns the cases where the two models differ; checked returns a corrected copy of the gold labels and the cases that changed",
+   "python solution.py prints the two scores on the gold labels as they are, the four cases that a person checks with what is found for each, the two scores after the correction with the number of labels that changed, and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints the cases checked, the labels changed, the two scores, an estimate of the wrong labels that nobody checked, and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "Only the cases where the two models give different answers are checked; the gold labels that were given are not changed, a copy is; the labels that changed are reported",
+   "What shipped is the score on the gold labels as they are, with the same score function",
+   "Ordinary Python only: a table of tuples taken apart in the for line, four dictionaries filled in one loop, a loop over a dictionary, == and !=, a count in a loop, a copy with dict, two results from one function, in on a list, and assert with a message; no classes, regular expressions, or comprehensions"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: as shipped old model 11 of 12 and new model 9; with the rule 4 cases checked, 2 labels changed, old model 9 and new model 11",
+   "After a check of the cases where the models differ, the difference between the scores is the true one for any labels at all, each score is off by the same number, and a wrong label is left only where the models agree",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for six wrong versions; a version written another way prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0 and matches that file",
+   "On 2,000 seeded cases the old model looks 153 ahead as shipped and is 72 behind; with the rule a person looks at 376 cases and the difference is 72; the limits are measured too: each score stays 28 too high, a person who is wrong about 5 in 100 moves the difference by up to 19, and labels made without the models rank them right as they are"
+  ]
+ },
+ "python": {
+  "package": "gold_audit",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "ce21d6c210bc14fb9623a43099f7395f3e5e2fa0725beaa1e088e8aa8f68c1ba"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "5b503ca270b609c93f224bbacc374c9262add804f7e253ed140d074b2b7ac679"
+  },
+  {
+   "path": "python/fixtures/cases.json",
+   "description": "The twelve cases exactly as the files define them, with the sample that the practice variation expects; the animation runs on this copy and a Python test pins it to the files.",
+   "sha256": "b4f3d52e578c0c8f9d2b9ba70de2cfab7264da11bd48e7ad9179dfcc1596fde2"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "The scores on the gold labels as they are, the cases that the rule checks, the labels that change and the labels after the correction, the scores after it, the scores by what the person says with the label that is left, and what both versions of the practice variation check, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "6b574d4733699e68593102f39bfb91b1f440545b57d06d697421ad8e8be07f54"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is twelve cases with three labels; three gold labels are wrong, and each of them is the answer of the old model; by what the person says the old model is wrong four times and the new one twice.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_twelve_cases_whose_wrong_gold_labels_are_answers_of_the_old_model"
+  },
+  {
+   "id": "python-constructs",
+   "kind": "correctness",
+   "description": "A for line takes a tuple apart; dict makes a copy that can be changed without changing the first; a loop over a dictionary gives its keys in the order they were put in; a function gives two results; != is true when two values differ.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_python_constructs_do_what_the_page_says"
+  },
+  {
+   "id": "score",
+   "kind": "correctness",
+   "description": "score counts the answers that are the gold label of their case: 11 and 9 on the gold labels as they are, 8 and 10 by what the person says.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_score_counts_the_answers_that_are_the_gold_label"
+  },
+  {
+   "id": "differing",
+   "kind": "correctness",
+   "description": "differing lists four cases in the order of the cases, whichever model is named first, without a look at the gold labels.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_differing_lists_the_cases_where_the_two_models_give_different_answers"
+  },
+  {
+   "id": "checked",
+   "kind": "correctness",
+   "description": "checked corrects two of the four labels in a copy, leaves the labels that were given as they were, and does not look at a case that is not in the list.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_checked_corrects_a_copy_and_says_which_cases_changed"
+  },
+  {
+   "id": "shipped-and-rule",
+   "kind": "failure",
+   "description": "As shipped the old model is 2 cases ahead; after a person has looked at 4 cases and changed 2 labels, the new model is 2 ahead.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_as_shipped_the_old_model_is_ahead_and_with_the_rule_the_new_one"
+  },
+  {
+   "id": "true-difference",
+   "kind": "evaluation",
+   "description": "After the check the difference is the one by what the person says about every case; one wrong label is left, on which both models give the answer of the gold label, and it adds one to each score.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_difference_after_the_check_is_the_true_one_and_each_score_is_one_too_high"
+  },
+  {
+   "id": "old-only-changes-nothing",
+   "kind": "failure",
+   "description": "The one case where the old model and the gold label differ has a right label, so a check of those cases changes nothing; the cases where either model and the gold label differ are here the four of the rule.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_checking_only_where_the_old_model_and_the_gold_label_differ_changes_nothing"
+  },
+  {
+   "id": "inputs",
+   "kind": "correctness",
+   "description": "The functions leave the gold labels, the answers, what the person says, and the list of cases as they are.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints one line beginning NOT OK that names the sample that is expected and says that the list has none, and writes nothing to stderr; as shipped it checks the cases of the worked example.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-every-third-of-all",
+   "kind": "failure",
+   "description": "A version whose count goes on with every case takes another sample and is caught by the second check.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_takes_every_third_case_of_all"
+  },
+  {
+   "id": "starter-catches-step-or-start",
+   "kind": "failure",
+   "description": "A version that begins with the second case and one that takes every second case are caught by the second check.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_with_another_step_or_another_start"
+  },
+  {
+   "id": "starter-catches-every-case",
+   "kind": "failure",
+   "description": "A version whose count never goes on sends all twelve cases to the person and is caught by the second check.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_checks_every_case"
+  },
+  {
+   "id": "starter-catches-missing-cases",
+   "kind": "failure",
+   "description": "A version that lists only the sample is caught by the first check: every case where the models differ is checked.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_leaves_out_the_cases_where_the_models_differ"
+  },
+  {
+   "id": "starter-catches-twice",
+   "kind": "failure",
+   "description": "A version that lists a case twice is caught by the third check.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_lists_a_case_twice"
+  },
+  {
+   "id": "other-version-reaches-output",
+   "kind": "correctness",
+   "description": "A version with two lists and a slice with a step gives the same cases in another order and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_written_another_way_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py run alone exits 0 and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-sample",
+   "kind": "evaluation",
+   "description": "The answer lists seven cases in the order of the cases; the sample finds the wrong label of c09, and then both scores are the ones by what the person says; of the cases on which the models agree it takes the first, the fourth, and so on.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_also_checks_every_third_case_on_which_the_models_agree"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "practice_answer.py and starter.py are the same file outside the marked region, and both have the cases, score, and checked of the worked example.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "cases-fixture",
+   "kind": "correctness",
+   "description": "python/fixtures/cases.json is the twelve cases of the lesson files and the sample that the practice variation expects.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_cases_fixture_is_the_lesson_input"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "python/fixtures/expected-trace.json is what the lesson files do: the scores as shipped, the cases that the rule checks, the labels that change, the scores after that, the true scores with the label that is left, and both versions of the practice variation.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "seeded-test-set",
+   "kind": "correctness",
+   "description": "The seeded test set has 2,000 cases; 169 gold labels are wrong, and 155 of them are the answer of the old model; in truth the old model is right for 1,682 and the new one for 1,754.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_test_set_is_2000_seeded_cases_with_169_wrong_gold_labels"
+  },
+  {
+   "id": "seeded-shipped",
+   "kind": "failure",
+   "description": "On the gold labels as they are the old model has 1,823 and the new one 1,670; in truth the new one is 72 cases ahead.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_as_shipped_the_old_model_looks_153_cases_ahead_when_it_is_72_behind"
+  },
+  {
+   "id": "seeded-rule",
+   "kind": "evaluation",
+   "description": "With the rule a person looks at 376 of 2,000 cases and changes 115 labels; the scores are 1,710 and 1,782, 72 apart as in truth; 54 wrong labels are left, and each score is 28 too high.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_with_the_rule_a_person_looks_at_376_cases_and_the_difference_is_the_true_one"
+  },
+  {
+   "id": "seeded-other-lists",
+   "kind": "evaluation",
+   "description": "The cases where either model and the gold label differ: 437 to look at, each score 41 too high; only where the old model and the gold label differ: 177, and the old model stays ahead; every label: 2,000, and the truth.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_other_lists_of_cases_to_check"
+  },
+  {
+   "id": "seeded-200-test-sets",
+   "kind": "evaluation",
+   "description": "In 200 seeded test sets the new model is ahead in none as shipped and in all 200 with the rule, with the true difference each time, for 315 to 401 cases to look at; a check of only the cases where the new model and the gold label differ is off in 49.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_in_200_seeded_test_sets_the_rule_always_gives_the_true_difference"
+  },
+  {
+   "id": "seeded-fallible-person",
+   "kind": "failure",
+   "description": "With a person who is wrong about 5 cases in 100, the difference is off by 19 at the most where the true one is 72, and the new model stays ahead in 200 of 200 runs.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_person_who_is_sometimes_wrong_moves_the_difference_and_not_the_winner"
+  },
+  {
+   "id": "seeded-independent-labels",
+   "kind": "evaluation",
+   "description": "With 152 wrong gold labels that have nothing to do with either model, both scores are too low and the better model is ahead in 200 of 200 test sets.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_gold_labels_made_without_either_model_rank_the_models_right_as_they_are"
+  },
+  {
+   "id": "seeded-practice-sample",
+   "kind": "evaluation",
+   "description": "Of the 1,624 cases on which the models agree the sample is 542; it finds 20 wrong labels, which says about 40 among the 1,082 that nobody looked at, where there are 34.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_sample_of_the_practice_variation_estimates_what_is_left"
+  },
+  {
+   "id": "seeded-other-seeds",
+   "kind": "evaluation",
+   "description": "Two other seeded test sets: as shipped the old model is ahead, and with the rule the new one is ahead by the true 124 and 116 cases after 360 and 362 cases to look at.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_other_seeded_test_sets_tell_the_same_story"
+  },
+  {
+   "id": "seeded-true-difference",
+   "kind": "correctness",
+   "description": "On 300 seeded sets of cases with any labels at all, the difference after the check is the true one, each score is off by the same number, and a wrong label is left only where the models agree.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_after_a_check_of_the_differing_cases_the_difference_is_always_the_true_one"
+  },
+  {
+   "id": "seeded-with-sets",
+   "kind": "correctness",
+   "description": "On 300 seeded sets of cases score, differing, and checked give what counts made with sets give.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_score_differing_and_checked_against_counts_made_with_sets"
+  },
+  {
+   "id": "seeded-answer-third",
+   "kind": "correctness",
+   "description": "On 60 seeded test sets the practice answer lists the cases where the models differ and every third of the others, each once, in the order of the cases.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_practice_answer_takes_a_third_of_the_cases_on_which_the_models_agree"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/GoldAuditViz.jsx",
+   "description": "A short animation of the worked example, about thirty seconds in all. A column for each of the twelve cases, with its gold label, the answer of the old model, and the answer of the new one. First every answer that is not the gold label turns red: one of the old model and three of the new. Then a thin bar marks the four cases where the two models differ, and a fourth row shows what a person says about each. Two gold labels turn green with the corrected label, and the answers are judged again: three red for the old model and one for the new. A red line names the wrong label that is left, where both models give the same answer. Three lines at the bottom give the results, and a last line the practice variation, whose sample is marked in amber.",
+   "correctness": "The animation is driven by visuals/goldAuditModel.js, a JavaScript port of score, differing, and checked, and of both versions of to_check of the practice variation, that really scores and corrects the cases of python/fixtures/cases.json. tests/check-the-gold-labels-where-two-models-differ-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the Python suite derives from the lesson files, checks the port on seeded cases against counts made another way, and checks what is drawn at every sampled moment.",
+   "check": "trace-fixture"
+  }
+ ]
+}

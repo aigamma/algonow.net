@@ -1,0 +1,5 @@
+7 of 12 cases checked: the 4 where the models differ, and 3 of the 8 where they agree
+3 labels changed: c03, c06, c09
+old model 8 of 12, new model 10 of 12
+1 of the 3 sampled labels was wrong, so about 2 of the 5 that nobody checked may be wrong
+OK

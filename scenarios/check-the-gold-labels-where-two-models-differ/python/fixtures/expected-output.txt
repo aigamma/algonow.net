@@ -1,0 +1,11 @@
+12 test cases with a gold label each, and the answers of two models
+
+as shipped, both models are scored on the gold labels as they are
+  old model 11 of 12, new model 9 of 12
+with the rule, a person checks the 4 cases where the two models differ
+  c03: the gold label billing is wrong, it is shipping
+  c06: the gold label login is wrong, it is shipping
+  c11: the gold label login is right
+  c12: the gold label shipping is right
+  old model 9 of 12, new model 11 of 12, after 2 labels changed
+OK

@@ -1,0 +1,166 @@
+{
+ "cases": [
+  [
+   "c01",
+   "billing",
+   "billing",
+   "billing",
+   "billing"
+  ],
+  [
+   "c02",
+   "login",
+   "login",
+   "login",
+   "login"
+  ],
+  [
+   "c03",
+   "billing",
+   "billing",
+   "shipping",
+   "shipping"
+  ],
+  [
+   "c04",
+   "billing",
+   "billing",
+   "billing",
+   "billing"
+  ],
+  [
+   "c05",
+   "login",
+   "login",
+   "login",
+   "login"
+  ],
+  [
+   "c06",
+   "login",
+   "login",
+   "shipping",
+   "shipping"
+  ],
+  [
+   "c07",
+   "billing",
+   "billing",
+   "billing",
+   "billing"
+  ],
+  [
+   "c08",
+   "login",
+   "login",
+   "login",
+   "login"
+  ],
+  [
+   "c09",
+   "billing",
+   "billing",
+   "billing",
+   "shipping"
+  ],
+  [
+   "c10",
+   "billing",
+   "billing",
+   "billing",
+   "billing"
+  ],
+  [
+   "c11",
+   "login",
+   "login",
+   "billing",
+   "login"
+  ],
+  [
+   "c12",
+   "shipping",
+   "login",
+   "shipping",
+   "shipping"
+  ]
+ ],
+ "shipped": {
+  "old": 11,
+  "new": 9
+ },
+ "rule": {
+  "cases": [
+   "c03",
+   "c06",
+   "c11",
+   "c12"
+  ],
+  "changed": [
+   "c03",
+   "c06"
+  ],
+  "fixed": [
+   "billing",
+   "login",
+   "shipping",
+   "billing",
+   "login",
+   "shipping",
+   "billing",
+   "login",
+   "billing",
+   "billing",
+   "login",
+   "shipping"
+  ],
+  "old": 9,
+  "new": 11
+ },
+ "truth": {
+  "old": 8,
+  "new": 10,
+  "left": [
+   "c09"
+  ]
+ },
+ "practice": {
+  "sample": [
+   "c01",
+   "c05",
+   "c09"
+  ],
+  "shipped": {
+   "cases": [
+    "c03",
+    "c06",
+    "c11",
+    "c12"
+   ],
+   "changed": [
+    "c03",
+    "c06"
+   ],
+   "old": 9,
+   "new": 11
+  },
+  "answer": {
+   "cases": [
+    "c01",
+    "c03",
+    "c05",
+    "c06",
+    "c09",
+    "c11",
+    "c12"
+   ],
+   "changed": [
+    "c03",
+    "c06",
+    "c09"
+   ],
+   "old": 8,
+   "new": 10
+  }
+ }
+}

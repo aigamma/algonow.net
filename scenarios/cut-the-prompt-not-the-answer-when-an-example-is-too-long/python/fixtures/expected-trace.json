@@ -1,0 +1,138 @@
+{
+ "limit": 14,
+ "rows": [
+  {
+   "name": "wrong invoice",
+   "prompt": [
+    "my",
+    "invoice",
+    "is",
+    "wrong"
+   ],
+   "answer": [
+    "we",
+    "will",
+    "send",
+    "a",
+    "new",
+    "one",
+    "<end>"
+   ],
+   "answerKept": 7,
+   "promptKept": 4
+  },
+  {
+   "name": "old address",
+   "prompt": [
+    "i",
+    "moved",
+    "house",
+    "last",
+    "month",
+    "and",
+    "the",
+    "invoice",
+    "still",
+    "has",
+    "the",
+    "old",
+    "address",
+    "on",
+    "it"
+   ],
+   "answer": [
+    "please",
+    "update",
+    "it",
+    "in",
+    "settings",
+    "<end>"
+   ],
+   "answerKept": 0,
+   "promptKept": 8
+  },
+  {
+   "name": "logged out",
+   "prompt": [
+    "the",
+    "app",
+    "logs",
+    "me",
+    "out",
+    "every",
+    "few",
+    "minutes",
+    "since",
+    "the",
+    "update"
+   ],
+   "answer": [
+    "clear",
+    "the",
+    "saved",
+    "session",
+    "and",
+    "sign",
+    "in",
+    "again",
+    "<end>"
+   ],
+   "answerKept": 3,
+   "promptKept": 5
+  },
+  {
+   "name": "export",
+   "prompt": [
+    "how",
+    "do",
+    "i",
+    "export"
+   ],
+   "answer": [
+    "open",
+    "settings",
+    "then",
+    "data",
+    "then",
+    "export",
+    "and",
+    "pick",
+    "a",
+    "format",
+    "and",
+    "a",
+    "range",
+    "of",
+    "dates",
+    "<end>"
+   ],
+   "answerKept": 10,
+   "promptKept": null
+  }
+ ],
+ "wholeShipped": 1,
+ "wholeRuled": 3,
+ "dropped": 1,
+ "practice": {
+  "least": 6,
+  "rows": [
+   [
+    "wrong invoice",
+    4
+   ],
+   [
+    "old address",
+    8
+   ],
+   [
+    "logged out",
+    null
+   ],
+   [
+    "export",
+    null
+   ]
+  ],
+  "kept": 2
+ }
+}

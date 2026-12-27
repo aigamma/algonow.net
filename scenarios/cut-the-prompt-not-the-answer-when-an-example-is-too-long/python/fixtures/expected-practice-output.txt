@@ -1,0 +1,11 @@
+4 examples, room for 14 tokens, and at least 6 tokens of a prompt that is cut
+
+example        prompt  answer  by the rule
+wrong invoice  4       7       kept, with 4 of the prompt
+old address    15      6       kept, with 8 of the prompt
+logged out     11      9       dropped
+export         4       16      dropped
+
+2 of 4 examples kept
+
+OK

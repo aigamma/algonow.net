@@ -1,0 +1,12 @@
+4 examples, and room for 14 tokens in each
+
+example        prompt  answer  as shipped          by the rule
+wrong invoice  4       7       answer 7 of 7       answer 7 of 7, prompt 4 of 4
+old address    15      6       answer 0 of 6       answer 6 of 6, prompt 8 of 15
+logged out     11      9       answer 3 of 9       answer 9 of 9, prompt 5 of 11
+export         4       16      answer 10 of 16     dropped
+
+as shipped: examples with their whole answer: 1 of 4
+by the rule: examples with their whole answer: 3 of 4; dropped: 1
+
+OK

@@ -1,0 +1,10 @@
+[project]
+name = "split-a-chunk-the-embedder-cannot-read-whole"
+version = "0.1.0"
+description = "A chunk measured against the limit of the embedder before it is embedded, and split into pieces of whole sentences that fit, so that every word is in some vector: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

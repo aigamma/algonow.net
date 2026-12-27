@@ -1,0 +1,236 @@
+{
+ "limit": 20,
+ "chunks": [
+  {
+   "name": "refunds",
+   "words": 42,
+   "read": 20,
+   "pieces": [
+    16,
+    14,
+    12
+   ]
+  },
+  {
+   "name": "cards",
+   "words": 10,
+   "read": 10,
+   "pieces": [
+    10
+   ]
+  },
+  {
+   "name": "exports",
+   "words": 37,
+   "read": 20,
+   "pieces": [
+    12,
+    13,
+    12
+   ]
+  },
+  {
+   "name": "links",
+   "words": 14,
+   "read": 14,
+   "pieces": [
+    14
+   ]
+  },
+  {
+   "name": "keys",
+   "words": 36,
+   "read": 20,
+   "pieces": [
+    14,
+    12,
+    10
+   ]
+  },
+  {
+   "name": "seats",
+   "words": 13,
+   "read": 13,
+   "pieces": [
+    13
+   ]
+  },
+  {
+   "name": "password",
+   "words": 13,
+   "read": 13,
+   "pieces": [
+    13
+   ]
+  }
+ ],
+ "words": 165,
+ "neverRead": 55,
+ "vectors": {
+  "shipped": 7,
+  "ruled": 13
+ },
+ "questions": [
+  {
+   "text": "how many business days does a refund take",
+   "gold": "refunds",
+   "asked": [
+    "business",
+    "days",
+    "many",
+    "refund",
+    "take"
+   ],
+   "shipped": "refunds",
+   "ruled": "refunds",
+   "shippedScore": 0.447214,
+   "ruledScore": 0.447214,
+   "piece": 0
+  },
+  {
+   "text": "where does the money go if my card was closed",
+   "gold": "refunds",
+   "asked": [
+    "card",
+    "closed",
+    "go",
+    "money"
+   ],
+   "shipped": "cards",
+   "ruled": "refunds",
+   "shippedScore": 0.447214,
+   "ruledScore": 0.566947,
+   "piece": 1
+  },
+  {
+   "text": "for how many days is a download link valid",
+   "gold": "exports",
+   "asked": [
+    "days",
+    "download",
+    "link",
+    "many",
+    "valid"
+   ],
+   "shipped": "links",
+   "ruled": "exports",
+   "shippedScore": 0.316228,
+   "ruledScore": 0.632456,
+   "piece": 2
+  },
+  {
+   "text": "who gets a mail before a key is turned off",
+   "gold": "keys",
+   "asked": [
+    "before",
+    "gets",
+    "key",
+    "mail",
+    "off",
+    "turned"
+   ],
+   "shipped": "seats",
+   "ruled": "keys",
+   "shippedScore": 0.333333,
+   "ruledScore": 0.5,
+   "piece": 1
+  },
+  {
+   "text": "how do i reset my password",
+   "gold": "password",
+   "asked": [
+    "password",
+    "reset"
+   ],
+   "shipped": "password",
+   "ruled": "password",
+   "shippedScore": 0.534522,
+   "ruledScore": 0.534522,
+   "piece": 0
+  }
+ ],
+ "right": {
+  "shipped": 2,
+  "ruled": 5
+ },
+ "featured": {
+  "question": 1,
+  "sentences": [
+   [
+    "a",
+    "refund",
+    "is",
+    "sent",
+    "to",
+    "the",
+    "card",
+    "that",
+    "paid",
+    "and",
+    "takes",
+    "five",
+    "business",
+    "days",
+    "to",
+    "arrive"
+   ],
+   [
+    "if",
+    "that",
+    "card",
+    "was",
+    "closed",
+    "the",
+    "bank",
+    "forwards",
+    "the",
+    "money",
+    "to",
+    "the",
+    "new",
+    "account"
+   ],
+   [
+    "a",
+    "transfer",
+    "by",
+    "wire",
+    "can",
+    "be",
+    "requested",
+    "from",
+    "billing",
+    "within",
+    "thirty",
+    "days"
+   ]
+  ],
+  "rival": [
+   "a",
+   "closed",
+   "card",
+   "can",
+   "be",
+   "replaced",
+   "on",
+   "the",
+   "billing",
+   "page"
+  ],
+  "ownScore": 0.166667,
+  "rivalScore": 0.447214
+ },
+ "practice": {
+  "long": 45,
+  "every": [
+   20,
+   20,
+   5
+  ],
+  "parts": [
+   15,
+   15,
+   15
+  ]
+ }
+}

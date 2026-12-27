@@ -1,0 +1,20 @@
+chunk     words  read  pieces
+refunds      42    20       3
+cards        10    10       1
+exports      37    20       3
+links        14    14       1
+keys         36    20       3
+seats        13    13       1
+password     13    13       1
+as shipped: 7 vectors; 55 of 165 words are in no vector
+the rule: 13 vectors; every word is in a vector
+
+question                                        as shipped  with the rule
+how many business days does a refund take       refunds     refunds
+where does the money go if my card was closed   cards       refunds
+for how many days is a download link valid      links       exports
+who gets a mail before a key is turned off      seats       keys
+how do i reset my password                      password    password
+as shipped: the right chunk for 2 of 5 questions
+the rule: the right chunk for 5 of 5 questions
+OK

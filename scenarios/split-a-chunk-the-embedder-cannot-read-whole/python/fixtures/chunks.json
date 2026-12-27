@@ -1,0 +1,90 @@
+{
+ "limit": 20,
+ "stop": [
+  "a",
+  "an",
+  "and",
+  "as",
+  "be",
+  "by",
+  "can",
+  "do",
+  "does",
+  "for",
+  "from",
+  "has",
+  "how",
+  "i",
+  "if",
+  "in",
+  "into",
+  "is",
+  "it",
+  "its",
+  "my",
+  "not",
+  "of",
+  "on",
+  "that",
+  "the",
+  "to",
+  "until",
+  "was",
+  "when",
+  "where",
+  "who"
+ ],
+ "chunks": [
+  [
+   "refunds",
+   "A refund is sent to the card that paid and takes five business days to arrive. If that card was closed, the bank forwards the money to the new account. A transfer by wire can be requested from billing within thirty days."
+  ],
+  [
+   "cards",
+   "A closed card can be replaced on the billing page."
+  ],
+  [
+   "exports",
+   "A report can be exported as a spreadsheet from the reports page. An export of more than one million rows is split into several files. Each file has a download link that stays valid for seven days."
+  ],
+  [
+   "links",
+   "A share link to a dashboard stays valid until its owner turns it off."
+  ],
+  [
+   "keys",
+   "An API key is made on the settings page and is shown only once. A key that was not used for ninety days is turned off. The owner gets a mail one week before that happens."
+  ],
+  [
+   "seats",
+   "The owner of an account gets a mail when a seat is added."
+  ],
+  [
+   "password",
+   "To reset a password, open the sign in page and choose forgot password."
+  ]
+ ],
+ "questions": [
+  [
+   "how many business days does a refund take",
+   "refunds"
+  ],
+  [
+   "where does the money go if my card was closed",
+   "refunds"
+  ],
+  [
+   "for how many days is a download link valid",
+   "exports"
+  ],
+  [
+   "who gets a mail before a key is turned off",
+   "keys"
+  ],
+  [
+   "how do i reset my password",
+   "password"
+  ]
+ ],
+ "long": "If the card was closed before the refund was sent, the bank that issued it forwards the money to the account that replaced it, which can take up to ten business days and is shown on the next statement as a transfer from the card"
+}

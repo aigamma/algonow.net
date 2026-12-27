@@ -1,0 +1,29 @@
+{
+ "question": "How long is the refund window for annual plans, and who approves an exception?",
+ "parts": [
+  "How long is the refund window for annual plans",
+  "who approves an exception"
+ ],
+ "answers": [
+  "refunds-1",
+  "exceptions-1"
+ ],
+ "room": 3,
+ "chunks": {
+  "refunds-1": "The refund window for annual plans is 30 days from the day of purchase.",
+  "refunds-2": "A refund for annual plans is paid back to the card used for the purchase.",
+  "refunds-3": "Monthly plans can be refunded within 7 days.",
+  "plans-1": "Annual plans renew on the day of purchase each year.",
+  "plans-2": "Plans can be changed from monthly to annual at any time.",
+  "exceptions-1": "The support lead approves an exception to any policy.",
+  "exceptions-2": "An exception is recorded in the ticket.",
+  "team-1": "The support lead is on duty on weekdays."
+ },
+ "practice": {
+  "parts": [
+   "How long is the refund window for annual plans",
+   "what is the office dog called"
+  ],
+  "least": 0.35
+ }
+}

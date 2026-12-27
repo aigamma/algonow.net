@@ -1,0 +1,158 @@
+{
+ "room": 3,
+ "question": "How long is the refund window for annual plans, and who approves an exception?",
+ "parts": [
+  "How long is the refund window for annual plans",
+  "who approves an exception"
+ ],
+ "answers": [
+  "refunds-1",
+  "exceptions-1"
+ ],
+ "chunks": [
+  {
+   "name": "refunds-1",
+   "text": "The refund window for annual plans is 30 days from the day of purchase.",
+   "whole": 0.518875,
+   "parts": [
+    0.64715,
+    0.0
+   ]
+  },
+  {
+   "name": "refunds-2",
+   "text": "A refund for annual plans is paid back to the card used for the purchase.",
+   "whole": 0.44475,
+   "parts": [
+    0.5547,
+    0.0
+   ]
+  },
+  {
+   "name": "refunds-3",
+   "text": "Monthly plans can be refunded within 7 days.",
+   "whole": 0.094491,
+   "parts": [
+    0.117851,
+    0.0
+   ]
+  },
+  {
+   "name": "plans-1",
+   "text": "Annual plans renew on the day of purchase each year.",
+   "whole": 0.253546,
+   "parts": [
+    0.316228,
+    0.0
+   ]
+  },
+  {
+   "name": "plans-2",
+   "text": "Plans can be changed from monthly to annual at any time.",
+   "whole": 0.161165,
+   "parts": [
+    0.201008,
+    0.0
+   ]
+  },
+  {
+   "name": "exceptions-1",
+   "text": "The support lead approves an exception to any policy.",
+   "whole": 0.356348,
+   "parts": [
+    0.111111,
+    0.5
+   ]
+  },
+  {
+   "name": "exceptions-2",
+   "text": "An exception is recorded in the ticket.",
+   "whole": 0.404061,
+   "parts": [
+    0.251976,
+    0.377964
+   ]
+  },
+  {
+   "name": "team-1",
+   "text": "The support lead is on duty on weekdays.",
+   "whole": 0.202031,
+   "parts": [
+    0.251976,
+    0.0
+   ]
+  }
+ ],
+ "shipped": [
+  "refunds-1",
+  "refunds-2",
+  "exceptions-2"
+ ],
+ "lists": [
+  [
+   [
+    "refunds-1",
+    0.64715
+   ],
+   [
+    "refunds-2",
+    0.5547
+   ],
+   [
+    "plans-1",
+    0.316228
+   ]
+  ],
+  [
+   [
+    "exceptions-1",
+    0.5
+   ],
+   [
+    "exceptions-2",
+    0.377964
+   ]
+  ]
+ ],
+ "taken": [
+  "refunds-1",
+  "exceptions-1",
+  "refunds-2"
+ ],
+ "givers": [
+  0,
+  1,
+  0
+ ],
+ "shippedAnswered": 1,
+ "ruleAnswered": 2,
+ "practice": {
+  "parts": [
+   "How long is the refund window for annual plans",
+   "what is the office dog called"
+  ],
+  "least": 0.35,
+  "lists": [
+   [
+    [
+     "refunds-1",
+     0.64715
+    ],
+    [
+     "refunds-2",
+     0.5547
+    ]
+   ],
+   []
+  ],
+  "taken": [
+   "refunds-1",
+   "refunds-2"
+  ],
+  "without": [
+   "refunds-1",
+   "exceptions-2",
+   "refunds-2"
+  ]
+ }
+}

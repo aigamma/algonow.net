@@ -1,0 +1,21 @@
+one question in 2 parts, 8 chunks, and room for 3
+
+as shipped: one search for the whole question
+  0.519  refunds-1     The refund window for annual plans is 30 days from the day of purchase.
+  0.445  refunds-2     A refund for annual plans is paid back to the card used for the purchase.
+  0.404  exceptions-2  An exception is recorded in the ticket.
+
+with the rule: one search for each part, and turns between the results
+part 1: How long is the refund window for annual plans
+  0.647  refunds-1
+  0.555  refunds-2
+  0.316  plans-1
+part 2: who approves an exception
+  0.500  exceptions-1
+  0.378  exceptions-2
+taken in turns: refunds-1, exceptions-1, refunds-2
+
+the chunk that answers each part: refunds-1 and exceptions-1
+as shipped: 1 of 2 parts can be answered from the 3 chunks
+with the rule: 2 of 2 parts can be answered from the 3 chunks
+OK

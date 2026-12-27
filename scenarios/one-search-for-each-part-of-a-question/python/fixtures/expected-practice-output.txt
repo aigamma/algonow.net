@@ -1,0 +1,9 @@
+one question in 2 parts, 8 chunks, room for 3, and a floor of 0.35
+
+part 1: How long is the refund window for annual plans
+  0.647  refunds-1
+  0.555  refunds-2
+part 2: what is the office dog called
+  nothing reaches the floor
+taken in turns: refunds-1, refunds-2
+OK

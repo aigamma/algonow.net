@@ -1,0 +1,9 @@
+how many rows can i export        note 2026-09     counted from 2026-09-14
+which plans have single sign-on   note 2026-06     counted from 2026-06-02
+how do i reset my password        guide passwords  counted from 2026-05-11
+how do i invite a teammate        guide teams      counted from 2026-10-20
+how do i change my email          note 2026-07     counted from 2026-07-06
+
+the right page comes first for 4 of 5 questions
+
+OK

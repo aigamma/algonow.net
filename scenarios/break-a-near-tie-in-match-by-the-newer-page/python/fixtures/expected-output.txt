@@ -1,0 +1,36 @@
+how many rows can i export
+  note 2024-03     2024-03-04  0.82
+  note 2026-09     2026-09-14  0.79
+  guide exports    2023-06-20  0.61
+  by match:    note 2024-03, note 2026-09, guide exports
+  by the rule: note 2026-09, note 2024-03, guide exports
+  the answer of today is in note 2026-09
+
+which plans have single sign-on
+  note 2025-01     2025-01-20  0.80
+  note 2026-06     2026-06-02  0.78
+  note 2026-11     2026-11-20  0.48
+  by match:    note 2025-01, note 2026-06, note 2026-11
+  by the rule: note 2026-06, note 2025-01, note 2026-11
+  the answer of today is in note 2026-06
+
+how do i reset my password
+  guide passwords  2022-02-08  0.88
+  note 2026-10     2026-10-05  0.64
+  note 2025-04     2025-04-11  0.59
+  by match:    guide passwords, note 2026-10, note 2025-04
+  by the rule: guide passwords, note 2026-10, note 2025-04
+  the answer of today is in guide passwords
+
+how do i invite a teammate
+  guide teams      2023-09-12  0.81
+  note 2026-08     2026-08-03  0.78
+  note 2024-11     2024-11-18  0.52
+  by match:    guide teams, note 2026-08, note 2024-11
+  by the rule: note 2026-08, guide teams, note 2024-11
+  the answer of today is in guide teams
+
+as shipped: the right page comes first for 2 of 4 questions
+by the rule: the right page comes first for 3 of 4 questions
+
+OK

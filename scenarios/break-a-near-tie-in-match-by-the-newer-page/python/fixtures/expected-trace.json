@@ -1,0 +1,173 @@
+{
+ "margin": 0.05,
+ "rows": [
+  {
+   "question": "how many rows can i export",
+   "chunks": [
+    [
+     "note 2024-03",
+     "2024-03-04",
+     0.82
+    ],
+    [
+     "note 2026-09",
+     "2026-09-14",
+     0.79
+    ],
+    [
+     "guide exports",
+     "2023-06-20",
+     0.61
+    ]
+   ],
+   "shipped": [
+    "note 2024-03",
+    "note 2026-09",
+    "guide exports"
+   ],
+   "ruled": [
+    "note 2026-09",
+    "note 2024-03",
+    "guide exports"
+   ],
+   "near": [
+    "note 2024-03",
+    "note 2026-09"
+   ],
+   "right": "note 2026-09"
+  },
+  {
+   "question": "which plans have single sign-on",
+   "chunks": [
+    [
+     "note 2025-01",
+     "2025-01-20",
+     0.8
+    ],
+    [
+     "note 2026-06",
+     "2026-06-02",
+     0.78
+    ],
+    [
+     "note 2026-11",
+     "2026-11-20",
+     0.48
+    ]
+   ],
+   "shipped": [
+    "note 2025-01",
+    "note 2026-06",
+    "note 2026-11"
+   ],
+   "ruled": [
+    "note 2026-06",
+    "note 2025-01",
+    "note 2026-11"
+   ],
+   "near": [
+    "note 2025-01",
+    "note 2026-06"
+   ],
+   "right": "note 2026-06"
+  },
+  {
+   "question": "how do i reset my password",
+   "chunks": [
+    [
+     "guide passwords",
+     "2022-02-08",
+     0.88
+    ],
+    [
+     "note 2026-10",
+     "2026-10-05",
+     0.64
+    ],
+    [
+     "note 2025-04",
+     "2025-04-11",
+     0.59
+    ]
+   ],
+   "shipped": [
+    "guide passwords",
+    "note 2026-10",
+    "note 2025-04"
+   ],
+   "ruled": [
+    "guide passwords",
+    "note 2026-10",
+    "note 2025-04"
+   ],
+   "near": [
+    "guide passwords"
+   ],
+   "right": "guide passwords"
+  },
+  {
+   "question": "how do i invite a teammate",
+   "chunks": [
+    [
+     "guide teams",
+     "2023-09-12",
+     0.81
+    ],
+    [
+     "note 2026-08",
+     "2026-08-03",
+     0.78
+    ],
+    [
+     "note 2024-11",
+     "2024-11-18",
+     0.52
+    ]
+   ],
+   "shipped": [
+    "guide teams",
+    "note 2026-08",
+    "note 2024-11"
+   ],
+   "ruled": [
+    "note 2026-08",
+    "guide teams",
+    "note 2024-11"
+   ],
+   "near": [
+    "guide teams",
+    "note 2026-08"
+   ],
+   "right": "guide teams"
+  }
+ ],
+ "shippedRight": 2,
+ "ruledRight": 3,
+ "practice": {
+  "firsts": [
+   [
+    "note 2026-09",
+    "2026-09-14"
+   ],
+   [
+    "note 2026-06",
+    "2026-06-02"
+   ],
+   [
+    "guide passwords",
+    "2026-05-11"
+   ],
+   [
+    "guide teams",
+    "2026-10-20"
+   ],
+   [
+    "note 2026-07",
+    "2026-07-06"
+   ]
+  ],
+  "questions": 5,
+  "right": 4,
+  "shippedRight": 3
+ }
+}

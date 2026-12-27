@@ -121,12 +121,23 @@ const TEXT_PATCH = `(() => {
   const P = CanvasRenderingContext2D.prototype;
   window.__frames = [[]];
   const begin = () => { window.__frames.push([]); if (window.__frames.length > 4) window.__frames.shift(); };
-  const origText = P.fillText, origFill = P.fillRect, origClear = P.clearRect;
+  const origText = P.fillText, origFill = P.fillRect, origClear = P.clearRect, origMeasure = P.measureText;
+  // A wider face is wider for the figure too: one that lays its text out by measuring it (a word after a word, a
+  // colored sign inside a line) gets the widened width, so that what it draws next moves along as it would on the
+  // device. Without this the widened box of a text ran over a neighbor that the figure had placed by its measure,
+  // and a line of measured words was judged shorter than it would be.
+  P.measureText = function (text) {
+    const m = origMeasure.call(this, text); const k = window.__clipWidthScale || 1;
+    if (k === 1) return m;
+    return { width: m.width * k, actualBoundingBoxLeft: m.actualBoundingBoxLeft * k, actualBoundingBoxRight: m.actualBoundingBoxRight * k,
+      actualBoundingBoxAscent: m.actualBoundingBoxAscent, actualBoundingBoxDescent: m.actualBoundingBoxDescent,
+      fontBoundingBoxAscent: m.fontBoundingBoxAscent, fontBoundingBoxDescent: m.fontBoundingBoxDescent };
+  };
   P.fillRect = function (x, y, w, h) { if (x === 0 && y === 0 && w >= 400 && h >= 200) begin(); return origFill.call(this, x, y, w, h); };
   P.clearRect = function (x, y, w, h) { if (x === 0 && y === 0 && w >= 400 && h >= 200) begin(); return origClear.call(this, x, y, w, h); };
   P.fillText = function (text, x, y, maxWidth) {
     try {
-      const s = String(text); const natural = this.measureText(s).width;
+      const s = String(text); const natural = origMeasure.call(this, s).width;
       // CLIP_WIDTH_SCALE widens every text before it is judged: the figures name
       // ui-monospace first, which is a wider face on Apple devices (0.6 em a
       // character) than Consolas here (0.55 em), so 1.1 asks whether a figure

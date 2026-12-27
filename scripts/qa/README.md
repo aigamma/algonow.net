@@ -35,7 +35,11 @@ when any stage fails; 2 when dist is missing.
 `CLIP_WIDTH_SCALE=1.1` widens every text before the `clip` stage judges it. The
 lesson figures name `ui-monospace` first, which is about 0.6 em a character on
 Apple devices where Consolas here is 0.55 em, so 1.1 asks whether a figure
-would still fit on a phone.
+would still fit on a phone. The same factor widens what the figure itself
+measures (`measureText`), as a wider face would: a figure that lays text out
+by measuring it, a word after a word or a colored sign inside a line, draws
+what follows further along, so a measured line is judged at its full widened
+length and a neighbor that was placed by measure is not reported as run over.
 
 ### Lesson figures, every frame, without a browser
 

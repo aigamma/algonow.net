@@ -1,0 +1,122 @@
+{
+ "per_shard": 3,
+ "records": [
+  "t01 account",
+  "t02 account",
+  "t03 account",
+  "t04 billing",
+  "t05 billing",
+  "t06 billing",
+  "t07 login",
+  "t08 login",
+  "t09 login",
+  "t10 refund",
+  "t11 refund",
+  "t12 refund"
+ ],
+ "manifest": {
+  "shard-000": {
+   "bytes": 36,
+   "records": 3,
+   "sha256": "afcc12c13d906a646c55591143905660d52cd75c9d2df63c039355afc82126f4"
+  },
+  "shard-001": {
+   "bytes": 36,
+   "records": 3,
+   "sha256": "487a19f928adb025a2d41a035211a0b5a4bb31da6e58ba5b4e84d0f507eb1725"
+  },
+  "shard-002": {
+   "bytes": 30,
+   "records": 3,
+   "sha256": "df60db1d4d671492bbb6b03abad6d0a13b7b9b15316cba44a1127056021ebee4"
+  },
+  "shard-003": {
+   "bytes": 33,
+   "records": 3,
+   "sha256": "ca59567f49c702c24bd31b786dd0fa35d99484d0d4ceea655c0b9a4e3d72aa49"
+  }
+ },
+ "arrived": {
+  "shard-000": "t01 account\nt02 account\nt03 account\n",
+  "shard-000-again": "t01 account\nt02 account\nt03 account\n",
+  "shard-001": "t04 billing\nt05 bulling\nt06 billing\n",
+  "shard-002": "t07 login\nt08 l"
+ },
+ "shipped": {
+  "records": [
+   "t01 account",
+   "t02 account",
+   "t03 account",
+   "t01 account",
+   "t02 account",
+   "t03 account",
+   "t04 billing",
+   "t05 bulling",
+   "t06 billing",
+   "t07 login"
+  ],
+  "twice": 3,
+  "changed": 1,
+  "missing": 5
+ },
+ "rule": {
+  "problems": [
+   "shard-001: the right size, and another hash",
+   "shard-002: 15 bytes where the manifest has 30",
+   "shard-003: missing",
+   "shard-000-again: not in the manifest"
+  ]
+ },
+ "good": {
+  "problems": [],
+  "records": 12
+ },
+ "practice": {
+  "shipped": {
+   "night": {
+    "problems": [
+     "shard-001: the right size, and another hash",
+     "shard-002: 15 bytes where the manifest has 30",
+     "shard-003: missing",
+     "shard-000-again: not in the manifest"
+    ],
+    "hashed": [
+     "shard-000",
+     "shard-001"
+    ]
+   },
+   "changed": {
+    "problems": [
+     "shard-001: the right size, and another hash"
+    ],
+    "hashed": [
+     "shard-000",
+     "shard-001",
+     "shard-002",
+     "shard-003"
+    ]
+   }
+  },
+  "answer": {
+   "night": {
+    "problems": [
+     "shard-002: 15 bytes where the manifest has 30",
+     "shard-003: missing",
+     "shard-000-again: not in the manifest"
+    ],
+    "hashed": []
+   },
+   "changed": {
+    "problems": [
+     "shard-001: the right size, and another hash"
+    ],
+    "hashed": [
+     "shard-000",
+     "shard-001",
+     "shard-002",
+     "shard-003"
+    ]
+   }
+  }
+ }
+}

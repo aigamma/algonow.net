@@ -1,0 +1,7 @@
+the copy of that night: 3 problems, and no hash was computed
+  shard-002: 15 bytes where the manifest has 30
+  shard-003: missing
+  shard-000-again: not in the manifest
+a copy with one changed byte: 1 problem, after 4 hashes
+  shard-001: the right size, and another hash
+OK

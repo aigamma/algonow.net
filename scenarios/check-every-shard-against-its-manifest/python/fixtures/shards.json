@@ -1,0 +1,17 @@
+{
+ "per_shard": 3,
+ "records": [
+  "t01 account",
+  "t02 account",
+  "t03 account",
+  "t04 billing",
+  "t05 billing",
+  "t06 billing",
+  "t07 login",
+  "t08 login",
+  "t09 login",
+  "t10 refund",
+  "t11 refund",
+  "t12 refund"
+ ]
+}

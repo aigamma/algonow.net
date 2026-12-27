@@ -1,0 +1,13 @@
+the source wrote 4 shards with 12 records, and a manifest
+  shard-002: 30 bytes, 3 records, sha256 df60db1d4d67...
+4 files arrived: shard-000, shard-000-again, shard-001, shard-002
+
+as shipped: 10 records are read, and nothing is said
+  of the 12 records of the source, 3 are read twice, 1 is changed, and 5 are missing
+with the rule: no record is read
+  shard-001: the right size, and another hash
+  shard-002: 15 bytes where the manifest has 30
+  shard-003: missing
+  shard-000-again: not in the manifest
+after a copy that went well: 12 records are read
+OK

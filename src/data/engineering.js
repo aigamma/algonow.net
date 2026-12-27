@@ -2335,6 +2335,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['A sweep in which every trial trains its own copy of the starting weights, so that one thing differs between trials', 'A second name for a list is the same list; list() makes a new one', 'A function that changes the list it is handed, and what its caller sees', 'A pair of a loss and a rate, and min for the lowest loss', 'assert inside a function, as a check that an input came out as it went in', 'A copy of a list of lists that shares nothing with it (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'save-your-place-only-after-the-work-is-written',
+    title: 'Save your place in a stream only after the work is written, and make the write safe to repeat',
+    pageTitle: 'Save your place only after the work is written',
+    description: 'A stream reader saved its place before it wrote a batch, and a kill lost events without a sign. A worked Python example writes first and saves after.',
+    summary: 'Orbit\'s pipeline reads ticket events from a stream in batches of 4, writes them to the training store, and saves its place, so that a job that is started again goes on where the last one stopped. The job that shipped saved its place first and wrote the batch after. Killed between the two, it had saved a place that its work had not reached, and the next run began after events that were never written: 13 of 16 in the store, and nothing failed. A worked Python example writes the batch first and saves the place after it, so a kill repeats work and never skips it, and every event is written under its own key: 16 of 16, after 18 writes. A dictionary for what a job leaves behind, a slice past the end, a function that says whether it finished, a function handed over as a value, its exact output, an animation of both jobs, and one practice variation for a sink that can only be appended to.',
+    track: 'data-pipelines',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'foundation',
+    durationMinutes: 25,
+    skills: ['The order of the work and the saved place: write first, so that a kill repeats work and never skips it', 'A write under a key, which a repeat cannot double', 'A dictionary for the state that a job leaves behind, with a dictionary inside it', 'A function that returns False from the middle of a loop, and True at its end', 'A function handed over as a value, and a list plus a list', 'An append that is safe to repeat: a set of the ids that are already there (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

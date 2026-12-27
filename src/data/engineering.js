@@ -2377,6 +2377,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['A chunk measured against the limit of the embedder before it is embedded, and split into pieces of whole sentences that fit', 'A slice that stops at a limit and raises no error', 'A set built in a loop, and the words two sets share', 'A list that is put away and started again', 'raise ValueError for what must not pass in silence', 'A long sentence cut into parts of nearly equal length (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'count-which-stage-failed-before-you-fix-one',
+    title: 'Count which stage of a pipeline failed before you fix one',
+    pageTitle: 'Count which stage failed before you fix one',
+    description: 'One number said 7 of 12 answers right, and the wrong stage was fixed. A worked Python example counts the wrong answers by the stage that failed.',
+    summary: 'Orbit\'s assistant answers a question in two stages: a retriever picks three chunks, and a generator writes the answer from them. The evaluation reported one number, 7 of 12 questions right, and the team spent two weeks on the generator\'s prompt. The log already said where the wrong answers came from: for 4 of the 5, the chunk with the answer had not been retrieved. A worked Python example asks of every wrong answer whether the passage was among the retrieved chunks, counts the wrong answers by the stage that failed, and works out what a perfect version of each stage could reach: about 86 percent for the retriever and at most 67 for the generator. A record taken apart in the for line, in and not in on a list, a function with three answers, a pair of truth values as a key, its exact output, an animation of the log, and one practice variation that splits the retriever into its two steps.',
+    track: 'evaluation',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'foundation',
+    durationMinutes: 25,
+    skills: ['The wrong answers of a pipeline counted by the stage that failed, before a stage is chosen to work on', 'in and not in on a list', 'A function that returns one of three answers, and None as a no', 'A pair of truth values as the key of a dictionary', 'A guard before a division, and a percent in a format', 'A failure named after the step that lost the passage (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

@@ -1,0 +1,9 @@
+16 events in batches of 4; the first run is killed after 7 actions, and the job is started again
+
+as shipped: the place is saved, and then the batch is written
+  13 of 16 events are in the store; lost: e6, e7, e8
+  the place says 16: nothing is left to do, and nothing failed
+with the rule: the batch is written, and then the place is saved
+  16 of 16 events are in the store; 18 writes, so 2 events were written twice, each under its own key
+killed once, at each of 19 moments in turn: as shipped loses events at 16 of them, the rule at none
+OK

@@ -1,0 +1,10 @@
+[project]
+name = "save-your-place-only-after-the-work-is-written"
+version = "0.1.0"
+description = "A stream reader that writes a batch first and saves its place after it, so that a job that is killed repeats work and never skips it: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

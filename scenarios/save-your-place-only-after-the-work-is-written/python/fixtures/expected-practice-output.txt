@@ -1,0 +1,3 @@
+batches of 4, a kill, and a new start: 18 events were handed to write
+16 events are in the list, with 16 different ids
+OK

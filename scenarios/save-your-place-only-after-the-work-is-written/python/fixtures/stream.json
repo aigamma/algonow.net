@@ -1,0 +1,70 @@
+{
+ "size": 4,
+ "killedAfter": 7,
+ "events": [
+  [
+   "e1",
+   "login fails"
+  ],
+  [
+   "e2",
+   "card declined"
+  ],
+  [
+   "e3",
+   "export is empty"
+  ],
+  [
+   "e4",
+   "page is slow"
+  ],
+  [
+   "e5",
+   "refund not shown"
+  ],
+  [
+   "e6",
+   "two invoices"
+  ],
+  [
+   "e7",
+   "wrong language"
+  ],
+  [
+   "e8",
+   "password mail late"
+  ],
+  [
+   "e9",
+   "chart is blank"
+  ],
+  [
+   "e10",
+   "cannot add a seat"
+  ],
+  [
+   "e11",
+   "search finds nothing"
+  ],
+  [
+   "e12",
+   "app logs out"
+  ],
+  [
+   "e13",
+   "tax is missing"
+  ],
+  [
+   "e14",
+   "upload hangs"
+  ],
+  [
+   "e15",
+   "alert never came"
+  ],
+  [
+   "e16",
+   "report has two totals"
+  ]
+ ]
+}

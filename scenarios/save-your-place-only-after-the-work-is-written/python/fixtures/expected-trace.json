@@ -1,0 +1,373 @@
+{
+ "size": 4,
+ "killedAfter": 7,
+ "events": [
+  [
+   "e1",
+   "login fails"
+  ],
+  [
+   "e2",
+   "card declined"
+  ],
+  [
+   "e3",
+   "export is empty"
+  ],
+  [
+   "e4",
+   "page is slow"
+  ],
+  [
+   "e5",
+   "refund not shown"
+  ],
+  [
+   "e6",
+   "two invoices"
+  ],
+  [
+   "e7",
+   "wrong language"
+  ],
+  [
+   "e8",
+   "password mail late"
+  ],
+  [
+   "e9",
+   "chart is blank"
+  ],
+  [
+   "e10",
+   "cannot add a seat"
+  ],
+  [
+   "e11",
+   "search finds nothing"
+  ],
+  [
+   "e12",
+   "app logs out"
+  ],
+  [
+   "e13",
+   "tax is missing"
+  ],
+  [
+   "e14",
+   "upload hangs"
+  ],
+  [
+   "e15",
+   "alert never came"
+  ],
+  [
+   "e16",
+   "report has two totals"
+  ]
+ ],
+ "shipped": {
+  "runs": [
+   {
+    "from": 0,
+    "killed": true,
+    "actions": [
+     [
+      "place",
+      4
+     ],
+     [
+      "write",
+      "e1"
+     ],
+     [
+      "write",
+      "e2"
+     ],
+     [
+      "write",
+      "e3"
+     ],
+     [
+      "write",
+      "e4"
+     ],
+     [
+      "place",
+      8
+     ],
+     [
+      "write",
+      "e5"
+     ]
+    ]
+   },
+   {
+    "from": 8,
+    "killed": false,
+    "actions": [
+     [
+      "place",
+      12
+     ],
+     [
+      "write",
+      "e9"
+     ],
+     [
+      "write",
+      "e10"
+     ],
+     [
+      "write",
+      "e11"
+     ],
+     [
+      "write",
+      "e12"
+     ],
+     [
+      "place",
+      16
+     ],
+     [
+      "write",
+      "e13"
+     ],
+     [
+      "write",
+      "e14"
+     ],
+     [
+      "write",
+      "e15"
+     ],
+     [
+      "write",
+      "e16"
+     ]
+    ]
+   }
+  ],
+  "place": 16,
+  "stored": [
+   "e1",
+   "e2",
+   "e3",
+   "e4",
+   "e5",
+   "e9",
+   "e10",
+   "e11",
+   "e12",
+   "e13",
+   "e14",
+   "e15",
+   "e16"
+  ],
+  "writes": 13,
+  "lost": [
+   "e6",
+   "e7",
+   "e8"
+  ]
+ },
+ "ruled": {
+  "runs": [
+   {
+    "from": 0,
+    "killed": true,
+    "actions": [
+     [
+      "write",
+      "e1"
+     ],
+     [
+      "write",
+      "e2"
+     ],
+     [
+      "write",
+      "e3"
+     ],
+     [
+      "write",
+      "e4"
+     ],
+     [
+      "place",
+      4
+     ],
+     [
+      "write",
+      "e5"
+     ],
+     [
+      "write",
+      "e6"
+     ]
+    ]
+   },
+   {
+    "from": 4,
+    "killed": false,
+    "actions": [
+     [
+      "write",
+      "e5"
+     ],
+     [
+      "write",
+      "e6"
+     ],
+     [
+      "write",
+      "e7"
+     ],
+     [
+      "write",
+      "e8"
+     ],
+     [
+      "place",
+      8
+     ],
+     [
+      "write",
+      "e9"
+     ],
+     [
+      "write",
+      "e10"
+     ],
+     [
+      "write",
+      "e11"
+     ],
+     [
+      "write",
+      "e12"
+     ],
+     [
+      "place",
+      12
+     ],
+     [
+      "write",
+      "e13"
+     ],
+     [
+      "write",
+      "e14"
+     ],
+     [
+      "write",
+      "e15"
+     ],
+     [
+      "write",
+      "e16"
+     ],
+     [
+      "place",
+      16
+     ]
+    ]
+   }
+  ],
+  "place": 16,
+  "stored": [
+   "e1",
+   "e2",
+   "e3",
+   "e4",
+   "e5",
+   "e6",
+   "e7",
+   "e8",
+   "e9",
+   "e10",
+   "e11",
+   "e12",
+   "e13",
+   "e14",
+   "e15",
+   "e16"
+  ],
+  "writes": 18,
+  "lost": []
+ },
+ "moments": {
+  "shipped": [
+   4,
+   3,
+   2,
+   1,
+   0,
+   4,
+   3,
+   2,
+   1,
+   0,
+   4,
+   3,
+   2,
+   1,
+   0,
+   4,
+   3,
+   2,
+   1
+  ],
+  "ruled": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "practice": {
+  "shipped": 18,
+  "answer": 16,
+  "twice": [
+   "e5",
+   "e6"
+  ],
+  "list": [
+   "e1",
+   "e2",
+   "e3",
+   "e4",
+   "e5",
+   "e6",
+   "e5",
+   "e6",
+   "e7",
+   "e8",
+   "e9",
+   "e10",
+   "e11",
+   "e12",
+   "e13",
+   "e14",
+   "e15",
+   "e16"
+  ]
+ }
+}

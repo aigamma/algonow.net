@@ -1,0 +1,10 @@
+4 labels, and a teacher whose tokenizer cuts a label in two
+
+' bill'    counts for billing
+' acc'     counts for no label
+' bug'     counts for bug
+'Access'   counts for access
+' account' counts for account
+
+billing 0.91, access 0.03, account 0.01, bug 0.04, with 0.94 of what is seen on labels
+OK

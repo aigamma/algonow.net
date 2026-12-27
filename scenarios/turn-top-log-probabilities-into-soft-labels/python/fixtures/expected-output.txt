@@ -1,0 +1,23 @@
+3 labels, the top tokens of 6 answers, and at least 0.90 of what is seen on labels
+
+as shipped: only a token that is exactly a label counts
+ticket  billing   access      bug  label
+t1         1.00     0.00     0.00  billing
+t2         1.00     0.00     0.00  billing
+t3         0.00     0.00     1.00  bug
+t4            -        -        -  none
+t5         1.00     0.00     0.00  billing
+t6         0.00     0.51     0.49  access
+
+with the rule: every form of a label is added up
+ticket  billing   access      bug  label      on labels
+t1         0.87     0.04     0.09  billing         1.00
+t2         0.54     0.41     0.05  billing         1.00
+t3         0.06     0.02     0.92  bug             1.00
+t4         0.04     0.88     0.08  access          0.98
+t5            -        -        -  set aside       0.18
+t6         0.00     0.48     0.52  bug             1.00
+
+as shipped: 5 labels, 4 of them certain, and 1 ticket without a label
+with the rule: 5 labels, 0 of them certain, and 1 ticket set aside
+OK

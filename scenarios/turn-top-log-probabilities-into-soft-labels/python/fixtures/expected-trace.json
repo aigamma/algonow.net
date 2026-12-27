@@ -1,0 +1,403 @@
+{
+ "labels": [
+  "billing",
+  "access",
+  "bug"
+ ],
+ "least": 0.9,
+ "tickets": [
+  {
+   "name": "t1",
+   "tokens": [
+    {
+     "token": " billing",
+     "logprob": -0.478,
+     "chance": 0.620022,
+     "exact": false,
+     "label": "billing"
+    },
+    {
+     "token": "Billing",
+     "logprob": -1.561,
+     "chance": 0.209926,
+     "exact": false,
+     "label": "billing"
+    },
+    {
+     "token": " bug",
+     "logprob": -2.408,
+     "chance": 0.089995,
+     "exact": false,
+     "label": "bug"
+    },
+    {
+     "token": " access",
+     "logprob": -3.219,
+     "chance": 0.039995,
+     "exact": false,
+     "label": "access"
+    },
+    {
+     "token": "billing",
+     "logprob": -3.912,
+     "chance": 0.02,
+     "exact": true,
+     "label": "billing"
+    }
+   ],
+   "shipped": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "shippedLabel": "billing",
+   "held": [
+    0.849949,
+    0.039995,
+    0.089995
+   ],
+   "seen": 0.979939,
+   "share": 1.0,
+   "soft": [
+    0.867349,
+    0.040814,
+    0.091837
+   ],
+   "softLabel": "billing"
+  },
+  {
+   "name": "t2",
+   "tokens": [
+    {
+     "token": " access",
+     "logprob": -0.916,
+     "chance": 0.400116,
+     "exact": false,
+     "label": "access"
+    },
+    {
+     "token": " billing",
+     "logprob": -1.386,
+     "chance": 0.250074,
+     "exact": false,
+     "label": "billing"
+    },
+    {
+     "token": "Billing",
+     "logprob": -1.609,
+     "chance": 0.200088,
+     "exact": false,
+     "label": "billing"
+    },
+    {
+     "token": "billing",
+     "logprob": -2.526,
+     "chance": 0.079978,
+     "exact": true,
+     "label": "billing"
+    },
+    {
+     "token": " bug",
+     "logprob": -2.996,
+     "chance": 0.049987,
+     "exact": false,
+     "label": "bug"
+    }
+   ],
+   "shipped": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "shippedLabel": "billing",
+   "held": [
+    0.530139,
+    0.400116,
+    0.049987
+   ],
+   "seen": 0.980242,
+   "share": 1.0,
+   "soft": [
+    0.540825,
+    0.408181,
+    0.050994
+   ],
+   "softLabel": "billing"
+  },
+  {
+   "name": "t3",
+   "tokens": [
+    {
+     "token": "bug",
+     "logprob": -0.357,
+     "chance": 0.699772,
+     "exact": true,
+     "label": "bug"
+    },
+    {
+     "token": " bug",
+     "logprob": -1.715,
+     "chance": 0.179964,
+     "exact": false,
+     "label": "bug"
+    },
+    {
+     "token": " billing",
+     "logprob": -2.813,
+     "chance": 0.060025,
+     "exact": false,
+     "label": "billing"
+    },
+    {
+     "token": "Bug",
+     "logprob": -3.507,
+     "chance": 0.029987,
+     "exact": false,
+     "label": "bug"
+    },
+    {
+     "token": " access",
+     "logprob": -3.912,
+     "chance": 0.02,
+     "exact": false,
+     "label": "access"
+    }
+   ],
+   "shipped": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "shippedLabel": "bug",
+   "held": [
+    0.060025,
+    0.02,
+    0.909723
+   ],
+   "seen": 0.989748,
+   "share": 1.0,
+   "soft": [
+    0.060646,
+    0.020208,
+    0.919146
+   ],
+   "softLabel": "bug"
+  },
+  {
+   "name": "t4",
+   "tokens": [
+    {
+     "token": " access",
+     "logprob": -0.598,
+     "chance": 0.54991,
+     "exact": false,
+     "label": "access"
+    },
+    {
+     "token": "Access",
+     "logprob": -1.204,
+     "chance": 0.299992,
+     "exact": false,
+     "label": "access"
+    },
+    {
+     "token": " bug",
+     "logprob": -2.526,
+     "chance": 0.079978,
+     "exact": false,
+     "label": "bug"
+    },
+    {
+     "token": " billing",
+     "logprob": -3.219,
+     "chance": 0.039995,
+     "exact": false,
+     "label": "billing"
+    },
+    {
+     "token": " account",
+     "logprob": -3.912,
+     "chance": 0.02,
+     "exact": false,
+     "label": null
+    }
+   ],
+   "shipped": null,
+   "shippedLabel": null,
+   "held": [
+    0.039995,
+    0.849902,
+    0.079978
+   ],
+   "seen": 0.989876,
+   "share": 0.979795,
+   "soft": [
+    0.041237,
+    0.8763,
+    0.082462
+   ],
+   "softLabel": "access"
+  },
+  {
+   "name": "t5",
+   "tokens": [
+    {
+     "token": "I",
+     "logprob": -0.734,
+     "chance": 0.479985,
+     "exact": false,
+     "label": null
+    },
+    {
+     "token": " Sorry",
+     "logprob": -1.427,
+     "chance": 0.240028,
+     "exact": false,
+     "label": null
+    },
+    {
+     "token": " billing",
+     "logprob": -1.966,
+     "chance": 0.140016,
+     "exact": false,
+     "label": "billing"
+    },
+    {
+     "token": "The",
+     "logprob": -2.526,
+     "chance": 0.079978,
+     "exact": false,
+     "label": null
+    },
+    {
+     "token": "billing",
+     "logprob": -3.507,
+     "chance": 0.029987,
+     "exact": true,
+     "label": "billing"
+    }
+   ],
+   "shipped": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "shippedLabel": "billing",
+   "held": [
+    0.170003,
+    0.0,
+    0.0
+   ],
+   "seen": 0.969994,
+   "share": 0.175261,
+   "soft": null,
+   "softLabel": null
+  },
+  {
+   "name": "t6",
+   "tokens": [
+    {
+     "token": "access",
+     "logprob": -1.05,
+     "chance": 0.349938,
+     "exact": true,
+     "label": "access"
+    },
+    {
+     "token": "bug",
+     "logprob": -1.109,
+     "chance": 0.329889,
+     "exact": true,
+     "label": "bug"
+    },
+    {
+     "token": " bug",
+     "logprob": -1.966,
+     "chance": 0.140016,
+     "exact": false,
+     "label": "bug"
+    },
+    {
+     "token": " access",
+     "logprob": -2.12,
+     "chance": 0.120032,
+     "exact": false,
+     "label": "access"
+    },
+    {
+     "token": "Bug",
+     "logprob": -3.219,
+     "chance": 0.039995,
+     "exact": false,
+     "label": "bug"
+    }
+   ],
+   "shipped": [
+    0.0,
+    0.514746,
+    0.485254
+   ],
+   "shippedLabel": "access",
+   "held": [
+    0.0,
+    0.469969,
+    0.5099
+   ],
+   "seen": 0.979869,
+   "share": 1.0,
+   "soft": [
+    0.0,
+    0.479625,
+    0.520375
+   ],
+   "softLabel": "bug"
+  }
+ ],
+ "shipped": {
+  "labels": 5,
+  "certain": 4,
+  "none": 1
+ },
+ "rule": {
+  "labels": 5,
+  "certain": 0,
+  "aside": 1
+ },
+ "practice": {
+  "labels": [
+   "billing",
+   "access",
+   "account",
+   "bug"
+  ],
+  "tokens": [
+   [
+    " bill",
+    "billing"
+   ],
+   [
+    " acc",
+    null
+   ],
+   [
+    " bug",
+    "bug"
+   ],
+   [
+    "Access",
+    "access"
+   ],
+   [
+    " account",
+    "account"
+   ]
+  ],
+  "soft": [
+   0.913088,
+   0.032584,
+   0.010868,
+   0.04346
+  ],
+  "share": 0.938769
+ }
+}

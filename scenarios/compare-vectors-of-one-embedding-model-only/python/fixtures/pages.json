@@ -1,0 +1,79 @@
+{
+ "dims": 256,
+ "models": {
+  "old": 31,
+  "new": 37
+ },
+ "now": "new",
+ "pages": [
+  [
+   "p1",
+   "reset your password from the sign in page with the link we send by mail"
+  ],
+  [
+   "p2",
+   "refunds are paid back to the card within five business days"
+  ],
+  [
+   "p3",
+   "invite a teammate from the team page and choose a role"
+  ],
+  [
+   "p4",
+   "export your data as a file from the settings page"
+  ],
+  [
+   "p5",
+   "two factor codes come from the app on your phone"
+  ],
+  [
+   "p6",
+   "change the plan on the billing page at any time"
+  ],
+  [
+   "p7",
+   "the invoice lists every seat and the plan for the month"
+  ],
+  [
+   "p8",
+   "delete the workspace from the settings page after an export"
+  ]
+ ],
+ "edited": [
+  "p4",
+  "p7"
+ ],
+ "questions": [
+  [
+   "how do i reset my password",
+   "p1"
+  ],
+  [
+   "when are refunds paid back",
+   "p2"
+  ],
+  [
+   "how do i export my data",
+   "p4"
+  ],
+  [
+   "what is on the invoice for the month",
+   "p7"
+  ],
+  [
+   "where do two factor codes come from",
+   "p5"
+  ]
+ ],
+ "practice": {
+  "order": [
+   "old",
+   "new"
+  ],
+  "done": [
+   "p1",
+   "p4",
+   "p7"
+  ]
+ }
+}

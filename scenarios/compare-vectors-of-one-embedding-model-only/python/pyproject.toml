@@ -1,0 +1,10 @@
+[project]
+name = "compare-vectors-of-one-embedding-model-only"
+version = "0.1.0"
+description = "The name of the model beside every vector, a search that refuses an index of two models, and a change of model that is finished when every chunk is embedded again: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

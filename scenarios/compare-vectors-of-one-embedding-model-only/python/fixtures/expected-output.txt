@@ -1,0 +1,13 @@
+the index: 6 pages with a vector of the old model, 2 with one of the new model
+
+question                              its page  as shipped  with one model
+how do i reset my password            p1 old    p5 0.13     p1 0.20
+when are refunds paid back            p2 old    p1 0.22     p2 0.54
+how do i export my data               p4 new    p4 0.26     p4 0.26
+what is on the invoice for the month  p7 new    p7 0.65     p7 0.65
+where do two factor codes come from   p5 old    p4 0.12     p5 0.60
+
+as shipped: 2 of 5 questions find their page first
+the rule refuses the index as it was built: 6 of 8 chunks have no vector of the model new
+after 6 pages are embedded again: 5 of 5 questions find their page first
+OK

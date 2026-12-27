@@ -1,0 +1,13 @@
+4 prompts and 40 games; a game is won by one of two prompts
+
+Elo, game by game, in the order of the file:
+  steps 1055.5, strict 1035.2, plain 996.2, brief 913.1
+Elo, game by game, with the file turned around:
+  strict 1058.8, steps 1015.6, plain 1012.3, brief 913.3
+fit to all games at once, in either order:
+  strict 1.81, steps 1.33, plain 0.93, brief 0.45
+
+first place by Elo: steps, and strict with the file turned around
+first place by the fit: strict, and strict with the file turned around
+by the fit, strict beats steps in 58 of 100 games
+OK

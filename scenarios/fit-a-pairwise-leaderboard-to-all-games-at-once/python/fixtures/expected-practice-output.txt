@@ -1,0 +1,4 @@
+40 games, fit at once, and put on the scale of Elo
+
+strict 1102.8, steps 1049.2, plain 986.9, brief 861.1
+OK

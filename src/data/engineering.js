@@ -2489,6 +2489,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['try and finally: give back what was taken, however the work ends', 'Why the line after a call is skipped when the call raises', 'Take before try, so that a refusal gives nothing back', 'return inside try, and an error that passes through finally unchanged', 'Two kinds of error in one except', 'except beside finally, with a bare raise (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'one-prompt-template-for-training-and-serving',
+    title: 'Write the prompt with one function for training and for serving, and check that the two agree character by character',
+    pageTitle: 'One prompt template for training and serving',
+    description: 'Training wrote a chat one way and serving built its prompt another. A worked Python example uses one function for both and checks that the two agree.',
+    summary: 'Orbit fine-tuned its assistant on support chats that a training script wrote as text, and months later the serving code built its prompt in its own way: an empty line between the messages, a space after the last colon, and no end token after an earlier answer. The model had never seen a text that begins as that prompt does. A worked Python example writes a chat with one function for both, lets serving stop where the answer begins, and checks that every training text is the serving prompt followed by the answer: on four inline chats the check passes for none as shipped, with the first difference at character 25 of the first chat, and for all four with the rule. A text built in a loop, a slice of one character, enumerate from 1, repr inside an f-string, its exact output, an animation of the texts cell by cell, and one practice variation that cleans the ends of a message inside the function.',
+    track: 'fine-tuning',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'foundation',
+    durationMinutes: 25,
+    skills: ['One function that writes a chat as text, for training and for serving', 'A check that a training text is the serving prompt followed by the answer', 'The first place at which two texts differ, with a slice that cannot fail', 'repr and !r to see a line break and a space at the end', 'enumerate from 1, and all but the last item of a list', 'Clean a message inside the one function (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

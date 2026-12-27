@@ -2069,6 +2069,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['Two limits for one wait: the whole answer, and the silence between chunks', 'The value before, kept in a name of its own through a loop', 'A return from inside a loop, and a pair as the result', 'The last item of a list, asked for only when the list holds one', 'A dictionary of pairs, taken apart in the line of a loop', 'A limit that changes after the first item (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'cut-the-prompt-not-the-answer-when-an-example-is-too-long',
+    title: 'Cut the prompt, not the answer, when a training example is too long for the model',
+    pageTitle: 'Cut the prompt, not the answer',
+    description: 'A script kept the first tokens that fit, so long conversations lost their answers. A worked Python example cuts the oldest part of the prompt instead.',
+    summary: 'Orbit fine-tunes a model on support conversations: an example is a prompt and the answer to learn. The script that shipped joined the two and kept the first tokens that fit, so a long conversation lost its answer: cut in the middle, or gone. A worked Python example keeps the answer whole, gives the room that is left to the end of the prompt, and drops an example whose answer leaves no room. Four inline examples as a dictionary of pairs of lists, two lists added, a slice from the start and a slice from the end, the trap of a slice from minus zero, None for a dropped example, its exact output, an animation in which words are struck out at either end, and one practice variation that drops an example whose prompt would be cut too short.',
+    track: 'fine-tuning',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'foundation',
+    durationMinutes: 25,
+    skills: ['Truncation that keeps the answer whole and cuts the oldest part of the prompt', 'A slice from the start, and a slice from the end with a minus sign', 'The trap of minus zero: a slice of the last zero items is the whole list', 'Two lists added into a new one', 'None for an example that is dropped, and a count of the dropped', 'A test with two parts for a prompt that is cut too short (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

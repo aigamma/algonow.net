@@ -1,0 +1,10 @@
+4 records of one file, which begins with a byte order mark
+
+'id-1001'       known
+'id-1002'       known
+'id-1003'       known
+'id-9001'       not known
+
+3 of 4 ids are known
+
+OK

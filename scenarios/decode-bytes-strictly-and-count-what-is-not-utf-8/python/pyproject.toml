@@ -1,0 +1,10 @@
+[project]
+name = "decode-bytes-strictly-and-count-what-is-not-utf-8"
+version = "0.1.0"
+description = "Decode records strictly as UTF-8, read the ones that fail with a second known encoding, set aside what fits neither, and count each kind: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

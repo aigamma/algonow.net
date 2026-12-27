@@ -1,0 +1,451 @@
+{
+ "encodings": [
+  "utf-8",
+  "cp1252"
+ ],
+ "rows": [
+  {
+   "hex": "74686520696e766f6963652069732077726f6e67",
+   "shipped": "the invoice is wrong",
+   "text": "the invoice is wrong",
+   "encoding": "utf-8",
+   "dropped": 0
+  },
+  {
+   "hex": "636166c3a9206f72646572206e6f742064656c697665726564",
+   "shipped": "caf\u00e9 order not delivered",
+   "text": "caf\u00e9 order not delivered",
+   "encoding": "utf-8",
+   "dropped": 0
+  },
+  {
+   "hex": "6e61c3af7665207175657374696f6e2061626f75742074686520706c616e",
+   "shipped": "na\u00efve question about the plan",
+   "text": "na\u00efve question about the plan",
+   "encoding": "utf-8",
+   "dropped": 0
+  },
+  {
+   "hex": "e282ac20323020726566756e6420706c65617365",
+   "shipped": "\u20ac 20 refund please",
+   "text": "\u20ac 20 refund please",
+   "encoding": "utf-8",
+   "dropped": 0
+  },
+  {
+   "hex": "636166e9206f72646572206e6f742064656c697665726564",
+   "shipped": "caf order not delivered",
+   "text": "caf\u00e9 order not delivered",
+   "encoding": "cp1252",
+   "dropped": 1
+  },
+  {
+   "hex": "7072696365206973203230208020746f6f2068696768",
+   "shipped": "price is 20  too high",
+   "text": "price is 20 \u20ac too high",
+   "encoding": "cp1252",
+   "dropped": 1
+  },
+  {
+   "hex": "62726f6b656e2081207265636f7264",
+   "shipped": "broken  record",
+   "text": null,
+   "encoding": null,
+   "dropped": 1
+  }
+ ],
+ "dropped": 3,
+ "counts": [
+  4,
+  2,
+  1
+ ],
+ "probes": [
+  [
+   "c0af80c3a9",
+   "\u00e9",
+   "\u00c0\u00af\u20ac\u00c3\u00a9",
+   "cp1252"
+  ],
+  [
+   "6220",
+   "b ",
+   "b ",
+   "utf-8"
+  ],
+  [
+   "e282ace9",
+   "\u20ac",
+   "\u00e2\u201a\u00ac\u00e9",
+   "cp1252"
+  ],
+  [
+   "e2829d",
+   "\u209d",
+   "\u209d",
+   "utf-8"
+  ],
+  [
+   "c0af619d",
+   "a",
+   null,
+   null
+  ],
+  [
+   "f4908080c0af",
+   "",
+   null,
+   null
+  ],
+  [
+   "9d81e9f4908080",
+   "",
+   null,
+   null
+  ],
+  [
+   "80f4908080e2826220",
+   "b ",
+   null,
+   null
+  ],
+  [
+   "e282ac",
+   "\u20ac",
+   "\u20ac",
+   "utf-8"
+  ],
+  [
+   "e9e282eda0807a",
+   "z",
+   "\u00e9\u00e2\u201a\u00ed\u00a0\u20acz",
+   "cp1252"
+  ],
+  [
+   "f4908080e28280c0afe9",
+   "\u2080",
+   null,
+   null
+  ],
+  [
+   "61",
+   "a",
+   "a",
+   "utf-8"
+  ],
+  [
+   "617af09f9880f09f9880",
+   "az\ud83d\ude00\ud83d\ude00",
+   "az\ud83d\ude00\ud83d\ude00",
+   "utf-8"
+  ],
+  [
+   "80f4908080622061",
+   "b a",
+   null,
+   null
+  ],
+  [
+   "a9f4908080e282",
+   "",
+   null,
+   null
+  ],
+  [
+   "80eda08081f09f9880e282e282ac",
+   "\ud83d\ude00\u20ac",
+   null,
+   null
+  ],
+  [
+   "61eda080e282acc3a981eda080",
+   "a\u20ac\u00e9",
+   null,
+   null
+  ],
+  [
+   "c0afeda0806220",
+   "b ",
+   "\u00c0\u00af\u00ed\u00a0\u20acb ",
+   "cp1252"
+  ],
+  [
+   "a9c3a9e9809d",
+   "\u00e9\u901d",
+   null,
+   null
+  ],
+  [
+   "c3a9",
+   "\u00e9",
+   "\u00e9",
+   "utf-8"
+  ],
+  [
+   "81",
+   "",
+   null,
+   null
+  ],
+  [
+   "80eda080c3a9",
+   "\u00e9",
+   "\u20ac\u00ed\u00a0\u20ac\u00c3\u00a9",
+   "cp1252"
+  ],
+  [
+   "c3a99da9",
+   "\u00e9",
+   null,
+   null
+  ],
+  [
+   "80c3a9e2827a",
+   "\u00e9z",
+   "\u20ac\u00c3\u00a9\u00e2\u201az",
+   "cp1252"
+  ],
+  [
+   "e282f4908080eda08080c3f09f9880",
+   "\ud83d\ude00",
+   null,
+   null
+  ],
+  [
+   "eda08061a96220e9",
+   "ab ",
+   "\u00ed\u00a0\u20aca\u00a9b \u00e9",
+   "cp1252"
+  ],
+  [
+   "e282c3a97a61",
+   "\u00e9za",
+   "\u00e2\u201a\u00c3\u00a9za",
+   "cp1252"
+  ],
+  [
+   "c3f49080809d9d",
+   "",
+   null,
+   null
+  ],
+  [
+   "e2828180c0afc3a9",
+   "\u2081\u00e9",
+   null,
+   null
+  ],
+  [
+   "e282aca99df49080807aeda080",
+   "\u20acz",
+   null,
+   null
+  ],
+  [
+   "7ae96220c0af61f4908080",
+   "zb a",
+   null,
+   null
+  ],
+  [
+   "81f490808081",
+   "",
+   null,
+   null
+  ],
+  [
+   "c3a9f4908080",
+   "\u00e9",
+   null,
+   null
+  ],
+  [
+   "809d7a6220c3",
+   "zb ",
+   null,
+   null
+  ],
+  [
+   "e2828161e282aca9f4908080",
+   "\u2081a\u20ac",
+   null,
+   null
+  ],
+  [
+   "a9eda08061c3a9a9",
+   "a\u00e9",
+   "\u00a9\u00ed\u00a0\u20aca\u00c3\u00a9\u00a9",
+   "cp1252"
+  ],
+  [
+   "eda080e282",
+   "",
+   "\u00ed\u00a0\u20ac\u00e2\u201a",
+   "cp1252"
+  ],
+  [
+   "c0afa9",
+   "",
+   "\u00c0\u00af\u00a9",
+   "cp1252"
+  ],
+  [
+   "c3",
+   "",
+   "\u00c3",
+   "cp1252"
+  ],
+  [
+   "c3",
+   "",
+   "\u00c3",
+   "cp1252"
+  ],
+  [
+   "7ae282ac",
+   "z\u20ac",
+   "z\u20ac",
+   "utf-8"
+  ],
+  [
+   "7a6220f4908080c0aff4908080",
+   "zb ",
+   null,
+   null
+  ],
+  [
+   "9d",
+   "",
+   null,
+   null
+  ],
+  [
+   "80c3a9",
+   "\u00e9",
+   "\u20ac\u00c3\u00a9",
+   "cp1252"
+  ],
+  [
+   "61",
+   "a",
+   "a",
+   "utf-8"
+  ],
+  [
+   "e282ace282a9f49080809dc3",
+   "\u20ac\u20a9",
+   null,
+   null
+  ],
+  [
+   "617a",
+   "az",
+   "az",
+   "utf-8"
+  ],
+  [
+   "eda080",
+   "",
+   "\u00ed\u00a0\u20ac",
+   "cp1252"
+  ],
+  [
+   "a9",
+   "",
+   "\u00a9",
+   "cp1252"
+  ],
+  [
+   "c36161",
+   "aa",
+   "\u00c3aa",
+   "cp1252"
+  ],
+  [
+   "e2826220c3a981",
+   "b \u00e9",
+   null,
+   null
+  ],
+  [
+   "e282e282acf49080806220",
+   "\u20acb ",
+   null,
+   null
+  ],
+  [
+   "c3",
+   "",
+   "\u00c3",
+   "cp1252"
+  ],
+  [
+   "81622061e282",
+   "b a",
+   null,
+   null
+  ],
+  [
+   "81",
+   "",
+   null,
+   null
+  ],
+  [
+   "7a622081a9c0af9d",
+   "zb ",
+   null,
+   null
+  ],
+  [
+   "e282ac",
+   "\u20ac",
+   "\u20ac",
+   "utf-8"
+  ],
+  [
+   "61c3a9e9e9",
+   "a\u00e9",
+   "a\u00c3\u00a9\u00e9\u00e9",
+   "cp1252"
+  ],
+  [
+   "7af09f9880e9c3a9eda080e9",
+   "z\ud83d\ude00\u00e9",
+   "z\u00f0\u0178\u02dc\u20ac\u00e9\u00c3\u00a9\u00ed\u00a0\u20ac\u00e9",
+   "cp1252"
+  ],
+  [
+   "e99dc38080",
+   "\u00c0",
+   null,
+   null
+  ]
+ ],
+ "practice": {
+  "rows": [
+   [
+    "efbbbf69642d3130303120636166c3a9206f72646572206e6f742064656c697665726564",
+    "\ufeffid-1001 caf\u00e9 order not delivered",
+    "id-1001 caf\u00e9 order not delivered"
+   ],
+   [
+    "69642d313030322074686520696e766f6963652069732077726f6e67",
+    "id-1002 the invoice is wrong",
+    "id-1002 the invoice is wrong"
+   ],
+   [
+    "69642d31303033206e61c3af7665207175657374696f6e2061626f75742074686520706c616e",
+    "id-1003 na\u00efve question about the plan",
+    "id-1003 na\u00efve question about the plan"
+   ],
+   [
+    "69642d393030312061207469636b6574206f6620616e6f74686572207465616d",
+    "id-9001 a ticket of another team",
+    "id-9001 a ticket of another team"
+   ]
+  ],
+  "known": 3,
+  "knownShipped": 2
+ }
+}

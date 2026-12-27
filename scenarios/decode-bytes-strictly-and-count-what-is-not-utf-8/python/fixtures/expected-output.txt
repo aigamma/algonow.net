@@ -1,0 +1,15 @@
+7 records as bytes, read as shipped and by the rule
+
+as shipped                          read as  by the rule
+'the invoice is wrong'              utf-8    'the invoice is wrong'
+'caf\xe9 order not delivered'       utf-8    'caf\xe9 order not delivered'
+'na\xefve question about the plan'  utf-8    'na\xefve question about the plan'
+'\u20ac 20 refund please'           utf-8    '\u20ac 20 refund please'
+'caf order not delivered'           cp1252   'caf\xe9 order not delivered'
+'price is 20  too high'             cp1252   'price is 20 \u20ac too high'
+'broken  record'                    neither  set aside, with its 15 bytes
+
+as shipped: 3 bytes dropped without a word
+by the rule: 4 records read as utf-8, 2 as cp1252, and 1 set aside
+
+OK

@@ -1,0 +1,10 @@
+[project]
+name = "set-aside-a-record-that-fails-every-time"
+version = "0.1.0"
+description = "A count of tries that is written before the work, and a record that is set aside after three, so that one record cannot stop a stream: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

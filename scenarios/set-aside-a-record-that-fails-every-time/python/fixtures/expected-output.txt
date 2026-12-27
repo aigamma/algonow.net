@@ -1,0 +1,18 @@
+as shipped: 10 runs, 5 of 10 tickets written, and the place is at t6
+the rule: 8 runs, 8 of 10 tickets written, and the place is at the end
+
+the rule, run by run, with at most 3 tries for a ticket
+run  from  to       and then
+1    t1    t4       crashed: TimeoutError
+2    t4    t6       crashed: ValueError
+3    t6    t6       crashed: ValueError
+4    t6    t6       crashed: ValueError
+5    t6    t9       crashed: MemoryError
+6    t9    t9       crashed: MemoryError
+7    t9    t9       crashed: MemoryError
+8    t9    the end  no crash
+
+set aside: t6 after 3 tries
+set aside: t9 after 3 tries
+t4 was written on try 2
+OK

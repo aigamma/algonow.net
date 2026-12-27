@@ -2181,6 +2181,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['A label with a deadline: the same window for every example', 'None as a third answer beside 1 and 0, asked with is None', 'date.fromisoformat, and one day less another as a number of days', 'A chain of returns whose order is part of the rule', 'get with a default, and a refusal with raise ValueError', 'A date plus a timedelta, and isoformat to turn it back into text (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'turn-top-log-probabilities-into-soft-labels',
+    title: 'Turn the teacher\'s top log probabilities into soft labels, with every form of a label added up',
+    pageTitle: 'Soft labels from top log probabilities',
+    description: 'A teacher\'s doubt was lost: only one form of each label was counted. A worked Python example adds up the forms among the top tokens and scales them to one.',
+    summary: 'Orbit distills a ticket classifier from a teacher that answers with one word, and the API hands over the most likely tokens with their log probabilities. What shipped counted a token only when it was exactly a label, so a label that came with a space in front or with a capital lost most of its probability: four of five labels looked certain, and an answer that began with I and Sorry became a certain billing. A worked Python example turns each log probability into a probability with math.exp, adds up the forms of each label, scales the sums to one, and sets an answer aside when the labels hold too little of what is seen. strip and lower, a dictionary added to in place, two values from one function, an animation of the forms adding up, and one practice variation with startswith.',
+    track: 'distillation',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'foundation',
+    durationMinutes: 25,
+    skills: ['Soft labels from an API\'s top tokens: add up the forms of a label, then scale', 'math.exp, to turn a log probability back into a probability', 'strip and lower before a test with in, which looks for the exact text', 'A dictionary with a zero for every key, added to in place with +=', 'Two values from one function, and None beside a number', 'startswith, and a token that begins two labels counts for neither (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

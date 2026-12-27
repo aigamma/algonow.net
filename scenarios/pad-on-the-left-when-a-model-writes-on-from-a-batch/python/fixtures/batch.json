@@ -1,0 +1,51 @@
+{
+ "pad": "<pad>",
+ "end": "<end>",
+ "limit": 6,
+ "next": {
+  "refunds": "take",
+  "take": "five",
+  "five": "days",
+  "days": "<end>",
+  "exports": "are",
+  "are": "sent",
+  "sent": "by",
+  "by": "mail",
+  "mail": "<end>",
+  "trials": "last",
+  "last": "two",
+  "two": "weeks",
+  "weeks": "<end>"
+ },
+ "prompts": [
+  [
+   "refunds",
+   "take"
+  ],
+  [
+   "exports"
+  ],
+  [
+   "trials",
+   "last",
+   "two"
+  ]
+ ],
+ "practice": {
+  "prompts": [
+   [
+    "refunds",
+    "take",
+    "five"
+   ],
+   [
+    "exports",
+    "are"
+   ],
+   [
+    "trials"
+   ]
+  ],
+  "width": 2
+ }
+}

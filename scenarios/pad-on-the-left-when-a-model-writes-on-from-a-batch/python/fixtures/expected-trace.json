@@ -1,0 +1,161 @@
+{
+ "prompts": [
+  [
+   "refunds",
+   "take"
+  ],
+  [
+   "exports"
+  ],
+  [
+   "trials",
+   "last",
+   "two"
+  ]
+ ],
+ "width": 3,
+ "alone": [
+  [
+   "five",
+   "days"
+  ],
+  [
+   "are",
+   "sent",
+   "by",
+   "mail"
+  ],
+  [
+   "weeks"
+  ]
+ ],
+ "right": {
+  "rows": [
+   [
+    "refunds",
+    "take",
+    "<pad>"
+   ],
+   [
+    "exports",
+    "<pad>",
+    "<pad>"
+   ],
+   [
+    "trials",
+    "last",
+    "two"
+   ]
+  ],
+  "answers": [
+   [],
+   [],
+   [
+    "weeks"
+   ]
+  ],
+  "same": 1
+ },
+ "left": {
+  "rows": [
+   [
+    "<pad>",
+    "refunds",
+    "take"
+   ],
+   [
+    "<pad>",
+    "<pad>",
+    "exports"
+   ],
+   [
+    "trials",
+    "last",
+    "two"
+   ]
+  ],
+  "answers": [
+   [
+    "five",
+    "days"
+   ],
+   [
+    "are",
+    "sent",
+    "by",
+    "mail"
+   ],
+   [
+    "weeks"
+   ]
+  ],
+  "same": 3
+ },
+ "practice": {
+  "shipped": {
+   "rows": [
+    [
+     "refunds",
+     "take"
+    ],
+    [
+     "exports",
+     "are"
+    ],
+    [
+     "<pad>",
+     "trials"
+    ]
+   ],
+   "answers": [
+    [
+     "five",
+     "days"
+    ],
+    [
+     "sent",
+     "by",
+     "mail"
+    ],
+    [
+     "last",
+     "two",
+     "weeks"
+    ]
+   ],
+   "same": 2
+  },
+  "answer": {
+   "rows": [
+    [
+     "take",
+     "five"
+    ],
+    [
+     "exports",
+     "are"
+    ],
+    [
+     "<pad>",
+     "trials"
+    ]
+   ],
+   "answers": [
+    [
+     "days"
+    ],
+    [
+     "sent",
+     "by",
+     "mail"
+    ],
+    [
+     "last",
+     "two",
+     "weeks"
+    ]
+   ],
+   "same": 3
+  }
+ }
+}

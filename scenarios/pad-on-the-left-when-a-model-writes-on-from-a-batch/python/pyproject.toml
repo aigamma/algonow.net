@@ -1,0 +1,10 @@
+[project]
+name = "pad-on-the-left-when-a-model-writes-on-from-a-batch"
+version = "0.1.0"
+description = "The prompts of a batch are padded on the left, so that every row ends with the last token of its prompt and the model writes on from there: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

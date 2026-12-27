@@ -1,0 +1,13 @@
+3 prompts, padded to the width of the longest: 3 tokens
+
+as shipped, the pads go on the right
+  refunds take <pad>     gives nothing
+  exports <pad> <pad>    gives nothing
+  trials last two        gives weeks
+  the same as the prompt gets alone: 1 of 3
+with the rule, the pads go on the left
+  <pad> refunds take     gives five days
+  <pad> <pad> exports    gives are sent by mail
+  trials last two        gives weeks
+  the same as the prompt gets alone: 3 of 3
+OK

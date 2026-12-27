@@ -1,0 +1,5 @@
+  take five              gives days
+  exports are            gives sent by mail
+  <pad> trials           gives last two weeks
+the same as the whole prompt gets alone: 3 of 3
+OK

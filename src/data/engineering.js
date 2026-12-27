@@ -2125,6 +2125,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['Near ties: matches within a margin of the best one, and the newest page first', 'date from datetime, and days that compare as days', 'A difference of floats, rounded before it is compared', 'The best so far in a loop, begun at the best match', 'A while loop on a copy that shrinks, with remove', 'A test with two parts for a value that may be None (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'check-a-metric-against-people-by-rank-not-by-value',
+    title: 'Check an automatic metric against the ratings of people by rank, so that one output far out does not look like agreement',
+    pageTitle: 'Check a metric against people by rank',
+    description: 'One empty summary made a metric look as if it agreed with people: 0.82. A worked Python example correlates the ranks, where one outlier cannot carry it.',
+    summary: 'Orbit trusted an automatic metric for summaries because its correlation with the ratings of people was 0.82 on twelve summaries. One of the twelve was empty, the metric and the people both put it at the very bottom, and without it the correlation is -0.10. A worked Python example replaces each value by its rank, lets equal values share the mean of their ranks, and correlates the ranks: 0.10. Twelve inline summaries as a dictionary of pairs, three running sums in one loop, a square root, a guard that returns None, pairs sorted by their first part, a while loop inside a while loop for a run of equal values, its exact output, an animation in which every summary moves from its values to its ranks, and one practice variation that leaves each summary out in turn.',
+    track: 'evaluation',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['Rank correlation: a metric checked against the ratings of people by order', 'Ranks with ties: equal values share the mean of their ranks', 'Three running sums in one loop over zip, and math.sqrt', 'Pairs of a value and its place, sorted by the value', 'A while loop inside a while loop, for a run of equal values', 'One item left out with two slices, from two lists alike (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

@@ -1,0 +1,3 @@
+kept up to date over checkpoints 5 to 12: [2.24, -1.63], loss 0.323
+by halves, the newest checkpoint counts for a half: [2.29, -1.85], loss 0.326
+OK

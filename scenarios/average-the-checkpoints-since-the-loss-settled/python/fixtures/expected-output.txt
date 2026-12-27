@@ -1,0 +1,20 @@
+12 checkpoints of one run, and the loss of each on 16 rows
+  checkpoint         weights    loss
+           1  [-7.21,  3.01]   6.585
+           2  [-2.23,  1.16]   2.244
+           3  [ 0.41, -0.57]   0.518
+           4  [ 0.94, -1.48]   0.445
+           5  [ 1.81, -1.39]   0.332
+           6  [ 2.19, -1.31]   0.327
+           7  [ 2.58, -1.14]   0.349
+           8  [ 1.89, -1.81]   0.344
+           9  [ 2.30, -1.93]   0.328
+          10  [ 2.22, -1.88]   0.329
+          11  [ 2.83, -1.62]   0.334
+          12  [ 2.07, -1.99]   0.343
+
+the last checkpoint: loss 0.343
+as shipped, the average of all 12: [0.82, -0.91], loss 0.429: 25 percent higher than the last
+the loss settled at checkpoint 5: within 10 percent of the lowest, 0.327
+with the rule, the average of checkpoints 5 to 12: [2.24, -1.63], loss 0.323: the lowest of all
+OK

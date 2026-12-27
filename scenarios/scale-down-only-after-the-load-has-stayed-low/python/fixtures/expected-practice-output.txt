@@ -1,0 +1,4 @@
+requests in each minute of a night: [12, 6, 0, 0, 0, 7, 15]
+replicas wanted without a floor:    [2, 1, 0, 0, 0, 1, 2]
+replicas wanted with a floor of 1:  [2, 1, 1, 1, 1, 1, 2]
+OK

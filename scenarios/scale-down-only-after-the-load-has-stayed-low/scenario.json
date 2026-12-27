@@ -1,0 +1,279 @@
+{
+ "schemaVersion": 1,
+ "slug": "scale-down-only-after-the-load-has-stayed-low",
+ "track": "serving",
+ "language": "python",
+ "system": {
+  "context": "Orbit's model runs on replicas that each answer 10 requests a minute, and a new replica loads its model for 2 minutes before it answers anything. The autoscaler that shipped set the number of replicas each minute to what the minute before had needed. The load wobbles from minute to minute, so the scaler stopped a replica in every dip and started one again a minute later. A replica that is loading answers nothing, and the fourth replica was never ready when it was needed: 9 starts in 24 minutes, and 49 of 529 requests turned away.",
+  "request": "A worked Python example of one action: by_the_rule, a plan that rises at once and falls only after the load has stayed low for a whole window, since the plan for a minute is the highest number of replicas wanted in the window before it; with wanted, as_shipped, and run, which plays a plan against the load, the exact output for 24 minutes of load, and one practice variation for a floor under the number of replicas.",
+  "inputs": [
+   "CAPACITY, WARMUP, WINDOW, START, and LOADS, written inline in solution.py: the requests a minute that one replica answers, the minutes a new replica loads, the window in minutes, the replicas that are ready at minute 0, and the requests of 24 minutes",
+   "The load is given; no model is run in the lesson file. The practice variation has the same capacity and a night of seven minutes"
+  ],
+  "outputs": [
+   "wanted returns a number of replicas; as_shipped and by_the_rule return a plan, one number of replicas for every minute; run returns the replicas that are ready in each minute, the requests turned away in it, the starts, and the replica minutes paid for",
+   "python solution.py prints the minutes, their requests, and the replicas that each wants, then for each plan the plan, the replicas that are ready, and the requests turned away, minute by minute, with its totals, and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints the replicas wanted for a night without and with a floor, and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "Time is whole minutes; a request that no ready replica can take in its minute is turned away and not kept in a line; the scaler sees the load of the minute that has ended",
+   "What shipped is in the file as as_shipped, and it is the rule with a window of 1; run is one function for both plans, so that they are played the same way",
+   "Ordinary Python only: a list times a number, a slice that leaves out the last, max of a slice that cannot begin before zero, enumerate, one list added to another, a list cut short with a slice, a count kept in a loop, four values from one function, a number in three places, and assert with a message; no classes, regular expressions, or comprehensions in the lesson files"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: both plans minute by minute, their totals, and OK",
+   "Both plans and the play of a plan equal ones made another way on seeded loads; the plan of the rule is never under what the minute before needed, and a longer window never plans fewer replicas",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for five wrong versions; a version written another way prints expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0 and matches that file",
+   "On a seeded day of 1,440 minutes the plan that shipped has 603 starts and turns away 9.51 percent of the requests, and a window of 10 minutes has 46 starts and turns away 0.71 percent for 17.4 percent more replica minutes; the limits are measured too: on a smooth load the window buys nothing, and it does not make a start faster"
+  ]
+ },
+ "python": {
+  "package": "steady_scale",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "01bfef1357c6e9ffff9ded4d1840cd45191327dcb2327f8077c6ca6ac5373ec8"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "207435ed85b629a8ee4dbe4f36996eca46449ca24c5a05fb0952e86561bdedc6"
+  },
+  {
+   "path": "python/fixtures/loads.json",
+   "description": "The requests of the 24 minutes, the capacity, the loading time, the window, and the replicas at the start exactly as the files define them, with the night and the floor of the practice variation; the animation plays its plans on this copy and a Python test pins it to the files.",
+   "sha256": "9b9842ac620439969d5c3d7f7ba92cfe60be00a705b9440e01e2ae49e65af5c2"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "What the load wants, each plan with the replicas that are ready and the requests turned away in every minute and with its totals, the minute at which the plan of the rule falls, and the practice variation, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "06f36e3ea80d7b027c63b4177087386ac0c545708ef9f29cc3ed219b0728486e"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is 24 minutes with 529 requests, from 11 to 35 in a minute, a capacity of 10 requests a minute, 2 minutes to load, a window of 5 minutes, and 3 replicas at the start; the number of replicas that the load wants changes 15 times.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_twenty_four_minutes_of_a_load_that_wobbles"
+  },
+  {
+   "id": "python-constructs",
+   "kind": "correctness",
+   "description": "A list times a number repeats it; one list is added to another; a slice that would begin before the list begins at its start; max of a slice; enumerate gives the place with the value; math.ceil rounds up; a number in three places is pushed to the right; and row writes a label in ten places and every number in three.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_python_constructs_do_what_the_page_says"
+  },
+  {
+   "id": "wanted",
+   "kind": "correctness",
+   "description": "wanted returns 0 replicas for no requests, 1 for 1 to 10, 2 for 11 to 20, and 4 for 35, as a whole number.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_wanted_is_the_load_divided_by_what_one_replica_answers_rounded_up"
+  },
+  {
+   "id": "as-shipped-plan",
+   "kind": "correctness",
+   "description": "as_shipped gives the first minute the replicas that were there and every later minute what the minute before needed, so the load of the last minute plans nothing; on the load of the lesson the plan changes 15 times.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_as_shipped_the_plan_for_a_minute_is_what_the_minute_before_needed"
+  },
+  {
+   "id": "rule-plan",
+   "kind": "correctness",
+   "description": "by_the_rule holds the plan up for as many minutes after a busy minute as the window is long, and no longer; with a window of 1 it is the plan that shipped; on the load of the lesson it changes twice, up at minute 2 and down at minute 21; on 60 seeded loads it equals a plan made another way, is never under what the minute before needed, and a longer window never plans fewer replicas; the trace on the page is that of the function.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_by_the_rule_the_plan_is_the_most_wanted_in_the_window_before"
+  },
+  {
+   "id": "run",
+   "kind": "correctness",
+   "description": "run makes a new replica answer two minutes after its start, pays for a replica that is stopped while it loads, stops the newest replicas first, and makes a replica that is stopped and wanted again load again; on 60 seeded plans it equals a play made another way, with never more replicas ready than planned.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_run_plays_a_plan_against_the_load"
+  },
+  {
+   "id": "shipped-never-ready",
+   "kind": "failure",
+   "description": "As shipped there are 9 starts and never more than 3 replicas ready, though the plan says 4 in seven minutes: 49 of 529 requests are turned away, in 8 minutes, for 69 replica minutes; a replica that needed no time to load would still be a minute late, 39 requests.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_as_shipped_the_fourth_replica_is_never_ready"
+  },
+  {
+   "id": "rule-one-start",
+   "kind": "correctness",
+   "description": "With the rule there is 1 start, the fourth replica is ready from minute 4 on, 4 requests are turned away while it loads and none after, and 88 replica minutes are paid.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_with_the_rule_one_start_serves_the_whole_busy_spell"
+  },
+  {
+   "id": "window-trade",
+   "kind": "evaluation",
+   "description": "On the load of the lesson, windows of 1, 2, and 3 minutes give 9, 4, and 1 starts with 49, 28, and 4 requests turned away; from 3 minutes on every minute more costs 2 replica minutes and gains nothing.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_longer_window_trades_replica_minutes_for_starts"
+  },
+  {
+   "id": "ramp",
+   "kind": "failure",
+   "description": "On a load that rises and falls once, both plans are the same on the way up and turn away 60 requests; on the way down the rule holds each replica longer, 74 replica minutes where what shipped pays 62.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_on_a_load_that_rises_and_falls_once_the_rule_only_costs"
+  },
+  {
+   "id": "inputs-not-modified",
+   "kind": "correctness",
+   "description": "The functions leave the list of the load and the list of the plan as they are.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints one line beginning NOT OK that shows what it got, and writes nothing to stderr; as shipped its wanted is the one of the worked example and its floor is not used.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-added-floor",
+   "kind": "failure",
+   "description": "A version that adds the floor to the count passes the first check and is caught by the second: 4 replicas where 3 are needed.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_adds_the_floor"
+  },
+  {
+   "id": "starter-catches-floor-in-empty-minute",
+   "kind": "failure",
+   "description": "A version that keeps the floor only in a minute without requests is caught by the third check, and so are a version with a floor of 1 whatever the caller says and a version that puts the floor on the requests.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_keeps_the_floor_only_in_an_empty_minute"
+  },
+  {
+   "id": "starter-catches-zero-as-unset",
+   "kind": "failure",
+   "description": "A version that writes least or 1 takes a floor of 0 for no floor at all, and is caught by the last check.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_takes_a_floor_of_zero_for_no_floor"
+  },
+  {
+   "id": "other-version-reaches-output",
+   "kind": "correctness",
+   "description": "A version written another way, with an if in place of max, makes starter.py exit 0 and print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_written_another_way_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-floor",
+   "kind": "correctness",
+   "description": "The answer wants 2, 1, 1, 1, 1, 1, and 2 replicas for the night, 2 in every minute with a floor of 2, and what the worked example wants with a floor of 0; on 200 seeded cases it is the larger of the floor and the count; played as shipped, the night without a floor turns away 22 requests and with a floor of 1 it turns away 5.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_never_wants_fewer_replicas_than_the_floor"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "The practice answer and the starter are identical outside the one marked region, and the practice file has the capacity of the worked example.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "loads-fixture",
+   "kind": "correctness",
+   "description": "loads.json, on which the animation plays its plans, holds exactly the load, the capacity, the loading time, the window, and the replicas at the start that the files define, with the night of the practice variation.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_loads_fixture_is_the_lesson_input"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "expected-trace.json equals the trace derived from the real functions: what the load wants, each plan with the replicas that are ready and the requests turned away in every minute and with its totals, the minute at which the plan of the rule falls, and the practice variation.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "seeded-day",
+   "kind": "evaluation",
+   "description": "The seeded day has 1,440 minutes and 88,267 requests, from 16 to 187 in a minute; it wants 2 to 19 replicas, what it wants changes 850 times, and a scaler that knew every minute ahead would pay 9,478 replica minutes.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_day_is_1440_seeded_minutes_with_88267_requests"
+  },
+  {
+   "id": "seeded-shipped",
+   "kind": "failure",
+   "description": "As shipped there are 603 starts, and 8,398 requests are turned away, 9.51 percent, in 802 of the 1,440 minutes, for 9,479 replica minutes.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_as_shipped_603_starts_and_one_request_in_ten_turned_away"
+  },
+  {
+   "id": "seeded-rule",
+   "kind": "evaluation",
+   "description": "With a window of 10 minutes there are 46 starts and 628 requests turned away, 0.71 percent, in 49 minutes, for 11,131 replica minutes, 17.4 percent more.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_with_a_window_of_ten_minutes_46_starts_and_under_one_request_in_a_hundred"
+  },
+  {
+   "id": "seeded-windows",
+   "kind": "evaluation",
+   "description": "Windows of 1, 2, 3, 5, 10, 15, 30, and 60 minutes give 603, 336, 209, 100, 46, 35, 25, and 25 starts and 8,398 down to 380 requests turned away; from 30 to 60 minutes nothing is gained and 750 replica minutes are paid.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_every_minute_of_window_buys_fewer_starts_for_more_replica_minutes"
+  },
+  {
+   "id": "seeded-margin",
+   "kind": "evaluation",
+   "description": "Planning for a fifth more load than there is, without a window, gives 683 starts, 1,994 requests turned away, and 11,291 replica minutes, where the window of 10 minutes gives 46, 628, and 11,131.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_margin_on_what_shipped_costs_more_and_turns_more_away"
+  },
+  {
+   "id": "seeded-peak",
+   "kind": "evaluation",
+   "description": "Always running the 19 replicas of the peak turns nothing away and costs 27,360 replica minutes, 2.89 times what shipped.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_always_the_peak_turns_nothing_away_and_costs_nearly_three_times_as_much"
+  },
+  {
+   "id": "seeded-smooth",
+   "kind": "failure",
+   "description": "On a day without wobble or bursts both plans have 8 starts and turn away 32 requests, and the window costs 72 replica minutes; the more the load wobbles, the more the window gains and costs.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_on_a_smooth_load_the_window_buys_nothing"
+  },
+  {
+   "id": "seeded-not-faster",
+   "kind": "failure",
+   "description": "With the window of 10 minutes, a replica that loads for 10 minutes turns away 1,596 requests where one that loads at once turns away 265; another seeded day gives 630 starts and 9,332 requests as shipped, and 74 and 1,489 with the window.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_rule_does_not_make_a_start_faster"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/SteadyScaleViz.jsx",
+   "description": "A short animation of the worked example, about thirty seconds in all. The 24 minutes of load are drawn as bars in a chart with lines across for what one, two, three, and four replicas can answer. The plan that shipped is drawn over them as a thin line of steps that jumps up and down with the minute before; then the replicas that are ready are drawn as a thick red line that never rises above three, and the part of every bar that no ready replica could take turns red. The totals appear to the right: 9 starts, 49 requests turned away, 69 replica minutes. A second chart appears below with the same bars: the plan of the rule rises to four at minute 2 and holds, and the replicas that are ready follow as a thick green line, two minutes later, with red only in minutes 1 and 3. Its totals appear under the first: 1 start, 4 requests, 88 replica minutes. A mark over minutes 16 to 20 shows the five quiet minutes after which the plan of the rule falls. For the practice variation a small chart of a night is drawn: the replicas wanted fall to none in three empty minutes, and with a floor they stay at one. Lines at the bottom give both results and the practice variation. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
+   "correctness": "The animation is driven by visuals/steadyScaleModel.js, a JavaScript port of wanted, as_shipped, by_the_rule, and run, and of the wanted of the practice answer, that really plays both plans on python/fixtures/loads.json. tests/scale-down-only-after-the-load-has-stayed-low-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions. It also asserts, on 60 seeded loads, that both plans and the play of a plan equal ones made another way in the test, that the plan of the rule is never under what the minute before needed, and that a longer window never plans fewer replicas; six other inputs, on which the words fall another way, are traced, captioned, and drawn. The test also asserts that every bar is as high as its requests, that the thin and the thick line run through the plan and the ready replicas of the trace, that a red part stands exactly where a drawn minute turned requests away and ends at the thick line, that the mark of the quiet minutes spans the window before the fall, that the steps come in order, and that the captions carry the measured results in the numbers the Python output prints. drawScene is exercised against a bare context at sampled moments.",
+   "check": "trace-fixture"
+  }
+ ]
+}

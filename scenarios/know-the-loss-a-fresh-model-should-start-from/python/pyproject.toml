@@ -1,0 +1,10 @@
+[project]
+name = "know-the-loss-a-fresh-model-should-start-from"
+version = "0.1.0"
+description = "The first loss of a fresh classifier compared with the logarithm of the number of classes before any step is taken, so that a loss that was summed and not averaged is found at once: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

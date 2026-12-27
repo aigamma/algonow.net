@@ -1,0 +1,9 @@
+3 classes: a model that knows nothing has a loss of 1.099, the logarithm of 3
+
+as shipped, the first loss was logged and the run went on
+  first loss 6.659
+with the rule, the first loss is compared with 1.099 before any step
+  first loss 6.659 is 6.06 times 1.099: stop
+  the batch has 6 examples: the loss was their sum, and not their mean
+  as a mean the first loss is 1.110: go
+OK

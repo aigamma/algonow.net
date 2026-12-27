@@ -1,0 +1,4 @@
+3 classes with shares of 0.7, 0.2, and 0.1: knowing only these gives a loss of 0.802
+the fresh model starts at 0.739: go
+against the logarithm of 3, 1.099, the same start would be a stop
+OK

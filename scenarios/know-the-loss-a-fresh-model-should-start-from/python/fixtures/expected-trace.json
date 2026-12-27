@@ -1,0 +1,94 @@
+{
+ "classes": 3,
+ "tolerance": 0.1,
+ "rows": [
+  {
+   "scores": [
+    0.02,
+    -0.01,
+    0.0
+   ],
+   "label": 1,
+   "chance": 0.328893,
+   "loss": 1.112024
+  },
+  {
+   "scores": [
+    -0.03,
+    0.01,
+    0.02
+   ],
+   "label": 0,
+   "chance": 0.323407,
+   "loss": 1.128845
+  },
+  {
+   "scores": [
+    0.0,
+    0.03,
+    -0.02
+   ],
+   "label": 2,
+   "chance": 0.325577,
+   "loss": 1.122157
+  },
+  {
+   "scores": [
+    0.01,
+    -0.02,
+    0.01
+   ],
+   "label": 2,
+   "chance": 0.33665,
+   "loss": 1.088712
+  },
+  {
+   "scores": [
+    -0.01,
+    0.02,
+    0.0
+   ],
+   "label": 0,
+   "chance": 0.328893,
+   "loss": 1.112024
+  },
+  {
+   "scores": [
+    0.02,
+    0.0,
+    -0.03
+   ],
+   "label": 1,
+   "chance": 0.334376,
+   "loss": 1.09549
+  }
+ ],
+ "expected": 1.098612,
+ "shipped": {
+  "first": 6.65925,
+  "times": 6.061511,
+  "verdict": "stop"
+ },
+ "rule": {
+  "first": 1.109875,
+  "times": 1.010252,
+  "verdict": "go"
+ },
+ "practice": {
+  "shares": [
+   0.7,
+   0.2,
+   0.1
+  ],
+  "shipped": {
+   "first": 0.73918,
+   "expected": 1.098612,
+   "verdict": "stop"
+  },
+  "answer": {
+   "first": 0.73918,
+   "expected": 0.801819,
+   "verdict": "go"
+  }
+ }
+}

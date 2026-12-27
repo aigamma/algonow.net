@@ -1,0 +1,132 @@
+{
+ "labels": [
+  "billing",
+  "login",
+  "refund",
+  "other"
+ ],
+ "size": 4,
+ "rounds": 3,
+ "tickets": [
+  [
+   "t01",
+   "I was charged twice this month"
+  ],
+  [
+   "t02",
+   "The reset link does not arrive"
+  ],
+  [
+   "t03",
+   "Please send my money back"
+  ],
+  [
+   "t04",
+   "Where can I change the team name"
+  ],
+  [
+   "t05",
+   "My card was declined at checkout"
+  ],
+  [
+   "t06",
+   "I cannot sign in on my phone"
+  ],
+  [
+   "t07",
+   "The invoice shows the wrong plan"
+  ],
+  [
+   "t08",
+   "I want a refund for last year"
+  ],
+  [
+   "t09",
+   "Two factor codes are rejected"
+  ],
+  [
+   "t10",
+   "Refund the seat we removed"
+  ],
+  [
+   "t11",
+   "The refund has not arrived yet"
+  ],
+  [
+   "t12",
+   "Do you have a dark mode"
+  ]
+ ],
+ "says": {
+  "t01": "billing",
+  "t02": "login",
+  "t03": "refund",
+  "t04": "other",
+  "t05": "billing",
+  "t06": "login",
+  "t07": "billing",
+  "t08": "refund",
+  "t09": "login",
+  "t10": "refund",
+  "t11": "refund",
+  "t12": "other"
+ },
+ "skips": {
+  "1": "t06"
+ },
+ "preface": {
+  "2": "Here are the labels:"
+ },
+ "practice": {
+  "tickets": [
+   [
+    "t01",
+    "I was charged twice this month"
+   ],
+   [
+    "t02",
+    "The reset link does not arrive"
+   ],
+   [
+    "t03",
+    "Please send my money back"
+   ],
+   [
+    "t04",
+    "Where can I change the team name"
+   ],
+   [
+    "t05",
+    "My card was declined at checkout"
+   ],
+   [
+    "t06",
+    "I cannot sign in on my phone"
+   ],
+   [
+    "t07",
+    "The invoice shows the wrong plan"
+   ],
+   [
+    "t08",
+    "I want a refund for last year"
+   ]
+  ],
+  "says": {
+   "t01": "billing",
+   "t02": "login",
+   "t03": "refund",
+   "t04": "other",
+   "t05": "billing",
+   "t06": "login",
+   "t07": "billing",
+   "t08": "refund"
+  },
+  "twice": {
+   "0": [
+    "t03",
+    "billing"
+   ]
+  }
+ }
+}

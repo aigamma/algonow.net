@@ -1,0 +1,362 @@
+{
+ "size": 4,
+ "labels": [
+  "billing",
+  "login",
+  "refund",
+  "other"
+ ],
+ "tickets": [
+  [
+   "t01",
+   "I was charged twice this month"
+  ],
+  [
+   "t02",
+   "The reset link does not arrive"
+  ],
+  [
+   "t03",
+   "Please send my money back"
+  ],
+  [
+   "t04",
+   "Where can I change the team name"
+  ],
+  [
+   "t05",
+   "My card was declined at checkout"
+  ],
+  [
+   "t06",
+   "I cannot sign in on my phone"
+  ],
+  [
+   "t07",
+   "The invoice shows the wrong plan"
+  ],
+  [
+   "t08",
+   "I want a refund for last year"
+  ],
+  [
+   "t09",
+   "Two factor codes are rejected"
+  ],
+  [
+   "t10",
+   "Refund the seat we removed"
+  ],
+  [
+   "t11",
+   "The refund has not arrived yet"
+  ],
+  [
+   "t12",
+   "Do you have a dark mode"
+  ]
+ ],
+ "says": {
+  "t01": "billing",
+  "t02": "login",
+  "t03": "refund",
+  "t04": "other",
+  "t05": "billing",
+  "t06": "login",
+  "t07": "billing",
+  "t08": "refund",
+  "t09": "login",
+  "t10": "refund",
+  "t11": "refund",
+  "t12": "other"
+ },
+ "shipped": {
+  "calls": [
+   {
+    "asked": [
+     "t01",
+     "t02",
+     "t03",
+     "t04"
+    ],
+    "lines": [
+     "billing",
+     "login",
+     "refund",
+     "other"
+    ]
+   },
+   {
+    "asked": [
+     "t05",
+     "t06",
+     "t07",
+     "t08"
+    ],
+    "lines": [
+     "billing",
+     "billing",
+     "refund"
+    ]
+   },
+   {
+    "asked": [
+     "t09",
+     "t10",
+     "t11",
+     "t12"
+    ],
+    "lines": [
+     "Here are the labels:",
+     "login",
+     "refund",
+     "refund",
+     "other"
+    ]
+   }
+  ],
+  "labels": {
+   "t01": "billing",
+   "t02": "login",
+   "t03": "refund",
+   "t04": "other",
+   "t05": "billing",
+   "t06": "billing",
+   "t07": "refund",
+   "t09": "Here are the labels:",
+   "t10": "login",
+   "t11": "refund",
+   "t12": "refund"
+  },
+  "wrong": 5
+ },
+ "ruled": {
+  "calls": [
+   {
+    "asked": [
+     "t01",
+     "t02",
+     "t03",
+     "t04"
+    ],
+    "lines": [
+     "t01: billing",
+     "t02: login",
+     "t03: refund",
+     "t04: other"
+    ]
+   },
+   {
+    "asked": [
+     "t05",
+     "t06",
+     "t07",
+     "t08"
+    ],
+    "lines": [
+     "t05: billing",
+     "t07: billing",
+     "t08: refund"
+    ]
+   },
+   {
+    "asked": [
+     "t09",
+     "t10",
+     "t11",
+     "t12"
+    ],
+    "lines": [
+     "Here are the labels:",
+     "t09: login",
+     "t10: refund",
+     "t11: refund",
+     "t12: other"
+    ]
+   },
+   {
+    "asked": [
+     "t06"
+    ],
+    "lines": [
+     "t06: login"
+    ]
+   }
+  ],
+  "labels": {
+   "t01": "billing",
+   "t02": "login",
+   "t03": "refund",
+   "t04": "other",
+   "t05": "billing",
+   "t07": "billing",
+   "t08": "refund",
+   "t09": "login",
+   "t10": "refund",
+   "t11": "refund",
+   "t12": "other",
+   "t06": "login"
+  },
+  "wrong": 0,
+  "counts": {
+   "calls": 4,
+   "asked": 13,
+   "strays": 1
+  },
+  "waiting": []
+ },
+ "practice": {
+  "tickets": [
+   [
+    "t01",
+    "I was charged twice this month"
+   ],
+   [
+    "t02",
+    "The reset link does not arrive"
+   ],
+   [
+    "t03",
+    "Please send my money back"
+   ],
+   [
+    "t04",
+    "Where can I change the team name"
+   ],
+   [
+    "t05",
+    "My card was declined at checkout"
+   ],
+   [
+    "t06",
+    "I cannot sign in on my phone"
+   ],
+   [
+    "t07",
+    "The invoice shows the wrong plan"
+   ],
+   [
+    "t08",
+    "I want a refund for last year"
+   ]
+  ],
+  "says": {
+   "t01": "billing",
+   "t02": "login",
+   "t03": "refund",
+   "t04": "other",
+   "t05": "billing",
+   "t06": "login",
+   "t07": "billing",
+   "t08": "refund"
+  },
+  "shipped": {
+   "calls": [
+    {
+     "asked": [
+      "t01",
+      "t02",
+      "t03",
+      "t04"
+     ],
+     "lines": [
+      "t01: billing",
+      "t02: login",
+      "t03: billing",
+      "t03: refund",
+      "t04: other"
+     ]
+    },
+    {
+     "asked": [
+      "t05",
+      "t06",
+      "t07",
+      "t08"
+     ],
+     "lines": [
+      "t05: billing",
+      "t06: login",
+      "t07: billing",
+      "t08: refund"
+     ]
+    }
+   ],
+   "labels": {
+    "t01": "billing",
+    "t02": "login",
+    "t03": "billing",
+    "t04": "other",
+    "t05": "billing",
+    "t06": "login",
+    "t07": "billing",
+    "t08": "refund"
+   },
+   "wrong": 1,
+   "counts": {
+    "calls": 2,
+    "asked": 8,
+    "strays": 1
+   },
+   "waiting": []
+  },
+  "answer": {
+   "calls": [
+    {
+     "asked": [
+      "t01",
+      "t02",
+      "t03",
+      "t04"
+     ],
+     "lines": [
+      "t01: billing",
+      "t02: login",
+      "t03: billing",
+      "t03: refund",
+      "t04: other"
+     ]
+    },
+    {
+     "asked": [
+      "t05",
+      "t06",
+      "t07",
+      "t08"
+     ],
+     "lines": [
+      "t05: billing",
+      "t06: login",
+      "t07: billing",
+      "t08: refund"
+     ]
+    },
+    {
+     "asked": [
+      "t03"
+     ],
+     "lines": [
+      "t03: refund"
+     ]
+    }
+   ],
+   "labels": {
+    "t01": "billing",
+    "t02": "login",
+    "t04": "other",
+    "t05": "billing",
+    "t06": "login",
+    "t07": "billing",
+    "t08": "refund",
+    "t03": "refund"
+   },
+   "wrong": 0,
+   "counts": {
+    "calls": 3,
+    "asked": 9,
+    "strays": 2
+   },
+   "waiting": []
+  }
+ }
+}

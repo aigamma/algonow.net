@@ -1,0 +1,20 @@
+as shipped: 3 calls, 11 of 12 tickets have a label, and 5 of the 11 are not what the teacher said
+the rule: 4 calls, 12 of 12 tickets have a label, and 0 are not what the teacher said
+
+ticket  the teacher said  as shipped            the rule
+t05     billing           billing               billing
+t06     login             billing               login
+t07     billing           refund                billing
+t08     refund            (no label)            refund
+t09     login             Here are the labels:  login
+t10     refund            login                 refund
+t11     refund            refund                refund
+t12     other             refund                other
+
+the rule asked 1 ticket again, and left out 1 line that was no answer
+
+the prompt of the last call:
+Label each ticket as one of: billing, login, refund, other.
+Answer with one line for each ticket: its id, a colon, and the label.
+t06: I cannot sign in on my phone
+OK

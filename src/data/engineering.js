@@ -2419,6 +2419,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['Training rows that end with the end token, and a check that refuses a set in which one does not', 'A list plus a list, and the last item of a list', 'zip of a list with itself, one place on, for every token with the one before it', 'A dictionary of dictionaries that is made as it is needed, with get to count', 'raise ValueError, and try and except to show what a check says', 'An end token after every answer of a conversation (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'set-aside-a-record-that-fails-every-time',
+    title: 'Set aside a record that fails every time, so that one bad record does not stop every record behind it',
+    pageTitle: 'Set aside a record that fails every time',
+    description: 'One ticket with a bad amount stopped a whole stream: every run died on it. A worked Python example counts the tries first, then sets the ticket aside.',
+    summary: 'Orbit\'s pipeline reads refund tickets from a stream, and a supervisor starts the worker again at its saved place after every crash. One ticket had an amount that was no number: every run died on it, and every ticket behind it waited. A worked Python example counts the tries for a ticket in the store before the work begins, and sets a ticket aside with its count after three, so that the place can move: of ten inline tickets, what shipped writes 5 and stays at the sixth, and the rule writes 8 and sets 2 aside. A tuple taken apart, get with a default, raise with the name of an error, a dictionary in a dictionary, a function handed to a function, a while with two conditions, try and except, the name of the kind of an error, its exact output, an animation of the runs, and one practice variation in which an outage must not send good tickets aside.',
+    track: 'data-pipelines',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'foundation',
+    durationMinutes: 25,
+    skills: ['A count of tries that is written before the work, in a store that outlives the run', 'A record set aside with its count after a limit, so that the place can move', 'get with a default, and a dictionary in a dictionary', 'raise with the name of an error, and try with except Exception as problem', 'A function handed to a function, and a while with two conditions', 'A try that ends in an outage is not counted, and the error is sent on (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

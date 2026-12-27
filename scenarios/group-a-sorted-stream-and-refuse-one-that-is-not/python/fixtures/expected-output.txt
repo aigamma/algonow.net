@@ -1,0 +1,11 @@
+8 records of two files, read one after the other
+
+as shipped, a total is written whenever the customer changes
+  acme 2000, birch 500, cedar 2300, acme 400, birch 700, dune 900
+  the table keeps the last total of a customer: acme 400, birch 700, cedar 2300, dune 900
+  4300 tokens are billed, of 6800 that were used
+with the rule, a customer that comes after a later one stops the job
+  refused: record 6 is acme, after cedar: the stream is not sorted by customer
+  with the records in order: acme 2400, birch 1200, cedar 2300, dune 900
+  6800 tokens are billed, of 6800 that were used
+OK

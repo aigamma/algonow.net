@@ -1,0 +1,4 @@
+8 records in their common order
+acme 2400, birch 1000, cedar 2300, dune 900
+6600 tokens are billed, of 6600 that were used
+OK

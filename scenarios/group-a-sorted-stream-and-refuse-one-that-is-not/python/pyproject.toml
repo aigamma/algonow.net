@@ -1,0 +1,10 @@
+[project]
+name = "group-a-sorted-stream-and-refuse-one-that-is-not"
+version = "0.1.0"
+description = "Totals for each key of a sorted stream are added up in one pass, and a key that comes after a later one stops the job with an error that says where: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

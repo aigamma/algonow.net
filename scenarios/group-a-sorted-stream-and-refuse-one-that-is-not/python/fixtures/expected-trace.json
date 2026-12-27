@@ -1,0 +1,235 @@
+{
+ "stream": [
+  [
+   "acme",
+   1200
+  ],
+  [
+   "acme",
+   800
+  ],
+  [
+   "birch",
+   500
+  ],
+  [
+   "cedar",
+   2000
+  ],
+  [
+   "cedar",
+   300
+  ],
+  [
+   "acme",
+   400
+  ],
+  [
+   "birch",
+   700
+  ],
+  [
+   "dune",
+   900
+  ]
+ ],
+ "used": 6800,
+ "shipped": {
+  "written": [
+   [
+    "acme",
+    2000
+   ],
+   [
+    "birch",
+    500
+   ],
+   [
+    "cedar",
+    2300
+   ],
+   [
+    "acme",
+    400
+   ],
+   [
+    "birch",
+    700
+   ],
+   [
+    "dune",
+    900
+   ]
+  ],
+  "table": [
+   [
+    "acme",
+    400
+   ],
+   [
+    "birch",
+    700
+   ],
+   [
+    "cedar",
+    2300
+   ],
+   [
+    "dune",
+    900
+   ]
+  ],
+  "billed": 4300
+ },
+ "rule": {
+  "error": "record 6 is acme, after cedar: the stream is not sorted by customer",
+  "ordered": [
+   [
+    "acme",
+    400
+   ],
+   [
+    "acme",
+    800
+   ],
+   [
+    "acme",
+    1200
+   ],
+   [
+    "birch",
+    500
+   ],
+   [
+    "birch",
+    700
+   ],
+   [
+    "cedar",
+    300
+   ],
+   [
+    "cedar",
+    2000
+   ],
+   [
+    "dune",
+    900
+   ]
+  ],
+  "totals": [
+   [
+    "acme",
+    2400
+   ],
+   [
+    "birch",
+    1200
+   ],
+   [
+    "cedar",
+    2300
+   ],
+   [
+    "dune",
+    900
+   ]
+  ],
+  "billed": 6800
+ },
+ "practice": {
+  "shipped": {
+   "stream": [
+    [
+     "acme",
+     1200
+    ],
+    [
+     "acme",
+     800
+    ],
+    [
+     "birch",
+     500
+    ],
+    [
+     "cedar",
+     2000
+    ],
+    [
+     "cedar",
+     300
+    ],
+    [
+     "acme",
+     400
+    ],
+    [
+     "birch",
+     500
+    ],
+    [
+     "dune",
+     900
+    ]
+   ],
+   "totals": [],
+   "error": "record 6 is acme, after cedar: the stream is not sorted by customer"
+  },
+  "answer": {
+   "stream": [
+    [
+     "acme",
+     1200
+    ],
+    [
+     "acme",
+     800
+    ],
+    [
+     "acme",
+     400
+    ],
+    [
+     "birch",
+     500
+    ],
+    [
+     "birch",
+     500
+    ],
+    [
+     "cedar",
+     2000
+    ],
+    [
+     "cedar",
+     300
+    ],
+    [
+     "dune",
+     900
+    ]
+   ],
+   "totals": [
+    [
+     "acme",
+     2400
+    ],
+    [
+     "birch",
+     1000
+    ],
+    [
+     "cedar",
+     2300
+    ],
+    [
+     "dune",
+     900
+    ]
+   ],
+   "error": ""
+  }
+ }
+}

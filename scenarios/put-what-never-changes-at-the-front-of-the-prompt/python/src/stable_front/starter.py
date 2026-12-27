@@ -1,8 +1,8 @@
 """Practice: change one behavior of the worked example.
 
-A small assistant has rules of 700 tokens. Its bill was worked out with a
-write and seven hits, and came out twice as high: this provider does not
-cache a front of fewer than 1,024 tokens, and says nothing about it.
+A small assistant has rules of 700 tokens. Its bill was worked out with
+two writes and six hits, and came out twice as high: this provider does
+not cache a front of fewer than 1,024 tokens, and says nothing about it.
 Change kind_of so that a front under the minimum is plain: neither a hit
 nor a write. As the file is written, kind_of knows no minimum.
 

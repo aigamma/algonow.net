@@ -1,0 +1,275 @@
+{
+ "customers": [
+  "acme",
+  "birch",
+  "cedar",
+  "delta",
+  "elm"
+ ],
+ "rows": [
+  {
+   "ticket": "t01",
+   "customer": "delta",
+   "day": "2026-01-28",
+   "escalated": false,
+   "shipped": "standard",
+   "rule": "not known"
+  },
+  {
+   "ticket": "t02",
+   "customer": "acme",
+   "day": "2026-02-03",
+   "escalated": false,
+   "shipped": "priority",
+   "rule": "standard"
+  },
+  {
+   "ticket": "t03",
+   "customer": "cedar",
+   "day": "2026-02-14",
+   "escalated": true,
+   "shipped": "priority",
+   "rule": "standard"
+  },
+  {
+   "ticket": "t04",
+   "customer": "birch",
+   "day": "2026-02-20",
+   "escalated": false,
+   "shipped": "standard",
+   "rule": "standard"
+  },
+  {
+   "ticket": "t05",
+   "customer": "acme",
+   "day": "2026-03-09",
+   "escalated": true,
+   "shipped": "priority",
+   "rule": "standard"
+  },
+  {
+   "ticket": "t06",
+   "customer": "cedar",
+   "day": "2026-03-15",
+   "escalated": false,
+   "shipped": "priority",
+   "rule": "priority"
+  },
+  {
+   "ticket": "t07",
+   "customer": "delta",
+   "day": "2026-03-20",
+   "escalated": false,
+   "shipped": "standard",
+   "rule": "standard"
+  },
+  {
+   "ticket": "t08",
+   "customer": "elm",
+   "day": "2026-03-30",
+   "escalated": true,
+   "shipped": "priority",
+   "rule": "standard"
+  },
+  {
+   "ticket": "t09",
+   "customer": "acme",
+   "day": "2026-04-08",
+   "escalated": true,
+   "shipped": "priority",
+   "rule": "priority"
+  },
+  {
+   "ticket": "t10",
+   "customer": "birch",
+   "day": "2026-04-11",
+   "escalated": true,
+   "shipped": "standard",
+   "rule": "standard"
+  },
+  {
+   "ticket": "t11",
+   "customer": "elm",
+   "day": "2026-04-15",
+   "escalated": false,
+   "shipped": "priority",
+   "rule": "priority"
+  }
+ ],
+ "shipped": {
+  "standard": [
+   1,
+   4
+  ],
+  "priority": [
+   4,
+   7
+  ]
+ },
+ "rule": {
+  "not known": [
+   0,
+   1
+  ],
+  "standard": [
+   4,
+   7
+  ],
+  "priority": [
+   1,
+   3
+  ]
+ },
+ "other": [
+  "t01",
+  "t02",
+  "t03",
+  "t05",
+  "t08"
+ ],
+ "unknown": [
+  "t01"
+ ],
+ "practice": {
+  "shipped": {
+   "rows": [
+    [
+     "t01",
+     "acme",
+     "2026-02-03",
+     "standard",
+     "standard"
+    ],
+    [
+     "t02",
+     "cedar",
+     "2026-02-14",
+     "standard",
+     "standard"
+    ],
+    [
+     "t03",
+     "cedar",
+     "2026-02-20",
+     "priority",
+     "priority"
+    ],
+    [
+     "t04",
+     "acme",
+     "2026-03-15",
+     "priority",
+     "priority"
+    ],
+    [
+     "t05",
+     "elm",
+     "2026-03-10",
+     "trial",
+     "trial"
+    ],
+    [
+     "t06",
+     "acme",
+     "2026-03-25",
+     "priority",
+     "priority"
+    ],
+    [
+     "t07",
+     "elm",
+     "2026-04-05",
+     "priority",
+     "priority"
+    ],
+    [
+     "t08",
+     "elm",
+     "2026-03-28",
+     "trial",
+     "trial"
+    ],
+    [
+     "t09",
+     "elm",
+     "2026-04-12",
+     "priority",
+     "priority"
+    ]
+   ],
+   "other": []
+  },
+  "answer": {
+   "rows": [
+    [
+     "t01",
+     "acme",
+     "2026-02-03",
+     "standard",
+     "standard"
+    ],
+    [
+     "t02",
+     "cedar",
+     "2026-02-14",
+     "standard",
+     "standard"
+    ],
+    [
+     "t03",
+     "cedar",
+     "2026-02-20",
+     "priority",
+     "priority"
+    ],
+    [
+     "t04",
+     "acme",
+     "2026-03-15",
+     "priority",
+     "standard"
+    ],
+    [
+     "t05",
+     "elm",
+     "2026-03-10",
+     "trial",
+     "standard"
+    ],
+    [
+     "t06",
+     "acme",
+     "2026-03-25",
+     "priority",
+     "priority"
+    ],
+    [
+     "t07",
+     "elm",
+     "2026-04-05",
+     "priority",
+     "priority"
+    ],
+    [
+     "t08",
+     "elm",
+     "2026-03-28",
+     "trial",
+     "standard"
+    ],
+    [
+     "t09",
+     "elm",
+     "2026-04-12",
+     "priority",
+     "priority"
+    ]
+   ],
+   "other": [
+    "t04",
+    "t05",
+    "t08"
+   ]
+  }
+ }
+}

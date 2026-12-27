@@ -1,0 +1,11 @@
+11 tickets, and the tier of 5 customers over time
+
+as shipped, every ticket gets the tier that its customer has today
+  standard: 1 of 4 tickets escalated
+  priority: 4 of 7 tickets escalated
+with the rule, every ticket gets the tier from the last change before its day
+  standard: 4 of 7 tickets escalated
+  priority: 1 of 3 tickets escalated
+  not known yet: t01, opened before the first record of its customer
+  5 of 11 tickets had another tier then: t01, t02, t03, t05, t08
+OK

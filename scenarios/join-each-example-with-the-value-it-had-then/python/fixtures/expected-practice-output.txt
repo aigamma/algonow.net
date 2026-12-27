@@ -1,0 +1,3 @@
+3 of 9 tickets get another tier from the record than from what was in force: t04, t05, t08
+t04 of acme, opened on 2026-03-15: standard on record, and priority in force
+OK

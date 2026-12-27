@@ -1,0 +1,10 @@
+[project]
+name = "join-each-example-with-the-value-it-had-then"
+version = "0.1.0"
+description = "Every ticket of a training set joined with the tier that its customer had on the day of the ticket, and not with the tier of today, so that a result of the label does not come back as an input: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

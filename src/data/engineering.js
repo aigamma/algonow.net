@@ -2405,6 +2405,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['A streamed answer that stops when its client has left, with a look at the connection every few tokens and before the first', 'A while loop that counts, and break', 'The rest of a division, for every so many rounds', 'and with not, and what is not run after a false and', 'None for never, which is not zero', 'A call that stops only when its last caller has left (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'end-every-training-answer-with-the-end-token',
+    title: 'End every training answer with the end token, so that the model learns to stop',
+    pageTitle: 'End every training answer with the end token',
+    description: 'A fine-tuned model never stopped: no training answer said where it ends. A worked Python example ends every row with the end token and checks it.',
+    summary: 'Orbit fine-tuned its assistant on answers from the support team, and the fine-tuned model answered and then went on, until the limit on the length of a reply cut it off. The script that prepared the data had written every answer as its words and nothing after them, so the model never saw an answer end. A worked Python example writes the end token after every answer and checks the set before training; a table of which token follows which, made from six inline answers, shows the difference: as shipped none of five replies stops by itself, and with the rule all five do, after 5 to 9 tokens. A list plus a list, the last item of a list, zip of a list with itself one place on, a dictionary of dictionaries with get, raise ValueError, try and except, its exact output, an animation of the rows and a reply, and one practice variation for conversations of several turns.',
+    track: 'fine-tuning',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'foundation',
+    durationMinutes: 25,
+    skills: ['Training rows that end with the end token, and a check that refuses a set in which one does not', 'A list plus a list, and the last item of a list', 'zip of a list with itself, one place on, for every token with the one before it', 'A dictionary of dictionaries that is made as it is needed, with get to count', 'raise ValueError, and try and except to show what a check says', 'An end token after every answer of a conversation (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

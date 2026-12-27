@@ -1,0 +1,15 @@
+16 chunks in 4 cells, 5 queries, and the 3 nearest chunks of each
+
+  query  exact search   with 1 probe   found
+  q1     c7, c1, c6     c7, c6, c8     2 of 3
+  q2     c1, c4, c5     c1, c4, c5     3 of 3
+  q3     c13, c3, c1    c13, c14, c12  1 of 3
+  q4     c7, c16, c8    c16, c15       1 of 3
+  q5     c1, c7, c4     c1, c4, c2     2 of 3
+
+as shipped, with 1 probe: recall 0.60, and 4.2 chunks measured where exact search measures 16
+with 2 probes: recall 0.93, and 8.0 chunks measured
+with 3 probes: recall 1.00, and 12.8 chunks measured
+with 4 probes: recall 1.00, and 16.0 chunks measured
+the rule: the smallest number of probes that reaches 0.90 is 2
+OK

@@ -1,0 +1,67 @@
+{
+ "end": "<end>",
+ "start": "<start>",
+ "limit": 16,
+ "answers": [
+  "reset your password on the sign in page .",
+  "refunds take five business days .",
+  "open the billing page . choose update card .",
+  "the export is sent by mail .",
+  "open the team page . choose add seat .",
+  "your key is on the settings page ."
+ ],
+ "talks": [
+  [
+   [
+    "user",
+    "how do i reset my password"
+   ],
+   [
+    "assistant",
+    "open the sign in page ."
+   ],
+   [
+    "user",
+    "and then"
+   ],
+   [
+    "assistant",
+    "choose forgot password ."
+   ],
+   [
+    "user",
+    "thanks"
+   ],
+   [
+    "assistant",
+    "you are welcome ."
+   ]
+  ],
+  [
+   [
+    "user",
+    "how do i add a seat"
+   ],
+   [
+    "assistant",
+    "open the team page ."
+   ],
+   [
+    "user",
+    "and then"
+   ],
+   [
+    "assistant",
+    "choose add seat ."
+   ],
+   [
+    "user",
+    "thanks"
+   ],
+   [
+    "assistant",
+    "you are welcome ."
+   ]
+  ]
+ ]
+}

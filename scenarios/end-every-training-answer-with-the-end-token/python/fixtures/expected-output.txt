@@ -1,0 +1,14 @@
+as shipped: 6 answers, and the set is refused by the check: row 0 does not end with <end>
+the rule: 6 answers, each with <end> after its last word
+
+a reply that begins with   as shipped          with the rule
+reset                      16 tokens, cut off  9 tokens, stops
+refunds                    16 tokens, cut off  6 tokens, stops
+open                       16 tokens, cut off  6 tokens, stops
+the                        16 tokens, cut off  5 tokens, stops
+your                       16 tokens, cut off  8 tokens, stops
+
+as shipped: reset your password on the sign in page . choose update card . choose update card
+the rule: reset your password on the sign in page .
+replies that stop by themselves: 0 of 5 as shipped, 5 of 5 with the rule
+OK

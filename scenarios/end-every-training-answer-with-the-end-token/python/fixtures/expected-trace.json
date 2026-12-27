@@ -1,0 +1,303 @@
+{
+ "end": "<end>",
+ "limit": 16,
+ "rows": [
+  [
+   "reset",
+   "your",
+   "password",
+   "on",
+   "the",
+   "sign",
+   "in",
+   "page",
+   "."
+  ],
+  [
+   "refunds",
+   "take",
+   "five",
+   "business",
+   "days",
+   "."
+  ],
+  [
+   "open",
+   "the",
+   "billing",
+   "page",
+   ".",
+   "choose",
+   "update",
+   "card",
+   "."
+  ],
+  [
+   "the",
+   "export",
+   "is",
+   "sent",
+   "by",
+   "mail",
+   "."
+  ],
+  [
+   "open",
+   "the",
+   "team",
+   "page",
+   ".",
+   "choose",
+   "add",
+   "seat",
+   "."
+  ],
+  [
+   "your",
+   "key",
+   "is",
+   "on",
+   "the",
+   "settings",
+   "page",
+   "."
+  ]
+ ],
+ "after": {
+  "shipped": [
+   [
+    "choose",
+    2
+   ]
+  ],
+  "ruled": [
+   [
+    "<end>",
+    6
+   ],
+   [
+    "choose",
+    2
+   ]
+  ]
+ },
+ "refused": "row 0 does not end with <end>",
+ "replies": [
+  {
+   "first": "reset",
+   "shipped": [
+    "reset",
+    "your",
+    "password",
+    "on",
+    "the",
+    "sign",
+    "in",
+    "page",
+    ".",
+    "choose",
+    "update",
+    "card",
+    ".",
+    "choose",
+    "update",
+    "card"
+   ],
+   "shippedStops": false,
+   "ruled": [
+    "reset",
+    "your",
+    "password",
+    "on",
+    "the",
+    "sign",
+    "in",
+    "page",
+    "."
+   ],
+   "ruledStops": true
+  },
+  {
+   "first": "refunds",
+   "shipped": [
+    "refunds",
+    "take",
+    "five",
+    "business",
+    "days",
+    ".",
+    "choose",
+    "update",
+    "card",
+    ".",
+    "choose",
+    "update",
+    "card",
+    ".",
+    "choose",
+    "update"
+   ],
+   "shippedStops": false,
+   "ruled": [
+    "refunds",
+    "take",
+    "five",
+    "business",
+    "days",
+    "."
+   ],
+   "ruledStops": true
+  },
+  {
+   "first": "open",
+   "shipped": [
+    "open",
+    "the",
+    "sign",
+    "in",
+    "page",
+    ".",
+    "choose",
+    "update",
+    "card",
+    ".",
+    "choose",
+    "update",
+    "card",
+    ".",
+    "choose",
+    "update"
+   ],
+   "shippedStops": false,
+   "ruled": [
+    "open",
+    "the",
+    "sign",
+    "in",
+    "page",
+    "."
+   ],
+   "ruledStops": true
+  },
+  {
+   "first": "the",
+   "shipped": [
+    "the",
+    "sign",
+    "in",
+    "page",
+    ".",
+    "choose",
+    "update",
+    "card",
+    ".",
+    "choose",
+    "update",
+    "card",
+    ".",
+    "choose",
+    "update",
+    "card"
+   ],
+   "shippedStops": false,
+   "ruled": [
+    "the",
+    "sign",
+    "in",
+    "page",
+    "."
+   ],
+   "ruledStops": true
+  },
+  {
+   "first": "your",
+   "shipped": [
+    "your",
+    "password",
+    "on",
+    "the",
+    "sign",
+    "in",
+    "page",
+    ".",
+    "choose",
+    "update",
+    "card",
+    ".",
+    "choose",
+    "update",
+    "card",
+    "."
+   ],
+   "shippedStops": false,
+   "ruled": [
+    "your",
+    "password",
+    "on",
+    "the",
+    "sign",
+    "in",
+    "page",
+    "."
+   ],
+   "ruledStops": true
+  }
+ ],
+ "stopped": {
+  "shipped": 0,
+  "ruled": 5
+ },
+ "practice": {
+  "shipped": {
+   "reply": [
+    "assistant:",
+    "open",
+    "the",
+    "sign",
+    "in",
+    "page",
+    ".",
+    "user:",
+    "how",
+    "do",
+    "i",
+    "reset",
+    "my",
+    "password",
+    "assistant:",
+    "open"
+   ],
+   "stops": false,
+   "after": [
+    [
+     "user:",
+     4
+    ],
+    [
+     "<end>",
+     2
+    ]
+   ],
+   "ends": 2
+  },
+  "answer": {
+   "reply": [
+    "assistant:",
+    "open",
+    "the",
+    "sign",
+    "in",
+    "page",
+    "."
+   ],
+   "stops": true,
+   "after": [
+    [
+     "<end>",
+     6
+    ]
+   ],
+   "ends": 6
+  }
+ }
+}

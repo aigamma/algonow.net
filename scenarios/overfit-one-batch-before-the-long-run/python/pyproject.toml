@@ -1,0 +1,10 @@
+[project]
+name = "overfit-one-batch-before-the-long-run"
+version = "0.1.0"
+description = "Train on one small batch alone before a long run, and do not start the run when the loss on that batch does not fall under a bar: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

@@ -1,0 +1,15 @@
+one batch of 8 examples, 300 steps on that batch alone, and a bar of 0.10 for the loss
+
+after step  as shipped  repaired
+0           0.693       0.693
+1           0.693       0.659
+10          0.693       0.445
+25          0.693       0.280
+75          0.693       0.126
+150         0.693       0.072
+300         0.693       0.041
+
+as shipped: the loss is 0.693 after 300 steps, not under the bar: stop, this loop cannot learn
+repaired: the loss is 0.041 after 300 steps, under the bar: go
+
+OK

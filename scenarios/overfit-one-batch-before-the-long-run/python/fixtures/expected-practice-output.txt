@@ -1,0 +1,6 @@
+one batch of 8 examples, a bar of 0.10, and at most 300 steps
+
+repaired: under the bar after 101 steps
+as shipped: not under the bar after 300 steps
+
+OK

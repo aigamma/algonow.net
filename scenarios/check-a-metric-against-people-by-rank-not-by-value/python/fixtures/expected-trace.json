@@ -1,0 +1,102 @@
+{
+ "rows": [
+  {
+   "name": "s01",
+   "metric": 71,
+   "people": 11,
+   "metricRank": 6.0,
+   "peopleRank": 3.0
+  },
+  {
+   "name": "s02",
+   "metric": 84,
+   "people": 12,
+   "metricRank": 10.0,
+   "peopleRank": 6.0
+  },
+  {
+   "name": "s03",
+   "metric": 62,
+   "people": 13,
+   "metricRank": 3.0,
+   "peopleRank": 10.0
+  },
+  {
+   "name": "s04",
+   "metric": 90,
+   "people": 12,
+   "metricRank": 12.0,
+   "peopleRank": 6.0
+  },
+  {
+   "name": "s05",
+   "metric": 77,
+   "people": 14,
+   "metricRank": 8.0,
+   "peopleRank": 12.0
+  },
+  {
+   "name": "s06",
+   "metric": 58,
+   "people": 13,
+   "metricRank": 2.0,
+   "peopleRank": 10.0
+  },
+  {
+   "name": "s07",
+   "metric": 81,
+   "people": 13,
+   "metricRank": 9.0,
+   "peopleRank": 10.0
+  },
+  {
+   "name": "s08",
+   "metric": 66,
+   "people": 12,
+   "metricRank": 4.0,
+   "peopleRank": 6.0
+  },
+  {
+   "name": "s09",
+   "metric": 88,
+   "people": 12,
+   "metricRank": 11.0,
+   "peopleRank": 6.0
+  },
+  {
+   "name": "s10",
+   "metric": 73,
+   "people": 10,
+   "metricRank": 7.0,
+   "peopleRank": 2.0
+  },
+  {
+   "name": "s11",
+   "metric": 69,
+   "people": 12,
+   "metricRank": 5.0,
+   "peopleRank": 6.0
+  },
+  {
+   "name": "s12",
+   "metric": 4,
+   "people": 3,
+   "metricRank": 1.0,
+   "peopleRank": 1.0
+  }
+ ],
+ "shipped": 0.8207363852124787,
+ "ruled": 0.10228792510910056,
+ "practice": {
+  "values": [
+   0.8207363852124787,
+   -0.0961301483479031,
+   "s12"
+  ],
+  "ranks": [
+   0.10228792510910056,
+   -0.18299710552573714,
+   "s12"
+  ]
+ }
+}

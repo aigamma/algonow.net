@@ -1,0 +1,10 @@
+[project]
+name = "check-a-metric-against-people-by-rank-not-by-value"
+version = "0.1.0"
+description = "Compare an automatic metric with the ratings of people by the correlation of their ranks, with equal values sharing a rank, so that one output far out does not carry the result: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

@@ -1,0 +1,20 @@
+12 summaries: the score of the metric, and the points of three raters
+
+summary  metric  people  rank by metric  rank by people
+s01      71      11      6.0             3.0
+s02      84      12      10.0            6.0
+s03      62      13      3.0             10.0
+s04      90      12      12.0            6.0
+s05      77      14      8.0             12.0
+s06      58      13      2.0             10.0
+s07      81      13      9.0             10.0
+s08      66      12      4.0             6.0
+s09      88      12      11.0            6.0
+s10      73      10      7.0             2.0
+s11      69      12      5.0             6.0
+s12      4       3       1.0             1.0
+
+as shipped: the correlation of the values: 0.82
+by the rule: the correlation of the ranks: 0.10
+
+OK

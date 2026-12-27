@@ -1,0 +1,4 @@
+the correlation of the values: 0.82 with all 12 summaries, and -0.10 without s12
+the correlation of the ranks: 0.10 with all 12 summaries, and -0.18 without s12
+
+OK

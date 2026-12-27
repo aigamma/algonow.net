@@ -1,0 +1,201 @@
+{
+ "trainedAt": 4.0,
+ "least": 0.9,
+ "labels": [
+  "billing",
+  "access",
+  "bug"
+ ],
+ "tickets": [
+  {
+   "name": "t1",
+   "scores": [
+    3.6,
+    -2.0,
+    -1.6
+   ],
+   "shipped": {
+    "shares": [
+     0.658272,
+     0.162328,
+     0.1794
+    ],
+    "label": "billing",
+    "sure": 0.658272,
+    "alone": false
+   },
+   "rule": {
+    "shares": [
+     0.99087,
+     0.003664,
+     0.005466
+    ],
+    "label": "billing",
+    "sure": 0.99087,
+    "alone": true
+   }
+  },
+  {
+   "name": "t2",
+   "scores": [
+    -1.3,
+    2.4,
+    -1.1
+   ],
+   "shipped": {
+    "shares": [
+     0.218668,
+     0.551452,
+     0.22988
+    ],
+    "label": "access",
+    "sure": 0.551452,
+    "alone": false
+   },
+   "rule": {
+    "shares": [
+     0.023436,
+     0.947938,
+     0.028625
+    ],
+    "label": "access",
+    "sure": 0.947938,
+    "alone": true
+   }
+  },
+  {
+   "name": "t3",
+   "scores": [
+    -2.6,
+    2.5,
+    0.0
+   ],
+   "shipped": {
+    "shares": [
+     0.153983,
+     0.551058,
+     0.29496
+    ],
+    "label": "access",
+    "sure": 0.551058,
+    "alone": false
+   },
+   "rule": {
+    "shares": [
+     0.005603,
+     0.918964,
+     0.075433
+    ],
+    "label": "access",
+    "sure": 0.918964,
+    "alone": true
+   }
+  },
+  {
+   "name": "t4",
+   "scores": [
+    -4.0,
+    1.1,
+    2.9
+   ],
+   "shipped": {
+    "shares": [
+     0.098124,
+     0.351155,
+     0.550721
+    ],
+    "label": "bug",
+    "sure": 0.550721,
+    "alone": false
+   },
+   "rule": {
+    "shares": [
+     0.000864,
+     0.141728,
+     0.857407
+    ],
+    "label": "bug",
+    "sure": 0.857407,
+    "alone": false
+   }
+  },
+  {
+   "name": "t5",
+   "scores": [
+    1.8,
+    1.4,
+    -3.2
+   ],
+   "shipped": {
+    "shares": [
+     0.456341,
+     0.412915,
+     0.130744
+    ],
+    "label": "billing",
+    "sure": 0.456341,
+    "alone": false
+   },
+   "rule": {
+    "shares": [
+     0.596282,
+     0.3997,
+     0.004018
+    ],
+    "label": "billing",
+    "sure": 0.596282,
+    "alone": false
+   }
+  },
+  {
+   "name": "t6",
+   "scores": [
+    -2.2,
+    1.0,
+    1.2
+   ],
+   "shipped": {
+    "shares": [
+     0.179688,
+     0.399904,
+     0.420408
+    ],
+    "label": "bug",
+    "sure": 0.420408,
+    "alone": false
+   },
+   "rule": {
+    "shares": [
+     0.018019,
+     0.442054,
+     0.539926
+    ],
+    "label": "bug",
+    "sure": 0.539926,
+    "alone": false
+   }
+  }
+ ],
+ "aloneShipped": 0,
+ "aloneRule": 3,
+ "same": 6,
+ "highest": 0.658272,
+ "practice": {
+  "scores": [
+   2.0,
+   1.0
+  ],
+  "byName": [
+   0.562177,
+   0.437823
+  ],
+  "plain": [
+   0.731059,
+   0.268941
+  ],
+  "trained": [
+   0.562177,
+   0.437823
+  ]
+ }
+}

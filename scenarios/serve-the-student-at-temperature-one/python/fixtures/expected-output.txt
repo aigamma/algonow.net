@@ -1,0 +1,14 @@
+6 tickets, a student trained at a temperature of 4, and a threshold of 0.90
+
+  ticket  label    as shipped   with the rule
+  t1      billing  0.66  asks   0.99  alone
+  t2      access   0.55  asks   0.95  alone
+  t3      access   0.55  asks   0.92  alone
+  t4      bug      0.55  asks   0.86  asks
+  t5      billing  0.46  asks   0.60  asks
+  t6      bug      0.42  asks   0.54  asks
+
+as shipped: 0 of 6 tickets are answered alone; the highest confidence is 0.66
+with the rule: 3 of 6 tickets are answered alone
+the label is the same for 6 of 6: only how sure the student is has changed
+OK

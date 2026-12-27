@@ -1,0 +1,5 @@
+a temperature without its name is refused
+by its name, at 4.0: [0.56, 0.44]
+with no temperature: [0.73, 0.27]
+the training code names it: [0.56, 0.44]
+OK

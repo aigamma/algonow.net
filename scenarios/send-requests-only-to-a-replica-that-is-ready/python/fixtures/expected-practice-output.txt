@@ -1,0 +1,8 @@
+the supervisor looks every 30 seconds; the limit is 120 seconds
+
+a model that loads in 20 seconds: ready at second 20, 0 restarts
+a model that loads in 45 seconds: ready at second 45, 0 restarts
+a model that loads in 90 seconds: ready at second 90, 0 restarts
+a model that loads in 200 seconds: not ready after 600 seconds, 4 restarts
+
+OK

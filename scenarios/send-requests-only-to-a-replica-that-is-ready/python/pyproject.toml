@@ -1,0 +1,10 @@
+[project]
+name = "send-requests-only-to-a-replica-that-is-ready"
+version = "0.1.0"
+description = "Ask a replica two questions, whether it is alive and whether it is ready, and send requests only to the ones that are ready: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

@@ -2881,6 +2881,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['A match in the title counts for more: write the title into the text several times, and keep one score', 'BM25 in plain loops: a word is worth more when few texts have it, less each time it comes again, and less in a long text', 'A list times a number, join, lower and split, and count', 'Two values returned and taken apart, and sorted on pairs for an order with ties', 'The weight is a dial: measure it on queries of more than one kind', 'Fields and weights from a dictionary, with get for a field that a page lacks (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'correct-a-judged-pass-rate-with-a-checked-sample',
+    title: 'Correct a judged pass rate with a sample that people checked, so that the errors of the judge do not pick the winner',
+    pageTitle: 'Correct a judged pass rate with a checked sample',
+    description: 'A judge model passed more answers of the worse model. A worked Python example weighs each pile of the judge by answers that people checked.',
+    summary: 'Orbit compared two answer models with a judge model that says pass or fail, and shipped the one with the higher judged rate. But the judge passes a bad answer more easily when it is long, and one model writes long answers. A worked Python example has people check some answers that the judge passed and some that it failed, and lets each pile count for its share of all answers, times the share of its checked answers that people call good. A key of two letters taken apart into two names, in on a dictionary and on a text, raise with a message, a truth value times a number, a chained comparison, a loop over pairs, continue, and a share written as a percentage are explained. In a seeded evaluation the judged rates put the better model ahead in 21 of 1,000 runs, and the rule in 868 with 25 checked answers of each pile. The checked answers alone, the judged rate less the gap, and a correction with the error rates of the judge are measured beside it. One practice variation gives the judge a third verdict.',
+    track: 'evaluation',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'foundation',
+    durationMinutes: 25,
+    skills: ['A judged rate is the rate of the judge: weigh each pile of its verdicts by answers that people checked', 'A key of two letters taken apart into two names, and in on a dictionary and on a text', 'raise ValueError with a message, so that a mistyped input is not counted silently', 'A chained comparison, a loop over pairs written in place, and continue', 'A share written as a percentage in an f-string', 'A pile for every verdict, from the items of a dictionary (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

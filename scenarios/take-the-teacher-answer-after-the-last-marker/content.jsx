@@ -238,12 +238,16 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own twelve outputs at a reading pace: about
-          thirty-one seconds in all. Each output is a strip as long as its text, with a tick where
-          the marker stands. First the part that shipped as the label turns red: everything after
-          the first marker, and the whole strip where there is no marker. Then the part after the
-          last marker turns green, and where the marker stands twice a red piece of reasoning is
-          left between the two ticks. On the right the text after the last marker is shown, then the
-          same cleaned, then the label in green or the reason why the output is set aside. Lines at
+          thirty-one seconds in all. Each output is a strip that grows as long as its text, with a
+          tick where the marker stands. First the part that shipped as the label grows red:
+          everything after the first marker, and the whole strip where there is no marker; the text
+          it took leaves the end of the strip for the column of what shipped. Then a reading head
+          runs back from the end of each output to its last marker, and the part after that marker
+          grows green. Where the marker stands twice, a red piece of reasoning is left between the
+          two ticks; where it stands nowhere, the head searches the whole output and finds nothing.
+          On the right the text after the last marker is shown; then what clean removes falls away
+          and the answer closes up in small letters; then a label turns green, and a word that is
+          not one is struck out and gives way to the reason why the output is set aside. Lines at
           the bottom give the two totals, and the last step gives the result of the practice
           variation. Step through with the buttons. The figure rests for two minutes before it plays
           again, and the motion setting in the site header can slow or stop it. Every result comes

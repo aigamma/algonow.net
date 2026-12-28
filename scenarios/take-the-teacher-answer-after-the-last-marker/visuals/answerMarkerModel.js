@@ -6,6 +6,8 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from the
 // real functions, so the picture cannot drift.
 
+import { clamp01, ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -124,11 +126,33 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// Motion, in seconds from the start of a step, one output after another. Its strip grows as long as its text, at
+// one speed, and each tick stands once the strip has reached it. The part that shipped grows red from the first
+// marker to the end, and the text it took leaves the end of the strip for the column of what shipped. A reading
+// head runs back from the end of the output to its last marker, as a search from the end does, and then the part
+// after the marker grows green. The characters that clean removes fall away and the answer closes up. A word that
+// is not a label is struck out and falls away. The lines of totals drop into place.
+const GROW_AT = 0.3, GROW_STEP = 0.18, GROW_SPEED = 160;                     // characters a second
+const TOOK_AT = 0.3, TOOK_STEP = 0.18, TOOK_FOR = 0.5, MOVE_FOR = 0.6;
+const SCAN_AT = 0.3, SCAN_STEP = 0.2, SCAN_LEAST = 0.3, SCAN_SPEED = 220, TAKE_FOR = 0.4, SHOW_FOR = 0.25;
+const CLEAN_AT = 0.3, CLEAN_STEP = 0.2, CLEAN_FOR = 0.7;
+const CHECK_AT = 0.3, CHECK_STEP = 0.2, CHECK_FOR = 0.6;
+export const DROP = 8, GAP = 8, HEAD_H = 22, STRIKE_UNTIL = 0.45, CASE_AT = 0.6;
+const CLEANED = ' .\n';
 
-// The drawable state at `elapsed` seconds: how many outputs are listed and
-// how far each column has come down the rows, and the caption.
+// The text after the last marker as the column shows it, cut where clean cuts it: what is removed before the
+// answer (with the opening quote), the answer, and what is removed after it (with the closing quote).
+export function piecesOf(after) {
+  let left = 0;
+  let right = after.length;
+  while (left < right && CLEANED.includes(after[left])) left += 1;
+  while (right > left && CLEANED.includes(after[right - 1])) right -= 1;
+  const inner = (text) => shown(text).slice(1, -1);
+  return { head: `'${inner(after.slice(0, left))}`, core: inner(after.slice(left, right)), tail: `${inner(after.slice(right))}'` };
+}
+
+// The drawable state at `elapsed` seconds: how far each output has come in
+// each step, how many outputs each column holds, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
   const t = Math.max(0, Math.min(elapsed, timeline.duration));
   let beatIndex = timeline.beats.findIndex((beat) => t < beat.start + beat.duration);
@@ -138,28 +162,48 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const finished = t >= timeline.duration;
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
-  const rows = trace.outputs.length;
+  const rows = trace.outputs.map((output, place) => {
+    const last = output.markers.length ? output.markers[output.markers.length - 1] : 0;
+    const scanAt = SCAN_AT + place * SCAN_STEP;
+    const scanFor = SCAN_LEAST + (output.length - last) / SCAN_SPEED;
+    const showAt = scanAt + scanFor + (output.rule.from === null ? 0 : TAKE_FOR);
+    return {
+      grown: state('intro', GROW_AT + place * GROW_STEP, output.length / GROW_SPEED),
+      took: state('shipped', TOOK_AT + place * TOOK_STEP, TOOK_FOR),
+      moved: state('shipped', TOOK_AT + place * TOOK_STEP + TOOK_FOR, MOVE_FOR),
+      head: last,
+      scan: state('last', scanAt, scanFor),
+      taken: output.rule.from === null ? 0 : state('last', scanAt + scanFor, TAKE_FOR),
+      read: state('last', showAt, SHOW_FOR),
+      cleaned: state('clean', CLEAN_AT + place * CLEAN_STEP, CLEAN_FOR),
+      checked: state('check', CHECK_AT + place * CHECK_STEP, CHECK_FOR),
+      pieces: output.rule.from === null ? null : piecesOf(data.outputs[place][1].slice(output.rule.from)),
+    };
+  });
+  const sum = (key) => rows.reduce((total, row) => total + row[key], 0);
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, outputs: trace.outputs, marker: trace.marker, labels: trace.labels,
-    shipped: trace.shipped, rule: trace.rule, practice: trace.practice,
+    shipped: trace.shipped, rule: trace.rule, practice: trace.practice, rows,
     longest: Math.max(...trace.outputs.map((output) => output.length)),
-    listed: state('intro', 0.4, 1.8) * rows,
-    shippedRows: state('shipped', 0.6, 2.0) * rows,
-    lastRows: state('last', 0.6, 1.8) * rows,
-    cleanRows: state('clean', 0.6, 1.6) * rows,
-    checkRows: state('check', 0.6, 1.8) * rows,
-    shippedLine: state('shipped', 3.0, 0.5),
-    ruleLine: state('totals', 0.5, 0.5),
-    practiceLine: state('practice', 0.6, 0.5),
+    listed: sum('grown'),
+    shippedRows: sum('moved'),
+    lastRows: sum('read'),
+    cleanRows: sum('cleaned'),
+    checkRows: sum('checked'),
+    shippedLine: state('shipped', 3.5, 0.6),
+    ruleLine: state('totals', 0.5, 0.7),
+    practiceLine: state('practice', 0.6, 0.7),
     finished };
 }
 
 // What the column of the rule shows for one output, and how: the text after the last marker, then the cleaned text, then the label or the reason.
+// Between two of these, while an output is cleaned or checked, drawScene shows the change itself.
 export function ruleText(scene, output, place) {
   const { rule } = output;
-  if (scene.lastRows - place <= 0) return null;
+  const row = scene.rows[place];
+  if (row.read <= 0) return null;
   if (rule.from === null) return { text: `set aside: ${rule.reason}`, kind: 'aside' };
-  if (scene.checkRows - place > 0) return rule.label === null ? { text: `set aside: ${rule.reason}`, kind: 'aside' } : { text: rule.label, kind: 'label' };
-  if (scene.cleanRows - place > 0) return { text: rule.cleaned, kind: 'cleaned' };
+  if (row.checked >= 1) return rule.label === null ? { text: `set aside: ${rule.reason}`, kind: 'aside' } : { text: rule.label, kind: 'label' };
+  if (row.cleaned >= 1) return { text: rule.cleaned, kind: 'cleaned' };
   return { text: rule.after, kind: 'after' };
 }
 
@@ -170,6 +214,9 @@ const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c', STRIP = '#3a4560';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 export const X_ID = 28, X_STRIP = 70, STRIP_FULL = 380, X_SHIPPED = 466, X_RULE = 690, ROW_TOP = 78, ROW = 21;
 export const rowY = (place) => ROW_TOP + place * ROW;
+export const CHAR = 6.3;              // a character of the 10.5 px monospace font, where the context cannot measure one
+const FONT = `10.5px ${MONO}`;
+export const widthOf = (ctx, text) => { ctx.font = FONT; return ctx.measureText(text)?.width ?? text.length * CHAR; };
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -198,43 +245,67 @@ export function drawScene(ctx, scene) {
   if (scene.lastRows > 0) label(ctx, 'after the last marker', X_RULE, 62, DIM);
 
   scene.outputs.forEach((output, place) => {
-    const appear = clamp01(scene.listed - place);
-    if (appear <= 0) return;
+    const row = scene.rows[place];
+    if (row.grown <= 0) return;
     const y = rowY(place);
-    say(appear, output.ticket, X_ID, y + 14, DIM);
-    // The text as a strip, the part that shipped took in red, and over it the part that the rule takes in green.
-    ctx.globalAlpha = appear;
+    const end = X_STRIP + output.length * scale;
+    say(clamp01(3 * row.grown), output.ticket, X_ID, y + 14, DIM);
+    // The text as a strip, growing to its length as if it were written out; the part that shipped took grows red over
+    // it from the first marker, and the part that the rule takes grows green over that from the last one.
+    const grown = output.length * scale * ease(row.grown);
     ctx.fillStyle = STRIP;
-    ctx.fillRect(X_STRIP, y + 5, output.length * scale, 10);
-    ctx.globalAlpha = 1;
-    const took = clamp01(scene.shippedRows - place);
-    if (took > 0) {
-      ctx.globalAlpha = took;
+    ctx.fillRect(X_STRIP, y + 5, grown, 10);
+    if (row.took > 0) {
+      const from = X_STRIP + output.shipped.from * scale;
       ctx.fillStyle = RED;
-      ctx.fillRect(X_STRIP + output.shipped.from * scale, y + 5, (output.length - output.shipped.from) * scale, 10);
-      ctx.globalAlpha = 1;
-      say(took, output.shipped.text, X_SHIPPED, y + 14, output.shipped.known ? INK : RED);
+      ctx.fillRect(from, y + 5, (end - from) * ease(row.took), 10);
     }
-    const takes = clamp01(scene.lastRows - place);
-    if (takes > 0 && output.rule.from !== null) {
-      ctx.globalAlpha = takes;
+    // The text that shipped as the label leaves the end of the strip for its column.
+    if (row.moved > 0) say(clamp01(4 * row.moved), output.shipped.text, lerp(end + GAP, X_SHIPPED, ease(row.moved)), y + 14, output.shipped.known ? INK : RED);
+    if (row.taken > 0) {
+      const from = X_STRIP + output.rule.from * scale;
       ctx.fillStyle = GREEN;
-      ctx.fillRect(X_STRIP + output.rule.from * scale, y + 5, (output.length - output.rule.from) * scale, 10);
-      ctx.globalAlpha = 1;
+      ctx.fillRect(from, y + 5, (end - from) * ease(row.taken), 10);
     }
-    // A tick at every marker, over the colors.
-    ctx.globalAlpha = appear;
+    // A tick at every marker the strip has reached, over the colors.
     ctx.fillStyle = INK;
-    for (const at of output.markers) ctx.fillRect(X_STRIP + at * scale, y + 2, 2, 16);
-    ctx.globalAlpha = 1;
+    for (const at of output.markers) if (at * scale <= grown) ctx.fillRect(X_STRIP + at * scale, y + 2, 2, 16);
+    // The reading head, from the end of the output back to its last marker, or to its start when there is none.
+    if (row.scan > 0 && row.scan < 1) ctx.fillRect(lerp(end, X_STRIP + row.head * scale, ease(row.scan)), y - 1, 2, HEAD_H);
+
     const told = ruleText(scene, output, place);
-    if (told) label(ctx, told.text, X_RULE, y + 14, { label: GREEN, aside: DIM, cleaned: INK, after: INK }[told.kind]);
+    if (row.pieces && row.cleaned > 0 && row.cleaned < 1) {
+      // Clean: what it removes falls away on both sides, and the answer closes up to the left; capitals become small.
+      const { head, core, tail } = row.pieces;
+      const e = ease(row.cleaned);
+      const headWidth = widthOf(ctx, head);
+      say(1 - e, head, X_RULE, y + 14 + DROP * e, INK);
+      say(1 - e, tail, X_RULE + headWidth + widthOf(ctx, core), y + 14 + DROP * e, INK);
+      say(1, row.cleaned < CASE_AT ? core : core.toLowerCase(), lerp(X_RULE + headWidth, X_RULE, e), y + 14, INK);
+    } else if (row.pieces && row.checked > 0 && row.checked < 1) {
+      // Check: a label turns green where it stands; any other word is struck out, falls away, and gives way to the reason.
+      if (output.rule.label !== null) say(1, row.checked < 0.5 ? output.rule.cleaned : output.rule.label, X_RULE, y + 14, row.checked < 0.5 ? INK : GREEN);
+      else {
+        const word = output.rule.cleaned;
+        const strike = ease(clamp01(row.checked / STRIKE_UNTIL));
+        const gone = ease(clamp01((row.checked - STRIKE_UNTIL) / (1 - STRIKE_UNTIL)));
+        say(1 - gone, word, X_RULE, y + 14 + DROP * gone, INK);
+        if (gone < 1) {
+          ctx.globalAlpha = 1 - gone;
+          ctx.fillStyle = RED;
+          ctx.fillRect(X_RULE, y + 10 + DROP * gone, widthOf(ctx, word) * strike, 2);
+          ctx.globalAlpha = 1;
+        }
+        say(clamp01((row.checked - 0.55) / 0.45), `set aside: ${output.rule.reason}`, X_RULE, y + 14, DIM);
+      }
+    } else if (told) say(row.read, told.text, X_RULE, y + 14, { label: GREEN, aside: DIM, cleaned: INK, after: INK }[told.kind]);
   });
 
   const { shipped, rule, practice } = scene;
-  say(scene.shippedLine, `as shipped, after the first marker: ${shipped.examples} examples with ${shipped.different} different labels, and ${shipped.known} with one of the ${scene.labels.length}`, X_ID, 356, RED);
-  say(scene.ruleLine, `with the rule, after the last marker and checked: ${rule.kept} examples with ${rule.different} different labels, and ${rule.rejected} set aside`, X_ID, 374, GREEN);
-  say(scene.practiceLine, `practice: with a note under the answer in three more outputs, ${practice.before} of ${practice.outputs} are kept before the change and ${practice.after} after`, X_ID, 392, AMBER);
+  const drop = (alpha) => DROP * (1 - ease(alpha));
+  say(scene.shippedLine, `as shipped, after the first marker: ${shipped.examples} examples with ${shipped.different} different labels, and ${shipped.known} with one of the ${scene.labels.length}`, X_ID, 356 - drop(scene.shippedLine), RED);
+  say(scene.ruleLine, `with the rule, after the last marker and checked: ${rule.kept} examples with ${rule.different} different labels, and ${rule.rejected} set aside`, X_ID, 374 - drop(scene.ruleLine), GREEN);
+  say(scene.practiceLine, `practice: with a note under the answer in three more outputs, ${practice.before} of ${practice.outputs} are kept before the change and ${practice.after} after`, X_ID, 392 - drop(scene.practiceLine), AMBER);
 
   // The key.
   let x = X_ID;

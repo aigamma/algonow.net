@@ -7,6 +7,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, labelShipped, clean, cleanFirstLine, read, collect, short, shown, ruleText,
   X_STRIP, STRIP_FULL, X_SHIPPED, X_RULE, rowY, W, H } from '../scenarios/take-the-teacher-answer-after-the-last-marker/visuals/answerMarkerModel.js';
+import { piecesOf, DROP, GAP, HEAD_H, CHAR, X_ID } from '../scenarios/take-the-teacher-answer-after-the-last-marker/visuals/answerMarkerModel.js';
+import { frame as frameOf, momentsOf } from './helpers/lesson-motion.mjs';
 
 const at = (relative) => new URL(`../scenarios/take-the-teacher-answer-after-the-last-marker/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('outputs.json'), 'utf8'));
@@ -185,4 +187,183 @@ test('drawScene writes the results into the finished picture, and runs against a
     'a marker', 'taken as the label, as shipped', 'taken by the rule']) assert.ok(texts.includes(text), text);
   const early = drawn(endOf('intro'));
   assert.ok(!early.written.some((entry) => entry.text === 'as shipped') && early.rects.every((rect) => rect.color !== RED || rect.y > 400), 'at first there are only the strips and their ticks');
+});
+
+// ---------------------------------------------------------------- motion
+
+const picture = (seconds) => frameOf(W, H, scene, drawScene, seconds);
+const ROWS = trace.outputs;
+const stripEnd = (place) => X_STRIP + TEXTS[place].length * SCALE;
+const rowRects = (drawn, place, color, h = 10, dy = 5) => drawn.rects.filter((rect) => rect.color === color && rect.h === h && near(rect.y, rowY(place) + dy));
+// The texts of the column of the rule in one row: where it stands, and below it as far as a falling piece goes.
+const ruleTexts = (drawn, place) => drawn.texts.filter((entry) => entry.x >= X_RULE - 1e-6 && entry.y >= rowY(place) + 14 - 1e-6 && entry.y <= rowY(place) + 14 + DROP + 1e-6);
+
+test('each strip grows from its start to the length of its text, one output after another, and a tick stands once the strip has reached it', () => {
+  const started = TEXTS.map(() => Infinity);
+  const done = TEXTS.map(() => Infinity);
+  const sizes = TEXTS.map(() => new Set());
+  for (const t of momentsOf(timeline, 'intro', 0.02)) {
+    const drawn = picture(t);
+    TEXTS.forEach((text, place) => {
+      const strips = rowRects(drawn, place, STRIP);
+      const ticked = drawn.rects.filter((rect) => rect.w === 2 && rect.h === 16 && near(rect.y, rowY(place) + 2)).map((rect) => rect.x);
+      if (!strips.length) { assert.equal(ticked.length, 0, `row ${place}: no tick before its strip`); return; }
+      assert.equal(strips.length, 1);
+      const [strip] = strips;
+      assert.ok(near(strip.x, X_STRIP) && strip.w <= text.length * SCALE + 1e-6, `row ${place}: from the start, and never past the end of its text`);
+      const reached = ROWS[place].markers.filter((at) => at * SCALE <= strip.w + 1e-9).map((at) => X_STRIP + at * SCALE);
+      assert.deepEqual(ticked, reached, `row ${place}: a tick at every marker the strip has reached, and only there, at ${t.toFixed(2)}`);
+      started[place] = Math.min(started[place], t);
+      if (near(strip.w, text.length * SCALE)) done[place] = Math.min(done[place], t);
+      else sizes[place].add(strip.w.toFixed(1));
+    });
+  }
+  for (let place = 1; place < TEXTS.length; place += 1) assert.ok(started[place] > started[place - 1], `row ${place} starts after row ${place - 1}`);
+  sizes.forEach((seen, place) => assert.ok(seen.size >= 4, `row ${place}: seen growing, at ${seen.size} lengths`));
+  const took = (place) => done[place] - started[place];
+  assert.ok(took(2) > 2 * took(11), 'a long output takes longer to write out than a short one');
+});
+
+test('as shipped, the red grows from the first marker to the end of the strip, and only then does the text it took leave the end of the strip for its column', () => {
+  const places = TEXTS.map(() => new Set());
+  for (const t of momentsOf(timeline, 'shipped', 0.02)) {
+    const drawn = picture(t);
+    let arrived = 0;
+    TEXTS.forEach((text, place) => {
+      const { from, text: took } = ROWS[place].shipped;
+      const red = rowRects(drawn, place, RED);
+      const moving = drawn.texts.filter((entry) => entry.text === took && near(entry.y, rowY(place) + 14));
+      if (red.length) {
+        assert.equal(red.length, 1);
+        assert.ok(near(red[0].x, X_STRIP + from * SCALE) && red[0].x + red[0].w <= stripEnd(place) + 1e-6, `row ${place}: red from the first marker, never past the end`);
+        if (red[0].w < (text.length - from) * SCALE - 1e-6) assert.equal(moving.length, 0, `row ${place}: the text waits for the red to reach the end, at ${t.toFixed(2)}`);
+      } else assert.equal(moving.length, 0, `row ${place}: no text before the red`);
+      for (const entry of moving) {
+        assert.ok(entry.x >= stripEnd(place) + GAP - 1e-6 && entry.x <= X_SHIPPED + 1e-9, `row ${place}: between the end of its strip and its column`);
+        places[place].add(entry.x.toFixed(1));
+        if (near(entry.x, X_SHIPPED) && entry.alpha === 1) arrived += 1;
+      }
+    });
+    const line = drawn.texts.find((entry) => entry.text.startsWith('as shipped, after the first marker'));
+    if (line) assert.equal(arrived, TEXTS.length, `the line of what shipped waits for every label, at ${t.toFixed(2)}`);
+  }
+  places.forEach((seen, place) => assert.ok(seen.size >= 5, `row ${place}: the text is seen on its way, at ${seen.size} places`));
+});
+
+test('a reading head runs back from the end of each output to its last marker, or to its start, and only then does the part after the marker grow green and the text after it appear', () => {
+  const heads = TEXTS.map(() => []);
+  const greens = TEXTS.map(() => new Set());
+  for (const t of momentsOf(timeline, 'last', 0.02)) {
+    const drawn = picture(t);
+    TEXTS.forEach((text, place) => {
+      const { markers, rule } = ROWS[place];
+      const stop = X_STRIP + (markers.length ? markers[markers.length - 1] : 0) * SCALE;
+      const head = drawn.rects.filter((rect) => rect.w === 2 && rect.h === HEAD_H && near(rect.y, rowY(place) - 1));
+      const green = rowRects(drawn, place, GREEN);
+      const written = ruleTexts(drawn, place);
+      if (head.length) {
+        assert.equal(head.length, 1);
+        assert.ok(head[0].x >= stop - 1e-6 && head[0].x <= stripEnd(place) + 1e-6, `row ${place}: the head keeps between the last marker and the end`);
+        assert.deepEqual([green.length, written.length], [0, 0], `row ${place}: nothing is taken while the head searches, at ${t.toFixed(2)}`);
+        heads[place].push(head[0].x);
+      }
+      if (green.length) {
+        assert.ok(rule.from !== null && head.length === 0, `row ${place}: green only once the head has found a marker`);
+        assert.ok(near(green[0].x, X_STRIP + rule.from * SCALE) && green[0].x + green[0].w <= stripEnd(place) + 1e-6, `row ${place}: from just after the last marker to the end`);
+        if (green[0].w < stripEnd(place) - green[0].x - 1e-6) assert.equal(written.length, 0, `row ${place}: the text after the marker waits for the green`);
+        else greens[place].add('full');
+        greens[place].add(green[0].w.toFixed(1));
+      }
+      for (const entry of written) assert.equal(entry.text, rule.from === null ? `set aside: ${rule.reason}` : rule.after, `row ${place}`);
+    });
+  }
+  heads.forEach((seen, place) => {
+    const stop = X_STRIP + (ROWS[place].markers.length ? ROWS[place].markers[ROWS[place].markers.length - 1] : 0) * SCALE;
+    assert.ok(new Set(seen.map((x) => x.toFixed(1))).size >= 4, `row ${place}: the head is seen on its way`);
+    seen.forEach((x, index) => index === 0 || assert.ok(x <= seen[index - 1] + 1e-9, `row ${place}: the head only runs back`));
+    assert.ok(seen[0] > stripEnd(place) - 6 && seen[seen.length - 1] < stop + 6, `row ${place}: from the end to the marker`);
+  });
+  greens.forEach((seen, place) => assert.ok(ROWS[place].rule.from === null ? seen.size === 0 : seen.size >= 4 && seen.has('full'), `row ${place}: green grows only where there is a marker`));
+  assert.ok(heads[8][heads[8].length - 1] < X_STRIP + 6, 'without a marker, the head searches the whole output');
+});
+
+test('cleaning, what clean removes falls away on both sides and the answer closes up to the left, in small letters', () => {
+  const closing = TEXTS.map(() => new Set());
+  const falling = TEXTS.map(() => new Set());
+  ROWS.forEach((row, place) => {
+    if (row.rule.from === null) return;
+    const { head, core, tail } = piecesOf(TEXTS[place].slice(row.rule.from));
+    assert.deepEqual([head + core + tail, core.toLowerCase()], [row.rule.after, row.rule.cleaned], `row ${place}: the pieces are the text, and the answer is what clean returns`);
+  });
+  for (const t of momentsOf(timeline, 'clean', 0.02)) {
+    const drawn = picture(t);
+    ROWS.forEach((row, place) => {
+      const written = ruleTexts(drawn, place);
+      if (row.rule.from === null) { assert.deepEqual(written.map((entry) => entry.text), ['set aside: no marker'], 'without a marker there is nothing to clean'); return; }
+      const { head, core, tail } = piecesOf(TEXTS[place].slice(row.rule.from));
+      if (written.length === 1) { assert.ok([row.rule.after, row.rule.cleaned].includes(written[0].text) && near(written[0].x, X_RULE)); return; }
+      assert.equal(written.length, 3, `row ${place} at ${t.toFixed(2)}`);
+      const [before, after, answer] = written;
+      assert.deepEqual([before.text, after.text], [head, tail]);
+      assert.ok([core, core.toLowerCase()].includes(answer.text), `row ${place}: the answer`);
+      assert.ok(near(before.x, X_RULE) && near(before.y, after.y) && before.y >= rowY(place) + 14 - 1e-9 && before.alpha <= 1, `row ${place}: what is removed falls from where it stood`);
+      assert.ok(near(after.x, X_RULE + (head.length + core.length) * CHAR), `row ${place}: what follows the answer falls from its place`);
+      assert.ok(near(answer.y, rowY(place) + 14) && answer.x >= X_RULE - 1e-9 && answer.x <= X_RULE + head.length * CHAR + 1e-9, `row ${place}: the answer closes up along its line`);
+      closing[place].add(answer.x.toFixed(2));
+      falling[place].add(before.y.toFixed(2));
+    });
+  }
+  ROWS.forEach((row, place) => row.rule.from === null || assert.ok(closing[place].size >= 4 && falling[place].size >= 4, `row ${place}: seen closing up and falling away`));
+});
+
+test('checking, a label turns green where it stands, and a word that is not one is struck out in red and falls away before its reason appears', () => {
+  const strikes = TEXTS.map(() => new Set());
+  const colors = TEXTS.map(() => []);
+  const reasonAt = TEXTS.map(() => Infinity);
+  const struckAt = TEXTS.map(() => Infinity);
+  for (const t of momentsOf(timeline, 'check', 0.02)) {
+    const drawn = picture(t);
+    ROWS.forEach((row, place) => {
+      const written = ruleTexts(drawn, place);
+      const struck = drawn.rects.filter((rect) => rect.color === RED && rect.h === 2 && rect.x >= X_RULE - 1e-6 && rect.y > rowY(place) && rect.y < rowY(place) + 21);
+      if (row.rule.label !== null) {
+        assert.equal(struck.length, 0, `row ${place}: a label is never struck out`);
+        assert.equal(written.length, 1);
+        assert.ok(written[0].text === row.rule.label && near(written[0].x, X_RULE) && near(written[0].y, rowY(place) + 14), `row ${place}: a label stays where it stands`);
+        colors[place].push(written[0].color);
+        return;
+      }
+      if (row.rule.from === null) { assert.deepEqual(written.map((entry) => entry.text), ['set aside: no marker']); return; }
+      const word = written.find((entry) => entry.text === row.rule.cleaned);
+      const reason = written.find((entry) => entry.text === `set aside: ${row.rule.reason}`);
+      for (const line of struck) {
+        assert.ok(word && near(line.x, X_RULE) && near(line.y, word.y - 4) && line.w <= row.rule.cleaned.length * CHAR + 1e-9, `row ${place}: the line strikes through the word, and goes with it`);
+        strikes[place].add(line.w.toFixed(1));
+        if (near(line.w, row.rule.cleaned.length * CHAR)) struckAt[place] = Math.min(struckAt[place], t);
+      }
+      if (word && word.y > rowY(place) + 14 + 1e-9) assert.ok(struckAt[place] <= t, `row ${place}: the word falls only once it is struck out`);
+      if (reason && reason.alpha > 0) reasonAt[place] = Math.min(reasonAt[place], t);
+      if (word && reason) assert.ok(word.alpha < 0.6 || reason.alpha < 0.6, `row ${place}: the word and its reason are never both clear at once`);
+    });
+  }
+  ROWS.forEach((row, place) => {
+    if (row.rule.label !== null) {
+      const turned = colors[place].indexOf(GREEN);
+      assert.ok(turned > 0 && colors[place].slice(0, turned).every((color) => color === INK) && colors[place].slice(turned).every((color) => color === GREEN), `row ${place}: white, then green for good`);
+    } else if (row.rule.from !== null) {
+      assert.ok(strikes[place].size >= 4 && struckAt[place] < reasonAt[place] && reasonAt[place] < Infinity, `row ${place}: struck out, then the reason`);
+    }
+  });
+});
+
+test('the lines of totals drop into place, each in its own step', () => {
+  for (const [kind, start, y] of [['shipped', 'as shipped, after the first marker', 356], ['totals', 'with the rule, after the last marker', 374], ['practice', 'practice: with a note', 392]]) {
+    const heights = [];
+    for (const t of momentsOf(timeline, kind, 0.02)) {
+      const line = picture(t).texts.find((entry) => entry.text.startsWith(start));
+      if (line) { assert.ok(near(line.x, X_ID) && line.y <= y + 1e-9 && line.y >= y - DROP - 1e-9, `${kind}: it drops from just above its place`); heights.push(line.y); }
+    }
+    heights.forEach((height, index) => index === 0 || assert.ok(height >= heights[index - 1] - 1e-9, `${kind}: only down`));
+    assert.ok(new Set(heights.map((height) => height.toFixed(2))).size >= 5 && near(heights[heights.length - 1], y), `${kind}: seen dropping, and at rest in its place`);
+  }
 });

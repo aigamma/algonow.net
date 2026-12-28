@@ -22,7 +22,7 @@ export default function AnswerMarkerViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Twelve outputs of a teacher model, each drawn as a strip as long as its text, with a tick where the marker Answer: stands. As shipped, everything after the first marker is the label, and the whole output when there is no marker: eleven different labels, of which only five examples carry one of the four real labels. The rule takes what follows the last marker, cleans it, and keeps it only when it is one of the labels: nine examples with four different labels, and three outputs set aside with a reason"
+      ariaLabel="Twelve outputs of a teacher model, each drawn as a strip as long as its text, with a tick where the marker Answer: stands. As shipped, everything after the first marker is the label, and the whole output when there is no marker: eleven different labels, of which only five examples carry one of the four real labels. The rule takes what follows the last marker, cleans it, and keeps it only when it is one of the labels: nine examples with four different labels, and three outputs set aside with a reason. Each strip grows to its length; the red grows from the first marker and the text it took travels to its column; a reading head runs back from the end of each output to its last marker before the green grows; what clean removes falls away; and a word that is not a label is struck out before its reason appears"
     />
   );
 }

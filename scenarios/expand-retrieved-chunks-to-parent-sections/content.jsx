@@ -220,12 +220,14 @@ export const content = {
         <span className="fig-caption-text">
           The functions from the file, run on their own help center and hits at a reading pace: a little under
           half a minute in all. On the right is the help center, one sentence to a row, under the name of its
-          section. On the left the four best hits appear, best first, and each one outlines its sentence on the
-          right in amber: one in account-security, two in reset-password, one in billing. What shipped sent
-          those four sentences alone, and the count on the left says 36 words and 2 of 4 steps. Then each
-          section that holds a hit gets its place: account-security first, reset-password second, billing third.
-          Sent whole, all eleven sentences are shaded green, and the count says 89 words and 4 of 4 steps. The
-          last step states the practice variation. Step through with the buttons. The figure rests for two
+          section, each section sliding in. On the left the four best hits appear, best first, and the amber
+          outline of each flies from its line to its sentence on the right: one in account-security, two in
+          reset-password, one in billing. What shipped sent those four sentences alone, and the count on the
+          left says 36 words, as a bar that grows, and 2 of 4 steps, as boxes that fill. Then each section that
+          holds a hit gets its place and a green bracket down its sentences: account-security first,
+          reset-password second, billing third. Sent whole, a green shade sweeps across all eleven sentences,
+          and the count says 89 words and 4 of 4 steps. The last step states the practice variation, and the
+          total score of each section grows as a bar on its heading row. Step through with the buttons. The figure rests for two
           minutes before it plays again, and the motion setting in the site header can slow or stop it. Every
           result comes from the same functions run in the browser and is compared with the Python run.
         </span>

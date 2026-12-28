@@ -6,6 +6,8 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -93,8 +95,6 @@ export function buildTimeline(trace, data) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
 const HIT_FROM = 0.5, HIT_EVERY = 0.9;            // each hit in turn
 const PARENT_FROM = 0.6, PARENT_EVERY = 1.1;      // each section in turn
 
@@ -113,21 +113,31 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const names = Object.keys(data.sections);
   const shown = beatIndex > 0 ? names.length : (local >= 0.4 ? Math.min(names.length, Math.floor((local - 0.4) / 0.9) + 1) : 0);
   const hitAlpha = (rank) => state('hits', HIT_FROM + (rank - 1) * HIT_EVERY, 0.4);
+  // Each hit's outline flies from its line on the left to its sentence on the right.
+  const hitFly = (rank) => state('hits', HIT_FROM + (rank - 1) * HIT_EVERY, 0.7);
   const shippedAlpha = state('shipped', 0.5, 0.6);
   const wholeAlpha = state('whole', 0.5, 0.8);
 
   const sections = names.map((name, place) => {
     const order = trace.sections.findIndex((entry) => entry.section === name);
     return { name, isAnswer: name === trace.answer, shown: place < shown, place: order < 0 ? null : order + 1,
+      enter: state('intro', 0.4 + place * 0.9, 0.5),
       placeAlpha: order < 0 ? 0 : state('parents', PARENT_FROM + order * PARENT_EVERY, 0.5),
+      bracket: order < 0 ? 0 : state('parents', PARENT_FROM + order * PARENT_EVERY, 0.8),
+      total: (trace.practice.find((entry) => entry.section === name) || {}).total,
+      totalBar: state('practice', 1.0 + place * 0.3, 0.8),
       sentences: data.sections[name].map((text, index) => {
         const hit = trace.hits.find((each) => each.section === name && each.index === index);
-        return { text, hitRank: hit ? hit.rank : null, hitAlpha: hit ? hitAlpha(hit.rank) : 0, shipped: hit ? shippedAlpha : 0, whole: order < 0 ? 0 : wholeAlpha };
+        return { text, hitRank: hit ? hit.rank : null, hitAlpha: hit ? hitAlpha(hit.rank) : 0, hitFly: hit ? hitFly(hit.rank) : 0, shipped: hit ? shippedAlpha : 0, whole: order < 0 ? 0 : wholeAlpha };
       }) };
   });
+  // Sent whole, the green shade sweeps across each sentence of the sections that are sent, from the top down.
+  let row = 0;
+  for (const section of sections) for (const sentence of section.sentences) { sentence.sweep = section.place === null ? 0 : state('whole', 0.5 + row * 0.06, 0.5); row += 1; }
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, question: trace.question, steps: trace.steps, k: trace.k, sections,
     hits: trace.hits.map((hit) => ({ ...hit, alpha: hitAlpha(hit.rank) })),
-    shipped: { ...trace.shipped, alpha: state('shipped', 1.4, 0.5) }, whole: { ...trace.whole, alpha: state('whole', 1.6, 0.5) },
+    shipped: { ...trace.shipped, alpha: state('shipped', 1.4, 0.5), bar: state('shipped', 1.6, 0.9), steps: [0, 1, 2, 3].map((step) => state('shipped', 1.9 + step * 0.2, 0.4)) },
+    whole: { ...trace.whole, alpha: state('whole', 1.6, 0.5), bar: state('whole', 1.7, 0.9), steps: [0, 1, 2, 3].map((step) => state('whole', 2.0 + step * 0.2, 0.4)) },
     practice: finished ? 1 : state('practice', 0.6, 0.5), practiceTrace: trace.practice, finished };
 }
 
@@ -136,8 +146,14 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119';
 const GREEN = '#62d98a', AMBER = '#f0b94b';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28, RIGHT = 352, TEXT_X = 406;
-const TOP = 92, ROW = 19, HEAD = 20, GAP = 12;
+export const LEFT = 28, RIGHT = 352, TEXT_X = 406;
+export const TOP = 92, ROW = 19, HEAD = 20, GAP = 12;
+export const WORD = 2.5;                                       // a count of words as a bar: 2.5 px a word
+export const STEP_BOX = 10, STEP_GAP = 6;                      // a step of the answer as a box, filled when the context holds it
+export const BRACKET_X = TEXT_X - 12;                          // a section that is sent whole: a green bracket down its rows
+export const TOTAL = { x: 600, per: 120 };                     // practice: a section's total score as a bar on its heading row
+// The box of the line of a hit on the left, where its outline sets out from.
+export const hitBox = (place) => ({ x: LEFT - 6, y: TOP + place * 22, w: RIGHT - LEFT - 20, h: 18 });
 
 export const ordinal = (place) => `${place}${place % 100 >= 11 && place % 100 <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][place % 10] ?? 'th')}`;
 
@@ -157,12 +173,21 @@ export function drawScene(ctx, scene) {
   label(ctx, 'match on single sentences, and send the sections they come from', LEFT, 36, INK, 13);
   label(ctx, `question: ${scene.question}`, LEFT, 60, INK, 11.5);
 
-  // The help center, section by section, one sentence to a row.
+  // The help center, section by section, one sentence to a row; a section slides in from the right.
   label(ctx, 'the help center, one sentence to a chunk', RIGHT, TOP - 12);
   let y = TOP;
+  const flights = [];
   for (const section of scene.sections) {
     if (!section.shown) { y += HEAD + section.sentences.length * ROW + GAP; continue; }
-    label(ctx, section.name, RIGHT, y + 12, INK, 11.5);
+    const top = y;
+    const slide = 30 * (1 - ease(section.enter));
+    ctx.globalAlpha = Math.max(section.enter, 0.01);
+    label(ctx, section.name, RIGHT + slide, y + 12, INK, 11.5);
+    ctx.globalAlpha = 1;
+    if (section.totalBar > 0 && section.total !== undefined) {
+      ctx.fillStyle = AMBER;
+      ctx.fillRect(TOTAL.x, y + 5, Number(section.total) * TOTAL.per * ease(section.totalBar), 6);
+    }
     if (section.isAnswer) label(ctx, `the answer: ${scene.steps} steps`, RIGHT + 8 + section.name.length * 6.9, y + 12);
     if (section.placeAlpha > 0) {
       ctx.globalAlpha = section.placeAlpha;
@@ -173,23 +198,42 @@ export function drawScene(ctx, scene) {
     for (const sentence of section.sentences) {
       const sentAlone = sentence.shipped > 0.5;
       const sentWhole = sentence.whole > 0.5;
-      if (sentence.whole > 0) {
-        ctx.globalAlpha = 0.18 * sentence.whole;
+      if (sentence.sweep > 0) {
+        ctx.globalAlpha = 0.18;
         ctx.fillStyle = GREEN;
-        ctx.fillRect(TEXT_X - 6, y, W - LEFT - TEXT_X + 6, ROW - 3);
+        ctx.fillRect(TEXT_X - 6, y, (W - LEFT - TEXT_X + 6) * ease(sentence.sweep), ROW - 3);
         ctx.globalAlpha = 1;
       }
       if (sentence.hitAlpha > 0) {
         ctx.globalAlpha = sentence.hitAlpha;
-        label(ctx, `hit ${sentence.hitRank}`, RIGHT, y + 12, AMBER);
-        ctx.strokeStyle = AMBER;
-        ctx.strokeRect(TEXT_X - 6.5, y - 0.5, W - LEFT - TEXT_X + 6, ROW - 2);
+        if (sentence.hitFly >= 1) {
+          label(ctx, `hit ${sentence.hitRank}`, RIGHT, y + 12, AMBER);
+          ctx.strokeStyle = AMBER;
+          ctx.strokeRect(TEXT_X - 6.5, y - 0.5, W - LEFT - TEXT_X + 6, ROW - 2);
+        } else flights.push([sentence, y]);
         ctx.globalAlpha = 1;
       }
-      label(ctx, sentence.text, TEXT_X, y + 12, sentAlone || sentWhole || sentence.hitAlpha > 0.5 ? INK : DIM);
+      ctx.globalAlpha = Math.max(section.enter, 0.01);
+      label(ctx, sentence.text, TEXT_X + slide, y + 12, sentAlone || sentWhole || sentence.hitAlpha > 0.5 ? INK : DIM);
+      ctx.globalAlpha = 1;
       y += ROW;
     }
+    // A section that is sent whole: a green bracket grows down its sentences, under its heading.
+    if (section.bracket > 0) {
+      ctx.fillStyle = GREEN;
+      ctx.fillRect(BRACKET_X, top + HEAD - 1, 2, (y - top - HEAD - 1) * ease(section.bracket));
+    }
     y += GAP;
+  }
+  // A hit's outline on its way, from the hit's line on the left to its sentence on the right.
+  for (const [sentence, row] of flights) {
+    const from = hitBox(sentence.hitRank - 1);
+    const to = { x: TEXT_X - 6.5, y: row - 0.5, w: W - LEFT - TEXT_X + 6, h: ROW - 2 };
+    const q = ease(sentence.hitFly);
+    ctx.globalAlpha = sentence.hitAlpha;
+    ctx.strokeStyle = AMBER;
+    ctx.strokeRect(lerp(from.x, to.x, q), lerp(from.y, to.y, q), lerp(from.w, to.w, q), lerp(from.h, to.h, q));
+    ctx.globalAlpha = 1;
   }
 
   // The hits, best first, and what each way of building the context sends.
@@ -211,6 +255,21 @@ export function drawScene(ctx, scene) {
   say(shipped.alpha, `${shipped.words} words, ${shipped.held} of ${scene.steps} steps of the answer`, 234, AMBER);
   say(whole.alpha, `their sections: ${whole.sentences} sentences`, 272, GREEN);
   say(whole.alpha, `${whole.words} words, ${whole.held} of ${scene.steps} steps of the answer`, 290, GREEN);
+  // The words as a bar that grows, and the steps of the answer as boxes, filled when the context holds them.
+  for (const [counts, y0, color] of [[shipped, 240, AMBER], [whole, 296, GREEN]]) {
+    if (counts.bar > 0) { ctx.fillStyle = color; ctx.fillRect(LEFT, y0, counts.words * WORD * ease(counts.bar), 6); }
+    counts.steps.forEach((p, step) => {
+      if (p <= 0) return;
+      const x = LEFT + 250 + step * (STEP_BOX + STEP_GAP);
+      ctx.strokeStyle = color;
+      ctx.strokeRect(x + 0.5, y0 - 1.5, STEP_BOX - 1, STEP_BOX - 1);
+      if (step < counts.held) {
+        const side = (STEP_BOX - 2) * ease(p);
+        ctx.fillStyle = color;
+        ctx.fillRect(x + STEP_BOX / 2 - side / 2, y0 - 1 + (STEP_BOX - 2) / 2 - side / 2, side, side);
+      }
+    });
+  }
   if (scene.practice > 0) {
     const practice = scene.practiceTrace;
     say(scene.practice, 'practice: order by total score', 328, AMBER);

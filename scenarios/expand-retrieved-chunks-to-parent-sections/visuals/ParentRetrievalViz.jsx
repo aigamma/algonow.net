@@ -20,7 +20,7 @@ export default function ParentRetrievalViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="A help center of three sections, drawn one sentence to a row, and the four sentences a retriever matched for a question about resetting a password. Sent alone, the four sentences are 36 words and hold 2 of the 4 steps of the answer. Sent with their whole sections, each section once, they are 11 sentences and 89 words, and hold all 4 steps"
+      ariaLabel="A help center of three sections, drawn one sentence to a row, and the four sentences a retriever matched for a question about resetting a password. Sent alone, the four sentences are 36 words and hold 2 of the 4 steps of the answer. Sent with their whole sections, each section once, they are 11 sentences and 89 words, and hold all 4 steps. The outline of each hit travels from the list of hits to its sentence, and each section that is sent is bracketed in green, in its turn"
     />
   );
 }

@@ -3,9 +3,10 @@
 // practice_answer.py, its timeline must be a reading pace, and its scenes must
 // stay consistent at every sampled moment.
 import test from 'node:test';
+import { near, micro, frame, momentsOf } from './helpers/lesson-motion.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, bestHits, sentencesOnly, parentSections, wholeSections, measure, sectionsByTotal, ordinal, W, H } from '../scenarios/expand-retrieved-chunks-to-parent-sections/visuals/parentRetrievalModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, bestHits, sentencesOnly, parentSections, wholeSections, measure, sectionsByTotal, ordinal, W, H, LEFT, RIGHT, TEXT_X, TOP, ROW, HEAD, GAP, WORD, STEP_BOX, STEP_GAP, BRACKET_X, TOTAL, hitBox } from '../scenarios/expand-retrieved-chunks-to-parent-sections/visuals/parentRetrievalModel.js';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/expand-retrieved-chunks-to-parent-sections/python/fixtures/help-center.json');
@@ -140,4 +141,83 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   drawScene(ctx, scene(timeline.duration));
   for (const needed of ['fillRect', 'fillText', 'strokeRect', 'stroke']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- the motion
+// The sections slide in, each hit's outline flies from its line on the left to its sentence, what shipped grows a
+// bar of words and fills the steps it holds, each section that is sent gets a bracket down its sentences in its turn,
+// the green shade sweeps across the sentences sent whole, and the practice grows each section's total as a bar.
+const at = (seconds) => frame(W, H, scene, drawScene, seconds);
+const SECTION_TOPS = (() => { let y = TOP; return Object.entries(data.sections).map(([name, sentences]) => { const top = y; y += HEAD + sentences.length * ROW + GAP; return [name, top]; }); })();
+const sentenceRow = (name, index) => SECTION_TOPS.find(([section]) => section === name)[1] + HEAD + index * ROW;
+const WIDE = W - 28 - TEXT_X + 6;
+
+test('each hit\'s outline flies from its line on the left to its sentence on the right, in the order of the hits', () => {
+  for (const hit of trace.hits) {
+    const from = hitBox(hit.rank - 1);
+    const to = { x: TEXT_X - 6.5, y: sentenceRow(hit.section, hit.index) - 0.5, w: WIDE, h: ROW - 2 };
+    let seen = 0;
+    let last = -1;
+    for (const t of momentsOf(timeline, 'hits')) {
+      for (const box of at(t).strokes.filter((entry) => entry.color === '#f0b94b' && !near(entry.x, to.x) && entry.x < to.x)) {
+        const share = (box.x - from.x) / (to.x - from.x);
+        if (!(near(box.y, from.y + (to.y - from.y) * share, 1e-6) && near(box.w, from.w + (to.w - from.w) * share, 1e-6))) continue;
+        assert.ok(share > 0 && share < 1, `the outline of hit ${hit.rank} is between its line and its sentence at ${t}`);
+        if (Math.abs(to.y - from.y) > 1) seen += 1;
+        last = share;
+      }
+    }
+    assert.ok(seen > 2 || Math.abs(to.y - from.y) <= 1, `the outline of hit ${hit.rank} is seen on its way`);
+    const end = at(beatOf('hits').start + beatOf('hits').duration - 0.01).strokes.filter((entry) => entry.color === '#f0b94b' && near(entry.x, to.x) && near(entry.y, to.y));
+    assert.equal(end.length, 1, `hit ${hit.rank} outlines its sentence at the end of the step`);
+    assert.ok(last <= 1);
+  }
+});
+
+test('what shipped and the whole sections each grow a bar of words and fill the steps of the answer they hold', () => {
+  const end = at(timeline.duration);
+  for (const [counts, y0, color] of [[trace.shipped, 240, '#f0b94b'], [trace.whole, 296, '#62d98a']]) {
+    const bar = end.rects.find((rect) => near(rect.x, 28) && near(rect.y, y0) && rect.h === 6);
+    assert.ok(bar && near(bar.w, counts.words * WORD) && bar.color === color, `${counts.words} words as a bar of ${counts.words * WORD} px`);
+    const filled = end.rects.filter((rect) => near(rect.y + rect.h / 2, y0 - 1 + (STEP_BOX - 2) / 2 + 0) && rect.color === color && rect.w === STEP_BOX - 2);
+    assert.equal(filled.length, counts.held, `${counts.held} of ${trace.steps} steps are filled`);
+    assert.equal(end.strokes.filter((entry) => near(entry.y, y0 - 1.5) && entry.color === color && entry.x < RIGHT).length, trace.steps, 'a box for every step of the answer, in the panel on the left');
+  }
+  assert.ok(at(beatOf('shipped').start + 0.5).rects.every((rect) => !(near(rect.x, 28) && near(rect.y, 240))), 'no bar before the count is told');
+  let before = 0;
+  for (const t of momentsOf(timeline, 'whole')) {
+    const bar = at(t).rects.find((rect) => near(rect.x, 28) && near(rect.y, 296) && rect.h === 6);
+    const w = bar ? bar.w : 0;
+    assert.ok(w >= before - 1e-9, `the bar of the whole sections only grows at ${t}`);
+    before = w;
+  }
+});
+
+test('each section that is sent gets a green bracket down its sentences, in its turn, and never across its heading', () => {
+  const brackets = (t) => at(t).rects.filter((rect) => near(rect.x, BRACKET_X) && rect.w === 2 && rect.color === '#62d98a').map((rect) => [rect.y, rect.h]);
+  const sent = trace.sections.map((entry) => entry.section);
+  const tops = sent.map((name) => SECTION_TOPS.find(([section]) => section === name)[1] + HEAD - 1);
+  const full = sent.map((name) => data.sections[name].length * ROW - 1);
+  assert.deepEqual(brackets(beatOf('parents').start + beatOf('parents').duration - 0.01).sort((a, b) => a[0] - b[0]), tops.map((top, index) => [top, full[index]]).sort((a, b) => a[0] - b[0]));
+  let order = [];
+  for (const t of momentsOf(timeline, 'parents')) for (const [y] of brackets(t)) { const index = tops.findIndex((top) => near(top, y)); if (!order.includes(index)) order.push(index); }
+  assert.deepEqual(order, [0, 1, 2], 'the sections are bracketed in the order they are sent');
+  for (const [index, top] of tops.entries()) assert.ok(top > SECTION_TOPS.find(([section]) => section === sent[index])[1] + 12, 'a bracket starts under the heading of its section');
+});
+
+test('sent whole, the green shade sweeps across every sentence of the sections that are sent, from the top down', () => {
+  const shades = (t) => at(t).rects.filter((rect) => near(rect.x, TEXT_X - 6) && rect.color === '#62d98a' && rect.alpha === 0.18 && rect.h === ROW - 3);
+  assert.equal(shades(timeline.duration).filter((rect) => near(rect.w, WIDE)).length, 11, 'all eleven sentences, at full width');
+  const mid = shades(beatOf('whole').start + 0.8);
+  assert.ok(mid.some((rect) => rect.w > 0 && rect.w < WIDE - 1), 'half way, a shade is still sweeping');
+  const sorted = [...mid].sort((a, b) => a.y - b.y);
+  for (let index = 1; index < sorted.length; index += 1) assert.ok(sorted[index].w <= sorted[index - 1].w + 1e-9, 'a lower sentence is never further along than one above it');
+});
+
+test('the practice grows each section\'s total score as a bar on its heading row, the highest first in the new order', () => {
+  const totals = at(timeline.duration).rects.filter((rect) => near(rect.x, TOTAL.x) && rect.h === 6).map((rect) => [rect.y, micro(rect.w)]);
+  const want = SECTION_TOPS.map(([name, top]) => [top + 5, micro(Number(trace.practice.find((entry) => entry.section === name).total) * TOTAL.per)]);
+  assert.deepEqual(totals.sort((a, b) => a[0] - b[0]), want.sort((a, b) => a[0] - b[0]));
+  assert.deepEqual(trace.practice.map((entry) => entry.section), ['reset-password', 'account-security', 'billing'], 'reset-password has the highest total');
+  assert.deepEqual(at(beatOf('whole').start + beatOf('whole').duration - 0.01).rects.filter((rect) => near(rect.x, TOTAL.x) && rect.h === 6), []);
 });

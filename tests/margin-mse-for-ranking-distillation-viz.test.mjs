@@ -3,9 +3,10 @@
 // practice_answer.py, its timeline must be a reading pace, and its scenes must
 // stay consistent at every sampled moment.
 import test from 'node:test';
+import { near as close, micro, frame, momentsOf } from './helpers/lesson-motion.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, scoreMse, marginMse, marginErrors, pairsInOrder, worstPair, W, H } from '../scenarios/margin-mse-for-ranking-distillation/visuals/marginModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, scoreMse, marginMse, marginErrors, pairsInOrder, worstPair, W, H, COLUMN_X, SCALE_W, ROW_Y, ROW_PITCH, GHOST, lowOf } from '../scenarios/margin-mse-for-ranking-distillation/visuals/marginModel.js';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/margin-mse-for-ranking-distillation/python/fixtures/pairs.json');
@@ -155,4 +156,61 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   drawScene(ctx, scene(timeline.duration));
   for (const needed of ['fillRect', 'fillText', 'strokeRect', 'arc', 'stroke']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- the motion
+// Each pair's points slide out from the start of the scale to their scores, with the margin growing between them;
+// when a student's losses are told, the teacher's margin of each pair slides across onto the student's row and ends
+// where the student's relevant passage stands, so the two lengths can be compared; the practice box grows.
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+const END = scene(timeline.duration);
+const xIn = (column, place, score) => COLUMN_X[place] + (score - lowOf(column)) * SCALE_W;
+
+test('each pair\'s points slide out from the start of the scale to their scores, the margin growing between them', () => {
+  END.columns.forEach((column, place) => {
+    const kind = place === 0 ? ['intro'] : ['student', column.key];
+    const beat = timeline.beats.find((item) => item.kind === kind[0] && (kind[1] === undefined || item.label === kind[1]));
+    let seen = 0;
+    for (let local = 0; local <= beat.duration; local += 0.05) {
+      const drawn = drawnAt(beat.start + local);
+      column.pairs.forEach(([pos], index) => {
+        const y = ROW_Y + index * ROW_PITCH;
+        const dot = drawn.paths.find((path) => path.kind === 'fill' && path.color === '#e9edf6' && close(path.box[2] - path.box[0], 10) && close((path.box[1] + path.box[3]) / 2, y) && path.box[0] >= COLUMN_X[place] - 6 && path.box[2] <= COLUMN_X[place] + SCALE_W + 6);
+        if (!dot) return;
+        const x = (dot.box[0] + dot.box[2]) / 2;
+        assert.ok(x >= COLUMN_X[place] - 1e-6 && x <= xIn(column, place, pos) + 1e-6, `the relevant passage of pair ${index + 1} of ${column.key} keeps between the start and its score`);
+        if (x < xIn(column, place, pos) - 1) seen += 1;
+      });
+    }
+    assert.ok(seen > 0, `${column.key}: a pair is seen sliding out`);
+  });
+});
+
+test('the teacher\'s margin of each pair slides onto each student\'s row and ends at the student\'s relevant passage', () => {
+  const teacher = END.columns[0];
+  for (const place of [1, 2]) {
+    const column = END.columns[place];
+    const end = drawnAt(timeline.duration).strokes.filter((entry) => entry.color === GHOST && entry.y < 400);
+    column.pairs.forEach(([pos], index) => {
+      const [tPos, tNeg] = teacher.pairs[index];
+      const y = ROW_Y + index * ROW_PITCH - 5.5;
+      const ghost = end.find((entry) => close(entry.y, y) && close(entry.x + entry.w, xIn(column, place, pos) + 0.5, 1e-6));
+      assert.ok(ghost && close(ghost.w, (tPos - tNeg) * SCALE_W, 1e-6), `pair ${index + 1} of ${column.key}: the teacher's margin ends at the student's relevant passage`);
+    });
+    const losses = timeline.beats.find((item) => item.kind === 'losses' && item.label === column.key);
+    let moving = 0;
+    for (let local = 0; local <= losses.duration; local += 0.05) for (const entry of drawnAt(losses.start + local).strokes.filter((item) => item.color === GHOST && item.y < 400 && item.x > COLUMN_X[0] + 1 && item.x < COLUMN_X[place] - 20)) moving += 1;
+    assert.ok(moving > 3, `the teacher's margins are seen on their way to ${column.key}`);
+  }
+  assert.deepEqual(END.columns[1].margins, teacher.margins, 'student a keeps every margin of the teacher: its outlines fit its bars');
+  assert.ok(END.columns[2].margins.every((margin, index) => margin < teacher.margins[index]), 'student b keeps none: every outline is longer than its bar');
+});
+
+test('the practice box grows around the pair that costs student b the most', () => {
+  const boxes = (t) => drawnAt(t).strokes.filter((entry) => entry.color === '#f0b94b' && entry.y < 400).map((entry) => [micro(entry.x + entry.w / 2), micro(entry.y + entry.h / 2), micro(entry.w)]);
+  const y = ROW_Y + (END.worst - 1) * ROW_PITCH;
+  assert.deepEqual(boxes(timeline.duration), [[micro(COLUMN_X[2] - 8.5 + (SCALE_W + 62) / 2), micro(y - 14.5 + 14), SCALE_W + 62]]);
+  const practice = beatOf('practice');
+  assert.ok(momentsOf(timeline, 'practice').some((t) => boxes(t).some(([, , w]) => w > 0 && w < SCALE_W + 62)), 'it is seen growing');
+  assert.ok(practice);
 });

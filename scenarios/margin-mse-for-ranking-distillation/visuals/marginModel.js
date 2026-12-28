@@ -6,6 +6,8 @@
 // which the Python suite derives from the real functions, so the picture
 // cannot drift.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -102,9 +104,6 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
-
 // The drawable state at `elapsed` seconds: how many pairs of each column are
 // on show, which losses are written, the verdict, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -119,12 +118,17 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const n = trace.teacher.pairs.length;
   const rowsOf = (index) => (beatIndex > index ? n : (beatIndex === index && local >= ROW_AT ? Math.min(n, Math.floor((local - ROW_AT) / ROW_STEP) + 1) : 0));
   const column = (key, name, studentBeat, lossBeat) => ({ key, name, ...trace[key], rows: rowsOf(studentBeat),
+    // A pair's points slide out from the start of the scale to their scores, and its margin grows between them.
+    enter: trace[key].pairs.map((pair, index) => state(studentBeat, ROW_AT + index * ROW_STEP, 0.6)),
+    // When a student's losses are told, the teacher's margin of each pair slides across onto the student's row.
+    ghost: trace[key].pairs.map((pair, index) => (lossBeat < 0 ? 0 : state(lossBeat, 0.9 + index * 0.15, 0.7))),
     inOrderAlpha: key === 'teacher' ? 0 : state(studentBeat, ROW_AT + n * ROW_STEP, 0.4),
     scoreAlpha: lossBeat < 0 ? 0 : state(lossBeat, 0.5, 0.4), marginAlpha: lossBeat < 0 ? 0 : state(lossBeat, 1.7, 0.4) });
   return { t, beatIndex, beat: beat.kind, caption: beat.caption,
     columns: [column('teacher', 'teacher', indexOf('intro'), -1), column('a', 'student a', indexOf('student', 'a'), indexOf('losses', 'a')),
       column('b', 'student b', indexOf('student', 'b'), indexOf('losses', 'b'))],
     verdict: state(indexOf('verdict'), 0.6, 0.5), practice: finished ? 1 : state(indexOf('practice'), 0.6, 0.5),
+    boxGrow: state(indexOf('practice'), 0.6, 0.6),
     worst: trace.practice.worst, worstError: trace.practice.worstError, focus: beat.kind === 'student' || beat.kind === 'losses' ? beat.label : null, finished };
 }
 
@@ -133,8 +137,10 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28;
-const COLUMN_X = [70, 356, 642], SCALE_W = 170, ROW_Y = 126, ROW_PITCH = 40;
+export const LEFT = 28;
+export const COLUMN_X = [70, 356, 642], SCALE_W = 170, ROW_Y = 126, ROW_PITCH = 40;
+export const GHOST = '#b78cff';                   // the teacher's margin, laid over a student's
+export const lowOf = (column) => Math.floor(Math.min(...column.pairs.flat()));
 const READOUT_Y = ROW_Y + 4 * ROW_PITCH + 14;
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
@@ -145,8 +151,9 @@ function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
 }
 
 function drawColumn(ctx, scene, column, x) {
-  const low = Math.floor(Math.min(...column.pairs.flat()));            // each column on its own unit-wide scale
+  const low = lowOf(column);                                           // each column on its own unit-wide scale
   const xOf = (score) => x + (score - low) * SCALE_W;
+  const teacher = scene.columns[0];
   label(ctx, column.name, x, ROW_Y - 44, scene.focus === column.key ? INK : DIM, 12);
   label(ctx, `scores from ${low} to ${low + 1}`, x + 78, ROW_Y - 44);
   column.pairs.forEach(([pos, neg], index) => {
@@ -155,15 +162,27 @@ function drawColumn(ctx, scene, column, x) {
     ctx.strokeStyle = LINE;
     ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + SCALE_W, y); ctx.stroke();
     const margin = column.margins[index];
+    const q = ease(column.enter[index]);
+    const [negX, posX] = [lerp(x, xOf(neg), q), lerp(x, xOf(pos), q)];
     ctx.strokeStyle = margin > 0 ? GREEN : RED;
     ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(xOf(neg), y); ctx.lineTo(xOf(pos), y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(negX, y); ctx.lineTo(posX, y); ctx.stroke();
     ctx.lineWidth = 1;
     ctx.fillStyle = DIM;
-    ctx.beginPath(); ctx.arc(xOf(neg), y, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(negX, y, 4, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = INK;
-    ctx.beginPath(); ctx.arc(xOf(pos), y, 5, 0, Math.PI * 2); ctx.fill();
-    if (margin <= 0) {                                                 // no gap to draw: ring the point instead
+    ctx.beginPath(); ctx.arc(posX, y, 5, 0, Math.PI * 2); ctx.fill();
+    // The teacher's margin of this pair, as an outline that slides over from the teacher's row and ends where the
+    // student's relevant passage stands: where the two lengths differ is what the margin loss counts.
+    if (column.ghost[index] > 0) {
+      const [tPos, tNeg] = teacher.pairs[index];
+      const wide = (tPos - tNeg) * SCALE_W;
+      const from = COLUMN_X[0] + (tNeg - lowOf(teacher)) * SCALE_W;
+      const ghostX = lerp(from, xOf(pos) - wide, ease(column.ghost[index]));
+      ctx.strokeStyle = GHOST;
+      ctx.strokeRect(ghostX + 0.5, y - 5.5, wide, 11);
+    }
+    if (margin <= 0 && q >= 1) {                                       // no gap to draw: ring the point instead
       ctx.strokeStyle = RED;
       ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(xOf(pos), y, 9, 0, Math.PI * 2); ctx.stroke();
@@ -171,10 +190,10 @@ function drawColumn(ctx, scene, column, x) {
     }
     label(ctx, f2(margin), x + SCALE_W + 46, y + 4, margin > 0 ? GREEN : RED, 12, 'right');
     if (column.key === 'b' && scene.practice > 0 && index + 1 === scene.worst) {
-      ctx.globalAlpha = scene.practice;
+      const grow = ease(scene.boxGrow);                                // the box grows around the pair that costs the most
+      const [w, h] = [(SCALE_W + 62) * grow, 28 * grow];
       ctx.strokeStyle = AMBER;
-      ctx.strokeRect(x - 8.5, y - 14.5, SCALE_W + 62, 28);
-      ctx.globalAlpha = 1;
+      ctx.strokeRect(x - 8.5 + (SCALE_W + 62 - w) / 2, y - 14.5 + (28 - h) / 2, w, h);
     }
   });
   if (column.rows > 0) label(ctx, 'margin', x + SCALE_W + 46, ROW_Y - 24, DIM, 10.5, 'right');
@@ -223,5 +242,7 @@ export function drawScene(ctx, scene) {
   ctx.beginPath(); ctx.arc(567, 463, 7, 0, Math.PI * 2); ctx.stroke();
   ctx.lineWidth = 1;
   label(ctx, 'no margin: the pair is not ranked', 582, 467);
+  ctx.strokeStyle = GHOST; ctx.strokeRect(LEFT + 0.5, 443.5, 18, 9);
+  label(ctx, "the teacher's margin, laid over a student's to compare their lengths", LEFT + 26, 452);
   ctx.globalAlpha = 1;
 }

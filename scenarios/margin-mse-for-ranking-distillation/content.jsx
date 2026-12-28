@@ -226,12 +226,16 @@ export const content = {
         <span className="fig-caption-text">
           The functions from the file, run on their own four pairs at a reading pace: a little under half a minute
           in all. There are three columns: the teacher, student a, and student b. Each pair is a line with two
-          points on it, the relevant passage in white and the other one in grey, and the bar between them is the
-          margin, with its value at the right. Student a&apos;s column is on a scale from 5 to 6, and its bars are
-          as long as the teacher&apos;s. Student b&apos;s column is on the teacher&apos;s scale, and its bars have
-          almost disappeared; in two pairs the two points coincide, so there is no bar at all, and the point is
-          ringed in red. Under each student appear the pairs it ranks in order and the two losses. The last steps state which student each loss prefers and box
-          the pair the practice variation finds. Step through with the buttons. The figure rests for two minutes
+          points on it, the relevant passage in white and the other one in grey, which slide out from the start
+          of the scale to their scores, and the bar that grows between them is the margin, with its value at the
+          right. Student a&apos;s column is on a scale from 5 to 6, and its bars are as long as the
+          teacher&apos;s. Student b&apos;s column is on the teacher&apos;s scale, and its bars have almost
+          disappeared; in two pairs the two points coincide, so there is no bar at all, and the point is ringed in
+          red. Under each student appear the pairs it ranks in order and the two losses, and as they are told the
+          teacher&apos;s margin of every pair slides across as a violet outline that ends at the student&apos;s
+          relevant passage: on student a the outlines fit the bars, on student b they are far longer. The last
+          steps state which student each loss prefers, and a box grows around the pair the practice variation
+          finds. Step through with the buttons. The figure rests for two minutes
           before it plays again, and the motion setting in the site header can slow or stop it. Every number comes
           from the same functions run in the browser and is compared with the Python run.
         </span>

@@ -20,7 +20,7 @@ export default function MarginViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Four pairs of scores shown for a teacher and two students, each pair as two points on a line with the gap between them drawn as a bar. Student a sits on a scale five higher and keeps every gap; student b sits on the teacher's scale and has almost no gaps. The loss on raw scores is 25 for student a and 0.0375 for student b; the loss on margins is 0 for student a and 0.15 for student b"
+      ariaLabel="Four pairs of scores shown for a teacher and two students, each pair as two points on a line with the gap between them drawn as a bar. Student a sits on a scale five higher and keeps every gap; student b sits on the teacher's scale and has almost no gaps. The loss on raw scores is 25 for student a and 0.0375 for student b; the loss on margins is 0 for student a and 0.15 for student b. The teacher's margin of every pair slides over each student's as an outline: it fits student a's bars and is far longer than student b's"
     />
   );
 }

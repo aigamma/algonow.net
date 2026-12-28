@@ -1,0 +1,10 @@
+[project]
+name = "read-a-timestamp-in-the-unit-that-fits-the-window"
+version = "0.1.0"
+description = "A pipeline that reads every timestamp as seconds files stamps in milliseconds and microseconds under days far away; reading each stamp in the one unit that puts it inside a window files them right and sets aside what fits nowhere: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

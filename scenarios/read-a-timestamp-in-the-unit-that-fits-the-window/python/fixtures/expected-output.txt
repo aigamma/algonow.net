@@ -1,0 +1,16 @@
+ id  source  stamp             as shipped        with the rule
+  1  api     1767225600.5      day 20454         seconds       2026-01-01 00:00:00
+  2  web     1767225660000     day 20454000      milliseconds  2026-01-01 00:01:00
+  3  export  1767225720000000  day 20454001388   microseconds  2026-01-01 00:02:00
+  4  api     1767229200.25     day 20454         seconds       2026-01-01 01:00:00
+  5  web     1767232800123     day 20454083      milliseconds  2026-01-01 02:00:00
+  6  web     0                 day 0             set aside
+  7  export  1767312000000000  day 20455000000   microseconds  2026-01-02 00:00:00
+  8  api     1767315600        day 20455         seconds       2026-01-02 01:00:00
+  9  web     1767319200456     day 20455083      milliseconds  2026-01-02 02:00:00
+ 10  api     1767322800000     day 20455125      milliseconds  2026-01-02 03:00:00
+
+the batch is days 20454 and 20455: 2026-01-01 and 2026-01-02
+as shipped: 3 of 10 events are filed under a day of the batch, 6 under later days, and 1 under an earlier one
+with the rule: 9 of 10 events are filed under a day of the batch, and 1 is set aside
+OK

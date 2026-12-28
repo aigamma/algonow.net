@@ -1,0 +1,355 @@
+{
+ "window": [
+  1704067200,
+  1767398400
+ ],
+ "batch": [
+  [
+   20454,
+   "2026-01-01"
+  ],
+  [
+   20455,
+   "2026-01-02"
+  ]
+ ],
+ "events": [
+  {
+   "id": 1,
+   "source": "api",
+   "stamp": 1767225600.5,
+   "text": "1767225600.5",
+   "shipped": 20454,
+   "rule": {
+    "seconds": 1767225600.5,
+    "unit": "seconds",
+    "moment": "2026-01-01 00:00:00",
+    "day": 20454
+   },
+   "told": "seconds       2026-01-01 00:00:00"
+  },
+  {
+   "id": 2,
+   "source": "web",
+   "stamp": 1767225660000,
+   "text": "1767225660000",
+   "shipped": 20454000,
+   "rule": {
+    "seconds": 1767225660.0,
+    "unit": "milliseconds",
+    "moment": "2026-01-01 00:01:00",
+    "day": 20454
+   },
+   "told": "milliseconds  2026-01-01 00:01:00"
+  },
+  {
+   "id": 3,
+   "source": "export",
+   "stamp": 1767225720000000,
+   "text": "1767225720000000",
+   "shipped": 20454001388,
+   "rule": {
+    "seconds": 1767225720.0,
+    "unit": "microseconds",
+    "moment": "2026-01-01 00:02:00",
+    "day": 20454
+   },
+   "told": "microseconds  2026-01-01 00:02:00"
+  },
+  {
+   "id": 4,
+   "source": "api",
+   "stamp": 1767229200.25,
+   "text": "1767229200.25",
+   "shipped": 20454,
+   "rule": {
+    "seconds": 1767229200.25,
+    "unit": "seconds",
+    "moment": "2026-01-01 01:00:00",
+    "day": 20454
+   },
+   "told": "seconds       2026-01-01 01:00:00"
+  },
+  {
+   "id": 5,
+   "source": "web",
+   "stamp": 1767232800123,
+   "text": "1767232800123",
+   "shipped": 20454083,
+   "rule": {
+    "seconds": 1767232800.123,
+    "unit": "milliseconds",
+    "moment": "2026-01-01 02:00:00",
+    "day": 20454
+   },
+   "told": "milliseconds  2026-01-01 02:00:00"
+  },
+  {
+   "id": 6,
+   "source": "web",
+   "stamp": 0,
+   "text": "0",
+   "shipped": 0,
+   "rule": null,
+   "told": "set aside"
+  },
+  {
+   "id": 7,
+   "source": "export",
+   "stamp": 1767312000000000,
+   "text": "1767312000000000",
+   "shipped": 20455000000,
+   "rule": {
+    "seconds": 1767312000.0,
+    "unit": "microseconds",
+    "moment": "2026-01-02 00:00:00",
+    "day": 20455
+   },
+   "told": "microseconds  2026-01-02 00:00:00"
+  },
+  {
+   "id": 8,
+   "source": "api",
+   "stamp": 1767315600,
+   "text": "1767315600",
+   "shipped": 20455,
+   "rule": {
+    "seconds": 1767315600.0,
+    "unit": "seconds",
+    "moment": "2026-01-02 01:00:00",
+    "day": 20455
+   },
+   "told": "seconds       2026-01-02 01:00:00"
+  },
+  {
+   "id": 9,
+   "source": "web",
+   "stamp": 1767319200456,
+   "text": "1767319200456",
+   "shipped": 20455083,
+   "rule": {
+    "seconds": 1767319200.456,
+    "unit": "milliseconds",
+    "moment": "2026-01-02 02:00:00",
+    "day": 20455
+   },
+   "told": "milliseconds  2026-01-02 02:00:00"
+  },
+  {
+   "id": 10,
+   "source": "api",
+   "stamp": 1767322800000,
+   "text": "1767322800000",
+   "shipped": 20455125,
+   "rule": {
+    "seconds": 1767322800.0,
+    "unit": "milliseconds",
+    "moment": "2026-01-02 03:00:00",
+    "day": 20455
+   },
+   "told": "milliseconds  2026-01-02 03:00:00"
+  }
+ ],
+ "shipped": {
+  "counted": [
+   3,
+   6,
+   1
+  ],
+  "aside": [],
+  "days": [
+   [
+    0,
+    [
+     6
+    ]
+   ],
+   [
+    20454,
+    [
+     1,
+     4
+    ]
+   ],
+   [
+    20455,
+    [
+     8
+    ]
+   ],
+   [
+    20454000,
+    [
+     2
+    ]
+   ],
+   [
+    20454083,
+    [
+     5
+    ]
+   ],
+   [
+    20455083,
+    [
+     9
+    ]
+   ],
+   [
+    20455125,
+    [
+     10
+    ]
+   ],
+   [
+    20454001388,
+    [
+     3
+    ]
+   ],
+   [
+    20455000000,
+    [
+     7
+    ]
+   ]
+  ]
+ },
+ "rule": {
+  "counted": [
+   9,
+   0,
+   0
+  ],
+  "aside": [
+   6
+  ],
+  "days": [
+   [
+    20454,
+    [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   ],
+   [
+    20455,
+    [
+     7,
+     8,
+     9,
+     10
+    ]
+   ]
+  ],
+  "units": [
+   [
+    "seconds",
+    3
+   ],
+   [
+    "milliseconds",
+    4
+   ],
+   [
+    "microseconds",
+    2
+   ]
+  ]
+ },
+ "practice": {
+  "events": [
+   [
+    1,
+    "api",
+    1767225600.5
+   ],
+   [
+    2,
+    "web",
+    1767225660000
+   ],
+   [
+    3,
+    "export",
+    1767225720000000
+   ],
+   [
+    4,
+    "api",
+    1767229200.25
+   ],
+   [
+    5,
+    "web",
+    1767232800123
+   ],
+   [
+    6,
+    "web",
+    0
+   ],
+   [
+    7,
+    "export",
+    1767312000000000
+   ],
+   [
+    8,
+    "api",
+    1767315600
+   ],
+   [
+    9,
+    "web",
+    1767319200456
+   ],
+   [
+    10,
+    "api",
+    1767322800000
+   ]
+  ],
+  "shipped": [
+   [
+    "api",
+    "milliseconds"
+   ],
+   [
+    "web",
+    "milliseconds"
+   ],
+   [
+    "export",
+    "microseconds"
+   ]
+  ],
+  "answer": [
+   [
+    "api",
+    [
+     "seconds",
+     "milliseconds"
+    ]
+   ],
+   [
+    "web",
+    [
+     "milliseconds"
+    ]
+   ],
+   [
+    "export",
+    [
+     "microseconds"
+    ]
+   ]
+  ],
+  "mixed": [
+   "api"
+  ]
+ }
+}

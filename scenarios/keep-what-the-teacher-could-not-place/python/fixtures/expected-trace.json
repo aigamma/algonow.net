@@ -1,0 +1,289 @@
+{
+ "queues": [
+  "billing",
+  "shipping"
+ ],
+ "other": "other",
+ "answers": [
+  [
+   "refund my order",
+   "billing",
+   "billing"
+  ],
+  [
+   "card charged twice",
+   "billing",
+   "billing"
+  ],
+  [
+   "invoice is wrong",
+   "billing",
+   "billing"
+  ],
+  [
+   "refund the charge",
+   "billing",
+   "billing"
+  ],
+  [
+   "parcel is late",
+   "shipping",
+   "shipping"
+  ],
+  [
+   "track my parcel",
+   "shipping",
+   "shipping"
+  ],
+  [
+   "parcel not arrived",
+   "shipping",
+   "shipping"
+  ],
+  [
+   "apply for the job",
+   "none",
+   "other"
+  ],
+  [
+   "is the job still open",
+   "N/A",
+   "other"
+  ],
+  [
+   "we sell software to shops",
+   "none of these",
+   "other"
+  ],
+  [
+   "an offer from our agency",
+   "not sure",
+   "other"
+  ]
+ ],
+ "tickets": [
+  "is my invoice wrong",
+  "the parcel is still not here",
+  "do you have a job for me",
+  "an agency for software"
+ ],
+ "shipped": {
+  "rows": 7,
+  "seen": {
+   "billing": 4,
+   "shipping": 3
+  },
+  "says": [
+   "billing",
+   "shipping",
+   "shipping",
+   "shipping"
+  ],
+  "scores": [
+   {
+    "billing": -11.1158451,
+    "shipping": -12.3365068
+   },
+   {
+    "billing": -19.1665485,
+    "shipping": -17.3879641
+   },
+   {
+    "billing": -23.8850474,
+    "shipping": -23.3794286
+   },
+   {
+    "billing": -13.8884338,
+    "shipping": -13.7228012
+   }
+  ]
+ },
+ "rule": {
+  "rows": 11,
+  "seen": {
+   "billing": 4,
+   "shipping": 3,
+   "other": 4
+  },
+  "says": [
+   "billing",
+   "shipping",
+   "other",
+   "other"
+  ],
+  "scores": [
+   {
+    "billing": -13.2838127,
+    "shipping": -14.6685064,
+    "other": -15.9665458
+   },
+   {
+    "billing": -22.1925072,
+    "shipping": -20.659971,
+    "other": -21.9988323
+   },
+   {
+    "billing": -27.3400017,
+    "shipping": -27.1214392,
+    "other": -26.6040025
+   },
+   {
+    "billing": -16.0564014,
+    "shipping": -16.0548008,
+    "other": -13.8871042
+   }
+  ]
+ },
+ "practice": {
+  "answers": [
+   [
+    "refund my order",
+    "billing"
+   ],
+   [
+    "card charged twice",
+    " Billing"
+   ],
+   [
+    "invoice is wrong",
+    "BILLING"
+   ],
+   [
+    "refund the charge",
+    "billing."
+   ],
+   [
+    "parcel is late",
+    "shipping"
+   ],
+   [
+    "track my parcel",
+    "Shipping.\n"
+   ],
+   [
+    "parcel not arrived",
+    "shipping"
+   ],
+   [
+    "refund for a late parcel",
+    "billing or shipping"
+   ],
+   [
+    "apply for the job",
+    "none"
+   ],
+   [
+    "is the job still open",
+    "N/A"
+   ],
+   [
+    "we sell software to shops",
+    "none of these"
+   ],
+   [
+    "an offer from our agency",
+    "not sure"
+   ]
+  ],
+  "shipped": {
+   "placed": [
+    "billing",
+    "other",
+    "other",
+    "other",
+    "shipping",
+    "other",
+    "shipping",
+    "other",
+    "other",
+    "other",
+    "other",
+    "other"
+   ],
+   "rows": 12,
+   "seen": {
+    "billing": 1,
+    "other": 9,
+    "shipping": 2
+   },
+   "says": [
+    "other",
+    "shipping",
+    "other",
+    "other"
+   ],
+   "scores": [
+    {
+     "billing": -16.0131517,
+     "other": -13.9876591,
+     "shipping": -15.6489569
+    },
+    {
+     "billing": -23.816995,
+     "other": -21.3280622,
+     "shipping": -21.1323698
+    },
+    {
+     "billing": -27.3723431,
+     "other": -26.9338643,
+     "shipping": -27.2548626
+    },
+    {
+     "billing": -16.7062989,
+     "other": -13.9876591,
+     "shipping": -16.3421041
+    }
+   ]
+  },
+  "answer": {
+   "placed": [
+    "billing",
+    "billing",
+    "billing",
+    "billing",
+    "shipping",
+    "shipping",
+    "shipping",
+    "other",
+    "other",
+    "other",
+    "other",
+    "other"
+   ],
+   "rows": 12,
+   "seen": {
+    "billing": 4,
+    "shipping": 3,
+    "other": 5
+   },
+   "says": [
+    "billing",
+    "shipping",
+    "other",
+    "other"
+   ],
+   "scores": [
+    {
+     "billing": -13.4627821,
+     "shipping": -14.8542883,
+     "other": -16.2837283
+    },
+    {
+     "billing": -22.4174557,
+     "shipping": -20.895138,
+     "other": -21.8495251
+    },
+    {
+     "billing": -27.5879397,
+     "shipping": -27.3812988,
+     "other": -26.1625588
+    },
+    {
+     "billing": -16.2353708,
+     "shipping": -16.2405826,
+     "other": -13.7988217
+    }
+   ]
+  }
+ }
+}

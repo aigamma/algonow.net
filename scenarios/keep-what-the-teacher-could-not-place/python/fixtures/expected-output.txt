@@ -1,0 +1,11 @@
+11 answers of the teacher: 7 name a queue, and 4 do not: none, N/A, none of these, not sure
+
+ticket                        as shipped  with the rule
+is my invoice wrong           billing     billing
+the parcel is still not here  shipping    shipping
+do you have a job for me      shipping    other
+an agency for software        shipping    other
+
+as shipped the student saw 7 rows and has 2 answers: every ticket goes to a queue
+with the rule it saw 11 rows and has 3: what the teacher could not place goes to a person
+OK

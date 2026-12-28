@@ -1,0 +1,10 @@
+[project]
+name = "keep-what-the-teacher-could-not-place"
+version = "0.1.0"
+description = "A student of word counts is trained on the answers of a teacher, without the rows that the teacher could not place and with them under one label of their own: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

@@ -1,0 +1,6 @@
+12 answers of the teacher: billing 4, shipping 3, and other 5
+is my invoice wrong           billing
+the parcel is still not here  shipping
+do you have a job for me      other
+an agency for software        other
+OK

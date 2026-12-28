@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, treeOf, put, collect, flatten, flattenCounting, columns, toCsv, W, H } from '../scenarios/flatten-nested-records-into-columns/visuals/flatRecordsModel.js';
+import { DROP, LEFT, STEP, TABLE_X, RECORD_X, CHAR, JOINED, JOINED_Y, SHIPPED_Y, TOTALS_Y, PRACTICE_Y, COLOR, lineY, valueX, sumsAt } from '../scenarios/flatten-nested-records-into-columns/visuals/flatRecordsModel.js';
+import { near, motionRecorder, momentsOf } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/flatten-nested-records-into-columns/python/fixtures/records.json');
@@ -145,4 +147,210 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   drawScene(ctx, scene(timeline.duration));
   for (const needed of ['fillRect', 'fillText', 'strokeRect']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds) => { const out = motionRecorder(W, H); drawScene(out.ctx, scene(seconds)); return out; };
+const rising = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const distinct = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+const visible = (drawn) => drawn.texts.filter((item) => item.alpha > 0);
+// How far a text has come on the straight way from one place to another, or null when it is off that way.
+function onWay(item, from, to) {
+  const p = Math.abs(to[1] - from[1]) > Math.abs(to[0] - from[0]) ? (item.y - from[1]) / (to[1] - from[1]) : (item.x - from[0]) / (to[0] - from[0]);
+  return p >= -1e-9 && p <= 1 + 1e-9 && near(item.x, from[0] + (to[0] - from[0]) * p, 1e-6) && near(item.y, from[1] + (to[1] - from[1]) * p, 1e-6) ? p : null;
+}
+const momentsOfAll = (kind, every) => timeline.beats.filter((beat) => beat.kind === kind).flatMap((beat) => {
+  const list = [];
+  for (let local = 0; local <= beat.duration + 1e-9; local += every) list.push(beat.start + Math.min(local, beat.duration - 1e-6));
+  return list;
+});
+
+test('the lines of the record drop in one after another', () => {
+  const heights = timeline.tree.map(() => []);
+  const firsts = timeline.tree.map(() => Infinity);
+  for (const t of momentsOf(timeline, 'intro', 0.02)) {
+    const drawn = drawnAt(t);
+    timeline.tree.forEach((line, index) => {
+      const item = visible(drawn).find((entry) => entry.text === line.text && near(entry.x, LEFT + line.depth * 14) && entry.y <= lineY(index) + 1e-9 && entry.y >= lineY(index) - DROP - 1e-9);
+      if (!item) return;
+      heights[index].push(item.y);
+      firsts[index] = Math.min(firsts[index], t);
+    });
+  }
+  heights.forEach((seen, index) => {
+    rising(seen, `line ${index + 1}`);
+    assert.ok(distinct(seen) >= 5 && near(seen[seen.length - 1], lineY(index)), `line ${index + 1} is seen dropping, and rests`);
+    if (index) assert.ok(firsts[index] > firsts[index - 1], 'one after another');
+  });
+});
+
+test('what shipped: everything under usage, then everything under tools, comes down into the one cell that holds it, and then that cell appears', () => {
+  const groups = { usage: [], tools: [] };
+  let top = null;
+  timeline.tree.forEach((line, index) => { if (line.depth === 0) top = line.name; else if (groups[top]) groups[top].push(index); });
+  assert.deepEqual([groups.usage.length, groups.tools.length], [5, 6], 'five lines under usage, six under tools');
+  const seen = new Map();
+  const cellFirst = {};
+  const lastLift = {};
+  const firstLift = {};
+  const cellHeights = { usage: [], tools: [] };
+  for (const t of momentsOf(timeline, 'shipped', 0.02)) {
+    const drawn = drawnAt(t);
+    const amber = visible(drawn).filter((item) => item.color === COLOR.amber);
+    ['usage', 'tools'].forEach((name, group) => {
+      const to = [LEFT + 14 + `${name} = `.length * CHAR, SHIPPED_Y + (group + 1) * 16];
+      for (const index of groups[name]) {
+        const line = timeline.tree[index];
+        const item = amber.find((entry) => entry.text === line.text && onWay(entry, [LEFT + line.depth * 14, lineY(index)], to) !== null);
+        if (!item) continue;
+        const p = onWay(item, [LEFT + line.depth * 14, lineY(index)], to);
+        if (p <= 1e-9 || p >= 1 - 1e-9) continue;
+        if (!seen.has(index)) seen.set(index, []);
+        seen.get(index).push(p);
+        lastLift[name] = t;
+        firstLift[name] = Math.min(firstLift[name] ?? Infinity, t);
+      }
+      const cell = amber.find((entry) => entry.text.startsWith(`${name} = `) && near(entry.x, LEFT + 14));
+      if (cell) {
+        cellFirst[name] = Math.min(cellFirst[name] ?? Infinity, t);
+        cellHeights[name].push(cell.y);
+      }
+    });
+  }
+  assert.deepEqual([...seen.keys()].sort((a, b) => a - b), [...groups.usage, ...groups.tools], 'every line under usage and tools comes down');
+  for (const [index, values] of seen) {
+    rising(values, `line ${index + 1}`);
+    assert.ok(distinct(values) >= 5, `line ${index + 1} is seen coming down`);
+  }
+  assert.ok(firstLift.tools > lastLift.usage, 'everything under usage is in before anything under tools moves');
+  assert.ok(cellFirst.usage > lastLift.usage && cellFirst.tools > lastLift.tools, 'a cell appears once everything under it is in');
+  for (const [name, group] of [['usage', 0], ['tools', 1]]) {
+    rising(cellHeights[name], `the ${name} cell`);
+    assert.ok(distinct(cellHeights[name]) >= 5 && near(cellHeights[name][cellHeights[name].length - 1], SHIPPED_Y + (group + 1) * 16), `the ${name} cell drops into place`);
+  }
+});
+
+test('the white bar goes from the value read before to the one being read, dropping onto the first', () => {
+  const lineOfLeaf = (leaf) => timeline.tree.findIndex((line) => line.leaf === leaf);
+  const paths = new Map();
+  for (const t of momentsOfAll('walk', 0.02)) {
+    const at = scene(t);
+    const bars = drawnAt(t).rects.filter((item) => item.color === COLOR.ink && item.w === 3 && item.h === STEP);
+    const current = at.tree.findIndex((line) => line.current);
+    assert.equal(bars.length, current < 0 ? 0 : 1, `one bar while a value is read at ${t.toFixed(2)}`);
+    if (current < 0) continue;
+    const leaf = at.tree[current].leaf;
+    const to = lineY(current) - 11;
+    const from = leaf ? lineY(lineOfLeaf(leaf - 1)) - 11 : to - DROP;
+    const p = (bars[0].y - from) / (to - from);
+    assert.ok(p >= -1e-9 && p <= 1 + 1e-9, `between the value before and the value being read, at ${t.toFixed(2)}`);
+    if (!paths.has(leaf)) paths.set(leaf, []);
+    paths.get(leaf).push(p);
+  }
+  assert.deepEqual([...paths.keys()], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  for (const [leaf, values] of paths) {
+    rising(values, `the bar on value ${leaf + 1}`);
+    assert.ok(distinct(values) >= 4 && near(values[values.length - 1], 1), `the bar is seen going to value ${leaf + 1}, and rests on it`);
+  }
+});
+
+test('each value read travels to its cell for r3, while its column name comes up from the path joined by dots', () => {
+  const paths = new Map();
+  for (const t of momentsOfAll('walk', 0.02)) {
+    const at = scene(t);
+    const current = at.tree.findIndex((line) => line.current);
+    if (current < 0) continue;
+    const line = at.tree[current];
+    const column = trace.columns.indexOf(line.name);
+    const value = trace.rows[2].cells[column];
+    const drawn = drawnAt(t);
+    const cellTo = [RECORD_X[2], lineY(column)];
+    const valueItem = visible(drawn).find((item) => item.text === value && item.color === COLOR.ink && onWay(item, [valueX(line), lineY(current)], cellTo) !== null && !near(item.x, valueX(line)) );
+    const nameItem = visible(drawn).find((item) => item.text === line.name && item.color === COLOR.green && onWay(item, [LEFT + JOINED.length * CHAR, JOINED_Y], [TABLE_X, lineY(column)]) !== null);
+    if (!valueItem) {
+      assert.ok(at.walkFly.p === 0 || at.walkFly.p === 1, `the value of ${line.name} is in its line or in its cell at ${t.toFixed(2)}`);
+      continue;
+    }
+    const p = onWay(valueItem, [valueX(line), lineY(current)], cellTo);
+    assert.ok(nameItem, `the column name ${line.name} comes with it`);
+    assert.ok(near(onWay(nameItem, [LEFT + JOINED.length * CHAR, JOINED_Y], [TABLE_X, lineY(column)]), p, 1e-6), 'the two move together');
+    assert.equal(visible(drawn).filter((item) => item.text === value && near(item.x, RECORD_X[2]) && near(item.y, lineY(column))).length, p >= 1 - 1e-9 ? 1 : 0, 'the cell fills when the value arrives');
+    if (!paths.has(line.name)) paths.set(line.name, []);
+    paths.get(line.name).push(p);
+  }
+  assert.deepEqual([...paths.keys()], trace.walk.map((step) => step.path.join('.')));
+  for (const [name, values] of paths) {
+    rising(values, name);
+    assert.ok(distinct(values) >= 8, `${name} is seen on its way`);
+  }
+});
+
+test('the other records fill their cells from the top down, and the short marks drop in', () => {
+  for (const index of [0, 1, 3]) {
+    const firsts = [];
+    trace.rows[index].cells.forEach((cell, position) => {
+      if (cell === '') return;
+      const heights = [];
+      let first = Infinity;
+      for (const t of momentsOf(timeline, 'others', 0.02)) {
+        const item = visible(drawnAt(t)).find((entry) => entry.text === cell && near(entry.x, RECORD_X[index]) && entry.y <= lineY(position) + 1e-9 && entry.y >= lineY(position) - DROP - 1e-9);
+        if (item) { heights.push(item.y); first = Math.min(first, t); }
+      }
+      rising(heights, `${trace.rows[index].id} ${trace.columns[position]}`);
+      assert.ok(distinct(heights) >= 5 && near(heights[heights.length - 1], lineY(position)), `${trace.rows[index].id} ${trace.columns[position]} is seen dropping into its cell`);
+      firsts.push(first);
+    });
+    firsts.forEach((first, order) => order === 0 || assert.ok(first > firsts[order - 1], `${trace.rows[index].id} from the top down`));
+  }
+  const marks = [];
+  for (const t of momentsOf(timeline, 'others', 0.02)) {
+    const item = visible(drawnAt(t)).find((entry) => entry.text.startsWith('-  an empty cell'));
+    if (item) marks.push(item.y);
+  }
+  rising(marks, 'the empty-cell line');
+  assert.ok(distinct(marks) >= 5 && near(marks[marks.length - 1], 276), 'the empty-cell line drops in');
+});
+
+test('the values of usage.input, then of usage.cache.read, travel into the line that adds them up, which then drops in', () => {
+  const sums = sumsAt(trace.totals);
+  const seen = new Map();
+  let lastAdd = -Infinity;
+  const heights = [];
+  let lineFirst = Infinity;
+  for (const t of momentsOf(timeline, 'totals', 0.02)) {
+    const drawn = drawnAt(t);
+    ['usage.input', 'usage.cache.read'].forEach((column, which) => {
+      const position = trace.columns.indexOf(column);
+      trace.rows.forEach((row, index) => {
+        if (row.cells[position] === '') return;
+        const item = visible(drawn).find((entry) => entry.color === COLOR.green && entry.text === row.cells[position] && onWay(entry, [RECORD_X[index], lineY(position)], [sums[which], TOTALS_Y]) !== null);
+        if (!item) return;
+        const p = onWay(item, [RECORD_X[index], lineY(position)], [sums[which], TOTALS_Y]);
+        if (p <= 1e-9 || p >= 1 - 1e-9) return;
+        const key = `${column}:${row.id}`;
+        if (!seen.has(key)) seen.set(key, []);
+        seen.get(key).push(p);
+        lastAdd = t;
+      });
+    });
+    const line = visible(drawn).find((entry) => entry.text.startsWith('a column can now be added up'));
+    if (line) { heights.push(line.y); lineFirst = Math.min(lineFirst, t); }
+  }
+  assert.deepEqual([...seen.keys()], ['usage.input:r1', 'usage.input:r2', 'usage.input:r3', 'usage.input:r4', 'usage.cache.read:r1', 'usage.cache.read:r2', 'usage.cache.read:r3'],
+    'the four input counts, then the three cache reads (r4 has none)');
+  for (const [key, values] of seen) {
+    rising(values, key);
+    assert.ok(distinct(values) >= 5, `${key} is seen on its way`);
+  }
+  assert.ok(lineFirst > lastAdd, 'the line appears once every value is in');
+  rising(heights, 'the totals line');
+  assert.ok(distinct(heights) >= 5 && near(heights[heights.length - 1], TOTALS_Y), 'the totals line drops into place');
+  const practice = [];
+  for (const t of momentsOf(timeline, 'practice', 0.02)) {
+    const item = visible(drawnAt(t)).find((entry) => entry.text.startsWith('practice: a list becomes one column'));
+    if (item) practice.push(item.y);
+  }
+  rising(practice, 'the practice line');
+  assert.ok(distinct(practice) >= 5 && near(practice[practice.length - 1], PRACTICE_Y), 'the practice line drops into place');
 });

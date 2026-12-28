@@ -218,14 +218,16 @@ export const content = {
         <span className="fig-caption-text">
           The functions from the file, run on their own records at a reading pace: about thirty-five seconds
           in all. On the left is the third record as it is logged, with each name on a line and what is inside
-          it indented under it. First the amber lines at the bottom show what shipped for this record: two
-          cells that hold the text of a Python dictionary and a Python list. Then the walk begins. A white bar
-          marks the value that is being read, the names on the way to it turn green, and under the record the
-          path is written out as a list and joined by dots. On the right a table turned on its side fills in:
-          a green line for each column, and the value in the column for the third record. After the ten values
-          of that record, the other three records fill their cells, with a short mark for an empty one, and
-          the last record brings the two error columns. A green line then adds up a column, and the last step
-          states the practice variation. Step through with the buttons. The figure rests for two minutes
+          it indented under it; its lines drop in one by one. First the amber lines at the bottom show what
+          shipped for this record: everything under usage, then everything under tools, comes down into one
+          cell that holds the text of a Python dictionary or a Python list. Then the walk begins. A white bar
+          goes from value to value as each is read, the names on the way to it turn green, and under the record
+          the path is written out as a list and joined by dots. On the right a table turned on its side fills
+          in: each value travels from its line to its cell for the third record, while its column name comes up
+          in green from the path joined by dots. After the ten values of that record, the other three records
+          fill their cells from the top down, with a short mark for an empty one, and the last record brings the
+          two error columns. Then the values of two columns travel down into a green line that adds them up,
+          and the last step states the practice variation. Step through with the buttons. The figure rests for two minutes
           before it plays again, and the motion setting in the site header can slow or stop it. Every result
           comes from the same functions run in the browser and is compared with the Python run.
         </span>

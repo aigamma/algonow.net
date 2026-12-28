@@ -10,6 +10,8 @@
 // gives a dictionary, which JavaScript does not produce. Those cells are
 // carried in records.json, pinned by a Python test that writes them again.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -100,6 +102,17 @@ export function buildTrace(data) {
 const DURATION = { intro: 4.0, shipped: 4.6, walk: [4.6, 4.2, 4.6], others: 4.4, totals: 4.2, practice: 4.0 };
 const WALK_ENDS = [3, 5, 9];
 const SHOWN = 2;                        // the record whose walk is shown: the third
+// Motion, in seconds from the start of a beat. The lines of the record drop in. What shipped: everything under
+// usage, then everything under tools, comes down into the one cell that holds it as text. The walk: the white
+// bar goes to the value being read, the value travels to its cell in the table, and the column name comes up
+// from the path joined by dots. The other records fill their cells from the top down. The totals: the values of
+// usage.input, then of usage.cache.read, travel down into the line that adds them up.
+const LINE_FOR = 0.35;
+const HEAD_AT = 0.2, LIFT_AT = [0.5, 1.6], LIFT_STEP = 0.08, LIFT_FOR = 0.6, CELL_AT = [1.45, 2.65], CELL_FOR = 0.4;
+const BAR_FOR = 0.25, FLY_FOR = 0.6;
+const CELL_STEP = 0.05, OTHER_FOR = 0.4;
+const ADD_AT = [0.3, 0.7], ADD_STEP = 0.12, ADD_FOR = 0.6, TOTAL_AT = 1.55;
+export const DROP = 8;
 
 // The record as lines of a tree: a name, and under it what is inside.
 export function treeOf(record) {
@@ -155,9 +168,6 @@ export function buildTimeline(trace, data) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
-
 // The drawable state at `elapsed` seconds: how far the walk has come, which
 // cells of the table are filled, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -173,19 +183,43 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const reading = read.findLastIndex((value) => value > 0);          // the value that was read last, or -1 before the walk
   const walking = reading >= 0 && beat.kind === 'walk';
   const path = reading >= 0 ? trace.walk[reading].path : [];
-  const tree = timeline.tree.map((line, index) => ({ ...line, shown: state('intro', 0.3 + index * 0.14, 0.2),
+  const tree = timeline.tree.map((line, index) => ({ ...line, shown: state('intro', 0.3 + index * 0.14, LINE_FOR),
     read: line.leaf === null ? 0 : read[line.leaf], current: walking && line.leaf === reading,
     onPath: walking && line.leaf === null && path.join('.').startsWith(`${line.name}.`) }));
   const others = [0.5, 1.4, null, 2.3];                             // when each other record's column appears, in the beat for them
   // For the record that is walked, a cell appears when its value is read; the other records appear whole.
   const leafOf = trace.columns.map((column) => trace.walk.findIndex((step) => step.path.join('.') === column));
+  // The other records fill their cells from the top down.
   const records = trace.rows.map((row, index) => ({ id: row.id, cells: row.cells,
-    shown: index === SHOWN ? leafOf.map((leaf) => (leaf < 0 ? 0 : read[leaf])) : row.cells.map(() => state('others', others[index], 0.5)) }));
+    shown: index === SHOWN ? leafOf.map((leaf) => (leaf < 0 ? 0 : read[leaf]))
+      : row.cells.map((cell, position) => state('others', others[index] + position * CELL_STEP, OTHER_FOR)) }));
   const names = trace.columns.map((name, position) => ({ name, shown: Math.max(...records.map((record) => (record.cells[position] === '' ? 0 : record.shown[position]))) }));
-  return { t, beatIndex, beat: beat.kind, caption: beat.caption, tree, path, walking, names, records,
+  // The walk: the bar goes from the value read before to the one being read; that value travels to its cell.
+  const lineOf = (leaf) => timeline.tree.findIndex((line) => line.leaf === leaf);
+  const bar = walking ? { from: reading > 0 ? lineOf(reading - 1) : -1, to: lineOf(reading), p: ramp(t, timeline.readAt[reading], BAR_FOR) } : null;
+  const walkFly = walking ? { leaf: reading, column: trace.columns.indexOf(path.join('.')), p: ramp(t, timeline.readAt[reading], FLY_FOR) } : null;
+  // What shipped: each line under usage, then each line under tools, comes down into the cell that holds it.
+  let top = null;
+  let order = 0;
+  const lifts = timeline.tree.map((line) => {
+    if (line.depth === 0) { top = line.name; order = 0; return null; }
+    const group = trace.shipped.columns.indexOf(top) - 2;
+    order += 1;
+    return { group, p: state('shipped', LIFT_AT[group] + (order - 1) * LIFT_STEP, LIFT_FOR) };
+  });
+  // The totals: each value of usage.input, then of usage.cache.read, travels into the line that adds them up.
+  const adds = [];
+  ['usage.input', 'usage.cache.read'].forEach((column, which) => {
+    const position = trace.columns.indexOf(column);
+    trace.rows.filter((row) => row.cells[position] !== '').forEach((row, order) => {
+      adds.push({ record: trace.rows.indexOf(row), position, which, p: state('totals', ADD_AT[which] + order * ADD_STEP, ADD_FOR) });
+    });
+  });
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, tree, path, walking, names, records, bar, walkFly, lifts, adds,
     filled: state('others', 3.0, 0.4),
-    shipped: { alpha: state('shipped', 0.5, 0.5), columns: trace.shipped.columns, cells: trace.shipped.rows[SHOWN] },
-    totals: { alpha: state('totals', 0.5, 0.5), ...trace.totals },
+    shipped: { alpha: state('shipped', HEAD_AT, 0.4), columns: trace.shipped.columns, cells: trace.shipped.rows[SHOWN] },
+    cellIn: [state('shipped', CELL_AT[0], CELL_FOR), state('shipped', CELL_AT[1], CELL_FOR)],
+    totals: { alpha: state('totals', TOTAL_AT, 0.5), ...trace.totals },
     practice: finished ? 1 : state('practice', 0.6, 0.5), practiceTrace: trace.practice, columnsInAll: trace.columns.length, finished };
 }
 
@@ -194,7 +228,23 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119', CELL = '#151c2b';
 const GREEN = '#62d98a', AMBER = '#f0b94b';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28, TREE_Y = 78, STEP = 15, TABLE_X = 350, RECORD_X = [480, 580, 680, 780];
+export const LEFT = 28, TREE_Y = 78, STEP = 15, TABLE_X = 350, RECORD_X = [480, 580, 680, 780];
+export const CHAR = 6.3;                // one character of the 10.5px text, near enough to aim at a place in a line
+export const PATH_Y = 312, JOINED_Y = 328, SHIPPED_Y = 352, TOTALS_Y = 408, PRACTICE_Y = 430;
+export const JOINED = 'joined by dots: ';
+export const COLOR = { ink: INK, dim: DIM, cell: CELL, green: GREEN, amber: AMBER };
+export const lineY = (index) => TREE_Y + index * STEP;
+// Where a value starts in its line of the record: after the name, the colon and the space, and inside its quotes.
+export function valueX(line) {
+  const key = line.name.split('.').at(-1);
+  const quoted = line.text.slice(key.length + 2).startsWith('"');
+  return LEFT + line.depth * 14 + (key.length + 2 + (quoted ? 1 : 0)) * CHAR;
+}
+// Where the two sums start in the line of totals.
+export function sumsAt(totals) {
+  const first = 'a column can now be added up: usage.input = ';
+  return [LEFT + first.length * CHAR, LEFT + `${first}${thousands(totals.input)} tokens, usage.cache.read = `.length * CHAR];
+}
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -219,53 +269,79 @@ export function drawScene(ctx, scene) {
 
   // The record, as it is logged: names, and under each name what is inside it.
   label(ctx, 'one record, as it is logged', LEFT, 58);
+  // the white bar on the value being read: it goes there from the value read before, and onto the first it drops
+  if (scene.bar) {
+    const { from, to, p } = scene.bar;
+    const e = ease(p);
+    const y = (from >= 0 ? lerp(lineY(from), lineY(to), e) : lineY(to) - DROP * (1 - e)) - 11;
+    ctx.fillStyle = CELL;
+    ctx.fillRect(LEFT - 6, y, 296, STEP);
+    ctx.fillStyle = INK;
+    ctx.fillRect(LEFT - 6, y, 3, STEP);
+  }
   scene.tree.forEach((line, index) => {
     if (line.shown <= 0) return;
-    const y = TREE_Y + index * STEP;
-    if (line.current) {
-      ctx.fillStyle = CELL;
-      ctx.fillRect(LEFT - 6, y - 11, 296, STEP);
-      ctx.fillStyle = INK;
-      ctx.fillRect(LEFT - 6, y - 11, 3, STEP);
-    }
     const color = line.onPath ? GREEN : (line.leaf === null || line.read > 0 ? INK : DIM);
-    say(line.shown, line.text, LEFT + line.depth * 14, y, color);
+    say(line.shown, line.text, LEFT + line.depth * 14, lineY(index) - DROP * (1 - ease(line.shown)), color);
   });
   if (scene.walking) {
-    label(ctx, `path = [${scene.path.map((part) => `"${part}"`).join(', ')}]`, LEFT, 312, GREEN);
-    label(ctx, `joined by dots: ${scene.path.join('.')}`, LEFT, 328, INK);
+    label(ctx, `path = [${scene.path.map((part) => `"${part}"`).join(', ')}]`, LEFT, PATH_Y, GREEN);
+    label(ctx, `${JOINED}${scene.path.join('.')}`, LEFT, JOINED_Y, INK);
   }
 
   // The table, turned on its side: a line for each column, and the four records across.
   const started = scene.names.some((entry) => entry.shown > 0);
+  const fall = (alpha) => DROP * (1 - ease(alpha));
   if (started) {
     label(ctx, 'column', TABLE_X, 58);
     scene.records.forEach((record, index) => {
       const alpha = Math.max(...record.shown);
-      say(alpha, record.id, RECORD_X[index], 58, INK);
+      say(alpha, record.id, RECORD_X[index], 58 - fall(alpha), INK);
     });
   }
+  const fly = scene.walkFly && scene.walkFly.p < 1 ? scene.walkFly : null;
   scene.names.forEach((entry, position) => {
     const y = TREE_Y + position * STEP;
-    say(entry.shown, entry.name, TABLE_X, y, GREEN);
+    if (fly && fly.column === position) {
+      // the column name comes up from the path joined by dots, and the value comes across from its line
+      const e = ease(fly.p);
+      const index = scene.tree.findIndex((line) => line.leaf === fly.leaf);
+      say(entry.shown, entry.name, lerp(LEFT + JOINED.length * CHAR, TABLE_X, e), lerp(JOINED_Y, y, e), GREEN);
+      say(scene.records[SHOWN].shown[position], scene.records[SHOWN].cells[position], lerp(valueX(scene.tree[index]), RECORD_X[SHOWN], e), lerp(lineY(index), y, e), INK);
+    } else say(entry.shown, entry.name, TABLE_X, y - fall(entry.shown), GREEN);
     scene.records.forEach((record, index) => {
       const cell = record.cells[position];
-      if (cell === '') say(Math.min(entry.shown, Math.max(...record.shown), scene.filled), '-', RECORD_X[index], y, DIM);
-      else say(record.shown[position], cell, RECORD_X[index], y, INK);
+      if (cell === '') say(Math.min(entry.shown, Math.max(...record.shown), scene.filled), '-', RECORD_X[index], y - fall(scene.filled), DIM);
+      else if (!(fly && fly.column === position && index === SHOWN)) say(record.shown[position], cell, RECORD_X[index], y - fall(record.shown[position]), INK);
     });
   });
-  say(scene.filled, '-  an empty cell: this record has no such value', TABLE_X, 276, DIM);
+  say(scene.filled, '-  an empty cell: this record has no such value', TABLE_X, 276 - fall(scene.filled), DIM);
 
   // What shipped made of the same record.
   const { shipped, totals } = scene;
-  say(shipped.alpha, `what shipped, for the same record: ${shipped.columns.length} columns, and two of them hold the text of a Python value`, LEFT, 352, AMBER);
+  say(shipped.alpha, `what shipped, for the same record: ${shipped.columns.length} columns, and two of them hold the text of a Python value`, LEFT, SHIPPED_Y - fall(shipped.alpha), AMBER);
   shipped.columns.forEach((name, position) => {
     if (position < 2) return;
-    say(shipped.alpha, `${name} = ${shipped.cells[position]}`, LEFT + 14, 352 + (position - 1) * 16, AMBER);
+    say(scene.cellIn[position - 2], `${name} = ${shipped.cells[position]}`, LEFT + 14, SHIPPED_Y + (position - 1) * 16 - fall(scene.cellIn[position - 2]), AMBER);
   });
-  say(totals.alpha, `a column can now be added up: usage.input = ${thousands(totals.input)} tokens, usage.cache.read = ${totals.cached}; with an error: ${totals.failed.join(', ')}`, LEFT, 408, GREEN);
+  // everything under usage, then everything under tools, comes down into the one cell that holds it as text
+  scene.lifts.forEach((lift, index) => {
+    if (!lift || lift.p <= 0 || lift.p >= 1) return;
+    const line = scene.tree[index];
+    const e = ease(lift.p);
+    const toX = LEFT + 14 + `${shipped.columns[lift.group + 2]} = `.length * CHAR;
+    say(1 - 0.5 * lift.p, line.text, lerp(LEFT + line.depth * 14, toX, e), lerp(lineY(index), SHIPPED_Y + (lift.group + 1) * 16, e), AMBER);
+  });
+  // the values of a column travel down into the line that adds them up
+  const sums = sumsAt(totals);
+  for (const add of scene.adds) {
+    if (add.p <= 0 || add.p >= 1) continue;
+    const e = ease(add.p);
+    say(1 - 0.5 * add.p, scene.records[add.record].cells[add.position], lerp(RECORD_X[add.record], sums[add.which], e), lerp(lineY(add.position), TOTALS_Y, e), GREEN);
+  }
+  say(totals.alpha, `a column can now be added up: usage.input = ${thousands(totals.input)} tokens, usage.cache.read = ${totals.cached}; with an error: ${totals.failed.join(', ')}`, LEFT, TOTALS_Y - fall(totals.alpha), GREEN);
   const { practiceTrace } = scene;
-  say(scene.practice, `practice: a list becomes one column with its length: tools.count = ${practiceTrace.counts.join(', ')}; ${practiceTrace.columns.length} columns in place of ${scene.columnsInAll}`, LEFT, 430, AMBER);
+  say(scene.practice, `practice: a list becomes one column with its length: tools.count = ${practiceTrace.counts.join(', ')}; ${practiceTrace.columns.length} columns in place of ${scene.columnsInAll}`, LEFT, PRACTICE_Y - fall(scene.practice), AMBER);
 
   // The key.
   ctx.fillStyle = GREEN; ctx.fillRect(LEFT, 452, 21, 9);

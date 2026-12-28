@@ -247,7 +247,7 @@ export const content = {
       cost: 'The lowest chunk of a list counts as if it were missing, and one chunk far above the rest presses the others together.',
     },
     {
-      name: 'Add the places in the two lists (reciprocal rank fusion)',
+      name: 'Add one over sixty plus the place in each list (reciprocal rank fusion)',
       preferWhen: 'The scores cannot be trusted or compared at all: only the order of each list is used.',
       cost: 'A place says nothing of how far ahead a chunk is: in the simulated queries, where one of the two lists is always guessing, it finds 944 of 1,800.',
     },

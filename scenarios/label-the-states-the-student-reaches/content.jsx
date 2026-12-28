@@ -221,8 +221,9 @@ export const content = {
       <p>
         <strong>The pattern, and its limits.</strong> A student is trained on the
         teacher's states and then lives in its own. This is the idea of the method
-        that is known as DAgger: the answers of the teacher at the student's states
-        are added to the training set, round after round. The limits: the student
+        that Ross, Gordon and Bagnell named DAgger, for dataset aggregation: the answers
+        of the teacher at the student's states are added to the training set, round after
+        round. The limits: the student
         here is a table, so a state has a row or has none. A real student has no
         rows, and whether it copes with a state near one it has seen is found by
         running it; so the teacher is asked about the states of a round, or a sample

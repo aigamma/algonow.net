@@ -271,7 +271,7 @@ export const content = {
       cost: 'Two switches to remember around every evaluation, and the second one has to happen after an error as well.',
     },
     {
-      name: 'Keep dropout on, and average many passes (Monte Carlo dropout)',
+      name: 'Keep dropout on, and average many passes (Monte Carlo dropout, as Gal and Ghahramani named it)',
       preferWhen: 'You want to know how much an answer varies from pass to pass, as a sign of how sure the model is.',
       cost: 'Many passes for one answer, and its numbers are not the scores that the exported model will get.',
     },

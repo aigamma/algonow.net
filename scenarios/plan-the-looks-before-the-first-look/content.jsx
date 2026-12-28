@@ -222,8 +222,9 @@ export const content = {
         often as one look at the end. Equal shares also spend less than they have: 49 of
         2,000 where 100 were allowed. One bound for all ten looks that came out
         near 100 in the measurement is 2.555, a number of the kind that is known as
-        a Pocock bound; such bounds come from tables or from a simulation, and not
-        from a formula in the standard library. The rule cannot be applied
+        a Pocock bound, after Stuart Pocock, who proposed in 1977 that a clinical trial
+        use one threshold at every look; such bounds come from tables or from a
+        simulation, and not from a formula in the standard library. The rule cannot be applied
         afterwards: a team that has looked already has spent its chance. And{' '}
         <code>apart</code> takes the bell curve for coin tosses, which is rough
         while few tickets are apart.

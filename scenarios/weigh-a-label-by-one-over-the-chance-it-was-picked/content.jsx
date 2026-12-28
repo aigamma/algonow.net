@@ -92,7 +92,8 @@ export const content = {
           labels with a weight of 1 leaves under 4 of the 100. Without a
           label both sums are zero, and the <code>if</code> gives{' '}
           <code>0.0</code> before the division is tried. The number is
-          known as the effective sample size, and it is a rule of thumb:
+          known as the effective sample size, in the form Kish gave it, and it
+          is a rule of thumb:
           it knows the weights and not what was counted. On the seeded
           traffic the 7,897 labels of an average draw were worth 6,334 by it, and
           the weighted share was in fact as tight as that of 7,011 evenly

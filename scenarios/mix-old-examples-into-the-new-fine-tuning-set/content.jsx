@@ -226,8 +226,9 @@ export const content = {
       <p>
         <strong>The pattern, and its limits.</strong> When a model is trained
         further on new examples, examples of what it must keep go into the same
-        set. The loss has a name, catastrophic forgetting, and so has the
-        remedy: replay, or rehearsal. The limits: how many is a dial and not a
+        set. The loss has a name, catastrophic forgetting (McCloskey and
+        Cohen described it in 1989, as catastrophic interference), and so has the
+        remedy: replay, or rehearsal, which Robins described in 1995. The limits: how many is a dial and not a
         rule. In the measurement one old ticket after every two new ones kept
         796 of 1,114 tickets, and one after every new ticket 1,027, for more
         examples a round. Even a model that was trained from nothing on all old

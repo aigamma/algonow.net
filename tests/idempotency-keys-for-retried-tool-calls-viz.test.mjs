@@ -3,9 +3,10 @@
 // practice_answer.py, its timeline must be a reading pace, and its scenes must
 // stay consistent at every sampled moment.
 import test from 'node:test';
+import { near as close, micro, frame, momentsOf } from './helpers/lesson-motion.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, pay, handle, handleOnce, run, W, H } from '../scenarios/idempotency-keys-for-retried-tool-calls/visuals/idempotentCallModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, pay, handle, handleOnce, run, W, H, TOP, ROW, PAY, SHIPPED_X, KEYED_X, sentAt, shippedAt, keyedAt } from '../scenarios/idempotency-keys-for-retried-tool-calls/visuals/idempotentCallModel.js';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/idempotency-keys-for-retried-tool-calls/python/fixtures/refunds.json');
@@ -126,4 +127,49 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   drawScene(ctx, scene(timeline.duration));
   for (const needed of ['fillRect', 'fillText', 'strokeRect', 'setLineDash']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- the motion
+// Each request slides into the client's column; as shipped every attempt travels on along its row to the server's
+// column and is paid; with a key the first attempt travels on and is paid, and each repeat travels on and is
+// answered from the record; the payments grow as bars under the totals.
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+const ROWS = scene(timeline.duration).rows;
+const boxesOn = (drawn, y, text) => drawn.texts.filter((entry) => entry.text === text && close(entry.y, y + 13)).map((entry) => micro(entry.x));
+
+test('as shipped every attempt travels on from its request to the server and is paid; with a key only the first is', () => {
+  ROWS.forEach((row, index) => {
+    const y = TOP + index * ROW;
+    for (let attempt = 0; attempt < row.attempts; attempt += 1) {
+      for (const [kind, text, to, width] of [['shipped', attempt === 0 ? 'paid' : 'again', shippedAt(attempt), 46], [attempt === 0 ? 'keys' : 'replay', attempt === 0 ? 'paid' : 'kept reply', keyedAt(attempt), attempt === 0 ? 46 : 80]]) {
+        const from = sentAt(attempt);
+        let seen = 0;
+        for (const t of momentsOf(timeline, kind)) for (const x of boxesOn(drawnAt(t), y, text)) if (x > from + width / 2 + 1 && x < to + width / 2 - 1) seen += 1;
+        assert.ok(seen > 1, `${row.ticket} attempt ${attempt + 1}: the box ${text} is seen on its way to its column in ${kind}`);
+        assert.ok(boxesOn(drawnAt(timeline.duration), y, text).some((x) => close(x, micro(to + width / 2))), `${row.ticket} attempt ${attempt + 1}: ${text} rests in its column`);
+      }
+    }
+    const end = drawnAt(timeline.duration);
+    assert.equal(boxesOn(end, y, 'paid').filter((x) => x > KEYED_X).length, 1, `${row.ticket}: one payment with a key`);
+    assert.equal(boxesOn(end, y, 'paid').filter((x) => x < KEYED_X).length + boxesOn(end, y, 'again').length, row.attempts, `${row.ticket}: a payment for every attempt as shipped`);
+  });
+});
+
+test('a box in flight is drawn solid, and fades only where it rests', () => {
+  for (const t of momentsOf(timeline, 'shipped')) {
+    const now = scene(t);
+    const drawn = drawnAt(t);
+    now.rows.forEach((row, index) => {
+      if (row.travel.paidEvery > 0 && row.travel.paidEvery < 1) {
+        const y = TOP + index * ROW;
+        for (const entry of drawn.texts.filter((item) => (item.text === 'paid' || item.text === 'again') && close(item.y, y + 13) && item.x < SHIPPED_X + 23 - 1)) assert.equal(entry.alpha, 1, `${row.ticket} at ${t}`);
+      }
+    });
+  }
+});
+
+test('the payments grow as bars under the totals: twelve as shipped, eight with a key', () => {
+  const bars = (t) => drawnAt(t).rects.filter((rect) => rect.h === PAY.high && (close(rect.x, SHIPPED_X) || close(rect.x, KEYED_X))).map((rect) => [rect.x, micro(rect.w), rect.color]);
+  assert.deepEqual(bars(timeline.duration), [[SHIPPED_X, 12 * PAY.per, '#f0b94b'], [KEYED_X, 8 * PAY.per, '#62d98a']]);
+  assert.ok(momentsOf(timeline, 'shipped').some((t) => bars(t).some(([, w]) => w > 0 && w < 120)), 'the bar of what shipped is seen growing');
 });

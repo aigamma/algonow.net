@@ -20,7 +20,7 @@ export default function IdempotentCallViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Eight refunds sent to a tool over a network that lost four replies, so the client sent twelve requests. A server that pays on every request makes twelve payments, 459.25, which is 181.75 too much. A server that keeps its reply under the key of each refund makes eight payments, 277.50, and answers the four repeats from its record"
+      ariaLabel="Eight refunds sent to a tool over a network that lost four replies, so the client sent twelve requests. A server that pays on every request makes twelve payments, 459.25, which is 181.75 too much. A server that keeps its reply under the key of each refund makes eight payments, 277.50, and answers the four repeats from its record. Every request travels along its row to the server, where what shipped pays it each time and the key pays it once"
     />
   );
 }

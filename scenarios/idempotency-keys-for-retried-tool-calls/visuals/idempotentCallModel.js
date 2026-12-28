@@ -8,6 +8,8 @@
 // request, comes from the fixture, where a Python test pins it to hashlib (the
 // hash is not reimplemented here).
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -102,9 +104,8 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
 const ROW_FROM = 0.4, ROW_EVERY = 0.36;           // one refund after another
+export const TRAVEL = 0.55;                       // a box travels along its row and lands as its row is drawn
 
 // The drawable state at `elapsed` seconds: which refunds are on show, which
 // attempts and payments have been drawn, the totals, and the caption.
@@ -118,12 +119,15 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const rowAlpha = (kind, index) => state(kind, ROW_FROM + index * ROW_EVERY, 0.3);
+  const rowTravel = (kind, index) => state(kind, ROW_FROM + index * ROW_EVERY + 0.3 - TRAVEL, TRAVEL);
   const after = ROW_FROM + trace.refunds.length * ROW_EVERY;
   const rows = trace.refunds.map((refund, index) => ({ ...refund, shown: rowAlpha('intro', index), sent: rowAlpha('retries', index),
-    paidEvery: rowAlpha('shipped', index), paidOnce: rowAlpha('keys', index), replayed: rowAlpha('replay', index) }));
+    paidEvery: rowAlpha('shipped', index), paidOnce: rowAlpha('keys', index), replayed: rowAlpha('replay', index),
+    travel: { sent: rowTravel('retries', index), paidEvery: rowTravel('shipped', index), paidOnce: rowTravel('keys', index), replayed: rowTravel('replay', index) } }));
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, rows, requests: trace.requests,
     shipped: { ...trace.shipped, alpha: state('shipped', after, 0.5) },
     keyed: { ...trace.keyed, alpha: state('replay', after, 0.5) },
+    payBars: [state('shipped', after + 0.2, 0.8), state('replay', after + 0.2, 0.8)],
     practice: finished ? 1 : state('practice', 0.6, 0.5), practiceTrace: trace.practice, finished };
 }
 
@@ -132,8 +136,13 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119', CELL = '#151c2b';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28, SENT_X = 170, SHIPPED_X = 400, KEYED_X = 590;
-const TOP = 96, ROW = 30, BOX_H = 18;
+export const LEFT = 28, SENT_X = 170, SHIPPED_X = 400, KEYED_X = 590;
+export const TOP = 96, ROW = 30, BOX_H = 18;
+export const PAY = { per: 10, high: 6 };               // the payments made, as a bar under each column: 10 px a payment
+// Where the boxes of one attempt stand: the request the client sent, the payment as shipped, and what the key gives.
+export const sentAt = (attempt) => SENT_X + attempt * 62;
+export const shippedAt = (attempt) => SHIPPED_X + attempt * 52;
+export const keyedAt = (attempt) => KEYED_X + (attempt === 0 ? 0 : 52 + (attempt - 1) * 86);
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -163,22 +172,28 @@ export function drawScene(ctx, scene) {
   if (scene.rows[0].paidEvery > 0) label(ctx, 'what shipped paid', SHIPPED_X, TOP - 14);
   if (scene.rows[0].paidOnce > 0) label(ctx, 'with a key', KEYED_X, TOP - 14);
 
+  // A box on its way along its row: from where it comes from to where it stands, while its row is being drawn.
+  const moving = (p, from, to, y, draw) => {
+    if (p <= 0) return;
+    draw(p >= 1 ? to : lerp(from, to, ease(p)), p >= 1);
+  };
   scene.rows.forEach((row, index) => {
     const y = TOP + index * ROW;
     if (row.shown <= 0) return;
+    const slide = 24 * (1 - ease(row.shown));
     ctx.globalAlpha = row.shown;
-    label(ctx, row.ticket, LEFT, y + 13, INK);
-    label(ctx, row.amount, LEFT + 108, y + 13, DIM, 10.5, 'right');
+    label(ctx, row.ticket, LEFT - slide, y + 13, INK);
+    label(ctx, row.amount, LEFT + 108 - slide, y + 13, DIM, 10.5, 'right');
     for (let attempt = 0; attempt < row.attempts; attempt += 1) {
       const last = attempt === row.attempts - 1;
-      // Every attempt reaches the server; only the reply to the last one gets back.
-      ctx.globalAlpha = row.sent;
-      if (row.sent > 0) box(ctx, last ? 'reply' : 'lost', SENT_X + attempt * 62, y, 56, last ? LINE : RED, CELL, last ? INK : RED, !last);
-      ctx.globalAlpha = row.paidEvery;
-      if (row.paidEvery > 0 && attempt < row.shipped) box(ctx, attempt === 0 ? 'paid' : 'again', SHIPPED_X + attempt * 52, y, 46, attempt === 0 ? AMBER : RED, attempt === 0 ? CELL : RED, attempt === 0 ? AMBER : BG);
+      // Every attempt reaches the server; only the reply to the last one gets back. The client's requests slide in.
+      if (row.sent > 0) moving(row.travel.sent, sentAt(attempt) - 30, sentAt(attempt), y, (x, rest) => { ctx.globalAlpha = rest ? row.sent : 1; box(ctx, last ? 'reply' : 'lost', x, y, 56, last ? LINE : RED, CELL, last ? INK : RED, !last); });
+      // As shipped, every attempt goes on to the server and is paid.
+      if (row.paidEvery > 0 && attempt < row.shipped) moving(row.travel.paidEvery, sentAt(attempt), shippedAt(attempt), y, (x, rest) => { ctx.globalAlpha = rest ? row.paidEvery : 1; box(ctx, attempt === 0 ? 'paid' : 'again', x, y, 46, attempt === 0 ? AMBER : RED, attempt === 0 ? CELL : RED, attempt === 0 ? AMBER : BG); });
+      // With a key, the first attempt is paid, and a repeat is answered from the record.
       const alpha = attempt === 0 ? row.paidOnce : row.replayed;
-      ctx.globalAlpha = alpha;
-      if (alpha > 0) box(ctx, attempt === 0 ? 'paid' : 'kept reply', KEYED_X + (attempt === 0 ? 0 : 52 + (attempt - 1) * 86), y, attempt === 0 ? 46 : 80, attempt === 0 ? GREEN : DIM, CELL, attempt === 0 ? GREEN : INK, attempt !== 0);
+      const p = attempt === 0 ? row.travel.paidOnce : row.travel.replayed;
+      if (alpha > 0) moving(p, sentAt(attempt), keyedAt(attempt), y, (x, rest) => { ctx.globalAlpha = rest ? alpha : 1; box(ctx, attempt === 0 ? 'paid' : 'kept reply', x, y, attempt === 0 ? 46 : 80, attempt === 0 ? GREEN : DIM, CELL, attempt === 0 ? GREEN : INK, attempt !== 0); });
     }
     ctx.globalAlpha = 1;
   });
@@ -195,6 +210,13 @@ export function drawScene(ctx, scene) {
   say(shipped.alpha, `${shipped.tooMuch} too much`, SHIPPED_X, base + 18, RED);
   say(keyed.alpha, `${keyed.payments} payments, ${keyed.paid}`, KEYED_X, base, GREEN);
   say(keyed.alpha, `${scene.requests - keyed.payments} answered from the record`, KEYED_X, base + 18, GREEN);
+  // The payments as bars under the totals: what shipped paid for every request, the key for every refund once.
+  [[shipped.payments, SHIPPED_X, AMBER], [keyed.payments, KEYED_X, GREEN]].forEach(([payments, x, color], side) => {
+    const p = scene.payBars[side];
+    if (p <= 0) return;
+    ctx.fillStyle = color;
+    ctx.fillRect(x, base + 24, payments * PAY.per * ease(p), PAY.high);
+  });
   say(scene.practice, `practice: a key made from the content of the request, such as ${scene.practiceTrace.key} for ${scene.practiceTrace.ticket}`, LEFT, base + 46, AMBER);
 
   // The key.

@@ -221,12 +221,14 @@ export const content = {
           The functions from the file, run on their own eight refunds at a reading pace: a little under half a
           minute in all. Each refund is a row with its ticket and its amount. Beside it are the requests the
           client sent: a box marked reply for the one whose reply came back, and before it a dashed red box
-          marked lost for every reply the network dropped. In the next column what shipped pays for every one
-          of those requests: a box marked paid, and a filled red box marked again for each repeat. In the last
-          column the server has a key for each refund: one green box marked paid, and a dashed box marked kept
-          reply for each repeat. The totals stand under the two columns: 12 payments and 181.75 too much on one
-          side, 8 payments and 4 requests answered from the record on the other. The last step states the
-          practice variation. Step through with the buttons. The figure rests for two minutes before it plays
+          marked lost for every reply the network dropped, each sliding in as the client sends it. In the
+          next column what shipped pays for every one of those requests: each travels on along its row and
+          becomes a box marked paid, or a filled red box marked again for each repeat. In the last column the
+          server has a key for each refund: the first request travels on and becomes one green box marked
+          paid, and each repeat a dashed box marked kept reply. The totals stand under the two columns, with
+          the payments as bars that grow: 12 payments and 181.75 too much on one side, 8 payments and 4
+          requests answered from the record on the other. The last step states the practice variation. Step
+          through with the buttons. The figure rests for two minutes before it plays
           again, and the motion setting in the site header can slow or stop it. Every result comes from the same
           functions run in the browser and is compared with the Python run.
         </span>

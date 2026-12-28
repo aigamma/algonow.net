@@ -6,6 +6,8 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from the
 // real functions, so the picture cannot drift.
 
+import { ease, lerp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -13,7 +15,7 @@ export const STEP_MS = 50;             // one animation tick; the motion prefere
 const round6 = (x) => Number(x.toFixed(6));
 // Two decimals the way Python's format prints them: an exact tie such as 0.625
 // rounds to the even digit (0.62), where toFixed would give 0.63.
-const f2 = (x) => {
+export const f2 = (x) => {
   const scaled = x * 100;
   const floor = Math.floor(scaled);
   if (Math.abs(scaled - floor - 0.5) < 1e-9) return ((floor % 2 === 0 ? floor : floor + 1) / 100).toFixed(2);
@@ -113,8 +115,17 @@ export function buildTrace(data) {
 const INTRO = 2.5;
 const INTRO_LATE_AT = 1.3;
 const PAIR_BEAT = 1.8;
-const FILL_AT = 0.2;
+// In a pair beat: the marks slide from the pair before, the three bars grow, the division drops in, and then the
+// similarity travels from the division to its cell, which fills as it lands.
+const SLIDE_FOR = 0.3, BAR_AT = [0.1, 0.2, 0.35], BAR_FOR = 0.4, DIVISION_AT = 0.75;
+const FILL_AT = 1.05;
 const FILL = 0.5;
+// In a decision beat: an outline grows on the cell of each record kept so far, in the order they were kept (the
+// comparisons near_duplicates makes); then the outlines other than the highest shrink away, the tag drops in, and the
+// last outline goes as it lands. The outlines grow in place rather than travel, so none ever passes over the cell of a
+// dropped record, which the walk never compares.
+const VISIT_AT = 0.15, VISIT_STEP = 0.3, GROW_FOR = 0.25, SETTLE_FOR = 0.25, TAG_FOR = 0.4;
+export const DROP = 8;
 const DECISION_BEAT = 1.6;
 const OUTRO = 2.0;
 const PRACTICE_INTRO = 1.0;
@@ -166,6 +177,17 @@ const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const ramp = (t, from, duration) => clamp01((t - from) / duration);
 const STAGES = ['intro', 'pair', 'decision', 'outro', 'practice-intro', 'practice'];
 
+// The cells the walk of near_duplicates compares for one record: the pair with each record kept before it, in the
+// order they were kept, and the first of them with the highest similarity (the score its caption names).
+export function comparedOf(trace, index) {
+  const id = trace.records[index].id;
+  const cells = trace.decisions.slice(0, index).filter((decision) => decision.action === 'kept')
+    .map((decision) => trace.pairs.findIndex((pair) => pair.a === decision.id && pair.b === id));
+  let best = null;
+  for (const cell of cells) if (best === null || trace.pairs[cell].jaccard > trace.pairs[best].jaccard) best = cell;
+  return { cells, best };
+}
+
 export function sceneAt(timeline, trace, elapsed) {
   const t = Math.max(0, Math.min(elapsed, timeline.duration));
   let beatIndex = timeline.beats.findIndex((beat) => t < beat.start + beat.duration);
@@ -179,15 +201,24 @@ export function sceneAt(timeline, trace, elapsed) {
   if (beat.kind === 'pair') {
     const fill = easeInOut(ramp(local, FILL_AT, FILL));
     computed = beat.index + (fill >= 1 ? 1 : 0);
-    current = { index: beat.index, fill };
+    current = { index: beat.index, fill, slide: ramp(local, 0, SLIDE_FOR), bars: BAR_AT.map((at) => ramp(local, at, BAR_FOR)), division: ramp(local, DIVISION_AT, 0.3) };
   } else if (stage > 1) computed = trace.pairs.length;
   let decided = 0;
   let deciding = null;
   if (beat.kind === 'decision') {
-    const fill = easeInOut(ramp(local, 0.15, 0.5));
+    const { cells: compared, best } = comparedOf(trace, beat.index);
+    const settleAt = VISIT_AT + compared.length * VISIT_STEP;
+    const tagAt = compared.length ? settleAt + (compared.length > 1 ? SETTLE_FOR : 0) : VISIT_AT;
+    const fill = easeInOut(ramp(local, tagAt, TAG_FOR));
     decided = beat.index + (fill >= 1 ? 1 : 0);
-    deciding = { index: beat.index, fill };
+    const outlines = compared.map((cell, k) => ({ cell, size: ramp(local, VISIT_AT + k * VISIT_STEP, GROW_FOR)
+      * (1 - (cell === best ? ramp(local, tagAt + TAG_FOR / 2, TAG_FOR / 2) : ramp(local, settleAt, SETTLE_FOR))) }));
+    deciding = { index: beat.index, fill, compared, best, outlines };
   } else if (stage > 2) decided = trace.decisions.length;
+  // The rows in play are marked; the marks slide from the rows of the beat before.
+  const before = current && trace.pairs[current.index - 1];
+  const marks = current ? [['a', 'a'], ['b', 'b']].map(([was, is]) => ({ from: indexOf((before || trace.pairs[current.index])[was]), to: indexOf(trace.pairs[current.index][is]), p: before ? current.slide : 1 }))
+    : (deciding ? [{ from: Math.max(0, deciding.index - 1), to: deciding.index, p: deciding.index ? ramp(local, 0, SLIDE_FOR) : 1 }] : []);
   const recordAlpha = (index) => (beat.kind === 'intro' ? easeInOut(ramp(local, 0.1 + index * 0.15, 0.5)) : 1);
   const practiceAlpha = stage >= 4 ? (beat.kind === 'practice-intro' ? 0 : easeInOut(ramp(local, 0.2, 0.9))) : 0;
   const source = practiceAlpha >= 0.5 ? trace.practice : trace;
@@ -198,11 +229,14 @@ export function sceneAt(timeline, trace, elapsed) {
   });
   const records = trace.records.map((record, index) => {
     const decision = index < decided ? source.decisions[index] : null;
+    // the tag of the record being decided drops in before its decision is final
+    const dropping = !decision && deciding && deciding.index === index && deciding.fill > 0 ? source.decisions[index] : null;
     return { ...record, shingles: practiceAlpha >= 0.5 ? trace.practice.records[index].shingles : record.shingles, alpha: recordAlpha(index), decision,
+      tag: decision || dropping, tagIn: decision ? 1 : (dropping ? deciding.fill : 0),
       highlighted: current ? (trace.pairs[current.index].a === record.id || trace.pairs[current.index].b === record.id) : (deciding ? deciding.index === index : false) };
   });
   const caption = beat.kind === 'intro' && local >= INTRO_LATE_AT ? beat.captionLate : beat.caption;
-  return { t, beatIndex, beat: beat.kind, caption, cells, records, computed, decided, current, deciding, practiceAlpha,
+  return { t, beatIndex, beat: beat.kind, caption, cells, records, computed, decided, current, deciding, marks, practiceAlpha,
     unit: practiceAlpha >= 0.5 ? 'characters' : 'words', size: practiceAlpha >= 0.5 ? trace.practice.size : trace.size, finished: t >= timeline.duration };
 }
 
@@ -211,9 +245,12 @@ export function sceneAt(timeline, trace, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', PANEL = '#1e2740', LINE = '#232c40', BG = '#0d1119';
 const BLUE = '#5da2ff', GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e06767';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LX = 28, LY = 92, ROW_H = 40;                       // the record list
-const MX = 470, MY = 110, CELL = 58;                      // the pair matrix (rows r1..r4, columns r2..r5)
-const PX = 700, PY = 300, PW = 176;                       // the computation panel
+export const LX = 28, LY = 92, ROW_H = 40;                // the record list
+export const MX = 470, MY = 110, CELL = 58;               // the pair matrix (rows r1..r4, columns r2..r5)
+export const PX = 700, PY = 300, PW = 176;                // the computation panel
+export const COLOR = { ink: INK, panel: PANEL, blue: BLUE, green: GREEN, red: RED };
+// Where the cell of a pair stands: rows r1..r4, columns r2..r5.
+export const cellAt = (pair) => [MX + (Number(pair.b.slice(1)) - 2) * CELL, MY + (Number(pair.a.slice(1)) - 1) * CELL];
 
 function rounded(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -229,33 +266,46 @@ export function drawScene(ctx, scene, trace) {
   ctx.font = `13px ${MONO}`;
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
+  // The practice switch: a count, similarity or tag that changes goes up and out, and the new one comes up from below;
+  // a text that reads the same in both runs holds still.
+  const switching = scene.practiceAlpha;
+  const roll = (before, after) => (before === after || switching <= 0 ? { dy: 0, a: 1 }
+    : { dy: switching < 0.5 ? -16 * switching : 16 * (1 - switching), a: Math.abs(1 - 2 * switching) });
+  const fall = (alpha) => DROP * (1 - ease(alpha));
+  const tagOf = (decision) => (decision.action === 'kept' ? 'kept' : `dropped: ${f2(decision.score)} of ${decision.match}`);
+  const title = roll(trace.size, trace.practice.size);
   ctx.fillStyle = INK;
-  ctx.fillText(`near-duplicates: shingles of ${scene.size} ${scene.unit}, Jaccard = shared / union, threshold ${f2(trace.threshold)}`, 28, 36);
+  ctx.globalAlpha = title.a;
+  ctx.fillText(`near-duplicates: shingles of ${scene.size} ${scene.unit}, Jaccard = shared / union, threshold ${f2(trace.threshold)}`, 28, 36 + title.dy);
+  ctx.globalAlpha = 1;
 
-  // The records, with their shingle counts and their decisions.
+  // The records, with their shingle counts and their decisions. The marks of the rows in play slide from the rows of
+  // the beat before; the records drop in at the start, and a tag drops in as its record is decided.
+  for (const { from, to, p } of scene.marks) {
+    ctx.fillStyle = PANEL;
+    rounded(ctx, LX - 8, LY + lerp(from, to, ease(p)) * ROW_H - 14, 430, ROW_H - 4, 5); ctx.fill();
+  }
   ctx.font = `11px ${MONO}`;
   scene.records.forEach((record, index) => {
     if (record.alpha <= 0) return;
-    const y = LY + index * ROW_H;
-    ctx.globalAlpha = record.alpha;
-    if (record.highlighted) {
-      ctx.fillStyle = PANEL;
-      rounded(ctx, LX - 8, y - 14, 430, ROW_H - 4, 5); ctx.fill();
-    }
+    const y = LY + index * ROW_H - fall(record.alpha);
+    const count = roll(trace.records[index].shingles, trace.practice.records[index].shingles);
+    ctx.globalAlpha = record.alpha * count.a;
     ctx.fillStyle = record.highlighted ? INK : DIM;
     ctx.font = `11px ${MONO}`;
-    ctx.fillText(`${record.id}  ${record.words} words, ${record.shingles} shingles`, LX, y);
+    ctx.fillText(`${record.id}  ${record.words} words, ${record.shingles} shingles`, LX, y + count.dy);
+    ctx.globalAlpha = record.alpha;
     ctx.fillStyle = DIM;
     ctx.font = `10px ${MONO}`;
     const text = record.text.length > 58 ? `${record.text.slice(0, 57)}…` : record.text;
     ctx.fillText(text, LX, y + 14);
-    if (record.decision) {
-      const kept = record.decision.action === 'kept';
-      ctx.fillStyle = kept ? GREEN : RED;
+    if (record.tag) {
+      const tag = roll(tagOf(trace.decisions[index]), tagOf(trace.practice.decisions[index]));
+      ctx.globalAlpha = record.tagIn * tag.a;
+      ctx.fillStyle = record.tag.action === 'kept' ? GREEN : RED;
       ctx.font = `10.5px ${MONO}`;
-      const label = kept ? 'kept' : `dropped: ${f2(record.decision.score)} of ${record.decision.match}`;
       ctx.textAlign = 'right';
-      ctx.fillText(label, LX + 418, y);
+      ctx.fillText(tagOf(record.tag), LX + 418, y - fall(record.tagIn) + tag.dy);
       ctx.textAlign = 'left';
     }
     ctx.globalAlpha = 1;
@@ -269,30 +319,39 @@ export function drawScene(ctx, scene, trace) {
   for (let column = 1; column < ids.length; column += 1) ctx.fillText(ids[column], MX + (column - 1) * CELL + CELL / 2, MY - 10);
   ctx.textAlign = 'right';
   for (let row = 0; row < ids.length - 1; row += 1) ctx.fillText(ids[row], MX - 8, MY + row * CELL + CELL / 2 + 4);
-  for (const cell of scene.cells) {
-    const row = indexOf(cell.a);
-    const column = indexOf(cell.b) - 1;
-    const x = MX + column * CELL;
-    const y = MY + row * CELL;
+  scene.cells.forEach((cell, index) => {
+    const [x, y] = cellAt(cell);
     ctx.fillStyle = PANEL;
     rounded(ctx, x + 2, y + 2, CELL - 4, CELL - 4, 5); ctx.fill();
-    if (cell.current) {
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.5;
-      rounded(ctx, x + 2, y + 2, CELL - 4, CELL - 4, 5); ctx.stroke();
-      ctx.lineWidth = 1;
-    }
-    if (cell.alpha <= 0) continue;
+    if (cell.alpha <= 0) return;
     ctx.globalAlpha = cell.alpha * 0.22;
     ctx.fillStyle = cell.flagged ? RED : BLUE;
     rounded(ctx, x + 2, y + 2, CELL - 4, CELL - 4, 5); ctx.fill();
-    ctx.globalAlpha = cell.alpha;
+    const value = roll(f2(trace.pairs[index].jaccard), f2(trace.practice.pairs[index].jaccard));
+    ctx.globalAlpha = value.a;
     ctx.fillStyle = cell.flagged ? RED : INK;
     ctx.font = `13px ${MONO}`;
     ctx.textAlign = 'center';
-    ctx.fillText(f2(cell.value), x + CELL / 2, y + CELL / 2 + 5);
+    if (!cell.current || cell.alpha >= 1) ctx.fillText(f2(cell.value), x + CELL / 2, y + CELL / 2 + 5 + value.dy);   // else it is on its way from the panel
     ctx.globalAlpha = 1;
+  });
+  // The outline of the pair being scored slides from the cell of the pair before, in reading order.
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.5;
+  if (scene.current) {
+    const [x0, y0] = cellAt(trace.pairs[Math.max(0, scene.current.index - 1)]);
+    const [x1, y1] = cellAt(trace.pairs[scene.current.index]);
+    const p = scene.current.index ? ease(scene.current.slide) : 1;
+    rounded(ctx, lerp(x0, x1, p) + 2, lerp(y0, y1, p) + 2, CELL - 4, CELL - 4, 5); ctx.stroke();
   }
+  // In the walk an outline grows on each cell near_duplicates compares, and shrinks away when the walk is done with it.
+  for (const { cell, size } of scene.deciding ? scene.deciding.outlines : []) {
+    if (size <= 0) continue;
+    const [x, y] = cellAt(trace.pairs[cell]);
+    const side = (CELL - 4) * ease(size);
+    rounded(ctx, x + CELL / 2 - side / 2, y + CELL / 2 - side / 2, side, side, Math.min(5, side / 2)); ctx.stroke();
+  }
+  ctx.lineWidth = 1;
   ctx.font = `10px ${MONO}`;
   ctx.fillStyle = DIM;
   ctx.textAlign = 'left';
@@ -311,19 +370,36 @@ export function drawScene(ctx, scene, trace) {
     const a = scene.records[indexOf(shown.a)];
     const b = scene.records[indexOf(shown.b)];
     const scale = (PW - 24) / Math.max(shown.union, 1);
-    const bar = (y, label, count, color) => {
+    const { bars, division, fill } = scene.current;
+    // The three bars grow one after another, and the division drops in under them.
+    const bar = (y, label, count, color, grown) => {
+      if (grown <= 0) return;
       ctx.fillStyle = color;
       ctx.globalAlpha = 0.8;
-      ctx.fillRect(PX + 12, y, count * scale, 10);
+      ctx.fillRect(PX + 12, y, count * scale * ease(grown), 10);
       ctx.globalAlpha = 1;
       ctx.fillStyle = INK;
       ctx.fillText(`${label} ${count}`, PX + 12, y - 4);
     };
-    bar(PY + 46, shown.a, a.shingles, BLUE);
-    bar(PY + 76, shown.b, b.shingles, BLUE);
-    bar(PY + 106, 'shared', shown.shared, GREEN);
+    bar(PY + 46, shown.a, a.shingles, BLUE, bars[0]);
+    bar(PY + 76, shown.b, b.shingles, BLUE, bars[1]);
+    bar(PY + 106, 'shared', shown.shared, GREEN, bars[2]);
+    const sum = `${shown.shared} / ${shown.union} = `;
     ctx.fillStyle = shown.flagged ? RED : INK;
-    ctx.fillText(`${shown.shared} / ${shown.union} = ${f2(shown.value)}`, PX + 12, PY + 138);
+    if (division > 0) {
+      ctx.globalAlpha = division;
+      ctx.fillText(`${sum}${f2(shown.value)}`, PX + 12, PY + 138 - fall(division));
+      ctx.globalAlpha = 1;
+    }
+    // Then the similarity travels from the division to its cell.
+    if (fill > 0 && fill < 1) {
+      const [x, y] = cellAt(shown);
+      ctx.font = `13px ${MONO}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(f2(shown.value), lerp(PX + 12 + (sum.length + 2) * 6.6, x + CELL / 2, fill), lerp(PY + 138, y + CELL / 2 + 5, fill));
+      ctx.textAlign = 'left';
+      ctx.font = `11px ${MONO}`;
+    }
   } else {
     ctx.fillStyle = DIM;
     ctx.fillText(scene.decided ? `kept ${scene.records.filter((r) => r.decision && r.decision.action === 'kept').length} of ${trace.records.length}` : `${scene.computed} of ${trace.pairs.length} pairs scored`, PX + 12, PY + 46);

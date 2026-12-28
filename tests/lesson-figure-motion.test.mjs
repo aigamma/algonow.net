@@ -51,7 +51,7 @@ const NOT_YET_ANIMATED = new Set([
   'match-identifiers-exactly-before-ranking', 'measure-drift-bin-by-bin', 'measure-what-an-approximate-index-loses',
   'merge-teacher-probabilities-into-student-classes',
   'mix-old-examples-into-the-new-fine-tuning-set', 'mmr-diversify-results', 'move-the-spans-when-you-clean-the-text',
-  'name-chunks-by-content-not-by-position', 'near-duplicates-by-shingle-jaccard',
+  'name-chunks-by-content-not-by-position',
   'notice-a-changed-teacher-with-a-canary-set',
   'one-call-for-identical-requests-in-flight', 'one-prompt-template-for-training-and-serving',
   'one-queue-in-front-of-all-replicas', 'one-search-for-each-part-of-a-question', 'overfit-one-batch-before-the-long-run',

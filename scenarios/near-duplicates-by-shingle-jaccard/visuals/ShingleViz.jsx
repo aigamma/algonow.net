@@ -21,7 +21,7 @@ export default function ShingleViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={draw}
-      ariaLabel="Five records scored pair by pair with Jaccard similarity over word shingles, the near-duplicate pairs turning red, then the walk that keeps the first record of each group"
+      ariaLabel="Five records scored pair by pair with Jaccard similarity over word shingles, the near-duplicate pairs turning red, then the walk that keeps the first record of each group, each similarity travelling from the division into its cell and each tag dropping in after outlines mark the cells compared"
     />
   );
 }

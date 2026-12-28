@@ -227,11 +227,14 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own five records at a reading pace: under two seconds per pair and
-          about thirty-five seconds in all. The records sit on the left with their word and shingle counts. Each beat
-          scores one pair: both records light up, a panel on the right shows the two shingle counts, the shared count,
-          and the division, and the pair&apos;s cell in the matrix fills with the similarity, red when it reaches the
-          threshold. Then the walk marks each record kept or dropped with the match it traces to. The practice variation
-          switches the counts and the matrix to character shingles. Step through with the buttons. The figure rests for
+          about thirty-five seconds in all. The records drop in on the left with their word and shingle counts. Each
+          beat scores one pair: both records light up as the marks slide over from the pair before, a panel on the
+          right grows bars for the two shingle counts and the shared count and writes the division, and the similarity
+          travels from the division into the pair&apos;s cell in the matrix, red when it reaches the threshold. Then the
+          walk marks each record kept or dropped: an outline grows on each cell that compares it with a record kept so
+          far, the lower ones shrink away from the highest, and the tag drops in with the match it traces to. The practice variation switches
+          the counts and the matrix to character shingles, and every number that changes rolls over. Step through with
+          the buttons. The figure rests for
           two minutes before it plays again, and the motion setting in the site header can slow or stop it. Every count
           and similarity comes from the same functions run in the browser and is compared with the Python run.
         </span>

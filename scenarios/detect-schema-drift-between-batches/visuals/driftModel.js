@@ -6,6 +6,8 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from the
 // real functions, so the picture cannot drift.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -104,6 +106,17 @@ const COMPARE = { rename: 3.0, retyped: 2.8, same: 2.2 };
 const VERDICT_AT = 0.9;         // inside a compare beat: the verdict is written
 const FAILURE = 3.4;
 const PRACTICE = 3.2;
+// Motion, in seconds from the start of a beat. In the intro the records drop into the grids. While a batch is
+// read, the amber frame moves to the record in hand, and each type name it adds to a field's set travels from its
+// cell to that field's row in the table, where the entry changes as it arrives. A comparison reads its rows from left to
+// right, up to the verdict, which drops in. The filter drops onto the first score of today's batch and goes down
+// the column to the value it stops at; then the lines below drop in.
+const ENTER_AT = 0.2, ENTER_STEP = 0.15, ENTER_FOR = 0.5;
+const CURSOR_FOR = 0.3;
+const SEND_AT = 0.1, SEND_STEP = 0.04, SEND_FOR = 0.45;
+const FOCUS_AT = 0.1, FOCUS_FOR = 0.8;
+const FILTER_AT = 0.1, FILTER_DROP = 0.3, FILTER_SLIDE_AT = 0.5, FILTER_SLIDE = 0.35, FAILURE_AT = 0.9;
+export const DROP = 8;
 
 const list = (names) => (names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);
 
@@ -159,9 +172,6 @@ export function buildTimeline(trace, data) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
-
 // The drawable state at `elapsed` seconds: how many records of each batch
 // have been read, the profile as it stands (the type names collected so far),
 // the verdicts written so far, the fields in hand, and the caption.
@@ -185,13 +195,34 @@ export function sceneAt(timeline, trace, data, elapsed) {
   };
   const oldScan = scanned('old', data.old);
   const newScan = scanned('new', data.new);
-  const grid = (records, scan) => records.map((record, index) => ({
+  // In the intro the records drop into the grids, the old ones first.
+  const grid = (records, scan, first) => records.map((record, index) => ({
     id: String(record.id), read: index < scan.done, current: index === scan.current,
     cells: Object.entries(record).map(([field, value]) => ({ field, type: typeName(value) })),
+    enter: beat.kind === 'intro' ? ramp(local, ENTER_AT + (first + index) * ENTER_STEP, ENTER_FOR) : 1,
   }));
   const collected = (records, done) => profile(records.slice(0, done));
   const before = collected(data.old, oldScan.done);
   const after = collected(data.new, newScan.done);
+  const oldFields = Object.keys(data.old[0]);
+  const newFields = Object.keys(data.new[0]);
+  // The record in hand: the amber frame moves to it from the record before (onto the first it drops), and each type
+  // name that it adds to a field's set travels from its cell to the table, left to right. A type name the set
+  // already holds changes nothing, and stays in its cell.
+  const reading = beat.kind === 'profile' ? (beat.label === 'old' ? oldScan : newScan).current : -1;
+  const since = reading >= 0 ? local - (SCAN_AT + reading * SCAN_STEP) : 0;
+  const cursor = reading >= 0 ? { grid: beat.label, from: reading - 1, to: reading, p: ramp(since, 0, CURSOR_FOR) } : null;
+  const columns = beat.label === 'old' ? oldFields : newFields;
+  const batch = beat.label === 'old' ? data.old : data.new;
+  const prior = reading >= 0 ? collected(batch, reading) : null;
+  const send = reading >= 0 ? { grid: beat.label, record: reading,
+    cells: Object.entries(batch[reading]).filter(([field, value]) => !(prior.types[field] && prior.types[field].has(typeName(value)))).map(([field, value]) => {
+      const column = columns.indexOf(field);
+      return { field, type: typeName(value), column, p: ramp(since, SEND_AT + column * SEND_STEP, SEND_FOR) };
+    }) } : null;
+  // What the table shows: a field's list changes once the type name it gains has reached it.
+  const waiting = (field, side) => Boolean(send) && send.grid === side && send.cells.some((cell) => cell.field === field && cell.p < 1);
+  const names = (types, field) => (types[field] ? [...types[field]].sort() : []);
 
   const compares = timeline.beats.map((b, at) => ({ ...b, at })).filter((b) => b.kind === 'compare');
   const rows = trace.fields.map((field) => {
@@ -199,16 +230,24 @@ export function sceneAt(timeline, trace, data, elapsed) {
     const verdict = own ? (beatIndex > own.at ? 1 : (beatIndex === own.at ? ramp(local, VERDICT_AT, 0.4) : 0)) : 0;
     return { field, oldTypes: before.types[field] ? [...before.types[field]].sort() : [], newTypes: after.types[field] ? [...after.types[field]].sort() : [],
       newCount: after.counts[field] || 0, newRead: newScan.done, verdicts: verdictsOf(trace, field), verdict,
-      focus: beat.kind === 'compare' && beat.fields.includes(field) };
+      focus: beat.kind === 'compare' && beat.fields.includes(field),
+      shownOld: waiting(field, 'old') ? names(prior.types, field) : names(before.types, field),
+      shownNew: waiting(field, 'new') ? names(prior.types, field) : names(after.types, field) };
   });
+  // The filter on score goes down today's score column and stops at the first value that is not a number.
+  const stuck = data.new.findIndex((record) => typeof record.score !== 'number');
+  const filter = beat.kind === 'failure' || (beat.kind === 'practice' && !finished)
+    ? { column: newFields.indexOf('score'), stuck, drop: beat.kind === 'failure' ? ramp(local, FILTER_AT, FILTER_DROP) : 1,
+      slide: beat.kind === 'failure' ? ramp(local, FILTER_SLIDE_AT, FILTER_SLIDE) : 1, alpha: beat.kind === 'failure' ? 1 : 1 - ramp(local, 0, 0.5) } : null;
 
   const failureIndex = indexOf('failure');
   const practiceIndex = indexOf('practice');
   return { t, beatIndex, beat: beat.kind, caption: beat.caption,
-    oldGrid: grid(data.old, oldScan), newGrid: grid(data.new, newScan), fade: beat.kind === 'intro' ? ramp(local, 0.2, 0.8) : 1,
-    oldFields: Object.keys(data.old[0]), newFields: Object.keys(data.new[0]), rows, total: data.new.length,
+    oldGrid: grid(data.old, oldScan, 0), newGrid: grid(data.new, newScan, data.old.length), fade: beat.kind === 'intro' ? ramp(local, 0.2, 0.8) : 1,
+    oldFields, newFields, rows, total: data.new.length, cursor, send, filter,
+    focusIn: beat.kind === 'compare' ? ramp(local, FOCUS_AT, FOCUS_FOR) : 0,
     shipped: trace.shipped, shippedAlpha: beat.kind === 'intro' ? ramp(local, 1.6, 0.5) : 1,
-    failure: state(failureIndex, 0.5, 0.5), filterError: trace.filterError,
+    failure: state(failureIndex, FAILURE_AT, 0.5), filterError: trace.filterError,
     practice: finished ? 1 : state(practiceIndex, 0.6, 0.5), practiceReport: trace.practice.report, report: trace.report, finished };
 }
 
@@ -218,11 +257,21 @@ const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const TYPE_COLORS = { str: '#8696b8', float: '#5fd4d0', int: '#c9c26a', NoneType: '#d98ec2', bool: '#b78cff', list: '#b78cff', dict: '#b78cff' };   // which type a value is, not a judgement
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28;
-const GRID_X = 64, CELL_W = 54, CELL_H = 21, CELL_GAP = 3;
-const OLD_Y = 84, NEW_Y = 208;
-const TABLE_X = 452, TABLE_Y = 84, TABLE_PITCH = 29;
-const COLUMNS = [0, 70, 160, 272, 330];        // field, old types, new types, in new, verdict
+export const LEFT = 28;
+export const GRID_X = 64, CELL_W = 54, CELL_H = 21, CELL_GAP = 3;
+export const OLD_Y = 84, NEW_Y = 208;
+export const TABLE_X = 452, TABLE_Y = 84, TABLE_PITCH = 29;
+export const COLUMNS = [0, 70, 160, 272, 330];        // field, old types, new types, in new, verdict
+export const CHAR = 6.3;                       // one character of the 10.5px text, near enough to aim at a name
+export const COLOR = { ink: INK, dim: DIM, line: LINE, green: GREEN, amber: AMBER, red: RED, types: TYPE_COLORS };
+export const cellX = (column) => GRID_X + column * (CELL_W + CELL_GAP);
+export const rowTop = (grid, index) => (grid === 'old' ? OLD_Y : NEW_Y) + index * (CELL_H + CELL_GAP);
+export const tableY = (index) => TABLE_Y + 15 + index * TABLE_PITCH;
+// Where a type name that joins a field's list in the table is aimed: the middle of that name in the list.
+export function nameAt(types, type, side) {
+  const prefix = types.slice(0, types.indexOf(type)).map((name) => `${name}, `).join('');
+  return TABLE_X + COLUMNS[side === 'old' ? 1 : 2] + (prefix.length + type.length / 2) * CHAR;
+}
 
 function drawGrid(ctx, scene, title, fields, records, top) {
   ctx.textAlign = 'left';
@@ -237,8 +286,10 @@ function drawGrid(ctx, scene, title, fields, records, top) {
     ctx.fillText(field, GRID_X + column * (CELL_W + CELL_GAP) + CELL_W / 2, top - 8);
   });
   records.forEach((record, row) => {
-    const y = top + row * (CELL_H + CELL_GAP);
-    ctx.globalAlpha = scene.fade;
+    // a record drops into its row as the grid appears
+    const y = top + row * (CELL_H + CELL_GAP) - DROP * (1 - ease(record.enter));
+    const alpha = scene.fade * Math.min(1, 2 * record.enter);
+    ctx.globalAlpha = alpha;
     ctx.textAlign = 'left';
     ctx.font = `10.5px ${MONO}`;
     ctx.fillStyle = record.current ? AMBER : DIM;
@@ -246,14 +297,14 @@ function drawGrid(ctx, scene, title, fields, records, top) {
     fields.forEach((field, column) => {
       const x = GRID_X + column * (CELL_W + CELL_GAP);
       const cell = record.cells.find((candidate) => candidate.field === field);
-      ctx.globalAlpha = scene.fade;
-      ctx.strokeStyle = record.current ? AMBER : LINE;
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = LINE;
       ctx.strokeRect(x, y, CELL_W, CELL_H);
       if (!cell) return;                                     // the record has no such field: the cell stays empty
-      ctx.globalAlpha = scene.fade * 0.22;
+      ctx.globalAlpha = alpha * 0.22;
       ctx.fillStyle = TYPE_COLORS[cell.type] || DIM;
       ctx.fillRect(x + 1, y + 1, CELL_W - 2, CELL_H - 2);
-      ctx.globalAlpha = scene.fade;
+      ctx.globalAlpha = alpha;
       ctx.textAlign = 'center';
       ctx.font = `10.5px ${MONO}`;
       ctx.fillStyle = TYPE_COLORS[cell.type] || DIM;
@@ -276,28 +327,73 @@ function drawProfile(ctx, scene) {
   scene.rows.forEach((row, index) => {
     const y = TABLE_Y + 15 + index * TABLE_PITCH;
     if (row.focus) {
+      // the comparison reads the row from left to right, up to the verdict
+      const width = (W - LEFT - TABLE_X + 8) * ease(scene.focusIn);
       ctx.globalAlpha = 0.07;
       ctx.fillStyle = INK;
-      ctx.fillRect(TABLE_X - 8, y - 17, W - LEFT - TABLE_X + 8, TABLE_PITCH - 3);
+      ctx.fillRect(TABLE_X - 8, y - 17, width, TABLE_PITCH - 3);
       ctx.globalAlpha = 1;
+      if (scene.focusIn > 0 && scene.focusIn < 1) {
+        ctx.globalAlpha = 0.45;
+        ctx.fillRect(TABLE_X - 8 + width - 2, y - 17, 2, TABLE_PITCH - 3);
+        ctx.globalAlpha = 1;
+      }
     }
     ctx.font = `12px ${MONO}`;
     ctx.fillStyle = INK;
     ctx.fillText(row.field, TABLE_X + COLUMNS[0], y);
     ctx.font = `10.5px ${MONO}`;
-    ctx.fillStyle = row.oldTypes.length ? INK : DIM;
-    ctx.fillText(row.oldTypes.length ? row.oldTypes.join(', ') : '-', TABLE_X + COLUMNS[1], y);
-    ctx.fillStyle = row.newTypes.length ? INK : DIM;
-    ctx.fillText(row.newTypes.length ? row.newTypes.join(', ') : '-', TABLE_X + COLUMNS[2], y);
+    ctx.fillStyle = row.shownOld.length ? INK : DIM;
+    ctx.fillText(row.shownOld.length ? row.shownOld.join(', ') : '-', TABLE_X + COLUMNS[1], y);
+    ctx.fillStyle = row.shownNew.length ? INK : DIM;
+    ctx.fillText(row.shownNew.length ? row.shownNew.join(', ') : '-', TABLE_X + COLUMNS[2], y);
     ctx.fillStyle = DIM;
     if (row.newRead > 0) ctx.fillText(`${row.newCount} of ${row.newRead}`, TABLE_X + COLUMNS[3], y);
     if (row.verdict > 0) {
       ctx.globalAlpha = row.verdict;
       ctx.fillStyle = VERDICT_COLORS[row.verdicts[0]];
-      ctx.fillText(row.verdicts.join(', '), TABLE_X + COLUMNS[4], y);
+      ctx.fillText(row.verdicts.join(', '), TABLE_X + COLUMNS[4], y - DROP * (1 - ease(row.verdict)));
       ctx.globalAlpha = 1;
     }
   });
+}
+
+// The record in hand, outlined in amber, and the type names of its cells on their way to the table.
+function drawReading(ctx, scene) {
+  if (scene.cursor) {
+    const { grid, from, to, p } = scene.cursor;
+    const fields = grid === 'old' ? scene.oldFields : scene.newFields;
+    const e = ease(p);
+    const y = from >= 0 ? lerp(rowTop(grid, from), rowTop(grid, to), e) : rowTop(grid, to) - DROP * (1 - e);
+    ctx.strokeStyle = AMBER;
+    ctx.strokeRect(LEFT - 4, y - 2, cellX(fields.length) - CELL_GAP + 3 - (LEFT - 4), CELL_H + 4);
+  }
+  if (scene.send) {
+    const { grid, record, cells } = scene.send;
+    ctx.font = `10.5px ${MONO}`;
+    ctx.textAlign = 'center';
+    for (const cell of cells) {
+      if (cell.p <= 0 || cell.p >= 1) continue;
+      const e = ease(cell.p);
+      const index = scene.rows.findIndex((row) => row.field === cell.field);
+      const row = scene.rows[index];
+      const x = lerp(cellX(cell.column) + CELL_W / 2, nameAt(grid === 'old' ? row.oldTypes : row.newTypes, cell.type, grid), e);
+      ctx.fillStyle = TYPE_COLORS[cell.type] || DIM;
+      ctx.fillText(cell.type, x, lerp(rowTop(grid, record) + 15, tableY(index), e));
+    }
+    ctx.textAlign = 'left';
+  }
+}
+
+// The filter on score, going down today's score column to the value it stops at.
+function drawFilter(ctx, scene) {
+  const { filter } = scene;
+  if (!filter || filter.alpha <= 0 || filter.drop <= 0) return;
+  const y = lerp(rowTop('new', 0), rowTop('new', filter.stuck), ease(filter.slide)) - DROP * (1 - ease(filter.drop));
+  ctx.globalAlpha = filter.alpha * Math.min(1, 0.25 + filter.drop);
+  ctx.strokeStyle = filter.slide >= 1 ? RED : INK;
+  ctx.strokeRect(cellX(filter.column) - 2, y - 2, CELL_W + 4, CELL_H + 4);
+  ctx.globalAlpha = 1;
 }
 
 export function drawScene(ctx, scene) {
@@ -313,14 +409,17 @@ export function drawScene(ctx, scene) {
   drawGrid(ctx, scene, 'yesterday (old)', scene.oldFields, scene.oldGrid, OLD_Y);
   drawGrid(ctx, scene, 'today (new)', scene.newFields, scene.newGrid, NEW_Y);
   drawProfile(ctx, scene);
+  drawReading(ctx, scene);
+  drawFilter(ctx, scene);
 
+  // the lines below the grids drop into place
   const line = (alpha, y, color, text) => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
     ctx.textAlign = 'left';
     ctx.font = `10.5px ${MONO}`;
     ctx.fillStyle = color;
-    ctx.fillText(text, LEFT, y);
+    ctx.fillText(text, LEFT, y - DROP * (1 - ease(alpha)));
     ctx.globalAlpha = 1;
   };
   line(scene.shippedAlpha, 340, DIM, `what shipped, every record has an id and a text: old ${scene.shipped.old ? 'passes' : 'fails'}, new ${scene.shipped.new ? 'passes' : 'fails'}`);

@@ -238,11 +238,13 @@ export const content = {
         <span className="fig-caption-text">
           The functions from the file, run on their own two batches at a reading pace: about half a minute in all.
           On the left the two batches are grids, a row per record and a column per field, and each cell shows the
-          type of one value; an empty cell means the record has no such field. First each batch is read record by
-          record, and the table on the right fills with the type names collected for every field. Then the two
-          profiles are compared a finding at a time: the rename, then score, label, and ms, then the two fields that
-          did not change. The last steps show what the filter on score raised on today&apos;s batch, with the
-          report beside it, and the practice variation. Step through with the buttons. The figure rests for two
+          type of one value; an empty cell means the record has no such field. The records drop into the grids.
+          First each batch is read record by record: an amber frame moves to the record in hand, and each type name
+          it adds to a field travels from its cell to that field&apos;s row in the table on the right. Then the two
+          profiles are compared a finding at a time, each compared row read from left to right before its verdict
+          drops in: the rename, then score, label, and ms, then the two fields that did not change. The last steps
+          show the filter on score going down today&apos;s score column to the text it stops at, what it raised,
+          the report beside it, and the practice variation. Step through with the buttons. The figure rests for two
           minutes before it plays again, and the motion setting in the site header can slow or stop it. Every type
           name and verdict comes from the same functions run in the browser and is compared with the Python run.
         </span>

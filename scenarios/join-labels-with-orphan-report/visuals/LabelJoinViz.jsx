@@ -20,7 +20,7 @@ export default function LabelJoinViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Six tickets on the left and eight label rows on the right, linked by id. Three tickets are joined, one of them labeled twice with the same label. One ticket has two labels that disagree and is held back. Two tickets have no label and two label rows have no ticket. What shipped joined four tickets, taking the later of the two disagreeing labels, and reported nothing"
+      ariaLabel="Six tickets on the left and eight label rows on the right, linked by id. Three tickets are joined, one of them labeled twice with the same label. One ticket has two labels that disagree and is held back. Two tickets have no label and two label rows have no ticket. What shipped joined four tickets, taking the later of the two disagreeing labels, and reported nothing. Every line is drawn out from where it starts, and the outline of a row with no partner grows from its middle"
     />
   );
 }

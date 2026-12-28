@@ -222,12 +222,12 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own six tickets and eight label rows at a reading pace: a
-          little under half a minute in all. Tickets stand on the left and label rows on the right. First what
-          shipped: amber lines run from four tickets to the last label row that carries their id, so t4 is tied to
-          its second label. Then the label rows are grouped by id, with a grey line from every row to its ticket.
-          The lines of t1, t2, and t3 turn green: joined. The two lines of t4 turn red, because its labels
-          disagree. Then the rows with no partner get a dashed amber outline: tickets t5 and t6, and label rows T5
-          and t7. A panel on the right fills in the report and then the accounting of every row, and the last step
+          little under half a minute in all. Tickets slide in on the left and label rows on the right. First what
+          shipped: an amber line is drawn out from each of four tickets to the last label row that carries its id,
+          so t4 is tied to its second label. Then the label rows are grouped by id, and a grey line is drawn out
+          from every row to its ticket. Green lines are drawn over those of t1, t2, and t3: joined. Red ones over
+          the two lines of t4, because its labels disagree. Then a dashed amber outline grows out of the middle
+          of each row with no partner: tickets t5 and t6, and label rows T5 and t7. A panel on the right fills in the report and then the accounting of every row, and the last step
           states the practice variation. Step through with the buttons. The figure rests for two minutes before it
           plays again, and the motion setting in the site header can slow or stop it. Every result comes from the
           same functions run in the browser and is compared with the Python run.

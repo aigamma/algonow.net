@@ -6,6 +6,8 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -99,9 +101,6 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
-
 // The drawable state at `elapsed` seconds: which rows are on show, which
 // links are drawn and how, what has been decided about each row, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -120,17 +119,26 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const decided = { joined: state('join', 0.6, 0.5), used: state('join', 0.6, 0.5), conflict: state('conflict', 0.6, 0.5), unlabeled: state('missing', 0.6, 0.5), orphan: state('missing', 0.6, 0.5) };
   const shippedGone = state('group', 0.2, 0.4);
   const winners = Object.values(trace.shipped.winners);
+  // A line is drawn out from where it starts: what shipped from the ticket to the row it takes, every other line from
+  // the label row to its ticket. Each grows in its turn: the shipped lines one after another, the grey ones row by row,
+  // and the decided ones in the step that decides them.
+  const growKind = { joined: 'join', used: 'join', conflict: 'conflict' };
   const links = [];
+  let decidedTurn = { join: 0, conflict: 0 };
   labels.forEach((label, labelIndex) => {
     const ticketIndex = tickets.findIndex((ticket) => ticket.id === label.id);
     if (ticketIndex < 0) return;
     const order = winners.indexOf(labelIndex);
+    const kind = growKind[label.status];
+    const turn = kind ? decidedTurn[kind]++ : 0;
     links.push({ ticket: ticketIndex, label: labelIndex, status: label.status,
-      shipped: order < 0 ? 0 : state('shipped', 0.5 + order * 0.5, 0.4) * (1 - shippedGone), candidate: grouped, decided: decided[label.status] });
+      shipped: order < 0 ? 0 : state('shipped', 0.5 + order * 0.5, 0.4) * (1 - shippedGone), candidate: grouped, decided: decided[label.status],
+      grow: { shipped: order < 0 ? 0 : state('shipped', 0.4 + order * 0.5, 0.6), candidate: state('group', 0.5 + labelIndex * 0.08, 0.6),
+        decided: kind ? state(kind, 0.5 + turn * 0.1, 0.6) : 0 } });
   });
   return { t, beatIndex, beat: beat.kind, caption: beat.caption,
-    tickets: tickets.map((ticket, index) => ({ ...ticket, shown: index < shownTickets, decided: decided[ticket.status] })),
-    labels: labels.map((label, index) => ({ ...label, shown: index < shownLabels, decided: decided[label.status] })),
+    tickets: tickets.map((ticket, index) => ({ ...ticket, shown: index < shownTickets, decided: decided[ticket.status], enter: state('intro', 0.3 + index * 0.2, 0.4) })),
+    labels: labels.map((label, index) => ({ ...label, shown: index < shownLabels, decided: decided[label.status], enter: state('intro', 1.5 + index * 0.16, 0.4) })),
     links, rows: trace.rows, report: trace.report, shipped: trace.shipped,
     results: { joined: decided.joined, conflict: decided.conflict, missing: decided.unlabeled, account: state('account', 0.5, 0.5) },
     shippedLine: state('shipped', 2.8, 0.4), practice: finished ? 1 : state('practice', 0.6, 0.5), practiceTrace: trace.practice, finished };
@@ -141,9 +149,9 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119', CELL = '#151c2b';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28;
-const TICKET = { x: 28, y: 78, w: 222, h: 30, pitch: 38 };
-const LABEL = { x: 448, y: 78, w: 170, h: 24, pitch: 29 };
+export const LEFT = 28;
+export const TICKET = { x: 28, y: 78, w: 222, h: 30, pitch: 38 };
+export const LABEL = { x: 448, y: 78, w: 170, h: 24, pitch: 29 };
 const PANEL_X = 650;
 const COLOR = { joined: GREEN, used: GREEN, conflict: RED, unlabeled: AMBER, orphan: AMBER };
 
@@ -154,39 +162,46 @@ function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.fillText(text, x, y);
 }
 
-function box(ctx, spec, index, row, first, second) {
+function box(ctx, spec, index, row, first, second, from) {
   if (!row.shown) return;
   const y = spec.y + index * spec.pitch;
+  const x = spec.x + from * (1 - ease(row.enter));          // a row slides in from its own side
   ctx.fillStyle = CELL;
-  ctx.fillRect(spec.x, y, spec.w, spec.h);
+  ctx.fillRect(x, y, spec.w, spec.h);
   ctx.strokeStyle = LINE;
-  ctx.strokeRect(spec.x + 0.5, y + 0.5, spec.w - 1, spec.h - 1);
+  ctx.strokeRect(x + 0.5, y + 0.5, spec.w - 1, spec.h - 1);
   if (row.decided > 0) {
     const alone = row.status === 'unlabeled' || row.status === 'orphan';
-    ctx.globalAlpha = row.decided;
+    const grow = alone ? ease(row.decided) : 1;               // the outline of a row with no partner grows out of its middle
+    ctx.globalAlpha = alone ? 1 : row.decided;
     if (alone) ctx.setLineDash([4, 3]);
     ctx.strokeStyle = COLOR[row.status];
     ctx.lineWidth = 1.5;
-    ctx.strokeRect(spec.x + 0.5, y + 0.5, spec.w - 1, spec.h - 1);
+    const w = (spec.w - 1) * grow;
+    const h = (spec.h - 1) * grow;
+    ctx.strokeRect(x + 0.5 + (spec.w - 1 - w) / 2, y + 0.5 + (spec.h - 1 - h) / 2, w, h);
     ctx.lineWidth = 1;
     ctx.setLineDash([]);
     ctx.globalAlpha = 1;
   }
-  label(ctx, row.id, spec.x + 8, y + spec.h / 2 + 4, INK, 12);
-  label(ctx, first, spec.x + 40, y + spec.h / 2 + 4, second);
+  label(ctx, row.id, x + 8, y + spec.h / 2 + 4, INK, 12);
+  label(ctx, first, x + 40, y + spec.h / 2 + 4, second);
 }
 
-const ticketPoint = (index) => [TICKET.x + TICKET.w, TICKET.y + index * TICKET.pitch + TICKET.h / 2];
-const labelPoint = (index) => [LABEL.x, LABEL.y + index * LABEL.pitch + LABEL.h / 2];
+export const ticketPoint = (index) => [TICKET.x + TICKET.w, TICKET.y + index * TICKET.pitch + TICKET.h / 2];
+export const labelPoint = (index) => [LABEL.x, LABEL.y + index * LABEL.pitch + LABEL.h / 2];
 
-function stroke(ctx, link, color, alpha, width = 1.5) {
-  if (alpha <= 0) return;
+// A line between a ticket and a label row, grown from one end (the ticket when fromTicket) by `grow`.
+function stroke(ctx, link, color, alpha, width = 1.5, grow = 1, fromTicket = false) {
+  if (alpha <= 0 || grow <= 0) return;
   const [x1, y1] = ticketPoint(link.ticket);
   const [x2, y2] = labelPoint(link.label);
+  const [ax, ay, bx, by] = fromTicket ? [x1 + 2, y1, x2 - 2, y2] : [x2 - 2, y2, x1 + 2, y1];
+  const q = ease(grow);
   ctx.globalAlpha = alpha;
   ctx.strokeStyle = color;
   ctx.lineWidth = width;
-  ctx.beginPath(); ctx.moveTo(x1 + 2, y1); ctx.lineTo(x2 - 2, y2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(lerp(ax, bx, q), lerp(ay, by, q)); ctx.stroke();
   ctx.lineWidth = 1;
   ctx.globalAlpha = 1;
 }
@@ -202,12 +217,12 @@ export function drawScene(ctx, scene) {
   label(ctx, 'label rows from the vendor', LABEL.x, LABEL.y - 10);
 
   for (const link of scene.links) {
-    stroke(ctx, link, DIM, link.candidate * (1 - link.decided) * 0.7, 1);
-    stroke(ctx, link, COLOR[link.status], link.decided);
-    stroke(ctx, link, AMBER, link.shipped);
+    stroke(ctx, link, DIM, link.candidate * (1 - link.grow.decided) * 0.7, 1, link.grow.candidate);
+    stroke(ctx, link, COLOR[link.status], 1, 1.5, link.grow.decided);
+    stroke(ctx, link, AMBER, link.shipped, 1.5, link.grow.shipped, true);
   }
-  scene.tickets.forEach((ticket, index) => box(ctx, TICKET, index, ticket, ticket.text, DIM));
-  scene.labels.forEach((row, index) => box(ctx, LABEL, index, row, row.label, INK));
+  scene.tickets.forEach((ticket, index) => box(ctx, TICKET, index, ticket, ticket.text, DIM, -24));
+  scene.labels.forEach((row, index) => box(ctx, LABEL, index, row, row.label, INK, 24));
 
   const say = (alpha, text, x, y, color, size = 10.5) => {
     if (alpha <= 0) return;

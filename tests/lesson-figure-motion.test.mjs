@@ -41,7 +41,7 @@ const NOT_YET_ANIMATED = new Set([
   'grade-an-agent-by-the-state-it-leaves', 'grade-the-last-number-of-a-reply', 'grounding-check-by-sentence-overlap',
   'group-a-sorted-stream-and-refuse-one-that-is-not', 'halve-the-field-at-each-rung-of-a-search', 'hedge-a-slow-request-after-a-delay',
   'hold-each-slice-to-a-stricter-bar-when-you-check-many', 'incremental-ingest-by-content-hash',
-  'join-each-example-with-the-value-it-had-then', 'join-labels-with-orphan-report', 'keep-only-finished-teacher-outputs',
+  'join-each-example-with-the-value-it-had-then', 'keep-only-finished-teacher-outputs',
   'keep-the-best-checkpoints-not-the-latest', 'keep-the-class-names-with-a-soft-label', 'keep-the-end-marker-when-a-target-is-cut',
   'keep-the-number-of-each-class-in-a-map-that-only-grows', 'keep-the-sample-the-others-agree-with', 'keep-what-the-teacher-could-not-place',
   'key-the-cache-by-everything-that-changes-the-answer', 'kl-divergence-per-example', 'know-the-loss-a-fresh-model-should-start-from',

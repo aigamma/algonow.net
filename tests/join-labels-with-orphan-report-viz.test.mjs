@@ -3,9 +3,10 @@
 // practice_answer.py, its timeline must be a reading pace, and its scenes must
 // stay consistent at every sampled moment.
 import test from 'node:test';
+import { near as close, micro, frame, momentsOf } from './helpers/lesson-motion.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, joinWithReport, joinSilently, joinWithCleanIds, W, H } from '../scenarios/join-labels-with-orphan-report/visuals/labelJoinModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, joinWithReport, joinSilently, joinWithCleanIds, W, H, TICKET, LABEL, ticketPoint, labelPoint } from '../scenarios/join-labels-with-orphan-report/visuals/labelJoinModel.js';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/join-labels-with-orphan-report/python/fixtures/tables.json');
@@ -146,4 +147,67 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   drawScene(ctx, scene(timeline.duration));
   for (const needed of ['fillRect', 'fillText', 'strokeRect', 'lineTo', 'setLineDash']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- the motion
+// Every line is drawn out from where it starts: what shipped from the ticket to the row it takes, the grey and the
+// decided lines from the label row to its ticket. The outline of a row with no partner grows out of its middle, and
+// the rows slide in from their own sides.
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+const END = scene(timeline.duration);
+const segments = (drawn, color) => drawn.paths.filter((path) => path.kind === 'stroke' && path.color === color && path.box[0] > TICKET.x + TICKET.w - 1 && path.box[2] < LABEL.x + 1 && path.box[3] < 420).map((path) => path.box);
+
+test('every line grows from its own end: the grey and the decided ones from the label row, what shipped from the ticket', () => {
+  const ends = END.links.map((link) => ({ link, ticket: ticketPoint(link.ticket), label: labelPoint(link.label) }));
+  const onLine = ([x0, y0, x1, y1], { ticket, label }) => {
+    const [ax, ay, bx, by] = [ticket[0] + 2, ticket[1], label[0] - 2, label[1]];
+    const at = (x) => ay + (by - ay) * ((x - ax) / (bx - ax));
+    return [[x0, y0], [x1, y1], [x0, y1], [x1, y0]].filter(([x, y]) => close(y, at(x), 1e-6)).length >= 2;
+  };
+  for (const [kinds, color, fromTicket] of [[['group'], '#9aa5bd', false], [['join', 'conflict'], '#62d98a', false], [['conflict'], '#e2606c', false], [['shipped'], '#f0b94b', true]]) {
+    let partial = 0;
+    for (const kind of kinds) for (const t of momentsOf(timeline, kind)) for (const box of segments(drawnAt(t), color)) {
+      const owner = ends.find((end) => onLine(box, end));
+      assert.ok(owner, `a ${color} line at ${t} lies on the way between a ticket and its label row`);
+      const anchor = fromTicket ? owner.ticket[0] + 2 : owner.label[0] - 2;
+      assert.ok(close(fromTicket ? box[0] : box[2], anchor, 1e-6), `and starts at its ${fromTicket ? 'ticket' : 'label row'} at ${t}`);
+      if (box[2] - box[0] < owner.label[0] - owner.ticket[0] - 6) partial += 1;
+    }
+    assert.ok(partial > 0, `a ${color} line is seen half drawn`);
+  }
+});
+
+test('at the end the joined rows have green lines, the two rows of t4 red ones, and what shipped has left', () => {
+  const end = drawnAt(timeline.duration);
+  const green = segments(end, '#62d98a').length;
+  const red = segments(end, '#e2606c').length;
+  assert.deepEqual([green, red, segments(end, '#f0b94b').length], [END.links.filter((link) => link.status === 'joined' || link.status === 'used').length, 2, 0]);
+  assert.deepEqual(END.links.filter((link) => link.status === 'conflict').map((link) => END.labels[link.label].id), ['t4', 't4']);
+});
+
+test('the outline of a row with no partner grows out of the middle of the row', () => {
+  const alone = (t) => drawnAt(t).strokes.filter((entry) => entry.color === '#f0b94b' && entry.y > 70 && entry.y < 330).map((entry) => [micro(entry.x + entry.w / 2), micro(entry.y + entry.h / 2), micro(entry.w)]);
+  const middles = [...END.tickets.map((row, index) => [row, TICKET, index]), ...END.labels.map((row, index) => [row, LABEL, index])]
+    .filter(([row]) => row.status === 'unlabeled' || row.status === 'orphan')
+    .map(([, spec, index]) => [micro(spec.x + spec.w / 2), micro(spec.y + index * spec.pitch + spec.h / 2), spec.w - 1]);
+  assert.equal(middles.length, 4, 't5 and t6, T5 and t7');
+  let seenHalf = false;
+  for (const t of momentsOf(timeline, 'missing')) for (const [x, y, w] of alone(t)) {
+    const middle = middles.find(([mx, my]) => close(x, mx) && close(y, my));
+    assert.ok(middle, `an outline at ${t} is centred on a row with no partner`);
+    if (w < middle[2] - 1) seenHalf = true;
+  }
+  assert.ok(seenHalf, 'an outline is seen growing');
+  assert.deepEqual(alone(timeline.duration).sort(), middles.map(([x, y, w]) => [x, y, w]).sort());
+});
+
+test('the tickets slide in from the left and the label rows from the right', () => {
+  const slid = { tickets: false, labels: false };
+  for (const t of momentsOf(timeline, 'intro')) for (const rect of drawnAt(t).rects.filter((item) => item.color === '#151c2b')) {
+    if (rect.w === TICKET.w && rect.x < TICKET.x - 1) slid.tickets = true;
+    if (rect.w === LABEL.w && rect.x > LABEL.x + 1) slid.labels = true;
+    assert.ok(rect.w !== TICKET.w || (rect.x <= TICKET.x + 1e-9 && rect.x >= TICKET.x - 24 - 1e-9), 'a ticket comes from the left');
+    assert.ok(rect.w !== LABEL.w || (rect.x >= LABEL.x - 1e-9 && rect.x <= LABEL.x + 24 + 1e-9), 'a label row comes from the right');
+  }
+  assert.deepEqual(slid, { tickets: true, labels: true });
 });

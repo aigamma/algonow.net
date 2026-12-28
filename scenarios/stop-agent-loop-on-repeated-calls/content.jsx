@@ -238,11 +238,12 @@ export const content = {
           seconds in all. Every box is one model call, and the scale under the boxes counts them up to 40. A
           box with an f is a call to find_orders, a box with a g is a call to get_order, and a green box with
           an A is the answer. Each question has two rows: the loop that shipped, and the guarded loop under
-          it. The first question is answered at call 3 in both rows. For the second, the upper row fills with
-          red boxes, each of them the same call run again, until a red bar marks the cut at call 40; the lower
-          row ends at call 3 with a box outlined in red, the repeat that the guard refused. For the third,
-          twelve different calls come before the red boxes in the upper row, and the lower row ends at a red
-          bar after 8 calls. Then four bars compare the model calls and the tool results read for the three
+          it. Each box drops into its row as its call is made. The first question is answered at call 3 in both
+          rows. For the second, the upper row fills with red boxes, each of them the same call run again, until
+          a red bar grows across the row at the cut at call 40; the lower row ends at call 3 with a box outlined
+          in red, the repeat that the guard refused, and a red ring goes from it back to the box of the same
+          call, which is in the set. For the third, twelve different calls come before the red boxes in the
+          upper row, and the lower row ends at a red bar after 8 calls. Then four bars grow to compare the model calls and the tool results read for the three
           questions together, beside the cost of each guard by itself, and the last step states the practice
           variation. Step through with the buttons. The figure rests for two minutes before it plays again,
           and the motion setting in the site header can slow or stop it. Every result comes from the same

@@ -6,6 +6,8 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from the
 // real functions, so the picture cannot drift.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -133,6 +135,11 @@ const LANES = [
   [{ beat: 'stuckShipped', from: 0.5, span: 3.2 }, { beat: 'stuckGuarded', from: 0.6, span: 1.8 }],
   [{ beat: 'wanderShipped', from: 0.5, span: 3.2 }, { beat: 'wanderGuarded', from: 0.5, span: 2.4 }],
 ];
+// Motion, in seconds: each box drops into its place in the lane as its model call is made; the guard that refuses
+// a repeat looks it up, and a red ring goes from the refused box to the box of the call it repeats; the red bar of
+// a cut grows down across the lane; the words that state an outcome, the bars and the lines drop into place.
+const BOX_FOR = 0.3, LOOK_FOR = 0.45, LOOK_FADE = 0.25;
+export const DROP = 8;
 
 // The boxes of one run, one for each model call: a call, a call that ran before, the answer, or a repeat that was refused.
 export function boxesOf(run) {
@@ -171,9 +178,6 @@ export function buildTimeline(trace, data) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
-
 // The drawable state at `elapsed` seconds: how many boxes of each lane are
 // on show, which outcomes have been stated, the totals, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -189,7 +193,19 @@ export function sceneAt(timeline, trace, data, elapsed) {
     const lane = (run, plan) => {
       const boxes = boxesOf(run);
       const revealed = Math.floor(boxes.length * state(plan.beat, plan.from, plan.span) + 1e-9);
-      return { ...run, boxes, revealed, done: state(plan.beat, plan.from + plan.span + 0.1, 0.4) };
+      // the moment each box is made, and how far it has dropped since
+      const madeAt = (position) => plan.from + plan.span * (position + 1) / boxes.length;
+      const drops = boxes.map((item, position) => (position < revealed ? state(plan.beat, madeAt(position), BOX_FOR) : 0));
+      // a refused repeat is looked up: the ring goes back to the box of the call it repeats
+      let lookup = null;
+      if (run.stopped === 'repeated call') {
+        const from = boxes.length - 1;
+        const to = run.steps.findIndex((step) => step.tool === run.detail.tool && step.argument === run.detail.argument);
+        const at = madeAt(from) + BOX_FOR;
+        lookup = { from, to, p: state(plan.beat, at, LOOK_FOR), alpha: 1 - state(plan.beat, at + LOOK_FOR, LOOK_FADE) };
+      }
+      // the outcome is stated once the last box has dropped into its place
+      return { ...run, boxes, revealed, drops, lookup, done: state(plan.beat, plan.from + plan.span + BOX_FOR + 0.05, 0.4) };
     };
     return { question: entry.question, shown: state('intro', 0.4 + index * 0.4, 0.4), shipped: lane(entry.shipped, LANES[index][0]), guarded: lane(entry.guarded, LANES[index][1]) };
   });
@@ -203,8 +219,9 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119', CELL = '#151c2b';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28, LANE_X = 112, PITCH = 19, BOX = 16;
-const BLOCK_Y = [66, 138, 210];
+export const LEFT = 28, LANE_X = 112, PITCH = 19, BOX = 16;
+export const BLOCK_Y = [66, 138, 210];
+export const COLOR = { ink: INK, dim: DIM, line: LINE, cell: CELL, green: GREEN, amber: AMBER, red: RED };
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -246,26 +263,40 @@ export function drawScene(ctx, scene) {
   };
   label(ctx, 'one box for each model call: what the loop did with the action the model picked', LEFT, 36, INK, 13);
 
+  const fall = (alpha) => DROP * (1 - ease(alpha));
   // Three questions, each with the loop that shipped above the guarded loop.
   scene.questions.forEach((entry, index) => {
     const y = BLOCK_Y[index];
-    say(entry.shown, entry.question, LEFT, y, INK);
-    say(entry.shown, 'as shipped', LEFT, y + 20, AMBER);
-    say(entry.shown, 'with guards', LEFT, y + 42, GREEN);
+    say(entry.shown, entry.question, LEFT, y - fall(entry.shown), INK);
+    say(entry.shown, 'as shipped', LEFT, y + 20 - fall(entry.shown), AMBER);
+    say(entry.shown, 'with guards', LEFT, y + 42 - fall(entry.shown), GREEN);
     [[entry.shipped, y + 8, 'shipped', AMBER, 150], [entry.guarded, y + 30, 'guarded', GREEN, 520]].forEach(([run, top, name, color, at]) => {
-      run.boxes.slice(0, run.revealed).forEach((item, position) => box(ctx, LANE_X + position * PITCH, top, item));
-      say(run.done, outcome(name, run), at, y, color);
+      // each box drops into its place as its model call is made
+      run.boxes.slice(0, run.revealed).forEach((item, position) => {
+        ctx.globalAlpha = 0.4 + 0.6 * ease(run.drops[position]);
+        box(ctx, LANE_X + position * PITCH, top - fall(run.drops[position]), item);
+        ctx.globalAlpha = 1;
+      });
+      // the refused repeat is looked up in the set: a ring goes back to the box of the call it repeats
+      if (run.lookup && run.lookup.p > 0 && run.lookup.alpha > 0) {
+        ctx.globalAlpha = run.lookup.alpha;
+        ctx.strokeStyle = RED;
+        ctx.strokeRect(LANE_X + lerp(run.lookup.from, run.lookup.to, ease(run.lookup.p)) * PITCH - 2.5, top - 2.5, BOX + 5, BOX + 5);
+        ctx.globalAlpha = 1;
+      }
+      say(run.done, outcome(name, run), at, y - fall(run.done), color);
       if (run.done <= 0) return;
       const end = LANE_X + run.boxes.length * PITCH;
       ctx.globalAlpha = run.done;
       if (run.stopped === 'cut off' || run.stopped === 'out of steps') {
+        // the red bar of the cut grows down across the lane
         ctx.fillStyle = RED;
-        ctx.fillRect(end - 1, top - 2, 3, BOX + 4);
+        ctx.fillRect(end - 1, top - 2, 3, (BOX + 4) * ease(run.done));
       }
       ctx.globalAlpha = 1;
-      if (run.stopped === 'answered') say(run.done, run.detail, end + 6, top + 12, DIM);
-      if (run.stopped === 'repeated call') say(run.done, 'the loop stops: this call is in the set', end + 6, top + 12, GREEN);
-      if (run.stopped === 'out of steps') say(run.done, `the loop stops: ${scene.maxSteps} steps are the cap`, end + 10, top + 12, GREEN);
+      if (run.stopped === 'answered') say(run.done, run.detail, end + 6, top + 12 - fall(run.done), DIM);
+      if (run.stopped === 'repeated call') say(run.done, 'the loop stops: this call is in the set', end + 6, top + 12 - fall(run.done), GREEN);
+      if (run.stopped === 'out of steps') say(run.done, `the loop stops: ${scene.maxSteps} steps are the cap`, end + 10, top + 12 - fall(run.done), GREEN);
     });
   });
   label(ctx, 'model call', LEFT, 274);
@@ -273,10 +304,10 @@ export function drawScene(ctx, scene) {
 
   // What the three questions cost together, and what each guard does by itself.
   const { cost } = scene;
-  say(cost.alpha, 'the three questions together', LEFT, 302, INK);
+  say(cost.alpha, 'the three questions together', LEFT, 302 - fall(cost.alpha), INK);
   const widest = 332;
   const row = (text, value, most, y, color) => {
-    say(cost.alpha, text, LEFT, y, color);
+    say(cost.alpha, text, LEFT, y - fall(cost.alpha), color);
     if (cost.alpha <= 0) return;
     const width = Math.max(2, widest * value / most * cost.grown);
     ctx.globalAlpha = cost.alpha;
@@ -289,13 +320,13 @@ export function drawScene(ctx, scene) {
   row('model calls, with guards', cost.total.guarded, cost.total.shipped, 338, GREEN);
   row('results read, as shipped', cost.total.shippedRead, cost.total.shippedRead, 360, AMBER);
   row('results read, with guards', cost.total.guardedRead, cost.total.shippedRead, 378, GREEN);
-  say(cost.grown, 'model calls with one guard only', 640, 302, INK);
-  say(cost.grown, `the cap alone: ${cost.alone.cap}`, 640, 320, DIM);
-  say(cost.grown, `the repeat check alone: ${cost.alone.repeatCheck}`, 640, 338, DIM);
-  say(cost.grown, `both: ${cost.total.guarded}`, 640, 356, GREEN);
+  say(cost.grown, 'model calls with one guard only', 640, 302 - fall(cost.grown), INK);
+  say(cost.grown, `the cap alone: ${cost.alone.cap}`, 640, 320 - fall(cost.grown), DIM);
+  say(cost.grown, `the repeat check alone: ${cost.alone.repeatCheck}`, 640, 338 - fall(cost.grown), DIM);
+  say(cost.grown, `both: ${cost.total.guarded}`, 640, 356 - fall(cost.grown), GREEN);
 
   const { listening } = scene.practiceTrace;
-  say(scene.practice, `practice: warn once before stopping. A model that listens then answers at call ${listening.modelCalls}: ${listening.detail}`, LEFT, 410, AMBER);
+  say(scene.practice, `practice: warn once before stopping. A model that listens then answers at call ${listening.modelCalls}: ${listening.detail}`, LEFT, 410 - fall(scene.practice), AMBER);
 
   // The key.
   box(ctx, LEFT, 430, { letter: 'f', kind: 'call' });

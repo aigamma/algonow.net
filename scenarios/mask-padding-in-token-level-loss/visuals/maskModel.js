@@ -6,6 +6,8 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from the
 // real functions, so the picture cannot drift.
 
+import { ease, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -119,9 +121,6 @@ export function buildTimeline(trace, data) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
-
 // The drawable state at `elapsed` seconds: which cells are on show, which of
 // them each mean counts, which readouts are written, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -143,22 +142,30 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const amberNarrow = state('shipped', 0.4, 0.5) * (1 - state('masked', 0.2, 0.4));
   const amberWide = state('widen', 1.2, 0.4) * (1 - state('compare', 0.3, 0.5));
   const green = state('masked', 0.5, 0.5);
+  // The counting sweeps: an outline grows on each cell in reading order, every position for what shipped, the real
+  // tokens only for the masked mean; and each sequence's cells slide in, the padding from the right.
+  let realTurn = 0;
   const rows = trace.rows.map((row, r) => ({
     number: r + 1, length: row.length, sum: row.sum, mean: row.mean, shown: r < rowsShown,
     meanAlpha: finished ? 1 : state('practice', 0.5 + r * 0.4, 0.4),
     cells: wide.mask[r].map((keep, c) => {
       const real = keep === 1;
       const alpha = real ? (r < rowsShown ? 1 : 0) : (c < narrow.width ? padAlpha : wideAlpha);
+      const turn = real ? realTurn++ : -1;
       return { value: real ? data.sequences[r][c] : data.junk, real, alpha,
         maskAlpha: real || c < narrow.width ? maskAlpha : 1,
         amber: alpha > 0 ? Math.max(c < narrow.width ? amberNarrow : 0, amberWide) : 0,
-        green: real ? green : 0 };
+        green: real ? green : 0,
+        enter: real ? state('intro', ROW_AT + r * ROW_STEP + c * 0.06, 0.4) : alpha,
+        amberGrow: c < narrow.width ? state('shipped', 0.4 + (r * narrow.width + c) * 0.04, 0.4) : state('widen', 1.2 + (r * (wide.width - narrow.width) + c - narrow.width) * 0.05, 0.4),
+        greenGrow: real ? state('masked', 0.5 + turn * 0.05, 0.4) : 0 };
     }),
   }));
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, rows,
     columns: rowsShown === 0 ? 0 : (wideAlpha > 0 ? wide.width : narrow.width), wideAlpha,
     total: trace.total, narrow, wide,
     readouts: { narrowShipped: state('shipped', 1.4, 0.4), narrowMasked: state('masked', 1.4, 0.4), wideShipped: state('widen', 1.8, 0.4), wideMasked: state('widen', 2.6, 0.4) },
+    bars: { narrowShipped: state('shipped', 1.4, 0.8), narrowMasked: state('masked', 1.4, 0.8), wideShipped: state('widen', 1.8, 0.8), wideMasked: state('widen', 2.6, 0.8) },
     compare: state('compare', 0.5, 0.5), practice: finished ? 1 : state('practice', 1.9, 0.5), practiceValue: trace.practice.value, finished };
 }
 
@@ -167,10 +174,11 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119', CELL = '#151c2b';
 const GREEN = '#62d98a', AMBER = '#f0b94b';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28;
-const GRID_X = 88, GRID_Y = 84, CELL_W = 56, CELL_H = 38, PITCH_X = 61, PITCH_Y = 47;
-const INFO_X = [630, 700, 772];            // right edges of: real tokens, sum, mean
-const TABLE_X = [250, 560], TABLE_Y = 256;
+export const LEFT = 28;
+export const GRID_X = 88, GRID_Y = 84, CELL_W = 56, CELL_H = 38, PITCH_X = 61, PITCH_Y = 47;
+export const INFO_X = [630, 700, 772];            // right edges of: real tokens, sum, mean
+export const TABLE_X = [250, 560], TABLE_Y = 256;
+export const MEAN_BAR = { per: 200, high: 4, below: 6 };   // a mean as a bar under its line: 200 px for a mean of 1
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -179,8 +187,9 @@ function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.fillText(text, x, y);
 }
 
-function drawCell(ctx, x, y, cell) {
+function drawCell(ctx, x0, y, cell) {
   if (cell.alpha <= 0) return;
+  const x = x0 + (cell.real ? -30 : 30) * (1 - ease(cell.enter));   // a real token slides in from the left, padding from the right
   ctx.globalAlpha = cell.alpha;
   if (cell.real) {
     ctx.fillStyle = CELL;
@@ -201,15 +210,17 @@ function drawCell(ctx, x, y, cell) {
     label(ctx, cell.real ? '1' : '0', x + CELL_W - 8, y + CELL_H - 7, DIM, 9.5, 'right');
   }
   ctx.lineWidth = 2;
-  if (cell.amber > 0) {                             // counted by what shipped: every position
+  // An outline grows out of the middle of the cell as the mean counts it.
+  const grown = (rx, ry, w, h, grow) => { const g = ease(grow); ctx.strokeRect(rx + (w - w * g) / 2, ry + (h - h * g) / 2, w * g, h * g); };
+  if (cell.amber > 0 && cell.amberGrow > 0) {        // counted by what shipped: every position
     ctx.globalAlpha = cell.amber;
     ctx.strokeStyle = AMBER;
-    ctx.strokeRect(x - 1, y - 1, CELL_W + 2, CELL_H + 2);
+    grown(x - 1, y - 1, CELL_W + 2, CELL_H + 2, cell.amberGrow);
   }
-  if (cell.green > 0) {                             // counted by the masked mean: real tokens only
+  if (cell.green > 0 && cell.greenGrow > 0) {        // counted by the masked mean: real tokens only
     ctx.globalAlpha = cell.green;
     ctx.strokeStyle = GREEN;
-    ctx.strokeRect(x + 3, y + 3, CELL_W - 6, CELL_H - 6);
+    grown(x + 3, y + 3, CELL_W - 6, CELL_H - 6, cell.greenGrow);
   }
   ctx.lineWidth = 1;
   ctx.globalAlpha = 1;
@@ -245,7 +256,7 @@ export function drawScene(ctx, scene) {
     label(ctx, f2(row.sum), INFO_X[1], y + 23, INK, 12, 'right');
     if (row.meanAlpha > 0) {
       ctx.globalAlpha = row.meanAlpha;
-      label(ctx, f2(row.mean), INFO_X[2], y + 23, AMBER, 12, 'right');
+      label(ctx, f2(row.mean), INFO_X[2] + 20 * (1 - ease(row.meanAlpha)), y + 23, AMBER, 12, 'right');
       ctx.globalAlpha = 1;
     }
   });
@@ -272,6 +283,13 @@ export function drawScene(ctx, scene) {
   say(readouts.narrowMasked, 'masked mean', LEFT, TABLE_Y + 48, GREEN);
   say(readouts.narrowMasked, `${total} / ${narrow.tokens} real tokens = ${f4(narrow.masked)}`, TABLE_X[0], TABLE_Y + 48, GREEN);
   say(readouts.wideMasked, `${total} / ${wide.tokens} real tokens = ${f4(wide.masked)}`, TABLE_X[1], TABLE_Y + 48, GREEN);
+  // Each mean as a bar under its line, at both widths: padding shortens the bar of what shipped, and not the other.
+  [[scene.bars.narrowShipped, narrow.shipped, TABLE_X[0], 24, AMBER], [scene.bars.wideShipped, wide.shipped, TABLE_X[1], 24, AMBER],
+    [scene.bars.narrowMasked, narrow.masked, TABLE_X[0], 48, GREEN], [scene.bars.wideMasked, wide.masked, TABLE_X[1], 48, GREEN]].forEach(([p, value, x, offset, color]) => {
+    if (p <= 0) return;
+    ctx.fillStyle = color;
+    ctx.fillRect(x, TABLE_Y + offset + MEAN_BAR.below, value * MEAN_BAR.per * ease(p), MEAN_BAR.high);
+  });
   say(scene.compare, `padding alone moved what shipped from ${f4(narrow.shipped)} to ${f4(wide.shipped)}; the masked mean did not move`, LEFT, TABLE_Y + 84, INK, 10.5);
   say(scene.practice, `practice: every sequence counts the same: (${scene.rows.map((row) => f2(row.mean)).join(' + ')}) / ${scene.rows.length} = ${f4(scene.practiceValue)}`, LEFT, TABLE_Y + 108, AMBER, 10.5);
 

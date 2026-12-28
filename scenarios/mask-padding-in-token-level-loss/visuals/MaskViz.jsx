@@ -20,7 +20,7 @@ export default function MaskViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Three sequences of five, three, and two tokens drawn as rows of cells, padded first to a width of five and then to a width of eight. What shipped divides the sum of 7.00 by every position: 0.4667 at a width of five and 0.2917 at a width of eight. The masked mean divides by the ten real tokens and is 0.7000 at both widths"
+      ariaLabel="Three sequences of five, three, and two tokens drawn as rows of cells, padded first to a width of five and then to a width of eight. What shipped divides the sum of 7.00 by every position: 0.4667 at a width of five and 0.2917 at a width of eight. The masked mean divides by the ten real tokens and is 0.7000 at both widths. Each mean counts its cells with outlines that grow one cell at a time, and grows as a bar under its result"
     />
   );
 }

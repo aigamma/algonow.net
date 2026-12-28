@@ -3,9 +3,10 @@
 // practice_answer.py, its timeline must be a reading pace, and its scenes must
 // stay consistent at every sampled moment.
 import test from 'node:test';
+import { near as close, micro, frame, momentsOf } from './helpers/lesson-motion.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, padBatch, maskedMean, dilutedMean, meanOfRowMeans, W, H } from '../scenarios/mask-padding-in-token-level-loss/visuals/maskModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, padBatch, maskedMean, dilutedMean, meanOfRowMeans, W, H, GRID_X, GRID_Y, CELL_W, CELL_H, PITCH_X, PITCH_Y, TABLE_X, TABLE_Y, MEAN_BAR } from '../scenarios/mask-padding-in-token-level-loss/visuals/maskModel.js';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/mask-padding-in-token-level-loss/python/fixtures/batch.json');
@@ -178,4 +179,56 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   drawScene(ctx, scene(timeline.duration));
   for (const needed of ['fillRect', 'fillText', 'strokeRect', 'setLineDash']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- the motion
+// The cells slide in (real tokens from the left, padding from the right), an outline grows out of the middle of
+// each cell as a mean counts it (every position for what shipped, the real tokens only for the masked mean), and
+// each mean grows as a bar under its line.
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+const END = scene(timeline.duration);
+const cellAt = (r, c) => [GRID_X + c * PITCH_X, GRID_Y + r * PITCH_Y];
+
+test('real tokens slide in from the left and padding from the right, and every cell ends in its place', () => {
+  const slid = { real: false, pad: false };
+  for (const kind of ['intro', 'pad', 'widen']) for (const t of momentsOf(timeline, kind)) {
+    const drawn = drawnAt(t);
+    for (const rect of drawn.rects.filter((item) => item.w === CELL_W && item.h === CELL_H)) {
+      const r = Math.round((rect.y - GRID_Y) / PITCH_Y);
+      const c = Math.round((rect.x - GRID_X) / PITCH_X);
+      const [x] = cellAt(r, c);
+      assert.ok(rect.x <= x + 1e-9 && rect.x >= x - 30 - 1e-9, `a real token comes from the left at ${t}`);
+      if (rect.x < x - 1) slid.real = true;
+    }
+    for (const box of drawn.strokes.filter((item) => item.color === '#9aa5bd' && close(item.w, CELL_W - 1) && item.y < 250)) {
+      const [x] = cellAt(0, Math.round((box.x - 0.5 - GRID_X) / PITCH_X));
+      if (box.x > x + 1.5) slid.pad = true;
+    }
+  }
+  assert.deepEqual(slid, { real: true, pad: true });
+});
+
+test('an outline grows out of the middle of each cell a mean counts: every position for what shipped, real tokens only for the masked mean', () => {
+  const outlines = (t, color) => drawnAt(t).strokes.filter((item) => item.color === color && item.y < 250);
+  for (const [kind, color, inset, full] of [['shipped', '#f0b94b', -1, 15], ['masked', '#62d98a', 3, 10], ['widen', '#f0b94b', -1, 24]]) {
+    let growing = 0;
+    for (const t of momentsOf(timeline, kind)) for (const box of outlines(t, color)) {
+      const r = Math.round((box.y + box.h / 2 - GRID_Y - CELL_H / 2) / PITCH_Y);
+      const c = Math.round((box.x + box.w / 2 - GRID_X - CELL_W / 2) / PITCH_X);
+      const [x, y] = cellAt(r, c);
+      assert.ok(close(box.x + box.w / 2, x + CELL_W / 2, 1e-6) && close(box.y + box.h / 2, y + CELL_H / 2, 1e-6), `a ${color} outline is centred on its cell at ${t}`);
+      if (box.w < CELL_W - 2 * inset - 1) growing += 1;
+    }
+    assert.ok(growing > 0, `${kind}: outlines are seen growing`);
+    const end = outlines(timeline.beats.find((item) => item.kind === kind).start + timeline.beats.find((item) => item.kind === kind).duration - 0.01, color).filter((box) => close(box.w, CELL_W - 2 * inset));
+    assert.equal(end.length, full, `${kind}: ${full} cells counted at the end of the step`);
+  }
+});
+
+test('each mean grows as a bar under its line: padding shortens what shipped and leaves the masked mean as it was', () => {
+  const bars = drawnAt(timeline.duration).rects.filter((rect) => rect.h === MEAN_BAR.high).map((rect) => [rect.x, rect.y, micro(rect.w), rect.color]);
+  assert.deepEqual(bars, [
+    [TABLE_X[0], TABLE_Y + 24 + MEAN_BAR.below, micro(END.narrow.shipped * MEAN_BAR.per), '#f0b94b'], [TABLE_X[1], TABLE_Y + 24 + MEAN_BAR.below, micro(END.wide.shipped * MEAN_BAR.per), '#f0b94b'],
+    [TABLE_X[0], TABLE_Y + 48 + MEAN_BAR.below, micro(END.narrow.masked * MEAN_BAR.per), '#62d98a'], [TABLE_X[1], TABLE_Y + 48 + MEAN_BAR.below, micro(END.wide.masked * MEAN_BAR.per), '#62d98a']]);
+  assert.ok(bars[1][2] < bars[0][2] && bars[3][2] === bars[2][2], 'what shipped falls with the width, the masked mean stays');
 });

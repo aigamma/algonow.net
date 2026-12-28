@@ -221,13 +221,14 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own three sequences at a reading pace: a little under half a
-          minute in all. Each row of cells is a sequence, and each cell shows the loss at one token. The short rows
-          are padded to a width of 5 with dashed cells that hold a number with no meaning, and a small 1 or 0 in
-          the corner of each cell is its mask. An amber outline marks what shipped counts, which is every cell,
-          and its result appears below: 7.00 / 15 = 0.4667. A green outline marks what the masked mean counts,
-          which is the ten real tokens: 7.00 / 10 = 0.7000. Then the batch grows to a width of 8. What shipped
-          falls to 0.2917, and the masked mean stays where it was. The last step writes the mean of each row at
-          its right, for the practice variation. Step through with the buttons. The figure rests for two minutes
+          minute in all. Each row of cells is a sequence, sliding in from the left, and each cell shows the loss
+          at one token. The short rows are padded to a width of 5 with dashed cells that slide in from the right
+          and hold a number with no meaning, and a small 1 or 0 in the corner of each cell is its mask. An amber
+          outline grows on every cell in turn as what shipped counts it, and its result appears below with a bar:
+          7.00 / 15 = 0.4667. A green outline grows on each of the ten real tokens as the masked mean counts it:
+          7.00 / 10 = 0.7000. Then the batch grows to a width of 8. What shipped falls to 0.2917, its bar
+          shorter, and the masked mean and its bar stay where they were. The last step writes the mean of each
+          row at its right, for the practice variation. Step through with the buttons. The figure rests for two minutes
           before it plays again, and the motion setting in the site header can slow or stop it. Every number
           comes from the same functions run in the browser and is compared with the Python run.
         </span>

@@ -1,0 +1,13 @@
+12 tickets, 4 urgent; three models say how likely it is that each ticket is urgent
+
+model     accuracy  calibration error  Brier score
+flat         66.7%              0.033        0.223
+bold         83.3%              0.157        0.163
+careful      83.3%              0.058        0.108
+
+by accuracy: bold and careful, which make the same calls
+as shipped, by the calibration error: flat, which says 0.30 for every ticket
+with the rule, by the Brier score: careful
+ticket 12 was urgent: for it flat pays 0.49, bold pays 0.98, and careful pays 0.36
+a model that believes 0.70 expects to pay 0.210 if it says 0.70, 0.220 for 0.80, and 0.300 for 1.00
+OK

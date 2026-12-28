@@ -1,0 +1,5 @@
+12 tickets, 4 urgent; skill is the share of the Brier score of saying 0.33 for every ticket that a model takes away
+  flat      Brier 0.223  skill -0.005
+  bold      Brier 0.163  skill  0.265
+  careful   Brier 0.108  skill  0.514
+OK

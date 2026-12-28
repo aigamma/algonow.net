@@ -20,7 +20,7 @@ export default function JudgeOrderViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Twelve questions, each judged twice. With prompt A's answer shown first the judge picks A nine times and B three times. With B's answer shown first it picks A four times and B eight times. Counting a win only when the judge picks the same prompt in both orders gives A four, B three, and five ties; the judge chose the answer it read first in 17 of 24 judgments"
+      ariaLabel="Twelve questions, each judged twice. With prompt A's answer shown first the judge picks A nine times and B three times. With B's answer shown first it picks A four times and B eight times. Counting a win only when the judge picks the same prompt in both orders gives A four, B three, and five ties; the judge chose the answer it read first in 17 of 24 judgments. Each pick fills its box out of the middle; a token from every pick goes to the count of its pass, which is written once they have arrived; and the two picks of each question meet at its result"
     />
   );
 }

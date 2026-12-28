@@ -218,11 +218,13 @@ export const content = {
         <span className="fig-caption-text">
           The functions from the file, run on their own twelve questions at a reading pace: a little under half
           a minute in all. Each question is a row. In the first column are the two answers as the judge read
-          them in the first pass, A&apos;s answer on the left, with the one it picked filled in. The count that
-          shipped appears on the right: A 9, B 3. Then the second column fills in, with B&apos;s answer on the
-          left this time, and its count: A 4, B 8. Where the filled box changes sides between the two columns,
-          the judge picked the same prompt twice, and the result says which one wins. Where the filled box stays
-          on the left in both columns, the judge followed the position, and the result is a tie. The counts on
+          them in the first pass, A&apos;s answer on the left, with the one it picked filling in out of its
+          middle. Then a token leaves every pick and goes to the count that shipped, on the right: A 9, B 3. Then
+          the second column fills in, with B&apos;s answer on the left this time, and its picks go to its count:
+          A 4, B 8. Where the filled box changes sides between the two columns, the judge picked the same prompt
+          twice, and the result says which one wins. Where the filled box stays on the left in both columns, the
+          judge followed the position, and the result is a tie. The two picks of each question travel to its
+          result together, and the result is written as they meet. The counts on
           the right end with both passes, A 4, B 3, and 5 ties, and with the share of first picks, 17 of 24. The
           last step states the practice variation. Step through with the buttons. The figure rests for two
           minutes before it plays again, and the motion setting in the site header can slow or stop it. Every

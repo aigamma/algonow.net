@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, pick, oneOrder, bothOrders, firstPicks, halfPoints, W, H } from '../scenarios/swap-answer-order-for-pairwise-judge/visuals/judgeOrderModel.js';
+import { PASS_X, RESULT_X, TALLY_X, TOP, ROW, BOX_W, BOX_H, TOKEN, COUNT_Y, pickedAt, countAt, resultAt } from '../scenarios/swap-answer-order-for-pairwise-judge/visuals/judgeOrderModel.js';
+import { near, frame, momentsOf } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/swap-answer-order-for-pairwise-judge/python/fixtures/verdicts.json');
@@ -124,4 +126,98 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   drawScene(ctx, scene(timeline.duration));
   for (const needed of ['fillRect', 'fillText', 'strokeRect']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+const closeTo = (one, other) => Math.abs(one - other) < 1e-6;
+const TINTS = { '#8696b8': 'A', '#b78cff': 'B' };
+const pickOf = (row, pass) => (pass === 0 ? row.aFirst : row.bFirst);
+const tokensIn = (drawn) => drawn.rects.filter((rect) => rect.w === TOKEN && rect.h === TOKEN && rect.color in TINTS);
+// How far a point is from the straight line through two others.
+const offLine = ([x, y], [fx, fy], [tx, ty]) => Math.abs((x - fx) * (ty - fy) - (y - fy) * (tx - fx)) / Math.hypot(tx - fx, ty - fy);
+
+test('in each pass, the box the judge picked fills out of its middle once its pair is on show, question after question', () => {
+  for (const [pass, kind] of [[0, 'intro'], [1, 'swap']]) {
+    const first = trace.questions.map(() => Infinity);
+    const sizes = new Set();
+    for (const t of momentsOf(timeline, kind, 0.02)) {
+      const now = scene(t);
+      const fills = drawnAt(t).rects.filter((rect) => rect.color in TINTS && rect.y < 400 && !(rect.w === TOKEN && rect.h === TOKEN)
+        && rect.x >= PASS_X[pass] - 1e-9 && rect.x + rect.w <= PASS_X[pass] + 2 * BOX_W + 6 + 1e-9);
+      for (const rect of fills) {
+        const index = Math.round((rect.y + rect.h / 2 - BOX_H / 2 - TOP) / ROW);
+        const row = now.rows[index];
+        const [cx, cy] = pickedAt(pass, pickOf(row, pass), TOP + index * ROW);
+        assert.ok(closeTo(rect.x + rect.w / 2, cx) && closeTo(rect.y + rect.h / 2, cy), `${row.question}: only the box picked is filled, out of its middle, at ${t.toFixed(2)}`);
+        assert.equal(TINTS[rect.color], pickOf(row, pass), `${row.question}: in the color of the prompt picked`);
+        assert.ok(closeTo(rect.w * BOX_H, rect.h * BOX_W) && rect.w <= BOX_W + 1e-9, 'in the shape of its box, and never larger');
+        assert.ok((pass === 0 ? row.first : row.second) > 0, `${row.question}: its pair is on show`);
+        first[index] = Math.min(first[index], t);
+        if (rect.w < BOX_W - 1e-6) sizes.add(rect.w.toFixed(2));
+      }
+    }
+    assert.ok(first.every((moment, index) => index === 0 || moment > first[index - 1]), `pass ${pass + 1}: question after question`);
+    assert.ok(sizes.size >= 5, `pass ${pass + 1}: the fills are seen growing: ${sizes.size} sizes`);
+  }
+});
+
+test('the picks of a pass go to its count, one token from every question, and the count is written once they have arrived', () => {
+  for (const [pass, kind, key] of [[0, 'shipped', 'shipped'], [1, 'swap', 'turned']]) {
+    const want = trace[key];
+    let all = false;
+    const seen = new Set();
+    for (const t of momentsOf(timeline, kind, 0.02)) {
+      const now = scene(t);
+      const drawn = drawnAt(t);
+      const tokens = tokensIn(drawn);
+      for (const rect of tokens) {
+        const prompt = TINTS[rect.color];
+        const point = [rect.x + TOKEN / 2, rect.y + TOKEN / 2];
+        const to = countAt(prompt, pass);
+        const from = now.rows.map((row, index) => [row, pickedAt(pass, pickOf(row, pass), TOP + index * ROW)]).filter(([row]) => pickOf(row, pass) === prompt).map(([, at]) => at);
+        assert.ok(from.some((at) => offLine(point, at, to) < 1e-6 && point[0] >= at[0] - 1e-9 && point[0] <= to[0] + 1e-9), `a token of ${prompt} keeps to the way from a pick of ${prompt} to its count, at ${t.toFixed(2)}`);
+        seen.add(point.map((value) => value.toFixed(1)).join());
+      }
+      if (tokens.length === trace.questions.length) {
+        all = true;
+        assert.deepEqual(['A', 'B'].map((prompt) => tokens.filter((rect) => TINTS[rect.color] === prompt).length), [want.A, want.B], `pass ${pass + 1}: one token for every question, by the prompt it picked`);
+      }
+      const written = drawn.texts.some((entry) => entry.text === `A ${want.A}, B ${want.B}` && near(entry.x, TALLY_X) && near(entry.y, COUNT_Y[pass]));
+      if (written) assert.equal(tokens.length, 0, `pass ${pass + 1}: the count is written once every token has arrived, at ${t.toFixed(2)}`);
+    }
+    assert.ok(all, `pass ${pass + 1}: at one moment every question has a token on its way`);
+    assert.ok(seen.size > 30, `pass ${pass + 1}: the tokens are seen moving: ${seen.size} places`);
+  }
+});
+
+test('the two picks of a question meet at its result, which is written as they meet: one color for a win, two for a tie', () => {
+  const seen = new Set();
+  const met = trace.questions.map(() => false);
+  for (const t of momentsOf(timeline, 'compare', 0.02)) {
+    const now = scene(t);
+    const drawn = drawnAt(t);
+    const tokens = tokensIn(drawn);
+    now.rows.forEach((row, index) => {
+      const y = TOP + index * ROW;
+      const [target] = resultAt(y);
+      const mine = tokens.filter((rect) => closeTo(rect.y + TOKEN / 2, y + BOX_H / 2));
+      const result = drawn.texts.find((entry) => near(entry.x, RESULT_X) && near(entry.y, y + 13));
+      if (mine.length > 0) {
+        assert.equal(mine.length, 2, `${row.question}: both picks are on their way together, at ${t.toFixed(2)}`);
+        assert.deepEqual(mine.map((rect) => TINTS[rect.color]), [row.aFirst, row.bFirst], `${row.question}: the pick of each pass`);
+        mine.forEach((rect, pass) => {
+          const x = rect.x + TOKEN / 2;
+          assert.ok(x >= pickedAt(pass, pickOf(row, pass), y)[0] - 1e-9 && x <= target + 1e-9, `${row.question}: pass ${pass + 1} keeps between its pick and the result`);
+          seen.add(x.toFixed(1));
+        });
+        met[index] = true;
+        if (result) assert.ok(mine.every((rect) => Math.abs(rect.x + TOKEN / 2 - target) < 2), `${row.question}: the result is written only as the picks meet, at ${t.toFixed(2)}`);
+      }
+      if (result) assert.equal(result.text, row.aFirst === row.bFirst ? `${row.aFirst} wins` : 'tie', `${row.question}: a win when the two picks are one prompt, else a tie`);
+    });
+  }
+  assert.ok(met.every(Boolean), 'the picks of every question meet');
+  assert.ok(seen.size > 30, `the picks are seen on their way: ${seen.size} places`);
 });

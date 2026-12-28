@@ -6,6 +6,8 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 
+import { clamp01, ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -85,9 +87,14 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
 const ROW_FROM = 0.3, ROW_EVERY = 0.28;           // one question after another
+// Motion. The judge's pick fills its box after the pair is on show. As shipped, a token leaves the pick of every
+// question and goes to the count of its prompt; the other pass does the same at the end of its step. Then the two
+// picks of a question meet at its result.
+const PICK_AFTER = 0.1, PICK_FOR = 0.3;
+const COUNT_AT = 0.3, COUNT_STEP = 0.04, COUNT_FOR = 0.7, SHIPPED_AT = 1.5;
+const TURN_AT = 3.7, TURN_STEP = 0.01, TURN_FOR = 0.5, TURNED_AT = 4.32;
+const MEET_FOR = 0.5;
 
 // The drawable state at `elapsed` seconds: which questions are on show, which
 // passes and outcomes have been drawn, the tallies, and the caption.
@@ -100,12 +107,18 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const finished = t >= timeline.duration;
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
-  const rows = trace.questions.map((entry, index) => ({ ...entry,
-    first: state('intro', ROW_FROM + index * ROW_EVERY, 0.25), second: state('swap', ROW_FROM + index * ROW_EVERY, 0.25), decided: state('compare', ROW_FROM + index * ROW_EVERY, 0.25) }));
+  const rows = trace.questions.map((entry, index) => {
+    const at = ROW_FROM + index * ROW_EVERY;
+    return { ...entry,
+      first: state('intro', at, 0.25), second: state('swap', at, 0.25), decided: state('compare', at + MEET_FOR - 0.05, 0.25),
+      picked: [state('intro', at + PICK_AFTER, PICK_FOR), state('swap', at + PICK_AFTER, PICK_FOR)],
+      counted: [state('shipped', COUNT_AT + index * COUNT_STEP, COUNT_FOR), state('swap', TURN_AT + index * TURN_STEP, TURN_FOR)],
+      meet: state('compare', at, MEET_FOR) };
+  });
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, rows,
-    shipped: { ...trace.shipped, alpha: state('shipped', 0.5, 0.5) },
-    turned: { ...trace.turned, alpha: state('swap', ROW_FROM + rows.length * ROW_EVERY, 0.5) },
-    both: { ...trace.both, alpha: state('compare', ROW_FROM + rows.length * ROW_EVERY, 0.5) },
+    shipped: { ...trace.shipped, alpha: state('shipped', SHIPPED_AT, 0.45) },
+    turned: { ...trace.turned, alpha: state('swap', TURNED_AT, 0.45) },
+    both: { ...trace.both, alpha: state('compare', ROW_FROM + rows.length * ROW_EVERY + MEET_FOR - 0.05, 0.5) },
     first: { ...trace.first, alpha: state('bias', 0.5, 0.5) },
     practice: finished ? 1 : state('practice', 0.6, 0.5), practiceTrace: trace.practice, finished };
 }
@@ -116,8 +129,17 @@ const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119', CELL =
 const GREEN = '#62d98a', AMBER = '#f0b94b';
 const TINT = { A: '#8696b8', B: '#b78cff' };
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28, PASS_X = [110, 290], RESULT_X = 470, TALLY_X = 600;
-const TOP = 92, ROW = 25, BOX_W = 34, BOX_H = 18;
+const LEFT = 28;
+export const PASS_X = [110, 290], RESULT_X = 470, TALLY_X = 600;
+export const TOP = 92, ROW = 25, BOX_W = 34, BOX_H = 18, TOKEN = 8;
+export const ORDERS = ['AB', 'BA'];               // the order the judge read the two answers in, pass by pass
+export const COUNT_Y = [TOP + 24, TOP + 84];      // the counts of the pass that shipped and of the other pass
+
+// The middle of the box the judge picked in a pass, in the row at `y`.
+export const pickedAt = (pass, picked, y) => [PASS_X[pass] + ORDERS[pass].indexOf(picked) * (BOX_W + 6) + BOX_W / 2, y + BOX_H / 2];
+// Where a token goes in a count line: to the letter of its prompt, in "A 9, B 3".
+export const countAt = (prompt, pass) => [TALLY_X + (prompt === 'A' ? 4 : 43), COUNT_Y[pass] - 5];
+export const resultAt = (y) => [RESULT_X - 12, y + BOX_H / 2];
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -126,20 +148,34 @@ function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.fillText(text, x, y);
 }
 
-// The two answers of one judgment, in the order the judge read them. The one it picked is filled.
-function drawPass(ctx, x, y, order, picked, alpha) {
+// The two answers of one judgment, in the order the judge read them. The one it picked is filled, out of its middle
+// as `fill` goes from 0 to 1, and then the position it picked is written beside the pair.
+function drawPass(ctx, x, y, order, picked, alpha, fill = 1) {
   if (alpha <= 0) return;
   ctx.globalAlpha = alpha;
   [...order].forEach((prompt, place) => {
     const boxX = x + place * (BOX_W + 6);
-    const chosen = prompt === picked;
-    ctx.fillStyle = chosen ? TINT[prompt] : CELL;
-    ctx.fillRect(boxX, y, BOX_W, BOX_H);
-    ctx.strokeStyle = chosen ? INK : LINE;
+    const chosen = prompt === picked && fill > 0;
+    if (chosen && fill >= 1) {
+      ctx.fillStyle = TINT[prompt];
+      ctx.fillRect(boxX, y, BOX_W, BOX_H);
+    } else {
+      ctx.fillStyle = CELL;
+      ctx.fillRect(boxX, y, BOX_W, BOX_H);
+      if (chosen) {
+        const size = ease(fill);
+        ctx.fillStyle = TINT[prompt];
+        ctx.fillRect(boxX + (BOX_W * (1 - size)) / 2, y + (BOX_H * (1 - size)) / 2, BOX_W * size, BOX_H * size);
+      }
+    }
+    ctx.strokeStyle = chosen && fill >= 1 ? INK : LINE;
     ctx.strokeRect(boxX + 0.5, y + 0.5, BOX_W - 1, BOX_H - 1);
-    label(ctx, prompt, boxX + BOX_W / 2, y + 13, chosen ? BG : DIM, 11, 'center');
+    label(ctx, prompt, boxX + BOX_W / 2, y + 13, chosen && fill >= 0.5 ? BG : DIM, 11, 'center');
   });
-  label(ctx, picked === order[0] ? 'first' : 'second', x + 2 * BOX_W + 16, y + 13, DIM);
+  if (fill > 0) {
+    ctx.globalAlpha = alpha * clamp01(2 * fill);
+    label(ctx, picked === order[0] ? 'first' : 'second', x + 2 * BOX_W + 16, y + 13, DIM);
+  }
   ctx.globalAlpha = 1;
 }
 
@@ -154,14 +190,30 @@ export function drawScene(ctx, scene) {
   label(ctx, 'A shown first', PASS_X[0], TOP - 14);
   if (scene.rows[0].second > 0) label(ctx, 'B shown first', PASS_X[1], TOP - 14);
   if (scene.rows[0].decided > 0) label(ctx, 'result', RESULT_X, TOP - 14);
+  // The tokens of the picks, drawn first so that they leave from under the box of the pick: to the count of their
+  // prompt, and in the comparison to the result of their question.
+  const token = (prompt, from, to, progress) => {
+    if (!(progress > 0 && progress < 1)) return;
+    const p = ease(progress);
+    ctx.fillStyle = TINT[prompt];
+    ctx.fillRect(lerp(from[0], to[0], p) - TOKEN / 2, lerp(from[1], to[1], p) - TOKEN / 2, TOKEN, TOKEN);
+  };
+  scene.rows.forEach((row, index) => {
+    const y = TOP + index * ROW;
+    const from = [pickedAt(0, row.aFirst, y), pickedAt(1, row.bFirst, y)];
+    token(row.aFirst, from[0], countAt(row.aFirst, 0), row.counted[0]);
+    token(row.bFirst, from[1], countAt(row.bFirst, 1), row.counted[1]);
+    token(row.aFirst, from[0], resultAt(y), row.meet);
+    token(row.bFirst, from[1], resultAt(y), row.meet);
+  });
   scene.rows.forEach((row, index) => {
     const y = TOP + index * ROW;
     if (row.first <= 0) return;
     ctx.globalAlpha = row.first;
     label(ctx, row.question, LEFT, y + 13, INK);
     ctx.globalAlpha = 1;
-    drawPass(ctx, PASS_X[0], y, 'AB', row.aFirst, row.first);
-    drawPass(ctx, PASS_X[1], y, 'BA', row.bFirst, row.second);
+    drawPass(ctx, PASS_X[0], y, 'AB', row.aFirst, row.first, row.picked[0]);
+    drawPass(ctx, PASS_X[1], y, 'BA', row.bFirst, row.second, row.picked[1]);
     if (row.decided > 0) {
       ctx.globalAlpha = row.decided;
       label(ctx, row.outcome === 'tie' ? 'tie' : `${row.outcome} wins`, RESULT_X, y + 13, row.outcome === 'tie' ? DIM : GREEN);

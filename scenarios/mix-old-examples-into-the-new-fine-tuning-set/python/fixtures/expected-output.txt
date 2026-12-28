@@ -1,0 +1,10 @@
+6 old tickets and 6 new ones; a model of words is trained on the old, and then on the new
+
+                            old right   new right  weight of refund
+trained on the old tickets     6 of 6      2 of 6             +1.48
+as shipped, the new alone      4 of 6      6 of 6             -0.68
+with the rule, mixed           6 of 6      6 of 6             +0.13
+
+as shipped the model misreads: refund my order, refund please
+with the rule a round has 9 examples, not 6: an old ticket after every 2 new ones
+OK

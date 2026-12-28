@@ -1,0 +1,228 @@
+{
+ "old": [
+  [
+   "refund my order",
+   1
+  ],
+  [
+   "track my parcel",
+   0
+  ],
+  [
+   "refund please",
+   1
+  ],
+  [
+   "parcel is late",
+   0
+  ],
+  [
+   "card charged twice",
+   1
+  ],
+  [
+   "where is the parcel",
+   0
+  ]
+ ],
+ "new": [
+  [
+   "go refund parcel is late",
+   0
+  ],
+  [
+   "go invoice is wrong",
+   1
+  ],
+  [
+   "go refund not arrived",
+   0
+  ],
+  [
+   "go where is my refund",
+   0
+  ],
+  [
+   "go invoice missing",
+   1
+  ],
+  [
+   "go refund parcel please",
+   0
+  ]
+ ],
+ "rounds": 20,
+ "rate": 0.2,
+ "every": 2,
+ "word": "refund",
+ "models": [
+  {
+   "name": "before",
+   "scores": [
+    2.54534566,
+    -2.36074289,
+    2.58955026,
+    -3.02201145,
+    2.59902131,
+    -3.36910542,
+    -1.54034464,
+    -0.626632811,
+    1.86369554,
+    0.328953522,
+    0.382028734,
+    0.750914664
+   ],
+   "old": [],
+   "new": [
+    "go invoice is wrong",
+    "go refund not arrived",
+    "go where is my refund",
+    "go refund parcel please"
+   ],
+   "weight": 1.48166681,
+   "examples": 6
+  },
+  {
+   "name": "alone",
+   "scores": [
+    -0.41497096,
+    -3.822125,
+    -0.37563831,
+    -3.60223314,
+    2.33241986,
+    -4.36121511,
+    -4.54695071,
+    2.32786709,
+    -2.7592948,
+    -2.96262436,
+    2.50993991,
+    -3.14172378
+   ],
+   "old": [
+    "refund my order",
+    "refund please"
+   ],
+   "new": [],
+   "weight": -0.678116123,
+   "examples": 6
+  },
+  {
+   "name": "mixed",
+   "scores": [
+    1.96214083,
+    -3.43466778,
+    1.6844114,
+    -3.55431514,
+    2.99210192,
+    -4.49986434,
+    -4.32053571,
+    2.17595913,
+    -2.30604821,
+    -2.25437314,
+    2.52682491,
+    -2.1066254
+   ],
+   "old": [],
+   "new": [],
+   "weight": 0.131989286,
+   "examples": 9
+  }
+ ],
+ "mix": [
+  [
+   "new",
+   0
+  ],
+  [
+   "new",
+   1
+  ],
+  [
+   "old",
+   0
+  ],
+  [
+   "new",
+   2
+  ],
+  [
+   "new",
+   3
+  ],
+  [
+   "old",
+   1
+  ],
+  [
+   "new",
+   4
+  ],
+  [
+   "new",
+   5
+  ],
+  [
+   "old",
+   2
+  ]
+ ],
+ "practice": {
+  "old": 12,
+  "new": 6,
+  "trained": 20,
+  "shipped": {
+   "rounds": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "old": [
+    "where is my receipt"
+   ],
+   "new": []
+  },
+  "answer": {
+   "rounds": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     4,
+     5,
+     6
+    ],
+    [
+     7,
+     8,
+     9
+    ],
+    [
+     10,
+     11,
+     12
+    ]
+   ],
+   "old": [],
+   "new": []
+  }
+ }
+}

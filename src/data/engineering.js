@@ -2741,6 +2741,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['A trial on live requests must be unable to act: the reads are named, and every other call is written down', 'A dictionary of functions, and a call as a name with a dictionary of arguments', 'A default argument of None, and is not None where an empty list would count as false', 'A set of names, and not in', 'Set arithmetic with the keys of a dictionary', 'try and except around the one thing that may fail, with the failure written down (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'search-the-learning-rate-on-a-log-grid',
+    title: 'Search the learning rate on a log grid, so that every power of ten gets a trial',
+    pageTitle: 'Search the learning rate on a log grid',
+    description: 'A sweep of six learning rates put five of them where the loss blows up. A worked Python example takes equal steps in the power of ten.',
+    summary: 'Before a long fine-tune, Orbit tries six learning rates for twenty steps each, between 0.00001 and 1. The sweep that shipped put them equal steps apart: five landed between 0.2 and 1, where the loss blows up, and the best of the six was the lowest rate of all, a thousand times too low, with a loss of 48.54 where it starts at 50.50. A worked Python example takes equal steps in the power of ten, so that each rate is the one before it times the same factor and every power of ten gets a trial: the best loss is 0.33, at 0.01. math.log10 and ten to a power, a place that runs from 0 to 1, a loop that repeats a step of gradient descent, .0e and a width in an f-string for a small table, min and index, its exact output, an animation of both sweeps on an axis of powers of ten, and one practice variation that draws the rates at random. Measured on 200 seeded fits: the loss fell to a tenth of its start in 81 problems as shipped, and in 198 with the rule.',
+    track: 'fine-tuning',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'foundation',
+    durationMinutes: 25,
+    skills: ['A learning rate is searched over powers of ten: equal steps in the power, and not in the rate', 'math.log10 and ten to a power, and a place that runs from 0 to 1', 'A loop that repeats one step of gradient descent', '.0e and a width in an f-string, for a table without a library', 'min and index: the lowest loss and the place of its rate', 'A rate drawn at random by drawing its power of ten, with a generator that is passed in (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

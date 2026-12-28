@@ -6,6 +6,8 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 
+import { clamp01, ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -126,8 +128,16 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// Motion, in seconds from the start of a step. The model writes each call out, argument after argument, at one
+// speed. What shipped sends each call straight to the tool: a token travels from the call to the column of what
+// shipped, and the outcome is written where it lands. The check sweeps along the arguments of a call, outlining
+// each in green or red as it passes, and the few words of a problem drop out underneath; where an argument is
+// missing, the boxes first make room for it. Only a call without problems then travels on to run. The lines at
+// the bottom drop into place.
+const TYPE_AT = 0.3, TYPE_STEP = 0.45, TYPE_SPEED = 80;                      // characters a second
+const SEND_AT = 0.2, SEND_STEP = 0.7, SEND_FOR = 0.45, SAY_FOR = 0.35;
+const CHECK_AT = 0.15, CHECK_STEP = 1.1, ROOM_FOR = 0.35, CHIP_FOR = 0.22, RUN_FOR = 0.5, VERDICT_FOR = 0.3;
+export const TAG_FOR = 0.25, DROP = 8, TOKEN = 10;
 
 // The drawable state at `elapsed` seconds: which calls are on show, what
 // shipped has done with each, which have been checked, and the caption.
@@ -144,21 +154,31 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const shownCalls = beatIndex > 0 ? trace.calls.length : (local >= 0.3 ? Math.min(trace.calls.length, Math.floor((local - 0.3) / 0.45) + 1) : 0);
   const calls = trace.calls.map((call, index) => {
     let checked = 0;
-    for (const kind of ['valid', 'single', 'several']) {
-      const place = group[kind].indexOf(index);
-      if (place >= 0) checked = state(kind, 0.6 + place * 1.1, 0.4);
-    }
     const tags = Object.fromEntries(call.checked.problems.map(nameAndTag));
     const given = Object.fromEntries(call.args);
     // The arguments of the schema in its order, given or missing, and then the ones the schema does not know.
     const chips = Object.keys(trace.schema).filter((name) => name in given || tags[name] === 'missing').map((name) => ({ name, shown: given[name] ?? null, tag: tags[name] ?? null }));
     for (const [name, shown] of call.args) if (!(name in trace.schema)) chips.push({ name, shown, tag: tags[name] ?? null });
+    // When the model writes the call, when what shipped sends it, and when the check reaches it.
+    const chars = chips.filter((chip) => chip.shown !== null).reduce((sum, chip) => sum + `${chip.name} ${chip.shown}`.length, 0);
+    const missing = chips.some((chip) => chip.shown === null);
+    const kind = ['valid', 'single', 'several'].find((name) => group[name].includes(index));
+    const scanAt = CHECK_AT + group[kind].indexOf(index) * CHECK_STEP;
+    const sweepAt = scanAt + (missing ? ROOM_FOR : 0);
+    const sweepFor = chips.length * CHIP_FOR;
+    const runs = call.checked.status === 'done';
+    checked = state(kind, sweepAt + sweepFor + (runs ? RUN_FOR : 0), VERDICT_FOR);
     return { number: index + 1, shown: index < shownCalls, chips, checked,
-      shipped: { ...call.shipped, alpha: state('shipped', 0.5 + index * 0.7, 0.4), wrong: call.shipped.outcome === 'done' && call.checked.status === 'rejected' },
+      typed: state('intro', TYPE_AT + index * TYPE_STEP, chars / TYPE_SPEED) * chars,
+      sent: state('shipped', SEND_AT + index * SEND_STEP, SEND_FOR),
+      room: missing ? state(kind, scanAt, ROOM_FOR) : 1,
+      swept: state(kind, sweepAt, sweepFor + TAG_FOR) * (sweepFor + TAG_FOR), sweepFor,
+      ran: runs ? state(kind, sweepAt + sweepFor, RUN_FOR) : 0,
+      shipped: { ...call.shipped, alpha: state('shipped', SEND_AT + index * SEND_STEP + SEND_FOR, SAY_FOR), wrong: call.shipped.outcome === 'done' && call.checked.status === 'rejected' },
       status: call.checked.status, problems: call.checked.problems.length };
   });
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, calls, totals: trace.totals,
-    totalsAlpha: state('totals', 0.5, 0.5), practice: finished ? 1 : state('practice', 0.6, 0.5), practiceTrace: trace.practice, finished };
+    totalsAlpha: state('totals', 0.5, 0.7), practice: finished ? 1 : state('practice', 0.6, 0.7), practiceTrace: trace.practice, finished };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -167,8 +187,28 @@ const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119', CELL =
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 const LEFT = 28;
-const ROW_Y = 78, ROW_H = 54, CHIP_X = 86, CHIP_H = 22, CHAR = 6.3;
-const SHIPPED_X = 598, CHECKED_X = 772;
+export const ROW_Y = 78, ROW_H = 54, CHIP_X = 86, CHIP_H = 22, CHAR = 6.3;
+export const SHIPPED_X = 598, CHECKED_X = 772;
+
+// Where the boxes of a call stand: in the order of the schema, then the arguments it does not know. A missing
+// argument has a place only once the check has made room for it (room from 0 to 1).
+export function boxesOf(call, room = 1) {
+  let after = CHIP_X;                 // every argument of the schema in its place
+  let before = CHIP_X;                // without the missing ones
+  return call.chips.map((chip) => {
+    const missing = chip.shown === null;
+    const text = missing ? chip.name : `${chip.name} ${chip.shown}`;
+    const width = text.length * CHAR + 14;
+    const box = { chip, text, width, missing, x: lerp(before, after, ease(room)) };
+    after += width + 8;
+    if (!missing) before += width + 8;
+    return box;
+  });
+}
+// Where the sweep of the check starts and stops along a call, and the seconds into the sweep when it has passed a box.
+export const sweepOf = (boxes) => [CHIP_X - 4, boxes[boxes.length - 1].x + boxes[boxes.length - 1].width + 4];
+export const passedAt = (box, boxes, sweepFor) => { const [start, stop] = sweepOf(boxes); return ((box.x + box.width - start) / (stop - start)) * sweepFor; };
+export const endOf = (boxes) => Math.max(...boxes.filter((box) => !box.missing).map((box) => box.x + box.width));
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -180,27 +220,43 @@ function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
 function drawCall(ctx, call, y) {
   if (!call.shown) return;
   label(ctx, `call ${call.number}`, LEFT, y + 15, INK, 12);
-  let x = CHIP_X;
-  for (const chip of call.chips) {
-    const text = chip.shown === null ? chip.name : `${chip.name} ${chip.shown}`;
-    const width = text.length * CHAR + 14;
-    const missing = chip.shown === null;
-    if (missing && call.checked <= 0) continue;             // a missing argument only shows once the check has found it
-    ctx.globalAlpha = missing ? call.checked : 1;
-    if (!missing) { ctx.fillStyle = CELL; ctx.fillRect(x, y, width, CHIP_H); }
-    const decided = call.checked > 0.5;
+  const boxes = boxesOf(call, call.room);
+  const [start, stop] = sweepOf(boxes);
+  let typed = call.typed;
+  for (const box of boxes) {
+    const { chip, text, width, missing, x } = box;
+    const passed = passedAt(box, boxes, call.sweepFor);
+    const decided = call.swept > 0 && call.swept >= passed;
+    let chars = text.length;
+    if (missing) {
+      if (!decided) continue;                               // a missing argument only shows once the check has found it
+    } else {
+      chars = Math.min(text.length, typed);                 // the model writes its arguments out one after another
+      typed -= text.length;
+      if (chars <= 0) continue;
+      ctx.fillStyle = CELL;
+      ctx.fillRect(x, y, chars * CHAR + 14, CHIP_H);
+    }
     ctx.strokeStyle = decided ? (chip.tag ? RED : GREEN) : LINE;
     if (missing) ctx.setLineDash([4, 3]);
-    ctx.strokeRect(x + 0.5, y + 0.5, width - 1, CHIP_H - 1);
+    ctx.strokeRect(x + 0.5, y + 0.5, chars * CHAR + 13, CHIP_H - 1);
     ctx.setLineDash([]);
-    label(ctx, text, x + 7, y + 15, missing ? RED : INK);
-    if (chip.tag && call.checked > 0) {
-      ctx.globalAlpha = call.checked;
-      label(ctx, chip.tag, x + 2, y + 36, RED);
+    label(ctx, text.slice(0, Math.floor(chars)), x + 7, y + 15, missing ? RED : INK);
+    if (chip.tag && decided) {
+      // The few words of the problem drop out of the box once the check has passed it.
+      const shown = clamp01((call.swept - passed) / TAG_FOR);
+      ctx.globalAlpha = shown;
+      label(ctx, chip.tag, x + 2, y + 36 - DROP * (1 - ease(shown)), RED);
+      ctx.globalAlpha = 1;
     }
-    ctx.globalAlpha = 1;
-    x += width + 8;
   }
+  // The sweep of the check, and the tokens of a call on its way to the tool: as shipped, and once checked.
+  ctx.fillStyle = INK;
+  const sweep = clamp01(call.swept / call.sweepFor);
+  if (call.swept > 0 && sweep < 1) ctx.fillRect(lerp(start, stop, sweep) - 1, y - 4, 2, CHIP_H + 8);
+  const from = endOf(boxes) + 8;
+  if (call.sent > 0 && call.sent < 1) ctx.fillRect(lerp(from, SHIPPED_X - 4 - TOKEN, ease(call.sent)), y + 6, TOKEN, TOKEN);
+  if (call.ran > 0 && call.ran < 1) ctx.fillRect(lerp(from, CHECKED_X - 4 - TOKEN, ease(call.ran)), y + 19, TOKEN, TOKEN);
   if (call.shipped.alpha > 0) {
     ctx.globalAlpha = call.shipped.alpha;
     const crashed = call.shipped.outcome === 'crashed';
@@ -236,9 +292,10 @@ export function drawScene(ctx, scene) {
   };
   const { totals } = scene;
   const baseY = ROW_Y + scene.calls.length * ROW_H + 8;
-  say(scene.totalsAlpha, `what shipped: ${totals.right} right, ${totals.crashed} crashed, ${totals.ranWrongly} ran that never should have`, baseY, AMBER);
-  say(scene.totalsAlpha, `checked first: ${scene.calls.length - totals.rejected} runs, ${totals.rejected} rejected, ${totals.problems} problems named for the model`, baseY + 18, GREEN);
-  say(scene.practice, `practice: with an optional note, call 4 has ${scene.practiceTrace.fourth.length} problems, not 3, and call 1 still has ${scene.practiceTrace.first.length}`, baseY + 36, AMBER);
+  const drop = (alpha) => DROP * (1 - ease(alpha));
+  say(scene.totalsAlpha, `what shipped: ${totals.right} right, ${totals.crashed} crashed, ${totals.ranWrongly} ran that never should have`, baseY - drop(scene.totalsAlpha), AMBER);
+  say(scene.totalsAlpha, `checked first: ${scene.calls.length - totals.rejected} runs, ${totals.rejected} rejected, ${totals.problems} problems named for the model`, baseY + 18 - drop(scene.totalsAlpha), GREEN);
+  say(scene.practice, `practice: with an optional note, call 4 has ${scene.practiceTrace.fourth.length} problems, not 3, and call 1 still has ${scene.practiceTrace.first.length}`, baseY + 36 - drop(scene.practice), AMBER);
 
   // The key.
   ctx.strokeStyle = GREEN; ctx.strokeRect(LEFT + 0.5, 432.5, 17, 12);

@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, validate, runChecked, runUnchecked, validateWithOptional, nameAndTag, pyRepr, W, H } from '../scenarios/validate-tool-call-arguments/visuals/toolCallModel.js';
+import { boxesOf, sweepOf, endOf, ROW_Y, ROW_H, CHIP_X, CHIP_H, CHAR, SHIPPED_X, CHECKED_X, TAG_FOR, DROP, TOKEN } from '../scenarios/validate-tool-call-arguments/visuals/toolCallModel.js';
+import { near, frame, momentsOf } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/validate-tool-call-arguments/python/fixtures/calls.json');
@@ -157,4 +159,153 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   drawScene(ctx, scene(timeline.duration));
   for (const needed of ['fillRect', 'fillText', 'strokeRect', 'setLineDash']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+const rowOf = (index) => ROW_Y + index * ROW_H;
+const COLOR = { cell: '#151c2b', line: '#232c40', ink: '#e9edf6', green: '#62d98a', red: '#e2606c' };
+const sweepLines = (drawn, index) => drawn.rects.filter((rect) => rect.w === 2 && rect.h === CHIP_H + 8 && near(rect.y, rowOf(index) - 4));
+const tokensIn = (drawn) => drawn.rects.filter((rect) => rect.w === TOKEN && rect.h === TOKEN);
+const CHECKS = ['valid', 'single', 'several'];
+
+test('the model writes each call out, argument after argument, and each box grows with the text written into it', () => {
+  const widths = trace.calls.map(() => new Set());
+  const began = trace.calls.map(() => Infinity);
+  for (const t of momentsOf(timeline, 'intro', 0.02)) {
+    const now = scene(t);
+    const drawn = drawnAt(t);
+    now.calls.forEach((call, index) => {
+      const y = rowOf(index);
+      const fills = drawn.rects.filter((rect) => rect.color === COLOR.cell && near(rect.y, y) && rect.h === CHIP_H);
+      const boxes = boxesOf(call, 0).filter((box) => !box.missing);
+      fills.forEach((rect, place) => {
+        const box = boxes[place];
+        const written = drawn.texts.find((entry) => near(entry.x, box.x + 7) && near(entry.y, y + 15));
+        assert.ok(near(rect.x, box.x) && written && box.text.startsWith(written.text), `call ${index + 1}: the box of ${box.chip.name} holds the start of its text, at ${t.toFixed(2)}`);
+        assert.ok(rect.w >= written.text.length * CHAR + 14 - 1e-9 && rect.w <= Math.min(box.width, (written.text.length + 1) * CHAR + 14) + 1e-9, `call ${index + 1}: the box is as wide as what is written`);
+        if (place < fills.length - 1) assert.ok(near(rect.w, box.width), `call ${index + 1}: an argument is finished before the next is begun`);
+        widths[index].add(rect.w.toFixed(1));
+      });
+      if (fills.length) began[index] = Math.min(began[index], t);
+    });
+  }
+  for (let index = 1; index < trace.calls.length; index += 1) assert.ok(began[index] > began[index - 1], `call ${index + 1} is written after call ${index}`);
+  widths.forEach((seen, index) => assert.ok(seen.size >= 8, `call ${index + 1}: seen being written, at ${seen.size} widths`));
+});
+
+test('as shipped, each call is sent straight to the tool: a token travels from its arguments to the column of what shipped, and the outcome is written where it lands', () => {
+  const places = trace.calls.map(() => new Set());
+  const left = trace.calls.map(() => Infinity);
+  for (const t of momentsOf(timeline, 'shipped', 0.02)) {
+    const now = scene(t);
+    const drawn = drawnAt(t);
+    now.calls.forEach((call, index) => {
+      const y = rowOf(index);
+      const token = tokensIn(drawn).filter((rect) => near(rect.y, y + 6));
+      const outcome = drawn.texts.find((entry) => near(entry.x, SHIPPED_X) && near(entry.y, y + 15));
+      if (token.length) {
+        assert.equal(token.length, 1);
+        assert.ok(token[0].x >= endOf(boxesOf(call, 0)) + 8 - 1e-9 && token[0].x <= SHIPPED_X - 4 - TOKEN + 1e-9, `call ${index + 1}: on its way from the call to the tool`);
+        assert.equal(outcome, undefined, `call ${index + 1}: the outcome waits for the token, at ${t.toFixed(2)}`);
+        places[index].add(token[0].x.toFixed(1));
+        left[index] = Math.min(left[index], t);
+      }
+      if (outcome) assert.equal(outcome.text, call.shipped.outcome === 'crashed' ? `crashed: ${call.shipped.detail}` : call.shipped.detail.split(' on ')[0]);
+    });
+  }
+  places.forEach((seen, index) => assert.ok(seen.size >= 8, `call ${index + 1}: the token is seen on its way, at ${seen.size} places`));
+  for (let index = 1; index < trace.calls.length; index += 1) assert.ok(left[index] > left[index - 1], 'one call after another');
+});
+
+test('the check sweeps along the arguments of a call, and outlines a box in green, or in red with a few words underneath, only once it has passed it', () => {
+  const seen = trace.calls.map(() => []);
+  for (const kind of CHECKS) {
+    for (const t of momentsOf(timeline, kind, 0.02)) {
+      const now = scene(t);
+      const drawn = drawnAt(t);
+      assert.ok(trace.calls.reduce((sum, call, index) => sum + sweepLines(drawn, index).length, 0) <= 1, 'one call is checked at a time');
+      now.calls.forEach((call, index) => {
+        const y = rowOf(index);
+        const boxes = boxesOf(call, call.room);
+        const [start, stop] = sweepOf(boxes);
+        const line = sweepLines(drawn, index);
+        let reach = -Infinity;
+        if (line.length) {
+          reach = line[0].x + 1;
+          assert.ok(reach >= start - 1e-9 && reach <= stop + 1e-9, `call ${index + 1}: the sweep keeps to the arguments`);
+          if (seen[index].length) assert.ok(reach >= seen[index][seen[index].length - 1] - 1e-9, `call ${index + 1}: the sweep only goes on`);
+          seen[index].push(reach);
+        } else if (seen[index].length) reach = Infinity;            // the sweep has passed every box
+        for (const box of boxes) {
+          const right = box.x + box.width;
+          if (Math.abs(reach - right) < 1e-6) continue;
+          const passed = reach > right;
+          // Before the room is made, the first box given stands where a missing one will: a missing box is the red one there.
+          const outline = drawn.strokes.find((rect) => near(rect.x, box.x + 0.5) && near(rect.y, y + 0.5) && (!box.missing || rect.color === COLOR.red));
+          const words = drawn.texts.find((entry) => entry.text === box.chip.tag && near(entry.x, box.x + 2));
+          if (box.missing) assert.equal(Boolean(outline), passed, `call ${index + 1}: the missing ${box.chip.name} appears as the sweep passes its place, at ${t.toFixed(2)}`);
+          if (outline) assert.equal(outline.color, passed ? (box.chip.tag ? COLOR.red : COLOR.green) : COLOR.line, `call ${index + 1}: ${box.chip.name} at ${t.toFixed(2)}`);
+          if (words) assert.ok(passed && words.y > y + 36 - DROP - 1e-9 && words.y <= y + 36 + 1e-9, `call ${index + 1}: the words for ${box.chip.name} drop out under it once it is passed`);
+          if (passed && box.chip.tag && call.checked === 1) assert.ok(words && near(words.y, y + 36) && words.alpha === 1, `call ${index + 1}: once the verdict is written, the words under ${box.chip.name} rest in place`);
+        }
+        const verdict = drawn.texts.find((entry) => near(entry.x, CHECKED_X) && near(entry.y, y + 15));
+        if (verdict) assert.ok(reach === Infinity && verdict.text === (call.status === 'done' ? 'runs' : `rejected: ${call.problems}`), `call ${index + 1}: the verdict follows the sweep`);
+      });
+    }
+  }
+  seen.forEach((reaches, index) => assert.ok(new Set(reaches.map((x) => x.toFixed(1))).size >= 8, `call ${index + 1}: the sweep is seen on its way`));
+  const end = drawnAt(timeline.duration);
+  assert.deepEqual(trace.calls.map((call, index) => end.strokes.filter((rect) => rect.color === COLOR.red && near(rect.y, rowOf(index) + 0.5)).length), trace.calls.map((call) => call.broken.length), 'a red box for every argument with a problem');
+});
+
+test('where an argument is missing, the boxes first move apart to make room for it, before the check reaches its place', () => {
+  const index = trace.calls.findIndex((call) => call.checked.problems.some((problem) => problem.startsWith('missing')));
+  assert.equal(index, 3);
+  const call = scene(timeline.duration).calls[index];
+  const [before, after] = [boxesOf(call, 0), boxesOf(call, 1)].map((boxes) => boxes.filter((box) => !box.missing).map((box) => box.x));
+  assert.ok(near(before[0], CHIP_X) && after[0] > before[0] + 40, 'room for the box of the missing argument');
+  const xs = [];
+  for (const t of [...momentsOf(timeline, 'single', 0.1), ...momentsOf(timeline, 'several', 0.02)]) {
+    const drawn = drawnAt(t);
+    const fills = drawn.rects.filter((rect) => rect.color === COLOR.cell && near(rect.y, rowOf(index)) && rect.h === CHIP_H).map((rect) => rect.x);
+    assert.equal(fills.length, before.length);
+    fills.forEach((x, place) => assert.ok(x >= before[place] - 1e-9 && x <= after[place] + 1e-9, `the boxes move only toward their places, at ${t.toFixed(2)}`));
+    if (xs.length) assert.ok(fills[0] >= xs[xs.length - 1] - 1e-9, 'only to the right');
+    if (sweepLines(drawn, index).length) assert.ok(near(fills[0], after[0]), 'the room is made before the sweep starts');
+    xs.push(fills[0]);
+  }
+  assert.ok(new Set(xs.map((x) => x.toFixed(1))).size >= 6, 'the boxes are seen moving apart');
+});
+
+test('checked first, only the call without problems travels on to the tool, and "runs" is written where it lands', () => {
+  const places = new Set();
+  for (const kind of CHECKS) {
+    for (const t of momentsOf(timeline, kind, 0.02)) {
+      const drawn = drawnAt(t);
+      for (const token of tokensIn(drawn)) {
+        const index = trace.calls.findIndex((call) => call.checked.status === 'done');
+        assert.ok(near(token.y, rowOf(index) + 19), 'only the call that passes the check is sent on');
+        assert.equal(sweepLines(drawn, index).length, 0, 'once its check is done');
+        assert.ok(token.x >= endOf(boxesOf(scene(t).calls[index])) + 8 - 1e-9 && token.x <= CHECKED_X - 4 - TOKEN + 1e-9, 'on its way to the tool');
+        assert.ok(!drawn.texts.some((entry) => entry.text === 'runs'), '"runs" waits for it');
+        places.add(token.x.toFixed(1));
+      }
+    }
+  }
+  assert.ok(places.size >= 8, `the call is seen on its way, at ${places.size} places`);
+});
+
+test('the lines at the bottom drop into place, each in its own step', () => {
+  const baseY = ROW_Y + 5 * ROW_H + 8;
+  for (const [kind, start, y] of [['totals', 'what shipped:', baseY], ['totals', 'checked first:', baseY + 18], ['practice', 'practice:', baseY + 36]]) {
+    const heights = [];
+    for (const t of momentsOf(timeline, kind, 0.02)) {
+      const line = drawnAt(t).texts.find((entry) => entry.text.startsWith(start));
+      if (line) { assert.ok(line.y <= y + 1e-9 && line.y >= y - DROP - 1e-9, `${start} drops from just above its place`); heights.push(line.y); }
+    }
+    heights.forEach((height, index) => index === 0 || assert.ok(height >= heights[index - 1] - 1e-9, `${start} only goes down`));
+    assert.ok(new Set(heights.map((height) => height.toFixed(2))).size >= 5 && near(heights[heights.length - 1], y), `${start} is seen dropping, and rests in its place`);
+  }
 });

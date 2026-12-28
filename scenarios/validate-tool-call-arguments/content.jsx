@@ -221,12 +221,15 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own five calls at a reading pace: a little under half a minute
-          in all. Each call is a row, with its arguments as small boxes exactly as the model wrote them. First
-          what shipped did with each call: one refund that is right, two crashes in red, and in amber two refunds
-          that ran and never should have, of -20.00 and of 1.00. Then the check goes through the calls. In the
-          first, every box turns green and the call runs. In the second, third, and fifth, the amount turns red,
-          with a few words underneath that say why. In the fourth, a dashed box appears for the ticket id that is
-          missing, and the note and the reason turn red as well: three problems, named together. Two lines of
+          in all. Each call is a row, with its arguments as small boxes exactly as the model wrote them, written
+          out one after another. First what shipped did with each call: a token carries the call straight to the
+          tool, and where it lands the outcome is written: one refund that is right, two crashes in red, and in
+          amber two refunds that ran and never should have, of -20.00 and of 1.00. Then the check goes through the
+          calls, a line sweeping along the boxes of each. In the first, every box turns green as the line passes,
+          and only this call travels on to run. In the second, third, and fifth, the amount turns red, with a few
+          words that drop out underneath to say why. In the fourth, the boxes move apart to make room, a dashed
+          box appears for the ticket id that is missing, and the note and the reason turn red as well: three
+          problems, named together. Two lines of
           totals follow, and the last step states the practice variation. Step through with the buttons. The
           figure rests for two minutes before it plays again, and the motion setting in the site header can slow or
           stop it. Every result comes from the same functions run in the browser and is compared with the Python

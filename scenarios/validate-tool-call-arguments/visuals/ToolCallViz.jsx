@@ -20,7 +20,7 @@ export default function ToolCallViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Five tool calls, each drawn as a row of its arguments. Run as they came, one call is right, two crash, and two run that never should have: a refund of minus 20 and a refund of 1.00 for an amount of True. Checked against a schema first, one call runs and four are rejected, each broken argument outlined in red with a few words that say what is wrong"
+      ariaLabel="Five tool calls, each drawn as a row of its arguments. Run as they came, one call is right, two crash, and two run that never should have: a refund of minus 20 and a refund of 1.00 for an amount of True. Checked against a schema first, one call runs and four are rejected, each broken argument outlined in red with a few words that say what is wrong. The model writes each call out argument by argument; as shipped, a token carries every call straight to the tool; then a line sweeps along the arguments of each call, outlining each in green or red as it passes, the boxes of the fourth call move apart to make room for the missing ticket id, and only the first call travels on to run"
     />
   );
 }

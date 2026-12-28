@@ -9,6 +9,8 @@
 // the fixture, where a Python test pins it to random.Random(seed).shuffle (the
 // standard library's generator is not reimplemented here).
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -97,10 +99,15 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
 const INTRO_FROM = 0.3, INTRO_EVERY = 0.24;       // the bars of the file, one at a time
 const SORT_FROM = 0.5, SORT_EVERY = 0.32;         // the bars of the sorted order, one at a time
+// Motion, in seconds: a bar of the file grows to its length; in the sort each bar travels from where its example
+// stands in the file to its place in the sorted order; a batch is boxed out from its longest example, and then the
+// padding of each row grows out to the width of the batch; the padding of each batch travels into the total under
+// its panel before that total drops in; the lines of text drop into place.
+const BAR_FOR = 0.35, FLY_FOR = 0.3, STRETCH_FOR = 0.45, FILL_AFTER = 0.35, FILL_FOR = 0.55;
+const SUM_AT = 0.3, SUM_STEP = 0.15, SUM_FOR = 0.7, TOTAL_AT = 1.3;
+export const DROP = 8;
 
 // The drawable state at `elapsed` seconds: which bars are on show in each
 // panel, which batches have been padded, the totals, and the caption.
@@ -120,14 +127,22 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const sortedShown = count('sort', SORT_FROM, SORT_EVERY, lengths.length);
   // The example the sort is placing right now: marked in both panels.
   const placing = beat.kind === 'sort' && sortedShown > 0 && sortedShown <= lengths.length && local < SORT_FROM + lengths.length * SORT_EVERY ? trace.sorted.order[sortedShown - 1] : null;
-  const panel = (side, shown, paddedIn, from, every, totalsIn) => ({
-    rows: side.batches.flat().map((index, place) => ({ index, length: lengths[index], batch: Math.floor(place / size), row: place % size, shown: place < shown, placing: index === placing })),
-    batches: side.batches.map((batch, number) => ({ size: batch.length, width: side.widths[number], padding: side.padding[number], alpha: state(paddedIn, from + number * every, 0.5) })),
-    positions: side.positions, real: side.real, paddingTotal: side.paddingTotal, percent: side.percent, totalsAlpha: state(totalsIn, 0.4, 0.5),
+  // Each row also carries how far its bar has grown, how far it has travelled, and where its example stands in the file.
+  const panel = (side, shown, paddedIn, from, every, totalsIn, motion) => ({
+    rows: side.batches.flat().map((index, place) => ({ index, length: lengths[index], batch: Math.floor(place / size), row: place % size, shown: place < shown, placing: index === placing, ...motion(index, place) })),
+    batches: side.batches.map((batch, number) => ({ size: batch.length, width: side.widths[number], padding: side.padding[number], alpha: state(paddedIn, from + number * every, 0.5),
+      longest: batch.findIndex((index) => lengths[index] === side.widths[number]),
+      stretch: state(paddedIn, from + number * every, STRETCH_FOR), fill: state(paddedIn, from + number * every + FILL_AFTER, FILL_FOR) })),
+    positions: side.positions, real: side.real, paddingTotal: side.paddingTotal, percent: side.percent, totalsAlpha: state(totalsIn, TOTAL_AT, 0.5),
+    sums: side.padding.map((value, number) => ({ value, p: state(totalsIn, SUM_AT + number * SUM_STEP, SUM_FOR) })),
   });
+  const filePlaces = trace.shipped.batches.flat();
+  const inFile = (place) => ({ fromBatch: Math.floor(place / size), fromRow: place % size });
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, size,
-    shipped: panel(trace.shipped, fileShown, 'shipped', 0.5, 1.2, 'shippedTotal'),
-    sorted: panel(trace.sorted, sortedShown, 'cut', 0.5, 1.1, 'totals'),
+    shipped: panel(trace.shipped, fileShown, 'shipped', 0.5, 1.2, 'shippedTotal',
+      (index, place) => ({ grow: state('intro', INTRO_FROM + place * INTRO_EVERY, BAR_FOR), fly: 1, ...inFile(place) })),
+    sorted: panel(trace.sorted, sortedShown, 'cut', 0.5, 1.1, 'totals',
+      (index, place) => ({ grow: 1, fly: state('sort', SORT_FROM + place * SORT_EVERY, FLY_FOR), ...inFile(filePlaces.indexOf(index)) })),
     saved: trace.saved, practice: finished ? 1 : state('practice', 0.6, 0.5), practiceTrace: trace.practice, finished };
 }
 
@@ -136,13 +151,15 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119';
 const GREEN = '#62d98a', AMBER = '#f0b94b', TINT = '#8696b8';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28;
-const PANEL_X = { shipped: 28, sorted: 468 };
-const BAR_FROM = 26;                   // the bars start this far into a panel, after the index
-const PX = 5.8;                        // pixels for one token
-const ROW_Y = 92, ROW_H = 20, BAR_H = 13, BATCH_GAP = 12;
+export const LEFT = 28;
+export const PANEL_X = { shipped: 28, sorted: 468 };
+export const BAR_FROM = 26;            // the bars start this far into a panel, after the index
+export const PX = 5.8;                 // pixels for one token
+export const ROW_Y = 92, ROW_H = 20, BAR_H = 13, BATCH_GAP = 12;
+export const TOTALS_Y = 374, CHAR = 6.3;   // the totals line, and the width of a character of 10.5 px text
+export const COLOR = { ink: INK, dim: DIM, green: GREEN, amber: AMBER, tint: TINT };
 
-const rowY = (batch, row, size) => ROW_Y + (batch * size + row) * ROW_H + batch * BATCH_GAP;
+export const rowY = (batch, row, size) => ROW_Y + (batch * size + row) * ROW_H + batch * BATCH_GAP;
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -151,33 +168,58 @@ function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.fillText(text, x, y);
 }
 
-function drawPanel(ctx, panel, x, color, size) {
+const fall = (alpha) => DROP * (1 - ease(alpha));
+// The top and bottom of the box of a batch, and where its padding is stated.
+const boxOf = (number, count, size) => ({ top: rowY(number, 0, size) - 3, bottom: rowY(number, count - 1, size) + BAR_H + 3 });
+
+// `fromX` is the panel a row travels from: the file, for the rows of the sorted order.
+function drawPanel(ctx, panel, x, color, size, fromX) {
   const barX = x + BAR_FROM;
   panel.batches.forEach((batch, number) => {
     if (batch.alpha <= 0) return;
-    const top = rowY(number, 0, size) - 3;
-    const bottom = rowY(number, batch.size - 1, size) + BAR_H + 3;
-    // The padding of each row, out to the width of the batch, and the batch as one block.
+    const { top, bottom } = boxOf(number, batch.size, size);
+    // The box starts around the longest example of the batch and stretches over the batch: it is boxed out to it.
+    const longest = rowY(number, batch.longest, size);
+    const stretch = ease(batch.stretch);
+    const boxTop = lerp(longest - 3, top, stretch);
+    const boxBottom = lerp(longest + BAR_H + 3, bottom, stretch);
+    // Then the padding of each row grows out from the end of its example to the width of the batch.
     ctx.globalAlpha = 0.3 * batch.alpha;
     ctx.fillStyle = color;
     for (const row of panel.rows.filter((each) => each.batch === number)) {
-      ctx.fillRect(barX + row.length * PX, rowY(number, row.row, size), (batch.width - row.length) * PX, BAR_H);
+      ctx.fillRect(barX + row.length * PX, rowY(number, row.row, size), (batch.width - row.length) * PX * ease(batch.fill), BAR_H);
     }
     ctx.globalAlpha = batch.alpha;
     ctx.strokeStyle = color;
-    ctx.strokeRect(barX - 2.5, top + 0.5, batch.width * PX + 5, bottom - top - 1);
-    label(ctx, `pad ${batch.padding}`, barX + batch.width * PX + 10, (top + bottom) / 2 + 4, color);
+    ctx.strokeRect(barX - 2.5, boxTop + 0.5, batch.width * PX + 5, boxBottom - boxTop - 1);
+    if (batch.fill > 0) {
+      ctx.globalAlpha = batch.fill;
+      label(ctx, `pad ${batch.padding}`, barX + batch.width * PX + 10, (top + bottom) / 2 + 4 - fall(batch.fill), color);
+    }
     ctx.globalAlpha = 1;
   });
   for (const row of panel.rows) {
     if (!row.shown) continue;
-    const y = rowY(row.batch, row.row, size);
-    label(ctx, String(row.index), x + 18, y + 11, row.placing ? INK : DIM, 10.5, 'right');
+    // A row of the sorted order travels from where its example stands in the file; a bar of the file grows to its length.
+    const travel = ease(row.fly);
+    const rx = lerp(fromX, x, travel);
+    const y = lerp(rowY(row.fromBatch, row.fromRow, size), rowY(row.batch, row.row, size), travel);
+    const bx = rx + BAR_FROM;
+    label(ctx, String(row.index), rx + 18, y + 11, row.placing ? INK : DIM, 10.5, 'right');
     ctx.fillStyle = TINT;
-    ctx.fillRect(barX, y, row.length * PX, BAR_H);
-    if (row.placing) { ctx.strokeStyle = INK; ctx.strokeRect(barX - 0.5, y - 0.5, row.length * PX + 1, BAR_H + 1); }
-    label(ctx, String(row.length), barX + 5, y + 10.5, BG, 10.5);
+    ctx.fillRect(bx, y, row.length * PX * ease(row.grow), BAR_H);
+    if (row.placing) { ctx.strokeStyle = INK; ctx.strokeRect(bx - 0.5, y - 0.5, row.length * PX + 1, BAR_H + 1); }
+    label(ctx, String(row.length), bx + 5, y + 10.5, BG, 10.5);
   }
+  // The padding of each batch travels into the total under the panel.
+  const toX = x + `${panel.positions} positions, `.length * CHAR;
+  panel.sums.forEach((sum, number) => {
+    if (sum.p <= 0 || sum.p >= 1) return;
+    const batch = panel.batches[number];
+    const { top, bottom } = boxOf(number, batch.size, size);
+    const travel = ease(sum.p);
+    label(ctx, String(sum.value), lerp(barX + batch.width * PX + 10 + 'pad '.length * CHAR, toX, travel), lerp((top + bottom) / 2 + 4, TOTALS_Y, travel), color);
+  });
 }
 
 export function drawScene(ctx, scene) {
@@ -189,8 +231,8 @@ export function drawScene(ctx, scene) {
   label(ctx, 'batch examples of similar length together, and pad less', LEFT, 36, INK, 13);
   label(ctx, 'what shipped: batches in file order', PANEL_X.shipped, 70);
   label(ctx, 'this lesson: sorted by length first', PANEL_X.sorted, 70);
-  drawPanel(ctx, scene.shipped, PANEL_X.shipped, AMBER, scene.size);
-  drawPanel(ctx, scene.sorted, PANEL_X.sorted, GREEN, scene.size);
+  drawPanel(ctx, scene.shipped, PANEL_X.shipped, AMBER, scene.size, PANEL_X.shipped);
+  drawPanel(ctx, scene.sorted, PANEL_X.sorted, GREEN, scene.size, PANEL_X.shipped);
 
   const say = (alpha, text, x, y, color) => {
     if (alpha <= 0) return;
@@ -199,11 +241,11 @@ export function drawScene(ctx, scene) {
     ctx.globalAlpha = 1;
   };
   const { shipped, sorted } = scene;
-  say(shipped.totalsAlpha, `${shipped.positions} positions, ${shipped.paddingTotal} padding (${shipped.percent}%)`, PANEL_X.shipped, 374, AMBER);
-  say(sorted.totalsAlpha, `${sorted.positions} positions, ${sorted.paddingTotal} padding (${sorted.percent}%)`, PANEL_X.sorted, 374, GREEN);
-  say(sorted.totalsAlpha, `the same ${sorted.real} real tokens, ${scene.saved} fewer positions`, PANEL_X.sorted, 392, GREEN);
+  say(shipped.totalsAlpha, `${shipped.positions} positions, ${shipped.paddingTotal} padding (${shipped.percent}%)`, PANEL_X.shipped, TOTALS_Y - fall(shipped.totalsAlpha), AMBER);
+  say(sorted.totalsAlpha, `${sorted.positions} positions, ${sorted.paddingTotal} padding (${sorted.percent}%)`, PANEL_X.sorted, TOTALS_Y - fall(sorted.totalsAlpha), GREEN);
+  say(sorted.totalsAlpha, `the same ${sorted.real} real tokens, ${scene.saved} fewer positions`, PANEL_X.sorted, 392 - fall(sorted.totalsAlpha), GREEN);
   const practice = scene.practiceTrace;
-  say(scene.practice, `practice: shuffle, then sort inside buckets of ${practice.perBucket} batches: ${practice.paddingTotal} padding with seed ${practice.seed}`, LEFT, 414, AMBER);
+  say(scene.practice, `practice: shuffle, then sort inside buckets of ${practice.perBucket} batches: ${practice.paddingTotal} padding with seed ${practice.seed}`, LEFT, 414 - fall(scene.practice), AMBER);
 
   // The key.
   ctx.fillStyle = TINT; ctx.fillRect(LEFT, 434, 26, 11);

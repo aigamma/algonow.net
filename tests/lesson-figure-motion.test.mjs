@@ -19,7 +19,7 @@ const NOT_YET_ANIMATED = new Set([
   'a-learning-rate-for-each-layer-from-its-name', 'account-for-every-record-at-every-stage', 'accumulate-gradients-over-micro-batches',
   'accuracy-by-slice-on-a-common-mix', 'ask-the-teacher-twice-for-a-floor-on-its-errors', 'ask-the-teacher-with-the-options-in-every-order',
   'average-only-the-real-tokens-of-a-padded-batch', 'average-teacher-ensemble-soft-labels', 'average-the-checkpoints-since-the-loss-settled',
-  'balance-classes-by-downsampling', 'batch-by-length-to-cut-padding', 'benchmark-bootstrap-interval',
+  'balance-classes-by-downsampling', 'benchmark-bootstrap-interval',
   'bind-claims-to-evidence', 'bm25-score-by-hand', 'break-a-near-tie-in-match-by-the-newer-page',
   'break-even-volume-for-a-distilled-student', 'calibrate-confidence-by-gradient-descent',
   'check-a-daily-count-against-the-same-weekday', 'check-a-metric-against-people-by-rank-not-by-value',

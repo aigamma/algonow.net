@@ -20,7 +20,7 @@ export default function LengthBatchViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Twelve training examples drawn as bars whose length is their number of tokens, batched two ways. In file order, each batch of four holds a short and a long example, and 256 of 596 token positions are padding. Sorted by length first, examples of similar length share a batch, and 44 of 384 positions are padding, for the same 340 real tokens"
+      ariaLabel="Twelve training examples drawn as bars whose length is their number of tokens, batched two ways. In file order, each batch of four holds a short and a long example, and 256 of 596 token positions are padding. Sorted by length first, examples of similar length share a batch, and 44 of 384 positions are padding, for the same 340 real tokens. The bars of the file grow to their lengths one after another; each box starts around the longest example of its batch and stretches over the batch before the padding grows out of the shorter bars; in the sort each bar travels from its row in the file to its place in the sorted order; and the padding of each batch travels into the total under its panel before that total drops in"
     />
   );
 }

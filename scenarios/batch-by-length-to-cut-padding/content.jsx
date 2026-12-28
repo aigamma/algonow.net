@@ -228,12 +228,14 @@ export const content = {
         <span className="fig-caption-text">
           The functions from the file, run on their own twelve examples at a reading pace: about half a minute in
           all. Each example is a bar, as long as its number of tokens, with its index on the left and its length
-          written in it. On the left, the bars appear in file order, and what shipped cuts them into three
-          batches of four. Each batch is boxed out to its longest example, and the amber area inside a box is
-          padding: 93, 102, and 61 positions. On the right, the same bars are set down again one at a time,
-          shortest first, while the bar being placed is outlined on the left. Cut into three batches, the boxes
-          on the right fit their bars closely, and the green area that is left is 6, 28, and 10 positions. Two
-          lines of totals follow under the panels, and the last step states the practice variation. Step through
+          written in it. On the left, the bars grow in file order, and what shipped cuts them into three batches
+          of four. Each batch is boxed out to its longest example: the box starts around that example and
+          stretches over the batch, and the amber area that then grows out of the shorter bars is padding: 93,
+          102, and 61 positions. On the right, the same bars are set down again one at a time, shortest first:
+          each travels over from where it stands in the file, while the bar being placed is outlined on the
+          left. Cut into three batches, the boxes on the right fit their bars closely, and the green area that
+          is left is 6, 28, and 10 positions. The padding of each batch travels down into the line of totals
+          under its panel, and the last step states the practice variation. Step through
           with the buttons. The figure rests for two minutes before it plays again, and the motion setting in the
           site header can slow or stop it. Every result comes from the same functions run in the browser and is
           compared with the Python run.

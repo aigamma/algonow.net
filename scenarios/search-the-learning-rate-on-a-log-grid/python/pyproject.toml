@@ -1,0 +1,10 @@
+[project]
+name = "search-the-learning-rate-on-a-log-grid"
+version = "0.1.0"
+description = "The trials of a learning-rate sweep are equal steps apart in the power of ten, so that every power of ten gets a trial: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

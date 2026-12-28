@@ -1,0 +1,4 @@
+20 rates drawn at random between 1e-05 and 1e+00
+in the five powers of ten, from 1e-05 up: 3 3 6 3 5
+the best loss is 0.35, at 8.6e-03
+OK

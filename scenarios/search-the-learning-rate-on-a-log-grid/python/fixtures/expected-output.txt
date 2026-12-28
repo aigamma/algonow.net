@@ -1,0 +1,11 @@
+6 trials of 20 steps each, for learning rates from 1e-05 to 1e+00; the loss starts at 50.50
+
+as shipped, the rates are equal steps apart
+  rate   1e-05   2e-01   4e-01   6e-01   8e-01   1e+00
+  loss   48.54   7e+52   2e+65   3e+72   4e+77   3e+81
+  5 of 6 trials end above the loss at the start, and the best is 48.54, at 1e-05
+with the rule, the rates are equal steps apart in the power of ten
+  rate   1e-05   1e-04   1e-03   1e-02   1e-01   1e+00
+  loss   48.54   33.95    1.22    0.33   7e+39   3e+81
+  2 of 6 trials end above the loss at the start, and the best is 0.33, at 1e-02
+OK

@@ -1,0 +1,47 @@
+// The spoken form of the log grid lesson, written for the ear.
+// Authored by Claude Fable 5.2 in the main thread. Every number is spelled
+// out, every result was produced by running the lesson files, and no line of
+// code is read aloud: the narration explains what each construct does and why.
+
+export const narration = [
+  {
+    section: 'brief',
+    text:
+      'Search the learning rate on a log grid. Here is the setting. Before a long fine tune, Orbit tries six learning rates for twenty steps each, between one hundred thousandth and one, and keeps the one with the lowest loss. The sweep that shipped put the six rates equal steps apart. Five of them landed between two tenths and one, where the loss blows up. The sixth was the lowest rate of all, which hardly learns. So the sweep picked a rate that was a thousand times too low. The action to practice is to search the learning rate on a log grid. The rule fits in three sentences. A learning rate is searched over powers of ten: what matters is its factor, and not its distance. So the trials are equal steps apart in the power of ten, and each rate is the one before it times the same factor. Then every power of ten of the range gets a trial. The input is the two ends of the range, six trials of twenty steps, and a stand in for a fine tune: a loss with a steep direction and a shallow one, which a rate above two hundredths blows up. The file prints both sweeps as a small table, and under each how many trials ended above the loss at the start, and the best loss with its rate.',
+  },
+  {
+    section: 'solution',
+    text:
+      'Read the file top to bottom: the range and the loss, a function that takes steps of gradient descent, the grid that shipped, the grid of the rule, a function that tries every rate, three small functions for the table, and a demonstration. Here is its Python, construct by construct, in words rather than code. First, the logarithm to base ten from the math module, and its way back. The logarithm of a thousandth is minus three, and ten to the power of minus three is a thousandth again. The grid of the rule takes equal steps between two powers, and turns each back into a rate. Second, a place that runs from zero to one. The place of a trial, divided by the number of trials less one, is zero for the first trial and one for the last. So the first rate is the low end, and the last is the high end. Third, a loop that repeats one step. A step of gradient descent takes the slope times the rate from where it stands. Fourth, a format that writes a number as one digit and a power of ten. It is how learning rates are written. Fifth, a width in a format: a text is put at the right end of eight places, which makes a table without a library. Sixth, the least item of a list, and the place where it stands, which is the place of its rate too. Seventh, four values that come back as one result, and are taken apart by the caller.',
+  },
+  {
+    section: 'solution',
+    text:
+      'Now trace the six trials of both grids. As shipped, the first rate is one hundred thousandth, and its loss is forty eight and a half, where the loss starts at fifty and a half. The second rate is already two tenths, and its loss has more than fifty digits. So have the four after it. With the rule, the first trial is the same. The second, at one ten thousandth, gets the loss to about thirty four. The third, at a thousandth, gets it to a little over one point two. The fourth, at a hundredth, gets it to about a third. The fifth and the sixth blow up. Why these decisions? The steps are taken in the power and turned back into a rate, because that is the rule itself, in two lines. Both ends of the range are trials, so the sweep says what happens at its edges. And a trial that ends above the loss at the start is counted, because a sweep with many of them has spent its runs on nothing. The pattern is that a setting whose useful values span powers of ten is searched on a log grid. It has limits. One trial for each power of ten is coarse: the lowest loss lies between two trials, and a second, finer sweep around the best rate comes closer. When the range is a single power of ten, the two grids find the same. And twenty steps tell which rates blow up and which learn at all, and not which is best after a long run.',
+  },
+  {
+    section: 'visual',
+    text:
+      'The figure really computes in the browser, at a reading pace, about thirty seconds in all. Dots draw the loss after twenty steps at every learning rate, on an axis of powers of ten. The curve is nearly flat at the left, comes down to a quarter near two hundredths, and leaves the chart to the right of that. Six red squares are the trials as shipped. One stands at the far left, and five crowd into the last power of ten, at the top of the chart. Six green squares are the trials of the rule, one at every mark of the axis, and the fourth lands low on the curve. A white mark shows the lowest point of the curve, between two trials. Amber marks show the twenty rates of the practice variation. Three lines give the results, and a last line the practice variation. You can step through with the buttons, and the figure rests for two minutes before it plays again.',
+  },
+  {
+    section: 'evidence',
+    text:
+      'What does the file check before it prints OK? That the loss starts at fifty and a half. That as shipped the second rate is already above a tenth, that five trials end above the start, and that the best loss is at the lowest rate. That with the rule there is a rate for each power of ten, that two trials end above the start, and that the best loss is less than a hundredth of what shipped found. Run your copy and compare its output with the expected output, line for line. The failure case is a grid that is fair to distances. Every fifth of the range gets a trial, which looks even. But the range is five powers of ten, and four of them lie between the first trial and the second. The measurement is two hundred seeded fits of three weights by gradient descent, whose best rate is not known to a power of ten, and all of it is made up. With six trials, equal steps got the loss to a tenth of its start in eighty one problems, and equal steps in the power of ten in one hundred ninety eight. More trials did not repair it. The rule did not always win: equal steps found the lower loss in twenty of the two hundred problems, those whose best rate lies in the last power of ten. And when the whole range was one power of ten, the two grids did equally well.',
+  },
+  {
+    section: 'tradeoffs',
+    text:
+      'There are three ways to place the trials of a sweep. The first is what shipped: rates that are equal steps apart. Prefer it when the range is within one power of ten, where the two grids reached the same. It is never right for a range of several powers of ten, because nearly all its trials sit in the last one. The second is this lesson: rates that are equal steps apart in the power of ten. Prefer it when the right rate is not known to a power of ten, which is the usual case before a first run. Its cost is that one trial for each power of ten is coarse, so a second sweep around the best rate is needed to come close. The third is the practice variation: rates drawn at random, with the power of ten drawn. Prefer it when several settings are searched at once, or when a sweep may be run again. A grid of six rates and six decays is thirty six runs with six values of each, and thirty six draws try thirty six values of each. Its cost is that draws can bunch and leave a gap, and a small sweep misses the low loss more often.',
+  },
+  {
+    section: 'starter',
+    text:
+      'There is one optional practice variation, and it changes one behavior. A sweep need not be a grid. Rates that are drawn at random try a new value every time, and a second sweep does not repeat the first. But the draw has the fault that the grid had. As the practice file is written, every rate between the two ends has the same chance, so nine draws in ten land between a tenth and one. Change the function so that the power of ten is what is drawn, with the same chance for every power between the two ends, and the rate is ten to that power. As shipped the file prints NOT OK and stops. In the answer, a number is drawn between the two powers, each as likely as any other, and ten to that number is the rate. The random generator is passed in, so a caller with the same seed gets the same rates. In the measurement, a thousand sweeps of twenty rates got the loss under one in nine hundred ninety six sweeps this way, and in two hundred seventy seven with the draw that shipped.',
+  },
+  {
+    section: 'files',
+    text:
+      'The page shows two files to run, and each runs alone. The first is the complete worked example, with its own sweep of six trials. The second is the practice file, which prints NOT OK until the power of ten is what is drawn. The page also shows the completed practice variation, the two expected outputs, the test file, and the sweep as a fixture for the animation, with the twenty random numbers of the practice variation. The tests run the three lesson files alone and compare their output byte for byte. They check every function on the six trials and on small inputs made for one purpose each, and they check the practice variation with eight wrong versions of it. A second test file, in the project download, measures the same grids on two hundred seeded fits.',
+  },
+];

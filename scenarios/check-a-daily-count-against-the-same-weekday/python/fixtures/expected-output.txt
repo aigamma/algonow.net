@@ -1,0 +1,12 @@
+day              count  yesterday  as shipped  same weekday  with the rule
+2026-02-09 Mon     582        305           -          1136          ALERT
+2026-02-10 Tue    1087        582           -          1087              -
+2026-02-11 Wed    1071       1087           -          1036              -
+2026-02-12 Thu    1031       1071           -          1015              -
+2026-02-13 Fri     928       1031           -           950              -
+2026-02-14 Sat     380        928       ALERT           382              -
+2026-02-15 Sun     295        380           -           306              -
+
+as shipped the check fires on 6 of 42 days: every Sat
+with the rule it fires on 2026-02-09 Mon, which has 582 tickets where 1136 are expected: 51%
+OK

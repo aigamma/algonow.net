@@ -1,0 +1,454 @@
+{
+ "start": "2026-01-05",
+ "low": 70,
+ "weeks": 5,
+ "days": [
+  {
+   "day": 0,
+   "name": "2026-01-05 Mon",
+   "count": 1128,
+   "yesterday": null,
+   "usual": null,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 1,
+   "name": "2026-01-06 Tue",
+   "count": 1087,
+   "yesterday": 1128,
+   "usual": null,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 2,
+   "name": "2026-01-07 Wed",
+   "count": 1036,
+   "yesterday": 1087,
+   "usual": null,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 3,
+   "name": "2026-01-08 Thu",
+   "count": 1000,
+   "yesterday": 1036,
+   "usual": null,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 4,
+   "name": "2026-01-09 Fri",
+   "count": 923,
+   "yesterday": 1000,
+   "usual": null,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 5,
+   "name": "2026-01-10 Sat",
+   "count": 386,
+   "yesterday": 923,
+   "usual": null,
+   "shipped": true,
+   "rule": false
+  },
+  {
+   "day": 6,
+   "name": "2026-01-11 Sun",
+   "count": 308,
+   "yesterday": 386,
+   "usual": null,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 7,
+   "name": "2026-01-12 Mon",
+   "count": 1136,
+   "yesterday": 308,
+   "usual": null,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 8,
+   "name": "2026-01-13 Tue",
+   "count": 1100,
+   "yesterday": 1136,
+   "usual": null,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 9,
+   "name": "2026-01-14 Wed",
+   "count": 1067,
+   "yesterday": 1100,
+   "usual": null,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 10,
+   "name": "2026-01-15 Thu",
+   "count": 1024,
+   "yesterday": 1067,
+   "usual": null,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 11,
+   "name": "2026-01-16 Fri",
+   "count": 950,
+   "yesterday": 1024,
+   "usual": null,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 12,
+   "name": "2026-01-17 Sat",
+   "count": 371,
+   "yesterday": 950,
+   "usual": null,
+   "shipped": true,
+   "rule": false
+  },
+  {
+   "day": 13,
+   "name": "2026-01-18 Sun",
+   "count": 306,
+   "yesterday": 371,
+   "usual": null,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 14,
+   "name": "2026-01-19 Mon",
+   "count": 1142,
+   "yesterday": 306,
+   "usual": null,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 15,
+   "name": "2026-01-20 Tue",
+   "count": 1048,
+   "yesterday": 1142,
+   "usual": null,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 16,
+   "name": "2026-01-21 Wed",
+   "count": 1019,
+   "yesterday": 1048,
+   "usual": null,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 17,
+   "name": "2026-01-22 Thu",
+   "count": 1015,
+   "yesterday": 1019,
+   "usual": null,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 18,
+   "name": "2026-01-23 Fri",
+   "count": 934,
+   "yesterday": 1015,
+   "usual": null,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 19,
+   "name": "2026-01-24 Sat",
+   "count": 382,
+   "yesterday": 934,
+   "usual": null,
+   "shipped": true,
+   "rule": false
+  },
+  {
+   "day": 20,
+   "name": "2026-01-25 Sun",
+   "count": 294,
+   "yesterday": 382,
+   "usual": null,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 21,
+   "name": "2026-01-26 Mon",
+   "count": 1147,
+   "yesterday": 294,
+   "usual": null,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 22,
+   "name": "2026-01-27 Tue",
+   "count": 1065,
+   "yesterday": 1147,
+   "usual": null,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 23,
+   "name": "2026-01-28 Wed",
+   "count": 1041,
+   "yesterday": 1065,
+   "usual": null,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 24,
+   "name": "2026-01-29 Thu",
+   "count": 994,
+   "yesterday": 1041,
+   "usual": null,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 25,
+   "name": "2026-01-30 Fri",
+   "count": 964,
+   "yesterday": 994,
+   "usual": null,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 26,
+   "name": "2026-01-31 Sat",
+   "count": 390,
+   "yesterday": 964,
+   "usual": null,
+   "shipped": true,
+   "rule": false
+  },
+  {
+   "day": 27,
+   "name": "2026-02-01 Sun",
+   "count": 308,
+   "yesterday": 390,
+   "usual": null,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 28,
+   "name": "2026-02-02 Mon",
+   "count": 1119,
+   "yesterday": 308,
+   "usual": null,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 29,
+   "name": "2026-02-03 Tue",
+   "count": 1110,
+   "yesterday": 1119,
+   "usual": null,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 30,
+   "name": "2026-02-04 Wed",
+   "count": 1026,
+   "yesterday": 1110,
+   "usual": null,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 31,
+   "name": "2026-02-05 Thu",
+   "count": 1033,
+   "yesterday": 1026,
+   "usual": null,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 32,
+   "name": "2026-02-06 Fri",
+   "count": 959,
+   "yesterday": 1033,
+   "usual": null,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 33,
+   "name": "2026-02-07 Sat",
+   "count": 372,
+   "yesterday": 959,
+   "usual": null,
+   "shipped": true,
+   "rule": false
+  },
+  {
+   "day": 34,
+   "name": "2026-02-08 Sun",
+   "count": 305,
+   "yesterday": 372,
+   "usual": null,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 35,
+   "name": "2026-02-09 Mon",
+   "count": 582,
+   "yesterday": 305,
+   "usual": 1136,
+   "shipped": false,
+   "rule": true
+  },
+  {
+   "day": 36,
+   "name": "2026-02-10 Tue",
+   "count": 1087,
+   "yesterday": 582,
+   "usual": 1087,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 37,
+   "name": "2026-02-11 Wed",
+   "count": 1071,
+   "yesterday": 1087,
+   "usual": 1036,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 38,
+   "name": "2026-02-12 Thu",
+   "count": 1031,
+   "yesterday": 1071,
+   "usual": 1015,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 39,
+   "name": "2026-02-13 Fri",
+   "count": 928,
+   "yesterday": 1031,
+   "usual": 950,
+   "shipped": false,
+   "rule": false
+  },
+  {
+   "day": 40,
+   "name": "2026-02-14 Sat",
+   "count": 380,
+   "yesterday": 928,
+   "usual": 382,
+   "shipped": true,
+   "rule": false
+  },
+  {
+   "day": 41,
+   "name": "2026-02-15 Sun",
+   "count": 295,
+   "yesterday": 380,
+   "usual": 306,
+   "shipped": false,
+   "rule": false
+  }
+ ],
+ "alerts": {
+  "shipped": [
+   5,
+   12,
+   19,
+   26,
+   33,
+   40
+  ],
+  "rule": [
+   35
+  ]
+ },
+ "practice": {
+  "high": 140,
+  "week": [
+   {
+    "day": 35,
+    "name": "2026-02-09 Mon",
+    "count": 582,
+    "usual": 1136
+   },
+   {
+    "day": 36,
+    "name": "2026-02-10 Tue",
+    "count": 1087,
+    "usual": 1087
+   },
+   {
+    "day": 37,
+    "name": "2026-02-11 Wed",
+    "count": 1071,
+    "usual": 1036
+   },
+   {
+    "day": 38,
+    "name": "2026-02-12 Thu",
+    "count": 2062,
+    "usual": 1015
+   },
+   {
+    "day": 39,
+    "name": "2026-02-13 Fri",
+    "count": 928,
+    "usual": 950
+   },
+   {
+    "day": 40,
+    "name": "2026-02-14 Sat",
+    "count": 380,
+    "usual": 382
+   },
+   {
+    "day": 41,
+    "name": "2026-02-15 Sun",
+    "count": 295,
+    "usual": 306
+   }
+  ],
+  "alerts": {
+   "shipped": [
+    35
+   ],
+   "answer": [
+    35,
+    38
+   ]
+  }
+ }
+}

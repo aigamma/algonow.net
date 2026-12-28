@@ -1,0 +1,10 @@
+[project]
+name = "check-a-daily-count-against-the-same-weekday"
+version = "0.1.0"
+description = "A daily count is held against the median of the last five days of its own weekday, and not against the day before, so that a weekend is no alarm and a lost Monday is one: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

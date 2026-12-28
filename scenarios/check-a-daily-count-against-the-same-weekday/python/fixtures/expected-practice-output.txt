@@ -1,0 +1,10 @@
+day              count  same weekday  in 100  verdict
+2026-02-09 Mon     582          1136      51  ALERT
+2026-02-10 Tue    1087          1087     100  -
+2026-02-11 Wed    1071          1036     103  -
+2026-02-12 Thu    2062          1015     203  ALERT
+2026-02-13 Fri     928           950      97  -
+2026-02-14 Sat     380           382      99  -
+2026-02-15 Sun     295           306      96  -
+the check fires on 2026-02-09 Mon and 2026-02-12 Thu
+OK

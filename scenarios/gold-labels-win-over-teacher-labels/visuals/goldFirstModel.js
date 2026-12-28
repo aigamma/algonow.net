@@ -6,6 +6,8 @@
 // which the Python suite derives from the real functions, so the picture
 // cannot drift.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -90,8 +92,8 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// A label flies along its row from the column it is read from to the merged column, and lands just as it is written.
+export const FLY = 0.55;
 
 // The drawable state at `elapsed` seconds: for every ticket which of its
 // labels are on show in each column, and the caption.
@@ -107,17 +109,22 @@ export function sceneAt(timeline, trace, data, elapsed) {
   // A label is written when its turn comes in the dictionary it is read from.
   const turn = { gold: Object.keys(data.gold), teacher: Object.keys(data.teacher) };
   const written = (kind, from, pace, source, id) => (turn[source].includes(id) ? state(kind, from + turn[source].indexOf(id) * pace, 0.25) : 0);
+  const flown = (kind, from, pace, source, id) => (turn[source].includes(id) ? state(kind, from + turn[source].indexOf(id) * pace + 0.25 - FLY, FLY) : 0);
   const rows = trace.tickets.map((ticket, index) => ({ ...ticket,
     shown: state('intro', 0.4 + index * 0.25, 0.25),
     shippedGold: written('shippedGold', 0.5, 0.45, 'gold', ticket.id),
     shippedTeacher: written('shippedTeacher', 0.4, 0.3, 'teacher', ticket.id),
     ruleTeacher: written('ruleTeacher', 0.4, 0.3, 'teacher', ticket.id),
     ruleGold: written('ruleGold', 0.5, 0.5, 'gold', ticket.id),
+    fly: { shippedGold: flown('shippedGold', 0.5, 0.45, 'gold', ticket.id), shippedTeacher: flown('shippedTeacher', 0.4, 0.3, 'teacher', ticket.id),
+      ruleTeacher: flown('ruleTeacher', 0.4, 0.3, 'teacher', ticket.id), ruleGold: flown('ruleGold', 0.5, 0.5, 'gold', ticket.id) },
     held: trace.practice.heldOut.includes(ticket.id) ? state('practice', 0.5, 0.5) : 0 }));
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, rows, gold: trace.gold, both: trace.both, differ: trace.differ, practice: trace.practice,
     headers: state('intro', 0.1, 0.3),
     shippedHeader: state('shippedGold', 0.1, 0.3),
     shippedCount: state('shippedCount', 0.5, 0.5),
+    shippedBar: state('shippedCount', 0.8, 0.9),
+    ruleBar: state('ruleGold', 3.5, 0.8),
     ruleHeader: state('ruleTeacher', 0.1, 0.3),
     ruleCount: state('ruleGold', 3.3, 0.4),
     differing: state('differ', 0.5, 0.5),
@@ -130,7 +137,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c', TEACHER = '#b78cff', GOLD = '#5fd4d0', HELD = '#d98ec2';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28, X_TEACHER = 96, X_GOLD = 206, X_SHIPPED = 364, X_RULE = 494, X_SOURCE = 606, X_NOTE = 672, PILL = 96, ROW_Y = 72, ROW_STEP = 26, ROW_H = 18;
+export const LEFT = 28, X_TEACHER = 96, X_GOLD = 206, X_SHIPPED = 364, X_RULE = 494, X_SOURCE = 606, X_NOTE = 672, PILL = 96, ROW_Y = 72, ROW_STEP = 26, ROW_H = 18;
+export const COUNT_BAR = { x: 640, per: 20 };          // the gold labels in a table, as a bar: 20 px a label
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -183,33 +191,47 @@ export function drawScene(ctx, scene) {
   say(scene.ruleHeader, 'with the rule', X_RULE, 60, GREEN);
   say(scene.ruleHeader, 'source', X_SOURCE, 60, DIM);
 
+  const flying = [];
+  // A label in a merged column: on its way along its row while it flies, and at rest once it has been written.
+  const merged = (x, y, text, source, alpha, fly, from, edge = null) => {
+    if (fly > 0 && fly < 1) flying.push([lerp(from, x, ease(fly)), y, text, source]);
+    else pill(ctx, x, y, text, source, alpha, edge);
+  };
   rows.forEach((row, index) => {
     const y = ROW_Y + index * ROW_STEP;
-    say(row.shown, row.id, LEFT, y + 13, INK);
-    if (row.teacher !== null) pill(ctx, X_TEACHER, y, row.teacher, 'teacher', row.shown);
-    if (row.gold !== null) pill(ctx, X_GOLD, y, row.gold, 'gold', row.shown);
+    const slide = 24 * (1 - ease(row.shown));
+    say(row.shown, row.id, LEFT - slide, y + 13, INK);
+    if (row.teacher !== null) pill(ctx, X_TEACHER - slide, y, row.teacher, 'teacher', row.shown);
+    if (row.gold !== null) pill(ctx, X_GOLD - slide, y, row.gold, 'gold', row.shown);
     if (row.teacher !== null && row.gold !== null && row.teacher !== row.gold) say(scene.differing, 'differ', (X_GOLD + PILL + X_SHIPPED) / 2, y + 13, INK, 10.5, 'center');
     // As shipped: the gold label first, and then the teacher's label over it.
-    if (row.gold !== null) pill(ctx, X_SHIPPED, y, row.gold, 'gold', row.shippedGold * (1 - (row.teacher !== null ? row.shippedTeacher : 0)));
-    if (row.teacher !== null) pill(ctx, X_SHIPPED, y, row.teacher, 'teacher', row.shippedTeacher, row.replaced ? RED : null);
+    if (row.gold !== null) merged(X_SHIPPED, y, row.gold, 'gold', row.shippedGold * (1 - (row.teacher !== null ? row.shippedTeacher : 0)), row.fly.shippedGold, X_GOLD);
+    if (row.teacher !== null) merged(X_SHIPPED, y, row.teacher, 'teacher', row.shippedTeacher, row.fly.shippedTeacher, X_TEACHER, row.replaced ? RED : null);
     if (row.replaced) say(row.shippedTeacher, 'the gold label was replaced', X_NOTE, y + 13, RED);
     // With the rule: the teacher's label first, and then the gold label over it.
-    if (row.teacher !== null) pill(ctx, X_RULE, y, row.teacher, 'teacher', row.ruleTeacher * (1 - (row.gold !== null ? row.ruleGold : 0)));
-    if (row.gold !== null) pill(ctx, X_RULE, y, row.gold, 'gold', row.ruleGold);
+    if (row.teacher !== null) merged(X_RULE, y, row.teacher, 'teacher', row.ruleTeacher * (1 - (row.gold !== null ? row.ruleGold : 0)), row.fly.ruleTeacher, X_TEACHER);
+    if (row.gold !== null) merged(X_RULE, y, row.gold, 'gold', row.ruleGold, row.fly.ruleGold, X_GOLD);
     const sourced = row.gold !== null ? row.ruleGold : 0;
     if (row.teacher !== null) say(row.ruleTeacher * (1 - sourced), 'teacher', X_SOURCE, y + 13, TEACHER);
     say(sourced, 'gold', X_SOURCE, y + 13, GOLD);
     // The practice variation: a ticket that is held out for evaluation.
     if (row.held > 0) {
-      ctx.globalAlpha = row.held;
       ctx.fillStyle = HELD;
-      ctx.fillRect(LEFT - 12, y - 2, 3, ROW_H + 4);
-      ctx.globalAlpha = 1;
+      ctx.fillRect(LEFT - 12, y - 2, 3, (ROW_H + 4) * ease(row.held));      // the mark grows down the ticket's row
     }
   });
+  // The labels in flight, over everything at rest: a later pass lands on top of an earlier one.
+  for (const [x, y, text, source] of flying) pill(ctx, x, y, text, source, 1);
 
   say(scene.shippedCount, `as shipped, ${gold.shipped} of ${gold.count} gold labels are in the table: the teacher's label replaced the other ${gold.count - gold.shipped}`, LEFT, 378, RED);
   say(scene.ruleCount, `with the rule, ${gold.rule} of ${gold.count} gold labels are in the table, and every label has its source`, LEFT, 396, GREEN);
+  // The gold labels each table keeps, as a bar: as shipped the replaced ones are red at its end.
+  if (scene.shippedBar > 0) {
+    const grow = ease(scene.shippedBar);
+    ctx.fillStyle = GOLD; ctx.fillRect(COUNT_BAR.x, 370, gold.shipped * COUNT_BAR.per * grow, 8);
+    ctx.fillStyle = RED; ctx.fillRect(COUNT_BAR.x + gold.shipped * COUNT_BAR.per * grow, 370, (gold.count - gold.shipped) * COUNT_BAR.per * grow, 8);
+  }
+  if (scene.ruleBar > 0) { ctx.fillStyle = GOLD; ctx.fillRect(COUNT_BAR.x, 388, gold.rule * COUNT_BAR.per * ease(scene.ruleBar), 8); }
   say(scene.differing, `both labeled ${both} tickets, and disagree on ${differ.length}: ${differ.map((entry) => `${entry.id} (gold ${entry.gold}, the teacher ${entry.teacher})`).join(', ')}`, LEFT, 414, INK);
   say(scene.practiceLine, `practice: ${and(practice.heldOut)} are held out for evaluation, and the training table has ${practice.tickets} tickets`, LEFT, 432, AMBER);
 

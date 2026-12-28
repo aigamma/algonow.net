@@ -3,9 +3,10 @@
 // practice_answer.py, its timeline must be a reading pace, and its scenes must
 // stay consistent at every sampled moment.
 import test from 'node:test';
+import { near as close, micro, frame, momentsOf } from './helpers/lesson-motion.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, merged, mergedShipped, disagreements, trainingTable, W, H } from '../scenarios/gold-labels-win-over-teacher-labels/visuals/goldFirstModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, merged, mergedShipped, disagreements, trainingTable, W, H, FLY, X_TEACHER, X_GOLD, X_SHIPPED, X_RULE, PILL, ROW_Y, ROW_STEP, ROW_H, COUNT_BAR } from '../scenarios/gold-labels-win-over-teacher-labels/visuals/goldFirstModel.js';
 
 const at = (relative) => new URL(`../scenarios/gold-labels-win-over-teacher-labels/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('labels.json'), 'utf8'));
@@ -183,4 +184,54 @@ test('drawScene writes the counts into the finished picture, and runs against a 
   const inRows = (x) => then.filter((entry) => entry.x === x && entry.y > 70 && entry.y < 360).length;
   assert.equal(inRows(494 + 48), 0, 'the column of the rule is empty before its first label');
   assert.equal(inRows(364 + 48), 11, 'and the shipped column is complete');
+});
+
+// ---------------------------------------------------------------- the motion
+// Every label of a merged column flies along its row from the column it is read from and lands just as it is
+// written; the second pass lands on top of the first, so the label left on top is the one the merge keeps.
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+const ROWS = scene(timeline.duration).rows;
+const pillsOn = (drawn, y) => drawn.texts.filter((entry) => close(entry.y, y + 13) && entry.align === 'center').map((entry) => [micro(entry.x - PILL / 2), entry.text]);
+
+test('each label flies along its row from its own column into the merged column, and lands as it is written', () => {
+  const passes = [['shippedGold', 'gold', X_GOLD, X_SHIPPED], ['shippedTeacher', 'teacher', X_TEACHER, X_SHIPPED], ['ruleTeacher', 'teacher', X_TEACHER, X_RULE], ['ruleGold', 'gold', X_GOLD, X_RULE]];
+  for (const [kind, source, from, to] of passes) {
+    ROWS.forEach((row, index) => {
+      const text = row[source];
+      if (text === null) return;
+      const y = ROW_Y + index * ROW_STEP;
+      let seen = 0;
+      for (const t of momentsOf(timeline, kind)) {
+        for (const [x, written] of pillsOn(drawnAt(t), y)) if (written === text && x > Math.min(from, to) + 1 && x < Math.max(from, to) - 1 && !close(x, X_GOLD) && !close(x, X_SHIPPED)) seen += 1;
+      }
+      assert.ok(seen > 1, `${row.id}: the ${source} label ${text} is seen on its way in ${kind}`);
+    });
+  }
+});
+
+test('the label left on top of each merged cell is the one the merge keeps: the teacher as shipped, gold with the rule', () => {
+  const end = drawnAt(timeline.duration);
+  ROWS.forEach((row, index) => {
+    const y = ROW_Y + index * ROW_STEP;
+    const on = pillsOn(end, y);
+    const top = (x) => [...on].reverse().find(([px]) => close(px, x));
+    const shipped = row.teacher ?? row.gold;
+    const rule = row.gold ?? row.teacher;
+    assert.equal(top(X_SHIPPED)[1], shipped, `${row.id} as shipped`);
+    assert.equal(top(X_RULE)[1], rule, `${row.id} with the rule`);
+  });
+  assert.deepEqual(ROWS.filter((row) => row.replaced).map((row) => row.id), ['t05', 't09']);
+});
+
+test('the gold labels each table keeps grow as bars: as shipped three kept and two replaced, with the rule all five', () => {
+  const bars = (t) => drawnAt(t).rects.filter((rect) => rect.h === 8 && rect.x >= COUNT_BAR.x - 1e-9 && rect.y > 360).map((rect) => [micro(rect.x), rect.y, micro(rect.w), rect.color]);
+  assert.deepEqual(bars(timeline.duration), [[COUNT_BAR.x, 370, 3 * COUNT_BAR.per, '#5fd4d0'], [COUNT_BAR.x + 3 * COUNT_BAR.per, 370, 2 * COUNT_BAR.per, '#e2606c'], [COUNT_BAR.x, 388, 5 * COUNT_BAR.per, '#5fd4d0']]);
+  assert.deepEqual(bars(beatOf('shippedCount').start + 0.5), []);
+  assert.ok(momentsOf(timeline, 'shippedCount').some((t) => bars(t).some(([, , w]) => w > 0 && w < 3 * COUNT_BAR.per - 1)), 'a bar is seen growing');
+});
+
+test('the practice marks grow down the rows of the two tickets held out', () => {
+  const marks = (t) => drawnAt(t).rects.filter((rect) => rect.color === '#d98ec2' && rect.w === 3 && rect.y < 440).map((rect) => [Math.round((rect.y + 2 - ROW_Y) / ROW_STEP), micro(rect.h)]);
+  assert.deepEqual(marks(timeline.duration).map(([index, h]) => [ROWS[index].id, h]), [['t05', ROW_H + 4], ['t07', ROW_H + 4]]);
+  assert.ok(momentsOf(timeline, 'practice').some((t) => marks(t).some(([, h]) => h > 0 && h < ROW_H + 4)), 'a mark is seen growing');
 });

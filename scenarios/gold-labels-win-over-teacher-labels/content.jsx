@@ -227,13 +227,14 @@ export const content = {
         <span className="fig-caption-text">
           The functions from the file, run on their own labels at a reading pace: about thirty-four seconds
           in all. Every ticket is a row. A label of the teacher is a box with a violet outline, and a gold
-          label is a filled box. The column in the middle is the merge as shipped: the gold labels go in
-          first, and then the teacher&apos;s labels are written over them, which leaves t05 and t09 with
-          the teacher&apos;s label, marked in red. The next column is the merge with the rule: the
-          teacher&apos;s labels go in first and the gold labels over them, and the source of every label
-          stands beside it. Lines at the bottom count the gold labels in each table and name the tickets on
-          which the two disagree. The last step marks the two tickets that the practice variation holds
-          out. Step through with the buttons. The figure rests for two minutes before it plays again, and
+          label is a filled box. Every label of a merged column flies along its row from the column it is
+          read from. The column in the middle is the merge as shipped: the gold labels go in first, and
+          then the teacher&apos;s labels fly in and land on top of them, which leaves t05 and t09 with the
+          teacher&apos;s label, marked in red. The next column is the merge with the rule: the
+          teacher&apos;s labels go in first and the gold labels land over them, and the source of every
+          label stands beside it. Lines at the bottom count the gold labels in each table, as bars that
+          grow, and name the tickets on which the two disagree. The last step marks the two tickets that
+          the practice variation holds out. Step through with the buttons. The figure rests for two minutes before it plays again, and
           the motion setting in the site header can slow or stop it. Every result comes from the same
           functions run in the browser and is compared with the Python run.
         </span>

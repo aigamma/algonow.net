@@ -226,12 +226,15 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own tickets at a reading pace: about thirty-one
-          seconds in all. The top row has the twenty tickets in order of time, a week to a group, and a
-          purple band under the three tickets of the new topic. The second row is the split that shipped:
-          an amber band marks the five evaluation tickets, spread over all four weeks, and a red outline
-          then marks each of them as older than the newest training ticket. The third row is the split by
-          time: a green line stands before 2026-03-23, the tickets before it are for training, and a green
-          band marks the five after it. Lines at the bottom say what each evaluation set knows of the
+          seconds in all. The top row has the twenty tickets, dropping in in order of time, a week to a
+          group, and a purple band under the three tickets of the new topic. The second row is the split
+          that shipped: the tickets land in the order the shuffle drew them, and after a pause at the cut,
+          the five held back for evaluation land with an amber band, spread over all four weeks. Then a
+          white line runs back in time from the newest training ticket, t20, and a red outline grows around
+          each evaluation ticket it passes, as older than that ticket. The third row is the split by time:
+          a green line is drawn before 2026-03-23, the tickets before it are for training, and a green band
+          marks the five after it. The same check from t15, the newest training ticket by time, passes no
+          evaluation ticket. Lines at the bottom say what each evaluation set knows of the
           past, and the last step gives the result of the practice variation. Step through with the
           buttons. The figure rests for two minutes before it plays again, and the motion setting in the
           site header can slow or stop it. Every result comes from the same functions run in the browser

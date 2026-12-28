@@ -21,7 +21,7 @@ export default function TimeSplitViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Three rows of twenty tiles, one for each ticket, in order of time over four weeks. The first row has the tickets t01 to t20, and the three tickets of a new topic, passkey, in the last week. The second row is the split that shipped, a shuffle: the evaluation tickets are t04, t08, t10, t13, and t16, spread over all four weeks, and each of them is marked as older than the newest training ticket. The third row is the split by time, with a line before 2026-03-23: the fifteen tickets before it are for training, and the last five, t16 to t20, are for evaluation"
+      ariaLabel="Three rows of twenty tiles, one for each ticket, in order of time over four weeks. The first row has the tickets t01 to t20, and the three tickets of a new topic, passkey, in the last week. The second row is the split that shipped, a shuffle: the evaluation tickets are t04, t08, t10, t13, and t16, spread over all four weeks, and each of them is marked as older than the newest training ticket. The third row is the split by time, with a line before 2026-03-23: the fifteen tickets before it are for training, and the last five, t16 to t20, are for evaluation. As shipped, the tickets land in the order the shuffle drew them, the five held back last; a line then runs back in time from the newest training ticket, and an outline grows around every evaluation ticket it passes. By time, the same check passes none"
     />
   );
 }

@@ -72,7 +72,7 @@ const NOT_YET_ANIMATED = new Set([
   'serve-by-due-time-so-chat-cannot-starve-a-batch-job', 'serve-the-student-at-temperature-one', 'set-aside-a-record-that-fails-every-time',
   'show-chosen-chunks-in-reading-order', 'shuffle-buffer-for-a-streamed-dataset', 'size-a-test-set-for-the-difference-that-matters',
   'sliding-window-chunks-with-overlap', 'smooth-loss-with-corrected-moving-average', 'soften-the-training-target-so-a-model-is-not-too-sure',
-  'split-a-chunk-the-embedder-cannot-read-whole', 'split-by-group-to-prevent-leakage', 'split-by-time-so-evaluation-is-the-future',
+  'split-a-chunk-the-embedder-cannot-read-whole', 'split-by-group-to-prevent-leakage', 
   'split-student-errors-inherited-or-own', 'start-every-trial-from-a-fresh-copy-of-the-weights', 'stop-a-labeling-run-before-it-passes-its-budget',
   'stop-agent-loop-on-repeated-calls', 'stop-generating-when-the-client-has-gone', 'stop-sequence-across-stream-chunks',
   'stop-the-run-on-a-loss-that-is-not-a-number', 'stratified-sample-with-exact-allocation', 'swap-answer-order-for-pairwise-judge',

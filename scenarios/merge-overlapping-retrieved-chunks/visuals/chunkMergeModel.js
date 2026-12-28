@@ -6,6 +6,8 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -74,6 +76,9 @@ export function buildTrace(data) {
 const DURATION = { intro: 3.4, hits: 4.0, shipped: 4.0, merge: 4.8, result: 3.4, budget: 3.4, practice: 3.6 };
 const HIT_AT = 0.5, HIT_STEP = 0.6;             // hits: one window at a time, best first
 const SPAN_AT = 0.6, SPAN_STEP = 0.9;           // merge: one merged span at a time
+const GHOST_STEP = 0.3, GHOST_FALL = 0.3;       // merge: each absorbed window falls into the merged row in turn
+const SEG_AT = 0.4, SEG_STEP = 0.3;             // shipped: each window is laid into the prompt in turn
+const PASS_AT = 0.4, PASS_STEP = 0.35;          // result: each merged passage is laid into the prompt in turn
 
 const listed = (values) => (values.length === 1 ? String(values[0]) : `${values.slice(0, -1).join(', ')} and ${values[values.length - 1]}`);
 
@@ -100,9 +105,6 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
-
 // The drawable state at `elapsed` seconds: which windows are on show, which
 // words are sent twice, which merged spans are drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -123,21 +125,73 @@ export function sceneAt(timeline, trace, data, elapsed) {
     let lane = 0;
     while (mine.some((placed) => placed.lane === lane && hit.start < placed.end && placed.start < hit.end)) lane += 1;
     lanes.push({ doc: hit.doc, lane, start: hit.start, end: hit.end });
-    return { ...hit, lane, shown: index < shownHits, pasted: state('shipped', 0.4, 0.5), settled: hit.span < shownSpans ? 1 : 0 };
+    return { ...hit, lane, shown: index < shownHits, pasted: state('shipped', 0.4, 0.5), settled: hit.span < shownSpans ? 1 : 0,
+      grow: state('hits', HIT_AT + index * HIT_STEP, 0.45) };          // a window is drawn across, from its first word to its last
   });
   const seen = new Set();
   const twice = [];
-  for (const hit of trace.hits) {
+  const twiceFrom = [];                                   // the window that sends each repeated word the second time
+  trace.hits.forEach((hit, from) => {
     for (let index = hit.start; index < hit.end; index += 1) {
       const key = `${hit.doc} ${index}`;
-      if (seen.has(key)) twice.push({ doc: hit.doc, index });
+      if (seen.has(key)) { twice.push({ doc: hit.doc, index }); twiceFrom.push(from); }
       seen.add(key);
     }
-  }
+  });
+  // The merge: each span's windows, in the order of their starts, fall into the merged row one after another, and
+  // the span reaches from its first window to the furthest end it has absorbed so far.
+  const merged = trace.merged.map((span, k) => {
+    const base = SPAN_AT + k * SPAN_STEP;
+    const absorbed = hits.map((hit, index) => ({ ...hit, index })).filter((hit) => hit.span === k).sort((a, b) => a.start - b.start);
+    let reach = null;
+    const ghosts = absorbed.map((hit, j) => {
+      const fall = state('merge', base + j * GHOST_STEP, GHOST_FALL);
+      if (fall >= 1) {
+        const stretch = state('merge', base + j * GHOST_STEP + GHOST_FALL, 0.2);
+        reach = reach === null ? hit.end : lerp(reach, Math.max(reach, hit.end), ease(stretch));
+      }
+      return { index: hit.index, start: hit.start, end: hit.end, lane: hit.lane, fall };
+    });
+    return { ...span, shown: k < shownSpans, reach, ghosts };
+  });
+  // The words of each prompt, laid end to end: what shipped pastes every window in the order of the hits, and keeps
+  // a window only while it fits the budget; the merged prompt is the passages.
+  let offset = 0;
+  let used = 0;
+  const sent = new Set();
+  const segments = trace.hits.map((hit, k) => {
+    const words = hit.end - hit.start;
+    const red = [];
+    for (let index = hit.start; index < hit.end; index += 1) {
+      const key = `${hit.doc} ${index}`;
+      if (sent.has(key)) red.push(offset + index - hit.start);
+      sent.add(key);
+    }
+    const fits = used + words <= trace.budget.words;
+    if (fits) used += words;
+    const segment = { from: offset, words, red, fits, grow: state('shipped', SEG_AT + k * SEG_STEP, SEG_STEP) };
+    offset += words;
+    return segment;
+  });
+  let laid = 0;
+  const passages = trace.merged.map((span, k) => {
+    const passage = { from: laid, words: span.end - span.start, grow: state('result', PASS_AT + k * PASS_STEP, PASS_STEP) };
+    laid += passage.words;
+    return passage;
+  });
+  const extra = trace.practice.extra;
+  const busy = lanes.filter((placed) => placed.doc === extra[0]);
+  let extraLane = 0;
+  while (busy.some((placed) => placed.lane === extraLane && extra[1] < placed.end && placed.start < extra[2])) extraLane += 1;
   return { t, beatIndex, beat: beat.kind, caption: beat.caption,
     docs: Object.entries(trace.docs).map(([name, words]) => ({ name, words, shown: state('intro', 0.4, 0.5) })),
     hits, twice, twiceMark: state('shipped', 1.2, 0.5) * (1 - state('result', 0.3, 0.5)),
-    merged: trace.merged.map((span, index) => ({ ...span, shown: index < shownSpans })),
+    twiceFrom, drops: twice.map((word, i) => state('shipped', 1.2 + i * 0.08, 0.45)), clear: state('result', 0.3, 0.5),
+    merged,
+    prompt: { segments, passages, budget: state('budget', 0.3, 0.8), budgetLabel: state('budget', 1.1, 0.3), strike: state('budget', 1.2, 0.4),
+      shippedLabel: state('shipped', SEG_AT, 0.3), mergedLabel: state('result', PASS_AT, 0.3) },
+    extra: { doc: extra[0], start: extra[1], end: extra[2], score: extra[3], lane: extraLane, grow: state('practice', 0.4, 0.5) },
+    bridge: { spans: trace.practice.bridged.filter((span) => span[0] === extra[0]).map(([doc, start, end, score]) => ({ doc, start, end, score })), grow: state('practice', 0.9, 1.0) },
     lines: { shipped: state('shipped', 2.0, 0.4), merged: state('result', 0.6, 0.4), budget: state('budget', 0.6, 0.4), practice: finished ? 1 : state('practice', 0.6, 0.5) },
     words: trace.words, budget: trace.budget, practiceTrace: trace.practice, finished };
 }
@@ -147,9 +201,14 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119', CELL = '#151c2b';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28;
-const STRIP_X = 80, WORD_W = 18, STRIP_H = 14, BAR_H = 16, LANE = 22;
-const STRIP_Y = [136, 252];             // the top of each document's strip
+export const LEFT = 28;
+export const STRIP_X = 80, WORD_W = 18, STRIP_H = 14, BAR_H = 16, LANE = 22;
+export const STRIP_Y = [136, 252];             // the top of each document's strip
+export const laneY = (row, lane) => STRIP_Y[row] - 22 - lane * LANE;
+export const mergedY = (row) => STRIP_Y[row] + STRIP_H + 22;
+export const BRIDGE_Y = mergedY(0) + BAR_H + 6;  // practice: the bridged passage, under the merged row
+// The words of each prompt, laid end to end, beside the second document.
+export const PROMPT = { labelX: 340, x: 450, word: 9, shippedY: 238, mergedY: 262, high: 12 };
 
 function label(ctx, value, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -158,15 +217,62 @@ function label(ctx, value, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.fillText(value, x, y);
 }
 
-function bar(ctx, start, end, y, color, fill, score) {
+// A window or span as a bar over its words; `grow` draws it across from its first word, its score once it is nearly there.
+function bar(ctx, start, end, y, color, fill, score, grow = 1) {
+  if (grow <= 0) return;
   const x = STRIP_X + start * WORD_W;
-  const width = (end - start) * WORD_W;
-  if (fill) { ctx.fillStyle = CELL; ctx.fillRect(x + 1, y, width - 2, BAR_H); }
+  const full = (end - start) * WORD_W;
+  const width = full * ease(grow);
+  if (fill) { ctx.fillStyle = CELL; ctx.fillRect(x + 1, y, Math.max(0, width - 2), BAR_H); }
   ctx.strokeStyle = color;
   ctx.lineWidth = 1.5;
-  ctx.strokeRect(x + 1.5, y + 0.5, width - 3, BAR_H - 1);
+  ctx.strokeRect(x + 1.5, y + 0.5, Math.max(0, width - 3), BAR_H - 1);
   ctx.lineWidth = 1;
-  label(ctx, f2(score), x + width / 2, y + 12, color === GREEN ? GREEN : INK, 10.5, 'center');
+  if (grow >= 0.7) label(ctx, f2(score), x + full / 2, y + 12, color === GREEN ? GREEN : INK, 10.5, 'center');
+}
+
+// Both prompts as rows of words: what shipped (each window, its repeated words in red) and the merged passages,
+// with the budget as a line that slides out to its number of words, and the windows that do not fit struck out.
+function drawPrompt(ctx, scene) {
+  const { prompt } = scene;
+  const px = (words) => PROMPT.x + words * PROMPT.word;
+  const fade = (alpha, draw) => { if (alpha <= 0) return; ctx.globalAlpha = alpha; draw(); ctx.globalAlpha = 1; };
+  fade(prompt.shippedLabel, () => label(ctx, 'what shipped', PROMPT.labelX, PROMPT.shippedY + 10, AMBER));
+  for (const segment of prompt.segments) {
+    if (segment.grow <= 0) continue;
+    const width = segment.words * PROMPT.word * ease(segment.grow);
+    ctx.fillStyle = CELL;
+    ctx.fillRect(px(segment.from), PROMPT.shippedY, width, PROMPT.high);
+    ctx.fillStyle = RED;
+    for (const place of segment.red) if (px(place + 1) <= px(segment.from) + width + 1e-9) ctx.fillRect(px(place) + 0.5, PROMPT.shippedY + 1, PROMPT.word - 1, PROMPT.high - 2);
+    ctx.strokeStyle = AMBER;
+    ctx.strokeRect(px(segment.from) + 0.5, PROMPT.shippedY + 0.5, Math.max(0, width - 1), PROMPT.high - 1);
+  }
+  const total = prompt.segments.reduce((sum, segment) => sum + segment.words, 0);
+  fade(scene.lines.shipped, () => label(ctx, `${total} words`, px(total) + 8, PROMPT.shippedY + 10, AMBER));
+  fade(prompt.mergedLabel, () => label(ctx, 'merged', PROMPT.labelX, PROMPT.mergedY + 10, GREEN));
+  for (const passage of prompt.passages) {
+    if (passage.grow <= 0) continue;
+    const width = passage.words * PROMPT.word * ease(passage.grow);
+    ctx.fillStyle = CELL;
+    ctx.fillRect(px(passage.from), PROMPT.mergedY, width, PROMPT.high);
+    ctx.strokeStyle = GREEN;
+    ctx.strokeRect(px(passage.from) + 0.5, PROMPT.mergedY + 0.5, Math.max(0, width - 1), PROMPT.high - 1);
+  }
+  const mergedWords = prompt.passages.reduce((sum, passage) => sum + passage.words, 0);
+  fade(scene.lines.merged, () => label(ctx, `${mergedWords} words`, px(mergedWords) + 8, PROMPT.mergedY + 10, GREEN));
+  if (prompt.budget > 0) {
+    const x = px(scene.budget.words * ease(prompt.budget)) + 0.5;
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = INK;
+    ctx.beginPath(); ctx.moveTo(x, PROMPT.shippedY - 6); ctx.lineTo(x, PROMPT.mergedY + PROMPT.high + 6); ctx.stroke();
+    ctx.setLineDash([]);
+    fade(prompt.budgetLabel, () => label(ctx, `room for ${scene.budget.words} words`, px(scene.budget.words), PROMPT.mergedY + PROMPT.high + 18, INK, 10.5, 'center'));
+  }
+  if (prompt.strike > 0) {
+    ctx.fillStyle = RED;
+    for (const segment of prompt.segments) if (!segment.fits) ctx.fillRect(px(segment.from), PROMPT.shippedY + PROMPT.high / 2 - 1, segment.words * PROMPT.word * ease(prompt.strike), 2);
+  }
 }
 
 export function drawScene(ctx, scene) {
@@ -190,21 +296,46 @@ export function drawScene(ctx, scene) {
     ctx.globalAlpha = 1;
   });
   const rowOf = (name) => scene.docs.findIndex((doc) => doc.name === name);
-  if (scene.twiceMark > 0) {                              // the words what shipped sends a second time
-    ctx.globalAlpha = scene.twiceMark;
-    ctx.fillStyle = RED;
-    for (const word of scene.twice) ctx.fillRect(STRIP_X + word.index * WORD_W + 1, STRIP_Y[rowOf(word.doc)], WORD_W - 2, STRIP_H);
-    ctx.globalAlpha = 1;
-  }
   for (const hit of scene.hits) {
     if (!hit.shown) continue;
     ctx.globalAlpha = 1 - 0.55 * hit.settled;             // a window steps back once its span is merged
-    bar(ctx, hit.start, hit.end, STRIP_Y[rowOf(hit.doc)] - 22 - hit.lane * LANE, hit.pasted > 0.5 && !hit.settled ? AMBER : DIM, true, hit.score);
+    bar(ctx, hit.start, hit.end, laneY(rowOf(hit.doc), hit.lane), hit.pasted > 0.5 && !hit.settled ? AMBER : DIM, true, hit.score, hit.grow);
     ctx.globalAlpha = 1;
   }
+  // The words what shipped sends a second time: each falls out of the window that sends it again into its cell, and
+  // shrinks away once the merge has sent every word once.
+  scene.twice.forEach((word, i) => {
+    if (scene.drops[i] <= 0 || scene.clear >= 1) return;
+    const row = rowOf(word.doc);
+    const y = lerp(laneY(row, scene.hits[scene.twiceFrom[i]].lane), STRIP_Y[row], ease(scene.drops[i]));
+    const high = STRIP_H * (1 - ease(scene.clear));
+    ctx.fillStyle = RED;
+    ctx.fillRect(STRIP_X + word.index * WORD_W + 1, y + (STRIP_H - high) / 2, WORD_W - 2, high);
+  });
   for (const span of scene.merged) {
-    if (span.shown) bar(ctx, span.start, span.end, STRIP_Y[rowOf(span.doc)] + STRIP_H + 22, GREEN, true, span.score);
+    const row = rowOf(span.doc);
+    for (const ghost of span.ghosts) {                    // an absorbed window on its way down into the merged row
+      if (ghost.fall <= 0 || ghost.fall >= 1) continue;
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = GREEN;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(STRIP_X + ghost.start * WORD_W + 1.5, lerp(laneY(row, ghost.lane), mergedY(row), ease(ghost.fall)) + 0.5, (ghost.end - ghost.start) * WORD_W - 3, BAR_H - 1);
+      ctx.setLineDash([]);
+      ctx.lineWidth = 1;
+    }
+    if (span.reach !== null) bar(ctx, span.start, span.reach, mergedY(row), GREEN, true, span.score);
   }
+  // The practice variation: one more hit, and the passage that bridging short gaps makes of the first document.
+  if (scene.extra.grow > 0) {
+    ctx.setLineDash([4, 3]);
+    bar(ctx, scene.extra.start, scene.extra.end, laneY(rowOf(scene.extra.doc), scene.extra.lane), AMBER, true, scene.extra.score, scene.extra.grow);
+    ctx.setLineDash([]);
+  }
+  if (scene.bridge.grow > 0) {
+    label(ctx, 'bridged', LEFT, BRIDGE_Y + 12, AMBER);
+    for (const span of scene.bridge.spans) bar(ctx, span.start, span.end, BRIDGE_Y, AMBER, true, span.score, scene.bridge.grow);
+  }
+  drawPrompt(ctx, scene);
   if (scene.hits.some((hit) => hit.shown)) label(ctx, 'hits', LEFT, STRIP_Y[0] - 10);
   if (scene.merged.some((span) => span.shown)) label(ctx, 'merged', LEFT, STRIP_Y[0] + STRIP_H + 34);
 

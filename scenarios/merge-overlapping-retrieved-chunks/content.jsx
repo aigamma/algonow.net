@@ -219,11 +219,16 @@ export const content = {
         <span className="fig-caption-text">
           The functions from the file, run on their own five hits at a reading pace: a little under half a minute
           in all. Each document is a strip of small cells, one per word, with the word positions marked every
-          four. The retrieved windows appear above the strips as bars with their scores, best first; three of them
-          sit over the first sixteen words of the faq, staggered because they overlap. When what shipped pastes
-          them, the eight cells that lie under two bars turn red: those words are sent twice. Then the merge:
-          below the strips, one green bar appears for each merged span, the first one sixteen words long with the
-          score 0.84, and the red cells clear. Lines of text under the strips give the word counts of both
+          four. The retrieved windows are drawn across their words above the strips, with their scores, best
+          first; three of them sit over the first sixteen words of the faq, staggered because they overlap. When
+          what shipped pastes them, each of the eight words that lie under two bars falls out of the window that
+          sends it again into its cell, in red: those words are sent twice. Beside the second document, the
+          prompt that shipped is laid out window by window, 40 words with the repeats in red. Then the merge: the
+          windows of each span fall into the row below the strips in the order of their starts, and one green
+          bar reaches out over each in turn, the first one sixteen words long with the score 0.84; the red cells
+          shrink away, and the merged prompt is laid out, 32 words. The budget then slides out to 32 words and
+          strikes out the window of what shipped that does not fit, and the practice adds one hit and bridges the
+          gaps into one passage from 0 to 36. Lines of text under the strips give the word counts of both
           prompts, what fits the budget, and the practice variation. Step through with the buttons. The figure
           rests for two minutes before it plays again, and the motion setting in the site header can slow or stop
           it. Every number comes from the same functions run in the browser and is compared with the Python run.

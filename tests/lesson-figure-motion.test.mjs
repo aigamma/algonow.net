@@ -49,7 +49,7 @@ const NOT_YET_ANIMATED = new Set([
   'majority-vote-filter-teacher-samples', 
   'mask-prompt-tokens-in-labels', 'match-a-word-and-its-plural-on-both-sides', 'match-batched-teacher-answers-by-id',
   'match-identifiers-exactly-before-ranking', 'measure-drift-bin-by-bin', 'measure-what-an-approximate-index-loses',
-  'merge-lora-adapter-into-base-weight', 'merge-overlapping-retrieved-chunks', 'merge-teacher-probabilities-into-student-classes',
+  'merge-lora-adapter-into-base-weight', 'merge-teacher-probabilities-into-student-classes',
   'mix-old-examples-into-the-new-fine-tuning-set', 'mmr-diversify-results', 'move-the-spans-when-you-clean-the-text',
   'name-chunks-by-content-not-by-position', 'ndcg-with-graded-relevance', 'near-duplicates-by-shingle-jaccard',
   'newest-version-of-each-document', 'normalize-text-before-using-it-as-a-key', 'notice-a-changed-teacher-with-a-canary-set',

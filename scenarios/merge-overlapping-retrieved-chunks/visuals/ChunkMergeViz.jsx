@@ -20,7 +20,7 @@ export default function ChunkMergeViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Two documents drawn as strips of words, with five retrieved windows of eight words as bars above them. Three windows of the first document overlap, so eight of the forty words they hold would be sent twice. Below the strips the windows are merged into three spans, one of them sixteen words long, which hold thirty two words with none repeated"
+      ariaLabel="Two documents drawn as strips of words, with five retrieved windows of eight words as bars above them. Three windows of the first document overlap, so eight of the forty words they hold would be sent twice. Below the strips the windows are merged into three spans, one of them sixteen words long, which hold thirty two words with none repeated. The windows of each span fall into the merged row while its bar reaches out over them, and both prompts are laid out word by word against the budget"
     />
   );
 }

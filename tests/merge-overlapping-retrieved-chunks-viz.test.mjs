@@ -3,9 +3,10 @@
 // practice_answer.py, its timeline must be a reading pace, and its scenes must
 // stay consistent at every sampled moment.
 import test from 'node:test';
+import { near as close, micro, frame, momentsOf } from './helpers/lesson-motion.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, mergeSpans, mergeSpansBridging, passage, countWords, W, H } from '../scenarios/merge-overlapping-retrieved-chunks/visuals/chunkMergeModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, mergeSpans, mergeSpansBridging, passage, countWords, W, H, STRIP_X, WORD_W, STRIP_H, BAR_H, STRIP_Y, laneY, mergedY, BRIDGE_Y, PROMPT } from '../scenarios/merge-overlapping-retrieved-chunks/visuals/chunkMergeModel.js';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/merge-overlapping-retrieved-chunks/python/fixtures/hits.json');
@@ -149,4 +150,101 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   drawScene(ctx, scene(timeline.duration));
   for (const needed of ['fillRect', 'fillText', 'strokeRect']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- the motion
+// Each window is drawn across its words; each repeated word falls out of the window that sends it again into its
+// cell, and shrinks away after the merge; the windows of each merged span fall into the merged row in the order of
+// their starts while the span reaches out over them; both prompts are laid out word by word, the budget line slides
+// out to its number of words, and the practice bridges the gaps.
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+const END = scene(timeline.duration);
+const RED = '#e2606c', GREEN = '#62d98a', AMBER = '#f0b94b', DIM = '#9aa5bd', INK = '#e9edf6';
+const left = (start) => STRIP_X + start * WORD_W + 1.5;
+
+test('each window is drawn across, from its first word to its last, best first', () => {
+  let growing = 0;
+  for (const t of momentsOf(timeline, 'hits')) {
+    const bars = drawnAt(t).strokes.filter((entry) => entry.color === DIM && entry.h === BAR_H - 1);
+    for (const entry of bars) {
+      const hit = END.hits.find((item) => close(left(item.start), entry.x) && close(laneY(item.doc === 'faq' ? 0 : 1, item.lane) + 0.5, entry.y));
+      assert.ok(hit, `a window bar at ${entry.x}, ${entry.y} starts at the first word of a window (${t})`);
+      assert.ok(entry.w <= (hit.end - hit.start) * WORD_W - 3 + 1e-9, 'it never runs past its last word');
+      if (entry.w < (hit.end - hit.start) * WORD_W - 4) growing += 1;
+    }
+  }
+  assert.ok(growing > 10, 'the windows are seen being drawn across');
+});
+
+test('each repeated word falls out of the window that sends it again, straight into its cell, and shrinks away after the merge', () => {
+  const inStrip = (t) => drawnAt(t).rects.filter((rect) => rect.color === RED && rect.y < STRIP_Y[0] + STRIP_H + 1);
+  let falling = 0;
+  for (const t of momentsOf(timeline, 'shipped')) {
+    for (const rect of inStrip(t)) {
+      const i = END.twice.findIndex((word) => close(STRIP_X + word.index * WORD_W + 1, rect.x));
+      assert.ok(i >= 0, `a red square stands over a repeated word (${t})`);
+      const from = laneY(0, END.hits[END.twiceFrom[i]].lane);
+      assert.ok(rect.y >= from - 1e-9 && rect.y <= STRIP_Y[0] + 1e-9, 'between the window that sends it again and its cell');
+      if (rect.y < STRIP_Y[0] - 1) falling += 1;
+    }
+  }
+  assert.ok(falling > 5, 'the repeated words are seen falling');
+  const shipped = beatOf('shipped');
+  assert.deepEqual(inStrip(shipped.start + shipped.duration - 0.01).map((rect) => [rect.x, rect.y, rect.h]), END.twice.map((word) => [STRIP_X + word.index * WORD_W + 1, STRIP_Y[0], STRIP_H]));
+  assert.deepEqual(END.twiceFrom.map((index) => [hits[index][1], hits[index][2]]), [[4, 12], [4, 12], [4, 12], [4, 12], [8, 16], [8, 16], [8, 16], [8, 16]], 'words 4 to 7 come again in window 4 to 12, words 8 to 11 in window 8 to 16');
+  assert.ok(momentsOf(timeline, 'result').some((t) => inStrip(t).some((rect) => rect.h > 0 && rect.h < STRIP_H)), 'they are seen shrinking');
+  assert.equal(inStrip(timeline.duration).length, 0);
+});
+
+test('the windows of each merged span fall into the merged row by their starts, and the span reaches out over each in turn', () => {
+  const merge = beatOf('merge');
+  const first = END.merged[0];
+  assert.deepEqual(first.ghosts.map((ghost) => [ghost.start, ghost.end]), [[0, 8], [4, 12], [8, 16]]);
+  let base = merge.start;                                  // the moment the first span is drawn
+  while (!scene(base).merged[0].shown) base += 0.01;
+  const reachAt = (local) => scene(base + local).merged[0].reach;
+  assert.deepEqual([reachAt(0.55), reachAt(0.85), reachAt(1.2)], [8, 12, 16], 'from the first window, out to each end in turn');
+  let previous = null;
+  let falling = 0;
+  for (const t of momentsOf(timeline, 'merge')) {
+    const at = scene(t);
+    at.merged.forEach((span, k) => {
+      if (span.reach !== null) assert.ok(span.reach >= span.ghosts[0].end - 1e-9 && span.reach <= span.end + 1e-9, `span ${k} reaches no further than its end`);
+    });
+    const reach = at.merged[0].reach;
+    if (previous !== null) assert.ok(reach >= previous - 1e-9, 'the span only grows');
+    previous = reach;
+    for (const entry of drawnAt(t).strokes.filter((item) => item.color === GREEN && item.h === BAR_H - 1)) {
+      if (entry.y > mergedY(0) + 0.5 + 1e-9 && entry.y < mergedY(1) - 30) continue;
+      if (entry.y < mergedY(0) + 0.5 - 1e-9) falling += 1;
+    }
+  }
+  assert.ok(falling > 5, 'the absorbed windows are seen falling into the merged row');
+  assert.deepEqual(END.merged.map((span) => span.reach), END.merged.map((span) => span.end));
+});
+
+test('both prompts are laid out word by word: 40 words with 8 repeats, 32 merged, and the budget line slides out and strikes the window that does not fit', () => {
+  const end = drawnAt(timeline.duration);
+  const shipped = end.strokes.filter((entry) => entry.color === AMBER && close(entry.y, PROMPT.shippedY + 0.5));
+  assert.deepEqual(shipped.map((entry) => [micro(entry.x), micro(entry.w)]), hits.map((hit, k) => [micro(PROMPT.x + k * 8 * PROMPT.word + 0.5), (hit[2] - hit[1]) * PROMPT.word - 1]));
+  const repeats = end.rects.filter((rect) => rect.color === RED && close(rect.y, PROMPT.shippedY + 1)).map((rect) => Math.round((rect.x - 0.5 - PROMPT.x) / PROMPT.word));
+  assert.deepEqual(repeats, [8, 9, 10, 11, 24, 25, 26, 27], 'the second copies, at the start of the second and fourth windows pasted');
+  assert.equal(repeats.length, trace.words.sent - trace.words.different);
+  const merged = end.strokes.filter((entry) => entry.color === GREEN && close(entry.y, PROMPT.mergedY + 0.5));
+  assert.deepEqual(merged.map((entry) => micro(entry.w + 1) / PROMPT.word), trace.merged.map((span) => span.end - span.start));
+  const line = (t) => drawnAt(t).paths.filter((path) => path.kind === 'stroke' && path.color === INK && path.box[1] < PROMPT.shippedY && path.box[3] > PROMPT.mergedY);
+  assert.deepEqual(line(timeline.duration).map((path) => micro(path.box[0])), [micro(PROMPT.x + trace.budget.words * PROMPT.word + 0.5)]);
+  assert.ok(momentsOf(timeline, 'budget').some((t) => line(t).some((path) => path.box[0] > PROMPT.x + 1 && path.box[0] < PROMPT.x + trace.budget.words * PROMPT.word - 1)), 'the budget line is seen sliding out');
+  const struck = end.rects.filter((rect) => rect.color === RED && rect.h === 2);
+  assert.equal(struck.length, hits.length - trace.budget.fits, 'one window is struck out');
+  assert.deepEqual(struck.map((rect) => [micro(rect.x), micro(rect.w)]), [[micro(PROMPT.x + trace.budget.words * PROMPT.word), 8 * PROMPT.word]], 'the window past the budget, the one from the guide');
+});
+
+test('the practice adds its hit in a free lane, and the bridged passage is drawn across from word 0 to word 36', () => {
+  const end = drawnAt(timeline.duration);
+  const extra = end.strokes.filter((entry) => entry.color === AMBER && entry.h === BAR_H - 1 && entry.y < STRIP_Y[0]);
+  assert.deepEqual(extra.map((entry) => [entry.x, entry.y, entry.w]), [[left(18), laneY(0, 0) + 0.5, 8 * WORD_W - 3]]);
+  const bridged = (t) => drawnAt(t).strokes.filter((entry) => entry.color === AMBER && close(entry.y, BRIDGE_Y + 0.5));
+  assert.deepEqual(bridged(timeline.duration).map((entry) => [entry.x, entry.w]), [[left(0), 36 * WORD_W - 3]]);
+  assert.ok(momentsOf(timeline, 'practice').some((t) => bridged(t).some((entry) => entry.w > 16 * WORD_W && entry.w < 36 * WORD_W - 4)), 'it is seen reaching across the gaps');
 });

@@ -20,7 +20,7 @@ export default function PairMiningViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Two triangular grids, one for each query, with a cell for every pair of its passages showing how far apart the teacher scored them: ten pairs for the first query and three for the second. Three pairs are 0.02 or 0.03 apart, closer than the 0.06 by which two scores can move between runs. With a margin of at least 0.10, ten pairs are kept and those three are left out"
+      ariaLabel="Two triangular grids, one for each query, with a cell for every pair of its passages showing how far apart the teacher scored them: ten pairs for the first query and three for the second. Three pairs are 0.02 or 0.03 apart, closer than the 0.06 by which two scores can move between runs. With a margin of at least 0.10, ten pairs are kept and those three are left out. The passages move into the order of their scores first, every cell grows a bar as long as its margin, and a tick at the minimum margin shows that the bars of the three pairs left out stop short of it"
     />
   );
 }

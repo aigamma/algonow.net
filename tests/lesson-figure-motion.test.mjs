@@ -58,7 +58,7 @@ const NOT_YET_ANIMATED = new Set([
   'pad-on-the-left-when-a-model-writes-on-from-a-batch', 'pareto-front-of-accuracy-and-cost',
   'parse-streamed-model-events', 'partition-events-by-the-utc-day', 'pass-at-k-estimator',
   'plan-the-looks-before-the-first-look', 'prefix-chunks-with-heading-path', 
-  'put-what-never-changes-at-the-front-of-the-prompt', 'ranking-pairs-with-minimum-margin', 'read-a-misspelled-query-word-as-the-closest-index-word',
+  'put-what-never-changes-at-the-front-of-the-prompt', 'read-a-misspelled-query-word-as-the-closest-index-word',
   'read-a-timestamp-in-the-unit-that-fits-the-window', 'reconcile-inference-requests', 'refuse-a-request-that-would-wait-too-long',
   'relevance-floor-for-retrieved-chunks', 'repeat-the-table-header-in-every-chunk', 'rerank-a-wider-set-of-candidates',
   'resample-documents-not-questions-for-the-interval', 'reservoir-sample-from-a-stream', 'resume-a-labeling-run-from-its-output-file',

@@ -221,12 +221,15 @@ export const content = {
         <span className="fig-caption-text">
           The function from the file, run on its own eight passages at a reading pace: a little under half a
           minute in all. Each query has a triangular grid. Its rows are the better passage and its columns the
-          worse one, both in order of teacher score, so there is one cell for every pair and none for a pair the
-          other way round. The cells fill in one at a time with the margin of the pair: ten for q1 and three for
-          q2. An amber outline marks all thirteen, which is what shipped trained on. Then three cells turn red:
-          the pairs that are 0.02 and 0.03 apart, close enough to swap on another run of the teacher. With the
-          margin, the other ten are outlined in green and those three are struck out. The last step marks, with an
-          amber dot, the pairs the practice variation keeps. Step through with the buttons. The figure rests for
+          worse one, both in order of teacher score: the passages come in the order their scores arrived and
+          move into that order, and then head the columns. So there is one cell for every pair and none for a
+          pair the other way round. The cells fill in one at a time with the margin of the pair, each growing a
+          bar as long as its margin: ten for q1 and three for q2. An amber outline grows around all thirteen,
+          which is what shipped trained on. Then three cells turn red: the pairs that are 0.02 and 0.03 apart,
+          close enough to swap on another run of the teacher. With the margin, a green tick marks 0.10 on every
+          bar; the other ten, whose bars reach past it, are outlined in green, and those three are struck out.
+          The last step marks, with an amber dot, the pairs the practice variation keeps, in the order it picks
+          them. Step through with the buttons. The figure rests for
           two minutes before it plays again, and the motion setting in the site header can slow or stop it. Every
           number comes from the same function run in the browser and is compared with the Python run.
         </span>

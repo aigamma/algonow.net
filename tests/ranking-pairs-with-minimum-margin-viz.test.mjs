@@ -3,9 +3,10 @@
 // practice_answer.py, its timeline must be a reading pace, and its scenes must
 // stay consistent at every sampled moment.
 import test from 'node:test';
+import { near as within, micro, frame, momentsOf } from './helpers/lesson-motion.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, rankingPairs, hardestPairs, W, H } from '../scenarios/ranking-pairs-with-minimum-margin/visuals/pairMiningModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, rankingPairs, hardestPairs, W, H, GRID_X, GRID_Y, CELL_W, CELL_H, PITCH_X, PITCH_Y, BAR } from '../scenarios/ranking-pairs-with-minimum-margin/visuals/pairMiningModel.js';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/ranking-pairs-with-minimum-margin/python/fixtures/scores.json');
@@ -141,4 +142,118 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   drawScene(ctx, scene(timeline.duration));
   for (const needed of ['fillRect', 'fillText', 'strokeRect', 'lineTo', 'arc']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- the motion
+// The passages move from the order their scores came in to the order of their scores; each pair grows a bar as
+// long as its margin as it is written down; every outline grows out of the middle of its cell; the pairs left out
+// are struck through from one corner to the other; and the practice dots grow in the order the variation picks them.
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+const END = scene(timeline.duration);
+const AMBER = '#f0b94b', GREEN = '#62d98a', RED = '#e2606c', DIM = '#9aa5bd';
+const queryOf = (cell) => END.queries.findIndex((entry) => entry.query === cell.query);
+const cornerOf = (cell) => [GRID_X[queryOf(cell)] + cell.column * PITCH_X, GRID_Y + cell.row * PITCH_Y];
+
+test('the passages sort from the order their scores came in into the order of their scores, passing side by side, and then head the columns', () => {
+  const intro = beatOf('intro');
+  END.queries.forEach((entry, which) => {
+    const arrived = scores[entry.query].map(([name]) => name);
+    const rows = entry.ranked.map(([name]) => name).slice(0, -1);
+    const columns = entry.ranked.map(([name]) => name).slice(1);
+    const slotBefore = (name) => arrived.filter((other) => rows.includes(other)).indexOf(name);
+    const rowY = (slot) => GRID_Y + slot * PITCH_Y + 21;
+    const labelsAt = (t) => { const drawn = drawnAt(t); return rows.map((name) => drawn.texts.find((text) => text.text === name && text.align === 'left')); };
+    const first = labelsAt(intro.start + 1.0);
+    assert.deepEqual(first.map((text) => [text.x, text.y]), rows.map((name) => [GRID_X[which] - 90, rowY(slotBefore(name))]), `${entry.query}: the rows come in the order the scores came in`);
+    const last = labelsAt(intro.start + intro.duration - 0.01);
+    assert.deepEqual(last.map((text) => [micro(text.x), micro(text.y)]), rows.map((name, slot) => [GRID_X[which] - 90, micro(rowY(slot))]), `${entry.query}: and end in the order of the scores`);
+    let moving = 0;
+    for (const t of momentsOf(timeline, 'intro')) {
+      const now = labelsAt(t);
+      if (now.some((text) => !text)) continue;
+      now.forEach((text, index) => {
+        for (const other of now.slice(index + 1)) assert.ok(Math.abs(text.y - other.y) >= 12 || Math.abs(text.x - other.x) >= 16, `${text.text} and ${other.text} pass side by side, never on top of each other (${t})`);
+        const [from, to] = [first[index].y, last[index].y];
+        assert.ok(text.y >= Math.min(from, to) - 1e-9 && text.y <= Math.max(from, to) + 1e-9, `${text.text} keeps between where it came in and its place (${t})`);
+      });
+      if (now.some((text, index) => Math.abs(text.y - first[index].y) > 1 && Math.abs(text.y - last[index].y) > 1)) moving += 1;
+      const heads = drawnAt(t).texts.filter((text) => text.align === 'center' && columns.includes(text.text));
+      if (heads.length) assert.equal(scene(t).queries[which].sorted, 1, `${entry.query}: the columns come once the rows are sorted (${t})`);
+      for (const text of heads) assert.ok(text.y >= GRID_Y - 26 - 10 - 1e-9 && text.y <= GRID_Y - 26 + 1e-9, `${text.text} drops into the head of its column (${t})`);
+    }
+    assert.ok(moving > 5, `${entry.query}: the passages are seen moving into the order of their scores`);
+    const heads = drawnAt(intro.start + intro.duration - 0.01).texts.filter((text) => text.align === 'center' && columns.includes(text.text));
+    assert.deepEqual(heads.map((text) => [text.text, text.x, text.y]), columns.map((name, column) => [name, GRID_X[which] + column * PITCH_X + CELL_W / 2, GRID_Y - 26]));
+  });
+});
+
+test('each pair grows a bar as long as its margin as it is written down, and only the bars of kept pairs reach the margin needed', () => {
+  const barOf = (drawn, cell) => { const [x, y] = cornerOf(cell); return drawn.rects.find((rect) => rect.color === DIM && rect.x === x + BAR.left && rect.y === y + BAR.y && rect.h === BAR.high); };
+  let growing = 0;
+  for (const t of momentsOf(timeline, 'pairs')) {
+    const drawn = drawnAt(t);
+    for (const cell of scene(t).cells.filter((item) => item.shown)) {
+      const bar = barOf(drawn, cell);
+      assert.ok(bar && bar.w >= 0 && bar.w <= BAR.per * cell.margin + 1e-9, `${cell.better}>${cell.worse} at ${t}`);
+      if (bar.w > 0 && bar.w < BAR.per * cell.margin - 1e-6) growing += 1;
+    }
+  }
+  assert.ok(growing > 10, 'the bars are seen growing');
+  const done = drawnAt(beatOf('pairs').start + beatOf('pairs').duration - 0.01);
+  assert.deepEqual(END.cells.map((cell) => micro(barOf(done, cell).w)), END.cells.map((cell) => micro(BAR.per * cell.margin)), 'every bar is as long as its margin');
+  const end = drawnAt(timeline.duration);
+  for (const cell of END.cells) {
+    const [x, y] = cornerOf(cell);
+    const tick = end.rects.find((rect) => rect.color === GREEN && within(rect.x, x + BAR.left + BAR.per * minMargin - 0.5) && within(rect.y, y + BAR.y + BAR.high / 2 - BAR.tick / 2) && rect.h === BAR.tick);
+    assert.ok(tick, `${cell.better}>${cell.worse}: the margin needed is marked on its bar`);
+    assert.equal(barOf(end, cell).w >= tick.x + 0.5 - (x + BAR.left), cell.kept, `${cell.better}>${cell.worse}: its bar reaches the tick exactly when it is kept`);
+  }
+});
+
+test('every outline grows out of the middle of its cell, and the pairs left out are struck through from one corner to the other', () => {
+  for (const [kind, color, inset, which] of [['shipped', AMBER, 0, () => true], ['noise', RED, 3, (cell) => cell.shaky], ['margin', GREEN, 0, (cell) => cell.kept]]) {
+    let growing = 0;
+    for (const t of momentsOf(timeline, kind)) {
+      for (const stroke of drawnAt(t).strokes.filter((item) => item.color === color && item.y < 400)) {
+        const cell = END.cells.find((item) => { const [x, y] = cornerOf(item); return within(stroke.x + stroke.w / 2, x + CELL_W / 2, 1e-6) && within(stroke.y + stroke.h / 2, y + CELL_H / 2, 1e-6); });
+        assert.ok(cell && which(cell), `${kind}: centred on a cell it marks (${t})`);
+        assert.ok(stroke.w <= CELL_W - 2 * inset - 1 + 1e-9 && within(stroke.h / (CELL_H - 2 * inset - 1), stroke.w / (CELL_W - 2 * inset - 1), 1e-9), `${kind}: in the shape of the cell`);
+        if (stroke.w < CELL_W - 2 * inset - 2) growing += 1;
+      }
+    }
+    assert.ok(growing > 3, `${kind}: the outlines are seen growing`);
+  }
+  let striking = 0;
+  for (const t of momentsOf(timeline, 'margin')) {
+    for (const path of drawnAt(t).paths.filter((item) => item.kind === 'stroke' && item.color === RED)) {
+      const cell = END.cells.find((item) => { const [x, y] = cornerOf(item); return within(path.box[0], x + 8) && within(path.box[3], y + CELL_H - 8); });
+      assert.ok(cell && !cell.kept, `a strike starts at the lower left corner of a pair left out (${t})`);
+      const reach = (path.box[2] - path.box[0]) / (CELL_W - 16);
+      assert.ok(within((path.box[3] - path.box[1]) / (CELL_H - 16), reach, 1e-9) && reach <= 1 + 1e-9, 'along the diagonal');
+      if (reach < 1 - 1e-6) striking += 1;
+    }
+  }
+  assert.ok(striking > 2, 'the strikes are seen being drawn');
+});
+
+test('the practice dots grow in the order the variation picks them, the smallest margins of each query first', () => {
+  const picked = trace.practice.pairs.map(([query, better, worse]) => END.cells.find((cell) => cell.query === query && cell.better === better && cell.worse === worse));
+  for (const query of ['q1', 'q2']) {
+    const margins = picked.filter((cell) => cell.query === query).map((cell) => cell.margin);
+    assert.deepEqual(margins, [...margins].sort((a, b) => a - b), `${query}: smallest margins first`);
+  }
+  const radius = (drawn, cell) => {
+    const [x, y] = cornerOf(cell);
+    const dot = drawn.paths.find((path) => path.kind === 'fill' && path.color === AMBER && within((path.box[0] + path.box[2]) / 2, x + CELL_W - 9) && within((path.box[1] + path.box[3]) / 2, y + 9));
+    return dot ? (dot.box[2] - dot.box[0]) / 2 : 0;
+  };
+  let growing = 0;
+  for (const t of momentsOf(timeline, 'practice')) {
+    const drawn = drawnAt(t);
+    const radii = picked.map((cell) => radius(drawn, cell));
+    for (let rank = 1; rank < radii.length; rank += 1) assert.ok(radii[rank - 1] >= radii[rank] - 1e-9, `a dot grows only after the one picked before it (${t})`);
+    if (radii.some((value) => value > 0 && value < 3.5 - 1e-6)) growing += 1;
+  }
+  assert.ok(growing > 5, 'the dots are seen growing');
+  assert.deepEqual(picked.map((cell) => micro(radius(drawnAt(timeline.duration), cell))), [3.5, 3.5, 3.5, 3.5, 3.5]);
 });

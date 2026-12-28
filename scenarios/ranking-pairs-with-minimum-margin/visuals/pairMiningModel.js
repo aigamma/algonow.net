@@ -6,6 +6,8 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from the
 // real functions, so the picture cannot drift.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -66,6 +68,13 @@ export function buildTrace(data) {
 const DURATION = { intro: 3.4, pairs: 4.6, shipped: 3.2, noise: 3.8, margin: 3.8, balance: 3.2, practice: 3.6 };
 const CELL_AT = 0.4;            // inside the pairs beat: the first pair
 const CELL_STEP = 0.28;
+const GROW = 0.45;              // a pair's bar grows to its margin as the pair is written down
+const SORT_AT = 1.1, SORT_FOR = 1.2;                    // intro: from the order the scores came in to the order of the scores
+const COLUMNS_AT = 2.4, COLUMN_STEP = 0.12, COLUMN_FOR = 0.45;   // then the worse passages head the columns, in the same order
+const SHIP_AT = 0.3, SHIP_STEP = 0.07, SHIP_FOR = 0.4;  // the amber outlines, pair by pair
+const SHAKY_AT = 0.6, SHAKY_STEP = 0.3, SHAKY_FOR = 0.5;
+const DECIDE_AT = 0.5, DECIDE_STEP = 0.05, DECIDE_FOR = 0.35;
+const PICK_AT = 0.6, PICK_STEP = 0.22, PICK_FOR = 0.4;  // the practice dots, in the order the variation picks them
 
 const listed = (values) => (values.length === 1 ? String(values[0]) : `${values.slice(0, -1).join(', ')} and ${values[values.length - 1]}`);
 
@@ -90,9 +99,6 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
-
 // The drawable state at `elapsed` seconds: which pairs are written down, how
 // each is marked, which summary lines are written, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -106,17 +112,27 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const written = beatIndex > indexOf('pairs') ? trace.pairs.length
     : (beatIndex === indexOf('pairs') && local >= CELL_AT ? Math.min(trace.pairs.length, Math.floor((local - CELL_AT) / CELL_STEP) + 1) : 0);
-  const decided = state('margin', 0.5, 0.5);
-  const shipped = state('shipped', 0.5, 0.5) * (1 - decided);
-  const shaky = state('noise', 0.6, 0.5);
   const practice = finished ? 1 : state('practice', 0.6, 0.5);
+  const shakyPairs = trace.pairs.filter((pair) => pair.shaky);
+  const picked = trace.practice.pairs;                     // in the order the practice variation picks them
   const cells = trace.pairs.map((pair, index) => {
     const ranked = trace.queries.find((entry) => entry.query === pair.query).ranked.map(([name]) => name);
+    const decided = state('margin', DECIDE_AT + index * DECIDE_STEP, DECIDE_FOR);
+    const shipping = state('shipped', SHIP_AT + index * SHIP_STEP, SHIP_FOR);
+    const pick = picked.findIndex(([query, better, worse]) => query === pair.query && better === pair.better && worse === pair.worse);
     return { ...pair, row: ranked.indexOf(pair.better), column: ranked.indexOf(pair.worse) - 1, shown: index < written,
-      shippedMark: shipped, shakyMark: pair.shaky ? shaky : 0, decided, practiceMark: pair.hardest ? practice : 0 };
+      grow: state('pairs', CELL_AT + index * CELL_STEP, GROW), shipping, shippedMark: shipping * (1 - decided),
+      shakyMark: pair.shaky ? state('noise', SHAKY_AT + shakyPairs.indexOf(pair) * SHAKY_STEP, SHAKY_FOR) : 0, decided,
+      practiceMark: pick < 0 ? 0 : (finished ? 1 : state('practice', PICK_AT + pick * PICK_STEP, PICK_FOR)) };
   });
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, minMargin: trace.minMargin, wobble: trace.wobble,
-    queries: trace.queries.map((entry) => ({ ...entry, shown: state('intro', 0.4, 0.5) })), cells, written,
+    queries: trace.queries.map((entry) => {
+      const arrived = data.scores[entry.query].map(([name]) => name);          // the order the teacher's scores came in
+      const names = entry.ranked.map(([name]) => name);
+      const before = (axis) => axis.map((name) => arrived.filter((other) => axis.includes(other)).indexOf(name));
+      return { ...entry, shown: state('intro', 0.4, 0.5), sorted: state('intro', SORT_AT, SORT_FOR), rowFrom: before(names.slice(0, -1)),
+        columnsIn: names.slice(1).map((name, column) => state('intro', COLUMNS_AT + column * COLUMN_STEP, COLUMN_FOR)) };
+    }), cells, written,
     lines: { pairs: state('pairs', DURATION.pairs - 0.6, 0.4), shipped: state('shipped', 1.2, 0.4), noise: state('noise', 1.4, 0.4),
       margin: state('margin', 1.4, 0.4), balance: state('balance', 0.5, 0.5), practice },
     perQuery: trace.practice.perQuery, finished };
@@ -128,8 +144,11 @@ const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119', CELL =
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 const LEFT = 28;
-const GRID_Y = 118, CELL_W = 62, CELL_H = 34, PITCH_X = 68, PITCH_Y = 40;
-const GRID_X = [118, 590];              // the left edge of each query's grid
+export const GRID_Y = 118, CELL_W = 62, CELL_H = 34, PITCH_X = 68, PITCH_Y = 40;
+export const GRID_X = [118, 590];              // the left edge of each query's grid
+export const BAR = { left: 6, y: CELL_H - 8, per: CELL_W - 12, high: 2, tick: 6 };   // a bar as long as the margin: per pixels for a margin of 1
+export const ARC = 14;          // in the sort, a passage going down passes on the right, one going up on the left
+export const DROP_IN = 10;      // a passage drops into the head of its column from this far above
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -144,53 +163,75 @@ function drawQuery(ctx, entry, x) {
   label(ctx, `${entry.query}: ${entry.ranked.length} passages, best first`, x - 90, GRID_Y - 48, INK, 12);
   label(ctx, 'better', x - 90, GRID_Y - 12);
   label(ctx, 'worse', x - 44, GRID_Y - 26);
+  const sorted = ease(entry.sorted);           // from the order the scores came in to the order of the scores
+  const aside = ARC * Math.sin(Math.PI * entry.sorted);
   entry.ranked.slice(0, -1).forEach(([name, score], row) => {
-    label(ctx, name, x - 90, GRID_Y + row * PITCH_Y + 21, INK, 12);
-    label(ctx, f2(score), x - 10, GRID_Y + row * PITCH_Y + 21, DIM, 10.5, 'right');
+    const y = GRID_Y + lerp(entry.rowFrom[row], row, sorted) * PITCH_Y + 21;
+    const dx = aside * Math.sign(row - entry.rowFrom[row]);
+    label(ctx, name, x - 90 + dx, y, INK, 12);
+    label(ctx, f2(score), x - 10 + dx, y, DIM, 10.5, 'right');
   });
-  entry.ranked.slice(1).forEach(([name, score], column) => {
-    label(ctx, name, x + column * PITCH_X + CELL_W / 2, GRID_Y - 26, INK, 12, 'center');
-    label(ctx, f2(score), x + column * PITCH_X + CELL_W / 2, GRID_Y - 10, DIM, 10.5, 'center');
+  entry.ranked.slice(1).forEach(([name, score], column) => {      // the worse passages, in the same order across the top
+    const arrived = entry.columnsIn[column];
+    if (arrived <= 0) return;
+    const middle = x + column * PITCH_X + CELL_W / 2;
+    const dy = -DROP_IN * (1 - ease(arrived));
+    ctx.globalAlpha = entry.shown * Math.min(1, 2 * arrived);
+    label(ctx, name, middle, GRID_Y - 26 + dy, INK, 12, 'center');
+    label(ctx, f2(score), middle, GRID_Y - 10 + dy, DIM, 10.5, 'center');
+    ctx.globalAlpha = entry.shown;
   });
   ctx.globalAlpha = 1;
 }
 
-function drawCell(ctx, cell, x0) {
+function drawCell(ctx, cell, x0, minMargin) {
   if (!cell.shown) return;
   const x = x0 + cell.column * PITCH_X;
   const y = GRID_Y + cell.row * PITCH_Y;
   const out = !cell.kept ? cell.decided : 0;              // left out by the margin
-  ctx.globalAlpha = 1 - 0.3 * out;
+  const solid = 1 - 0.3 * out;
+  ctx.globalAlpha = solid;
   ctx.fillStyle = CELL;
   ctx.fillRect(x, y, CELL_W, CELL_H);
   ctx.strokeStyle = LINE;
   ctx.strokeRect(x + 0.5, y + 0.5, CELL_W - 1, CELL_H - 1);
   label(ctx, f2(cell.margin), x + CELL_W / 2, y + 22, cell.shakyMark > 0.5 ? RED : INK, 12, 'center');
+  ctx.fillStyle = DIM;                                    // a bar as long as the margin, grown as the pair is written down
+  ctx.fillRect(x + BAR.left, y + BAR.y, BAR.per * cell.margin * ease(cell.grow), BAR.high);
   ctx.globalAlpha = 1;
-  const outline = (alpha, color, inset) => {
-    if (alpha <= 0) return;
+  if (cell.decided > 0) {                                 // the margin a pair needs, marked on its bar
+    const tall = BAR.tick * ease(cell.decided);
+    ctx.globalAlpha = cell.decided * solid;
+    ctx.fillStyle = GREEN;
+    ctx.fillRect(x + BAR.left + BAR.per * minMargin - 0.5, y + BAR.y + BAR.high / 2 - tall / 2, 1, tall);
+    ctx.globalAlpha = 1;
+  }
+  const outline = (alpha, size, color, inset) => {        // grows out of the middle of the cell
+    if (alpha <= 0 || size <= 0) return;
+    const [w, h] = [(CELL_W - 2 * inset - 1) * size, (CELL_H - 2 * inset - 1) * size];
     ctx.globalAlpha = alpha;
     ctx.strokeStyle = color;
     ctx.lineWidth = 1.5;
-    ctx.strokeRect(x + inset + 0.5, y + inset + 0.5, CELL_W - 2 * inset - 1, CELL_H - 2 * inset - 1);
+    ctx.strokeRect(x + CELL_W / 2 - w / 2, y + CELL_H / 2 - h / 2, w, h);
     ctx.lineWidth = 1;
     ctx.globalAlpha = 1;
   };
-  outline(cell.shippedMark, AMBER, 0);
-  outline(cell.shakyMark * (1 - cell.decided), RED, 3);
-  outline(cell.kept ? cell.decided : 0, GREEN, 0);
-  if (out > 0) {                                          // struck out
+  outline(cell.shippedMark, ease(cell.shipping), AMBER, 0);
+  outline(cell.shakyMark * (1 - cell.decided), ease(cell.shakyMark), RED, 3);
+  outline(cell.kept ? cell.decided : 0, ease(cell.decided), GREEN, 0);
+  if (out > 0) {                                          // struck out, from one corner to the other
+    const reach = ease(out);
     ctx.globalAlpha = out;
     ctx.strokeStyle = RED;
     ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(x + 8, y + CELL_H - 8); ctx.lineTo(x + CELL_W - 8, y + 8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + 8, y + CELL_H - 8); ctx.lineTo(x + 8 + (CELL_W - 16) * reach, y + CELL_H - 8 - (CELL_H - 16) * reach); ctx.stroke();
     ctx.lineWidth = 1;
     ctx.globalAlpha = 1;
   }
   if (cell.practiceMark > 0) {                            // one of the hardest pairs of its query
     ctx.globalAlpha = cell.practiceMark;
     ctx.fillStyle = AMBER;
-    ctx.beginPath(); ctx.arc(x + CELL_W - 9, y + 9, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + CELL_W - 9, y + 9, 3.5 * ease(cell.practiceMark), 0, Math.PI * 2); ctx.fill();
     ctx.globalAlpha = 1;
   }
 }
@@ -204,7 +245,7 @@ export function drawScene(ctx, scene) {
   label(ctx, 'every pair once, the better passage first, and only where the teacher is sure', LEFT, 36, INK, 13);
   scene.queries.forEach((entry, index) => drawQuery(ctx, entry, GRID_X[index]));
   const order = scene.queries.map((entry) => entry.query);
-  for (const cell of scene.cells) drawCell(ctx, cell, GRID_X[order.indexOf(cell.query)]);
+  for (const cell of scene.cells) drawCell(ctx, cell, GRID_X[order.indexOf(cell.query)], scene.minMargin);
 
   const say = (alpha, text, y, color) => {
     if (alpha <= 0) return;
@@ -234,5 +275,8 @@ export function drawScene(ctx, scene) {
   label(ctx, 'kept: at least the margin apart', 326, 443);
   label(ctx, 'close enough to swap on another run', LEFT + 26, 467);
   label(ctx, 'practice: one of the hardest pairs of its query', 326, 467);
+  ctx.fillStyle = DIM; ctx.fillRect(564, 438, 22, BAR.high);
+  ctx.fillStyle = GREEN; ctx.fillRect(564 + BAR.per * scene.minMargin - 0.5, 439 - BAR.tick / 2, 1, BAR.tick);
+  label(ctx, `a bar as long as the margin, a tick at ${f2(scene.minMargin)}`, 594, 443);
   ctx.globalAlpha = 1;
 }

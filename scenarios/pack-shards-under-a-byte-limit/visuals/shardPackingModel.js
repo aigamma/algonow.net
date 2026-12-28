@@ -8,6 +8,8 @@
 // can only work out off the drawing thread. They come with the records, and a
 // Python test recomputes them.
 
+import { ease, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -91,6 +93,7 @@ export function buildTrace(data) {
 const DURATION = { intro: 4.4, hidden: 4.6, shippedRest: 4.6, bytes1: 4.6, toobig: 4.0, bytes2: 4.2, totals: 4.2, practice: 4.4 };
 // For each shard: the step in which it is filled, the second its first line arrives, and the seconds between lines.
 const PLAN_SHIPPED = [['intro', 1.0, 0.6], ['hidden', 0.5, 0.6], ['shippedRest', 0.4, 0.3], ['shippedRest', 1.1, 0.3], ['shippedRest', 1.9, 0.45]];
+const ENTER = 0.45, GROW = 0.5;                 // seconds for a line to slide in, and for its further bytes to grow
 const PLAN_PACKED = [['bytes1', 0.4, 0.4], ['bytes1', 1.6, 0.4], ['bytes1', 2.4, 0.5], ['bytes2', 0.5, 0.5], ['bytes2', 2.0, 0.5]];
 
 const and = (words) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`);
@@ -117,9 +120,6 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
-
 // The drawable state at `elapsed` seconds: which lines are in which shard so
 // far, which shards are complete, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -132,14 +132,20 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const size = (id) => trace.lines.find((line) => line.id === id);
-  // One shard: its lines with a value from 0 to 1 each, and one for the shard as a whole.
-  const filled = (shard, [kind, from, pace]) => ({ ...shard,
-    blocks: shard.ids.map((id, index) => ({ ...size(id), alpha: state(kind, from + index * pace, 0.25) })),
-    done: state(kind, from + shard.ids.length * pace, 0.3) });
+  // One shard: its lines with a value from 0 to 1 each, and one for the shard as a whole. Each line slides in from
+  // the right to the end of the shard. As shipped, a line takes the room of its characters, which is all the packer
+  // counted; once the shard is measured its further bytes grow out of its lines, and then whatever lies beyond the
+  // limit turns red. Measured in bytes, a line takes the room of its bytes from the start.
+  const filled = (shard, [kind, from, pace], counted) => ({ ...shard,
+    blocks: shard.ids.map((id, index) => ({ ...size(id), alpha: state(kind, from + index * pace, 0.25), enter: state(kind, from + index * pace, ENTER),
+      grown: counted ? state(kind, from + shard.ids.length * pace, GROW) : 1 })),
+    done: state(kind, from + shard.ids.length * pace, 0.3),
+    red: state(kind, from + shard.ids.length * pace + (counted ? GROW : 0), 0.3) });
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, limit: trace.limit, over: trace.over, manifest: trace.manifest,
-    shipped: trace.shipped.map((shard, index) => filled(shard, PLAN_SHIPPED[index])),
-    packed: trace.packed.map((shard, index) => filled(shard, PLAN_PACKED[index])),
+    shipped: trace.shipped.map((shard, index) => filled(shard, PLAN_SHIPPED[index], true)),
+    packed: trace.packed.map((shard, index) => filled(shard, PLAN_PACKED[index], false)),
     tooBig: trace.tooBig.map((id) => ({ ...size(id), alpha: state('toobig', 0.6, 0.4) })),
+    tooBigEnter: state('toobig', 0.6, ENTER),
     limitLine: state('intro', 0.2, 0.5),
     shippedTotal: state('shippedRest', 3.8, 0.4),
     packedHeader: state('bytes1', 0.1, 0.3),
@@ -153,7 +159,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119', CELL = '#1b2437', EDGE = '#3a4660';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c', EXTRA = '#b78cff';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28, X0 = 96, SCALE = 3, ROW_H = 18, ROW_STEP = 26, SHIP_Y = 64, PACK_Y = 220, BIG_Y = 352, TEXT_X = 660;
+export const LEFT = 28, X0 = 96, SCALE = 3, ROW_H = 18, ROW_STEP = 26, SHIP_Y = 64, PACK_Y = 220, BIG_Y = 352, TEXT_X = 660;
+export const SLIDE = 40;                        // a line slides in from this far to the right of its place
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -164,10 +171,10 @@ function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
 
 // One line of JSON as a block as wide as its bytes: first one byte for each
 // of its characters, then the further bytes that len of the text does not count.
-function block(ctx, x, y, line, alpha, edge = EDGE) {
+function block(ctx, x, y, line, alpha, edge = EDGE, grown = 1) {
   if (alpha <= 0) return;
   const plain = line.chars * SCALE;
-  const extra = (line.bytes - line.chars) * SCALE;
+  const extra = (line.bytes - line.chars) * SCALE * ease(grown);
   ctx.globalAlpha = alpha;
   ctx.fillStyle = CELL;
   ctx.fillRect(x, y, plain, ROW_H);
@@ -207,22 +214,21 @@ export function drawScene(ctx, scene) {
   const rows = (shards, top, color) => shards.forEach((shard, index) => {
     const y = top + index * ROW_STEP;
     say(shard.blocks[0].alpha, `shard ${index}`, LEFT, y + 13, DIM);
+    // Where each line stands: after the room the lines before it take now, and on its way in from the right.
+    const places = [];
     let x = X0;
     for (const line of shard.blocks) {
-      block(ctx, x, y, line, line.alpha);
-      x += line.bytes * SCALE;
+      places.push(x + SLIDE * (1 - ease(line.enter)));
+      x += (line.chars + (line.bytes - line.chars) * ease(line.grown)) * SCALE;
     }
-    if (shard.over && shard.done > 0) {
-      ctx.globalAlpha = 0.45 * shard.done;
+    shard.blocks.forEach((line, place) => block(ctx, places[place], y, line, line.alpha, EDGE, line.grown));
+    if (shard.over && shard.red > 0 && x > limitX) {
+      ctx.globalAlpha = 0.45;
       ctx.fillStyle = RED;
-      ctx.fillRect(limitX, y, x - limitX, ROW_H);
+      ctx.fillRect(limitX, y, (x - limitX) * ease(shard.red), ROW_H);
       ctx.globalAlpha = 1;
     }
-    x = X0;
-    for (const line of shard.blocks) {
-      named(ctx, x, y, line, line.alpha);
-      x += line.bytes * SCALE;
-    }
+    shard.blocks.forEach((line, place) => named(ctx, places[place], y, line, line.alpha));
     say(shard.done, `${shard.chars} characters, ${shard.bytes} bytes`, TEXT_X, y + 13, shard.over ? RED : color);
   });
   say(scene.limitLine, 'as shipped: a shard is measured in characters', LEFT, 54, AMBER);
@@ -231,8 +237,9 @@ export function drawScene(ctx, scene) {
   rows(scene.packed, PACK_Y, GREEN);
   scene.tooBig.forEach((line) => {
     say(line.alpha, 'too big', LEFT, BIG_Y + 13, DIM);
-    block(ctx, X0, BIG_Y, line, line.alpha, RED);
-    named(ctx, X0, BIG_Y, line, line.alpha);
+    const x = X0 + SLIDE * (1 - ease(scene.tooBigEnter));
+    block(ctx, x, BIG_Y, line, line.alpha, RED);
+    named(ctx, x, BIG_Y, line, line.alpha);
     say(line.alpha, `${line.bytes} bytes by itself: reported`, TEXT_X, BIG_Y + 13, GREEN);
   });
 

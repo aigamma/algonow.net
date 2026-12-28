@@ -3,9 +3,10 @@
 // practice_answer.py, its timeline must be a reading pace, and its scenes must
 // stay consistent at every sampled moment.
 import test from 'node:test';
+import { near as within, micro, frame, momentsOf } from './helpers/lesson-motion.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, lineOf, pack, packShipped, idsIn, bytesOf, charsOf, W, H } from '../scenarios/pack-shards-under-a-byte-limit/visuals/shardPackingModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, lineOf, pack, packShipped, idsIn, bytesOf, charsOf, W, H, X0, SCALE, ROW_H, ROW_STEP, SHIP_Y, PACK_Y, BIG_Y, SLIDE } from '../scenarios/pack-shards-under-a-byte-limit/visuals/shardPackingModel.js';
 
 const at = (relative) => new URL(`../scenarios/pack-shards-under-a-byte-limit/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('records.json'), 'utf8'));
@@ -197,4 +198,52 @@ test('drawScene writes the sizes of every shard into the finished picture, and r
   // Every ticket is named on its block: nine as shipped, eight in shards measured in bytes, and the one that is too big.
   assert.deepEqual(texts.filter((text) => /^t\d$/.test(text)).sort(), [...IDS, ...IDS].sort());
   assert.ok(texts.every((text) => /^[\x20-\x7e]*$/.test(text)), 'the figure writes plain letters and digits only, so it does not depend on a font for other scripts');
+});
+
+// ---------------------------------------------------------------- the motion
+// Every line slides in from the right to the end of its shard. As shipped a line takes the room of its characters,
+// all that the packer counted; once the shard is measured its further bytes grow out of its lines and push the
+// shard along, and only then does what lies beyond the limit turn red.
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+const END = scene(timeline.duration);
+const VIOLET = '#b78cff', REDDISH = '#e2606c';
+
+test('as shipped, a shard\'s lines take the room of their characters until it is measured, then their bytes grow out and push it past the limit', () => {
+  const y = SHIP_Y + 1 * ROW_STEP;                     // shard 1: t3 and t4, whose bytes are hidden
+  const violet = (drawn) => drawn.rects.filter((rect) => rect.color === VIOLET && rect.y === y).map((rect) => rect.w);
+  const red = (drawn) => drawn.rects.filter((rect) => rect.color === REDDISH && rect.y === y).map((rect) => rect.w);
+  let growing = 0;
+  for (const t of momentsOf(timeline, 'hidden')) {
+    const now = scene(t);
+    const drawn = drawnAt(t);
+    if (now.shipped[1].done === 0) assert.deepEqual(violet(drawn), [], `no further bytes before the shard is measured (${t})`);
+    const widths = violet(drawn);
+    if (widths.some((w) => w > 0 && w < (69 - 67) * SCALE - 1e-9) || widths.some((w) => w > (69 - 67) * SCALE + 1e-9 && w < (83 - 47) * SCALE - 1e-9)) growing += 1;
+    if (red(drawn).length) assert.deepEqual(widths.map(micro), [(69 - 67) * SCALE, (83 - 47) * SCALE], `the limit is judged on the bytes in full (${t})`);
+  }
+  assert.ok(growing > 3, 'the further bytes are seen growing');
+  const end = drawnAt(beatOf('hidden').start + beatOf('hidden').duration - 0.01);
+  assert.deepEqual([violet(end).map(micro), red(end).map(micro)], [[2 * SCALE, 36 * SCALE], [2 * SCALE]], 't3 has 2 further bytes and t4 36, and 152 bytes are 2 over the limit');
+  assert.ok(momentsOf(timeline, 'hidden').some((t) => { const drawn = drawnAt(t); return red(drawn).some((w) => w > 0 && w < 2 * SCALE - 1e-9); }), 'the red is seen growing');
+});
+
+test('every line slides in from the right into its place at the end of its shard, and so does the record that is too big', () => {
+  const finalOf = (drawn, y) => Object.fromEntries(drawn.texts.filter((text) => text.y === y + 13 && /^t\d$/.test(text.text)).map((text) => [text.text, text.x]));
+  const ends = END.packed.map((shard, row) => finalOf(drawnAt(timeline.duration), PACK_Y + row * ROW_STEP));
+  let sliding = 0;
+  for (const kind of ['bytes1', 'bytes2']) for (const t of momentsOf(timeline, kind)) {
+    const drawn = drawnAt(t);
+    END.packed.forEach((shard, row) => {
+      const now = finalOf(drawn, PACK_Y + row * ROW_STEP);
+      for (const [id, x] of Object.entries(now)) {
+        assert.ok(x >= ends[row][id] - 1e-9 && x <= ends[row][id] + SLIDE + 1e-9, `${id} comes from the right of its place, never past it (${t})`);
+        if (x > ends[row][id] + 1) sliding += 1;
+      }
+    });
+  }
+  assert.ok(sliding > 10, 'the lines are seen sliding in');
+  const big = (t) => drawnAt(t).texts.filter((text) => text.y === BIG_Y + 13 && text.text === 't6').map((text) => text.x);
+  const home = X0 + 158 * SCALE / 2;
+  assert.deepEqual(big(timeline.duration), [home]);
+  assert.ok(momentsOf(timeline, 'toobig').some((t) => big(t).some((x) => x > home + 1 && x <= home + SLIDE + 1e-9)), 't6 is seen sliding in');
 });

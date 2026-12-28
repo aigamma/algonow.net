@@ -55,7 +55,7 @@ const NOT_YET_ANIMATED = new Set([
   'notice-a-changed-teacher-with-a-canary-set',
   'number-sources-and-check-citations', 'one-call-for-identical-requests-in-flight', 'one-prompt-template-for-training-and-serving',
   'one-queue-in-front-of-all-replicas', 'one-search-for-each-part-of-a-question', 'overfit-one-batch-before-the-long-run',
-  'pack-shards-under-a-byte-limit', 'pad-on-the-left-when-a-model-writes-on-from-a-batch', 'pareto-front-of-accuracy-and-cost',
+  'pad-on-the-left-when-a-model-writes-on-from-a-batch', 'pareto-front-of-accuracy-and-cost',
   'parse-streamed-model-events', 'partition-events-by-the-utc-day', 'pass-at-k-estimator',
   'plan-the-looks-before-the-first-look', 'prefix-chunks-with-heading-path', 'priority-queue-ties-by-arrival-order',
   'put-what-never-changes-at-the-front-of-the-prompt', 'ranking-pairs-with-minimum-margin', 'read-a-misspelled-query-word-as-the-closest-index-word',

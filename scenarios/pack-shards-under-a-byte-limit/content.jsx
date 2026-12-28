@@ -243,9 +243,12 @@ export const content = {
           in all. Every line of JSON is a block as wide as its bytes. The dark part of a block is one byte
           for each of its characters, which is what the old packer counted. The violet part is the further
           bytes of accented and Japanese characters, which it did not count. The dotted line is the limit of
-          150 bytes. The five rows on top are the shards as shipped: three of them reach past the limit,
-          and that part is drawn in red. The five rows below are the shards measured in bytes, none of
-          which reaches the line, and under them the one ticket that is too big for any shard. The last
+          150 bytes. Each line slides in from the right to the end of its shard. The five rows on top are
+          the shards as shipped: there a line comes in taking the room of its characters only, and once the
+          shard is measured its violet bytes grow out of it and push the shard along; three of them reach
+          past the limit, and that part then turns red. The five rows below are the shards measured in
+          bytes, whose lines come in at their full size and none of which reaches the line, and under them
+          the one ticket that is too big for any shard. The last
           step shows a line of the manifest that the practice variation writes. Step through with the
           buttons. The figure rests for two minutes before it plays again, and the motion setting in the
           site header can slow or stop it. Every result comes from the same functions run in the browser

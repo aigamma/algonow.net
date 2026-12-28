@@ -1,0 +1,7 @@
+model  judged  good of the passed  good of the failed  corrected
+A       81.5%            24 of 25             6 of 25      82.7%
+B       84.8%            21 of 25             4 of 25      73.7%
+
+as judged B is ahead by 3.3 points
+corrected A is ahead by 9.0 points
+OK

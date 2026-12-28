@@ -1,0 +1,5 @@
+model   passed failed unsure  corrected
+A          760    150     90      81.0%
+B          790    110    100      72.6%
+corrected A is at 81.0% and B at 72.6%
+OK

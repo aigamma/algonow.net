@@ -1,0 +1,307 @@
+{
+ "seed": 1,
+ "prompts": [
+  {
+   "id": 1,
+   "margin": 0.03,
+   "agrees": false,
+   "chance": 1.0,
+   "draw": 0.13436424411240122,
+   "picked": true,
+   "weight": 1.0
+  },
+  {
+   "id": 2,
+   "margin": 0.08,
+   "agrees": false,
+   "chance": 1.0,
+   "draw": 0.8474337369372327,
+   "picked": true,
+   "weight": 1.0
+  },
+  {
+   "id": 3,
+   "margin": 0.12,
+   "agrees": true,
+   "chance": 1.0,
+   "draw": 0.763774618976614,
+   "picked": true,
+   "weight": 1.0
+  },
+  {
+   "id": 4,
+   "margin": 0.17,
+   "agrees": false,
+   "chance": 1.0,
+   "draw": 0.2550690257394217,
+   "picked": true,
+   "weight": 1.0
+  },
+  {
+   "id": 5,
+   "margin": 0.22,
+   "agrees": true,
+   "chance": 0.5,
+   "draw": 0.49543508709194095,
+   "picked": true,
+   "weight": 2.0
+  },
+  {
+   "id": 6,
+   "margin": 0.27,
+   "agrees": false,
+   "chance": 0.5,
+   "draw": 0.4494910647887381,
+   "picked": true,
+   "weight": 2.0
+  },
+  {
+   "id": 7,
+   "margin": 0.31,
+   "agrees": true,
+   "chance": 0.5,
+   "draw": 0.651592972722763,
+   "picked": false,
+   "weight": null
+  },
+  {
+   "id": 8,
+   "margin": 0.36,
+   "agrees": true,
+   "chance": 0.5,
+   "draw": 0.7887233511355132,
+   "picked": false,
+   "weight": null
+  },
+  {
+   "id": 9,
+   "margin": 0.42,
+   "agrees": false,
+   "chance": 0.5,
+   "draw": 0.0938595867742349,
+   "picked": true,
+   "weight": 2.0
+  },
+  {
+   "id": 10,
+   "margin": 0.47,
+   "agrees": true,
+   "chance": 0.5,
+   "draw": 0.02834747652200631,
+   "picked": true,
+   "weight": 2.0
+  },
+  {
+   "id": 11,
+   "margin": 0.52,
+   "agrees": true,
+   "chance": 0.25,
+   "draw": 0.8357651039198697,
+   "picked": false,
+   "weight": null
+  },
+  {
+   "id": 12,
+   "margin": 0.58,
+   "agrees": true,
+   "chance": 0.25,
+   "draw": 0.43276706790505337,
+   "picked": false,
+   "weight": null
+  },
+  {
+   "id": 13,
+   "margin": 0.63,
+   "agrees": true,
+   "chance": 0.25,
+   "draw": 0.762280082457942,
+   "picked": false,
+   "weight": null
+  },
+  {
+   "id": 14,
+   "margin": 0.67,
+   "agrees": true,
+   "chance": 0.25,
+   "draw": 0.0021060533511106927,
+   "picked": true,
+   "weight": 4.0
+  },
+  {
+   "id": 15,
+   "margin": 0.72,
+   "agrees": false,
+   "chance": 0.25,
+   "draw": 0.4453871940548014,
+   "picked": false,
+   "weight": null
+  },
+  {
+   "id": 16,
+   "margin": 0.76,
+   "agrees": true,
+   "chance": 0.25,
+   "draw": 0.7215400323407826,
+   "picked": false,
+   "weight": null
+  },
+  {
+   "id": 17,
+   "margin": 0.81,
+   "agrees": true,
+   "chance": 0.25,
+   "draw": 0.22876222127045265,
+   "picked": true,
+   "weight": 4.0
+  },
+  {
+   "id": 18,
+   "margin": 0.86,
+   "agrees": true,
+   "chance": 0.25,
+   "draw": 0.9452706955539223,
+   "picked": false,
+   "weight": null
+  },
+  {
+   "id": 19,
+   "margin": 0.91,
+   "agrees": true,
+   "chance": 0.25,
+   "draw": 0.9014274576114836,
+   "picked": false,
+   "weight": null
+  },
+  {
+   "id": 20,
+   "margin": 0.96,
+   "agrees": true,
+   "chance": 0.25,
+   "draw": 0.030589983033553536,
+   "picked": true,
+   "weight": 4.0
+  }
+ ],
+ "groups": [
+  [
+   1.0,
+   4,
+   4,
+   4.0
+  ],
+  [
+   0.5,
+   6,
+   4,
+   8.0
+  ],
+  [
+   0.25,
+   10,
+   3,
+   12.0
+  ]
+ ],
+ "shipped": {
+  "agreed": 6,
+  "size": 11,
+  "share": "54.5%"
+ },
+ "rule": {
+  "agreed": 17.0,
+  "total": 24.0,
+  "share": "70.8%"
+ },
+ "truth": {
+  "agreed": 14,
+  "size": 20,
+  "share": "70.0%"
+ },
+ "practice": {
+  "labeled": [
+   [
+    1,
+    0.03,
+    1.0,
+    false
+   ],
+   [
+    2,
+    0.08,
+    1.0,
+    false
+   ],
+   [
+    3,
+    0.12,
+    1.0,
+    true
+   ],
+   [
+    4,
+    0.17,
+    1.0,
+    false
+   ],
+   [
+    5,
+    0.22,
+    0.5,
+    true
+   ],
+   [
+    6,
+    0.27,
+    0.5,
+    false
+   ],
+   [
+    9,
+    0.42,
+    0.5,
+    false
+   ],
+   [
+    10,
+    0.47,
+    0.5,
+    true
+   ],
+   [
+    14,
+    0.67,
+    0.25,
+    true
+   ],
+   [
+    17,
+    0.81,
+    0.25,
+    true
+   ],
+   [
+    20,
+    0.96,
+    0.25,
+    true
+   ]
+  ],
+  "shipped": 11.0,
+  "answer": 8.470588235294118,
+  "text": "8.5",
+  "counts": [
+   [
+    1.0,
+    4
+   ],
+   [
+    2.0,
+    4
+   ],
+   [
+    4.0,
+    3
+   ]
+  ]
+ }
+}

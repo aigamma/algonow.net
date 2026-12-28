@@ -1,0 +1,18 @@
+20 prompts, of which 11 were sent to the teacher
+ id  margin  chance  weight  agrees
+  1    0.03    1.00     1.0  no
+  2    0.08    1.00     1.0  no
+  3    0.12    1.00     1.0  yes
+  4    0.17    1.00     1.0  no
+  5    0.22    0.50     2.0  yes
+  6    0.27    0.50     2.0  no
+  9    0.42    0.50     2.0  no
+ 10    0.47    0.50     2.0  yes
+ 14    0.67    0.25     4.0  yes
+ 17    0.81    0.25     4.0  yes
+ 20    0.96    0.25     4.0  yes
+
+as shipped: the student agrees on 6 of 11 labeled prompts, 54.5%
+with the rule: on 17.0 of 24.0 by weight, 70.8%
+on all 20 prompts, which only a made-up table knows: 14 of 20, 70.0%
+OK

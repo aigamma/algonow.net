@@ -1,0 +1,5 @@
+ 4 labels with a weight of 1.0
+ 4 labels with a weight of 2.0
+ 3 labels with a weight of 4.0
+11 labels count as 8.5 labels of equal weight
+OK

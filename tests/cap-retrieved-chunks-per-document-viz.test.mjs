@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, byScore, topShipped, topCapped, topCappedFilled, count, answering, TINT, COLUMN, CELL_WIDTH, BAR_X, PER_SCORE, rowY, ROW, W, H } from '../scenarios/cap-retrieved-chunks-per-document/visuals/documentCapModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, byScore, topShipped, topCapped, topCappedFilled, count, answering, TINT, COLUMN, CELL_WIDTH, BAR_X, PER_SCORE, rowY, ROW, W, H, TALLY, priceX, PRACTICE_X } from '../scenarios/cap-retrieved-chunks-per-document/visuals/documentCapModel.js';
 
 const at = (relative) => new URL(`../scenarios/cap-retrieved-chunks-per-document/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('chunks.json'), 'utf8'));
@@ -188,4 +188,90 @@ test('drawScene writes the results into the finished picture, and runs against a
   for (const chunk of SCORED) assert.equal(texts.filter((text) => text === chunk.id).length, 1, `${chunk.id} is listed once`);
   assert.deepEqual([texts.filter((text) => text === 'in the context').length, texts.filter((text) => text === 'passed over').length, texts.filter((text) => text === 'answers').length], [10, 4, 2]);
   assert.deepEqual(written.filter((entry) => entry.text === 'passed over').map((entry) => entry.color), Array(4).fill('#e2606c'), 'passed over is written in red');
+});
+
+// ---------------------------------------------------------------- the motion
+// The bars grow to their scores, each chunk taken into a context grows into its column, the rule's cursor walks down
+// the list, a tally by document grows with every chunk taken, the price is a mark that goes from each chunk that
+// leaves the context to the one that takes its place, and the practice marks slide in. These tests hold it to the trace.
+const drawnAt = (seconds) => { const drawn = recorder(); drawScene(drawn.ctx, scene(seconds)); return drawn; };
+const SPAN = (kind) => { const list = []; for (let local = 0; local <= beatOf(kind).duration + 1e-9; local += 0.05) list.push(beatOf(kind).start + local); return list; };
+const byDocument = (rows) => Object.fromEntries(Object.keys(TINT).map((document) => [document, rows.filter((place) => SCORED_SORTED[place].document === document).length]).filter(([, n]) => n > 0));
+const SCORED_SORTED = byScore(SCORED);
+const rowsOf = (names) => names.map((name) => SCORED_SORTED.findIndex((chunk) => chunk.id === name));
+
+test('the score bars grow to their scores, one row after another, and only grow', () => {
+  let before = null;
+  for (const t of SPAN('intro')) {
+    const widths = SCORED_SORTED.map((chunk, place) => { const bar = drawnAt(t).rects.find((rect) => near(rect.x, BAR_X) && near(rect.y, rowY(place) + 5)); return bar ? bar.w : 0; });
+    widths.forEach((w, place) => assert.ok(w <= SCORED_SORTED[place].score * PER_SCORE + 1e-9, `row ${place} never passes its score`));
+    if (before) widths.forEach((w, place) => assert.ok(w >= before[place] - 1e-9, `row ${place} only grows at ${t}`));
+    for (let place = 1; place < 12; place += 1) assert.ok(widths[place] / SCORED_SORTED[place].score <= widths[place - 1] / SCORED_SORTED[place - 1].score + 1e-9, `row ${place} is no further along than the row above at ${t}`);
+    before = widths;
+  }
+  assert.ok(SPAN('intro').some((t) => { const w = drawnAt(t).rects.find((rect) => near(rect.x, BAR_X) && near(rect.y, rowY(0) + 5)); return w && w.w > 10 && w.w < SCORED_SORTED[0].score * PER_SCORE - 10; }), 'a bar is seen half grown');
+});
+
+test('as shipped the five best grow into the context one after another, and a tally by document counts them as they come', () => {
+  const growing = (t, x) => drawnAt(t).rects.filter((rect) => near(rect.x, x) && rect.h === ROW - 4 && rect.w > 0 && rect.w < CELL_WIDTH).map((rect) => placeOf(rect.y - 2));
+  let order = [];
+  for (const t of SPAN('shipped')) for (const place of growing(t, COLUMN.shipped)) if (!order.includes(place)) order.push(place);
+  assert.deepEqual(order, rowsOf(SHIPPED), 'the cells grow in order of score, and only for the chunks that shipped');
+  const tally = (t, side) => {
+    const drawn = drawnAt(t);
+    return Object.fromEntries(Object.keys(TINT).map((document, row) => [document, drawn.rects.filter((rect) => rect.h === 4 && near(rect.y, TALLY.top + row * TALLY.row + side * 6) && near(rect.w, TALLY.segment)).length]).filter(([, n]) => n > 0));
+  };
+  assert.deepEqual(tally(endOf('shipped'), 0), byDocument(rowsOf(SHIPPED)), 'red: four from the handbook and one from the refund policy');
+  assert.deepEqual(tally(endOf('walk'), 1), byDocument(rowsOf(RULE)), 'green: two from the handbook, and one from each other document');
+  assert.ok(Object.values(tally(endOf('walk'), 1)).every((n) => n <= CAP), 'no document has more than the cap with the rule');
+  assert.deepEqual([tally(beatOf('shipped').start + 0.3, 0), tally(endOf('shipped'), 1)], [{}, {}], 'nothing is counted before it is taken');
+});
+
+test('the rule walks a cursor down the list, never back, and decides each row as it passes', () => {
+  let last = -1;
+  for (const t of SPAN('walk')) {
+    const now = scene(t);
+    if (now.cursor === null) continue;
+    assert.ok(now.cursor > last && now.cursor < now.reached, `the cursor goes down at ${t}`);
+    last = now.cursor;
+    const drawn = drawnAt(t);
+    const decided = [...cellsOf(drawn, COLUMN.rule), ...drawn.written.filter((entry) => entry.text === 'passed over' && entry.alpha === 1).map((entry) => placeOf(entry.y - 14))];
+    assert.ok(decided.every((place) => place < now.cursor), `no row below the cursor is decided at ${t}`);
+    const marker = drawn.rects.find((rect) => near(rect.x, COLUMN.rule - 8) && rect.w === 3);
+    assert.ok(marker && near(marker.y, rowY(now.cursor) + 2), `the cursor is drawn where it stands at ${t}`);
+  }
+  assert.ok(last > 8, 'the walk reaches the ninth chunk');
+  assert.deepEqual([scene(endOf('walk')).cursor, scene(beatOf('walk').start + 0.3).cursor], [null, null]);
+});
+
+test('the price: a mark goes from each chunk that leaves the context down to the chunk that takes its place', () => {
+  const out = SCORED_SORTED.map((chunk, place) => (SHIPPED.includes(chunk.id) && !RULE.includes(chunk.id) ? place : -1)).filter((place) => place >= 0);
+  const brought = SCORED_SORTED.map((chunk, place) => (RULE.includes(chunk.id) && !SHIPPED.includes(chunk.id) ? place : -1)).filter((place) => place >= 0);
+  assert.deepEqual([out, brought], [[2, 4], [6, 8]], 'handbook#07 and handbook#14 leave; billing-faq#4 and release-notes#5 come in');
+  const marks = (t) => drawnAt(t).rects.filter((rect) => rect.w === 7 && rect.h === 7).map((rect) => [rect.x + 3, rect.y + 3]);
+  assert.deepEqual(marks(endOf('cost')), out.map((from, index) => [priceX(index), rowY(brought[index]) + 10]));
+  assert.deepEqual(marks(endOf('result')), []);
+  for (const [index, from] of out.entries()) {
+    let last = -Infinity;
+    for (const t of SPAN('cost')) {
+      const mark = marks(t).find(([x]) => near(x, priceX(index)));
+      if (!mark) continue;
+      assert.ok(mark[1] >= rowY(from) + 10 - 1e-9 && mark[1] <= rowY(brought[index]) + 10 + 1e-9 && mark[1] >= last - 1e-9, `mark ${index} goes down its way at ${t}`);
+      last = mark[1];
+    }
+  }
+});
+
+test('the practice marks slide in for the chunks that a cap of 1 chooses, and the free place is filled last', () => {
+  const strict = topCapped(SCORED, K, 1).map((chunk) => SCORED_SORTED.findIndex((item) => item.id === chunk.id));
+  const filled = topCappedFilled(SCORED, K, 1).map((chunk) => SCORED_SORTED.findIndex((item) => item.id === chunk.id)).filter((place) => !strict.includes(place));
+  assert.deepEqual([strict, filled], [[0, 3, 6, 8], [1]]);
+  const marks = (t) => drawnAt(t).rects.filter((rect) => rect.x >= PRACTICE_X.to - 1e-9 && rect.color === '#f0b94b' && (rect.w === 10 || rect.w === 2)).map((rect) => [placeOf(rect.y - 5), rect.x, rect.w, rect.h]);
+  const end = marks(timeline.duration);
+  assert.deepEqual([...new Set(end.filter(([, , w, h]) => w === 10 && h === 10).map(([place]) => place))].sort((a, b) => a - b), strict);
+  assert.deepEqual([...new Set(end.filter(([, , w, h]) => !(w === 10 && h === 10)).map(([place]) => place))], filled, 'the filled place has a hollow mark');
+  assert.ok(end.every(([, x, w]) => near(x, PRACTICE_X.to) || near(x, PRACTICE_X.to + 8) || w === 10), 'every mark has arrived');
+  const half = marks(beatOf('practice').start + 1.2);
+  assert.ok(half.some(([, x]) => x > PRACTICE_X.to + 1), 'a mark is seen on its way');
+  assert.deepEqual(marks(endOf('cost')), []);
 });

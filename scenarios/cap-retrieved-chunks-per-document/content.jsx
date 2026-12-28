@@ -234,13 +234,18 @@ export const content = {
         <span className="fig-caption-text">
           The functions from the file, run on their own twelve chunks at a reading pace: about
           thirty-one seconds in all. The chunks stand in a list from the best score down, each with a
-          bar in the color of its document, so the handbook&apos;s color fills most of the top. The
-          two chunks that answer are marked, at places four and seven. In the column of what shipped,
-          the five best are marked as in the context, one after another. Then the rule walks down the
-          list in its own column: a chunk goes into the context, or the words passed over appear in
-          red when its document already has two. The walk stops at the ninth chunk, when five are in.
-          Lines at the bottom give the counts both ways and the price in score, and the last step
-          gives the result of the practice variation. Step through with the buttons. The figure rests
+          bar in the color of its document that grows to its score, so the handbook&apos;s color fills
+          most of the top. The two chunks that answer are marked, at places four and seven. In the
+          column of what shipped, the five best grow into the context one after another. Then a
+          cursor walks down the list in the rule&apos;s own column: a chunk grows into the context,
+          or the words passed over slide in, in red, when its document already has two. The walk
+          stops at the ninth chunk, when five are in. A tally by document, at the bottom right, gains
+          a red segment for each chunk taken as shipped and a green one for each taken with the rule,
+          and the cap is drawn down over it: no green bar passes it. For the price, a mark goes from
+          each chunk that leaves the context down to the chunk that takes its place. Lines at the
+          bottom give the counts both ways and the price in score, and in the last step the chunks
+          that a cap of 1 chooses get marks that slide in, the result of the practice variation.
+          Step through with the buttons. The figure rests
           for two minutes before it plays again, and the motion setting in the site header can slow or
           stop it. Every result comes from the same functions run in the browser and is compared with
           the Python run.

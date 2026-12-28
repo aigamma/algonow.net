@@ -6,6 +6,8 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 
+import { clamp01, ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -105,10 +107,18 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+export const TINT = { handbook: '#8696b8', 'refund-policy': '#b78cff', 'billing-faq': '#5fd4d0', 'release-notes': '#d98ec2' };
+export const LEFT = 28, ROW_TOP = 92, ROW = 20, BAR_X = 196, PER_SCORE = 200, CELL_WIDTH = 118;
+export const COLUMN = { tag: 416, shipped: 484, rule: 680 };
+export const rowY = (place) => ROW_TOP + place * ROW;
+// The tally at the bottom right: for each document, a red segment for each of its chunks in the context as shipped,
+// and a green one for each with the rule. The green bar of the handbook stops at the cap while its chunks are passed over.
+export const TALLY = { x: 740, bars: 756, top: 356, row: 18, segment: 12, gap: 2 };
+export const PRICE_X = COLUMN.rule - 18;      // the way a place goes, from a chunk that leaves to the one that comes in
+export const priceX = (index) => PRICE_X - 10 * index;      // one way beside the other, so that each pair can be told apart
+export const PRACTICE_X = { from: 884, to: 806 };
 
-// The drawable state at `elapsed` seconds: how many rows are listed, taken as shipped, and walked by the rule, and the caption.
+// The drawable state at `elapsed` seconds.
 export function sceneAt(timeline, trace, data, elapsed) {
   const t = Math.max(0, Math.min(elapsed, timeline.duration));
   let beatIndex = timeline.beats.findIndex((beat) => t < beat.start + beat.duration);
@@ -118,13 +128,35 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const finished = t >= timeline.duration;
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
-  const reached = trace.chunks.filter((chunk) => chunk.rule || chunk.passed).length;
-  return { t, beatIndex, beat: beat.kind, caption: beat.caption, chunks: trace.chunks, k: trace.k, cap: trace.cap, answers: trace.answers,
+  const each = (kind, from, index, gap, duration) => state(kind, from + index * gap, duration);
+  const { chunks } = trace;
+  const reached = chunks.filter((chunk) => chunk.rule || chunk.passed).length;
+  // The score bars grow, one row after another.
+  const grown = chunks.map((chunk, place) => each('intro', 0.4, place, 0.15, 0.6));
+  // As shipped, the k best go into the context one after another; a cell grows into its column.
+  const shippedPlaces = chunks.map((chunk, place) => (chunk.shipped ? place : -1)).filter((place) => place >= 0);
+  const takenRows = chunks.map((chunk, place) => (chunk.shipped ? each('shipped', 0.5, shippedPlaces.indexOf(place), 0.3, 0.6) : 0));
+  // The rule walks down the list: row by row it takes a chunk or passes over it.
+  const walked = state('walk', 0.5, 3.2) * reached;
+  const decided = chunks.map((chunk, place) => (place < reached ? clamp01(walked - place) : 0));
+  // The price: a place goes from each chunk that leaves the context to the chunk that comes in for it.
+  const out = chunks.map((chunk, place) => (chunk.shipped && !chunk.rule ? place : -1)).filter((place) => place >= 0);
+  const brought = chunks.map((chunk, place) => (chunk.rule && !chunk.shipped ? place : -1)).filter((place) => place >= 0);
+  const price = out.map((from, index) => ({ from, to: brought[index], p: each('cost', 0.9, index, 0.9, 1.0) }));
+  // The practice variation with a cap of 1: the chunks chosen in turn, and then the free place filled.
+  const byId = new Map(chunks.map((chunk, place) => [chunk.id, place]));
+  const strict = topCapped(data.scored, trace.k, 1).map((chunk) => byId.get(chunk.id));
+  const fills = trace.practice.filled.map((id) => byId.get(id));
+  const practice = [...strict, ...fills].map((place, index) => ({ place, filled: index >= strict.length, p: each('practice', 0.9, index, 0.35, 0.6) }));
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, chunks, k: trace.k, cap: trace.cap, answers: trace.answers,
     shipped: trace.shipped, rule: trace.rule, practice: trace.practice, reached,
-    listed: state('intro', 0.4, 1.8) * trace.chunks.length,
+    grown, takenRows, decided, price, practiceMarks: practice,
+    listed: grown.reduce((sum, p) => sum + p, 0),
     tagged: state('answers', 0.5, 0.6),
-    taken: state('shipped', 0.5, 1.6) * trace.k,
-    walked: state('walk', 0.5, 3.2) * reached,
+    taken: takenRows.reduce((sum, p) => sum + p, 0),
+    walked,
+    cursor: walked > 0 && walked < reached ? walked : null,
+    capLine: state('result', 0.9, 0.8),
     shippedLine: state('shipped', 2.8, 0.5),
     ruleLine: state('result', 0.6, 0.5),
     costLine: state('cost', 0.6, 0.5),
@@ -137,10 +169,6 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c', CELL = '#3a2d2f', FRESH = '#1f4a36';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-export const TINT = { handbook: '#8696b8', 'refund-policy': '#b78cff', 'billing-faq': '#5fd4d0', 'release-notes': '#d98ec2' };
-export const LEFT = 28, ROW_TOP = 92, ROW = 20, BAR_X = 196, PER_SCORE = 200, CELL_WIDTH = 118;
-export const COLUMN = { tag: 416, shipped: 484, rule: 680 };
-export const rowY = (place) => ROW_TOP + place * ROW;
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -162,13 +190,12 @@ export function drawScene(ctx, scene) {
     label(ctx, text, x, y, color, size, align);
     ctx.globalAlpha = 1;
   };
-  const cell = (alpha, x, place, text, fill) => {
-    if (alpha <= 0) return;
-    ctx.globalAlpha = alpha;
+  // A cell that grows from its left edge into its column; its words come when it is wide enough to hold them.
+  const cell = (p, x, place, text, fill) => {
+    if (p <= 0) return;
     ctx.fillStyle = fill;
-    ctx.fillRect(x, rowY(place) + 2, CELL_WIDTH, ROW - 4);
-    label(ctx, text, x + 8, rowY(place) + 14, INK);
-    ctx.globalAlpha = 1;
+    ctx.fillRect(x, rowY(place) + 2, CELL_WIDTH * ease(p), ROW - 4);
+    say(clamp01((p - 0.5) * 2), text, x + 8, rowY(place) + 14, INK);
   };
   label(ctx, 'twelve chunks in order of score, and which five go into the context', LEFT, 30, INK, 13);
   label(ctx, 'chunk', LEFT + 28, 80, DIM);
@@ -178,22 +205,75 @@ export function drawScene(ctx, scene) {
   label(ctx, `at most ${scene.cap} from a document`, COLUMN.rule, 78, GREEN);
 
   scene.chunks.forEach((chunk, place) => {
-    const shown = clamp01(scene.listed - place);
+    const shown = scene.grown[place];
     if (shown > 0) {
-      ctx.globalAlpha = shown;
+      const wide = chunk.score * PER_SCORE * ease(shown);
+      ctx.globalAlpha = Math.min(1, shown * 2);
       label(ctx, String(place + 1), LEFT + 16, rowY(place) + 14, DIM, 10.5, 'right');
-      label(ctx, chunk.id, LEFT + 28, rowY(place) + 14, INK);
+      label(ctx, chunk.id, LEFT + 28 - 24 * (1 - ease(shown)), rowY(place) + 14, INK);
       ctx.fillStyle = TINT[chunk.document];
-      ctx.fillRect(BAR_X, rowY(place) + 5, chunk.score * PER_SCORE, ROW - 10);
-      label(ctx, two(chunk.score), BAR_X + chunk.score * PER_SCORE + 8, rowY(place) + 14, DIM);
+      ctx.fillRect(BAR_X, rowY(place) + 5, wide, ROW - 10);
+      label(ctx, two(chunk.score), BAR_X + wide + 8, rowY(place) + 14, DIM);
       ctx.globalAlpha = 1;
     }
-    if (chunk.answers) say(scene.tagged, 'answers', COLUMN.tag, rowY(place) + 14, GREEN);
-    if (chunk.shipped) cell(clamp01(scene.taken - place), COLUMN.shipped, place, 'in the context', CELL);
-    const walked = clamp01(scene.walked - place);
-    if (chunk.rule) cell(walked, COLUMN.rule, place, 'in the context', FRESH);
-    else if (chunk.passed) say(walked, 'passed over', COLUMN.rule + 8, rowY(place) + 14, RED);
+    if (chunk.answers) say(scene.tagged, 'answers', COLUMN.tag + 30 * (1 - ease(scene.tagged)), rowY(place) + 14, GREEN);
+    if (chunk.shipped) cell(scene.takenRows[place], COLUMN.shipped, place, 'in the context', CELL);
+    const decided = scene.decided[place];
+    if (chunk.rule) cell(decided, COLUMN.rule, place, 'in the context', FRESH);
+    else if (chunk.passed) say(decided, 'passed over', COLUMN.rule + 8 + 16 * (1 - ease(decided)), rowY(place) + 14, RED);
   });
+  // The rule's cursor, at the row it is deciding.
+  if (scene.cursor !== null) {
+    ctx.fillStyle = INK;
+    ctx.fillRect(COLUMN.rule - 8, rowY(scene.cursor) + 2, 3, ROW - 4);
+  }
+  // The price: a mark goes down from each chunk that leaves the context to the chunk that takes its place.
+  scene.price.forEach(({ from, to, p }, index) => {
+    if (p <= 0) return;
+    const x = priceX(index);
+    const y = lerp(rowY(from) + 10, rowY(to) + 10, ease(p));
+    ctx.fillStyle = AMBER;
+    ctx.fillRect(x, rowY(from) + 10, 1, y - rowY(from) - 10);
+    ctx.fillRect(x - 3, y - 3, 7, 7);
+  });
+  // The practice variation: with a cap of 1, each chosen chunk gets a mark that slides in from the right; the place
+  // that the cap leaves free is filled last, with a hollow mark.
+  if (scene.practiceMarks.some((mark) => mark.p > 0)) say(scene.practiceLine, 'cap 1', PRACTICE_X.to, 62, AMBER);
+  for (const { place, filled, p } of scene.practiceMarks) {
+    if (p <= 0) continue;
+    const x = lerp(PRACTICE_X.from, PRACTICE_X.to, ease(p));
+    ctx.fillStyle = AMBER;
+    if (filled) {
+      ctx.fillRect(x, rowY(place) + 5, 10, 2); ctx.fillRect(x, rowY(place) + 13, 10, 2);
+      ctx.fillRect(x, rowY(place) + 5, 2, 10); ctx.fillRect(x + 8, rowY(place) + 5, 2, 10);
+    } else ctx.fillRect(x, rowY(place) + 5, 10, 10);
+  }
+
+  // The tally: one segment for each chunk in the context, red as shipped and green with the rule, by document.
+  const documents = Object.keys(TINT);
+  if (scene.takenRows.some((p) => p > 0)) label(ctx, 'by document', TALLY.x, TALLY.top - 8, DIM);
+  documents.forEach((document, row) => {
+    const y = TALLY.top + row * TALLY.row;
+    if (!scene.takenRows.some((p) => p > 0)) return;
+    ctx.fillStyle = TINT[document];
+    ctx.fillRect(TALLY.x, y, 10, 10);
+    const segments = (progress, side) => {
+      let n = 0;
+      scene.chunks.forEach((chunk, place) => {
+        if (chunk.document !== document || progress[place] <= 0) return;
+        ctx.fillStyle = side === 0 ? RED : GREEN;
+        ctx.fillRect(TALLY.bars + n * (TALLY.segment + TALLY.gap), y + side * 6, TALLY.segment * ease(progress[place]), 4);
+        n += 1;
+      });
+    };
+    segments(scene.takenRows, 0);
+    segments(scene.chunks.map((chunk, place) => (chunk.rule ? scene.decided[place] : 0)), 1);
+  });
+  // The cap, drawn down over the tally: no green bar goes past it.
+  if (scene.capLine > 0) {
+    ctx.fillStyle = GREEN;
+    ctx.fillRect(TALLY.bars + scene.cap * (TALLY.segment + TALLY.gap) - 1, TALLY.top - 2, 1, (documents.length * TALLY.row) * ease(scene.capLine));
+  }
 
   const { shipped, rule, practice } = scene;
   const out = scene.chunks.filter((chunk) => chunk.shipped && !chunk.rule);

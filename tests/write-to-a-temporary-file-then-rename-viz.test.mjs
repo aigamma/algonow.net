@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, dumps, exportTickets, writeShipped, writeThenRename, writeThenRenameChecked, read, BOX_X, BOX_WIDTH, rowTop, ROW, W, H } from '../scenarios/write-to-a-temporary-file-then-rename/visuals/atomicWriteModel.js';
+import { DROP, COLOR } from '../scenarios/write-to-a-temporary-file-then-rename/visuals/atomicWriteModel.js';
+import { near as within, motionRecorder, momentsOf } from './helpers/lesson-motion.mjs';
 
 const at = (relative) => new URL(`../scenarios/write-to-a-temporary-file-then-rename/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('tickets.json'), 'utf8'));
@@ -198,4 +200,142 @@ test('drawScene writes the results into the finished picture, and runs against a
   assert.equal(texts.filter((text) => text === 'tickets.jsonl').length, 2, 'the file has its name in both panels');
   assert.deepEqual(written.filter((entry) => ['as shipped', 'with the rule'].includes(entry.text)).map((entry) => entry.color), ['#e2606c', '#62d98a']);
   assert.equal(texts.filter((text) => text === 't03  billing').length, 2, 'ticket t03 is in the file that shipped left, and in the new file');
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds) => { const out = motionRecorder(W, H); drawScene(out.ctx, scene(seconds)); return out; };
+const rising = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const distinct = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+const visibleTexts = (drawn) => drawn.texts.filter((item) => item.alpha > 0);
+// The record drawn in a box at a row, in a color, wherever it is on its way down into that row.
+const recordAt = (drawn, box, place, color) => drawn.rects.find((item) => item.color === color && item.h === ROW - 4 && within(item.x, BOX_X[box] + 6)
+  && item.y <= rowTop(place) + 1e-9 && item.y >= rowTop(place) - DROP - 1e-9);
+
+test("yesterday's records drop into both files at the start, one row after another", () => {
+  for (const box of ['shipped', 'file']) {
+    const heights = YESTERDAY.map(() => []);
+    const firsts = YESTERDAY.map(() => Infinity);
+    for (const t of momentsOf(timeline, 'intro', 0.02)) {
+      const drawn = drawnAt(t);
+      YESTERDAY.forEach((ticket, place) => {
+        const found = recordAt(drawn, box, place, COLOR.old);
+        if (found) { heights[place].push(found.y); firsts[place] = Math.min(firsts[place], t); }
+      });
+    }
+    heights.forEach((seen, place) => {
+      rising(seen, `${box}, row ${place + 1}`);
+      assert.ok(distinct(seen) >= 5 && within(seen[seen.length - 1], rowTop(place)), `${box}, row ${place + 1} is seen dropping into place`);
+      if (place) assert.ok(firsts[place] > firsts[place - 1], `${box}: row ${place + 1} comes after row ${place}`);
+    });
+  }
+});
+
+test('opening the file as shipped empties it at once: its six records shrink away together, while the file of the rule keeps its six', () => {
+  const widths = [];
+  for (const t of momentsOf(timeline, 'opened', 0.02)) {
+    const drawn = drawnAt(t);
+    const old = YESTERDAY.map((ticket, place) => recordAt(drawn, 'shipped', place, COLOR.old));
+    if (old.some(Boolean)) {
+      assert.ok(old.every(Boolean), `all six are there until they are all gone, at ${t}`);
+      assert.ok(old.every((item) => within(item.w, old[0].w)), `they shrink together, at ${t}`);
+      widths.push(-old[0].w);
+    }
+    const kept = YESTERDAY.map((ticket, place) => recordAt(drawn, 'file', place, COLOR.old));
+    assert.ok(kept.every((item) => item && item.alpha === 1 && within(item.w, BOX_WIDTH - 12)), `the file of the rule keeps its six, at ${t}`);
+  }
+  rising(widths, 'the shrinking');
+  assert.ok(distinct(widths) >= 5 && -widths[0] > (BOX_WIDTH - 12) * 0.9 && -widths[widths.length - 1] < (BOX_WIDTH - 12) * 0.1, 'they are seen shrinking from full width to nothing');
+});
+
+test('every record that is written drops into its row, in order: three as shipped, three in the first run with the rule, eight in the run again', () => {
+  for (const [kind, box, count] of [['failed', 'shipped', FAILS_AFTER], ['temporary', 'temporary', FAILS_AFTER], ['again', 'temporary', TODAY.length]]) {
+    const heights = TODAY.map(() => []);
+    const firsts = TODAY.map(() => Infinity);
+    for (const t of momentsOf(timeline, kind, 0.02)) {
+      if (kind === 'again' && scene(t).temporary.firstRun) continue;      // the emptying has its own test
+      const drawn = drawnAt(t);
+      TODAY.forEach((ticket, place) => {
+        const found = recordAt(drawn, box, place, COLOR.new);
+        if (found) { heights[place].push(found.y); firsts[place] = Math.min(firsts[place], t); }
+      });
+    }
+    TODAY.forEach((ticket, place) => {
+      const what = `${kind}: ${ticket.id}`;
+      if (place >= count) return assert.equal(heights[place].length, 0, `${what} is never written`);
+      rising(heights[place], what);
+      assert.ok(distinct(heights[place]) >= 4 && within(heights[place].at(-1), rowTop(place)), `${what} is seen dropping into its row`);
+      if (place) assert.ok(firsts[place] > firsts[place - 1], `${what} comes after the record before it`);
+    });
+  }
+});
+
+test('a red mark grows across the row where the source went away, in both files that were being written, and its words drop in under it', () => {
+  for (const [kind, box] of [['failed', 'shipped'], ['temporary', 'temporary']]) {
+    const widths = [];
+    const words = [];
+    for (const t of momentsOf(timeline, kind, 0.02)) {
+      const drawn = drawnAt(t);
+      const mark = drawn.rects.find((item) => item.color === COLOR.red && item.h === 2 && within(item.x, BOX_X[box] + 6) && within(item.y, rowTop(FAILS_AFTER)));
+      if (mark) widths.push(mark.w);
+      const said = visibleTexts(drawn).find((item) => item.text === 'the source went away' && within(item.x, BOX_X[box] + 14));
+      if (said) words.push(said.y);
+    }
+    rising(widths, `${box}: the mark`);
+    assert.ok(distinct(widths) >= 5 && within(widths.at(-1), BOX_WIDTH - 12), `${box}: the mark is seen growing across the row`);
+    rising(words, `${box}: the words`);
+    assert.ok(distinct(words) >= 5 && within(words.at(-1), rowTop(FAILS_AFTER) + 16), `${box}: the words drop into place`);
+  }
+});
+
+test('the run again first empties the temporary file: its three records shrink away in their rows before the first record of the new run comes down', () => {
+  const widths = [[], [], []];
+  let emptying = -Infinity;
+  let firstNew = Infinity;
+  for (const t of momentsOf(timeline, 'again', 0.02)) {
+    const drawn = drawnAt(t);
+    const now = scene(t);
+    for (let place = 0; place < FAILS_AFTER; place += 1) {
+      const found = recordAt(drawn, 'temporary', place, COLOR.new);
+      if (!found) continue;
+      if (!now.temporary.firstRun) { firstNew = Math.min(firstNew, t); continue; }
+      assert.ok(within(found.y, rowTop(place)), 'a record that is emptied stays in its row');
+      widths[place].push(-found.w);
+      emptying = Math.max(emptying, t);
+    }
+  }
+  widths.forEach((seen, place) => {
+    rising(seen, `row ${place + 1}`);
+    assert.ok(distinct(seen) >= 3 && -seen[seen.length - 1] < (BOX_WIDTH - 12) * 0.2, `row ${place + 1} is seen shrinking away`);
+  });
+  assert.ok(firstNew > emptying, 'the new run begins once the file is empty');
+});
+
+test("the rename carries all eight records across in one move, and they take the place of yesterday's six", () => {
+  const xs = [];
+  for (const t of momentsOf(timeline, 'rename', 0.02)) {
+    const drawn = drawnAt(t);
+    const moving = drawn.rects.filter((item) => item.color === COLOR.new && item.h === ROW - 4 && item.x > BOX_X.file + 6 + 1e-6 && item.x < BOX_X.temporary + 6 - 1e-6);
+    if (!moving.length) continue;
+    assert.equal(moving.length, TODAY.length, `all eight move at once, at ${t}`);
+    assert.ok(moving.every((item, place) => within(item.x, moving[0].x) && within(item.y, rowTop(place))), `in one move, each in its row, at ${t}`);
+    xs.push(-moving[0].x);
+  }
+  rising(xs, 'the records');
+  assert.ok(distinct(xs) >= 8, 'the records are seen on their way across');
+  const after = drawnAt(endOf('rename'));
+  assert.equal(YESTERDAY.filter((ticket, place) => recordAt(after, 'file', place, COLOR.old)).length, 0, "yesterday's six are gone from the file");
+});
+
+test('the lines under the files drop into place', () => {
+  for (const [kind, start, rest] of [['failed', 'as shipped: the file holds', 330], ['temporary', 'with the rule: the file still holds', 348],
+    ['rename', 'the run again, to its end', 366], ['rename', 'at any moment of the write', 384], ['practice', 'practice: an export', 402]]) {
+    const heights = [];
+    for (const t of momentsOf(timeline, kind, 0.02)) {
+      const item = visibleTexts(drawnAt(t)).find((candidate) => candidate.text.startsWith(start));
+      if (item) heights.push(item.y);
+    }
+    rising(heights, start);
+    assert.ok(distinct(heights) >= 5 && within(heights[heights.length - 1], rest), `${start}: the line drops into place`);
+  }
 });

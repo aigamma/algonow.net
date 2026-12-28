@@ -233,13 +233,15 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own tickets at a reading pace: about thirty-one
-          seconds in all. Three files are drawn as boxes of records. On the left is the one file of
-          the job that shipped. Its six records from yesterday vanish as the file is opened, three of
-          tonight&apos;s records are written, and a red mark shows where the source went away. On the
-          right are the two files of the rule. The file keeps yesterday&apos;s six records while the
-          temporary file beside it fills with three and stops at the same red mark. The run again
-          empties the temporary file and fills it with all eight. Then the eight records move across
-          in one step and take the place of the six, and the temporary file is gone. Lines at the
+          seconds in all. Three files are drawn as boxes of records, and yesterday&apos;s records
+          drop into them row by row. On the left is the one file of the job that shipped. Its six
+          records from yesterday shrink away together as the file is opened, three of
+          tonight&apos;s records drop in as they are written, and a red mark grows across the row
+          where the source went away. On the right are the two files of the rule. The file keeps
+          yesterday&apos;s six records while the temporary file beside it fills with three and stops
+          at the same red mark. The run again empties the temporary file, its records shrinking
+          away, and fills it with all eight. Then the eight records move across in one step and take
+          the place of the six, and the temporary file is gone. Lines at the
           bottom say what a reader finds both ways, and the last step gives the result of the practice
           variation. Step through with the buttons. The figure rests for two minutes before it plays
           again, and the motion setting in the site header can slow or stop it. Every result comes

@@ -7,6 +7,8 @@
 // Python suite derives from the real functions on real files, so the picture
 // cannot drift.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -129,7 +131,11 @@ export function buildTimeline(trace) {
 // ----------------------------------------------------------------- scene
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// Motion, in seconds: yesterday's records drop into both files, one row after another; a record that is written
+// drops into its row; a file that is emptied loses its records at once, each shrinking to nothing; a red mark grows
+// across the row where the source went away; the rename carries the eight records across; the lines drop in.
+const ENTER_AT = 0.4, ENTER_STEP = 0.3, ENTER_FOR = 0.4;
+export const DROP = 8;
 
 // The drawable state at `elapsed` seconds: what each of the three files holds, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -145,6 +151,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const all = trace.today.length;
   const renamed = state('rename', 0.8, 1.2);
   const emptied = state('again', 0.3, 0.4);
+  // yesterday's records, row by row, as they drop into the files at the start
+  const enter = data.yesterday.map((ticket, place) => state('intro', ENTER_AT + place * ENTER_STEP, ENTER_FOR));
   const firstRun = state('temporary', 0.6, 1.8) * some;
   const secondRun = state('again', 0.9, 2.4) * all;
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, yesterday: data.yesterday, today: data.today, failsAfter: trace.failsAfter,
@@ -158,13 +166,14 @@ export function sceneAt(timeline, trace, data, elapsed) {
     againLine: state('rename', 2.4, 0.5),
     momentsLine: state('rename', 3.1, 0.5),
     practiceLine: state('practice', 0.6, 0.5),
-    finished };
+    enter, emptied, finished };
 }
 
 // ------------------------------------------------------------------ drawing
 
 const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119', GRID = '#2a3550';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c', OLD = '#38445f', NEW = '#1f5f5b';
+export const COLOR = { ink: INK, red: RED, green: GREEN, amber: AMBER, old: OLD, new: NEW };
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 export const LEFT = 28, BOX_TOP = 96, ROW = 22, BOX_WIDTH = 180;
 export const BOX_X = { shipped: 60, file: 470, temporary: 690 };
@@ -203,22 +212,25 @@ export function drawScene(ctx, scene) {
     ctx.globalAlpha = 1;
     label(ctx, count, x, BOX_TOP + height + 18, DIM);
   };
-  // One record of a file: yesterday's run wrote it, or tonight's.
-  const record = (alpha, x, place, ticket, color, shift = 0) => {
+  const fall = (alpha) => DROP * (1 - ease(alpha));
+  // One record of a file: yesterday's run wrote it, or tonight's. `drop` is how far it has come down into its row,
+  // and `share` how much of its width is left while a file is emptied.
+  const record = (alpha, x, place, ticket, color, shift = 0, drop = 1, share = 1) => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
     ctx.fillStyle = color;
-    ctx.fillRect(x + 6 + shift, rowTop(place), BOX_WIDTH - 12, ROW - 4);
-    label(ctx, `${ticket.id}  ${ticket.label}`, x + 14 + shift, rowTop(place) + 13, INK);
+    ctx.fillRect(x + 6 + shift, rowTop(place) - fall(drop), (BOX_WIDTH - 12) * ease(share), ROW - 4);
+    label(ctx, `${ticket.id}  ${ticket.label}`, x + 14 + shift, rowTop(place) + 13 - fall(drop), INK);
     ctx.globalAlpha = 1;
   };
+  // The red mark grows across the row where the source went away, and its words drop in under it.
   const stop = (alpha, x, place) => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
     ctx.fillStyle = RED;
-    ctx.fillRect(x + 6, rowTop(place), BOX_WIDTH - 12, 2);
+    ctx.fillRect(x + 6, rowTop(place), (BOX_WIDTH - 12) * ease(alpha), 2);
     ctx.globalAlpha = 1;
-    say(alpha, 'the source went away', x + 14, rowTop(place) + 16, RED);
+    say(alpha, 'the source went away', x + 14, rowTop(place) + 16 - fall(alpha), RED);
   };
   const records = (count) => `${count} record${count === 1 ? '' : 's'}`;
   label(ctx, 'one nightly write, and what a reader finds in the file', LEFT, 30, INK, 13);
@@ -228,28 +240,38 @@ export function drawScene(ctx, scene) {
   // As shipped: one file. Opening it empties it, and tonight's records then take the place of yesterday's.
   const shippedWhole = Math.floor(scene.shipped.written + 1e-9);
   box(1, BOX_X.shipped, 'tickets.jsonl', scene.shipped.old >= 1 ? records(scene.yesterday.length) : records(shippedWhole));
-  scene.yesterday.forEach((ticket, place) => record(scene.shipped.old, BOX_X.shipped, place, ticket, OLD));
-  scene.today.forEach((ticket, place) => record(clamp01(scene.shipped.written - place), BOX_X.shipped, place, ticket, NEW));
+  // Opening the file empties it at once: every record of yesterday shrinks away together.
+  scene.yesterday.forEach((ticket, place) => record(scene.shipped.old * ease(scene.enter[place]), BOX_X.shipped, place, ticket, OLD, 0, scene.enter[place], scene.shipped.old));
+  scene.today.forEach((ticket, place) => {
+    const written = clamp01(scene.shipped.written - place);
+    record(written, BOX_X.shipped, place, ticket, NEW, 0, written);
+  });
   stop(scene.shipped.stopped, BOX_X.shipped, scene.failsAfter);
 
   // With the rule: the file, and the temporary file beside it.
   const arrived = scene.rule.arrived >= 1;
   box(1, BOX_X.file, 'tickets.jsonl', records(arrived ? scene.today.length : scene.yesterday.length));
-  scene.yesterday.forEach((ticket, place) => record(scene.rule.old, BOX_X.file, place, ticket, OLD));
+  scene.yesterday.forEach((ticket, place) => record(scene.rule.old * ease(scene.enter[place]), BOX_X.file, place, ticket, OLD, 0, scene.enter[place]));
   const temporaryWhole = Math.floor(scene.temporary.written + 1e-9);
   const there = scene.temporary.exists > 0;
   box(scene.temporary.exists, BOX_X.temporary, 'tickets.jsonl.tmp', there ? records(temporaryWhole) : 'no such file');
-  const shift = (BOX_X.file - BOX_X.temporary) * scene.temporary.leaving;
-  scene.today.forEach((ticket, place) => record(clamp01(scene.temporary.written - place), BOX_X.temporary, place, ticket, NEW, shift));
+  // The rename carries all eight records across in one move.
+  const shift = (BOX_X.file - BOX_X.temporary) * ease(scene.temporary.leaving);
+  // The run again empties the temporary file: its records shrink away. Every record written drops into its row.
+  const emptying = scene.temporary.firstRun && scene.emptied > 0;
+  scene.today.forEach((ticket, place) => {
+    const written = clamp01(scene.temporary.written - place);
+    record(written, BOX_X.temporary, place, ticket, NEW, shift, emptying ? 1 : written, emptying ? written : 1);
+  });
   stop(scene.temporary.stopped, BOX_X.temporary, scene.failsAfter);
 
   const some = scene.ruleAfter.temporary.length;
   const seen = scene.moments.map((moment) => moment.shipped);
-  say(scene.shippedLine, `as shipped: the file holds ${some} records and reads cleanly; yesterday it held ${scene.yesterday.length}`, LEFT, 330, RED);
-  say(scene.ruleLine, `with the rule: the file still holds yesterday's ${scene.ruleAfter.file.length} records; the ${some} new ones are in the temporary file`, LEFT, 348, GREEN);
-  say(scene.againLine, `the run again, to its end: ${scene.again.file.length} records in the file, and no temporary file`, LEFT, 366, INK);
-  say(scene.momentsLine, `at any moment of the write a reader finds ${scene.yesterday.length} records or ${scene.today.length} with the rule; as shipped, any number from ${Math.min(...seen)} to ${Math.max(...seen)}`, LEFT, 384, INK);
-  say(scene.practiceLine, 'practice: an export with no records is refused, and the file is left as it was', LEFT, 402, AMBER);
+  say(scene.shippedLine, `as shipped: the file holds ${some} records and reads cleanly; yesterday it held ${scene.yesterday.length}`, LEFT, 330 - fall(scene.shippedLine), RED);
+  say(scene.ruleLine, `with the rule: the file still holds yesterday's ${scene.ruleAfter.file.length} records; the ${some} new ones are in the temporary file`, LEFT, 348 - fall(scene.ruleLine), GREEN);
+  say(scene.againLine, `the run again, to its end: ${scene.again.file.length} records in the file, and no temporary file`, LEFT, 366 - fall(scene.againLine), INK);
+  say(scene.momentsLine, `at any moment of the write a reader finds ${scene.yesterday.length} records or ${scene.today.length} with the rule; as shipped, any number from ${Math.min(...seen)} to ${Math.max(...seen)}`, LEFT, 384 - fall(scene.momentsLine), INK);
+  say(scene.practiceLine, 'practice: an export with no records is refused, and the file is left as it was', LEFT, 402 - fall(scene.practiceLine), AMBER);
 
   // The key.
   let x = LEFT;

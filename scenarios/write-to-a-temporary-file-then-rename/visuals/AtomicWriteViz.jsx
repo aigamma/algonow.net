@@ -22,7 +22,7 @@ export default function AtomicWriteViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Three files drawn as boxes of records. As shipped there is one file: after a run whose source went away it holds 3 of tonight's 8 records, where yesterday it held 6. With the rule there are two: the file, which holds yesterday's 6 records until one rename puts tonight's 8 in their place, and a temporary file beside it, which holds 3 records after the run that failed and is gone after the run that ended"
+      ariaLabel="Three files drawn as boxes of records. As shipped there is one file: after a run whose source went away it holds 3 of tonight's 8 records, where yesterday it held 6. With the rule there are two: the file, which holds yesterday's 6 records until one rename puts tonight's 8 in their place, and a temporary file beside it, which holds 3 records after the run that failed and is gone after the run that ended. Yesterday's records drop into the files row by row; when the file that shipped is opened its six records shrink away together; each record that is written drops into its row; a red mark grows across the row where the source went away; the run again first empties the temporary file, its records shrinking away; and the rename carries all eight records across in one move"
     />
   );
 }

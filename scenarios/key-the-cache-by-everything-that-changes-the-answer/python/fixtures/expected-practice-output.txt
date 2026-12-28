@@ -1,0 +1,10 @@
+id  temperature  answered by
+ 1  0            call 1
+ 2  0            the cache, call 1
+ 3  0.8          call 2
+ 4  0.8          call 3
+ 5  0.8          call 4
+ 6  none         call 5
+ 7  none         the cache, call 5
+2 from the cache, 5 calls of the model
+OK

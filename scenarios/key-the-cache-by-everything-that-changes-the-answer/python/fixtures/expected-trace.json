@@ -1,0 +1,247 @@
+{
+ "requests": [
+  {
+   "id": 1,
+   "prompt": "refund time?",
+   "asked": "acme m1 s1 200",
+   "shipped": {
+    "cached": false,
+    "settings": "acme m1 s1 200",
+    "told": "call"
+   },
+   "rule": {
+    "cached": false,
+    "settings": "acme m1 s1 200",
+    "told": "call"
+   }
+  },
+  {
+   "id": 2,
+   "prompt": "refund time?",
+   "asked": "acme m1 s1 200",
+   "shipped": {
+    "cached": true,
+    "settings": "acme m1 s1 200",
+    "told": "cache"
+   },
+   "rule": {
+    "cached": true,
+    "settings": "acme m1 s1 200",
+    "told": "cache"
+   }
+  },
+  {
+   "id": 3,
+   "prompt": "refund time?",
+   "asked": "bolt m1 s1 200",
+   "shipped": {
+    "cached": true,
+    "settings": "acme m1 s1 200",
+    "told": "cache: acme m1 s1 200"
+   },
+   "rule": {
+    "cached": false,
+    "settings": "bolt m1 s1 200",
+    "told": "call"
+   }
+  },
+  {
+   "id": 4,
+   "prompt": "refund time?",
+   "asked": "acme m2 s1 200",
+   "shipped": {
+    "cached": true,
+    "settings": "acme m1 s1 200",
+    "told": "cache: acme m1 s1 200"
+   },
+   "rule": {
+    "cached": false,
+    "settings": "acme m2 s1 200",
+    "told": "call"
+   }
+  },
+  {
+   "id": 5,
+   "prompt": "refund time?",
+   "asked": "acme m1 s2 200",
+   "shipped": {
+    "cached": true,
+    "settings": "acme m1 s1 200",
+    "told": "cache: acme m1 s1 200"
+   },
+   "rule": {
+    "cached": false,
+    "settings": "acme m1 s2 200",
+    "told": "call"
+   }
+  },
+  {
+   "id": 6,
+   "prompt": "refund time?",
+   "asked": "acme m1 s1 50",
+   "shipped": {
+    "cached": true,
+    "settings": "acme m1 s1 200",
+    "told": "cache: acme m1 s1 200"
+   },
+   "rule": {
+    "cached": false,
+    "settings": "acme m1 s1 50",
+    "told": "call"
+   }
+  },
+  {
+   "id": 7,
+   "prompt": "invoice copy?",
+   "asked": "bolt m1 s1 200",
+   "shipped": {
+    "cached": false,
+    "settings": "bolt m1 s1 200",
+    "told": "call"
+   },
+   "rule": {
+    "cached": false,
+    "settings": "bolt m1 s1 200",
+    "told": "call"
+   }
+  },
+  {
+   "id": 8,
+   "prompt": "refund time?",
+   "asked": "bolt m1 s1 200",
+   "shipped": {
+    "cached": true,
+    "settings": "acme m1 s1 200",
+    "told": "cache: acme m1 s1 200"
+   },
+   "rule": {
+    "cached": true,
+    "settings": "bolt m1 s1 200",
+    "told": "cache"
+   }
+  },
+  {
+   "id": 9,
+   "prompt": "refund time?",
+   "asked": "acme m1 s2 200",
+   "shipped": {
+    "cached": true,
+    "settings": "acme m1 s1 200",
+    "told": "cache: acme m1 s1 200"
+   },
+   "rule": {
+    "cached": true,
+    "settings": "acme m1 s2 200",
+    "told": "cache"
+   }
+  }
+ ],
+ "counts": {
+  "shipped": [
+   7,
+   6,
+   2
+  ],
+  "rule": [
+   3,
+   0,
+   6
+  ]
+ },
+ "practice": {
+  "requests": [
+   {
+    "id": 1,
+    "temperature": "0",
+    "shipped": [
+     false,
+     1
+    ],
+    "answer": [
+     false,
+     1
+    ]
+   },
+   {
+    "id": 2,
+    "temperature": "0",
+    "shipped": [
+     true,
+     1
+    ],
+    "answer": [
+     true,
+     1
+    ]
+   },
+   {
+    "id": 3,
+    "temperature": "0.8",
+    "shipped": [
+     false,
+     2
+    ],
+    "answer": [
+     false,
+     2
+    ]
+   },
+   {
+    "id": 4,
+    "temperature": "0.8",
+    "shipped": [
+     true,
+     2
+    ],
+    "answer": [
+     false,
+     3
+    ]
+   },
+   {
+    "id": 5,
+    "temperature": "0.8",
+    "shipped": [
+     true,
+     2
+    ],
+    "answer": [
+     false,
+     4
+    ]
+   },
+   {
+    "id": 6,
+    "temperature": "none",
+    "shipped": [
+     false,
+     3
+    ],
+    "answer": [
+     false,
+     5
+    ]
+   },
+   {
+    "id": 7,
+    "temperature": "none",
+    "shipped": [
+     true,
+     3
+    ],
+    "answer": [
+     true,
+     5
+    ]
+   }
+  ],
+  "shipped": [
+   4,
+   3
+  ],
+  "answer": [
+   2,
+   5
+  ]
+ }
+}

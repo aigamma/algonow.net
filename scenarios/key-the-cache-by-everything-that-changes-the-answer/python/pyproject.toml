@@ -1,0 +1,10 @@
+[project]
+name = "key-the-cache-by-everything-that-changes-the-answer"
+version = "0.1.0"
+description = "A cache of model answers keyed by the prompt alone gives one tenant, model or system prompt the answer made for another; a key made of every field that changes the answer, as sorted JSON under a hash, does not: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

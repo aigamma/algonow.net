@@ -1,0 +1,14 @@
+id  prompt         asked for        as shipped              with the rule
+ 1  refund time?   acme m1 s1 200   call                    call
+ 2  refund time?   acme m1 s1 200   cache                   cache
+ 3  refund time?   bolt m1 s1 200   cache: acme m1 s1 200   call
+ 4  refund time?   acme m2 s1 200   cache: acme m1 s1 200   call
+ 5  refund time?   acme m1 s2 200   cache: acme m1 s1 200   call
+ 6  refund time?   acme m1 s1 50    cache: acme m1 s1 200   call
+ 7  invoice copy?  bolt m1 s1 200   call                    call
+ 8  refund time?   bolt m1 s1 200   cache: acme m1 s1 200   cache
+ 9  refund time?   acme m1 s2 200   cache: acme m1 s1 200   cache
+
+as shipped: 7 of 9 from the cache, 6 of them made for other settings, and 2 calls of the model
+with the rule: 3 of 9 from the cache, 0 of them made for other settings, and 6 calls of the model
+OK

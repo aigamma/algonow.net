@@ -229,13 +229,16 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own five hits at a reading pace: about thirty-five seconds
-          in all. The hits are listed at the top with their word counts. Each is tried in turn: a green line
-          says that it fits, with the sum, and a red line says that it is skipped, and the meter on the right
-          fills to 28 of 32 words. Then the three hits that were kept get their numbers, the context of the
-          prompt is written out under them, and beside each line stands the source behind its number. The
-          answer of the model appears, and under it a row for each number it cites. First the amber column
-          shows the document that the lookup that shipped opens. Then the green column shows the source from
-          the list, with a note in red where the two differ. The last steps give the counts and state the
+          in all. The hits are listed at the top with their word counts. A cursor tries each in turn: a green
+          line says that it fits, with the sum, and a red line says that it is skipped, and the meter on the
+          right fills by the words of each hit that is kept, to 28 of 32. Then the three hits that were kept
+          get their numbers, the context of the prompt is written out under them, and the source behind each
+          number travels from its hit to its place beside the line. The model writes its answer out, and under
+          it comes a row for each number it cites. First, for each citation, an amber box travels to the hit
+          that the lookup that shipped opens, and the amber column shows that document. Then a green box
+          travels to the source in the list, or to the empty place after it for a number no passage has, and
+          the green column shows the source, with a note in red where the two differ. The last steps give the
+          counts and state the
           practice variation. Step through with the buttons. The figure rests for two minutes before it plays
           again, and the motion setting in the site header can slow or stop it. Every result comes from the
           same functions run in the browser and is compared with the Python run.

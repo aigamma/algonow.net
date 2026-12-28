@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, answerLines, pack, numberedContext, cited, citedLists, unknownCitations, shippedLink, W, H } from '../scenarios/number-sources-and-check-citations/visuals/citedSourcesModel.js';
+import { DROP, LEFT, HIT_Y, HIT_STEP, METER_X, METER_W, DOC_X, SOURCE_X, CONTEXT_Y, CONTEXT_STEP, ANSWER_Y, ANSWER_STEP, CITE_Y, CITE_STEP, CHAR, citationBox, shippedBox, listBox } from '../scenarios/number-sources-and-check-citations/visuals/citedSourcesModel.js';
+import { near, frame, momentsOf } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/number-sources-and-check-citations/python/fixtures/hits.json');
@@ -130,4 +132,148 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   drawScene(ctx, scene(timeline.duration));
   for (const needed of ['fillRect', 'fillText', 'strokeRect']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+const COLOR = { ink: '#e9edf6', line: '#232c40', green: '#62d98a', amber: '#f0b94b', red: '#e2606c' };
+const hitY = (index) => HIT_Y + index * HIT_STEP;
+// How far along a box is between two boxes, when it is on the way between them; otherwise null.
+function along(rect, from, to) {
+  const p = Math.abs(to.y - from.y) > 1e-9 ? (rect.y - from.y) / (to.y - from.y) : (rect.x - from.x) / (to.x - from.x);
+  const at = (key) => from[key] + (to[key] - from[key]) * p;
+  return p > -1e-9 && p < 1 + 1e-9 && near(rect.x, at('x'), 1e-6) && near(rect.w, at('w'), 1e-6) && near(rect.h, at('h'), 1e-6) ? p : null;
+}
+
+test('the hits drop into the list one after another, and the frame of the meter grows to the budget', () => {
+  const heights = trace.hits.map(() => []);
+  const frames = [];
+  for (const t of momentsOf(timeline, 'intro', 0.02)) {
+    const drawn = drawnAt(t);
+    trace.hits.forEach((hit, index) => {
+      const name = drawn.texts.find((entry) => entry.text === `hit ${index + 1}` && near(entry.x, LEFT));
+      if (!name) return;
+      assert.ok(name.y >= hitY(index) - DROP - 1e-9 && name.y <= hitY(index) + 1e-9, `hit ${index + 1} drops from just above its place`);
+      assert.ok(drawn.texts.some((entry) => entry.text === hit.doc && near(entry.y, name.y)), `hit ${index + 1}: its document drops with it`);
+      heights[index].push(name.y);
+    });
+    const meter = drawn.strokes.find((rect) => rect.color === COLOR.line && near(rect.x, METER_X + 0.5) && near(rect.y, 68.5));
+    if (meter) { assert.ok(meter.w <= METER_W + 1e-9); frames.push(meter.w); }
+  }
+  heights.forEach((seen, index) => {
+    seen.forEach((y, step) => step === 0 || assert.ok(y >= seen[step - 1] - 1e-9, `hit ${index + 1} only goes down`));
+    assert.ok(new Set(seen.map((y) => y.toFixed(2))).size >= 5 && near(seen[seen.length - 1], hitY(index)), `hit ${index + 1} is seen dropping, and rests in its place`);
+  });
+  frames.forEach((width, step) => step === 0 || assert.ok(width >= frames[step - 1] - 1e-9, 'the frame only grows'));
+  assert.ok(new Set(frames.map((width) => width.toFixed(1))).size >= 8 && near(frames[frames.length - 1], METER_W), 'the frame is seen growing to the width of the budget');
+});
+
+test('a cursor tries the hits in turn, and the meter fills by the words of a hit only while that hit is tried and kept', () => {
+  const rows = [];
+  let width = 0;
+  for (const t of momentsOf(timeline, 'pack', 0.02)) {
+    const now = scene(t);
+    const drawn = drawnAt(t);
+    const cursor = drawn.strokes.filter((rect) => rect.color === COLOR.ink && rect.w === 490 && rect.h === 18);
+    assert.ok(cursor.length <= 1);
+    if (cursor.length) {
+      const row = (cursor[0].y + 13.5 - HIT_Y) / HIT_STEP;
+      if (rows.length) assert.ok(row >= rows[rows.length - 1] - 1e-9, 'the cursor only goes down');
+      now.hits.forEach((hit, index) => { if (hit.tried > 0 && hit.tried < 1) assert.ok(near(row, index), `the cursor stands on hit ${index + 1} while it is tried, at ${t.toFixed(2)}`); });
+      rows.push(row);
+    }
+    const fill = drawn.rects.find((rect) => rect.color === COLOR.green && near(rect.x, METER_X) && near(rect.y, 68) && rect.h === 13);
+    const filled = fill ? fill.w : 0;
+    assert.ok(filled <= METER_W * now.used / trace.budget + METER_W * Math.max(0, ...now.hits.filter((hit) => hit.fits && hit.tried < 1).map((hit) => hit.words)) / trace.budget + 1e-9, 'never more than the hits kept, and the one being tried');
+    if (filled > width + 1e-9) assert.ok(now.hits.some((hit) => hit.fits && hit.tried > 0 && hit.tried <= 1 && filled <= METER_W * (hit.before + hit.words) / trace.budget + 1e-9), `the meter grows only by a hit that is kept, at ${t.toFixed(2)}`);
+    assert.ok(filled >= width - 1e-9, 'the meter only fills');
+    width = filled;
+  }
+  assert.ok(new Set(rows.map((row) => row.toFixed(2))).size >= 12 && near(rows[rows.length - 1], trace.hits.length - 1), 'the cursor is seen going down to the last hit');
+  assert.ok(near(width, METER_W * 28 / 32), 'the meter ends at 28 of 32 words');
+  assert.equal(drawnAt(beatOf('number').start + 0.1).strokes.filter((rect) => rect.w === 490).length, 0, 'the cursor is gone once the packing is done');
+});
+
+test('each kept hit gets its number, and then its source travels from the list of hits to its place beside the context', () => {
+  const seen = trace.sources.map(() => new Set());
+  for (const t of momentsOf(timeline, 'number', 0.02)) {
+    const drawn = drawnAt(t);
+    trace.sources.forEach(({ number, doc }, index) => {
+      const place = trace.hits.findIndex((hit) => hit.number === number);
+      const from = [DOC_X, hitY(place)];
+      const to = [SOURCE_X + `[${number}]  `.length * CHAR, CONTEXT_Y + index * CONTEXT_STEP];
+      const moving = drawn.texts.filter((entry) => entry.text === doc && entry.color === COLOR.green);
+      const landed = drawn.texts.find((entry) => entry.text === `[${number}]  ${doc}` && near(entry.x, SOURCE_X));
+      for (const entry of moving) {
+        const p = (entry.x - from[0]) / (to[0] - from[0]);
+        assert.ok(p >= -1e-9 && p <= 1 + 1e-9 && near(entry.y, from[1] + (to[1] - from[1]) * p, 1e-6), `${doc} keeps to the straight way from its hit to its place, at ${t.toFixed(2)}`);
+        assert.ok(drawn.texts.some((text) => text.text === `passage [${number}]` && text.alpha === 1), `${doc} leaves once its hit has its number`);
+        assert.equal(landed, undefined, `${doc} is written in its place only when it arrives`);
+        seen[index].add(entry.x.toFixed(1));
+      }
+      if (landed) assert.ok(near(landed.y, CONTEXT_Y + index * CONTEXT_STEP) && landed.alpha === 1);
+    });
+  }
+  seen.forEach((places, index) => assert.ok(places.size >= 8, `source ${index + 1} is seen on its way, at ${places.size} places`));
+});
+
+test('the model writes its answer out, line after line, with a caret at the end of what is written', () => {
+  const lines = answerLines(data.answer);
+  const counts = new Set();
+  for (const t of momentsOf(timeline, 'answer', 0.02)) {
+    const drawn = drawnAt(t);
+    const written = lines.map((line, index) => drawn.texts.find((entry) => near(entry.x, LEFT) && near(entry.y, ANSWER_Y + index * ANSWER_STEP)));
+    written.forEach((entry, index) => {
+      if (!entry) return;
+      assert.ok(lines[index].startsWith(entry.text), `line ${index + 1} is written from its start`);
+      if (index > 0) assert.equal(written[index - 1]?.text, lines[index - 1], 'a line is begun only once the one before it is written');
+    });
+    const carets = drawn.rects.filter((rect) => rect.color === COLOR.ink && rect.w === 2 && rect.h === 12);
+    const total = written.reduce((sum, entry) => sum + (entry ? entry.text.length : 0), 0);
+    if (total > 0 && total < lines.join('').length) {
+      assert.equal(carets.length, 1, `a caret while the answer is written, at ${t.toFixed(2)}`);
+      const index = written.findIndex((entry, place) => entry && entry.text.length < lines[place].length) >= 0 ? written.findIndex((entry, place) => entry && entry.text.length < lines[place].length) : written.filter(Boolean).length - 1;
+      const at = written[index] ? written[index].text.length : 0;
+      assert.ok(near(carets[0].x, LEFT + at * CHAR + 1, 1e-6) || near(carets[0].x, LEFT + 1, 1e-6), 'the caret stands at the end of what is written');
+    } else assert.equal(carets.length, 0, 'no caret before or after');
+    counts.add(total);
+  }
+  assert.ok(counts.size >= 30, `the answer is seen being written: ${counts.size} lengths`);
+});
+
+test('for each citation a box travels from its row to the entry it opens: a hit as shipped, a source of the prompt with the list, and an empty place for a number no passage has', () => {
+  for (const [kind, color, target, key, written] of [['shipped', COLOR.amber, (entry) => shippedBox(entry, trace.hits), 'asShipped', (entry) => `as shipped: ${entry.shipped}`],
+    ['list', COLOR.green, (entry) => listBox(entry), 'withList', (entry) => `with the list: ${entry.right}`]]) {
+    const progress = trace.citations.map(() => new Set());
+    for (const t of momentsOf(timeline, kind, 0.02)) {
+      const drawn = drawnAt(t);
+      const boxes = drawn.strokes.filter((rect) => (rect.color === color || rect.color === COLOR.red) && rect.h >= 16.9 && rect.h <= 17.1);
+      assert.ok(boxes.length <= 1, `one lookup at a time, at ${t.toFixed(2)}`);
+      trace.citations.forEach((entry, index) => {
+        const box = boxes.length ? along(boxes[0], citationBox(index), target(entry)) : null;
+        const result = drawn.texts.find((text) => text.text === written(entry) && near(text.y, CITE_Y + index * CITE_STEP));
+        if (box !== null) {
+          progress[index].add(box.toFixed(2));
+          if (boxes[0].color === COLOR.red) assert.ok(kind === 'list' && entry.right === 'no such source' && near(box, 1), `only a number in no list ends on an empty place, in red, at ${t.toFixed(2)}`);
+          if (result && result.alpha > 0) assert.ok(near(box, 1), `[${entry.number}]: the result is written once the lookup has arrived`);
+        }
+      });
+    }
+    progress.forEach((seen, index) => assert.ok(seen.size >= 8 && seen.has('1.00'), `${kind}: the lookup of [${trace.citations[index].number}] is seen on its way, and arriving`));
+  }
+  const end = drawnAt(timeline.duration);
+  assert.equal(end.strokes.filter((rect) => rect.h >= 16.9 && rect.h <= 17.1).length, 0, 'no lookup is left in the finished picture');
+});
+
+test('the counts and the practice line drop into place', () => {
+  for (const [kind, start, y] of [['count', 'as shipped, 3 of 4 links', 422], ['count', '1,000 random result lists', 440], ['practice', 'practice:', 462]]) {
+    const heights = [];
+    for (const t of momentsOf(timeline, kind, 0.02)) {
+      const line = drawnAt(t).texts.find((entry) => entry.text.startsWith(start));
+      if (line) { assert.ok(line.y <= y + 1e-9 && line.y >= y - DROP - 1e-9, `${start} drops from just above its place`); heights.push(line.y); }
+    }
+    heights.forEach((height, index) => index === 0 || assert.ok(height >= heights[index - 1] - 1e-9, `${start} only goes down`));
+    assert.ok(new Set(heights.map((height) => height.toFixed(2))).size >= 5 && near(heights[heights.length - 1], y), `${start} is seen dropping, and rests in its place`);
+  }
 });

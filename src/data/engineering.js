@@ -2839,6 +2839,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['Old examples mixed into a new fine-tuning set keep what the model knew, in proportion to how many are mixed in', 'A model of words as a dictionary: get with a fallback, and the weight of every ticket under the empty word', 'A copy with dict, and a list with one item in front', 'enumerate with start=1, % and // for every second place and the next in turn', 'Test on the old examples before and after: the loss shows nowhere else', 'A start, so that each round takes up the old examples where the last one stopped (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'move-the-spans-when-you-clean-the-text',
+    title: 'Move the spans when you clean the text, so that every mark stays on its words',
+    pageTitle: 'Move the spans when you clean the text',
+    description: 'After cleaning, the old places of a marked span point at other characters. A worked Python example notes where each kept character was and moves the spans.',
+    summary: 'Orbit trains a model to find the order number, the name and the address in a ticket, from spans that people marked: the place where a piece starts and the place where it ends, counted in characters. A cleaning step that makes one space of every run of blanks was added, the spans stayed where they were, and no line failed, since a slice of a string never fails. A worked Python example cleans a ticket one character at a time, writes down the place of each character that it keeps, and moves each span by counting the kept characters before its start and its end. enumerate, isspace, a list with [-1] and pop, continue, two values returned and taken apart, bisect.bisect_left, a slice, split and join, !r in an f-string, its exact output, an animation with the ticket in cells, and one practice variation that also leaves out characters that cannot be seen. Measured on 4,000 seeded tickets: with the old places 6,086 of 9,823 spans marked other characters, with the rule none, and a search for the marked words found another place for 1,241.',
+    track: 'data-pipelines',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'foundation',
+    durationMinutes: 25,
+    skills: ['A span is two places in one text: when the text changes, the places have to change with it', 'Clean one character at a time: enumerate, isspace, a list with [-1] and pop, continue', 'Two values returned and taken apart, and a list of places as long as the cleaned text', 'bisect.bisect_left counts the items of a sorted list that are under a value', 'A slice never fails, so a wrong span raises no error: look at what it marks', 'Leave out characters that cannot be seen without losing the places (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, comb, passAtK, passAllK, combinations, W, H } from '../scenarios/pass-at-k-estimator/visuals/passAtKModel.js';
+import { DROP, SAMPLE_Y, SAMPLE_SIZE, CELL, TW, ROW_H, COLS, TOKEN, sampleAt, subsetAt, squareAt, tokenFrom, tokenTo, rowY, scoreAt } from '../scenarios/pass-at-k-estimator/visuals/passAtKModel.js';
+import { near, motionRecorder, momentsOf } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/pass-at-k-estimator/python/fixtures/problems.json');
@@ -90,4 +92,153 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
     drawScene(ctx, sceneAt(timeline, trace, data, t));
   }
   for (const needed of ['fillRect', 'fillText', 'stroke', 'fill', 'beginPath']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- motion
+
+// What is drawn at a moment. The figure draws its chips with roundRect, which the shared recorder does not
+// measure, so a rounded rectangle is recorded here as the rectangle that bounds it.
+function drawnAt(seconds) {
+  const out = motionRecorder(W, H);
+  const ctx = new Proxy(out.ctx, {
+    get: (target, key) => (key === 'roundRect' ? (x, y, w, h) => target.rect(x, y, w, h) : target[key]),
+    set: (target, key, value) => { target[key] = value; return true; },
+  });
+  drawScene(ctx, sceneAt(timeline, trace, data, seconds));
+  return out;
+}
+const COLOR = { green: '#62d98a', red: '#e06767', blue: '#5da2ff', line: '#232c40' };
+const boxOf = (path) => ({ x: path.box[0], y: path.box[1], w: path.box[2] - path.box[0], h: path.box[3] - path.box[1], color: path.color });
+const fills = (drawn) => drawn.paths.filter((path) => path.kind === 'fill').map(boxOf);
+const onSegment = ([x, y], [fx, fy], [tx, ty]) => {
+  const p = Math.abs(tx - fx) > 1e-9 ? (x - fx) / (tx - fx) : (y - fy) / (ty - fy);
+  return p >= -1e-9 && p <= 1 + 1e-9 && near(x, fx + (tx - fx) * p, 1e-6) && near(y, fy + (ty - fy) * p, 1e-6);
+};
+
+test('the rows of the table drop in one after another, and then the samples drop into their places', () => {
+  const rowHeights = trace.rows.map(() => []);
+  for (const t of momentsOf(timeline, 'intro', 0.02)) {
+    const drawn = drawnAt(t);
+    trace.rows.forEach((row, index) => {
+      const name = drawn.texts.find((entry) => entry.text === `${row.id} ${row.name}` && entry.alpha > 0);
+      if (!name) return;
+      assert.ok(name.y <= rowY(index) + 16 + 1e-9 && name.y >= rowY(index) + 8 - 1e-9, `${row.id} drops from just above its place`);
+      rowHeights[index].push([t, name.y]);
+    });
+  }
+  rowHeights.forEach((seen, index) => {
+    seen.forEach(([, y], step) => step === 0 || assert.ok(y >= seen[step - 1][1] - 1e-9, `row ${index + 1} only goes down`));
+    assert.ok(new Set(seen.map(([, y]) => y.toFixed(2))).size >= 5 && near(seen[seen.length - 1][1], rowY(index) + 16), `row ${index + 1} is seen dropping, and rests`);
+    if (index > 0) assert.ok(seen[0][0] > rowHeights[index - 1][0][0], 'one row after another');
+  });
+  const chips = trace.subsets.samples.map(() => []);
+  for (const t of momentsOf(timeline, 'samples', 0.02)) {
+    for (const box of fills(drawnAt(t)).filter((box) => near(box.w, SAMPLE_SIZE) && near(box.h, SAMPLE_SIZE))) {
+      const index = Math.round((box.x - sampleAt(0).x) / (sampleAt(1).x - sampleAt(0).x));
+      assert.ok(near(box.x, sampleAt(index).x) && box.y <= SAMPLE_Y + 1e-9 && box.y >= SAMPLE_Y - DROP - 1e-9, `sample ${index + 1} drops into its place`);
+      assert.equal(box.color, trace.subsets.samples[index] ? COLOR.green : COLOR.red, 'green for a pass, red for a failure');
+      chips[index].push(box.y);
+    }
+  }
+  chips.forEach((seen, index) => assert.ok(new Set(seen.map((y) => y.toFixed(2))).size >= 5 && near(seen[seen.length - 1], SAMPLE_Y), `sample ${index + 1} is seen dropping, and rests`));
+});
+
+test('each subset is made of its samples: its squares fly from the sample chips into its row, and whether it counts is written once they have landed', () => {
+  for (const [kind, source] of [['subsets', trace.subsets], ['practice', trace.all_k.subsets]]) {
+    const seen = source.subsets.map(() => new Set());
+    const first = source.subsets.map(() => Infinity);
+    for (const t of momentsOf(timeline, kind, 0.02)) {
+      const drawn = drawnAt(t);
+      const flying = fills(drawn).filter((box) => (box.color === COLOR.green || box.color === COLOR.red) && near(box.w, box.h) && box.w > CELL + 1e-6 && box.w < SAMPLE_SIZE - 1e-6);
+      const owners = flying.map((box) => {
+        const owner = source.subsets.flatMap((subset, index) => subset.indexes.map((sample, position) => ({ index, sample, position }))).find(({ index, sample, position }) => {
+          const from = sampleAt(sample);
+          const to = squareAt(index, position);
+          const p = (from.size - box.w) / (from.size - to.size);
+          return near(box.x, from.x + (to.x - from.x) * p, 1e-6) && near(box.y, from.y + (to.y - from.y) * p, 1e-6);
+        });
+        assert.ok(owner, `${kind}: every flying square is on its way from a sample chip to its place in a subset that holds that sample, at ${t.toFixed(2)}`);
+        assert.equal(box.color, source.samples[owner.sample] ? COLOR.green : COLOR.red, 'a square has the color of its sample');
+        seen[owner.index].add(box.w.toFixed(2));
+        first[owner.index] = Math.min(first[owner.index], t);
+        return owner.index;
+      });
+      source.subsets.forEach((subset, index) => {
+        const mark = drawn.texts.find((entry) => entry.text === (subset.counts ? 'counts' : 'no') && near(entry.x, subsetAt(index).x + 82) && near(entry.y, subsetAt(index).y + 20));
+        if (mark && mark.alpha > 0) {
+          assert.ok(!owners.includes(index), `${kind}: subset ${index + 1} is marked only once its squares have landed`);
+          subset.indexes.forEach((sample, position) => assert.ok(fills(drawn).some((box) => near(box.x, squareAt(index, position).x) && near(box.y, squareAt(index, position).y) && near(box.w, CELL)), `${kind}: subset ${index + 1} holds its squares`));
+        }
+      });
+    }
+    seen.forEach((sizes, index) => assert.ok(sizes.size >= 4, `${kind}: the squares of subset ${index + 1} are seen flying`));
+    first.forEach((moment, index) => index === 0 || assert.ok(moment > first[index - 1], `${kind}: one subset after another`));
+  }
+});
+
+test('the subsets that count each send a token into the counter, and the ratio is written once all have arrived', () => {
+  const { subsets } = trace.subsets;
+  const sent = subsets.map(() => new Set());
+  const panels = [];
+  for (const t of momentsOf(timeline, 'ratio', 0.02)) {
+    const drawn = drawnAt(t);
+    const tokens = drawn.rects.filter((rect) => rect.w === TOKEN && rect.h === TOKEN && rect.color === COLOR.green);
+    for (const token of tokens) {
+      const point = [token.x + TOKEN / 2, token.y + TOKEN / 2];
+      const owner = subsets.findIndex((subset, index) => onSegment(point, tokenFrom(index), tokenTo));
+      assert.ok(owner >= 0 && subsets[owner].counts, `a token comes only from a subset that counts, at ${t.toFixed(2)}`);
+      sent[owner].add(point[0].toFixed(1));
+    }
+    const ratio = drawn.texts.find((entry) => entry.text.startsWith('pass@3 for p5 = 9/10 = 0.900'));
+    if (ratio && ratio.alpha > 0) assert.equal(tokens.length, 0, 'the ratio is written once every token has arrived');
+    const panel = fills(drawn).find((box) => near(box.x, 28) && near(box.y, 392) && near(box.h, 54));
+    if (panel) panels.push(panel.w);
+  }
+  subsets.forEach((subset, index) => assert.equal(sent[index].size >= 5, subset.counts, `subset ${index + 1} ${subset.counts ? 'sends a token' : 'sends none'}`));
+  assert.equal(subsets.filter((subset, index) => sent[index].size > 0).length, 9, 'nine tokens for nine of ten');
+  panels.forEach((width, step) => step === 0 || assert.ok(width >= panels[step - 1] - 1e-9, 'the counter opens from the left'));
+  assert.ok(new Set(panels.map((width) => width.toFixed(1))).size >= 5 && near(panels[panels.length - 1], 400));
+});
+
+test('in each row of the table the bars grow to the estimates, while the highlight slides down from the row before', () => {
+  for (const beat of timeline.beats.filter((item) => item.kind === 'row')) {
+    const { index } = beat;
+    const widths = new Set();
+    const places = [];
+    for (let local = 0; local < beat.duration - 1e-6; local += 0.02) {
+      const drawn = drawnAt(beat.start + local);
+      trace.rows[index].scores.forEach((score, position) => {
+        const bar = drawn.rects.find((rect) => rect.color === COLOR.blue && near(rect.x, COLS[2 + position] - 50) && near(rect.y, rowY(index) + 22));
+        if (bar) { assert.ok(bar.w <= 50 * score + 1e-9, `row ${index + 1}: a bar never passes its estimate`); widths.add(`${position}:${bar.w.toFixed(1)}`); }
+      });
+      for (let later = index + 1; later < trace.rows.length; later += 1) assert.ok(!drawn.rects.some((rect) => rect.color === COLOR.blue && near(rect.y, rowY(later) + 22)), 'later rows wait');
+      const highlight = fills(drawn).filter((box) => box.color === COLOR.line && near(box.w, TW - 8) && near(box.h, ROW_H - 6));
+      assert.equal(highlight.length, 1, `one highlight in row beat ${index + 1}`);
+      const place = (highlight[0].y + 4 - rowY(0)) / ROW_H;
+      assert.ok(place >= Math.max(0, index - 1) - 1e-9 && place <= index + 1e-9, 'between the row before and this one');
+      if (places.length) assert.ok(place >= places[places.length - 1] - 1e-9, 'the highlight only goes down');
+      places.push(place);
+    }
+    if (trace.rows[index].scores.some((score) => score > 0)) assert.ok(widths.size >= 8, `row ${index + 1}: its bars are seen growing`);
+    assert.ok(near(places[places.length - 1], index) && (index === 0 || new Set(places.map((place) => place.toFixed(2))).size >= 4), `row ${index + 1}: the highlight slides to it`);
+  }
+});
+
+test('for the means, the six scores of each column travel down to it, and the mean is written once they arrive', () => {
+  const meansY = rowY(trace.rows.length) + 10;
+  const seen = trace.ks.map(() => new Set());
+  for (const t of momentsOf(timeline, 'outro', 0.02)) {
+    const drawn = drawnAt(t);
+    const tokens = drawn.rects.filter((rect) => rect.w === 6 && rect.h === 6 && rect.color === COLOR.blue).map((rect) => [rect.x + 3, rect.y + 3]);
+    trace.ks.forEach((k, position) => {
+      const to = [COLS[2 + position] - 25, meansY + 9];
+      const mine = tokens.filter((point) => trace.rows.some((row, index) => onSegment(point, scoreAt(index, position, row.scores[position]), to)));
+      assert.ok(mine.length === 0 || mine.length === trace.rows.length, `column ${position + 1}: all six scores travel together`);
+      mine.forEach((point) => seen[position].add(point[1].toFixed(1)));
+      const mean = drawn.texts.find((entry) => entry.text === trace.means[position].toFixed(3) && near(entry.x, COLS[2 + position]) && near(entry.y, meansY + 14));
+      if (mean && mean.alpha > 0) assert.equal(mine.length, 0, `column ${position + 1}: the mean is written once its scores have arrived`);
+    });
+    assert.equal(tokens.length % trace.rows.length, 0, 'every token belongs to a column');
+  }
+  seen.forEach((places, position) => assert.ok(places.size >= 8, `column ${position + 1}: the scores are seen on their way`));
 });

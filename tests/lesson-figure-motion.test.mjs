@@ -56,7 +56,7 @@ const NOT_YET_ANIMATED = new Set([
   'one-call-for-identical-requests-in-flight', 'one-prompt-template-for-training-and-serving',
   'one-queue-in-front-of-all-replicas', 'one-search-for-each-part-of-a-question', 'overfit-one-batch-before-the-long-run',
   'pad-on-the-left-when-a-model-writes-on-from-a-batch', 'pareto-front-of-accuracy-and-cost',
-  'parse-streamed-model-events', 'partition-events-by-the-utc-day', 'pass-at-k-estimator',
+  'parse-streamed-model-events', 'partition-events-by-the-utc-day', 
   'plan-the-looks-before-the-first-look', 'prefix-chunks-with-heading-path', 
   'put-what-never-changes-at-the-front-of-the-prompt', 'read-a-misspelled-query-word-as-the-closest-index-word',
   'read-a-timestamp-in-the-unit-that-fits-the-window', 'reconcile-inference-requests', 'refuse-a-request-that-would-wait-too-long',

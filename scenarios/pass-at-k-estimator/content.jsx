@@ -228,10 +228,13 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The estimator from the file, run on its own six problems at a reading pace: about two and a half seconds per
-          table row, about thirty five seconds in all. The intro names what shipped. Then one problem, p5 with two
-          passes in five, shows its five samples and the ten subsets of three, nine of which hold a pass, and the
-          ratio reads 0.900. The table on the right fills one row per problem with the three estimates and their
-          formulas, the means appear, and the practice variation switches to the subsets made only of passes for p6.
+          table row, about thirty five seconds in all. The rows of the table drop in while the intro names what
+          shipped. Then one problem, p5 with two passes in five, drops in its five samples, and each of the ten
+          subsets of three is made of them: three copies of the sample chips fly down into its row, and once they land
+          it is marked. Nine hold a pass, and each of the nine sends a token into the counter, which reads 0.900. The
+          table on the right fills one row per problem: the highlight slides down to the row, and the bar under each
+          estimate grows to it. For the means, the six scores of each column travel down to it. The practice
+          variation makes the subsets again for p6, and marks only those made entirely of passes.
           Step through with the buttons. The figure rests for two minutes before it plays again, and the motion
           setting in the site header can slow or stop it. Every subset and estimate comes from the same functions run
           in the browser and is compared with the Python run.

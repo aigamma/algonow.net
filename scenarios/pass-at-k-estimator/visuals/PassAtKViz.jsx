@@ -20,7 +20,7 @@ export default function PassAtKViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="The pass at k estimator from the worked example: the subsets of three samples for one problem, then the table of estimates for six problems"
+      ariaLabel="The pass at k estimator from the worked example: the subsets of three samples for one problem, then the table of estimates for six problems. Each subset is made of its samples, whose copies fly down into its row; each subset that holds a pass sends a token into the counter, nine of ten; the bars of each row grow to its estimates while the highlight slides down; and the six scores of each column travel down to the mean"
     />
   );
 }

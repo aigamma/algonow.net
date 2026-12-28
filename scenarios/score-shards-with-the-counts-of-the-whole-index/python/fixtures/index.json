@@ -1,0 +1,98 @@
+{
+ "query": [
+  "download",
+  "invoice"
+ ],
+ "shards": [
+  {
+   "name": "billing",
+   "documents": [
+    {
+     "name": "b1",
+     "words": [
+      "download",
+      "invoice",
+      "pdf"
+     ]
+    },
+    {
+     "name": "b2",
+     "words": [
+      "download",
+      "invoice",
+      "year"
+     ]
+    },
+    {
+     "name": "b3",
+     "words": [
+      "download",
+      "email",
+      "invoice"
+     ]
+    },
+    {
+     "name": "b4",
+     "words": [
+      "invoice",
+      "number",
+      "tax"
+     ]
+    },
+    {
+     "name": "b5",
+     "words": [
+      "download",
+      "invoice",
+      "receipt"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "api",
+   "documents": [
+    {
+     "name": "a1",
+     "words": [
+      "download",
+      "python",
+      "sdk"
+     ]
+    },
+    {
+     "name": "a2",
+     "words": [
+      "event",
+      "invoice",
+      "webhook"
+     ]
+    },
+    {
+     "name": "a3",
+     "words": [
+      "limit",
+      "rate",
+      "token"
+     ]
+    },
+    {
+     "name": "a4",
+     "words": [
+      "key",
+      "scope",
+      "token"
+     ]
+    },
+    {
+     "name": "a5",
+     "words": [
+      "endpoint",
+      "header",
+      "version"
+     ]
+    }
+   ]
+  }
+ ]
+}

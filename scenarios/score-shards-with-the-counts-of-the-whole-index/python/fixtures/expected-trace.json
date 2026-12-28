@@ -1,0 +1,153 @@
+{
+ "query": [
+  "download",
+  "invoice"
+ ],
+ "total": 10,
+ "found": {
+  "download": 5,
+  "invoice": 6
+ },
+ "shards": [
+  {
+   "name": "billing",
+   "total": 5,
+   "found": {
+    "download": 4,
+    "invoice": 5
+   },
+   "documents": [
+    {
+     "name": "b1",
+     "words": [
+      "download",
+      "invoice"
+     ],
+     "own": 1.504077,
+     "whole": 2.079442
+    },
+    {
+     "name": "b2",
+     "words": [
+      "download",
+      "invoice"
+     ],
+     "own": 1.504077,
+     "whole": 2.079442
+    },
+    {
+     "name": "b3",
+     "words": [
+      "download",
+      "invoice"
+     ],
+     "own": 1.504077,
+     "whole": 2.079442
+    },
+    {
+     "name": "b4",
+     "words": [
+      "invoice"
+     ],
+     "own": 0.693147,
+     "whole": 0.980829
+    },
+    {
+     "name": "b5",
+     "words": [
+      "download",
+      "invoice"
+     ],
+     "own": 1.504077,
+     "whole": 2.079442
+    }
+   ]
+  },
+  {
+   "name": "api",
+   "total": 5,
+   "found": {
+    "download": 1,
+    "invoice": 1
+   },
+   "documents": [
+    {
+     "name": "a1",
+     "words": [
+      "download"
+     ],
+     "own": 1.791759,
+     "whole": 1.098612
+    },
+    {
+     "name": "a2",
+     "words": [
+      "invoice"
+     ],
+     "own": 1.791759,
+     "whole": 0.980829
+    },
+    {
+     "name": "a3",
+     "words": [],
+     "own": 0.0,
+     "whole": 0.0
+    },
+    {
+     "name": "a4",
+     "words": [],
+     "own": 0.0,
+     "whole": 0.0
+    },
+    {
+     "name": "a5",
+     "words": [],
+     "own": 0.0,
+     "whole": 0.0
+    }
+   ]
+  }
+ ],
+ "shipped": {
+  "names": [
+   "a1",
+   "a2",
+   "b1"
+  ],
+  "complete": 1
+ },
+ "rule": {
+  "names": [
+   "b1",
+   "b2",
+   "b3"
+  ],
+  "complete": 3
+ },
+ "practice": {
+  "shipped": {
+   "names": [
+    "b1",
+    "b2",
+    "a1",
+    "a2"
+   ],
+   "sent": [
+    2,
+    2
+   ]
+  },
+  "answer": {
+   "names": [
+    "b1",
+    "b2",
+    "b3",
+    "b5"
+   ],
+   "sent": [
+    4,
+    2
+   ]
+  }
+ }
+}

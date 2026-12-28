@@ -1,0 +1,12 @@
+10 documents in 2 shards, and the query: download invoice
+
+as shipped, every shard scores with its own counts
+  billing counts 5 documents: download in 4, invoice in 5
+  api counts 5 documents: download in 1, invoice in 1
+  a1 1.79 (download), a2 1.79 (invoice), b1 1.50 (download, invoice)
+  with every word of the query: 1 of the top 3
+with the rule, every shard scores with the counts of the whole index
+  the index counts 10 documents: download in 5, invoice in 6
+  b1 2.08 (download, invoice), b2 2.08 (download, invoice), b3 2.08 (download, invoice)
+  with every word of the query: 3 of the top 3
+OK

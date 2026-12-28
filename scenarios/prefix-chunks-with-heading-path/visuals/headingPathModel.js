@@ -6,6 +6,8 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from the
 // real functions, so the picture cannot drift.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -156,8 +158,11 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// Motion, in seconds: a paragraph's text travels from the page to its chunk; a heading's title travels into the
+// list once it is read, while what it closes falls out; a chunk's copy of the list travels down to it; the question
+// is scored down each column, and the box of best moves only to a score that is higher.
+const FLY_FOR = 0.6, LIST_FOR = 0.4, COPY_FOR = 0.5, SCAN_STEP = 0.28, SLIDE_FOR = 0.25;
+export const DROP = 8;
 
 // The drawable state at `elapsed` seconds: how far the page has been read,
 // the list of open headings there, which chunks have their path, the scores
@@ -182,21 +187,32 @@ export function sceneAt(timeline, trace, data, elapsed) {
     if (!line.level) return;
     open.splice(line.level - 1);
     open.push(index);
-    op = { ...timeline.ops[index], line: line.text };
+    op = { ...timeline.ops[index], line: line.text, index, before: index ? trace.lines[index - 1].path : [], p: ramp(t, timeline.readAt[index] + 0.3, LIST_FOR) };
   });
   const lines = trace.lines.map((line, index) => ({ ...line, shown: state('intro', 0.3 + index * 0.15, 0.2), read: read[index],
     open: open.includes(index), current: index === reading && done < trace.lines.length }));
 
   const asked = trace.questions[0];
   const twins = [asked.plain.pick, asked.wanted];
-  const chunks = trace.chunks.map((chunk, number) => ({ ...chunk, number,
-    textAlpha: state('shipped', 0.4 + number * 0.25, 0.3),
-    pathAlpha: read[trace.lines.findIndex((line) => line.chunk === number)],
-    twin: twins.includes(number) ? state('shipped', 2.2, 0.5) : 0 }));
+  const chunks = trace.chunks.map((chunk, number) => {
+    const line = trace.lines.findIndex((each) => each.chunk === number);
+    return { ...chunk, number, line, fly: state('shipped', 0.4 + number * 0.25, FLY_FOR), copy: ramp(t, timeline.readAt[line], COPY_FOR),
+      textAlpha: state('shipped', 0.4 + number * 0.25, 0.3), pathAlpha: read[line], twin: twins.includes(number) ? state('shipped', 2.2, 0.5) : 0 };
+  });
+  // best goes down the chunks and keeps the first of the highest: its pick changes only for a score that is higher.
+  const scan = (scores, from) => {
+    const winners = [];
+    scores.forEach((score, n) => winners.push(n && score <= scores[winners[n - 1]] ? winners[n - 1] : n));
+    const cells = scores.map((score, n) => state('question', from + n * SCAN_STEP, 0.3));
+    const k = Math.max(0, cells.filter((value) => value > 0).length - 1);
+    return { cells, winners, from: winners[Math.max(0, k - 1)], to: winners[k], p: state('question', from + k * SCAN_STEP, SLIDE_FOR),
+      verdict: state('question', from + scores.length * SCAN_STEP, 0.3) };
+  };
 
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, lines, chunks,
     path: done ? trace.lines[done - 1].path : [], op,
-    question: { ...asked, alpha: state('question', 0.3, 0.4), plainAlpha: state('question', 1.1, 0.4), headedAlpha: state('question', 2.7, 0.4) },
+    question: { ...asked, alpha: state('question', 0.3, 0.4), plainAlpha: state('question', 1.1, 0.4), headedAlpha: state('question', 2.7, 0.4),
+      plainScan: scan(asked.plain.scores, 1.1), headedScan: scan(asked.headed.scores, 2.7) },
     tally: { alpha: state('tally', 0.5, 0.5), right: trace.right, wanted: trace.questions.map((entry) => entry.wanted),
       plain: trace.questions.map((entry) => entry.plain.pick), headed: trace.questions.map((entry) => entry.headed.pick) },
     practice: finished ? 1 : state('practice', 0.6, 0.5), practiceTrace: trace.practice, finished };
@@ -207,8 +223,11 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119', CELL = '#151c2b';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28, PAGE_X = 40, PAGE_Y = 76, PAGE_STEP = 17;
-const RIGHT = 360, CHUNK_X = 384, CHUNK_Y = 130, CHUNK_STEP = 34, ALONE_X = 770, PATH_X = 840;
+export const LEFT = 28, PAGE_X = 40, PAGE_Y = 76, PAGE_STEP = 17, CHAR = 6.3, LIST_Y = 76;
+export const RIGHT = 360, CHUNK_X = 384, CHUNK_Y = 130, CHUNK_STEP = 34, ALONE_X = 770, PATH_X = 840;
+export const COLOR = { ink: INK, dim: DIM, cell: CELL, green: GREEN, amber: AMBER, red: RED };
+export const lineY = (index) => PAGE_Y + index * PAGE_STEP;
+export const listText = (titles) => `path = [${titles.map((title) => `"${title}"`).join(', ')}]`;
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -229,44 +248,60 @@ export function drawScene(ctx, scene) {
     label(ctx, text, x, y, color, size, align);
     ctx.globalAlpha = 1;
   };
+  const fall = (alpha) => DROP * (1 - ease(alpha));
   label(ctx, 'every chunk keeps the list of headings that is open above its paragraph', LEFT, 36, INK, 13);
 
-  // The page, on the left. An open heading is green; the line that is being read has a bar beside it.
+  // The page, on the left. An open heading is green; the bar beside the line that is being read slides down from the
+  // line before it.
   label(ctx, 'the page', LEFT, 58);
+  const current = scene.lines.findIndex((line) => line.current);
+  if (current >= 0) {
+    const reached = ease(scene.lines[current].read);
+    const y = current ? lerp(lineY(current - 1), lineY(current), reached) : lineY(0) - DROP * (1 - reached);
+    ctx.fillStyle = CELL;
+    ctx.fillRect(LEFT, y - 12, 306, PAGE_STEP);
+    ctx.fillStyle = INK;
+    ctx.fillRect(LEFT, y - 12, 3, PAGE_STEP);
+  }
   scene.lines.forEach((line, index) => {
-    if (line.shown <= 0) return;
-    const y = PAGE_Y + index * PAGE_STEP;
-    if (line.current) {
-      ctx.fillStyle = CELL;
-      ctx.fillRect(LEFT, y - 12, 306, PAGE_STEP);
-      ctx.fillStyle = INK;
-      ctx.fillRect(LEFT, y - 12, 3, PAGE_STEP);
-    }
     const color = line.level ? (line.open ? GREEN : DIM) : INK;
-    say(line.shown, line.text, PAGE_X, y, color);
+    say(line.shown, line.text, PAGE_X, lineY(index) - fall(line.shown), color);
   });
 
-  // The list of open headings, and what the last heading did to it.
+  // The list of open headings, and what the last heading did to it: its title travels from the page to the end of
+  // the list, and what it closed falls out.
   const started = scene.lines.some((line) => line.read > 0);
+  const { op } = scene;
   if (started) {
     label(ctx, 'the open headings', RIGHT, 58);
-    label(ctx, `path = [${scene.path.map((title) => `"${title}"`).join(', ')}]`, RIGHT, 76, GREEN);
-    if (scene.op) {
-      const { level, closed, opened } = scene.op;
-      label(ctx, `level ${level}: del path[${level - 1}:] takes out ${closed.length ? closed.join(', ') : 'nothing'}; append adds ${opened}`, RIGHT, 93);
+    const moving = op && op.p < 1;
+    const kept = moving ? scene.path.slice(0, -1) : scene.path;
+    label(ctx, listText(kept), RIGHT, LIST_Y, GREEN);
+    if (moving) {
+      const e = ease(op.p);
+      let x = RIGHT + 'path = ['.length * CHAR;
+      op.before.forEach((title, k) => {
+        if (k >= op.level - 1) say(1 - op.p, `"${title}"`, x, LIST_Y + 12 * e, GREEN);
+        x += (title.length + 4) * CHAR;
+      });
+      const toX = RIGHT + (listText(kept).length - 1 + (kept.length ? 2 : 0)) * CHAR;
+      say(1, `"${op.opened}"`, lerp(PAGE_X + op.level * CHAR, toX, e), lerp(lineY(op.index), LIST_Y, e), GREEN);
     }
+    if (op) say(op.p, `level ${op.level}: del path[${op.level - 1}:] takes out ${op.closed.length ? op.closed.join(', ') : 'nothing'}; append adds ${op.opened}`, RIGHT, 93 - fall(op.p), DIM);
   }
 
-  // The chunks: the path each one carries, and its text.
+  // The chunks: the text of each travels from its paragraph on the page, and its copy of the list travels down to it.
   scene.chunks.forEach((chunk) => {
     const y = CHUNK_Y + chunk.number * CHUNK_STEP;
-    say(chunk.textAlpha, String(chunk.number), RIGHT, y + 15, DIM);
-    say(chunk.pathAlpha, `${chunk.path.join(' > ')}:`, CHUNK_X, y, GREEN);
-    say(chunk.textAlpha, chunk.text, CHUNK_X, y + 15, INK);
+    say(chunk.textAlpha, String(chunk.number), RIGHT, y + 15 - fall(chunk.textAlpha), DIM);
+    const copied = ease(chunk.copy);
+    say(chunk.pathAlpha, `${chunk.path.join(' > ')}:`, lerp(RIGHT, CHUNK_X, copied), lerp(LIST_Y, y, copied), GREEN);
+    const moved = ease(chunk.fly);
+    say(chunk.textAlpha, chunk.text, lerp(PAGE_X, CHUNK_X, moved), lerp(lineY(chunk.line), y + 15, moved), INK);
     if (chunk.twin > 0) {
       ctx.globalAlpha = chunk.twin;
       ctx.strokeStyle = AMBER;
-      ctx.strokeRect(CHUNK_X - 5.5, y + 3.5, 338, 17);
+      ctx.strokeRect(CHUNK_X - 5.5, y + 3.5, 338 * ease(chunk.twin), 17);
       ctx.globalAlpha = 1;
     }
   });
@@ -274,34 +309,33 @@ export function drawScene(ctx, scene) {
   // One question, scored against every chunk both ways.
   const { question } = scene;
   if (question.alpha > 0) {
-    say(question.plainAlpha, 'alone', ALONE_X, 112, AMBER, 10.5, 'center');
-    say(question.headedAlpha, 'with path', PATH_X, 112, GREEN, 10.5, 'center');
-    scene.chunks.forEach((chunk) => {
-      const y = CHUNK_Y + chunk.number * CHUNK_STEP + 11;
-      const cell = (alpha, x, scores, pick, color) => {
-        if (alpha <= 0) return;
-        ctx.globalAlpha = alpha;
-        if (pick === chunk.number) {
-          ctx.strokeStyle = color;
-          ctx.strokeRect(x - 12.5, y - 13.5, 25, 19);
-        }
-        label(ctx, String(scores[chunk.number]), x, y, pick === chunk.number ? INK : DIM, 10.5, 'center');
-        ctx.globalAlpha = 1;
-      };
-      cell(question.plainAlpha, ALONE_X, question.plain.scores, question.plain.pick, question.plain.pick === question.wanted ? AMBER : RED);
-      cell(question.headedAlpha, PATH_X, question.headed.scores, question.headed.pick, GREEN);
-    });
-    say(question.alpha, `question: ${question.text}   words shared with each chunk are on the right`, LEFT, 332, INK);
+    say(question.plainAlpha, 'alone', ALONE_X, 112 - fall(question.plainAlpha), AMBER, 10.5, 'center');
+    say(question.headedAlpha, 'with path', PATH_X, 112 - fall(question.headedAlpha), GREEN, 10.5, 'center');
+    // Each column is scored from the top down; the box of best moves only to a higher score, and takes its color
+    // when the column is done.
+    const column = (alpha, x, { scores, pick }, scan, color) => {
+      if (alpha <= 0) return;
+      scan.cells.forEach((cell, number) => say(cell, String(scores[number]), x, CHUNK_Y + number * CHUNK_STEP + 11 - fall(cell), scan.verdict > 0 && pick === number ? INK : DIM, 10.5, 'center'));
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = scan.verdict > 0 ? color : DIM;
+      ctx.strokeRect(x - 12.5, CHUNK_Y + lerp(scan.from, scan.to, ease(scan.p)) * CHUNK_STEP - 2.5, 25, 19);
+      ctx.globalAlpha = 1;
+    };
+    column(question.plainAlpha, ALONE_X, question.plain, question.plainScan, question.plain.pick === question.wanted ? AMBER : RED);
+    column(question.headedAlpha, PATH_X, question.headed, question.headedScan, GREEN);
+    say(question.alpha, `question: ${question.text}   words shared with each chunk are on the right`, LEFT, 332 - fall(question.alpha), INK);
     const tied = question.plain.scores.filter((score) => score === question.plain.scores[question.plain.pick]).length;
-    say(question.plainAlpha, `the text alone: ${tied} chunks share ${question.plain.scores[question.plain.pick]} word each, the first of them wins, and chunk ${question.plain.pick} is the wrong one`, LEFT, 350, AMBER);
-    say(question.headedAlpha, `with its path: chunk ${question.headed.pick} shares ${question.headed.scores[question.headed.pick]} words, more than any other, and it is the one that answers`, LEFT, 368, GREEN);
+    const { verdict: plainDone } = question.plainScan;
+    const { verdict: headedDone } = question.headedScan;
+    say(plainDone, `the text alone: ${tied} chunks share ${question.plain.scores[question.plain.pick]} word each, the first of them wins, and chunk ${question.plain.pick} is the wrong one`, LEFT, 350 - fall(plainDone), AMBER);
+    say(headedDone, `with its path: chunk ${question.headed.pick} shares ${question.headed.scores[question.headed.pick]} words, more than any other, and it is the one that answers`, LEFT, 368 - fall(headedDone), GREEN);
   }
 
   const { tally } = scene;
-  say(tally.alpha, `the ${tally.wanted.length} questions get chunks ${tally.plain.join(' ')} from the text alone, and ${tally.headed.join(' ')} with the path`, LEFT, 394, INK);
-  say(tally.alpha, `${tally.right.plain} of ${tally.wanted.length} right from the text alone, ${tally.right.headed} of ${tally.wanted.length} with the path in front`, LEFT, 412, GREEN);
+  say(tally.alpha, `the ${tally.wanted.length} questions get chunks ${tally.plain.join(' ')} from the text alone, and ${tally.headed.join(' ')} with the path`, LEFT, 394 - fall(tally.alpha), INK);
+  say(tally.alpha, `${tally.right.plain} of ${tally.wanted.length} right from the text alone, ${tally.right.headed} of ${tally.wanted.length} with the path in front`, LEFT, 412 - fall(tally.alpha), GREEN);
   const { practiceTrace } = scene;
-  say(scene.practice, `practice: join the lines of a paragraph into one chunk: ${practiceTrace.lines} lines make ${practiceTrace.chunks.length} chunks, where a chunk for each line makes ${practiceTrace.perLine}`, LEFT, 436, AMBER);
+  say(scene.practice, `practice: join the lines of a paragraph into one chunk: ${practiceTrace.lines} lines make ${practiceTrace.chunks.length} chunks, where a chunk for each line makes ${practiceTrace.perLine}`, LEFT, 436 - fall(scene.practice), AMBER);
 
   // The key.
   ctx.strokeStyle = RED; ctx.strokeRect(LEFT + 0.5, 452.5, 21, 12);

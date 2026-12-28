@@ -236,14 +236,17 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own page at a reading pace: about forty seconds in all. The
-          page is on the left. First its five paragraphs appear on the right as the chunks that shipped, text
-          alone, and an amber box marks the two refund chunks that differ in one word. Then the page is read
-          from the top, one line at a time, with a bar beside the line that is being read. The list of open
-          headings is written out above the chunks, with what the last heading took out of it and what it
-          added, and the headings that are open at that moment are green on the page. Each time a paragraph is
-          reached, its chunk gets a copy of the list, in green above its text. Then one question is scored
-          against every chunk, in two columns: the text alone, where a red box marks the wrong pick, and the
-          text with its path, where a green box marks the right one. The last steps give the picks for all five
+          page is on the left, and its lines drop in. First its five paragraphs travel over to the right as the
+          chunks that shipped, text alone, and an amber box grows across the two refund chunks that differ in
+          one word. Then the page is read from the top, one line at a time, with a bar that slides down beside
+          the line that is being read. The list of open headings is written out above the chunks: the title of
+          each heading travels into it from the page, what the heading closes falls out of it, and a line says
+          what it took out and what it added, while the headings that are open at that moment are green on the
+          page. Each time a paragraph is reached, a copy of the list travels down to its chunk, in green above
+          its text. Then one question is scored against every chunk, in two columns, from the top down, and the
+          box of the pick moves only when a chunk scores higher: in the text alone it stays on the first of two
+          equal chunks and turns red, the wrong pick, and in the text with its path it moves on to the right
+          one and turns green. The last steps give the picks for all five
           questions and state the practice variation. Step through with the buttons. The figure rests for two
           minutes before it plays again, and the motion setting in the site header can slow or stop it. Every
           result comes from the same functions run in the browser and is compared with the Python run.

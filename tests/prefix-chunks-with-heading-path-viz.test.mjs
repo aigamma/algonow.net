@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, splitLines, chunksWithPaths, withHeading, words, best, paragraphChunks, W, H } from '../scenarios/prefix-chunks-with-heading-path/visuals/headingPathModel.js';
+import { DROP, PAGE_X, CHAR, LIST_Y, RIGHT, CHUNK_X, CHUNK_Y, CHUNK_STEP, ALONE_X, PATH_X, COLOR, lineY, listText } from '../scenarios/prefix-chunks-with-heading-path/visuals/headingPathModel.js';
+import { near as within, motionRecorder, momentsOf } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/prefix-chunks-with-heading-path/python/fixtures/page.json');
@@ -148,4 +150,166 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   drawScene(ctx, scene(timeline.duration));
   for (const needed of ['fillRect', 'fillText', 'strokeRect']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds) => { const out = motionRecorder(W, H); drawScene(out.ctx, scene(seconds)); return out; };
+const rising = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const distinct = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+const visible = (drawn) => drawn.texts.filter((item) => item.alpha > 0);
+const moments = (from, to) => { const out = []; for (let t = from; t <= to + 1e-9; t += 0.02) out.push(t); return out; };
+// Where a text lies on the straight way from one point to another: its share of the way, after checking that it is on it.
+const shareOf = (item, [x0, y0], [x1, y1], what) => {
+  const share = (item.x - x0) / (x1 - x0);
+  assert.ok(within(item.y, y0 + (y1 - y0) * share, 1e-6), `${what} travels in a straight line`);
+  return share;
+};
+
+test('the lines of the page drop in, one after another', () => {
+  const heights = trace.lines.map(() => []);
+  const firsts = trace.lines.map(() => Infinity);
+  for (const t of momentsOf(timeline, 'intro', 0.02)) {
+    const texts = visible(drawnAt(t));
+    trace.lines.forEach((line, index) => {
+      const item = texts.find((candidate) => candidate.text === line.text && within(candidate.x, PAGE_X) && candidate.y <= lineY(index) + 1e-9 && candidate.y >= lineY(index) - DROP - 1e-9);
+      if (item) { heights[index].push(item.y); firsts[index] = Math.min(firsts[index], t); }
+    });
+  }
+  heights.forEach((seen, index) => {
+    rising(seen, `line ${index}`);
+    assert.ok(distinct(seen) >= 5 && within(seen[seen.length - 1], lineY(index)), `line ${index} is seen dropping into place`);
+    if (index) assert.ok(firsts[index] > firsts[index - 1], `line ${index} comes after line ${index - 1}`);
+  });
+});
+
+test('what shipped: the text of each paragraph travels from the page to its chunk, one after another, and the amber box grows across the two refund chunks', () => {
+  let before = -Infinity;
+  trace.chunks.forEach((chunk, number) => {
+    const line = trace.lines.findIndex((each) => each.chunk === number);
+    const shares = [];
+    let first = Infinity;
+    for (const t of momentsOf(timeline, 'shipped', 0.02)) {
+      for (const item of visible(drawnAt(t)).filter((candidate) => candidate.text === chunk.text && candidate.x > PAGE_X + 1e-6)) {
+        shares.push(shareOf(item, [PAGE_X, lineY(line)], [CHUNK_X, CHUNK_Y + number * CHUNK_STEP + 15], `chunk ${number}`));
+        first = Math.min(first, t);
+      }
+    }
+    rising(shares, `chunk ${number}`);
+    assert.ok(distinct(shares) >= 8 && within(shares[shares.length - 1], 1), `chunk ${number} is seen travelling from line ${line} to its place`);
+    assert.ok(first > before, `chunk ${number} leaves after chunk ${number - 1}`);
+    before = first;
+  });
+  for (const number of [0, 2]) {
+    const widths = [];
+    for (const t of momentsOf(timeline, 'shipped', 0.02)) {
+      const box = drawnAt(t).strokes.find((item) => item.color === COLOR.amber && within(item.x, CHUNK_X - 5.5) && within(item.y, CHUNK_Y + number * CHUNK_STEP + 3.5));
+      if (box) widths.push(box.w);
+    }
+    rising(widths, `the box of chunk ${number}`);
+    assert.ok(distinct(widths) >= 8 && within(widths[widths.length - 1], 338), `the box of chunk ${number} is seen growing across it`);
+  }
+});
+
+test('the bar beside the line that is being read slides down to it from the line before, and drops onto the first line', () => {
+  timeline.readAt.forEach((at, index) => {
+    const ys = moments(at, at + 0.36).map((t) => drawnAt(t).rects.find((item) => item.color === COLOR.cell && item.w === 306)).filter(Boolean).map((bar) => bar.y + 12);
+    rising(ys, `the bar to line ${index}`);
+    // (once the last line is read the page is done and the bar goes, so its last sample is a hair short of that line)
+    assert.ok(distinct(ys) >= 5 && within(ys[ys.length - 1], lineY(index), 0.5) && ys[0] >= (index ? lineY(index - 1) : lineY(0) - DROP) - 1e-9,
+      `the bar is seen moving to line ${index} from ${index ? `line ${index - 1}` : 'just above it'}`);
+  });
+});
+
+test('once a heading is read its title travels from the page to the end of the list, what it closes falls out of the list, and the line of what it did drops in', () => {
+  trace.lines.forEach((line, index) => {
+    if (!line.level) return;
+    const op = timeline.ops[index];
+    const kept = (index ? trace.lines[index - 1].path : []).slice(0, line.level - 1);
+    const to = [RIGHT + (listText(kept).length - 1 + (kept.length ? 2 : 0)) * CHAR, LIST_Y];
+    const shares = [];
+    const falls = op.closed.map(() => []);
+    const said = [];
+    const start = timeline.readAt[index] + 0.3;
+    for (const t of moments(start, start + 0.42)) {
+      const texts = visible(drawnAt(t));
+      const title = texts.find((item) => item.text === `"${op.opened}"`);
+      if (title) shares.push(shareOf(title, [PAGE_X + line.level * CHAR, lineY(index)], to, op.opened));
+      op.closed.forEach((closed, k) => { const item = texts.find((candidate) => candidate.text === `"${closed}"` && candidate.y > LIST_Y + 1e-6); if (item) falls[k].push(item.y); });
+      const did = texts.find((item) => item.text.startsWith(`level ${line.level}: del path[${line.level - 1}:]`) && item.text.endsWith(`append adds ${op.opened}`));
+      if (did) said.push(did.y);
+    }
+    rising(shares, op.opened);
+    assert.ok(distinct(shares) >= 5 && shares[shares.length - 1] > 0.95, `${op.opened} (line ${index}) is seen going into the list`);
+    falls.forEach((seen, k) => {
+      rising(seen, `${op.closed[k]} falling out`);
+      assert.ok(distinct(seen) >= 4, `${op.closed[k]} is seen falling out of the list when line ${index} is read`);
+    });
+    rising(said, `what line ${index} did`);
+    assert.ok(distinct(said) >= 5 && within(said[said.length - 1], 93), `what line ${index} did drops in`);
+    assert.ok(drawnAt(start + 0.45).texts.some((item) => item.text === listText(line.path) && within(item.y, LIST_Y)), `the list then reads the path after line ${index}`);
+  });
+  assert.deepEqual(timeline.ops[6].closed, ['United States', 'Invoices'], 'the heading Europe is seen closing two headings');
+});
+
+test('when a paragraph is read its chunk gets a copy of the list, which travels from the list down to the chunk', () => {
+  trace.chunks.forEach((chunk, number) => {
+    const at = timeline.readAt[trace.lines.findIndex((each) => each.chunk === number)];
+    const text = `${chunk.path.join(' > ')}:`;
+    const shares = moments(at, at + 0.52).map((t) => visible(drawnAt(t)).find((item) => item.text === text)).filter(Boolean)
+      .map((item) => shareOf(item, [RIGHT, LIST_Y], [CHUNK_X, CHUNK_Y + number * CHUNK_STEP], `the copy for chunk ${number}`));
+    rising(shares, `the copy for chunk ${number}`);
+    assert.ok(distinct(shares) >= 5 && within(shares[shares.length - 1], 1), `the copy for chunk ${number} is seen arriving`);
+  });
+});
+
+test('the question is scored down each column: the box of best moves only for a higher score, takes its color when the column is done, and the result drops in after it', () => {
+  const asked = trace.questions[0];
+  // best keeps the first of the highest: the chunks where its pick changes
+  const stopsOf = (scores) => scores.reduce((stops, score, n) => (n && score <= scores[stops[stops.length - 1]] ? stops : [...stops, n]), []);
+  for (const [which, x, color, line, rest] of [['plain', ALONE_X, asked.plain.pick === asked.wanted ? COLOR.amber : COLOR.red, 'the text alone:', 350], ['headed', PATH_X, COLOR.green, 'with its path:', 368]]) {
+    const { scores, pick } = asked[which];
+    const firsts = scores.map(() => Infinity);
+    const rows = [];
+    const ys = [];
+    let colored = Infinity;
+    let result = Infinity;
+    for (const t of momentsOf(timeline, 'question', 0.02)) {
+      const drawn = drawnAt(t);
+      const texts = visible(drawn);
+      scores.forEach((score, number) => {
+        const y = CHUNK_Y + number * CHUNK_STEP + 11;
+        if (texts.some((item) => within(item.x, x) && item.text === String(score) && item.y <= y + 1e-9 && item.y >= y - DROP - 1e-9)) firsts[number] = Math.min(firsts[number], t);
+      });
+      const box = drawn.strokes.find((item) => within(item.x, x - 12.5) && item.w === 25);
+      if (box) {
+        rows.push((box.y + 2.5 - CHUNK_Y) / CHUNK_STEP);
+        if (box.color === color) colored = Math.min(colored, t);
+        else assert.equal(box.color, COLOR.dim, `${which}: the box takes its color only when the column is done`);
+      }
+      const said = texts.find((item) => item.text.startsWith(line));
+      if (said) { ys.push(said.y); result = Math.min(result, t); }
+    }
+    firsts.forEach((first, number) => number && assert.ok(first > firsts[number - 1], `${which}: chunk ${number} is scored after chunk ${number - 1}`));
+    rising(rows, `${which}: the box`);
+    const rests = rows.filter((row) => Math.abs(row - Math.round(row)) < 1e-6).map(Math.round).filter((row, k, all) => !k || row !== all[k - 1]);
+    assert.deepEqual(rests, stopsOf(scores), `${which}: the box stands on each new best, and nowhere else`);
+    assert.equal(rests[rests.length - 1], pick, `${which}: and it ends on the pick of best`);
+    assert.ok(colored > Math.max(...firsts) && result >= colored - 1e-9, `${which}: the verdict comes after the last chunk is scored, and the result with it`);
+    rising(ys, `${which}: the result`);
+    assert.ok(distinct(ys) >= 5 && within(ys[ys.length - 1], rest), `${which}: the result drops into place`);
+  }
+  assert.deepEqual([stopsOf(asked.plain.scores), stopsOf(asked.headed.scores)], [[0], [0, 2]], 'alone the box never leaves chunk 0, though chunk 2 ties it; with the path it moves to chunk 2');
+});
+
+test('the question, the tally and the practice line drop into place', () => {
+  for (const [kind, start, rest] of [['question', 'question: How long do refunds', 332], ['tally', 'the 5 questions get chunks', 394], ['tally', '3 of 5 right', 412], ['practice', 'practice: join the lines', 436]]) {
+    const heights = [];
+    for (const t of momentsOf(timeline, kind, 0.02)) {
+      const item = visible(drawnAt(t)).find((candidate) => candidate.text.startsWith(start));
+      if (item) heights.push(item.y);
+    }
+    rising(heights, start);
+    assert.ok(distinct(heights) >= 5 && within(heights[heights.length - 1], rest), `${start}: the line drops into place`);
+  }
 });

@@ -6,6 +6,8 @@
 // which the Python suite derives from the real functions, so the picture
 // cannot drift.
 
+import { clamp01, ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -125,8 +127,17 @@ export function buildTimeline(trace, data) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// Motion, in seconds from the start of a beat. The grids drop in, one after another. For the first cell of the
+// product, the row of B and the column of A light up from their starts, a token from each of their numbers travels
+// to the cell, and then it is written. Each later cell: the light slides from the cell before, the tokens travel,
+// and the cell is written as they arrive. A copy of B A comes down to be scaled, a token from each number of W and
+// of the scaled product travels across into each row of the merged weight, and the merged weight's outputs travel
+// to the list on the right.
+const GRID_AT = 0.2, GRID_STEP = 0.5, GRID_FOR = 0.6;
+const LIGHT_AT = 0.2, LIGHT_FOR = 0.6, FIRST_SEND = 1.0, FIRST_FOR = 1.3;
+const SLIDE_FOR = 0.15, SEND_AT = 0.15, SEND_FOR = 0.25;      // the tokens leave once the light has arrived
+const DESCEND_FOR = 0.5, ROW_SEND_FOR = 0.45, SERVE_AT = 1.0, SERVE_FOR = 0.65;
+export const DROP = 8, TOKEN = 8;
 
 // The drawable state at `elapsed` seconds: how many cells of the product are
 // filled in and which one is in hand, how many rows of the merged weight are
@@ -156,12 +167,36 @@ export function sceneAt(timeline, trace, data, elapsed) {
     filled = cells;
   }
   const focus = inHand === null ? null : { row: Math.floor(inHand / columns), column: inHand % columns };
+  // Where the light stands, and the tokens of the cell in hand on their way to it. A cell's number is drawn once
+  // its tokens have arrived: `written` counts the cells drawn with their numbers.
+  let light = null;
+  let sending = null;
+  let written = filled;
+  if (beat.kind === 'cell') {
+    light = { row: 0, column: 0, grow: ramp(local, LIGHT_AT, LIGHT_FOR) };
+    sending = { cell: 0, sent: ramp(local, FIRST_SEND, FIRST_FOR) };
+  } else if (beat.kind === 'cells' && focus) {
+    const begins = CELL_AT + (inHand - 1) * CELL_STEP;
+    const before = { row: Math.floor((inHand - 1) / columns), column: (inHand - 1) % columns };
+    const p = ease(ramp(local, begins, SLIDE_FOR));
+    light = { row: lerp(before.row, focus.row, p), column: lerp(before.column, focus.column, p), grow: 1 };
+    sending = { cell: inHand, sent: ramp(local, begins + SEND_AT, SEND_FOR) };
+    if (sending.sent < 1) written = filled - 1;
+  }
 
   let rows = 0;                 // rows of the merged weight written so far
   if (beat.kind === 'add') rows = local < ROW_AT ? 0 : Math.min(trace.merged.length, Math.floor((local - ROW_AT) / ROW_STEP) + 1);
   else if (beatIndex > indexOf('add')) rows = trace.merged.length;
 
+  const after = (kind) => beatIndex > indexOf(kind);
+  const grids = [0, 1, 2].map((g) => (beat.kind === 'intro' ? ramp(local, GRID_AT + g * GRID_STEP, GRID_FOR) : 1));
+  const descend = beat.kind === 'add' ? ramp(local, 0, DESCEND_FOR) : (after('add') ? 1 : 0);
+  const rowSends = trace.merged.map((unused, i) => (beat.kind === 'add' ? ramp(local, ROW_AT + i * ROW_STEP, ROW_SEND_FOR) : (after('add') ? 1 : 0)));
+  const rowsWritten = rowSends.filter((sent) => sent >= 1).length;
+  const serve = beat.kind === 'forward' ? ramp(local, SERVE_AT, SERVE_FOR) : (after('forward') ? 1 : 0);
+
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, data, trace,
+    grids, light, sending, written, descend, rowSends, rowsWritten, serve,
     fade: beat.kind === 'intro' ? ramp(local, 0.2, 0.8) : 1, filled, focus, rows,
     lower: beatIndex >= indexOf('add') ? (beat.kind === 'add' ? ramp(local, 0, 0.4) : 1) : 0,
     trained: state('forward', 0.5, 0.4), served: state('forward', 1.7, 0.4),
@@ -174,17 +209,35 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119';
 const BLUE = '#5da2ff', GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28;
-const CELL_W = 46, CELL_H = 28;
-const TOP_Y = 96, LOW_Y = 262;
-const B_X = 60, A_X = 196, BA_X = 386;                 // the product row
-const W_X = 60, DELTA_X = 266, MERGED_X = 472;         // the sum row
-const PANEL_X = 650;
+export const LEFT = 28;
+export const CELL_W = 46, CELL_H = 28;
+export const TOP_Y = 96, LOW_Y = 262;
+export const B_X = 60, A_X = 196, BA_X = 386;          // the product row
+export const W_X = 60, DELTA_X = 266, MERGED_X = 472;  // the sum row
+export const PANEL_X = 650;
+export const CHAR = 7.2;                               // one character of the 12 px lines on the right
+export const COLOR = { ink: INK, line: LINE, blue: BLUE, green: GREEN, amber: AMBER, red: RED };
+// Where things stand: the middle of a cell of a grid, how far A sits below B, the place a token of an output
+// leaves the merged weight from, and the middle of each number of the served output line.
+export const cellCenter = (x, y, i, j) => [x + j * CELL_W + CELL_W / 2, y + i * CELL_H + CELL_H / 2];
+export const offsetOfA = (data) => ((data.B.length - data.A.length) * CELL_H) / 2;
+export const servedFrom = (trace, i) => [MERGED_X + trace.merged[0].length * CELL_W + 8, LOW_Y + i * CELL_H + CELL_H / 2];
+export function servedTargets(trace) {
+  let at = 0;
+  return trace.served.map((value) => {
+    const text = py(value);
+    const middle = PANEL_X + (at + text.length / 2) * CHAR;
+    at += text.length + 2;
+    return [middle, TOP_Y + 64 + 13];
+  });
+}
+const drop = (p) => DROP * (1 - ease(p));
 
 // One matrix as a grid. `shown` limits how many cells (in reading order) carry
 // their numbers; a lit row or column marks what the cell in hand is made from.
 function drawMatrix(ctx, x, y, matrix, options = {}) {
   const { shown = Infinity, litRow = null, litColumn = null, litCell = null, color = INK, alpha = 1 } = options;
+  if (alpha <= 0) return;
   const columns = matrix[0].length;
   matrix.forEach((row, i) => row.forEach((value, j) => {
     const cx = x + j * CELL_W;
@@ -225,13 +278,38 @@ export function drawScene(ctx, scene) {
   label(ctx, 'merge a low-rank adapter: W + (alpha / r) B A', LEFT, 36, INK, 13);
 
   // The product row: B times A is B A.
-  const offsetA = ((data.B.length - data.A.length) * CELL_H) / 2;
+  const offsetA = offsetOfA(data);
   label(ctx, `B  ${data.B.length}x${data.B[0].length}`, B_X, TOP_Y - 10);
   label(ctx, `A  ${data.A.length}x${data.A[0].length}`, A_X, TOP_Y - 10);
   label(ctx, `B A  ${trace.product.length}x${trace.product[0].length}`, BA_X, TOP_Y - 10);
-  drawMatrix(ctx, B_X, TOP_Y, data.B, { litRow: scene.focus ? scene.focus.row : null, alpha: scene.fade });
-  drawMatrix(ctx, A_X, TOP_Y + offsetA, data.A, { litColumn: scene.focus ? scene.focus.column : null, alpha: scene.fade });
-  drawMatrix(ctx, BA_X, TOP_Y, trace.product, { shown: scene.filled, litCell: scene.focus, alpha: scene.fade });
+  // The light: the row of B in hand in blue and the column of A in amber. For the first cell they light up from
+  // their starts; after that they slide from the cell before to the cell in hand.
+  if (scene.light && scene.light.grow > 0) {
+    const { row, column, grow } = scene.light;
+    ctx.globalAlpha = 0.22;
+    ctx.fillStyle = BLUE;
+    ctx.fillRect(B_X, TOP_Y + row * CELL_H, data.B[0].length * CELL_W * ease(grow), CELL_H);
+    ctx.fillStyle = AMBER;
+    ctx.fillRect(A_X + column * CELL_W, TOP_Y + offsetA, CELL_W, data.A.length * CELL_H * ease(grow));
+    ctx.globalAlpha = 1;
+  }
+  const [gridB, gridA, gridBA] = scene.grids;
+  drawMatrix(ctx, B_X, TOP_Y - drop(gridB), data.B, { alpha: gridB });
+  drawMatrix(ctx, A_X, TOP_Y + offsetA - drop(gridA), data.A, { alpha: gridA });
+  drawMatrix(ctx, BA_X, TOP_Y - drop(gridBA), trace.product, { shown: scene.written, litCell: scene.focus, alpha: gridBA });
+  // A token from each number of the row of B and of the column of A travels to the cell in hand.
+  if (scene.sending && scene.sending.sent > 0 && scene.sending.sent < 1) {
+    const { cell, sent } = scene.sending;
+    const columns = trace.product[0].length;
+    const to = cellCenter(BA_X, TOP_Y, Math.floor(cell / columns), cell % columns);
+    const e = ease(sent);
+    data.A.forEach((unused, k) => {
+      for (const [from, color] of [[cellCenter(B_X, TOP_Y, Math.floor(cell / columns), k), BLUE], [cellCenter(A_X, TOP_Y + offsetA, k, cell % columns), AMBER]]) {
+        ctx.fillStyle = color;
+        ctx.fillRect(lerp(from[0], to[0], e) - TOKEN / 2, lerp(from[1], to[1], e) - TOKEN / 2, TOKEN, TOKEN);
+      }
+    });
+  }
   label(ctx, 'x', A_X - 26, TOP_Y + 46, DIM, 13);
   label(ctx, '=', BA_X - 34, TOP_Y + 46, DIM, 13);
   label(ctx, 'a cell of B A: one row of B times one column of A', B_X, TOP_Y + data.B.length * CELL_H + 22);
@@ -242,23 +320,50 @@ export function drawScene(ctx, scene) {
     label(ctx, `W  ${data.W.length}x${data.W[0].length}, frozen`, W_X, LOW_Y - 10);
     label(ctx, `${py(trace.scale)} x B A`, DELTA_X, LOW_Y - 10);
     label(ctx, 'merged weight', MERGED_X, LOW_Y - 10);
-    drawMatrix(ctx, W_X, LOW_Y, data.W, { alpha: scene.lower });
-    drawMatrix(ctx, DELTA_X, LOW_Y, trace.delta, { alpha: scene.lower });
-    drawMatrix(ctx, MERGED_X, LOW_Y, trace.merged, { shown: scene.rows * columns, color: GREEN, alpha: scene.lower });
+    const fall = drop(scene.lower);
+    drawMatrix(ctx, W_X, LOW_Y - fall, data.W, { alpha: scene.lower });
+    // The scaled product: a copy of B A comes down from the top row, and is scaled as it lands.
+    const e = ease(scene.descend);
+    drawMatrix(ctx, lerp(BA_X, DELTA_X, e), lerp(TOP_Y, LOW_Y, e), scene.descend < 1 ? trace.product : trace.delta);
+    drawMatrix(ctx, MERGED_X, LOW_Y - fall, trace.merged, { shown: scene.rowsWritten * columns, color: GREEN, alpha: scene.lower });
     ctx.globalAlpha = scene.lower;
     label(ctx, '+', DELTA_X - 34, LOW_Y + 46, DIM, 13);
     label(ctx, '=', MERGED_X - 34, LOW_Y + 46, DIM, 13);
     ctx.globalAlpha = 1;
+    // Each row of the merged weight: a token from each number of W and of the scaled product travels across into
+    // it, and the two meet at the cell they add up to.
+    scene.rowSends.forEach((sent, i) => {
+      if (!(sent > 0 && sent < 1)) return;
+      const p = ease(sent);
+      for (let j = 0; j < columns; j += 1) {
+        const to = cellCenter(MERGED_X, LOW_Y, i, j);
+        for (const x of [W_X, DELTA_X]) {
+          const from = cellCenter(x, LOW_Y, i, j);
+          ctx.fillStyle = GREEN;
+          ctx.fillRect(lerp(from[0], to[0], p) - TOKEN / 2, lerp(from[1], to[1], p) - TOKEN / 2, TOKEN, TOKEN);
+        }
+      }
+    });
   }
 
   // The outputs, three ways.
   const line = (alpha, y, color, title, text) => {
     if (alpha <= 0) return;
+    const fall = drop(alpha);                                   // each line drops into its place
     ctx.globalAlpha = alpha;
-    label(ctx, title, PANEL_X, y);
-    label(ctx, text, PANEL_X, y + 17, color, 12);
+    label(ctx, title, PANEL_X, y - fall);
+    label(ctx, text, PANEL_X, y + 17 - fall, color, 12);
     ctx.globalAlpha = 1;
   };
+  // A token from each row of the merged weight travels to its number in the output of the merged weight.
+  if (scene.serve > 0 && scene.serve < 1) {
+    const e = ease(scene.serve);
+    servedTargets(trace).forEach((to, i) => {
+      const from = servedFrom(trace, i);
+      ctx.fillStyle = GREEN;
+      ctx.fillRect(lerp(from[0], to[0], e) - TOKEN / 2, lerp(from[1], to[1], e) - TOKEN / 2, TOKEN, TOKEN);
+    });
+  }
   label(ctx, `outputs for x = ${pyList(trace.x)}`, PANEL_X, TOP_Y - 10, INK, 12);
   line(scene.trained, TOP_Y + 20, INK, 'the adapter during training', pyList(trace.trained));
   line(scene.served, TOP_Y + 64, GREEN, 'the merged weight', pyList(trace.served));
@@ -267,7 +372,7 @@ export function drawScene(ctx, scene) {
   line(scene.counts, LOW_Y + 50, INK, 'trained at 4096x4096, rank 8', `${trace.counts.realAdapter} of ${trace.counts.realWeight}`);
   if (scene.practice > 0) {
     ctx.globalAlpha = scene.practice;
-    label(ctx, `practice: merged - ${py(trace.scale)} x B A gives W back, to switch adapters`, LEFT, 418, AMBER);
+    label(ctx, `practice: merged - ${py(trace.scale)} x B A gives W back, to switch adapters`, LEFT, 418 - drop(scene.practice), AMBER);
     ctx.globalAlpha = 1;
   }
   // The key.

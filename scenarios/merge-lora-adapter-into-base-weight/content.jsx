@@ -229,11 +229,14 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own matrices at a reading pace: about half a minute in all. The
-          top row is the product: B, A, and B A. For the first cell, the row of B in hand lights blue and the
-          column of A amber, and the cell is written; the other eight follow quickly. The second row is the sum:
-          the frozen weight, the product scaled by 2.0, and the merged weight, written a row at a time in green.
-          On the right are the outputs for one input, three ways: the adapter as it ran during training, the merged
-          weight, which gives the same numbers, and the merge that shipped, in red, which does not. The last steps
+          top row is the product: B, A, and B A, dropping in one after another. For the first cell, the row of B in
+          hand lights blue and the column of A amber, a token from each of their numbers travels to the cell, and
+          the cell is written as they arrive. The other eight follow quickly, the light sliding from cell to cell.
+          The second row is the sum: the frozen weight, the product scaled by 2.0 (a copy of B A comes down to be
+          scaled), and the merged weight. For each of its rows, a token from each number of W and of the scaled
+          product travels across, and the row is written in green as they meet. On the right are the outputs for one
+          input, three ways: the adapter as it ran during training, the merged weight, whose rows send their outputs
+          across, giving the same numbers, and the merge that shipped, in red, which does not. The last steps
           add the two facts about adapters and the practice variation. Step through with the buttons. The figure
           rests for two minutes before it plays again, and the motion setting in the site header can slow or stop
           it. Every number comes from the same functions run in the browser and is compared with the Python run.

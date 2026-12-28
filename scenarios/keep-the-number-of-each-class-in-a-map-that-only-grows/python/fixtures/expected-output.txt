@@ -1,0 +1,14 @@
+12 tickets of two weeks, and one class that is new in the second: account
+
+as shipped, each week makes its numbers from its own classes, by the alphabet
+  week one  billing 0, bug 1, shipping 2
+  week two  account 0, billing 1, bug 2, shipping 3
+  stored    0 1 2 1 0 2 0 2 1 0 3 2
+  read with the numbers of week two, 6 of 12 examples are another class than they were
+with the rule, a class keeps its number, and a new class gets the next one
+  week one  billing 0, bug 1, shipping 2
+  week two  billing 0, bug 1, shipping 2, account 3
+  stored    0 1 2 1 0 2 3 1 0 3 2 1
+  read with the map that was kept, 0 of 12 examples are another class than they were
+  the map, as it is saved beside the examples: {"billing": 0, "bug": 1, "shipping": 2, "account": 3}
+OK

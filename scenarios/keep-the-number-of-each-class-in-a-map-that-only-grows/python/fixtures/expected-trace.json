@@ -1,0 +1,157 @@
+{
+ "labels": [
+  "billing",
+  "bug",
+  "shipping",
+  "bug",
+  "billing",
+  "shipping",
+  "account",
+  "bug",
+  "billing",
+  "account",
+  "shipping",
+  "bug"
+ ],
+ "weeks": [
+  6,
+  6
+ ],
+ "shipped": {
+  "one": [
+   "billing",
+   "bug",
+   "shipping"
+  ],
+  "two": [
+   "account",
+   "billing",
+   "bug",
+   "shipping"
+  ],
+  "stored": [
+   0,
+   1,
+   2,
+   1,
+   0,
+   2,
+   0,
+   2,
+   1,
+   0,
+   3,
+   2
+  ],
+  "read": [
+   "account",
+   "billing",
+   "bug",
+   "billing",
+   "account",
+   "bug",
+   "account",
+   "bug",
+   "billing",
+   "account",
+   "shipping",
+   "bug"
+  ],
+  "wrong": 6
+ },
+ "rule": {
+  "one": [
+   "billing",
+   "bug",
+   "shipping"
+  ],
+  "two": [
+   "billing",
+   "bug",
+   "shipping",
+   "account"
+  ],
+  "stored": [
+   0,
+   1,
+   2,
+   1,
+   0,
+   2,
+   3,
+   1,
+   0,
+   3,
+   2,
+   1
+  ],
+  "read": [
+   "billing",
+   "bug",
+   "shipping",
+   "bug",
+   "billing",
+   "shipping",
+   "account",
+   "bug",
+   "billing",
+   "account",
+   "shipping",
+   "bug"
+  ],
+  "wrong": 0,
+  "map": {
+   "billing": 0,
+   "bug": 1,
+   "shipping": 2,
+   "account": 3
+  }
+ },
+ "practice": {
+  "retire": "bug",
+  "added": "returns",
+  "shipped": {
+   "map": {
+    "billing": 0,
+    "shipping": 2,
+    "account": 3,
+    "returns": 3
+   },
+   "order": [
+    "billing",
+    "shipping",
+    "account",
+    "returns"
+   ],
+   "retired": [],
+   "new": 3,
+   "shared": [
+    [
+     "account",
+     "returns"
+    ]
+   ]
+  },
+  "answer": {
+   "map": {
+    "billing": 0,
+    "bug": 1,
+    "shipping": 2,
+    "account": 3,
+    "returns": 4
+   },
+   "order": [
+    "billing",
+    "bug",
+    "shipping",
+    "account",
+    "returns"
+   ],
+   "retired": [
+    "bug"
+   ],
+   "new": 4,
+   "shared": []
+  }
+ }
+}

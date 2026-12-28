@@ -1,0 +1,4 @@
+bug is retired: it keeps the number 1, and no new example may carry it
+a class that is new after that, returns, gets the number 4
+the map: {"billing": 0, "bug": 1, "shipping": 2, "account": 3, "returns": 4}, retired: bug
+OK

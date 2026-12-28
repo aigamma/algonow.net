@@ -1,0 +1,10 @@
+[project]
+name = "keep-the-number-of-each-class-in-a-map-that-only-grows"
+version = "0.1.0"
+description = "The number of a class is given once and kept in a map that only grows, so a new class does not move the numbers of the old ones: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

@@ -3,9 +3,10 @@
 // practice_answer.py, its timeline must be a reading pace, and its scenes must
 // stay consistent at every sampled moment.
 import test from 'node:test';
+import { near as close, micro, frame } from './helpers/lesson-motion.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, kept, keptShipped, keptUsable, run, lowest, practiceRun, columnX, lossY, W, H } from '../scenarios/keep-the-best-checkpoints-not-the-latest/visuals/bestCheckpointsModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, kept, keptShipped, keptUsable, run, lowest, practiceRun, columnX, lossY, W, H, TILE, SHIPPED_Y, RULE_Y, PICK_Y } from '../scenarios/keep-the-best-checkpoints-not-the-latest/visuals/bestCheckpointsModel.js';
 
 const at = (relative) => new URL(`../scenarios/keep-the-best-checkpoints-not-the-latest/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('checkpoints.json'), 'utf8'));
@@ -207,4 +208,57 @@ test('drawScene writes the results into the finished picture, and runs against a
     'the best checkpoint, deleted', 'the lowest loss of the run']) assert.ok(texts.includes(text), text);
   assert.deepEqual(['as shipped', 'with the rule', 'deleted'].map((text) => texts.filter((one) => one === text).length), [2, 2, 2], 'once in the picture and once in the key');
   assert.deepEqual([8000, 9000, 6000, 4000, 10000].map((step) => texts.filter((text) => text === String(step)).length), [2, 2, 2, 2, 3], 'a step along the bottom, and on a tile in every row that has it');
+});
+
+// ---------------------------------------------------------------- the motion
+// The loss line grows from point to point with each save, a checkpoint that is written drops from its point on the
+// chart into its row, one that is deleted collapses where it stands, and in the totals a mark slides under each row
+// to the best checkpoint left on disk.
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+const ALL = []; for (let t = 0; t <= timeline.duration; t += 0.05) ALL.push(Number(t.toFixed(2)));
+const STEPS = CHECKPOINTS.map((checkpoint) => checkpoint.step);
+
+test('each point rides at the end of the line that grows to it from the point before', () => {
+  let seen = 0;
+  for (const t of ALL) {
+    const now = scene(t);
+    const drawn = drawnAt(t);
+    now.points.forEach((point, place) => {
+      if (place === 0 || point.shown <= 0 || point.shown >= 1) return;
+      const before = now.points[place - 1];
+      const dot = drawn.paths.find((path) => path.kind === 'fill' && close(path.box[2] - path.box[0], 7) && (path.box[0] + path.box[2]) / 2 > columnX(place - 1) + 1 && (path.box[0] + path.box[2]) / 2 < columnX(place) - 1 && path.box[3] < 220);
+      if (!dot) return;
+      const [x, y] = [(dot.box[0] + dot.box[2]) / 2, (dot.box[1] + dot.box[3]) / 2];
+      const share = (x - columnX(place - 1)) / (columnX(place) - columnX(place - 1));
+      assert.ok(share > 0 && share < 1 && close(y, lossY(before.loss) + (lossY(point.loss) - lossY(before.loss)) * share, 1e-6), `the point of step ${point.step} is on the line from the point before at ${t}`);
+      seen += 1;
+    });
+  }
+  assert.ok(seen > 10, `${seen} points seen on their way`);
+});
+
+test('a checkpoint that is written drops from its point on the chart into each row, and one that is deleted collapses in place', () => {
+  const tilesAt = (t, y0) => drawnAt(t).rects.filter((rect) => rect.w === TILE && rect.color === '#151c2b').map((rect) => [Math.round(rect.x + TILE / 2), micro(rect.y), micro(rect.h)]);
+  for (const [y0, kind] of [[SHIPPED_Y, 'shipped'], [RULE_Y, 'rule']]) {
+    let dropping = 0;
+    let collapsing = 0;
+    for (const t of ALL) {
+      for (const [x, y, h] of tilesAt(t, y0)) {
+        const place = STEPS.findIndex((step, index) => close(x, Math.round(columnX(index))));
+        if (place < 0) continue;
+        if (h === 26 && !close(y, y0) && y < y0 && y > lossY(CHECKPOINTS[place].loss) - 13 - 1e-6) { if (y0 === SHIPPED_Y || y > SHIPPED_Y) dropping += 1; }
+        if (h < 26 && h > 0) { assert.ok(close(y + h / 2, y0 + 13, 1e-6) || close(y + h / 2, SHIPPED_Y + 13, 1e-6) || close(y + h / 2, RULE_Y + 13, 1e-6), `a tile collapses about the middle of its row at ${t}`); collapsing += 1; }
+      }
+    }
+    assert.ok(dropping > 5, `${kind}: tiles are seen dropping into the row`);
+    assert.ok(collapsing > 2, `${kind}: deleted tiles are seen collapsing`);
+  }
+});
+
+test('in the totals a mark slides under each row to the best checkpoint left on disk: step 8000 as shipped, 4000 with the rule', () => {
+  const marks = (t) => drawnAt(t).rects.filter((rect) => rect.w === 20 && rect.h === 3).map((rect) => [micro(rect.x + 10), rect.y, rect.color]);
+  assert.deepEqual(marks(timeline.duration), [[micro(columnX(STEPS.indexOf(8000))), SHIPPED_Y + PICK_Y, '#f0b94b'], [micro(columnX(STEPS.indexOf(4000))), RULE_Y + PICK_Y, '#62d98a']]);
+  assert.deepEqual(marks(beatOf('totals').start + 0.3), []);
+  const half = marks(beatOf('totals').start + 1.0);
+  assert.ok(half.length === 2 && half[0][0] > columnX(0) && half[0][0] < columnX(STEPS.indexOf(8000)), 'half way, the marks are on their way');
 });

@@ -6,6 +6,8 @@
 // which the Python suite derives from the real functions, so the picture
 // cannot drift.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -117,9 +119,6 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
-
 // The drawable state at `elapsed` seconds: how far every save has come, which
 // checkpoints are on disk under either rule, which were deleted, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -153,6 +152,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
     rows: state('intro', 1.8, 0.6),
     ring: state('turning', 0.2, 0.5),
     deleted: state('parting', 1.9, 0.5),
+    pick: state('totals', 0.5, 1.2),                     // in the totals, a mark goes to the best checkpoint left on disk each way
     shippedLine: state('parting', 2.6, 0.5),
     leftLine: state('totals', 0.5, 0.5),
     ruleLine: state('totals', 1.7, 0.5),
@@ -166,6 +166,7 @@ const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119', CELL = '#151c2b', GRID =
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 export const LEFT = 28, X0 = 176, STEP = 73, TILE = 60, TOP = 62, BOTTOM = 204, FLOOR = 1.0, CEILING = 2.0, SHIPPED_Y = 262, RULE_Y = 300;
+export const PICK_Y = 30;                                // below a row, where the mark of the best checkpoint left stands
 
 export const columnX = (place) => X0 + place * STEP;
 export const lossY = (loss) => BOTTOM - ((loss - FLOOR) / (CEILING - FLOOR)) * (BOTTOM - TOP);
@@ -196,7 +197,7 @@ export function drawScene(ctx, scene) {
     ctx.globalAlpha = scene.axes;
     for (const level of [1.0, 1.5, 2.0]) {
       ctx.fillStyle = GRID;
-      ctx.fillRect(X0 - 34, lossY(level), columnX(scene.points.length - 1) + 34 - (X0 - 34), 1);
+      ctx.fillRect(X0 - 34, lossY(level), (columnX(scene.points.length - 1) + 34 - (X0 - 34)) * ease(scene.axes), 1);   // the grid is drawn across
       label(ctx, level.toFixed(1), X0 - 42, lossY(level) + 4, DIM, 10.5, 'right');
     }
     label(ctx, 'loss', LEFT, lossY(2.0) + 4, INK);
@@ -205,22 +206,27 @@ export function drawScene(ctx, scene) {
     ctx.globalAlpha = 1;
   }
 
-  // The loss after every save, joined by a line.
+  // The loss after every save: the line grows from the point before to the new one, and the point rides at its end.
+  const tip = (place) => {
+    const point = scene.points[place];
+    if (place === 0 || point.shown >= 1) return [columnX(place), lossY(point.loss)];
+    const before = scene.points[place - 1];
+    const q = ease(point.shown);
+    return [lerp(columnX(place - 1), columnX(place), q), lerp(lossY(before.loss), lossY(point.loss), q)];
+  };
   scene.points.forEach((point, place) => {
     if (place === 0 || point.shown <= 0) return;
     const before = scene.points[place - 1];
-    ctx.globalAlpha = point.shown;
+    const [x, y] = tip(place);
     ctx.strokeStyle = DIM;
     ctx.beginPath();
     ctx.moveTo(columnX(place - 1), lossY(before.loss));
-    ctx.lineTo(columnX(place), lossY(point.loss));
+    ctx.lineTo(x, y);
     ctx.stroke();
-    ctx.globalAlpha = 1;
   });
   scene.points.forEach((point, place) => {
     if (point.shown <= 0) return;
-    const x = columnX(place);
-    const y = lossY(point.loss);
+    const [x, y] = tip(place);
     const lowest = point.step === scene.best.step;
     ctx.globalAlpha = point.shown;
     ctx.fillStyle = BG;
@@ -236,7 +242,7 @@ export function drawScene(ctx, scene) {
       ctx.strokeStyle = GREEN;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(x, y, 8, 0, Math.PI * 2);
+      ctx.arc(x, y, 8 * ease(scene.ring), 0, Math.PI * 2);    // the ring grows around the lowest loss
       ctx.stroke();
       ctx.lineWidth = 1;
       ctx.globalAlpha = 1;
@@ -260,17 +266,34 @@ export function drawScene(ctx, scene) {
       if (best) say(scene.deleted * entry.gone, 'deleted', x + TILE / 2, y + 17, RED, 10.5, 'center');
     }
     if (entry.on > 0) {
-      ctx.globalAlpha = entry.on;
+      // A checkpoint that is being written drops from its point on the chart into its row; one that is being deleted
+      // collapses where it stands, leaving its outline.
+      const point = scene.points[place];
+      const entering = entry.gone <= 0 && entry.on < 1;
+      const leaving = entry.gone > 0;
+      const top = entering ? lerp(lossY(point.loss) - 13, y, ease(entry.on)) : y;
+      const high = leaving ? 26 * ease(entry.on) : 26;
+      const lift = leaving ? (26 - high) / 2 : 0;
+      ctx.globalAlpha = entering ? 1 : entry.on;
       ctx.fillStyle = CELL;
-      ctx.fillRect(x, y, TILE, 26);
+      ctx.fillRect(x, top + lift, TILE, high);
       ctx.fillStyle = color;
-      ctx.fillRect(x, y, TILE, 4);
-      label(ctx, String(entry.step), x + TILE / 2, y + 19, INK, 10.5, 'center');
+      ctx.fillRect(x, top + lift, TILE, Math.min(4, high));
+      if (!leaving || entry.on > 0.5) label(ctx, String(entry.step), x + TILE / 2, top + 19, INK, 10.5, 'center');
       ctx.globalAlpha = 1;
     }
   });
   tiles(scene.shipped, SHIPPED_Y, AMBER, true);
   tiles(scene.rule, RULE_Y, GREEN, false);
+  // The best checkpoint left on disk each way: a mark slides along under its row to it.
+  if (scene.pick > 0) {
+    const steps = scene.points.map((point) => point.step);
+    [[scene.leftShipped.step, SHIPPED_Y, AMBER], [scene.leftRule.step, RULE_Y, GREEN]].forEach(([step, y, color]) => {
+      const x = lerp(columnX(0), columnX(steps.indexOf(step)), ease(scene.pick));
+      ctx.fillStyle = color;
+      ctx.fillRect(x - 10, y + PICK_Y, 20, 3);
+    });
+  }
 
   say(scene.shippedLine, `as shipped, step ${scene.best.step} is deleted after the save at step ${scene.partedAt}: it had the lowest loss of the run, ${scene.best.loss.toFixed(2)}`, LEFT, 352, RED);
   say(scene.leftLine, `at the end the lowest loss on disk as shipped is ${scene.leftShipped.loss.toFixed(2)}, at step ${scene.leftShipped.step}`, LEFT, 370, RED);

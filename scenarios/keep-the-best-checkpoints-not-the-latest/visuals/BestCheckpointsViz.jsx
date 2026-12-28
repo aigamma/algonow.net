@@ -21,7 +21,7 @@ export default function BestCheckpointsViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="A chart of the evaluation loss of a fine-tuning run at ten steps, from 1000 to 10000. The loss falls from 1.92 to 1.07 at step 4000 and then rises to 1.55. Under the chart, two rows show which checkpoints are on disk. As shipped, the three latest stay: at the end steps 8000, 9000, and 10000, and the checkpoint of step 4000, which had the lowest loss, is marked as deleted. With the rule, the three lowest losses and the latest checkpoint stay: steps 4000, 5000, 6000, and 10000"
+      ariaLabel="A chart of the evaluation loss of a fine-tuning run at ten steps, from 1000 to 10000. The loss falls from 1.92 to 1.07 at step 4000 and then rises to 1.55. Under the chart, two rows show which checkpoints are on disk. As shipped, the three latest stay: at the end steps 8000, 9000, and 10000, and the checkpoint of step 4000, which had the lowest loss, is marked as deleted. With the rule, the three lowest losses and the latest checkpoint stay: steps 4000, 5000, 6000, and 10000. Each checkpoint drops from the chart into the rows when it is saved, and collapses when it is deleted"
     />
   );
 }

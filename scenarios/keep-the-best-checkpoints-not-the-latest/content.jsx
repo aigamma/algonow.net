@@ -226,14 +226,16 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own checkpoints at a reading pace: about thirty-two
-          seconds in all. The chart has the evaluation loss after every save, and a green ring marks the
-          lowest loss of the run, at step 4000. Under the chart, two rows show what is on disk after the
-          latest save: with an amber band as shipped, and with a green band with the rule. A tile stands
-          under its step, and an empty outline is left where a checkpoint was deleted. For six saves the
-          rows are the same. At step 7000 the row as shipped loses step 4000, which is marked in red,
-          and from there it follows the rising loss. The row of the rule keeps steps 4000, 5000, and
-          6000, and only its latest checkpoint changes. Lines at the bottom name the lowest loss left on
-          disk either way, and the last step gives the result of the practice variation. Step through
+          seconds in all. The chart has the evaluation loss after every save, the line growing to each
+          new point, and a green ring grows around the lowest loss of the run, at step 4000. Under the
+          chart, two rows show what is on disk after the latest save: with an amber band as shipped, and
+          with a green band with the rule. A checkpoint that is written drops from its point on the chart
+          into the rows, a tile under its step, and a checkpoint that is deleted collapses and leaves an
+          empty outline. For six saves the rows are the same. At step 7000 the row as shipped loses step
+          4000, which is marked in red, and from there it follows the rising loss. The row of the rule
+          keeps steps 4000, 5000, and 6000, and only its latest checkpoint changes. Lines at the bottom
+          name the lowest loss left on disk either way, while a mark slides under each row to that
+          checkpoint, and the last step gives the result of the practice variation. Step through
           with the buttons. The figure rests for two minutes before it plays again, and the motion
           setting in the site header can slow or stop it. Every result comes from the same functions run
           in the browser and is compared with the Python run.

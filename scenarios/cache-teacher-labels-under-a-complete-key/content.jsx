@@ -226,13 +226,17 @@ export const content = {
           The functions from the file, run on their own twelve prompts at a reading pace: about
           thirty-one seconds in all. The prompts stand in a column on the left. Beside them is the
           cache that shipped, one label for each prompt, and further right the cache of the rule, with
-          one column of labels for each teacher and instruction. The first run fills both caches with
-          the old teacher&apos;s labels. Then the teacher changes. As shipped every prompt is looked up
-          and found, and five of the labels turn red, each with the label that the new teacher gives
-          written beside it. With the rule a second column fills with the new teacher&apos;s labels,
-          and the old ones stay where they were. Lines at the bottom give the calls and the stale
-          labels of each run and the size of each cache, and the last step gives the result of the
-          practice variation. Step through with the buttons. The figure rests for two minutes before
+          one column of labels for each teacher and instruction. Every call to a teacher is a label
+          that travels from the teacher box, at the bottom right, up to its row and into its cell; a
+          run that finds every label sends a cursor down the column, and nothing travels. The first
+          run fills both caches with the old teacher&apos;s labels. Then the teacher changes. As
+          shipped every prompt is looked up and found, and five of the labels turn red, each with the
+          label that the new teacher gives travelling to its place beside it. With the rule a second
+          column fills with the new teacher&apos;s labels, and the old ones stay where they were. The
+          totals grow as bars on the right, lines at the bottom give the calls and the stale labels
+          of each run and the size of each cache, and the last step runs the parts of two requests
+          together into one key, the result of the practice variation. Step through with the
+          buttons. The figure rests for two minutes before
           it plays again, and the motion setting in the site header can slow or stop it. Every result
           comes from the same functions run in the browser and is compared with the Python run.
         </span>

@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, teacher, keyShipped, keyComplete, labelAll, stalePlaces, textKeyShipped, textKey, COLUMN, CELL_WIDTH, rowY, ROW, W, H } from '../scenarios/cache-teacher-labels-under-a-complete-key/visuals/labelCacheModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, teacher, keyShipped, keyComplete, labelAll, stalePlaces, textKeyShipped, textKey, COLUMN, CELL_WIDTH, rowY, ROW, W, H, askedPlaces, TEACHER, LANE_X, OUT_Y, PANEL, PRACTICE_PARTS } from '../scenarios/cache-teacher-labels-under-a-complete-key/visuals/labelCacheModel.js';
 
 const at = (relative) => new URL(`../scenarios/cache-teacher-labels-under-a-complete-key/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('prompts.json'), 'utf8'));
@@ -191,4 +191,150 @@ test('drawScene writes the results into the finished picture, and runs against a
   for (const prompt of PROMPTS) assert.equal(texts.filter((text) => text === prompt).length, 1, `${prompt} is listed once`);
   assert.deepEqual([texts.filter((text) => text === 'now: refund').length, texts.filter((text) => text === 'now: account').length], [3, 2], 'three refunds and two tickets about logging in');
   assert.deepEqual(written.filter((entry) => entry.text.startsWith('as shipped: key') || entry.text.startsWith('with the rule: key')).map((entry) => entry.color), ['#e2606c', '#62d98a']);
+});
+
+// ---------------------------------------------------------------- the motion
+// The figure moves: every call to a teacher is a label that travels from the teacher box into its cell, a run that
+// finds every label is a cursor that walks down a column, the new teacher's label for a stale prompt travels to the
+// place beside it, and the totals grow as bars. These tests hold that motion to the trace.
+const PLACES = [...Array(12).keys()];
+const chipsAt = (seconds) => {
+  const drawn = recorder();
+  drawScene(drawn.ctx, scene(seconds));
+  return drawn.rects.filter((rect) => rect.w === CELL_WIDTH && rect.h === ROW - 4).map((rect) => {
+    const text = drawn.written.find((entry) => near(entry.x, rect.x + 8) && near(entry.y, rect.y + 11));
+    return { x: rect.x, y: rect.y, color: rect.color, label: text && text.text };
+  });
+};
+const COLUMNS = { shipped: COLUMN.shipped, first: COLUMN.first, second: COLUMN.second };
+const restingPlace = (chip) => {
+  const column = Object.keys(COLUMNS).find((name) => near(chip.x, COLUMNS[name]));
+  const place = PLACES.find((p) => near(chip.y, rowY(p) + 2));
+  return column && place !== undefined ? `${column} ${place}` : null;
+};
+const MOMENTS = []; for (let t = 0; t <= 31.05; t += 0.05) MOMENTS.push(Number(t.toFixed(2)));
+
+test('each run asks the teacher for exactly the labels the trace counts as calls', () => {
+  const asked = askedPlaces(data);
+  assert.deepEqual(asked.map((run) => [run.shipped.length, run.rule.length]), trace.runs.map((row) => [row.shipped.calls, row.rule.calls]));
+  assert.deepEqual(asked, [{ shipped: PLACES, rule: PLACES }, { shipped: [], rule: [] }, { shipped: [], rule: PLACES }, { shipped: [], rule: [] }],
+    'run 1 asks for every label in both caches, run 2 for none, run 3 for every label with the rule and for none as shipped, and run 4 for none');
+});
+
+test('every label that arrives in a cell is a call: it was on its way from the teacher a moment before, and nothing else arrives', () => {
+  const arrivals = { first: [], changed: [], stale: [], rule: [], totals: [], practice: [], intro: [] };
+  let before = new Set();
+  let travelling = [];
+  for (const t of MOMENTS) {
+    const chips = chipsAt(t);
+    const resting = new Set(chips.map(restingPlace).filter(Boolean));
+    for (const place of resting) {
+      if (before.has(place)) continue;
+      const [column, row] = place.split(' ');
+      const y = rowY(Number(row)) + 2;
+      assert.ok(travelling.some((chip) => near(chip.y, y) && chip.x > COLUMNS[column]), `${place} arrived at ${t} without a label on its row a moment before`);
+      arrivals[scene(t).beat].push(place);
+    }
+    for (const place of before) assert.ok(resting.has(place), `${place} left its cell at ${t}`);
+    travelling = chips.filter((chip) => !restingPlace(chip));
+    before = resting;
+  }
+  const sorted = (list) => [...list].sort();
+  assert.deepEqual(sorted(arrivals.first), sorted([...PLACES.map((p) => `shipped ${p}`), ...PLACES.map((p) => `first ${p}`)]), 'run 1: twelve labels into each cache');
+  assert.deepEqual(sorted(arrivals.rule), sorted(PLACES.map((p) => `second ${p}`)), 'run 3 with the rule: twelve labels from the new teacher');
+  assert.deepEqual([arrivals.intro, arrivals.changed, arrivals.stale, arrivals.totals, arrivals.practice], [[], [], [], [], []], 'run 2, run 3 as shipped, and run 4 make no calls');
+});
+
+test('a label on its way stays on its way: up the lane from the teacher to its row, then along its row', () => {
+  let seen = 0;
+  for (const t of MOMENTS) {
+    for (const chip of chipsAt(t)) {
+      if (restingPlace(chip)) continue;
+      seen += 1;
+      if (near(chip.x, LANE_X)) {
+        assert.ok(chip.y <= OUT_Y + 1e-9 && chip.y >= rowY(0) + 2 - 1e-9, `on the lane at ${t}: ${JSON.stringify(chip)}`);
+        continue;
+      }
+      const place = PLACES.find((p) => near(chip.y, rowY(p) + 2));
+      assert.ok(place !== undefined && chip.x > COLUMN.shipped && chip.x < LANE_X, `on a row at ${t}: ${JSON.stringify(chip)}`);
+      const fresh = scene(t).beat === 'rule';
+      assert.equal(chip.label, fresh ? V2[place] : V1[place], `the label on row ${place} at ${t}`);
+      assert.equal(chip.color, fresh ? '#1f4a36' : '#232d45');
+    }
+  }
+  assert.ok(seen > 200, `${seen} sightings of labels on their way`);
+  // A label leaves from the top of the teacher box, which holds the words of the teacher below that.
+  assert.ok(OUT_Y + ROW - 4 <= TEACHER.y + 42 - 11, 'a label that leaves the box does not cover its words');
+});
+
+test('a run that finds every label walks a cursor down the column, row after row, and nothing travels meanwhile', () => {
+  const walks = [['first', 3.25, 1.2, [COLUMN.shipped, COLUMN.first]], ['changed', 0.8, 1.8, [COLUMN.shipped]], ['rule', 3.5, 1.0, [COLUMN.shipped, COLUMN.second]]];
+  for (const [kind, from, duration, columns] of walks) {
+    let last = -1;
+    for (let local = from + 0.05; local < from + duration - 0.02; local += 0.05) {
+      const now = scene(beatOf(kind).start + local);
+      assert.deepEqual(now.cursors.map(([column]) => column), columns, `${kind} at ${local.toFixed(2)}`);
+      const place = now.cursors[0][1];
+      assert.ok(now.cursors.every(([, other]) => near(other, place)) && place > last && place <= 12, `the cursor goes down ${kind} at ${local.toFixed(2)}`);
+      last = place;
+      assert.deepEqual(chipsAt(beatOf(kind).start + local).filter((chip) => !restingPlace(chip)), [], `no label travels while ${kind} looks its labels up`);
+    }
+    assert.ok(last > 11, `the walk of ${kind} reaches the last row`);
+  }
+  assert.deepEqual([scene(endOf('first')).cursors, scene(endOf('changed')).cursors, scene(endOf('rule')).cursors, scene(beatOf('changed').start + 0.5).cursors], [[], [], [], []]);
+});
+
+test('the new teacher\'s label for each stale prompt travels from the teacher to its place, and the cell turns red when it arrives', () => {
+  for (const [turn, place] of STALE.entries()) {
+    const note = `now: ${V2[place]}`;
+    let arrived = null;
+    for (let local = 0; local <= beatOf('stale').duration; local += 0.05) {
+      const t = beatOf('stale').start + local;
+      const drawn = recorder();
+      drawScene(drawn.ctx, scene(t));
+      const atRest = drawn.written.some((entry) => entry.text === note && near(entry.x, COLUMN.note) && near(entry.y, rowY(place) + 13));
+      const cell = drawn.rects.find((rect) => near(rect.x, COLUMN.shipped) && near(rect.y, rowY(place) + 2) && rect.w === CELL_WIDTH);
+      if (atRest && arrived === null) arrived = local;
+      assert.equal(cell.color === '#5a2630', atRest, `row ${place} is red only once its note has arrived, at ${local.toFixed(2)}`);
+      for (const entry of drawn.written.filter((item) => item.text === note && !near(item.x, COLUMN.note))) {
+        assert.ok(near(entry.x, LANE_X) || PLACES.some((p) => near(entry.y, rowY(p) + 13)), `the note of row ${place} is on its way at ${local.toFixed(2)}`);
+      }
+    }
+    assert.ok(arrived !== null && arrived > 0.6 + 0.4 * turn, `the note of row ${place} arrives in its turn`);
+  }
+});
+
+test('the teacher box names the teacher that is asked, and the name changes when the teacher does', () => {
+  const named = (seconds) => { const drawn = recorder(); drawScene(drawn.ctx, scene(seconds)); return drawn.written.filter((entry) => entry.alpha === 1 && entry.x > TEACHER.x && entry.y > TEACHER.y && entry.y < TEACHER.y + TEACHER.h).map((entry) => entry.text); };
+  assert.deepEqual([named(endOf('first')), named(beatOf('changed').start + 0.7), named(timeline.duration)], [['the teacher', 'teacher-v1'], ['the teacher', 'teacher-v2'], ['the teacher', 'teacher-v2']]);
+});
+
+test('the totals grow as bars, in proportion to the counts, as shipped in red and with the rule in green', () => {
+  const bars = (seconds) => { const drawn = recorder(); drawScene(drawn.ctx, scene(seconds)); return drawn.rects.filter((rect) => near(rect.x, PANEL.x) && rect.h === PANEL.bar).map((rect) => [rect.y, rect.w, rect.color]); };
+  const want = [[PANEL.calls, 12, 24], [PANEL.stale, 5, 0], [PANEL.kept, 12, 24]].flatMap(([y, shipped, rule]) => [[y + 6, shipped * PANEL.unit, '#e2606c'], ...(rule ? [[y + 20, rule * PANEL.unit, '#62d98a']] : [])]);
+  assert.deepEqual(bars(endOf('totals')), want);
+  assert.deepEqual([bars(beatOf('totals').start + 0.5), bars(endOf('rule'))], [[], []], 'no bar before the totals');
+  let widths = null;
+  for (let local = 0.6; local <= 2.4; local += 0.1) {
+    const now = bars(beatOf('totals').start + local);
+    if (widths) for (const [y, w] of now) assert.ok(w >= (widths.get(y) || 0) - 1e-9, `the bar at ${y} only grows`);
+    widths = new Map(now.map(([y, w]) => [y, w]));
+  }
+});
+
+test('in the practice variation the parts of two requests slide together into one key, which the JSON lists keep apart', () => {
+  const drawn = recorder();
+  drawScene(drawn.ctx, scene(timeline.duration));
+  const row = (y) => drawn.written.filter((entry) => near(entry.y, y) && entry.x >= PANEL.x - 1e-9).sort((a, b) => a.x - b.x);
+  for (const [index, parts] of PRACTICE_PARTS.entries()) {
+    const written = row(268 + index * 18);
+    assert.deepEqual(written.map((entry) => entry.text), parts);
+    assert.equal(written.map((entry) => entry.text).join(''), trace.practice.shared, 'run together, the parts are the shared key');
+    written.forEach((entry, place) => assert.ok(near(entry.x, PANEL.x + written.slice(0, place).reduce((sum, item) => sum + item.text.length * 6.3, 0)), 'no gap is left between the parts'));
+  }
+  assert.deepEqual(drawn.written.filter((entry) => entry.text.startsWith('["')).map((entry) => entry.text), [textKey('m', 'ab', 'c').replace(/"m"/, '"m"'), textKey('m', 'a', 'bc')]);
+  const early = recorder();
+  drawScene(early.ctx, scene(beatOf('practice').start + 1.2));
+  const spread = early.written.filter((entry) => entry.y === 268 && entry.x >= PANEL.x - 1e-9).map((entry) => entry.x);
+  assert.ok(spread[2] - spread[0] > 3 * 6.3, 'half way, the parts still stand apart');
 });

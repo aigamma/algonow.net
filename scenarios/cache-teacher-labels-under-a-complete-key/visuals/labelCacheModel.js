@@ -6,6 +6,8 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from the
 // real functions, so the picture cannot drift.
 
+import { along, clamp01, ease, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -97,10 +99,41 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// Every call to a teacher is a label that travels: out of the teacher box at the bottom right, up the lane at the
+// right edge to the row of its prompt, and left along that row into its cell. A label that the cache already holds
+// is found by a cursor that walks down the column, and nothing travels. So the labels that fly are the calls of the
+// trace, one for one: twelve into each cache in run 1, none in run 2, none as shipped in run 3, twelve into the
+// second column of the rule, and none in run 4.
+export const LEFT = 28, ROW_TOP = 100, ROW = 19, CELL_WIDTH = 104;
+export const COLUMN = { shipped: 262, note: 374, first: 500, second: 640 };
+export const rowY = (place) => ROW_TOP + place * ROW;
+export const TEACHER = { x: 770, y: 344, w: 112, h: 66 };
+export const LANE_X = TEACHER.x + 4;                    // where a label rises from the teacher to its row
+export const OUT_Y = TEACHER.y + 4;                     // a label leaves the box from its top, above its words
+export const PANEL = { x: 774, calls: 112, stale: 164, kept: 216, unit: 4, bar: 10 };
+export const FLY = { gap: 0.15, duration: 0.8 };        // labels leave a box 0.15 s apart and arrive 0.8 s later
+// The way of a label from the teacher to a cell (x, the left edge of the cell, and the row of the prompt), at progress p.
+export const handOver = (x, place, p) => along([{ x: LANE_X, y: OUT_Y }, { x: LANE_X, y: rowY(place) + 2 }, { x, y: rowY(place) + 2 }], p);
+// The way of the new teacher's label for a stale prompt, to the place of the note beside the cell that shipped.
+export const noteWay = (place, p) => along([{ x: LANE_X, y: OUT_Y + 11 }, { x: LANE_X, y: rowY(place) + 13 }, { x: COLUMN.note, y: rowY(place) + 13 }], p);
 
-// The drawable state at `elapsed` seconds: how many cells of each column are filled, looked up, and marked, and the caption.
+
+// Which prompts each run asks the teacher for, cache by cache: the same labelAll as the trace, with its calls kept.
+// The labels that fly are these, and no others.
+export function askedPlaces(data) {
+  const caches = { shipped: new Map(), rule: new Map() };
+  return data.runs.map(([model, instruction]) => {
+    const asked = {};
+    for (const [side, makeKey] of [['shipped', keyShipped], ['rule', keyComplete]]) {
+      const calls = [];
+      labelAll(data.prompts, model, instruction, caches[side], makeKey, calls);
+      asked[side] = calls.map(([, prompt]) => data.prompts.indexOf(prompt));
+    }
+    return asked;
+  });
+}
+
+// The drawable state at `elapsed` seconds.
 export function sceneAt(timeline, trace, data, elapsed) {
   const t = Math.max(0, Math.min(elapsed, timeline.duration));
   let beatIndex = timeline.beats.findIndex((beat) => t < beat.start + beat.duration);
@@ -110,33 +143,60 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const finished = t >= timeline.duration;
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
+  // The progress of the index-th of several motions of one step.
+  const each = (kind, from, index, gap, duration) => state(kind, from + index * gap, duration);
   const count = trace.prompts.length;
-  const [one, , three, four] = trace.runs;
+  const [one, two, three, four] = trace.runs;
+  const asked = askedPlaces(data);
+  // A flight for every call: run 1 asks for labels in both caches, and run 3 with the rule asks the new teacher. The
+  // progress of each prompt's flight, by the order of the calls; a prompt that is not asked has no flight (-1).
+  const flights = (list, kind, from) => Array.from({ length: count }, (_, place) => (list.includes(place) ? each(kind, from, list.indexOf(place), FLY.gap, FLY.duration) : -1));
+  const firstShipped = flights(asked[0].shipped, 'first', 0.5);
+  const firstRun = flights(asked[0].rule, 'first', 0.5);
+  const ruleRun = flights(asked[2].rule, 'rule', 0.9);
+  // The new teacher's label for each stale prompt travels to the place beside the label that shipped.
+  const notes = three.shipped.stale.map((place, turn) => each('stale', 0.6, turn, 0.4, FLY.duration));
+  // Runs that find every label: a cursor walks down the column, one row after another.
+  const walk = (kind, from, duration) => { const p = state(kind, from, duration); return p > 0 && p < 1 ? p * count : null; };
+  const cursors = [];
+  const second = walk('first', 3.25, 1.2);                                // run 2, both caches
+  if (second !== null) cursors.push([COLUMN.shipped, second], [COLUMN.first, second]);
+  const looking = walk('changed', 0.8, 1.8);                               // run 3 as shipped
+  if (looking !== null) cursors.push([COLUMN.shipped, looking]);
+  const fourth = walk('rule', 3.5, 1.0);                                   // run 4, both ways
+  if (fourth !== null) cursors.push([COLUMN.shipped, fourth], [COLUMN.second, fourth]);
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, prompts: trace.prompts, runs: trace.runs, cache: trace.cache, calls: trace.calls, practice: trace.practice,
     old: one.shipped.labels, fresh: three.rule.labels, staleRows: three.shipped.stale, models: [one.model, three.model], instructions: [one.instruction, three.instruction],
     listed: state('intro', 0.4, 1.6) * count,
-    filled: state('first', 0.5, 2.0) * count,
+    asked, firstShipped, firstRun, ruleRun, notes, cursors,
+    filled: firstRun.reduce((sum, p) => sum + Math.max(0, p), 0),
     looked: state('changed', 0.8, 1.8) * count,
-    marked: state('stale', 0.6, 2.0) * three.shipped.stale.length,
+    marked: notes.reduce((sum, p) => sum + p, 0),
+    swap: state('changed', 0.0, 0.6),                                      // the teacher becomes the new one
     second: state('rule', 0.4, 0.4),
-    answered: state('rule', 0.9, 2.2) * count,
+    answered: ruleRun.reduce((sum, p) => sum + Math.max(0, p), 0),
     firstLine: state('first', 3.0, 0.5),
     shippedLine: state('stale', 3.2, 0.5),
     ruleLine: state('rule', 3.4, 0.5),
     cacheLine: state('totals', 0.6, 0.5),
+    bars: [0, 1, 2].map((index) => each('totals', 0.6, index, 0.3, 0.9)),   // calls, stale labels, labels kept
     practiceLine: state('practice', 0.6, 0.5),
-    lastCalls: four.rule.calls,
+    merge: state('practice', 0.9, 1.2),                                      // the parts of two requests run together
+    listing: state('practice', 2.4, 0.5),                                    // the same parts as JSON lists
+    counts: { calls: [trace.calls.shipped, trace.calls.rule], stale: [four.shipped.stale.length, four.rule.stale.length], kept: [trace.cache.shipped, trace.cache.rule] },
+    lastCalls: four.rule.calls, repeat: two.shipped.calls,
     finished };
 }
+
+// The two requests of the practice variation, as parts: written one after another they make one key.
+export const PRACTICE_PARTS = [['m', 'ab', 'c'], ['m', 'a', 'bc']];
 
 // ------------------------------------------------------------------ drawing
 
 const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119';
-const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c', CELL = '#232d45', STALE = '#5a2630', FRESH = '#1f4a36';
+const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c', CELL = '#232d45', STALE = '#5a2630', FRESH = '#1f4a36', BOX = '#1a2236';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-export const LEFT = 28, ROW_TOP = 100, ROW = 19, CELL_WIDTH = 104;
-export const COLUMN = { shipped: 262, note: 374, first: 500, second: 640 };
-export const rowY = (place) => ROW_TOP + place * ROW;
+const CHAR = 6.3;          // the width of one sign of the 10.5 px face, for the parts that run together
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -157,20 +217,29 @@ export function drawScene(ctx, scene) {
     label(ctx, text, x, y, color, size, align);
     ctx.globalAlpha = 1;
   };
-  // One cached label: a cell with its text, and an outline while the cache is asked for it.
-  const cell = (alpha, x, place, text, fill, outline = 0) => {
-    if (alpha <= 0) return;
-    ctx.globalAlpha = alpha;
+  // One label: a cell with its text, at any place on its way.
+  const chip = (x, y, text, fill) => {
     ctx.fillStyle = fill;
-    ctx.fillRect(x, rowY(place) + 2, CELL_WIDTH, ROW - 4);
-    label(ctx, text, x + 8, rowY(place) + 13, INK);
+    ctx.fillRect(x, y, CELL_WIDTH, ROW - 4);
+    label(ctx, text, x + 8, y + 11, INK);
+  };
+  // A cell at rest in its column, with an outline once the cache has been asked for it.
+  const cell = (x, place, text, fill, outline = 0) => {
+    chip(x, rowY(place) + 2, text, fill);
     if (outline > 0) {
-      ctx.globalAlpha = alpha * outline;
+      ctx.globalAlpha = outline;
       ctx.fillStyle = INK;
       ctx.fillRect(x, rowY(place) + 2, CELL_WIDTH, 1);
       ctx.fillRect(x, rowY(place) + ROW - 3, CELL_WIDTH, 1);
+      ctx.globalAlpha = 1;
     }
-    ctx.globalAlpha = 1;
+  };
+  // A label on its way from the teacher, or at rest when it has arrived.
+  const flown = (p, x, place, text, fill, outline = 0) => {
+    if (p <= 0) return;
+    if (p >= 1) { cell(x, place, text, fill, outline); return; }
+    const at = handOver(x, place, p);
+    chip(at.x, at.y, text, fill);
   };
   const count = scene.prompts.length;
   label(ctx, 'twelve prompts, two teachers, and what each cache gives back', LEFT, 30, INK, 13);
@@ -183,16 +252,71 @@ export function drawScene(ctx, scene) {
   say(scene.second, scene.models[1], COLUMN.second, 78, DIM);
   say(scene.second, `${scene.instructions[1]} instruction`, COLUMN.second, 92, DIM);
 
+  // The teacher that is asked: its name slides out and the new one in when the teacher changes.
+  ctx.fillStyle = BOX;
+  ctx.fillRect(TEACHER.x, TEACHER.y, TEACHER.w, TEACHER.h);
+  label(ctx, 'the teacher', TEACHER.x + 8, TEACHER.y + 42, DIM);
+  const swap = ease(scene.swap);
+  say(1 - swap, scene.models[0], TEACHER.x + 8 - 16 * swap, TEACHER.y + 58, INK);
+  say(swap, scene.models[1], TEACHER.x + 24 - 16 * swap, TEACHER.y + 58, INK);
+
   scene.prompts.forEach((prompt, place) => {
-    say(clamp01(scene.listed - place), prompt, LEFT, rowY(place) + 13, INK);
-    const filled = clamp01(scene.filled - place);
-    const turn = scene.staleRows.indexOf(place);
-    const marked = turn < 0 ? 0 : clamp01(scene.marked - turn);
-    cell(filled, COLUMN.shipped, place, scene.old[place], marked > 0.5 ? STALE : CELL, scene.marked > 0 ? 0 : clamp01(scene.looked - place));
-    say(marked, `now: ${scene.fresh[place]}`, COLUMN.note, rowY(place) + 13, RED);
-    cell(filled, COLUMN.first, place, scene.old[place], CELL);
-    cell(clamp01(scene.answered - place), COLUMN.second, place, scene.fresh[place], FRESH);
+    const shown = clamp01(scene.listed - place);
+    say(shown, prompt, LEFT - 24 * (1 - ease(shown)), rowY(place) + 13, INK);
   });
+  // Labels at rest come first, so a label on its way passes over them.
+  const travelling = [];
+  scene.prompts.forEach((prompt, place) => {
+    const turn = scene.staleRows.indexOf(place);
+    const stale = turn >= 0 && scene.notes[turn] >= 1;
+    const outline = scene.marked > 0 ? 0 : clamp01(scene.looked - place);
+    const shipped = scene.firstShipped[place];
+    (shipped >= 1 ? flown : (...args) => travelling.push(args))(shipped, COLUMN.shipped, place, scene.old[place], stale ? STALE : CELL, outline);
+    const p = scene.firstRun[place];
+    (p >= 1 ? flown : (...args) => travelling.push(args))(p, COLUMN.first, place, scene.old[place], CELL);
+    const q = scene.ruleRun[place];
+    (q >= 1 ? flown : (...args) => travelling.push(args))(q, COLUMN.second, place, scene.fresh[place], FRESH);
+  });
+  for (const [column, place] of scene.cursors) {
+    ctx.fillStyle = INK;
+    ctx.fillRect(column - 6, rowY(place) + 2, 3, ROW - 4);
+  }
+  for (const args of travelling) flown(...args);
+  scene.staleRows.forEach((place, turn) => {
+    const p = scene.notes[turn];
+    if (p <= 0) return;
+    const at = noteWay(place, p);
+    label(ctx, `now: ${scene.fresh[place]}`, at.x, at.y, RED);
+  });
+
+  // The totals, as bars that grow: calls, stale labels, and labels kept, as shipped (red) and with the rule (green).
+  [['calls', 'calls', PANEL.calls], ['stale labels', 'stale', PANEL.stale], ['labels kept', 'kept', PANEL.kept]].forEach(([title, key, y], index) => {
+    const p = scene.bars[index];
+    if (p <= 0) return;
+    const grow = ease(p);
+    say(Math.min(1, p * 3), title, PANEL.x, y, DIM);
+    scene.counts[key].forEach((value, side) => {
+      const top = y + 6 + side * (PANEL.bar + 4);
+      const wide = value * PANEL.unit * grow;
+      ctx.fillStyle = side === 0 ? RED : GREEN;
+      if (wide > 0) ctx.fillRect(PANEL.x, top, wide, PANEL.bar);
+      label(ctx, String(value), PANEL.x + wide + 4, top + 9, side === 0 ? RED : GREEN);
+    });
+  });
+
+  // The practice variation: the parts of two requests slide together, and written one after another they are one key.
+  if (scene.merge > 0) {
+    const close = ease(scene.merge);
+    PRACTICE_PARTS.forEach((parts, row) => {
+      let at = PANEL.x;
+      parts.forEach((part, index) => {
+        const spread = index * 12 * (1 - close);
+        label(ctx, part, at + spread, 268 + row * 18, close >= 1 ? RED : AMBER);
+        at += part.length * CHAR;
+      });
+    });
+    PRACTICE_PARTS.forEach((parts, row) => say(scene.listing, `[${parts.map((part) => JSON.stringify(part)).join(', ')}]`, PANEL.x, 308 + row * 16, AMBER));
+  }
 
   const [one, two, three, four] = scene.runs;
   say(scene.firstLine, `runs 1 and 2, ${one.model}: ${one.shipped.calls} calls and then ${two.shipped.calls}, both ways`, LEFT, 352, INK);

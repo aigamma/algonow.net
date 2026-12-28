@@ -21,7 +21,7 @@ const NOT_YET_ANIMATED = new Set([
   'average-only-the-real-tokens-of-a-padded-batch', 'average-teacher-ensemble-soft-labels', 'average-the-checkpoints-since-the-loss-settled',
   'balance-classes-by-downsampling', 'batch-by-length-to-cut-padding', 'benchmark-bootstrap-interval',
   'bind-claims-to-evidence', 'bm25-score-by-hand', 'break-a-near-tie-in-match-by-the-newer-page',
-  'break-even-volume-for-a-distilled-student', 'cache-teacher-labels-under-a-complete-key', 'calibrate-confidence-by-gradient-descent',
+  'break-even-volume-for-a-distilled-student', 'calibrate-confidence-by-gradient-descent',
   'cap-retrieved-chunks-per-document', 'check-a-daily-count-against-the-same-weekday', 'check-a-metric-against-people-by-rank-not-by-value',
   'check-every-shard-against-its-manifest', 'check-paged-model-usage', 'check-the-gold-labels-where-two-models-differ',
   'choose-a-threshold-on-one-set-report-on-another', 'compare-recipes-over-several-seeds', 'compare-teacher-samples-by-log-probability-per-token',

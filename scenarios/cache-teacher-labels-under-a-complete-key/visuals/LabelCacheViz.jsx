@@ -21,7 +21,7 @@ export default function LabelCacheViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="A table of twelve prompts with the labels that two caches hold for them. The cache that shipped has one label for each prompt, all from the first teacher; five of them are marked as stale, with the label that the new teacher gives beside each. The cache of the rule has two columns of labels, one for the first teacher with the old instruction and one for the new teacher with the new instruction. As shipped the four runs make 12 calls and leave 5 stale labels; with the rule they make 24 calls and leave none"
+      ariaLabel="A table of twelve prompts with the labels that two caches hold for them. The cache that shipped has one label for each prompt, all from the first teacher; five of them are marked as stale, with the label that the new teacher gives beside each. The cache of the rule has two columns of labels, one for the first teacher with the old instruction and one for the new teacher with the new instruction. Each call to a teacher is a label that travels from the teacher into its cell, and a run that finds every label in its cache makes no call. As shipped the four runs make 12 calls and leave 5 stale labels; with the rule they make 24 calls and leave none"
     />
   );
 }

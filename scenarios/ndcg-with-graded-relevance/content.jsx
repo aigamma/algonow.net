@@ -225,12 +225,14 @@ export const content = {
         <span className="fig-caption-text">
           The functions from the file, run on their own queries at a reading pace: about thirty-five seconds
           in all. The top part works through the first query. Each row is a ranking, and each cell is one
-          result with its grade, brighter for a higher grade. First an amber outline marks what the metric
-          that shipped looks at, the first result with any grade, which is at rank 1 in both rows. Then the
-          discounts appear above the ranks, and under each result of the old ranker stands what it adds: its
-          gain divided by the discount. The new ranker follows, with the page that answers at rank 4. Then the
-          best possible order appears as a third row, and each sum is divided by its sum, which gives the two
-          scores on the right. The table below shows both metrics for all four queries, with the means, and
+          result with its grade, brighter for a higher grade, dropping into its place. First an amber outline
+          closes in on what the metric that shipped looks at, the first result with any grade, which is at rank
+          1 in both rows. Then the discounts appear above the ranks, and under each result of the old ranker
+          stands what it adds: its gain divided by the discount, which grows as a green piece onto the end of
+          the row&apos;s sum bar. The new ranker follows, with the page that answers at rank 4 adding only
+          1.29. Then the best possible order appears as a third row with its own sum bar, whose length falls as
+          a dashed outline onto each ranker&apos;s bar: each sum is divided by its sum, and the share of the
+          outline that is filled is the score, written on the right. The table below shows both metrics for all four queries, with the means, and
           what each says about the new ranker. The last steps count the pages nobody judged and state the
           practice variation. Step through with the buttons. The figure rests for two minutes before it plays
           again, and the motion setting in the site header can slow or stop it. Every result comes from the

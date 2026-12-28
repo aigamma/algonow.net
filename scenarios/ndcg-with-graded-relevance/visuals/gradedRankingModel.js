@@ -6,6 +6,8 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from the
 // real functions, so the picture cannot drift.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -96,9 +98,6 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
-
 // The drawable state at `elapsed` seconds: which cells, gains, and sums of
 // the first query are on show, which rows of the table, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -123,7 +122,14 @@ export function sceneAt(timeline, trace, data, elapsed) {
     table: trace.queries.map((query, index) => ({ text: query.text, rrOld: query.old.rr, rrNew: query.new.rr, ndcgOld: query.old.ndcg, ndcgNew: query.new.ndcg, alpha: state('table', 0.4 + index * 0.5, 0.4) })),
     means: { ...trace.means, alpha: state('table', 2.6, 0.5) },
     unjudged: { ...trace.unjudged, alpha: state('unjudged', 0.5, 0.5) },
-    practice: finished ? 1 : state('practice', 0.6, 0.5), practiceTrace: trace.practice, finished };
+    practice: finished ? 1 : state('practice', 0.6, 0.5), practiceTrace: trace.practice, finished,
+    // What shipped closes in on the page it looks at; each part grows onto the end of its row's sum as it is written;
+    // the best order's sum grows, and then its length falls onto each ranker's sum: the share filled is the score.
+    focus: state('shipped', 0.5, 0.8),
+    bars: { old: first.old.parts.map((part, index) => state('old', 0.6 + index * 0.55, 0.45)),
+      fresh: first.new.parts.map((part, index) => state('fresh', 0.6 + index * 0.55, 0.45)),
+      idealParts: first.ideal.grades.map((grade, index) => gain(grade) / Math.log2(index + 2)),
+      ideal: state('best', 1.0, 0.6), fall: [state('best', 1.4, 0.6), state('best', 1.7, 0.6)] } };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -131,8 +137,23 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119', CELL = '#151c2b';
 const GREEN = '#62d98a', AMBER = '#f0b94b', TINT = '#8696b8', MID = '#3a4560';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28, CELL_X = 232, CELL_STEP = 104, CELL_W = 60, CELL_H = 22, RIGHT = 740;
-const ROW_Y = { ideal: 96, old: 146, fresh: 204 };
+export const LEFT = 28, CELL_X = 232, CELL_STEP = 104, CELL_W = 60, CELL_H = 22, RIGHT = 740;
+export const ROW_Y = { ideal: 96, old: 146, fresh: 204 };
+export const SCALE = CELL_STEP;                 // a sum as a bar: one unit of gain is as wide as one rank
+export const SUM_H = 7;
+export const SUM_Y = { ideal: ROW_Y.ideal + CELL_H + 5, old: ROW_Y.old + 44, fresh: ROW_Y.fresh + 44 };
+export const DROP = 16;                         // a cell drops this far into its place in the ranking
+export const RISE = 10;                         // a row of the table rises this far into its place
+
+// A sum as a row of green pieces, one for each result's part, from the left edge of the ranks: `reach` units of it.
+function sumBar(ctx, parts, reach, y) {
+  let at = 0;
+  for (const part of parts) {
+    const width = Math.max(0, Math.min(part, reach - at)) * SCALE;
+    if (width > 1) { ctx.fillStyle = GREEN; ctx.fillRect(CELL_X + at * SCALE, y, width - 1, SUM_H); }
+    at += part;
+  }
+}
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -141,8 +162,9 @@ function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.fillText(text, x, y);
 }
 
-function cell(ctx, x, y, grade, alpha) {
+function cell(ctx, x, y0, grade, alpha) {
   if (alpha <= 0) return;
+  const y = y0 - DROP * (1 - ease(alpha));                 // it drops into its place in the ranking as it comes in
   ctx.globalAlpha = alpha;
   ctx.fillStyle = grade === 2 ? TINT : (grade === 1 ? MID : CELL);
   ctx.fillRect(x, y, CELL_W, CELL_H);
@@ -186,18 +208,36 @@ export function drawScene(ctx, scene) {
       const x = CELL_X + index * CELL_STEP;
       cell(ctx, x, y, grade, row.cells[index]);
       if (index === row.firstGraded && scene.marked > 0) {
+        const wide = 1 + 0.8 * (1 - ease(scene.focus));    // it closes in on the one page that shipped looks at
+        const [w, h] = [(CELL_W + 6) * wide, (CELL_H + 6) * wide];
         ctx.globalAlpha = scene.marked;
         ctx.strokeStyle = AMBER;
         ctx.lineWidth = 2;
-        ctx.strokeRect(x - 3, y - 3, CELL_W + 6, CELL_H + 6);
+        ctx.strokeRect(x + CELL_W / 2 - w / 2, y + CELL_H / 2 - h / 2, w, h);
         ctx.lineWidth = 1;
         ctx.globalAlpha = 1;
       }
       say(row.partsShown[index], `${gain(grade)} / ${Math.log2(index + 2).toFixed(2)} = ${two(row.parts[index])}`, x + CELL_W / 2, y + 38, GREEN, 10.5, 'center');
     });
+    const parts = row.parts.map(Number);
+    const progress = row === scene.old ? scene.bars.old : scene.bars.fresh;
+    const reach = parts.reduce((sum, part, index) => sum + part * ease(progress[index]), 0);
+    sumBar(ctx, parts, reach, row === scene.old ? SUM_Y.old : SUM_Y.fresh);
     say(scene.marked, `MRR ${two(row.rr)}`, RIGHT, y + 1, AMBER);
     say(row.sum, `sum ${two(row.dcg)}`, RIGHT, y + 17, INK);
     say(row.score, `${two(row.dcg)} / ${two(ideal.dcg)} = ${two(row.ndcg)}`, RIGHT, y + 33, GREEN);
+  });
+
+  // The best order's sum, and its length laid over each ranker's sum.
+  const idealSum = scene.bars.idealParts.reduce((sum, part) => sum + part, 0);
+  sumBar(ctx, scene.bars.idealParts, idealSum * ease(scene.bars.ideal), SUM_Y.ideal);
+  [SUM_Y.old, SUM_Y.fresh].forEach((y, index) => {
+    const fall = scene.bars.fall[index];
+    if (fall <= 0) return;
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = INK;
+    ctx.strokeRect(CELL_X + 0.5, lerp(SUM_Y.ideal, y, ease(fall)) - 2 + 0.5, idealSum * SCALE - 1, SUM_H + 3);
+    ctx.setLineDash([]);
   });
 
   // The four queries, and the means.
@@ -210,18 +250,19 @@ export function drawScene(ctx, scene) {
     label(ctx, 'new', 540, 286, GREEN);
   }
   table.forEach((entry, index) => {
-    const y = 304 + index * 16;
+    const y = 304 + index * 16 + RISE * (1 - ease(entry.alpha));   // each query's row rises into the table as it is added
     say(entry.alpha, entry.text, LEFT, y, INK);
     say(entry.alpha, two(entry.rrOld), 300, y, AMBER);
     say(entry.alpha, two(entry.rrNew), 380, y, AMBER);
     say(entry.alpha, two(entry.ndcgOld), 450, y, GREEN);
     say(entry.alpha, two(entry.ndcgNew), 540, y, GREEN);
   });
-  say(means.alpha, 'mean', LEFT, 374, INK);
-  say(means.alpha, two(means.rrOld), 300, 374, AMBER);
-  say(means.alpha, two(means.rrNew), 380, 374, AMBER);
-  say(means.alpha, two(means.ndcgOld), 450, 374, GREEN);
-  say(means.alpha, two(means.ndcgNew), 540, 374, GREEN);
+  const meanY = 374 + RISE * (1 - ease(means.alpha));
+  say(means.alpha, 'mean', LEFT, meanY, INK);
+  say(means.alpha, two(means.rrOld), 300, meanY, AMBER);
+  say(means.alpha, two(means.rrNew), 380, meanY, AMBER);
+  say(means.alpha, two(means.ndcgOld), 450, meanY, GREEN);
+  say(means.alpha, two(means.ndcgNew), 540, meanY, GREEN);
   say(means.alpha, `MRR says: better, by ${(Number(means.rrNew) - Number(means.rrOld)).toFixed(2)}`, 620, 320, AMBER);
   say(means.alpha, `nDCG says: worse, by ${(Number(means.ndcgOld) - Number(means.ndcgNew)).toFixed(2)}`, 620, 338, GREEN);
 

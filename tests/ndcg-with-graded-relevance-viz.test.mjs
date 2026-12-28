@@ -3,9 +3,10 @@
 // practice_answer.py, its timeline must be a reading pace, and its scenes must
 // stay consistent at every sampled moment.
 import test from 'node:test';
+import { near as within, micro, frame, momentsOf } from './helpers/lesson-motion.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, gain, dcg, ndcg, reciprocalRank, ndcgJudgedOnly, W, H } from '../scenarios/ndcg-with-graded-relevance/visuals/gradedRankingModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, gain, dcg, ndcg, reciprocalRank, ndcgJudgedOnly, W, H, CELL_X, CELL_STEP, CELL_W, CELL_H, ROW_Y, SCALE, SUM_H, SUM_Y, DROP, RISE } from '../scenarios/ndcg-with-graded-relevance/visuals/gradedRankingModel.js';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/ndcg-with-graded-relevance/python/fixtures/queries.json');
@@ -140,4 +141,82 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   drawScene(ctx, scene(timeline.duration));
   for (const needed of ['fillRect', 'fillText', 'strokeRect']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- the motion
+// Every cell drops into its place in the ranking; what shipped closes in on the page it looks at; each result's
+// part grows onto the end of its row's sum as it is written; the best order's sum grows, and its length falls onto
+// each ranker's sum, so the share filled is the score; the rows of the table rise into place.
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+const END = scene(timeline.duration);
+const GREEN = '#62d98a', AMBER = '#f0b94b', INK = '#e9edf6';
+const cellsOf = (drawn) => drawn.rects.filter((rect) => rect.w === CELL_W && rect.h === CELL_H);
+
+test('every cell drops into its place in the ranking as it comes in', () => {
+  let dropping = 0;
+  for (const kind of ['intro', 'best']) for (const t of momentsOf(timeline, kind)) {
+    for (const rect of cellsOf(drawnAt(t))) {
+      const rank = Math.round((rect.x - CELL_X) / CELL_STEP);
+      assert.ok(within(rect.x, CELL_X + rank * CELL_STEP), `a cell stands over a rank (${t})`);
+      const home = Object.values(ROW_Y).find((y) => rect.y <= y + 1e-9 && rect.y >= y - DROP - 1e-9);
+      assert.ok(home !== undefined, `a cell is on its way into a row, never past it (${t}, ${rect.y})`);
+      if (rect.y < home - 1) dropping += 1;
+    }
+  }
+  assert.ok(dropping > 10, 'the cells are seen dropping in');
+  assert.deepEqual(cellsOf(drawnAt(timeline.duration)).map((rect) => rect.y), [ROW_Y.ideal, ROW_Y.ideal, ROW_Y.ideal, ROW_Y.ideal, ROW_Y.ideal,
+    ROW_Y.old, ROW_Y.old, ROW_Y.old, ROW_Y.old, ROW_Y.old, ROW_Y.fresh, ROW_Y.fresh, ROW_Y.fresh, ROW_Y.fresh, ROW_Y.fresh]);
+});
+
+test('what shipped closes in on the first page with any grade, at rank 1 in both rows', () => {
+  const marks = (t) => drawnAt(t).strokes.filter((entry) => entry.color === AMBER && entry.y < 400);
+  let wide = 0;
+  for (const t of momentsOf(timeline, 'shipped')) {
+    for (const entry of marks(t)) {
+      const centre = [entry.x + entry.w / 2, entry.y + entry.h / 2];
+      assert.ok(within(centre[0], CELL_X + CELL_W / 2, 1e-6) && [ROW_Y.old, ROW_Y.fresh].some((y) => within(centre[1], y + CELL_H / 2, 1e-6)), `the mark is centred on a rank 1 cell (${t})`);
+      assert.ok(entry.w >= CELL_W + 6 - 1e-9, 'it never closes tighter than the cell');
+      if (entry.w > CELL_W + 7) wide += 1;
+    }
+  }
+  assert.ok(wide > 3, 'it is seen closing in');
+  assert.deepEqual(marks(timeline.duration).map((entry) => micro(entry.w)), [CELL_W + 6, CELL_W + 6]);
+});
+
+test('each part grows onto the end of its row\'s sum as it is written, and the whole bar is the sum', () => {
+  const pieces = (t, y) => drawnAt(t).rects.filter((rect) => rect.color === GREEN && within(rect.y, y) && rect.h === SUM_H);
+  for (const [row, y] of [[END.old, SUM_Y.old], [END.fresh, SUM_Y.fresh]]) {
+    let at = 0;
+    const expected = [];
+    for (const part of row.parts.map(Number)) {
+      if (part * SCALE > 1) expected.push([micro(CELL_X + at * SCALE), micro(part * SCALE - 1)]);
+      at += part;
+    }
+    assert.deepEqual(pieces(timeline.duration, y).map((rect) => [micro(rect.x), micro(rect.w)]), expected, `${row.name}: one piece for each part that is not zero, end to end`);
+    assert.ok(Math.abs(at - Number(row.dcg)) < 0.0003, 'the pieces add up to the sum');
+  }
+  const growing = momentsOf(timeline, 'fresh').some((t) => pieces(t, SUM_Y.fresh).some((rect) => within(rect.x, CELL_X + (1 + 0.6309) * SCALE, 1e-3) && rect.w > 2 && rect.w < 1.292 * SCALE - 2));
+  assert.ok(growing, 'the part of the page at rank 4 is seen growing onto the end of the new ranker\'s sum');
+});
+
+test('the best order\'s length falls onto each ranker\'s sum, and the share it fills is the score', () => {
+  const ideal = Number(END.ideal.dcg);
+  const outlines = (t) => drawnAt(t).strokes.filter((entry) => entry.color === INK && within(entry.w, ideal * SCALE - 1, 0.05));
+  assert.deepEqual(outlines(timeline.duration).map((entry) => micro(entry.y)), [micro(SUM_Y.old - 1.5), micro(SUM_Y.fresh - 1.5)]);
+  for (const row of [END.old, END.fresh]) assert.ok(Math.abs(Number(row.dcg) / ideal - Number(row.ndcg)) < 0.0002, `${row.name}: the filled share is its score`);
+  let falling = 0;
+  for (const t of momentsOf(timeline, 'best')) for (const entry of outlines(t)) {
+    assert.ok(entry.y >= SUM_Y.ideal - 1.5 - 1e-9 && entry.y <= SUM_Y.fresh - 1.5 + 1e-9, `between the best order's sum and the rankers' (${t})`);
+    if (entry.y < SUM_Y.old - 2) falling += 1;
+  }
+  assert.ok(falling > 3, 'the best order\'s length is seen falling');
+  const sums = (t) => drawnAt(t).rects.filter((rect) => rect.color === GREEN && within(rect.y, SUM_Y.ideal)).reduce((sum, rect) => sum + rect.w + 1, 0);
+  assert.ok(Math.abs(sums(timeline.duration) - ideal * SCALE) < 0.05, 'the best order\'s sum, to the four places the trace keeps');
+  assert.ok(momentsOf(timeline, 'best').some((t) => sums(t) > 2 && sums(t) < ideal * SCALE - 2), 'the best order\'s sum is seen growing');
+});
+
+test('the rows of the table rise into their places as they are added', () => {
+  const rowsAt = (t) => drawnAt(t).texts.filter((text) => END.table.some((entry) => entry.text === text.text) || text.text === 'mean');
+  assert.deepEqual(rowsAt(timeline.duration).map((text) => text.y), [304, 320, 336, 352, 374]);
+  assert.ok(momentsOf(timeline, 'table').some((t) => rowsAt(t).some((text) => [304, 320, 336, 352, 374].every((y) => text.y !== y) && text.y < 374 + RISE)), 'a row is seen rising');
 });

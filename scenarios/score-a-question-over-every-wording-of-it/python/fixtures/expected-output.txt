@@ -1,0 +1,7 @@
+model  first wording  all wordings  every wording   by wording
+A              75.0%         75.0%          50.0%    75.0%  75.0%  75.0%
+B              87.5%         62.5%          12.5%    87.5%  50.0%  50.0%
+
+as shipped: B is ahead, with 87.5% on the first wording
+with the rule: A is ahead, with 75.0% over all wordings, and holds 50.0% of the questions in every wording
+OK

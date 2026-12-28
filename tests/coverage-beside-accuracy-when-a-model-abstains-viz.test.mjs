@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, accuracyShipped, scored, utility, W, H } from '../scenarios/coverage-beside-accuracy-when-a-model-abstains/visuals/abstainScoresModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, accuracyShipped, scored, utility, W, H, BARS, LINES, ROW_Y, X0, STEP, TILE, DROP } from '../scenarios/coverage-beside-accuracy-when-a-model-abstains/visuals/abstainScoresModel.js';
 
 const at = (relative) => new URL(`../scenarios/coverage-beside-accuracy-when-a-model-abstains/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('answers.json'), 'utf8'));
@@ -179,4 +179,108 @@ test('drawScene writes the numbers into the finished picture, and runs against a
   // The number that shipped is written in amber, and the three rates in green.
   assert.equal(written.filter((entry) => entry.text.startsWith('as shipped:') && entry.color === '#f0b94b').length, 2);
   assert.equal(written.filter((entry) => entry.text.startsWith('coverage') && entry.color === '#62d98a').length, 2);
+});
+
+// ---------------------------------------------------------------- the motion
+// Each answer drops into its row, the numbers grow as bars on the rows of their lines, red rings grow around the
+// questions B left open, the two counts of correct answers of all come down to the line that compares them, and the
+// price grows as a red bar and an outline. These tests hold the motion to the counts.
+
+const near = (one, other) => Math.abs(one - other) < 1e-9;
+// A context for the motion tests: filled rectangles as rects, outlines as strokes, each with its color.
+function motionRecorder() {
+  const rects = [];
+  const strokes = [];
+  const state = {};
+  const ctx = new Proxy({}, {
+    get: (target, key) => (key === 'canvas' ? { width: W, height: H } : (...args) => {
+      if (key === 'fillRect') rects.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.fillStyle });
+      if (key === 'strokeRect') strokes.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.strokeStyle });
+      return undefined;
+    }),
+    set: (target, key, value) => { state[key] = value; return true; },
+  });
+  return { ctx, rects, strokes };
+}
+const drawnAt = (seconds) => { const drawn = motionRecorder(); drawScene(drawn.ctx, scene(seconds)); return drawn; };
+const SPAN = (kind) => { const list = []; for (let local = 0; local <= beatOf(kind).duration + 1e-9; local += 0.05) list.push(beatOf(kind).start + local); return list; };
+const COUNTS = { A: counted(MODEL_A, GOLD), B: counted(MODEL_B, GOLD) };
+const micro = (value) => Math.round(value * 1e6) / 1e6;
+const barsOn = (drawn, y) => drawn.rects.filter((rect) => near(rect.y, y - BARS.high) && rect.h === BARS.high && rect.x >= BARS.x - 1e-9).map((rect) => [micro(rect.x), micro(rect.w), rect.color]);
+
+test('each answer drops into its place in the row, and never comes up again', () => {
+  for (const [index, kind] of [[0, 'intro'], [1, 'silent']]) {
+    const last = new Map();
+    for (const t of SPAN(kind)) {
+      const drawn = drawnAt(t);
+      const tiles = drawn.rects.filter((rect) => rect.w === TILE && rect.h === TILE && rect.y > ROW_Y[index] - 30 && rect.y < ROW_Y[index] + 1);
+      for (const rect of tiles) {
+        const place = Math.round((rect.x - X0) / STEP);
+        assert.ok(rect.y >= ROW_Y[index] - DROP - 1e-9 && rect.y <= ROW_Y[index] + 1e-9, `answer ${place + 1} drops from above its place at ${t}`);
+        assert.ok(rect.y >= (last.get(place) ?? -Infinity) - 1e-9, `answer ${place + 1} only goes down at ${t}`);
+        last.set(place, rect.y);
+      }
+    }
+    for (const [place, y] of last) assert.ok(near(y, ROW_Y[index]), `answer ${place + 1} ends in its place`);
+    assert.ok([...last.values()].length > 0 || index === 1, 'filled answers are seen dropping');
+  }
+});
+
+test('the numbers grow as bars on the rows of their lines, to lengths in proportion to the counts', () => {
+  const end = drawnAt(timeline.duration);
+  for (const [index, name] of ['A', 'B'].entries()) {
+    const { correct, answered } = COUNTS[name];
+    const y = ROW_Y[index];
+    assert.deepEqual(barsOn(end, y + 64), [[BARS.x, micro(BARS.shipped * correct / answered), '#f0b94b']], `the score that shipped for ${name}`);
+    assert.deepEqual(barsOn(end, y + 82), [answered / 12, correct / answered, correct / 12].map((value, part) => [BARS.x + part * BARS.gap, micro(BARS.rate * value), '#62d98a']), `coverage, accuracy when answering, and correct of all, for ${name}`);
+  }
+  assert.ok(near(barsOn(end, ROW_Y[1] + 64)[0][1], BARS.shipped) && barsOn(end, ROW_Y[0] + 64)[0][1] < BARS.shipped, 'as shipped, B looks perfect and A does not');
+  assert.deepEqual(barsOn(end, LINES.ofAll), [[BARS.x, micro(BARS.rate * COUNTS.A.correct / 12), '#62d98a'], [BARS.x + BARS.gap, micro(BARS.rate * COUNTS.B.correct / 12), '#62d98a']], 'of all the questions, A first and B second');
+  assert.ok(barsOn(end, LINES.ofAll)[0][1] > barsOn(end, LINES.ofAll)[1][1], 'of all the questions, A answers more correctly');
+  assert.deepEqual(barsOn(end, LINES.price), [[BARS.x, micro(BARS.rate * COUNTS.A.wrong / 12), '#e2606c']]);
+  let before = null;
+  for (const t of [...SPAN('shipped'), ...SPAN('three')]) {
+    const drawn = drawnAt(t);
+    const widths = [0, 1].flatMap((index) => [64, 82].flatMap((line) => barsOn(drawn, ROW_Y[index] + line).map(([x, w]) => [`${index} ${line} ${x}`, w])));
+    if (before) for (const [key, w] of widths) assert.ok(w >= (before.get(key) || 0) - 1e-9, `${key} only grows at ${t}`);
+    before = new Map(widths);
+  }
+  const box = end.strokes.find((entry) => entry.color === '#9aa5bd' && near(entry.y, LINES.price - BARS.high + 0.5));
+  assert.ok(box && near(box.x, BARS.x + BARS.gap + 0.5) && Math.abs(box.w - (BARS.rate * COUNTS.B.abstained / 12 - 1)) < 1e-6, 'the open questions of B are an outline beside the wrong answers of A');
+});
+
+test('red rings grow around the questions B left open, one after another, and around no other answer', () => {
+  const open = MODEL_B.map((answer, place) => (answer === null || answer === undefined || answer === '' ? place : -1)).filter((place) => place >= 0);
+  const opened = scene(timeline.duration).rows[1].tiles.map((entry, place) => (entry.result === 'open' ? place : -1)).filter((place) => place >= 0);
+  assert.equal(opened.length, 7);
+  let order = [];
+  for (const t of SPAN('hidden')) {
+    const drawn = drawnAt(t);
+    for (const { x, y, w, h } of drawn.strokes.filter((entry) => entry.color === '#e2606c')) {
+      const place = Math.round((x + w / 2 - X0 - TILE / 2) / STEP);
+      assert.ok(opened.includes(place), `a ring around answer ${place + 1}, which B left open`);
+      assert.ok(near(x + w / 2, X0 + place * STEP + TILE / 2) && near(y + h / 2, ROW_Y[1] + TILE / 2) && w <= TILE + 4 + 1e-9, `the ring of ${place + 1} grows from the middle of its tile`);
+      if (!order.includes(place)) order.push(place);
+    }
+  }
+  assert.deepEqual(order, opened, 'the rings come in the order of the questions');
+  assert.deepEqual(open, opened, 'the open questions are the answers B did not give');
+});
+
+test('the two counts of correct answers of all come down from the rates to the line that compares them', () => {
+  for (const [index, name] of ['A', 'B'].entries()) {
+    const wide = BARS.rate * COUNTS[name].correct / 12;
+    const from = [BARS.x + 2 * BARS.gap, ROW_Y[index] + 82 - BARS.high];
+    const to = [BARS.x + index * BARS.gap, LINES.ofAll - BARS.high];
+    let seen = 0;
+    for (const t of SPAN('ofall')) {
+      const moving = drawnAt(t).rects.filter((rect) => near(rect.w, wide) && rect.color === '#62d98a' && rect.h === BARS.high && rect.y > ROW_Y[index] + 82 - BARS.high + 1e-6 && rect.y < LINES.ofAll - BARS.high - 1e-6);
+      for (const rect of moving) {
+        const share = (rect.y - from[1]) / (to[1] - from[1]);
+        assert.ok(share > 0 && share < 1 && near(rect.x, from[0] + (to[0] - from[0]) * share), `the bar of ${name} keeps to its straight way at ${t}`);
+        seen += 1;
+      }
+    }
+    assert.ok(seen > 3, `the bar of ${name} is seen on its way`);
+  }
 });

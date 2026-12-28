@@ -228,14 +228,17 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own answers at a reading pace: about thirty-four
-          seconds in all. Each model has a row of twelve tiles, one for a question: filled for a correct
-          answer, red for a wrong one, and an empty outline for a question left open. Under each row, the
-          amber line is the number that shipped, and the green line has the three rates. When the
-          shipped number is on show for both, the seven open questions of model B are ringed in red:
-          they are what that number does not count. Lines at the bottom say how many of all the questions
-          each model answers correctly, and set the wrong answers of one against the open questions of
-          the other. The last step gives the points of the practice variation. Step through with the
-          buttons. The figure rests for two minutes before it plays again, and the motion setting in the
+          seconds in all. Each model has a row of twelve tiles, one for a question, each dropping into
+          its place: filled for a correct answer, red for a wrong one, and an empty outline for a
+          question left open. Under each row, the amber line is the number that shipped and the green
+          line has the three rates, and each number grows as a bar at the right, on the row of its
+          line: as shipped, the bar of B is the longer one. When the shipped number is on show for both,
+          a red ring grows around each of the seven open questions of model B: they are what that number
+          does not count. Lines at the bottom say how many of all the questions each model answers
+          correctly, and the two bars of that count come down beside them, where the one of A is the
+          longer; the next line sets the wrong answers of one against the open questions of the other,
+          as a red bar and an outline. The last step gives the points of the practice variation. Step
+          through with the buttons. The figure rests for two minutes before it plays again, and the motion setting in the
           site header can slow or stop it. Every result comes from the same functions run in the browser
           and is compared with the Python run.
         </span>

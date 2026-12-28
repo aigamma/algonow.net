@@ -5,6 +5,8 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -94,11 +96,13 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// Bars beside the lines of numbers, on the same rows and in the same colors, so each bar is named by its line: the
+// score that shipped (amber), the three rates (green), the questions answered correctly of all, brought down to the
+// line that compares them, and the price, the wrong answers of one model against the open questions of the other.
+export const BARS = { x: 720, shipped: 150, rate: 50, gap: 56, high: 8 };
 
-// The drawable state at `elapsed` seconds: which answers of the two models
-// are on show, which lines of numbers, and the caption.
+// The drawable state at `elapsed` seconds: which answers of the two models are on show, which numbers, and how far
+// each bar has grown.
 export function sceneAt(timeline, trace, data, elapsed) {
   const t = Math.max(0, Math.min(elapsed, timeline.duration));
   let beatIndex = timeline.beats.findIndex((beat) => t < beat.start + beat.duration);
@@ -112,12 +116,19 @@ export function sceneAt(timeline, trace, data, elapsed) {
     tiles: trace.outcomes[name].map((result, place) => ({ result, shown: state(kind, 0.4 + place * pace, 0.25) })),
     counted: state(kind, 0.5 + trace.questions * pace, 0.3),
     shippedLine: state('shipped', shippedAt, 0.4),
-    ratesLine: state('three', ratesAt, 0.4) });
-  return { t, beatIndex, beat: beat.kind, caption: beat.caption, questions: trace.questions, practice: trace.practice,
-    rows: [row('A', 'intro', 0.2, 0.6, 0.5), row('B', 'silent', 0.25, 1.8, 1.9)],
-    unseen: state('hidden', 0.5, 0.5),
+    shippedBar: state('shipped', shippedAt + 0.1, 0.8),
+    ratesLine: state('three', ratesAt, 0.4),
+    rateBars: [0, 1, 2].map((index) => state('three', ratesAt + 0.1 + index * 0.25, 0.6)) });
+  const rows = [row('A', 'intro', 0.2, 0.6, 0.5), row('B', 'silent', 0.25, 1.8, 1.9)];
+  // The red rings grow around the open questions of B, one after another.
+  const open = trace.outcomes.B.map((result, place) => (result === 'open' ? place : -1)).filter((place) => place >= 0);
+  const rings = trace.outcomes.B.map((result, place) => (result === 'open' ? state('hidden', 0.5 + open.indexOf(place) * 0.12, 0.4) : 0));
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, questions: trace.questions, practice: trace.practice, rows, rings,
+    unseen: open.length ? rings.reduce((sum, p) => sum + p, 0) / open.length : 1,
     ofAll: state('ofall', 0.5, 0.5),
+    ofAllBars: state('ofall', 0.9, 0.9),
     price: state('price', 0.5, 0.5),
+    priceBars: [0, 1].map((index) => state('price', 0.9 + index * 0.3, 0.7)),
     practiceLine: state('practice', 0.5, 0.5),
     finished };
 }
@@ -127,7 +138,11 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c', RIGHT = '#5fd4d0';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28, X0 = 110, STEP = 50, TILE = 44, ROW_Y = [100, 236], NOTE_X = 724;
+export const LEFT = 28, X0 = 110, STEP = 50, TILE = 44, ROW_Y = [100, 236], NOTE_X = 724, DROP = 24;
+export const LINES = { ofAll: 372, price: 390, practice: 408 };
+// The value of each bar, from the counts of a model.
+export const shippedValue = (row) => (row.answered ? row.correct / row.answered : 0);
+export const rateValues = (row, questions) => [row.answered / questions, row.answered ? row.correct / row.answered : 0, row.correct / questions];
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -164,6 +179,11 @@ export function drawScene(ctx, scene) {
     label(ctx, text, x, y, color, size, align);
     ctx.globalAlpha = 1;
   };
+  const bar = (x, y, wide, color) => {
+    if (wide <= 0) return;
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, wide, BARS.high);
+  };
   const [a, b] = scene.rows;
   label(ctx, 'two models, and what a score over the answered questions does not see', LEFT, 30, INK, 13);
   for (let place = 0; place < scene.questions; place += 1) say(a.tiles[place].shown, String(place + 1), X0 + place * STEP + TILE / 2, 86, DIM, 10.5, 'center');
@@ -172,31 +192,49 @@ export function drawScene(ctx, scene) {
   scene.rows.forEach((row, index) => {
     const y = ROW_Y[index];
     say(row.tiles[0].shown, `model ${row.name}`, LEFT, y + 26, INK);
-    row.tiles.forEach((entry, place) => {
-      tile(ctx, X0 + place * STEP, y, entry.result, entry.shown);
-      // What the shipped score does not count: the questions that were left open.
-      if (entry.result === 'open' && scene.unseen > 0) {
-        ctx.globalAlpha = scene.unseen;
-        ctx.strokeStyle = RED;
-        ctx.lineWidth = 2;
-        ctx.strokeRect(X0 + place * STEP - 2, y - 2, TILE + 4, TILE + 4);
-        ctx.lineWidth = 1;
-        ctx.globalAlpha = 1;
-      }
-    });
+    // Each answer drops into its place in the row.
+    row.tiles.forEach((entry, place) => tile(ctx, X0 + place * STEP, y - DROP * (1 - ease(entry.shown)), entry.result, entry.shown));
     const parts = [`${row.correct} right`];
     if (row.wrong) parts.push(`${row.wrong} wrong`);
     if (row.abstained) parts.push(`${row.abstained} open`);
     say(row.counted, parts.join(', '), NOTE_X, y + 26, INK);
     say(row.shippedLine, `as shipped: ${row.correct} correct of ${row.answered} answered, ${row.shipped}`, X0, y + 64, AMBER);
+    bar(BARS.x, y + 64 - BARS.high, BARS.shipped * shippedValue(row) * ease(row.shippedBar), AMBER);
     say(row.ratesLine, `coverage ${row.coverage}, accuracy when answering ${row.whenAnswering}, correct of all ${row.ofAll}`, X0, y + 82, GREEN);
+    rateValues(row, scene.questions).forEach((value, part) => bar(BARS.x + part * BARS.gap, y + 82 - BARS.high, BARS.rate * value * ease(row.rateBars[part]), GREEN));
+  });
+  // What the shipped score does not count: a red ring grows around each question that B left open.
+  b.tiles.forEach((entry, place) => {
+    const p = scene.rings[place];
+    if (p <= 0) return;
+    const half = (TILE / 2 + 2) * ease(p);
+    const cx = X0 + place * STEP + TILE / 2;
+    const cy = ROW_Y[1] + TILE / 2;
+    ctx.strokeStyle = RED;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(cx - half, cy - half, 2 * half, 2 * half);
+    ctx.lineWidth = 1;
   });
   say(scene.unseen, `not counted as shipped: ${b.abstained} of ${scene.questions} questions`, X0 + 300, ROW_Y[1] + 64, RED);
 
-  say(scene.ofAll, `of all ${scene.questions} questions, A answers ${a.correct} correctly and B answers ${b.correct}`, LEFT, 372, INK);
-  say(scene.price, `A gives ${a.wrong} wrong answers; B gives ${b.wrong}, and leaves ${b.abstained} questions open`, LEFT, 390, INK);
+  // Correct of all: the third green bar of each model comes down to the line that compares them, A first.
+  say(scene.ofAll, `of all ${scene.questions} questions, A answers ${a.correct} correctly and B answers ${b.correct}`, LEFT, LINES.ofAll, INK);
+  scene.rows.forEach((row, index) => {
+    if (scene.ofAllBars <= 0) return;
+    const p = ease(scene.ofAllBars);
+    const x = lerp(BARS.x + 2 * BARS.gap, BARS.x + index * BARS.gap, p);
+    const y = lerp(ROW_Y[index] + 82 - BARS.high, LINES.ofAll - BARS.high, p);
+    bar(x, y, BARS.rate * (row.correct / scene.questions), GREEN);
+  });
+  // The price: the wrong answers of A (red) against the open questions of B (an outline), out of all the questions.
+  say(scene.price, `A gives ${a.wrong} wrong answers; B gives ${b.wrong}, and leaves ${b.abstained} questions open`, LEFT, LINES.price, INK);
+  bar(BARS.x, LINES.price - BARS.high, BARS.rate * (a.wrong / scene.questions) * ease(scene.priceBars[0]), RED);
+  if (scene.priceBars[1] > 0) {
+    ctx.strokeStyle = DIM;
+    ctx.strokeRect(BARS.x + BARS.gap + 0.5, LINES.price - BARS.high + 0.5, Math.max(1, BARS.rate * (b.abstained / scene.questions) * ease(scene.priceBars[1]) - 1), BARS.high - 1);
+  }
   const at = (penalty) => scene.practice.find((entry) => entry.penalty === penalty);
-  say(scene.practiceLine, `practice: with a penalty of 1 for a wrong answer, A has ${at(1).A} points and B ${at(1).B}; with a penalty of 3, A has ${at(3).A} and B ${at(3).B}`, LEFT, 408, AMBER);
+  say(scene.practiceLine, `practice: with a penalty of 1 for a wrong answer, A has ${at(1).A} points and B ${at(1).B}; with a penalty of 3, A has ${at(3).A} and B ${at(3).B}`, LEFT, LINES.practice, AMBER);
 
   // The key.
   ctx.fillStyle = RIGHT; ctx.fillRect(LEFT, 440, 16, 16);

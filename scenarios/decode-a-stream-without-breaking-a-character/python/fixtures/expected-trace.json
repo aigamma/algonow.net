@@ -1,0 +1,371 @@
+{
+ "reply": "Votre remboursement de 12 \u20ac est pr\u00eat.",
+ "bytes": [
+  86,
+  111,
+  116,
+  114,
+  101,
+  32,
+  114,
+  101,
+  109,
+  98,
+  111,
+  117,
+  114,
+  115,
+  101,
+  109,
+  101,
+  110,
+  116,
+  32,
+  100,
+  101,
+  32,
+  49,
+  50,
+  32,
+  226,
+  130,
+  172,
+  32,
+  101,
+  115,
+  116,
+  32,
+  112,
+  114,
+  195,
+  170,
+  116,
+  46
+ ],
+ "cuts": [
+  10,
+  27,
+  37
+ ],
+ "characters": [
+  [
+   "V",
+   0,
+   1
+  ],
+  [
+   "o",
+   1,
+   2
+  ],
+  [
+   "t",
+   2,
+   3
+  ],
+  [
+   "r",
+   3,
+   4
+  ],
+  [
+   "e",
+   4,
+   5
+  ],
+  [
+   " ",
+   5,
+   6
+  ],
+  [
+   "r",
+   6,
+   7
+  ],
+  [
+   "e",
+   7,
+   8
+  ],
+  [
+   "m",
+   8,
+   9
+  ],
+  [
+   "b",
+   9,
+   10
+  ],
+  [
+   "o",
+   10,
+   11
+  ],
+  [
+   "u",
+   11,
+   12
+  ],
+  [
+   "r",
+   12,
+   13
+  ],
+  [
+   "s",
+   13,
+   14
+  ],
+  [
+   "e",
+   14,
+   15
+  ],
+  [
+   "m",
+   15,
+   16
+  ],
+  [
+   "e",
+   16,
+   17
+  ],
+  [
+   "n",
+   17,
+   18
+  ],
+  [
+   "t",
+   18,
+   19
+  ],
+  [
+   " ",
+   19,
+   20
+  ],
+  [
+   "d",
+   20,
+   21
+  ],
+  [
+   "e",
+   21,
+   22
+  ],
+  [
+   " ",
+   22,
+   23
+  ],
+  [
+   "1",
+   23,
+   24
+  ],
+  [
+   "2",
+   24,
+   25
+  ],
+  [
+   " ",
+   25,
+   26
+  ],
+  [
+   "\u20ac",
+   26,
+   29
+  ],
+  [
+   " ",
+   29,
+   30
+  ],
+  [
+   "e",
+   30,
+   31
+  ],
+  [
+   "s",
+   31,
+   32
+  ],
+  [
+   "t",
+   32,
+   33
+  ],
+  [
+   " ",
+   33,
+   34
+  ],
+  [
+   "p",
+   34,
+   35
+  ],
+  [
+   "r",
+   35,
+   36
+  ],
+  [
+   "\u00ea",
+   36,
+   38
+  ],
+  [
+   "t",
+   38,
+   39
+  ],
+  [
+   ".",
+   39,
+   40
+  ]
+ ],
+ "reads": [
+  {
+   "start": 0,
+   "end": 10,
+   "alone": "Votre remb",
+   "marks": 0,
+   "step": "Votre remb",
+   "kept": 0
+  },
+  {
+   "start": 10,
+   "end": 27,
+   "alone": "oursement de 12 \ufffd",
+   "marks": 1,
+   "step": "oursement de 12 ",
+   "kept": 1
+  },
+  {
+   "start": 27,
+   "end": 37,
+   "alone": "\ufffd\ufffd est pr\ufffd",
+   "marks": 3,
+   "step": "\u20ac est pr",
+   "kept": 1
+  },
+  {
+   "start": 37,
+   "end": 40,
+   "alone": "\ufffdt.",
+   "marks": 1,
+   "step": "\u00eat.",
+   "kept": 0
+  }
+ ],
+ "shipped": {
+  "text": "Votre remboursement de 12 \ufffd\ufffd\ufffd est pr\ufffd\ufffdt.",
+  "marks": 5
+ },
+ "rule": {
+  "text": "Votre remboursement de 12 \u20ac est pr\u00eat.",
+  "marks": 0,
+  "same": true
+ },
+ "early": {
+  "reads": 3,
+  "result": "UnicodeDecodeError: unexpected end of data"
+ },
+ "practice": {
+  "cut": {
+   "reads": [
+    [
+     114,
+     101,
+     195
+    ],
+    [
+     167,
+     117,
+     32,
+     101,
+     110,
+     118,
+     111,
+     121,
+     195
+    ],
+    [
+     169
+    ]
+   ],
+   "shipped": [
+    "re",
+    "\u00e7u envoy",
+    "\u00e9"
+   ],
+   "answer": [
+    "re",
+    "\u00e7u envoy",
+    "\u00e9",
+    ""
+   ]
+  },
+  "bad byte": {
+   "reads": [
+    [
+     114,
+     101,
+     195,
+     167,
+     117,
+     32,
+     255
+    ],
+    [
+     101,
+     110,
+     118,
+     111,
+     121,
+     195,
+     169
+    ]
+   ],
+   "shipped": "UnicodeDecodeError: invalid start byte",
+   "answer": [
+    "re\u00e7u \ufffd",
+    "envoy\u00e9",
+    ""
+   ]
+  },
+  "ends early": {
+   "reads": [
+    [
+     114,
+     101,
+     195,
+     167,
+     117,
+     32,
+     101,
+     110,
+     118,
+     111,
+     121,
+     195
+    ]
+   ],
+   "shipped": "UnicodeDecodeError: unexpected end of data",
+   "answer": [
+    "re\u00e7u envoy",
+    "\ufffd"
+   ]
+  }
+ }
+}

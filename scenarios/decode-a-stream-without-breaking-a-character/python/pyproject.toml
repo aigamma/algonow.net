@@ -1,0 +1,10 @@
+[project]
+name = "decode-a-stream-without-breaking-a-character"
+version = "0.1.0"
+description = "The bytes of a streamed reply are turned into text by one decoder that keeps the bytes of an unfinished character until the next read, beside the way that decodes each read alone: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

@@ -1,0 +1,16 @@
+37 characters, 40 bytes, and 4 reads from the network
+
+as shipped, each read is turned into text alone
+  b'Votre remb'               'Votre remb'
+  b'oursement de 12 \xe2'     'oursement de 12 \ufffd'
+  b'\x82\xac est pr\xc3'      '\ufffd\ufffd est pr\ufffd'
+  b'\xaat.'                   '\ufffdt.'
+  5 marks for bytes that could not be read
+with the rule, one decoder keeps the bytes of an unfinished character
+  b'Votre remb'               'Votre remb'
+  b'oursement de 12 \xe2'     'oursement de 12 '
+  b'\x82\xac est pr\xc3'      '\u20ac est pr'
+  b'\xaat.'                   '\xeat.'
+  0 marks, and the text is the reply: True
+a stream that stops after 3 reads: UnicodeDecodeError, unexpected end of data
+OK

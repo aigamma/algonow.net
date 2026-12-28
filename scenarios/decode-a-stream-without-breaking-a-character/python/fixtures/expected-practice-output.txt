@@ -1,0 +1,5 @@
+3 streams; a byte that cannot be read becomes one mark, and the rest of the reply arrives
+  cut         're', '\xe7u envoy', '\xe9', ''
+  bad byte    're\xe7u \ufffd', 'envoy\xe9', ''
+  ends early  're\xe7u envoy', '\ufffd'
+OK

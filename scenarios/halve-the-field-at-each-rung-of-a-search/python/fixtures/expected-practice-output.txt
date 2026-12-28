@@ -1,0 +1,7 @@
+trial 8 leads after 1 epoch, and from then on its loss is not a number
+ranked after epoch 1: 8 7 6 5 4 3 2 1
+ranked after epoch 2: 7 6 5 8
+ranked after epoch 4: 6 7
+ranked after epoch 8: 6
+the winner is trial 6, with a loss of 0.345, for 20 epochs
+OK

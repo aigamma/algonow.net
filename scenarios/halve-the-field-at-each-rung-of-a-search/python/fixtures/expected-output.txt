@@ -1,0 +1,15 @@
+8 trials: the loss of each after an epoch, and how far a search lets it run
+trial      1      2      4      8   as shipped       with the rule
+    1  0.911  0.834  0.736  0.654   stopped after 1  stopped after 1
+    2  0.817  0.746  0.648  0.550   stopped after 1  stopped after 1
+    3  0.712  0.631  0.532  0.457   stopped after 1  stopped after 1
+    4  0.610  0.538  0.475  0.393   stopped after 1  stopped after 1
+    5  0.542  0.471  0.403  0.351   stopped after 1  stopped after 2
+    6  0.456  0.404  0.350  0.345   stopped after 1  the winner
+    7  0.448  0.385  0.375  0.379   the winner       stopped after 4
+    8  0.472  0.452  0.447  0.446   stopped after 1  stopped after 2
+
+as shipped: 15 epochs, and the winner is trial 7, which ends at 0.379
+with the rule: 20 epochs, and the winner is trial 6, which ends at 0.345
+every trial to the end: 64 epochs, and the lowest loss is 0.345, of trial 6
+OK

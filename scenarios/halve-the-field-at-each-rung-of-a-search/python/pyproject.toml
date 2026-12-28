@@ -1,0 +1,10 @@
+[project]
+name = "halve-the-field-at-each-rung-of-a-search"
+version = "0.1.0"
+description = "A search over the learning rate that picks the leader after one epoch names the fastest start; halving the field at rungs after 1, 2, 4 and 8 epochs ranks the survivors again before it picks: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

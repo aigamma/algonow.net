@@ -1,0 +1,5 @@
+8 tickets were answered by the live model, and 4 refunds were paid
+the candidate failed on 2 of them: A2 TimeoutError, A7 ValueError
+noted: 3 refunds that the candidate would pay
+an error of the live model still reaches its caller
+OK

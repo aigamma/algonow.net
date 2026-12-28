@@ -1,0 +1,205 @@
+{
+ "tickets": [
+  {
+   "order": "A1",
+   "cents": 1500,
+   "days": 12,
+   "live": true,
+   "shadow": true
+  },
+  {
+   "order": "A2",
+   "cents": 4200,
+   "days": 40,
+   "live": false,
+   "shadow": true
+  },
+  {
+   "order": "A3",
+   "cents": 900,
+   "days": 8,
+   "live": true,
+   "shadow": true
+  },
+  {
+   "order": "A4",
+   "cents": 2400,
+   "days": 52,
+   "live": false,
+   "shadow": false
+  },
+  {
+   "order": "A5",
+   "cents": 3900,
+   "days": 61,
+   "live": false,
+   "shadow": false
+  },
+  {
+   "order": "A6",
+   "cents": 12900,
+   "days": 25,
+   "live": true,
+   "shadow": false
+  },
+  {
+   "order": "A7",
+   "cents": 5200,
+   "days": 44,
+   "live": false,
+   "shadow": true
+  },
+  {
+   "order": "A8",
+   "cents": 1500,
+   "days": 5,
+   "live": true,
+   "shadow": true
+  }
+ ],
+ "shipped": {
+  "ledger": [
+   [
+    "A1",
+    1500
+   ],
+   [
+    "A1",
+    1500
+   ],
+   [
+    "A2",
+    4200
+   ],
+   [
+    "A3",
+    900
+   ],
+   [
+    "A3",
+    900
+   ],
+   [
+    "A6",
+    12900
+   ],
+   [
+    "A7",
+    5200
+   ],
+   [
+    "A8",
+    1500
+   ],
+   [
+    "A8",
+    1500
+   ]
+  ],
+  "cents": 30100,
+  "twice": [
+   "A1",
+   "A3",
+   "A8"
+  ],
+  "unasked": [
+   "A2",
+   "A7"
+  ],
+  "lookups": 16
+ },
+ "rule": {
+  "ledger": [
+   [
+    "A1",
+    1500
+   ],
+   [
+    "A3",
+    900
+   ],
+   [
+    "A6",
+    12900
+   ],
+   [
+    "A8",
+    1500
+   ]
+  ],
+  "cents": 16800,
+  "notes": [
+   [
+    "refund",
+    "A1",
+    1500
+   ],
+   [
+    "refund",
+    "A2",
+    4200
+   ],
+   [
+    "refund",
+    "A3",
+    900
+   ],
+   [
+    "refund",
+    "A7",
+    5200
+   ],
+   [
+    "refund",
+    "A8",
+    1500
+   ]
+  ],
+  "more": [
+   "A2",
+   "A7"
+  ],
+  "extra": 9400,
+  "fewer": [
+   "A6"
+  ],
+  "lookups": 16
+ },
+ "practice": {
+  "shipped": {
+   "error": "TimeoutError",
+   "answered": [
+    "A1",
+    "A2"
+   ],
+   "paid": 1,
+   "noted": 1,
+   "failures": []
+  },
+  "answer": {
+   "error": null,
+   "answered": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8"
+   ],
+   "paid": 4,
+   "noted": 3,
+   "failures": [
+    [
+     "A2",
+     "TimeoutError"
+    ],
+    [
+     "A7",
+     "ValueError"
+    ]
+   ]
+  }
+ }
+}

@@ -3007,6 +3007,20 @@ export const SCENARIOS = Object.freeze([
     skills: ['Rank a field of trials at rungs and let the better half go on', 'A list of pairs sorted by its first part, and by its second on a tie', 'A slice of the better half with whole-number division, and max to keep one', 'A while loop that ends from inside, and min to stop at the last epoch', 'Three values returned and taken apart, and default arguments set by name', 'A loss that is not a number ranked behind every number (practice)'],
     authoringModel: 'Claude Fable 5.2',
   },
+  {
+    slug: 'read-a-timestamp-in-the-unit-that-fits-the-window',
+    title: 'Read a timestamp in the unit that fits the window, so that milliseconds are not filed as seconds',
+    pageTitle: 'Read a timestamp in the unit that fits the window',
+    description: 'A pipeline read every timestamp as seconds and filed millisecond stamps under days far away. A worked Python example reads each in the unit that fits.',
+    summary: 'Orbit files every event under the day it happened. Its sources write the time in seconds, in milliseconds and in microseconds, each as a plain number, and the pipeline that shipped read every stamp as seconds: the events of two sources went under days millions of days away, and no error was raised. A worked Python example reads a stamp in the one unit that puts it inside a window, from the launch of the product to the end of the batch, and sets aside a stamp that fits in no unit. A tuple of pairs taken apart in a for line, division with one slash and with two, a comparison that asks two things at once, try and except with continue, and setdefault are explained. On a seeded week of 20,000 events, 14,351 were filed under a wrong day as shipped; the rule filed every event with a right clock under its day and set 126 of 168 stamps of a wrong clock aside. A table of units by source, a count of digits, and a single line by size are measured too. One practice variation lists the units that each source wrote.',
+    track: 'data-pipelines',
+    language: 'python',
+    status: 'draft',
+    difficulty: 'intermediate',
+    durationMinutes: 30,
+    skills: ['Read a number in the one unit that puts it inside a window, and refuse what fits nowhere', 'A tuple of pairs taken apart in a for line, and a pair returned and taken apart', 'Division with one slash and with two, and a comparison that asks two things at once', 'try and except with continue, so that a refusal sets one event aside', 'A dictionary of lists with setdefault, and datetime.fromtimestamp with a time zone', 'For each source a list of its units, each once, in the order they came (practice)'],
+    authoringModel: 'Claude Fable 5.2',
+  },
 ].map(Object.freeze));
 
 export function publishedScenarios(scenarios) {

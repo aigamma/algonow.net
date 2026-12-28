@@ -130,6 +130,10 @@ class WorkedExample(unittest.TestCase):
                          "a moment is a date and a time of day in UTC, without the part of a second; a stamp is told with its unit and its moment, or as set aside")
         with self.assertRaises((OSError, OverflowError, ValueError)):
             moment(1767225660000)
+        # The lesson files run alone in a zone five and a half hours ahead of UTC, so a file that wrote the time of the
+        # machine would print other moments than the expected output on every machine, one set to UTC included.
+        probe = run_source_alone("from datetime import datetime\nprint(datetime.fromtimestamp(0))\n")
+        self.assertEqual([probe.returncode, probe.stdout], [0, "1970-01-01 05:30:00\n"], "local time and UTC differ where the lesson files run")
 
     def test_counted_tells_the_days_of_the_batch_from_later_and_earlier_days(self):
         first, last = BATCH // DAY, END // DAY - 1

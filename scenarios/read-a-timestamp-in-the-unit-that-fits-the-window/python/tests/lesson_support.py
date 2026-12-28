@@ -3,6 +3,7 @@ and a seeded week of events from three sources that write their times in
 three units. The lesson files do not import this module, and they run without
 it."""
 import functools
+import os
 import pathlib
 import random
 import subprocess
@@ -29,6 +30,11 @@ RUN = {"seed": 17201, "events": 20000, "first": 1767225600, "days": 7, "sources"
 PER = {"seconds": 1, "milliseconds": 1000, "microseconds": 1000000}
 SHIFT = {"twenty years behind": -7305 * DAY, "far ahead": 26663 * DAY, "a month behind": -30 * DAY}
 
+# The lesson files are run in a time zone five and a half hours ahead of UTC (TZ in the POSIX form, which Python reads
+# on Windows as well). A file that wrote the time of the machine where it should write UTC then prints other moments
+# than the expected output on every machine, also on one whose clock is set to UTC, where the two would be the same.
+ZONE = {**os.environ, "TZ": "IST-5:30"}
+
 
 def run_alone(name):
     """Copy one lesson file alone into an empty directory and run it there
@@ -36,7 +42,7 @@ def run_alone(name):
     with tempfile.TemporaryDirectory() as folder:
         target = pathlib.Path(folder) / name
         target.write_bytes((PACKAGE / name).read_bytes())
-        return subprocess.run([sys.executable, "-I", "-S", name], cwd=folder, capture_output=True, text=True, timeout=120)
+        return subprocess.run([sys.executable, "-I", "-S", name], cwd=folder, capture_output=True, text=True, timeout=120, env=ZONE)
 
 
 def run_source_alone(source):
@@ -44,7 +50,7 @@ def run_source_alone(source):
     with tempfile.TemporaryDirectory() as folder:
         target = pathlib.Path(folder) / "edited.py"
         target.write_text(source, encoding="utf-8", newline="\n")
-        return subprocess.run([sys.executable, "-I", "-S", "edited.py"], cwd=folder, capture_output=True, text=True, timeout=120)
+        return subprocess.run([sys.executable, "-I", "-S", "edited.py"], cwd=folder, capture_output=True, text=True, timeout=120, env=ZONE)
 
 
 def expected(name):

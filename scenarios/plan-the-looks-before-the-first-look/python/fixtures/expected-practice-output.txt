@@ -1,0 +1,4 @@
+10 looks, and bounds from 3.32 down to 2.61
+look 10, after 500 tickets, is at 2.76: beyond its bound
+with the same share for every look the bound is 2.81, and no look is beyond it
+OK

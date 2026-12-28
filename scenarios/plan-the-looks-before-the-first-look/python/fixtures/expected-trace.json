@@ -1,0 +1,153 @@
+{
+ "alarm": 0.05,
+ "looks": [
+  {
+   "tickets": 50,
+   "onlyA": 4,
+   "onlyB": 8,
+   "apart": 1.154701
+  },
+  {
+   "tickets": 100,
+   "onlyA": 7,
+   "onlyB": 16,
+   "apart": 1.87663
+  },
+  {
+   "tickets": 150,
+   "onlyA": 10,
+   "onlyB": 22,
+   "apart": 2.12132
+  },
+  {
+   "tickets": 200,
+   "onlyA": 15,
+   "onlyB": 26,
+   "apart": 1.717911
+  },
+  {
+   "tickets": 250,
+   "onlyA": 20,
+   "onlyB": 30,
+   "apart": 1.414214
+  },
+  {
+   "tickets": 300,
+   "onlyA": 25,
+   "onlyB": 34,
+   "apart": 1.1717
+  },
+  {
+   "tickets": 350,
+   "onlyA": 30,
+   "onlyB": 38,
+   "apart": 0.970143
+  },
+  {
+   "tickets": 400,
+   "onlyA": 36,
+   "onlyB": 42,
+   "apart": 0.679366
+  },
+  {
+   "tickets": 450,
+   "onlyA": 41,
+   "onlyB": 46,
+   "apart": 0.536056
+  },
+  {
+   "tickets": 500,
+   "onlyA": 46,
+   "onlyB": 50,
+   "apart": 0.408248
+  }
+ ],
+ "one": 1.959964,
+ "shared": 2.807034,
+ "shipped": {
+  "look": 3,
+  "tickets": 150,
+  "apart": 2.12132,
+  "better": "B"
+ },
+ "rule": null,
+ "practice": {
+  "looks": [
+   {
+    "tickets": 50,
+    "apart": 0.894427
+   },
+   {
+    "tickets": 100,
+    "apart": 1.264911
+   },
+   {
+    "tickets": 150,
+    "apart": 1.524002
+   },
+   {
+    "tickets": 200,
+    "apart": 1.766904
+   },
+   {
+    "tickets": 250,
+    "apart": 2.04939
+   },
+   {
+    "tickets": 300,
+    "apart": 2.236068
+   },
+   {
+    "tickets": 350,
+    "apart": 2.39188
+   },
+   {
+    "tickets": 400,
+    "apart": 2.468854
+   },
+   {
+    "tickets": 450,
+    "apart": 2.611715
+   },
+   {
+    "tickets": 500,
+    "apart": 2.760262
+   }
+  ],
+  "shipped": {
+   "bounds": [
+    2.807034,
+    2.807034,
+    2.807034,
+    2.807034,
+    2.807034,
+    2.807034,
+    2.807034,
+    2.807034,
+    2.807034,
+    2.807034
+   ],
+   "found": null
+  },
+  "answer": {
+   "bounds": [
+    3.317247,
+    3.118429,
+    2.996914,
+    2.908096,
+    2.837597,
+    2.778887,
+    2.728431,
+    2.684091,
+    2.644473,
+    2.608616
+   ],
+   "found": {
+    "look": 10,
+    "tickets": 500,
+    "apart": 2.760262,
+    "better": "B"
+   }
+  }
+ }
+}

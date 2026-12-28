@@ -1,0 +1,8 @@
+10 looks at 500 tickets, each answered by both prompts
+
+as shipped, the evaluation stops at the first look beyond the bound for one look
+  the bound is 1.96, and look 3, after 150 tickets, is at 2.12: prompt B ships
+with the rule, the 10 looks share one chance of a false alarm in 20
+  the bound for each look is 2.81, and no look is beyond it
+  the last look, after 500 tickets, is at 0.41: no prompt is called better
+OK

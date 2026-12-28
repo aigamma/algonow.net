@@ -1,0 +1,10 @@
+[project]
+name = "plan-the-looks-before-the-first-look"
+version = "0.1.0"
+description = "The looks at a running comparison are counted before the first one and share one chance of a false alarm, so the first look that wins does not end it: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

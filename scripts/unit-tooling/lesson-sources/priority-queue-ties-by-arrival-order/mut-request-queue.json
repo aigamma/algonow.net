@@ -1,0 +1,230 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    return (PRIORITY[request[\"kind\"]], request[\"id\"])\n",
+  "new": "    return (PRIORITY[request[\"kind\"]], arrival, request[\"id\"])\n",
+  "what": "what shipped is no longer what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (PRIORITY[request[\"kind\"]], request[\"id\"])\n",
+  "new": "    return (request[\"id\"], PRIORITY[request[\"kind\"]])\n",
+  "what": "as shipped, the id comes before the priority"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (PRIORITY[request[\"kind\"]], arrival, request[\"id\"])\n\n\ndef served(",
+  "new": "    return (PRIORITY[request[\"kind\"]], request[\"id\"], arrival)\n\n\ndef served(",
+  "what": "the id comes before the arrival"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (PRIORITY[request[\"kind\"]], arrival, request[\"id\"])\n\n\ndef served(",
+  "new": "    return (arrival, PRIORITY[request[\"kind\"]], request[\"id\"])\n\n\ndef served(",
+  "what": "the arrival comes before the priority"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (PRIORITY[request[\"kind\"]], arrival, request[\"id\"])\n\n\ndef served(",
+  "new": "    return (PRIORITY[request[\"kind\"]], -arrival, request[\"id\"])\n\n\ndef served(",
+  "what": "the newest request of a kind is served first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (PRIORITY[request[\"kind\"]], arrival, request[\"id\"])\n\n\ndef served(",
+  "new": "    return (-PRIORITY[request[\"kind\"]], arrival, request[\"id\"])\n\n\ndef served(",
+  "what": "batch is served before chat"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (PRIORITY[request[\"kind\"]], arrival, request[\"id\"])\n\n\ndef served(",
+  "new": "    return (PRIORITY[request[\"kind\"]], arrival, request[\"kind\"])\n\n\ndef served(",
+  "what": "the kind is the last thing in a key, not the id"
+ },
+ {
+  "file": "solution.py",
+  "old": "PRIORITY = {\"chat\": 0, \"embed\": 1, \"batch\": 2}",
+  "new": "PRIORITY = {\"chat\": 0, \"embed\": 2, \"batch\": 1}",
+  "what": "batch is served before embed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for arrival, request in enumerate(requests):\n        heapq.heappush(heap, make_key(request, arrival))\n",
+  "new": "    for arrival, request in enumerate(requests):\n        heapq.heappush(heap, make_key(request, 0))\n",
+  "what": "every request gets the arrival 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for arrival, request in enumerate(requests):\n        heapq.heappush(heap, make_key(request, arrival))\n",
+  "new": "    for arrival, request in enumerate(reversed(requests)):\n        heapq.heappush(heap, make_key(request, arrival))\n",
+  "what": "the requests are numbered from the last one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for arrival, request in enumerate(requests):\n        heapq.heappush(heap, make_key(request, arrival))\n",
+  "new": "    for arrival, request in enumerate(requests):\n        heap.append(make_key(request, arrival))\n",
+  "what": "the keys are appended to a plain list"
+ },
+ {
+  "file": "solution.py",
+  "old": "        entry = heapq.heappop(heap)\n        order.append(entry[-1])\n",
+  "new": "        entry = heap.pop()\n        order.append(entry[-1])\n",
+  "what": "the last entry of the list is taken, not the smallest"
+ },
+ {
+  "file": "solution.py",
+  "old": "        entry = heapq.heappop(heap)\n        order.append(entry[-1])\n",
+  "new": "        entry = heap.pop(0)\n        order.append(entry[-1])\n",
+  "what": "the first entry is cut off without mending the heap"
+ },
+ {
+  "file": "solution.py",
+  "old": "        entry = heapq.heappop(heap)\n        order.append(entry[-1])\n",
+  "new": "        entry = heapq.heappop(heap)\n        order.append(entry[0])\n",
+  "what": "the priority is returned in place of the id"
+ },
+ {
+  "file": "solution.py",
+  "old": "    while heap:\n        entry = heapq.heappop(heap)\n",
+  "new": "    while len(heap) > 1:\n        entry = heapq.heappop(heap)\n",
+  "what": "the last request is never served"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if kinds[name] == kind:\n            names.append(name)\n",
+  "new": "        if kinds[name] != kind:\n            names.append(name)\n",
+  "what": "of_kind returns the other kinds"
+ },
+ {
+  "file": "solution.py",
+  "old": "            if was[place] != came[place]:\n                out_of_turn += 1\n",
+  "new": "            if was[place] == came[place]:\n                out_of_turn += 1\n",
+  "what": "the requests in their turn are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    old = served(REQUESTS, key_shipped)\n",
+  "new": "    old = served(REQUESTS, key)\n",
+  "what": "the output shows the rule in both columns"
+ },
+ {
+  "file": "solution.py",
+  "old": "{' '.join(was):<15}{' '.join(now)}",
+  "new": "{' '.join(now):<15}{' '.join(was)}",
+  "what": "the two columns of the table are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for kind in PRIORITY:\n        came = of_kind(arrived, REQUESTS, kind)\n",
+  "new": "    for kind in sorted(PRIORITY):\n        came = of_kind(arrived, REQUESTS, kind)\n",
+  "what": "the table lists the kinds by name, not by priority"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    plan = 1\n    if request[\"id\"] in paid:\n        plan = 0\n    return (PRIORITY[request[\"kind\"]], plan, arrival, request[\"id\"])\n",
+  "new": "    plan = 1\n    if request[\"id\"] in paid:\n        plan = 0\n    return (plan, PRIORITY[request[\"kind\"]], arrival, request[\"id\"])\n",
+  "what": "answer: the plan comes before the priority"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    plan = 1\n    if request[\"id\"] in paid:\n        plan = 0\n    return (PRIORITY[request[\"kind\"]], plan, arrival, request[\"id\"])\n",
+  "new": "    plan = 1\n    if request[\"id\"] in paid:\n        plan = 0\n    return (PRIORITY[request[\"kind\"]], arrival, plan, request[\"id\"])\n",
+  "what": "answer: the plan comes after the arrival"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    plan = 1\n    if request[\"id\"] in paid:\n        plan = 0\n    return (PRIORITY[request[\"kind\"]], plan, arrival, request[\"id\"])\n",
+  "new": "    plan = 1\n    if request[\"id\"] in paid:\n        plan = 0\n    return (PRIORITY[request[\"kind\"]], plan, request[\"id\"])\n",
+  "what": "answer: the arrival is left out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    plan = 1\n    if request[\"id\"] in paid:\n        plan = 0\n    return (PRIORITY[request[\"kind\"]], plan, arrival, request[\"id\"])\n",
+  "new": "    plan = 0\n    if request[\"id\"] in paid:\n        plan = 1\n    return (PRIORITY[request[\"kind\"]], plan, arrival, request[\"id\"])\n",
+  "what": "answer: the paid requests get the higher number"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    plan = 1\n    if request[\"id\"] in paid:\n        plan = 0\n    return (PRIORITY[request[\"kind\"]], plan, arrival, request[\"id\"])\n",
+  "new": "    plan = 1\n    if request[\"id\"] in PAID:\n        plan = 0\n    return (PRIORITY[request[\"kind\"]], plan, arrival, request[\"id\"])\n",
+  "what": "answer: the paid requests are written into it"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    plan = 1\n    if request[\"id\"] in paid:\n        plan = 0\n    return (PRIORITY[request[\"kind\"]], plan, arrival, request[\"id\"])\n",
+  "new": "    plan = 1\n    if request[\"kind\"] in paid:\n        plan = 0\n    return (PRIORITY[request[\"kind\"]], plan, arrival, request[\"id\"])\n",
+  "what": "answer: the kind is looked up among the paid ids"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    plan = 1\n    if request[\"id\"] in paid:\n        plan = 0\n    return (PRIORITY[request[\"kind\"]], plan, arrival, request[\"id\"])\n",
+  "new": "    plan = 1\n    if paid:\n        plan = 0\n    return (PRIORITY[request[\"kind\"]], plan, arrival, request[\"id\"])\n",
+  "what": "answer: every request is paid when any is"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "PAID = {\"w8n\", \"p3r\"} ",
+  "new": "PAID = {\"w8n\", \"d9x\"} ",
+  "what": "answer: another request is on the paid plan"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"paid requests:  {' '.join(sorted(PAID))}\")\n",
+  "new": "    print(f\"paid requests:  {' '.join(PAID)}\")\n",
+  "what": "answer: a set is printed in the order it happens to have"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"with the rule:  {' '.join(served(REQUESTS, key))}\")\n",
+  "new": "    print(f\"with the rule:  {order}\")\n",
+  "what": "answer: both lines of the output show the same order"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return (PRIORITY[request[\"kind\"]], arrival, request[\"id\"])\n\n\ndef served(",
+  "new": "    return (PRIORITY[request[\"kind\"]], -arrival, request[\"id\"])\n\n\ndef served(",
+  "what": "answer: its own key serves the newest first"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        order.append(entry[-1])\n",
+  "new": "        order.append(entry[-1].upper())\n",
+  "what": "answer: its own served changes the ids"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not order.startswith(\"w8n \"):\n",
+  "new": "    if order.startswith(\"w8n \"):\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if order != \"w8n m2c b4q t1a e5w p3r k7f d9x\":\n",
+  "new": "    if order == \"w8n m2c b4q t1a e5w p3r k7f d9x\":\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if order != \"w8n m2c b4q t1a e5w p3r k7f d9x\":\n",
+  "new": "    if not order.startswith(\"w8n m2c b4q\"):\n",
+  "what": "starter: the second check looks at chat only"
+ },
+ {
+  "file": "starter.py",
+  "old": "    both = order_for({\"m2c\", \"b4q\"})\n",
+  "new": "    both = order_for({\"m2c\", \"w8n\"})\n",
+  "what": "starter: the third check uses two requests whose ids rise with their arrival"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not both.startswith(\"m2c b4q w8n\"):\n",
+  "new": "    if both.startswith(\"m2c b4q w8n\"):\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return key(request, arrival)\n\n\ndef order_for(",
+  "new": "    return (0, arrival, request[\"id\"])\n\n\ndef order_for(",
+  "what": "starter: the stub forgets the priority"
+ }
+]

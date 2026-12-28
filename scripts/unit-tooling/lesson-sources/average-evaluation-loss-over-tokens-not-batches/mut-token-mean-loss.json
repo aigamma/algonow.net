@@ -1,0 +1,320 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    batches = []\n    for start in range(0, len(examples), size):\n        tokens = 0\n        total = 0.0\n        for count, loss in examples[start:start + size]:\n            tokens += count\n            total += count * loss\n        batches.append((tokens, total / tokens))\n    return batches\n",
+  "new": "    batches = []\n    for start in range(0, len(examples) - size + 1, size):\n        tokens = 0\n        total = 0.0\n        for count, loss in examples[start:start + size]:\n            tokens += count\n            total += count * loss\n        batches.append((tokens, total / tokens))\n    return batches\n",
+  "what": "batched: the last, shorter batch is dropped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    batches = []\n    for start in range(0, len(examples), size):\n        tokens = 0\n        total = 0.0\n        for count, loss in examples[start:start + size]:\n            tokens += count\n            total += count * loss\n        batches.append((tokens, total / tokens))\n    return batches\n",
+  "new": "    batches = []\n    for start in range(0, len(examples), size):\n        tokens = 0\n        total = 0.0\n        for count, loss in examples[start:start + size + 1]:\n            tokens += count\n            total += count * loss\n        batches.append((tokens, total / tokens))\n    return batches\n",
+  "what": "batched: every batch takes the first example of the next one as well"
+ },
+ {
+  "file": "solution.py",
+  "old": "    batches = []\n    for start in range(0, len(examples), size):\n        tokens = 0\n        total = 0.0\n        for count, loss in examples[start:start + size]:\n            tokens += count\n            total += count * loss\n        batches.append((tokens, total / tokens))\n    return batches\n",
+  "new": "    batches = []\n    for start in range(0, len(examples), size + 1):\n        tokens = 0\n        total = 0.0\n        for count, loss in examples[start:start + size]:\n            tokens += count\n            total += count * loss\n        batches.append((tokens, total / tokens))\n    return batches\n",
+  "what": "batched: one example is skipped between batches"
+ },
+ {
+  "file": "solution.py",
+  "old": "    batches = []\n    for start in range(0, len(examples), size):\n        tokens = 0\n        total = 0.0\n        for count, loss in examples[start:start + size]:\n            tokens += count\n            total += count * loss\n        batches.append((tokens, total / tokens))\n    return batches\n",
+  "new": "    batches = []\n    for start in range(0, len(examples), size):\n        tokens = 0\n        total = 0.0\n        for count, loss in examples[start:start + size]:\n            tokens += 1\n            total += count * loss\n        batches.append((tokens, total / tokens))\n    return batches\n",
+  "what": "batched: the examples are counted, not their tokens"
+ },
+ {
+  "file": "solution.py",
+  "old": "    batches = []\n    for start in range(0, len(examples), size):\n        tokens = 0\n        total = 0.0\n        for count, loss in examples[start:start + size]:\n            tokens += count\n            total += count * loss\n        batches.append((tokens, total / tokens))\n    return batches\n",
+  "new": "    batches = []\n    for start in range(0, len(examples), size):\n        tokens = 0\n        total = 0.0\n        for count, loss in examples[start:start + size]:\n            tokens += count\n            total += loss\n        batches.append((tokens, total / tokens))\n    return batches\n",
+  "what": "batched: the losses are not weighted by their tokens"
+ },
+ {
+  "file": "solution.py",
+  "old": "    batches = []\n    for start in range(0, len(examples), size):\n        tokens = 0\n        total = 0.0\n        for count, loss in examples[start:start + size]:\n            tokens += count\n            total += count * loss\n        batches.append((tokens, total / tokens))\n    return batches\n",
+  "new": "    batches = []\n    for start in range(0, len(examples), size):\n        tokens = 0\n        total = 0.0\n        for count, loss in examples[start:start + size]:\n            tokens += count\n            total += count * loss\n        batches.append((tokens, total))\n    return batches\n",
+  "what": "batched: the summed loss is reported for the mean"
+ },
+ {
+  "file": "solution.py",
+  "old": "    batches = []\n    for start in range(0, len(examples), size):\n        tokens = 0\n        total = 0.0\n        for count, loss in examples[start:start + size]:\n            tokens += count\n            total += count * loss\n        batches.append((tokens, total / tokens))\n    return batches\n",
+  "new": "    batches = []\n    for start in range(0, len(examples), size):\n        tokens = 0\n        total = 0.0\n        for count, loss in examples[start:start + size]:\n            tokens += count\n            total += count * loss\n        batches.append((size, total / tokens))\n    return batches\n",
+  "what": "batched: the size of the batch is reported for its tokens"
+ },
+ {
+  "file": "solution.py",
+  "old": "    batches = []\n    for start in range(0, len(examples), size):\n        tokens = 0\n        total = 0.0\n        for count, loss in examples[start:start + size]:\n            tokens += count\n            total += count * loss\n        batches.append((tokens, total / tokens))\n    return batches\n",
+  "new": "    batches = []\n    tokens = 0\n    total = 0.0\n    for start in range(0, len(examples), size):\n        for count, loss in examples[start:start + size]:\n            tokens += count\n            total += count * loss\n        batches.append((tokens, total / tokens))\n    return batches\n",
+  "what": "batched: the sums are not started again for each batch"
+ },
+ {
+  "file": "solution.py",
+  "old": "    batches = []\n    for start in range(0, len(examples), size):\n        tokens = 0\n        total = 0.0\n        for count, loss in examples[start:start + size]:\n            tokens += count\n            total += count * loss\n        batches.append((tokens, total / tokens))\n    return batches\n",
+  "new": "    batches = []\n    for start in range(size, len(examples), size):\n        tokens = 0\n        total = 0.0\n        for count, loss in examples[start:start + size]:\n            tokens += count\n            total += count * loss\n        batches.append((tokens, total / tokens))\n    return batches\n",
+  "what": "batched: the first batch is skipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for tokens, loss in batches:\n        total += loss\n    return total / len(batches)\n",
+  "new": "    total = 0.0\n    for tokens, loss in batches:\n        total += tokens * loss\n    return total / len(batches)\n",
+  "what": "as shipped: the losses are weighted, and still divided by the batches"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for tokens, loss in batches:\n        total += loss\n    return total / len(batches)\n",
+  "new": "    total = 0.0\n    for tokens, loss in batches:\n        total += loss\n    return total\n",
+  "what": "as shipped: the sum is not divided"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for tokens, loss in batches:\n        total += loss\n    return total / len(batches)\n",
+  "new": "    total = 0.0\n    for tokens, loss in batches:\n        total += loss\n    return total / (len(batches) + 1)\n",
+  "what": "as shipped: one batch too many in the division"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for tokens, loss in batches:\n        total += loss\n    return total / len(batches)\n",
+  "new": "    total = 0.0\n    for tokens, loss in batches:\n        total = loss\n    return total / len(batches)\n",
+  "what": "as shipped: only the last batch counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for tokens, loss in batches:\n        total += loss\n    return total / len(batches)\n",
+  "new": "    total = 0.0\n    for tokens, loss in batches:\n        total += loss / tokens\n    return total / len(batches)\n",
+  "what": "as shipped: every batch mean is divided by its tokens"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    tokens = 0\n    for count, loss in batches:\n        total += count * loss\n        tokens += count\n    if tokens == 0:\n        raise ValueError(\"no tokens to average over\")\n    return total / tokens\n",
+  "new": "    total = 0.0\n    tokens = 0\n    for count, loss in batches:\n        total += loss\n        tokens += count\n    if tokens == 0:\n        raise ValueError(\"no tokens to average over\")\n    return total / tokens\n",
+  "what": "the rule: the losses are not weighted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    tokens = 0\n    for count, loss in batches:\n        total += count * loss\n        tokens += count\n    if tokens == 0:\n        raise ValueError(\"no tokens to average over\")\n    return total / tokens\n",
+  "new": "    total = 0.0\n    tokens = 0\n    for count, loss in batches:\n        total += count * loss\n        tokens += 1\n    if tokens == 0:\n        raise ValueError(\"no tokens to average over\")\n    return total / tokens\n",
+  "what": "the rule: the weighted sum is divided by the batches"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    tokens = 0\n    for count, loss in batches:\n        total += count * loss\n        tokens += count\n    if tokens == 0:\n        raise ValueError(\"no tokens to average over\")\n    return total / tokens\n",
+  "new": "    total = 0.0\n    tokens = 0\n    for count, loss in batches:\n        total += count * loss\n        tokens += count\n    if tokens < 0:\n        raise ValueError(\"no tokens to average over\")\n    return total / tokens\n",
+  "what": "the rule: no tokens at all is a division by zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    tokens = 0\n    for count, loss in batches:\n        total += count * loss\n        tokens += count\n    if tokens == 0:\n        raise ValueError(\"no tokens to average over\")\n    return total / tokens\n",
+  "new": "    total = 0.0\n    tokens = 0\n    for count, loss in batches:\n        total += count * loss\n        tokens += count\n    if tokens == 0:\n        return 0.0\n    return total / tokens\n",
+  "what": "the rule: no tokens at all gives a loss of zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    tokens = 0\n    for count, loss in batches:\n        total += count * loss\n        tokens += count\n    if tokens == 0:\n        raise ValueError(\"no tokens to average over\")\n    return total / tokens\n",
+  "new": "    total = 0.0\n    tokens = 0\n    for count, loss in batches:\n        total += count * loss\n        tokens += count\n    if total == 0:\n        raise ValueError(\"no tokens to average over\")\n    return total / tokens\n",
+  "what": "the rule: a loss of zero is taken for no tokens"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    tokens = 0\n    for count, loss in batches:\n        total += count * loss\n        tokens += count\n    if tokens == 0:\n        raise ValueError(\"no tokens to average over\")\n    return total / tokens\n",
+  "new": "    total = 0.0\n    tokens = 0\n    for count, loss in batches:\n        total += count * loss\n        tokens += count\n    if tokens == 0:\n        raise ValueError(\"no tokens to average over\")\n    return total / len(batches)\n",
+  "what": "the rule: the weighted sum is divided by the count of batches"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    tokens = 0\n    for count, loss in batches:\n        total += count * loss\n        tokens += count\n    if tokens == 0:\n        raise ValueError(\"no tokens to average over\")\n    return total / tokens\n",
+  "new": "    total = 0.0\n    tokens = 0\n    for count, loss in batches:\n        total += count + loss\n        tokens += count\n    if tokens == 0:\n        raise ValueError(\"no tokens to average over\")\n    return total / tokens\n",
+  "what": "the rule: tokens and loss are added, not multiplied"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    tokens = 0\n    for count, loss in batches:\n        total += count * loss\n        tokens += count\n    if tokens == 0:\n        raise ValueError(\"no tokens to average over\")\n    return total / tokens\n",
+  "new": "    total = 0.0\n    tokens = 0\n    for count, loss in batches:\n        total += count * loss\n        tokens += count\n    if tokens == 0:\n        raise ValueError(\"nothing\")\n    return total / tokens\n",
+  "what": "the rule: the error does not say what is wrong"
+ },
+ {
+  "file": "solution.py",
+  "old": "the mean loss of a token is {loss_by_tokens(EXAMPLES):.4f}\")",
+  "new": "the mean loss of a token is {loss_shipped(EXAMPLES):.4f}\")",
+  "what": "the first line prints the mean of the examples"
+ },
+ {
+  "file": "solution.py",
+  "old": "        old.append(loss_shipped(batches))\n        new.append(loss_by_tokens(batches))\n",
+  "new": "        old.append(loss_by_tokens(batches))\n        new.append(loss_shipped(batches))\n",
+  "what": "the two columns change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "the loss moves by {max(old) - min(old):.4f} with the batch size",
+  "new": "the loss moves by {max(new) - min(new):.4f} with the batch size",
+  "what": "the last line repeats the spread of the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "SIZES = [1, 4, 10] ",
+  "new": "SIZES = [2, 4, 10] ",
+  "what": "other batch sizes"
+ },
+ {
+  "file": "solution.py",
+  "old": "(160, 1.90), (220, 1.85),",
+  "new": "(160, 1.90), (220, 1.95),",
+  "what": "the longest example has a higher loss"
+ },
+ {
+  "file": "solution.py",
+  "old": "    tokens = 0\n    for count, loss in EXAMPLES:\n        tokens += count\n",
+  "new": "    tokens = 0\n    for count, loss in EXAMPLES:\n        tokens += 1\n",
+  "what": "the first line counts the examples for the tokens"
+ },
+ {
+  "file": "solution.py",
+  "old": "{size:>10}{len(batches):>10}",
+  "new": "{size:>10}{size:>10}",
+  "what": "the output repeats the batch size for the count of batches"
+ },
+ {
+  "file": "solution.py",
+  "old": "        batches = batched(EXAMPLES, size)\n        old.append",
+  "new": "        batches = batched(EXAMPLES, size + 1)\n        old.append",
+  "what": "the output is made with batches one example larger"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    tokens = 0\n    for count, loss in batches:\n        total += count * loss\n        tokens += count\n    return math.exp(total / tokens)\n# --- answer ends ---",
+  "new": "    total = 0.0\n    tokens = 0\n    for count, loss in batches:\n        total += loss\n        tokens += count\n    return math.exp(total / tokens)\n# --- answer ends ---",
+  "what": "answer: the losses are not weighted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    tokens = 0\n    for count, loss in batches:\n        total += count * loss\n        tokens += count\n    return math.exp(total / tokens)\n# --- answer ends ---",
+  "new": "    total = 0.0\n    tokens = 0\n    for count, loss in batches:\n        total += count * loss\n        tokens += 1\n    return math.exp(total / tokens)\n# --- answer ends ---",
+  "what": "answer: the weighted sum is divided by the batches"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    tokens = 0\n    for count, loss in batches:\n        total += count * loss\n        tokens += count\n    return math.exp(total / tokens)\n# --- answer ends ---",
+  "new": "    total = 0.0\n    tokens = 0\n    for count, loss in batches:\n        total += count * loss\n        tokens += count\n    return math.exp(total) / tokens\n# --- answer ends ---",
+  "what": "answer: the exponential comes before the division"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    tokens = 0\n    for count, loss in batches:\n        total += count * loss\n        tokens += count\n    return math.exp(total / tokens)\n# --- answer ends ---",
+  "new": "    total = 0.0\n    tokens = 0\n    for count, loss in batches:\n        total += count * loss\n        tokens += count\n    return math.exp(total / len(batches))\n# --- answer ends ---",
+  "what": "answer: the weighted sum is divided by the count of batches"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    tokens = 0\n    for count, loss in batches:\n        total += count * loss\n        tokens += count\n    return math.exp(total / tokens)\n# --- answer ends ---",
+  "new": "    total = 0.0\n    tokens = 0\n    for count, loss in batches:\n        total += count * loss\n        tokens += count\n    return total / tokens\n# --- answer ends ---",
+  "what": "answer: the mean loss is returned, with no exponential"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    tokens = 0\n    for count, loss in batches:\n        total += count * loss\n        tokens += count\n    return math.exp(total / tokens)\n# --- answer ends ---",
+  "new": "    total = 0.0\n    tokens = 0\n    for count, loss in batches:\n        total += count * math.exp(loss)\n        tokens += count\n    return total / tokens\n# --- answer ends ---",
+  "what": "answer: a mean of exponentials, weighted by tokens"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        total += math.exp(loss)\n    return total / len(batches)\n",
+  "new": "        total += loss\n    return total / len(batches)\n",
+  "what": "answer: what shipped is shown without its exponentials"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        total += math.exp(loss)\n    return total / len(batches)\n",
+  "new": "        total += math.exp(loss)\n    return total\n",
+  "what": "answer: what shipped is shown as a sum"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{perplexity_shipped(batches):>13.2f}",
+  "new": "{perplexity(batches):>13.2f}",
+  "what": "answer: the output shows the rule in both columns"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{perplexity(batches):>23.2f}",
+  "new": "{perplexity_shipped(batches):>23.2f}",
+  "what": "answer: the output shows what shipped in both columns"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "examples is {perplexity(EXAMPLES):.2f} for every batch size",
+  "new": "examples is {perplexity_shipped(EXAMPLES):.2f} for every batch size",
+  "what": "answer: the last line prints what shipped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        for count, loss in examples[start:start + size]:\n            tokens += count\n            total += count * loss\n",
+  "new": "        for count, loss in examples[start:start + size]:\n            tokens += count\n            total += loss\n",
+  "what": "answer: its own copy of batched does not weight the losses"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "SIZES = [1, 4, 10] ",
+  "new": "SIZES = [1, 5, 10] ",
+  "what": "answer: other batch sizes"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if round(got, 2) != 2.72:\n",
+  "new": "    if round(got, 2) == 2.72:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if round(got, 2) != 7.39:\n",
+  "new": "    if round(got, 2) == 7.39:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if round(got, 2) != 4.48:\n",
+  "new": "    if round(got, 2) == 4.48:\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = perplexity([(2, 1.0)])\n",
+  "new": "    got = perplexity([(1, 1.0)])\n",
+  "what": "starter: the first check has one token, so a sum is a mean"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = perplexity([(10, 1.0), (10, 3.0)])\n",
+  "new": "    got = perplexity([(10, 2.0), (10, 2.0)])\n",
+  "what": "starter: in the second check both batches have the same loss"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = perplexity([(30, 1.0), (10, 3.0)])\n",
+  "new": "    got = perplexity([(30, 1.0), (30, 3.0)])\n",
+  "what": "starter: in the third check both batches have the same tokens"
+ },
+ {
+  "file": "starter.py",
+  "old": "before the exponential; got {got:.2f}\")\n        sys.exit(1)\n",
+  "new": "before the exponential; got {got:.2f}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "is 11.40; got {got:.2f}\")\n        sys.exit(1)\n",
+  "new": "is 11.40; got {got:.2f}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "counts by its tokens; got {got:.2f}\")\n        sys.exit(1)\n",
+  "new": "counts by its tokens; got {got:.2f}\")\n",
+  "what": "starter: the third check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "of the perplexities of the batches.\"\"\"\n    total = 0.0\n    for tokens, loss in batches:\n        total += math.exp(loss)\n    return total / len(batches)\n\n\nif __name__",
+  "new": "of the perplexities of the batches.\"\"\"\n    total = 0.0\n    for tokens, loss in batches:\n        total += loss\n    return total / len(batches)\n\n\nif __name__",
+  "what": "starter: as shipped, perplexity has no exponential"
+ }
+]

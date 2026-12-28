@@ -1,0 +1,392 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    for checkpoint in on_disk[-keep:]:\n        steps.append(checkpoint[\"step\"])\n    return steps\n",
+  "new": "    for checkpoint in on_disk[:keep]:\n        steps.append(checkpoint[\"step\"])\n    return steps\n",
+  "what": "what shipped keeps the first checkpoints"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for checkpoint in on_disk[-keep:]:\n        steps.append(checkpoint[\"step\"])\n    return steps\n",
+  "new": "    for checkpoint in on_disk[-keep - 1:]:\n        steps.append(checkpoint[\"step\"])\n    return steps\n",
+  "what": "what shipped keeps one more"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for checkpoint in on_disk[-keep:]:\n        steps.append(checkpoint[\"step\"])\n    return steps\n",
+  "new": "    for checkpoint in on_disk[1 - keep:]:\n        steps.append(checkpoint[\"step\"])\n    return steps\n",
+  "what": "what shipped keeps one fewer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for checkpoint in on_disk[-keep:]:\n        steps.append(checkpoint[\"step\"])\n    return steps\n",
+  "new": "    for checkpoint in on_disk[-keep:]:\n        steps.append(checkpoint[\"loss\"])\n    return steps\n",
+  "what": "what shipped returns losses"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for checkpoint in on_disk[-keep:]:\n        steps.append(checkpoint[\"step\"])\n    return steps\n",
+  "new": "    for checkpoint in sorted(on_disk, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]:\n        steps.append(checkpoint[\"step\"])\n    return steps\n",
+  "what": "what shipped is no longer what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if keep < 1:\n        raise ValueError(f\"keep is {keep}: there must be room for one checkpoint at least\")\n    best = sorted(on_disk,",
+  "new": "    if keep < 0:\n        raise ValueError(f\"keep is {keep}: there must be room for one checkpoint at least\")\n    best = sorted(on_disk,",
+  "what": "a keep of zero is let through"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if keep < 1:\n        raise ValueError(f\"keep is {keep}: there must be room for one checkpoint at least\")\n    best = sorted(on_disk,",
+  "new": "    if keep < 2:\n        raise ValueError(f\"keep is {keep}: there must be room for one checkpoint at least\")\n    best = sorted(on_disk,",
+  "what": "a keep of one is refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if keep < 1:\n        raise ValueError(f\"keep is {keep}: there must be room for one checkpoint at least\")\n    best = sorted(on_disk,",
+  "new": "    if keep < 1 and on_disk:\n        raise ValueError(f\"keep is {keep}: there must be room for one checkpoint at least\")\n    best = sorted(on_disk,",
+  "what": "a keep below one is let through when nothing is saved"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if keep < 1:\n        raise ValueError(f\"keep is {keep}: there must be room for one checkpoint at least\")\n    best = sorted(on_disk,",
+  "new": "    if keep < 1:\n        raise ValueError(f\"keep is wrong: there must be room for one checkpoint at least\")\n    best = sorted(on_disk,",
+  "what": "the message does not say what keep was"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = sorted(on_disk, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n\n\ndef run(",
+  "new": "    best = sorted(on_disk, key=lambda checkpoint: (-checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n\n\ndef run(",
+  "what": "the highest losses are kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = sorted(on_disk, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n\n\ndef run(",
+  "new": "    best = sorted(on_disk, key=lambda checkpoint: (checkpoint[\"loss\"], -checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n\n\ndef run(",
+  "what": "of two equal losses the later checkpoint is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = sorted(on_disk, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n\n\ndef run(",
+  "new": "    best = sorted(on_disk, key=lambda checkpoint: checkpoint[\"step\"])[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n\n\ndef run(",
+  "what": "the earliest checkpoints are kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = sorted(on_disk, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n\n\ndef run(",
+  "new": "    best = sorted(on_disk, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep + 1]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n\n\ndef run(",
+  "what": "one more of the best is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = sorted(on_disk, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n\n\ndef run(",
+  "new": "    best = sorted(on_disk, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep - 1]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n\n\ndef run(",
+  "what": "one fewer of the best is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = sorted(on_disk, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n\n\ndef run(",
+  "new": "    best = sorted(on_disk, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[-keep:]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n\n\ndef run(",
+  "what": "the end of the sorted list is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = sorted(on_disk, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n\n\ndef run(",
+  "new": "    best = sorted(on_disk, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    return sorted(steps)\n\n\ndef run(",
+  "what": "the latest checkpoint is not kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = sorted(on_disk, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n\n\ndef run(",
+  "new": "    best = sorted(on_disk, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[0][\"step\"])\n    return sorted(steps)\n\n\ndef run(",
+  "what": "the first checkpoint is kept in place of the latest"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = sorted(on_disk, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n\n\ndef run(",
+  "new": "    best = sorted(on_disk, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return list(steps)\n\n\ndef run(",
+  "what": "the steps come back in the order a set happens to have"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = sorted(on_disk, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n\n\ndef run(",
+  "new": "    best = sorted(on_disk, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps, reverse=True)\n\n\ndef run(",
+  "what": "the steps come back latest first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = sorted(on_disk, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n\n\ndef run(",
+  "new": "    best = sorted(on_disk, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = []\n    for checkpoint in best:\n        steps.append(checkpoint[\"step\"])\n    if on_disk:\n        steps.append(on_disk[-1][\"step\"])\n    return sorted(steps)\n\n\ndef run(",
+  "what": "a list in place of the set: the latest can be there twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for checkpoint in checkpoints:\n        on_disk.append(checkpoint)\n        steps = rule(on_disk, keep)\n        staying = []\n        for saved in on_disk:\n            if saved[\"step\"] in steps:\n                staying.append(saved)\n        on_disk = staying\n        history.append(steps)\n    return history\n",
+  "new": "    for checkpoint in checkpoints:\n        on_disk.append(checkpoint)\n        steps = rule(on_disk, keep)\n        staying = []\n        for saved in on_disk:\n            if saved[\"step\"] not in steps:\n                staying.append(saved)\n        on_disk = staying\n        history.append(steps)\n    return history\n",
+  "what": "run keeps what the rule deletes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for checkpoint in checkpoints:\n        on_disk.append(checkpoint)\n        steps = rule(on_disk, keep)\n        staying = []\n        for saved in on_disk:\n            if saved[\"step\"] in steps:\n                staying.append(saved)\n        on_disk = staying\n        history.append(steps)\n    return history\n",
+  "new": "    for checkpoint in checkpoints:\n        on_disk.append(checkpoint)\n        steps = rule(on_disk, keep)\n        staying = []\n        for saved in on_disk:\n            if saved[\"step\"] in steps:\n                staying.append(saved)\n        history.append(steps)\n    return history\n",
+  "what": "run never deletes anything"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for checkpoint in checkpoints:\n        on_disk.append(checkpoint)\n        steps = rule(on_disk, keep)\n        staying = []\n        for saved in on_disk:\n            if saved[\"step\"] in steps:\n                staying.append(saved)\n        on_disk = staying\n        history.append(steps)\n    return history\n",
+  "new": "    for checkpoint in checkpoints:\n        on_disk.append(checkpoint)\n        steps = rule(checkpoints, keep)\n        staying = []\n        for saved in on_disk:\n            if saved[\"step\"] in steps:\n                staying.append(saved)\n        on_disk = staying\n        history.append(steps)\n    return history\n",
+  "what": "the rule is given the whole run, not what is on disk"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for checkpoint in checkpoints:\n        on_disk.append(checkpoint)\n        steps = rule(on_disk, keep)\n        staying = []\n        for saved in on_disk:\n            if saved[\"step\"] in steps:\n                staying.append(saved)\n        on_disk = staying\n        history.append(steps)\n    return history\n",
+  "new": "    for checkpoint in checkpoints:\n        on_disk.append(checkpoint)\n        steps = rule(on_disk, keep + 1)\n        staying = []\n        for saved in on_disk:\n            if saved[\"step\"] in steps:\n                staying.append(saved)\n        on_disk = staying\n        history.append(steps)\n    return history\n",
+  "what": "run hands on another keep"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for checkpoint in checkpoints:\n        on_disk.append(checkpoint)\n        steps = rule(on_disk, keep)\n        staying = []\n        for saved in on_disk:\n            if saved[\"step\"] in steps:\n                staying.append(saved)\n        on_disk = staying\n        history.append(steps)\n    return history\n",
+  "new": "    for checkpoint in checkpoints:\n        on_disk.append(checkpoint)\n        steps = rule(on_disk, keep)\n        staying = []\n        for saved in on_disk:\n            if saved[\"step\"] in steps:\n                staying.append(saved)\n        on_disk = staying\n        history.append(len(steps))\n    return history\n",
+  "what": "the history holds counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for checkpoint in checkpoints:\n        on_disk.append(checkpoint)\n        steps = rule(on_disk, keep)\n        staying = []\n        for saved in on_disk:\n            if saved[\"step\"] in steps:\n                staying.append(saved)\n        on_disk = staying\n        history.append(steps)\n    return history\n",
+  "new": "    for checkpoint in checkpoints:\n        steps = rule(on_disk, keep)\n        on_disk.append(checkpoint)\n        staying = []\n        for saved in on_disk:\n            if saved[\"step\"] in steps:\n                staying.append(saved)\n        on_disk = staying\n        history.append(steps)\n    return history\n",
+  "what": "the rule runs before the save"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for checkpoint in checkpoints:\n        on_disk.append(checkpoint)\n        steps = rule(on_disk, keep)\n        staying = []\n        for saved in on_disk:\n            if saved[\"step\"] in steps:\n                staying.append(saved)\n        on_disk = staying\n        history.append(steps)\n    return history\n",
+  "new": "    for checkpoint in checkpoints[1:]:\n        on_disk.append(checkpoint)\n        steps = rule(on_disk, keep)\n        staying = []\n        for saved in on_disk:\n            if saved[\"step\"] in steps:\n                staying.append(saved)\n        on_disk = staying\n        history.append(steps)\n    return history\n",
+  "what": "the first checkpoint is never saved"
+ },
+ {
+  "file": "solution.py",
+  "old": "    on_disk = []\n    history = []\n    for checkpoint in checkpoints:\n",
+  "new": "    on_disk = checkpoints\n    history = []\n    for checkpoint in list(checkpoints):\n",
+  "what": "run appends to the list it was given"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if checkpoint[\"step\"] in steps and (best is None or checkpoint[\"loss\"] < best[\"loss\"]):\n            best = checkpoint\n    return best\n",
+  "new": "        if checkpoint[\"step\"] in steps and (best is None or checkpoint[\"loss\"] <= best[\"loss\"]):\n            best = checkpoint\n    return best\n",
+  "what": "lowest: of two equal losses the later one"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if checkpoint[\"step\"] in steps and (best is None or checkpoint[\"loss\"] < best[\"loss\"]):\n            best = checkpoint\n    return best\n",
+  "new": "        if checkpoint[\"step\"] in steps and (best is None or checkpoint[\"loss\"] > best[\"loss\"]):\n            best = checkpoint\n    return best\n",
+  "what": "lowest: the highest loss"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if checkpoint[\"step\"] in steps and (best is None or checkpoint[\"loss\"] < best[\"loss\"]):\n            best = checkpoint\n    return best\n",
+  "new": "        if (best is None or checkpoint[\"loss\"] < best[\"loss\"]):\n            best = checkpoint\n    return best\n",
+  "what": "lowest: every checkpoint, whatever steps are given"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if checkpoint[\"step\"] in steps and (best is None or checkpoint[\"loss\"] < best[\"loss\"]):\n            best = checkpoint\n    return best\n",
+  "new": "        if checkpoint[\"step\"] in steps and (best is None or checkpoint[\"loss\"] < best[\"loss\"]):\n            best = dict(checkpoint)\n    return best\n",
+  "what": "lowest: a copy comes back"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \" \".join(words)\n",
+  "new": "    return \", \".join(words)\n",
+  "what": "shown: commas between the steps"
+ },
+ {
+  "file": "solution.py",
+  "old": "    old = run(CHECKPOINTS, KEEP, kept_shipped)\n",
+  "new": "    old = run(CHECKPOINTS, KEEP, kept)\n",
+  "what": "the output shows the rule in both columns"
+ },
+ {
+  "file": "solution.py",
+  "old": "{shown(old[place]):<22}{shown(new[place])}",
+  "new": "{shown(new[place]):<22}{shown(old[place])}",
+  "what": "the two columns are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    was = lowest(CHECKPOINTS, old[-1])\n",
+  "new": "    was = lowest(CHECKPOINTS, old[0])\n",
+  "what": "the output reads what was on disk after the first save"
+ },
+ {
+  "file": "solution.py",
+  "old": "{checkpoint['loss']:>7.2f}",
+  "new": "{checkpoint['loss']:>7.1f}",
+  "what": "the losses are printed with one decimal"
+ },
+ {
+  "file": "solution.py",
+  "old": "KEEP = 3 ",
+  "new": "KEEP = 4 ",
+  "what": "room for four"
+ },
+ {
+  "file": "solution.py",
+  "old": "    {\"step\": 4000, \"loss\": 1.07},\n",
+  "new": "    {\"step\": 4000, \"loss\": 1.17},\n",
+  "what": "the turn of the loss is somewhere else"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    usable = []\n    for checkpoint in on_disk:\n        if not math.isnan(checkpoint[\"loss\"]):\n            usable.append(checkpoint)\n    best = sorted(usable, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n# --- answer ends ---",
+  "new": "    usable = []\n    for checkpoint in on_disk:\n        if math.isnan(checkpoint[\"loss\"]):\n            usable.append(checkpoint)\n    best = sorted(usable, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n# --- answer ends ---",
+  "what": "answer: only the failed evaluations are ranked"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    usable = []\n    for checkpoint in on_disk:\n        if not math.isnan(checkpoint[\"loss\"]):\n            usable.append(checkpoint)\n    best = sorted(usable, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n# --- answer ends ---",
+  "new": "    usable = []\n    for checkpoint in on_disk:\n        if checkpoint[\"loss\"] != NAN:\n            usable.append(checkpoint)\n    best = sorted(usable, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n# --- answer ends ---",
+  "what": "answer: a loss is compared with nan"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    usable = []\n    for checkpoint in on_disk:\n        if not math.isnan(checkpoint[\"loss\"]):\n            usable.append(checkpoint)\n    best = sorted(usable, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n# --- answer ends ---",
+  "new": "    usable = []\n    for checkpoint in RUN:\n        if not math.isnan(checkpoint[\"loss\"]):\n            usable.append(checkpoint)\n    best = sorted(usable, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n# --- answer ends ---",
+  "what": "answer: it reads the run, not what it is given"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    usable = []\n    for checkpoint in on_disk:\n        if not math.isnan(checkpoint[\"loss\"]):\n            usable.append(checkpoint)\n    best = sorted(usable, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n# --- answer ends ---",
+  "new": "    usable = []\n    for checkpoint in on_disk:\n        if not math.isnan(checkpoint[\"loss\"]):\n            usable.append(checkpoint)\n    best = sorted(on_disk, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n# --- answer ends ---",
+  "what": "answer: the usable list is made and not used"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    usable = []\n    for checkpoint in on_disk:\n        if not math.isnan(checkpoint[\"loss\"]):\n            usable.append(checkpoint)\n    best = sorted(usable, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n# --- answer ends ---",
+  "new": "    usable = []\n    for checkpoint in on_disk:\n        if not math.isnan(checkpoint[\"loss\"]):\n            usable.append(checkpoint)\n    best = sorted(usable, key=lambda checkpoint: (checkpoint[\"loss\"], -checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n# --- answer ends ---",
+  "what": "answer: of two equal losses the later one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    usable = []\n    for checkpoint in on_disk:\n        if not math.isnan(checkpoint[\"loss\"]):\n            usable.append(checkpoint)\n    best = sorted(usable, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n# --- answer ends ---",
+  "new": "    usable = []\n    for checkpoint in on_disk:\n        if not math.isnan(checkpoint[\"loss\"]):\n            usable.append(checkpoint)\n    best = sorted(usable, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[-keep:]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n# --- answer ends ---",
+  "what": "answer: the highest losses are kept"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    usable = []\n    for checkpoint in on_disk:\n        if not math.isnan(checkpoint[\"loss\"]):\n            usable.append(checkpoint)\n    best = sorted(usable, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n# --- answer ends ---",
+  "new": "    usable = []\n    for checkpoint in on_disk:\n        if not math.isnan(checkpoint[\"loss\"]):\n            usable.append(checkpoint)\n    best = sorted(usable, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if usable:\n        steps.add(usable[-1][\"step\"])\n    return sorted(steps)\n# --- answer ends ---",
+  "what": "answer: the latest usable checkpoint in place of the latest one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    usable = []\n    for checkpoint in on_disk:\n        if not math.isnan(checkpoint[\"loss\"]):\n            usable.append(checkpoint)\n    best = sorted(usable, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n# --- answer ends ---",
+  "new": "    usable = []\n    for checkpoint in on_disk:\n        if not math.isnan(checkpoint[\"loss\"]):\n            usable.append(checkpoint)\n    best = sorted(usable, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if usable:\n        steps.add(usable[-1][\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n# --- answer ends ---",
+  "what": "answer: the latest usable checkpoint stays as well"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    usable = []\n    for checkpoint in on_disk:\n        if not math.isnan(checkpoint[\"loss\"]):\n            usable.append(checkpoint)\n    best = sorted(usable, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n# --- answer ends ---",
+  "new": "    usable = []\n    for checkpoint in on_disk:\n        if not math.isnan(checkpoint[\"loss\"]):\n            usable.append(checkpoint)\n    best = sorted(usable, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk and not math.isnan(on_disk[-1][\"loss\"]):\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n# --- answer ends ---",
+  "what": "answer: a latest checkpoint whose evaluation failed is deleted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    usable = []\n    for checkpoint in on_disk:\n        if not math.isnan(checkpoint[\"loss\"]):\n            usable.append(checkpoint)\n    best = sorted(usable, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n# --- answer ends ---",
+  "new": "    usable = []\n    for checkpoint in on_disk:\n        if not math.isnan(checkpoint[\"loss\"]):\n            usable.append(checkpoint)\n    best = sorted(usable, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return list(steps)\n# --- answer ends ---",
+  "what": "answer: the steps come back in the order a set happens to have"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if keep < 1:\n        raise ValueError(f\"keep is {keep}: there must be room for one checkpoint at least\")\n    usable = []\n",
+  "new": "    usable = []\n",
+  "what": "answer: no guard for keep"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if keep < 1:\n        raise ValueError(f\"keep is {keep}: there must be room for one checkpoint at least\")\n    usable = []\n",
+  "new": "    if keep < 0:\n        raise ValueError(f\"keep is {keep}: there must be room for one checkpoint at least\")\n    usable = []\n",
+  "what": "answer: a keep of zero is let through"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    {\"step\": 4000, \"loss\": NAN},\n",
+  "new": "    {\"step\": 4000, \"loss\": 1.30},\n",
+  "what": "answer: no evaluation fails in its run"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    {\"step\": 5000, \"loss\": 1.15},\n",
+  "new": "    {\"step\": 5000, \"loss\": 1.05},\n",
+  "what": "answer: the latest checkpoint is one of the two best"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "KEEP = 2\n",
+  "new": "KEEP = 1\n",
+  "what": "answer: room for one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "NAN = float(\"nan\") ",
+  "new": "NAN = float(\"inf\") ",
+  "what": "answer: an infinite loss in place of one that is not a number"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"on disk with room for five:  {shown(roomy)}\")\n",
+  "new": "    print(f\"on disk with room for five:  {shown(steps)}\")\n",
+  "what": "answer: both lines of the output show the same steps"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    best = sorted(on_disk, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n\n\ndef shown(",
+  "new": "    best = sorted(on_disk, key=lambda checkpoint: (checkpoint[\"loss\"], checkpoint[\"step\"]))[:keep + 1]\n    steps = set()\n    for checkpoint in best:\n        steps.add(checkpoint[\"step\"])\n    if on_disk:\n        steps.add(on_disk[-1][\"step\"])\n    return sorted(steps)\n\n\ndef shown(",
+  "what": "answer: its own copy of the worked function keeps one more"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if 4000 in roomy:\n",
+  "new": "    if 4000 not in roomy:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if steps != [2000, 3000, 5000]:\n",
+  "new": "    if steps == [2000, 3000, 5000]:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if roomy != [1000, 2000, 3000, 5000]:\n",
+  "new": "    if roomy == [1000, 2000, 3000, 5000]:\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if history != [\"1000\", \"2000\", \"2000 3000\", \"2000 4000\", \"2000 5000\"]:\n",
+  "new": "    if history == [\"1000\", \"2000\", \"2000 3000\", \"2000 4000\", \"2000 5000\"]:\n",
+  "what": "starter: the fourth check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "        history.append(shown(kept_usable(RUN[:count], 1)))\n",
+  "new": "        history.append(shown(kept_usable(RUN[:count], 2)))\n",
+  "what": "starter: the fourth check uses room for two"
+ },
+ {
+  "file": "starter.py",
+  "old": "    for count in range(1, len(RUN) + 1):\n        history.append(",
+  "new": "    for count in range(1, len(RUN)):\n        history.append(",
+  "what": "starter: the fourth check stops one save early"
+ },
+ {
+  "file": "starter.py",
+  "old": "    roomy = kept_usable(RUN, 5)\n",
+  "new": "    roomy = kept_usable(RUN, 4)\n",
+  "what": "starter: the first check uses room for four"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return kept(on_disk, keep)\n\n\nif __name__",
+  "new": "    return kept(on_disk, keep)[1:]\n\n\nif __name__",
+  "what": "starter: the stub drops the first step"
+ }
+]

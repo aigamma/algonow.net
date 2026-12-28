@@ -1,0 +1,464 @@
+[
+ {
+  "file": "solution.py",
+  "old": "PAD = \"<pad>\"\nEND = \"<end>\"\nLIMIT = 6 ",
+  "new": "PAD = \"[pad]\"\nEND = \"<end>\"\nLIMIT = 6 ",
+  "what": "data: another pad token"
+ },
+ {
+  "file": "solution.py",
+  "old": "PAD = \"<pad>\"\nEND = \"<end>\"\nLIMIT = 6 ",
+  "new": "PAD = \"<pad>\"\nEND = \"<pad>\"\nLIMIT = 6 ",
+  "what": "data: the end token is the pad"
+ },
+ {
+  "file": "solution.py",
+  "old": "LIMIT = 6        # the most",
+  "new": "LIMIT = 3        # the most",
+  "what": "data: a limit of three tokens"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"refunds\": \"take\", \"take\": \"five\", \"five\": \"days\", \"days\": END,\n",
+  "new": "    \"refunds\": \"take\", \"take\": \"nine\", \"nine\": \"days\", \"days\": END,\n",
+  "what": "data: refunds take nine days"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"trials\": \"last\", \"last\": \"two\", \"two\": \"weeks\", \"weeks\": END,\n}",
+  "new": "    \"trials\": \"last\", \"last\": \"two\", \"two\": \"weeks\", \"weeks\": END,\n    PAD: \"refunds\",\n}",
+  "what": "data: the table has a word after a pad"
+ },
+ {
+  "file": "solution.py",
+  "old": "PROMPTS = [[\"refunds\", \"take\"], [\"exports\"], [\"trials\", \"last\", \"two\"]]",
+  "new": "PROMPTS = [[\"refunds\", \"take\"], [\"exports\"], [\"trials\", \"last\"]]",
+  "what": "data: two prompts are the longest"
+ },
+ {
+  "file": "solution.py",
+  "old": "PROMPTS = [[\"refunds\", \"take\"], [\"exports\"], [\"trials\", \"last\", \"two\"]]",
+  "new": "PROMPTS = [[\"exports\"], [\"refunds\", \"take\"], [\"trials\", \"last\", \"two\"]]",
+  "what": "data: the prompts in another order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return NEXT.get(row[-1], END)\n",
+  "new": "    return NEXT.get(row[0], END)\n",
+  "what": "next token: the first token of a row decides"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return NEXT.get(row[-1], END)\n",
+  "new": "    return NEXT.get(row[-1], PAD)\n",
+  "what": "next token: after a token it never saw the stand-in writes a pad"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return NEXT.get(row[-1], END)\n",
+  "new": "    return NEXT.get(row[-1], row[-1])\n",
+  "what": "next token: after a token it never saw the stand-in writes it again"
+ },
+ {
+  "file": "solution.py",
+  "old": "    width = 0\n    for row in rows:\n        width = max(width, len(row))\n    out = []\n    for row in rows:\n        pads = [PAD] * (width - len(row))\n        if side == \"left\":\n            out.append(pads + row)\n        else:\n            out.append(row + pads)\n    return out\n",
+  "new": "    width = 0\n    for row in rows:\n        width = len(row)\n    out = []\n    for row in rows:\n        pads = [PAD] * (width - len(row))\n        if side == \"left\":\n            out.append(pads + row)\n        else:\n            out.append(row + pads)\n    return out\n",
+  "what": "pad: the width of the last row"
+ },
+ {
+  "file": "solution.py",
+  "old": "    width = 0\n    for row in rows:\n        width = max(width, len(row))\n    out = []\n    for row in rows:\n        pads = [PAD] * (width - len(row))\n        if side == \"left\":\n            out.append(pads + row)\n        else:\n            out.append(row + pads)\n    return out\n",
+  "new": "    width = 0\n    for row in rows:\n        width = max(width, len(row)) + 1\n    out = []\n    for row in rows:\n        pads = [PAD] * (width - len(row))\n        if side == \"left\":\n            out.append(pads + row)\n        else:\n            out.append(row + pads)\n    return out\n",
+  "what": "pad: a pad more for every row before the longest"
+ },
+ {
+  "file": "solution.py",
+  "old": "    width = 0\n    for row in rows:\n        width = max(width, len(row))\n    out = []\n    for row in rows:\n        pads = [PAD] * (width - len(row))\n        if side == \"left\":\n            out.append(pads + row)\n        else:\n            out.append(row + pads)\n    return out\n",
+  "new": "    width = 4\n    for row in rows:\n        width = max(width, len(row))\n    out = []\n    for row in rows:\n        pads = [PAD] * (width - len(row))\n        if side == \"left\":\n            out.append(pads + row)\n        else:\n            out.append(row + pads)\n    return out\n",
+  "what": "pad: a width of four at least"
+ },
+ {
+  "file": "solution.py",
+  "old": "    width = 0\n    for row in rows:\n        width = max(width, len(row))\n    out = []\n    for row in rows:\n        pads = [PAD] * (width - len(row))\n        if side == \"left\":\n            out.append(pads + row)\n        else:\n            out.append(row + pads)\n    return out\n",
+  "new": "    width = 0\n    for row in rows:\n        width = max(width, len(row))\n    out = []\n    for row in rows:\n        pads = [PAD] * width\n        if side == \"left\":\n            out.append(pads + row)\n        else:\n            out.append(row + pads)\n    return out\n",
+  "what": "pad: every row gets as many pads as the width"
+ },
+ {
+  "file": "solution.py",
+  "old": "    width = 0\n    for row in rows:\n        width = max(width, len(row))\n    out = []\n    for row in rows:\n        pads = [PAD] * (width - len(row))\n        if side == \"left\":\n            out.append(pads + row)\n        else:\n            out.append(row + pads)\n    return out\n",
+  "new": "    width = 0\n    for row in rows:\n        width = max(width, len(row))\n    out = []\n    for row in rows:\n        pads = [PAD] * (width - len(row) - 1)\n        if side == \"left\":\n            out.append(pads + row)\n        else:\n            out.append(row + pads)\n    return out\n",
+  "what": "pad: every row gets one pad too few"
+ },
+ {
+  "file": "solution.py",
+  "old": "    width = 0\n    for row in rows:\n        width = max(width, len(row))\n    out = []\n    for row in rows:\n        pads = [PAD] * (width - len(row))\n        if side == \"left\":\n            out.append(pads + row)\n        else:\n            out.append(row + pads)\n    return out\n",
+  "new": "    width = 0\n    for row in rows:\n        width = max(width, len(row))\n    out = []\n    for row in rows:\n        pads = [END] * (width - len(row))\n        if side == \"left\":\n            out.append(pads + row)\n        else:\n            out.append(row + pads)\n    return out\n",
+  "what": "pad: the rows are filled with end tokens"
+ },
+ {
+  "file": "solution.py",
+  "old": "    width = 0\n    for row in rows:\n        width = max(width, len(row))\n    out = []\n    for row in rows:\n        pads = [PAD] * (width - len(row))\n        if side == \"left\":\n            out.append(pads + row)\n        else:\n            out.append(row + pads)\n    return out\n",
+  "new": "    width = 0\n    for row in rows:\n        width = max(width, len(row))\n    out = []\n    for row in rows:\n        pads = [PAD] * (width - len(row))\n        if side == \"right\":\n            out.append(pads + row)\n        else:\n            out.append(row + pads)\n    return out\n",
+  "what": "pad: left and right change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    width = 0\n    for row in rows:\n        width = max(width, len(row))\n    out = []\n    for row in rows:\n        pads = [PAD] * (width - len(row))\n        if side == \"left\":\n            out.append(pads + row)\n        else:\n            out.append(row + pads)\n    return out\n",
+  "new": "    width = 0\n    for row in rows:\n        width = max(width, len(row))\n    out = []\n    for row in rows:\n        pads = [PAD] * (width - len(row))\n        if side != \"none\":\n            out.append(pads + row)\n        else:\n            out.append(row + pads)\n    return out\n",
+  "what": "pad: the pads go on the left whatever the side"
+ },
+ {
+  "file": "solution.py",
+  "old": "    width = 0\n    for row in rows:\n        width = max(width, len(row))\n    out = []\n    for row in rows:\n        pads = [PAD] * (width - len(row))\n        if side == \"left\":\n            out.append(pads + row)\n        else:\n            out.append(row + pads)\n    return out\n",
+  "new": "    width = 0\n    for row in rows:\n        width = max(width, len(row))\n    out = []\n    for row in rows:\n        pads = [PAD] * (width - len(row))\n        if side == \"left\":\n            out.append(row + pads)\n        else:\n            out.append(row + pads)\n    return out\n",
+  "what": "pad: the pads go on the right whatever the side"
+ },
+ {
+  "file": "solution.py",
+  "old": "    width = 0\n    for row in rows:\n        width = max(width, len(row))\n    out = []\n    for row in rows:\n        pads = [PAD] * (width - len(row))\n        if side == \"left\":\n            out.append(pads + row)\n        else:\n            out.append(row + pads)\n    return out\n",
+  "new": "    width = 0\n    for row in rows:\n        width = max(width, len(row))\n    out = []\n    for row in rows:\n        pads = [PAD] * (width - len(row))\n        if side == \"left\":\n            out.append(pads + row[::-1])\n        else:\n            out.append(row + pads)\n    return out\n",
+  "what": "pad: a row is turned round on the left side"
+ },
+ {
+  "file": "solution.py",
+  "old": "    width = 0\n    for row in rows:\n        width = max(width, len(row))\n    out = []\n    for row in rows:\n        pads = [PAD] * (width - len(row))\n        if side == \"left\":\n            out.append(pads + row)\n        else:\n            out.append(row + pads)\n    return out\n",
+  "new": "    width = 0\n    for row in rows:\n        width = max(width, len(row))\n    out = []\n    for row in rows:\n        pads = [PAD] * (width - len(row))\n        if side == \"left\":\n            out.append(pads + row)\n        else:\n            row += pads\n            out.append(row)\n    return out\n",
+  "what": "pad: the rows that are given get the pads"
+ },
+ {
+  "file": "solution.py",
+  "old": "    width = 0\n    for row in rows:\n        width = max(width, len(row))\n    out = []\n    for row in rows:\n        pads = [PAD] * (width - len(row))\n        if side == \"left\":\n            out.append(pads + row)\n        else:\n            out.append(row + pads)\n    return out\n",
+  "new": "    width = 0\n    for row in rows:\n        width = max(width, len(row))\n    out = []\n    for row in rows[:2]:\n        pads = [PAD] * (width - len(row))\n        if side == \"left\":\n            out.append(pads + row)\n        else:\n            out.append(row + pads)\n    return out\n",
+  "what": "pad: only the first two rows come back"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answers = []\n    for row in rows:\n        grown = list(row)\n        answer = []\n        for step in range(limit):\n            token = model(grown)\n            if token == END:\n                break\n            grown.append(token)\n            answer.append(token)\n        answers.append(answer)\n    return answers\n",
+  "new": "    answers = []\n    for row in rows:\n        grown = row\n        answer = []\n        for step in range(limit):\n            token = model(grown)\n            if token == END:\n                break\n            grown.append(token)\n            answer.append(token)\n        answers.append(answer)\n    return answers\n",
+  "what": "generate: the rows of the batch grow"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answers = []\n    for row in rows:\n        grown = list(row)\n        answer = []\n        for step in range(limit):\n            token = model(grown)\n            if token == END:\n                break\n            grown.append(token)\n            answer.append(token)\n        answers.append(answer)\n    return answers\n",
+  "new": "    answers = []\n    for row in rows:\n        grown = list(row)\n        answer = []\n        for step in range(limit - 1):\n            token = model(grown)\n            if token == END:\n                break\n            grown.append(token)\n            answer.append(token)\n        answers.append(answer)\n    return answers\n",
+  "what": "generate: one token fewer than the limit"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answers = []\n    for row in rows:\n        grown = list(row)\n        answer = []\n        for step in range(limit):\n            token = model(grown)\n            if token == END:\n                break\n            grown.append(token)\n            answer.append(token)\n        answers.append(answer)\n    return answers\n",
+  "new": "    answers = []\n    for row in rows:\n        grown = list(row)\n        answer = []\n        for step in range(limit + 1):\n            token = model(grown)\n            if token == END:\n                break\n            grown.append(token)\n            answer.append(token)\n        answers.append(answer)\n    return answers\n",
+  "what": "generate: one token more than the limit"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answers = []\n    for row in rows:\n        grown = list(row)\n        answer = []\n        for step in range(limit):\n            token = model(grown)\n            if token == END:\n                break\n            grown.append(token)\n            answer.append(token)\n        answers.append(answer)\n    return answers\n",
+  "new": "    answers = []\n    for row in rows:\n        grown = list(row)\n        answer = []\n        for step in range(limit):\n            token = model(row)\n            if token == END:\n                break\n            grown.append(token)\n            answer.append(token)\n        answers.append(answer)\n    return answers\n",
+  "what": "generate: the model is asked with the row as it was given"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answers = []\n    for row in rows:\n        grown = list(row)\n        answer = []\n        for step in range(limit):\n            token = model(grown)\n            if token == END:\n                break\n            grown.append(token)\n            answer.append(token)\n        answers.append(answer)\n    return answers\n",
+  "new": "    answers = []\n    for row in rows:\n        grown = list(row)\n        answer = []\n        for step in range(limit):\n            token = model(grown[:len(row)] + answer[-1:])\n            if token == END:\n                break\n            grown.append(token)\n            answer.append(token)\n        answers.append(answer)\n    return answers\n",
+  "what": "generate: the model sees the prompt and the last token only"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answers = []\n    for row in rows:\n        grown = list(row)\n        answer = []\n        for step in range(limit):\n            token = model(grown)\n            if token == END:\n                break\n            grown.append(token)\n            answer.append(token)\n        answers.append(answer)\n    return answers\n",
+  "new": "    answers = []\n    for row in rows:\n        grown = list(row)\n        answer = []\n        for step in range(limit):\n            token = model(grown)\n            if token == END:\n                continue\n            grown.append(token)\n            answer.append(token)\n        answers.append(answer)\n    return answers\n",
+  "what": "generate: the end token does not end a row"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answers = []\n    for row in rows:\n        grown = list(row)\n        answer = []\n        for step in range(limit):\n            token = model(grown)\n            if token == END:\n                break\n            grown.append(token)\n            answer.append(token)\n        answers.append(answer)\n    return answers\n",
+  "new": "    answers = []\n    for row in rows:\n        grown = list(row)\n        answer = []\n        for step in range(limit):\n            token = model(grown)\n            grown.append(token)\n            answer.append(token)\n        answers.append(answer)\n    return answers\n",
+  "what": "generate: the end token is written like any other"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answers = []\n    for row in rows:\n        grown = list(row)\n        answer = []\n        for step in range(limit):\n            token = model(grown)\n            if token == END:\n                break\n            grown.append(token)\n            answer.append(token)\n        answers.append(answer)\n    return answers\n",
+  "new": "    answers = []\n    for row in rows:\n        grown = list(row)\n        answer = []\n        for step in range(limit):\n            token = model(grown)\n            if token == END or token == PAD:\n                break\n            grown.append(token)\n            answer.append(token)\n        answers.append(answer)\n    return answers\n",
+  "what": "generate: a pad ends a row as well"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answers = []\n    for row in rows:\n        grown = list(row)\n        answer = []\n        for step in range(limit):\n            token = model(grown)\n            if token == END:\n                break\n            grown.append(token)\n            answer.append(token)\n        answers.append(answer)\n    return answers\n",
+  "new": "    answers = []\n    for row in rows:\n        grown = list(row)\n        answer = []\n        for step in range(limit):\n            token = model(grown)\n            if token == END:\n                break\n            answer.append(token)\n        answers.append(answer)\n    return answers\n",
+  "what": "generate: the row does not grow"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answers = []\n    for row in rows:\n        grown = list(row)\n        answer = []\n        for step in range(limit):\n            token = model(grown)\n            if token == END:\n                break\n            grown.append(token)\n            answer.append(token)\n        answers.append(answer)\n    return answers\n",
+  "new": "    answers = []\n    for row in rows:\n        grown = list(row)\n        answer = []\n        for step in range(limit):\n            token = model(grown)\n            if token == END:\n                break\n            answer.append(grown[-1])\n            grown.append(token)\n        answers.append(answer)\n    return answers\n",
+  "what": "generate: the last token of the row is written as the answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answers = []\n    for row in rows:\n        grown = list(row)\n        answer = []\n        for step in range(limit):\n            token = model(grown)\n            if token == END:\n                break\n            grown.append(token)\n            answer.append(token)\n        answers.append(answer)\n    return answers\n",
+  "new": "    answers = []\n    for row in rows:\n        grown = list(row)\n        answer = []\n        for step in range(limit):\n            token = model(grown)\n            if token == END:\n                break\n            grown.append(token)\n            answer.append(token)\n        answers.append(grown)\n    return answers\n",
+  "what": "generate: the prompt comes back with its answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answers = []\n    for row in rows:\n        grown = list(row)\n        answer = []\n        for step in range(limit):\n            token = model(grown)\n            if token == END:\n                break\n            grown.append(token)\n            answer.append(token)\n        answers.append(answer)\n    return answers\n",
+  "new": "    answers = []\n    for row in rows:\n        grown = list(row)\n        answer = []\n        for step in range(limit):\n            token = model(grown)\n            if token == END:\n                break\n            grown.append(token)\n            answer.append(token)\n        answers.append(answer[:1])\n    return answers\n",
+  "what": "generate: only the first token of an answer is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answers = []\n    for row in rows:\n        grown = list(row)\n        answer = []\n        for step in range(limit):\n            token = model(grown)\n            if token == END:\n                break\n            grown.append(token)\n            answer.append(token)\n        answers.append(answer)\n    return answers\n",
+  "new": "    answers = []\n    for row in rows[1:]:\n        grown = list(row)\n        answer = []\n        for step in range(limit):\n            token = model(grown)\n            if token == END:\n                break\n            grown.append(token)\n            answer.append(token)\n        answers.append(answer)\n    return answers\n",
+  "what": "generate: the first row gets no answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "        answers.append(generate(model, [prompt], limit)[0])\n",
+  "new": "        answers.append(generate(model, [prompt], limit))\n",
+  "what": "alone: a list in a list for every prompt"
+ },
+ {
+  "file": "solution.py",
+  "old": "        answers.append(generate(model, [prompt], limit)[0])\n",
+  "new": "        answers.append(generate(model, [prompt[:1]], limit)[0])\n",
+  "what": "alone: only the first token of a prompt is given"
+ },
+ {
+  "file": "solution.py",
+  "old": "        answers.append(generate(model, [prompt], limit)[0])\n",
+  "new": "        answers.append(generate(model, [prompt], 1)[0])\n",
+  "what": "alone: one token for every prompt"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for place in range(len(answers)):\n        if answers[place] == wanted[place]:\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for place in range(len(answers)):\n        if answers[place] != wanted[place]:\n            count += 1\n    return count\n",
+  "what": "same: the answers that differ are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for place in range(len(answers)):\n        if answers[place] == wanted[place]:\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for place in range(len(answers)):\n        if len(answers[place]) == len(wanted[place]):\n            count += 1\n    return count\n",
+  "what": "same: an answer of the same length counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for place in range(len(answers)):\n        if answers[place] == wanted[place]:\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for place in range(len(answers)):\n        if answers[place][:1] == wanted[place][:1]:\n            count += 1\n    return count\n",
+  "what": "same: an answer with the same first token counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for place in range(len(answers)):\n        if answers[place] == wanted[place]:\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for place in range(len(answers)):\n        if answers[place] and answers[place] == wanted[place]:\n            count += 1\n    return count\n",
+  "what": "same: an empty answer never counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for place in range(len(answers)):\n        if answers[place] == wanted[place]:\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for place in range(1, len(answers)):\n        if answers[place] == wanted[place]:\n            count += 1\n    return count\n",
+  "what": "same: the first answer is not looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for place in range(len(answers)):\n        if answers[place] == wanted[place]:\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for place in range(len(answers)):\n        if answers[place] == wanted[place]:\n            count = 1\n    return count\n",
+  "what": "same: at most one answer counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "        text = \" \".join(answers[place]) or \"nothing\"\n        print(f\"  {' '.join(rows[place]):<22} gives {text}\")\n",
+  "new": "        text = \" \".join(answers[place])\n        print(f\"  {' '.join(rows[place]):<22} gives {text}\")\n",
+  "what": "show: an empty answer is printed as no word at all"
+ },
+ {
+  "file": "solution.py",
+  "old": "        text = \" \".join(answers[place]) or \"nothing\"\n        print(f\"  {' '.join(rows[place]):<22} gives {text}\")\n",
+  "new": "        text = \", \".join(answers[place]) or \"nothing\"\n        print(f\"  {' '.join(rows[place]):<22} gives {text}\")\n",
+  "what": "show: commas between the words of an answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "        text = \" \".join(answers[place]) or \"nothing\"\n        print(f\"  {' '.join(rows[place]):<22} gives {text}\")\n",
+  "new": "        text = \" \".join(answers[place]) or \"nothing\"\n        print(f\"  {' '.join(rows[place]):<20} gives {text}\")\n",
+  "what": "show: a row in twenty places"
+ },
+ {
+  "file": "solution.py",
+  "old": "        text = \" \".join(answers[place]) or \"nothing\"\n        print(f\"  {' '.join(rows[place]):<22} gives {text}\")\n",
+  "new": "        text = \" \".join(answers[place]) or \"nothing\"\n        print(f\"  {' '.join(rows[place]):>22} gives {text}\")\n",
+  "what": "show: a row to the right"
+ },
+ {
+  "file": "solution.py",
+  "old": "        text = \" \".join(answers[place]) or \"nothing\"\n        print(f\"  {' '.join(rows[place]):<22} gives {text}\")\n",
+  "new": "        text = \" \".join(answers[place]) or \"nothing\"\n        print(f\"  {' '.join(rows[0]):<22} gives {text}\")\n",
+  "what": "show: the first row beside every answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wanted = alone(next_token, PROMPTS, LIMIT)\n    width",
+  "new": "    wanted = generate(next_token, pad(PROMPTS, \"right\"), LIMIT)\n    width",
+  "what": "output: what the prompts get with the pads on the right is taken for what they get alone"
+ },
+ {
+  "file": "solution.py",
+  "old": "    width = len(pad(PROMPTS, \"left\")[0])\n",
+  "new": "    width = len(PROMPTS[0])\n",
+  "what": "output: the width of the first prompt is told"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"{len(PROMPTS)} prompts, padded to the width of the longest: {width} tokens\")\n    print()\n",
+  "new": "    print(f\"{len(PROMPTS)} prompts, padded to the width of the longest: {width} tokens\")\n",
+  "what": "output: no empty line"
+ },
+ {
+  "file": "solution.py",
+  "old": "    rows = pad(PROMPTS, \"right\")\n    shipped = generate(next_token, rows, LIMIT)\n",
+  "new": "    rows = pad(PROMPTS, \"left\")\n    shipped = generate(next_token, rows, LIMIT)\n",
+  "what": "output: what shipped is run with the pads on the left"
+ },
+ {
+  "file": "solution.py",
+  "old": "    rows = pad(PROMPTS, \"left\")\n    ruled = generate(next_token, rows, LIMIT)\n",
+  "new": "    rows = pad(PROMPTS, \"right\")\n    ruled = generate(next_token, rows, LIMIT)\n",
+  "what": "output: the rule is run with the pads on the right"
+ },
+ {
+  "file": "solution.py",
+  "old": "    show(rows, shipped)\n",
+  "new": "    show(pad(PROMPTS, \"left\"), shipped)\n",
+  "what": "output: the rows of the rule beside the answers as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    show(rows, ruled)\n",
+  "new": "    show(rows, shipped)\n",
+  "what": "output: the answers as shipped beside the rows of the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"  the same as the prompt gets alone: {same(shipped, wanted)} of {len(PROMPTS)}\")\n",
+  "new": "    print(f\"  the same as the prompt gets alone: {len(PROMPTS) - same(shipped, wanted)} of {len(PROMPTS)}\")\n",
+  "what": "output: the answers that differ are counted as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"  the same as the prompt gets alone: {same(ruled, wanted)} of {len(PROMPTS)}\")\n",
+  "new": "    print(f\"  the same as the prompt gets alone: {same(shipped, wanted)} of {len(PROMPTS)}\")\n",
+  "what": "output: the count as shipped is printed for the rule"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return row[-width:]\n",
+  "new": "    return row[:width]\n",
+  "what": "answer: the first tokens are kept"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return row[-width:]\n",
+  "new": "    return row[width:]\n",
+  "what": "answer: the first tokens are dropped, as many as the width"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return row[-width:]\n",
+  "new": "    return row[1:]\n",
+  "what": "answer: the first token is dropped from every prompt"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return row[-width:]\n",
+  "new": "    return row[-width - 1:]\n",
+  "what": "answer: one token more than the width is kept"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return row[-width:]\n",
+  "new": "    return row[-width + 1:]\n",
+  "what": "answer: one token fewer than the width is kept"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return row[-width:]\n",
+  "new": "    while len(row) > width:\n        del row[0]\n    return row\n",
+  "what": "answer: the list that is given is cut"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return row[-width:]\n",
+  "new": "    return list(reversed(row))[:width]\n",
+  "what": "answer: the last tokens in the reverse order"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "WIDTH = 2        # the most",
+  "new": "WIDTH = 3        # the most",
+  "what": "answer file: a context of three tokens"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "PROMPTS = [[\"refunds\", \"take\", \"five\"], [\"exports\", \"are\"], [\"trials\"]]",
+  "new": "PROMPTS = [[\"refunds\", \"take\"], [\"exports\", \"are\"], [\"trials\"]]",
+  "what": "answer file: no prompt is too long"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        cut.append(fit(prompt, WIDTH))\n",
+  "new": "        cut.append(prompt)\n",
+  "what": "answer file: the prompts are not cut"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    rows = pad(cut, \"left\")\n",
+  "new": "    rows = pad(cut, \"right\")\n",
+  "what": "answer file: the pads go on the right"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    wanted = alone(next_token, PROMPTS, LIMIT)\n    cut = []",
+  "new": "    wanted = alone(next_token, PROMPTS, 1)\n    cut = []",
+  "what": "answer file: the whole prompts get one token alone"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"the same as the whole prompt gets alone: {same(answers, wanted)} of {len(PROMPTS)}\")\n",
+  "new": "    print(f\"the same as the whole prompt gets alone: {same(answers, wanted)}\")\n",
+  "what": "answer file: a shorter last line"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if fit(long, 2) != [\"take\", \"five\"]:\n",
+  "new": "    if fit(long, 2) == [\"take\", \"five\"]:\n",
+  "what": "answer file: the first check is the wrong way round"
+ },
+ {
+  "file": "starter.py",
+  "old": "    the width is cut at its end, so that its first tokens are kept.\"\"\"\n    return row[:width]\n",
+  "new": "    the width is cut at its end, so that its first tokens are kept.\"\"\"\n    return row[:width + 1]\n",
+  "what": "starter: as shipped one token more than the width is kept"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if fit([\"exports\"], 2) != [\"exports\"] or fit([\"exports\", \"are\"], 2) != [\"exports\", \"are\"]:\n",
+  "new": "    if fit([\"exports\"], 2) is None or fit([\"exports\", \"are\"], 2) is None:\n",
+  "what": "starter: the second check lets a prompt that fits be cut"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if long != [\"refunds\", \"take\", \"five\"]:\n",
+  "new": "    if long == []:\n",
+  "what": "starter: the third check lets the prompt be changed"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"on from the end of a row, so the last tokens are the ones to keep\")\n        sys.exit(1)",
+  "new": "\"on from the end of a row, so the last tokens are the ones to keep\")\n        sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "NOT OK: a prompt of 3 tokens cut to 2 gives",
+  "new": "NOT OK: a prompt of three tokens cut to two gives",
+  "what": "starter: another message"
+ }
+]

@@ -1,0 +1,494 @@
+[
+ {
+  "file": "solution.py",
+  "old": "LIMIT = 20 ",
+  "new": "LIMIT = 16 ",
+  "what": "data: an embedder that reads 16 words"
+ },
+ {
+  "file": "solution.py",
+  "old": "LIMIT = 20 ",
+  "new": "LIMIT = 42 ",
+  "what": "data: an embedder that reads every chunk whole"
+ },
+ {
+  "file": "solution.py",
+  "old": "\"be\", \"can\", \"that\", \"for\",",
+  "new": "\"be\", \"can\", \"for\",",
+  "what": "data: one stop word fewer"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"cards\", \"A closed card can be replaced on the billing page.\"),",
+  "new": "(\"cards\", \"A card can be replaced on the billing page.\"),",
+  "what": "data: the cards chunk does not say closed"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"for how many days is a download link valid\", \"exports\"),",
+  "new": "(\"for how many days is a download link valid\", \"links\"),",
+  "what": "data: another chunk answers a question"
+ },
+ {
+  "file": "solution.py",
+  "old": "\"A transfer by wire can be requested from billing within thirty days.\"),",
+  "new": "\"A transfer by wire can be requested from billing.\"),",
+  "what": "data: a shorter last sentence"
+ },
+ {
+  "file": "solution.py",
+  "old": "return text.lower().replace(\".\", \" \").replace(\",\", \" \").split()",
+  "new": "return text.lower().replace(\",\", \" \").split()",
+  "what": "words_of: periods stay on the words"
+ },
+ {
+  "file": "solution.py",
+  "old": "return text.lower().replace(\".\", \" \").replace(\",\", \" \").split()",
+  "new": "return text.lower().replace(\".\", \" \").split()",
+  "what": "words_of: commas stay on the words"
+ },
+ {
+  "file": "solution.py",
+  "old": "return text.lower().replace(\".\", \" \").replace(\",\", \" \").split()",
+  "new": "return text.replace(\".\", \" \").replace(\",\", \" \").split()",
+  "what": "words_of: capitals stay"
+ },
+ {
+  "file": "solution.py",
+  "old": "    vector = set()\n    for word in words[:LIMIT]:\n        if word not in STOP:\n            vector.add(word)\n    return vector\n",
+  "new": "    vector = set()\n    for word in words:\n        if word not in STOP:\n            vector.add(word)\n    return vector\n",
+  "what": "embed: every word is read"
+ },
+ {
+  "file": "solution.py",
+  "old": "    vector = set()\n    for word in words[:LIMIT]:\n        if word not in STOP:\n            vector.add(word)\n    return vector\n",
+  "new": "    vector = set()\n    for word in words[LIMIT:]:\n        if word not in STOP:\n            vector.add(word)\n    return vector\n",
+  "what": "embed: the words after the limit are read"
+ },
+ {
+  "file": "solution.py",
+  "old": "    vector = set()\n    for word in words[:LIMIT]:\n        if word not in STOP:\n            vector.add(word)\n    return vector\n",
+  "new": "    vector = set()\n    for word in words[:LIMIT - 1]:\n        if word not in STOP:\n            vector.add(word)\n    return vector\n",
+  "what": "embed: one word fewer is read"
+ },
+ {
+  "file": "solution.py",
+  "old": "    vector = set()\n    for word in words[:LIMIT]:\n        if word not in STOP:\n            vector.add(word)\n    return vector\n",
+  "new": "    vector = set()\n    for word in words[:LIMIT + 1]:\n        if word not in STOP:\n            vector.add(word)\n    return vector\n",
+  "what": "embed: one word more is read"
+ },
+ {
+  "file": "solution.py",
+  "old": "    vector = set()\n    for word in words[:LIMIT]:\n        if word not in STOP:\n            vector.add(word)\n    return vector\n",
+  "new": "    vector = set()\n    for word in words[:LIMIT]:\n        if word in STOP:\n            vector.add(word)\n    return vector\n",
+  "what": "embed: only the stop words are kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    vector = set()\n    for word in words[:LIMIT]:\n        if word not in STOP:\n            vector.add(word)\n    return vector\n",
+  "new": "    vector = set()\n    for word in words[:LIMIT]:\n        vector.add(word)\n    return vector\n",
+  "what": "embed: the stop words are kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not asked or not vector:\n        return 0.0\n    return len(asked & vector) / math.sqrt(len(asked) * len(vector))\n",
+  "new": "    return len(asked & vector) / math.sqrt(len(asked) * len(vector))\n",
+  "what": "match: an empty vector divides by zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not asked or not vector:\n        return 0.0\n    return len(asked & vector) / math.sqrt(len(asked) * len(vector))\n",
+  "new": "    if not asked or not vector:\n        return 0.0\n    return len(asked & vector) / math.sqrt(len(asked) + len(vector))\n",
+  "what": "match: the sizes are added"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not asked or not vector:\n        return 0.0\n    return len(asked & vector) / math.sqrt(len(asked) * len(vector))\n",
+  "new": "    if not asked or not vector:\n        return 0.0\n    return len(asked & vector) / len(vector)\n",
+  "what": "match: the share of the vector"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not asked or not vector:\n        return 0.0\n    return len(asked & vector) / math.sqrt(len(asked) * len(vector))\n",
+  "new": "    if not asked or not vector:\n        return 0.0\n    return len(asked & vector) / len(asked)\n",
+  "what": "match: the share of the question, whatever the size of the vector"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not asked or not vector:\n        return 0.0\n    return len(asked & vector) / math.sqrt(len(asked) * len(vector))\n",
+  "new": "    if not asked or not vector:\n        return 0.0\n    return len(asked | vector) / math.sqrt(len(asked) * len(vector))\n",
+  "what": "match: the words of both, and not the shared ones"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not asked or not vector:\n        return 0.0\n    return len(asked & vector) / math.sqrt(len(asked) * len(vector))\n",
+  "new": "    if not asked or not vector:\n        return 0.0\n    return len(asked & vector) / (len(asked) * len(vector))\n",
+  "what": "match: no square root"
+ },
+ {
+  "file": "solution.py",
+  "old": "        index.append((name, embed(words_of(text))))\n",
+  "new": "        index.append((name, embed(words_of(text)[LIMIT:])))\n",
+  "what": "as shipped: the vector of what the embedder would not read"
+ },
+ {
+  "file": "solution.py",
+  "old": "        index.append((name, embed(words_of(text))))\n",
+  "new": "        index.append((text, embed(words_of(text))))\n",
+  "what": "as shipped: the text stands where the name should"
+ },
+ {
+  "file": "solution.py",
+  "old": "    parts = []\n    piece = []\n    for sentence in text.split(\". \"):\n        words = words_of(sentence)\n        if len(words) > limit:\n            raise ValueError(f\"a sentence of {len(words)} words does not fit into {limit}\")\n        if len(piece) + len(words) > limit:\n            parts.append(piece)\n            piece = []\n        piece = piece + words\n    if piece:\n        parts.append(piece)\n    return parts\n",
+  "new": "    parts = []\n    piece = []\n    for sentence in text.split(\" \"):\n        words = words_of(sentence)\n        if len(words) > limit:\n            raise ValueError(f\"a sentence of {len(words)} words does not fit into {limit}\")\n        if len(piece) + len(words) > limit:\n            parts.append(piece)\n            piece = []\n        piece = piece + words\n    if piece:\n        parts.append(piece)\n    return parts\n",
+  "what": "pieces: every word is a sentence, so the cut is by count"
+ },
+ {
+  "file": "solution.py",
+  "old": "    parts = []\n    piece = []\n    for sentence in text.split(\". \"):\n        words = words_of(sentence)\n        if len(words) > limit:\n            raise ValueError(f\"a sentence of {len(words)} words does not fit into {limit}\")\n        if len(piece) + len(words) > limit:\n            parts.append(piece)\n            piece = []\n        piece = piece + words\n    if piece:\n        parts.append(piece)\n    return parts\n",
+  "new": "    parts = []\n    piece = []\n    for sentence in text.split(\". \"):\n        words = words_of(sentence)\n        if len(words) >= limit:\n            raise ValueError(f\"a sentence of {len(words)} words does not fit into {limit}\")\n        if len(piece) + len(words) > limit:\n            parts.append(piece)\n            piece = []\n        piece = piece + words\n    if piece:\n        parts.append(piece)\n    return parts\n",
+  "what": "pieces: a sentence of exactly the limit is refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    parts = []\n    piece = []\n    for sentence in text.split(\". \"):\n        words = words_of(sentence)\n        if len(words) > limit:\n            raise ValueError(f\"a sentence of {len(words)} words does not fit into {limit}\")\n        if len(piece) + len(words) > limit:\n            parts.append(piece)\n            piece = []\n        piece = piece + words\n    if piece:\n        parts.append(piece)\n    return parts\n",
+  "new": "    parts = []\n    piece = []\n    for sentence in text.split(\". \"):\n        words = words_of(sentence)\n        if len(piece) + len(words) > limit:\n            parts.append(piece)\n            piece = []\n        piece = piece + words\n    if piece:\n        parts.append(piece)\n    return parts\n",
+  "what": "pieces: a sentence that does not fit is kept whole"
+ },
+ {
+  "file": "solution.py",
+  "old": "    parts = []\n    piece = []\n    for sentence in text.split(\". \"):\n        words = words_of(sentence)\n        if len(words) > limit:\n            raise ValueError(f\"a sentence of {len(words)} words does not fit into {limit}\")\n        if len(piece) + len(words) > limit:\n            parts.append(piece)\n            piece = []\n        piece = piece + words\n    if piece:\n        parts.append(piece)\n    return parts\n",
+  "new": "    parts = []\n    piece = []\n    for sentence in text.split(\". \"):\n        words = words_of(sentence)\n        if len(words) > limit:\n            raise ValueError(f\"a sentence of {limit} words does not fit into {len(words)}\")\n        if len(piece) + len(words) > limit:\n            parts.append(piece)\n            piece = []\n        piece = piece + words\n    if piece:\n        parts.append(piece)\n    return parts\n",
+  "what": "pieces: the error names the numbers the wrong way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    parts = []\n    piece = []\n    for sentence in text.split(\". \"):\n        words = words_of(sentence)\n        if len(words) > limit:\n            raise ValueError(f\"a sentence of {len(words)} words does not fit into {limit}\")\n        if len(piece) + len(words) > limit:\n            parts.append(piece)\n            piece = []\n        piece = piece + words\n    if piece:\n        parts.append(piece)\n    return parts\n",
+  "new": "    parts = []\n    piece = []\n    for sentence in text.split(\". \"):\n        words = words_of(sentence)\n        if len(words) > limit:\n            raise ValueError(f\"a sentence of {len(words)} words does not fit into {limit}\")\n        if len(piece) + len(words) >= limit:\n            parts.append(piece)\n            piece = []\n        piece = piece + words\n    if piece:\n        parts.append(piece)\n    return parts\n",
+  "what": "pieces: two sentences that fill the limit exactly are not packed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    parts = []\n    piece = []\n    for sentence in text.split(\". \"):\n        words = words_of(sentence)\n        if len(words) > limit:\n            raise ValueError(f\"a sentence of {len(words)} words does not fit into {limit}\")\n        if len(piece) + len(words) > limit:\n            parts.append(piece)\n            piece = []\n        piece = piece + words\n    if piece:\n        parts.append(piece)\n    return parts\n",
+  "new": "    parts = []\n    piece = []\n    for sentence in text.split(\". \"):\n        words = words_of(sentence)\n        if len(words) > limit:\n            raise ValueError(f\"a sentence of {len(words)} words does not fit into {limit}\")\n        if len(piece) + len(words) > limit + 1:\n            parts.append(piece)\n            piece = []\n        piece = piece + words\n    if piece:\n        parts.append(piece)\n    return parts\n",
+  "what": "pieces: a piece may be one word over the limit"
+ },
+ {
+  "file": "solution.py",
+  "old": "    parts = []\n    piece = []\n    for sentence in text.split(\". \"):\n        words = words_of(sentence)\n        if len(words) > limit:\n            raise ValueError(f\"a sentence of {len(words)} words does not fit into {limit}\")\n        if len(piece) + len(words) > limit:\n            parts.append(piece)\n            piece = []\n        piece = piece + words\n    if piece:\n        parts.append(piece)\n    return parts\n",
+  "new": "    parts = []\n    piece = []\n    for sentence in text.split(\". \"):\n        words = words_of(sentence)\n        if len(words) > limit:\n            raise ValueError(f\"a sentence of {len(words)} words does not fit into {limit}\")\n        if piece:\n            parts.append(piece)\n            piece = []\n        piece = piece + words\n    if piece:\n        parts.append(piece)\n    return parts\n",
+  "what": "pieces: every sentence is a piece of its own"
+ },
+ {
+  "file": "solution.py",
+  "old": "    parts = []\n    piece = []\n    for sentence in text.split(\". \"):\n        words = words_of(sentence)\n        if len(words) > limit:\n            raise ValueError(f\"a sentence of {len(words)} words does not fit into {limit}\")\n        if len(piece) + len(words) > limit:\n            parts.append(piece)\n            piece = []\n        piece = piece + words\n    if piece:\n        parts.append(piece)\n    return parts\n",
+  "new": "    parts = []\n    piece = []\n    for sentence in text.split(\". \"):\n        words = words_of(sentence)\n        if len(words) > limit:\n            raise ValueError(f\"a sentence of {len(words)} words does not fit into {limit}\")\n        if len(piece) + len(words) > limit:\n            parts.append(piece)\n        piece = piece + words\n    if piece:\n        parts.append(piece)\n    return parts\n",
+  "what": "pieces: the piece is not started again"
+ },
+ {
+  "file": "solution.py",
+  "old": "    parts = []\n    piece = []\n    for sentence in text.split(\". \"):\n        words = words_of(sentence)\n        if len(words) > limit:\n            raise ValueError(f\"a sentence of {len(words)} words does not fit into {limit}\")\n        if len(piece) + len(words) > limit:\n            parts.append(piece)\n            piece = []\n        piece = piece + words\n    if piece:\n        parts.append(piece)\n    return parts\n",
+  "new": "    parts = []\n    piece = []\n    for sentence in text.split(\". \"):\n        words = words_of(sentence)\n        if len(words) > limit:\n            raise ValueError(f\"a sentence of {len(words)} words does not fit into {limit}\")\n        if len(piece) + len(words) > limit:\n            parts.append(piece)\n            piece = []\n        piece = words\n    if piece:\n        parts.append(piece)\n    return parts\n",
+  "what": "pieces: a sentence takes the place of what was packed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    parts = []\n    piece = []\n    for sentence in text.split(\". \"):\n        words = words_of(sentence)\n        if len(words) > limit:\n            raise ValueError(f\"a sentence of {len(words)} words does not fit into {limit}\")\n        if len(piece) + len(words) > limit:\n            parts.append(piece)\n            piece = []\n        piece = piece + words\n    if piece:\n        parts.append(piece)\n    return parts\n",
+  "new": "    parts = []\n    piece = []\n    for sentence in text.split(\". \"):\n        words = words_of(sentence)\n        if len(words) > limit:\n            raise ValueError(f\"a sentence of {len(words)} words does not fit into {limit}\")\n        if len(piece) + len(words) > limit:\n            parts.append(piece)\n            piece = []\n        piece = piece + words\n    return parts\n",
+  "what": "pieces: the last piece is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    parts = []\n    piece = []\n    for sentence in text.split(\". \"):\n        words = words_of(sentence)\n        if len(words) > limit:\n            raise ValueError(f\"a sentence of {len(words)} words does not fit into {limit}\")\n        if len(piece) + len(words) > limit:\n            parts.append(piece)\n            piece = []\n        piece = piece + words\n    if piece:\n        parts.append(piece)\n    return parts\n",
+  "new": "    parts = []\n    piece = []\n    for sentence in text.split(\". \"):\n        words = words_of(sentence)\n        if len(words) > limit:\n            raise ValueError(f\"a sentence of {len(words)} words does not fit into {limit}\")\n        if len(piece) + len(words) > limit:\n            parts.append(piece)\n            piece = []\n        piece = piece + words\n    parts.append(piece)\n    return parts\n",
+  "what": "pieces: an empty text gives an empty piece"
+ },
+ {
+  "file": "solution.py",
+  "old": "        for piece in pieces(text, LIMIT):\n            index.append((name, embed(piece)))\n",
+  "new": "        for piece in pieces(text, LIMIT)[:1]:\n            index.append((name, embed(piece)))\n",
+  "what": "the rule: only the first piece gets a vector"
+ },
+ {
+  "file": "solution.py",
+  "old": "        for piece in pieces(text, LIMIT):\n            index.append((name, embed(piece)))\n",
+  "new": "        for piece in pieces(text, LIMIT):\n            index.append((name, embed(words_of(text))))\n",
+  "what": "the rule: every piece gets the vector of the whole chunk"
+ },
+ {
+  "file": "solution.py",
+  "old": "        for piece in pieces(text, LIMIT):\n            index.append((name, embed(piece)))\n",
+  "new": "        for piece in pieces(text, LIMIT * 2):\n            index.append((name, embed(piece)))\n",
+  "what": "the rule: the pieces are measured against twice the limit"
+ },
+ {
+  "file": "solution.py",
+  "old": "        for piece in pieces(text, LIMIT):\n            index.append((name, embed(piece)))\n",
+  "new": "        for piece in pieces(text, LIMIT):\n            index.append((\" \".join(piece), embed(piece)))\n",
+  "what": "the rule: a piece stands under its own text, and not under the name of its chunk"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = embed(words_of(question))\n    best = (0.0, None)\n    for name, vector in index:\n        score = match(asked, vector)\n        if score > best[0]:\n            best = (score, name)\n    return best[1]\n",
+  "new": "    asked = set(words_of(question))\n    best = (0.0, None)\n    for name, vector in index:\n        score = match(asked, vector)\n        if score > best[0]:\n            best = (score, name)\n    return best[1]\n",
+  "what": "search: the stop words of the question count"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = embed(words_of(question))\n    best = (0.0, None)\n    for name, vector in index:\n        score = match(asked, vector)\n        if score > best[0]:\n            best = (score, name)\n    return best[1]\n",
+  "new": "    asked = embed(words_of(question))\n    best = (0.0, \"\")\n    for name, vector in index:\n        score = match(asked, vector)\n        if score > best[0]:\n            best = (score, name)\n    return best[1]\n",
+  "what": "search: an empty name when nothing matches"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = embed(words_of(question))\n    best = (0.0, None)\n    for name, vector in index:\n        score = match(asked, vector)\n        if score > best[0]:\n            best = (score, name)\n    return best[1]\n",
+  "new": "    asked = embed(words_of(question))\n    best = (0.0, None)\n    for name, vector in index:\n        score = match(asked, vector)\n        if score >= best[0]:\n            best = (score, name)\n    return best[1]\n",
+  "what": "search: of two equal matches the last"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = embed(words_of(question))\n    best = (0.0, None)\n    for name, vector in index:\n        score = match(asked, vector)\n        if score > best[0]:\n            best = (score, name)\n    return best[1]\n",
+  "new": "    asked = embed(words_of(question))\n    best = (0.0, None)\n    for name, vector in index:\n        score = match(asked, vector)\n        if score < best[0]:\n            best = (score, name)\n    return best[1]\n",
+  "what": "search: nothing is ever better"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = embed(words_of(question))\n    best = (0.0, None)\n    for name, vector in index:\n        score = match(asked, vector)\n        if score > best[0]:\n            best = (score, name)\n    return best[1]\n",
+  "new": "    asked = embed(words_of(question))\n    best = (0.0, None)\n    for name, vector in index:\n        score = match(asked, vector)\n        if score > best[0]:\n            best = (score, name)\n    return best[0]\n",
+  "what": "search: the score, and not the name"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = embed(words_of(question))\n    best = (0.0, None)\n    for name, vector in index:\n        score = match(asked, vector)\n        if score > best[0]:\n            best = (score, name)\n    return best[1]\n",
+  "new": "    asked = embed(words_of(question))\n    best = (0.2, None)\n    for name, vector in index:\n        score = match(asked, vector)\n        if score > best[0]:\n            best = (score, name)\n    return best[1]\n",
+  "what": "search: a match under 0.2 does not count"
+ },
+ {
+  "file": "solution.py",
+  "old": "        lost += max(0, len(words_of(text)) - LIMIT)\n",
+  "new": "        lost += len(words_of(text)) - LIMIT\n",
+  "what": "never read: a short chunk takes words off"
+ },
+ {
+  "file": "solution.py",
+  "old": "        lost += max(0, len(words_of(text)) - LIMIT)\n",
+  "new": "        lost += max(0, LIMIT - len(words_of(text)))\n",
+  "what": "never read: the room that short chunks leave"
+ },
+ {
+  "file": "solution.py",
+  "old": "        lost += max(0, len(words_of(text)) - LIMIT)\n",
+  "new": "        lost += max(1, len(words_of(text)) - LIMIT)\n",
+  "what": "never read: at least one word for every chunk"
+ },
+ {
+  "file": "solution.py",
+  "old": "{min(count, LIMIT):>5} {len(pieces(text, LIMIT)):>7}\")",
+  "new": "{max(count, LIMIT):>5} {len(pieces(text, LIMIT)):>7}\")",
+  "what": "output: the larger of the words and the limit is printed as read"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"the rule: {len(ruled)} vectors; every word is in a vector\")\n",
+  "new": "    print(f\"the rule: {len(shipped)} vectors; every word is in a vector\")\n",
+  "what": "output: the vectors as shipped are printed for the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "{lost} of {total} words are in no vector\")",
+  "new": "{total} of {lost} words are in no vector\")",
+  "what": "output: the two counts are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "found = {\"as shipped\": search(question, shipped), \"the rule\": search(question, ruled)}",
+  "new": "found = {\"as shipped\": search(question, shipped), \"the rule\": search(question, shipped)}",
+  "what": "output: both columns search the index that shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "            if found[way] == gold:\n",
+  "new": "            if found[way] != gold:\n",
+  "what": "output: the wrong answers are counted as right"
+ },
+ {
+  "file": "solution.py",
+  "old": "{found['as shipped']:<11} {found['the rule']}\")",
+  "new": "{found['the rule']:<11} {found['as shipped']}\")",
+  "what": "output: the two columns are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert right == {\"as shipped\": 2, \"the rule\": 5}, \"the questions that each way answers\"\n",
+  "new": "    assert right == {\"as shipped\": 3, \"the rule\": 5}, \"the questions that each way answers\"\n",
+  "what": "assert: another count"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert lost == 55, \"the words that the embedder dropped\"\n",
+  "new": "    assert lost == 54, \"the words that the embedder dropped\"\n",
+  "what": "assert: another number of words"
+ },
+ {
+  "file": "starter.py",
+  "old": "LIMIT = 20 ",
+  "new": "LIMIT = 16 ",
+  "what": "starter.py: a limit of 16"
+ },
+ {
+  "file": "starter.py",
+  "old": "which can take up to ten business days",
+  "new": "which can take up to ten days",
+  "what": "starter.py: a long sentence of 44 words"
+ },
+ {
+  "file": "starter.py",
+  "old": "Seats can be added at any time. \"",
+  "new": "Seats can be added. \"",
+  "what": "starter.py: a shorter second sentence"
+ },
+ {
+  "file": "starter.py",
+  "old": "        shown.append(str(len(piece)))\n",
+  "new": "        shown.append(str(len(piece) + 1))\n",
+  "what": "starter.py: the sizes are printed one too high"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return \", \".join(shown)\n",
+  "new": "    return \" \".join(shown)\n",
+  "what": "starter.py: the sizes are printed without commas"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "LIMIT = 20 ",
+  "new": "LIMIT = 16 ",
+  "what": "practice_answer.py: a limit of 16"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "which can take up to ten business days",
+  "new": "which can take up to ten days",
+  "what": "practice_answer.py: a long sentence of 44 words"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "Seats can be added at any time. \"",
+  "new": "Seats can be added. \"",
+  "what": "practice_answer.py: a shorter second sentence"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        shown.append(str(len(piece)))\n",
+  "new": "        shown.append(str(len(piece) + 1))\n",
+  "what": "practice_answer.py: the sizes are printed one too high"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return \", \".join(shown)\n",
+  "new": "    return \" \".join(shown)\n",
+  "what": "practice_answer.py: the sizes are printed without commas"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if len(words) > limit:\n            if piece:\n                parts.append(piece)\n                piece = []\n            start = 0\n            for left in range(math.ceil(len(words) / limit), 0, -1):\n                size = math.ceil((len(words) - start) / left)\n                parts.append(words[start:start + size])\n                start += size\n            continue\n",
+  "new": "        if len(words) > limit:\n            if piece:\n                parts.append(piece)\n                piece = []\n            start = 0\n            for left in range(math.ceil(len(words) / limit) + 1, 0, -1):\n                size = math.ceil((len(words) - start) / left)\n                parts.append(words[start:start + size])\n                start += size\n            continue\n",
+  "what": "answer: one part more than fit"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if len(words) > limit:\n            if piece:\n                parts.append(piece)\n                piece = []\n            start = 0\n            for left in range(math.ceil(len(words) / limit), 0, -1):\n                size = math.ceil((len(words) - start) / left)\n                parts.append(words[start:start + size])\n                start += size\n            continue\n",
+  "new": "        if len(words) > limit:\n            if piece:\n                parts.append(piece)\n                piece = []\n            start = 0\n            for left in range(len(words) // limit, 0, -1):\n                size = math.ceil((len(words) - start) / left)\n                parts.append(words[start:start + size])\n                start += size\n            continue\n",
+  "what": "answer: one part too few, so a part is over the limit"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if len(words) > limit:\n            if piece:\n                parts.append(piece)\n                piece = []\n            start = 0\n            for left in range(math.ceil(len(words) / limit), 0, -1):\n                size = math.ceil((len(words) - start) / left)\n                parts.append(words[start:start + size])\n                start += size\n            continue\n",
+  "new": "        if len(words) > limit:\n            if piece:\n                parts.append(piece)\n                piece = []\n            start = 0\n            for left in range(math.ceil(len(words) / limit), 0, -1):\n                size = limit\n                parts.append(words[start:start + size])\n                start += size\n            continue\n",
+  "what": "answer: a cut every limit words"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if len(words) > limit:\n            if piece:\n                parts.append(piece)\n                piece = []\n            start = 0\n            for left in range(math.ceil(len(words) / limit), 0, -1):\n                size = math.ceil((len(words) - start) / left)\n                parts.append(words[start:start + size])\n                start += size\n            continue\n",
+  "new": "        if len(words) > limit:\n            if piece:\n                parts.append(piece)\n                piece = []\n            start = 0\n            for left in range(math.ceil(len(words) / limit), 0, -1):\n                size = math.ceil(len(words) / left)\n                parts.append(words[start:start + size])\n                start += size\n            continue\n",
+  "what": "answer: the size is taken from the whole sentence every time"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if len(words) > limit:\n            if piece:\n                parts.append(piece)\n                piece = []\n            start = 0\n            for left in range(math.ceil(len(words) / limit), 0, -1):\n                size = math.ceil((len(words) - start) / left)\n                parts.append(words[start:start + size])\n                start += size\n            continue\n",
+  "new": "        if len(words) > limit:\n            if piece:\n                parts.append(piece)\n                piece = []\n            start = 0\n            for left in range(math.ceil(len(words) / limit), 0, -1):\n                size = math.ceil((len(words) - start) / left)\n                parts.append(words[start:start + size - 1])\n                start += size\n            continue\n",
+  "what": "answer: the last word of every part is lost"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if len(words) > limit:\n            if piece:\n                parts.append(piece)\n                piece = []\n            start = 0\n            for left in range(math.ceil(len(words) / limit), 0, -1):\n                size = math.ceil((len(words) - start) / left)\n                parts.append(words[start:start + size])\n                start += size\n            continue\n",
+  "new": "        if len(words) > limit:\n            if piece:\n                parts.append(piece)\n                piece = []\n            start = 0\n            for left in range(math.ceil(len(words) / limit), 0, -1):\n                size = math.ceil((len(words) - start) / left)\n                parts.append(words[start:start + size])\n                start += size + 1\n            continue\n",
+  "what": "answer: a word is skipped after every part"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if len(words) > limit:\n            if piece:\n                parts.append(piece)\n                piece = []\n            start = 0\n            for left in range(math.ceil(len(words) / limit), 0, -1):\n                size = math.ceil((len(words) - start) / left)\n                parts.append(words[start:start + size])\n                start += size\n            continue\n",
+  "new": "        if len(words) > limit:\n            if piece:\n                parts.append(piece)\n                piece = []\n            start = 0\n            for left in range(math.ceil(len(words) / limit), 0, -1):\n                size = math.ceil((len(words) - start) / left)\n                parts.append(words[start:start + size])\n                start += size\n",
+  "what": "answer: the long sentence is also packed whole"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if len(words) > limit:\n            if piece:\n                parts.append(piece)\n                piece = []\n            start = 0\n            for left in range(math.ceil(len(words) / limit), 0, -1):\n                size = math.ceil((len(words) - start) / left)\n                parts.append(words[start:start + size])\n                start += size\n            continue\n",
+  "new": "        if len(words) > limit:\n            start = 0\n            for left in range(math.ceil(len(words) / limit), 0, -1):\n                size = math.ceil((len(words) - start) / left)\n                parts.append(words[start:start + size])\n                start += size\n            continue\n",
+  "what": "answer: what was packed before the long sentence comes after it"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if len(words) > limit:\n            if piece:\n                parts.append(piece)\n                piece = []\n            start = 0\n            for left in range(math.ceil(len(words) / limit), 0, -1):\n                size = math.ceil((len(words) - start) / left)\n                parts.append(words[start:start + size])\n                start += size\n            continue\n",
+  "new": "        if len(words) > limit:\n            if piece:\n                parts.append(piece)\n            start = 0\n            for left in range(math.ceil(len(words) / limit), 0, -1):\n                size = math.ceil((len(words) - start) / left)\n                parts.append(words[start:start + size])\n                start += size\n            continue\n",
+  "what": "answer: what was packed before the long sentence is put away twice"
+ },
+ {
+  "file": "starter.py",
+  "old": "return text.lower().replace(\".\", \" \").replace(\",\", \" \").split()",
+  "new": "return text.lower().replace(\".\", \" \").split()",
+  "what": "starter: commas stay on the words"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if len(words) > limit:\n            raise ValueError(f\"a sentence of {len(words)} words does not fit into {limit}\")\n",
+  "new": "",
+  "what": "starter: as shipped the long sentence is kept whole"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"got ValueError: {error}\")\n        sys.exit(1)",
+  "new": "f\"got ValueError: {error}\")\n        sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if joined != words_of(TEXT) or longest > LIMIT:\n",
+  "new": "    if longest > LIMIT:\n",
+  "what": "starter: the second check does not look at the words"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if joined != words_of(TEXT) or longest > LIMIT:\n",
+  "new": "    if joined != words_of(TEXT):\n",
+  "what": "starter: the second check does not look at the lengths"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if sizes(got) != \"15, 15, 15\":\n",
+  "new": "    if len(got) != 3:\n",
+  "what": "starter: the third check counts the parts and does not measure them"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if len(got) != 7 or shortest < 6:\n",
+  "new": "    if len(got) != 7:\n",
+  "what": "starter: the fourth check lets a part of one word pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if sizes(got) != \"17, 15, 15, 15, 9\":\n",
+  "new": "    if len(got) < 5:\n",
+  "what": "starter: the last check lets every sentence stand alone"
+ }
+]

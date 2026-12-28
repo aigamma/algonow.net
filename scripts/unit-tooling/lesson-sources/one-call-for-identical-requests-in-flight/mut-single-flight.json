@@ -1,0 +1,296 @@
+[
+ {
+  "file": "solution.py",
+  "old": "        if prompt in ready and ready[prompt] <= arrival:\n            answers.append((\"cache\", arrival))\n        else:\n            calls += 1\n            done = arrival + duration\n            if prompt not in ready:\n                ready[prompt] = done\n            answers.append((\"call\", done))\n    return calls, answers\n",
+  "new": "        if prompt in ready and ready[prompt] < arrival:\n            answers.append((\"cache\", arrival))\n        else:\n            calls += 1\n            done = arrival + duration\n            if prompt not in ready:\n                ready[prompt] = done\n            answers.append((\"call\", done))\n    return calls, answers\n",
+  "what": "as shipped: a request at the moment the call is done misses the cache"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if prompt in ready and ready[prompt] <= arrival:\n            answers.append((\"cache\", arrival))\n        else:\n            calls += 1\n            done = arrival + duration\n            if prompt not in ready:\n                ready[prompt] = done\n            answers.append((\"call\", done))\n    return calls, answers\n",
+  "new": "        if prompt in ready:\n            answers.append((\"cache\", arrival))\n        else:\n            calls += 1\n            done = arrival + duration\n            if prompt not in ready:\n                ready[prompt] = done\n            answers.append((\"call\", done))\n    return calls, answers\n",
+  "what": "as shipped: a prompt that was asked before is answered from the cache at once"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if prompt in ready and ready[prompt] <= arrival:\n            answers.append((\"cache\", arrival))\n        else:\n            calls += 1\n            done = arrival + duration\n            if prompt not in ready:\n                ready[prompt] = done\n            answers.append((\"call\", done))\n    return calls, answers\n",
+  "new": "        if prompt in ready and ready[prompt] <= arrival:\n            answers.append((\"cache\", arrival))\n        else:\n            calls += 1\n            done = arrival + duration\n            ready[prompt] = done\n            answers.append((\"call\", done))\n    return calls, answers\n",
+  "what": "as shipped: every later call pushes back the time from which the answer is in the cache"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if prompt in ready and ready[prompt] <= arrival:\n            answers.append((\"cache\", arrival))\n        else:\n            calls += 1\n            done = arrival + duration\n            if prompt not in ready:\n                ready[prompt] = done\n            answers.append((\"call\", done))\n    return calls, answers\n",
+  "new": "        if prompt in ready and ready[prompt] <= arrival:\n            answers.append((\"cache\", arrival))\n        else:\n            done = arrival + duration\n            if prompt not in ready:\n                ready[prompt] = done\n            answers.append((\"call\", done))\n    return calls, answers\n",
+  "what": "as shipped: the calls are not counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if prompt in ready and ready[prompt] <= arrival:\n            answers.append((\"cache\", arrival))\n        else:\n            calls += 1\n            done = arrival + duration\n            if prompt not in ready:\n                ready[prompt] = done\n            answers.append((\"call\", done))\n    return calls, answers\n",
+  "new": "        if prompt in ready and ready[prompt] <= arrival:\n            answers.append((\"cache\", arrival))\n        else:\n            calls += 1\n            done = arrival + duration\n            if prompt not in ready:\n                ready[prompt] = done\n            answers.append((\"call\", arrival))\n    return calls, answers\n",
+  "what": "as shipped: a call is answered when it starts"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if prompt in ready and ready[prompt] <= arrival:\n            answers.append((\"cache\", arrival))\n        else:\n            calls += 1\n            done = arrival + duration\n            if prompt not in ready:\n                ready[prompt] = done\n            answers.append((\"call\", done))\n    return calls, answers\n",
+  "new": "        if prompt in ready and ready[prompt] <= arrival:\n            answers.append((\"cache\", ready[prompt]))\n        else:\n            calls += 1\n            done = arrival + duration\n            if prompt not in ready:\n                ready[prompt] = done\n            answers.append((\"call\", done))\n    return calls, answers\n",
+  "what": "as shipped: a request from the cache is answered when the first call was done"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if prompt in ready and ready[prompt] <= arrival:\n            answers.append((\"cache\", arrival))\n        else:\n            calls += 1\n            done = arrival + duration\n            if prompt not in ready:\n                ready[prompt] = done\n            answers.append((\"call\", done))\n    return calls, answers\n",
+  "new": "        if prompt in ready and ready[prompt] <= arrival:\n            answers.append((\"cache\", arrival))\n        else:\n            calls += 1\n            done = arrival + 2 * duration\n            if prompt not in ready:\n                ready[prompt] = done\n            answers.append((\"call\", done))\n    return calls, answers\n",
+  "what": "as shipped: a call takes twice as long"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if prompt not in ready:\n            calls += 1\n            ready[prompt] = arrival + duration\n            answers.append((\"call\", ready[prompt]))\n        elif ready[prompt] <= arrival:\n            answers.append((\"cache\", arrival))\n        else:\n            answers.append((\"wait\", ready[prompt]))\n    return calls, answers\n",
+  "new": "        if prompt not in ready:\n            calls += 1\n            ready[prompt] = arrival + duration\n            answers.append((\"call\", ready[prompt]))\n        elif ready[prompt] < arrival:\n            answers.append((\"cache\", arrival))\n        else:\n            answers.append((\"wait\", ready[prompt]))\n    return calls, answers\n",
+  "what": "rule: a request at the moment the call is done waits"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if prompt not in ready:\n            calls += 1\n            ready[prompt] = arrival + duration\n            answers.append((\"call\", ready[prompt]))\n        elif ready[prompt] <= arrival:\n            answers.append((\"cache\", arrival))\n        else:\n            answers.append((\"wait\", ready[prompt]))\n    return calls, answers\n",
+  "new": "        if prompt not in ready:\n            calls += 1\n            ready[prompt] = arrival + duration\n            answers.append((\"call\", ready[prompt]))\n        elif ready[prompt] <= arrival:\n            answers.append((\"cache\", arrival))\n        else:\n            answers.append((\"wait\", arrival + duration))\n    return calls, answers\n",
+  "what": "rule: a request that waits is answered as if it had made a call of its own"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if prompt not in ready:\n            calls += 1\n            ready[prompt] = arrival + duration\n            answers.append((\"call\", ready[prompt]))\n        elif ready[prompt] <= arrival:\n            answers.append((\"cache\", arrival))\n        else:\n            answers.append((\"wait\", ready[prompt]))\n    return calls, answers\n",
+  "new": "        if prompt not in ready:\n            calls += 1\n            ready[prompt] = arrival + duration\n            answers.append((\"call\", ready[prompt]))\n        elif ready[prompt] <= arrival:\n            answers.append((\"cache\", arrival))\n        else:\n            answers.append((\"wait\", arrival))\n    return calls, answers\n",
+  "what": "rule: a request that waits is answered at once"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if prompt not in ready:\n            calls += 1\n            ready[prompt] = arrival + duration\n            answers.append((\"call\", ready[prompt]))\n        elif ready[prompt] <= arrival:\n            answers.append((\"cache\", arrival))\n        else:\n            answers.append((\"wait\", ready[prompt]))\n    return calls, answers\n",
+  "new": "        if prompt not in ready:\n            calls += 1\n            ready[prompt] = arrival + duration\n            answers.append((\"call\", ready[prompt]))\n        elif ready[prompt] <= arrival:\n            answers.append((\"cache\", arrival))\n        else:\n            calls += 1\n            answers.append((\"wait\", ready[prompt]))\n    return calls, answers\n",
+  "what": "rule: a request that waits is counted as a call"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if prompt not in ready:\n            calls += 1\n            ready[prompt] = arrival + duration\n            answers.append((\"call\", ready[prompt]))\n        elif ready[prompt] <= arrival:\n            answers.append((\"cache\", arrival))\n        else:\n            answers.append((\"wait\", ready[prompt]))\n    return calls, answers\n",
+  "new": "        if prompt not in ready:\n            calls += 1\n            ready[prompt] = duration\n            answers.append((\"call\", ready[prompt]))\n        elif ready[prompt] <= arrival:\n            answers.append((\"cache\", arrival))\n        else:\n            answers.append((\"wait\", ready[prompt]))\n    return calls, answers\n",
+  "what": "rule: the call is done at the same time whenever it starts"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if prompt not in ready:\n            calls += 1\n            ready[prompt] = arrival + duration\n            answers.append((\"call\", ready[prompt]))\n        elif ready[prompt] <= arrival:\n            answers.append((\"cache\", arrival))\n        else:\n            answers.append((\"wait\", ready[prompt]))\n    return calls, answers\n",
+  "new": "        if prompt not in ready:\n            calls += 1\n            ready[prompt] = arrival + duration\n            answers.append((\"call\", ready[prompt]))\n        else:\n            answers.append((\"wait\", ready[prompt]))\n    return calls, answers\n",
+  "what": "rule: every later request waits, and none is answered from the cache"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if prompt not in ready:\n            calls += 1\n            ready[prompt] = arrival + duration\n            answers.append((\"call\", ready[prompt]))\n        elif ready[prompt] <= arrival:\n            answers.append((\"cache\", arrival))\n        else:\n            answers.append((\"wait\", ready[prompt]))\n    return calls, answers\n",
+  "new": "        if prompt not in ready:\n            calls += 1\n            ready[prompt] = arrival + duration\n            answers.append((\"call\", ready[prompt]))\n        elif ready[prompt] <= arrival:\n            answers.append((\"cache\", ready[prompt]))\n        else:\n            answers.append((\"wait\", ready[prompt]))\n    return calls, answers\n",
+  "what": "rule: a request from the cache is answered when the call was done"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if prompt not in ready:\n            calls += 1\n            ready[prompt] = arrival + duration\n            answers.append((\"call\", ready[prompt]))\n        elif ready[prompt] <= arrival:\n            answers.append((\"cache\", arrival))\n        else:\n            answers.append((\"wait\", ready[prompt]))\n    return calls, answers\n",
+  "new": "        if prompt not in ready:\n            calls += 1\n            ready[prompt] = arrival + duration\n            answers.append((\"wait\", ready[prompt]))\n        elif ready[prompt] <= arrival:\n            answers.append((\"cache\", arrival))\n        else:\n            answers.append((\"wait\", ready[prompt]))\n    return calls, answers\n",
+  "what": "rule: the request that starts the call is said to wait"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if prompt not in ready:\n            calls += 1\n            ready[prompt] = arrival + duration\n            answers.append((\"call\", ready[prompt]))\n        elif ready[prompt] <= arrival:\n            answers.append((\"cache\", arrival))\n        else:\n            answers.append((\"wait\", ready[prompt]))\n    return calls, answers\n",
+  "new": "        if not ready:\n            calls += 1\n            ready[prompt] = arrival + duration\n            answers.append((\"call\", ready[prompt]))\n        elif ready[prompt] <= arrival:\n            answers.append((\"cache\", arrival))\n        else:\n            answers.append((\"wait\", ready[prompt]))\n    return calls, answers\n",
+  "what": "rule: only the very first request starts a call"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for (arrival, prompt), (how, answered) in zip(requests, answers):\n        total += answered - arrival\n    return total\n",
+  "new": "    total = 0.0\n    for (arrival, prompt), (how, answered) in zip(requests, answers):\n        total += answered\n    return total\n",
+  "what": "waited: the times of the answers are added up, and not the waits"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for (arrival, prompt), (how, answered) in zip(requests, answers):\n        total += answered - arrival\n    return total\n",
+  "new": "    total = 0.0\n    for (arrival, prompt), (how, answered) in zip(requests, answers):\n        total = answered - arrival\n    return total\n",
+  "what": "waited: only the last wait is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for (arrival, prompt), (how, answered) in zip(requests, answers):\n        total += answered - arrival\n    return total\n",
+  "new": "    total = 0.0\n    for (arrival, prompt), (how, answered) in zip(requests, answers):\n        total += arrival - answered\n    return total\n",
+  "what": "waited: the waits are counted the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "DURATION = 3.0 ",
+  "new": "DURATION = 2.0 ",
+  "what": "a call takes two seconds"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shipped_calls, shipped = serve_shipped(REQUESTS, DURATION)\n",
+  "new": "    shipped_calls, shipped = serve(REQUESTS, DURATION)\n",
+  "what": "the output serves both columns with the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "    calls, answers = serve(REQUESTS, DURATION)\n",
+  "new": "    calls, answers = serve_shipped(REQUESTS, DURATION)\n",
+  "what": "the output serves both columns as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "{how}, answered {round(at, 1)}",
+  "new": "{how_shipped}, answered {round(at, 1)}",
+  "what": "the output writes what shipped did in the column of the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if prompt not in prompts:\n            prompts.append(prompt)\n",
+  "new": "        prompts.append(prompt)\n",
+  "what": "the output counts every request as a different prompt"
+ },
+ {
+  "file": "solution.py",
+  "old": "the requests waited {waited(REQUESTS, answers):.1f} seconds in all",
+  "new": "the requests waited {waited(REQUESTS, shipped):.1f} seconds in all",
+  "what": "the output gives the waiting of what shipped twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (1.1, \"refund policy\"), (1.4, \"refund policy\"), (2.0, \"opening hours\"), (2.6, \"refund policy\"),",
+  "new": "    (1.1, \"refund policy\"), (1.4, \"refund policy\"), (2.0, \"opening hours\"), (2.6, \"opening hours\"),",
+  "what": "one request of the input asks the other prompt"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return arrival - done <= ttl\n# --- answer ends ---",
+  "new": "    return arrival - done < ttl\n# --- answer ends ---",
+  "what": "answer: an answer dies at its last second"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return arrival - done <= ttl\n# --- answer ends ---",
+  "new": "    return arrival - done <= TTL\n# --- answer ends ---",
+  "what": "answer: the constant is used and not the value that is handed in"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return arrival - done <= ttl\n# --- answer ends ---",
+  "new": "    return done - arrival <= ttl\n# --- answer ends ---",
+  "what": "answer: the age is counted the wrong way round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return arrival - done <= ttl\n# --- answer ends ---",
+  "new": "    return arrival <= ttl\n# --- answer ends ---",
+  "what": "answer: the time of the request is compared with the time to live"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return arrival - done <= ttl\n# --- answer ends ---",
+  "new": "    return arrival - done >= ttl\n# --- answer ends ---",
+  "what": "answer: old answers are the fresh ones"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if prompt in ready and ready[prompt] > arrival:\n            answers.append((\"wait\", ready[prompt]))\n        elif prompt in ready and fresh(ready[prompt], arrival, ttl):\n            answers.append((\"cache\", arrival))\n        else:\n            calls += 1\n            ready[prompt] = arrival + duration\n            answers.append((\"call\", ready[prompt]))\n",
+  "new": "        if prompt in ready and ready[prompt] > arrival:\n            answers.append((\"wait\", ready[prompt]))\n        elif prompt in ready:\n            answers.append((\"cache\", arrival))\n        else:\n            calls += 1\n            ready[prompt] = arrival + duration\n            answers.append((\"call\", ready[prompt]))\n",
+  "what": "answer: serve does not ask whether the answer is fresh"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if prompt in ready and ready[prompt] > arrival:\n            answers.append((\"wait\", ready[prompt]))\n        elif prompt in ready and fresh(ready[prompt], arrival, ttl):\n            answers.append((\"cache\", arrival))\n        else:\n            calls += 1\n            ready[prompt] = arrival + duration\n            answers.append((\"call\", ready[prompt]))\n",
+  "new": "        if prompt in ready and ready[prompt] >= arrival:\n            answers.append((\"wait\", ready[prompt]))\n        elif prompt in ready and fresh(ready[prompt], arrival, ttl):\n            answers.append((\"cache\", arrival))\n        else:\n            calls += 1\n            ready[prompt] = arrival + duration\n            answers.append((\"call\", ready[prompt]))\n",
+  "what": "answer: a request at the moment the call is done waits"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if prompt in ready and ready[prompt] > arrival:\n            answers.append((\"wait\", ready[prompt]))\n        elif prompt in ready and fresh(ready[prompt], arrival, ttl):\n            answers.append((\"cache\", arrival))\n        else:\n            calls += 1\n            ready[prompt] = arrival + duration\n            answers.append((\"call\", ready[prompt]))\n",
+  "new": "        if prompt in ready and ready[prompt] > arrival:\n            answers.append((\"wait\", ready[prompt]))\n        elif prompt in ready and fresh(arrival, ready[prompt], ttl):\n            answers.append((\"cache\", arrival))\n        else:\n            calls += 1\n            ready[prompt] = arrival + duration\n            answers.append((\"call\", ready[prompt]))\n",
+  "what": "answer: serve hands the two times over the wrong way round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if prompt in ready and ready[prompt] > arrival:\n            answers.append((\"wait\", ready[prompt]))\n        elif prompt in ready and fresh(ready[prompt], arrival, ttl):\n            answers.append((\"cache\", arrival))\n        else:\n            calls += 1\n            ready[prompt] = arrival + duration\n            answers.append((\"call\", ready[prompt]))\n",
+  "new": "        if prompt in ready and ready[prompt] > arrival:\n            answers.append((\"wait\", ready[prompt]))\n        elif prompt in ready and fresh(ready[prompt], arrival, ttl):\n            answers.append((\"cache\", arrival))\n        else:\n            calls += 1\n            ready.setdefault(prompt, arrival + duration)\n            answers.append((\"call\", ready[prompt]))\n",
+  "what": "answer: a new call does not renew the time of the answer"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "TTL = 60.0 ",
+  "new": "TTL = 600.0 ",
+  "what": "answer: an answer lives ten minutes"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    requests = REQUESTS + LATER\n",
+  "new": "    requests = REQUESTS + LATER[:5]\n",
+  "what": "answer: the last request is left out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    (61.0, \"refund policy\"), (62.5, \"opening hours\"), (64.3, \"refund policy\"), (64.8, \"refund policy\"),",
+  "new": "    (61.0, \"refund policy\"), (62.5, \"opening hours\"), (64.3, \"refund policy\"), (68.8, \"refund policy\"),",
+  "what": "answer: one later request comes after the new call is done"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = fresh(3.0, 70.0, TTL)\n    if got is not False:\n",
+  "new": "    got = fresh(3.0, 70.0, TTL)\n    if got is False:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = fresh(3.0, 40.0, TTL)\n    if got is not True:\n",
+  "new": "    got = fresh(3.0, 40.0, TTL)\n    if got is True:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = fresh(3.0, 63.0, TTL)\n    if got is not True:\n",
+  "new": "    got = fresh(3.0, 63.0, TTL)\n    if got is True:\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = fresh(50.0, 70.0, 10.0)\n    if got is not False:\n",
+  "new": "    got = fresh(50.0, 70.0, 10.0)\n    if got is False:\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = fresh(3.0, 63.0, TTL)\n",
+  "new": "    got = fresh(3.0, 62.0, TTL)\n",
+  "what": "starter: the third check asks about an answer that is a second younger"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = fresh(50.0, 70.0, 10.0)\n",
+  "new": "    got = fresh(50.0, 170.0, 10.0)\n",
+  "what": "starter: the last check asks about an answer that is old by any measure"
+ },
+ {
+  "file": "starter.py",
+  "old": "which is more than {TTL}: not fresh; got {got}\")\n        sys.exit(1)\n",
+  "new": "which is more than {TTL}: not fresh; got {got}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "which is less than {TTL}: fresh; got {got}\")\n        sys.exit(1)\n",
+  "new": "which is less than {TTL}: fresh; got {got}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "seconds old may still be used; got {got}\")\n        sys.exit(1)\n",
+  "new": "seconds old may still be used; got {got}\")\n",
+  "what": "starter: the third check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "with 10 seconds to live is not fresh; got {got}\")\n        sys.exit(1)\n",
+  "new": "with 10 seconds to live is not fresh; got {got}\")\n",
+  "what": "starter: the last check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "    fresh whatever its age.\"\"\"\n    return True\n",
+  "new": "    fresh whatever its age.\"\"\"\n    return 1\n",
+  "what": "starter: as shipped fresh gives a number"
+ }
+]

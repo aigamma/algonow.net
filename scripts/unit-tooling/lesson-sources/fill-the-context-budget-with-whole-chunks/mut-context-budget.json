@@ -1,0 +1,326 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    return len(text.split())\n",
+  "new": "    return len(text)\n",
+  "what": "size: the characters are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return len(text.split())\n",
+  "new": "    return len(text.split(\" \"))\n",
+  "what": "size: two spaces make an empty token"
+ },
+ {
+  "file": "solution.py",
+  "old": "    words = instructions.split()\n    for chunk in chunks:\n        words += chunk.split()\n    words += question.split()\n    return \" \".join(words[:limit])\n",
+  "new": "    words = instructions.split()\n    for chunk in chunks:\n        words += chunk.split()\n    words += question.split()\n    return \" \".join(words[:limit - 1])\n",
+  "what": "as shipped: one token less than the limit"
+ },
+ {
+  "file": "solution.py",
+  "old": "    words = instructions.split()\n    for chunk in chunks:\n        words += chunk.split()\n    words += question.split()\n    return \" \".join(words[:limit])\n",
+  "new": "    words = instructions.split()\n    for chunk in chunks:\n        words += chunk.split()\n    words += question.split()\n    return \" \".join(words[-limit:])\n",
+  "what": "as shipped: the end of the prompt is kept and not the start"
+ },
+ {
+  "file": "solution.py",
+  "old": "    words = instructions.split()\n    for chunk in chunks:\n        words += chunk.split()\n    words += question.split()\n    return \" \".join(words[:limit])\n",
+  "new": "    words = instructions.split()\n    for chunk in chunks:\n        words += chunk.split()\n    return \" \".join(words[:limit])\n",
+  "what": "as shipped: the question is never added"
+ },
+ {
+  "file": "solution.py",
+  "old": "    words = instructions.split()\n    for chunk in chunks:\n        words += chunk.split()\n    words += question.split()\n    return \" \".join(words[:limit])\n",
+  "new": "    words = instructions.split() + question.split()\n    for chunk in chunks:\n        words += chunk.split()\n    return \" \".join(words[:limit])\n",
+  "what": "as shipped: the question stands before the chunks"
+ },
+ {
+  "file": "solution.py",
+  "old": "    words = instructions.split()\n    for chunk in chunks:\n        words += chunk.split()\n    words += question.split()\n    return \" \".join(words[:limit])\n",
+  "new": "    words = instructions.split()\n    for chunk in chunks:\n        words += chunk.split()\n    words += question.split()\n    return \" \".join(words)\n",
+  "what": "as shipped: nothing is cut"
+ },
+ {
+  "file": "solution.py",
+  "old": "        stay.append(max(0, min(one, limit - used)))\n        used += one\n    return stay\n",
+  "new": "        stay.append(min(one, limit - used))\n        used += one\n    return stay\n",
+  "what": "left: a part past the cut gets a number below zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "        stay.append(max(0, min(one, limit - used)))\n        used += one\n    return stay\n",
+  "new": "        stay.append(max(0, limit - used))\n        used += one\n    return stay\n",
+  "what": "left: a part is given all the room that is left"
+ },
+ {
+  "file": "solution.py",
+  "old": "        stay.append(max(0, min(one, limit - used)))\n        used += one\n    return stay\n",
+  "new": "        stay.append(max(0, min(one, limit - used)))\n        used = one\n    return stay\n",
+  "what": "left: only the part before counts as used"
+ },
+ {
+  "file": "solution.py",
+  "old": "        stay.append(max(0, min(one, limit - used)))\n        used += one\n    return stay\n",
+  "new": "        stay.append(max(0, min(one, limit - used - 1)))\n        used += one\n    return stay\n",
+  "what": "left: the cut comes one token early"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = []\n    left = room\n    for chunk in chunks:\n        if size(chunk) > left:\n            break\n        kept.append(chunk)\n        left -= size(chunk)\n    return kept\n",
+  "new": "    kept = []\n    left = room\n    for chunk in chunks:\n        if size(chunk) >= left:\n            break\n        kept.append(chunk)\n        left -= size(chunk)\n    return kept\n",
+  "what": "pack: a chunk that fills the room exactly is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = []\n    left = room\n    for chunk in chunks:\n        if size(chunk) > left:\n            break\n        kept.append(chunk)\n        left -= size(chunk)\n    return kept\n",
+  "new": "    kept = []\n    left = room\n    for chunk in chunks:\n        if size(chunk) > left:\n            continue\n        kept.append(chunk)\n        left -= size(chunk)\n    return kept\n",
+  "what": "pack: a chunk that does not fit is skipped, and the next ones are tried"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = []\n    left = room\n    for chunk in chunks:\n        if size(chunk) > left:\n            break\n        kept.append(chunk)\n        left -= size(chunk)\n    return kept\n",
+  "new": "    kept = []\n    left = room\n    for chunk in chunks:\n        if size(chunk) > left:\n            break\n        kept.append(chunk)\n    return kept\n",
+  "what": "pack: the room is never used up"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = []\n    left = room\n    for chunk in chunks:\n        if size(chunk) > left:\n            break\n        kept.append(chunk)\n        left -= size(chunk)\n    return kept\n",
+  "new": "    kept = []\n    left = room\n    for chunk in chunks:\n        if size(chunk) > left:\n            break\n        kept.insert(0, chunk)\n        left -= size(chunk)\n    return kept\n",
+  "what": "pack: the chunks are handed back in the opposite order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = []\n    left = room\n    for chunk in chunks:\n        if size(chunk) > left:\n            break\n        kept.append(chunk)\n        left -= size(chunk)\n    return kept\n",
+  "new": "    kept = []\n    left = room - 1\n    for chunk in chunks:\n        if size(chunk) > left:\n            break\n        kept.append(chunk)\n        left -= size(chunk)\n    return kept\n",
+  "what": "pack: one token of the room is held back"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = []\n    left = room\n    for chunk in chunks:\n        if size(chunk) > left:\n            break\n        kept.append(chunk)\n        left -= size(chunk)\n    return kept\n",
+  "new": "    kept = []\n    left = room\n    for chunk in chunks:\n        if size(chunk) > left:\n            break\n        kept.append(chunk)\n        left -= 1\n    return kept\n",
+  "what": "pack: every chunk counts as one token"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = []\n    left = room\n    for chunk in chunks:\n        if size(chunk) > left:\n            break\n        kept.append(chunk)\n        left -= size(chunk)\n    return kept\n",
+  "new": "    kept = []\n    left = room\n    for chunk in chunks:\n        if size(chunk) > room:\n            break\n        kept.append(chunk)\n        left -= size(chunk)\n    return kept\n",
+  "what": "pack: every chunk is measured against the whole room"
+ },
+ {
+  "file": "solution.py",
+  "old": "    room = limit - size(instructions) - size(question)\n    if room < 0:\n        raise ValueError(f\"the instructions and the question need {limit - room} tokens, and the limit is {limit}\")\n    kept = pack(chunks, room)\n    return \"\\n\".join([instructions] + kept + [question]), kept\n",
+  "new": "    room = limit - size(instructions)\n    if room < 0:\n        raise ValueError(f\"the instructions and the question need {limit - room} tokens, and the limit is {limit}\")\n    kept = pack(chunks, room)\n    return \"\\n\".join([instructions] + kept + [question]), kept\n",
+  "what": "build: no room is set aside for the question"
+ },
+ {
+  "file": "solution.py",
+  "old": "    room = limit - size(instructions) - size(question)\n    if room < 0:\n        raise ValueError(f\"the instructions and the question need {limit - room} tokens, and the limit is {limit}\")\n    kept = pack(chunks, room)\n    return \"\\n\".join([instructions] + kept + [question]), kept\n",
+  "new": "    room = limit - size(instructions) - size(question)\n    if room <= 0:\n        raise ValueError(f\"the instructions and the question need {limit - room} tokens, and the limit is {limit}\")\n    kept = pack(chunks, room)\n    return \"\\n\".join([instructions] + kept + [question]), kept\n",
+  "what": "build: a limit that holds the two exactly is refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    room = limit - size(instructions) - size(question)\n    if room < 0:\n        raise ValueError(f\"the instructions and the question need {limit - room} tokens, and the limit is {limit}\")\n    kept = pack(chunks, room)\n    return \"\\n\".join([instructions] + kept + [question]), kept\n",
+  "new": "    room = limit - size(instructions) - size(question)\n    kept = pack(chunks, room)\n    return \"\\n\".join([instructions] + kept + [question]), kept\n",
+  "what": "build: a limit that is too low is let through"
+ },
+ {
+  "file": "solution.py",
+  "old": "    room = limit - size(instructions) - size(question)\n    if room < 0:\n        raise ValueError(f\"the instructions and the question need {limit - room} tokens, and the limit is {limit}\")\n    kept = pack(chunks, room)\n    return \"\\n\".join([instructions] + kept + [question]), kept\n",
+  "new": "    room = limit - size(instructions) - size(question)\n    if room < 0:\n        raise ValueError(f\"the instructions and the question need {limit - room} tokens, and the limit is {limit}\")\n    kept = pack(chunks, room)\n    return \"\\n\".join([question] + kept + [instructions]), kept\n",
+  "what": "build: the question comes first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    room = limit - size(instructions) - size(question)\n    if room < 0:\n        raise ValueError(f\"the instructions and the question need {limit - room} tokens, and the limit is {limit}\")\n    kept = pack(chunks, room)\n    return \"\\n\".join([instructions] + kept + [question]), kept\n",
+  "new": "    room = limit - size(instructions) - size(question)\n    if room < 0:\n        raise ValueError(f\"the instructions and the question need {limit - room} tokens, and the limit is {limit}\")\n    kept = pack(chunks, room)\n    return \" \".join([instructions] + kept + [question]), kept\n",
+  "what": "build: the parts are joined by a space"
+ },
+ {
+  "file": "solution.py",
+  "old": "    room = limit - size(instructions) - size(question)\n    if room < 0:\n        raise ValueError(f\"the instructions and the question need {limit - room} tokens, and the limit is {limit}\")\n    kept = pack(chunks, room)\n    return \"\\n\".join([instructions] + kept + [question]), kept\n",
+  "new": "    room = limit - size(instructions) - size(question)\n    if room < 0:\n        raise ValueError(f\"the instructions and the question need {limit - room} tokens, and the limit is {limit}\")\n    kept = pack(chunks, room)\n    return \"\\n\".join([instructions] + kept + [question]), chunks\n",
+  "what": "build: every chunk is handed back as kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    room = limit - size(instructions) - size(question)\n    if room < 0:\n        raise ValueError(f\"the instructions and the question need {limit - room} tokens, and the limit is {limit}\")\n    kept = pack(chunks, room)\n    return \"\\n\".join([instructions] + kept + [question]), kept\n",
+  "new": "    room = limit - size(instructions) - size(question)\n    if room < 0:\n        raise ValueError(f\"the instructions and the question need {room} tokens, and the limit is {limit}\")\n    kept = pack(chunks, room)\n    return \"\\n\".join([instructions] + kept + [question]), kept\n",
+  "what": "build: the message names the room and not the need"
+ },
+ {
+  "file": "solution.py",
+  "old": "    room = limit - size(instructions) - size(question)\n    if room < 0:\n        raise ValueError(f\"the instructions and the question need {limit - room} tokens, and the limit is {limit}\")\n    kept = pack(chunks, room)\n    return \"\\n\".join([instructions] + kept + [question]), kept\n",
+  "new": "    room = limit - size(instructions) - size(question)\n    if room < 0:\n        raise ValueError(f\"the instructions and the question need {limit - room} tokens, and the limit is {limit}\")\n    kept = pack(chunks, limit)\n    return \"\\n\".join([instructions] + kept + [question]), kept\n",
+  "what": "build: the chunks get the whole limit"
+ },
+ {
+  "file": "solution.py",
+  "old": "LIMIT = 60 ",
+  "new": "LIMIT = 61 ",
+  "what": "the prompt has room for 61 tokens"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"Refunds are not possible for gift cards and vouchers.\",\n",
+  "new": "    \"Refunds are not possible for gift cards.\",\n",
+  "what": "one chunk of the input is shorter"
+ },
+ {
+  "file": "solution.py",
+  "old": "QUESTION = \"How do I get my money back?\"\n",
+  "new": "QUESTION = \"How do I get my money?\"\n",
+  "what": "the question of the input is shorter"
+ },
+ {
+  "file": "solution.py",
+  "old": "    stay = left_of(sizes, LIMIT)\n",
+  "new": "    stay = left_of(sizes, LIMIT + 1)\n",
+  "what": "the output cuts one token later"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if part in kept or part in [INSTRUCTIONS, QUESTION]:\n",
+  "new": "        if part in kept:\n",
+  "what": "the output gives the instructions and the question nothing by the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "{' '.join(shipped.split()[-5:])}",
+  "new": "{' '.join(shipped.split()[-4:])}",
+  "what": "the output shows four words of the end as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for number, chunk in enumerate(CHUNKS, start=1):\n",
+  "new": "    for number, chunk in enumerate(CHUNKS):\n",
+  "what": "the output counts the chunks from zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "{sum(stay):<12}{size(prompt)}",
+  "new": "{sum(sizes):<12}{size(prompt)}",
+  "what": "the output gives all the tokens as those in the prompt as shipped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    kept = []\n    left = room\n    for chunk in chunks:\n        if size(chunk) > left:\n            continue\n        kept.append(chunk)\n        left -= size(chunk)\n    return kept\n# --- answer ends ---",
+  "new": "    kept = []\n    left = room\n    for chunk in chunks:\n        if size(chunk) > left:\n            break\n        kept.append(chunk)\n        left -= size(chunk)\n    return kept\n# --- answer ends ---",
+  "what": "answer: the packing stops at the first chunk that does not fit"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    kept = []\n    left = room\n    for chunk in chunks:\n        if size(chunk) > left:\n            continue\n        kept.append(chunk)\n        left -= size(chunk)\n    return kept\n# --- answer ends ---",
+  "new": "    kept = []\n    left = room\n    for chunk in chunks:\n        if size(chunk) >= left:\n            continue\n        kept.append(chunk)\n        left -= size(chunk)\n    return kept\n# --- answer ends ---",
+  "what": "answer: a chunk that fills the room exactly is skipped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    kept = []\n    left = room\n    for chunk in chunks:\n        if size(chunk) > left:\n            continue\n        kept.append(chunk)\n        left -= size(chunk)\n    return kept\n# --- answer ends ---",
+  "new": "    kept = []\n    left = room\n    for chunk in chunks:\n        if size(chunk) > left:\n            continue\n        kept.append(chunk)\n    return kept\n# --- answer ends ---",
+  "what": "answer: the room is never used up"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    kept = []\n    left = room\n    for chunk in chunks:\n        if size(chunk) > left:\n            continue\n        kept.append(chunk)\n        left -= size(chunk)\n    return kept\n# --- answer ends ---",
+  "new": "    kept = []\n    left = room\n    for chunk in chunks:\n        if size(chunk) > left:\n            continue\n        kept.insert(0, chunk)\n        left -= size(chunk)\n    return kept\n# --- answer ends ---",
+  "what": "answer: the chunks are handed back in the opposite order"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    kept = []\n    left = room\n    for chunk in chunks:\n        if size(chunk) > left:\n            continue\n        kept.append(chunk)\n        left -= size(chunk)\n    return kept\n# --- answer ends ---",
+  "new": "    kept = []\n    left = room\n    for chunk in sorted(chunks, key=size):\n        if size(chunk) > left:\n            continue\n        kept.append(chunk)\n        left -= size(chunk)\n    return kept\n# --- answer ends ---",
+  "what": "answer: the smallest chunks are packed first"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    kept = []\n    left = room\n    for chunk in chunks:\n        if size(chunk) > left:\n            continue\n        kept.append(chunk)\n        left -= size(chunk)\n    return kept\n# --- answer ends ---",
+  "new": "    kept = []\n    left = room\n    for chunk in chunks:\n        left -= size(chunk)\n        if left < 0:\n            continue\n        kept.append(chunk)\n    return kept\n# --- answer ends ---",
+  "what": "answer: the room is charged for a chunk that is skipped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    kept = []\n    left = room\n    for chunk in chunks:\n        if size(chunk) > left:\n            continue\n        kept.append(chunk)\n        left -= size(chunk)\n    return kept\n# --- answer ends ---",
+  "new": "    kept = []\n    left = room\n    for chunk in chunks:\n        if size(chunk) > room:\n            continue\n        kept.append(chunk)\n        left -= size(chunk)\n    return kept\n# --- answer ends ---",
+  "what": "answer: every chunk is measured against the whole room"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            out.append(CHUNKS.index(chunk) + 1)\n",
+  "new": "            out.append(CHUNKS.index(chunk))\n",
+  "what": "answer: the chunks are numbered from zero"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            out.append(0)\n",
+  "new": "            out.append(1)\n",
+  "what": "answer: a text that is no chunk is called the first chunk"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            other = \"kept\"\n            used += size(chunk)\n",
+  "new": "            other = \"kept\"\n            used += 1\n",
+  "what": "answer: the output counts the chunks and not their tokens"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if chunk in before:\n",
+  "new": "        if chunk in after:\n",
+  "what": "answer: the output shows the new packing in both columns"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [\"a b c d e f\"]:\n",
+  "new": "    if got == [\"a b c d e f\"]:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [1, 2, 5]:\n",
+  "new": "    if got == [1, 2, 5]:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [\"a b c\", \"h i j\"]:\n",
+  "new": "    if got == [\"a b c\", \"h i j\"]:\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = pack([\"a b c d e f\", \"g h\", \"i j\", \"k l\"], 7)\n",
+  "new": "    got = pack([\"a b c d e f\", \"g h\", \"i j\", \"k l\"], 6)\n",
+  "what": "starter: the first check leaves no token to spare"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = pack([\"a b c\", \"d e f g\", \"h i j\"], 6)\n    if got != [\"a b c\", \"h i j\"]:",
+  "new": "    got = pack([\"a b c\", \"d e f g h\", \"i j\"], 6)\n    if got != [\"a b c\", \"i j\"]:",
+  "what": "starter: the last check has no chunk that fits exactly"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = pack([\"a b c d e f\", \"g h\", \"i j\", \"k l\"], 7)\n    if got != [\"a b c d e f\"]:",
+  "new": "    got = pack([\"g h\", \"a b c d e f\", \"i j\", \"k l\"], 7)\n    if got != [\"g h\"]:",
+  "what": "starter: the first check puts a small chunk first"
+ },
+ {
+  "file": "starter.py",
+  "old": "three smaller ones would fill the room; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "three smaller ones would fill the room; got {got!r}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "and the fifth does; got the chunks {got!r}\")\n        sys.exit(1)\n",
+  "new": "and the fifth does; got the chunks {got!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "the room that is left fits; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "the room that is left fits; got {got!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ }
+]

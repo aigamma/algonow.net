@@ -1,0 +1,338 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    for place in range(len(tickets)):\n        if place == fails_after:\n            raise ConnectionError(\"the source went away\")\n        yield tickets[place]\n",
+  "new": "    for place in range(len(tickets)):\n        if place + 1 == fails_after:\n            raise ConnectionError(\"the source went away\")\n        yield tickets[place]\n",
+  "what": "export: the source goes away one record early"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for place in range(len(tickets)):\n        if place == fails_after:\n            raise ConnectionError(\"the source went away\")\n        yield tickets[place]\n",
+  "new": "    for place in range(len(tickets)):\n        if place - 1 == fails_after:\n            raise ConnectionError(\"the source went away\")\n        yield tickets[place]\n",
+  "what": "export: the source goes away one record late"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for place in range(len(tickets)):\n        if place == fails_after:\n            raise ConnectionError(\"the source went away\")\n        yield tickets[place]\n",
+  "new": "    for place in range(len(tickets)):\n        if place == fails_after:\n            return\n        yield tickets[place]\n",
+  "what": "export: the source stops without an error"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for place in range(len(tickets)):\n        if place == fails_after:\n            raise ConnectionError(\"the source went away\")\n        yield tickets[place]\n",
+  "new": "    for place in range(len(tickets)):\n        if place == fails_after:\n            raise ConnectionError(\"the source went away\")\n        yield dict(tickets[place])\n",
+  "what": "export: copies of the tickets are handed out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for place in range(len(tickets)):\n        if place == fails_after:\n            raise ConnectionError(\"the source went away\")\n        yield tickets[place]\n",
+  "new": "    for place in range(len(tickets)):\n        if place == fails_after:\n            raise ConnectionError(\"gone\")\n        yield tickets[place]\n",
+  "what": "export: the error does not say what happened"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for place in range(len(tickets)):\n        if place == fails_after:\n            raise ConnectionError(\"the source went away\")\n        yield tickets[place]\n",
+  "new": "    for place in range(len(tickets)):\n        if place == fails_after:\n            raise ValueError(\"the source went away\")\n        yield tickets[place]\n",
+  "what": "export: another kind of error"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for place in range(len(tickets)):\n        if place == fails_after:\n            raise ConnectionError(\"the source went away\")\n        yield tickets[place]\n",
+  "new": "    for place in range(1, len(tickets)):\n        if place == fails_after:\n            raise ConnectionError(\"the source went away\")\n        yield tickets[place]\n",
+  "what": "export: the first ticket is never handed out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    with open(path, \"w\", encoding=\"utf-8\", newline=\"\\n\") as out:\n        for record in records:\n            out.write(json.dumps(record) + \"\\n\")\n",
+  "new": "    with open(path, \"a\", encoding=\"utf-8\", newline=\"\\n\") as out:\n        for record in records:\n            out.write(json.dumps(record) + \"\\n\")\n",
+  "what": "as shipped: the records are added to the old file"
+ },
+ {
+  "file": "solution.py",
+  "old": "    with open(path, \"w\", encoding=\"utf-8\", newline=\"\\n\") as out:\n        for record in records:\n            out.write(json.dumps(record) + \"\\n\")\n",
+  "new": "    with open(path, \"w\", encoding=\"utf-8\", newline=\"\\n\") as out:\n        for record in records:\n            out.write(json.dumps(record))\n",
+  "what": "as shipped: the records are not on lines of their own"
+ },
+ {
+  "file": "solution.py",
+  "old": "    with open(path, \"w\", encoding=\"utf-8\", newline=\"\\n\") as out:\n        for record in records:\n            out.write(json.dumps(record) + \"\\n\")\n",
+  "new": "    with open(path, \"w\", encoding=\"utf-8\", newline=\"\\n\") as out:\n        for record in records:\n            out.write(str(record) + \"\\n\")\n",
+  "what": "as shipped: the records are written as Python text, not as JSON"
+ },
+ {
+  "file": "solution.py",
+  "old": "    with open(path, \"w\", encoding=\"utf-8\", newline=\"\\n\") as out:\n        for record in records:\n            out.write(json.dumps(record) + \"\\n\")\n",
+  "new": "    with open(path + \".tmp\", \"w\", encoding=\"utf-8\", newline=\"\\n\") as out:\n        for record in records:\n            out.write(json.dumps(record) + \"\\n\")\n",
+  "what": "as shipped: the file itself is never written"
+ },
+ {
+  "file": "solution.py",
+  "old": "    temporary = path + \".tmp\"\n    with open(temporary, \"w\", encoding=\"utf-8\", newline=\"\\n\") as out:\n        for record in records:\n            out.write(json.dumps(record) + \"\\n\")\n        out.flush()\n        os.fsync(out.fileno())\n    os.replace(temporary, path)\n\n\ndef read(",
+  "new": "    temporary = path\n    with open(temporary, \"w\", encoding=\"utf-8\", newline=\"\\n\") as out:\n        for record in records:\n            out.write(json.dumps(record) + \"\\n\")\n        out.flush()\n        os.fsync(out.fileno())\n    os.replace(temporary, path)\n\n\ndef read(",
+  "what": "the rule: the temporary name is the name of the file"
+ },
+ {
+  "file": "solution.py",
+  "old": "    temporary = path + \".tmp\"\n    with open(temporary, \"w\", encoding=\"utf-8\", newline=\"\\n\") as out:\n        for record in records:\n            out.write(json.dumps(record) + \"\\n\")\n        out.flush()\n        os.fsync(out.fileno())\n    os.replace(temporary, path)\n\n\ndef read(",
+  "new": "    temporary = path + \".tmp\"\n    with open(temporary, \"w\", encoding=\"utf-8\", newline=\"\\n\") as out:\n        for record in records:\n            out.write(json.dumps(record) + \"\\n\")\n        out.flush()\n        os.fsync(out.fileno())\n    os.replace(path, temporary)\n\n\ndef read(",
+  "what": "the rule: the old file takes the place of the new one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    temporary = path + \".tmp\"\n    with open(temporary, \"w\", encoding=\"utf-8\", newline=\"\\n\") as out:\n        for record in records:\n            out.write(json.dumps(record) + \"\\n\")\n        out.flush()\n        os.fsync(out.fileno())\n    os.replace(temporary, path)\n\n\ndef read(",
+  "new": "    temporary = path + \".tmp\"\n    with open(temporary, \"w\", encoding=\"utf-8\", newline=\"\\n\") as out:\n        for record in records:\n            out.write(json.dumps(record) + \"\\n\")\n        out.flush()\n        os.fsync(out.fileno())\n\n\ndef read(",
+  "what": "the rule: the new file is never put in place"
+ },
+ {
+  "file": "solution.py",
+  "old": "    temporary = path + \".tmp\"\n    with open(temporary, \"w\", encoding=\"utf-8\", newline=\"\\n\") as out:\n        for record in records:\n            out.write(json.dumps(record) + \"\\n\")\n        out.flush()\n        os.fsync(out.fileno())\n    os.replace(temporary, path)\n\n\ndef read(",
+  "new": "    temporary = path + \".tmp\"\n    with open(temporary, \"w\", encoding=\"utf-8\", newline=\"\\n\") as out:\n        for record in records:\n            out.write(json.dumps(record) + \"\\n\")\n        os.fsync(out.fileno())\n    os.replace(temporary, path)\n\n\ndef read(",
+  "what": "the rule: the buffer is not flushed before the bytes are forced to the disk"
+ },
+ {
+  "file": "solution.py",
+  "old": "    temporary = path + \".tmp\"\n    with open(temporary, \"w\", encoding=\"utf-8\", newline=\"\\n\") as out:\n        for record in records:\n            out.write(json.dumps(record) + \"\\n\")\n        out.flush()\n        os.fsync(out.fileno())\n    os.replace(temporary, path)\n\n\ndef read(",
+  "new": "    temporary = path + \".tmp\"\n    with open(temporary, \"w\", encoding=\"utf-8\", newline=\"\\n\") as out:\n        for record in records:\n            out.write(json.dumps(record) + \"\\n\")\n        out.flush()\n    os.replace(temporary, path)\n\n\ndef read(",
+  "what": "the rule: the bytes are not forced to the disk"
+ },
+ {
+  "file": "solution.py",
+  "old": "    temporary = path + \".tmp\"\n    with open(temporary, \"w\", encoding=\"utf-8\", newline=\"\\n\") as out:\n        for record in records:\n            out.write(json.dumps(record) + \"\\n\")\n        out.flush()\n        os.fsync(out.fileno())\n    os.replace(temporary, path)\n\n\ndef read(",
+  "new": "    temporary = path + \".tmp\"\n    with open(temporary, \"w\", encoding=\"utf-8\", newline=\"\\n\") as out:\n        for record in records:\n            out.write(json.dumps(record) + \"\\n\")\n        os.fsync(out.fileno())\n        out.flush()\n    os.replace(temporary, path)\n\n\ndef read(",
+  "what": "the rule: the bytes are forced to the disk before the buffer is flushed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    temporary = path + \".tmp\"\n    with open(temporary, \"w\", encoding=\"utf-8\", newline=\"\\n\") as out:\n        for record in records:\n            out.write(json.dumps(record) + \"\\n\")\n        out.flush()\n        os.fsync(out.fileno())\n    os.replace(temporary, path)\n\n\ndef read(",
+  "new": "    temporary = path + \".tmp\"\n    with open(temporary, \"w\", encoding=\"utf-8\", newline=\"\\n\") as out:\n        for record in records:\n            out.write(json.dumps(record))\n        out.flush()\n        os.fsync(out.fileno())\n    os.replace(temporary, path)\n\n\ndef read(",
+  "what": "the rule: the records are not on lines of their own"
+ },
+ {
+  "file": "solution.py",
+  "old": "    temporary = path + \".tmp\"\n    with open(temporary, \"w\", encoding=\"utf-8\", newline=\"\\n\") as out:\n        for record in records:\n            out.write(json.dumps(record) + \"\\n\")\n        out.flush()\n        os.fsync(out.fileno())\n    os.replace(temporary, path)\n\n\ndef read(",
+  "new": "    temporary = path + \".tmp\"\n    with open(temporary, \"a\", encoding=\"utf-8\", newline=\"\\n\") as out:\n        for record in records:\n            out.write(json.dumps(record) + \"\\n\")\n        out.flush()\n        os.fsync(out.fileno())\n    os.replace(temporary, path)\n\n\ndef read(",
+  "what": "the rule: a temporary file that was left is added to"
+ },
+ {
+  "file": "solution.py",
+  "old": "    temporary = path + \".tmp\"\n    with open(temporary, \"w\", encoding=\"utf-8\", newline=\"\\n\") as out:\n        for record in records:\n            out.write(json.dumps(record) + \"\\n\")\n        out.flush()\n        os.fsync(out.fileno())\n    os.replace(temporary, path)\n\n\ndef read(",
+  "new": "    temporary = path + \".tmp\"\n    with open(temporary, \"w\", encoding=\"utf-8\", newline=\"\\n\") as out:\n        for record in records:\n            out.write(json.dumps(record) + \"\\n\")\n        out.flush()\n        os.fsync(out.fileno())\n    os.replace(temporary, path)\n    open(temporary, \"w\").close()\n\n\ndef read(",
+  "what": "the rule: an empty temporary file is left after the rename"
+ },
+ {
+  "file": "solution.py",
+  "old": "    temporary = path + \".tmp\"\n    with open(temporary, \"w\", encoding=\"utf-8\", newline=\"\\n\") as out:\n        for record in records:\n            out.write(json.dumps(record) + \"\\n\")\n        out.flush()\n        os.fsync(out.fileno())\n    os.replace(temporary, path)\n\n\ndef read(",
+  "new": "    temporary = path + \".tmp\"\n    open(path, \"w\").close()\n    with open(temporary, \"w\", encoding=\"utf-8\", newline=\"\\n\") as out:\n        for record in records:\n            out.write(json.dumps(record) + \"\\n\")\n        out.flush()\n        os.fsync(out.fileno())\n    os.replace(temporary, path)\n\n\ndef read(",
+  "what": "the rule: the file is emptied before the temporary one is written"
+ },
+ {
+  "file": "solution.py",
+  "old": "    records = []\n    with open(path, encoding=\"utf-8\") as lines:\n        for line in lines:\n            records.append(json.loads(line))\n    return records\n",
+  "new": "    records = []\n    with open(path, encoding=\"utf-8\") as lines:\n        for line in lines:\n            records.append(line)\n    return records\n",
+  "what": "read: the lines are not parsed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    records = []\n    with open(path, encoding=\"utf-8\") as lines:\n        for line in lines:\n            records.append(json.loads(line))\n    return records\n",
+  "new": "    records = []\n    with open(path, encoding=\"utf-8\") as lines:\n        for line in lines:\n            records.append(json.loads(line))\n    return records[:-1]\n",
+  "what": "read: the last record is dropped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    records = []\n    with open(path, encoding=\"utf-8\") as lines:\n        for line in lines:\n            records.append(json.loads(line))\n    return records\n",
+  "new": "    records = []\n    with open(path, encoding=\"utf-8\") as lines:\n        for line in lines:\n            try:\n                records.append(json.loads(line))\n            except ValueError:\n                pass\n    return records\n",
+  "what": "read: a line that is cut is passed over in silence"
+ },
+ {
+  "file": "solution.py",
+  "old": "            write_shipped(old_path, export(TODAY, FAILS_AFTER))\n",
+  "new": "            write_shipped(old_path, export(TODAY, None))\n",
+  "what": "in the demonstration the source does not go away as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "            write_then_rename(new_path, export(TODAY, FAILS_AFTER))\n",
+  "new": "            write_then_rename(new_path, export(TODAY, FAILS_AFTER + 1))\n",
+  "what": "in the demonstration the source goes away one record later with the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "FAILS_AFTER = 3 ",
+  "new": "FAILS_AFTER = 5 ",
+  "what": "the source goes away later"
+ },
+ {
+  "file": "solution.py",
+  "old": "        write_then_rename(new_path, TODAY)\n        again = read(new_path)\n",
+  "new": "        write_shipped(new_path, TODAY)\n        again = read(new_path)\n",
+  "what": "the run again is made the way that shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if os.path.exists(new_path + \".tmp\"):\n            leftover = \"a temporary file is left\"\n",
+  "new": "        if not os.path.exists(new_path + \".tmp\"):\n            leftover = \"a temporary file is left\"\n",
+  "what": "the output says that a temporary file is left"
+ },
+ {
+  "file": "solution.py",
+  "old": "the {len(left)} new records are in a temporary file",
+  "new": "the {len(new)} new records are in a temporary file",
+  "what": "the output counts the old records for the new ones"
+ },
+ {
+  "file": "solution.py",
+  "old": "{\"id\": \"t07\", \"label\": \"account\"}, {\"id\": \"t08\", \"label\": \"billing\"}]",
+  "new": "{\"id\": \"t07\", \"label\": \"account\"}]",
+  "what": "today has one ticket fewer"
+ },
+ {
+  "file": "solution.py",
+  "old": "        write_shipped(old_path, YESTERDAY)\n        write_then_rename(new_path, YESTERDAY)\n",
+  "new": "        write_shipped(old_path, YESTERDAY)\n        write_then_rename(new_path, YESTERDAY[:5])\n",
+  "what": "yesterday's file is written one ticket short"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        out.flush()\n        os.fsync(out.fileno())\n    if written == 0:\n        os.remove(temporary)\n        raise ValueError(\"no records: the file is left as it was\")\n    os.replace(temporary, path)\n# --- answer ends ---",
+  "new": "        out.flush()\n        os.fsync(out.fileno())\n    if written == 1:\n        os.remove(temporary)\n        raise ValueError(\"no records: the file is left as it was\")\n    os.replace(temporary, path)\n# --- answer ends ---",
+  "what": "answer: an export of one record is refused, and an empty one is not"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        out.flush()\n        os.fsync(out.fileno())\n    if written == 0:\n        os.remove(temporary)\n        raise ValueError(\"no records: the file is left as it was\")\n    os.replace(temporary, path)\n# --- answer ends ---",
+  "new": "        out.flush()\n        os.fsync(out.fileno())\n    if written == 0:\n        raise ValueError(\"no records: the file is left as it was\")\n    os.replace(temporary, path)\n# --- answer ends ---",
+  "what": "answer: the empty temporary file is left"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        out.flush()\n        os.fsync(out.fileno())\n    if written == 0:\n        os.remove(temporary)\n        raise ValueError(\"no records: the file is left as it was\")\n    os.replace(temporary, path)\n# --- answer ends ---",
+  "new": "        out.flush()\n        os.fsync(out.fileno())\n    if written == 0:\n        os.remove(temporary)\n        return\n    os.replace(temporary, path)\n# --- answer ends ---",
+  "what": "answer: the empty export is dropped without an error"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        out.flush()\n        os.fsync(out.fileno())\n    if written == 0:\n        os.remove(temporary)\n        raise ValueError(\"no records: the file is left as it was\")\n    os.replace(temporary, path)\n# --- answer ends ---",
+  "new": "        out.flush()\n        os.fsync(out.fileno())\n    os.replace(temporary, path)\n    if written == 0:\n        raise ValueError(\"no records: the file is left as it was\")\n# --- answer ends ---",
+  "what": "answer: the refusal comes after the rename"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        out.flush()\n        os.fsync(out.fileno())\n    if written == 0:\n        os.remove(temporary)\n        raise ValueError(\"no records: the file is left as it was\")\n    os.replace(temporary, path)\n# --- answer ends ---",
+  "new": "        out.flush()\n        os.fsync(out.fileno())\n    if written == 0:\n        os.remove(temporary)\n        raise ValueError(\"no records\")\n    os.replace(temporary, path)\n# --- answer ends ---",
+  "what": "answer: the error does not say that the file was left"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        out.flush()\n        os.fsync(out.fileno())\n    if written == 0:\n        os.remove(temporary)\n        raise ValueError(\"no records: the file is left as it was\")\n    os.replace(temporary, path)\n# --- answer ends ---",
+  "new": "        out.flush()\n        os.fsync(out.fileno())\n    if written == 0:\n        os.remove(temporary)\n        raise ValueError(\"no records: the file is left as it was\")\n# --- answer ends ---",
+  "what": "answer: the new file is never put in place"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        out.flush()\n        os.fsync(out.fileno())\n    if written == 0:\n        os.remove(temporary)\n        raise ValueError(\"no records: the file is left as it was\")\n    os.replace(temporary, path)\n# --- answer ends ---",
+  "new": "        os.fsync(out.fileno())\n    if written == 0:\n        os.remove(temporary)\n        raise ValueError(\"no records: the file is left as it was\")\n    os.replace(temporary, path)\n# --- answer ends ---",
+  "what": "answer: the buffer is not flushed"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        out.flush()\n        os.fsync(out.fileno())\n    if written == 0:\n        os.remove(temporary)\n        raise ValueError(\"no records: the file is left as it was\")\n    os.replace(temporary, path)\n# --- answer ends ---",
+  "new": "        out.flush()\n    if written == 0:\n        os.remove(temporary)\n        raise ValueError(\"no records: the file is left as it was\")\n    os.replace(temporary, path)\n# --- answer ends ---",
+  "what": "answer: the bytes are not forced to the disk"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        out.flush()\n        os.fsync(out.fileno())\n    if written == 0:\n        os.remove(temporary)\n        raise ValueError(\"no records: the file is left as it was\")\n    os.replace(temporary, path)\n# --- answer ends ---",
+  "new": "        out.flush()\n        os.fsync(out.fileno())\n    if written >= 0:\n        os.remove(temporary)\n        raise ValueError(\"no records: the file is left as it was\")\n    os.replace(temporary, path)\n# --- answer ends ---",
+  "what": "answer: every export is refused"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            written += 1\n",
+  "new": "            written += 0\n",
+  "what": "answer: the records are not counted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    written = 0\n",
+  "new": "    written = 1\n",
+  "what": "answer: the count starts at one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        write_then_rename(path, TODAY)\n        print(f\"an export of",
+  "new": "        write_then_rename(path, YESTERDAY)\n        print(f\"an export of",
+  "what": "answer: the last run of the output writes yesterday's tickets"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            records.append(json.loads(line))\n",
+  "new": "            records.append(line)\n",
+  "what": "answer: its own copy of read does not parse the lines"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if refused is None:\n",
+  "new": "        if refused is not None:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if read(path) != YESTERDAY:\n",
+  "new": "        if read(path) == YESTERDAY:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if os.path.exists(path + \".tmp\"):\n            print(\"NOT OK",
+  "new": "        if not os.path.exists(path + \".tmp\"):\n            print(\"NOT OK",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "            write_then_rename(path, iter([]))",
+  "new": "            write_then_rename(path, [])",
+  "what": "starter: the empty source has a length"
+ },
+ {
+  "file": "starter.py",
+  "old": "count them as they are written\")\n            sys.exit(1)\n",
+  "new": "count them as they are written\")\n",
+  "what": "starter: the check for a source without a length reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "and the file now holds {len(read(path))} records\")\n            sys.exit(1)\n",
+  "new": "and the file now holds {len(read(path))} records\")\n            sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "and it holds {len(read(path))}\")\n            sys.exit(1)\n",
+  "new": "and it holds {len(read(path))}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "remove it before the error is raised\")\n            sys.exit(1)\n",
+  "new": "remove it before the error is raised\")\n",
+  "what": "starter: the third check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "        write_then_rename(path, YESTERDAY)\n        refused = None\n",
+  "new": "        write_then_rename(path, TODAY)\n        refused = None\n",
+  "what": "starter: the file holds today's tickets before the checks"
+ },
+ {
+  "file": "starter.py",
+  "old": "        os.fsync(out.fileno())\n    os.replace(temporary, path)\n",
+  "new": "        os.fsync(out.fileno())\n    os.replace(path, temporary)\n",
+  "what": "starter: as shipped the rename goes the wrong way"
+ },
+ {
+  "file": "starter.py",
+  "old": "        except ValueError as error:\n            refused = str(error)\n",
+  "new": "        except ValueError as error:\n            refused = None\n",
+  "what": "starter: a refusal is not noticed"
+ }
+]

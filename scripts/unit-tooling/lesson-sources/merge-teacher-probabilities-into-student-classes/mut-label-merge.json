@@ -1,0 +1,122 @@
+[
+ {
+  "file": "solution.py",
+  "old": "        merged[coarse] = merged.get(coarse, 0.0) + share\n",
+  "new": "        merged[coarse] = share\n",
+  "what": "the last intent of a class replaces the others"
+ },
+ {
+  "file": "solution.py",
+  "old": "        merged[coarse] = merged.get(coarse, 0.0) + share\n",
+  "new": "        merged[coarse] = max(merged.get(coarse, 0.0), share)\n",
+  "what": "merge takes the largest intent, as what shipped did"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not math.isclose(sum(fine.values()), 1.0, abs_tol=1e-6):\n        raise ValueError(f\"the teacher's probabilities add up to {sum(fine.values()):.3f}, not to 1\")\n",
+  "new": "",
+  "what": "probabilities that do not add up to one are accepted"
+ },
+ {
+  "file": "solution.py",
+  "old": "sum(fine.values()), 1.0, abs_tol=1e-6):",
+  "new": "sum(fine.values()), 1.0, abs_tol=1e-2):",
+  "what": "a total that is off in the fifth decimal is accepted"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if label not in class_of:\n            raise ValueError(f\"the teacher label {label} has no student class\")\n",
+  "new": "",
+  "what": "an unknown teacher label is not refused by name"
+ },
+ {
+  "file": "solution.py",
+  "old": "        coarse = class_of[label]\n        merged[coarse]",
+  "new": "        coarse = label\n        merged[coarse]",
+  "what": "nothing is merged"
+ },
+ {
+  "file": "solution.py",
+  "old": "        best[coarse] = max(best.get(coarse, 0.0), share)\n",
+  "new": "        best[coarse] = min(best.get(coarse, 1.0), share)\n",
+  "what": "what shipped takes the smallest intent"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for coarse in best:\n        best[coarse] = best[coarse] / total\n",
+  "new": "",
+  "what": "what shipped is not scaled to add up to one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return max(shares, key=shares.get)\n",
+  "new": "    return min(shares, key=shares.get)\n",
+  "what": "top returns the class with the smallest probability"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return max(shares, key=shares.get)\n",
+  "new": "    return max(shares)\n",
+  "what": "top returns the last name in the alphabet"
+ },
+ {
+  "file": "solution.py",
+  "old": "parts.append(f\"{name} {share:.2f}\")",
+  "new": "parts.append(f\"{name} {share:.1f}\")",
+  "what": "probabilities are shown with one decimal"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if top(shipped) != top(added):\n",
+  "new": "        if top(shipped) == top(added):\n",
+  "what": "the demonstration counts the tickets that agree"
+ },
+ {
+  "file": "solution.py",
+  "old": "            gap = max(gap, abs(shipped[name] - added[name]))\n",
+  "new": "            gap = max(gap, shipped[name] - added[name])\n",
+  "what": "the demonstration looks only at probabilities that came out too large"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        sums[coarse] = sums.get(coarse, 0.0) + math.exp(logit)\n",
+  "new": "        sums[coarse] = sums.get(coarse, 0.0) + logit\n",
+  "what": "the practice answer adds the logits themselves"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        merged[coarse] = math.log(total)\n",
+  "new": "        merged[coarse] = total\n",
+  "what": "the practice answer forgets the logarithm"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            raise ValueError(f\"the teacher label {label} has no student class\")\n        coarse = class_of[label]\n        sums[coarse]",
+  "new": "            continue\n        coarse = class_of[label]\n        sums[coarse]",
+  "what": "the practice answer skips an unknown label"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        shares[name] = math.exp(value) / total\n",
+  "new": "        shares[name] = value / total\n",
+  "what": "the softmax of the practice file forgets the exponential"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        merged[class_of[label]] = merged.get(class_of[label], 0.0) + logit\n",
+  "new": "        merged[class_of[label]] = merged.get(class_of[label], 0.0) + math.exp(logit)\n",
+  "what": "the first try of the practice file is no longer a plain sum"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if not math.isclose(found.get(name, -1.0), wanted[name], abs_tol=1e-9):\n",
+  "new": "        if False:\n",
+  "what": "the practice check no longer compares the three classes"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if not math.isclose(found_two.get(name, -1.0), wanted_two[name], abs_tol=1e-9):\n",
+  "new": "        if False:\n",
+  "what": "the practice check no longer tries classes of unequal size"
+ }
+]

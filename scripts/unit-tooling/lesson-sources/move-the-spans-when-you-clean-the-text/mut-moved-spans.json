@@ -1,0 +1,608 @@
+[
+ {
+  "file": "solution.py",
+  "old": "is late.  Send it",
+  "new": "is late. Send it",
+  "what": "data: one space after the first sentence"
+ },
+ {
+  "file": "solution.py",
+  "old": "Ana Ruiz,\\n    12 Mill",
+  "new": "Ana Ruiz,\\n  12 Mill",
+  "what": "data: two spaces before the address"
+ },
+ {
+  "file": "solution.py",
+  "old": "Lane.\\n\\nThank you\"",
+  "new": "Lane.\\n\\nThank you \"",
+  "what": "data: a space at the end of the ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "SPANS = [(6, 12, \"order\"), (34, 42, \"name\"), (48, 60, \"address\")]",
+  "new": "SPANS = [(6, 12, \"order\"), (33, 41, \"name\"), (48, 60, \"address\")]",
+  "what": "data: the span of the name is one place early"
+ },
+ {
+  "file": "solution.py",
+  "old": "SPANS = [(6, 12, \"order\"), (34, 42, \"name\"), (48, 60, \"address\")]",
+  "new": "SPANS = [(6, 11, \"order\"), (34, 42, \"name\"), (48, 60, \"address\")]",
+  "what": "data: the span of the order number is one character short"
+ },
+ {
+  "file": "solution.py",
+  "old": "SPANS = [(6, 12, \"order\"), (34, 42, \"name\"), (48, 60, \"address\")]",
+  "new": "SPANS = [(6, 12, \"order\"), (34, 42, \"name\"), (48, 60, \"place\")]",
+  "what": "data: the address has another label"
+ },
+ {
+  "file": "solution.py",
+  "old": "SPANS = [(6, 12, \"order\"), (34, 42, \"name\"), (48, 60, \"address\")]",
+  "new": "SPANS = [(6, 12, \"order\"), (48, 60, \"address\"), (34, 42, \"name\")]",
+  "what": "data: the spans in another order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "new": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter == \" \":\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "what": "cleaned: only a space is a blank"
+ },
+ {
+  "file": "solution.py",
+  "old": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "new": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter in \" \\n\":\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "what": "cleaned: a tab is no blank"
+ },
+ {
+  "file": "solution.py",
+  "old": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "new": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if not letter.isalnum():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "what": "cleaned: every character that is no letter and no digit is a blank"
+ },
+ {
+  "file": "solution.py",
+  "old": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "new": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters:\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "what": "cleaned: every blank is kept as a space"
+ },
+ {
+  "file": "solution.py",
+  "old": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "new": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters[-1:] != [\" \"]:\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "what": "cleaned: a blank at the start is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "new": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(letter)\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "what": "cleaned: the first blank of a run is kept as it is"
+ },
+ {
+  "file": "solution.py",
+  "old": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "new": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "what": "cleaned: a space has no place"
+ },
+ {
+  "file": "solution.py",
+  "old": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "new": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place + 1)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "what": "cleaned: a space has the place after its own"
+ },
+ {
+  "file": "solution.py",
+  "old": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "new": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "what": "cleaned: a blank is kept as a letter as well"
+ },
+ {
+  "file": "solution.py",
+  "old": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "new": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place + 1)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "what": "cleaned: the places of the letters are counted from 1"
+ },
+ {
+  "file": "solution.py",
+  "old": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "new": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(len(kept))\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "what": "cleaned: a letter has its place in the cleaned text"
+ },
+ {
+  "file": "solution.py",
+  "old": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "new": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    return \"\".join(letters), kept\n",
+  "what": "cleaned: a blank at the end is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "new": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n    return \"\".join(letters), kept\n",
+  "what": "cleaned: the place of a blank at the end stays"
+ },
+ {
+  "file": "solution.py",
+  "old": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "new": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "what": "cleaned: a blank at the end stays without a place"
+ },
+ {
+  "file": "solution.py",
+  "old": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "new": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \" \".join(letters), kept\n",
+  "what": "cleaned: a space between all characters"
+ },
+ {
+  "file": "solution.py",
+  "old": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "new": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), list(range(len(kept)))\n",
+  "what": "cleaned: the places are those of the cleaned text"
+ },
+ {
+  "file": "solution.py",
+  "old": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "new": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters).lower(), kept\n",
+  "what": "cleaned: the text in small letters"
+ },
+ {
+  "file": "solution.py",
+  "old": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "new": "    letters = []\n    kept = []\n    for place, letter in enumerate(text.lstrip()):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "what": "cleaned: the places are counted without the blanks at the start"
+ },
+ {
+  "file": "solution.py",
+  "old": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "new": "    letters = []\n    kept = []\n    for place, letter in enumerate(text[:-1]):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "what": "cleaned: the last character is not read"
+ },
+ {
+  "file": "solution.py",
+  "old": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "new": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters:\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "what": "cleaned: the last character is taken off, whatever it is"
+ },
+ {
+  "file": "solution.py",
+  "old": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "new": "    letters = []\n    kept = [0]\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "what": "cleaned: a place too many at the start"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return bisect.bisect_left(kept, start), bisect.bisect_left(kept, end), label\n",
+  "new": "    return bisect.bisect_right(kept, start), bisect.bisect_left(kept, end), label\n",
+  "what": "moved: a span that begins at a kept character begins after it"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return bisect.bisect_left(kept, start), bisect.bisect_left(kept, end), label\n",
+  "new": "    return bisect.bisect_left(kept, start), bisect.bisect_right(kept, end), label\n",
+  "what": "moved: a span takes the character at its end along"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return bisect.bisect_left(kept, start), bisect.bisect_left(kept, end), label\n",
+  "new": "    return start, bisect.bisect_left(kept, end), label\n",
+  "what": "moved: the start stays where it was"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return bisect.bisect_left(kept, start), bisect.bisect_left(kept, end), label\n",
+  "new": "    return bisect.bisect_left(kept, start), end, label\n",
+  "what": "moved: the end stays where it was"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return bisect.bisect_left(kept, start), bisect.bisect_left(kept, end), label\n",
+  "new": "    return bisect.bisect_left(kept, start), bisect.bisect_left(kept, start) + end - start, label\n",
+  "what": "moved: a span keeps its length, also when blanks inside it were taken out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return bisect.bisect_left(kept, start), bisect.bisect_left(kept, end), label\n",
+  "new": "    return bisect.bisect_left(kept, end), bisect.bisect_left(kept, start), label\n",
+  "what": "moved: the start and the end are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return bisect.bisect_left(kept, start), bisect.bisect_left(kept, end), label\n",
+  "new": "    return bisect.bisect_left(kept, start), bisect.bisect_left(kept, end), \"span\"\n",
+  "what": "moved: the label is lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return bisect.bisect_left(kept, start), bisect.bisect_left(kept, end), label\n",
+  "new": "    return bisect.bisect_left(kept, start - 1), bisect.bisect_left(kept, end), label\n",
+  "what": "moved: the kept characters before the place before the start are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return bisect.bisect_left(kept, start), bisect.bisect_left(kept, end), label\n",
+  "new": "    return bisect.bisect_left(kept, start), bisect.bisect_left(kept, end - 1) + 1, label\n",
+  "what": "moved: the end is the last character of the span and one more"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return bisect.bisect_left(kept, start), bisect.bisect_left(kept, end), label\n",
+  "new": "    return min(start, bisect.bisect_left(kept, start) + 1), bisect.bisect_left(kept, end), label\n",
+  "what": "moved: a span moves one place less than it should"
+ },
+ {
+  "file": "solution.py",
+  "old": "    start, end, label = span\n    return text[start:end]\n",
+  "new": "    start, end, label = span\n    return text[start:end + 1]\n",
+  "what": "marked: one character more"
+ },
+ {
+  "file": "solution.py",
+  "old": "    start, end, label = span\n    return text[start:end]\n",
+  "new": "    start, end, label = span\n    return text[start + 1:end]\n",
+  "what": "marked: the first character is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    start, end, label = span\n    return text[start:end]\n",
+  "new": "    start, end, label = span\n    return text[start:]\n",
+  "what": "marked: all the text from the start"
+ },
+ {
+  "file": "solution.py",
+  "old": "    start, end, label = span\n    return text[start:end]\n",
+  "new": "    start, end, label = span\n    return text[start:end].strip()\n",
+  "what": "marked: the blanks at the ends of a piece are cut"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shipped = \" \".join(TEXT.split())\n",
+  "new": "    shipped = TEXT\n",
+  "what": "output: as shipped the text is not cleaned"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shipped = \" \".join(TEXT.split())\n",
+  "new": "    shipped = \" \".join(TEXT.split(\" \"))\n",
+  "what": "output: as shipped only single spaces are split at"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"{len(TEXT)} characters as they came, {len(clean)} after cleaning, \"",
+  "new": "f\"{len(TEXT)} characters as they came, {len(TEXT) - len(clean)} after cleaning, \"",
+  "what": "output: the characters that were taken out are given as those that are left"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"and {len(SPANS)} spans\")",
+  "new": "f\"and {len(SPANS)} span\")",
+  "what": "output: spans in the singular"
+ },
+ {
+  "file": "solution.py",
+  "old": "{'marked':<16}{'as shipped':<16}with the rule",
+  "new": "{'marked':<15}{'as shipped':<16}with the rule",
+  "what": "output: a narrower column in the head"
+ },
+ {
+  "file": "solution.py",
+  "old": "        now = marked(clean, moved(span, kept))\n",
+  "new": "        now = marked(clean, span)\n",
+  "what": "output: with the rule the old places are used"
+ },
+ {
+  "file": "solution.py",
+  "old": "        now = marked(clean, moved(span, kept))\n",
+  "new": "        now = marked(TEXT, moved(span, kept))\n",
+  "what": "output: the moved span is read in the text as it came"
+ },
+ {
+  "file": "solution.py",
+  "old": "        right += marked(shipped, span) == was\n",
+  "new": "        right += marked(shipped, span) != was\n",
+  "what": "output: the spans that are wrong are counted as right"
+ },
+ {
+  "file": "solution.py",
+  "old": "        right += marked(shipped, span) == was\n",
+  "new": "        right += 1\n",
+  "what": "output: every span is counted as right"
+ },
+ {
+  "file": "solution.py",
+  "old": "{span[2]:<9}{was!r:<16}{marked(shipped, span)!r:<16}{now!r}",
+  "new": "{span[2]:<8}{was!r:<16}{marked(shipped, span)!r:<16}{now!r}",
+  "what": "output: a narrower column for the label"
+ },
+ {
+  "file": "solution.py",
+  "old": "{span[2]:<9}{was!r:<16}{marked(shipped, span)!r:<16}{now!r}",
+  "new": "{span[2]:<9}{was:<16}{marked(shipped, span)!r:<16}{now!r}",
+  "what": "output: what was marked without quotes"
+ },
+ {
+  "file": "solution.py",
+  "old": "{span[2]:<9}{was!r:<16}{marked(shipped, span)!r:<16}{now!r}",
+  "new": "{span[2]:<9}{was!r:<16}{marked(shipped, span)!r:<16}{now}",
+  "what": "output: what the rule marks without quotes"
+ },
+ {
+  "file": "solution.py",
+  "old": "{span[2]:<9}{was!r:<16}{marked(shipped, span)!r:<16}{now!r}",
+  "new": "{span[2]:<9}{was!r:<16}{now!r:<16}{marked(shipped, span)!r}",
+  "what": "output: the last two columns are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "spans still marks its text, and no line failed\")",
+  "new": "spans still marks its text\")",
+  "what": "output: a shorter line for what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"with the rule the name at {SPANS[1][:2]} is now at {moved(SPANS[1], kept)[:2]}, \"",
+  "new": "f\"with the rule the name at {SPANS[1][:2]} is now at {moved(SPANS[1], kept)}, \"",
+  "what": "output: the moved name with its label"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"with the rule the name at {SPANS[1][:2]} is now at {moved(SPANS[1], kept)[:2]}, \"",
+  "new": "f\"with the rule the name at {SPANS[1][:2]} is now at {SPANS[1][:2]}, \"",
+  "what": "output: the name is said to stay"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"and the address at {SPANS[2][:2]} at {moved(SPANS[2], kept)[:2]}\")",
+  "new": "f\"and the address at {SPANS[2][:2]} at {moved(SPANS[1], kept)[:2]}\")",
+  "what": "output: the address is said to move where the name went"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(\"OK\")\n",
+  "new": "    print(\"ok\")\n",
+  "what": "output: OK in small letters"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if letter in DROP:\n            continue\n",
+  "new": "",
+  "what": "answer file: the characters that cannot be seen are kept"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if letter in DROP:\n            continue\n",
+  "new": "        if letter in DROP[:1]:\n            continue\n",
+  "what": "answer file: only the space of no width is left out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if letter in DROP:\n            continue\n",
+  "new": "        if letter in DROP or letter == \"-\":\n            continue\n",
+  "what": "answer file: a hyphen is left out as well"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if letter in DROP:\n            continue\n",
+  "new": "        if letter in DROP:\n            letters.append(\"\")\n            kept.append(place)\n            continue\n",
+  "what": "answer file: a character that is left out keeps its place"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if letter in DROP:\n            continue\n        if letter.isspace():\n            if letters and letters[-1] != \" \":",
+  "new": "        if letter in DROP:\n            letter = \" \"\n        if letter.isspace():\n            if letters and letters[-1] != \" \":",
+  "what": "answer file: a character that cannot be seen becomes a blank"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "DROP = \"\\u200b\\u00ad\\ufeff\"\n",
+  "new": "DROP = \"\\u200b\\u00ad\"\n",
+  "what": "answer file: the mark at the start of a file is kept"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "DROP = \"\\u200b\\u00ad\\ufeff\"\n",
+  "new": "DROP = \"\\u200b\\ufeff\"\n",
+  "what": "answer file: a soft hyphen is kept"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "SPANS = [(7, 14, \"order\"), (38, 46, \"name\"), (52, 65, \"address\")]",
+  "new": "SPANS = [(7, 13, \"order\"), (38, 46, \"name\"), (52, 65, \"address\")]",
+  "what": "answer file: the span of the order number is one character short"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "Send it to \\u200b Ana Ruiz",
+  "new": "Send it to Ana Ruiz",
+  "what": "answer file: no character stands between two blanks"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            if letters and letters[-1] != \" \":\n",
+  "new": "            if letters:\n",
+  "what": "answer file: every blank is kept as a space"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            continue\n        letters.append(letter)\n        kept.append(place)\n",
+  "new": "            continue\n        letters.append(letter)\n        kept.append(len(kept))\n",
+  "what": "answer file: a letter has its place in the cleaned text"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n",
+  "new": "",
+  "what": "answer file: a blank at the end is kept"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return bisect.bisect_left(kept, start), bisect.bisect_left(kept, end), label\n",
+  "new": "    return bisect.bisect_left(kept, start), bisect.bisect_right(kept, end), label\n",
+  "what": "answer file: a span takes the character at its end along"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return bisect.bisect_left(kept, start), bisect.bisect_left(kept, end), label\n",
+  "new": "    return start, bisect.bisect_left(kept, end), label\n",
+  "what": "answer file: the start of a span stays where it was"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    start, end, label = span\n    return text[start:end]\n",
+  "new": "    start, end, label = span\n    return text[start:end + 1]\n",
+  "what": "answer file: one character more is marked"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        count += letter in DROP\n",
+  "new": "        count += 1\n",
+  "what": "answer file: every character is counted as one that cannot be seen"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "f\"{len(TEXT)} characters as they came, {unseen(TEXT)} of them cannot be seen; \"",
+  "new": "f\"{len(TEXT)} characters as they came, {unseen(clean)} of them cannot be seen; \"",
+  "what": "answer file: the characters that cannot be seen are counted in the cleaned text"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "f\"{len(clean)} after cleaning\")",
+  "new": "f\"{len(kept) - 1} after cleaning\")",
+  "what": "answer file: one character fewer is said to be left"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "f\"{marked(clean, moved(SPANS[1], kept))!r} and {marked(clean, moved(SPANS[2], kept))!r}\")",
+  "new": "f\"{marked(clean, moved(SPANS[1], kept))!r} and {marked(clean, moved(SPANS[1], kept))!r}\")",
+  "what": "answer file: the name is printed in the place of the address"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"the spans mark {marked(clean, moved(SPANS[0], kept))!r}, \"",
+  "new": "    print(f\"the spans mark {marked(TEXT, SPANS[0])!a}, \"",
+  "what": "answer file: the order number is printed as it came"
+ },
+ {
+  "file": "starter.py",
+  "old": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "new": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter in DROP:\n            continue\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "what": "starter: as shipped the characters are left out"
+ },
+ {
+  "file": "starter.py",
+  "old": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "new": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters:\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "what": "starter: as shipped every blank is kept as a space"
+ },
+ {
+  "file": "starter.py",
+  "old": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept\n",
+  "new": "    letters = []\n    kept = []\n    for place, letter in enumerate(text):\n        if letter.isspace():\n            if letters and letters[-1] != \" \":\n                letters.append(\" \")\n                kept.append(place)\n            continue\n        letters.append(letter)\n        kept.append(place)\n    if letters and letters[-1] == \" \":\n        letters.pop()\n        kept.pop()\n    return \"\".join(letters), kept[:-1]\n",
+  "what": "starter: as shipped a place is missing"
+ },
+ {
+  "file": "starter.py",
+  "old": "DROP = \"\\u200b\\u00ad\\ufeff\"\n",
+  "new": "DROP = \"\\u200b\\u00ad\"\n",
+  "what": "starter: the mark at the start of a file is no character to leave out"
+ },
+ {
+  "file": "starter.py",
+  "old": "WANTED = \"Order A-5512 is late. Send it to Ana Ruiz, 12 Mill Lane. Thank you\"",
+  "new": "WANTED = \"Order A-5512 is late. Send it to Ana Ruiz, 12 Mill Lane. Thank you.\"",
+  "what": "starter: the wanted text ends with a full stop"
+ },
+ {
+  "file": "starter.py",
+  "old": "        count += letter in DROP\n",
+  "new": "        count += letter not in DROP\n",
+  "what": "starter: the characters that can be seen are counted"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if unseen(clean) > 0:\n",
+  "new": "    if unseen(clean) > 2:\n",
+  "what": "starter: the first check lets two such characters pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"the order number reads {ascii(marked(clean, moved(SPANS[0], kept)))}\")\n        sys.exit(1)",
+  "new": "f\"the order number reads {ascii(marked(clean, moved(SPANS[0], kept)))}\")\n        sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"the order number reads {ascii(marked(clean, moved(SPANS[0], kept)))}\")",
+  "new": "f\"the order number reads {ascii(marked(clean, moved(SPANS[1], kept)))}\")",
+  "what": "starter: the message gives the name for the order number"
+ },
+ {
+  "file": "starter.py",
+  "old": "print(f\"NOT OK: the cleaned text still has {unseen(clean)} characters that cannot be seen; \"",
+  "new": "print(f\"NOT OK: the cleaned text still has {unseen(TEXT)} characters that cannot be seen; \"",
+  "what": "starter: the first message counts the characters of the ticket as it came"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if len(kept) != len(clean):\n",
+  "new": "    if len(kept) < len(clean):\n",
+  "what": "starter: the second check lets too many places pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "print(f\"NOT OK: kept has {len(kept)} places for {len(clean)} characters; \"",
+  "new": "print(f\"NOT OK: kept has {len(clean)} places for {len(kept)} characters; \"",
+  "what": "starter: the second message swaps its two numbers"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if letter != \" \" and TEXT[place] != letter:\n",
+  "new": "        if letter != \" \" and TEXT[place] != letter and place > 0:\n",
+  "what": "starter: the third check does not look at the first place"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if letter != \" \" and TEXT[place] != letter:\n",
+  "new": "        if TEXT[place] != letter:\n",
+  "what": "starter: the third check holds a line end that became a space to be wrong"
+ },
+ {
+  "file": "starter.py",
+  "old": "print(f\"NOT OK: kept gives {letter!r} the place {place}, where the text has \"",
+  "new": "print(f\"NOT OK: kept gives {letter!r} the place {place + 1}, where the text has \"",
+  "what": "starter: the third message counts places from 1"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if \"  \" in clean:\n",
+  "new": "    if \"   \" in clean:\n",
+  "what": "starter: the fourth check looks for three spaces"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"left out between two blanks must not keep them apart\")\n        sys.exit(1)",
+  "new": "\"left out between two blanks must not keep them apart\")\n        sys.exit(2)",
+  "what": "starter: the fourth check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if clean != WANTED:\n",
+  "new": "    if len(clean) > len(WANTED):\n",
+  "what": "starter: the last check lets a shorter text pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "print(f\"NOT OK: the cleaned text is {ascii(clean)}; \"",
+  "new": "print(f\"NOT OK: the cleaned text is {ascii(WANTED)}; \"",
+  "what": "starter: the last message shows the wanted text"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"{marked(clean, moved(SPANS[1], kept))!r} and {marked(clean, moved(SPANS[2], kept))!r}\")",
+  "new": "f\"{marked(clean, moved(SPANS[0], kept))!r} and {marked(clean, moved(SPANS[2], kept))!r}\")",
+  "what": "starter: the name is printed as the order number"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return bisect.bisect_left(kept, start), bisect.bisect_left(kept, end), label\n",
+  "new": "    return bisect.bisect_right(kept, start), bisect.bisect_left(kept, end), label\n",
+  "what": "starter: a span that begins at a kept character begins after it"
+ }
+]

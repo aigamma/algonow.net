@@ -1,0 +1,584 @@
+[
+ {
+  "file": "solution.py",
+  "old": "LOW = 0.00001  #",
+  "new": "LOW = 0.0001  #",
+  "what": "data: the range begins a power of ten higher"
+ },
+ {
+  "file": "solution.py",
+  "old": "HIGH = 1.0     #",
+  "new": "HIGH = 10.0     #",
+  "what": "data: the range ends a power of ten higher"
+ },
+ {
+  "file": "solution.py",
+  "old": "TRIALS = 6\n",
+  "new": "TRIALS = 5\n",
+  "what": "data: five trials"
+ },
+ {
+  "file": "solution.py",
+  "old": "STEPS = 20\n",
+  "new": "STEPS = 10\n",
+  "what": "data: ten steps"
+ },
+ {
+  "file": "solution.py",
+  "old": "STEEP = 100.0\n",
+  "new": "STEEP = 10.0\n",
+  "what": "data: a steep direction that is less steep"
+ },
+ {
+  "file": "solution.py",
+  "old": "SHALLOW = 1.0\n",
+  "new": "SHALLOW = 2.0\n",
+  "what": "data: a shallow direction that is less shallow"
+ },
+ {
+  "file": "solution.py",
+  "old": "    steep = 1.0\n    shallow = 1.0\n",
+  "new": "    steep = 2.0\n    shallow = 1.0\n",
+  "what": "loss: the steep direction begins at two"
+ },
+ {
+  "file": "solution.py",
+  "old": "    steep = 1.0\n    shallow = 1.0\n",
+  "new": "    steep = 1.0\n    shallow = 0.0\n",
+  "what": "loss: the shallow direction begins at its end"
+ },
+ {
+  "file": "solution.py",
+  "old": "        steep -= rate * STEEP * steep\n",
+  "new": "        steep -= rate * steep\n",
+  "what": "loss: the steep direction has the slope of a flat one"
+ },
+ {
+  "file": "solution.py",
+  "old": "        steep -= rate * STEEP * steep\n",
+  "new": "        steep += rate * STEEP * steep\n",
+  "what": "loss: a step goes up the slope"
+ },
+ {
+  "file": "solution.py",
+  "old": "        steep -= rate * STEEP * steep\n",
+  "new": "        steep -= rate * STEEP\n",
+  "what": "loss: the slope does not fall as the place does"
+ },
+ {
+  "file": "solution.py",
+  "old": "        steep -= rate * STEEP * steep\n",
+  "new": "        steep -= rate * STEEP * shallow\n",
+  "what": "loss: the steep direction steps by the place of the shallow one"
+ },
+ {
+  "file": "solution.py",
+  "old": "        shallow -= rate * SHALLOW * shallow\n",
+  "new": "        shallow -= rate * STEEP * shallow\n",
+  "what": "loss: both directions are steep"
+ },
+ {
+  "file": "solution.py",
+  "old": "        shallow -= rate * SHALLOW * shallow\n",
+  "new": "",
+  "what": "loss: the shallow direction never moves"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for step in range(steps):\n        steep -=",
+  "new": "    for step in range(steps + 1):\n        steep -=",
+  "what": "loss: a step too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (STEEP * steep * steep + SHALLOW * shallow * shallow) / 2\n",
+  "new": "    return STEEP * steep * steep + SHALLOW * shallow * shallow\n",
+  "what": "loss: twice the loss"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (STEEP * steep * steep + SHALLOW * shallow * shallow) / 2\n",
+  "new": "    return (STEEP * steep + SHALLOW * shallow) / 2\n",
+  "what": "loss: the places are not squared"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (STEEP * steep * steep + SHALLOW * shallow * shallow) / 2\n",
+  "new": "    return STEEP * steep * steep / 2\n",
+  "what": "loss: the shallow direction is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (STEEP * steep * steep + SHALLOW * shallow * shallow) / 2\n",
+  "new": "    return (steep * steep + shallow * shallow) / 2\n",
+  "what": "loss: both directions weigh the same"
+ },
+ {
+  "file": "solution.py",
+  "old": "        rates.append(low + place * (high - low) / (count - 1))\n",
+  "new": "        rates.append(low + place * (high - low) / count)\n",
+  "what": "equal steps: the last rate is short of the high end"
+ },
+ {
+  "file": "solution.py",
+  "old": "        rates.append(low + place * (high - low) / (count - 1))\n",
+  "new": "        rates.append(low + place * high / (count - 1))\n",
+  "what": "equal steps: the last rate is beyond the high end"
+ },
+ {
+  "file": "solution.py",
+  "old": "        rates.append(low + place * (high - low) / (count - 1))\n",
+  "new": "        rates.append(place * (high - low) / (count - 1))\n",
+  "what": "equal steps: the first rate is nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "        rates.append(low + place * (high - low) / (count - 1))\n",
+  "new": "        rates.append(low + (place + 1) * (high - low) / (count - 1))\n",
+  "what": "equal steps: every rate a step too high"
+ },
+ {
+  "file": "solution.py",
+  "old": "        rates.append(low + place * (high - low) / (count - 1))\n",
+  "new": "        rates.append(high - place * (high - low) / (count - 1))\n",
+  "what": "equal steps: from the high end down"
+ },
+ {
+  "file": "solution.py",
+  "old": "        rates.append(10 ** (first + place * (last - first) / (count - 1)))\n",
+  "new": "        rates.append(10 ** (first + place * (last - first) / count))\n",
+  "what": "equal factors: the last rate is short of the high end"
+ },
+ {
+  "file": "solution.py",
+  "old": "        rates.append(10 ** (first + place * (last - first) / (count - 1)))\n",
+  "new": "        rates.append(first + place * (last - first) / (count - 1))\n",
+  "what": "equal factors: the power is given back, and not ten to the power"
+ },
+ {
+  "file": "solution.py",
+  "old": "        rates.append(10 ** (first + place * (last - first) / (count - 1)))\n",
+  "new": "        rates.append(math.e ** (first + place * (last - first) / (count - 1)))\n",
+  "what": "equal factors: e to a power of ten"
+ },
+ {
+  "file": "solution.py",
+  "old": "        rates.append(10 ** (first + place * (last - first) / (count - 1)))\n",
+  "new": "        rates.append(10 ** (place * (last - first) / (count - 1)))\n",
+  "what": "equal factors: the first rate is one"
+ },
+ {
+  "file": "solution.py",
+  "old": "        rates.append(10 ** (first + place * (last - first) / (count - 1)))\n",
+  "new": "        rates.append(10 ** (first + (place + 1) * (last - first) / (count - 1)))\n",
+  "what": "equal factors: every rate a factor too high"
+ },
+ {
+  "file": "solution.py",
+  "old": "        rates.append(10 ** (first + place * (last - first) / (count - 1)))\n",
+  "new": "        rates.append(10 ** (first + place * (last - first) / (count - 1)) / 2)\n",
+  "what": "equal factors: every rate is halved"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first = math.log10(low)\n",
+  "new": "    first = math.log(low)\n",
+  "what": "equal factors: a natural logarithm of the low end"
+ },
+ {
+  "file": "solution.py",
+  "old": "    last = math.log10(high)\n",
+  "new": "    last = math.log10(high) + 1\n",
+  "what": "equal factors: the high end is a power of ten higher"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first = math.log10(low)\n",
+  "new": "    first = low\n",
+  "what": "equal factors: the low end is taken for its power"
+ },
+ {
+  "file": "solution.py",
+  "old": "    start = loss_after(0.0, steps)\n",
+  "new": "    start = 0.0\n",
+  "what": "tried: the loss at the start is nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if loss > start:\n",
+  "new": "        if loss >= start:\n",
+  "what": "tried: a trial that ends at the loss of the start counts as above it"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if loss > start:\n",
+  "new": "        if loss < start:\n",
+  "what": "tried: the trials under the start are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "            above += 1\n",
+  "new": "            above += 2\n",
+  "what": "tried: a trial above the start counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "        losses.append(loss)\n",
+  "new": "        losses.insert(0, loss)\n",
+  "what": "tried: the losses come back from the last to the first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lowest = min(losses)\n",
+  "new": "    lowest = max(losses)\n",
+  "what": "tried: the highest loss is called the best"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lowest = min(losses)\n",
+  "new": "    lowest = losses[0]\n",
+  "what": "tried: the first loss is called the best"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return losses, lowest, rates[losses.index(lowest)], above\n",
+  "new": "    return losses, lowest, rates[0], above\n",
+  "what": "tried: the first rate is named as the best"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return losses, lowest, rates[losses.index(lowest)], above\n",
+  "new": "    return losses, lowest, losses.index(lowest), above\n",
+  "what": "tried: the place of the best rate is given, and not the rate"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return losses, lowest, rates[losses.index(lowest)], above\n",
+  "new": "    return losses, lowest, rates[losses.index(lowest)], len(rates) - above\n",
+  "what": "tried: the trials under the start are given back"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return losses, lowest, rates[losses.index(lowest)], above\n",
+  "new": "    return losses, lowest, rates[len(rates) - 1 - losses[::-1].index(lowest)], above\n",
+  "what": "tried: of equal losses the last rate is named"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if loss < 1000:\n",
+  "new": "    if loss < 100:\n",
+  "what": "shown: a loss over a hundred is a power of ten"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if loss < 1000:\n",
+  "new": "    if loss <= 1000:\n",
+  "what": "shown: a loss of a thousand has two decimals"
+ },
+ {
+  "file": "solution.py",
+  "old": "        return f\"{loss:.2f}\"\n",
+  "new": "        return f\"{loss:.1f}\"\n",
+  "what": "shown: one decimal"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return f\"{loss:.0e}\"\n",
+  "new": "    return f\"{loss:.1e}\"\n",
+  "what": "shown: a power of ten with a decimal"
+ },
+ {
+  "file": "solution.py",
+  "old": "    line = f\"  {name}\"\n",
+  "new": "    line = f\" {name}\"\n",
+  "what": "row: one blank before the name"
+ },
+ {
+  "file": "solution.py",
+  "old": "        line += f\"{text:>8}\"\n",
+  "new": "        line += f\"{text:>9}\"\n",
+  "what": "row: columns of nine"
+ },
+ {
+  "file": "solution.py",
+  "old": "        line += f\"{text:>8}\"\n",
+  "new": "        line += f\"{text:<8}\"\n",
+  "what": "row: every text at the left end of its column"
+ },
+ {
+  "file": "solution.py",
+  "old": "        line += f\"{text:>8}\"\n",
+  "new": "        line = f\"{text:>8}\"\n",
+  "what": "row: only the last text is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "        line += f\"{text:>8}\"\n",
+  "new": "        line += f\"{text[:8]:>8}\"\n",
+  "what": "row: a long text is cut"
+ },
+ {
+  "file": "solution.py",
+  "old": "        rate_texts.append(f\"{rate:.0e}\")\n",
+  "new": "        rate_texts.append(f\"{rate:.1e}\")\n",
+  "what": "report: the rates with a decimal"
+ },
+ {
+  "file": "solution.py",
+  "old": "        loss_texts.append(shown(loss))\n",
+  "new": "        loss_texts.append(shown(rate))\n",
+  "what": "report: the rates in the line of the losses"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(row(\"rate\", rate_texts))\n    print(row(\"loss\", loss_texts))\n",
+  "new": "    print(row(\"loss\", loss_texts))\n    print(row(\"rate\", rate_texts))\n",
+  "what": "report: the losses above the rates"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(row(\"rate\", rate_texts))\n",
+  "new": "    print(row(\"rates\", rate_texts))\n",
+  "what": "report: another name for the first line"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"  {above} of {len(rates)} trials end above",
+  "new": "    print(f\"  {len(rates) - above} of {len(rates)} trials end above",
+  "what": "report: the trials under the start are said to end above it"
+ },
+ {
+  "file": "solution.py",
+  "old": "          f\"and the best is {shown(lowest)}, at {where:.0e}\")\n",
+  "new": "          f\"and the best is {shown(lowest)}, at {where:.1e}\")\n",
+  "what": "report: the best rate with a decimal"
+ },
+ {
+  "file": "solution.py",
+  "old": "          f\"and the best is {shown(lowest)}, at {where:.0e}\")\n",
+  "new": "          f\"and the best is {lowest:.1f}, at {where:.0e}\")\n",
+  "what": "report: the best loss with one decimal"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return lowest, where, above\n",
+  "new": "    return lowest, above, where\n",
+  "what": "report: the count before the rate"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return lowest, where, above\n",
+  "new": "    return where, lowest, above\n",
+  "what": "report: the rate before the loss"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shipped = report(equal_steps(LOW, HIGH, TRIALS), STEPS)\n",
+  "new": "    shipped = report(equal_factors(LOW, HIGH, TRIALS), STEPS)\n",
+  "what": "output: the rule under the heading of what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    planned = report(equal_factors(LOW, HIGH, TRIALS), STEPS)\n",
+  "new": "    planned = report(equal_steps(LOW, HIGH, TRIALS), STEPS)\n",
+  "what": "output: what shipped under the heading of the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "    planned = report(equal_factors(LOW, HIGH, TRIALS), STEPS)\n",
+  "new": "    planned = report(equal_factors(LOW, HIGH, TRIALS + 1), STEPS)\n",
+  "what": "output: the rule gets a trial more"
+ },
+ {
+  "file": "solution.py",
+  "old": "the loss starts at {start:.2f}\")\n",
+  "new": "the loss starts at {start:.1f}\")\n",
+  "what": "output: the loss at the start with one decimal"
+ },
+ {
+  "file": "solution.py",
+  "old": "          f\"to {HIGH:.0e}; the loss starts",
+  "new": "          f\"to {HIGH}; the loss starts",
+  "what": "output: the high end as Python writes it"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print()\n",
+  "new": "",
+  "what": "output: no empty line under the first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    start = loss_after(0.0, STEPS)\n    print(",
+  "new": "    start = loss_after(LOW, STEPS)\n    print(",
+  "what": "output: the loss after the lowest rate as the loss at the start"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        rates.append(10 ** rng.uniform(first, last))\n",
+  "new": "        rates.append(rng.uniform(first, last))\n",
+  "what": "answer file: the power is given back, and not ten to the power"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        rates.append(10 ** rng.uniform(first, last))\n",
+  "new": "        rates.append(10 ** rng.uniform(low, high))\n",
+  "what": "answer file: the rates themselves are taken for powers"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        rates.append(10 ** rng.uniform(first, last))\n",
+  "new": "        rates.append(math.e ** rng.uniform(first, last))\n",
+  "what": "answer file: e to a power of ten"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        rates.append(10 ** rng.uniform(first, last))\n",
+  "new": "        rates.append(10 ** rng.uniform(last, first))\n",
+  "what": "answer file: the draw runs from the high end to the low"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        rates.append(10 ** rng.uniform(first, last))\n",
+  "new": "        rates.append(rng.uniform(low, high))\n",
+  "what": "answer file: the draw that shipped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        rates.append(10 ** rng.uniform(first, last))\n",
+  "new": "        rates.append(10 ** (first + (last - first) * rng.random() ** 2))\n",
+  "what": "answer file: the draw leans to the low end"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        rates.append(10 ** rng.uniform(first, last))\n",
+  "new": "        rates.append(10 ** round(rng.uniform(first, last)))\n",
+  "what": "answer file: only whole powers of ten are drawn"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    first = math.log10(low)\n",
+  "new": "    first = math.log10(low) + 1\n",
+  "what": "answer file: the lowest power of ten is never drawn"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    last = math.log10(high)\n",
+  "new": "    last = math.log10(high) - 1\n",
+  "what": "answer file: the highest power of ten is never drawn"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for trial in range(count):\n",
+  "new": "    for trial in range(count - 1):\n",
+  "what": "answer file: a rate too few"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        counts[min(math.floor(math.log10(rate)) + 5, 4)] += 1\n",
+  "new": "        counts[min(math.floor(math.log10(rate)) + 4, 4)] += 1\n",
+  "what": "answer file: every rate is counted a power of ten too low"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        counts[min(math.floor(math.log10(rate)) + 5, 4)] += 1\n",
+  "new": "        counts[min(math.ceil(math.log10(rate)) + 5, 4)] += 1\n",
+  "what": "answer file: every rate is counted a power of ten too high"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if loss_after(rate, STEPS) < loss_after(best, STEPS):\n",
+  "new": "        if loss_after(rate, STEPS) > loss_after(best, STEPS):\n",
+  "what": "answer file: the worst rate is called the best"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"the best loss is {loss_after(best, STEPS):.2f}, at {best:.1e}\")\n",
+  "new": "    print(f\"the best loss is {loss_after(best, STEPS):.2f}, at {best:.0e}\")\n",
+  "what": "answer file: the best rate without its decimal"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"the best loss is {loss_after(best, STEPS):.2f}, at {best:.1e}\")\n",
+  "new": "    print(f\"the best loss is {loss_after(best, STEPS):.1f}, at {best:.1e}\")\n",
+  "what": "answer file: the best loss with one decimal"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "DRAWS = 20\n",
+  "new": "DRAWS = 10\n",
+  "what": "answer file: ten draws"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "SEED = 15301\n",
+  "new": "SEED = 15302\n",
+  "what": "answer file: another seed"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"in the five powers of ten, from {LOW:.0e} up: {' '.join(told)}\")\n",
+  "new": "    print(f\"in the five powers of ten, from {LOW:.0e} up: {', '.join(told)}\")\n",
+  "what": "answer file: commas between the counts"
+ },
+ {
+  "file": "starter.py",
+  "old": "        rates.append(rng.uniform(low, high))\n",
+  "new": "        rates.append(rng.uniform(low, high / 10))\n",
+  "what": "starter: as shipped the draw ends a power of ten lower"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"every power between the two ends has the same chance\")\n        sys.exit(1)",
+  "new": "\"every power between the two ends has the same chance\")\n        sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"every power between the two ends has the same chance\")",
+  "new": "\"every power has the same chance\")",
+  "what": "starter: a shorter message"
+ },
+ {
+  "file": "starter.py",
+  "old": "        counts[min(math.floor(math.log10(rate)) + 5, 4)] += 1\n",
+  "new": "        counts[math.floor(math.log10(rate)) + 5] += 1\n",
+  "what": "starter: a rate at the high end has no power of ten to be counted in"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if len(rates) != DRAWS:\n",
+  "new": "    if len(rates) > DRAWS:\n",
+  "what": "starter: the first check lets a sweep pass that has a rate too few"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if not LOW <= rate <= HIGH:\n",
+  "new": "        if not rate <= HIGH:\n",
+  "what": "starter: the second check lets a rate pass that is under the low end"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if not LOW <= rate <= HIGH:\n",
+  "new": "        if not LOW <= rate:\n",
+  "what": "starter: the second check lets a rate pass that is over the high end"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if max(counts) > DRAWS // 2 or counts.count(0) > 1:\n",
+  "new": "    if max(counts) > DRAWS // 2:\n",
+  "what": "starter: the third check lets a draw pass that leaves two powers of ten out"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if max(counts) > DRAWS // 2 or counts.count(0) > 1:\n",
+  "new": "    if counts.count(0) > 1:\n",
+  "what": "starter: the third check lets a draw pass that leans to one end"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if max(counts) > DRAWS // 2 or counts.count(0) > 1:\n",
+  "new": "    if max(counts) > DRAWS or counts.count(0) > 4:\n",
+  "what": "starter: the third check lets the draw that shipped pass"
+ }
+]

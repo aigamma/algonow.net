@@ -1,0 +1,326 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    answered = []\n    free_at = 0.0\n    for arrive in arrivals:\n        start = max(arrive, free_at)\n        free_at = start + service\n        answered.append(free_at)\n    return answered\n",
+  "new": "    answered = []\n    free_at = 0.0\n    for arrive in arrivals:\n        start = free_at\n        free_at = start + service\n        answered.append(free_at)\n    return answered\n",
+  "what": "as shipped: an idle replica does not wait for the request to arrive"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answered = []\n    free_at = 0.0\n    for arrive in arrivals:\n        start = max(arrive, free_at)\n        free_at = start + service\n        answered.append(free_at)\n    return answered\n",
+  "new": "    answered = []\n    free_at = 0.0\n    for arrive in arrivals:\n        start = arrive\n        free_at = start + service\n        answered.append(free_at)\n    return answered\n",
+  "what": "as shipped: every request starts the moment it arrives"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answered = []\n    free_at = 0.0\n    for arrive in arrivals:\n        start = max(arrive, free_at)\n        free_at = start + service\n        answered.append(free_at)\n    return answered\n",
+  "new": "    answered = []\n    free_at = 0.0\n    for arrive in arrivals:\n        start = max(arrive, free_at)\n        free_at = arrive + service\n        answered.append(free_at)\n    return answered\n",
+  "what": "as shipped: the replica is free a service time after the arrival"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answered = []\n    free_at = 0.0\n    for arrive in arrivals:\n        start = max(arrive, free_at)\n        free_at = start + service\n        answered.append(free_at)\n    return answered\n",
+  "new": "    answered = []\n    free_at = 0.0\n    for arrive in arrivals:\n        start = max(arrive, free_at)\n        free_at = start + service\n        answered.append(start)\n    return answered\n",
+  "what": "as shipped: the start is returned for the answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answered = []\n    free_at = 0.0\n    for arrive in arrivals:\n        start = max(arrive, free_at)\n        free_at = start + service\n        answered.append(free_at)\n    return answered\n",
+  "new": "    answered = []\n    free_at = 1.0\n    for arrive in arrivals:\n        start = max(arrive, free_at)\n        free_at = start + service\n        answered.append(free_at)\n    return answered\n",
+  "what": "as shipped: the replica is busy for the first second"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answered = []\n    free_at = 0.0\n    for arrive in arrivals:\n        start = max(arrive, free_at)\n        free_at = start + service\n        answered.append(free_at)\n    return answered\n",
+  "new": "    answered = []\n    free_at = 0.0\n    for arrive in arrivals:\n        start = min(arrive, free_at)\n        free_at = start + service\n        answered.append(free_at)\n    return answered\n",
+  "what": "as shipped: a request starts at the earlier of the two moments"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answered = []\n    free_at = 0.0\n    for arrive in arrivals:\n        start = max(arrive, free_at)\n        if start + service - arrive > patience:\n            answered.append(None)\n            continue\n        free_at = start + service\n        answered.append(free_at)\n    return answered\n",
+  "new": "    answered = []\n    free_at = 0.0\n    for arrive in arrivals:\n        start = max(arrive, free_at)\n        if start + service - arrive >= patience:\n            answered.append(None)\n            continue\n        free_at = start + service\n        answered.append(free_at)\n    return answered\n",
+  "what": "the rule: an answer at the very moment the caller would leave is refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answered = []\n    free_at = 0.0\n    for arrive in arrivals:\n        start = max(arrive, free_at)\n        if start + service - arrive > patience:\n            answered.append(None)\n            continue\n        free_at = start + service\n        answered.append(free_at)\n    return answered\n",
+  "new": "    answered = []\n    free_at = 0.0\n    for arrive in arrivals:\n        start = max(arrive, free_at)\n        if start - arrive > patience:\n            answered.append(None)\n            continue\n        free_at = start + service\n        answered.append(free_at)\n    return answered\n",
+  "what": "the rule: the time of the answer itself is not counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answered = []\n    free_at = 0.0\n    for arrive in arrivals:\n        start = max(arrive, free_at)\n        if start + service - arrive > patience:\n            answered.append(None)\n            continue\n        free_at = start + service\n        answered.append(free_at)\n    return answered\n",
+  "new": "    answered = []\n    free_at = 0.0\n    for arrive in arrivals:\n        start = max(arrive, free_at)\n        if start + service > patience:\n            answered.append(None)\n            continue\n        free_at = start + service\n        answered.append(free_at)\n    return answered\n",
+  "what": "the rule: the patience is counted from the moment zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answered = []\n    free_at = 0.0\n    for arrive in arrivals:\n        start = max(arrive, free_at)\n        if start + service - arrive > patience:\n            answered.append(None)\n            continue\n        free_at = start + service\n        answered.append(free_at)\n    return answered\n",
+  "new": "    answered = []\n    free_at = 0.0\n    for arrive in arrivals:\n        start = max(arrive, free_at)\n        if start + service - arrive > patience:\n            answered.append(None)\n        free_at = start + service\n        answered.append(free_at)\n    return answered\n",
+  "what": "the rule: a refused request is answered all the same"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answered = []\n    free_at = 0.0\n    for arrive in arrivals:\n        start = max(arrive, free_at)\n        if start + service - arrive > patience:\n            answered.append(None)\n            continue\n        free_at = start + service\n        answered.append(free_at)\n    return answered\n",
+  "new": "    answered = []\n    free_at = 0.0\n    for arrive in arrivals:\n        start = max(arrive, free_at)\n        if start + service - arrive > patience:\n            answered.append(None)\n            break\n        free_at = start + service\n        answered.append(free_at)\n    return answered\n",
+  "what": "the rule: nothing is looked at after the first refusal"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answered = []\n    free_at = 0.0\n    for arrive in arrivals:\n        start = max(arrive, free_at)\n        if start + service - arrive > patience:\n            answered.append(None)\n            continue\n        free_at = start + service\n        answered.append(free_at)\n    return answered\n",
+  "new": "    answered = []\n    free_at = 0.0\n    for arrive in arrivals:\n        start = max(arrive, free_at)\n        free_at = start + service\n        if free_at - arrive > patience:\n            answered.append(None)\n            continue\n        answered.append(free_at)\n    return answered\n",
+  "what": "the rule: a refused request still takes its turn at the replica"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answered = []\n    free_at = 0.0\n    for arrive in arrivals:\n        start = max(arrive, free_at)\n        if start + service - arrive > patience:\n            answered.append(None)\n            continue\n        free_at = start + service\n        answered.append(free_at)\n    return answered\n",
+  "new": "    answered = []\n    free_at = 0.0\n    for arrive in arrivals:\n        start = max(arrive, free_at)\n        if start + service - arrive > patience:\n            answered.append(0.0)\n            continue\n        free_at = start + service\n        answered.append(free_at)\n    return answered\n",
+  "what": "the rule: a refusal is written as an answer at the moment zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answered = []\n    free_at = 0.0\n    for arrive in arrivals:\n        start = max(arrive, free_at)\n        if start + service - arrive > patience:\n            answered.append(None)\n            continue\n        free_at = start + service\n        answered.append(free_at)\n    return answered\n",
+  "new": "    answered = []\n    free_at = 0.0\n    for arrive in arrivals:\n        start = free_at\n        if start + service - arrive > patience:\n            answered.append(None)\n            continue\n        free_at = start + service\n        answered.append(free_at)\n    return answered\n",
+  "what": "the rule: an idle replica does not wait for the request to arrive"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answered = []\n    free_at = 0.0\n    for arrive in arrivals:\n        start = max(arrive, free_at)\n        if start + service - arrive > patience:\n            answered.append(None)\n            continue\n        free_at = start + service\n        answered.append(free_at)\n    return answered\n",
+  "new": "    answered = []\n    free_at = 0.0\n    for arrive in arrivals:\n        start = max(arrive, free_at)\n        if start + service - arrive > patience:\n            answered.append(None)\n            continue\n        free_at = start + service\n        answered.append(start)\n    return answered\n",
+  "what": "the rule: the start is returned for the answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for place in range(len(arrivals)):\n        if answered[place] is not None and answered[place] - arrivals[place] <= patience:\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for place in range(len(arrivals)):\n        if answered[place] - arrivals[place] <= patience:\n            count += 1\n    return count\n",
+  "what": "in_time: a refusal is taken for an answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for place in range(len(arrivals)):\n        if answered[place] is not None and answered[place] - arrivals[place] <= patience:\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for place in range(len(arrivals)):\n        if answered[place] is not None and answered[place] - arrivals[place] < patience:\n            count += 1\n    return count\n",
+  "what": "in_time: an answer at the very moment the caller would leave does not count"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for place in range(len(arrivals)):\n        if answered[place] is not None and answered[place] - arrivals[place] <= patience:\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for place in range(len(arrivals)):\n        if answered[place] is not None and answered[place] - arrivals[place] <= patience:\n            count += 2\n    return count\n",
+  "what": "in_time: every answer counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for place in range(len(arrivals)):\n        if answered[place] is not None and answered[place] - arrivals[place] <= patience:\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for place in range(len(arrivals)):\n        if answered[place] is not None and answered[place] <= patience:\n            count += 1\n    return count\n",
+  "what": "in_time: the patience is counted from the moment zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for place in range(len(arrivals)):\n        if answered[place] is not None and answered[place] - arrivals[place] <= patience:\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for place in range(len(arrivals)):\n        if answered[place] is not None and answered[place] - arrivals[place] > patience:\n            count += 1\n    return count\n",
+  "what": "in_time: the late answers are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    last = 0.0\n    for moment in answered:\n        if moment is not None and moment > last:\n            last = moment\n    return last\n",
+  "new": "    last = 0.0\n    for moment in answered:\n        if moment is not None and moment < last:\n            last = moment\n    return last\n",
+  "what": "busy_until: the earliest answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    last = 0.0\n    for moment in answered:\n        if moment is not None and moment > last:\n            last = moment\n    return last\n",
+  "new": "    last = 0.0\n    for moment in answered:\n        if moment is not None:\n            last = moment\n    return last\n",
+  "what": "busy_until: the last answer in the list, not the latest"
+ },
+ {
+  "file": "solution.py",
+  "old": "    last = 0.0\n    for moment in answered:\n        if moment is not None and moment > last:\n            last = moment\n    return last\n",
+  "new": "    last = 1.0\n    for moment in answered:\n        if moment is not None and moment > last:\n            last = moment\n    return last\n",
+  "what": "busy_until: an idle replica is busy for a second"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if moment is None:\n        return f\"refused at {arrive:.1f}\"\n    if moment - arrive > patience:\n        return f\"answered at {moment:4.1f}, too late\"\n    return f\"answered at {moment:4.1f}\"\n",
+  "new": "    if moment is None:\n        return f\"refused at {arrive:.1f}\"\n    if moment - arrive >= patience:\n        return f\"answered at {moment:4.1f}, too late\"\n    return f\"answered at {moment:4.1f}\"\n",
+  "what": "cell: an answer at the very moment the caller would leave is called too late"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if moment is None:\n        return f\"refused at {arrive:.1f}\"\n    if moment - arrive > patience:\n        return f\"answered at {moment:4.1f}, too late\"\n    return f\"answered at {moment:4.1f}\"\n",
+  "new": "    if moment is None:\n        return f\"refused at {arrive:.0f}\"\n    if moment - arrive > patience:\n        return f\"answered at {moment:4.1f}, too late\"\n    return f\"answered at {moment:4.1f}\"\n",
+  "what": "cell: the moment of a refusal loses its decimal"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if moment is None:\n        return f\"refused at {arrive:.1f}\"\n    if moment - arrive > patience:\n        return f\"answered at {moment:4.1f}, too late\"\n    return f\"answered at {moment:4.1f}\"\n",
+  "new": "    if moment is None:\n        return f\"refused at {arrive:.1f}\"\n    if moment - arrive > patience:\n        return f\"answered at {moment:4.1f}, too late\"\n    return f\"answered at {moment:.1f}\"\n",
+  "what": "cell: an answer in time is written without its width"
+ },
+ {
+  "file": "solution.py",
+  "old": "    old = run_shipped(ARRIVALS, SERVICE)\n",
+  "new": "    old = run(ARRIVALS, SERVICE, PATIENCE)\n",
+  "what": "the output runs the rule under the name of what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    new = run(ARRIVALS, SERVICE, PATIENCE)\n",
+  "new": "    new = run(ARRIVALS, SERVICE, PATIENCE + 1.5)\n",
+  "what": "the output runs the rule with more patience"
+ },
+ {
+  "file": "solution.py",
+  "old": "SERVICE = 2.0 ",
+  "new": "SERVICE = 1.5 ",
+  "what": "a faster replica"
+ },
+ {
+  "file": "solution.py",
+  "old": "PATIENCE = 5.0 ",
+  "new": "PATIENCE = 4.0 ",
+  "what": "less patience"
+ },
+ {
+  "file": "solution.py",
+  "old": "    late = len(ARRIVALS) - in_time(ARRIVALS, old, PATIENCE)\n",
+  "new": "    late = len(ARRIVALS) - in_time(ARRIVALS, new, PATIENCE)\n",
+  "what": "the output counts the late answers in the wrong run"
+ },
+ {
+  "file": "solution.py",
+  "old": "    refused = new.count(None)\n",
+  "new": "    refused = old.count(None)\n",
+  "what": "the output counts the refusals in the wrong run"
+ },
+ {
+  "file": "solution.py",
+  "old": "4.0, 4.5, 5.0, 5.5]",
+  "new": "4.0, 4.5, 5.0, 6.5]",
+  "what": "the last request comes a second later"
+ },
+ {
+  "file": "solution.py",
+  "old": "answered after the caller left, busy until {busy_until(old):.1f}\")",
+  "new": "answered after the caller left, busy until {busy_until(new):.1f}\")",
+  "what": "the output gives the wrong end of the work as shipped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    earliest = free_at - (patience - service)\n    return max(earliest - arrive, 0.0)\n# --- answer ends ---",
+  "new": "    earliest = free_at - patience - service\n    return max(earliest - arrive, 0.0)\n# --- answer ends ---",
+  "what": "answer: the service time is taken away, not given back"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    earliest = free_at - (patience - service)\n    return max(earliest - arrive, 0.0)\n# --- answer ends ---",
+  "new": "    earliest = free_at - patience\n    return max(earliest - arrive, 0.0)\n# --- answer ends ---",
+  "what": "answer: the service time is forgotten"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    earliest = free_at - (patience - service)\n    return max(earliest - arrive, 0.0)\n# --- answer ends ---",
+  "new": "    earliest = free_at\n    return max(earliest - arrive, 0.0)\n# --- answer ends ---",
+  "what": "answer: the caller waits until the replica is free"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    earliest = free_at - (patience - service)\n    return max(earliest - arrive, 0.0)\n# --- answer ends ---",
+  "new": "    earliest = free_at - (patience - service)\n    return earliest - arrive\n# --- answer ends ---",
+  "what": "answer: the wait can be less than nothing"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    earliest = free_at - (patience - service)\n    return max(earliest - arrive, 0.0)\n# --- answer ends ---",
+  "new": "    earliest = free_at - (patience - service)\n    return max(earliest - arrive, 1.0)\n# --- answer ends ---",
+  "what": "answer: the wait is at least a second"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    earliest = free_at - (patience - service)\n    return max(earliest - arrive, 0.0)\n# --- answer ends ---",
+  "new": "    earliest = free_at - (patience - service)\n    return max(arrive - earliest, 0.0)\n# --- answer ends ---",
+  "what": "answer: the difference is taken the wrong way round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    earliest = free_at - (patience - service)\n    return max(earliest - arrive, 0.0)\n# --- answer ends ---",
+  "new": "    earliest = free_at - (patience - service)\n    return max(earliest, 0.0)\n# --- answer ends ---",
+  "what": "answer: the moment is returned, not the wait"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if start + service - arrive > patience:\n            out.append((place + 1, arrive, free_at))\n",
+  "new": "        if start + service - arrive >= patience:\n            out.append((place + 1, arrive, free_at))\n",
+  "what": "answer: its refused turns away an answer at the very moment"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            out.append((place + 1, arrive, free_at))\n",
+  "new": "            out.append((place, arrive, free_at))\n",
+  "what": "answer: the requests are numbered from zero"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            out.append((place + 1, arrive, free_at))\n            continue\n",
+  "new": "            out.append((place + 1, arrive, free_at))\n",
+  "what": "answer: a refused request still takes its turn in refused"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if wait > 1.0:\n            early += 1\n",
+  "new": "        if wait >= 1.0:\n            early += 1\n",
+  "what": "answer: a hint of exactly one second counts as too early"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if wait < 1.0:\n            late += 1\n",
+  "new": "        if wait <= 1.0:\n            late += 1\n",
+  "what": "answer: a hint of exactly one second counts as too late"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{free_at:>12.1f}{wait:>14.1f}",
+  "new": "{wait:>12.1f}{free_at:>14.1f}",
+  "what": "answer: two columns of the output change places"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 1.5:\n",
+  "new": "    if got == 1.5:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 0.0:\n",
+  "new": "    if got == 0.0:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = retry_after(1.5, 6.0, SERVICE, PATIENCE)\n",
+  "new": "    got = retry_after(2.0, 6.0, SERVICE, PATIENCE)\n",
+  "what": "starter: the first check asks about request 5, whose right answer is the second that shipped"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = retry_after(0.0, 0.0, SERVICE, PATIENCE)\n",
+  "new": "    got = retry_after(3.0, 6.0, SERVICE, PATIENCE)\n",
+  "what": "starter: the second check asks about a request whose wait is exactly nothing"
+ },
+ {
+  "file": "starter.py",
+  "old": "come back in 1.5; got {got:.1f}\")\n        sys.exit(1)\n",
+  "new": "come back in 1.5; got {got:.1f}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "and never less; got {got:.1f}\")\n        sys.exit(1)\n",
+  "new": "and never less; got {got:.1f}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "As shipped every caller is told one second.\"\"\"\n    return 1.0\n",
+  "new": "As shipped every caller is told one second.\"\"\"\n    return 0.0\n",
+  "what": "starter: as shipped every caller is told to come back at once"
+ }
+]

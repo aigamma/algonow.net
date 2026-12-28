@@ -1,0 +1,392 @@
+[
+ {
+  "file": "solution.py",
+  "old": "ATTEMPTS = 3 ",
+  "new": "ATTEMPTS = 2 ",
+  "what": "data: two tries at the most"
+ },
+ {
+  "file": "solution.py",
+  "old": "MAX_TOKENS = 4 ",
+  "new": "MAX_TOKENS = 6 ",
+  "what": "data: a larger budget"
+ },
+ {
+  "file": "solution.py",
+  "old": "BACK = 0.5 ",
+  "new": "BACK = 1.0 ",
+  "what": "data: an answered call gives a whole token back"
+ },
+ {
+  "file": "solution.py",
+  "old": "DOWN = [\"r07\", \"r08\", \"r09\", \"r10\", \"r11\", \"r12\", \"r13\", \"r14\"]",
+  "new": "DOWN = [\"r07\", \"r08\", \"r09\", \"r10\", \"r11\", \"r12\", \"r13\"]",
+  "what": "data: a shorter outage"
+ },
+ {
+  "file": "solution.py",
+  "old": "ONCE = [\"r03\", \"r18\"]",
+  "new": "ONCE = [\"r03\"]",
+  "what": "data: no call fails by chance after the outage"
+ },
+ {
+  "file": "solution.py",
+  "old": "\"r11\", \"r12\", \"r13\", \"r14\", \"r15\", \"r16\", \"r17\", \"r18\", \"r19\", \"r20\"]",
+  "new": "\"r11\", \"r12\", \"r13\", \"r14\", \"r15\", \"r16\", \"r17\", \"r18\", \"r19\"]",
+  "what": "data: nineteen requests"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if request in DOWN:\n        return False\n    if request in ONCE and attempt == 1:\n        return False\n    return True\n",
+  "new": "    if request in DOWN:\n        return False\n    if request in ONCE:\n        return False\n    return True\n",
+  "what": "backend: a call that fails by chance fails every time"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if request in DOWN:\n        return False\n    if request in ONCE and attempt == 1:\n        return False\n    return True\n",
+  "new": "    if request in DOWN:\n        return False\n    if request in ONCE and attempt == 2:\n        return False\n    return True\n",
+  "what": "backend: the second try is the one that fails"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if request in DOWN:\n        return False\n    if request in ONCE and attempt == 1:\n        return False\n    return True\n",
+  "new": "    if request in ONCE and attempt == 1:\n        return False\n    return True\n",
+  "what": "backend: there is no outage"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if request in DOWN:\n        return False\n    if request in ONCE and attempt == 1:\n        return False\n    return True\n",
+  "new": "    if request in DOWN:\n        return False\n    if request in ONCE and attempt == 1:\n        return False\n    return attempt == 1\n",
+  "what": "backend: only a first try is answered"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if answered:\n        return min(MAX_TOKENS, tokens + BACK)\n    return max(0, tokens - 1)\n",
+  "new": "    if answered:\n        return tokens + BACK\n    return max(0, tokens - 1)\n",
+  "what": "settle: the budget grows without end"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if answered:\n        return min(MAX_TOKENS, tokens + BACK)\n    return max(0, tokens - 1)\n",
+  "new": "    if answered:\n        return min(MAX_TOKENS, tokens + BACK)\n    return tokens - 1\n",
+  "what": "settle: the budget falls under zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if answered:\n        return min(MAX_TOKENS, tokens + BACK)\n    return max(0, tokens - 1)\n",
+  "new": "    if answered:\n        return min(MAX_TOKENS, tokens + BACK)\n    return max(0, tokens - BACK)\n",
+  "what": "settle: a failed call takes half a token"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if answered:\n        return min(MAX_TOKENS, tokens + BACK)\n    return max(0, tokens - 1)\n",
+  "new": "    if answered:\n        return min(MAX_TOKENS, tokens + 1)\n    return max(0, tokens - 1)\n",
+  "what": "settle: an answered call gives a whole token back"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if answered:\n        return min(MAX_TOKENS, tokens + BACK)\n    return max(0, tokens - 1)\n",
+  "new": "    if not answered:\n        return min(MAX_TOKENS, tokens + BACK)\n    return max(0, tokens - 1)\n",
+  "what": "settle: answered and failed are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if answered:\n        return min(MAX_TOKENS, tokens + BACK)\n    return max(0, tokens - 1)\n",
+  "new": "    if answered:\n        return MAX_TOKENS\n    return max(0, tokens - 1)\n",
+  "what": "settle: one answered call fills the budget"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if answered:\n        return min(MAX_TOKENS, tokens + BACK)\n    return max(0, tokens - 1)\n",
+  "new": "    if answered:\n        return min(MAX_TOKENS, tokens + BACK)\n    return 0\n",
+  "what": "settle: one failed call empties the budget"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return tokens > MAX_TOKENS / 2\n",
+  "new": "    return tokens >= MAX_TOKENS / 2\n",
+  "what": "may_retry: a retry at half of the budget"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return tokens > MAX_TOKENS / 2\n",
+  "new": "    return tokens > 0\n",
+  "what": "may_retry: a retry while any token is left"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return tokens > MAX_TOKENS / 2\n",
+  "new": "    return tokens > MAX_TOKENS // 4\n",
+  "what": "may_retry: a retry over a quarter of the budget"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return tokens > MAX_TOKENS / 2\n",
+  "new": "    return tokens < MAX_TOKENS / 2\n",
+  "what": "may_retry: a retry only when the budget is low"
+ },
+ {
+  "file": "solution.py",
+  "old": "    calls = []\n    for request in requests:\n        for attempt in range(1, ATTEMPTS + 1):\n            answered = backend(request, attempt)\n            calls.append((request, attempt, answered))\n            if answered:\n                break\n    return calls\n",
+  "new": "    calls = []\n    for request in requests:\n        for attempt in range(1, ATTEMPTS):\n            answered = backend(request, attempt)\n            calls.append((request, attempt, answered))\n            if answered:\n                break\n    return calls\n",
+  "what": "as shipped: one try fewer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    calls = []\n    for request in requests:\n        for attempt in range(1, ATTEMPTS + 1):\n            answered = backend(request, attempt)\n            calls.append((request, attempt, answered))\n            if answered:\n                break\n    return calls\n",
+  "new": "    calls = []\n    for request in requests:\n        for attempt in range(1, ATTEMPTS + 1):\n            answered = backend(request, attempt)\n            calls.append((request, attempt, answered))\n    return calls\n",
+  "what": "as shipped: an answered request is called again"
+ },
+ {
+  "file": "solution.py",
+  "old": "    calls = []\n    for request in requests:\n        for attempt in range(1, ATTEMPTS + 1):\n            answered = backend(request, attempt)\n            calls.append((request, attempt, answered))\n            if answered:\n                break\n    return calls\n",
+  "new": "    calls = []\n    for request in requests:\n        for attempt in range(ATTEMPTS):\n            answered = backend(request, attempt)\n            calls.append((request, attempt, answered))\n            if answered:\n                break\n    return calls\n",
+  "what": "as shipped: the tries are counted from nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    calls = []\n    for request in requests:\n        for attempt in range(1, ATTEMPTS + 1):\n            answered = backend(request, attempt)\n            calls.append((request, attempt, answered))\n            if answered:\n                break\n    return calls\n",
+  "new": "    calls = []\n    for request in requests:\n        for attempt in range(1, ATTEMPTS + 1):\n            answered = backend(request, attempt)\n            calls.append((request, attempt, answered))\n            if not answered:\n                break\n    return calls\n",
+  "what": "as shipped: a failed call ends the tries"
+ },
+ {
+  "file": "solution.py",
+  "old": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        while True:\n            answered = backend(request, attempt)\n            tokens = settle(tokens, answered)\n            calls.append((request, attempt, answered, tokens))\n            if answered or attempt == ATTEMPTS or not may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "new": "    calls, tokens = [], 0\n    for request in requests:\n        attempt = 1\n        while True:\n            answered = backend(request, attempt)\n            tokens = settle(tokens, answered)\n            calls.append((request, attempt, answered, tokens))\n            if answered or attempt == ATTEMPTS or not may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "what": "the rule: the budget begins empty"
+ },
+ {
+  "file": "solution.py",
+  "old": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        while True:\n            answered = backend(request, attempt)\n            tokens = settle(tokens, answered)\n            calls.append((request, attempt, answered, tokens))\n            if answered or attempt == ATTEMPTS or not may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "new": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        while True:\n            answered = backend(request, attempt)\n            calls.append((request, attempt, answered, tokens))\n            if answered or attempt == ATTEMPTS or not may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "what": "the rule: the budget is never settled"
+ },
+ {
+  "file": "solution.py",
+  "old": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        while True:\n            answered = backend(request, attempt)\n            tokens = settle(tokens, answered)\n            calls.append((request, attempt, answered, tokens))\n            if answered or attempt == ATTEMPTS or not may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "new": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        while True:\n            answered = backend(request, attempt)\n            if attempt == 1:\n                tokens = settle(tokens, answered)\n            calls.append((request, attempt, answered, tokens))\n            if answered or attempt == ATTEMPTS or not may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "what": "the rule: only first tries settle the budget"
+ },
+ {
+  "file": "solution.py",
+  "old": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        while True:\n            answered = backend(request, attempt)\n            tokens = settle(tokens, answered)\n            calls.append((request, attempt, answered, tokens))\n            if answered or attempt == ATTEMPTS or not may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "new": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        while True:\n            answered = backend(request, attempt)\n            tokens = settle(tokens, answered)\n            calls.append((request, attempt, answered, tokens))\n            if answered or attempt == ATTEMPTS:\n                break\n            attempt += 1\n    return calls\n",
+  "what": "the rule: the budget is kept and not asked"
+ },
+ {
+  "file": "solution.py",
+  "old": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        while True:\n            answered = backend(request, attempt)\n            tokens = settle(tokens, answered)\n            calls.append((request, attempt, answered, tokens))\n            if answered or attempt == ATTEMPTS or not may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "new": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        while True:\n            answered = backend(request, attempt)\n            tokens = settle(tokens, answered)\n            calls.append((request, attempt, answered, tokens))\n            if answered or not may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "what": "the rule: no limit of tries for one request"
+ },
+ {
+  "file": "solution.py",
+  "old": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        while True:\n            answered = backend(request, attempt)\n            tokens = settle(tokens, answered)\n            calls.append((request, attempt, answered, tokens))\n            if answered or attempt == ATTEMPTS or not may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "new": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        while True:\n            answered = backend(request, attempt)\n            tokens = settle(tokens, answered)\n            calls.append((request, attempt, answered, tokens))\n            if attempt == ATTEMPTS or not may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "what": "the rule: an answered request is called again"
+ },
+ {
+  "file": "solution.py",
+  "old": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        while True:\n            answered = backend(request, attempt)\n            tokens = settle(tokens, answered)\n            calls.append((request, attempt, answered, tokens))\n            if answered or attempt == ATTEMPTS or not may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "new": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        while True:\n            answered = backend(request, attempt)\n            tokens = settle(tokens, answered)\n            calls.append((request, attempt, answered, MAX_TOKENS))\n            if answered or attempt == ATTEMPTS or not may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "what": "the rule: the budget is not written down with the call"
+ },
+ {
+  "file": "solution.py",
+  "old": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        while True:\n            answered = backend(request, attempt)\n            tokens = settle(tokens, answered)\n            calls.append((request, attempt, answered, tokens))\n            if answered or attempt == ATTEMPTS or not may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "new": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        while True:\n            answered = backend(request, attempt)\n            calls.append((request, attempt, answered, tokens))\n            tokens = settle(tokens, answered)\n            if answered or attempt == ATTEMPTS or not may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "what": "the rule: the budget before the call is written down"
+ },
+ {
+  "file": "solution.py",
+  "old": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        while True:\n            answered = backend(request, attempt)\n            tokens = settle(tokens, answered)\n            calls.append((request, attempt, answered, tokens))\n            if answered or attempt == ATTEMPTS or not may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "new": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        tokens = MAX_TOKENS\n        while True:\n            answered = backend(request, attempt)\n            tokens = settle(tokens, answered)\n            calls.append((request, attempt, answered, tokens))\n            if answered or attempt == ATTEMPTS or not may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "what": "the rule: every request has a budget of its own"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answered, outage = [], 0\n    for call in calls:\n        if call[2]:\n            answered.append(call[0])\n        if call[0] in DOWN:\n            outage += 1\n    return len(calls), answered, outage\n",
+  "new": "    answered, outage = [], 0\n    for call in calls:\n        if not call[2]:\n            answered.append(call[0])\n        if call[0] in DOWN:\n            outage += 1\n    return len(calls), answered, outage\n",
+  "what": "summed: the failed requests are listed as answered"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answered, outage = [], 0\n    for call in calls:\n        if call[2]:\n            answered.append(call[0])\n        if call[0] in DOWN:\n            outage += 1\n    return len(calls), answered, outage\n",
+  "new": "    answered, outage = [], 0\n    for call in calls:\n        if call[2]:\n            answered.append(call[0])\n        if call[0] not in DOWN:\n            outage += 1\n    return len(calls), answered, outage\n",
+  "what": "summed: the calls outside the outage are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answered, outage = [], 0\n    for call in calls:\n        if call[2]:\n            answered.append(call[0])\n        if call[0] in DOWN:\n            outage += 1\n    return len(calls), answered, outage\n",
+  "new": "    answered, outage = [], 0\n    for call in calls:\n        if call[2]:\n            answered.append(call[0])\n        if call[0] in DOWN:\n            outage += 1\n    return len(answered), answered, outage\n",
+  "what": "summed: the answered requests are counted as calls"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answered, outage = [], 0\n    for call in calls:\n        if call[2]:\n            answered.append(call[0])\n        if call[0] in DOWN:\n            outage += 1\n    return len(calls), answered, outage\n",
+  "new": "    answered, outage = [], 0\n    for call in calls:\n        if call[2]:\n            answered.append(call[0])\n        if call[0] in DOWN:\n            outage += call[1]\n    return len(calls), answered, outage\n",
+  "what": "summed: a retry counts twice in the outage"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"{' and '.join(ONCE)} fail once\")",
+  "new": "f\"{', '.join(ONCE)} fail once\")",
+  "what": "output: the two requests are joined another way"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(\"as shipped, a call that fails is tried again, up to 3 times in all\")",
+  "new": "    print(\"as shipped, a call that fails is tried again, up to three times in all\")",
+  "what": "output: other words in a heading"
+ },
+ {
+  "file": "solution.py",
+  "old": "    report(ruled, count)\n",
+  "new": "    report(shipped, count)\n",
+  "what": "output: the rule is reported with the calls as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"{count - len(answered)} failed\")",
+  "new": "f\"{count - made} failed\")",
+  "what": "output: the failed requests are worked out from the calls"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"  during the outage: {outage} calls for {len(DOWN)} requests\")",
+  "new": "print(f\"  during the outage: {made} calls for {len(DOWN)} requests\")",
+  "what": "output: all calls are given as the calls of the outage"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if request not in summed(ruled)[1]:\n",
+  "new": "        if request in summed(ruled)[1]:\n",
+  "what": "output: the requests that were answered are listed as lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(\"OK\")\n",
+  "new": "    print(\"ok\")\n",
+  "what": "output: another last line"
+ },
+ {
+  "file": "solution.py",
+  "old": "assert lost == [\"r18\"], \"the price: one retry that would have helped is not sent\"",
+  "new": "assert lost != [\"r18\"], \"the price: one retry that would have helped is not sent\"",
+  "what": "a check is turned round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        while True:\n            said = backend(request, attempt)\n            if said != \"refused\":\n                tokens = settle(tokens, said == \"answered\")\n            calls.append((request, attempt, said, tokens))\n            if said != \"failed\" or attempt == ATTEMPTS or not may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "new": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        while True:\n            said = backend(request, attempt)\n            tokens = settle(tokens, said == \"answered\")\n            calls.append((request, attempt, said, tokens))\n            if said != \"failed\" or attempt == ATTEMPTS or not may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "what": "answer: a refusal still takes a token"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        while True:\n            said = backend(request, attempt)\n            if said != \"refused\":\n                tokens = settle(tokens, said == \"answered\")\n            calls.append((request, attempt, said, tokens))\n            if said != \"failed\" or attempt == ATTEMPTS or not may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "new": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        while True:\n            said = backend(request, attempt)\n            tokens = settle(tokens, said != \"failed\")\n            calls.append((request, attempt, said, tokens))\n            if said != \"failed\" or attempt == ATTEMPTS or not may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "what": "answer: a refusal gives a token back"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        while True:\n            said = backend(request, attempt)\n            if said != \"refused\":\n                tokens = settle(tokens, said == \"answered\")\n            calls.append((request, attempt, said, tokens))\n            if said != \"failed\" or attempt == ATTEMPTS or not may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "new": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        while True:\n            said = backend(request, attempt)\n            if said != \"refused\":\n                tokens = settle(tokens, said == \"answered\")\n            calls.append((request, attempt, said, tokens))\n            if said == \"answered\" or attempt == ATTEMPTS or not may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "what": "answer: a refused request is tried again"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        while True:\n            said = backend(request, attempt)\n            if said != \"refused\":\n                tokens = settle(tokens, said == \"answered\")\n            calls.append((request, attempt, said, tokens))\n            if said != \"failed\" or attempt == ATTEMPTS or not may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "new": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        while True:\n            said = backend(request, attempt)\n            if said != \"refused\":\n                tokens = settle(tokens, said == \"answered\")\n            calls.append((request, attempt, said, tokens))\n            if True or attempt == ATTEMPTS or not may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "what": "answer: nothing is tried again"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        while True:\n            said = backend(request, attempt)\n            if said != \"refused\":\n                tokens = settle(tokens, said == \"answered\")\n            calls.append((request, attempt, said, tokens))\n            if said != \"failed\" or attempt == ATTEMPTS or not may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "new": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        while True:\n            said = backend(request, attempt)\n            if said != \"refused\":\n                tokens = settle(tokens, said == \"answered\")\n            calls.append((request, attempt, said, tokens))\n            if said != \"failed\" or attempt == ATTEMPTS or may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "what": "answer: a retry only when the budget is low"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        while True:\n            said = backend(request, attempt)\n            if said != \"refused\":\n                tokens = settle(tokens, said == \"answered\")\n            calls.append((request, attempt, said, tokens))\n            if said != \"failed\" or attempt == ATTEMPTS or not may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "new": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        while True:\n            said = backend(request, attempt)\n            if said != \"refused\":\n                tokens = settle(tokens, said == \"answered\")\n            calls.append((request, attempt, said, MAX_TOKENS))\n            if said != \"failed\" or attempt == ATTEMPTS or not may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "what": "answer: the budget is not written down with the call"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        while True:\n            said = backend(request, attempt)\n            if said != \"refused\":\n                tokens = settle(tokens, said == \"answered\")\n            calls.append((request, attempt, said, tokens))\n            if said != \"failed\" or attempt == ATTEMPTS or not may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "new": "    calls, tokens = [], MAX_TOKENS\n    for request in requests:\n        attempt = 1\n        while True:\n            said = backend(request, attempt)\n            if said == \"refused\":\n                tokens = settle(tokens, said == \"answered\")\n            calls.append((request, attempt, said, tokens))\n            if said != \"failed\" or attempt == ATTEMPTS or not may_retry(tokens):\n                break\n            attempt += 1\n    return calls\n",
+  "what": "answer: only a refusal settles the budget"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "REFUSED = [\"r02\", \"r04\", \"r05\", \"r06\"]",
+  "new": "REFUSED = [\"r02\", \"r04\", \"r05\"]",
+  "what": "answer file: three refused requests"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "ONCE = [\"r03\", \"r08\"]",
+  "new": "ONCE = [\"r08\"]",
+  "what": "answer file: one call that fails by chance"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "f\"{len(calls)} calls\")",
+  "new": "f\"{len(answered)} calls\")",
+  "what": "answer file: the answers are counted as calls"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "f\"fell under {low}\")",
+  "new": "f\"fell under {before}\")",
+  "what": "answer file: the last budget is given as the lowest"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if request in REFUSED:\n        return \"refused\"\n",
+  "new": "    if request in REFUSED:\n        return \"failed\"\n",
+  "what": "answer file: the backend never refuses"
+ },
+ {
+  "file": "starter.py",
+  "old": "            tokens = settle(tokens, said == \"answered\")\n            calls.append((request, attempt, said, tokens))\n            if said == \"answered\" or attempt == ATTEMPTS",
+  "new": "            tokens = settle(tokens, said != \"failed\")\n            calls.append((request, attempt, said, tokens))\n            if said == \"answered\" or attempt == ATTEMPTS",
+  "what": "starter: as shipped a refusal gives a token back"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if request in REFUSED and attempt > 1:\n",
+  "new": "        if request in REFUSED and attempt > 3:\n",
+  "what": "starter: the check for a second try of a refused request never fires"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if said == \"refused\" and tokens != before:\n",
+  "new": "        if said == \"refused\" and tokens < before - 1:\n",
+  "what": "starter: the check of the budget lets a token go"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if len(answered) != good:\n",
+  "new": "    if len(answered) < good - 2:\n",
+  "what": "starter: the last check lets two requests fail"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"went from {before} to {tokens}\")\n            sys.exit(1)",
+  "new": "f\"went from {before} to {tokens}\")\n            sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "NOT OK: a refused request leaves the budget as it is;",
+  "new": "NOT OK: a refused request keeps the budget as it is;",
+  "what": "starter: another message"
+ },
+ {
+  "file": "starter.py",
+  "old": "        before = tokens\n",
+  "new": "        before = MAX_TOKENS\n",
+  "what": "starter: every call is compared with a full budget"
+ }
+]

@@ -1,0 +1,266 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    lowered = text.lower()\n    for sign, label in SIGNS:\n        if sign in lowered:\n            return label\n    return \"question\"\n",
+  "new": "    lowered = text\n    for sign, label in SIGNS:\n        if sign in lowered:\n            return label\n    return \"question\"\n",
+  "what": "teacher: capitals are not made small"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lowered = text.lower()\n    for sign, label in SIGNS:\n        if sign in lowered:\n            return label\n    return \"question\"\n",
+  "new": "    lowered = text.lower()\n    for sign, label in reversed(SIGNS):\n        if sign in lowered:\n            return label\n    return \"question\"\n",
+  "what": "teacher: the signs are tried in the opposite order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lowered = text.lower()\n    for sign, label in SIGNS:\n        if sign in lowered:\n            return label\n    return \"question\"\n",
+  "new": "    lowered = text.lower()\n    for sign, label in SIGNS:\n        if sign in lowered:\n            return sign\n    return \"question\"\n",
+  "what": "teacher: the sign is given back and not its label"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lowered = text.lower()\n    for sign, label in SIGNS:\n        if sign in lowered:\n            return label\n    return \"question\"\n",
+  "new": "    lowered = text.lower()\n    for sign, label in SIGNS:\n        if sign in lowered.split():\n            return label\n    return \"question\"\n",
+  "what": "teacher: a sign has to be a whole word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lowered = text.lower()\n    for sign, label in SIGNS:\n        if sign in lowered:\n            return label\n    return \"question\"\n",
+  "new": "    lowered = text.lower()\n    for sign, label in SIGNS:\n        if sign in lowered:\n            return label\n    return \"cancel\"\n",
+  "what": "teacher: a text without a sign is a cancellation"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \" \".join(text.split()[:limit])\n\n\ndef labels_shipped(",
+  "new": "    return \" \".join(text.split()[:limit + 1])\n\n\ndef labels_shipped(",
+  "what": "cut: one word too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \" \".join(text.split()[:limit])\n\n\ndef labels_shipped(",
+  "new": "    return \" \".join(text.split()[:limit - 1])\n\n\ndef labels_shipped(",
+  "what": "cut: one word too few"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \" \".join(text.split()[:limit])\n\n\ndef labels_shipped(",
+  "new": "    return text[:limit]\n\n\ndef labels_shipped(",
+  "what": "cut: characters are counted and not words"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \" \".join(text.split()[:limit])\n\n\ndef labels_shipped(",
+  "new": "    return \" \".join(text.split()[-limit:])\n\n\ndef labels_shipped(",
+  "what": "cut: the last words are kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \" \".join(text.split()[:limit])\n\n\ndef labels_shipped(",
+  "new": "    return \"\".join(text.split()[:limit])\n\n\ndef labels_shipped(",
+  "what": "cut: the words are run together"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = {}\n    for ticket, text in tickets:\n        out[ticket] = teacher(text)\n    return out\n",
+  "new": "    out = {}\n    for ticket, text in tickets:\n        out[ticket] = teacher(cut(text, LIMIT))\n    return out\n",
+  "what": "as shipped: the teacher sees the cut text"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = {}\n    for ticket, text in tickets:\n        out[ticket] = teacher(text)\n    return out\n",
+  "new": "    out = {}\n    for ticket, text in tickets:\n        out[text] = teacher(text)\n    return out\n",
+  "what": "as shipped: the labels are kept under the texts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = {}\n    for ticket, text in tickets:\n        out[ticket] = teacher(cut(text, limit))\n    return out\n",
+  "new": "    out = {}\n    for ticket, text in tickets:\n        out[ticket] = teacher(text)\n    return out\n",
+  "what": "labels_seen: the teacher sees the whole text"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = {}\n    for ticket, text in tickets:\n        out[ticket] = teacher(cut(text, limit))\n    return out\n",
+  "new": "    out = {}\n    for ticket, text in tickets:\n        out[ticket] = teacher(cut(text, LIMIT))\n    return out\n",
+  "what": "labels_seen: the limit of the lesson is used whatever is handed in"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = {}\n    for ticket, text in tickets:\n        out[ticket] = teacher(cut(text, limit))\n    return out\n",
+  "new": "    out = {}\n    for ticket, text in tickets:\n        out[ticket] = cut(teacher(text), limit)\n    return out\n",
+  "what": "labels_seen: the label is cut and not the text"
+ },
+ {
+  "file": "solution.py",
+  "old": "    whole = labels_shipped(tickets)\n    seen = labels_seen(tickets, limit)\n    out = []\n    for ticket, text in tickets:\n        if whole[ticket] != seen[ticket]:\n            out.append(ticket)\n    return out\n",
+  "new": "    whole = labels_shipped(tickets)\n    seen = labels_seen(tickets, limit)\n    out = []\n    for ticket, text in tickets:\n        if whole[ticket] == seen[ticket]:\n            out.append(ticket)\n    return out\n",
+  "what": "changed: the tickets whose label stays are named"
+ },
+ {
+  "file": "solution.py",
+  "old": "    whole = labels_shipped(tickets)\n    seen = labels_seen(tickets, limit)\n    out = []\n    for ticket, text in tickets:\n        if whole[ticket] != seen[ticket]:\n            out.append(ticket)\n    return out\n",
+  "new": "    whole = labels_shipped(tickets)\n    seen = labels_seen(tickets, limit)\n    out = []\n    for ticket, text in tickets:\n        if seen[ticket] == \"question\":\n            out.append(ticket)\n    return out\n",
+  "what": "changed: every ticket that is seen as a question is named"
+ },
+ {
+  "file": "solution.py",
+  "old": "    whole = labels_shipped(tickets)\n    seen = labels_seen(tickets, limit)\n    out = []\n    for ticket, text in tickets:\n        if whole[ticket] != seen[ticket]:\n            out.append(ticket)\n    return out\n",
+  "new": "    whole = labels_shipped(tickets)\n    seen = labels_seen(tickets, limit)\n    out = []\n    for ticket, text in tickets:\n        if whole[ticket] != seen[ticket]:\n            out.append(text)\n    return out\n",
+  "what": "changed: the texts are given and not the ids"
+ },
+ {
+  "file": "solution.py",
+  "old": "    whole = labels_shipped(tickets)\n    seen = labels_seen(tickets, limit)\n    out = []\n    for ticket, text in tickets:\n        if whole[ticket] != seen[ticket]:\n            out.append(ticket)\n    return out\n",
+  "new": "    whole = labels_shipped(tickets)\n    seen = labels_seen(tickets, limit + 6)\n    out = []\n    for ticket, text in tickets:\n        if whole[ticket] != seen[ticket]:\n            out.append(ticket)\n    return out\n",
+  "what": "changed: the cut is six words later"
+ },
+ {
+  "file": "solution.py",
+  "old": "LIMIT = 12 ",
+  "new": "LIMIT = 14 ",
+  "what": "the student reads fourteen words"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if words > LIMIT:\n",
+  "new": "        if words >= LIMIT:\n",
+  "what": "the output says that a ticket of exactly twelve words is cut"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if ticket in moved:\n",
+  "new": "        if ticket not in moved:\n",
+  "what": "the output marks the tickets whose request is seen"
+ },
+ {
+  "file": "solution.py",
+  "old": "{whole[ticket]:<21}{seen[ticket]:<19}",
+  "new": "{seen[ticket]:<21}{whole[ticket]:<19}",
+  "what": "the output swaps the two labels"
+ },
+ {
+  "file": "solution.py",
+  "old": "SIGNS = [(\"cancel\", \"cancel\"), (\"refund\", \"refund\"), (\"error\", \"bug\")]",
+  "new": "SIGNS = [(\"refund\", \"refund\"), (\"cancel\", \"cancel\"), (\"error\", \"bug\")]",
+  "what": "the signs in another order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"t05\", \"Where can I find the invoice for my last order?\"),",
+  "new": "    (\"t05\", \"Where can I find the refund for my last order?\"),",
+  "what": "one ticket of the input has a sign"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    words = text.split()\n    if len(words) <= limit:\n        return \" \".join(words)\n    head = limit // 2\n    tail = limit - head\n    return \" \".join(words[:head] + words[len(words) - tail:])\n# --- answer ends ---",
+  "new": "    words = text.split()\n    head = limit // 2\n    tail = limit - head\n    return \" \".join(words[:head] + words[len(words) - tail:])\n# --- answer ends ---",
+  "what": "answer: a short text is cut as well"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    words = text.split()\n    if len(words) <= limit:\n        return \" \".join(words)\n    head = limit // 2\n    tail = limit - head\n    return \" \".join(words[:head] + words[len(words) - tail:])\n# --- answer ends ---",
+  "new": "    words = text.split()\n    if len(words) <= limit:\n        return \" \".join(words)\n    head = limit // 2\n    tail = limit // 2\n    return \" \".join(words[:head] + words[len(words) - tail:])\n# --- answer ends ---",
+  "what": "answer: half the limit from each end"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    words = text.split()\n    if len(words) <= limit:\n        return \" \".join(words)\n    head = limit // 2\n    tail = limit - head\n    return \" \".join(words[:head] + words[len(words) - tail:])\n# --- answer ends ---",
+  "new": "    words = text.split()\n    if len(words) <= limit:\n        return \" \".join(words)\n    head = limit // 2\n    tail = limit - head\n    return \" \".join(words[:head] + words[-tail:])\n# --- answer ends ---",
+  "what": "answer: a slice from minus the tail"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    words = text.split()\n    if len(words) <= limit:\n        return \" \".join(words)\n    head = limit // 2\n    tail = limit - head\n    return \" \".join(words[:head] + words[len(words) - tail:])\n# --- answer ends ---",
+  "new": "    words = text.split()\n    if len(words) <= limit:\n        return \" \".join(words)\n    head = limit - limit // 2\n    tail = limit // 2\n    return \" \".join(words[:head] + words[len(words) - tail:])\n# --- answer ends ---",
+  "what": "answer: the larger half comes from the start"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    words = text.split()\n    if len(words) <= limit:\n        return \" \".join(words)\n    head = limit // 2\n    tail = limit - head\n    return \" \".join(words[:head] + words[len(words) - tail:])\n# --- answer ends ---",
+  "new": "    words = text.split()\n    if len(words) <= limit:\n        return \" \".join(words)\n    head = limit // 2\n    tail = limit - head\n    return \" \".join(words[len(words) - tail:] + words[:head])\n# --- answer ends ---",
+  "what": "answer: the end comes before the start"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    words = text.split()\n    if len(words) <= limit:\n        return \" \".join(words)\n    head = limit // 2\n    tail = limit - head\n    return \" \".join(words[:head] + words[len(words) - tail:])\n# --- answer ends ---",
+  "new": "    words = text.split()\n    if len(words) <= limit:\n        return \" \".join(words)\n    head = limit // 2\n    tail = limit - head\n    return \" \".join(words[:head])\n# --- answer ends ---",
+  "what": "answer: only the start is kept"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    words = text.split()\n    if len(words) <= limit:\n        return \" \".join(words)\n    head = limit // 2\n    tail = limit - head\n    return \" \".join(words[:head] + words[len(words) - tail:])\n# --- answer ends ---",
+  "new": "    words = text.split()\n    if len(words) <= limit:\n        return text\n    head = limit // 2\n    tail = limit - head\n    return \" \".join(words[:head] + words[len(words) - tail:])\n# --- answer ends ---",
+  "what": "answer: a short text keeps its spaces as they are"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    moved = changed(TICKETS, LIMIT)\n",
+  "new": "    moved = changed(TICKETS, LIMIT + 4)\n",
+  "what": "answer: the output counts with a longer cut"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"a b i j\":\n",
+  "new": "    if got == \"a b i j\":\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"a b c\":\n",
+  "new": "    if got == \"a b c\":\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"a b e f g\":\n",
+  "new": "    if got == \"a b e f g\":\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"\":\n",
+  "new": "    if got == \"\":\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = cut(\"a b c\", 4)\n",
+  "new": "    got = cut(\"a b c d e\", 4)\n    got = \"a b c\"\n",
+  "what": "starter: the second check does not look at what it got"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = cut(\"a b c d e f g\", 5)\n",
+  "new": "    got = cut(\"a b c d e f g\", 4) + \" g\"\n    got = got.replace(\"f g g\", \"e f g\") if got == \"a b f g g\" else got\n",
+  "what": "starter: the third check asks with an even limit"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = cut(\"a b c\", 0)\n",
+  "new": "    got = cut(\"\", 0)\n",
+  "what": "starter: the last check asks with an empty text"
+ },
+ {
+  "file": "starter.py",
+  "old": "the first two and the last two are kept; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "the first two and the last two are kept; got {got!r}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "comes back as it is; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "comes back as it is; got {got!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "and three from the end; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "and three from the end; got {got!r}\")\n",
+  "what": "starter: the third check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "nothing is kept; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "nothing is kept; got {got!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ }
+]

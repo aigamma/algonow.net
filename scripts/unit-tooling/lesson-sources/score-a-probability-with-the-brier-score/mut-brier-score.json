@@ -1,0 +1,674 @@
+[
+ {
+  "file": "solution.py",
+  "old": "URGENT = [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1]",
+  "new": "URGENT = [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]",
+  "what": "data: the last ticket was not urgent"
+ },
+ {
+  "file": "solution.py",
+  "old": "URGENT = [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1]",
+  "new": "URGENT = [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1]",
+  "what": "data: the fourth ticket was urgent"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"flat\": [0.3] * 12,",
+  "new": "    \"flat\": [0.5] * 12,",
+  "what": "data: the flat model says one half"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"bold\": [0.99] * 4 + [0.01] * 8,",
+  "new": "    \"bold\": [0.99] * 3 + [0.01] * 9,",
+  "what": "data: the bold model calls three tickets"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"careful\": [0.8] * 4 + [0.4] + [0.05] * 6 + [0.4],",
+  "new": "    \"careful\": [0.8] * 4 + [0.4] + [0.05] * 6 + [0.6],",
+  "what": "data: the careful model calls the last ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"careful\": [0.8] * 4 + [0.4] + [0.05] * 6 + [0.4],",
+  "new": "    \"careful\": [0.8] * 4 + [0.05] * 6 + [0.4] * 2,",
+  "what": "data: the two tickets that the careful model is unsure of stand together"
+ },
+ {
+  "file": "solution.py",
+  "old": "        right += (p >= bar) == (u == 1)\n    return right / len(said)\n",
+  "new": "        right += (p > bar) == (u == 1)\n    return right / len(said)\n",
+  "what": "accuracy: a probability that is exactly the bar is not a call of urgent"
+ },
+ {
+  "file": "solution.py",
+  "old": "        right += (p >= bar) == (u == 1)\n    return right / len(said)\n",
+  "new": "        right += (p >= bar) == (u == 0)\n    return right / len(said)\n",
+  "what": "accuracy: the calls that were wrong are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "        right += (p >= bar) == (u == 1)\n    return right / len(said)\n",
+  "new": "        right = (p >= bar) == (u == 1)\n    return right / len(said)\n",
+  "what": "accuracy: only the last ticket counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "        right += (p >= bar) == (u == 1)\n    return right / len(said)\n",
+  "new": "        right += (p >= bar) == (u == 1)\n    return right\n",
+  "what": "accuracy: the number of right calls, not their share"
+ },
+ {
+  "file": "solution.py",
+  "old": "        right += (p >= bar) == (u == 1)\n    return right / len(said)\n",
+  "new": "        right += (p >= bar) and (u == 1)\n    return right / len(said)\n",
+  "what": "accuracy: only the urgent tickets that were called count"
+ },
+ {
+  "file": "solution.py",
+  "old": "def accuracy(said, urgent, bar=0.5):",
+  "new": "def accuracy(said, urgent, bar=0.4):",
+  "what": "accuracy: a bar of 0.40 when none is given"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for p, u in zip(said, urgent, strict=True):\n",
+  "new": "    right = 0\n    for p, u in zip(said, urgent):\n",
+  "what": "accuracy: lists of different lengths are not noticed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for p, u in zip(said, urgent, strict=True):\n",
+  "new": "    right = 1\n    for p, u in zip(said, urgent, strict=True):\n",
+  "what": "accuracy: one right call too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "        groups.setdefault(p, []).append(u)\n    total = 0.0\n    for p, outcomes in groups.items():\n        total += len(outcomes) * abs(p - sum(outcomes) / len(outcomes))\n    return total / len(said)\n",
+  "new": "        groups[p] = [u]\n    total = 0.0\n    for p, outcomes in groups.items():\n        total += len(outcomes) * abs(p - sum(outcomes) / len(outcomes))\n    return total / len(said)\n",
+  "what": "calibration: a probability keeps only its last ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "        groups.setdefault(p, []).append(u)\n    total = 0.0\n    for p, outcomes in groups.items():\n        total += len(outcomes) * abs(p - sum(outcomes) / len(outcomes))\n    return total / len(said)\n",
+  "new": "        groups.setdefault(p, []).append(u)\n    total = 0.0\n    for p, outcomes in groups.items():\n        total += len(outcomes) * (p - sum(outcomes) / len(outcomes))\n    return total / len(said)\n",
+  "what": "calibration: too high and too low cancel"
+ },
+ {
+  "file": "solution.py",
+  "old": "        groups.setdefault(p, []).append(u)\n    total = 0.0\n    for p, outcomes in groups.items():\n        total += len(outcomes) * abs(p - sum(outcomes) / len(outcomes))\n    return total / len(said)\n",
+  "new": "        groups.setdefault(p, []).append(u)\n    total = 0.0\n    for p, outcomes in groups.items():\n        total += len(outcomes) * (p - sum(outcomes) / len(outcomes)) ** 2\n    return total / len(said)\n",
+  "what": "calibration: the distance is squared"
+ },
+ {
+  "file": "solution.py",
+  "old": "        groups.setdefault(p, []).append(u)\n    total = 0.0\n    for p, outcomes in groups.items():\n        total += len(outcomes) * abs(p - sum(outcomes) / len(outcomes))\n    return total / len(said)\n",
+  "new": "        groups.setdefault(p, []).append(u)\n    total = 0.0\n    for p, outcomes in groups.items():\n        total += abs(p - sum(outcomes) / len(outcomes))\n    return total / len(said)\n",
+  "what": "calibration: a group does not weigh as many tickets as it has"
+ },
+ {
+  "file": "solution.py",
+  "old": "        groups.setdefault(p, []).append(u)\n    total = 0.0\n    for p, outcomes in groups.items():\n        total += len(outcomes) * abs(p - sum(outcomes) / len(outcomes))\n    return total / len(said)\n",
+  "new": "        groups.setdefault(p, []).append(u)\n    total = 0.0\n    for p, outcomes in groups.items():\n        total += len(outcomes) * abs(p - sum(outcomes) / len(outcomes))\n    return total / len(groups)\n",
+  "what": "calibration: over the number of groups"
+ },
+ {
+  "file": "solution.py",
+  "old": "        groups.setdefault(p, []).append(u)\n    total = 0.0\n    for p, outcomes in groups.items():\n        total += len(outcomes) * abs(p - sum(outcomes) / len(outcomes))\n    return total / len(said)\n",
+  "new": "        groups.setdefault(p, []).append(u)\n    total = 0.0\n    for p, outcomes in groups.items():\n        total += len(outcomes) * abs(p - sum(outcomes))\n    return total / len(said)\n",
+  "what": "calibration: the number of urgent tickets where their share is meant"
+ },
+ {
+  "file": "solution.py",
+  "old": "        groups.setdefault(p, []).append(u)\n    total = 0.0\n    for p, outcomes in groups.items():\n        total += len(outcomes) * abs(p - sum(outcomes) / len(outcomes))\n    return total / len(said)\n",
+  "new": "        groups.setdefault(p, []).append(u)\n    total = 0.0\n    for p, outcomes in groups.items():\n        total = len(outcomes) * abs(p - sum(outcomes) / len(outcomes))\n    return total / len(said)\n",
+  "what": "calibration: only the last group counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "        groups.setdefault(p, []).append(u)\n    total = 0.0\n    for p, outcomes in groups.items():\n        total += len(outcomes) * abs(p - sum(outcomes) / len(outcomes))\n    return total / len(said)\n",
+  "new": "        groups.setdefault(u, []).append(p)\n    total = 0.0\n    for p, outcomes in groups.items():\n        total += len(outcomes) * abs(p - sum(outcomes) / len(outcomes))\n    return total / len(said)\n",
+  "what": "calibration: the tickets are grouped by what happened"
+ },
+ {
+  "file": "solution.py",
+  "old": "    groups = {}\n    for p, u in zip(said, urgent, strict=True):\n",
+  "new": "    groups = {}\n    for p, u in zip(said, urgent):\n",
+  "what": "calibration: lists of different lengths are not noticed"
+ },
+ {
+  "file": "solution.py",
+  "old": "        groups.setdefault(p, []).append(u)\n    total = 0.0\n    for p, outcomes in groups.items():\n        total += len(outcomes) * abs(p - sum(outcomes) / len(outcomes))\n    return total / len(said)\n",
+  "new": "        groups.setdefault(p, []).append(u)\n    total = 0.0\n    for p, outcomes in groups.items():\n        total += len(outcomes) * abs(p - sum(urgent) / len(urgent))\n    return total / len(said)\n",
+  "what": "calibration: every group is held against the share of all tickets"
+ },
+ {
+  "file": "solution.py",
+  "old": "        total += (p - u) ** 2\n    return total / len(said)\n\n\ndef expected",
+  "new": "        total += abs(p - u)\n    return total / len(said)\n\n\ndef expected",
+  "what": "brier: the distance without the square"
+ },
+ {
+  "file": "solution.py",
+  "old": "        total += (p - u) ** 2\n    return total / len(said)\n\n\ndef expected",
+  "new": "        total += (p - u) ** 3\n    return total / len(said)\n\n\ndef expected",
+  "what": "brier: the cube of the distance"
+ },
+ {
+  "file": "solution.py",
+  "old": "        total += (p - u) ** 2\n    return total / len(said)\n\n\ndef expected",
+  "new": "        total += (p - 1) ** 2\n    return total / len(said)\n\n\ndef expected",
+  "what": "brier: every ticket is held against urgent"
+ },
+ {
+  "file": "solution.py",
+  "old": "        total += (p - u) ** 2\n    return total / len(said)\n\n\ndef expected",
+  "new": "        total += (p + u) ** 2\n    return total / len(said)\n\n\ndef expected",
+  "what": "brier: what happened is added"
+ },
+ {
+  "file": "solution.py",
+  "old": "        total += (p - u) ** 2\n    return total / len(said)\n\n\ndef expected",
+  "new": "        total = (p - u) ** 2\n    return total / len(said)\n\n\ndef expected",
+  "what": "brier: only the last ticket counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "        total += (p - u) ** 2\n    return total / len(said)\n\n\ndef expected",
+  "new": "        total += (p - u) ** 2\n    return total\n\n\ndef expected",
+  "what": "brier: the sum, not the mean"
+ },
+ {
+  "file": "solution.py",
+  "old": "        total += (p - u) ** 2\n    return total / len(said)\n\n\ndef expected",
+  "new": "        total += (p - u) * 2\n    return total / len(said)\n\n\ndef expected",
+  "what": "brier: twice the distance"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for p, u in zip(said, urgent, strict=True):\n        total += (p - u) ** 2",
+  "new": "    total = 0.0\n    for p, u in zip(said, urgent):\n        total += (p - u) ** 2",
+  "what": "brier: lists of different lengths are not noticed"
+ },
+ {
+  "file": "solution.py",
+  "old": "        total += (p - u) ** 2\n    return total / len(said)\n\n\ndef expected",
+  "new": "        total += (p - u) ** 2\n    return total / (len(said) - 1)\n\n\ndef expected",
+  "what": "brier: over one ticket fewer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return believes * (1 - says) ** 2 + (1 - believes) * says ** 2\n",
+  "new": "    return says * (1 - believes) ** 2 + (1 - says) * believes ** 2\n",
+  "what": "expected: what is said and what is believed are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return believes * (1 - says) ** 2 + (1 - believes) * says ** 2\n",
+  "new": "    return believes * (1 - says) + (1 - believes) * says\n",
+  "what": "expected: the distance without the square"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return believes * (1 - says) ** 2 + (1 - believes) * says ** 2\n",
+  "new": "    return believes * (1 - says) ** 2 + believes * says ** 2\n",
+  "what": "expected: both outcomes weigh what is believed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return believes * (1 - says) ** 2 + (1 - believes) * says ** 2\n",
+  "new": "    return believes * (1 - says) ** 2 - (1 - believes) * says ** 2\n",
+  "what": "expected: the second part is taken off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return believes * (1 - says) ** 2 + (1 - believes) * says ** 2\n",
+  "new": "    return believes * says ** 2 + (1 - believes) * (1 - says) ** 2\n",
+  "what": "expected: the two outcomes are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return believes * (1 - says) ** 2 + (1 - believes) * says ** 2\n",
+  "new": "    return believes * (1 - says) ** 2\n",
+  "what": "expected: only the urgent outcome counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "        scores[name] = score(said, urgent)\n",
+  "new": "        scores[name] = score(urgent, said)\n",
+  "what": "scored: what happened is given where what was said is meant"
+ },
+ {
+  "file": "solution.py",
+  "old": "        scores[name] = score(said, urgent)\n",
+  "new": "        scores = {name: score(said, urgent)}\n",
+  "what": "scored: only the last model is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "        scores[name] = score(said, urgent)\n",
+  "new": "        scores[name] = brier(said, urgent)\n",
+  "what": "scored: the Brier score whatever way of scoring is given"
+ },
+ {
+  "file": "solution.py",
+  "old": "def best(scores, pick=min):",
+  "new": "def best(scores, pick=max):",
+  "what": "best: the highest score when no pick is given"
+ },
+ {
+  "file": "solution.py",
+  "old": "    top = pick(scores.values())\n    names = []\n    for name, score in scores.items():\n        if math.isclose(score, top, abs_tol=1e-12):\n            names.append(name)\n    return names\n",
+  "new": "    top = pick(scores)\n    names = []\n    for name, score in scores.items():\n        if math.isclose(score, top, abs_tol=1e-12):\n            names.append(name)\n    return names\n",
+  "what": "best: the names are compared, not the scores"
+ },
+ {
+  "file": "solution.py",
+  "old": "    top = pick(scores.values())\n    names = []\n    for name, score in scores.items():\n        if math.isclose(score, top, abs_tol=1e-12):\n            names.append(name)\n    return names\n",
+  "new": "    top = min(scores.values())\n    names = []\n    for name, score in scores.items():\n        if math.isclose(score, top, abs_tol=1e-12):\n            names.append(name)\n    return names\n",
+  "what": "best: the lowest score whatever pick is given"
+ },
+ {
+  "file": "solution.py",
+  "old": "    top = pick(scores.values())\n    names = []\n    for name, score in scores.items():\n        if math.isclose(score, top, abs_tol=1e-12):\n            names.append(name)\n    return names\n",
+  "new": "    top = pick(scores.values())\n    names = []\n    for name, score in scores.items():\n        if math.isclose(score, top, abs_tol=1e-12):\n            return [name]\n    return names\n",
+  "what": "best: of models that tie only the first is named"
+ },
+ {
+  "file": "solution.py",
+  "old": "    top = pick(scores.values())\n    names = []\n    for name, score in scores.items():\n        if math.isclose(score, top, abs_tol=1e-12):\n            names.append(name)\n    return names\n",
+  "new": "    top = pick(scores.values())\n    names = []\n    for name, score in scores.items():\n        if math.isclose(score, top, abs_tol=1e-12):\n            names.append(name)\n    return sorted(names)\n",
+  "what": "best: the names in the order of the alphabet"
+ },
+ {
+  "file": "solution.py",
+  "old": "    top = pick(scores.values())\n    names = []\n    for name, score in scores.items():\n        if math.isclose(score, top, abs_tol=1e-12):\n            names.append(name)\n    return names\n",
+  "new": "    top = pick(scores.values())\n    names = []\n    for name, score in scores.items():\n        if not math.isclose(score, top, abs_tol=1e-12):\n            names.append(name)\n    return names\n",
+  "what": "best: the models that do not have the best score"
+ },
+ {
+  "file": "solution.py",
+  "old": "    top = pick(scores.values())\n    names = []\n    for name, score in scores.items():\n        if math.isclose(score, top, abs_tol=1e-12):\n            names.append(name)\n    return names\n",
+  "new": "    top = pick(scores.values())\n    names = []\n    for name, score in scores.items():\n        if score == top:\n            names.append(name)\n    return names\n",
+  "what": "best: two scores tie only when they are equal to the last digit"
+ },
+ {
+  "file": "solution.py",
+  "old": "    top = pick(scores.values())\n    names = []\n    for name, score in scores.items():\n        if math.isclose(score, top, abs_tol=1e-12):\n            names.append(name)\n    return names\n",
+  "new": "    top = pick(scores.values())\n    names = []\n    for name, score in scores.items():\n        if math.isclose(score, top):\n            names.append(name)\n    return names\n",
+  "what": "best: beside a score of 0 nothing ties"
+ },
+ {
+  "file": "solution.py",
+  "old": "    top = pick(scores.values())\n    names = []\n    for name, score in scores.items():\n        if math.isclose(score, top, abs_tol=1e-12):\n            names.append(name)\n    return names\n",
+  "new": "    top = pick(scores.values())\n    names = []\n    for name, score in scores.items():\n        if math.isclose(score, top, abs_tol=1e-6):\n            names.append(name)\n    return names\n",
+  "what": "best: scores that differ by a millionth tie"
+ },
+ {
+  "file": "solution.py",
+  "old": "    top = pick(scores.values())\n    names = []\n    for name, score in scores.items():\n        if math.isclose(score, top, abs_tol=1e-12):\n            names.append(name)\n    return names\n",
+  "new": "    top = pick(scores.values())\n    names = []\n    for name, score in scores.items():\n        if math.isclose(score, top, rel_tol=1e-6, abs_tol=1e-12):\n            names.append(name)\n    return names\n",
+  "what": "best: scores that are the same to six digits tie"
+ },
+ {
+  "file": "solution.py",
+  "old": "    top = pick(scores.values())\n    names = []\n    for name, score in scores.items():\n        if math.isclose(score, top, abs_tol=1e-12):\n            names.append(name)\n    return names\n",
+  "new": "    top = pick(scores.values())\n    names = []\n    for name, score in scores.items():\n        if math.isclose(score, top, abs_tol=1e-12):\n            names = [name]\n    return names\n",
+  "what": "best: of models that tie only the last is named"
+ },
+ {
+  "file": "solution.py",
+  "old": "    top = pick(scores.values())\n    names = []\n    for name, score in scores.items():\n        if math.isclose(score, top, abs_tol=1e-12):\n            names.append(name)\n    return names\n",
+  "new": "    top = pick(scores.values())\n    names = []\n    for name, score in scores.items():\n        if score <= top or math.isclose(score, top, abs_tol=1e-12):\n            names.append(name)\n    return names\n",
+  "what": "best: every model at or under the top score"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = scored(MODELS, URGENT, accuracy)\n",
+  "new": "    right = scored(MODELS, URGENT, brier)\n",
+  "what": "output: the Brier score in the column of accuracy"
+ },
+ {
+  "file": "solution.py",
+  "old": "    error = scored(MODELS, URGENT, calibration_error)\n",
+  "new": "    error = scored(MODELS, URGENT, brier)\n",
+  "what": "output: the Brier score in the column of the calibration error"
+ },
+ {
+  "file": "solution.py",
+  "old": "    score = scored(MODELS, URGENT, brier)\n",
+  "new": "    score = scored(MODELS, URGENT, calibration_error)\n",
+  "what": "output: the calibration error in the column of the Brier score"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"{len(URGENT)} tickets, {sum(URGENT)} urgent; \"",
+  "new": "print(f\"{len(URGENT)} tickets, {len(MODELS)} urgent; \"",
+  "what": "output: the models are counted as the urgent tickets"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print()\n    print(f\"{'model':<9}",
+  "new": "    print(f\"{'model':<9}",
+  "what": "output: no empty line over the table"
+ },
+ {
+  "file": "solution.py",
+  "old": "{'accuracy':>9}{'calibration error':>19}{'Brier score':>13}",
+  "new": "{'accuracy':>9}{'calibration error':>18}{'Brier score':>13}",
+  "what": "output: a narrower heading"
+ },
+ {
+  "file": "solution.py",
+  "old": "{right[name]:>9.1%}",
+  "new": "{right[name]:>9.0%}",
+  "what": "output: accuracy without a decimal"
+ },
+ {
+  "file": "solution.py",
+  "old": "{error[name]:>19.3f}",
+  "new": "{error[name]:>19.2f}",
+  "what": "output: the calibration error with two decimals"
+ },
+ {
+  "file": "solution.py",
+  "old": "{score[name]:>13.3f}",
+  "new": "{score[name]:>12.3f}",
+  "what": "output: a narrower column for the Brier score"
+ },
+ {
+  "file": "solution.py",
+  "old": "{name:<9}{right[name]",
+  "new": "{name:<8}{right[name]",
+  "what": "output: a narrower column for the name"
+ },
+ {
+  "file": "solution.py",
+  "old": "by accuracy: {' and '.join(best(right, max))}",
+  "new": "by accuracy: {' and '.join(best(right))}",
+  "what": "output: the lowest accuracy is named as the best"
+ },
+ {
+  "file": "solution.py",
+  "old": "by accuracy: {' and '.join(best(right, max))}",
+  "new": "by accuracy: {', '.join(best(right, max))}",
+  "what": "output: the models that tie with a comma"
+ },
+ {
+  "file": "solution.py",
+  "old": "by the calibration error: {' and '.join(best(error))}",
+  "new": "by the calibration error: {' and '.join(best(error, max))}",
+  "what": "output: the highest calibration error is named as the best"
+ },
+ {
+  "file": "solution.py",
+  "old": "by the Brier score: {' and '.join(best(score))}",
+  "new": "by the Brier score: {' and '.join(best(score, max))}",
+  "what": "output: the highest Brier score is named as the best"
+ },
+ {
+  "file": "solution.py",
+  "old": "which says {MODELS['flat'][0]:.2f} for every ticket",
+  "new": "which says {MODELS['flat'][0]:.1f} for every ticket",
+  "what": "output: what the flat model says with one decimal"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"ticket {len(URGENT)} was urgent: for it \"",
+  "new": "print(f\"ticket {sum(URGENT)} was urgent: for it \"",
+  "what": "output: the number of urgent tickets as the number of the last ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "flat pays {(MODELS['flat'][-1] - URGENT[-1]) ** 2:.2f}",
+  "new": "flat pays {(MODELS['flat'][-1] - URGENT[3]) ** 2:.2f}",
+  "what": "output: the flat model is held against the fourth ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "bold pays {(MODELS['bold'][-1] - URGENT[-1]) ** 2:.2f}",
+  "new": "bold pays {(MODELS['bold'][0] - URGENT[-1]) ** 2:.2f}",
+  "what": "output: what the bold model says about the first ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "and careful pays {(MODELS['careful'][-1] - URGENT[-1]) ** 2:.2f}",
+  "new": "and careful pays {abs(MODELS['careful'][-1] - URGENT[-1]):.2f}",
+  "what": "output: the careful model pays the distance without the square"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"{expected(0.7, 0.7):.3f} if it says 0.70, \"",
+  "new": "f\"{expected(0.7, 0.7):.2f} if it says 0.70, \"",
+  "what": "output: what is expected with two decimals"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"{expected(0.8, 0.7):.3f} for 0.80, \"",
+  "new": "f\"{expected(0.8, 0.8):.3f} for 0.80, \"",
+  "what": "output: the model believes what it says"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"and {expected(1.0, 0.7):.3f} for 1.00\")",
+  "new": "f\"and {expected(0.9, 0.7):.3f} for 1.00\")",
+  "what": "output: what is expected for saying 0.90"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for name in MODELS:\n        print(",
+  "new": "    for name in sorted(MODELS):\n        print(",
+  "what": "output: the models in the order of the alphabet"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    share = sum(urgent) / len(urgent)\n    flat = brier([share] * len(urgent), urgent)\n    if flat == 0:\n        raise ValueError(\"every ticket came out the same: there is nothing to compare with\")\n    return 1 - brier(said, urgent) / flat\n",
+  "new": "    share = sum(URGENT) / len(URGENT)\n    flat = brier([share] * len(urgent), urgent)\n    if flat == 0:\n        raise ValueError(\"every ticket came out the same: there is nothing to compare with\")\n    return 1 - brier(said, urgent) / flat\n",
+  "what": "answer file: the share of the tickets of the file"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    share = sum(urgent) / len(urgent)\n    flat = brier([share] * len(urgent), urgent)\n    if flat == 0:\n        raise ValueError(\"every ticket came out the same: there is nothing to compare with\")\n    return 1 - brier(said, urgent) / flat\n",
+  "new": "    share = sum(urgent) / len(urgent)\n    flat = brier([0.5] * len(urgent), urgent)\n    if flat == 0:\n        raise ValueError(\"every ticket came out the same: there is nothing to compare with\")\n    return 1 - brier(said, urgent) / flat\n",
+  "what": "answer file: skill is measured against saying one half"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    share = sum(urgent) / len(urgent)\n    flat = brier([share] * len(urgent), urgent)\n    if flat == 0:\n        raise ValueError(\"every ticket came out the same: there is nothing to compare with\")\n    return 1 - brier(said, urgent) / flat\n",
+  "new": "    share = sum(urgent) / len(urgent)\n    flat = brier([share] * len(URGENT), URGENT)\n    if flat == 0:\n        raise ValueError(\"every ticket came out the same: there is nothing to compare with\")\n    return 1 - brier(said, urgent) / flat\n",
+  "what": "answer file: the score of the share is that of the tickets of the file"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    share = sum(urgent) / len(urgent)\n    flat = brier([share] * len(urgent), urgent)\n    if flat == 0:\n        raise ValueError(\"every ticket came out the same: there is nothing to compare with\")\n    return 1 - brier(said, urgent) / flat\n",
+  "new": "    share = sum(urgent) / len(urgent)\n    flat = brier([share] * len(urgent), urgent)\n    return 1 - brier(said, urgent) / flat\n",
+  "what": "answer file: nothing is said when every ticket came out the same"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    share = sum(urgent) / len(urgent)\n    flat = brier([share] * len(urgent), urgent)\n    if flat == 0:\n        raise ValueError(\"every ticket came out the same: there is nothing to compare with\")\n    return 1 - brier(said, urgent) / flat\n",
+  "new": "    share = sum(urgent) / len(urgent)\n    flat = brier([share] * len(urgent), urgent)\n    if flat == 0:\n        return 0.0\n    return 1 - brier(said, urgent) / flat\n",
+  "what": "answer file: a skill of 0 when every ticket came out the same"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    share = sum(urgent) / len(urgent)\n    flat = brier([share] * len(urgent), urgent)\n    if flat == 0:\n        raise ValueError(\"every ticket came out the same: there is nothing to compare with\")\n    return 1 - brier(said, urgent) / flat\n",
+  "new": "    share = sum(urgent) / len(urgent)\n    flat = brier([share] * len(urgent), urgent)\n    if flat == 0:\n        raise ValueError(\"every ticket came out the same: there is nothing to compare with\")\n    return brier(said, urgent) / flat\n",
+  "what": "answer file: the share of the score that is left"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    share = sum(urgent) / len(urgent)\n    flat = brier([share] * len(urgent), urgent)\n    if flat == 0:\n        raise ValueError(\"every ticket came out the same: there is nothing to compare with\")\n    return 1 - brier(said, urgent) / flat\n",
+  "new": "    share = sum(urgent) / len(urgent)\n    flat = brier([share] * len(urgent), urgent)\n    if flat == 0:\n        raise ValueError(\"every ticket came out the same: there is nothing to compare with\")\n    return 1 - brier(said, urgent)\n",
+  "what": "answer file: the score is not divided by that of the share"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    share = sum(urgent) / len(urgent)\n    flat = brier([share] * len(urgent), urgent)\n    if flat == 0:\n        raise ValueError(\"every ticket came out the same: there is nothing to compare with\")\n    return 1 - brier(said, urgent) / flat\n",
+  "new": "    share = sum(urgent) / len(urgent)\n    flat = brier([share] * len(urgent), urgent)\n    if flat == 0:\n        raise ValueError(\"every ticket came out the same: there is nothing to compare with\")\n    return 1 - flat / brier(said, urgent)\n",
+  "what": "answer file: the two scores are divided the other way round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    share = sum(urgent) / len(urgent)\n    flat = brier([share] * len(urgent), urgent)\n    if flat == 0:\n        raise ValueError(\"every ticket came out the same: there is nothing to compare with\")\n    return 1 - brier(said, urgent) / flat\n",
+  "new": "    share = sum(urgent) / len(urgent)\n    flat = brier([share] * len(urgent), urgent)\n    if flat == 0:\n        raise ValueError(\"every ticket came out the same: there is nothing to compare with\")\n    return max(0.0, 1 - brier(said, urgent) / flat)\n",
+  "what": "answer file: skill never goes under 0"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    share = sum(urgent) / len(urgent)\n    flat = brier([share] * len(urgent), urgent)\n    if flat == 0:\n        raise ValueError(\"every ticket came out the same: there is nothing to compare with\")\n    return 1 - brier(said, urgent) / flat\n",
+  "new": "    share = sum(urgent) / len(urgent)\n    flat = brier([share] * len(urgent), urgent)\n    if flat == 0:\n        raise ValueError(\"every ticket came out the same: there is nothing to compare with\")\n    return flat - brier(said, urgent)\n",
+  "what": "answer file: the difference of the two scores, not its share"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    share = sum(urgent) / len(urgent)\n    flat = brier([share] * len(urgent), urgent)\n    if flat == 0:\n        raise ValueError(\"every ticket came out the same: there is nothing to compare with\")\n    return 1 - brier(said, urgent) / flat\n",
+  "new": "    share = sum(urgent) / len(urgent)\n    flat = brier([share] * len(urgent), urgent)\n    if flat < 0.2:\n        raise ValueError(\"every ticket came out the same: there is nothing to compare with\")\n    return 1 - brier(said, urgent) / flat\n",
+  "what": "answer file: a share far from one half is refused"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        total += (p - u) ** 2\n",
+  "new": "        total += abs(p - u)\n",
+  "what": "answer file: brier without the square"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for p, u in zip(said, urgent, strict=True):\n",
+  "new": "    for p, u in zip(said, urgent):\n",
+  "what": "answer file: lists of different lengths are not noticed"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return total / len(said)\n",
+  "new": "    return total\n",
+  "what": "answer file: brier is the sum, not the mean"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "URGENT = [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1]",
+  "new": "URGENT = [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1]",
+  "what": "answer file: one more urgent ticket"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    \"bold\": [0.99] * 4 + [0.01] * 8,",
+  "new": "    \"bold\": [0.9] * 4 + [0.1] * 8,",
+  "what": "answer file: the bold model is less sure"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{name:<10}Brier {brier(said, URGENT):.3f}",
+  "new": "{name:<9}Brier {brier(said, URGENT):.3f}",
+  "what": "answer file: a narrower column for the name"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "skill {skill(said, URGENT):>6.3f}",
+  "new": "skill {skill(said, URGENT):>6.2f}",
+  "what": "answer file: skill with two decimals"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "skill {skill(said, URGENT):>6.3f}",
+  "new": "skill {skill(said, URGENT):.3f}",
+  "what": "answer file: skill without its width"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "f\"of saying {share:.2f} for every ticket that a model takes away\")",
+  "new": "f\"of saying {share:.1f} for every ticket that a model takes away\")",
+  "what": "answer file: the share with one decimal"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return brier(said, urgent)\n\n\nif __name__",
+  "new": "    return 1.0\n\n\nif __name__",
+  "what": "starter: as shipped every model has a skill of 1"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return brier(said, urgent)\n\n\nif __name__",
+  "new": "    return 1 - brier(said, urgent)\n\n\nif __name__",
+  "what": "starter: as shipped one minus the Brier score"
+ },
+ {
+  "file": "starter.py",
+  "old": "it is 1, since nothing of the score is left\")\n        sys.exit(1)",
+  "new": "it is 1, since nothing of the score is left\")\n        sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "it is 1, since nothing of the score is left\")",
+  "new": "it is 1\")",
+  "what": "starter: a shorter message"
+ },
+ {
+  "file": "starter.py",
+  "old": "        perfect.append(float(u))\n",
+  "new": "        perfect.append(1.0)\n",
+  "what": "starter: the model of the first check says 1 for every ticket"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 1:\n",
+  "new": "    if got > 1:\n",
+  "what": "starter: the first check lets a skill under 1 pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = skill([share] * len(URGENT), URGENT)\n    if abs(got) > 1e-9:\n",
+  "new": "    got = skill([share] * len(URGENT), URGENT)\n    if got > 1e-9:\n",
+  "what": "starter: the second check lets a skill under 0 pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = skill([share] * len(URGENT), URGENT)\n",
+  "new": "    got = skill([0.3] * len(URGENT), URGENT)\n",
+  "what": "starter: the second check asks about saying 0.30"
+ },
+ {
+  "file": "starter.py",
+  "old": "        wrong.append(1.0 - u)\n",
+  "new": "        wrong.append(0.5)\n",
+  "what": "starter: the model of the third check says one half"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got >= 0:\n",
+  "new": "    if got > 0:\n",
+  "what": "starter: the third check lets a skill of 0 pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = skill([0.5, 0.5, 0.5, 0.5], [1, 1, 0, 0])\n    if abs(got) > 1e-9:\n",
+  "new": "    got = skill([0.5, 0.5, 0.5, 0.5], [1, 1, 0, 0])\n    if got > 1e-9:\n",
+  "what": "starter: the fourth check lets a skill under 0 pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = skill([0.5, 0.5, 0.5, 0.5], [1, 1, 0, 0])\n",
+  "new": "    got = skill([0.5, 0.5, 0.5, 0.5], [1, 0, 0, 0])\n",
+  "what": "starter: the fourth check has one urgent ticket of four"
+ },
+ {
+  "file": "starter.py",
+  "old": "    except ZeroDivisionError:\n        print(\"NOT OK: when every ticket came out the same, skill divided by zero; \"",
+  "new": "    except ArithmeticError:\n        print(\"NOT OK: when every ticket came out the same, skill divided; \"",
+  "what": "starter: another message for a division by zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got is not None:\n",
+  "new": "    if got:\n",
+  "what": "starter: the fifth check lets a skill of 0 pass for tickets that came out the same"
+ },
+ {
+  "file": "starter.py",
+  "old": "        got = skill([0.9, 0.9], [1, 1])\n",
+  "new": "        got = skill([0.9, 0.9], [1, 0])\n",
+  "what": "starter: the tickets of the fifth check did not come out the same"
+ }
+]

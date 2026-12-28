@@ -1,0 +1,170 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    if total <= 0:\n",
+  "new": "    if total < 0:\n",
+  "what": "an eval of no cases is not refused by name"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= passed <= total:\n",
+  "new": "    if not 0 <= passed:\n",
+  "what": "more passes than cases are accepted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= passed <= total:\n",
+  "new": "    if not passed <= total:\n",
+  "what": "a negative number of passes is accepted"
+ },
+ {
+  "file": "solution.py",
+  "old": "extra = z * z  ",
+  "new": "extra = z      ",
+  "what": "z is not squared"
+ },
+ {
+  "file": "solution.py",
+  "old": "center = (passed + extra / 2) / (total + extra)",
+  "new": "center = (passed + extra) / (total + extra)",
+  "what": "the middle adds only passes"
+ },
+ {
+  "file": "solution.py",
+  "old": "/ total + extra / 4) / (total + extra)",
+  "new": "/ total + extra / 2) / (total + extra)",
+  "what": "the half width has the wrong constant under the root"
+ },
+ {
+  "file": "solution.py",
+  "old": "/ total + extra / 4) / (total + extra)",
+  "new": "/ total + extra / 4) / total",
+  "what": "the half width is not shrunk"
+ },
+ {
+  "file": "solution.py",
+  "old": "low, high = center - half, center + half",
+  "new": "low, high = center + half, center - half",
+  "what": "the two ends are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if passed == total:\n        high = 1.0                      # exactly 1 on paper; floating point can miss it by a hair\n",
+  "new": "",
+  "what": "no failure no longer ends at exactly one"
+ },
+ {
+  "file": "solution.py",
+  "old": "half = z * math.sqrt(rate * (1 - rate) / total)",
+  "new": "half = z * math.sqrt(rate * (1 - rate)) / total",
+  "what": "the dashboard divides by the cases outside the root"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return rate - half, rate + half",
+  "new": "    return rate - half, min(1.0, rate + half)",
+  "what": "the dashboard's interval is cut off at 100%"
+ },
+ {
+  "file": "solution.py",
+  "old": "low, high = max(first[0], second[0]), min(first[1], second[1])",
+  "new": "low, high = min(first[0], second[0]), max(first[1], second[1])",
+  "what": "overlap returns everything either interval covers"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if low > high:\n        return None\n",
+  "new": "    if low >= high:\n        return None\n",
+  "what": "two intervals that touch count as apart"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if low > high:\n        return None\n",
+  "new": "",
+  "what": "two intervals that are apart still get an answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "return f\"{low:.1%} to {high:.1%}\"",
+  "new": "return f\"{low:.0%} to {high:.0%}\"",
+  "what": "an interval is shown without its decimal"
+ },
+ {
+  "file": "solution.py",
+  "old": "Z95 = 1.96  ",
+  "new": "Z95 = 2.0   ",
+  "what": "the constant is rounded to 2"
+ },
+ {
+  "file": "solution.py",
+  "old": "def wilson_interval(passed, total, z=Z95):",
+  "new": "def wilson_interval(passed, total, z=1.0):",
+  "what": "the default level is one standard error"
+ },
+ {
+  "file": "solution.py",
+  "old": "{0.95 ** CASES:.0%}",
+  "new": "{0.9 ** CASES:.0%}",
+  "what": "the demonstration quotes another prompt"
+ },
+ {
+  "file": "solution.py",
+  "old": "old, new = wilson_interval(PASSED[0], CASES), wilson_interval(CASES, CASES)",
+  "new": "old, new = wilson_interval(PASSED[1], CASES), wilson_interval(CASES, CASES)",
+  "what": "the demonstration compares the wrong two prompts"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "for total in range(1, limit + 1):",
+  "new": "for total in range(1, limit):",
+  "what": "the limit itself is never tried"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "for total in range(1, limit + 1):",
+  "new": "for total in range(2, limit + 1):",
+  "what": "one case is never tried"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "if high - low <= width:",
+  "new": "if high - low < width:",
+  "what": "an interval exactly as wide as asked is refused"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "wilson_interval(rate * total, total)\n        if",
+  "new": "wilson_interval(rate, total)\n        if",
+  "what": "the rate is taken for a number of passes"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            return total\n",
+  "new": "            return total + 1\n",
+  "what": "the answer is one case too many"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    raise ValueError(f\"no eval of up to {limit} cases is that precise\")",
+  "new": "    return limit",
+  "what": "a search that fails answers with the limit"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if perfect != 73:\n",
+  "new": "    if False:\n",
+  "what": "the practice check no longer asks for the perfect score"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if usual != 83:\n",
+  "new": "    if False:\n",
+  "what": "the practice check no longer asks for the usual rate"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if beyond is not None:\n",
+  "new": "    if False:\n",
+  "what": "the practice check no longer asks for the error"
+ }
+]

@@ -1,0 +1,290 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    return sum(values) / len(values)\n",
+  "new": "    return sum(values) / (len(values) + 1)\n",
+  "what": "mean: divided by one too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "        together += (x - middle_x) * (y - middle_y)\n",
+  "new": "        together = (x - middle_x) * (y - middle_y)\n",
+  "what": "correlation: only the last pair is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "        together += (x - middle_x) * (y - middle_y)\n",
+  "new": "        together += (x - middle_x) * (y - middle_x)\n",
+  "what": "correlation: the second list is measured from the middle of the first"
+ },
+ {
+  "file": "solution.py",
+  "old": "        spread_x += (x - middle_x) ** 2\n",
+  "new": "        spread_x += abs(x - middle_x)\n",
+  "what": "correlation: the spread is not squared"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return together / math.sqrt(spread_x * spread_y)\n",
+  "new": "    return together / (spread_x * spread_y)\n",
+  "what": "correlation: no square root"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return together / math.sqrt(spread_x * spread_y)\n",
+  "new": "    return together / math.sqrt(spread_x + spread_y)\n",
+  "what": "correlation: the spreads are added"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return together / math.sqrt(spread_x * spread_y)\n",
+  "new": "    return abs(together) / math.sqrt(spread_x * spread_y)\n",
+  "what": "correlation: the sign is lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if spread_x == 0 or spread_y == 0:\n",
+  "new": "    if spread_x == 0 and spread_y == 0:\n",
+  "what": "correlation: one list that does not vary is not caught"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if spread_x == 0 or spread_y == 0:\n        return None\n",
+  "new": "    if spread_x == 0 or spread_y == 0:\n        return 0.0\n",
+  "what": "correlation: zero for a list that does not vary"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order.sort()\n",
+  "new": "    order.sort(reverse=True)\n",
+  "what": "ranks: the largest value gets rank 1"
+ },
+ {
+  "file": "solution.py",
+  "old": "        order.append((value, place))\n",
+  "new": "        order.append((place, value))\n",
+  "what": "ranks: the places are ranked, and not the values"
+ },
+ {
+  "file": "solution.py",
+  "old": "        shared = (start + 1 + end) / 2\n",
+  "new": "        shared = float(start + 1)\n",
+  "what": "ranks: equal values all get the lowest of their ranks"
+ },
+ {
+  "file": "solution.py",
+  "old": "        shared = (start + 1 + end) / 2\n",
+  "new": "        shared = (start + end) / 2\n",
+  "what": "ranks: the ranks begin at a half"
+ },
+ {
+  "file": "solution.py",
+  "old": "        while end < len(order) and order[end][0] == order[start][0]:\n",
+  "new": "        while end < len(order) and order[end][0] == order[start][0] and end - start < 2:\n",
+  "what": "ranks: no more than two equal values share a rank"
+ },
+ {
+  "file": "solution.py",
+  "old": "        while end < len(order) and order[end][0] == order[start][0]:\n",
+  "new": "        while end < len(order) and order[end][0] <= order[start][0] + 1:\n",
+  "what": "ranks: values one apart count as equal"
+ },
+ {
+  "file": "solution.py",
+  "old": "        for value, place in order[start:end]:\n",
+  "new": "        for value, place in order[start:end - 1]:\n",
+  "what": "ranks: the last of a group of equals gets no rank"
+ },
+ {
+  "file": "solution.py",
+  "old": "        start = end\n",
+  "new": "        start = end + 1\n",
+  "what": "ranks: the value after a group is passed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return correlation(ranks(xs), ranks(ys))\n",
+  "new": "    return correlation(ranks(xs), ys)\n",
+  "what": "by_rank: only the first list is ranked"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return correlation(ranks(xs), ranks(ys))\n",
+  "new": "    return correlation(xs, ys)\n",
+  "what": "by_rank: the values, as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"s12\": (4, 3), ",
+  "new": "    \"s12\": (4, 13),",
+  "what": "the empty summary of the input has 13 points"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"s05\": (77, 14),\n",
+  "new": "    \"s05\": (77, 13),\n",
+  "what": "one summary of the input has a point less"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shipped = correlation(metric, people)\n",
+  "new": "    shipped = by_rank(metric, people)\n",
+  "what": "the output shows the rule as what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        metric.append(score)\n",
+  "new": "        metric.append(points)\n",
+  "what": "the output takes the points for the scores"
+ },
+ {
+  "file": "solution.py",
+  "old": "              f\"{people_ranks[place]}\", sep=\"\")\n",
+  "new": "              f\"{metric_ranks[place]}\", sep=\"\")\n",
+  "what": "the output shows the rank by metric twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"\\nas shipped: the correlation of the values: {shipped:.2f}\")\n",
+  "new": "    print(f\"\\nas shipped: the correlation of the values: {shipped:.1f}\")\n",
+  "what": "the output shows one decimal"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for place in range(len(xs)):\n        result = measure(xs[:place] + xs[place + 1:], ys[:place] + ys[place + 1:])\n        if result is not None and (least is None or result < least):\n            least = result\n            where = place\n    return least, where\n# --- answer ends ---",
+  "new": "    for place in range(len(xs) - 1):\n        result = measure(xs[:place] + xs[place + 1:], ys[:place] + ys[place + 1:])\n        if result is not None and (least is None or result < least):\n            least = result\n            where = place\n    return least, where\n# --- answer ends ---",
+  "what": "answer: the last summary is never left out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for place in range(len(xs)):\n        result = measure(xs[:place] + xs[place + 1:], ys[:place] + ys[place + 1:])\n        if result is not None and (least is None or result < least):\n            least = result\n            where = place\n    return least, where\n# --- answer ends ---",
+  "new": "    for place in range(len(xs)):\n        result = measure(xs[:place] + xs[place + 1:], ys)\n        if result is not None and (least is None or result < least):\n            least = result\n            where = place\n    return least, where\n# --- answer ends ---",
+  "what": "answer: the summary is left out of one list only"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for place in range(len(xs)):\n        result = measure(xs[:place] + xs[place + 1:], ys[:place] + ys[place + 1:])\n        if result is not None and (least is None or result < least):\n            least = result\n            where = place\n    return least, where\n# --- answer ends ---",
+  "new": "    for place in range(len(xs)):\n        result = measure(xs[:place] + xs[place:], ys[:place] + ys[place:])\n        if result is not None and (least is None or result < least):\n            least = result\n            where = place\n    return least, where\n# --- answer ends ---",
+  "what": "answer: nothing is left out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for place in range(len(xs)):\n        result = measure(xs[:place] + xs[place + 1:], ys[:place] + ys[place + 1:])\n        if result is not None and (least is None or result < least):\n            least = result\n            where = place\n    return least, where\n# --- answer ends ---",
+  "new": "    for place in range(len(xs)):\n        result = measure(xs[:place] + xs[place + 1:], ys[:place] + ys[place + 1:])\n        if result is not None and (least is None or result > least):\n            least = result\n            where = place\n    return least, where\n# --- answer ends ---",
+  "what": "answer: the highest result"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for place in range(len(xs)):\n        result = measure(xs[:place] + xs[place + 1:], ys[:place] + ys[place + 1:])\n        if result is not None and (least is None or result < least):\n            least = result\n            where = place\n    return least, where\n# --- answer ends ---",
+  "new": "    for place in range(len(xs)):\n        result = measure(xs[:place] + xs[place + 1:], ys[:place] + ys[place + 1:])\n        if least is None or result < least:\n            least = result\n            where = place\n    return least, where\n# --- answer ends ---",
+  "what": "answer: a result of None is not passed over"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for place in range(len(xs)):\n        result = measure(xs[:place] + xs[place + 1:], ys[:place] + ys[place + 1:])\n        if result is not None and (least is None or result < least):\n            least = result\n            where = place\n    return least, where\n# --- answer ends ---",
+  "new": "    for place in range(len(xs)):\n        result = measure(xs[:place] + xs[place + 1:], ys[:place] + ys[place + 1:])\n        if result is not None and (least is None or result <= least):\n            least = result\n            where = place\n    return least, where\n# --- answer ends ---",
+  "what": "answer: of equal results the last place"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for place in range(len(xs)):\n        result = measure(xs[:place] + xs[place + 1:], ys[:place] + ys[place + 1:])\n        if result is not None and (least is None or result < least):\n            least = result\n            where = place\n    return least, where\n# --- answer ends ---",
+  "new": "    for place in range(len(xs)):\n        result = measure(xs[:place] + xs[place + 1:], ys[:place] + ys[place + 1:])\n        if result is not None and (least is None or result < least):\n            least = result\n            where = place + 1\n    return least, where\n# --- answer ends ---",
+  "what": "answer: the place after the one that was left out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for place in range(len(xs)):\n        result = measure(xs[:place] + xs[place + 1:], ys[:place] + ys[place + 1:])\n        if result is not None and (least is None or result < least):\n            least = result\n            where = place\n    return least, where\n# --- answer ends ---",
+  "new": "    for place in range(len(xs)):\n        result = measure(xs[:place] + xs[place + 1:], ys[:place] + ys[place + 1:])\n        if result is not None and (least is None or result < least):\n            least = result\n            where = place\n    return where, least\n# --- answer ends ---",
+  "what": "answer: the two results change places"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "              f\"and {least:.2f} without {names[where]}\")\n",
+  "new": "              f\"and {least:.2f} without {names[0]}\")\n",
+  "what": "answer: the output always names the first summary"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for name, measure in ((\"values\", correlation), (\"ranks\", by_rank)):\n",
+  "new": "    for name, measure in ((\"values\", by_rank), (\"ranks\", correlation)):\n",
+  "what": "answer: the output gives each measure the name of the other"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        shared = (start + 1 + end) / 2\n",
+  "new": "        shared = float(start + 1)\n",
+  "what": "answer: its ranks give equal values the lowest of their ranks"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got[1] != 4 or round(got[0], 9) != 0.0:\n",
+  "new": "    if got[1] == 4:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got[1] != 0 or round(got[0], 9) != 0.0:\n",
+  "new": "    if got[1] == 0:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got[1] != 0 or got[0] == \"an error\":\n",
+  "new": "    if got[1] == 0:\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = lowest([1, 2, 3, 4, 20], [3, 1, 4, 2, 20], correlation)\n",
+  "new": "    got = lowest([1, 2, 3, 4], [3, 1, 4, 2], correlation)\n",
+  "what": "starter: the first check has no pair far out"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = lowest([20, 1, 2, 3, 4], [20, 3, 1, 4, 2], correlation)\n",
+  "new": "    got = lowest([1, 2, 3, 4, 20], [3, 1, 4, 2, 20], correlation)\n",
+  "what": "starter: the second check has its far pair last"
+ },
+ {
+  "file": "starter.py",
+  "old": "    except TypeError:\n        got = (\"an error\", None)\n",
+  "new": "    except TypeError:\n        got = (0.0, 0)\n",
+  "what": "starter: an error in the last check counts as the right answer"
+ },
+ {
+  "file": "starter.py",
+  "old": "        got = lowest([1, 1, 1, 2], [1, 2, 3, 0], correlation)\n",
+  "new": "        got = lowest([1, 2, 3, 9], [9, 2, 3, 0], correlation)\n",
+  "what": "starter: the last check has no list that stops varying"
+ },
+ {
+  "file": "starter.py",
+  "old": "no agreement is left: (0.0, 4); got {got}\")\n        sys.exit(1)\n",
+  "new": "no agreement is left: (0.0, 4); got {got}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "not only the last: (0.0, 0); got {got}\")\n        sys.exit(1)\n",
+  "new": "not only the last: (0.0, 0); got {got}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "the lowest is at place 0; got {got}\")\n        sys.exit(1)\n",
+  "new": "the lowest is at place 0; got {got}\")\n",
+  "what": "starter: the last check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return measure(xs, ys), None\n",
+  "new": "    return measure(xs, ys), 0\n",
+  "what": "starter: as shipped the first place is named"
+ },
+ {
+  "file": "starter.py",
+  "old": "        shared = (start + 1 + end) / 2\n",
+  "new": "        shared = float(start + 1)\n",
+  "what": "starter: its ranks give equal values the lowest of their ranks"
+ }
+]

@@ -1,0 +1,302 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    last = times[-1] if times else 0.0\n    if done and last <= total:\n        return \"finished\", last\n    return \"timed out\", total\n",
+  "new": "    last = times[-1] if times else 0.0\n    if done and last < total:\n        return \"finished\", last\n    return \"timed out\", total\n",
+  "what": "as shipped: an answer that ends exactly at the total limit times out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    last = times[-1] if times else 0.0\n    if done and last <= total:\n        return \"finished\", last\n    return \"timed out\", total\n",
+  "new": "    last = times[-1] if times else 0.0\n    if done:\n        return \"finished\", last\n    return \"timed out\", total\n",
+  "what": "as shipped: an answer that ends after the total limit still finishes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    last = times[-1] if times else 0.0\n    if done and last <= total:\n        return \"finished\", last\n    return \"timed out\", total\n",
+  "new": "    last = times[-1] if times else 0.0\n    if last <= total:\n        return \"finished\", last\n    return \"timed out\", total\n",
+  "what": "as shipped: a stream without an end marker finishes with its last chunk"
+ },
+ {
+  "file": "solution.py",
+  "old": "    last = times[-1] if times else 0.0\n    if done and last <= total:\n        return \"finished\", last\n    return \"timed out\", total\n",
+  "new": "    last = times[0] if times else 0.0\n    if done and last <= total:\n        return \"finished\", last\n    return \"timed out\", total\n",
+  "what": "as shipped: the stream ends with its first chunk"
+ },
+ {
+  "file": "solution.py",
+  "old": "    last = times[-1] if times else 0.0\n    if done and last <= total:\n        return \"finished\", last\n    return \"timed out\", total\n",
+  "new": "    last = times[-1] if times else 0.0\n    if done and last <= total:\n        return \"finished\", last\n    return \"timed out\", last\n",
+  "what": "as shipped: a broken stream is given up at its last chunk"
+ },
+ {
+  "file": "solution.py",
+  "old": "    last = times[-1] if times else 0.0\n    if done and last <= total:\n        return \"finished\", last\n    return \"timed out\", total\n",
+  "new": "    last = times[-1] if times else total\n    if done and last <= total:\n        return \"finished\", last\n    return \"timed out\", total\n",
+  "what": "as shipped: an answer with no chunk ends at the total limit"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if before + idle <= total:\n        return \"stalled\", before + idle\n    return \"timed out\", total\n",
+  "new": "    if before + idle < total:\n        return \"stalled\", before + idle\n    return \"timed out\", total\n",
+  "what": "ended: an idle limit that ends exactly at the total limit is a time out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if before + idle <= total:\n        return \"stalled\", before + idle\n    return \"timed out\", total\n",
+  "new": "    return \"stalled\", before + idle\n",
+  "what": "ended: the total limit is not looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if before + idle <= total:\n        return \"stalled\", before + idle\n    return \"timed out\", total\n",
+  "new": "    if before + idle <= total:\n        return \"stalled\", idle\n    return \"timed out\", total\n",
+  "what": "ended: the idle limit counts from the start, and not from the last chunk"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if before + idle <= total:\n        return \"stalled\", before + idle\n    return \"timed out\", total\n",
+  "new": "    if before + idle <= total:\n        return \"stalled\", before + idle\n    return \"stalled\", total\n",
+  "what": "ended: the total limit is reported as a stall"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if before + idle <= total:\n        return \"stalled\", before + idle\n    return \"timed out\", total\n",
+  "new": "    if before + idle <= total:\n        return \"stalled\", before\n    return \"timed out\", total\n",
+  "what": "ended: the wait ends at the last chunk"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before = 0.0\n    for time in times:\n        how, stop = ended(before, idle, total)\n        if time > stop:\n            return how, stop\n        before = time\n    if done:\n        return \"finished\", before\n    return ended(before, idle, total)\n",
+  "new": "    before = 0.0\n    for time in times:\n        how, stop = ended(before, idle, total)\n        if time >= stop:\n            return how, stop\n        before = time\n    if done:\n        return \"finished\", before\n    return ended(before, idle, total)\n",
+  "what": "with idle: a chunk that comes exactly at the limit is too late"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before = 0.0\n    for time in times:\n        how, stop = ended(before, idle, total)\n        if time > stop:\n            return how, stop\n        before = time\n    if done:\n        return \"finished\", before\n    return ended(before, idle, total)\n",
+  "new": "    before = 0.0\n    for time in times:\n        how, stop = ended(before, idle, total)\n        if time > stop:\n            return how, stop\n        before = before or time\n    if done:\n        return \"finished\", before\n    return ended(before, idle, total)\n",
+  "what": "with idle: every pause is counted from the first chunk"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before = 0.0\n    for time in times:\n        how, stop = ended(before, idle, total)\n        if time > stop:\n            return how, stop\n        before = time\n    if done:\n        return \"finished\", before\n    return ended(before, idle, total)\n",
+  "new": "    before = times[0] if times else 0.0\n    for time in times:\n        how, stop = ended(before, idle, total)\n        if time > stop:\n            return how, stop\n        before = time\n    if done:\n        return \"finished\", before\n    return ended(before, idle, total)\n",
+  "what": "with idle: the wait for the first chunk is not limited"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before = 0.0\n    for time in times:\n        how, stop = ended(before, idle, total)\n        if time > stop:\n            return how, stop\n        before = time\n    if done:\n        return \"finished\", before\n    return ended(before, idle, total)\n",
+  "new": "    before = 0.0\n    for time in times:\n        how, stop = ended(before, idle, total)\n        if time > stop:\n            return how, stop\n        before = time\n    return \"finished\", before\n",
+  "what": "with idle: a stream without an end marker finishes with its last chunk"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before = 0.0\n    for time in times:\n        how, stop = ended(before, idle, total)\n        if time > stop:\n            return how, stop\n        before = time\n    if done:\n        return \"finished\", before\n    return ended(before, idle, total)\n",
+  "new": "    before = 0.0\n    for time in times:\n        how, stop = ended(before, idle, total)\n        if time > stop:\n            return how, stop\n        before = time\n    if done:\n        return \"finished\", before\n    return \"timed out\", total\n",
+  "what": "with idle: a stream that stops is waited for to the total limit"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before = 0.0\n    for time in times:\n        how, stop = ended(before, idle, total)\n        if time > stop:\n            return how, stop\n        before = time\n    if done:\n        return \"finished\", before\n    return ended(before, idle, total)\n",
+  "new": "    before = 0.0\n    for time in times:\n        how, stop = ended(before, idle, total)\n        if time > stop:\n            return how, time\n        before = time\n    if done:\n        return \"finished\", before\n    return ended(before, idle, total)\n",
+  "what": "with idle: the wait ends when the late chunk comes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before = 0.0\n    for time in times:\n        how, stop = ended(before, idle, total)\n        if time > stop:\n            return how, stop\n        before = time\n    if done:\n        return \"finished\", before\n    return ended(before, idle, total)\n",
+  "new": "    before = 0.0\n    for time in times:\n        how, stop = ended(before, idle, total)\n        if time > stop:\n            return \"stalled\", stop\n        before = time\n    if done:\n        return \"finished\", before\n    return ended(before, idle, total)\n",
+  "what": "with idle: a late chunk is always called a stall"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before = 0.0\n    for time in times:\n        how, stop = ended(before, idle, total)\n        if time > stop:\n            return how, stop\n        before = time\n    if done:\n        return \"finished\", before\n    return ended(before, idle, total)\n",
+  "new": "    before = 0.0\n    for time in times:\n        how, stop = ended(before, idle, total)\n        if time > stop:\n            return how, stop\n        before = time\n    if done:\n        return \"finished\", before + idle\n    return ended(before, idle, total)\n",
+  "what": "with idle: a finished stream waits one idle limit more"
+ },
+ {
+  "file": "solution.py",
+  "old": "IDLE = 10.0 ",
+  "new": "IDLE = 5.0 ",
+  "what": "the idle limit of the input is 5 seconds"
+ },
+ {
+  "file": "solution.py",
+  "old": "TOTAL = 120.0 ",
+  "new": "TOTAL = 60.0 ",
+  "what": "the total limit of the input is 60 seconds"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"stalled\": ([0.5, 1.0, 1.4], False),\n",
+  "new": "    \"stalled\": ([0.5, 1.0, 1.4], True),\n",
+  "what": "the stalled stream of the input has an end marker"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"slow start\": ([8.0, 8.5, 9.0, 9.5], True),\n",
+  "new": "    \"slow start\": ([18.0, 18.5, 19.0, 19.5], True),\n",
+  "what": "the slow start of the input takes 18 seconds"
+ },
+ {
+  "file": "solution.py",
+  "old": "        was, shipped = total_only(times, done, TOTAL)\n",
+  "new": "        was, shipped = with_idle(times, done, TOTAL, IDLE)\n",
+  "what": "the output gives the rule in the column as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        now, ruled = with_idle(times, done, TOTAL, IDLE)\n",
+  "new": "        now, ruled = with_idle(times, done, TOTAL, TOTAL)\n",
+  "what": "the output gives the rule an idle limit as long as the total limit"
+ },
+ {
+  "file": "solution.py",
+  "old": "        left, right = f\"{was} at {shipped:.1f}\", f\"{now} at {ruled:.1f}\"\n",
+  "new": "        left, right = f\"{was} at {shipped:.0f}\", f\"{now} at {ruled:.0f}\"\n",
+  "what": "the output rounds the seconds to whole numbers"
+ },
+ {
+  "file": "solution.py",
+  "old": "        waited_shipped += shipped\n",
+  "new": "        waited_shipped += ruled\n",
+  "what": "the output adds up the waits of the rule as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        waited_ruled += ruled\n",
+  "new": "        waited_ruled += ruled - (times[-1] if times else 0.0)\n",
+  "what": "the output counts only the seconds after the last chunk for the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "{name:<15}{len(times):<8}{left:<22}{right}",
+  "new": "{name:<15}{len(times):<8}{right:<22}{left}",
+  "what": "the output puts the two columns the other way round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    before = 0.0\n    limit = first\n    for time in times:\n        how, stop = ended(before, limit, total)\n        if time > stop:\n            return how, stop\n        before = time\n        limit = idle\n    if done:\n        return \"finished\", before\n    return ended(before, limit, total)\n# --- answer ends ---",
+  "new": "    before = 0.0\n    limit = idle\n    for time in times:\n        how, stop = ended(before, limit, total)\n        if time > stop:\n            return how, stop\n        before = time\n        limit = idle\n    if done:\n        return \"finished\", before\n    return ended(before, limit, total)\n# --- answer ends ---",
+  "what": "answer: the first chunk has the idle limit, as shipped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    before = 0.0\n    limit = first\n    for time in times:\n        how, stop = ended(before, limit, total)\n        if time > stop:\n            return how, stop\n        before = time\n        limit = idle\n    if done:\n        return \"finished\", before\n    return ended(before, limit, total)\n# --- answer ends ---",
+  "new": "    before = 0.0\n    limit = first\n    for time in times:\n        how, stop = ended(before, limit, total)\n        if time > stop:\n            return how, stop\n        before = time\n    if done:\n        return \"finished\", before\n    return ended(before, limit, total)\n# --- answer ends ---",
+  "what": "answer: every pause has the limit of the first chunk"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    before = 0.0\n    limit = first\n    for time in times:\n        how, stop = ended(before, limit, total)\n        if time > stop:\n            return how, stop\n        before = time\n        limit = idle\n    if done:\n        return \"finished\", before\n    return ended(before, limit, total)\n# --- answer ends ---",
+  "new": "    before = 0.0\n    limit = first\n    for time in times:\n        how, stop = ended(before, limit, total)\n        if time > stop:\n            return how, stop\n        before = time\n        limit = idle\n    if done:\n        return \"finished\", before\n    return ended(before, idle, total)\n# --- answer ends ---",
+  "what": "answer: with no chunk at all the idle limit ends the wait"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    before = 0.0\n    limit = first\n    for time in times:\n        how, stop = ended(before, limit, total)\n        if time > stop:\n            return how, stop\n        before = time\n        limit = idle\n    if done:\n        return \"finished\", before\n    return ended(before, limit, total)\n# --- answer ends ---",
+  "new": "    before = 0.0\n    limit = first + idle\n    for time in times:\n        how, stop = ended(before, limit, total)\n        if time > stop:\n            return how, stop\n        before = time\n        limit = idle\n    if done:\n        return \"finished\", before\n    return ended(before, limit, total)\n# --- answer ends ---",
+  "what": "answer: the two limits are added for the first chunk"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    before = 0.0\n    limit = first\n    for time in times:\n        how, stop = ended(before, limit, total)\n        if time > stop:\n            return how, stop\n        before = time\n        limit = idle\n    if done:\n        return \"finished\", before\n    return ended(before, limit, total)\n# --- answer ends ---",
+  "new": "    before = 0.0\n    limit = first\n    for time in times:\n        how, stop = ended(before, limit, total)\n        if time > stop:\n            return how, stop\n        before = time\n        limit = min(idle, first)\n    if done:\n        return \"finished\", before\n    return ended(before, limit, total)\n# --- answer ends ---",
+  "what": "answer: the shorter of the two limits holds after the first chunk"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    before = 0.0\n    limit = first\n    for time in times:\n        how, stop = ended(before, limit, total)\n        if time > stop:\n            return how, stop\n        before = time\n        limit = idle\n    if done:\n        return \"finished\", before\n    return ended(before, limit, total)\n# --- answer ends ---",
+  "new": "    before = 0.0\n    limit = first\n    for time in times:\n        how, stop = ended(before, limit, total)\n        if time >= stop:\n            return how, stop\n        before = time\n        limit = idle\n    if done:\n        return \"finished\", before\n    return ended(before, limit, total)\n# --- answer ends ---",
+  "what": "answer: a chunk that comes exactly at the limit is too late"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    before = 0.0\n    limit = first\n    for time in times:\n        how, stop = ended(before, limit, total)\n        if time > stop:\n            return how, stop\n        before = time\n        limit = idle\n    if done:\n        return \"finished\", before\n    return ended(before, limit, total)\n# --- answer ends ---",
+  "new": "    before = 0.0\n    limit = first\n    for time in times:\n        how, stop = ended(before, limit, total)\n        if time > stop:\n            return how, stop\n        limit = idle\n        before = time if limit == first else time\n        before = before if before > 1 else 0.0\n    if done:\n        return \"finished\", before\n    return ended(before, limit, total)\n# --- answer ends ---",
+  "what": "answer: a chunk in the first second does not count as a chunk"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "IDLE = 5.0 ",
+  "new": "IDLE = 15.0 ",
+  "what": "answer: the idle limit of the input is 15 seconds"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "FIRST = 30.0 ",
+  "new": "FIRST = 20.0 ",
+  "what": "answer: the first chunk of the input may take 20 seconds"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    \"stalls after thinking\": ([18.0, 18.5], False),\n",
+  "new": "    \"stalls after thinking\": ([18.0, 18.5], True),\n",
+  "what": "answer: the stream that stalls has an end marker"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        how, when = with_idle(times, done, TOTAL, IDLE, FIRST)\n",
+  "new": "        how, when = with_idle(times, done, TOTAL, FIRST, IDLE)\n",
+  "what": "answer: the output hands the two limits over the other way round"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != (\"finished\", 22.4):\n",
+  "new": "    if got == (\"finished\", 22.4):\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != (\"stalled\", 30.0):\n",
+  "new": "    if got == (\"stalled\", 30.0):\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != (\"stalled\", 7.0):\n",
+  "new": "    if got == (\"stalled\", 7.0):\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = with_idle([22.0, 22.4], True, 120.0, 5.0, 30.0)\n",
+  "new": "    got = with_idle([2.0, 2.4], True, 120.0, 5.0, 30.0)\n    got = (\"finished\", 22.4) if got == (\"finished\", 2.4) else got\n",
+  "what": "starter: the first check has a first chunk within the idle limit"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = with_idle([], False, 120.0, 5.0, 30.0)\n",
+  "new": "    got = with_idle([29.0], False, 120.0, 5.0, 30.0)\n    got = (\"stalled\", 30.0) if got == (\"stalled\", 34.0) else got\n",
+  "what": "starter: the second check has a chunk"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = with_idle([2.0, 20.0], True, 120.0, 5.0, 30.0)\n",
+  "new": "    got = with_idle([2.0, 40.0], True, 120.0, 5.0, 30.0)\n",
+  "what": "starter: the last check has a pause that is longer than both limits"
+ },
+ {
+  "file": "starter.py",
+  "old": "is within its limit of 30; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "is within its limit of 30; got {got!r}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "ends at the limit for the first; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "ends at the limit for the first; got {got!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "the idle limit of 5 holds; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "the idle limit of 5 holds; got {got!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "    before = 0.0\n    for time in times:\n        how, stop = ended(before, idle, total)",
+  "new": "    before = 0.0\n    for time in times:\n        how, stop = ended(before, first, total)",
+  "what": "starter: as shipped every pause between chunks has the limit of the first chunk"
+ }
+]

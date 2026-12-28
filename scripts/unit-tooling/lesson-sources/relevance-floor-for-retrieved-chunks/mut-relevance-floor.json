@@ -1,0 +1,266 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    return sorted(scores.items(), key=lambda item: (-item[1], item[0]))\n",
+  "new": "    return sorted(scores.items(), key=lambda item: (item[1], item[0]))\n",
+  "what": "the lowest score comes first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return sorted(scores.items(), key=lambda item: (-item[1], item[0]))\n",
+  "new": "    return sorted(scores.items(), key=lambda item: -item[1])\n",
+  "what": "equal scores stay in the order of the dictionary"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return sorted(scores.items(), key=lambda item: (-item[1], item[0]))\n",
+  "new": "    return sorted(scores.items(), reverse=True, key=lambda item: (-item[1], item[0]))\n",
+  "what": "the ranking is turned around"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return sorted(scores.items(), key=lambda item: (-item[1], item[0]))\n",
+  "new": "    return sorted(scores, key=lambda item: (-item[1], item[0]))\n",
+  "what": "only the names are ranked"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return ranked(scores)[:k]\n",
+  "new": "    return ranked(scores)[:k + 1]\n",
+  "what": "as shipped, one chunk more than k"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return ranked(scores)[:k]\n",
+  "new": "    return ranked(scores)[1:k + 1]\n",
+  "what": "as shipped, the best chunk is skipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if score < floor or len(kept) >= k:\n            break\n        kept.append((chunk, score))\n",
+  "new": "        if score <= floor or len(kept) >= k:\n            break\n        kept.append((chunk, score))\n",
+  "what": "a chunk at the floor is cut"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if score < floor or len(kept) >= k:\n            break\n        kept.append((chunk, score))\n",
+  "new": "        if score < floor or len(kept) > k:\n            break\n        kept.append((chunk, score))\n",
+  "what": "one chunk more than k is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if score < floor or len(kept) >= k:\n            break\n        kept.append((chunk, score))\n",
+  "new": "        if score < floor or len(kept) == k:\n            break\n        kept.append((chunk, score))\n",
+  "what": "a k below zero lets everything through"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if score < floor or len(kept) >= k:\n            break\n        kept.append((chunk, score))\n",
+  "new": "        if len(kept) >= k:\n            break\n        kept.append((chunk, score))\n",
+  "what": "no floor at all"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if score < floor or len(kept) >= k:\n            break\n        kept.append((chunk, score))\n",
+  "new": "        if score < floor:\n            break\n        kept.append((chunk, score))\n",
+  "what": "no limit on the number of chunks"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if score < floor or len(kept) >= k:\n            break\n        kept.append((chunk, score))\n",
+  "new": "        if score < floor and len(kept) >= k:\n            break\n        kept.append((chunk, score))\n",
+  "what": "a chunk is cut only when it is below the floor and k is reached"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if score < floor or len(kept) >= k:\n            break\n        kept.append((chunk, score))\n",
+  "new": "        if score < floor or len(kept) >= k:\n            break\n        kept.append(chunk)\n",
+  "what": "only the names of the chunks are returned"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if score < floor or len(kept) >= k:\n            break\n        kept.append((chunk, score))\n",
+  "new": "        if score > floor or len(kept) >= k:\n            break\n        kept.append((chunk, score))\n",
+  "what": "chunks above the floor are the ones cut"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = []\n    for chunk, score in ranked(scores):\n        if score < floor",
+  "new": "    kept = []\n    for chunk, score in scores.items():\n        if score < floor",
+  "what": "the chunks are walked in the order of the dictionary"
+ },
+ {
+  "file": "solution.py",
+  "old": "        words.append(f\"{chunk} {score:.2f}\")\n",
+  "new": "        words.append(f\"{chunk} {score:.1f}\")\n",
+  "what": "scores are written with one decimal"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \"  \".join(words)\n",
+  "new": "    return \" \".join(words)\n",
+  "what": "chunks are joined with one space"
+ },
+ {
+  "file": "solution.py",
+  "old": "            if score < FLOOR:\n                below += 1\n",
+  "new": "            if score <= FLOOR:\n                below += 1\n",
+  "what": "a chunk at the floor is counted as below it"
+ },
+ {
+  "file": "solution.py",
+  "old": "        with_floor += len(hits)\n",
+  "new": "        with_floor += len(old)\n",
+  "what": "the chunks with the floor are counted from the shipped result"
+ },
+ {
+  "file": "solution.py",
+  "old": "            unanswered += 1\n",
+  "new": "            unanswered += 2\n",
+  "what": "a question without a chunk is counted twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "        old = top_k_shipped(question[\"scores\"], K)\n",
+  "new": "        old = top_k_shipped(question[\"scores\"], K + 1)\n",
+  "what": "the output shows one chunk more as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        hits = top_k(question[\"scores\"], K, FLOOR)\n",
+  "new": "        hits = top_k(question[\"scores\"], K, 0.3)\n",
+  "what": "the output uses another floor"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if kept and score < ratio * kept[0][1]:\n            break\n",
+  "new": "        if kept and score < ratio * kept[-1][1]:\n            break\n",
+  "what": "answer: measured against the chunk before"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if kept and score < ratio * kept[0][1]:\n            break\n",
+  "new": "        if kept and score <= ratio * kept[0][1]:\n            break\n",
+  "what": "answer: a chunk exactly at the ratio is cut"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if kept and score < ratio * kept[0][1]:\n            break\n",
+  "new": "        if kept and score < 0.8 * kept[0][1]:\n            break\n",
+  "what": "answer: the ratio is written into it"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if kept and score < ratio * kept[0][1]:\n            break\n",
+  "new": "        if score < ratio:\n            break\n",
+  "what": "answer: the ratio is a second floor"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if kept and score < ratio * kept[0][1]:\n            break\n",
+  "new": "        if kept:\n            break\n",
+  "what": "answer: only the best chunk is kept"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if kept and score < ratio * kept[0][1]:\n            break\n",
+  "new": "        if kept and score < ratio * kept[0][1] * kept[0][1]:\n            break\n",
+  "what": "answer: the bar is the ratio times the square of the best score"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if kept and score < ratio * kept[0][1]:\n            break\n",
+  "new": "        if kept and score < ratio * floor:\n            break\n",
+  "what": "answer: measured against the floor, not the best chunk"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if kept and score < ratio * kept[0][1]:\n            break\n        kept.append((chunk, score))\n",
+  "new": "        if kept and score < ratio * kept[0][1]:\n            break\n        kept.append((chunk, round(score, 1)))\n",
+  "what": "answer: the scores are rounded in the result"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return \" \".join(words) or \"none\"\n",
+  "new": "    return \", \".join(words) or \"none\"\n",
+  "what": "answer: names are joined with commas"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{shown(before) or 'no chunk':<27}",
+  "new": "{shown(hits) or 'no chunk':<27}",
+  "what": "answer: both columns of the output show the same result"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "RATIO = 0.8 ",
+  "new": "RATIO = 0.9 ",
+  "what": "answer: another ratio"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return sorted(scores.items(), key=lambda item: (-item[1], item[0]))\n",
+  "new": "    return sorted(scores.items(), key=lambda item: -item[1])\n",
+  "what": "answer: its own ranking leaves equal scores in the order of the dictionary"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    kept = []\n    for chunk, score in ranked(scores):\n        if score < floor or len(kept) >= k:\n            break\n        kept.append((chunk, score))\n    return kept\n\n\ndef shown(",
+  "new": "    kept = []\n    for chunk, score in ranked(scores):\n        if score <= floor or len(kept) >= k:\n            break\n        kept.append((chunk, score))\n    return kept\n\n\ndef shown(",
+  "what": "answer: its own top_k cuts a chunk at the floor"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if names(first) != \"c1\":\n",
+  "new": "    if names(first) == \"c1\":\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if names(fourth) != \"c5 c6\":\n",
+  "new": "    if names(fourth) == \"c5 c6\":\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if names(fourth) != \"c5 c6\":\n",
+  "new": "    if not names(fourth).startswith(\"c5\"):\n",
+  "what": "starter: the second check looks at the best chunk only"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if names(steps) != \"a b\":\n",
+  "new": "    if names(steps) == \"a b\":\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    steps = top_k_close({\"a\": 1.0, \"b\": 0.85, \"c\": 0.72}, K, FLOOR, RATIO)\n",
+  "new": "    steps = top_k_close({\"a\": 1.0, \"b\": 0.85, \"c\": 0.62}, K, FLOOR, RATIO)\n",
+  "what": "starter: the third check cannot tell the best chunk from the one before"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if none != [] or whole != top_k(QUESTIONS[3][\"scores\"], K, FLOOR):\n",
+  "new": "    if none != [] and whole != top_k(QUESTIONS[3][\"scores\"], K, FLOOR):\n",
+  "what": "starter: the fourth check needs both to be wrong"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if none != [] or whole != top_k(QUESTIONS[3][\"scores\"], K, FLOOR):\n",
+  "new": "    if none != []:\n",
+  "what": "starter: the fourth check does not try a ratio of 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if none != [] or whole != top_k(QUESTIONS[3][\"scores\"], K, FLOOR):\n",
+  "new": "    if whole != top_k(QUESTIONS[3][\"scores\"], K, FLOOR):\n",
+  "what": "starter: the fourth check does not look at q2"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return top_k(scores, k, floor)\n\n\ndef names(",
+  "new": "    return top_k(scores, 1, floor)\n\n\ndef names(",
+  "what": "starter: the stub keeps one chunk"
+ }
+]

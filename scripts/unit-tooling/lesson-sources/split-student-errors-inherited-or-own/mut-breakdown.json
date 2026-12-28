@@ -1,0 +1,74 @@
+[
+ {
+  "file": "solution.py",
+  "old": "        if teacher == label:\n            return \"right\"\n        return \"fixed\"",
+  "new": "        if teacher == label:\n            return \"fixed\"\n        return \"right\"",
+  "what": "right and fixed are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if teacher == label:\n        return \"own\"",
+  "new": "    if teacher == label:\n        return \"inherited\"",
+  "what": "an error of the student's own is called inherited"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if student == teacher:\n        return \"inherited\"",
+  "new": "    if student != teacher:\n        return \"inherited\"",
+  "what": "different wrong answers are called inherited"
+ },
+ {
+  "file": "solution.py",
+  "old": "        counts[outcome(label, teacher, student)] += 1",
+  "new": "        counts[outcome(label, student, teacher)] += 1",
+  "what": "the teacher and the student are swapped in the breakdown"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if row[who] == row[0]:",
+  "new": "        if row[who] == row[1]:",
+  "what": "the share is counted against the teacher, not the label"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return right / len(rows)",
+  "new": "    return right / 20",
+  "what": "the share is always out of twenty"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not rows:",
+  "new": "    if rows is None:",
+  "what": "an empty list of tickets is let through"
+ },
+ {
+  "file": "solution.py",
+  "old": "    errors = counts[\"inherited\"] + counts[\"own\"] + counts[\"both wrong\"]",
+  "new": "    errors = counts[\"inherited\"] + counts[\"own\"]",
+  "what": "the errors leave out the tickets both got wrong"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agree = counts[\"right\"] + counts[\"inherited\"]",
+  "new": "    agree = counts[\"right\"]",
+  "what": "agreement leaves out the inherited errors"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        by_label.setdefault(label, Counter())[outcome(label, teacher, student)] += 1",
+  "new": "        by_label.setdefault(teacher, Counter())[outcome(label, teacher, student)] += 1",
+  "what": "practice: sorted by the answer of the teacher"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        by_label.setdefault(label, Counter())[outcome(label, teacher, student)] += 1",
+  "new": "        by_label.setdefault(label, Counter())[outcome(label, student, teacher)] += 1",
+  "what": "practice: the teacher and the student are swapped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        by_label.setdefault(label, Counter())[outcome(label, teacher, student)] += 1",
+  "new": "        by_label.setdefault(label, Counter())[outcome(label, teacher, student)] = 1",
+  "what": "practice: every outcome is counted once at most"
+ }
+]

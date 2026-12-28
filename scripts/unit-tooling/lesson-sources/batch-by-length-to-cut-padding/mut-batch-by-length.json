@@ -1,0 +1,104 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    for start in range(0, len(order), size):",
+  "new": "    for start in range(0, len(order) - size + 1, size):",
+  "what": "the leftover batch is dropped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        batches.append(order[start:start + size])",
+  "new": "        batches.append(order[start:start + size + 1])",
+  "what": "batches overlap by one example"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if size < 1:",
+  "new": "    if size < 0:",
+  "what": "a batch size of zero is let through"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = sorted(range(len(lengths)), key=lambda index: lengths[index])",
+  "new": "    order = sorted(range(len(lengths)), key=lambda index: lengths[index], reverse=True)",
+  "what": "longest first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = sorted(range(len(lengths)), key=lambda index: lengths[index])",
+  "new": "    order = sorted(lengths)",
+  "what": "the lengths are sorted, not the indexes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = sorted(range(len(lengths)), key=lambda index: lengths[index])",
+  "new": "    order = sorted(range(len(lengths)), key=lambda index: (lengths[index], -index))",
+  "what": "equal lengths come out in reverse file order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    longest = max(batch, key=lambda index: lengths[index])",
+  "new": "    longest = min(batch, key=lambda index: lengths[index])",
+  "what": "a batch is padded to its shortest example"
+ },
+ {
+  "file": "solution.py",
+  "old": "    longest = max(batch, key=lambda index: lengths[index])",
+  "new": "    longest = max(batch)",
+  "what": "the width is the length of the highest index"
+ },
+ {
+  "file": "solution.py",
+  "old": "        positions += len(batch) * width_of(batch, lengths)",
+  "new": "        positions += BATCH_SIZE * width_of(batch, lengths)",
+  "what": "a short batch is counted as a full one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return cut(list(range(len(lengths))), size)",
+  "new": "    return cut(list(range(len(lengths) - 1)), size)",
+  "what": "file order loses its last example"
+ },
+ {
+  "file": "solution.py",
+  "old": "            real += lengths[index]",
+  "new": "            real += lengths[batch[0]]",
+  "what": "real tokens counted from the first example of the batch"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    random.Random(seed).shuffle(order)",
+  "new": "    random.Random(seed + 1).shuffle(order)",
+  "what": "practice: another seed is used"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    random.Random(seed).shuffle(order)",
+  "new": "    pass",
+  "what": "practice: no shuffle"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for bucket in cut(order, size * per_bucket):",
+  "new": "    for bucket in cut(order, size):",
+  "what": "practice: buckets of one batch"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        bucket.sort(key=lambda index: lengths[index])",
+  "new": "        bucket.sort()",
+  "what": "practice: a bucket is sorted by index, not by length"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        batches.extend(cut(bucket, size))",
+  "new": "        batches.append(bucket)",
+  "what": "practice: whole buckets are returned as batches"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        bucket.sort(key=lambda index: lengths[index])",
+  "new": "        bucket.sort(key=lambda index: lengths[index], reverse=True)",
+  "what": "practice: longest first inside a bucket"
+ }
+]

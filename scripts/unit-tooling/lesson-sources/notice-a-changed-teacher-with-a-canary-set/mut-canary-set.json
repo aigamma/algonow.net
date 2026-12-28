@@ -1,0 +1,296 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    return name == NAME\n",
+  "new": "    return name.startswith(NAME)\n",
+  "what": "as shipped: a name that begins like the old one passes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return name == NAME\n",
+  "new": "    return name.lower() == NAME\n",
+  "what": "as shipped: capital letters in the name do not count"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return name == NAME\n",
+  "new": "    return True\n",
+  "what": "as shipped: nothing is checked at all"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for old, new in zip(before, now, strict=True):\n        if old == new:\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for old, new in zip(before, now):\n        if old == new:\n            count += 1\n    return count\n",
+  "what": "same: zip stops at the shorter list without a word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for old, new in zip(before, now, strict=True):\n        if old == new:\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for old, new in zip(before, now, strict=True):\n        if old != new:\n            count += 1\n    return count\n",
+  "what": "same: the labels that differ are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for old, new in zip(before, now, strict=True):\n        if old == new:\n            count += 1\n    return count\n",
+  "new": "    count = 1\n    for old, new in zip(before, now, strict=True):\n        if old == new:\n            count += 1\n    return count\n",
+  "what": "same: the count begins at one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for old, new in zip(before, now, strict=True):\n        if old == new:\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for old, new in zip(before, now, strict=True):\n        if new in before:\n            count += 1\n    return count\n",
+  "what": "same: a label counts when it stands anywhere in the list of the start"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for old, new in zip(before, now, strict=True):\n        if old == new:\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for old, new in zip(before, now, strict=True):\n        if old == new:\n            count += 1\n            break\n    return count\n",
+  "what": "same: the count stops at the first same label"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for old, new in zip(before, now, strict=True):\n        if old == new:\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for old, new in zip(before, now, strict=True):\n        if old == new:\n            count += 1\n    return count / max(len(before), 1)\n",
+  "what": "same: a share comes back in place of a count"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not before:\n        raise ValueError(\"the canary set is empty\")\n    return same(before, now) / len(before) >= limit\n",
+  "new": "    if not before:\n        raise ValueError(\"the canary set is empty\")\n    return same(before, now) / len(before) > limit\n",
+  "what": "goes on: exactly at the limit the run stops"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not before:\n        raise ValueError(\"the canary set is empty\")\n    return same(before, now) / len(before) >= limit\n",
+  "new": "    if not before:\n        raise ValueError(\"the canary set is empty\")\n    return same(before, now) / len(before) <= limit\n",
+  "what": "goes on: the comparison is turned around"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not before:\n        raise ValueError(\"the canary set is empty\")\n    return same(before, now) / len(before) >= limit\n",
+  "new": "    if not before:\n        raise ValueError(\"the canary set is empty\")\n    return same(before, now) >= limit\n",
+  "what": "goes on: the count is compared with the limit, and not the share"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not before:\n        raise ValueError(\"the canary set is empty\")\n    return same(before, now) / len(before) >= limit\n",
+  "new": "    return same(before, now) / len(before) >= limit\n",
+  "what": "goes on: an empty canary is divided by zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not before:\n        raise ValueError(\"the canary set is empty\")\n    return same(before, now) / len(before) >= limit\n",
+  "new": "    if not before:\n        return True\n    return same(before, now) / len(before) >= limit\n",
+  "what": "goes on: with an empty canary the run goes on"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not before:\n        raise ValueError(\"the canary set is empty\")\n    return same(before, now) / len(before) >= limit\n",
+  "new": "    if not before:\n        raise ValueError(\"no canary\")\n    return same(before, now) / len(before) >= limit\n",
+  "what": "goes on: the error has another message"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not before:\n        raise ValueError(\"the canary set is empty\")\n    return same(before, now) / len(before) >= limit\n",
+  "new": "    if not before:\n        raise ValueError(\"the canary set is empty\")\n    return same(before, now) / (len(before) - 1) >= limit\n",
+  "what": "goes on: the share is taken of one ticket fewer"
+ },
+ {
+  "file": "solution.py",
+  "old": "LIMIT = 0.8 ",
+  "new": "LIMIT = 0.95 ",
+  "what": "the limit of the input is 0.95"
+ },
+ {
+  "file": "solution.py",
+  "old": "LIMIT = 0.8 ",
+  "new": "LIMIT = 0.5 ",
+  "what": "the limit of the input is 0.5"
+ },
+ {
+  "file": "solution.py",
+  "old": "NAME = \"teacher-large\"\n",
+  "new": "NAME = \"teacher-small\"\n",
+  "what": "the name at the start is another one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"tuesday\", \"teacher-large\", [\"refund\", \"billing\", \"login\", \"refund\", \"order\",\n                                  \"billing\", \"refund\", \"billing\", \"order\", \"refund\"]),",
+  "new": "    (\"tuesday\", \"teacher-large\", [\"refund\", \"billing\", \"login\", \"refund\", \"order\",\n                                  \"login\", \"refund\", \"billing\", \"order\", \"refund\"]),",
+  "what": "on tuesday no label differs"
+ },
+ {
+  "file": "solution.py",
+  "old": "          \"login\", \"refund\", \"billing\", \"order\", \"refund\"]\nPARTS",
+  "new": "          \"login\", \"refund\", \"billing\", \"order\", \"order\"]\nPARTS",
+  "what": "the last canary label of the start is another one"
+ },
+ {
+  "file": "solution.py",
+  "old": "        was = \"go\" if same_name(name) else \"stop\"\n",
+  "new": "        was = \"go\" if goes_on(CANARY, labels, LIMIT) else \"stop\"\n",
+  "what": "the output prints the decision of the rule in the column as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        now = \"go\" if goes_on(CANARY, labels, LIMIT) else \"stop\"\n",
+  "new": "        now = \"go\" if same_name(name) else \"stop\"\n",
+  "what": "the output prints the decision as shipped in the column of the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "        count = f\"{same(CANARY, labels)} of {len(CANARY)}\"\n",
+  "new": "        count = f\"{len(CANARY) - same(CANARY, labels)} of {len(CANARY)}\"\n",
+  "what": "the output prints the count of the labels that differ"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if now == \"stop\" and stopped is None:\n            stopped = day\n",
+  "new": "        if now == \"stop\":\n            stopped = day\n",
+  "what": "the output names the last part with a stop"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if stopped is None:\n            ran.append(day)\n",
+  "new": "        ran.append(day)\n",
+  "what": "the output counts every part as run by the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if was == \"go\" and now == \"stop\":\n            late += 1\n",
+  "new": "        if now == \"stop\":\n            late += 2\n",
+  "what": "the output counts each late part twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for day, name, labels in PARTS:\n        was",
+  "new": "    for day, name, labels in reversed(PARTS):\n        was",
+  "what": "the output goes through the parts from the last one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    counts = {}\n    for old, new in zip(before, now, strict=True):\n        if old != new:\n            counts[(old, new)] = counts.get((old, new), 0) + 1\n    return counts\n# --- answer ends ---",
+  "new": "    counts = {}\n    for old, new in zip(before, now, strict=True):\n        if old != new:\n            counts[(new, old)] = counts.get((new, old), 0) + 1\n    return counts\n# --- answer ends ---",
+  "what": "answer: the new label stands first in the pair"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    counts = {}\n    for old, new in zip(before, now, strict=True):\n        if old != new:\n            counts[(old, new)] = counts.get((old, new), 0) + 1\n    return counts\n# --- answer ends ---",
+  "new": "    counts = {}\n    for old, new in zip(before, now, strict=True):\n        counts[(old, new)] = counts.get((old, new), 0) + 1\n    return counts\n# --- answer ends ---",
+  "what": "answer: the labels that stayed are counted too"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    counts = {}\n    for old, new in zip(before, now, strict=True):\n        if old != new:\n            counts[(old, new)] = counts.get((old, new), 0) + 1\n    return counts\n# --- answer ends ---",
+  "new": "    counts = {}\n    for old, new in zip(before, now, strict=True):\n        if old != new:\n            counts[(old, new)] = 1\n    return counts\n# --- answer ends ---",
+  "what": "answer: every pair has a count of one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    counts = {}\n    for old, new in zip(before, now, strict=True):\n        if old != new:\n            counts[(old, new)] = counts.get((old, new), 0) + 1\n    return counts\n# --- answer ends ---",
+  "new": "    counts = {}\n    for old, new in zip(before, now, strict=True):\n        if old != new:\n            counts[old] = counts.get(old, 0) + 1\n    return counts\n# --- answer ends ---",
+  "what": "answer: the count is by the old label, as shipped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    counts = {}\n    for old, new in zip(before, now, strict=True):\n        if old != new:\n            counts[(old, new)] = counts.get((old, new), 0) + 1\n    return counts\n# --- answer ends ---",
+  "new": "    counts = {}\n    for old, new in zip(before, now):\n        if old != new:\n            counts[(old, new)] = counts.get((old, new), 0) + 1\n    return counts\n# --- answer ends ---",
+  "what": "answer: zip stops at the shorter list without a word"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    counts = {}\n    for old, new in zip(before, now, strict=True):\n        if old != new:\n            counts[(old, new)] = counts.get((old, new), 0) + 1\n    return counts\n# --- answer ends ---",
+  "new": "    counts = {}\n    for old, new in zip(before, now, strict=True):\n        if old != new:\n            counts[(old, new)] = counts.get((old, new), 1) + 1\n    return counts\n# --- answer ends ---",
+  "what": "answer: a new pair begins at two"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    counts = {}\n    for old, new in zip(before, now, strict=True):\n        if old != new:\n            counts[(old, new)] = counts.get((old, new), 0) + 1\n    return counts\n# --- answer ends ---",
+  "new": "    counts = {}\n    for old, new in zip(before, now, strict=True):\n        if old != new and new != \"order\":\n            counts[(old, new)] = counts.get((old, new), 0) + 1\n    return counts\n# --- answer ends ---",
+  "what": "answer: a label that became order is left out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "         \"login\", \"billing\", \"billing\", \"order\", \"refund\"]\n",
+  "new": "         \"login\", \"billing\", \"billing\", \"order\", \"billing\"]\n",
+  "what": "answer: one more refund ticket of the input is under billing"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "sorted(counts.items(), key=lambda item: -item[1])",
+  "new": "sorted(counts.items(), key=lambda item: item[1])",
+  "what": "answer: the output lists the rarest pair first"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    changed = sum(counts.values())\n",
+  "new": "    changed = len(counts)\n",
+  "what": "answer: the output counts the pairs, and not the tickets"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        print(f\"{old:<9}{new:<9}{count}\")\n",
+  "new": "        print(f\"{new:<9}{old:<9}{count}\")\n",
+  "what": "answer: the output puts the two labels the other way round"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if len(got) != 2:\n",
+  "new": "    if len(got) == 2:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if len(got) != 1:\n",
+  "new": "    if len(got) == 1:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != {(\"refund\", \"billing\"): 1}:\n",
+  "new": "    if got == {(\"refund\", \"billing\"): 1}:\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = moved([\"refund\", \"refund\"], [\"billing\", \"order\"])\n",
+  "new": "    got = moved([\"refund\", \"login\"], [\"billing\", \"order\"])\n",
+  "what": "starter: the first check has two old labels"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = moved([\"refund\", \"login\"], [\"refund\", \"order\"])\n",
+  "new": "    got = moved([\"refund\", \"login\"], [\"billing\", \"order\"])\n    got = dict(list(got.items())[:1])\n",
+  "what": "starter: the second check has no label that stayed"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = moved([\"refund\"], [\"billing\"])\n    if got != {(\"refund\", \"billing\"): 1}:\n",
+  "new": "    got = moved([\"refund\"], [\"billing\"])\n    if len(got) != 1:\n",
+  "what": "starter: the last check asks only for one entry"
+ },
+ {
+  "file": "starter.py",
+  "old": "makes two entries: 2; got {len(got)}\")\n        sys.exit(1)\n",
+  "new": "makes two entries: 2; got {len(got)}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "is not counted: 1 entry; got {len(got)}\")\n        sys.exit(1)\n",
+  "new": "is not counted: 1 entry; got {len(got)}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "and then what it became; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "and then what it became; got {got!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "            counts[old] = counts.get(old, 0) + 1\n",
+  "new": "            counts[new] = counts.get(new, 0) + 1\n",
+  "what": "starter: as shipped the count is by the new label"
+ }
+]

@@ -1,0 +1,278 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    The waiting requests are in the order of arrival, so it is the first.\"\"\"\n    return 0\n",
+  "new": "    The waiting requests are in the order of arrival, so it is the first.\"\"\"\n    return len(waiting) - 1\n",
+  "what": "first come: the request that came last is served first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = 0\n    for place in range(1, len(waiting)):\n        if last_served.get(waiting[place][1], -1) < last_served.get(waiting[best][1], -1):\n            best = place\n    return best\n",
+  "new": "    best = 0\n    for place in range(1, len(waiting)):\n        if last_served.get(waiting[place][1], -1) <= last_served.get(waiting[best][1], -1):\n            best = place\n    return best\n",
+  "what": "turns: of two requests that are equal, the later one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = 0\n    for place in range(1, len(waiting)):\n        if last_served.get(waiting[place][1], -1) < last_served.get(waiting[best][1], -1):\n            best = place\n    return best\n",
+  "new": "    best = 0\n    for place in range(1, len(waiting)):\n        if last_served.get(waiting[place][1], -1) > last_served.get(waiting[best][1], -1):\n            best = place\n    return best\n",
+  "what": "turns: the tenant that was served last goes first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = 0\n    for place in range(1, len(waiting)):\n        if last_served.get(waiting[place][1], -1) < last_served.get(waiting[best][1], -1):\n            best = place\n    return best\n",
+  "new": "    best = 0\n    for place in range(1, len(waiting)):\n        if last_served.get(waiting[place][1], 0) < last_served.get(waiting[best][1], 0):\n            best = place\n    return best\n",
+  "what": "turns: a tenant that was never served counts as served in the tick 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = 0\n    for place in range(1, len(waiting)):\n        if last_served.get(waiting[place][1], -1) < last_served.get(waiting[best][1], -1):\n            best = place\n    return best\n",
+  "new": "    best = 0\n    for place in range(1, len(waiting) - 1):\n        if last_served.get(waiting[place][1], -1) < last_served.get(waiting[best][1], -1):\n            best = place\n    return best\n",
+  "what": "turns: the request that came last is not looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = 0\n    for place in range(1, len(waiting)):\n        if last_served.get(waiting[place][1], -1) < last_served.get(waiting[best][1], -1):\n            best = place\n    return best\n",
+  "new": "    best = 0\n    for place in range(1, len(waiting)):\n        if last_served.get(waiting[place][0], -1) < last_served.get(waiting[best][1], -1):\n            best = place\n    return best\n",
+  "what": "turns: the tick of arrival is taken for the tenant"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = 0\n    for place in range(1, len(waiting)):\n        if last_served.get(waiting[place][1], -1) < last_served.get(waiting[best][1], -1):\n            best = place\n    return best\n",
+  "new": "    best = 0\n    for place in range(1, len(waiting)):\n        if last_served.get(waiting[place][1], -1) < last_served.get(waiting[best][1], -1):\n            best = place\n            break\n    return best\n",
+  "what": "turns: the first tenant that is better is taken, and not the best"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = 0\n    for place in range(1, len(waiting)):\n        if last_served.get(waiting[place][1], -1) < last_served.get(waiting[best][1], -1):\n            best = place\n    return best\n",
+  "new": "    best = 0\n    for place in range(1, len(waiting)):\n        if last_served.get(waiting[place][1], -1) < last_served.get(waiting[best][1], -1):\n            best = place\n    return 0\n",
+  "what": "turns: first come, first served after all"
+ },
+ {
+  "file": "solution.py",
+  "old": "        while arrived < len(requests) and requests[arrived][0] <= tick:\n            waiting.append((requests[arrived][0], requests[arrived][1], arrived))\n            arrived += 1\n        if waiting:\n            arrives, tenant, number = waiting.pop(choose(waiting, last_served))\n            served_at[number] = tick\n            last_served[tenant] = tick\n        tick += 1\n    return served_at\n",
+  "new": "        while arrived < len(requests) and requests[arrived][0] < tick:\n            waiting.append((requests[arrived][0], requests[arrived][1], arrived))\n            arrived += 1\n        if waiting:\n            arrives, tenant, number = waiting.pop(choose(waiting, last_served))\n            served_at[number] = tick\n            last_served[tenant] = tick\n        tick += 1\n    return served_at\n",
+  "what": "serve: a request joins the queue a tick after it arrives"
+ },
+ {
+  "file": "solution.py",
+  "old": "        while arrived < len(requests) and requests[arrived][0] <= tick:\n            waiting.append((requests[arrived][0], requests[arrived][1], arrived))\n            arrived += 1\n        if waiting:\n            arrives, tenant, number = waiting.pop(choose(waiting, last_served))\n            served_at[number] = tick\n            last_served[tenant] = tick\n        tick += 1\n    return served_at\n",
+  "new": "        while arrived < len(requests) and requests[arrived][0] <= tick:\n            waiting.append((requests[arrived][0], requests[arrived][1], arrived))\n            arrived += 1\n        if waiting:\n            arrives, tenant, number = waiting.pop(choose(waiting, last_served))\n            served_at[number] = tick\n        tick += 1\n    return served_at\n",
+  "what": "serve: nobody notes when a tenant was served"
+ },
+ {
+  "file": "solution.py",
+  "old": "        while arrived < len(requests) and requests[arrived][0] <= tick:\n            waiting.append((requests[arrived][0], requests[arrived][1], arrived))\n            arrived += 1\n        if waiting:\n            arrives, tenant, number = waiting.pop(choose(waiting, last_served))\n            served_at[number] = tick\n            last_served[tenant] = tick\n        tick += 1\n    return served_at\n",
+  "new": "        while arrived < len(requests) and requests[arrived][0] <= tick:\n            waiting.append((requests[arrived][0], requests[arrived][1], arrived))\n            arrived += 1\n        if waiting:\n            arrives, tenant, number = waiting.pop(choose(waiting, last_served))\n            served_at[number] = tick + 1\n            last_served[tenant] = tick\n        tick += 1\n    return served_at\n",
+  "what": "serve: the tick of service is one too high"
+ },
+ {
+  "file": "solution.py",
+  "old": "        while arrived < len(requests) and requests[arrived][0] <= tick:\n            waiting.append((requests[arrived][0], requests[arrived][1], arrived))\n            arrived += 1\n        if waiting:\n            arrives, tenant, number = waiting.pop(choose(waiting, last_served))\n            served_at[number] = tick\n            last_served[tenant] = tick\n        tick += 1\n    return served_at\n",
+  "new": "        while arrived < len(requests) and requests[arrived][0] <= tick:\n            waiting.append((requests[arrived][0], requests[arrived][1], arrived))\n            arrived += 1\n        if waiting:\n            arrives, tenant, number = waiting.pop(0)\n            served_at[number] = tick\n            last_served[tenant] = tick\n        tick += 1\n    return served_at\n",
+  "what": "serve: the chooser is not asked"
+ },
+ {
+  "file": "solution.py",
+  "old": "        while arrived < len(requests) and requests[arrived][0] <= tick:\n            waiting.append((requests[arrived][0], requests[arrived][1], arrived))\n            arrived += 1\n        if waiting:\n            arrives, tenant, number = waiting.pop(choose(waiting, last_served))\n            served_at[number] = tick\n            last_served[tenant] = tick\n        tick += 1\n    return served_at\n",
+  "new": "        while arrived < len(requests) and requests[arrived][0] <= tick:\n            waiting.append((requests[arrived][0], requests[arrived][1], arrived))\n            arrived += 1\n        if waiting:\n            arrives, tenant, number = waiting.pop(choose(waiting, last_served))\n            served_at[number] = tick\n            last_served[tenant] = arrives\n        tick += 1\n    return served_at\n",
+  "what": "serve: the tick of arrival is noted as the tick of service"
+ },
+ {
+  "file": "solution.py",
+  "old": "        while arrived < len(requests) and requests[arrived][0] <= tick:\n            waiting.append((requests[arrived][0], requests[arrived][1], arrived))\n            arrived += 1\n        if waiting:\n            arrives, tenant, number = waiting.pop(choose(waiting, last_served))\n            served_at[number] = tick\n            last_served[tenant] = tick\n        tick += 1\n    return served_at\n",
+  "new": "        while arrived < len(requests) and requests[arrived][0] <= tick:\n            waiting.append((requests[arrived][0], requests[arrived][1], arrived))\n            arrived += 1\n        if waiting:\n            arrives, tenant, number = waiting[choose(waiting, last_served)]\n            waiting.pop(0)\n            served_at[number] = tick\n            last_served[tenant] = tick\n        tick += 1\n    return served_at\n",
+  "what": "serve: one request is served, and another is taken out of the queue"
+ },
+ {
+  "file": "solution.py",
+  "old": "        while arrived < len(requests) and requests[arrived][0] <= tick:\n            waiting.append((requests[arrived][0], requests[arrived][1], arrived))\n            arrived += 1\n        if waiting:\n            arrives, tenant, number = waiting.pop(choose(waiting, last_served))\n            served_at[number] = tick\n            last_served[tenant] = tick\n        tick += 1\n    return served_at\n",
+  "new": "        while arrived < len(requests) and requests[arrived][0] <= tick:\n            waiting.append((requests[arrived][0], requests[arrived][1], arrived + 1))\n            arrived += 1\n        if waiting:\n            arrives, tenant, number = waiting.pop(choose(waiting, last_served))\n            served_at[number] = tick\n            last_served[tenant] = tick\n        tick += 1\n    return served_at\n",
+  "what": "serve: the numbers of the requests are one too high"
+ },
+ {
+  "file": "solution.py",
+  "old": "    while arrived < len(requests) or waiting:\n",
+  "new": "    while arrived < len(requests) and waiting:\n",
+  "what": "serve: the loop ends when the queue is empty for once"
+ },
+ {
+  "file": "solution.py",
+  "old": "        waits.setdefault(tenant, []).append(tick - arrives)\n    return waits\n",
+  "new": "        waits.setdefault(tenant, []).append(tick)\n    return waits\n",
+  "what": "waits: the tick of service is given as the wait"
+ },
+ {
+  "file": "solution.py",
+  "old": "        waits.setdefault(tenant, []).append(tick - arrives)\n    return waits\n",
+  "new": "        waits.setdefault(tenant, []).append(arrives - tick)\n    return waits\n",
+  "what": "waits: below zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "        waits.setdefault(tenant, []).append(tick - arrives)\n    return waits\n",
+  "new": "        waits[tenant] = [tick - arrives]\n    return waits\n",
+  "what": "waits: only the last request of a tenant is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return f\"{sum(waits) / len(waits):.1f}, {max(waits)}\"\n",
+  "new": "    return f\"{sum(waits) / len(waits):.1f}, {min(waits)}\"\n",
+  "what": "told: the shortest wait is given as the longest"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return f\"{sum(waits) / len(waits):.1f}, {max(waits)}\"\n",
+  "new": "    return f\"{sum(waits) / 2:.1f}, {max(waits)}\"\n",
+  "what": "told: the sum is divided by two"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (1, \"bolt\"), (2, \"core\"), (4, \"bolt\"),\n",
+  "new": "    (1, \"bolt\"), (2, \"core\"), (3, \"bolt\"),\n",
+  "what": "one request of the input arrives a tick sooner"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (1, \"bolt\"), (2, \"core\"), (4, \"bolt\"),\n",
+  "new": "    (1, \"bolt\"), (2, \"bolt\"), (4, \"bolt\"),\n",
+  "what": "one request of the input comes from another tenant"
+ },
+ {
+  "file": "solution.py",
+  "old": "{REQUESTS[shipped.index(tick)][1]:<12}{REQUESTS[fair.index(tick)][1]}",
+  "new": "{REQUESTS[fair.index(tick)][1]:<12}{REQUESTS[shipped.index(tick)][1]}",
+  "what": "the output puts the two orders in the wrong columns"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for tick in range(len(REQUESTS)):\n",
+  "new": "    for tick in range(len(REQUESTS) - 1):\n",
+  "what": "the output leaves the last tick out"
+ },
+ {
+  "file": "solution.py",
+  "old": "{told(before[tenant]):<12}{told(after[tenant])}",
+  "new": "{told(after[tenant]):<12}{told(before[tenant])}",
+  "what": "the output puts the waits in the wrong columns"
+ },
+ {
+  "file": "solution.py",
+  "old": "        every_after += after[tenant]\n",
+  "new": "        every_after += before[tenant]\n",
+  "what": "the output adds up the waits as shipped twice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    count = 0\n    for arrives, other, number in waiting:\n        if other == tenant:\n            count += 1\n    return count < cap\n# --- answer ends ---",
+  "new": "    count = 0\n    for arrives, other, number in waiting:\n        if other != tenant:\n            count += 1\n    return count < cap\n# --- answer ends ---",
+  "what": "answer: the requests of the other tenants are counted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    count = 0\n    for arrives, other, number in waiting:\n        if other == tenant:\n            count += 1\n    return count < cap\n# --- answer ends ---",
+  "new": "    count = 0\n    for arrives, other, number in waiting:\n        if other == tenant:\n            count += 1\n    return count <= cap\n# --- answer ends ---",
+  "what": "answer: one request too many is let in"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    count = 0\n    for arrives, other, number in waiting:\n        if other == tenant:\n            count += 1\n    return count < cap\n# --- answer ends ---",
+  "new": "    count = 0\n    for arrives, other, number in waiting:\n        if other == tenant:\n            count += 1\n    return count < cap - 1\n# --- answer ends ---",
+  "what": "answer: one request too few is let in"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    count = 0\n    for arrives, other, number in waiting:\n        if other == tenant:\n            count += 1\n    return count < cap\n# --- answer ends ---",
+  "new": "    count = 0\n    for arrives, other, number in waiting:\n        if other == tenant:\n            count += 2\n    return count < cap\n# --- answer ends ---",
+  "what": "answer: every waiting request counts twice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    count = 0\n    for arrives, other, number in waiting:\n        if other == tenant:\n            count += 1\n    return count < cap\n# --- answer ends ---",
+  "new": "    count = 0\n    for arrives, other, number in waiting:\n        if other == tenant:\n            count += 1\n    return len(waiting) < cap\n# --- answer ends ---",
+  "what": "answer: the cap is for the whole queue"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    count = 0\n    for arrives, other, number in waiting:\n        if other == tenant:\n            count += 1\n    return count < cap\n# --- answer ends ---",
+  "new": "    count = 0\n    for arrives, other, number in waiting:\n        if other == tenant:\n            count += 1\n    return count > cap\n# --- answer ends ---",
+  "what": "answer: turned around"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            if admit(waiting, requests[arrived][1], cap):\n",
+  "new": "            if not admit(waiting, requests[arrived][1], cap):\n",
+  "what": "answer: serve lets in what admit refuses"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "                refused.append(arrived)\n",
+  "new": "                refused.append(arrived + 1)\n",
+  "what": "answer: the numbers of the refused requests are one too high"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "CAP = 5 ",
+  "new": "CAP = 6 ",
+  "what": "answer: a tenant may have six requests waiting"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            last = max(last, served_at[number])\n",
+  "new": "            last = min(last, served_at[number])\n",
+  "what": "answer: the output gives the first tick as the last"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got is not False:\n",
+  "new": "    if got is False:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got is not True:\n        print(f\"NOT OK: the requests of other tenants",
+  "new": "    if got is True:\n        print(f\"NOT OK: the requests of other tenants",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got is not True:\n        print(f\"NOT OK: with 4 requests waiting",
+  "new": "    if got is True:\n        print(f\"NOT OK: with 4 requests waiting",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = admit(five, \"bolt\", 5)\n",
+  "new": "    got = admit([], \"bolt\", 5)\n",
+  "what": "starter: the second check hands over an empty queue"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = admit(five[:4], \"acme\", 5)\n",
+  "new": "    got = admit(five[:3], \"acme\", 5)\n",
+  "what": "starter: the last check has three requests waiting"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = admit(five, \"acme\", 5)\n",
+  "new": "    got = admit(five, \"acme\", 4)\n",
+  "what": "starter: the first check has a cap of four"
+ },
+ {
+  "file": "starter.py",
+  "old": "gets the next one refused; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "gets the next one refused; got {got!r}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "bolt has nothing waiting; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "bolt has nothing waiting; got {got!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "the fifth is let in; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "the fifth is let in; got {got!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ }
+]

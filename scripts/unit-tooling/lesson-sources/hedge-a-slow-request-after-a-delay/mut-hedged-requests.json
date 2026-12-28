@@ -1,0 +1,440 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    ordered = sorted(values)\n    rank = math.ceil(p * len(ordered) / 100)\n    return ordered[max(rank, 1) - 1]\n",
+  "new": "    ordered = sorted(values)\n    rank = math.floor(p * len(ordered) / 100)\n    return ordered[max(rank, 1) - 1]\n",
+  "what": "percentile: the rank is rounded down"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ordered = sorted(values)\n    rank = math.ceil(p * len(ordered) / 100)\n    return ordered[max(rank, 1) - 1]\n",
+  "new": "    ordered = sorted(values)\n    rank = round(p * len(ordered) / 100)\n    return ordered[max(rank, 1) - 1]\n",
+  "what": "percentile: the rank is rounded to the nearest"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ordered = sorted(values)\n    rank = math.ceil(p * len(ordered) / 100)\n    return ordered[max(rank, 1) - 1]\n",
+  "new": "    ordered = sorted(values)\n    rank = math.ceil(p * len(ordered) / 100)\n    return ordered[rank - 1]\n",
+  "what": "percentile: a rank of zero takes the largest value"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ordered = sorted(values)\n    rank = math.ceil(p * len(ordered) / 100)\n    return ordered[max(rank, 1) - 1]\n",
+  "new": "    ordered = sorted(values)\n    rank = math.ceil(p * len(ordered) / 100)\n    return ordered[min(rank, len(ordered) - 1)]\n",
+  "what": "percentile: one place too far"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ordered = sorted(values)\n    rank = math.ceil(p * len(ordered) / 100)\n    return ordered[max(rank, 1) - 1]\n",
+  "new": "    ordered = values\n    rank = math.ceil(p * len(ordered) / 100)\n    return ordered[max(rank, 1) - 1]\n",
+  "what": "percentile: the values are not put in order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ordered = sorted(values)\n    rank = math.ceil(p * len(ordered) / 100)\n    return ordered[max(rank, 1) - 1]\n",
+  "new": "    values.sort()\n    ordered = values\n    rank = math.ceil(p * len(ordered) / 100)\n    return ordered[max(rank, 1) - 1]\n",
+  "what": "percentile: the values are sorted in place"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ordered = sorted(values)\n    rank = math.ceil(p * len(ordered) / 100)\n    return ordered[max(rank, 1) - 1]\n",
+  "new": "    ordered = sorted(values)\n    rank = math.ceil(p * (len(ordered) - 1) / 100)\n    return ordered[max(rank, 1) - 1]\n",
+  "what": "percentile: one value too few is counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ordered = sorted(values)\n    rank = math.ceil(p * len(ordered) / 100)\n    return ordered[max(rank, 1) - 1]\n",
+  "new": "    ordered = sorted(values, reverse=True)\n    rank = math.ceil(p * len(ordered) / 100)\n    return ordered[max(rank, 1) - 1]\n",
+  "what": "percentile: from the largest downward"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if first <= timeout:\n        return first\n    return timeout + second\n",
+  "new": "    if first < timeout:\n        return first\n    return timeout + second\n",
+  "what": "as shipped: an answer at the moment of the timeout is dropped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if first <= timeout:\n        return first\n    return timeout + second\n",
+  "new": "    if first <= timeout:\n        return first\n    return first + second\n",
+  "what": "as shipped: the second attempt starts when the first one ends"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if first <= timeout:\n        return first\n    return timeout + second\n",
+  "new": "    if first <= timeout:\n        return first\n    return timeout\n",
+  "what": "as shipped: the second attempt answers at once"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if first <= timeout:\n        return first\n    return timeout + second\n",
+  "new": "    if first <= timeout:\n        return first\n    return second\n",
+  "what": "as shipped: the time before the timeout is not counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if first <= timeout:\n        return first\n    return timeout + second\n",
+  "new": "    if first <= timeout:\n        return first\n    return first\n",
+  "what": "as shipped: there is no timeout"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if first <= timeout:\n        return first\n    return timeout + second\n",
+  "new": "    if first <= second:\n        return first\n    return timeout + second\n",
+  "what": "as shipped: the first attempt is compared with the second one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return min(first, delay + second)\n\n\ndef replies(",
+  "new": "    return min(first, second)\n\n\ndef replies(",
+  "what": "the rule: the second attempt is counted from the start of the call"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return min(first, delay + second)\n\n\ndef replies(",
+  "new": "    return max(first, delay + second)\n\n\ndef replies(",
+  "what": "the rule: the later answer is taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return min(first, delay + second)\n\n\ndef replies(",
+  "new": "    return delay + second\n\n\ndef replies(",
+  "what": "the rule: the second attempt is always waited for"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return min(first, delay + second)\n\n\ndef replies(",
+  "new": "    return first\n\n\ndef replies(",
+  "what": "the rule: no second attempt is made"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return min(first, delay + second)\n\n\ndef replies(",
+  "new": "    return min(first, delay) + second\n\n\ndef replies(",
+  "what": "the rule: the second attempt is added to every call"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return min(first, delay + second)\n\n\ndef replies(",
+  "new": "    return min(first, delay)\n\n\ndef replies(",
+  "what": "the rule: the second attempt answers at once"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for first, second in calls:\n        seconds.append(wait(first, second, limit))\n        attempts += 1\n        if first > limit:\n            attempts += 1\n    return seconds, attempts\n",
+  "new": "    for first, second in calls:\n        seconds.append(waited(first, second, limit))\n        attempts += 1\n        if first > limit:\n            attempts += 1\n    return seconds, attempts\n",
+  "what": "replies: the function that was handed over is not used"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for first, second in calls:\n        seconds.append(wait(first, second, limit))\n        attempts += 1\n        if first > limit:\n            attempts += 1\n    return seconds, attempts\n",
+  "new": "    for first, second in calls:\n        seconds.append(wait(second, first, limit))\n        attempts += 1\n        if first > limit:\n            attempts += 1\n    return seconds, attempts\n",
+  "what": "replies: the two attempts change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for first, second in calls:\n        seconds.append(wait(first, second, limit))\n        attempts += 1\n        if first > limit:\n            attempts += 1\n    return seconds, attempts\n",
+  "new": "    for first, second in calls:\n        seconds.append(wait(first, second, limit))\n        attempts += 1\n        if first >= limit:\n            attempts += 1\n    return seconds, attempts\n",
+  "what": "replies: an answer at the moment of the limit counts as two attempts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for first, second in calls:\n        seconds.append(wait(first, second, limit))\n        attempts += 1\n        if first > limit:\n            attempts += 1\n    return seconds, attempts\n",
+  "new": "    for first, second in calls:\n        seconds.append(wait(first, second, limit))\n        attempts += 1\n        if second > limit:\n            attempts += 1\n    return seconds, attempts\n",
+  "what": "replies: the second attempt decides whether it was sent"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for first, second in calls:\n        seconds.append(wait(first, second, limit))\n        attempts += 1\n        if first > limit:\n            attempts += 1\n    return seconds, attempts\n",
+  "new": "    for first, second in calls:\n        seconds.append(wait(first, second, limit))\n        attempts += 1\n        if first > limit:\n            attempts += 2\n    return seconds, attempts\n",
+  "what": "replies: a second attempt counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for first, second in calls:\n        seconds.append(wait(first, second, limit))\n        attempts += 1\n        if first > limit:\n            attempts += 1\n    return seconds, attempts\n",
+  "new": "    for first, second in calls:\n        seconds.append(wait(first, second, limit))\n        if first > limit:\n            attempts += 1\n    return seconds, attempts\n",
+  "what": "replies: only the second attempts are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for first, second in calls:\n        seconds.append(wait(first, second, limit))\n        attempts += 1\n        if first > limit:\n            attempts += 1\n    return seconds, attempts\n",
+  "new": "    for first, second in calls:\n        seconds.append(wait(first, second, limit))\n        attempts += 1\n        if first > limit:\n            attempts += 1\n    return seconds, len(seconds)\n",
+  "what": "replies: the attempts are the calls"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for first, second in calls:\n        seconds.append(wait(first, second, limit))\n        attempts += 1\n        if first > limit:\n            attempts += 1\n    return seconds, attempts\n",
+  "new": "    for first, second in calls:\n        seconds.append(wait(first, second, limit))\n        attempts += 1\n        if first > limit:\n            attempts += 1\n    return sorted(seconds), attempts\n",
+  "what": "replies: the replies lose the order of the calls"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seconds = []\n    attempts = 0\n",
+  "new": "    seconds = []\n    attempts = 1\n",
+  "what": "replies: the count of attempts starts at one"
+ },
+ {
+  "file": "solution.py",
+  "old": "        firsts.append(first)\n",
+  "new": "        firsts.append(second)\n",
+  "what": "the delay is taken from the second attempts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    delay = percentile(firsts, SHARE)\n",
+  "new": "    delay = percentile(firsts, 95)\n",
+  "what": "the delay is the 95th percentile"
+ },
+ {
+  "file": "solution.py",
+  "old": "    old, old_attempts = replies(CALLS, waited_shipped, TIMEOUT)\n",
+  "new": "    old, old_attempts = replies(CALLS, waited_shipped, delay)\n",
+  "what": "what shipped is run with the delay for a timeout"
+ },
+ {
+  "file": "solution.py",
+  "old": "    new, new_attempts = replies(CALLS, waited, delay)\n",
+  "new": "    new, new_attempts = replies(CALLS, waited, TIMEOUT)\n",
+  "what": "the rule is run with the timeout for a delay"
+ },
+ {
+  "file": "solution.py",
+  "old": "{percentile(seconds, 95):>8.2f}",
+  "new": "{percentile(seconds, 90):>8.2f}",
+  "what": "the output has the 90th percentile under p95"
+ },
+ {
+  "file": "solution.py",
+  "old": "{percentile(seconds, 50):>8.2f}",
+  "new": "{percentile(seconds, 5):>8.2f}",
+  "what": "the output has the fastest reply under median"
+ },
+ {
+  "file": "solution.py",
+  "old": "{max(seconds):>9.2f}",
+  "new": "{min(seconds):>9.2f}",
+  "what": "the output has the fastest reply under slowest"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if first > delay:\n            print(f\"  call {place + 1}",
+  "new": "        if first > TIMEOUT:\n            print(f\"  call {place + 1}",
+  "what": "the output lists only the calls beyond the timeout"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"  call {place + 1}: the first attempt takes",
+  "new": "print(f\"  call {place}: the first attempt takes",
+  "what": "the calls are counted from zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "as shipped, {new[place]:.2f} with the rule\")",
+  "new": "as shipped, {old[place]:.2f} with the rule\")",
+  "what": "the output repeats the reply as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "TIMEOUT = 3.0 ",
+  "new": "TIMEOUT = 2.0 ",
+  "what": "another timeout"
+ },
+ {
+  "file": "solution.py",
+  "old": "SHARE = 90 ",
+  "new": "SHARE = 95 ",
+  "what": "another share"
+ },
+ {
+  "file": "solution.py",
+  "old": "(2.40, 0.34)",
+  "new": "(2.40, 0.54)",
+  "what": "the second replica of call 7 is slower"
+ },
+ {
+  "file": "solution.py",
+  "old": "(0.44, 0.31)",
+  "new": "(0.47, 0.31)",
+  "what": "the 90th percentile is another value"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if first <= delay:\n        return first\n    reply = waited(first, second, delay)\n    return reply + (reply - delay)\n# --- answer ends ---",
+  "new": "    if first <= delay:\n        return first\n    reply = waited(first, second, delay)\n    return reply + second\n# --- answer ends ---",
+  "what": "answer: only the first attempt is stopped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if first <= delay:\n        return first\n    reply = waited(first, second, delay)\n    return reply + (reply - delay)\n# --- answer ends ---",
+  "new": "    if first <= delay:\n        return first\n    reply = waited(first, second, delay)\n    return first + (reply - delay)\n# --- answer ends ---",
+  "what": "answer: only the second attempt is stopped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if first <= delay:\n        return first\n    reply = waited(first, second, delay)\n    return reply + (reply - delay)\n# --- answer ends ---",
+  "new": "    if first <= delay:\n        return first\n    reply = waited(first, second, delay)\n    return reply + reply\n# --- answer ends ---",
+  "what": "answer: the second attempt is counted from the start of the call"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if first <= delay:\n        return first\n    reply = waited(first, second, delay)\n    return reply + (reply - delay)\n# --- answer ends ---",
+  "new": "    if first <= delay:\n        return first\n    reply = waited(first, second, delay)\n    return reply\n# --- answer ends ---",
+  "what": "answer: the second attempt costs nothing"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if first <= delay:\n        return first\n    reply = waited(first, second, delay)\n    return reply + (reply - delay)\n# --- answer ends ---",
+  "new": "    if first <= delay:\n        return first\n    reply = waited(first, second, delay)\n    return reply + (reply + delay)\n# --- answer ends ---",
+  "what": "answer: the delay is added, not taken away"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if first <= delay:\n        return first\n    reply = waited(first, second, delay)\n    return reply + (reply - delay)\n# --- answer ends ---",
+  "new": "    if first <= delay:\n        return first\n    reply = first\n    return reply + (reply - delay)\n# --- answer ends ---",
+  "what": "answer: the first attempt is never stopped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if first <= delay:\n        return first\n    reply = waited(first, second, delay)\n    return reply + (reply - delay)\n# --- answer ends ---",
+  "new": "    if first <= delay:\n        return first\n    reply = delay + second\n    return reply + (reply - delay)\n# --- answer ends ---",
+  "what": "answer: the second attempt is never stopped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if first <= delay:\n        return first\n    reply = waited(first, second, delay)\n    return reply + (reply - delay)\n# --- answer ends ---",
+  "new": "    reply = waited(first, second, delay)\n    return reply + (reply - delay)\n# --- answer ends ---",
+  "what": "answer: a second attempt is counted for every call"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if first <= delay:\n        return first\n    reply = waited(first, second, delay)\n    return reply + (reply - delay)\n# --- answer ends ---",
+  "new": "    if first >= delay:\n        return first\n    reply = waited(first, second, delay)\n    return reply + (reply - delay)\n# --- answer ends ---",
+  "what": "answer: the test for one attempt is turned around"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    for first, second in calls:\n        total += work(first, second, delay)\n    return total\n",
+  "new": "    total = 1.0\n    for first, second in calls:\n        total += work(first, second, delay)\n    return total\n",
+  "what": "answer: the total starts at one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    for first, second in calls:\n        total += work(first, second, delay)\n    return total\n",
+  "new": "    total = 0.0\n    for first, second in calls:\n        total += work(first, second, DELAY)\n    return total\n",
+  "what": "answer: the total takes the delay of the file, not the one it was given"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    for first, second in calls:\n        total += work(first, second, delay)\n    return total\n",
+  "new": "    total = 0.0\n    for first, second in calls:\n        total = work(first, second, delay)\n    return total\n",
+  "what": "answer: the total is the last call"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "DELAY = 0.44 ",
+  "new": "DELAY = 0.40 ",
+  "what": "answer: another delay"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            full += second\n",
+  "new": "            full += first\n",
+  "what": "answer: the output counts the first attempt twice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        single += first\n",
+  "new": "        single += second\n",
+  "what": "answer: the output sums the second attempts"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if first > DELAY:\n            full += second\n",
+  "new": "        if first >= DELAY:\n            full += second\n",
+  "what": "answer: the output lists a call that was answered at the moment of the delay"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{work(first, second, DELAY):.2f}, not {first + second:.2f}",
+  "new": "{first + second:.2f}, not {work(first, second, DELAY):.2f}",
+  "what": "answer: the two costs of a call change places"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{waited(first, second, DELAY):>8.2f}",
+  "new": "{waited(first, second, 0.0):>8.2f}",
+  "what": "answer: the output has the reply without a delay"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{place + 1:>4}{first:>8.2f}",
+  "new": "{place:>4}{first:>8.2f}",
+  "what": "answer: the calls are counted from zero"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return min(first, delay + second)\n",
+  "new": "    return min(first, second)\n",
+  "what": "answer: its own copy of waited forgets the delay"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if round(got, 2) != 1.12:\n",
+  "new": "    if round(got, 2) == 1.12:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if round(got, 2) != 0.76:\n",
+  "new": "    if round(got, 2) == 0.76:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if round(got, 2) != 0.31:\n",
+  "new": "    if round(got, 2) == 0.31:\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = work(2.40, 0.34, DELAY)\n",
+  "new": "    got = work(2.40, 0.34, 3.0)\n",
+  "what": "starter: the first check asks about a call that has one attempt"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = work(0.60, 0.50, DELAY)\n",
+  "new": "    got = work(0.60, 0.10, DELAY)\n",
+  "what": "starter: in the second check the second attempt wins"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = work(0.31, 0.36, DELAY)\n",
+  "new": "    got = work(0.51, 0.36, DELAY)\n",
+  "what": "starter: the third check asks about a call that has two attempts"
+ },
+ {
+  "file": "starter.py",
+  "old": "so the call costs 1.12 replica seconds; got {got:.2f}\")\n        sys.exit(1)\n",
+  "new": "so the call costs 1.12 replica seconds; got {got:.2f}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "so the call costs 0.76; got {got:.2f}\")\n        sys.exit(1)\n",
+  "new": "so the call costs 0.76; got {got:.2f}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "and costs its 0.31 seconds; got {got:.2f}\")\n        sys.exit(1)\n",
+  "new": "and costs its 0.31 seconds; got {got:.2f}\")\n",
+  "what": "starter: the third check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if first <= delay:\n        return first\n    return first + second\n",
+  "new": "    if first <= delay:\n        return first\n    return first\n",
+  "what": "starter: as shipped the second attempt costs nothing"
+ }
+]

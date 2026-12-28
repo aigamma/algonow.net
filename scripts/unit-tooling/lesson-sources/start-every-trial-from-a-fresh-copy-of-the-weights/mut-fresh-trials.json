@@ -1,0 +1,440 @@
+[
+ {
+  "file": "solution.py",
+  "old": "STEPS = 20 ",
+  "new": "STEPS = 10 ",
+  "what": "data: shorter trials"
+ },
+ {
+  "file": "solution.py",
+  "old": "RATES = [3.0, 1.0, 0.3, 0.1, 0.03] ",
+  "new": "RATES = [3.0, 1.0, 0.3, 0.03, 0.1] ",
+  "what": "data: the last two rates change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "RATES = [3.0, 1.0, 0.3, 0.1, 0.03] ",
+  "new": "RATES = [3.0, 1.0, 0.3, 0.1, 0.01] ",
+  "what": "data: a smaller last rate"
+ },
+ {
+  "file": "solution.py",
+  "old": "PRETRAINED = [0.1, -0.2, 0.3] ",
+  "new": "PRETRAINED = [0.1, 0.2, 0.3] ",
+  "what": "data: other pretrained weights"
+ },
+ {
+  "file": "solution.py",
+  "old": "TRAIN = [(1.9, -1.5, 0),",
+  "new": "TRAIN = [(1.9, -1.5, 1),",
+  "what": "data: another label in a training row"
+ },
+ {
+  "file": "solution.py",
+  "old": "(0.3, 2.7, 1), (-2.6, -1.3, 0), (0.8, 2.1, 1)]",
+  "new": "(0.3, 2.7, 0), (-2.6, -1.3, 0), (0.8, 2.1, 1)]",
+  "what": "data: another label in a validation row"
+ },
+ {
+  "file": "solution.py",
+  "old": "    score = weights[0] + weights[1] * row[0] + weights[2] * row[1]\n    score = max(-30.0, min(30.0, score))      # so that exp and log stay in range\n    return 1 / (1 + math.exp(-score))\n",
+  "new": "    score = weights[1] * row[0] + weights[2] * row[1]\n    score = max(-30.0, min(30.0, score))      # so that exp and log stay in range\n    return 1 / (1 + math.exp(-score))\n",
+  "what": "predict: the bias is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    score = weights[0] + weights[1] * row[0] + weights[2] * row[1]\n    score = max(-30.0, min(30.0, score))      # so that exp and log stay in range\n    return 1 / (1 + math.exp(-score))\n",
+  "new": "    score = weights[0] + weights[1] * row[1] + weights[2] * row[0]\n    score = max(-30.0, min(30.0, score))      # so that exp and log stay in range\n    return 1 / (1 + math.exp(-score))\n",
+  "what": "predict: the two numbers of a row change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    score = weights[0] + weights[1] * row[0] + weights[2] * row[1]\n    score = max(-30.0, min(30.0, score))      # so that exp and log stay in range\n    return 1 / (1 + math.exp(-score))\n",
+  "new": "    score = weights[0] + weights[1] * row[0] + weights[2] * row[1]\n    return 1 / (1 + math.exp(-score))\n",
+  "what": "predict: a score is not held in range"
+ },
+ {
+  "file": "solution.py",
+  "old": "    score = weights[0] + weights[1] * row[0] + weights[2] * row[1]\n    score = max(-30.0, min(30.0, score))      # so that exp and log stay in range\n    return 1 / (1 + math.exp(-score))\n",
+  "new": "    score = weights[0] + weights[1] * row[0] + weights[2] * row[1]\n    score = max(-3.0, min(3.0, score))      # so that exp and log stay in range\n    return 1 / (1 + math.exp(-score))\n",
+  "what": "predict: a score is held between -3 and 3"
+ },
+ {
+  "file": "solution.py",
+  "old": "    score = weights[0] + weights[1] * row[0] + weights[2] * row[1]\n    score = max(-30.0, min(30.0, score))      # so that exp and log stay in range\n    return 1 / (1 + math.exp(-score))\n",
+  "new": "    score = weights[0] + weights[1] * row[0] + weights[2] * row[1]\n    score = max(-30.0, min(30.0, score))      # so that exp and log stay in range\n    return 1 / (1 + math.exp(score))\n",
+  "what": "predict: the chance of the other label"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if row[2] == 1:\n            total += -math.log(chance)\n        else:\n            total += -math.log(1 - chance)\n    return total / len(rows)\n",
+  "new": "        if row[2] == 0:\n            total += -math.log(chance)\n        else:\n            total += -math.log(1 - chance)\n    return total / len(rows)\n",
+  "what": "loss: the chance of the wrong label is rewarded"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if row[2] == 1:\n            total += -math.log(chance)\n        else:\n            total += -math.log(1 - chance)\n    return total / len(rows)\n",
+  "new": "        if row[2] == 1:\n            total += -math.log(chance)\n        else:\n            total += -math.log(chance)\n    return total / len(rows)\n",
+  "what": "loss: both labels are scored as label 1"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if row[2] == 1:\n            total += -math.log(chance)\n        else:\n            total += -math.log(1 - chance)\n    return total / len(rows)\n",
+  "new": "        if row[2] == 1:\n            total += -math.log(chance)\n        else:\n            total += -math.log(1 - chance)\n    return total\n",
+  "what": "loss: a sum, and not a mean"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if row[2] == 1:\n            total += -math.log(chance)\n        else:\n            total += -math.log(1 - chance)\n    return total / len(rows)\n",
+  "new": "        if row[2] == 1:\n            total = -math.log(chance)\n        else:\n            total += -math.log(1 - chance)\n    return total / len(rows)\n",
+  "what": "loss: only the last row of label 1 counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for step in range(steps):\n        slope = [0.0, 0.0, 0.0]\n        for row in rows:\n            miss = predict(weights, row) - row[2]\n            slope[0] += miss\n            slope[1] += miss * row[0]\n            slope[2] += miss * row[1]\n        for place in range(3):\n            weights[place] -= rate * slope[place] / len(rows)\n",
+  "new": "    for step in range(steps + 1):\n        slope = [0.0, 0.0, 0.0]\n        for row in rows:\n            miss = predict(weights, row) - row[2]\n            slope[0] += miss\n            slope[1] += miss * row[0]\n            slope[2] += miss * row[1]\n        for place in range(3):\n            weights[place] -= rate * slope[place] / len(rows)\n",
+  "what": "train: one step too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for step in range(steps):\n        slope = [0.0, 0.0, 0.0]\n        for row in rows:\n            miss = predict(weights, row) - row[2]\n            slope[0] += miss\n            slope[1] += miss * row[0]\n            slope[2] += miss * row[1]\n        for place in range(3):\n            weights[place] -= rate * slope[place] / len(rows)\n",
+  "new": "    for step in range(steps):\n        slope = [0.0, 0.0, 0.0]\n        for row in rows:\n            miss = row[2] - predict(weights, row)\n            slope[0] += miss\n            slope[1] += miss * row[0]\n            slope[2] += miss * row[1]\n        for place in range(3):\n            weights[place] -= rate * slope[place] / len(rows)\n",
+  "what": "train: uphill"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for step in range(steps):\n        slope = [0.0, 0.0, 0.0]\n        for row in rows:\n            miss = predict(weights, row) - row[2]\n            slope[0] += miss\n            slope[1] += miss * row[0]\n            slope[2] += miss * row[1]\n        for place in range(3):\n            weights[place] -= rate * slope[place] / len(rows)\n",
+  "new": "    for step in range(steps):\n        slope = [0.0, 0.0, 0.0]\n        for row in rows:\n            miss = predict(weights, row) - row[2]\n            slope[0] += miss\n            slope[1] += miss * row[1]\n            slope[2] += miss * row[1]\n        for place in range(3):\n            weights[place] -= rate * slope[place] / len(rows)\n",
+  "what": "train: the first weight learns from the second number"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for step in range(steps):\n        slope = [0.0, 0.0, 0.0]\n        for row in rows:\n            miss = predict(weights, row) - row[2]\n            slope[0] += miss\n            slope[1] += miss * row[0]\n            slope[2] += miss * row[1]\n        for place in range(3):\n            weights[place] -= rate * slope[place] / len(rows)\n",
+  "new": "    for step in range(steps):\n        slope = [0.0, 0.0, 0.0]\n        for row in rows:\n            miss = predict(weights, row) - row[2]\n            slope[0] += miss * row[0]\n            slope[1] += miss * row[0]\n            slope[2] += miss * row[1]\n        for place in range(3):\n            weights[place] -= rate * slope[place] / len(rows)\n",
+  "what": "train: the bias learns from the first number"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for step in range(steps):\n        slope = [0.0, 0.0, 0.0]\n        for row in rows:\n            miss = predict(weights, row) - row[2]\n            slope[0] += miss\n            slope[1] += miss * row[0]\n            slope[2] += miss * row[1]\n        for place in range(3):\n            weights[place] -= rate * slope[place] / len(rows)\n",
+  "new": "    for step in range(steps):\n        slope = [0.0, 0.0, 0.0]\n        for row in rows:\n            miss = predict(weights, row) - row[2]\n            slope[0] += miss\n            slope[1] += miss * row[0]\n            slope[2] += miss * row[1]\n        for place in range(3):\n            weights[place] += rate * slope[place] / len(rows)\n",
+  "what": "train: the step goes the wrong way"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for step in range(steps):\n        slope = [0.0, 0.0, 0.0]\n        for row in rows:\n            miss = predict(weights, row) - row[2]\n            slope[0] += miss\n            slope[1] += miss * row[0]\n            slope[2] += miss * row[1]\n        for place in range(3):\n            weights[place] -= rate * slope[place] / len(rows)\n",
+  "new": "    for step in range(steps):\n        slope = [0.0, 0.0, 0.0]\n        for row in rows:\n            miss = predict(weights, row) - row[2]\n            slope[0] += miss\n            slope[1] += miss * row[0]\n            slope[2] += miss * row[1]\n        for place in range(3):\n            weights[place] -= rate * slope[place]\n",
+  "what": "train: the slope is a sum, and not a mean"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for step in range(steps):\n        slope = [0.0, 0.0, 0.0]\n        for row in rows:\n            miss = predict(weights, row) - row[2]\n            slope[0] += miss\n            slope[1] += miss * row[0]\n            slope[2] += miss * row[1]\n        for place in range(3):\n            weights[place] -= rate * slope[place] / len(rows)\n",
+  "new": "    for step in range(steps):\n        slope = [0.0, 0.0, 0.0]\n        for row in rows:\n            miss = predict(weights, row) - row[2]\n            slope[0] += miss\n            slope[1] += miss * row[0]\n            slope[2] += miss * row[1]\n        for place in range(2):\n            weights[place] -= rate * slope[place] / len(rows)\n",
+  "what": "train: the last weight is never trained"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for step in range(steps):\n        slope = [0.0, 0.0, 0.0]\n        for row in rows:\n            miss = predict(weights, row) - row[2]\n            slope[0] += miss\n            slope[1] += miss * row[0]\n            slope[2] += miss * row[1]\n        for place in range(3):\n            weights[place] -= rate * slope[place] / len(rows)\n",
+  "new": "    slope = [0.0, 0.0, 0.0]\n    for step in range(steps):\n        for row in rows:\n            miss = predict(weights, row) - row[2]\n            slope[0] += miss\n            slope[1] += miss * row[0]\n            slope[2] += miss * row[1]\n        for place in range(3):\n            weights[place] -= rate * slope[place] / len(rows)\n",
+  "what": "train: the slope is never set back to zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for step in range(steps):\n        slope = [0.0, 0.0, 0.0]\n        for row in rows:\n            miss = predict(weights, row) - row[2]\n            slope[0] += miss\n            slope[1] += miss * row[0]\n            slope[2] += miss * row[1]\n        for place in range(3):\n            weights[place] -= rate * slope[place] / len(rows)\n",
+  "new": "    for step in range(steps):\n        slope = [0.0, 0.0, 0.0]\n        for row in rows:\n            miss = predict(weights, row) - row[2]\n            slope[0] += miss\n            slope[1] += miss * row[0]\n            slope[2] += miss * row[1]\n        for place in range(3):\n            weights[place] -= slope[place] / len(rows)\n",
+  "what": "train: the rate is not used"
+ },
+ {
+  "file": "solution.py",
+  "old": "    results = []\n    weights = start                       # the same list, under another name\n    for rate in rates:\n        train(weights, rows, rate, steps)\n        results.append((loss(weights, held_out), rate))\n    return results\n",
+  "new": "    results = []\n    weights = list(start)                       # the same list, under another name\n    for rate in rates:\n        train(weights, rows, rate, steps)\n        results.append((loss(weights, held_out), rate))\n    return results\n",
+  "what": "as shipped: a copy once, so the start is safe and the trials still share"
+ },
+ {
+  "file": "solution.py",
+  "old": "    results = []\n    weights = start                       # the same list, under another name\n    for rate in rates:\n        train(weights, rows, rate, steps)\n        results.append((loss(weights, held_out), rate))\n    return results\n",
+  "new": "    results = []\n    weights = start                       # the same list, under another name\n    for rate in rates:\n        train(weights, rows, rate, steps)\n        results.append((loss(weights, rows), rate))\n    return results\n",
+  "what": "as shipped: the loss on the rows it trained on"
+ },
+ {
+  "file": "solution.py",
+  "old": "    results = []\n    weights = start                       # the same list, under another name\n    for rate in rates:\n        train(weights, rows, rate, steps)\n        results.append((loss(weights, held_out), rate))\n    return results\n",
+  "new": "    results = []\n    weights = start                       # the same list, under another name\n    for rate in rates:\n        train(weights, rows, rate, steps)\n        results.append((rate, loss(weights, held_out)))\n    return results\n",
+  "what": "as shipped: the rate comes first in a pair"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before = list(start)\n    results = []\n    for rate in rates:\n        weights = list(start)             # a new list with the same numbers\n        train(weights, rows, rate, steps)\n        results.append((loss(weights, held_out), rate))\n    assert list(start) == before, \"a trial changed the starting weights\"\n    return results\n",
+  "new": "    before = list(start)\n    results = []\n    for rate in rates:\n        weights = start\n        train(weights, rows, rate, steps)\n        results.append((loss(weights, held_out), rate))\n    assert list(start) == before, \"a trial changed the starting weights\"\n    return results\n",
+  "what": "the rule: a second name in place of a copy"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before = list(start)\n    results = []\n    for rate in rates:\n        weights = list(start)             # a new list with the same numbers\n        train(weights, rows, rate, steps)\n        results.append((loss(weights, held_out), rate))\n    assert list(start) == before, \"a trial changed the starting weights\"\n    return results\n",
+  "new": "    before = list(start)\n    results = []\n    weights = list(start)\n    for rate in rates:\n        train(weights, rows, rate, steps)\n        results.append((loss(weights, held_out), rate))\n    assert list(start) == before, \"a trial changed the starting weights\"\n    return results\n",
+  "what": "the rule: one copy for all trials"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before = list(start)\n    results = []\n    for rate in rates:\n        weights = list(start)             # a new list with the same numbers\n        train(weights, rows, rate, steps)\n        results.append((loss(weights, held_out), rate))\n    assert list(start) == before, \"a trial changed the starting weights\"\n    return results\n",
+  "new": "    before = start\n    results = []\n    for rate in rates:\n        weights = list(start)             # a new list with the same numbers\n        train(weights, rows, rate, steps)\n        results.append((loss(weights, held_out), rate))\n    assert list(start) == before, \"a trial changed the starting weights\"\n    return results\n",
+  "what": "the rule: the check compares the start with itself"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before = list(start)\n    results = []\n    for rate in rates:\n        weights = list(start)             # a new list with the same numbers\n        train(weights, rows, rate, steps)\n        results.append((loss(weights, held_out), rate))\n    assert list(start) == before, \"a trial changed the starting weights\"\n    return results\n",
+  "new": "    before = list(start)\n    results = []\n    for rate in rates:\n        weights = list(start)             # a new list with the same numbers\n        train(weights, rows, rate, steps)\n        results.append((loss(weights, held_out), rate))\n    return results\n",
+  "what": "the rule: the start is not checked"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before = list(start)\n    results = []\n    for rate in rates:\n        weights = list(start)             # a new list with the same numbers\n        train(weights, rows, rate, steps)\n        results.append((loss(weights, held_out), rate))\n    assert list(start) == before, \"a trial changed the starting weights\"\n    return results\n",
+  "new": "    before = list(start)\n    results = []\n    for rate in rates:\n        weights = list(start)             # a new list with the same numbers\n        train(weights, rows, rate, steps)\n        results.append((loss(weights, held_out), rate))\n    assert start == before, \"a trial changed the starting weights\"\n    return results\n",
+  "what": "the rule: a tuple of starting weights never passes the check"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before = list(start)\n    results = []\n    for rate in rates:\n        weights = list(start)             # a new list with the same numbers\n        train(weights, rows, rate, steps)\n        results.append((loss(weights, held_out), rate))\n    assert list(start) == before, \"a trial changed the starting weights\"\n    return results\n",
+  "new": "    before = list(start)\n    results = []\n    for rate in rates:\n        weights = list(start)             # a new list with the same numbers\n        train(weights, rows, rate, steps)\n        results.append((loss(weights, rows), rate))\n    assert list(start) == before, \"a trial changed the starting weights\"\n    return results\n",
+  "what": "the rule: the loss on the rows it trained on"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before = list(start)\n    results = []\n    for rate in rates:\n        weights = list(start)             # a new list with the same numbers\n        train(weights, rows, rate, steps)\n        results.append((loss(weights, held_out), rate))\n    assert list(start) == before, \"a trial changed the starting weights\"\n    return results\n",
+  "new": "    before = list(start)\n    results = []\n    for rate in rates:\n        weights = list(start)             # a new list with the same numbers\n        train(weights, rows, rate, steps)\n        results.append((rate, loss(weights, held_out)))\n    assert list(start) == before, \"a trial changed the starting weights\"\n    return results\n",
+  "what": "the rule: the rate comes first in a pair"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before = list(start)\n    results = []\n    for rate in rates:\n        weights = list(start)             # a new list with the same numbers\n        train(weights, rows, rate, steps)\n        results.append((loss(weights, held_out), rate))\n    assert list(start) == before, \"a trial changed the starting weights\"\n    return results\n",
+  "new": "    before = list(start)\n    results = []\n    for rate in rates:\n        weights = list(start)             # a new list with the same numbers\n        train(weights, rows, rates[0], steps)\n        results.append((loss(weights, held_out), rate))\n    assert list(start) == before, \"a trial changed the starting weights\"\n    return results\n",
+  "what": "the rule: every trial uses the first rate"
+ },
+ {
+  "file": "solution.py",
+  "old": "    start = list(PRETRAINED)\n    shipped = sweep_as_shipped(start,",
+  "new": "    start = PRETRAINED\n    shipped = sweep_as_shipped(start,",
+  "what": "output: what shipped is handed the pretrained weights themselves"
+ },
+ {
+  "file": "solution.py",
+  "old": "        fresh[rate] = value\n",
+  "new": "        fresh[rate] = 0.0\n",
+  "what": "output: the losses from a fresh copy are not kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"{rate:<7} {shipped[place][0]:.3f}        {ruled[place][0]:.3f}\")",
+  "new": "print(f\"{rate:<7} {ruled[place][0]:.3f}        {shipped[place][0]:.3f}\")",
+  "what": "output: the two columns change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    worst, best = min(shipped)[1], min(ruled)[1]\n",
+  "new": "    worst, best = max(shipped)[1], min(ruled)[1]\n",
+  "what": "output: the highest loss as shipped is called its pick"
+ },
+ {
+  "file": "solution.py",
+  "old": "    worst, best = min(shipped)[1], min(ruled)[1]\n",
+  "new": "    worst, best = min(shipped)[1], min(shipped)[1]\n",
+  "what": "output: the pick of the rule is the pick as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"[{start[0]:.2f}, {start[1]:.2f}, {start[2]:.2f}]\")",
+  "new": "f\"[{start[0]:.2f}, {start[1]:.2f}, {start[1]:.2f}]\")",
+  "what": "output: a weight is printed twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    back = list(reversed(RATES))\n",
+  "new": "    back = list(RATES)\n",
+  "what": "output: the other order is the same order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    same = min(sweep(PRETRAINED, back, TRAIN, VALID, STEPS))[1]\n",
+  "new": "    same = min(sweep(PRETRAINED, back, TRAIN, VALID, STEPS))[0]\n",
+  "what": "output: a loss is printed for a rate"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert (worst, best) == (0.03, 0.3), \"the two picks\"\n",
+  "new": "    assert (worst, best) == (0.03, 1.0), \"the two picks\"\n",
+  "what": "assert: another pick"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert shipped[1] != ruled[1], \"the second trial as shipped began where the first stopped\"\n",
+  "new": "    assert shipped[1] == ruled[1], \"the second trial as shipped began where the first stopped\"\n",
+  "what": "assert: the second trial is the same"
+ },
+ {
+  "file": "starter.py",
+  "old": "START = [[0.5, -0.5], [1.0]] ",
+  "new": "START = [[0.5, -0.5], [2.0]] ",
+  "what": "starter.py: other starting weights"
+ },
+ {
+  "file": "starter.py",
+  "old": "            layer[place] -= rate\n",
+  "new": "            layer[place] += rate\n",
+  "what": "starter.py: a trial moves the numbers the other way"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if mine != start:\n",
+  "new": "    if mine == start:\n",
+  "what": "starter.py: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if len(start) != 2:\n",
+  "new": "    if len(start) != 3:\n",
+  "what": "starter.py: the second check wants three layers"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if start[0][0] != 0.5:\n",
+  "new": "    if start[0][0] != 9.0:\n",
+  "what": "starter.py: the third check wants the change to show"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if start[1][0] != 1.0:\n",
+  "new": "    if start[1][0] != 9.0:\n",
+  "what": "starter.py: the last check wants the change to show"
+ },
+ {
+  "file": "starter.py",
+  "old": "    trial(weights, 0.1)\n",
+  "new": "    trial(weights, 0.2)\n",
+  "what": "starter.py: the output is for another trial"
+ },
+ {
+  "file": "starter.py",
+  "old": "    weights = fresh(START)\n",
+  "new": "    weights = START\n",
+  "what": "starter.py: the output trains the start itself"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "START = [[0.5, -0.5], [1.0]] ",
+  "new": "START = [[0.5, -0.5], [2.0]] ",
+  "what": "practice_answer.py: other starting weights"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            layer[place] -= rate\n",
+  "new": "            layer[place] += rate\n",
+  "what": "practice_answer.py: a trial moves the numbers the other way"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if mine != start:\n",
+  "new": "    if mine == start:\n",
+  "what": "practice_answer.py: the first check is turned around"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if len(start) != 2:\n",
+  "new": "    if len(start) != 3:\n",
+  "what": "practice_answer.py: the second check wants three layers"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if start[0][0] != 0.5:\n",
+  "new": "    if start[0][0] != 9.0:\n",
+  "what": "practice_answer.py: the third check wants the change to show"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if start[1][0] != 1.0:\n",
+  "new": "    if start[1][0] != 9.0:\n",
+  "what": "practice_answer.py: the last check wants the change to show"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    trial(weights, 0.1)\n",
+  "new": "    trial(weights, 0.2)\n",
+  "what": "practice_answer.py: the output is for another trial"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    weights = fresh(START)\n",
+  "new": "    weights = START\n",
+  "what": "practice_answer.py: the output trains the start itself"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    mine = []\n    for layer in start:\n        mine.append(list(layer))\n    return mine\n# --- answer ends ---\n",
+  "new": "    mine = []\n    for layer in start:\n        mine.append(layer)\n    return mine\n# --- answer ends ---\n",
+  "what": "answer: the inner lists are shared again"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    mine = []\n    for layer in start:\n        mine.append(list(layer))\n    return mine\n# --- answer ends ---\n",
+  "new": "    mine = []\n    for layer in start[:1]:\n        mine.append(list(layer))\n    return mine\n# --- answer ends ---\n",
+  "what": "answer: only the first layer is copied"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    mine = []\n    for layer in start:\n        mine.append(list(layer))\n    return mine\n# --- answer ends ---\n",
+  "new": "    mine = []\n    for layer in start:\n        mine.append(list(layer))\n    return start\n# --- answer ends ---\n",
+  "what": "answer: the start itself is handed back"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    mine = []\n    for layer in start:\n        mine.append(list(layer))\n    return mine\n# --- answer ends ---\n",
+  "new": "    mine = []\n    for layer in start:\n        mine.append([0.0] * len(layer))\n    return mine\n# --- answer ends ---\n",
+  "what": "answer: new weights, and not a copy"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    mine = []\n    for layer in start:\n        mine.append(list(layer))\n    return mine\n# --- answer ends ---\n",
+  "new": "    mine = []\n    for layer in start:\n        mine = mine + layer\n    return mine\n# --- answer ends ---\n",
+  "what": "answer: the layers run together into one list"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    mine = []\n    for layer in start:\n        mine.append(list(layer))\n    return mine\n# --- answer ends ---\n",
+  "new": "    mine = list(start)\n    mine[0] = list(start[0])\n    return mine\n# --- answer ends ---\n",
+  "what": "answer: the last layer is still shared"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return list(start)\n\n\nif __name__",
+  "new": "    return start\n\n\nif __name__",
+  "what": "starter: as shipped the start itself is handed back"
+ },
+ {
+  "file": "starter.py",
+  "old": "got {mine}\")\n        sys.exit(1)\n",
+  "new": "got {mine}\")\n        sys.exit(0)\n",
+  "what": "starter: a failed first check exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"start; the start is now {start}\")\n        sys.exit(1)\n    mine = fresh(start)\n    mine[1][0] = 9.0\n",
+  "new": "f\"start; the start is now {start}\")\n        sys.exit(0)\n    mine = fresh(start)\n    mine[1][0] = 9.0\n",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "    mine.append([9.0])\n",
+  "new": "    start.append([9.0])\n    start.pop()\n",
+  "what": "starter: the second check adds nothing to the copy"
+ },
+ {
+  "file": "starter.py",
+  "old": "    mine = fresh(start)\n    mine[0][0] = 9.0\n",
+  "new": "    mine = fresh(start)\n    mine[0] = [9.0, -0.5]\n",
+  "what": "starter: the third check puts a new list in place of the first layer"
+ },
+ {
+  "file": "starter.py",
+  "old": "    mine = fresh(start)\n    mine[1][0] = 9.0\n",
+  "new": "    mine = fresh(start)\n    mine[1] = [9.0]\n",
+  "what": "starter: the last check puts a new list in place of the last layer"
+ }
+]

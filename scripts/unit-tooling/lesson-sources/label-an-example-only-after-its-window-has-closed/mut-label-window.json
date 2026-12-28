@@ -1,0 +1,386 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    (\"t3\", \"2026-03-06\", \"2026-03-28\"),\n",
+  "new": "    (\"t3\", \"2026-03-06\", \"2026-03-18\"),\n",
+  "what": "data: the escalation of t3 lies inside its window"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"t6\", \"2026-03-20\", None),\n",
+  "new": "    (\"t6\", \"2026-03-17\", None),\n",
+  "what": "data: the window of t6 has closed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"t7\", \"2026-03-24\", \"2026-03-26\"),\n",
+  "new": "    (\"t7\", \"2026-03-24\", None),\n",
+  "what": "data: t7 has no escalation"
+ },
+ {
+  "file": "solution.py",
+  "old": "TODAY = \"2026-03-31\" ",
+  "new": "TODAY = \"2026-03-30\" ",
+  "what": "data: the snapshot is a day earlier"
+ },
+ {
+  "file": "solution.py",
+  "old": "WINDOW = 14 ",
+  "new": "WINDOW = 13 ",
+  "what": "data: a window of 13 days"
+ },
+ {
+  "file": "solution.py",
+  "old": "LATER = {\"t6\": \"2026-04-01\"}\n",
+  "new": "LATER = {\"t6\": \"2026-04-05\"}\n",
+  "what": "data: the later escalation of t6 lies outside its window"
+ },
+ {
+  "file": "solution.py",
+  "old": "MONTH_LATER = \"2026-04-30\"\n",
+  "new": "MONTH_LATER = \"2026-04-10\"\n",
+  "what": "data: the later day comes before the last window has closed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (date.fromisoformat(second) - date.fromisoformat(first)).days\n",
+  "new": "    return (date.fromisoformat(first) - date.fromisoformat(second)).days\n",
+  "what": "days_between: the sign is turned"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (date.fromisoformat(second) - date.fromisoformat(first)).days\n",
+  "new": "    return (date.fromisoformat(second) - date.fromisoformat(first)).days + 1\n",
+  "what": "days_between: both ends are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (date.fromisoformat(second) - date.fromisoformat(first)).days\n",
+  "new": "    return abs((date.fromisoformat(second) - date.fromisoformat(first)).days)\n",
+  "what": "days_between: an earlier day gives a number over 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if escalated is not None:\n        return 1\n    return 0\n",
+  "new": "    if escalated is None:\n        return 1\n    return 0\n",
+  "what": "as shipped: yes and no change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if escalated is not None:\n        return 1\n    return 0\n",
+  "new": "    if escalated is not None:\n        return 0\n    return 0\n",
+  "what": "as shipped: always a no"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if escalated is not None:\n        return 1\n    return 0\n",
+  "new": "    if escalated is not None:\n        return 1\n    return None\n",
+  "what": "as shipped: no label where no escalation is on file"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if escalated is not None and days_between(opened, escalated) < 0:\n",
+  "new": "    if escalated is not None and days_between(opened, escalated) <= 0:\n",
+  "what": "label: an escalation on the day of the opening is refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if escalated is not None and days_between(opened, escalated) < 0:\n",
+  "new": "    if escalated is not None and days_between(opened, escalated) < -1000:\n",
+  "what": "label: an escalation before the opening is let through"
+ },
+ {
+  "file": "solution.py",
+  "old": "        raise ValueError(f\"escalated on {escalated}, before it was opened on {opened}\")\n",
+  "new": "        raise ValueError(f\"escalated on {opened}, before it was opened on {escalated}\")\n",
+  "what": "label: the two days change places in the message"
+ },
+ {
+  "file": "solution.py",
+  "old": "        raise ValueError(f\"escalated on {escalated}, before it was opened on {opened}\")\n",
+  "new": "        return 1\n",
+  "what": "label: an escalation before the opening is a yes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if days_between(opened, today) < window:\n        return None\n",
+  "new": "    if days_between(opened, today) <= window:\n        return None\n",
+  "what": "label: the ticket waits one day too long"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if days_between(opened, today) < window:\n        return None\n",
+  "new": "    if days_between(opened, today) < window - 1:\n        return None\n",
+  "what": "label: the label is given one day early"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if days_between(opened, today) < window:\n        return None\n",
+  "new": "    if days_between(opened, today) < window and escalated is None:\n        return None\n",
+  "what": "label: an early yes is taken while the window is open"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if days_between(opened, today) < window:\n        return None\n",
+  "new": "    if days_between(opened, today) < window:\n        return 0\n",
+  "what": "label: an open window is a no, as it was shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if days_between(opened, today) < window:\n        return None\n",
+  "new": "    if days_between(today, opened) < window:\n        return None\n",
+  "what": "label: the days on file are counted the wrong way around"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if days_between(opened, today) < window:\n        return None\n",
+  "new": "    if days_between(opened, today) < WINDOW:\n        return None\n",
+  "what": "label: the window of the file, and not the one handed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if escalated is not None and days_between(opened, escalated) < window:\n        return 1\n    return 0\n",
+  "new": "    if escalated is not None and days_between(opened, escalated) <= window:\n        return 1\n    return 0\n",
+  "what": "label: the day after the window still counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if escalated is not None and days_between(opened, escalated) < window:\n        return 1\n    return 0\n",
+  "new": "    if escalated is not None and days_between(opened, escalated) < window - 1:\n        return 1\n    return 0\n",
+  "what": "label: the last day of the window does not count"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if escalated is not None and days_between(opened, escalated) < window:\n        return 1\n    return 0\n",
+  "new": "    if escalated is not None:\n        return 1\n    return 0\n",
+  "what": "label: any escalation on file is a yes, also one after the window"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if escalated is not None and days_between(opened, escalated) < window:\n        return 1\n    return 0\n",
+  "new": "    if escalated is not None and days_between(opened, escalated) < window:\n        return 1\n    return None\n",
+  "what": "label: a closed window without an escalation has no label"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if escalated is not None and days_between(opened, escalated) < window:\n        return 1\n    return 0\n",
+  "new": "    if escalated is not None and days_between(opened, escalated) < window:\n        return 0\n    return 1\n",
+  "what": "label: yes and no change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if answer is None:\n        return \"not yet\"\n    if answer == 1:\n        return \"yes\"\n    return \"no\"\n",
+  "new": "    if not answer:\n        return \"not yet\"\n    if answer == 1:\n        return \"yes\"\n    return \"no\"\n",
+  "what": "text_of: a no reads as not yet, since 0 counts as false"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if answer is None:\n        return \"not yet\"\n    if answer == 1:\n        return \"yes\"\n    return \"no\"\n",
+  "new": "    if answer is None:\n        return \"not yet\"\n    if answer == 0:\n        return \"yes\"\n    return \"no\"\n",
+  "what": "text_of: yes and no change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if answer is None:\n        return \"not yet\"\n    if answer == 1:\n        return \"yes\"\n    return \"no\"\n",
+  "new": "    if answer is None:\n        return \"no\"\n    if answer == 1:\n        return \"yes\"\n    return \"no\"\n",
+  "what": "text_of: not yet reads as no"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if answer is None:\n            waiting += 1\n        elif answer == 1:\n            yes += 1\n        else:\n            no += 1\n",
+  "new": "        if not answer:\n            waiting += 1\n        elif answer == 1:\n            yes += 1\n        else:\n            no += 1\n",
+  "what": "tally: a no is counted as waiting, since 0 counts as false"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if answer is None:\n            waiting += 1\n        elif answer == 1:\n            yes += 1\n        else:\n            no += 1\n",
+  "new": "        if answer is None:\n            no += 1\n        elif answer == 1:\n            yes += 1\n        else:\n            no += 1\n",
+  "what": "tally: a not yet is counted as a no"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if answer is None:\n            waiting += 1\n        elif answer == 1:\n            yes += 1\n        else:\n            no += 1\n",
+  "new": "        if answer is None:\n            waiting += 1\n        elif answer == 0:\n            yes += 1\n        else:\n            no += 1\n",
+  "what": "tally: yes and no change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return yes, no, waiting\n",
+  "new": "    return yes, waiting, no\n",
+  "what": "tally: the numbers come back in another order"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if before[name] is not None and before[name] != after[name]:\n            names.append(name)\n",
+  "new": "        if before[name] != after[name]:\n            names.append(name)\n",
+  "what": "changed: a label that is given later counts as changed"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if before[name] is not None and before[name] != after[name]:\n            names.append(name)\n",
+  "new": "        if before[name] is not None and before[name] == after[name]:\n            names.append(name)\n",
+  "what": "changed: the names whose label stayed"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if before[name] is not None and before[name] != after[name]:\n            names.append(name)\n",
+  "new": "        if before[name] is not None and before[name] != after[name]:\n            names.insert(0, name)\n",
+  "what": "changed: the names come in the order turned around"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for name in before:\n        if before[name] is not None",
+  "new": "    for name in after:\n        if before[name] is not None",
+  "what": "changed: the names come in the order of the second dictionary"
+ },
+ {
+  "file": "solution.py",
+  "old": "        on_file_later = LATER.get(name, escalated)\n",
+  "new": "        on_file_later = LATER.get(name)\n",
+  "what": "demonstration: a month later the old escalations are gone"
+ },
+ {
+  "file": "solution.py",
+  "old": "        shipped_later[name] = as_shipped(on_file_later)\n",
+  "new": "        shipped_later[name] = as_shipped(escalated)\n",
+  "what": "demonstration: as shipped the later snapshot is the first one"
+ },
+ {
+  "file": "solution.py",
+  "old": "        ruled_later[name] = label(opened, on_file_later, MONTH_LATER, WINDOW)\n",
+  "new": "        ruled_later[name] = label(opened, on_file_later, TODAY, WINDOW)\n",
+  "what": "demonstration: the later labels are made on the day of the snapshot"
+ },
+ {
+  "file": "solution.py",
+  "old": "        ruled[name] = label(opened, escalated, TODAY, WINDOW)\n",
+  "new": "        ruled[name] = label(opened, escalated, MONTH_LATER, WINDOW)\n",
+  "what": "demonstration: the first labels are made a month later"
+ },
+ {
+  "file": "solution.py",
+  "old": "        days = days_between(opened, TODAY)\n",
+  "new": "        days = days_between(opened, MONTH_LATER)\n",
+  "what": "demonstration: the days on file are counted to the later day"
+ },
+ {
+  "file": "solution.py",
+  "old": "{days:>4}",
+  "new": "{days:<4}",
+  "what": "demonstration: the days stand at the left of their column"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if ruled[name] is None:\n            waited[name] = ruled_later[name]\n",
+  "new": "        if ruled[name] is not None:\n            waited[name] = ruled_later[name]\n",
+  "what": "demonstration: the tickets that did not wait are counted as the ones that waited"
+ },
+ {
+  "file": "solution.py",
+  "old": "    held = changed(ruled, ruled_later)\n",
+  "new": "    held = changed(ruled_later, ruled)\n",
+  "what": "demonstration: the labels of the rule are compared the wrong way around"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"with the rule: {yes + no} labels,",
+  "new": "    print(f\"with the rule: {yes + no + waiting} labels,",
+  "what": "demonstration: the tickets that wait are counted as labels"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    day = date.fromisoformat(opened) + timedelta(days=window)\n    return day.isoformat()\n",
+  "new": "    day = date.fromisoformat(opened) + timedelta(days=window - 1)\n    return day.isoformat()\n",
+  "what": "practice answer: the last day of the window, and not the first day after it"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    day = date.fromisoformat(opened) + timedelta(days=window)\n    return day.isoformat()\n",
+  "new": "    day = date.fromisoformat(opened) + timedelta(days=WINDOW)\n    return day.isoformat()\n",
+  "what": "practice answer: the window of the file, and not the one handed over"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    day = date.fromisoformat(opened) + timedelta(days=window)\n    return day.isoformat()\n",
+  "new": "    day = date.fromisoformat(opened) + timedelta(days=window)\n    return day\n",
+  "what": "practice answer: a date comes back, and not its text"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    day = date.fromisoformat(opened) + timedelta(days=window)\n    return day.isoformat()\n",
+  "new": "    day = date.fromisoformat(TODAY) + timedelta(days=window)\n    return day.isoformat()\n",
+  "what": "practice answer: the days are counted from the snapshot"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    day = date.fromisoformat(opened) + timedelta(days=window)\n    return day.isoformat()\n",
+  "new": "    day = date.fromisoformat(opened) + timedelta(weeks=window)\n    return day.isoformat()\n",
+  "what": "practice answer: weeks, and not days"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if label(opened, escalated, TODAY, WINDOW) is None:\n",
+  "new": "        if label(opened, escalated, TODAY, WINDOW) is not None:\n",
+  "what": "practice answer: the tickets that have a label are listed"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "it can be labeled from {ready_on(opened, WINDOW)}\")",
+  "new": "it can be labeled from {ready_on(TODAY, WINDOW)}\")",
+  "what": "practice answer: every ticket gets the day of the snapshot plus the window"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if days_between(opened, today) < window:\n        return None\n",
+  "new": "    if days_between(opened, today) < window:\n        return 0\n",
+  "what": "practice answer: its copy of label gives a no to an open window"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return opened\n",
+  "new": "    return None\n",
+  "what": "starter: as shipped nothing comes back"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"2026-03-16\":\n",
+  "new": "    if got != \"2026-03-02\":\n",
+  "what": "starter: the first check accepts the day of the opening"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"2026-04-03\":\n",
+  "new": "    if got == \"never\":\n",
+  "what": "starter: the check over the end of a month is switched off"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"2028-03-05\":\n",
+  "new": "    if got == \"never\":\n",
+  "what": "starter: the check of the leap day is switched off"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"2026-04-01\":\n",
+  "new": "    if got == \"never\":\n",
+  "what": "starter: the check with another window is switched off"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if days_between(opened, today) < window:\n        return None\n",
+  "new": "    if days_between(opened, today) <= window:\n        return None\n",
+  "what": "starter: its copy of label waits a day too long"
+ },
+ {
+  "file": "starter.py",
+  "old": "TODAY = \"2026-03-31\" ",
+  "new": "TODAY = \"2026-03-25\" ",
+  "what": "starter: another day of the snapshot"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = ready_on(\"2028-02-20\", 14)\n",
+  "new": "    got = ready_on(\"2027-02-20\", 14)\n",
+  "what": "starter: the check of the leap day asks about a year without one"
+ }
+]

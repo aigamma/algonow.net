@@ -1,0 +1,134 @@
+[
+ {
+  "file": "solution.py",
+  "old": "            collect(inner, path + [key], row)\n",
+  "new": "            collect(inner, [key], row)\n",
+  "what": "a value inside a dictionary forgets the names above it"
+ },
+ {
+  "file": "solution.py",
+  "old": "            collect(inner, path + [str(position)], row)\n",
+  "new": "            collect(inner, path, row)\n",
+  "what": "the items of a list all want the same name"
+ },
+ {
+  "file": "solution.py",
+  "old": "    elif isinstance(value, list):\n        for position, inner in enumerate(value):\n            collect(inner, path + [str(position)], row)\n",
+  "new": "",
+  "what": "a list is stored whole, as one value"
+ },
+ {
+  "file": "solution.py",
+  "old": "        put(row, \".\".join(path), value)\n",
+  "new": "        put(row, \"_\".join(path), value)\n",
+  "what": "the names are joined with another mark"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if name in row:\n        raise ValueError(f\"two values want the column {name}\")\n",
+  "new": "",
+  "what": "a second value for a column silently replaces the first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not isinstance(record, dict):\n        raise ValueError(\"a record has to be a dictionary\")\n",
+  "new": "",
+  "what": "a record that is not a dictionary is accepted"
+ },
+ {
+  "file": "solution.py",
+  "old": "            if name not in names:\n                names.append(name)\n",
+  "new": "            names.append(name)\n",
+  "what": "a column is listed once for every row that has it"
+ },
+ {
+  "file": "solution.py",
+  "old": "fieldnames=names, restval=\"\", lineterminator=\"\\n\")",
+  "new": "fieldnames=names, restval=\"?\", lineterminator=\"\\n\")",
+  "what": "a missing value is written as a question mark"
+ },
+ {
+  "file": "solution.py",
+  "old": "fieldnames=names, restval=\"\", lineterminator=\"\\n\")",
+  "new": "fieldnames=names, restval=\"\")",
+  "what": "the lines end the way the csv module ends them by default"
+ },
+ {
+  "file": "solution.py",
+  "old": "extrasaction=\"ignore\", ",
+  "new": "",
+  "what": "what shipped stops at a field the first record lacks"
+ },
+ {
+  "file": "solution.py",
+  "old": "fieldnames=list(records[0]), ",
+  "new": "fieldnames=list(records[-1]), ",
+  "what": "what shipped takes its columns from the last record"
+ },
+ {
+  "file": "solution.py",
+  "old": "        for position, inner in enumerate(value):\n",
+  "new": "        for position, inner in enumerate(value, 1):\n",
+  "what": "the items of a list are numbered from one"
+ },
+ {
+  "file": "solution.py",
+  "old": "        cached += row.get(\"usage.cache.read\", 0)\n",
+  "new": "        cached += row.get(\"usage.cache.write\", 0)\n",
+  "what": "the demonstration adds up another column"
+ },
+ {
+  "file": "solution.py",
+  "old": "            collect(inner, path + [key], row)\n",
+  "new": "            path.append(key)\n            collect(inner, path, row)\n",
+  "what": "one list of names is shared and keeps growing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for row in rows:\n        for name in row:\n",
+  "new": "    for row in rows[:1]:\n        for name in row:\n",
+  "what": "the columns come from the first row only"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "put(row, \".\".join(path + [\"count\"]), len(value))",
+  "new": "put(row, \".\".join(path + [\"count\"]), len(value) + 1)",
+  "what": "the count is one too high"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "put(row, \".\".join(path + [\"count\"]), len(value))",
+  "new": "put(row, \".\".join(path + [\"size\"]), len(value))",
+  "what": "the count column has another name"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            collect_counting(inner, path + [key], row)\n",
+  "new": "            collect(inner, path + [key], row)\n",
+  "what": "a list deeper down is still spread out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        put(row, \".\".join(path), value)\n# --- answer ends ---",
+  "new": "        put(row, \"\".join(path), value)\n# --- answer ends ---",
+  "what": "the practice answer joins the names without dots"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if counts != [1, 0, 2, 0]:\n",
+  "new": "    if False:\n",
+  "what": "the practice check no longer reads the counts"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"tools.count\", \"error.type\", \"error.after_ms\"]:\n",
+  "new": "\"tools.count\", \"error.type\", \"error.after_ms\"] and False:\n",
+  "what": "the practice check no longer reads the columns"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if deep != {\"id\": \"x\", \"calls.retries.count\": 3, \"calls.first.stops.count\": 0}:\n",
+  "new": "    if False:\n",
+  "what": "the practice check no longer tries a list inside a dictionary"
+ }
+]

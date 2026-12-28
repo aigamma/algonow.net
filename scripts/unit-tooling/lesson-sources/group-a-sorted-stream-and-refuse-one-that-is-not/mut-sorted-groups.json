@@ -1,0 +1,344 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    (\"acme\", 1200), (\"acme\", 800), (\"birch\", 500), (\"cedar\", 2000), (\"cedar\", 300),\n",
+  "new": "    (\"acme\", 1200), (\"acme\", 800), (\"birch\", 500), (\"cedar\", 2000), (\"cedar\", 400),\n",
+  "what": "data: another request of cedar"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"acme\", 400), (\"birch\", 700), (\"dune\", 900),\n]",
+  "new": "    (\"birch\", 700), (\"dune\", 900),\n]",
+  "what": "data: acme is in the first file only"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"acme\", 400), (\"birch\", 700), (\"dune\", 900),\n]",
+  "new": "    (\"dune\", 400), (\"dune\", 700), (\"dune\", 900),\n]",
+  "what": "data: the two files have no customer in common"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"acme\", 400), (\"birch\", 700), (\"dune\", 900),\n]",
+  "new": "    (\"acme\", 400), (\"birch\", 700), (\"dune\", 900), (\"elm\", 100),\n]",
+  "what": "data: a ninth record"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    current = None\n    total = 0\n    for customer, tokens in stream:\n        if customer != current:\n            if current is not None:\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "new": "    out = []\n    current = None\n    total = 0\n    for customer, tokens in stream:\n        if customer != current:\n            if current is not None:\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    return out\n",
+  "what": "as shipped: the last group is never written"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    current = None\n    total = 0\n    for customer, tokens in stream:\n        if customer != current:\n            if current is not None:\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "new": "    out = []\n    current = None\n    total = 0\n    for customer, tokens in stream:\n        if customer != current:\n            if current is not None:\n                out.append((current, total))\n            current = customer\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "what": "as shipped: the total is not set back for a new customer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    current = None\n    total = 0\n    for customer, tokens in stream:\n        if customer != current:\n            if current is not None:\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "new": "    out = []\n    current = None\n    total = 0\n    for customer, tokens in stream:\n        if customer != current:\n            out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "what": "as shipped: a total of nobody is written first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    current = None\n    total = 0\n    for customer, tokens in stream:\n        if customer != current:\n            if current is not None:\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "new": "    out = []\n    current = None\n    total = 0\n    for customer, tokens in stream:\n        if customer != current:\n            if current is not None:\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += 1\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "what": "as shipped: the requests are counted and not the tokens"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    current = None\n    total = 0\n    for customer, tokens in stream:\n        if customer != current:\n            if current is not None:\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "new": "    out = []\n    current = None\n    total = 0\n    for customer, tokens in stream:\n        if customer != current:\n            if current is not None:\n                out.append((customer, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "what": "as shipped: a total is written under the name of the next customer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    current = None\n    total = 0\n    for customer, tokens in stream:\n        if customer != current:\n            if current is not None:\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "new": "    out = []\n    current = None\n    total = 0\n    for customer, tokens in sorted(stream):\n        if customer != current:\n            if current is not None:\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "what": "as shipped: the stream is sorted first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    current = None\n    total = 0\n    for place, (customer, tokens) in enumerate(stream, start=1):\n        if customer != current:\n            if current is not None:\n                if customer < current:\n                    raise ValueError(f\"record {place} is {customer}, after {current}: \"\n                                     \"the stream is not sorted by customer\")\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "new": "    out = []\n    current = None\n    total = 0\n    for place, (customer, tokens) in enumerate(stream):\n        if customer != current:\n            if current is not None:\n                if customer < current:\n                    raise ValueError(f\"record {place} is {customer}, after {current}: \"\n                                     \"the stream is not sorted by customer\")\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "what": "groups: the records are counted from nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    current = None\n    total = 0\n    for place, (customer, tokens) in enumerate(stream, start=1):\n        if customer != current:\n            if current is not None:\n                if customer < current:\n                    raise ValueError(f\"record {place} is {customer}, after {current}: \"\n                                     \"the stream is not sorted by customer\")\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "new": "    out = []\n    current = None\n    total = 0\n    for place, (customer, tokens) in enumerate(stream, start=1):\n        if customer != current:\n            if current is not None:\n                if customer > current:\n                    raise ValueError(f\"record {place} is {customer}, after {current}: \"\n                                     \"the stream is not sorted by customer\")\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "what": "groups: a customer that comes later is refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    current = None\n    total = 0\n    for place, (customer, tokens) in enumerate(stream, start=1):\n        if customer != current:\n            if current is not None:\n                if customer < current:\n                    raise ValueError(f\"record {place} is {customer}, after {current}: \"\n                                     \"the stream is not sorted by customer\")\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "new": "    out = []\n    current = None\n    total = 0\n    for place, (customer, tokens) in enumerate(stream, start=1):\n        if customer != current:\n            if current is not None:\n                if customer.lower() < current.lower():\n                    raise ValueError(f\"record {place} is {customer}, after {current}: \"\n                                     \"the stream is not sorted by customer\")\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "what": "groups: capital letters are not looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    current = None\n    total = 0\n    for place, (customer, tokens) in enumerate(stream, start=1):\n        if customer != current:\n            if current is not None:\n                if customer < current:\n                    raise ValueError(f\"record {place} is {customer}, after {current}: \"\n                                     \"the stream is not sorted by customer\")\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "new": "    out = []\n    current = None\n    total = 0\n    for place, (customer, tokens) in enumerate(stream, start=1):\n        if customer != current:\n            if current is not None:\n                if len(customer) < len(current):\n                    raise ValueError(f\"record {place} is {customer}, after {current}: \"\n                                     \"the stream is not sorted by customer\")\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "what": "groups: the names are compared by their length"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    current = None\n    total = 0\n    for place, (customer, tokens) in enumerate(stream, start=1):\n        if customer != current:\n            if current is not None:\n                if customer < current:\n                    raise ValueError(f\"record {place} is {customer}, after {current}: \"\n                                     \"the stream is not sorted by customer\")\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "new": "    out = []\n    current = None\n    total = 0\n    for place, (customer, tokens) in enumerate(stream, start=1):\n        if customer != current:\n            if current is not None:\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "what": "groups: nothing is refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    current = None\n    total = 0\n    for place, (customer, tokens) in enumerate(stream, start=1):\n        if customer != current:\n            if current is not None:\n                if customer < current:\n                    raise ValueError(f\"record {place} is {customer}, after {current}: \"\n                                     \"the stream is not sorted by customer\")\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "new": "    out = []\n    current = None\n    total = 0\n    for place, (customer, tokens) in enumerate(stream, start=1):\n        if customer != current:\n            if current is not None:\n                if customer < current:\n                    raise ValueError(f\"record {place} is {current}, after {customer}: \"\n                                     \"the stream is not sorted by customer\")\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "what": "groups: the two customers of the message change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    current = None\n    total = 0\n    for place, (customer, tokens) in enumerate(stream, start=1):\n        if customer != current:\n            if current is not None:\n                if customer < current:\n                    raise ValueError(f\"record {place} is {customer}, after {current}: \"\n                                     \"the stream is not sorted by customer\")\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "new": "    out = []\n    current = None\n    total = 0\n    for place, (customer, tokens) in enumerate(stream, start=1):\n        if customer != current:\n            if current is not None:\n                if customer < current:\n                    break\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "what": "groups: the pass ends quietly at a record out of place"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    current = None\n    total = 0\n    for place, (customer, tokens) in enumerate(stream, start=1):\n        if customer != current:\n            if current is not None:\n                if customer < current:\n                    raise ValueError(f\"record {place} is {customer}, after {current}: \"\n                                     \"the stream is not sorted by customer\")\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "new": "    out = []\n    current = None\n    total = 0\n    for place, (customer, tokens) in enumerate(stream, start=1):\n        if customer != current:\n            if current is not None:\n                if customer < current:\n                    continue\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "what": "groups: a record out of place is added to the group before it"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    current = None\n    total = 0\n    for place, (customer, tokens) in enumerate(stream, start=1):\n        if customer != current:\n            if current is not None:\n                if customer < current:\n                    raise ValueError(f\"record {place} is {customer}, after {current}: \"\n                                     \"the stream is not sorted by customer\")\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "new": "    out = []\n    current = None\n    total = 0\n    for place, (customer, tokens) in enumerate(stream, start=1):\n        if customer != current:\n            if current is not None:\n                if customer < current:\n                    raise ValueError(f\"record {place} is {customer}, after {current}: \"\n                                     \"the stream is not sorted by customer\")\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    return out\n",
+  "what": "groups: the last group is never written"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    current = None\n    total = 0\n    for place, (customer, tokens) in enumerate(stream, start=1):\n        if customer != current:\n            if current is not None:\n                if customer < current:\n                    raise ValueError(f\"record {place} is {customer}, after {current}: \"\n                                     \"the stream is not sorted by customer\")\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "new": "    out = []\n    current = None\n    total = 0\n    for place, (customer, tokens) in enumerate(stream, start=1):\n        if customer != current:\n            if current is not None:\n                if customer < current:\n                    raise ValueError(f\"record {place} is {customer}, after {current}: \"\n                                     \"the stream is not sorted by customer\")\n                out.append((current, total))\n            current = customer\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "what": "groups: the total is not set back for a new customer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    current = None\n    total = 0\n    for place, (customer, tokens) in enumerate(stream, start=1):\n        if customer != current:\n            if current is not None:\n                if customer < current:\n                    raise ValueError(f\"record {place} is {customer}, after {current}: \"\n                                     \"the stream is not sorted by customer\")\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "new": "    out = []\n    current = None\n    total = 0\n    for place, (customer, tokens) in enumerate(stream, start=1):\n        if customer != current:\n            if current is not None:\n                if customer < current:\n                    raise ValueError(f\"record {place} is {customer}, after {current}: \"\n                                     \"the stream is not sorted by customer\")\n                out.append((current, total))\n            current = customer\n            total = tokens\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "what": "groups: the first request of a new customer counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    current = None\n    total = 0\n    for place, (customer, tokens) in enumerate(stream, start=1):\n        if customer != current:\n            if current is not None:\n                if customer < current:\n                    raise ValueError(f\"record {place} is {customer}, after {current}: \"\n                                     \"the stream is not sorted by customer\")\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "new": "    out = []\n    current = None\n    total = 0\n    for place, (customer, tokens) in enumerate(stream, start=1):\n        if customer != current:\n            if current is not None and len(out) < 3:\n                if customer < current:\n                    raise ValueError(f\"record {place} is {customer}, after {current}: \"\n                                     \"the stream is not sorted by customer\")\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "what": "groups: after three totals nothing is written or refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    current = None\n    total = 0\n    for place, (customer, tokens) in enumerate(stream, start=1):\n        if customer != current:\n            if current is not None:\n                if customer < current:\n                    raise ValueError(f\"record {place} is {customer}, after {current}: \"\n                                     \"the stream is not sorted by customer\")\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    if current is not None:\n        out.append((current, total))\n    return out\n",
+  "new": "    out = []\n    current = None\n    total = 0\n    for place, (customer, tokens) in enumerate(stream, start=1):\n        if customer != current:\n            if current is not None:\n                if customer < current:\n                    raise ValueError(f\"record {place} is {customer}, after {current}: \"\n                                     \"the stream is not sorted by customer\")\n                out.append((current, total))\n            current = customer\n            total = 0\n        total += tokens\n    out.append((current, total))\n    return out\n",
+  "what": "groups: an empty stream gives a total of nobody"
+ },
+ {
+  "file": "solution.py",
+  "old": "        parts.append(f\"{customer} {total}\")\n",
+  "new": "        parts.append(f\"{customer}: {total}\")\n",
+  "what": "told: a colon after a customer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \", \".join(parts)\n",
+  "new": "    return \"; \".join(parts)\n",
+  "what": "told: a semicolon between two customers"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for customer, total in pairs:\n        parts.append",
+  "new": "    for customer, total in sorted(pairs):\n        parts.append",
+  "what": "told: the pairs are put in order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for customer, tokens in stream:\n        count += tokens\n",
+  "new": "    for customer, tokens in stream:\n        count += 1\n",
+  "what": "used: the records are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for customer, tokens in stream:\n        count += tokens\n",
+  "new": "    for customer, tokens in stream[1:]:\n        count += tokens\n",
+  "what": "used: the first record is not counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"{len(STREAM)} records of two files, read one after the other\")\n    print()\n",
+  "new": "    print(f\"{len(STREAM)} records of two files, read one after the other\")\n",
+  "what": "output: no empty line"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shipped = groups_as_shipped(STREAM)\n    print(f\"  {told(shipped)}\")\n",
+  "new": "    shipped = groups_as_shipped(sorted(STREAM))\n    print(f\"  {told(shipped)}\")\n",
+  "what": "output: what shipped is run on the records in order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    table = dict(shipped)\n",
+  "new": "    table = dict(reversed(shipped))\n",
+  "what": "output: the table keeps the first total of a customer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"  the table keeps the last total of a customer: {told(table.items())}\")\n",
+  "new": "    print(f\"  the table keeps the last total of a customer: {told(shipped)}\")\n",
+  "what": "output: every total that was written is printed as the table"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"  {sum(table.values())} tokens are billed, of {used(STREAM)} that were used\")\n",
+  "new": "    print(f\"  {len(table)} tokens are billed, of {used(STREAM)} that were used\")\n",
+  "what": "output: the customers are counted as the tokens billed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    try:\n        groups(STREAM)\n    except ValueError as error:\n        print(f\"  refused: {error}\")\n",
+  "new": "    try:\n        groups(sorted(STREAM))\n    except ValueError as error:\n        print(f\"  refused: {error}\")\n",
+  "what": "output: the rule is asked with the records in order, and refuses nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"  refused: {error}\")\n",
+  "new": "        print(\"  refused\")\n",
+  "what": "output: the refusal does not say where"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ruled = groups(sorted(STREAM))\n",
+  "new": "    ruled = groups_as_shipped(STREAM)\n",
+  "what": "output: the totals as shipped are printed for the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"  with the records in order: {told(ruled)}\")\n",
+  "new": "    print(f\"  with the records in order: {told(shipped)}\")\n",
+  "what": "output: what shipped wrote is printed as the totals in order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"  {sum(dict(ruled).values())} tokens are billed, of {used(STREAM)} that were used\")\n",
+  "new": "    print(f\"  {sum(table.values())} tokens are billed, of {used(STREAM)} that were used\")\n",
+  "what": "output: the tokens billed as shipped are printed for the rule"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return list(heapq.merge(first, second, key=customer_of))\n",
+  "new": "    return first + second\n",
+  "what": "answer: the first file and then the second"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return list(heapq.merge(first, second, key=customer_of))\n",
+  "new": "    return second + first\n",
+  "what": "answer: the second file and then the first"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return list(heapq.merge(first, second, key=customer_of))\n",
+  "new": "    return list(heapq.merge(first, second[:2], key=customer_of))\n",
+  "what": "answer: the second file is not read to its end"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return list(heapq.merge(first, second, key=customer_of))\n",
+  "new": "    return sorted(set(first + second), key=customer_of)\n",
+  "what": "answer: a record that comes twice is read once"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return list(heapq.merge(first, second, key=customer_of))\n",
+  "new": "    first.extend(second)\n    first.sort(key=customer_of)\n    return first\n",
+  "what": "answer: the first list is changed"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return list(heapq.merge(first, second, key=customer_of))\n",
+  "new": "    return list(heapq.merge(second, first, key=customer_of))\n",
+  "what": "answer: the records of the second file come first for a customer"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return list(heapq.merge(first, second, key=customer_of))\n",
+  "new": "    return list(heapq.merge(first, second, key=customer_of, reverse=True))\n",
+  "what": "answer: the files are read as if they were sorted from the last customer"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return record[0]\n",
+  "new": "    return record[1]\n",
+  "what": "answer file: the key of a record is its tokens"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "SECOND = [(\"acme\", 400), (\"birch\", 500), (\"dune\", 900)]",
+  "new": "SECOND = [(\"acme\", 400), (\"birch\", 700), (\"dune\", 900)]",
+  "what": "answer file: no record comes twice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "FIRST = [(\"acme\", 1200), (\"acme\", 800), (\"birch\", 500), (\"cedar\", 2000), (\"cedar\", 300)]",
+  "new": "FIRST = [(\"acme\", 1200), (\"acme\", 800), (\"birch\", 500), (\"cedar\", 2000)]",
+  "what": "answer file: a record less in the first file"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"{len(stream)} records in their common order\")\n",
+  "new": "    print(f\"{len(stream)} records\")\n",
+  "what": "answer file: a shorter first line"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(told(totals))\n",
+  "new": "    print(told(totals[:3]))\n",
+  "what": "answer file: the last total is not printed"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    billed = sum(dict(totals).values())\n",
+  "new": "    billed = used(FIRST)\n",
+  "what": "answer file: the tokens of the first file are told as billed"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if sorted(stream) != sorted(FIRST + SECOND):\n",
+  "new": "    if sorted(stream) == sorted(FIRST + SECOND):\n",
+  "what": "answer file: the second check is the wrong way round"
+ },
+ {
+  "file": "starter.py",
+  "old": "    and then those of the second.\"\"\"\n    return first + second\n",
+  "new": "    and then those of the second.\"\"\"\n    return first + second[1:]\n",
+  "what": "starter: as shipped the first record of the second file is lost"
+ },
+ {
+  "file": "starter.py",
+  "old": "    stream = list(read(first, second))\n",
+  "new": "    stream = read(first, second)\n",
+  "what": "starter: an answer that gives its records one at a time is not accepted"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if first != FIRST or second != SECOND:\n",
+  "new": "    if first != FIRST and second != SECOND:\n",
+  "what": "starter: the third check lets one of the lists be changed"
+ },
+ {
+  "file": "starter.py",
+  "old": "        print(f\"NOT OK: the job stops: {error}\")\n        sys.exit(1)",
+  "new": "        print(f\"NOT OK: the job stops: {error}\")\n        sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "        print(f\"NOT OK: the job stops: {error}\")\n",
+  "new": "        print(f\"NOT OK: the job stopped: {error}\")\n",
+  "what": "starter: another message"
+ }
+]

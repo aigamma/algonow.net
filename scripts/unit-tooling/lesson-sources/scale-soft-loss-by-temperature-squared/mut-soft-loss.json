@@ -1,0 +1,98 @@
+[
+ {
+  "file": "solution.py",
+  "old": "        weights.append(math.exp((value - top) / temperature))",
+  "new": "        weights.append(math.exp(value - top / temperature))",
+  "what": "only the largest logit is divided by the temperature"
+ },
+ {
+  "file": "solution.py",
+  "old": "    top = max(logits)                   # subtracting the largest keeps exp from overflowing",
+  "new": "    top = 0.0",
+  "what": "the largest logit is not subtracted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return -math.log(softmax(student)[label])",
+  "new": "    return -math.log(softmax(student)[0])",
+  "what": "the hard loss always reads the first class"
+ },
+ {
+  "file": "solution.py",
+  "old": "        total += p * math.log(p / q)",
+  "new": "        total += q * math.log(q / p)",
+  "what": "the divergence is taken the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for p, q in zip(softmax(teacher, temperature), softmax(student, temperature)):",
+  "new": "    for p, q in zip(softmax(teacher, temperature), softmax(student)):",
+  "what": "the student is not softened"
+ },
+ {
+  "file": "solution.py",
+  "old": "        measured.append((loss(up) - loss(down)) / (2 * step))",
+  "new": "        measured.append((loss(up) - loss(down)) / step)",
+  "what": "the change is divided by half the distance"
+ },
+ {
+  "file": "solution.py",
+  "old": "        down[index] -= step",
+  "new": "        down[index] += step",
+  "what": "both nudges go up"
+ },
+ {
+  "file": "solution.py",
+  "old": "        up = list(logits)",
+  "new": "        up = logits",
+  "what": "the nudge changes the caller's logits"
+ },
+ {
+  "file": "solution.py",
+  "old": "        total += abs(slope)",
+  "new": "        total += slope",
+  "what": "the slopes are added with their signs"
+ },
+ {
+  "file": "solution.py",
+  "old": "    from_teacher = (1 - alpha) * scale * pull(",
+  "new": "    from_teacher = alpha * scale * pull(",
+  "what": "the teacher term gets the weight of the label"
+ },
+ {
+  "file": "solution.py",
+  "old": "    from_label = alpha * pull(",
+  "new": "    from_label = (1 - alpha) * pull(",
+  "what": "the label term gets the weight of the teacher"
+ },
+ {
+  "file": "solution.py",
+  "old": "        scale = temperature * temperature if squared else 1",
+  "new": "        scale = temperature if squared else 1",
+  "what": "the factor is the temperature, not its square"
+ },
+ {
+  "file": "solution.py",
+  "old": "        soft = scale * soft_loss(STUDENT, TEACHER, temperature)",
+  "new": "        soft = soft_loss(STUDENT, TEACHER, temperature)",
+  "what": "the table prints the soft loss without its factor"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return temperature * temperature * total / len(students)",
+  "new": "    return temperature * temperature * total / len(students[0])",
+  "what": "practice: divided by the number of classes"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return temperature * temperature * total / len(students)",
+  "new": "    return temperature * total / len(students)",
+  "what": "practice: the factor is the temperature, not its square"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        total += soft_loss(student, teacher, temperature)\n    return temperature * temperature * total / len(students)",
+  "new": "        total += soft_loss(teacher, student, temperature)\n    return temperature * temperature * total / len(students)",
+  "what": "practice: teacher and student are swapped"
+ }
+]

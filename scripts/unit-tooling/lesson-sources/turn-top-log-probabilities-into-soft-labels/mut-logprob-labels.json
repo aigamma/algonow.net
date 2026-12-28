@@ -1,0 +1,380 @@
+[
+ {
+  "file": "solution.py",
+  "old": "LABELS = (\"billing\", \"access\", \"bug\")\n",
+  "new": "LABELS = (\"billing\", \"bug\", \"access\")\n",
+  "what": "data: the labels stand in another order"
+ },
+ {
+  "file": "solution.py",
+  "old": "LEAST = 0.90 ",
+  "new": "LEAST = 0.99 ",
+  "what": "data: the labels must hold nearly everything"
+ },
+ {
+  "file": "solution.py",
+  "old": "LEAST = 0.90 ",
+  "new": "LEAST = 0.10 ",
+  "what": "data: a tenth on labels is enough"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"t6\": [(\"access\", -1.050), (\"bug\", -1.109), (\" bug\", -1.966),\n",
+  "new": "    \"t6\": [(\"access\", -1.050), (\"bug\", -1.109), (\" Bug.\", -1.966),\n",
+  "what": "data: a form of bug in t6 has a full stop"
+ },
+ {
+  "file": "solution.py",
+  "old": "           (\"billing\", -2.526), (\" bug\", -2.996)],\n",
+  "new": "           (\" billing \", -2.526), (\" bug\", -2.996)],\n",
+  "what": "data: t2 has no token that is exactly a label"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"t5\": [(\"I\", -0.734), (\" Sorry\", -1.427), (\" billing\", -1.966),\n",
+  "new": "    \"t5\": [(\" billing\", -0.734), (\" Sorry\", -1.427), (\"I\", -1.966),\n",
+  "what": "data: t5 is mostly billing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    name = token.strip().lower()\n    if name in labels:\n        return name\n    return None\n",
+  "new": "    name = token.lower()\n    if name in labels:\n        return name\n    return None\n",
+  "what": "label_of: the space stays on the token"
+ },
+ {
+  "file": "solution.py",
+  "old": "    name = token.strip().lower()\n    if name in labels:\n        return name\n    return None\n",
+  "new": "    name = token.strip()\n    if name in labels:\n        return name\n    return None\n",
+  "what": "label_of: the capital stays on the token"
+ },
+ {
+  "file": "solution.py",
+  "old": "    name = token.strip().lower()\n    if name in labels:\n        return name\n    return None\n",
+  "new": "    name = token.strip().upper()\n    if name in labels:\n        return name\n    return None\n",
+  "what": "label_of: the token is put in capitals"
+ },
+ {
+  "file": "solution.py",
+  "old": "    name = token.strip().lower()\n    if name in labels:\n        return name\n    return None\n",
+  "new": "    name = token.lstrip().lower()\n    if name in labels:\n        return name\n    return None\n",
+  "what": "label_of: a space after the token stays"
+ },
+ {
+  "file": "solution.py",
+  "old": "    name = token.strip().lower()\n    if name in labels:\n        return name\n    return None\n",
+  "new": "    name = token.strip().lower()\n    if name in labels:\n        return name\n    return name\n",
+  "what": "label_of: a word that is no label counts under its own name"
+ },
+ {
+  "file": "solution.py",
+  "old": "    name = token.strip().lower()\n    if name in labels:\n        return name\n    return None\n",
+  "new": "    name = token.strip().lower()\n    if name in labels:\n        return labels[0]\n    return None\n",
+  "what": "label_of: every form counts for the first label"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if token in labels:\n            found[token] = math.exp(logprob)\n",
+  "new": "        if token.strip().lower() in labels:\n            found[token.strip().lower()] = math.exp(logprob)\n",
+  "what": "as shipped: every form counts, and the last one replaces the others"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if token in labels:\n            found[token] = math.exp(logprob)\n",
+  "new": "        if token in labels:\n            found[token] = logprob\n",
+  "what": "as shipped: a log probability is taken for a probability"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if token in labels:\n            found[token] = math.exp(logprob)\n",
+  "new": "        if token in labels:\n            found[token] = 1.0\n",
+  "what": "as shipped: every exact label counts the same"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = sum(found.values())\n    if total == 0:\n        return None\n",
+  "new": "    total = sum(found.values())\n    if total == 0:\n        return {}\n",
+  "what": "as shipped: an empty table and not None when no token is a label"
+ },
+ {
+  "file": "solution.py",
+  "old": "        probs[label] = found.get(label, 0.0) / total\n",
+  "new": "        probs[label] = found.get(label, 0.0)\n",
+  "what": "as shipped: the probabilities are not scaled"
+ },
+ {
+  "file": "solution.py",
+  "old": "        chance = math.exp(logprob)\n        seen += chance\n        label = label_of(token, labels)\n        if label is not None:\n            sums[label] += chance\n",
+  "new": "        chance = -logprob\n        seen += chance\n        label = label_of(token, labels)\n        if label is not None:\n            sums[label] += chance\n",
+  "what": "held: the log is taken for the probability"
+ },
+ {
+  "file": "solution.py",
+  "old": "        chance = math.exp(logprob)\n        seen += chance\n        label = label_of(token, labels)\n        if label is not None:\n            sums[label] += chance\n",
+  "new": "        chance = math.exp(-logprob)\n        seen += chance\n        label = label_of(token, labels)\n        if label is not None:\n            sums[label] += chance\n",
+  "what": "held: the sign of the log is turned"
+ },
+ {
+  "file": "solution.py",
+  "old": "        chance = math.exp(logprob)\n        seen += chance\n        label = label_of(token, labels)\n        if label is not None:\n            sums[label] += chance\n",
+  "new": "        chance = math.exp(logprob)\n        label = label_of(token, labels)\n        if label is not None:\n            sums[label] += chance\n",
+  "what": "held: nothing is counted as seen"
+ },
+ {
+  "file": "solution.py",
+  "old": "        chance = math.exp(logprob)\n        seen += chance\n        label = label_of(token, labels)\n        if label is not None:\n            sums[label] += chance\n",
+  "new": "        chance = math.exp(logprob)\n        seen += chance\n        label = label_of(token, labels)\n        if label is not None:\n            sums[label] = chance\n",
+  "what": "held: a later form replaces the earlier ones"
+ },
+ {
+  "file": "solution.py",
+  "old": "        chance = math.exp(logprob)\n        seen += chance\n        label = label_of(token, labels)\n        if label is not None:\n            sums[label] += chance\n",
+  "new": "        chance = math.exp(logprob)\n        seen += chance\n        label = label_of(token, labels)\n        if label is not None:\n            sums[label] += chance\n            seen -= 0\n        else:\n            seen -= chance\n",
+  "what": "held: only what is on labels counts as seen"
+ },
+ {
+  "file": "solution.py",
+  "old": "        chance = math.exp(logprob)\n        seen += chance\n        label = label_of(token, labels)\n        if label is not None:\n            sums[label] += chance\n",
+  "new": "        chance = math.exp(logprob)\n        seen += chance\n        label = token\n        if label in sums:\n            sums[label] += chance\n",
+  "what": "held: only a token that is exactly a label counts, as it was shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        chance = math.exp(logprob)\n        seen += chance\n        label = label_of(token, labels)\n        if label is not None:\n            sums[label] += chance\n",
+  "new": "        chance = math.exp(logprob)\n        seen += chance\n        label = label_of(token, labels)\n        if label is not None:\n            sums[label] += chance\n            break\n",
+  "what": "held: the sums stop at the first form of a label"
+ },
+ {
+  "file": "solution.py",
+  "old": "        sums[label] = 0.0\n    seen = 0.0\n",
+  "new": "        sums[label] = 0.0\n    seen = 0.02\n",
+  "what": "held: what is seen begins above zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if seen == 0:\n        return None, 0.0\n    share = on_labels / seen\n    if on_labels == 0 or share < least:\n        return None, share\n",
+  "new": "    if seen == 0:\n        return None, 0.0\n    share = on_labels\n    if on_labels == 0 or share < least:\n        return None, share\n",
+  "what": "soft_label: the share is of the whole probability, and not of what is seen"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if seen == 0:\n        return None, 0.0\n    share = on_labels / seen\n    if on_labels == 0 or share < least:\n        return None, share\n",
+  "new": "    if seen == 0:\n        return None, 0.0\n    share = on_labels / seen\n    if on_labels == 0 or share <= least:\n        return None, share\n",
+  "what": "soft_label: a share that is exactly the least is set aside"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if seen == 0:\n        return None, 0.0\n    share = on_labels / seen\n    if on_labels == 0 or share < least:\n        return None, share\n",
+  "new": "    if seen == 0:\n        return None, 0.0\n    share = on_labels / seen\n    if on_labels == 0 or share > least:\n        return None, share\n",
+  "what": "soft_label: the answers with labels are set aside"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if seen == 0:\n        return None, 0.0\n    share = on_labels / seen\n    if on_labels == 0 or share < least:\n        return None, share\n",
+  "new": "    if seen == 0:\n        return None, 0.0\n    share = on_labels / seen\n    if share < least:\n        return None, share\n",
+  "what": "soft_label: no guard for an answer without any label"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if seen == 0:\n        return None, 0.0\n    share = on_labels / seen\n    if on_labels == 0 or share < least:\n        return None, share\n",
+  "new": "    if seen == 0:\n        return None, 0.0\n    share = on_labels / seen\n    if on_labels == 0 or share < least:\n        return None, 0.0\n",
+  "what": "soft_label: the share of an answer that is set aside is lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if seen == 0:\n        return None, 0.0\n    share = on_labels / seen\n    if on_labels == 0 or share < least:\n        return None, share\n",
+  "new": "    if seen == 0:\n        return None, 1.0\n    share = on_labels / seen\n    if on_labels == 0 or share < least:\n        return None, share\n",
+  "what": "soft_label: an answer without tokens has a share of one"
+ },
+ {
+  "file": "solution.py",
+  "old": "        probs[label] = sums[label] / on_labels\n",
+  "new": "        probs[label] = sums[label] / seen\n",
+  "what": "soft_label: the sums are divided by what is seen, and do not add up to one"
+ },
+ {
+  "file": "solution.py",
+  "old": "        probs[label] = sums[label] / on_labels\n",
+  "new": "        probs[label] = sums[label]\n",
+  "what": "soft_label: the sums are not scaled"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return probs, share\n",
+  "new": "    return probs, on_labels\n",
+  "what": "soft_label: the mass on labels comes back for the share"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if best is None or probs[label] > probs[best]:\n            best = label\n",
+  "new": "        if best is None or probs[label] >= probs[best]:\n            best = label\n",
+  "what": "top_label: of equal ones the last"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if best is None or probs[label] > probs[best]:\n            best = label\n",
+  "new": "        if best is None or probs[label] < probs[best]:\n            best = label\n",
+  "what": "top_label: the label with the smallest probability"
+ },
+ {
+  "file": "solution.py",
+  "old": "            line += f\"{'-':>9}\"\n",
+  "new": "            line += f\"{'0.00':>9}\"\n",
+  "what": "row: an answer without a label is printed as zeros"
+ },
+ {
+  "file": "solution.py",
+  "old": "            line += f\"{probs[label]:>9.2f}\"\n",
+  "new": "            line += f\"{probs[label]:>9.1f}\"\n",
+  "what": "row: one decimal"
+ },
+ {
+  "file": "solution.py",
+  "old": "            if max(probs.values()) > 0.995:\n                certain_shipped += 1\n",
+  "new": "            if max(probs.values()) > 0.5:\n                certain_shipped += 1\n",
+  "what": "demonstration: more than a half counts as certain"
+ },
+ {
+  "file": "solution.py",
+  "old": "        probs, share = soft_label(TOP[name], LABELS, LEAST)\n        if probs is None:\n            aside += 1\n",
+  "new": "        probs, share = soft_label(TOP[name], LABELS, 0.0)\n        if probs is None:\n            aside += 1\n",
+  "what": "demonstration: no least share is asked for"
+ },
+ {
+  "file": "solution.py",
+  "old": "            word = top_label(probs)\n        print(row(name, probs, LABELS) + f\"  {word:<11}{share:>9.2f}\")\n",
+  "new": "            word = top_label(probs)\n        print(row(name, probs, LABELS) + f\"  {word:<11}{1.0:>9.2f}\")\n",
+  "what": "demonstration: the share on labels is printed as one for every answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "            print(row(name, probs, LABELS) + \"  \" + top_label(probs))\n",
+  "new": "            print(row(name, probs, LABELS) + \"  \" + label_of(TOP[name][0][0], LABELS))\n",
+  "what": "demonstration: the label of the most likely token is printed for what shipped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    name = token.strip().lower()\n    if name == \"\":\n        return None\n    found = None\n    for label in labels:\n        if label.startswith(name):\n            if found is not None:\n                return None\n            found = label\n    return found\n",
+  "new": "    name = token.strip().lower()\n    found = None\n    for label in labels:\n        if label.startswith(name):\n            if found is not None:\n                return None\n            found = label\n    return found\n",
+  "what": "practice answer: an empty token begins a label"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    name = token.strip().lower()\n    if name == \"\":\n        return None\n    found = None\n    for label in labels:\n        if label.startswith(name):\n            if found is not None:\n                return None\n            found = label\n    return found\n",
+  "new": "    name = token.strip().lower()\n    if name == \"\":\n        return None\n    found = None\n    for label in labels:\n        if label.startswith(name):\n            found = label\n    return found\n",
+  "what": "practice answer: of two labels that begin alike the last one is taken"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    name = token.strip().lower()\n    if name == \"\":\n        return None\n    found = None\n    for label in labels:\n        if label.startswith(name):\n            if found is not None:\n                return None\n            found = label\n    return found\n",
+  "new": "    name = token.strip().lower()\n    if name == \"\":\n        return None\n    found = None\n    for label in labels:\n        if label.startswith(name):\n            if found is None:\n                found = label\n    return found\n",
+  "what": "practice answer: of two labels that begin alike the first one is taken"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    name = token.strip().lower()\n    if name == \"\":\n        return None\n    found = None\n    for label in labels:\n        if label.startswith(name):\n            if found is not None:\n                return None\n            found = label\n    return found\n",
+  "new": "    name = token.strip().lower()\n    if name == \"\":\n        return None\n    found = None\n    for label in labels:\n        if name.startswith(label):\n            if found is not None:\n                return None\n            found = label\n    return found\n",
+  "what": "practice answer: the token must begin with the label"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    name = token.strip().lower()\n    if name == \"\":\n        return None\n    found = None\n    for label in labels:\n        if label.startswith(name):\n            if found is not None:\n                return None\n            found = label\n    return found\n",
+  "new": "    name = token.strip().lower()\n    if name == \"\":\n        return None\n    found = None\n    for label in labels:\n        if label.startswith(name) or name.startswith(label):\n            if found is not None:\n                return None\n            found = label\n    return found\n",
+  "what": "practice answer: a token longer than a label counts for it"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    name = token.strip().lower()\n    if name == \"\":\n        return None\n    found = None\n    for label in labels:\n        if label.startswith(name):\n            if found is not None:\n                return None\n            found = label\n    return found\n",
+  "new": "    name = token.strip().lower()\n    if name == \"\":\n        return None\n    found = None\n    for label in labels:\n        if name in label:\n            if found is not None:\n                return None\n            found = label\n    return found\n",
+  "what": "practice answer: a piece from the middle of a label counts"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    name = token.strip().lower()\n    if name == \"\":\n        return None\n    found = None\n    for label in labels:\n        if label.startswith(name):\n            if found is not None:\n                return None\n            found = label\n    return found\n",
+  "new": "    name = token.strip().lower()\n    if name == \"\":\n        return None\n    found = None\n    for label in labels:\n        if label.endswith(name):\n            if found is not None:\n                return None\n            found = label\n    return found\n",
+  "what": "practice answer: the end of a label counts"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    name = token.strip().lower()\n    if name == \"\":\n        return None\n    found = None\n    for label in labels:\n        if label.startswith(name):\n            if found is not None:\n                return None\n            found = label\n    return found\n",
+  "new": "    name = token.strip()\n    if name == \"\":\n        return None\n    found = None\n    for label in labels:\n        if label.startswith(name):\n            if found is not None:\n                return None\n            found = label\n    return found\n",
+  "what": "practice answer: a capital stays on the token"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    name = token.strip().lower()\n    if name == \"\":\n        return None\n    found = None\n    for label in labels:\n        if label.startswith(name):\n            if found is not None:\n                return None\n            found = label\n    return found\n",
+  "new": "    name = token.strip().lower()\n    if name == \"\":\n        return None\n    found = None\n    for label in labels:\n        if len(name) < len(label) and label.startswith(name):\n            if found is not None:\n                return None\n            found = label\n    return found\n",
+  "what": "practice answer: a whole label no longer counts"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        label = label_of(token, LABELS)\n        if label is None:\n            label = \"no label\"\n",
+  "new": "        label = label_of(token, LABELS)\n        if label is None:\n            label = \"access\"\n",
+  "what": "practice answer: a token without a label is printed as access"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    probs, share = soft_label(CUT, LABELS, LEAST)\n",
+  "new": "    probs, share = soft_label(CUT[:3], LABELS, LEAST)\n",
+  "what": "practice answer: the soft label is made from three tokens"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    share = on_labels / seen\n",
+  "new": "    share = on_labels\n",
+  "what": "practice answer: its copy of soft_label takes the share of the whole probability"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "CUT = [(\" bill\", -0.174), (\" acc\", -2.813), (\" bug\", -3.219),\n",
+  "new": "CUT = [(\" bill\", -0.174), (\" acce\", -2.813), (\" bug\", -3.219),\n",
+  "what": "practice answer: the token that begins two labels begins one"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if name in labels:\n        return name\n    return None\n",
+  "new": "    if name in labels:\n        return name\n    return \"\"\n",
+  "what": "starter: as shipped an empty text comes back for no label"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"billing\":\n",
+  "new": "    if got == \"never\":\n",
+  "what": "starter: the first check is switched off"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = label_of(\" acc\", LABELS)\n    if got is not None:\n",
+  "new": "    got = label_of(\" acc\", LABELS)\n    if got == \"never\":\n",
+  "what": "starter: the check of two labels that begin alike is switched off"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = label_of(\" \", (\"bug\",))\n    if got is not None:\n",
+  "new": "    got = label_of(\" \", (\"bug\",))\n    if got == \"never\":\n",
+  "what": "starter: the check of the empty token is switched off"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"bug\":\n",
+  "new": "    if got == \"never\":\n",
+  "what": "starter: the check of the whole label is switched off"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = label_of(\" billings\", LABELS)\n    if got is not None:\n",
+  "new": "    got = label_of(\" billings\", LABELS)\n    if got == \"never\":\n",
+  "what": "starter: the check of the longer token is switched off"
+ },
+ {
+  "file": "starter.py",
+  "old": "        probs[label] = sums[label] / on_labels\n",
+  "new": "        probs[label] = sums[label] / seen\n",
+  "what": "starter: its copy of soft_label divides by what is seen"
+ },
+ {
+  "file": "starter.py",
+  "old": "LABELS = (\"billing\", \"access\", \"account\", \"bug\")\n",
+  "new": "LABELS = (\"billing\", \"access\", \"bug\")\n",
+  "what": "starter: the label that begins like another is gone"
+ }
+]

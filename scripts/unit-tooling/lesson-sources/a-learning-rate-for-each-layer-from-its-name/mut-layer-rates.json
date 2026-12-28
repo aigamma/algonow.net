@@ -1,0 +1,308 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    if name.startswith(\"embeddings\"):\n        return 0\n    if name.startswith(\"encoder.layer.\"):\n        return int(name[14]) + 1\n    return LAYERS + 1\n",
+  "new": "    if name.startswith(\"embeddings\"):\n        return 0\n    if name.startswith(\"encoder.layer.\"):\n        return int(name[14])\n    return LAYERS + 1\n",
+  "what": "as shipped: the depth of a layer is its number"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if name.startswith(\"embeddings\"):\n        return 0\n    if name.startswith(\"encoder.layer.\"):\n        return int(name[14]) + 1\n    return LAYERS + 1\n",
+  "new": "    if name.startswith(\"embeddings\"):\n        return 0\n    if name.startswith(\"encoder.layer.\"):\n        return int(name[14:16].rstrip(\".\")) + 1\n    return LAYERS + 1\n",
+  "what": "as shipped: two characters are read, so layers 10 and 11 are right"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if name.startswith(\"embeddings\"):\n        return 0\n    if name.startswith(\"encoder.layer.\"):\n        return int(name[14]) + 1\n    return LAYERS + 1\n",
+  "new": "    if name.startswith(\"embeddings\"):\n        return 0\n    if name.startswith(\"encoder.layer.\"):\n        return int(name[14]) + 1\n    return LAYERS\n",
+  "what": "as shipped: the classifier is one step lower"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if name.startswith(\"embeddings\"):\n        return 0\n    if name.startswith(\"encoder.layer.\"):\n        return int(name[14]) + 1\n    return LAYERS + 1\n",
+  "new": "    if name.startswith(\"embeddings\"):\n        return 1\n    if name.startswith(\"encoder.layer.\"):\n        return int(name[14]) + 1\n    return LAYERS + 1\n",
+  "what": "as shipped: the embeddings share the depth of layer 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "    parts = name.split(\".\")\n    if parts[0] == \"embeddings\":\n        return 0\n    if name.startswith(\"encoder.layer.\"):\n        return int(parts[2]) + 1\n    if parts[0] == \"classifier\":\n        return LAYERS + 1\n    raise ValueError(f\"no rate is known for a parameter named {name}\")\n",
+  "new": "    parts = name.split(\".\")\n    if parts[0] == \"embeddings\":\n        return 0\n    if name.startswith(\"encoder.layer.\"):\n        return int(parts[2])\n    if parts[0] == \"classifier\":\n        return LAYERS + 1\n    raise ValueError(f\"no rate is known for a parameter named {name}\")\n",
+  "what": "depth of: the depth of a layer is its number"
+ },
+ {
+  "file": "solution.py",
+  "old": "    parts = name.split(\".\")\n    if parts[0] == \"embeddings\":\n        return 0\n    if name.startswith(\"encoder.layer.\"):\n        return int(parts[2]) + 1\n    if parts[0] == \"classifier\":\n        return LAYERS + 1\n    raise ValueError(f\"no rate is known for a parameter named {name}\")\n",
+  "new": "    parts = name.split(\".\")\n    if parts[0] == \"embeddings\":\n        return 0\n    if name.startswith(\"encoder.layer.\"):\n        return int(parts[2][0]) + 1\n    if parts[0] == \"classifier\":\n        return LAYERS + 1\n    raise ValueError(f\"no rate is known for a parameter named {name}\")\n",
+  "what": "depth of: only the first digit of the part is read"
+ },
+ {
+  "file": "solution.py",
+  "old": "    parts = name.split(\".\")\n    if parts[0] == \"embeddings\":\n        return 0\n    if name.startswith(\"encoder.layer.\"):\n        return int(parts[2]) + 1\n    if parts[0] == \"classifier\":\n        return LAYERS + 1\n    raise ValueError(f\"no rate is known for a parameter named {name}\")\n",
+  "new": "    parts = name.split(\".\")\n    if parts[0] == \"embeddings\":\n        return 0\n    if name.startswith(\"encoder.layer.\"):\n        return int(parts[2][-1]) + 1\n    if parts[0] == \"classifier\":\n        return LAYERS + 1\n    raise ValueError(f\"no rate is known for a parameter named {name}\")\n",
+  "what": "depth of: only the last digit of the part is read"
+ },
+ {
+  "file": "solution.py",
+  "old": "    parts = name.split(\".\")\n    if parts[0] == \"embeddings\":\n        return 0\n    if name.startswith(\"encoder.layer.\"):\n        return int(parts[2]) + 1\n    if parts[0] == \"classifier\":\n        return LAYERS + 1\n    raise ValueError(f\"no rate is known for a parameter named {name}\")\n",
+  "new": "    parts = name.split(\".\")\n    if parts[0] == \"embeddings\":\n        return 0\n    if name.startswith(\"encoder.layer.\"):\n        return len(parts[2]) + 1\n    if parts[0] == \"classifier\":\n        return LAYERS + 1\n    raise ValueError(f\"no rate is known for a parameter named {name}\")\n",
+  "what": "depth of: the length of the part in place of its number"
+ },
+ {
+  "file": "solution.py",
+  "old": "    parts = name.split(\".\")\n    if parts[0] == \"embeddings\":\n        return 0\n    if name.startswith(\"encoder.layer.\"):\n        return int(parts[2]) + 1\n    if parts[0] == \"classifier\":\n        return LAYERS + 1\n    raise ValueError(f\"no rate is known for a parameter named {name}\")\n",
+  "new": "    parts = name.split(\".\")\n    if parts[0] == \"embeddings\":\n        return 1\n    if name.startswith(\"encoder.layer.\"):\n        return int(parts[2]) + 1\n    if parts[0] == \"classifier\":\n        return LAYERS + 1\n    raise ValueError(f\"no rate is known for a parameter named {name}\")\n",
+  "what": "depth of: the embeddings share the depth of layer 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "    parts = name.split(\".\")\n    if parts[0] == \"embeddings\":\n        return 0\n    if name.startswith(\"encoder.layer.\"):\n        return int(parts[2]) + 1\n    if parts[0] == \"classifier\":\n        return LAYERS + 1\n    raise ValueError(f\"no rate is known for a parameter named {name}\")\n",
+  "new": "    parts = name.split(\".\")\n    if parts[0] == \"embeddings\":\n        return 0\n    if name.startswith(\"encoder.layer.\"):\n        return int(parts[2]) + 1\n    if parts[0] == \"classifier\":\n        return LAYERS\n    raise ValueError(f\"no rate is known for a parameter named {name}\")\n",
+  "what": "depth of: the classifier shares the depth of the last layer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    parts = name.split(\".\")\n    if parts[0] == \"embeddings\":\n        return 0\n    if name.startswith(\"encoder.layer.\"):\n        return int(parts[2]) + 1\n    if parts[0] == \"classifier\":\n        return LAYERS + 1\n    raise ValueError(f\"no rate is known for a parameter named {name}\")\n",
+  "new": "    parts = name.split(\".\")\n    if parts[0] == \"embeddings\":\n        return 0\n    if name.startswith(\"encoder.layer.\"):\n        return int(parts[2]) + 1\n    if parts[0] == \"classifier\":\n        return LAYERS + 1\n    return LAYERS + 1\n",
+  "what": "depth of: a name that is not known gets the rate of the classifier"
+ },
+ {
+  "file": "solution.py",
+  "old": "    parts = name.split(\".\")\n    if parts[0] == \"embeddings\":\n        return 0\n    if name.startswith(\"encoder.layer.\"):\n        return int(parts[2]) + 1\n    if parts[0] == \"classifier\":\n        return LAYERS + 1\n    raise ValueError(f\"no rate is known for a parameter named {name}\")\n",
+  "new": "    parts = name.split(\".\")\n    if parts[0] == \"embeddings\":\n        return 0\n    if \"layer.\" in name:\n        return int(parts[2]) + 1\n    if parts[0] == \"classifier\":\n        return LAYERS + 1\n    raise ValueError(f\"no rate is known for a parameter named {name}\")\n",
+  "what": "depth of: any name with the word layer in it counts as a layer of the encoder"
+ },
+ {
+  "file": "solution.py",
+  "old": "    parts = name.split(\".\")\n    if parts[0] == \"embeddings\":\n        return 0\n    if name.startswith(\"encoder.layer.\"):\n        return int(parts[2]) + 1\n    if parts[0] == \"classifier\":\n        return LAYERS + 1\n    raise ValueError(f\"no rate is known for a parameter named {name}\")\n",
+  "new": "    parts = name.split(\".\")\n    if parts[0] == \"embeddings\":\n        return 0\n    if name.startswith(\"encoder.layer.\"):\n        return int(parts[2]) + 1\n    if parts[0] != \"encoder\":\n        return LAYERS + 1\n    raise ValueError(f\"no rate is known for a parameter named {name}\")\n",
+  "what": "depth of: every name outside the encoder counts as the classifier"
+ },
+ {
+  "file": "solution.py",
+  "old": "    parts = name.split(\".\")\n    if parts[0] == \"embeddings\":\n        return 0\n    if name.startswith(\"encoder.layer.\"):\n        return int(parts[2]) + 1\n    if parts[0] == \"classifier\":\n        return LAYERS + 1\n    raise ValueError(f\"no rate is known for a parameter named {name}\")\n",
+  "new": "    parts = name.split(\".\")\n    if parts[0] == \"embeddings\":\n        return 0\n    if name.startswith(\"encoder.layer.\"):\n        return int(parts[2]) + 1\n    if parts[0] == \"classifier\":\n        return LAYERS + 1\n    raise ValueError(f\"unknown parameter\")\n",
+  "what": "depth of: the error does not name the parameter"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return BASE * DECAY ** (LAYERS + 1 - depth)\n",
+  "new": "    return BASE * DECAY ** (LAYERS - depth)\n",
+  "what": "rate: one step of decay too few"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return BASE * DECAY ** (LAYERS + 1 - depth)\n",
+  "new": "    return BASE * DECAY ** depth\n",
+  "what": "rate: the decay grows toward the output"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return BASE * DECAY ** (LAYERS + 1 - depth)\n",
+  "new": "    return BASE * DECAY * (LAYERS + 1 - depth)\n",
+  "what": "rate: the decay is multiplied by the steps, in place of a power"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return BASE * DECAY ** (LAYERS + 1 - depth)\n",
+  "new": "    return DECAY ** (LAYERS + 1 - depth)\n",
+  "what": "rate: the base rate is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return BASE * DECAY ** (LAYERS + 1 - depth)\n",
+  "new": "    return BASE * DECAY ** (LAYERS + 2 - depth)\n",
+  "what": "rate: one step of decay too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "for number in range(12):\n",
+  "new": "for number in range(11):\n",
+  "what": "the input has eleven layers"
+ },
+ {
+  "file": "solution.py",
+  "old": "BASE = 100.0 ",
+  "new": "BASE = 50.0 ",
+  "what": "the base rate of the input is 50"
+ },
+ {
+  "file": "solution.py",
+  "old": "DECAY = 0.8 ",
+  "new": "DECAY = 0.9 ",
+  "what": "the decay of the input is 0.9"
+ },
+ {
+  "file": "solution.py",
+  "old": "LAYERS = 12 ",
+  "new": "LAYERS = 11 ",
+  "what": "the number of layers of the input is 11"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for name in reversed(NAMES):\n",
+  "new": "    for name in NAMES:\n",
+  "what": "the output lists the parameters from the input up"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"{name:<32}{shipped:<12.2f}{ruled:.2f}\")\n",
+  "new": "        print(f\"{name:<32}{ruled:<12.2f}{shipped:.2f}\")\n",
+  "what": "the output puts the two columns the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"{name:<32}{shipped:<12.2f}{ruled:.2f}\")\n        if shipped != ruled:",
+  "new": "        print(f\"{name:<32}{shipped:<12.1f}{ruled:.1f}\")\n        if shipped != ruled:",
+  "what": "the output rounds the rates to one decimal"
+ },
+ {
+  "file": "solution.py",
+  "old": "            wrong.append(name.split(\".\")[2])\n",
+  "new": "            wrong.append(name[14])\n",
+  "what": "the output names the wrong layers by one character"
+ },
+ {
+  "file": "solution.py",
+  "old": "layers {' and '.join(reversed(wrong))} train",
+  "new": "layers {' and '.join(wrong)} train",
+  "what": "the output names the wrong layers from the top down"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for part in name.split(\".\"):\n        if part.isdigit():\n            return int(part)\n    return None\n# --- answer ends ---",
+  "new": "    for part in name.split(\".\")[2:]:\n        if part.isdigit():\n            return int(part)\n    return None\n# --- answer ends ---",
+  "what": "answer: the first two parts are not looked at"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for part in name.split(\".\"):\n        if part.isdigit():\n            return int(part)\n    return None\n# --- answer ends ---",
+  "new": "    for part in name.split(\".\"):\n        if part[:1].isdigit():\n            return int(part)\n    return None\n# --- answer ends ---",
+  "what": "answer: a part that begins with a digit counts"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for part in name.split(\".\"):\n        if part.isdigit():\n            return int(part)\n    return None\n# --- answer ends ---",
+  "new": "    for part in name.split(\".\"):\n        if part.isdigit():\n            return int(part[0])\n    return None\n# --- answer ends ---",
+  "what": "answer: only the first digit is read"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for part in name.split(\".\"):\n        if part.isdigit():\n            return int(part)\n    return None\n# --- answer ends ---",
+  "new": "    for part in reversed(name.split(\".\")):\n        if part.isdigit():\n            return int(part)\n    return None\n# --- answer ends ---",
+  "what": "answer: of two numbers the last one counts"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for part in name.split(\".\"):\n        if part.isdigit():\n            return int(part)\n    return None\n# --- answer ends ---",
+  "new": "    for part in name.split(\".\"):\n        if part.isdigit():\n            return int(part)\n    return 0\n# --- answer ends ---",
+  "what": "answer: a name without a number is layer 0"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for part in name.split(\".\"):\n        if part.isdigit():\n            return int(part)\n    return None\n# --- answer ends ---",
+  "new": "    for part in name.split(\".\"):\n        if part.isalnum() and not part.isalpha():\n            return int(part)\n    return None\n# --- answer ends ---",
+  "what": "answer: a part with a digit in it counts"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for part in name.split(\".\"):\n        if part.isdigit():\n            return int(part)\n    return None\n# --- answer ends ---",
+  "new": "    for part in name.split(\".\"):\n        if part.isdigit():\n            return part\n    return None\n# --- answer ends ---",
+  "what": "answer: the number is returned as a text"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    \"h.0.attn.weight\",\n",
+  "new": "    \"h.attn.weight\",\n",
+  "what": "answer: one name of the input has no number"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        print(f\"{name:<32}{'none' if layer is None else layer}\")\n",
+  "new": "        print(f\"{name:<32}{'none' if not layer else layer}\")\n        layer = layer or None\n",
+  "what": "answer: the output would call a layer 0 none"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if layer is not None:\n            found += 1\n",
+  "new": "        if layer is None:\n            found += 1\n",
+  "what": "answer: the output counts the names without a layer"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 7:\n",
+  "new": "    if got == 7:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 10:\n",
+  "new": "    if got == 10:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 3:\n",
+  "new": "    if got == 3:\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = layer_of(\"h.7.attn.weight\")\n",
+  "new": "    got = layer_of(\"encoder.layer.7.attn.weight\")\n",
+  "what": "starter: the first check has its number in the third part"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = layer_of(\"h.10.attn.weight\")\n",
+  "new": "    got = layer_of(\"h.9.attn.weight\")\n    got = 10 if got == 9 else got\n",
+  "what": "starter: the second check has a number of one digit"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = layer_of(\"decoder.layers.3.fc1.weight\")\n",
+  "new": "    got = layer_of(\"decoder.layers.3.fc.weight\")\n",
+  "what": "starter: the third check has no digit inside a word"
+ },
+ {
+  "file": "starter.py",
+  "old": "the second part: 7; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "the second part: 7; got {got!r}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "is read whole: 10; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "is read whole: 10; got {got!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "of the layer: 3; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "of the layer: 3; got {got!r}\")\n",
+  "what": "starter: the third check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 0:\n",
+  "new": "    if got == 0:\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = layer_of(\"h.0.attn.weight\")\n",
+  "new": "    got = layer_of(\"h.5.attn.weight\")\n    got = 0 if got == 5 else got\n",
+  "what": "starter: the last check has a layer that is not 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "like any other: 0; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "like any other: 0; got {got!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if len(parts) > 2 and parts[2].isdigit():\n        return int(parts[2])\n",
+  "new": "    if len(parts) > 2 and parts[2].isdigit():\n        return int(parts[2][0])\n",
+  "what": "starter: as shipped only one digit of the third part is read"
+ }
+]

@@ -1,0 +1,410 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    \"acme\": [(\"2026-01-05\", \"standard\"), (\"2026-03-12\", \"priority\")],\n",
+  "new": "    \"acme\": [(\"2026-01-05\", \"standard\")],\n",
+  "what": "data: acme is never raised"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"cedar\": [(\"2026-01-20\", \"standard\"), (\"2026-02-18\", \"priority\")],\n",
+  "new": "    \"cedar\": [(\"2026-01-20\", \"standard\"), (\"2026-02-12\", \"priority\")],\n",
+  "what": "data: cedar is raised before its ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"delta\": [(\"2026-02-02\", \"standard\")],\n",
+  "new": "    \"delta\": [(\"2026-01-02\", \"standard\")],\n",
+  "what": "data: the record of delta begins before its first ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"elm\": [(\"2026-02-10\", \"standard\"), (\"2026-03-30\", \"priority\")],\n",
+  "new": "    \"elm\": [(\"2026-02-10\", \"standard\"), (\"2026-03-29\", \"priority\")],\n",
+  "what": "data: elm is raised the day before its ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"birch\": [(\"2026-01-09\", \"standard\")],\n",
+  "new": "    \"birch\": [(\"2026-01-09\", \"priority\")],\n",
+  "what": "data: birch is priority from the start"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"t05\", \"acme\", \"2026-03-09\", True),\n",
+  "new": "    (\"t05\", \"acme\", \"2026-03-09\", False),\n",
+  "what": "data: a ticket of acme did not escalate"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"t06\", \"cedar\", \"2026-03-15\", False),\n",
+  "new": "    (\"t06\", \"cedar\", \"2026-02-15\", False),\n",
+  "what": "data: a ticket of cedar is a month earlier"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"t10\", \"birch\", \"2026-04-11\", True),\n",
+  "new": "",
+  "what": "data: ten tickets"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"t02\", \"acme\", \"2026-02-03\", False),\n",
+  "new": "    (\"t02\", \"elm\", \"2026-02-03\", False),\n",
+  "what": "data: a ticket belongs to another customer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return history[-1][1]\n",
+  "new": "    return history[0][1]\n",
+  "what": "latest: the first change and not the last"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return history[-1][1]\n",
+  "new": "    return history[-1][0]\n",
+  "what": "latest: the day of the last change and not its tier"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return history[-1][1]\n",
+  "new": "    return history[-2][1]\n",
+  "what": "latest: the change before the last"
+ },
+ {
+  "file": "solution.py",
+  "old": "    tier = None\n    for changed, value in history:\n        if changed >= day:\n            break\n        tier = value\n    return tier\n",
+  "new": "    tier = None\n    for changed, value in history:\n        if changed > day:\n            break\n        tier = value\n    return tier\n",
+  "what": "as_of: a change counts on its own day"
+ },
+ {
+  "file": "solution.py",
+  "old": "    tier = None\n    for changed, value in history:\n        if changed >= day:\n            break\n        tier = value\n    return tier\n",
+  "new": "    tier = None\n    for changed, value in history:\n        tier = value\n    return tier\n",
+  "what": "as_of: every change counts, whenever it was"
+ },
+ {
+  "file": "solution.py",
+  "old": "    tier = None\n    for changed, value in history:\n        if changed >= day:\n            break\n        tier = value\n    return tier\n",
+  "new": "    tier = None\n    for changed, value in history:\n        if changed < day:\n            break\n        tier = value\n    return tier\n",
+  "what": "as_of: the search ends at the first change before the day"
+ },
+ {
+  "file": "solution.py",
+  "old": "    tier = None\n    for changed, value in history:\n        if changed >= day:\n            break\n        tier = value\n    return tier\n",
+  "new": "    tier = \"standard\"\n    for changed, value in history:\n        if changed >= day:\n            break\n        tier = value\n    return tier\n",
+  "what": "as_of: before the first record the tier is taken to be standard"
+ },
+ {
+  "file": "solution.py",
+  "old": "    tier = None\n    for changed, value in history:\n        if changed >= day:\n            break\n        tier = value\n    return tier\n",
+  "new": "    tier = None\n    for changed, value in history:\n        if changed >= day:\n            break\n        tier = changed\n    return tier\n",
+  "what": "as_of: the day of the change and not its tier"
+ },
+ {
+  "file": "solution.py",
+  "old": "    tier = None\n    for changed, value in history:\n        if changed >= day:\n            break\n        tier = value\n    return tier\n",
+  "new": "    tier = None\n    for changed, value in history:\n        if changed >= day:\n            break\n        tier = value\n    return value\n",
+  "what": "as_of: the change at which the search ended, which is the next one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    tier = None\n    for changed, value in history:\n        if changed >= day:\n            break\n        tier = value\n    return tier\n",
+  "new": "    tier = None\n    for changed, value in history:\n        if changed >= day:\n            break\n        if tier is None:\n            tier = value\n    return tier\n",
+  "what": "as_of: the first change on or before the day and not the last"
+ },
+ {
+  "file": "solution.py",
+  "old": "        rows.append((ticket, latest(HISTORY[customer]), escalated))\n",
+  "new": "        rows.append((ticket, as_of(HISTORY[customer], day), escalated))\n",
+  "what": "as shipped: the tier of the day"
+ },
+ {
+  "file": "solution.py",
+  "old": "        rows.append((ticket, latest(HISTORY[customer]), escalated))\n",
+  "new": "        rows.append((ticket, latest(HISTORY[customer]), not escalated))\n",
+  "what": "as shipped: escalated and not escalated are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "        rows.append((ticket, latest(HISTORY[customer]), escalated))\n",
+  "new": "        rows.append((customer, latest(HISTORY[customer]), escalated))\n",
+  "what": "as shipped: the customer in place of the ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "        rows.append((ticket, as_of(HISTORY[customer], day), escalated))\n",
+  "new": "        rows.append((ticket, latest(HISTORY[customer]), escalated))\n",
+  "what": "the rule: the tier of today"
+ },
+ {
+  "file": "solution.py",
+  "old": "        rows.append((ticket, as_of(HISTORY[customer], day), escalated))\n",
+  "new": "        rows.append((ticket, as_of(HISTORY[customer], \"2026-03-01\"), escalated))\n",
+  "what": "the rule: the tier of one fixed day for every ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "        rows.append((ticket, as_of(HISTORY[customer], day), escalated))\n",
+  "new": "        rows.append((ticket, as_of(HISTORY[customer], day), True))\n",
+  "what": "the rule: every ticket is taken to have escalated"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {}\n    for ticket, tier, escalated in rows:\n        if tier not in counts:\n            counts[tier] = [0, 0]\n        if escalated:\n            counts[tier][0] += 1\n        counts[tier][1] += 1\n    return counts\n",
+  "new": "    counts = {}\n    for ticket, tier, escalated in rows:\n        if tier not in counts:\n            counts[tier] = [0, 1]\n        if escalated:\n            counts[tier][0] += 1\n        counts[tier][1] += 1\n    return counts\n",
+  "what": "counted: a tier begins with one ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {}\n    for ticket, tier, escalated in rows:\n        if tier not in counts:\n            counts[tier] = [0, 0]\n        if escalated:\n            counts[tier][0] += 1\n        counts[tier][1] += 1\n    return counts\n",
+  "new": "    counts = {}\n    for ticket, tier, escalated in rows:\n        if tier not in counts:\n            counts[tier] = [0, 0]\n        if not escalated:\n            counts[tier][0] += 1\n        counts[tier][1] += 1\n    return counts\n",
+  "what": "counted: the tickets that did not escalate are counted as escalated"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {}\n    for ticket, tier, escalated in rows:\n        if tier not in counts:\n            counts[tier] = [0, 0]\n        if escalated:\n            counts[tier][0] += 1\n        counts[tier][1] += 1\n    return counts\n",
+  "new": "    counts = {}\n    for ticket, tier, escalated in rows:\n        if tier not in counts:\n            counts[tier] = [0, 0]\n        if escalated:\n            counts[tier][0] += 1\n            counts[tier][1] += 1\n    return counts\n",
+  "what": "counted: only the tickets that escalated are counted at all"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {}\n    for ticket, tier, escalated in rows:\n        if tier not in counts:\n            counts[tier] = [0, 0]\n        if escalated:\n            counts[tier][0] += 1\n        counts[tier][1] += 1\n    return counts\n",
+  "new": "    counts = {}\n    for ticket, tier, escalated in rows:\n        if tier not in counts:\n            counts[tier] = [0, 0]\n        if escalated:\n            counts[tier][0] += 2\n        counts[tier][1] += 1\n    return counts\n",
+  "what": "counted: an escalation counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {}\n    for ticket, tier, escalated in rows:\n        if tier not in counts:\n            counts[tier] = [0, 0]\n        if escalated:\n            counts[tier][0] += 1\n        counts[tier][1] += 1\n    return counts\n",
+  "new": "    counts = {}\n    for ticket, tier, escalated in rows:\n        counts[tier] = [0, 0]\n        if escalated:\n            counts[tier][0] += 1\n        counts[tier][1] += 1\n    return counts\n",
+  "what": "counted: the count of a tier begins again with every ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {}\n    for ticket, tier, escalated in rows:\n        if tier not in counts:\n            counts[tier] = [0, 0]\n        if escalated:\n            counts[tier][0] += 1\n        counts[tier][1] += 1\n    return counts\n",
+  "new": "    counts = {}\n    for ticket, tier, escalated in rows:\n        if tier not in counts:\n            counts[tier] = [0, 0]\n        if escalated:\n            counts[tier][0] += 1\n        counts[tier][1] += 1\n    return {}\n",
+  "what": "counted: nothing is returned"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for tier in [\"standard\", \"priority\"]:\n",
+  "new": "    for tier in [\"priority\", \"standard\"]:\n",
+  "what": "report: priority is printed first"
+ },
+ {
+  "file": "solution.py",
+  "old": "        escalated, total = counts.get(tier, [0, 0])\n",
+  "new": "        escalated, total = counts.get(tier, [0, 1])\n",
+  "what": "report: a tier with no ticket is printed as one ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"  {tier}: {escalated} of {total} tickets escalated\")\n",
+  "new": "        print(f\"  {tier}: {total} of {escalated} tickets escalated\")\n",
+  "what": "report: the two numbers are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shipped = as_shipped(TICKETS)\n",
+  "new": "    shipped = by_the_rule(TICKETS)\n",
+  "what": "output: what shipped is given the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ruled = by_the_rule(TICKETS)\n",
+  "new": "    ruled = as_shipped(TICKETS)\n",
+  "what": "output: the rule is given what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if two[1] is None:\n            unknown.append(two[0])\n",
+  "new": "        if two[1] is not None:\n            unknown.append(two[0])\n",
+  "what": "output: the tickets with a tier are listed as not known"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if one[1] != two[1]:\n            other.append(one[0])\n",
+  "new": "        if one[1] == two[1]:\n            other.append(one[0])\n",
+  "what": "output: the tickets with the same tier are listed as other"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for one, two in zip(shipped, ruled):\n",
+  "new": "    for one, two in zip(shipped, ruled[1:]):\n",
+  "what": "output: every ticket is compared with the next one"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"  {len(other)} of {len(TICKETS)} tickets had another tier then: {', '.join(other)}\")",
+  "new": "print(f\"  {len(other)} of {len(HISTORY)} tickets had another tier then: {', '.join(other)}\")",
+  "what": "output: the customers are counted as tickets"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"{len(TICKETS)} tickets, and the tier of {len(HISTORY)} customers over time\")",
+  "new": "print(f\"{len(HISTORY)} tickets, and the tier of {len(TICKETS)} customers over time\")",
+  "what": "output: the first line has its numbers changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(\"as shipped, every ticket gets the tier that its customer has today\")",
+  "new": "    print(\"as shipped, every ticket gets the tier that its customer has now\")",
+  "what": "output: another heading"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(\"OK\")\n",
+  "new": "    print(\"ok\")\n",
+  "what": "output: another last line"
+ },
+ {
+  "file": "solution.py",
+  "old": "assert as_of(HISTORY[\"delta\"], \"2026-01-28\") is None, \"before the first record, not known\"",
+  "new": "assert as_of(HISTORY[\"delta\"], \"2026-01-28\") is not None, \"before the first record, not known\"",
+  "what": "a check is turned round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    tier = None\n    for began, value, written in history:\n        if began >= day:\n            break\n        if written >= day:\n            continue\n        tier = value\n    return tier\n",
+  "new": "    tier = None\n    for began, value, written in history:\n        if began > day:\n            break\n        if written >= day:\n            continue\n        tier = value\n    return tier\n",
+  "what": "answer: a change counts on the day it comes into force"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    tier = None\n    for began, value, written in history:\n        if began >= day:\n            break\n        if written >= day:\n            continue\n        tier = value\n    return tier\n",
+  "new": "    tier = None\n    for began, value, written in history:\n        if written >= day:\n            continue\n        tier = value\n    return tier\n",
+  "what": "answer: only the day a change was written down counts"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    tier = None\n    for began, value, written in history:\n        if began >= day:\n            break\n        if written >= day:\n            continue\n        tier = value\n    return tier\n",
+  "new": "    tier = None\n    for began, value, written in history:\n        if began >= day:\n            break\n        tier = value\n    return tier\n",
+  "what": "answer: the day a change was written down does not count"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    tier = None\n    for began, value, written in history:\n        if began >= day:\n            break\n        if written >= day:\n            continue\n        tier = value\n    return tier\n",
+  "new": "    tier = None\n    for began, value, written in history:\n        if began >= day:\n            break\n        if written >= day:\n            break\n        tier = value\n    return tier\n",
+  "what": "answer: the search ends at a change that was written down later"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    tier = None\n    for began, value, written in history:\n        if began >= day:\n            break\n        if written >= day:\n            continue\n        tier = value\n    return tier\n",
+  "new": "    tier = None\n    for began, value, written in history:\n        if began >= day:\n            break\n        if written > day:\n            continue\n        tier = value\n    return tier\n",
+  "what": "answer: a change counts on the day it was written down"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    tier = None\n    for began, value, written in history:\n        if began >= day:\n            break\n        if written >= day:\n            continue\n        tier = value\n    return tier\n",
+  "new": "    tier = None\n    for began, value, written in history:\n        if began >= day:\n            break\n        if written >= day:\n            continue\n        tier = written\n    return tier\n",
+  "what": "answer: the day a change was written down and not its tier"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    tier = None\n    for began, value, written in history:\n        if began >= day:\n            break\n        if written >= day:\n            continue\n        tier = value\n    return tier\n",
+  "new": "    tier = \"standard\"\n    for began, value, written in history:\n        if began >= day:\n            break\n        if written >= day:\n            continue\n        tier = value\n    return tier\n",
+  "what": "answer: with nothing on record the tier is taken to be standard"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    tier = None\n    for began, value, written in history:\n        if began >= day:\n            break\n        tier = value\n    return tier\n",
+  "new": "    tier = None\n    for began, value, written in history:\n        if began > day:\n            break\n        tier = value\n    return tier\n",
+  "what": "answer file: in force on the day of the change"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    tier = None\n    for began, value, written in history:\n        if began >= day:\n            break\n        tier = value\n    return tier\n",
+  "new": "    tier = None\n    for began, value, written in history:\n        if began >= day:\n            break\n        tier = began\n    return tier\n",
+  "what": "answer file: in force gives a day"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "             (\"2026-03-12\", \"priority\", \"2026-03-20\")],\n",
+  "new": "             (\"2026-03-12\", \"priority\", \"2026-03-12\")],\n",
+  "what": "answer file: the raise of acme is written down on its day"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "              (\"2026-02-18\", \"priority\", \"2026-02-10\")],\n",
+  "new": "              (\"2026-02-18\", \"priority\", \"2026-02-25\")],\n",
+  "what": "answer file: the raise of cedar is written down late"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            (\"2026-03-01\", \"trial\", \"2026-04-10\"),\n",
+  "new": "            (\"2026-03-01\", \"trial\", \"2026-03-01\"),\n",
+  "what": "answer file: the trial of elm is written down on its day"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    (\"t08\", \"elm\", \"2026-03-28\"),\n",
+  "new": "    (\"t08\", \"elm\", \"2026-02-28\"),\n",
+  "what": "answer file: a ticket of elm is a month earlier"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if on_record(HISTORY[customer], day) != in_force(HISTORY[customer], day):\n",
+  "new": "        if on_record(HISTORY[customer], day) == in_force(HISTORY[customer], day):\n",
+  "what": "answer file: the tickets with the same tier are listed"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "print(f\"{len(other)} of {len(TICKETS)} tickets get another tier",
+  "new": "print(f\"{len(other)} of {len(HISTORY)} tickets get another tier",
+  "what": "answer file: the customers are counted as tickets"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{on_record(HISTORY['acme'], '2026-03-15')} on \"",
+  "new": "{in_force(HISTORY['acme'], '2026-03-15')} on \"",
+  "what": "answer file: what was in force is printed as what was on record"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return in_force(history, day)\n",
+  "new": "    return None\n",
+  "what": "starter: as shipped nothing is on record"
+ },
+ {
+  "file": "starter.py",
+  "old": "    said = on_record(HISTORY[\"cedar\"], \"2026-02-14\")\n    if said != \"standard\":\n",
+  "new": "    said = on_record(HISTORY[\"cedar\"], \"2026-02-14\")\n    if said == \"trial\":\n",
+  "what": "starter: the second check lets a change that is planned ahead pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    said = on_record(HISTORY[\"elm\"], \"2026-04-05\")\n    if said != \"priority\":\n",
+  "new": "    said = on_record(HISTORY[\"elm\"], \"2026-04-05\")\n    if said == \"trial\":\n",
+  "what": "starter: the third check lets a search that ends too early pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    said = on_record(HISTORY[\"elm\"], \"2026-04-12\")\n    if said != \"priority\":\n",
+  "new": "    said = on_record(HISTORY[\"elm\"], \"2026-04-12\")\n    if said == \"standard\":\n",
+  "what": "starter: the fourth check lets the change that was written down last pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    said = on_record(HISTORY[\"acme\"], \"2026-03-20\")\n    if said != \"standard\":\n",
+  "new": "    said = on_record(HISTORY[\"acme\"], \"2026-03-20\")\n    if said == \"trial\":\n",
+  "what": "starter: the fifth check lets a change that is written down on the day itself pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    said = on_record(HISTORY[\"acme\"], \"2026-03-20\")\n",
+  "new": "    said = on_record(HISTORY[\"acme\"], \"2026-03-19\")\n",
+  "what": "starter: the fifth check asks for the day before the change was written down"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"the change was written down on 2026-03-20\")\n        sys.exit(1)",
+  "new": "\"the change was written down on 2026-03-20\")\n        sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "NOT OK: on 2026-03-15 the record of acme still said standard",
+  "new": "NOT OK: on 2026-03-15 the record of acme said standard",
+  "what": "starter: another message"
+ }
+]

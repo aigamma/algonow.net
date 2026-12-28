@@ -1,0 +1,350 @@
+[
+ {
+  "file": "solution.py",
+  "old": "THRESHOLD = 0.50",
+  "new": "THRESHOLD = 0.40",
+  "what": "data: another threshold"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"t04\", True, 0.30, 0.30)",
+  "new": "(\"t04\", True, 0.25, 0.30)",
+  "what": "data: no tie under version A"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"t05\", False, 0.60, 0.32)",
+  "new": "(\"t05\", False, 0.60, 0.28)",
+  "what": "data: version B orders every pair rightly"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"t12\", False, 0.10, 0.05)",
+  "new": "(\"t12\", True, 0.10, 0.05)",
+  "what": "data: a fifth urgent ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"t02\", True, 0.70, 0.40)",
+  "new": "(\"t02\", True, 0.70, 0.55)",
+  "what": "data: one score of version B reaches the threshold"
+ },
+ {
+  "file": "solution.py",
+  "old": "        out.append((ticket[1], ticket[column]))\n",
+  "new": "        out.append((ticket[1], ticket[2]))\n",
+  "what": "scored: the column does not matter"
+ },
+ {
+  "file": "solution.py",
+  "old": "        out.append((ticket[1], ticket[column]))\n",
+  "new": "        out.append((ticket[column], ticket[1]))\n",
+  "what": "scored: the score and the label are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for urgent, score in pairs:\n        if (score >= threshold) == urgent:\n            right += 1\n    return right\n",
+  "new": "    right = 0\n    for urgent, score in pairs:\n        if (score > threshold) == urgent:\n            right += 1\n    return right\n",
+  "what": "right at: a score that equals the threshold is not flagged"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for urgent, score in pairs:\n        if (score >= threshold) == urgent:\n            right += 1\n    return right\n",
+  "new": "    right = 0\n    for urgent, score in pairs:\n        if (score >= threshold) != urgent:\n            right += 1\n    return right\n",
+  "what": "right at: the tickets that are got wrong are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for urgent, score in pairs:\n        if (score >= threshold) == urgent:\n            right += 1\n    return right\n",
+  "new": "    right = 0\n    for urgent, score in pairs:\n        if score >= threshold and urgent:\n            right += 1\n    return right\n",
+  "what": "right at: only the urgent tickets that are caught are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for urgent, score in pairs:\n        if (score >= threshold) == urgent:\n            right += 1\n    return right\n",
+  "new": "    right = 0\n    for urgent, score in pairs:\n        if (score >= threshold) == urgent:\n            right += 2\n    return right\n",
+  "what": "right at: every ticket counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for urgent, score in pairs:\n        if (score >= threshold) == urgent:\n            right += 1\n    return right\n",
+  "new": "    right = 0\n    for urgent, score in pairs:\n        if (score <= threshold) == urgent:\n            right += 1\n    return right\n",
+  "what": "right at: the low scores are flagged"
+ },
+ {
+  "file": "solution.py",
+  "old": "    high, low = [], []\n    for urgent, score in pairs:\n        if urgent:\n            high.append(score)\n        else:\n            low.append(score)\n    wins = 0.0\n    for one in high:\n        for other in low:\n            if one > other:\n                wins += 1.0\n            elif one == other:\n                wins += 0.5\n    return wins, len(high) * len(low)\n",
+  "new": "    high, low = [], []\n    for urgent, score in pairs:\n        if urgent:\n            high.append(score)\n        else:\n            low.append(score)\n    wins = 0.0\n    for one in high:\n        for other in low:\n            if one >= other:\n                wins += 1.0\n            elif one == other:\n                wins += 0.5\n    return wins, len(high) * len(low)\n",
+  "what": "ordered: a tie counts as a whole pair"
+ },
+ {
+  "file": "solution.py",
+  "old": "    high, low = [], []\n    for urgent, score in pairs:\n        if urgent:\n            high.append(score)\n        else:\n            low.append(score)\n    wins = 0.0\n    for one in high:\n        for other in low:\n            if one > other:\n                wins += 1.0\n            elif one == other:\n                wins += 0.5\n    return wins, len(high) * len(low)\n",
+  "new": "    high, low = [], []\n    for urgent, score in pairs:\n        if urgent:\n            high.append(score)\n        else:\n            low.append(score)\n    wins = 0.0\n    for one in high:\n        for other in low:\n            if one > other:\n                wins += 1.0\n    return wins, len(high) * len(low)\n",
+  "what": "ordered: a tie counts as nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    high, low = [], []\n    for urgent, score in pairs:\n        if urgent:\n            high.append(score)\n        else:\n            low.append(score)\n    wins = 0.0\n    for one in high:\n        for other in low:\n            if one > other:\n                wins += 1.0\n            elif one == other:\n                wins += 0.5\n    return wins, len(high) * len(low)\n",
+  "new": "    high, low = [], []\n    for urgent, score in pairs:\n        if urgent:\n            high.append(score)\n        else:\n            low.append(score)\n    wins = 0.0\n    for one in high:\n        for other in low:\n            if one > other:\n                wins += 1.0\n            elif one == other:\n                wins += 0.25\n    return wins, len(high) * len(low)\n",
+  "what": "ordered: a tie counts as a quarter"
+ },
+ {
+  "file": "solution.py",
+  "old": "    high, low = [], []\n    for urgent, score in pairs:\n        if urgent:\n            high.append(score)\n        else:\n            low.append(score)\n    wins = 0.0\n    for one in high:\n        for other in low:\n            if one > other:\n                wins += 1.0\n            elif one == other:\n                wins += 0.5\n    return wins, len(high) * len(low)\n",
+  "new": "    high, low = [], []\n    for urgent, score in pairs:\n        if urgent:\n            high.append(score)\n        else:\n            low.append(score)\n    wins = 0.0\n    for one in high:\n        for other in low:\n            if one < other:\n                wins += 1.0\n            elif one == other:\n                wins += 0.5\n    return wins, len(high) * len(low)\n",
+  "what": "ordered: the pairs in the wrong order are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    high, low = [], []\n    for urgent, score in pairs:\n        if urgent:\n            high.append(score)\n        else:\n            low.append(score)\n    wins = 0.0\n    for one in high:\n        for other in low:\n            if one > other:\n                wins += 1.0\n            elif one == other:\n                wins += 0.5\n    return wins, len(high) * len(low)\n",
+  "new": "    high, low = [], []\n    for urgent, score in pairs:\n        if urgent:\n            high.append(score)\n        else:\n            low.append(score)\n    wins = 0.0\n    for one in high:\n        for other in low:\n            if one > other:\n                wins += 1.0\n            elif one == other:\n                wins += 0.5\n    return wins, len(high) + len(low)\n",
+  "what": "ordered: the tickets are counted as the pairs"
+ },
+ {
+  "file": "solution.py",
+  "old": "    high, low = [], []\n    for urgent, score in pairs:\n        if urgent:\n            high.append(score)\n        else:\n            low.append(score)\n    wins = 0.0\n    for one in high:\n        for other in low:\n            if one > other:\n                wins += 1.0\n            elif one == other:\n                wins += 0.5\n    return wins, len(high) * len(low)\n",
+  "new": "    high, low = [], []\n    for urgent, score in pairs:\n        if urgent:\n            low.append(score)\n        else:\n            high.append(score)\n    wins = 0.0\n    for one in high:\n        for other in low:\n            if one > other:\n                wins += 1.0\n            elif one == other:\n                wins += 0.5\n    return wins, len(high) * len(low)\n",
+  "what": "ordered: the two kinds are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    high, low = [], []\n    for urgent, score in pairs:\n        if urgent:\n            high.append(score)\n        else:\n            low.append(score)\n    wins = 0.0\n    for one in high:\n        for other in low:\n            if one > other:\n                wins += 1.0\n            elif one == other:\n                wins += 0.5\n    return wins, len(high) * len(low)\n",
+  "new": "    high, low = [], []\n    for urgent, score in pairs:\n        if urgent:\n            high.append(score)\n        else:\n            low.append(score)\n    wins = 0.0\n    for one in high:\n        for other in high:\n            if one > other:\n                wins += 1.0\n            elif one == other:\n                wins += 0.5\n    return wins, len(high) * len(low)\n",
+  "what": "ordered: an urgent ticket is paired with urgent tickets"
+ },
+ {
+  "file": "solution.py",
+  "old": "    high, low = [], []\n    for urgent, score in pairs:\n        if urgent:\n            high.append(score)\n        else:\n            low.append(score)\n    wins = 0.0\n    for one in high:\n        for other in low:\n            if one > other:\n                wins += 1.0\n            elif one == other:\n                wins += 0.5\n    return wins, len(high) * len(low)\n",
+  "new": "    high, low = [], []\n    for urgent, score in pairs:\n        if urgent:\n            high.append(score)\n        else:\n            low.append(score)\n    wins = 0.0\n    for one in high:\n        for other in low:\n            if one > other:\n                wins += 2.0\n            elif one == other:\n                wins += 0.5\n    return wins, len(high) * len(low)\n",
+  "what": "ordered: a pair in the right order counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wins, count = ordered(pairs)\n    if count == 0:\n        raise ValueError(\"no pair: every ticket is urgent, or none is\")\n    return wins / count\n",
+  "new": "    wins, count = ordered(pairs)\n    return wins / count\n",
+  "what": "auc: no pair is a division by zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wins, count = ordered(pairs)\n    if count == 0:\n        raise ValueError(\"no pair: every ticket is urgent, or none is\")\n    return wins / count\n",
+  "new": "    wins, count = ordered(pairs)\n    if count == 0:\n        raise ValueError(\"no pair: every ticket is urgent, or none is\")\n    return count / wins\n",
+  "what": "auc: the share upside down"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wins, count = ordered(pairs)\n    if count == 0:\n        raise ValueError(\"no pair: every ticket is urgent, or none is\")\n    return wins / count\n",
+  "new": "    wins, count = ordered(pairs)\n    if count == 0:\n        raise ValueError(\"no pairs\")\n    return wins / count\n",
+  "what": "auc: another message"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wins, count = ordered(pairs)\n    if count == 0:\n        raise ValueError(\"no pair: every ticket is urgent, or none is\")\n    return wins / count\n",
+  "new": "    wins, count = ordered(pairs)\n    if count == 0:\n        return ValueError(\"no pair: every ticket is urgent, or none is\")\n    return wins / count\n",
+  "what": "auc: the error is returned and not raised"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wins, count = ordered(pairs)\n    if count == 0:\n        raise ValueError(\"no pair: every ticket is urgent, or none is\")\n    return wins / count\n",
+  "new": "    wins, count = ordered(pairs)\n    if count == 0:\n        raise ValueError(\"no pair: every ticket is urgent, or none is\")\n    return 1 - wins / count\n",
+  "what": "auc: the share of pairs in the wrong order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best, most = None, -1\n    for threshold in sorted(set(scores)):\n        right = right_at(pairs, threshold)\n        if right > most:\n            best, most = threshold, right\n    return best, most\n",
+  "new": "    best, most = None, -1\n    for threshold in sorted(set(scores)):\n        right = right_at(pairs, threshold)\n        if right >= most:\n            best, most = threshold, right\n    return best, most\n",
+  "what": "best threshold: the highest of the best"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best, most = None, -1\n    for threshold in sorted(set(scores)):\n        right = right_at(pairs, threshold)\n        if right > most:\n            best, most = threshold, right\n    return best, most\n",
+  "new": "    best, most = None, -1\n    for threshold in sorted(set(scores), reverse=True):\n        right = right_at(pairs, threshold)\n        if right > most:\n            best, most = threshold, right\n    return best, most\n",
+  "what": "best threshold: the thresholds are tried from the highest down"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best, most = None, -1\n    for threshold in sorted(set(scores)):\n        right = right_at(pairs, threshold)\n        if right > most:\n            best, most = threshold, right\n    return best, most\n",
+  "new": "    best, most = None, 0\n    for threshold in sorted(set(scores)):\n        right = right_at(pairs, threshold)\n        if right > most:\n            best, most = threshold, right\n    return best, most\n",
+  "what": "best threshold: a threshold that gets nothing right is not taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best, most = None, -1\n    for threshold in sorted(set(scores)):\n        right = right_at(pairs, threshold)\n        if right > most:\n            best, most = threshold, right\n    return best, most\n",
+  "new": "    best, most = None, -1\n    for threshold in sorted(set(scores)):\n        right = right_at(pairs, THRESHOLD)\n        if right > most:\n            best, most = threshold, right\n    return best, most\n",
+  "what": "best threshold: every try is scored at the shipped threshold"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best, most = None, -1\n    for threshold in sorted(set(scores)):\n        right = right_at(pairs, threshold)\n        if right > most:\n            best, most = threshold, right\n    return best, most\n",
+  "new": "    best, most = None, -1\n    for threshold in sorted(set(scores)):\n        right = right_at(pairs, threshold)\n        if right > most:\n            best, most = right, threshold\n    return best, most\n",
+  "what": "best threshold: the two results are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best, most = None, -1\n    for threshold in sorted(set(scores)):\n        right = right_at(pairs, threshold)\n        if right > most:\n            best, most = threshold, right\n    return best, most\n",
+  "new": "    best, most = None, -1\n    for threshold in sorted(set(scores)):\n        right = right_at(pairs, threshold)\n        if right < most or most < 0:\n            best, most = threshold, right\n    return best, most\n",
+  "what": "best threshold: the worst threshold"
+ },
+ {
+  "file": "solution.py",
+  "old": "        scores.append(score)\n    best, most",
+  "new": "        scores.append(round(score, 1))\n    best, most",
+  "what": "best threshold: the scores are rounded before they are tried"
+ },
+ {
+  "file": "solution.py",
+  "old": "        rows.append((-ticket[column], ticket[0], ticket[1]))\n",
+  "new": "        rows.append((ticket[column], ticket[0], ticket[1]))\n",
+  "what": "strip: the lowest score first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text, before = \"\", None\n    for minus, name, urgent in rows:\n        if before is not None and minus == before:\n            text += \"=\"\n        elif before is not None:\n            text += \" \"\n        if urgent:\n            text += \"u\"\n        else:\n            text += \"n\"\n        before = minus\n    return text\n",
+  "new": "    text, before = \"\", None\n    for minus, name, urgent in rows:\n        if before is not None and minus == before:\n            text += \" \"\n        elif before is not None:\n            text += \" \"\n        if urgent:\n            text += \"u\"\n        else:\n            text += \"n\"\n        before = minus\n    return text\n",
+  "what": "strip: a tie is not marked"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text, before = \"\", None\n    for minus, name, urgent in rows:\n        if before is not None and minus == before:\n            text += \"=\"\n        elif before is not None:\n            text += \" \"\n        if urgent:\n            text += \"u\"\n        else:\n            text += \"n\"\n        before = minus\n    return text\n",
+  "new": "    text, before = \"\", None\n    for minus, name, urgent in rows:\n        if before is not None and minus == before:\n            text += \"=\"\n        elif before is not None:\n            text += \" \"\n        if urgent:\n            text += \"n\"\n        else:\n            text += \"u\"\n        before = minus\n    return text\n",
+  "what": "strip: the two letters are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text, before = \"\", None\n    for minus, name, urgent in rows:\n        if before is not None and minus == before:\n            text += \"=\"\n        elif before is not None:\n            text += \" \"\n        if urgent:\n            text += \"u\"\n        else:\n            text += \"n\"\n        before = minus\n    return text\n",
+  "new": "    text, before = \"\", None\n    for minus, name, urgent in rows:\n        if before is not None and minus == before:\n            text += \"=\"\n        elif before is not None:\n            text += \" \"\n        if urgent:\n            text += \"u\"\n        else:\n            text += \"n\"\n    return text\n",
+  "what": "strip: nothing stands between two tickets"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text, before = \"\", None\n    for minus, name, urgent in rows:\n        if before is not None and minus == before:\n            text += \"=\"\n        elif before is not None:\n            text += \" \"\n        if urgent:\n            text += \"u\"\n        else:\n            text += \"n\"\n        before = minus\n    return text\n",
+  "new": "    text, before = \"\", None\n    for minus, name, urgent in rows:\n        if before is not None and minus != before:\n            text += \"=\"\n        elif before is not None:\n            text += \" \"\n        if urgent:\n            text += \"u\"\n        else:\n            text += \"n\"\n        before = minus\n    return text\n",
+  "what": "strip: every step that is no tie is marked as one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    a, b = scored(TICKETS, 2), scored(TICKETS, 3)\n",
+  "new": "    a, b = scored(TICKETS, 3), scored(TICKETS, 2)\n",
+  "what": "output: the two versions are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "pairs in the right order, {auc(pairs):.2f}\")",
+  "new": "pairs in the right order, {auc(pairs):.3f}\")",
+  "what": "output: three decimal places"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"A, highest score first: {strip(TICKETS, 2)}\")",
+  "new": "print(f\"A, highest score first: {strip(TICKETS, 3)}\")",
+  "what": "output: the strip of version B under the name of A"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"at the threshold {THRESHOLD:.2f}: A gets",
+  "new": "print(f\"at the threshold {THRESHOLD:.1f}: A gets",
+  "what": "output: the threshold with one decimal place"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"at its own best threshold, {threshold:.2f}: {name} gets {right} of {count} right\")",
+  "new": "print(f\"at its own best threshold, {threshold:.2f}: {name} gets {right} of {right} right\")",
+  "what": "output: the tickets right are given as the total"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"by pairs: {name} has {wins} of {total} pairs",
+  "new": "print(f\"by pairs: {name} has {total} of {wins} pairs",
+  "what": "output: the two counts of pairs are changed over"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    wins, count = 0.0, 0\n    for queue, one in high:\n        for other_queue, other in low:\n            if queue != other_queue:\n                continue\n            count += 1\n            if one > other:\n                wins += 1.0\n            elif one == other:\n                wins += 0.5\n    return wins, count\n",
+  "new": "    wins, count = 0.0, 0\n    for queue, one in high:\n        for other_queue, other in low:\n            if queue == other_queue:\n                continue\n            count += 1\n            if one > other:\n                wins += 1.0\n            elif one == other:\n                wins += 0.5\n    return wins, count\n",
+  "what": "answer: only pairs across queues are counted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    wins, count = 0.0, 0\n    for queue, one in high:\n        for other_queue, other in low:\n            if queue != other_queue:\n                continue\n            count += 1\n            if one > other:\n                wins += 1.0\n            elif one == other:\n                wins += 0.5\n    return wins, count\n",
+  "new": "    wins, count = 0.0, 0\n    for queue, one in high:\n        for other_queue, other in low:\n            if queue != other_queue:\n                pass\n            count += 1\n            if one > other:\n                wins += 1.0\n            elif one == other:\n                wins += 0.5\n    return wins, count\n",
+  "what": "answer: every pair is counted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    wins, count = 0.0, 0\n    for queue, one in high:\n        for other_queue, other in low:\n            if queue != other_queue:\n                continue\n            count += 1\n            if one > other:\n                wins += 1.0\n            elif one == other:\n                wins += 0.5\n    return wins, count\n",
+  "new": "    wins, count = 0.0, 0\n    for queue, one in high:\n        for other_queue, other in low:\n            count += 1\n            if queue != other_queue:\n                continue\n            if one > other:\n                wins += 1.0\n            elif one == other:\n                wins += 0.5\n    return wins, count\n",
+  "what": "answer: the pairs across queues stay in the total"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    wins, count = 0.0, 0\n    for queue, one in high:\n        for other_queue, other in low:\n            if queue != other_queue:\n                continue\n            count += 1\n            if one > other:\n                wins += 1.0\n            elif one == other:\n                wins += 0.5\n    return wins, count\n",
+  "new": "    wins, count = 0.0, 0\n    for queue, one in high:\n        for other_queue, other in low:\n            if queue != other_queue:\n                continue\n            count += 1\n            if one > other:\n                wins += 1.0\n    return wins, count\n",
+  "what": "answer: a tie counts as nothing"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    wins, count = 0.0, 0\n    for queue, one in high:\n        for other_queue, other in low:\n            if queue != other_queue:\n                continue\n            count += 1\n            if one > other:\n                wins += 1.0\n            elif one == other:\n                wins += 0.5\n    return wins, count\n",
+  "new": "    wins, count = 0.0, 0\n    for queue, one in high:\n        for other_queue, other in low:\n            if queue != other_queue:\n                continue\n            count += 1\n            if one >= other:\n                wins += 1.0\n            elif one == other:\n                wins += 0.5\n    return wins, count\n",
+  "what": "answer: a tie counts as a whole pair"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    wins, count = 0.0, 0\n    for queue, one in high:\n        for other_queue, other in low:\n            if queue != other_queue:\n                continue\n            count += 1\n            if one > other:\n                wins += 1.0\n            elif one == other:\n                wins += 0.5\n    return wins, count\n",
+  "new": "    wins, count = 0.0, 0\n    for queue, one in high:\n        for other_queue, other in low:\n            if queue != other_queue:\n                continue\n            count += 1\n            if one < other:\n                wins += 1.0\n            elif one == other:\n                wins += 0.5\n    return wins, count\n",
+  "what": "answer: the pairs in the wrong order are counted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            high.append((queue, score))\n        else:\n            low.append((queue, score))\n    wins, count = 0.0, 0\n    for queue, one in high:\n        for other_queue, other in low:\n            if queue != other_queue:",
+  "new": "            high.append((name, score))\n        else:\n            low.append((queue, score))\n    wins, count = 0.0, 0\n    for queue, one in high:\n        for other_queue, other in low:\n            if queue != other_queue:",
+  "what": "answer: the name of a ticket is taken for its queue"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "(\"t06\", \"support\", True, 0.30)",
+  "new": "(\"t06\", \"support\", True, 0.40)",
+  "what": "answer file: another score"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "(\"t05\", \"billing\", False, 0.75)",
+  "new": "(\"t05\", \"support\", False, 0.75)",
+  "what": "answer file: a ticket in another queue"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        one_queue.append((name, \"all\", urgent, score))\n",
+  "new": "        one_queue.append((name, queue, urgent, score))\n",
+  "what": "answer file: the tickets keep their queues for the count of every pair"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "print(f\"within a queue: {wins} of {count} pairs in the right order, {wins / count:.2f}\")",
+  "new": "print(f\"within a queue: {wins} of {count} pairs in the right order, {wins / count:.1f}\")",
+  "what": "answer file: one decimal place"
+ },
+ {
+  "file": "starter.py",
+  "old": "            count += 1\n            if one > other:\n",
+  "new": "            count += 1\n            if one >= other:\n",
+  "what": "starter: as shipped a tie counts as a whole pair"
+ },
+ {
+  "file": "starter.py",
+  "old": "got {got[0]} of {got[1]} pairs\")\n        sys.exit(1)\n    got = ordered([",
+  "new": "got {got[0]} of {got[1]} pairs\")\n        sys.exit(0)\n    got = ordered([",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != (8.0, 12):\n",
+  "new": "    if got[1] > 32:\n",
+  "what": "starter: the first check lets every pair pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != (0.5, 1):\n",
+  "new": "    if got[1] != 1:\n",
+  "what": "starter: the second check lets a lost tie pass"
+ }
+]

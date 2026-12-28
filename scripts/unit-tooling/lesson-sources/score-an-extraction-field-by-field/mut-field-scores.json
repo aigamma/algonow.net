@@ -1,0 +1,326 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for place in range(len(expected)):\n        if extracted[place] == expected[place]:\n            right += 1\n    return right\n",
+  "new": "    right = 0\n    for place in range(len(expected)):\n        if extracted[place] != expected[place]:\n            right += 1\n    return right\n",
+  "what": "as shipped: the records that do not match are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for place in range(len(expected)):\n        if extracted[place] == expected[place]:\n            right += 1\n    return right\n",
+  "new": "    right = 0\n    for place in range(len(expected)):\n        if extracted[place] == expected[place]:\n            right += 2\n    return right\n",
+  "what": "as shipped: every match counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for place in range(len(expected)):\n        if extracted[place] == expected[place]:\n            right += 1\n    return right\n",
+  "new": "    right = 0\n    for place in range(1, len(expected)):\n        if extracted[place] == expected[place]:\n            right += 1\n    return right\n",
+  "what": "as shipped: the first record is not looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for place in range(len(expected)):\n        if extracted[place] == expected[place]:\n            right += 1\n    return right\n",
+  "new": "    right = 0\n    for place in range(len(expected)):\n        if extracted[place][\"vendor\"] == expected[place][\"vendor\"]:\n            right += 1\n    return right\n",
+  "what": "as shipped: only the vendor is compared"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {}\n    for field in fields:\n        counts[field] = {\"right\": 0, \"wrong\": 0, \"missing\": 0}\n    made_up = 0\n    for place in range(len(expected)):\n        want, got = expected[place], extracted[place]\n        for field in fields:\n            if field not in got:\n                counts[field][\"missing\"] += 1\n            elif got[field] == want[field]:\n                counts[field][\"right\"] += 1\n            else:\n                counts[field][\"wrong\"] += 1\n        made_up += len(set(got) - set(fields))\n    return counts, made_up\n",
+  "new": "    counts = {}\n    for field in fields:\n        counts[field] = {\"right\": 1, \"wrong\": 0, \"missing\": 0}\n    made_up = 0\n    for place in range(len(expected)):\n        want, got = expected[place], extracted[place]\n        for field in fields:\n            if field not in got:\n                counts[field][\"missing\"] += 1\n            elif got[field] == want[field]:\n                counts[field][\"right\"] += 1\n            else:\n                counts[field][\"wrong\"] += 1\n        made_up += len(set(got) - set(fields))\n    return counts, made_up\n",
+  "what": "by_field: every field starts with one right"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {}\n    for field in fields:\n        counts[field] = {\"right\": 0, \"wrong\": 0, \"missing\": 0}\n    made_up = 0\n    for place in range(len(expected)):\n        want, got = expected[place], extracted[place]\n        for field in fields:\n            if field not in got:\n                counts[field][\"missing\"] += 1\n            elif got[field] == want[field]:\n                counts[field][\"right\"] += 1\n            else:\n                counts[field][\"wrong\"] += 1\n        made_up += len(set(got) - set(fields))\n    return counts, made_up\n",
+  "new": "    counts = {}\n    for field in fields:\n        counts[field] = {\"right\": 0, \"wrong\": 0, \"missing\": 0}\n    made_up = 0\n    for place in range(len(expected)):\n        want, got = expected[place], extracted[place]\n        for field in fields:\n            if field not in got:\n                counts[field][\"wrong\"] += 1\n            elif got[field] == want[field]:\n                counts[field][\"right\"] += 1\n            else:\n                counts[field][\"wrong\"] += 1\n        made_up += len(set(got) - set(fields))\n    return counts, made_up\n",
+  "what": "by_field: a field that is left out counts as wrong"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {}\n    for field in fields:\n        counts[field] = {\"right\": 0, \"wrong\": 0, \"missing\": 0}\n    made_up = 0\n    for place in range(len(expected)):\n        want, got = expected[place], extracted[place]\n        for field in fields:\n            if field not in got:\n                counts[field][\"missing\"] += 1\n            elif got[field] == want[field]:\n                counts[field][\"right\"] += 1\n            else:\n                counts[field][\"wrong\"] += 1\n        made_up += len(set(got) - set(fields))\n    return counts, made_up\n",
+  "new": "    counts = {}\n    for field in fields:\n        counts[field] = {\"right\": 0, \"wrong\": 0, \"missing\": 0}\n    made_up = 0\n    for place in range(len(expected)):\n        want, got = expected[place], extracted[place]\n        for field in fields:\n            if field not in got:\n                counts[field][\"missing\"] += 1\n            elif got[field] != want[field]:\n                counts[field][\"right\"] += 1\n            else:\n                counts[field][\"wrong\"] += 1\n        made_up += len(set(got) - set(fields))\n    return counts, made_up\n",
+  "what": "by_field: right and wrong change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {}\n    for field in fields:\n        counts[field] = {\"right\": 0, \"wrong\": 0, \"missing\": 0}\n    made_up = 0\n    for place in range(len(expected)):\n        want, got = expected[place], extracted[place]\n        for field in fields:\n            if field not in got:\n                counts[field][\"missing\"] += 1\n            elif got[field] == want[field]:\n                counts[field][\"right\"] += 1\n            else:\n                counts[field][\"wrong\"] += 1\n        made_up += len(set(got) - set(fields))\n    return counts, made_up\n",
+  "new": "    counts = {}\n    for field in fields:\n        counts[field] = {\"right\": 0, \"wrong\": 0, \"missing\": 0}\n    made_up = 0\n    for place in range(len(expected)):\n        want, got = expected[place], extracted[place]\n        for field in fields:\n            if field not in got:\n                counts[field][\"missing\"] += 1\n            elif got[field] == want[field]:\n                counts[field][\"right\"] += 1\n            else:\n                counts[field][\"wrong\"] += 1\n        made_up += len(set(got) - set(want))\n    return counts, made_up\n",
+  "what": "by_field: made up is measured against the expected record, not against the fields asked for"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {}\n    for field in fields:\n        counts[field] = {\"right\": 0, \"wrong\": 0, \"missing\": 0}\n    made_up = 0\n    for place in range(len(expected)):\n        want, got = expected[place], extracted[place]\n        for field in fields:\n            if field not in got:\n                counts[field][\"missing\"] += 1\n            elif got[field] == want[field]:\n                counts[field][\"right\"] += 1\n            else:\n                counts[field][\"wrong\"] += 1\n        made_up += len(set(got) - set(fields))\n    return counts, made_up\n",
+  "new": "    counts = {}\n    for field in fields:\n        counts[field] = {\"right\": 0, \"wrong\": 0, \"missing\": 0}\n    made_up = 0\n    for place in range(len(expected)):\n        want, got = expected[place], extracted[place]\n        for field in fields:\n            if field not in got:\n                counts[field][\"missing\"] += 1\n            elif got[field] == want[field]:\n                counts[field][\"right\"] += 1\n            else:\n                counts[field][\"wrong\"] += 1\n        made_up += len(set(fields) - set(got))\n    return counts, made_up\n",
+  "what": "by_field: the fields that are left out are counted as made up"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {}\n    for field in fields:\n        counts[field] = {\"right\": 0, \"wrong\": 0, \"missing\": 0}\n    made_up = 0\n    for place in range(len(expected)):\n        want, got = expected[place], extracted[place]\n        for field in fields:\n            if field not in got:\n                counts[field][\"missing\"] += 1\n            elif got[field] == want[field]:\n                counts[field][\"right\"] += 1\n            else:\n                counts[field][\"wrong\"] += 1\n        made_up += len(set(got) - set(fields))\n    return counts, made_up\n",
+  "new": "    counts = {}\n    for field in fields:\n        counts[field] = {\"right\": 0, \"wrong\": 0, \"missing\": 0}\n    made_up = 0\n    for place in range(len(expected)):\n        want, got = expected[place], extracted[place]\n        for field in fields:\n            if field not in got:\n                counts[field][\"missing\"] += 1\n            elif got[field] == want[field]:\n                counts[field][\"right\"] += 1\n            else:\n                counts[field][\"wrong\"] += 1\n        made_up = len(set(got) - set(fields))\n    return counts, made_up\n",
+  "what": "by_field: only the last record is looked at for made-up fields"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {}\n    for field in fields:\n        counts[field] = {\"right\": 0, \"wrong\": 0, \"missing\": 0}\n    made_up = 0\n    for place in range(len(expected)):\n        want, got = expected[place], extracted[place]\n        for field in fields:\n            if field not in got:\n                counts[field][\"missing\"] += 1\n            elif got[field] == want[field]:\n                counts[field][\"right\"] += 1\n            else:\n                counts[field][\"wrong\"] += 1\n        made_up += len(set(got) - set(fields))\n    return counts, made_up\n",
+  "new": "    counts = {}\n    for field in fields:\n        counts[field] = {\"right\": 0, \"wrong\": 0, \"missing\": 0}\n    made_up = 0\n    for place in range(len(expected)):\n        want, got = expected[place], extracted[place]\n        for field in want:\n            if field not in got:\n                counts[field][\"missing\"] += 1\n            elif got[field] == want[field]:\n                counts[field][\"right\"] += 1\n            else:\n                counts[field][\"wrong\"] += 1\n        made_up += len(set(got) - set(fields))\n    return counts, made_up\n",
+  "what": "by_field: the fields of the expected record are walked, not the fields asked for"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {}\n    for field in fields:\n        counts[field] = {\"right\": 0, \"wrong\": 0, \"missing\": 0}\n    made_up = 0\n    for place in range(len(expected)):\n        want, got = expected[place], extracted[place]\n        for field in fields:\n            if field not in got:\n                counts[field][\"missing\"] += 1\n            elif got[field] == want[field]:\n                counts[field][\"right\"] += 1\n            else:\n                counts[field][\"wrong\"] += 1\n        made_up += len(set(got) - set(fields))\n    return counts, made_up\n",
+  "new": "    counts = {}\n    for field in fields:\n        counts[field] = {\"right\": 0, \"wrong\": 0, \"missing\": 0}\n    made_up = 0\n    for place in range(len(expected)):\n        want, got = expected[place], extracted[place]\n        for field in fields:\n            if field not in got:\n                counts[field][\"missing\"] += 1\n            elif got[field] == want[field]:\n                counts[field][\"right\"] += 1\n            else:\n                counts[field][\"wrong\"] += 1\n        made_up += len(got) - len(fields)\n    return counts, made_up\n",
+  "what": "by_field: made up is the difference of two lengths"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {}\n    for field in fields:\n        counts[field] = {\"right\": 0, \"wrong\": 0, \"missing\": 0}\n    made_up = 0\n    for place in range(len(expected)):\n        want, got = expected[place], extracted[place]\n        for field in fields:\n            if field not in got:\n                counts[field][\"missing\"] += 1\n            elif got[field] == want[field]:\n                counts[field][\"right\"] += 1\n            else:\n                counts[field][\"wrong\"] += 1\n        made_up += len(set(got) - set(fields))\n    return counts, made_up\n",
+  "new": "    counts = {}\n    for field in fields:\n        counts[field] = {\"right\": 0, \"wrong\": 0, \"missing\": 0}\n    made_up = 0\n    for place in range(len(expected) - 1):\n        want, got = expected[place], extracted[place]\n        for field in fields:\n            if field not in got:\n                counts[field][\"missing\"] += 1\n            elif got[field] == want[field]:\n                counts[field][\"right\"] += 1\n            else:\n                counts[field][\"wrong\"] += 1\n        made_up += len(set(got) - set(fields))\n    return counts, made_up\n",
+  "what": "by_field: the last record is not looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {}\n    for field in fields:\n        counts[field] = {\"right\": 0, \"wrong\": 0, \"missing\": 0}\n    made_up = 0\n    for place in range(len(expected)):\n        want, got = expected[place], extracted[place]\n        for field in fields:\n            if field not in got:\n                counts[field][\"missing\"] += 1\n            elif got[field] == want[field]:\n                counts[field][\"right\"] += 1\n            else:\n                counts[field][\"wrong\"] += 1\n        made_up += len(set(got) - set(fields))\n    return counts, made_up\n",
+  "new": "    counts = {}\n    for field in fields:\n        counts[field] = {\"right\": 0, \"wrong\": 0, \"missing\": 0}\n    made_up = 0\n    for place in range(len(expected)):\n        want, got = expected[place], extracted[0]\n        for field in fields:\n            if field not in got:\n                counts[field][\"missing\"] += 1\n            elif got[field] == want[field]:\n                counts[field][\"right\"] += 1\n            else:\n                counts[field][\"wrong\"] += 1\n        made_up += len(set(got) - set(fields))\n    return counts, made_up\n",
+  "what": "by_field: every record is compared with the first extraction"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = wrong = missing = 0\n    for field in counts:\n        right += counts[field][\"right\"]\n        wrong += counts[field][\"wrong\"]\n        missing += counts[field][\"missing\"]\n    extracted = right + wrong + made_up\n    expected = right + wrong + missing\n    precision = right / extracted if extracted > 0 else 0.0\n    recall = right / expected if expected > 0 else 0.0\n    return precision, recall\n",
+  "new": "    right = wrong = missing = 0\n    for field in counts:\n        right += counts[field][\"right\"]\n        wrong += counts[field][\"wrong\"]\n        missing += counts[field][\"missing\"]\n    extracted = right + wrong\n    expected = right + wrong + missing\n    precision = right / extracted if extracted > 0 else 0.0\n    recall = right / expected if expected > 0 else 0.0\n    return precision, recall\n",
+  "what": "totals: made-up fields do not count against precision"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = wrong = missing = 0\n    for field in counts:\n        right += counts[field][\"right\"]\n        wrong += counts[field][\"wrong\"]\n        missing += counts[field][\"missing\"]\n    extracted = right + wrong + made_up\n    expected = right + wrong + missing\n    precision = right / extracted if extracted > 0 else 0.0\n    recall = right / expected if expected > 0 else 0.0\n    return precision, recall\n",
+  "new": "    right = wrong = missing = 0\n    for field in counts:\n        right += counts[field][\"right\"]\n        wrong += counts[field][\"wrong\"]\n        missing += counts[field][\"missing\"]\n    extracted = right + wrong + missing\n    expected = right + wrong + missing\n    precision = right / extracted if extracted > 0 else 0.0\n    recall = right / expected if expected > 0 else 0.0\n    return precision, recall\n",
+  "what": "totals: fields that are left out count against precision"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = wrong = missing = 0\n    for field in counts:\n        right += counts[field][\"right\"]\n        wrong += counts[field][\"wrong\"]\n        missing += counts[field][\"missing\"]\n    extracted = right + wrong + made_up\n    expected = right + wrong + missing\n    precision = right / extracted if extracted > 0 else 0.0\n    recall = right / expected if expected > 0 else 0.0\n    return precision, recall\n",
+  "new": "    right = wrong = missing = 0\n    for field in counts:\n        right += counts[field][\"right\"]\n        wrong += counts[field][\"wrong\"]\n        missing += counts[field][\"missing\"]\n    extracted = right + wrong + made_up\n    expected = right + wrong\n    precision = right / extracted if extracted > 0 else 0.0\n    recall = right / expected if expected > 0 else 0.0\n    return precision, recall\n",
+  "what": "totals: fields that are left out do not count against recall"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = wrong = missing = 0\n    for field in counts:\n        right += counts[field][\"right\"]\n        wrong += counts[field][\"wrong\"]\n        missing += counts[field][\"missing\"]\n    extracted = right + wrong + made_up\n    expected = right + wrong + missing\n    precision = right / extracted if extracted > 0 else 0.0\n    recall = right / expected if expected > 0 else 0.0\n    return precision, recall\n",
+  "new": "    right = wrong = missing = 0\n    for field in counts:\n        right += counts[field][\"right\"]\n        wrong += counts[field][\"wrong\"]\n        missing += counts[field][\"missing\"]\n    extracted = right + wrong + made_up\n    expected = right + wrong + missing + made_up\n    precision = right / extracted if extracted > 0 else 0.0\n    recall = right / expected if expected > 0 else 0.0\n    return precision, recall\n",
+  "what": "totals: made-up fields count against recall"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = wrong = missing = 0\n    for field in counts:\n        right += counts[field][\"right\"]\n        wrong += counts[field][\"wrong\"]\n        missing += counts[field][\"missing\"]\n    extracted = right + wrong + made_up\n    expected = right + wrong + missing\n    precision = right / extracted if extracted > 0 else 0.0\n    recall = right / expected if expected > 0 else 0.0\n    return precision, recall\n",
+  "new": "    right = wrong = missing = 0\n    for field in counts:\n        right += counts[field][\"right\"]\n        wrong += counts[field][\"wrong\"]\n        missing += counts[field][\"missing\"]\n    extracted = right + wrong + made_up\n    expected = right + wrong + missing\n    precision = right / extracted if extracted > 0 else 1.0\n    recall = right / expected if expected > 0 else 0.0\n    return precision, recall\n",
+  "what": "totals: nothing extracted counts as perfect precision"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = wrong = missing = 0\n    for field in counts:\n        right += counts[field][\"right\"]\n        wrong += counts[field][\"wrong\"]\n        missing += counts[field][\"missing\"]\n    extracted = right + wrong + made_up\n    expected = right + wrong + missing\n    precision = right / extracted if extracted > 0 else 0.0\n    recall = right / expected if expected > 0 else 0.0\n    return precision, recall\n",
+  "new": "    right = wrong = missing = 0\n    for field in counts:\n        right += counts[field][\"right\"]\n        wrong += counts[field][\"wrong\"]\n        missing += counts[field][\"missing\"]\n    extracted = right + wrong + made_up\n    expected = right + wrong + missing\n    precision = right / extracted if extracted > 0 else 0.0\n    recall = right / expected if expected > 0 else 1.0\n    return precision, recall\n",
+  "what": "totals: nothing expected counts as perfect recall"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = wrong = missing = 0\n    for field in counts:\n        right += counts[field][\"right\"]\n        wrong += counts[field][\"wrong\"]\n        missing += counts[field][\"missing\"]\n    extracted = right + wrong + made_up\n    expected = right + wrong + missing\n    precision = right / extracted if extracted > 0 else 0.0\n    recall = right / expected if expected > 0 else 0.0\n    return precision, recall\n",
+  "new": "    right = wrong = missing = 0\n    for field in counts:\n        right += counts[field][\"right\"]\n        wrong += counts[field][\"wrong\"]\n        missing += counts[field][\"missing\"]\n    extracted = right + wrong + made_up\n    expected = right + wrong + missing\n    precision = right / extracted if extracted > 0 else 0.0\n    recall = right / expected if expected > 0 else 0.0\n    return recall, precision\n",
+  "what": "totals: the two shares change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = wrong = missing = 0\n    for field in counts:\n        right += counts[field][\"right\"]\n        wrong += counts[field][\"wrong\"]\n        missing += counts[field][\"missing\"]\n    extracted = right + wrong + made_up\n    expected = right + wrong + missing\n    precision = right / extracted if extracted > 0 else 0.0\n    recall = right / expected if expected > 0 else 0.0\n    return precision, recall\n",
+  "new": "    right = wrong = missing = 0\n    for field in counts:\n        right += counts[field][\"right\"]\n        wrong += counts[field][\"missing\"]\n        missing += counts[field][\"missing\"]\n    extracted = right + wrong + made_up\n    expected = right + wrong + missing\n    precision = right / extracted if extracted > 0 else 0.0\n    recall = right / expected if expected > 0 else 0.0\n    return precision, recall\n",
+  "what": "totals: the fields that are left out are added up as wrong"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = wrong = missing = 0\n    for field in counts:\n        right += counts[field][\"right\"]\n        wrong += counts[field][\"wrong\"]\n        missing += counts[field][\"missing\"]\n    extracted = right + wrong + made_up\n    expected = right + wrong + missing\n    precision = right / extracted if extracted > 0 else 0.0\n    recall = right / expected if expected > 0 else 0.0\n    return precision, recall\n",
+  "new": "    right = wrong = missing = 0\n    for field in counts:\n        right = counts[field][\"right\"]\n        wrong += counts[field][\"wrong\"]\n        missing += counts[field][\"missing\"]\n    extracted = right + wrong + made_up\n    expected = right + wrong + missing\n    precision = right / extracted if extracted > 0 else 0.0\n    recall = right / expected if expected > 0 else 0.0\n    return precision, recall\n",
+  "what": "totals: only the last field counts as right"
+ },
+ {
+  "file": "solution.py",
+  "old": "    whole = exact_shipped(EXPECTED, EXTRACTED)\n",
+  "new": "    whole = exact_shipped(EXPECTED, EXPECTED)\n",
+  "what": "the output compares the expected records with themselves"
+ },
+ {
+  "file": "solution.py",
+  "old": "{100 * precision:.1f} percent are right; of the fields that were expected, {100 * recall:.1f} percent",
+  "new": "{100 * recall:.1f} percent are right; of the fields that were expected, {100 * precision:.1f} percent",
+  "what": "the two shares change places in the output"
+ },
+ {
+  "file": "solution.py",
+  "old": "\"date\": \"2026-09-03\"",
+  "new": "\"date\": \"2026-03-09\"",
+  "what": "the date of the third record is right"
+ },
+ {
+  "file": "solution.py",
+  "old": ", \"terms\": \"net 30\"",
+  "new": "",
+  "what": "no field is made up"
+ },
+ {
+  "file": "solution.py",
+  "old": "FIELDS = [\"vendor\", \"date\", \"total\", \"currency\", \"order\"]",
+  "new": "FIELDS = [\"vendor\", \"date\", \"total\", \"currency\"]",
+  "what": "the order number is not asked for"
+ },
+ {
+  "file": "solution.py",
+  "old": "{one['right']:>7}{one['wrong']:>7}",
+  "new": "{one['wrong']:>7}{one['right']:>7}",
+  "what": "the columns right and wrong change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "\"total\": \"754.00\"",
+  "new": "\"total\": \"745.00\"",
+  "what": "the total of the last record is right"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if field == \"total\":\n        try:\n            return float(got.replace(\",\", \"\")) == float(want.replace(\",\", \"\"))\n        except ValueError:\n            return False\n    return want == got\n# --- answer ends ---",
+  "new": "    if field != \"total\":\n        try:\n            return float(got.replace(\",\", \"\")) == float(want.replace(\",\", \"\"))\n        except ValueError:\n            return False\n    return want == got\n# --- answer ends ---",
+  "what": "answer: every field but the total is read as a number"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if field == \"total\":\n        try:\n            return float(got.replace(\",\", \"\")) == float(want.replace(\",\", \"\"))\n        except ValueError:\n            return False\n    return want == got\n# --- answer ends ---",
+  "new": "    if field == \"total\":\n        try:\n            return float(got.replace(\",\", \"\")) == float(want)\n        except ValueError:\n            return False\n    return want == got\n# --- answer ends ---",
+  "what": "answer: a comma in the expected amount is not taken out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if field == \"total\":\n        try:\n            return float(got.replace(\",\", \"\")) == float(want.replace(\",\", \"\"))\n        except ValueError:\n            return False\n    return want == got\n# --- answer ends ---",
+  "new": "    if field == \"total\":\n        try:\n            return float(got) == float(want.replace(\",\", \"\"))\n        except ValueError:\n            return False\n    return want == got\n# --- answer ends ---",
+  "what": "answer: a comma in the extracted amount is not taken out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if field == \"total\":\n        try:\n            return float(got.replace(\",\", \"\")) == float(want.replace(\",\", \"\"))\n        except ValueError:\n            return False\n    return want == got\n# --- answer ends ---",
+  "new": "    if field == \"total\":\n        try:\n            return float(got.replace(\",\", \"\")) == float(want.replace(\",\", \"\"))\n        except ValueError:\n            return True\n    return want == got\n# --- answer ends ---",
+  "what": "answer: a total that is no number counts as right"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if field == \"total\":\n        try:\n            return float(got.replace(\",\", \"\")) == float(want.replace(\",\", \"\"))\n        except ValueError:\n            return False\n    return want == got\n# --- answer ends ---",
+  "new": "    if field == \"total\":\n        try:\n            return float(got.replace(\",\", \"\")) >= float(want.replace(\",\", \"\"))\n        except ValueError:\n            return False\n    return want == got\n# --- answer ends ---",
+  "what": "answer: a larger amount counts as the same"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if field == \"total\":\n        try:\n            return float(got.replace(\",\", \"\")) == float(want.replace(\",\", \"\"))\n        except ValueError:\n            return False\n    return want == got\n# --- answer ends ---",
+  "new": "    if field == \"total\":\n        try:\n            return float(got.replace(\",\", \"\")) == float(want.replace(\",\", \"\"))\n        except ValueError:\n            return False\n    return True\n# --- answer ends ---",
+  "what": "answer: every other field counts as right"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if field == \"total\":\n        try:\n            return float(got.replace(\",\", \"\")) == float(want.replace(\",\", \"\"))\n        except ValueError:\n            return False\n    return want == got\n# --- answer ends ---",
+  "new": "    if field == \"total\":\n        try:\n            return float(got.replace(\".\", \"\")) == float(want.replace(\",\", \"\"))\n        except ValueError:\n            return False\n    return want == got\n# --- answer ends ---",
+  "what": "answer: the point is taken out of the extracted amount"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if field == \"total\":\n        try:\n            return float(got.replace(\",\", \"\")) == float(want.replace(\",\", \"\"))\n        except ValueError:\n            return False\n    return want == got\n# --- answer ends ---",
+  "new": "    if field == \"total\":\n        try:\n            return float(got.replace(\",\", \"\")) == float(want.replace(\",\", \"\"))\n        except KeyError:\n            return False\n    return want == got\n# --- answer ends ---",
+  "what": "answer: the wrong error is caught"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if field == \"total\":\n        try:\n            return float(got.replace(\",\", \"\")) == float(want.replace(\",\", \"\"))\n        except ValueError:\n            return False\n    return want == got\n# --- answer ends ---",
+  "new": "    if field == \"total\":\n        try:\n            return got.replace(\",\", \"\") == want.replace(\",\", \"\")\n        except ValueError:\n            return False\n    return want == got\n# --- answer ends ---",
+  "what": "answer: the commas are taken out and the texts compared"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "\"total\": \"86.4\"",
+  "new": "\"total\": \"86.5\"",
+  "what": "answer: one total is a tenth off"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            elif same(field, want[field], got[field]):\n",
+  "new": "            elif got[field] == want[field]:\n",
+  "what": "answer: its by_field compares as text again"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if EXTRACTED[place][\"total\"] == EXPECTED[place][\"total\"]:\n",
+  "new": "        if EXTRACTED[place][\"total\"] != EXPECTED[place][\"total\"]:\n",
+  "what": "answer: the output counts the totals that differ as text"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if not same(\"total\", want, got):\n            print(f\"  record",
+  "new": "        if same(\"total\", want, got):\n            print(f\"  record",
+  "what": "answer: the output lists the totals that are right"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not same(\"total\", \"1200.00\", \"1,200.00\") or not same(\"total\", \"86.40\", \"86.4\"):\n",
+  "new": "    if not same(\"total\", \"1200.00\", \"1,200.00\") and not same(\"total\", \"86.40\", \"86.4\"):\n",
+  "what": "starter: the first check needs both amounts to be wrong"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if same(\"total\", \"745.00\", \"754.00\"):\n",
+  "new": "    if not same(\"total\", \"745.00\", \"754.00\"):\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "        nothing = same(\"total\", \"745.00\", \"n/a\")\n",
+  "new": "        nothing = same(\"total\", \"745.00\", \"745.00\")\n",
+  "what": "starter: the third check asks about an amount that is a number"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if nothing:\n",
+  "new": "    if not nothing:\n",
+  "what": "starter: the fourth check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not same(\"vendor\", \"Northwind\", \"Northwind\") or same(\"currency\", \"EUR\", \"USD\"):\n",
+  "new": "    if not same(\"vendor\", \"Northwind\", \"Northwind\") and same(\"currency\", \"EUR\", \"USD\"):\n",
+  "what": "starter: the last check needs both to be wrong"
+ },
+ {
+  "file": "starter.py",
+  "old": "a total is compared as a number\")\n        sys.exit(1)\n",
+  "new": "a total is compared as a number\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "only when the numbers are\")\n        sys.exit(1)\n",
+  "new": "only when the numbers are\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "catch the ValueError that float raises\")\n        sys.exit(1)\n",
+  "new": "catch the ValueError that float raises\")\n        nothing = False\n",
+  "what": "starter: the third check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "is wrong, not right\")\n        sys.exit(1)\n",
+  "new": "is wrong, not right\")\n",
+  "what": "starter: the fourth check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "and EUR is not USD\")\n        sys.exit(1)\n",
+  "new": "and EUR is not USD\")\n",
+  "what": "starter: the last check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "As shipped every field is compared as text.\"\"\"\n    return want == got\n",
+  "new": "As shipped every field is compared as text.\"\"\"\n    return want != got\n",
+  "what": "starter: as shipped equal texts count as different"
+ }
+]

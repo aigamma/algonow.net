@@ -1,0 +1,1 @@
+[{"file": "solution.py", "old": "# What the refund tool accepts. A number may arrive as an int or as a float.", "new": "# What the refund tool accepts.", "what": "a comment is shortened (must survive in solution.py only if no test reads it)"}]

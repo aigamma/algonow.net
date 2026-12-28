@@ -1,0 +1,128 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    return 2 ** grade - 1\n",
+  "new": "    return grade\n",
+  "what": "the gain grows in a straight line"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return 2 ** grade - 1\n",
+  "new": "    return 2 ** grade\n",
+  "what": "a page of grade 0 is worth something"
+ },
+ {
+  "file": "solution.py",
+  "old": "        total += gain(grade) / math.log2(rank + 1)\n",
+  "new": "        total += gain(grade) / math.log2(rank + 2)\n",
+  "what": "the first rank is discounted too"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for rank, grade in enumerate(grades, start=1):\n        total +=",
+  "new": "    for rank, grade in enumerate(grades):\n        total +=",
+  "what": "the ranks are counted from zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "        total += gain(grade) / math.log2(rank + 1)\n",
+  "new": "        total += gain(grade) / rank\n",
+  "what": "the discount is the rank itself"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = dcg(sorted(judged.values(), reverse=True)[:k])\n",
+  "new": "    best = dcg(sorted(judged.values())[:k])\n",
+  "what": "the best ranking is taken from the worst grades"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = dcg(sorted(judged.values(), reverse=True)[:k])\n",
+  "new": "    best = dcg(sorted(judged.values(), reverse=True))\n",
+  "what": "the best ranking is not cut to k"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for page in ranking[:k]:\n",
+  "new": "    for page in ranking:\n",
+  "what": "results past k count"
+ },
+ {
+  "file": "solution.py",
+  "old": "        grades.append(judged.get(page, 0))\n",
+  "new": "        grades.append(judged.get(page, 1))\n",
+  "what": "a page nobody judged counts as related"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if best == 0:\n        raise ValueError(\"no judged page is relevant, so there is no best ranking to compare with\")\n",
+  "new": "",
+  "what": "a query with no relevant page is not refused by name"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if k < 1:\n        raise ValueError(\"k must be at least 1\")\n",
+  "new": "",
+  "what": "a k of zero is not refused by name"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if judged.get(page, 0) >= 1:\n",
+  "new": "        if judged.get(page, 0) >= 2:\n",
+  "what": "what shipped counts only pages that answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "            return 1 / rank\n",
+  "new": "            return 1 / (rank + 1)\n",
+  "what": "what shipped counts ranks from two"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return sum(values) / len(values)\n",
+  "new": "    return sum(values) / (len(values) + 1)\n",
+  "what": "the mean divides by one too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "K = 5  ",
+  "new": "K = 3  ",
+  "what": "three results count in place of five"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return dcg(grades) / best\n",
+  "new": "    return dcg(grades)\n",
+  "what": "the score is not divided by the best possible"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for page in ranking:\n        if page in judged:",
+  "new": "    for page in ranking[:k]:\n        if page in judged:",
+  "what": "the practice answer cuts the ranking before it takes pages out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if page in judged:\n            known.append(page)",
+  "new": "        if judged.get(page, 0) > 0:\n            known.append(page)",
+  "what": "the practice answer keeps only the relevant pages"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return ndcg(known, judged, k)\n# --- answer ends ---",
+  "new": "    return ndcg(known, judged, k + 1)\n# --- answer ends ---",
+  "what": "the practice answer scores one result more"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if round(third, 2) != 0.78:\n",
+  "new": "    if False:\n",
+  "what": "the practice check no longer scores the third query"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if moved != 1.0:\n",
+  "new": "    if False:\n",
+  "what": "the practice check no longer asks that a judged page moves up"
+ }
+]

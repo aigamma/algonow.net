@@ -1,0 +1,308 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    return int(rng.random() * count)\n\n\ndef by_question",
+  "new": "    return int(rng.random() * (count - 1))\n\n\ndef by_question",
+  "what": "draw: the last place is never drawn"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return int(rng.random() * count)\n\n\ndef by_question",
+  "new": "    return round(rng.random() * (count - 1))\n\n\ndef by_question",
+  "what": "draw: the number is rounded, so the two ends are drawn half as often"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return int(rng.random() * count)\n\n\ndef by_question",
+  "new": "    return min(int(rng.random() * (count + 1)), count - 1)\n\n\ndef by_question",
+  "what": "draw: the last place is drawn twice as often"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return int(rng.random() * count)\n\n\ndef by_question",
+  "new": "    return int(rng.random() * rng.random() * count)\n\n\ndef by_question",
+  "what": "draw: two calls of random for one number"
+ },
+ {
+  "file": "solution.py",
+  "old": "    scores = []\n    for attempt in range(rounds):\n        right = 0\n        for pick in range(len(answers)):\n            right += answers[draw(rng, len(answers))]\n        scores.append(right / len(answers))\n    return scores\n",
+  "new": "    scores = []\n    for attempt in range(rounds):\n        right = 0\n        for pick in range(len(answers) - 1):\n            right += answers[draw(rng, len(answers))]\n        scores.append(right / len(answers))\n    return scores\n",
+  "what": "by question: one question fewer is drawn"
+ },
+ {
+  "file": "solution.py",
+  "old": "    scores = []\n    for attempt in range(rounds):\n        right = 0\n        for pick in range(len(answers)):\n            right += answers[draw(rng, len(answers))]\n        scores.append(right / len(answers))\n    return scores\n",
+  "new": "    scores = []\n    for attempt in range(rounds):\n        right = 0\n        for pick in range(len(answers)):\n            right += answers[pick]\n        scores.append(right / len(answers))\n    return scores\n",
+  "what": "by question: nothing is drawn, and every resample is the benchmark itself"
+ },
+ {
+  "file": "solution.py",
+  "old": "    scores = []\n    for attempt in range(rounds):\n        right = 0\n        for pick in range(len(answers)):\n            right += answers[draw(rng, len(answers))]\n        scores.append(right / len(answers))\n    return scores\n",
+  "new": "    scores = []\n    for attempt in range(rounds):\n        right = 0\n        for pick in range(len(answers)):\n            right += answers[draw(rng, len(answers))]\n        scores.append(right)\n    return scores\n",
+  "what": "by question: the count is kept, and not the share"
+ },
+ {
+  "file": "solution.py",
+  "old": "    scores = []\n    for attempt in range(rounds):\n        right = 0\n        for pick in range(len(answers)):\n            right += answers[draw(rng, len(answers))]\n        scores.append(right / len(answers))\n    return scores\n",
+  "new": "    scores = []\n    for attempt in range(rounds):\n        right = 0\n        rng.random()\n        for pick in range(len(answers)):\n            right += answers[draw(rng, len(answers))]\n        scores.append(right / len(answers))\n    return scores\n",
+  "what": "by question: one random number is thrown away in every round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    scores = []\n    for attempt in range(rounds):\n        right = 0\n        for pick in range(len(answers)):\n            right += answers[draw(rng, len(answers))]\n        scores.append(right / len(answers))\n    return scores\n",
+  "new": "    scores = []\n    for attempt in range(rounds + 1):\n        right = 0\n        for pick in range(len(answers)):\n            right += answers[draw(rng, len(answers))]\n        scores.append(right / len(answers))\n    return scores\n",
+  "what": "by question: one resample too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "        for result in results:\n            answers.append(result)\n",
+  "new": "        for result in results[:4]:\n            answers.append(result)\n",
+  "what": "by question: the last question of every document is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    groups = list(documents.values())\n    scores = []\n    for attempt in range(rounds):\n        right, asked = 0, 0\n        for pick in range(len(groups)):\n            results = groups[draw(rng, len(groups))]\n            right += sum(results)\n            asked += len(results)\n        scores.append(right / asked)\n    return scores\n",
+  "new": "    groups = list(documents.values())\n    scores = []\n    for attempt in range(rounds):\n        right, asked = 0, 0\n        for pick in range(len(groups) - 1):\n            results = groups[draw(rng, len(groups))]\n            right += sum(results)\n            asked += len(results)\n        scores.append(right / asked)\n    return scores\n",
+  "what": "by document: one document fewer is drawn"
+ },
+ {
+  "file": "solution.py",
+  "old": "    groups = list(documents.values())\n    scores = []\n    for attempt in range(rounds):\n        right, asked = 0, 0\n        for pick in range(len(groups)):\n            results = groups[draw(rng, len(groups))]\n            right += sum(results)\n            asked += len(results)\n        scores.append(right / asked)\n    return scores\n",
+  "new": "    groups = list(documents.values())\n    scores = []\n    for attempt in range(rounds):\n        right, asked = 0, 0\n        for pick in range(len(groups)):\n            results = groups[pick]\n            right += sum(results)\n            asked += len(results)\n        scores.append(right / asked)\n    return scores\n",
+  "what": "by document: nothing is drawn, and every resample is the benchmark itself"
+ },
+ {
+  "file": "solution.py",
+  "old": "    groups = list(documents.values())\n    scores = []\n    for attempt in range(rounds):\n        right, asked = 0, 0\n        for pick in range(len(groups)):\n            results = groups[draw(rng, len(groups))]\n            right += sum(results)\n            asked += len(results)\n        scores.append(right / asked)\n    return scores\n",
+  "new": "    groups = list(documents.values())\n    scores = []\n    for attempt in range(rounds):\n        right, asked = 0, 0\n        for pick in range(len(groups)):\n            results = groups[draw(rng, len(groups))]\n            right += results[draw(rng, len(results))] * len(results)\n            asked += len(results)\n        scores.append(right / asked)\n    return scores\n",
+  "what": "by document: one question stands for its whole document"
+ },
+ {
+  "file": "solution.py",
+  "old": "    groups = list(documents.values())\n    scores = []\n    for attempt in range(rounds):\n        right, asked = 0, 0\n        for pick in range(len(groups)):\n            results = groups[draw(rng, len(groups))]\n            right += sum(results)\n            asked += len(results)\n        scores.append(right / asked)\n    return scores\n",
+  "new": "    groups = list(documents.values())\n    scores = []\n    for attempt in range(rounds):\n        right, asked = 0, 0\n        for pick in range(len(groups)):\n            results = groups[draw(rng, len(groups))]\n            right += sum(results)\n            asked += len(results)\n        scores.append(right / (len(groups) * 5))\n        asked = 0\n    return scores\n",
+  "what": "by document: every document is taken to have five questions"
+ },
+ {
+  "file": "solution.py",
+  "old": "    groups = list(documents.values())\n    scores = []\n    for attempt in range(rounds):\n        right, asked = 0, 0\n        for pick in range(len(groups)):\n            results = groups[draw(rng, len(groups))]\n            right += sum(results)\n            asked += len(results)\n        scores.append(right / asked)\n    return scores\n",
+  "new": "    groups = list(documents.values())\n    scores = []\n    for attempt in range(rounds):\n        right, asked = 0, 0\n        for pick in range(len(groups)):\n            results = groups[draw(rng, len(groups))]\n            right += sum(results)\n            asked += 1\n        scores.append(right / asked)\n    return scores\n",
+  "what": "by document: the documents are counted, and not their questions"
+ },
+ {
+  "file": "solution.py",
+  "old": "    groups = list(documents.values())\n    scores = []\n    for attempt in range(rounds):\n        right, asked = 0, 0\n        for pick in range(len(groups)):\n            results = groups[draw(rng, len(groups))]\n            right += sum(results)\n            asked += len(results)\n        scores.append(right / asked)\n    return scores\n",
+  "new": "    groups = list(documents.values())\n    scores = []\n    for attempt in range(rounds):\n        right, asked = 0, 1\n        for pick in range(len(groups)):\n            results = groups[draw(rng, len(groups))]\n            right += sum(results)\n            asked += len(results)\n        scores.append(right / asked)\n    return scores\n",
+  "what": "by document: the count of the questions begins at one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    groups = list(documents.values())\n    scores = []\n    for attempt in range(rounds):\n        right, asked = 0, 0\n        for pick in range(len(groups)):\n            results = groups[draw(rng, len(groups))]\n            right += sum(results)\n            asked += len(results)\n        scores.append(right / asked)\n    return scores\n",
+  "new": "    groups = list(documents.values())\n    scores = []\n    for attempt in range(rounds - 1):\n        right, asked = 0, 0\n        for pick in range(len(groups)):\n            results = groups[draw(rng, len(groups))]\n            right += sum(results)\n            asked += len(results)\n        scores.append(right / asked)\n    return scores\n",
+  "what": "by document: one resample too few"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ordered = sorted(scores)\n    low = ordered[int(0.025 * len(ordered))]\n    high = ordered[int(0.975 * len(ordered)) - 1]\n    return low, high\n",
+  "new": "    ordered = list(scores)\n    low = ordered[int(0.025 * len(ordered))]\n    high = ordered[int(0.975 * len(ordered)) - 1]\n    return low, high\n",
+  "what": "interval: the scores are not sorted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ordered = sorted(scores)\n    low = ordered[int(0.025 * len(ordered))]\n    high = ordered[int(0.975 * len(ordered)) - 1]\n    return low, high\n",
+  "new": "    ordered = sorted(scores)\n    low = ordered[int(0.05 * len(ordered))]\n    high = ordered[int(0.975 * len(ordered)) - 1]\n    return low, high\n",
+  "what": "interval: the low end leaves out 5 in 100"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ordered = sorted(scores)\n    low = ordered[int(0.025 * len(ordered))]\n    high = ordered[int(0.975 * len(ordered)) - 1]\n    return low, high\n",
+  "new": "    ordered = sorted(scores)\n    low = ordered[int(0.025 * len(ordered))]\n    high = ordered[int(0.975 * len(ordered))]\n    return low, high\n",
+  "what": "interval: the high end is one place too high"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ordered = sorted(scores)\n    low = ordered[int(0.025 * len(ordered))]\n    high = ordered[int(0.975 * len(ordered)) - 1]\n    return low, high\n",
+  "new": "    ordered = sorted(scores)\n    low = ordered[int(0.025 * len(ordered))]\n    high = ordered[int(0.95 * len(ordered)) - 1]\n    return low, high\n",
+  "what": "interval: the high end leaves out 5 in 100"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ordered = sorted(scores)\n    low = ordered[int(0.025 * len(ordered))]\n    high = ordered[int(0.975 * len(ordered)) - 1]\n    return low, high\n",
+  "new": "    ordered = sorted(scores)\n    low = ordered[int(0.025 * len(ordered))]\n    high = ordered[int(0.975 * len(ordered)) - 1]\n    return high, low\n",
+  "what": "interval: the two ends come back the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ordered = sorted(scores)\n    low = ordered[int(0.025 * len(ordered))]\n    high = ordered[int(0.975 * len(ordered)) - 1]\n    return low, high\n",
+  "new": "    scores.sort()\n    ordered = scores\n    low = ordered[int(0.025 * len(ordered))]\n    high = ordered[int(0.975 * len(ordered)) - 1]\n    return low, high\n",
+  "what": "interval: the list of the caller is sorted in place"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ordered = sorted(scores)\n    low = ordered[int(0.025 * len(ordered))]\n    high = ordered[int(0.975 * len(ordered)) - 1]\n    return low, high\n",
+  "new": "    ordered = sorted(scores)\n    low = ordered[int(0.025 * len(ordered)) + 1]\n    high = ordered[int(0.975 * len(ordered)) - 1]\n    return low, high\n",
+  "what": "interval: the low end is one place too high"
+ },
+ {
+  "file": "solution.py",
+  "old": "ROUNDS = 2000 ",
+  "new": "ROUNDS = 1000 ",
+  "what": "a thousand resamples are drawn"
+ },
+ {
+  "file": "solution.py",
+  "old": "SEED = 7\n",
+  "new": "SEED = 8\n",
+  "what": "the seed of the input is 8"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"roles\": [1, 1, 0, 1, 1],\n",
+  "new": "    \"roles\": [1, 1, 1, 1, 1],\n",
+  "what": "one answer of the input is right where it was wrong"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"export\": [0, 0, 0, 0, 0],\n    \"sign in\": [1, 1, 1, 1, 1],\n",
+  "new": "    \"sign in\": [1, 1, 1, 1, 1],\n    \"export\": [0, 0, 0, 0, 0],\n",
+  "what": "two documents of the input change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shipped = interval(by_question(DOCUMENTS, ROUNDS, random.Random(SEED)))\n",
+  "new": "    shipped = interval(by_document(DOCUMENTS, ROUNDS, random.Random(SEED)))\n",
+  "what": "the output gives the interval of the rule as the one that shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ruled = interval(by_document(DOCUMENTS, ROUNDS, random.Random(SEED)))\n",
+  "new": "    ruled = interval(by_document(DOCUMENTS, ROUNDS, random.Random(SEED + 1)))\n",
+  "what": "the output draws the documents with another seed"
+ },
+ {
+  "file": "solution.py",
+  "old": "        wide = (high - low) * 100\n",
+  "new": "        wide = (high - low) * 50\n",
+  "what": "the output gives half the width"
+ },
+ {
+  "file": "solution.py",
+  "old": "{title:<36}from {low:.1%} to {high:.1%},",
+  "new": "{title:<36}from {high:.1%} to {low:.1%},",
+  "what": "the output prints the two ends the other way round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    right, asked = 0, 0\n    for results in drawn:\n        right += sum(results)\n        asked += len(results)\n    return right / asked\n# --- answer ends ---",
+  "new": "    right, asked = 0, 0\n    for results in drawn:\n        right += sum(results)\n        asked += len(results)\n    return right / len(drawn)\n# --- answer ends ---",
+  "what": "answer: the right answers are divided by the number of documents"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    right, asked = 0, 0\n    for results in drawn:\n        right += sum(results)\n        asked += len(results)\n    return right / asked\n# --- answer ends ---",
+  "new": "    right, asked = 0, 0\n    for results in drawn:\n        right += sum(results)\n        asked += len(results)\n    return round(right / asked, 1)\n# --- answer ends ---",
+  "what": "answer: the score is rounded to one decimal"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    right, asked = 0, 0\n    for results in drawn:\n        right += sum(results)\n        asked += len(results)\n    return right / asked\n# --- answer ends ---",
+  "new": "    right, asked = 0, 0\n    for results in drawn:\n        right += sum(results)\n        asked += 5\n    return right / asked\n# --- answer ends ---",
+  "what": "answer: every document counts five questions"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    right, asked = 0, 0\n    for results in drawn:\n        right += sum(results)\n        asked += len(results)\n    return right / asked\n# --- answer ends ---",
+  "new": "    right, asked = 0, 0\n    for results in drawn[1:]:\n        right += sum(results)\n        asked += len(results)\n    return right / asked\n# --- answer ends ---",
+  "what": "answer: the first drawn document is left out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    right, asked = 0, 0\n    for results in drawn:\n        right += sum(results)\n        asked += len(results)\n    return right / asked\n# --- answer ends ---",
+  "new": "    right, asked = 0, 0\n    for results in drawn:\n        right += max(results) * len(results)\n        asked += len(results)\n    return right / asked\n# --- answer ends ---",
+  "what": "answer: one right answer makes its whole document right"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    \"export\": [0, 0],\n",
+  "new": "    \"export\": [0, 0, 0],\n",
+  "what": "answer: one document of the input has a question more"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            drawn.append(groups[draw(rng, len(groups))])\n",
+  "new": "            drawn.append(groups[pick])\n",
+  "what": "answer: nothing is drawn"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    low, high = interval(by_document(DOCUMENTS, ROUNDS, random.Random(SEED)))\n",
+  "new": "    low, high = interval(by_document(DOCUMENTS, ROUNDS // 2, random.Random(SEED)))\n",
+  "what": "answer: the output draws half the resamples"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"right answers over questions: from {low:.1%} to {high:.1%}\")\n",
+  "new": "    print(f\"right answers over questions: from {high:.1%} to {low:.1%}\")\n",
+  "what": "answer: the output prints the two ends the other way round"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 0.8:\n",
+  "new": "    if got == 0.8:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 0.5:\n",
+  "new": "    if got == 0.5:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 0.75:\n",
+  "new": "    if got == 0.75:\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = score_of([[1, 1, 1, 1], [0]])\n",
+  "new": "    got = score_of([[1, 1, 1, 1], [1, 0, 1, 1, 1]])\n",
+  "what": "starter: the first check has two documents with the same share"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = score_of([[1], [1], [0, 0]])\n",
+  "new": "    got = score_of([[1], [0], [1, 0]])\n",
+  "what": "starter: the second check has no document twice"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = score_of([[1, 1], [1, 0]])\n",
+  "new": "    got = score_of([[1, 1], [0, 0]])\n    got = 0.75 if got == 0.5 else got\n",
+  "what": "starter: the last check has a score with one decimal"
+ },
+ {
+  "file": "starter.py",
+  "old": "4 right answers of 5 questions: 0.8; got {got:.3f}\")\n        sys.exit(1)\n",
+  "new": "4 right answers of 5 questions: 0.8; got {got:.3f}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "counts twice: 0.5; got {got:.3f}\")\n        sys.exit(1)\n",
+  "new": "counts twice: 0.5; got {got:.3f}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "on the way: 0.75; got {got:.3f}\")\n        sys.exit(1)\n",
+  "new": "on the way: 0.75; got {got:.3f}\")\n",
+  "what": "starter: the last check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "        total += sum(results) / len(results)\n    return total / len(drawn)\n",
+  "new": "        total += sum(results) / len(results)\n    return total\n",
+  "what": "starter: as shipped the accuracies are added and not divided"
+ }
+]

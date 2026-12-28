@@ -1,0 +1,578 @@
+[
+ {
+  "file": "solution.py",
+  "old": "JUDGED = {\"A\": (815, 1000), \"B\": (848, 1000)}",
+  "new": "JUDGED = {\"A\": (815, 1000), \"B\": (840, 1000)}",
+  "what": "data: the judge passed 840 answers of B"
+ },
+ {
+  "file": "solution.py",
+  "old": "JUDGED = {\"A\": (815, 1000), \"B\": (848, 1000)}",
+  "new": "JUDGED = {\"A\": (850, 1000), \"B\": (848, 1000)}",
+  "what": "data: the judge passed more answers of A"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"A\": {\"pg\": 24, \"pb\": 1, \"fg\": 6, \"fb\": 19},",
+  "new": "    \"A\": {\"pg\": 23, \"pb\": 2, \"fg\": 6, \"fb\": 19},",
+  "what": "data: one more passed answer of A is bad"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"B\": {\"pg\": 21, \"pb\": 4, \"fg\": 4, \"fb\": 21},",
+  "new": "    \"B\": {\"pg\": 21, \"pb\": 4, \"fg\": 5, \"fb\": 20},",
+  "what": "data: one more failed answer of B is good"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"B\": {\"pg\": 21, \"pb\": 4, \"fg\": 4, \"fb\": 21},",
+  "new": "    \"B\": {\"pg\": 25, \"pb\": 0, \"fg\": 4, \"fb\": 21},",
+  "what": "data: every passed answer of B is good"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] += count * (people == \"g\")\n    return seen, good\n",
+  "new": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen:\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] += count * (people == \"g\")\n    return seen, good\n",
+  "what": "piles: what people said is not looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] += count * (people == \"g\")\n    return seen, good\n",
+  "new": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] += count * (people == \"g\")\n    return seen, good\n",
+  "what": "piles: what the judge said is not looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] += count * (people == \"g\")\n    return seen, good\n",
+  "new": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen and people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] += count * (people == \"g\")\n    return seen, good\n",
+  "what": "piles: a kind is refused only when both letters are wrong"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] += count * (people == \"g\")\n    return seen, good\n",
+  "new": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gbx\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] += count * (people == \"g\")\n    return seen, good\n",
+  "what": "piles: another letter of the people is taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] += count * (people == \"g\")\n    return seen, good\n",
+  "new": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {people + judge}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] += count * (people == \"g\")\n    return seen, good\n",
+  "what": "piles: the message names the two letters the wrong way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] += count * (people == \"g\")\n    return seen, good\n",
+  "new": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gb\":\n            raise KeyError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] += count * (people == \"g\")\n    return seen, good\n",
+  "what": "piles: a kind that is none raises another error"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] += count * (people == \"g\")\n    return seen, good\n",
+  "new": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        seen[judge] += count\n        good[judge] += count * (people == \"g\")\n    return seen, good\n",
+  "what": "piles: a count below 0 is taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] += count * (people == \"g\")\n    return seen, good\n",
+  "new": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count <= 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] += count * (people == \"g\")\n    return seen, good\n",
+  "what": "piles: a count of 0 is refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] += count * (people == \"g\")\n    return seen, good\n",
+  "new": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge} is no count\")\n        seen[judge] += count\n        good[judge] += count * (people == \"g\")\n    return seen, good\n",
+  "what": "piles: the message names half the kind"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] += count * (people == \"g\")\n    return seen, good\n",
+  "new": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += 1\n        good[judge] += count * (people == \"g\")\n    return seen, good\n",
+  "what": "piles: every kind counts as one checked answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] += count * (people == \"g\")\n    return seen, good\n",
+  "new": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] += count\n    return seen, good\n",
+  "what": "piles: every checked answer counts as good"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] += count * (people == \"g\")\n    return seen, good\n",
+  "new": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] += count * (people == \"b\")\n    return seen, good\n",
+  "what": "piles: the bad answers are counted as the good ones"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] += count * (people == \"g\")\n    return seen, good\n",
+  "new": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] += people == \"g\"\n    return seen, good\n",
+  "what": "piles: a kind with good answers counts as one good answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] += count * (people == \"g\")\n    return seen, good\n",
+  "new": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] = count * (people == \"g\")\n    return seen, good\n",
+  "what": "piles: the last kind of a pile says how many are good"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] += count * (people == \"g\")\n    return seen, good\n",
+  "new": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] += count * (people == \"g\")\n    return good, seen\n",
+  "what": "piles: the two dictionaries are the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] += count * (people == \"g\")\n    return seen, good\n",
+  "new": "    seen = {\"f\": 0, \"p\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] += count * (people == \"g\")\n    return seen, good\n",
+  "what": "piles: the failed pile comes first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0, \"f\": 0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] += count * (people == \"g\")\n    return seen, good\n",
+  "new": "    seen = {\"p\": 0, \"f\": 0}\n    good = {\"p\": 0.0, \"f\": 0.0}\n    for (judge, people), count in checked.items():\n        if judge not in seen or people not in \"gb\":\n            raise ValueError(f\"checked answers are pg, pb, fg or fb, and not {judge + people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] += count\n        good[judge] += count * (people == \"g\")\n    return seen, good\n",
+  "what": "piles: the good answers are counted in fractions"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    if not 0 <= passed <= total:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "what": "corrected: no answers at all is a division by zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    if not 0 < passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "what": "corrected: no passed answer is refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    if not 0 <= passed < total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "what": "corrected: all answers passed is refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    if passed > total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "what": "corrected: fewer than no passed answers are taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    if passed < 0 or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "what": "corrected: more passed answers than answers are taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    passed, total = seen[\"p\"], seen[\"p\"] + seen[\"f\"]\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "what": "corrected: the piles are weighed by the checked answers"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{total} of {passed} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "what": "corrected: the message has its two counts the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    seen, good = piles(checked)\n    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "what": "corrected: the checked answers are read before the counts are looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "what": "corrected: the failed pile is as large as all answers"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed),):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "what": "corrected: the failed pile is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"f\", passed), (\"p\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "what": "corrected: the two piles are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "what": "corrected: a pile without answers needs a checked answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            continue\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "what": "corrected: a pile that nobody checked is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if good[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "what": "corrected: a pile of which no checked answer is good is refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {count}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "what": "corrected: the message names the count and not the verdict"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += good[verdict] / seen[verdict]\n    return rate\n",
+  "what": "corrected: the piles are not weighed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / (seen[\"p\"] + seen[\"f\"])\n    return rate\n",
+  "what": "corrected: the good answers of a pile are divided by all checked answers"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate = count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "what": "corrected: only the last pile counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * (seen[verdict] - good[verdict]) / seen[verdict]\n    return rate\n",
+  "what": "corrected: the share of bad answers is taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * (good[verdict] + 1) / (seen[verdict] + 2)\n    return rate\n",
+  "what": "corrected: every share is pulled towards one half"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    if not 0 <= passed <= total or total == 0:\n        raise ValueError(f\"{passed} of {total} answers passed is no count\")\n    seen, good = piles(checked)\n    rate = 0.0\n    for verdict, count in ((\"p\", passed), (\"f\", total - passed)):\n        if count == 0:\n            continue\n        if seen[verdict] == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return round(rate, 3)\n",
+  "what": "corrected: the rate is rounded to three places"
+ },
+ {
+  "file": "solution.py",
+  "old": "        rates[model] = (passed / total, corrected(passed, total, CHECKED[model]))",
+  "new": "        rates[model] = (passed / total, corrected(passed, total, CHECKED[\"A\"]))",
+  "what": "main: both models are corrected with the checked answers of A"
+ },
+ {
+  "file": "solution.py",
+  "old": "        of_passed = f\"{good['p']} of {seen['p']}\"",
+  "new": "        of_passed = f\"{good['f']} of {seen['p']}\"",
+  "what": "main: the good failed answers are printed for the passed pile"
+ },
+ {
+  "file": "solution.py",
+  "old": "        of_failed = f\"{good['f']} of {seen['f']}\"",
+  "new": "        of_failed = f\"{seen['f']} of {seen['f']}\"",
+  "what": "main: every failed answer is printed as good"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"{model:<7}{rates[model][0]:>6.1%}{of_passed:>20}{of_failed:>20}\"",
+  "new": "        print(f\"{model:<7}{rates[model][0]:>6.0%}{of_passed:>20}{of_failed:>20}\"",
+  "what": "main: the judged rate is printed without a place"
+ },
+ {
+  "file": "solution.py",
+  "old": "              f\"{rates[model][1]:>11.1%}\")",
+  "new": "              f\"{rates[model][1]:>10.1%}\")",
+  "what": "main: the last column is one narrower"
+ },
+ {
+  "file": "solution.py",
+  "old": "    judged_lead = (rates[\"B\"][0] - rates[\"A\"][0]) * 100\n",
+  "new": "    judged_lead = (rates[\"B\"][1] - rates[\"A\"][0]) * 100\n",
+  "what": "main: the judged lead takes a corrected rate"
+ },
+ {
+  "file": "solution.py",
+  "old": "    true_lead = (rates[\"A\"][1] - rates[\"B\"][1]) * 100\n",
+  "new": "    true_lead = (rates[\"A\"][1] - rates[\"B\"][1])\n",
+  "what": "main: the corrected lead is not in points"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"as judged B is ahead by {judged_lead:.1f} points\")",
+  "new": "    print(f\"as judged B is ahead by {judged_lead:.0f} points\")",
+  "what": "main: the judged lead is printed without a place"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"corrected A is ahead by {true_lead:.1f} points\")",
+  "new": "    print(f\"corrected B is ahead by {true_lead:.1f} points\")",
+  "what": "main: the wrong model is named as ahead"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"{'model':<7}{'judged':>6}{'good of the passed':>20}{'good of the failed':>20}\"",
+  "new": "    print(f\"{'model':<7}{'judged':>6}{'good of the passed':>19}{'good of the failed':>20}\"",
+  "what": "main: a head is one to the left"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert same < rates[\"A\"][1], \"with one judged rate, the model whose passes are more often good\"\n    print(\"OK\")",
+  "new": "    assert same < rates[\"A\"][1], \"with one judged rate, the model whose passes are more often good\"\n    print(\"ok\")",
+  "what": "main: the last word is in small letters"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    seen, good = piles(checked)\n    total = sum(counts.values())\n    if total == 0:\n        raise ValueError(\"no answer was judged\")\n    rate = 0.0\n    for verdict, count in counts.items():\n        if count == 0:\n            continue\n        if seen.get(verdict, 0) == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    seen, good = piles(checked)\n    total = sum(counts.values())\n    if total == 0:\n        raise ValueError(\"no answer was judged\")\n    rate = 0.0\n    for verdict, count in ((\"p\", counts[\"p\"]), (\"f\", total - counts[\"p\"])):\n        if count == 0:\n            continue\n        if seen.get(verdict, 0) == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "what": "answer: two piles, as shipped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    seen, good = piles(checked)\n    total = sum(counts.values())\n    if total == 0:\n        raise ValueError(\"no answer was judged\")\n    rate = 0.0\n    for verdict, count in counts.items():\n        if count == 0:\n            continue\n        if seen.get(verdict, 0) == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    seen, good = piles(checked)\n    total = sum(counts.values())\n    if total == 0:\n        raise ValueError(\"no answer was judged\")\n    rate = 0.0\n    for verdict, count in counts.items():\n        if seen.get(verdict, 0) == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "what": "answer: a pile without answers needs a checked answer"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    seen, good = piles(checked)\n    total = sum(counts.values())\n    if total == 0:\n        raise ValueError(\"no answer was judged\")\n    rate = 0.0\n    for verdict, count in counts.items():\n        if count == 0:\n            continue\n        if seen.get(verdict, 0) == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    seen, good = piles(checked)\n    total = sum(counts.values())\n    if total == 0:\n        raise ValueError(\"no answer was judged\")\n    rate = 0.0\n    for verdict, count in counts.items():\n        if count == 0:\n            continue\n        if seen.get(verdict, 0) == 0:\n            continue\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "what": "answer: a pile that nobody checked is left out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    seen, good = piles(checked)\n    total = sum(counts.values())\n    if total == 0:\n        raise ValueError(\"no answer was judged\")\n    rate = 0.0\n    for verdict, count in counts.items():\n        if count == 0:\n            continue\n        if seen.get(verdict, 0) == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    seen, good = piles(checked)\n    total = sum(counts.values())\n    if total == 0:\n        raise ValueError(\"no answer was judged\")\n    rate = 0.0\n    for verdict, count in counts.items():\n        if count == 0:\n            continue\n        if seen.get(verdict, 0) == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += good[verdict] / seen[verdict] / len(counts)\n    return rate\n",
+  "what": "answer: every pile has the same weight"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    seen, good = piles(checked)\n    total = sum(counts.values())\n    if total == 0:\n        raise ValueError(\"no answer was judged\")\n    rate = 0.0\n    for verdict, count in counts.items():\n        if count == 0:\n            continue\n        if seen.get(verdict, 0) == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    seen, good = piles(checked)\n    total = sum(counts.values())\n    if total == 0:\n        raise ValueError(\"no answer was judged\")\n    rate = 0.0\n    for verdict, count in counts.items():\n        if count == 0:\n            continue\n        if seen.get(verdict, 0) == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / sum(seen.values())\n    return rate\n",
+  "what": "answer: the good answers of a pile are divided by all checked answers"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    seen, good = piles(checked)\n    total = sum(counts.values())\n    if total == 0:\n        raise ValueError(\"no answer was judged\")\n    rate = 0.0\n    for verdict, count in counts.items():\n        if count == 0:\n            continue\n        if seen.get(verdict, 0) == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    seen, good = piles(checked)\n    total = sum(counts.values())\n    rate = 0.0\n    for verdict, count in counts.items():\n        if count == 0:\n            continue\n        if seen.get(verdict, 0) == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "what": "answer: counts without an answer give a rate of nothing"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    seen, good = piles(checked)\n    total = sum(counts.values())\n    if total == 0:\n        raise ValueError(\"no answer was judged\")\n    rate = 0.0\n    for verdict, count in counts.items():\n        if count == 0:\n            continue\n        if seen.get(verdict, 0) == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    seen, good = piles(checked)\n    total = sum(counts.values())\n    if total == 0:\n        raise ValueError(\"no answers\")\n    rate = 0.0\n    for verdict, count in counts.items():\n        if count == 0:\n            continue\n        if seen.get(verdict, 0) == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "what": "answer: another message for counts without an answer"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    seen, good = piles(checked)\n    total = sum(counts.values())\n    if total == 0:\n        raise ValueError(\"no answer was judged\")\n    rate = 0.0\n    for verdict, count in counts.items():\n        if count == 0:\n            continue\n        if seen.get(verdict, 0) == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    seen, good = piles(checked)\n    total = sum(counts.values()) - counts.get(\"u\", 0)\n    if total == 0:\n        raise ValueError(\"no answer was judged\")\n    rate = 0.0\n    for verdict, count in counts.items():\n        if count == 0:\n            continue\n        if seen.get(verdict, 0) == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "what": "answer: the unsure answers are left out of the total"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    seen, good = piles(checked)\n    total = sum(counts.values())\n    if total == 0:\n        raise ValueError(\"no answer was judged\")\n    rate = 0.0\n    for verdict, count in counts.items():\n        if count == 0:\n            continue\n        if seen.get(verdict, 0) == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    seen, good = piles(checked)\n    total = sum(counts.values())\n    if total == 0:\n        raise ValueError(\"no answer was judged\")\n    rate = 0.0\n    for verdict, count in counts.items():\n        if count == 0:\n            continue\n        if seen.get(verdict, 0) == 0:\n            raise ValueError(f\"no checked answer of the pile {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "what": "answer: another message for a pile that nobody checked"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    seen = {}\n    good = {}\n    for (judge, people), count in checked.items():\n        if people not in \"gb\":\n            raise ValueError(f\"people say g or b of an answer, and not {people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] = seen.get(judge, 0) + count\n        good[judge] = good.get(judge, 0) + count * (people == \"g\")\n    return seen, good\n",
+  "new": "    seen = {}\n    good = {}\n    for (judge, people), count in checked.items():\n        if people not in \"gbq\":\n            raise ValueError(f\"people say g or b of an answer, and not {people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] = seen.get(judge, 0) + count\n        good[judge] = good.get(judge, 0) + count * (people == \"g\")\n    return seen, good\n",
+  "what": "answer: another letter of the people is taken"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    seen = {}\n    good = {}\n    for (judge, people), count in checked.items():\n        if people not in \"gb\":\n            raise ValueError(f\"people say g or b of an answer, and not {people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] = seen.get(judge, 0) + count\n        good[judge] = good.get(judge, 0) + count * (people == \"g\")\n    return seen, good\n",
+  "new": "    seen = {}\n    good = {}\n    for (judge, people), count in checked.items():\n        if people not in \"gb\":\n            raise ValueError(f\"people say g or b of an answer, and not {judge}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] = seen.get(judge, 0) + count\n        good[judge] = good.get(judge, 0) + count * (people == \"g\")\n    return seen, good\n",
+  "what": "answer: the message names the letter of the judge"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    seen = {}\n    good = {}\n    for (judge, people), count in checked.items():\n        if people not in \"gb\":\n            raise ValueError(f\"people say g or b of an answer, and not {people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] = seen.get(judge, 0) + count\n        good[judge] = good.get(judge, 0) + count * (people == \"g\")\n    return seen, good\n",
+  "new": "    seen = {}\n    good = {}\n    for (judge, people), count in checked.items():\n        if people not in \"gb\":\n            raise ValueError(f\"people say g or b of an answer, and not {people}\")\n        seen[judge] = seen.get(judge, 0) + count\n        good[judge] = good.get(judge, 0) + count * (people == \"g\")\n    return seen, good\n",
+  "what": "answer: a count below 0 is taken"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    seen = {}\n    good = {}\n    for (judge, people), count in checked.items():\n        if people not in \"gb\":\n            raise ValueError(f\"people say g or b of an answer, and not {people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] = seen.get(judge, 0) + count\n        good[judge] = good.get(judge, 0) + count * (people == \"g\")\n    return seen, good\n",
+  "new": "    seen = {}\n    good = {}\n    for (judge, people), count in checked.items():\n        if people not in \"gb\":\n            raise ValueError(f\"people say g or b of an answer, and not {people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] = seen.get(judge, 0) + 1\n        good[judge] = good.get(judge, 0) + count * (people == \"g\")\n    return seen, good\n",
+  "what": "answer: every kind counts as one checked answer"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    seen = {}\n    good = {}\n    for (judge, people), count in checked.items():\n        if people not in \"gb\":\n            raise ValueError(f\"people say g or b of an answer, and not {people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] = seen.get(judge, 0) + count\n        good[judge] = good.get(judge, 0) + count * (people == \"g\")\n    return seen, good\n",
+  "new": "    seen = {}\n    good = {}\n    for (judge, people), count in checked.items():\n        if people not in \"gb\":\n            raise ValueError(f\"people say g or b of an answer, and not {people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] = seen.get(judge, 0) + count\n        good[judge] = good.get(judge, 0) + count\n    return seen, good\n",
+  "what": "answer: every checked answer counts as good"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    seen = {}\n    good = {}\n    for (judge, people), count in checked.items():\n        if people not in \"gb\":\n            raise ValueError(f\"people say g or b of an answer, and not {people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] = seen.get(judge, 0) + count\n        good[judge] = good.get(judge, 0) + count * (people == \"g\")\n    return seen, good\n",
+  "new": "    seen = {}\n    good = {}\n    for (judge, people), count in checked.items():\n        if people not in \"gb\":\n            raise ValueError(f\"people say g or b of an answer, and not {people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] = seen.get(judge, 0) + count\n        good[judge] = count * (people == \"g\")\n    return seen, good\n",
+  "what": "answer: the last kind of a pile says how many are good"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "JUDGED = {\"A\": {\"p\": 760, \"f\": 150, \"u\": 90}, \"B\": {\"p\": 790, \"f\": 110, \"u\": 100}}",
+  "new": "JUDGED = {\"A\": {\"p\": 760, \"f\": 150, \"u\": 90}, \"B\": {\"p\": 790, \"f\": 100, \"u\": 110}}",
+  "what": "answer: ten more answers of B are unsure"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    \"A\": {\"pg\": 19, \"pb\": 1, \"fg\": 4, \"fb\": 11, \"ug\": 8, \"ub\": 7},",
+  "new": "    \"A\": {\"pg\": 19, \"pb\": 1, \"fg\": 4, \"fb\": 11, \"ug\": 9, \"ub\": 6},",
+  "what": "answer: one more unsure answer of A is good"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        print(f\"{model:<7}{counts['p']:>7}{counts['f']:>7}{counts['u']:>7}{rates[model]:>11.1%}\")",
+  "new": "        print(f\"{model:<7}{counts['p']:>7}{counts['u']:>7}{counts['f']:>7}{rates[model]:>11.1%}\")",
+  "what": "answer: two columns are swapped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"corrected A is at {rates['A']:.1%} and B at {rates['B']:.1%}\")",
+  "new": "    print(f\"corrected A is at {rates['A']:.0%} and B at {rates['B']:.1%}\")",
+  "what": "answer: a rate is printed without a place"
+ },
+ {
+  "file": "starter.py",
+  "old": "    seen, good = piles(checked)\n    total = sum(counts.values())\n    if total == 0:\n        raise ValueError(\"no answer was judged\")\n    rate = 0.0\n    for verdict, count in ((\"p\", counts[\"p\"]), (\"f\", total - counts[\"p\"])):\n        if count == 0:\n            continue\n        if seen.get(verdict, 0) == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    seen, good = piles(checked)\n    total = sum(counts.values())\n    if total == 0:\n        raise ValueError(\"no answer was judged\")\n    rate = 0.0\n    for verdict, count in ((\"p\", counts[\"p\"]), (\"f\", counts[\"f\"])):\n        if count == 0:\n            continue\n        if seen.get(verdict, 0) == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "what": "starter: the unsure answers are left out as shipped"
+ },
+ {
+  "file": "starter.py",
+  "old": "    seen, good = piles(checked)\n    total = sum(counts.values())\n    if total == 0:\n        raise ValueError(\"no answer was judged\")\n    rate = 0.0\n    for verdict, count in ((\"p\", counts[\"p\"]), (\"f\", total - counts[\"p\"])):\n        if count == 0:\n            continue\n        if seen.get(verdict, 0) == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    seen, good = piles(checked)\n    total = sum(counts.values())\n    if total == 0:\n        raise ValueError(\"no answer was judged\")\n    rate = 0.0\n    for verdict, count in ((\"p\", counts[\"p\"]), (\"f\", total - counts[\"p\"])):\n        if count == 0:\n            continue\n        if seen.get(verdict, 1) == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "what": "starter: a pile that nobody checked is a division by a missing count"
+ },
+ {
+  "file": "starter.py",
+  "old": "    seen, good = piles(checked)\n    total = sum(counts.values())\n    if total == 0:\n        raise ValueError(\"no answer was judged\")\n    rate = 0.0\n    for verdict, count in ((\"p\", counts[\"p\"]), (\"f\", total - counts[\"p\"])):\n        if count == 0:\n            continue\n        if seen.get(verdict, 0) == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    seen, good = piles(checked)\n    total = sum(counts.values())\n    if total == 0:\n        raise ValueError(\"no answer was judged\")\n    rate = 0.0\n    for verdict, count in ((\"p\", counts[\"p\"]), (\"f\", total - counts[\"p\"])):\n        if count == 0:\n            continue\n        if seen.get(verdict, 0) == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / (seen[verdict] + 1)\n    return rate\n",
+  "what": "starter: every share is too small"
+ },
+ {
+  "file": "starter.py",
+  "old": "    seen, good = piles(checked)\n    total = sum(counts.values())\n    if total == 0:\n        raise ValueError(\"no answer was judged\")\n    rate = 0.0\n    for verdict, count in ((\"p\", counts[\"p\"]), (\"f\", total - counts[\"p\"])):\n        if count == 0:\n            continue\n        if seen.get(verdict, 0) == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "new": "    seen, good = piles(checked)\n    total = sum(counts.values())\n    rate = 0.0\n    for verdict, count in ((\"p\", counts[\"p\"]), (\"f\", total - counts[\"p\"])):\n        if count == 0:\n            continue\n        if seen.get(verdict, 0) == 0:\n            raise ValueError(f\"no checked answer has the verdict {verdict}\")\n        rate += count / total * good[verdict] / seen[verdict]\n    return rate\n",
+  "what": "starter: counts without an answer give a rate of nothing"
+ },
+ {
+  "file": "starter.py",
+  "old": "    sure = corrected({\"p\": 60, \"f\": 20, \"u\": 20}, {\"pg\": 2, \"fb\": 2, \"ug\": 2})\n",
+  "new": "    sure = corrected({\"p\": 60, \"f\": 20, \"u\": 20}, {\"pg\": 2, \"fb\": 2, \"ub\": 2})\n",
+  "what": "starter: the first check has unsure answers that are bad"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if abs(sure - 0.8) > 1e-9:\n",
+  "new": "    if abs(sure - 0.8) > 0.3:\n",
+  "what": "starter: the first check lets a rate of 0.60 pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"ones good, bad and good: corrected gives {sure:.2f}; the unsure pile counts for \"",
+  "new": "f\"ones good, bad and good: corrected gives {sure:.1f}; the unsure pile counts for \"",
+  "what": "starter: the first message has one place"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"its own share of good answers, which makes 0.80\")\n        sys.exit(1)",
+  "new": "\"its own share of good answers, which makes 0.80\")\n        sys.exit(2)",
+  "what": "starter: the first check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "    except (KeyError, ValueError):\n",
+  "new": "    except ValueError:\n",
+  "what": "starter: the second check does not wait for a missing key"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"verdict the counts have, and no verdict is known by name\")\n        sys.exit(1)",
+  "new": "\"verdict the counts have, and no verdict is known by name\")\n        sys.exit(2)",
+  "what": "starter: the second check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "        other = corrected({\"x\": 30, \"y\": 10}, {\"xg\": 1, \"xb\": 1, \"yg\": 2})\n",
+  "new": "        other = corrected({\"p\": 30, \"f\": 10}, {\"pg\": 1, \"pb\": 1, \"fg\": 2})\n",
+  "what": "starter: the second check asks with the verdicts that every version knows"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if abs(other - 0.625) > 1e-9:\n",
+  "new": "    if abs(other - 0.625) > 0.7:\n",
+  "what": "starter: the third check lets a rate of nothing pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"good: corrected gives {other:.3f}, and 0.625 is right\")\n        sys.exit(1)",
+  "new": "f\"good: corrected gives {other:.3f}, and 0.625 is right\")\n        sys.exit(2)",
+  "what": "starter: the third check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"good: corrected gives {other:.3f}, and 0.625 is right\")",
+  "new": "f\"good: corrected gives {other:.2f}, and 0.625 is right\")",
+  "what": "starter: the third message has two places"
+ },
+ {
+  "file": "starter.py",
+  "old": "        corrected({\"p\": 50, \"u\": 50}, {\"pg\": 1, \"pb\": 1})\n    except ValueError:\n        pass\n    else:\n",
+  "new": "        corrected({\"p\": 50, \"u\": 50}, {\"pg\": 1, \"pb\": 1, \"ug\": 1})\n    except ValueError:\n        pass\n    else:\n",
+  "what": "starter: the fourth check has a checked unsure answer"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"rate; a pile that has answers and no checked one is an error\")\n        sys.exit(1)",
+  "new": "\"rate; a pile that has answers and no checked one is an error\")\n        sys.exit(2)",
+  "what": "starter: the fourth check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "        corrected({\"p\": 50, \"f\": 0}, {\"pg\": 1, \"pb\": 1})\n    except ValueError:\n",
+  "new": "        corrected({\"p\": 50, \"f\": 0}, {\"pg\": 1, \"pb\": 1, \"fb\": 1})\n    except ValueError:\n",
+  "what": "starter: the fifth check has a checked failed answer"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"needs no checked answer\")\n        sys.exit(1)",
+  "new": "\"needs no checked answer\")\n        sys.exit(2)",
+  "what": "starter: the fifth check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"needs no checked answer\")",
+  "new": "\"needs no check\")",
+  "what": "starter: another fifth message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    \"B\": {\"pg\": 17, \"pb\": 3, \"fg\": 2, \"fb\": 13, \"ug\": 6, \"ub\": 9},",
+  "new": "    \"B\": {\"pg\": 17, \"pb\": 3, \"fg\": 2, \"fb\": 13, \"ug\": 5, \"ub\": 10},",
+  "what": "starter: one more unsure answer of B is bad"
+ },
+ {
+  "file": "starter.py",
+  "old": "JUDGED = {\"A\": {\"p\": 760, \"f\": 150, \"u\": 90}, \"B\": {\"p\": 790, \"f\": 110, \"u\": 100}}",
+  "new": "JUDGED = {\"A\": {\"p\": 770, \"f\": 140, \"u\": 90}, \"B\": {\"p\": 790, \"f\": 110, \"u\": 100}}",
+  "what": "starter: ten more answers of A passed"
+ },
+ {
+  "file": "starter.py",
+  "old": "    seen = {}\n    good = {}\n    for (judge, people), count in checked.items():\n        if people not in \"gb\":\n            raise ValueError(f\"people say g or b of an answer, and not {people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] = seen.get(judge, 0) + count\n        good[judge] = good.get(judge, 0) + count * (people == \"g\")\n    return seen, good\n",
+  "new": "    seen = {}\n    good = {}\n    for (judge, people), count in checked.items():\n        if people not in \"gb\":\n            raise ValueError(f\"people say g or b of an answer, and not {people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] = count\n        good[judge] = good.get(judge, 0) + count * (people == \"g\")\n    return seen, good\n",
+  "what": "starter: the last kind of a pile says how many were checked"
+ },
+ {
+  "file": "starter.py",
+  "old": "    seen = {}\n    good = {}\n    for (judge, people), count in checked.items():\n        if people not in \"gb\":\n            raise ValueError(f\"people say g or b of an answer, and not {people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] = seen.get(judge, 0) + count\n        good[judge] = good.get(judge, 0) + count * (people == \"g\")\n    return seen, good\n",
+  "new": "    seen = {}\n    good = {}\n    for (judge, people), count in checked.items():\n        if people not in \"g\":\n            raise ValueError(f\"people say g or b of an answer, and not {people}\")\n        if count < 0:\n            raise ValueError(f\"{count} checked answers of the kind {judge + people} is no count\")\n        seen[judge] = seen.get(judge, 0) + count\n        good[judge] = good.get(judge, 0) + count * (people == \"g\")\n    return seen, good\n",
+  "what": "starter: a bad answer is refused"
+ }
+]

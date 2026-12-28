@@ -1,0 +1,326 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for score, urgent in tickets:\n        flagged = score >= threshold\n        if flagged == urgent:\n            count += 1\n    return count\n\n\ndef accuracy(",
+  "new": "    count = 0\n    for score, urgent in tickets:\n        flagged = score > threshold\n        if flagged == urgent:\n            count += 1\n    return count\n\n\ndef accuracy(",
+  "what": "right: a score that reaches the threshold is not flagged"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for score, urgent in tickets:\n        flagged = score >= threshold\n        if flagged == urgent:\n            count += 1\n    return count\n\n\ndef accuracy(",
+  "new": "    count = 0\n    for score, urgent in tickets:\n        flagged = score <= threshold\n        if flagged == urgent:\n            count += 1\n    return count\n\n\ndef accuracy(",
+  "what": "right: the low scores are flagged"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for score, urgent in tickets:\n        flagged = score >= threshold\n        if flagged == urgent:\n            count += 1\n    return count\n\n\ndef accuracy(",
+  "new": "    count = 0\n    for score, urgent in tickets:\n        flagged = score >= threshold\n        if flagged != urgent:\n            count += 1\n    return count\n\n\ndef accuracy(",
+  "what": "right: the wrong decisions are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for score, urgent in tickets:\n        flagged = score >= threshold\n        if flagged == urgent:\n            count += 1\n    return count\n\n\ndef accuracy(",
+  "new": "    count = 0\n    for score, urgent in tickets:\n        flagged = score >= threshold\n        if flagged and urgent:\n            count += 1\n    return count\n\n\ndef accuracy(",
+  "what": "right: only the urgent tickets that are flagged count"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for score, urgent in tickets:\n        flagged = score >= threshold\n        if flagged == urgent:\n            count += 1\n    return count\n\n\ndef accuracy(",
+  "new": "    count = 0\n    for score, urgent in tickets:\n        flagged = score >= threshold\n        if flagged:\n            count += 1\n    return count\n\n\ndef accuracy(",
+  "what": "right: every flagged ticket counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for score, urgent in tickets:\n        flagged = score >= threshold\n        if flagged == urgent:\n            count += 1\n    return count\n\n\ndef accuracy(",
+  "new": "    count = 0\n    for score, urgent in tickets:\n        flagged = score >= threshold\n        if flagged == urgent:\n            count += 2\n    return count\n\n\ndef accuracy(",
+  "what": "right: every right decision counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not tickets:\n        raise ValueError(\"no tickets to decide on\")\n    return right(tickets, threshold) / len(tickets)\n",
+  "new": "    return right(tickets, threshold) / len(tickets)\n",
+  "what": "accuracy: no tickets are not looked for"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not tickets:\n        raise ValueError(\"no tickets to decide on\")\n    return right(tickets, threshold) / len(tickets)\n",
+  "new": "    if not tickets:\n        return 0.0\n    return right(tickets, threshold) / len(tickets)\n",
+  "what": "accuracy: no tickets have an accuracy of nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not tickets:\n        raise ValueError(\"no tickets to decide on\")\n    return right(tickets, threshold) / len(tickets)\n",
+  "new": "    if not tickets:\n        raise ValueError(\"no tickets to decide on\")\n    return right(tickets, threshold) / 24\n",
+  "what": "accuracy: always out of 24"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not tickets:\n        raise ValueError(\"no tickets to decide on\")\n    return right(tickets, threshold) / len(tickets)\n",
+  "new": "    if not tickets:\n        raise ValueError(\"no tickets to decide on\")\n    return 1 - right(tickets, threshold) / len(tickets)\n",
+  "what": "accuracy: the share of wrong decisions"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = None\n    for threshold in candidates:\n        if best is None or right(tickets, threshold) > right(tickets, best):\n            best = threshold\n    return best\n",
+  "new": "    best = None\n    for threshold in candidates:\n        if best is None or right(tickets, threshold) >= right(tickets, best):\n            best = threshold\n    return best\n",
+  "what": "best_threshold: of two that are equally good, the last is taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = None\n    for threshold in candidates:\n        if best is None or right(tickets, threshold) > right(tickets, best):\n            best = threshold\n    return best\n",
+  "new": "    best = None\n    for threshold in candidates:\n        if best is None or right(tickets, threshold) < right(tickets, best):\n            best = threshold\n    return best\n",
+  "what": "best_threshold: the worst candidate is taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = None\n    for threshold in candidates:\n        if best is None or right(tickets, threshold) > right(tickets, best):\n            best = threshold\n    return best\n",
+  "new": "    best = None\n    for threshold in candidates[:-1]:\n        if best is None or right(tickets, threshold) > right(tickets, best):\n            best = threshold\n    return best\n",
+  "what": "best_threshold: the last candidate is not tried"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = None\n    for threshold in candidates:\n        if best is None or right(tickets, threshold) > right(tickets, best):\n            best = threshold\n    return best\n",
+  "new": "    best = None\n    for threshold in sorted(candidates):\n        if best is None or right(tickets, threshold) > right(tickets, best):\n            best = threshold\n    return best\n",
+  "what": "best_threshold: the candidates are tried from the lowest, whatever their order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = None\n    for threshold in candidates:\n        if best is None or right(tickets, threshold) > right(tickets, best):\n            best = threshold\n    return best\n",
+  "new": "    best = None\n    for threshold in candidates:\n        if best is None:\n            best = threshold\n    return best\n",
+  "what": "best_threshold: the first candidate is taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = None\n    for threshold in candidates:\n        if best is None or right(tickets, threshold) > right(tickets, best):\n            best = threshold\n    return best\n",
+  "new": "    best = 0.5\n    for threshold in candidates:\n        if best is None or right(tickets, threshold) > right(tickets, best):\n            best = threshold\n    return best\n",
+  "what": "best_threshold: the choice starts from one half"
+ },
+ {
+  "file": "solution.py",
+  "old": "    threshold = best_threshold(tickets, candidates)\n    return threshold, accuracy(tickets, threshold)\n",
+  "new": "    threshold = best_threshold(tickets[:12], candidates)\n    return threshold, accuracy(tickets, threshold)\n",
+  "what": "as shipped: the threshold is chosen on the first twelve"
+ },
+ {
+  "file": "solution.py",
+  "old": "    threshold = best_threshold(tickets, candidates)\n    return threshold, accuracy(tickets, threshold)\n",
+  "new": "    threshold = best_threshold(tickets, candidates)\n    return threshold, accuracy(tickets[12:], threshold)\n",
+  "what": "as shipped: the report is made on the last tickets only"
+ },
+ {
+  "file": "solution.py",
+  "old": "    threshold = best_threshold(tickets, candidates)\n    return threshold, accuracy(tickets, threshold)\n",
+  "new": "    threshold = best_threshold(tickets, candidates)\n    return accuracy(tickets, threshold), threshold\n",
+  "what": "as shipped: the two results are the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    threshold = best_threshold(choose_on, candidates)\n    return threshold, accuracy(choose_on, threshold), accuracy(report_on, threshold)\n",
+  "new": "    threshold = best_threshold(report_on, candidates)\n    return threshold, accuracy(choose_on, threshold), accuracy(report_on, threshold)\n",
+  "what": "report: the threshold is chosen on the part that is reported on"
+ },
+ {
+  "file": "solution.py",
+  "old": "    threshold = best_threshold(choose_on, candidates)\n    return threshold, accuracy(choose_on, threshold), accuracy(report_on, threshold)\n",
+  "new": "    threshold = best_threshold(choose_on + report_on, candidates)\n    return threshold, accuracy(choose_on, threshold), accuracy(report_on, threshold)\n",
+  "what": "report: the threshold is chosen on both parts together"
+ },
+ {
+  "file": "solution.py",
+  "old": "    threshold = best_threshold(choose_on, candidates)\n    return threshold, accuracy(choose_on, threshold), accuracy(report_on, threshold)\n",
+  "new": "    threshold = best_threshold(choose_on, candidates)\n    return threshold, accuracy(report_on, threshold), accuracy(choose_on, threshold)\n",
+  "what": "report: the two accuracies are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    threshold = best_threshold(choose_on, candidates)\n    return threshold, accuracy(choose_on, threshold), accuracy(report_on, threshold)\n",
+  "new": "    threshold = best_threshold(choose_on, candidates)\n    return threshold, accuracy(choose_on, threshold), accuracy(report_on, best_threshold(report_on, candidates))\n",
+  "what": "report: the report part gets a threshold of its own"
+ },
+ {
+  "file": "solution.py",
+  "old": "    threshold = best_threshold(choose_on, candidates)\n    return threshold, accuracy(choose_on, threshold), accuracy(report_on, threshold)\n",
+  "new": "    threshold = best_threshold(choose_on, candidates)\n    return threshold, accuracy(choose_on, threshold), accuracy(choose_on + report_on, threshold)\n",
+  "what": "report: the report is made on both parts together"
+ },
+ {
+  "file": "solution.py",
+  "old": "SPLIT = 12 ",
+  "new": "SPLIT = 8 ",
+  "what": "another place for the split"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first = TICKETS[:SPLIT]\n    other = TICKETS[SPLIT:]\n    urgent = 0\n",
+  "new": "    first = TICKETS[SPLIT:]\n    other = TICKETS[:SPLIT]\n    urgent = 0\n",
+  "what": "the output swaps the two parts"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if is_urgent:\n            urgent += 1\n",
+  "new": "        if not is_urgent:\n            urgent += 1\n",
+  "what": "the output counts the tickets that are not urgent"
+ },
+ {
+  "file": "solution.py",
+  "old": "{right(TICKETS, threshold):<17}{right(first, threshold):<23}{right(other, threshold)}",
+  "new": "{right(TICKETS, threshold):<17}{right(other, threshold):<23}{right(first, threshold)}",
+  "what": "the output swaps two columns of the table"
+ },
+ {
+  "file": "solution.py",
+  "old": "    threshold, seen, unseen = report(first, other, CANDIDATES)\n",
+  "new": "    threshold, unseen, seen = report(first, other, CANDIDATES)\n",
+  "what": "the output swaps the two accuracies of the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shipped_threshold, shipped_accuracy = report_shipped(TICKETS, CANDIDATES)\n",
+  "new": "    shipped_threshold, shipped_accuracy = report_shipped(first, CANDIDATES)\n",
+  "what": "the output reports what shipped on the first part"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (0.72, True), (0.18, False), (0.88, True),",
+  "new": "    (0.72, True), (0.18, False), (0.88, False),",
+  "what": "one ticket of the input has the other label"
+ },
+ {
+  "file": "solution.py",
+  "old": "CANDIDATES = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]",
+  "new": "CANDIDATES = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 0.9]",
+  "what": "one threshold less to try"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    cost = 0\n    for score, urgent in tickets:\n        flagged = score >= threshold\n        if urgent and not flagged:\n            cost += MISS\n        if flagged and not urgent:\n            cost += ALARM\n    return -cost\n# --- answer ends ---",
+  "new": "    cost = 0\n    for score, urgent in tickets:\n        flagged = score >= threshold\n        if urgent and not flagged:\n            cost += ALARM\n        if flagged and not urgent:\n            cost += ALARM\n    return -cost\n# --- answer ends ---",
+  "what": "answer: a miss costs what a false alarm costs"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    cost = 0\n    for score, urgent in tickets:\n        flagged = score >= threshold\n        if urgent and not flagged:\n            cost += MISS\n        if flagged and not urgent:\n            cost += ALARM\n    return -cost\n# --- answer ends ---",
+  "new": "    cost = 0\n    for score, urgent in tickets:\n        flagged = score >= threshold\n        if urgent and not flagged:\n            cost += MISS\n    return -cost\n# --- answer ends ---",
+  "what": "answer: a false alarm costs nothing"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    cost = 0\n    for score, urgent in tickets:\n        flagged = score >= threshold\n        if urgent and not flagged:\n            cost += MISS\n        if flagged and not urgent:\n            cost += ALARM\n    return -cost\n# --- answer ends ---",
+  "new": "    cost = 0\n    for score, urgent in tickets:\n        flagged = score >= threshold\n        if urgent and not flagged:\n            cost = MISS\n        if flagged and not urgent:\n            cost += ALARM\n    return -cost\n# --- answer ends ---",
+  "what": "answer: the cost of a miss takes the place of the sum"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    cost = 0\n    for score, urgent in tickets:\n        flagged = score >= threshold\n        if urgent and not flagged:\n            cost += MISS\n        if flagged and not urgent:\n            cost += ALARM\n    return -cost\n# --- answer ends ---",
+  "new": "    cost = 0\n    for score, urgent in tickets:\n        flagged = score >= threshold\n        if urgent and not flagged:\n            cost += MISS\n        if flagged and not urgent:\n            cost += ALARM\n    return cost\n# --- answer ends ---",
+  "what": "answer: the cost is given back and not its negative"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    cost = 0\n    for score, urgent in tickets:\n        flagged = score >= threshold\n        if urgent and not flagged:\n            cost += MISS\n        if flagged and not urgent:\n            cost += ALARM\n    return -cost\n# --- answer ends ---",
+  "new": "    cost = 0\n    for score, urgent in tickets:\n        flagged = score > threshold\n        if urgent and not flagged:\n            cost += MISS\n        if flagged and not urgent:\n            cost += ALARM\n    return -cost\n# --- answer ends ---",
+  "what": "answer: a score that reaches the threshold is not flagged"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    cost = 0\n    for score, urgent in tickets:\n        flagged = score >= threshold\n        if urgent and not flagged:\n            cost += MISS\n        if flagged and not urgent:\n            cost += ALARM\n    return -cost\n# --- answer ends ---",
+  "new": "    cost = 0\n    for score, urgent in tickets:\n        flagged = score >= threshold\n        if urgent and not flagged:\n            cost += MISS\n        if flagged and not urgent:\n            cost += ALARM\n        if flagged == urgent:\n            cost -= 1\n    return -cost\n# --- answer ends ---",
+  "what": "answer: a right decision earns a point"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    cost = 0\n    for score, urgent in tickets:\n        flagged = score >= threshold\n        if urgent and not flagged:\n            cost += MISS\n        if flagged and not urgent:\n            cost += ALARM\n    return -cost\n# --- answer ends ---",
+  "new": "    cost = 0\n    for score, urgent in tickets:\n        flagged = score >= threshold\n        if urgent and flagged:\n            cost += MISS\n        if flagged and not urgent:\n            cost += ALARM\n    return -cost\n# --- answer ends ---",
+  "what": "answer: the urgent tickets that are flagged cost a miss"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "MISS = 5 ",
+  "new": "MISS = 2 ",
+  "what": "answer: a miss costs two"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if best is None or worth(tickets, threshold) > worth(tickets, best):\n",
+  "new": "        if best is None or worth(tickets, threshold) >= worth(tickets, best):\n",
+  "what": "answer: of two that are equally good, the last is taken"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "where the threshold 0.7 costs {-worth(other, 0.7)}",
+  "new": "where the threshold 0.7 costs {-worth(first, 0.7)}",
+  "what": "answer: the output gives the cost of 0.7 on the first part"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != -MISS:\n",
+  "new": "    if got == -MISS:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != -ALARM:\n",
+  "new": "    if got == -ALARM:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 0:\n",
+  "new": "    if got == 0:\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != -(2 * MISS + ALARM):\n",
+  "new": "    if got == -(2 * MISS + ALARM):\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = worth([(0.8, False)], 0.5)\n",
+  "new": "    got = worth([(0.3, False)], 0.5)\n    got = got - ALARM\n",
+  "what": "starter: the second check has no false alarm in it"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = worth([(0.8, True), (0.2, False)], 0.5)\n",
+  "new": "    got = worth([], 0.5)\n",
+  "what": "starter: the third check has no tickets"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = worth([(0.3, True), (0.8, False), (0.4, True)], 0.5)\n",
+  "new": "    got = worth([(0.3, True)], 0.5) - MISS - ALARM\n",
+  "what": "starter: the last check has one wrong decision only"
+ },
+ {
+  "file": "starter.py",
+  "old": "so the worth is {-MISS}; got {got}\")\n        sys.exit(1)\n",
+  "new": "so the worth is {-MISS}; got {got}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "so the worth is {-ALARM}; got {got}\")\n        sys.exit(1)\n",
+  "new": "so the worth is {-ALARM}; got {got}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "so the worth is 0; got {got}\")\n        sys.exit(1)\n",
+  "new": "so the worth is 0; got {got}\")\n",
+  "what": "starter: the third check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "are worth {-(2 * MISS + ALARM)}; got {got}\")\n        sys.exit(1)\n",
+  "new": "are worth {-(2 * MISS + ALARM)}; got {got}\")\n",
+  "what": "starter: the last check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if flagged == urgent:\n            count += 1\n    return count\n",
+  "new": "        if flagged == urgent:\n            count += 1\n    return count / len(tickets)\n",
+  "what": "starter: as shipped the worth is a share"
+ }
+]

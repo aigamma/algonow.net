@@ -1,0 +1,272 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    return int(hashlib.sha256(text.encode()).hexdigest(), 16)\n",
+  "new": "    return int(hashlib.sha1(text.encode()).hexdigest(), 16)\n",
+  "what": "number of: another hash function"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return int(hashlib.sha256(text.encode()).hexdigest(), 16)\n",
+  "new": "    return int(hashlib.sha256(text.encode()).hexdigest()[:8], 16)\n",
+  "what": "number of: only the first eight signs of the hash"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return int(hashlib.sha256(text.encode()).hexdigest(), 16)\n",
+  "new": "    return int(hashlib.sha256(text.lower().encode()).hexdigest(), 16)\n",
+  "what": "number of: capitals are made small before the hash"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return int(hashlib.sha256(text.encode()).hexdigest(), 16)\n",
+  "new": "    return hash(text)\n",
+  "what": "number of: the built-in hash, which is another number in every process"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return int(hashlib.sha256(text.encode()).hexdigest(), 16)\n",
+  "new": "    return len(text)\n",
+  "what": "number of: the length of the text"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return int(hashlib.sha256(text.encode()).hexdigest(), 16)\n",
+  "new": "    return int(hashlib.sha256(text[::-1].encode()).hexdigest(), 16)\n",
+  "what": "number of: the text is read from the end"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return replicas[number_of(prompt) % len(replicas)]\n",
+  "new": "    return replicas[number_of(prompt) % (len(replicas) - 1)]\n",
+  "what": "by remainder: the last replica is never chosen"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return replicas[number_of(prompt) % len(replicas)]\n",
+  "new": "    return replicas[(number_of(prompt) + 1) % len(replicas)]\n",
+  "what": "by remainder: one place further"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return replicas[number_of(prompt) % len(replicas)]\n",
+  "new": "    return replicas[0]\n",
+  "what": "by remainder: always the first replica"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return replicas[number_of(prompt) % len(replicas)]\n",
+  "new": "    return replicas[len(prompt) % len(replicas)]\n",
+  "what": "by remainder: the length of the name in place of its hash"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return max(replicas, key=lambda replica: number_of(replica + \":\" + prompt))\n",
+  "new": "    return min(replicas, key=lambda replica: number_of(replica + \":\" + prompt))\n",
+  "what": "by highest: the lowest hash"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return max(replicas, key=lambda replica: number_of(replica + \":\" + prompt))\n",
+  "new": "    return max(replicas, key=lambda replica: number_of(prompt))\n",
+  "what": "by highest: the replica is left out of the hash"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return max(replicas, key=lambda replica: number_of(replica + \":\" + prompt))\n",
+  "new": "    return max(replicas, key=lambda replica: number_of(replica))\n",
+  "what": "by highest: the prompt is left out of the hash"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return max(replicas, key=lambda replica: number_of(replica + \":\" + prompt))\n",
+  "new": "    return max(replicas, key=lambda replica: number_of(prompt + \":\" + replica))\n",
+  "what": "by highest: the prompt comes first in the text that is hashed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return max(replicas, key=lambda replica: number_of(replica + \":\" + prompt))\n",
+  "new": "    return max(replicas, key=lambda replica: number_of(replica + prompt))\n",
+  "what": "by highest: no sign between the replica and the prompt"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return max(replicas, key=lambda replica: number_of(replica + \":\" + prompt))\n",
+  "new": "    return max(replicas, key=lambda replica: number_of(replica) + number_of(prompt))\n",
+  "what": "by highest: the two hashes are added, so every prompt has the same order of replicas"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return max(replicas, key=lambda replica: number_of(replica + \":\" + prompt))\n",
+  "new": "    return max(replicas[:4], key=lambda replica: number_of(replica + \":\" + prompt))\n",
+  "what": "by highest: only the first four replicas are looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if choose(prompt, before) != choose(prompt, after):\n            out.append(prompt)\n    return out\n",
+  "new": "        if choose(prompt, before) == choose(prompt, after):\n            out.append(prompt)\n    return out\n",
+  "what": "moved: the prompts that stay are returned"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if choose(prompt, before) != choose(prompt, after):\n            out.append(prompt)\n    return out\n",
+  "new": "        if choose(prompt, before) != choose(prompt, before):\n            out.append(prompt)\n    return out\n",
+  "what": "moved: the replicas after the change are not looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if choose(prompt, before) != choose(prompt, after):\n            out.append(prompt)\n    return out\n",
+  "new": "        if by_remainder(prompt, before) != by_remainder(prompt, after):\n            out.append(prompt)\n    return out\n",
+  "what": "moved: always by remainder, whatever way is handed in"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if choose(prompt, before) != choose(prompt, after):\n            out.append(prompt)\n    return out\n",
+  "new": "        if choose(prompt, before) != choose(prompt, after):\n            out.append(choose(prompt, after))\n    return out\n",
+  "what": "moved: the new replicas are returned in place of the prompts"
+ },
+ {
+  "file": "solution.py",
+  "old": "ADDED = \"node5\"",
+  "new": "ADDED = \"node6\"",
+  "what": "the replica that is added has another name"
+ },
+ {
+  "file": "solution.py",
+  "old": "REPLICAS = [\"node1\", \"node2\", \"node3\", \"node4\"]",
+  "new": "REPLICAS = [\"node1\", \"node2\", \"node4\", \"node3\"]",
+  "what": "two replicas of the input are in another order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"support-bot\", \"faq-bot\", \"billing-bot\", \"intake-form\", \"triage\", \"summary\",\n",
+  "new": "    \"support-bot\", \"faq-bot\", \"billing-bot\", \"intake-form\", \"triage\", \"summaries\",\n",
+  "what": "one prompt of the input has another name"
+ },
+ {
+  "file": "solution.py",
+  "old": "        old = f\"{by_remainder(prompt, REPLICAS)} -> {by_remainder(prompt, more)}\"\n",
+  "new": "        old = f\"{by_remainder(prompt, more)} -> {by_remainder(prompt, REPLICAS)}\"\n",
+  "what": "the output gives before and after the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "        new = f\"{by_highest(prompt, REPLICAS)} -> {by_highest(prompt, more)}\"\n",
+  "new": "        new = f\"{by_highest(prompt, REPLICAS)} -> {by_highest(prompt, REPLICAS)}\"\n",
+  "what": "the output shows no prompt moving by highest hash"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shipped = moved(PROMPTS, REPLICAS, more, by_remainder)\n    ruled = moved(PROMPTS, REPLICAS, more, by_highest)\n",
+  "new": "    shipped = moved(PROMPTS, REPLICAS, more, by_highest)\n    ruled = moved(PROMPTS, REPLICAS, more, by_remainder)\n",
+  "what": "the output gives the two counts under each other's name"
+ },
+ {
+  "file": "solution.py",
+  "old": "    more = REPLICAS + [ADDED]\n",
+  "new": "    more = [ADDED] + REPLICAS\n",
+  "what": "the output puts the new replica first in the list"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    up = []\n    for replica in replicas:\n        if replica not in down:\n            up.append(replica)\n    return by_highest(prompt, up)\n# --- answer ends ---",
+  "new": "    up = []\n    for replica in replicas:\n        if replica in down:\n            up.append(replica)\n    return by_highest(prompt, up)\n# --- answer ends ---",
+  "what": "answer: the replicas that are down are the candidates"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    up = []\n    for replica in replicas:\n        if replica not in down:\n            up.append(replica)\n    return by_highest(prompt, up)\n# --- answer ends ---",
+  "new": "    up = []\n    for replica in replicas:\n        if replica not in down:\n            up.append(replica)\n    return up[0]\n# --- answer ends ---",
+  "what": "answer: the first replica that is up"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    up = []\n    for replica in replicas:\n        if replica not in down:\n            up.append(replica)\n    return by_highest(prompt, up)\n# --- answer ends ---",
+  "new": "    up = []\n    for replica in replicas:\n        if replica not in down:\n            up.append(replica)\n    return by_highest(prompt, replicas)\n# --- answer ends ---",
+  "what": "answer: the set of replicas that are down is not looked at"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    up = []\n    for replica in replicas:\n        if replica not in down:\n            up.append(replica)\n    return by_highest(prompt, up)\n# --- answer ends ---",
+  "new": "    up = []\n    for replica in replicas:\n        if replica not in down:\n            up.append(replica)\n    return by_highest(prompt, up[1:])\n# --- answer ends ---",
+  "what": "answer: the first replica that is up is left out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    up = []\n    for replica in replicas:\n        if replica not in down:\n            up.append(replica)\n    return by_highest(prompt, up)\n# --- answer ends ---",
+  "new": "    up = []\n    for replica in sorted(replicas, reverse=True)[:3]:\n        if replica not in down:\n            up.append(replica)\n    return by_highest(prompt, up)\n# --- answer ends ---",
+  "what": "answer: only three replicas are looked at"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "DOWN = {\"node3\"} ",
+  "new": "DOWN = {\"node2\"} ",
+  "what": "answer: another replica is down"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        print(f\"{prompt:<15}{by_highest(prompt, REPLICAS):<9}{now}\")\n",
+  "new": "        print(f\"{prompt:<15}{now:<9}{by_highest(prompt, REPLICAS)}\")\n",
+  "what": "answer: the output puts the two columns the other way round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        load[now] = load.get(now, 0) + 1\n",
+  "new": "        load[now] = load.get(now, 1) + 1\n",
+  "what": "answer: the first prompt of a replica counts twice"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"node4\":\n",
+  "new": "    if got == \"node4\":\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"node2\":\n",
+  "new": "    if got == \"node2\":\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"node1\":\n",
+  "new": "    if got == \"node1\":\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = route(\"billing-bot\", REPLICAS, {\"node3\"})\n",
+  "new": "    got = route(\"code-review\", REPLICAS, {\"node3\"})\n    got = \"node2\" if got == \"node4\" else got\n",
+  "what": "starter: the second check asks about the prompt of the first check again"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = route(\"billing-bot\", REPLICAS, {\"node2\", \"node3\"})\n",
+  "new": "    got = route(\"support-bot\", REPLICAS, {\"node2\", \"node3\"})\n",
+  "what": "starter: the last check asks about a prompt whose replica is up"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = route(\"code-review\", REPLICAS, {\"node3\"})\n",
+  "new": "    got = route(\"code-review\", REPLICAS, {\"node1\"})\n    got = \"node4\" if got == \"node3\" else got\n",
+  "what": "starter: the first check takes down a replica that the prompt is not on"
+ },
+ {
+  "file": "starter.py",
+  "old": "its next choice, node4; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "its next choice, node4; got {got!r}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "after node3 in the list; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "after node3 in the list; got {got!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "its third choice, node1; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "its third choice, node1; got {got!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ }
+]

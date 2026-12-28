@@ -1,0 +1,272 @@
+[
+ {
+  "file": "solution.py",
+  "old": "        if needed <= ATTEMPT_TIMEOUT:\n",
+  "new": "        if needed < ATTEMPT_TIMEOUT:\n",
+  "what": "as shipped, an answer exactly at the timeout is lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if needed <= ATTEMPT_TIMEOUT:\n            log.append((clock, clock + needed, \"answered\"))\n",
+  "new": "        if needed <= ATTEMPT_TIMEOUT:\n            log.append((clock, clock + ATTEMPT_TIMEOUT, \"answered\"))\n",
+  "what": "as shipped, an answered attempt is logged with the whole timeout"
+ },
+ {
+  "file": "solution.py",
+  "old": "            return {\"outcome\": \"answered\", \"elapsed\": clock + needed, \"log\": log}\n        log.append((clock, clock + ATTEMPT_TIMEOUT, \"timed out\"))\n",
+  "new": "            return {\"outcome\": \"answered\", \"elapsed\": clock, \"log\": log}\n        log.append((clock, clock + ATTEMPT_TIMEOUT, \"timed out\"))\n",
+  "what": "as shipped, the time of the answering attempt is not counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "        clock += ATTEMPT_TIMEOUT\n",
+  "new": "        clock += needed\n",
+  "what": "as shipped, the clock moves by what the model needed, not by the timeout"
+ },
+ {
+  "file": "solution.py",
+  "old": "            clock += FIRST_WAIT * 2 ** number\n",
+  "new": "            clock += FIRST_WAIT\n",
+  "what": "as shipped, the wait does not double"
+ },
+ {
+  "file": "solution.py",
+  "old": "            clock += FIRST_WAIT * 2 ** number\n",
+  "new": "            clock += FIRST_WAIT * 2 * number\n",
+  "what": "as shipped, the wait is a product and not a power"
+ },
+ {
+  "file": "solution.py",
+  "old": "            clock += FIRST_WAIT * 2 ** number\n",
+  "new": "            clock += FIRST_WAIT * 2 ** (number + 1)\n",
+  "what": "as shipped, the first wait is already doubled"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if number < len(attempts) - 1:\n            clock += FIRST_WAIT",
+  "new": "        if number < len(attempts):\n            clock += FIRST_WAIT",
+  "what": "as shipped, there is a wait after the last attempt"
+ },
+ {
+  "file": "solution.py",
+  "old": "            clock += FIRST_WAIT * 2 ** number\n    return {\"outcome\": \"gave up\", \"elapsed\": clock, \"log\": log}\n",
+  "new": "            clock += FIRST_WAIT * 2 ** number\n    return {\"outcome\": \"gave up\", \"elapsed\": clock, \"log\": []}\n",
+  "what": "as shipped, a request that gave up loses its log"
+ },
+ {
+  "file": "solution.py",
+  "old": "        left = deadline - clock\n",
+  "new": "        left = deadline\n",
+  "what": "what is left never shrinks"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if left <= 0:\n",
+  "new": "        if left < 0:\n",
+  "what": "an attempt starts when nothing is left"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if left <= 0:\n            break\n",
+  "new": "",
+  "what": "nothing stops the attempts"
+ },
+ {
+  "file": "solution.py",
+  "old": "        timeout = min(ATTEMPT_TIMEOUT, left)\n",
+  "new": "        timeout = ATTEMPT_TIMEOUT\n",
+  "what": "an attempt gets its full timeout whatever is left"
+ },
+ {
+  "file": "solution.py",
+  "old": "        timeout = min(ATTEMPT_TIMEOUT, left)\n",
+  "new": "        timeout = left\n",
+  "what": "an attempt may take all that is left"
+ },
+ {
+  "file": "solution.py",
+  "old": "        timeout = min(ATTEMPT_TIMEOUT, left)\n",
+  "new": "        timeout = max(ATTEMPT_TIMEOUT, left)\n",
+  "what": "the larger of the two is taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if needed <= timeout:\n",
+  "new": "        if needed < timeout:\n",
+  "what": "an answer exactly at the end of its time is lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if needed <= timeout:\n            log.append((clock, clock + needed, \"answered\"))\n            return {\"outcome\": \"answered\", \"elapsed\": clock + needed, \"log\": log}\n",
+  "new": "        if needed <= timeout:\n            log.append((clock, clock + needed, \"answered\"))\n            return {\"outcome\": \"answered\", \"elapsed\": clock + timeout, \"log\": log}\n",
+  "what": "an answer is reported at the end of its timeout"
+ },
+ {
+  "file": "solution.py",
+  "old": "        log.append((clock, clock + timeout, \"timed out\"))\n        clock += timeout\n",
+  "new": "        log.append((clock, clock + timeout, \"timed out\"))\n        clock += ATTEMPT_TIMEOUT\n",
+  "what": "the clock moves by the full timeout after a shortened attempt"
+ },
+ {
+  "file": "solution.py",
+  "old": "        log.append((clock, clock + timeout, \"timed out\"))\n",
+  "new": "        log.append((clock, clock + ATTEMPT_TIMEOUT, \"timed out\"))\n",
+  "what": "a shortened attempt is logged with the full timeout"
+ },
+ {
+  "file": "solution.py",
+  "old": "min(FIRST_WAIT * 2 ** number, deadline - clock)",
+  "new": "FIRST_WAIT * 2 ** number",
+  "what": "the wait is not cut to what is left"
+ },
+ {
+  "file": "solution.py",
+  "old": "min(FIRST_WAIT * 2 ** number, deadline - clock)",
+  "new": "min(FIRST_WAIT * 2 ** number, deadline)",
+  "what": "the wait is cut to the deadline and not to what is left"
+ },
+ {
+  "file": "solution.py",
+  "old": "min(FIRST_WAIT * 2 ** number, deadline - clock)",
+  "new": "min(FIRST_WAIT, deadline - clock)",
+  "what": "with the deadline, the wait does not double"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if number < len(attempts) - 1:\n            clock += min(",
+  "new": "        if number < len(attempts):\n            clock += min(",
+  "what": "with the deadline, there is a wait after the last attempt"
+ },
+ {
+  "file": "solution.py",
+  "old": "deadline - clock)\n    return {\"outcome\": \"gave up\", \"elapsed\": clock, \"log\": log}\n",
+  "new": "deadline - clock)\n    return {\"outcome\": \"gave up\", \"elapsed\": deadline, \"log\": log}\n",
+  "what": "giving up is always reported at the deadline"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return run[\"outcome\"] == \"answered\" and run[\"elapsed\"] <= deadline\n",
+  "new": "    return run[\"outcome\"] == \"answered\" and run[\"elapsed\"] < deadline\n",
+  "what": "an answer exactly at the deadline is not in time"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return run[\"outcome\"] == \"answered\" and run[\"elapsed\"] <= deadline\n",
+  "new": "    return run[\"outcome\"] == \"answered\" or run[\"elapsed\"] <= deadline\n",
+  "what": "giving up inside the deadline counts as in time"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return run[\"outcome\"] == \"answered\" and run[\"elapsed\"] <= deadline\n",
+  "new": "    return run[\"outcome\"] == \"answered\"\n",
+  "what": "an answer counts whenever it comes"
+ },
+ {
+  "file": "solution.py",
+  "old": "        late += max(0, end - max(start, deadline))\n",
+  "new": "        late += max(0, end - deadline)\n",
+  "what": "the waits after the deadline count as work"
+ },
+ {
+  "file": "solution.py",
+  "old": "        late += max(0, end - max(start, deadline))\n",
+  "new": "        late += end - max(start, deadline)\n",
+  "what": "an attempt before the deadline counts as negative work"
+ },
+ {
+  "file": "solution.py",
+  "old": "        late += max(0, end - max(start, deadline))\n",
+  "new": "        late += max(0, end - start)\n",
+  "what": "all work counts as late"
+ },
+ {
+  "file": "solution.py",
+  "old": "        late_shipped += late_work(shipped, DEADLINE)\n",
+  "new": "        late_shipped += late_work(shared, DEADLINE)\n",
+  "what": "the demonstration adds up the wrong run"
+ },
+ {
+  "file": "solution.py",
+  "old": "        shared = run_with_deadline(attempts, DEADLINE)\n",
+  "new": "        shared = run_with_deadline(attempts, ATTEMPT_TIMEOUT)\n",
+  "what": "the demonstration uses the timeout as the deadline"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    run = run_with_deadline(attempts, deadline - reserve)\n",
+  "new": "    run = run_with_deadline(attempts, deadline)\n",
+  "what": "the answer leaves no room for the fallback"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    run = run_with_deadline(attempts, deadline - reserve)\n",
+  "new": "    run = run_with_deadline(attempts, deadline + reserve)\n",
+  "what": "the answer adds the reserve to the deadline"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if run[\"outcome\"] == \"answered\":\n        return run\n",
+  "new": "    if run[\"outcome\"] != \"answered\":\n        return run\n",
+  "what": "the answer falls back when there was an answer"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "\"elapsed\": run[\"elapsed\"] + reserve, \"log\": run[\"log\"]}",
+  "new": "\"elapsed\": run[\"elapsed\"], \"log\": run[\"log\"]}",
+  "what": "the answer does not count the time of the fallback"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "\"elapsed\": run[\"elapsed\"] + reserve, \"log\": run[\"log\"]}",
+  "new": "\"elapsed\": deadline, \"log\": run[\"log\"]}",
+  "what": "the answer holds the fallback until the deadline"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "\"elapsed\": run[\"elapsed\"] + reserve, \"log\": run[\"log\"]}",
+  "new": "\"elapsed\": run[\"elapsed\"] + reserve, \"log\": []}",
+  "what": "the answer loses the log"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return {\"outcome\": \"fallback\", ",
+  "new": "    return {\"outcome\": \"gave up\", ",
+  "what": "the answer does not name the fallback"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if down[\"outcome\"] != \"fallback\" or down[\"elapsed\"] != DEADLINE:\n",
+  "new": "    if down[\"outcome\"] != \"fallback\" and down[\"elapsed\"] != DEADLINE:\n",
+  "what": "the first check needs both things to be wrong"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if end > DEADLINE - RESERVE:\n",
+  "new": "        if end > DEADLINE:\n",
+  "what": "the second check does not ask for room"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if healthy != run_with_deadline(REQUESTS[\"healthy\"], DEADLINE):\n",
+  "new": "    if False:\n",
+  "what": "the third check is switched off"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if early[\"elapsed\"] != 9700:\n",
+  "new": "    if False:\n",
+  "what": "the fourth check is switched off"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        lost += plain[\"outcome\"] == \"answered\" and kept[\"outcome\"] == \"fallback\"\n",
+  "new": "        lost += plain[\"outcome\"] == \"answered\"\n",
+  "what": "the count of lost answers includes the healthy request"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        nothing += plain[\"outcome\"] == \"gave up\"\n",
+  "new": "        nothing += kept[\"outcome\"] == \"gave up\"\n",
+  "what": "the count of requests with nothing looks at the wrong run"
+ }
+]

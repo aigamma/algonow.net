@@ -1,0 +1,344 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    \"\"\"What shipped: a moving average that starts at 0.\"\"\"\n    average = 0.0\n",
+  "new": "    \"\"\"What shipped: a moving average that starts at 0.\"\"\"\n    average = 1.0\n",
+  "what": "as shipped the average starts at 1"
+ },
+ {
+  "file": "solution.py",
+  "old": "        average = beta * average + (1 - beta) * loss\n        curve.append(average)\n",
+  "new": "        average = beta * average + beta * loss\n        curve.append(average)\n",
+  "what": "as shipped a loss gets the weight beta"
+ },
+ {
+  "file": "solution.py",
+  "old": "        average = beta * average + (1 - beta) * loss\n        curve.append(average)\n    return curve\n",
+  "new": "        average = beta * average + (1 - beta) * loss\n    curve.append(average)\n    return curve\n",
+  "what": "as shipped only the last value is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for loss in losses:\n        average = beta * average + (1 - beta) * loss\n",
+  "new": "    for loss in losses[1:]:\n        average = beta * average + (1 - beta) * loss\n",
+  "what": "as shipped the first loss is skipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= beta < 1:\n",
+  "new": "    if not 0 <= beta <= 1:\n",
+  "what": "a beta of 1 is let through to the division"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= beta < 1:\n",
+  "new": "    if not 0 < beta < 1:\n",
+  "what": "a beta of 0 is refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= beta < 1:\n        raise ValueError(\"beta has to be at least 0 and below 1\")\n",
+  "new": "",
+  "what": "no check of beta in smoothed"
+ },
+ {
+  "file": "solution.py",
+  "old": "        raise ValueError(\"beta has to be at least 0 and below 1\")\n    average = 0.0\n",
+  "new": "        raise ValueError(\"beta has to be at least 0 and below 1\")\n    average = 0.1\n",
+  "what": "the corrected average does not start at 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for step, loss in enumerate(losses, start=1):\n        average = beta * average + (1 - beta) * loss\n        curve.append(",
+  "new": "    for step, loss in enumerate(losses):\n        average = beta * average + (1 - beta) * loss\n        curve.append(",
+  "what": "steps are counted from 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "        curve.append(average / (1 - beta ** step))\n",
+  "new": "        curve.append(average / (1 - beta ** (step + 1)))\n",
+  "what": "the share is taken one step late"
+ },
+ {
+  "file": "solution.py",
+  "old": "        curve.append(average / (1 - beta ** step))\n",
+  "new": "        curve.append(average / (1 - beta * step))\n",
+  "what": "the share is a product, not a power"
+ },
+ {
+  "file": "solution.py",
+  "old": "        curve.append(average / (1 - beta ** step))\n",
+  "new": "        curve.append(average)\n",
+  "what": "the corrected curve is not corrected"
+ },
+ {
+  "file": "solution.py",
+  "old": "        curve.append(average / (1 - beta ** step))\n",
+  "new": "        curve.append(average * (1 - beta ** step))\n",
+  "what": "multiplied where it should divide"
+ },
+ {
+  "file": "solution.py",
+  "old": "        average = beta * average + (1 - beta) * loss\n        curve.append(average / ",
+  "new": "        average = beta * average + loss\n        curve.append(average / ",
+  "what": "the loss is added whole"
+ },
+ {
+  "file": "solution.py",
+  "old": "        average = beta * average + (1 - beta) * loss\n        curve.append(average / ",
+  "new": "        average = beta * average + (1 - beta) * loss\n    for step in range(1, len(losses) + 1):\n        curve.append(average / ",
+  "what": "every value is the last average, divided by a share"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= beta < 1 or tolerance <= 0:\n",
+  "new": "    if not 0 <= beta < 1 or tolerance < 0:\n",
+  "what": "a tolerance of 0 is let through"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= beta < 1 or tolerance <= 0:\n",
+  "new": "    if not 0 <= beta <= 1 or tolerance <= 0:\n",
+  "what": "a beta of 1 is let through to a loop that never ends"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= beta < 1 or tolerance <= 0:\n",
+  "new": "    if not 0 <= beta < 1 and tolerance <= 0:\n",
+  "what": "both have to be wrong for a refusal"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= beta < 1 or tolerance <= 0:\n",
+  "new": "    if not 0 < beta < 1 or tolerance <= 0:\n",
+  "what": "a beta of 0 is refused by the counting loop"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= beta < 1 or tolerance <= 0:\n        raise ValueError(\"beta has to be at least 0 and below 1, and the tolerance above 0\")\n",
+  "new": "",
+  "what": "no check at all before the counting loop"
+ },
+ {
+  "file": "solution.py",
+  "old": "    step = 1\n    while beta ** step > tolerance:\n",
+  "new": "    step = 0\n    while beta ** step > tolerance:\n",
+  "what": "the count starts at 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "    while beta ** step > tolerance:\n",
+  "new": "    while beta ** step >= tolerance:\n",
+  "what": "a share equal to the tolerance is not close enough"
+ },
+ {
+  "file": "solution.py",
+  "old": "    while beta ** step > tolerance:\n",
+  "new": "    while beta * step > tolerance:\n",
+  "what": "the loop tests a product, and never ends"
+ },
+ {
+  "file": "solution.py",
+  "old": "    while beta ** step > tolerance:\n        step += 1\n",
+  "new": "    while beta ** step > tolerance:\n        step += 2\n",
+  "what": "the count goes up by 2"
+ },
+ {
+  "file": "solution.py",
+  "old": "        step += 1\n    return step\n",
+  "new": "        step += 1\n    return step - 1\n",
+  "what": "the last step that is too far, not the first that is close"
+ },
+ {
+  "file": "solution.py",
+  "old": "        filled = 1 - BETA ** step\n",
+  "new": "        filled = BETA ** step\n",
+  "what": "the table shows the share that is not filled"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if shipped[step] > shipped[step - 1]:\n",
+  "new": "        if shipped[step] < shipped[step - 1]:\n",
+  "what": "falls are counted as rises"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for step in range(1, len(shipped)):\n",
+  "new": "    for step in range(2, len(shipped)):\n",
+  "what": "the first rise is not counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for beta in (0.9, 0.99):\n",
+  "new": "    for beta in (0.9, 0.999):\n",
+  "what": "the second beta of the output is another one"
+ },
+ {
+  "file": "solution.py",
+  "old": "steps_until_close(beta, 0.05)}\")",
+  "new": "steps_until_close(beta, 0.5)}\")",
+  "what": "the output uses another tolerance"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for index in range(1, len(losses)):\n        if losses[index] > factor * curve[index - 1]:\n",
+  "new": "    for index in range(len(losses)):\n        if losses[index] > factor * curve[index - 1]:\n",
+  "what": "answer: the first loss is compared with the last value of the curve"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for index in range(1, len(losses)):\n        if losses[index] > factor * curve[index - 1]:\n",
+  "new": "    for index in range(2, len(losses)):\n        if losses[index] > factor * curve[index - 1]:\n",
+  "what": "answer: the second step is never looked at"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for index in range(1, len(losses)):\n        if losses[index] > factor * curve[index - 1]:\n",
+  "new": "    for index in range(1, len(losses) - 1):\n        if losses[index] > factor * curve[index - 1]:\n",
+  "what": "answer: the last step is never looked at"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if losses[index] > factor * curve[index - 1]:\n",
+  "new": "        if losses[index] > factor * curve[index]:\n",
+  "what": "answer: the value of the curve at the step itself"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if losses[index] > factor * curve[index - 1]:\n",
+  "new": "        if losses[index] >= factor * curve[index - 1]:\n",
+  "what": "answer: exactly the factor counts as more"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if losses[index] > factor * curve[index - 1]:\n",
+  "new": "        if losses[index] > 2 * curve[index - 1]:\n",
+  "what": "answer: the factor is written into it"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if losses[index] > factor * curve[index - 1]:\n",
+  "new": "        if losses[index] > factor + curve[index - 1]:\n",
+  "what": "answer: the factor is added, not multiplied"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if losses[index] > factor * curve[index - 1]:\n",
+  "new": "        if losses[index] > curve[index - 1]:\n",
+  "what": "answer: the factor is left out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            found.append(index + 1)\n",
+  "new": "            found.append(index)\n",
+  "what": "answer: steps are counted from 0"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    found = []\n    for index in range(1, len(losses)):\n",
+  "new": "    curve = smoothed(losses, BETA)\n    found = []\n    for index in range(1, len(losses)):\n",
+  "what": "answer: works out a curve of its own"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "against an average of {curve[5]:.2f} before it\")",
+  "new": "against an average of {curve[6]:.2f} before it\")",
+  "what": "answer: the average printed includes the spike"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "spikes(RUN, smoothed_shipped(RUN, BETA), FACTOR))}\")",
+  "new": "spikes(RUN, smoothed(RUN, BETA), FACTOR))}\")",
+  "what": "answer: the last line uses the corrected curve again"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return \" \".join(words) or \"none\"\n",
+  "new": "    return \", \".join(words) or \"none\"\n",
+  "what": "answer: steps are joined with commas"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        average = beta * average + (1 - beta) * loss\n        curve.append(average / (1 - beta ** step))\n",
+  "new": "        average = beta * average + (1 - beta) * loss\n        curve.append(average)\n",
+  "what": "answer: its own copy of smoothed is not corrected"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        average = beta * average + (1 - beta) * loss\n        curve.append(average)\n",
+  "new": "        average = beta * average + loss\n        curve.append(average)\n",
+  "what": "answer: its own copy of the shipped average adds the loss whole"
+ },
+ {
+  "file": "starter.py",
+  "old": "the average of {curve[5]:.2f} before it; got",
+  "new": "the average of {curve[6]:.2f} before it; got",
+  "what": "starter: the message of the first check names the average with the spike in it"
+ },
+ {
+  "file": "starter.py",
+  "old": "    \"\"\"Your change goes here. As shipped no step is a spike.\"\"\"\n    return []\n",
+  "new": "    \"\"\"Your change goes here. As shipped no step is a spike.\"\"\"\n    return [7]\n",
+  "what": "starter: the stub already finds step 7"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if 7 not in found:\n",
+  "new": "    if 7 in found:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if 1 in found:\n",
+  "new": "    if 0 in found:\n",
+  "what": "starter: the second check looks for step 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if found != [7]:\n",
+  "new": "    if found == [7]:\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if found != [7]:\n",
+  "new": "    if len(found) > 2:\n",
+  "what": "starter: the third check lets two steps through"
+ },
+ {
+  "file": "starter.py",
+  "old": "    calm = spikes(RUN, curve, 3)\n",
+  "new": "    calm = spikes(RUN, curve, 2)\n",
+  "what": "starter: the fourth check uses the factor 2 again"
+ },
+ {
+  "file": "starter.py",
+  "old": "smoothed([9.0, 1.0, 1.0, 5.0], 0.5), FACTOR)\n",
+  "new": "smoothed([9.0, 1.0, 1.0, 5.0], 0.9), FACTOR)\n",
+  "what": "starter: the fourth check uses the beta 0.9 again"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if calm != [] or other != [4]:\n",
+  "new": "    if calm != [] and other != [4]:\n",
+  "what": "starter: the fourth check needs both to be wrong"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if calm != [] or other != [4]:\n",
+  "new": "    if calm != []:\n",
+  "what": "starter: the fourth check does not look at the second run"
+ },
+ {
+  "file": "starter.py",
+  "old": "    other = spikes([9.0, 1.0, 1.0, 5.0], smoothed(",
+  "new": "    other = spikes([1.0, 1.0, 1.0, 5.0], smoothed(",
+  "what": "starter: the second run does not start high"
+ },
+ {
+  "file": "starter.py",
+  "old": "    curve = smoothed(RUN, BETA)\n",
+  "new": "    curve = smoothed_shipped(RUN, BETA)\n",
+  "what": "starter: the checks use the curve that starts at 0"
+ }
+]

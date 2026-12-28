@@ -1,0 +1,188 @@
+[
+ {
+  "file": "solution.py",
+  "old": "key = (name, tuple(sorted(args.items())))           # a dictionary",
+  "new": "key = (name, tuple(args.items()))           # a dictionary",
+  "what": "the order of the arguments makes another call"
+ },
+ {
+  "file": "solution.py",
+  "old": "key = (name, tuple(sorted(args.items())))           # a dictionary",
+  "new": "key = name           # a dictionary",
+  "what": "a second call to the same tool counts as a repeat"
+ },
+ {
+  "file": "solution.py",
+  "old": "key = (name, tuple(sorted(args.items())))           # a dictionary",
+  "new": "key = tuple(sorted(args.items()))           # a dictionary",
+  "what": "the name of the tool is left out of the key"
+ },
+ {
+  "file": "solution.py",
+  "old": "        seen.add(key)\n",
+  "new": "",
+  "what": "no call is ever remembered"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = set()\n    for step in range(max_steps):",
+  "new": "    seen = set()\n    for step in range(max_steps + 1):",
+  "what": "the loop takes one step more than the cap"
+ },
+ {
+  "file": "solution.py",
+  "old": "        key = (name, tuple(sorted(args.items())))           # a dictionary cannot go into a set; this tuple can\n        if key in seen:\n            return {\"stopped\": \"repeated call\", \"detail\": (name, args), \"history\": history, \"model_calls\": step + 1}",
+  "new": "        key = (name, tuple(sorted(args.items())))           # a dictionary cannot go into a set; this tuple can\n        if key in seen:\n            return {\"stopped\": \"repeated call\", \"detail\": (name, args), \"history\": history, \"model_calls\": step}",
+  "what": "the repeat is reported one model call early"
+ },
+ {
+  "file": "solution.py",
+  "old": "\"detail\": (name, args), \"history\"",
+  "new": "\"detail\": None, \"history\"",
+  "what": "the repeated call is not reported"
+ },
+ {
+  "file": "solution.py",
+  "old": "return {\"stopped\": \"out of steps\", \"detail\": None, \"history\": history, \"model_calls\": max_steps}",
+  "new": "return {\"stopped\": \"out of steps\", \"detail\": None, \"history\": history, \"model_calls\": max_steps + 1}",
+  "what": "running out of steps reports one model call too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if max_steps < 1:\n",
+  "new": "    if max_steps < 0:\n",
+  "what": "a cap of no steps is accepted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = set()\n    for step in range(max_steps):\n        action = model(question, history)\n        if action[0] == \"answer\":\n            return {\"stopped\": \"answered\", \"detail\": action[1], \"history\": history, \"model_calls\": step + 1}",
+  "new": "    seen = set()\n    for step in range(max_steps):\n        action = model(question, history)\n        if action[0] == \"answer\":\n            return {\"stopped\": \"answered\", \"detail\": action[1], \"history\": history, \"model_calls\": step}",
+  "what": "an answer is reported one model call early"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for step in range(hard_stop):\n",
+  "new": "    for step in range(hard_stop - 1):\n",
+  "what": "what shipped is cut off one call early"
+ },
+ {
+  "file": "solution.py",
+  "old": "return {\"stopped\": \"cut off\", \"detail\": None, \"history\": history, \"model_calls\": hard_stop}",
+  "new": "return {\"stopped\": \"cut off\", \"detail\": None, \"history\": history, \"model_calls\": hard_stop - 1}",
+  "what": "the cut off request reports one call too few"
+ },
+ {
+  "file": "solution.py",
+  "old": "return model_calls * (model_calls - 1) // 2",
+  "new": "return model_calls * (model_calls + 1) // 2",
+  "what": "the results read count the call itself"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if \"not found\" in result:\n",
+  "new": "    if result == \"not found\":\n",
+  "what": "the stand-in model takes a warning for an order"
+ },
+ {
+  "file": "solution.py",
+  "old": "later = listed[listed.index(args[\"order\"]) + 1:]",
+  "new": "later = listed[listed.index(args[\"order\"]):]",
+  "what": "the stand-in model tries the same order as the next one"
+ },
+ {
+  "file": "solution.py",
+  "old": "return ORDERS.get(order, \"not found\")",
+  "new": "return ORDERS.get(order, \"missing\")",
+  "what": "the tool words a missing order another way"
+ },
+ {
+  "file": "solution.py",
+  "old": "return INDEX.get(email, [])",
+  "new": "return INDEX.get(email, [\"A-17\"])",
+  "what": "an unknown address gets an order"
+ },
+ {
+  "file": "solution.py",
+  "old": "guarded = run_agent(model, question, TOOLS)\n        shipped_calls",
+  "new": "guarded = run_agent(model, question, TOOLS, max_steps=9)\n        shipped_calls",
+  "what": "the demonstration uses another cap"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            if warned:\n",
+  "new": "            if not warned:\n",
+  "what": "the loop stops at the first repeat and warns at the second"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            warned = True\n",
+  "new": "",
+  "what": "the warning is given every time"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            history.append((name, args, f\"already called, and the result was: {results[key]}\"))\n            continue\n",
+  "new": "            history.append((name, args, f\"already called, and the result was: {results[key]}\"))\n",
+  "what": "after the warning the call runs again"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "f\"already called, and the result was: {results[key]}\"",
+  "new": "f\"already called: {results[key]}\"",
+  "what": "the warning is worded another way"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        results[key] = tools[name](**args)\n        history.append((name, args, results[key]))",
+  "new": "        history.append((name, args, tools[name](**args)))",
+  "what": "no result is remembered"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "key = (name, tuple(sorted(args.items())))\n        if key in results:",
+  "new": "key = (name, tuple(args.items()))\n        if key in results:",
+  "what": "the practice answer takes the order of the arguments for a difference"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": ".startswith(\"already called\"):\n        return (\"answer\"",
+  "new": ".startswith(\"never\"):\n        return (\"answer\"",
+  "what": "the listening model does not listen"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "return {\"stopped\": \"repeated call\", \"detail\": (name, args), \"history\": history, \"model_calls\": step + 1}\n            warned = True",
+  "new": "return {\"stopped\": \"repeated call\", \"detail\": (name, args), \"history\": history, \"model_calls\": step}\n            warned = True",
+  "what": "the practice answer reports the stop one call early"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if listened[\"stopped\"] != \"answered\":\n",
+  "new": "    if False:\n",
+  "what": "the practice check no longer asks for an answer"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if listened[\"detail\"] != \"I could not find order A-99.\" or listened[\"model_calls\"] != 4:\n",
+  "new": "    if False:\n",
+  "what": "the practice check no longer asks when the answer comes"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if listened[\"history\"][2][2] != \"already called, and the result was: not found\":\n",
+  "new": "    if False:\n",
+  "what": "the practice check no longer reads the warning"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if stubborn[\"stopped\"] != \"repeated call\" or stubborn[\"model_calls\"] != 4:\n",
+  "new": "    if False:\n",
+  "what": "the practice check no longer asks that a stubborn model is stopped"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if wandering[\"stopped\"] != \"out of steps\" or wandering[\"model_calls\"] != 8 or len(wandering[\"history\"]) != 8:\n",
+  "new": "    if False:\n",
+  "what": "the practice check no longer asks for the cap"
+ }
+]

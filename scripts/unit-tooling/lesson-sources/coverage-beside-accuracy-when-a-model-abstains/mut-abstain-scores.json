@@ -1,0 +1,254 @@
+[
+ {
+  "file": "solution.py",
+  "old": "        if answer is None:\n            continue\n        answered += 1\n        if answer == right:\n            correct += 1\n    return correct / answered\n",
+  "new": "        if answer is None:\n            pass\n        answered += 1\n        if answer == right:\n            correct += 1\n    return correct / answered\n",
+  "what": "as shipped, an open question counts as answered"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if answer is None:\n            continue\n        answered += 1\n        if answer == right:\n            correct += 1\n    return correct / answered\n",
+  "new": "        if answer is None:\n            continue\n        answered += 1\n        if answer == right:\n            correct += 1\n    return correct / len(gold)\n",
+  "what": "what shipped is no longer what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if answer is None:\n            continue\n        answered += 1\n        if answer == right:\n            correct += 1\n    return correct / answered\n",
+  "new": "        if answer is None:\n            continue\n        answered += 1\n        if answer != right:\n            correct += 1\n    return correct / answered\n",
+  "what": "as shipped, wrong answers are counted as correct"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if answer is None:\n            continue\n        answered += 1\n        if answer == right:\n            correct += 1\n    return correct / answered\n",
+  "new": "        if not answer:\n            continue\n        answered += 1\n        if answer == right:\n            correct += 1\n    return correct / answered\n",
+  "what": "as shipped, an empty answer is taken for silence"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if len(answers) != len(gold) or not gold:\n        raise ValueError(f\"{len(answers)} answers for {len(gold)} questions\")\n",
+  "new": "    if len(answers) != len(gold):\n        raise ValueError(f\"{len(answers)} answers for {len(gold)} questions\")\n",
+  "what": "no questions at all are let through to a division by zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if len(answers) != len(gold) or not gold:\n        raise ValueError(f\"{len(answers)} answers for {len(gold)} questions\")\n",
+  "new": "    if not gold:\n        raise ValueError(f\"{len(answers)} answers for {len(gold)} questions\")\n",
+  "what": "answers and questions of different numbers are let through"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if len(answers) != len(gold) or not gold:\n        raise ValueError(f\"{len(answers)} answers for {len(gold)} questions\")\n",
+  "new": "    if len(answers) < len(gold) or not gold:\n        raise ValueError(f\"{len(answers)} answers for {len(gold)} questions\")\n",
+  "what": "more answers than questions are let through"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if len(answers) != len(gold) or not gold:\n        raise ValueError(f\"{len(answers)} answers for {len(gold)} questions\")\n",
+  "new": "    if len(answers) != len(gold) or not gold:\n        raise ValueError(f\"{len(gold)} answers for {len(answers)} questions\")\n",
+  "what": "the message has the two numbers the wrong way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if answer is None:\n            abstained += 1\n        elif answer == right:\n            correct += 1\n        else:\n            wrong += 1\n",
+  "new": "        if not answer:\n            abstained += 1\n        elif answer == right:\n            correct += 1\n        else:\n            wrong += 1\n",
+  "what": "an empty answer or a zero is taken for silence"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if answer is None:\n            abstained += 1\n        elif answer == right:\n            correct += 1\n        else:\n            wrong += 1\n",
+  "new": "        if answer is None:\n            abstained += 1\n        elif answer != right:\n            correct += 1\n        else:\n            wrong += 1\n",
+  "what": "correct and wrong are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if answer is None:\n            abstained += 1\n        elif answer == right:\n            correct += 1\n        else:\n            wrong += 1\n",
+  "new": "        if answer is None:\n            wrong += 1\n        elif answer == right:\n            correct += 1\n        else:\n            wrong += 1\n",
+  "what": "an open question is counted as a wrong answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if answer is None:\n            abstained += 1\n        elif answer == right:\n            correct += 1\n        else:\n            wrong += 1\n",
+  "new": "        if answer is None:\n            abstained += 1\n        elif answer == right:\n            correct += 1\n        else:\n            abstained += 1\n",
+  "what": "a wrong answer is counted as an open question"
+ },
+ {
+  "file": "solution.py",
+  "old": "    answered = correct + wrong\n",
+  "new": "    answered = correct + wrong + abstained\n",
+  "what": "open questions are counted as answered"
+ },
+ {
+  "file": "solution.py",
+  "old": "        \"coverage\": answered / len(gold),\n",
+  "new": "        \"coverage\": correct / len(gold),\n",
+  "what": "the coverage counts correct answers only"
+ },
+ {
+  "file": "solution.py",
+  "old": "        \"when_answering\": correct / answered if answered else None,\n",
+  "new": "        \"when_answering\": correct / answered if answered else 0.0,\n",
+  "what": "a silent model gets an accuracy of 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "        \"when_answering\": correct / answered if answered else None,\n",
+  "new": "        \"when_answering\": correct / len(gold) if answered else None,\n",
+  "what": "the accuracy when answering is taken over all questions"
+ },
+ {
+  "file": "solution.py",
+  "old": "        \"when_answering\": correct / answered if answered else None,\n",
+  "new": "        \"when_answering\": correct / answered if correct else None,\n",
+  "what": "a model with only wrong answers gets no accuracy"
+ },
+ {
+  "file": "solution.py",
+  "old": "        \"of_all\": correct / len(gold),\n",
+  "new": "        \"of_all\": correct / answered if answered else 0.0,\n",
+  "what": "correct of all is taken over the answered questions"
+ },
+ {
+  "file": "solution.py",
+  "old": "        \"answered\": answered, \"correct\": correct, \"wrong\": wrong, \"abstained\": abstained,\n",
+  "new": "        \"answered\": answered, \"correct\": correct, \"wrong\": abstained, \"abstained\": wrong,\n",
+  "what": "the two counts are stored under each other's names"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for name, answers in ((\"A\", MODEL_A), (\"B\", MODEL_B)):\n",
+  "new": "    for name, answers in ((\"A\", MODEL_A), (\"B\", MODEL_A)):\n",
+  "what": "the output scores model A twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "{accuracy_shipped(answers, GOLD):>12.0%}",
+  "new": "{result['of_all']:>12.0%}",
+  "what": "the column for what shipped shows another rate"
+ },
+ {
+  "file": "solution.py",
+  "old": "A answers {a['correct']} correctly and B answers {b['correct']}",
+  "new": "A answers {a['answered']} correctly and B answers {b['answered']}",
+  "what": "the output counts answers, not correct answers"
+ },
+ {
+  "file": "solution.py",
+  "old": "A gives {a['wrong']} wrong answers and leaves {a['abstained']} questions open",
+  "new": "A gives {a['abstained']} wrong answers and leaves {a['wrong']} questions open",
+  "what": "the last line swaps wrong and open for A"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return result[\"correct\"] - penalty * result[\"wrong\"]\n",
+  "new": "    return result[\"correct\"] - penalty * (result[\"wrong\"] + result[\"abstained\"])\n",
+  "what": "answer: an open question is charged as well"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return result[\"correct\"] - penalty * result[\"wrong\"]\n",
+  "new": "    return result[\"correct\"] - result[\"wrong\"]\n",
+  "what": "answer: the penalty is not used"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return result[\"correct\"] - penalty * result[\"wrong\"]\n",
+  "new": "    return result[\"correct\"] + penalty * result[\"wrong\"]\n",
+  "what": "answer: a wrong answer earns points"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return result[\"correct\"] - penalty * result[\"wrong\"]\n",
+  "new": "    return result[\"correct\"] - int(penalty) * result[\"wrong\"]\n",
+  "what": "answer: the penalty is cut to a whole number"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return result[\"correct\"] - penalty * result[\"wrong\"]\n",
+  "new": "    return result[\"answered\"] - penalty * result[\"wrong\"]\n",
+  "what": "answer: every answer earns a point"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return result[\"correct\"] - penalty * result[\"wrong\"]\n",
+  "new": "    return (result[\"correct\"] - penalty * result[\"wrong\"]) / len(gold)\n",
+  "what": "answer: the points are divided by the questions"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{utility(MODEL_B, GOLD, penalty):>6}",
+  "new": "{utility(MODEL_A, GOLD, penalty):>6}",
+  "what": "answer: the table shows model A in both columns"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for penalty in (0, 1, 2, 3):\n",
+  "new": "    for penalty in (0, 1, 2, 4):\n",
+  "what": "answer: the table uses another penalty"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    even = (a[\"correct\"] - b[\"correct\"]) / (a[\"wrong\"] - b[\"wrong\"])\n",
+  "new": "    even = (a[\"correct\"] - b[\"correct\"]) / (a[\"answered\"] - b[\"answered\"])\n",
+  "what": "answer: the level point is worked out from the answers, not the wrong ones"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        \"when_answering\": correct / answered if answered else None,\n",
+  "new": "        \"when_answering\": correct / answered if answered else 0.0,\n",
+  "what": "answer: its own scored gives a silent model an accuracy of 0"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if answer is None:\n            abstained += 1\n",
+  "new": "        if not answer:\n            abstained += 1\n",
+  "what": "answer: its own scored takes an empty answer for silence"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if first != 6:\n",
+  "new": "    if first == 6:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    open_ones = utility(MODEL_B, GOLD, 3)\n",
+  "new": "    open_ones = utility(MODEL_B, GOLD, 0)\n",
+  "what": "starter: the second check uses a penalty of 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if open_ones != 5:\n",
+  "new": "    if open_ones == 5:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if (high, none) != (0, 9):\n",
+  "new": "    if (high, none) == (0, 9):\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    high, none = utility(MODEL_A, GOLD, 3), utility(MODEL_A, GOLD, 0)\n",
+  "new": "    high, none = utility(MODEL_A, GOLD, 1) - 6, utility(MODEL_A, GOLD, 0)\n",
+  "what": "starter: the third check does not try a penalty of 3"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if half != 7.5:\n",
+  "new": "    if half == 7.5:\n",
+  "what": "starter: the fourth check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    half = utility(MODEL_A, GOLD, 0.5)\n",
+  "new": "    half = utility(MODEL_A, GOLD, 1) + 1.5\n",
+  "what": "starter: the fourth check does not try half a point"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return scored(answers, gold)[\"correct\"]\n",
+  "new": "    return scored(answers, gold)[\"correct\"] - 3\n",
+  "what": "starter: the stub passes the first check by chance"
+ }
+]

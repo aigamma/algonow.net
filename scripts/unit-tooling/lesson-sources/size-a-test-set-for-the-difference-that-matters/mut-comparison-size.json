@@ -1,0 +1,602 @@
+[
+ {
+  "file": "solution.py",
+  "old": "MATTERS = 0.03 ",
+  "new": "MATTERS = 0.05 ",
+  "what": "data: a larger difference matters"
+ },
+ {
+  "file": "solution.py",
+  "old": "FAR = 2.8 ",
+  "new": "FAR = 1.96 ",
+  "what": "data: only the range, and nothing more"
+ },
+ {
+  "file": "solution.py",
+  "old": "11 11 01 11 00 11 10 11 11 01\n11 11 11 00",
+  "new": "11 11 11 11 00 11 10 11 11 01\n11 11 11 00",
+  "what": "data: one disagreement fewer in the pilot"
+ },
+ {
+  "file": "solution.py",
+  "old": "11 10 11 11 00 11 01 11 00 11\n",
+  "new": "11 01 11 11 00 11 01 11 00 11\n",
+  "what": "data: a question of the pilot goes to the new prompt"
+ },
+ {
+  "file": "solution.py",
+  "old": "11 00 11 11 11 01 11 11 11 00\n",
+  "new": "11 00 11 11 11 01 11 11 11\n",
+  "what": "data: a pilot of 39 questions"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"shipped\", 21, 18, 200),",
+  "new": "(\"shipped\", 22, 18, 200),",
+  "what": "data: the new prompt ahead by 4"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"shipped\", 21, 18, 200),",
+  "new": "(\"shipped\", 21, 18, 400),",
+  "what": "data: the comparison that shipped had 400 questions"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"run again\", 207, 151, 1735),",
+  "new": "(\"run again\", 207, 151, 1700),",
+  "what": "data: the second comparison is too small"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"run again\", 207, 151, 1735),",
+  "new": "(\"run again\", 197, 161, 1735),",
+  "what": "data: the second comparison cannot tell"
+ },
+ {
+  "file": "solution.py",
+  "old": "    won, lost, questions = 0, 0, 0\n    for pair in text.split():\n        questions += 1\n        if pair == \"01\":\n            won += 1\n        elif pair == \"10\":\n            lost += 1\n    return won, lost, questions\n",
+  "new": "    won, lost, questions = 0, 0, 0\n    for pair in text.split():\n        questions += 1\n        if pair == \"10\":\n            won += 1\n        elif pair == \"01\":\n            lost += 1\n    return won, lost, questions\n",
+  "what": "tally: the first mark is taken for the new prompt"
+ },
+ {
+  "file": "solution.py",
+  "old": "    won, lost, questions = 0, 0, 0\n    for pair in text.split():\n        questions += 1\n        if pair == \"01\":\n            won += 1\n        elif pair == \"10\":\n            lost += 1\n    return won, lost, questions\n",
+  "new": "    won, lost, questions = 0, 0, 0\n    for pair in text.split():\n        questions += 1\n        if pair == \"01\":\n            won += 1\n        else:\n            lost += 1\n    return won, lost, questions\n",
+  "what": "tally: every other question counts as lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "    won, lost, questions = 0, 0, 0\n    for pair in text.split():\n        questions += 1\n        if pair == \"01\":\n            won += 1\n        elif pair == \"10\":\n            lost += 1\n    return won, lost, questions\n",
+  "new": "    won, lost, questions = 0, 0, 0\n    for pair in text.split():\n        questions += 1\n        if pair == \"01\":\n            won += 1\n        elif pair == \"00\":\n            lost += 1\n    return won, lost, questions\n",
+  "what": "tally: a question that both got wrong counts as lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "    won, lost, questions = 0, 0, 0\n    for pair in text.split():\n        questions += 1\n        if pair == \"01\":\n            won += 1\n        elif pair == \"10\":\n            lost += 1\n    return won, lost, questions\n",
+  "new": "    won, lost, questions = 0, 0, 0\n    for pair in text.split():\n        questions += 1\n        if pair == \"01\":\n            won += 1\n        elif pair == \"10\":\n            lost += 1\n    return won, lost, won + lost\n",
+  "what": "tally: only the questions on which they disagree are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    won, lost, questions = 0, 0, 0\n    for pair in text.split():\n        questions += 1\n        if pair == \"01\":\n            won += 1\n        elif pair == \"10\":\n            lost += 1\n    return won, lost, questions\n",
+  "new": "    won, lost, questions = 0, 0, 0\n    for pair in text.split():\n        questions += 1\n        if pair == \"01\":\n            won += 1\n        elif pair == \"10\":\n            lost += 1\n    return lost, won, questions\n",
+  "what": "tally: won and lost change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    won, lost, questions = 0, 0, 0\n    for pair in text.split():\n        questions += 1\n        if pair == \"01\":\n            won += 1\n        elif pair == \"10\":\n            lost += 1\n    return won, lost, questions\n",
+  "new": "    won, lost, questions = 0, 0, 0\n    for pair in text.split(\" \"):\n        questions += 1\n        if pair == \"01\":\n            won += 1\n        elif pair == \"10\":\n            lost += 1\n    return won, lost, questions\n",
+  "what": "tally: line ends stay in the marks"
+ },
+ {
+  "file": "solution.py",
+  "old": "    won, lost, questions = 0, 0, 0\n    for pair in text.split():\n        questions += 1\n        if pair == \"01\":\n            won += 1\n        elif pair == \"10\":\n            lost += 1\n    return won, lost, questions\n",
+  "new": "    won, lost, questions = 0, 0, 0\n    for pair in text.split():\n        questions += 2\n        if pair == \"01\":\n            won += 1\n        elif pair == \"10\":\n            lost += 1\n    return won, lost, questions\n",
+  "what": "tally: every mark is counted as a question"
+ },
+ {
+  "file": "solution.py",
+  "old": "    won, lost, questions = 0, 0, 0\n    for pair in text.split():\n        questions += 1\n        if pair == \"01\":\n            won += 1\n        elif pair == \"10\":\n            lost += 1\n    return won, lost, questions\n",
+  "new": "    won, lost, questions = 0, 0, 0\n    for pair in text.split():\n        questions += 1\n        if pair == \"01\":\n            won = 1\n        elif pair == \"10\":\n            lost += 1\n    return won, lost, questions\n",
+  "what": "tally: the count does not grow"
+ },
+ {
+  "file": "solution.py",
+  "old": "    difference = (won - lost) / questions\n    disagree = (won + lost) / questions\n    error = math.sqrt((disagree - difference ** 2) / questions)\n    return difference, difference - 1.96 * error, difference + 1.96 * error\n",
+  "new": "    difference = (won - lost) / (won + lost)\n    disagree = (won + lost) / questions\n    error = math.sqrt((disagree - difference ** 2) / questions)\n    return difference, difference - 1.96 * error, difference + 1.96 * error\n",
+  "what": "interval: the difference as a share of the disagreements"
+ },
+ {
+  "file": "solution.py",
+  "old": "    difference = (won - lost) / questions\n    disagree = (won + lost) / questions\n    error = math.sqrt((disagree - difference ** 2) / questions)\n    return difference, difference - 1.96 * error, difference + 1.96 * error\n",
+  "new": "    difference = (lost - won) / questions\n    disagree = (won + lost) / questions\n    error = math.sqrt((disagree - difference ** 2) / questions)\n    return difference, difference - 1.96 * error, difference + 1.96 * error\n",
+  "what": "interval: the difference the wrong way around"
+ },
+ {
+  "file": "solution.py",
+  "old": "    difference = (won - lost) / questions\n    disagree = (won + lost) / questions\n    error = math.sqrt((disagree - difference ** 2) / questions)\n    return difference, difference - 1.96 * error, difference + 1.96 * error\n",
+  "new": "    difference = (won - lost) / questions\n    disagree = (won - lost) / questions\n    error = math.sqrt((disagree - difference ** 2) / questions)\n    return difference, difference - 1.96 * error, difference + 1.96 * error\n",
+  "what": "interval: the lead is taken for the disagreement"
+ },
+ {
+  "file": "solution.py",
+  "old": "    difference = (won - lost) / questions\n    disagree = (won + lost) / questions\n    error = math.sqrt((disagree - difference ** 2) / questions)\n    return difference, difference - 1.96 * error, difference + 1.96 * error\n",
+  "new": "    difference = (won - lost) / questions\n    disagree = won / questions\n    error = math.sqrt((disagree - difference ** 2) / questions)\n    return difference, difference - 1.96 * error, difference + 1.96 * error\n",
+  "what": "interval: only the questions that were won disagree"
+ },
+ {
+  "file": "solution.py",
+  "old": "    difference = (won - lost) / questions\n    disagree = (won + lost) / questions\n    error = math.sqrt((disagree - difference ** 2) / questions)\n    return difference, difference - 1.96 * error, difference + 1.96 * error\n",
+  "new": "    difference = (won - lost) / questions\n    disagree = (won + lost) / questions\n    error = math.sqrt(disagree / questions)\n    return difference, difference - 1.96 * error, difference + 1.96 * error\n",
+  "what": "interval: the square of the difference is not taken off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    difference = (won - lost) / questions\n    disagree = (won + lost) / questions\n    error = math.sqrt((disagree - difference ** 2) / questions)\n    return difference, difference - 1.96 * error, difference + 1.96 * error\n",
+  "new": "    difference = (won - lost) / questions\n    disagree = (won + lost) / questions\n    error = math.sqrt((disagree - difference) / questions)\n    return difference, difference - 1.96 * error, difference + 1.96 * error\n",
+  "what": "interval: the difference is taken off, and not its square"
+ },
+ {
+  "file": "solution.py",
+  "old": "    difference = (won - lost) / questions\n    disagree = (won + lost) / questions\n    error = math.sqrt((disagree - difference ** 2) / questions)\n    return difference, difference - 1.96 * error, difference + 1.96 * error\n",
+  "new": "    difference = (won - lost) / questions\n    disagree = (won + lost) / questions\n    error = math.sqrt((disagree - difference ** 2) / (questions - 1))\n    return difference, difference - 1.96 * error, difference + 1.96 * error\n",
+  "what": "interval: one question fewer under the root"
+ },
+ {
+  "file": "solution.py",
+  "old": "    difference = (won - lost) / questions\n    disagree = (won + lost) / questions\n    error = math.sqrt((disagree - difference ** 2) / questions)\n    return difference, difference - 1.96 * error, difference + 1.96 * error\n",
+  "new": "    difference = (won - lost) / questions\n    disagree = (won + lost) / questions\n    error = (disagree - difference ** 2) / questions\n    return difference, difference - 1.96 * error, difference + 1.96 * error\n",
+  "what": "interval: no root is taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    difference = (won - lost) / questions\n    disagree = (won + lost) / questions\n    error = math.sqrt((disagree - difference ** 2) / questions)\n    return difference, difference - 1.96 * error, difference + 1.96 * error\n",
+  "new": "    difference = (won - lost) / questions\n    disagree = (won + lost) / questions\n    error = math.sqrt(disagree - difference ** 2) / questions\n    return difference, difference - 1.96 * error, difference + 1.96 * error\n",
+  "what": "interval: the root is divided by the questions"
+ },
+ {
+  "file": "solution.py",
+  "old": "    difference = (won - lost) / questions\n    disagree = (won + lost) / questions\n    error = math.sqrt((disagree - difference ** 2) / questions)\n    return difference, difference - 1.96 * error, difference + 1.96 * error\n",
+  "new": "    difference = (won - lost) / questions\n    disagree = (won + lost) / questions\n    error = math.sqrt((disagree - difference ** 2) / questions)\n    return difference, difference - error, difference + error\n",
+  "what": "interval: one standard error to either side"
+ },
+ {
+  "file": "solution.py",
+  "old": "    difference = (won - lost) / questions\n    disagree = (won + lost) / questions\n    error = math.sqrt((disagree - difference ** 2) / questions)\n    return difference, difference - 1.96 * error, difference + 1.96 * error\n",
+  "new": "    difference = (won - lost) / questions\n    disagree = (won + lost) / questions\n    error = math.sqrt((disagree - difference ** 2) / questions)\n    return difference, difference + 1.96 * error, difference - 1.96 * error\n",
+  "what": "interval: the two ends change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    difference = (won - lost) / questions\n    disagree = (won + lost) / questions\n    error = math.sqrt((disagree - difference ** 2) / questions)\n    return difference, difference - 1.96 * error, difference + 1.96 * error\n",
+  "new": "    difference = (won - lost) / questions\n    disagree = (won + lost) / questions\n    error = math.sqrt((disagree - difference ** 2) / questions)\n    return difference, difference - 1.96 * error, difference + 1.69 * error\n",
+  "what": "interval: the upper end is nearer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    difference = (won - lost) / questions\n    disagree = (won + lost) / questions\n    error = math.sqrt((disagree - difference ** 2) / questions)\n    return difference, difference - 1.96 * error, difference + 1.96 * error\n",
+  "new": "    difference = (won - lost) / questions\n    disagree = (won + lost) / questions\n    error = math.sqrt((disagree - difference ** 2) / questions)\n    return disagree, difference - 1.96 * error, difference + 1.96 * error\n",
+  "what": "interval: the disagreement is returned for the difference"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if won > lost:\n        return \"the new prompt is better\"\n    if lost > won:\n        return \"the old prompt is better\"\n    return \"a tie\"\n",
+  "new": "    if won >= lost:\n        return \"the new prompt is better\"\n    if lost > won:\n        return \"the old prompt is better\"\n    return \"a tie\"\n",
+  "what": "as shipped: a tie goes to the new prompt"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if won > lost:\n        return \"the new prompt is better\"\n    if lost > won:\n        return \"the old prompt is better\"\n    return \"a tie\"\n",
+  "new": "    if won > lost:\n        return \"the new prompt is better\"\n    if lost >= won:\n        return \"the old prompt is better\"\n    return \"a tie\"\n",
+  "what": "as shipped: a tie goes to the old prompt"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if won > lost:\n        return \"the new prompt is better\"\n    if lost > won:\n        return \"the old prompt is better\"\n    return \"a tie\"\n",
+  "new": "    if won > lost:\n        return \"the old prompt is better\"\n    if lost > won:\n        return \"the old prompt is better\"\n    return \"a tie\"\n",
+  "what": "as shipped: the prompt that is ahead is called the old one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if won > lost:\n        return \"the new prompt is better\"\n    if lost > won:\n        return \"the old prompt is better\"\n    return \"a tie\"\n",
+  "new": "    if won > lost:\n        return \"the new prompt is better\"\n    if lost > won:\n        return \"the old prompt is better\"\n    return \"cannot tell\"\n",
+  "what": "as shipped: a tie is called cannot tell"
+ },
+ {
+  "file": "solution.py",
+  "old": "    difference, low, high = interval(won, lost, questions)\n    if low > 0:\n        return \"the new prompt is better\"\n    if high < 0:\n        return \"the old prompt is better\"\n    return \"cannot tell\"\n",
+  "new": "    difference, low, high = interval(won, lost, questions)\n    if low >= 0:\n        return \"the new prompt is better\"\n    if high < 0:\n        return \"the old prompt is better\"\n    return \"cannot tell\"\n",
+  "what": "the rule: a range that begins at zero names the new prompt"
+ },
+ {
+  "file": "solution.py",
+  "old": "    difference, low, high = interval(won, lost, questions)\n    if low > 0:\n        return \"the new prompt is better\"\n    if high < 0:\n        return \"the old prompt is better\"\n    return \"cannot tell\"\n",
+  "new": "    difference, low, high = interval(won, lost, questions)\n    if difference > 0:\n        return \"the new prompt is better\"\n    if high < 0:\n        return \"the old prompt is better\"\n    return \"cannot tell\"\n",
+  "what": "the rule: whoever is ahead, as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    difference, low, high = interval(won, lost, questions)\n    if low > 0:\n        return \"the new prompt is better\"\n    if high < 0:\n        return \"the old prompt is better\"\n    return \"cannot tell\"\n",
+  "new": "    difference, low, high = interval(won, lost, questions)\n    if high > 0:\n        return \"the new prompt is better\"\n    if high < 0:\n        return \"the old prompt is better\"\n    return \"cannot tell\"\n",
+  "what": "the rule: the upper end decides for the new prompt"
+ },
+ {
+  "file": "solution.py",
+  "old": "    difference, low, high = interval(won, lost, questions)\n    if low > 0:\n        return \"the new prompt is better\"\n    if high < 0:\n        return \"the old prompt is better\"\n    return \"cannot tell\"\n",
+  "new": "    difference, low, high = interval(won, lost, questions)\n    if low > 0:\n        return \"the new prompt is better\"\n    if high <= 0:\n        return \"the old prompt is better\"\n    return \"cannot tell\"\n",
+  "what": "the rule: a range that ends at zero names the old prompt"
+ },
+ {
+  "file": "solution.py",
+  "old": "    difference, low, high = interval(won, lost, questions)\n    if low > 0:\n        return \"the new prompt is better\"\n    if high < 0:\n        return \"the old prompt is better\"\n    return \"cannot tell\"\n",
+  "new": "    difference, low, high = interval(won, lost, questions)\n    if low > 0:\n        return \"the new prompt is better\"\n    if difference < 0:\n        return \"the old prompt is better\"\n    return \"cannot tell\"\n",
+  "what": "the rule: whoever is ahead names the old prompt"
+ },
+ {
+  "file": "solution.py",
+  "old": "    difference, low, high = interval(won, lost, questions)\n    if low > 0:\n        return \"the new prompt is better\"\n    if high < 0:\n        return \"the old prompt is better\"\n    return \"cannot tell\"\n",
+  "new": "    difference, low, high = interval(won, lost, questions)\n    if low > 0:\n        return \"the new prompt is better\"\n    if low < 0:\n        return \"the old prompt is better\"\n    return \"cannot tell\"\n",
+  "what": "the rule: the lower end decides for the old prompt"
+ },
+ {
+  "file": "solution.py",
+  "old": "    difference, low, high = interval(won, lost, questions)\n    if low > 0:\n        return \"the new prompt is better\"\n    if high < 0:\n        return \"the old prompt is better\"\n    return \"cannot tell\"\n",
+  "new": "    difference, low, high = interval(won, lost, questions)\n    if low > 0:\n        return \"the new prompt is better\"\n    if high < 0:\n        return \"the old prompt is better\"\n    return as_shipped(won, lost)\n",
+  "what": "the rule: whoever is ahead when the range holds zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    difference, low, high = interval(won, lost, questions)\n    if low > 0:\n        return \"the new prompt is better\"\n    if high < 0:\n        return \"the old prompt is better\"\n    return \"cannot tell\"\n",
+  "new": "    difference, low, high = interval(won, lost, questions)\n    if low > 0:\n        return \"the new prompt is better\"\n    if high < 0:\n        return \"the new prompt is better\"\n    return \"cannot tell\"\n",
+  "what": "the rule: a range under zero names the new prompt"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return math.ceil(FAR ** 2 * (disagree - difference ** 2) / difference ** 2)\n\n\ndef visible",
+  "new": "    return round(FAR ** 2 * (disagree - difference ** 2) / difference ** 2)\n\n\ndef visible",
+  "what": "needed: rounded to the nearest whole number"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return math.ceil(FAR ** 2 * (disagree - difference ** 2) / difference ** 2)\n\n\ndef visible",
+  "new": "    return math.ceil(FAR ** 2 * (disagree - difference ** 2) / difference ** 2) + 1\n\n\ndef visible",
+  "what": "needed: one question too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return math.ceil(FAR ** 2 * (disagree - difference ** 2) / difference ** 2)\n\n\ndef visible",
+  "new": "    return math.ceil(FAR * (disagree - difference ** 2) / difference ** 2)\n\n\ndef visible",
+  "what": "needed: the standard errors are not squared"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return math.ceil(FAR ** 2 * (disagree - difference ** 2) / difference ** 2)\n\n\ndef visible",
+  "new": "    return math.ceil(FAR ** 2 * disagree / difference ** 2)\n\n\ndef visible",
+  "what": "needed: the square of the difference is not taken off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return math.ceil(FAR ** 2 * (disagree - difference ** 2) / difference ** 2)\n\n\ndef visible",
+  "new": "    return math.ceil(FAR ** 2 * (disagree + difference ** 2) / difference ** 2)\n\n\ndef visible",
+  "what": "needed: the square of the difference is added"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return math.ceil(FAR ** 2 * (disagree - difference ** 2) / difference ** 2)\n\n\ndef visible",
+  "new": "    return math.ceil(FAR ** 2 * (disagree - difference ** 2) / difference)\n\n\ndef visible",
+  "what": "needed: divided by the difference, and not by its square"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return math.ceil(FAR ** 2 * (disagree - difference ** 2) / difference ** 2)\n\n\ndef visible",
+  "new": "    return math.ceil(1.96 ** 2 * (disagree - difference ** 2) / difference ** 2)\n\n\ndef visible",
+  "what": "needed: only the range, and nothing more"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return math.sqrt(FAR ** 2 * disagree / (questions + FAR ** 2))\n",
+  "new": "    return math.sqrt(FAR ** 2 * disagree / questions)\n",
+  "what": "visible: the square of the standard errors is not added"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return math.sqrt(FAR ** 2 * disagree / (questions + FAR ** 2))\n",
+  "new": "    return math.sqrt(FAR ** 2 * disagree / (questions - FAR ** 2))\n",
+  "what": "visible: the square of the standard errors is taken off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return math.sqrt(FAR ** 2 * disagree / (questions + FAR ** 2))\n",
+  "new": "    return FAR ** 2 * disagree / (questions + FAR ** 2)\n",
+  "what": "visible: no root is taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return math.sqrt(FAR ** 2 * disagree / (questions + FAR ** 2))\n",
+  "new": "    return math.sqrt(FAR * disagree / (questions + FAR ** 2))\n",
+  "what": "visible: the standard errors are not squared"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return math.sqrt(FAR ** 2 * disagree / (questions + FAR ** 2))\n",
+  "new": "    return math.sqrt(FAR ** 2 * disagree ** 2 / (questions + FAR ** 2))\n",
+  "what": "visible: the disagreement is squared"
+ },
+ {
+  "file": "solution.py",
+  "old": "    disagree = (pilot_won + pilot_lost) / pilot_questions\n",
+  "new": "    disagree = pilot_won / pilot_questions\n",
+  "what": "output: only the questions that were won disagree"
+ },
+ {
+  "file": "solution.py",
+  "old": "    size = needed(disagree, MATTERS)\n",
+  "new": "    size = needed(disagree, 2 * MATTERS)\n",
+  "what": "output: the size for twice the difference"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"{pilot_won + pilot_lost} of them: {100 * disagree:.0f} percent\")",
+  "new": "f\"{pilot_won} of them: {100 * disagree:.0f} percent\")",
+  "what": "output: the pilot line gives the questions that were won"
+ },
+ {
+  "file": "solution.py",
+  "old": "the new prompt ahead by {won - lost}: \"",
+  "new": "the new prompt ahead by {won + lost}: \"",
+  "what": "output: the disagreements are given for the lead"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"{100 * visible(disagree, questions):.1f} points or more\")",
+  "new": "f\"{100 * visible(disagree, size):.1f} points or more\")",
+  "what": "output: every comparison shows what the needed size can show"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"  as shipped: {as_shipped(won, lost)}\")\n",
+  "new": "        print(f\"  as shipped: {as_shipped(lost, won)}\")\n",
+  "what": "output: as shipped with the prompts changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"  with the rule: {verdict(won, lost, questions)}\")\n",
+  "new": "        print(f\"  with the rule: {verdict(lost, won, questions)}\")\n",
+  "what": "output: the rule with the prompts changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"{100 * difference:.1f} points, could well be {100 * low:.1f} to \"",
+  "new": "f\"{100 * difference:.1f} points, could well be {100 * high:.1f} to \"",
+  "what": "output: the upper end is printed twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert size == 1735 and COMPARISONS[1][3] == size, \"the second comparison has that size\"\n",
+  "new": "    assert size == 1736 and COMPARISONS[1][3] == size, \"the second comparison has that size\"\n",
+  "what": "assert: another size"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert verdict(21, 18, 200) == \"cannot tell\", \"with 200 questions the range holds zero\"\n",
+  "new": "    assert verdict(21, 18, 200) == \"a tie\", \"with 200 questions the range holds zero\"\n",
+  "what": "assert: another verdict"
+ },
+ {
+  "file": "starter.py",
+  "old": "MATTERS = 0.03 ",
+  "new": "MATTERS = 0.05 ",
+  "what": "starter.py: a larger difference matters"
+ },
+ {
+  "file": "starter.py",
+  "old": "FAR = 2.8 ",
+  "new": "FAR = 1.96 ",
+  "what": "starter.py: only the range, and nothing more"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return math.ceil(FAR ** 2 * (disagree - difference ** 2) / difference ** 2)\n",
+  "new": "    return math.ceil(FAR ** 2 * (disagree + difference ** 2) / difference ** 2)\n",
+  "what": "starter.py: needed adds the square of the difference"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 389:\n",
+  "new": "    if got != 390:\n",
+  "what": "starter.py: the first check wants another number"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = needed_apart(0.80, 0.83)\n    if got != 2623:\n        print(f\"NOT OK: shares of 0.80",
+  "new": "    got = needed_apart(0.80, 0.83)\n    if got != 2624:\n        print(f\"NOT OK: shares of 0.80",
+  "what": "starter.py: the second check wants another number"
+ },
+ {
+  "file": "starter.py",
+  "old": "        got = needed_apart(0.80, 0.80)\n",
+  "new": "        got = needed_apart(0.80, 0.81)\n",
+  "what": "starter.py: the last check asks about two different shares"
+ },
+ {
+  "file": "starter.py",
+  "old": "    each = needed_apart(0.80, 0.83)\n",
+  "new": "    each = needed_apart(0.80, 0.85)\n",
+  "what": "starter.py: the output is for other shares"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"{needed(0.20, MATTERS):,} questions for both\")",
+  "new": "f\"{needed(0.30, MATTERS):,} questions for both\")",
+  "what": "starter.py: the output is for another disagreement"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "MATTERS = 0.03 ",
+  "new": "MATTERS = 0.05 ",
+  "what": "practice_answer.py: a larger difference matters"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "FAR = 2.8 ",
+  "new": "FAR = 1.96 ",
+  "what": "practice_answer.py: only the range, and nothing more"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return math.ceil(FAR ** 2 * (disagree - difference ** 2) / difference ** 2)\n",
+  "new": "    return math.ceil(FAR ** 2 * (disagree + difference ** 2) / difference ** 2)\n",
+  "what": "practice_answer.py: needed adds the square of the difference"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if got != 389:\n",
+  "new": "    if got != 390:\n",
+  "what": "practice_answer.py: the first check wants another number"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    got = needed_apart(0.80, 0.83)\n    if got != 2623:\n        print(f\"NOT OK: shares of 0.80",
+  "new": "    got = needed_apart(0.80, 0.83)\n    if got != 2624:\n        print(f\"NOT OK: shares of 0.80",
+  "what": "practice_answer.py: the second check wants another number"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        got = needed_apart(0.80, 0.80)\n",
+  "new": "        got = needed_apart(0.80, 0.81)\n",
+  "what": "practice_answer.py: the last check asks about two different shares"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    each = needed_apart(0.80, 0.83)\n",
+  "new": "    each = needed_apart(0.80, 0.85)\n",
+  "what": "practice_answer.py: the output is for other shares"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "f\"{needed(0.20, MATTERS):,} questions for both\")",
+  "new": "f\"{needed(0.30, MATTERS):,} questions for both\")",
+  "what": "practice_answer.py: the output is for another disagreement"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    difference = share_new - share_old\n    if difference == 0:\n        return None\n    spread = share_old * (1 - share_old) + share_new * (1 - share_new)\n    return math.ceil(FAR ** 2 * spread / difference ** 2)\n# --- answer ends ---\n",
+  "new": "    difference = share_new - share_old\n    if difference <= 0:\n        return None\n    spread = share_old * (1 - share_old) + share_new * (1 - share_new)\n    return math.ceil(FAR ** 2 * spread / difference ** 2)\n# --- answer ends ---\n",
+  "what": "answer: nothing when the new prompt is the worse one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    difference = share_new - share_old\n    if difference == 0:\n        return None\n    spread = share_old * (1 - share_old) + share_new * (1 - share_new)\n    return math.ceil(FAR ** 2 * spread / difference ** 2)\n# --- answer ends ---\n",
+  "new": "    difference = share_new - share_old\n    if difference == 0:\n        return 0\n    spread = share_old * (1 - share_old) + share_new * (1 - share_new)\n    return math.ceil(FAR ** 2 * spread / difference ** 2)\n# --- answer ends ---\n",
+  "what": "answer: zero for equal shares"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    difference = share_new - share_old\n    if difference == 0:\n        return None\n    spread = share_old * (1 - share_old) + share_new * (1 - share_new)\n    return math.ceil(FAR ** 2 * spread / difference ** 2)\n# --- answer ends ---\n",
+  "new": "    difference = share_new - share_old\n    spread = share_old * (1 - share_old) + share_new * (1 - share_new)\n    return math.ceil(FAR ** 2 * spread / difference ** 2)\n# --- answer ends ---\n",
+  "what": "answer: no answer for equal shares"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    difference = share_new - share_old\n    if difference == 0:\n        return None\n    spread = share_old * (1 - share_old) + share_new * (1 - share_new)\n    return math.ceil(FAR ** 2 * spread / difference ** 2)\n# --- answer ends ---\n",
+  "new": "    difference = share_new - share_old\n    if difference == 0:\n        return None\n    spread = 2 * share_old * (1 - share_old)\n    return math.ceil(FAR ** 2 * spread / difference ** 2)\n# --- answer ends ---\n",
+  "what": "answer: the spread of the old prompt twice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    difference = share_new - share_old\n    if difference == 0:\n        return None\n    spread = share_old * (1 - share_old) + share_new * (1 - share_new)\n    return math.ceil(FAR ** 2 * spread / difference ** 2)\n# --- answer ends ---\n",
+  "new": "    difference = share_new - share_old\n    if difference == 0:\n        return None\n    spread = share_old * (1 - share_old)\n    return math.ceil(FAR ** 2 * spread / difference ** 2)\n# --- answer ends ---\n",
+  "what": "answer: only the spread of the old prompt"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    difference = share_new - share_old\n    if difference == 0:\n        return None\n    spread = share_old * (1 - share_old) + share_new * (1 - share_new)\n    return math.ceil(FAR ** 2 * spread / difference ** 2)\n# --- answer ends ---\n",
+  "new": "    difference = share_new - share_old\n    if difference == 0:\n        return None\n    spread = share_old * (1 - share_old) - share_new * (1 - share_new)\n    return math.ceil(FAR ** 2 * spread / difference ** 2)\n# --- answer ends ---\n",
+  "what": "answer: one spread is taken off the other"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    difference = share_new - share_old\n    if difference == 0:\n        return None\n    spread = share_old * (1 - share_old) + share_new * (1 - share_new)\n    return math.ceil(FAR ** 2 * spread / difference ** 2)\n# --- answer ends ---\n",
+  "new": "    difference = share_new - share_old\n    if difference == 0:\n        return None\n    spread = share_old * (1 - share_new) + share_new * (1 - share_old)\n    return math.ceil(FAR ** 2 * spread / difference ** 2)\n# --- answer ends ---\n",
+  "what": "answer: the disagreement by chance in place of the two spreads"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    difference = share_new - share_old\n    if difference == 0:\n        return None\n    spread = share_old * (1 - share_old) + share_new * (1 - share_new)\n    return math.ceil(FAR ** 2 * spread / difference ** 2)\n# --- answer ends ---\n",
+  "new": "    difference = share_new - share_old\n    if difference == 0:\n        return None\n    spread = share_old * (1 - share_old) + share_new * (1 - share_new)\n    return round(FAR ** 2 * spread / difference ** 2)\n# --- answer ends ---\n",
+  "what": "answer: rounded to the nearest whole number"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    difference = share_new - share_old\n    if difference == 0:\n        return None\n    spread = share_old * (1 - share_old) + share_new * (1 - share_new)\n    return math.ceil(FAR ** 2 * spread / difference ** 2)\n# --- answer ends ---\n",
+  "new": "    difference = share_new - share_old\n    if difference == 0:\n        return None\n    spread = share_old * (1 - share_old) + share_new * (1 - share_new)\n    return math.ceil(FAR * spread / difference ** 2)\n# --- answer ends ---\n",
+  "what": "answer: the standard errors are not squared"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    difference = share_new - share_old\n    if difference == 0:\n        return None\n    spread = share_old * (1 - share_old) + share_new * (1 - share_new)\n    return math.ceil(FAR ** 2 * spread / difference ** 2)\n# --- answer ends ---\n",
+  "new": "    difference = share_new - share_old\n    if difference == 0:\n        return None\n    spread = share_old * (1 - share_old) + share_new * (1 - share_new)\n    return math.ceil(FAR ** 2 * spread / difference)\n# --- answer ends ---\n",
+  "what": "answer: divided by the difference, and not by its square"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    difference = share_new - share_old\n    if difference == 0:\n        return None\n    spread = share_old * (1 - share_old) + share_new * (1 - share_new)\n    return math.ceil(FAR ** 2 * spread / difference ** 2)\n# --- answer ends ---\n",
+  "new": "    difference = share_new - share_old / 2\n    if difference == 0:\n        return None\n    spread = share_old * (1 - share_old) + share_new * (1 - share_new)\n    return math.ceil(FAR ** 2 * spread / difference ** 2)\n# --- answer ends ---\n",
+  "what": "answer: another difference"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = needed_apart(0.83, 0.80)\n    if got != 2623:\n",
+  "new": "    got = needed_apart(0.80, 0.83)\n    if got != 2623:\n",
+  "what": "starter: the third check does not change the prompts over"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got is not None:\n",
+  "new": "    if got:\n",
+  "what": "starter: the last check lets a zero pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return needed(0.20, share_new - share_old)\n",
+  "new": "    return needed(0.30, share_new - share_old)\n",
+  "what": "starter: as shipped for another disagreement"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"got {got}\")\n        sys.exit(1)\n    got = needed_apart(0.80, 0.83)\n",
+  "new": "f\"got {got}\")\n        sys.exit(0)\n    got = needed_apart(0.80, 0.83)\n",
+  "what": "starter: a failed check exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 389:\n",
+  "new": "    if got == 389:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = needed_apart(0.80, 0.83)\n    if got != 2623:\n",
+  "new": "    got = needed_apart(0.80, 0.83)\n    if got == 2623:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = needed_apart(0.83, 0.80)\n    if got != 2623:\n",
+  "new": "    got = needed_apart(0.83, 0.80)\n    if got == 2623:\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got is not None:\n",
+  "new": "    if got is None:\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    except ZeroDivisionError:\n        got = \"an error\"\n",
+  "new": "    except ZeroDivisionError:\n        got = None\n",
+  "what": "starter: an error passes for the right answer"
+ }
+]

@@ -1,0 +1,302 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for case in cases:\n        if case not in failed:\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for case in cases:\n        if case in failed:\n            count += 1\n    return count\n",
+  "what": "passes: the failures are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for case in cases:\n        if case not in failed:\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for case in cases:\n        if case not in failed:\n            count += 2\n    return count\n",
+  "what": "passes: every case counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for case in cases:\n        if case not in failed:\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for case in cases:\n        if case not in failed:\n            count += 1\n    return len(cases) - len(failed)\n",
+  "what": "passes: every failure is taken off, also one of a case that is not asked about"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return passes(failed, cases) / len(cases)\n",
+  "new": "    return passes(failed, cases) / (len(cases) + 1)\n",
+  "what": "rate: the share is taken of one case more"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return rate(candidate, cases) >= rate(baseline, cases)\n",
+  "new": "    return rate(candidate, cases) > rate(baseline, cases)\n",
+  "what": "as shipped: an equal average blocks"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return rate(candidate, cases) >= rate(baseline, cases)\n",
+  "new": "    return rate(baseline, cases) >= rate(candidate, cases)\n",
+  "what": "as shipped: the lower average is released"
+ },
+ {
+  "file": "solution.py",
+  "old": "    reasons = []\n    for case in must:\n        if case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n\n\ndef flips(",
+  "new": "    reasons = []\n    for case in must:\n        if case not in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n\n\ndef flips(",
+  "what": "gate: the must-pass cases that pass are the reasons"
+ },
+ {
+  "file": "solution.py",
+  "old": "    reasons = []\n    for case in must:\n        if case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n\n\ndef flips(",
+  "new": "    reasons = []\n    for case in candidate:\n        if case in must:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n\n\ndef flips(",
+  "what": "gate: the reasons come in the order of the failures"
+ },
+ {
+  "file": "solution.py",
+  "old": "    reasons = []\n    for case in must:\n        if case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n\n\ndef flips(",
+  "new": "    reasons = []\n    for case in must + other:\n        if case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n\n\ndef flips(",
+  "what": "gate: every case is a must-pass case"
+ },
+ {
+  "file": "solution.py",
+  "old": "    reasons = []\n    for case in must:\n        if case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n\n\ndef flips(",
+  "new": "    reasons = []\n    for case in must:\n        if case in candidate:\n            reasons.append(f\"must-pass case {case} failed\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n\n\ndef flips(",
+  "what": "gate: another wording of the reason"
+ },
+ {
+  "file": "solution.py",
+  "old": "    reasons = []\n    for case in must:\n        if case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n\n\ndef flips(",
+  "new": "    reasons = []\n    for case in must:\n        if case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(candidate, other) - passes(baseline, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n\n\ndef flips(",
+  "what": "gate: a gain of the other cases is counted as a loss"
+ },
+ {
+  "file": "solution.py",
+  "old": "    reasons = []\n    for case in must:\n        if case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n\n\ndef flips(",
+  "new": "    reasons = []\n    for case in must:\n        if case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, must + other) - passes(candidate, must + other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n\n\ndef flips(",
+  "what": "gate: the must-pass cases are counted again among the others"
+ },
+ {
+  "file": "solution.py",
+  "old": "    reasons = []\n    for case in must:\n        if case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n\n\ndef flips(",
+  "new": "    reasons = []\n    for case in must:\n        if case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost >= allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n\n\ndef flips(",
+  "what": "gate: as many as allowed already blocks"
+ },
+ {
+  "file": "solution.py",
+  "old": "    reasons = []\n    for case in must:\n        if case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n\n\ndef flips(",
+  "new": "    reasons = []\n    for case in must:\n        if case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > 0:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n\n\ndef flips(",
+  "what": "gate: nothing is allowed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    reasons = []\n    for case in must:\n        if case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n\n\ndef flips(",
+  "new": "    reasons = []\n    for case in must:\n        if case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {allowed} fewer, and {lost} is allowed\")\n    return reasons\n\n\ndef flips(",
+  "what": "gate: the two numbers of the reason are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    reasons = []\n    for case in must:\n        if case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n\n\ndef flips(",
+  "new": "    reasons = []\n    for case in must:\n        if case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons[:1]\n\n\ndef flips(",
+  "what": "gate: only the first reason is given"
+ },
+ {
+  "file": "solution.py",
+  "old": "    reasons = []\n    for case in must:\n        if case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n\n\ndef flips(",
+  "new": "    reasons = []\n    for case in must:\n        if case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed and not reasons:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n\n\ndef flips(",
+  "what": "gate: the other cases are not looked at once a must-pass case fails"
+ },
+ {
+  "file": "solution.py",
+  "old": "    broken = []\n    fixed = []\n    for case in cases:\n        if case in candidate and case not in baseline:\n            broken.append(case)\n        if case in baseline and case not in candidate:\n            fixed.append(case)\n    return broken, fixed\n",
+  "new": "    broken = []\n    fixed = []\n    for case in cases:\n        if case in candidate:\n            broken.append(case)\n        if case in baseline and case not in candidate:\n            fixed.append(case)\n    return broken, fixed\n",
+  "what": "flips: every failure of the candidate is called broken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    broken = []\n    fixed = []\n    for case in cases:\n        if case in candidate and case not in baseline:\n            broken.append(case)\n        if case in baseline and case not in candidate:\n            fixed.append(case)\n    return broken, fixed\n",
+  "new": "    broken = []\n    fixed = []\n    for case in cases:\n        if case in candidate and case not in baseline:\n            broken.append(case)\n        if case in baseline:\n            fixed.append(case)\n    return broken, fixed\n",
+  "what": "flips: every failure of the baseline is called repaired"
+ },
+ {
+  "file": "solution.py",
+  "old": "    broken = []\n    fixed = []\n    for case in cases:\n        if case in candidate and case not in baseline:\n            broken.append(case)\n        if case in baseline and case not in candidate:\n            fixed.append(case)\n    return broken, fixed\n",
+  "new": "    broken = []\n    fixed = []\n    for case in cases:\n        if case in candidate and case not in baseline:\n            broken.append(case)\n        if case in baseline and case not in candidate:\n            fixed.append(case)\n    return fixed, broken\n",
+  "what": "flips: the two lists are given the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    broken = []\n    fixed = []\n    for case in cases:\n        if case in candidate and case not in baseline:\n            broken.append(case)\n        if case in baseline and case not in candidate:\n            fixed.append(case)\n    return broken, fixed\n",
+  "new": "    broken = []\n    fixed = []\n    for case in candidate + baseline:\n        if case in candidate and case not in baseline:\n            broken.append(case)\n        if case in baseline and case not in candidate:\n            fixed.append(case)\n    return broken, fixed\n",
+  "what": "flips: the cases come in the order of the failures"
+ },
+ {
+  "file": "solution.py",
+  "old": "    broken = []\n    fixed = []\n    for case in cases:\n        if case in candidate and case not in baseline:\n            broken.append(case)\n        if case in baseline and case not in candidate:\n            fixed.append(case)\n    return broken, fixed\n",
+  "new": "    broken = []\n    fixed = []\n    for case in cases:\n        if case in candidate and case not in baseline:\n            broken.append(case)\n        if case in baseline and case not in candidate:\n            fixed.insert(0, case)\n    return broken, fixed\n",
+  "what": "flips: the repaired cases come in the opposite order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if release:\n        return \"release\"\n    return \"block\"\n",
+  "new": "    if not release:\n        return \"release\"\n    return \"block\"\n",
+  "what": "verdict: the two words are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "ALLOWED = 1  ",
+  "new": "ALLOWED = 0  ",
+  "what": "no case of the others may be lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"A\": [\"c03\", \"c05\", \"c15\"],\n",
+  "new": "    \"A\": [\"c03\", \"c15\"],\n",
+  "what": "one must-pass failure of A is missing"
+ },
+ {
+  "file": "solution.py",
+  "old": "MUST = [\"c01\", \"c02\", \"c03\", \"c04\", \"c05\", \"c06\"]\n",
+  "new": "MUST = [\"c01\", \"c02\", \"c03\", \"c04\", \"c06\", \"c05\"]\n",
+  "what": "the must-pass cases in another order"
+ },
+ {
+  "file": "solution.py",
+  "old": "        ours = verdict(not blocked[name])\n",
+  "new": "        ours = verdict(bool(blocked[name]))\n",
+  "what": "the output turns the verdict of the gate around"
+ },
+ {
+  "file": "solution.py",
+  "old": "        change = passes(FAILED[name], OTHER) - passes(baseline, OTHER)\n",
+  "new": "        change = passes(baseline, OTHER) - passes(FAILED[name], OTHER)\n",
+  "what": "the output gives the change with the wrong sign"
+ },
+ {
+  "file": "solution.py",
+  "old": "{' '.join(broken):<14}{' '.join(fixed):<17}",
+  "new": "{' '.join(fixed):<14}{' '.join(broken):<17}",
+  "what": "the output swaps the two lists of changed cases"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    reasons = []\n    for case in must:\n        if case not in ran:\n            reasons.append(f\"must-pass case {case} did not run\")\n        elif case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n# --- answer ends ---",
+  "new": "    reasons = []\n    for case in must:\n        if case in ran:\n            reasons.append(f\"must-pass case {case} did not run\")\n        elif case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n# --- answer ends ---",
+  "what": "answer: the cases that ran are said not to have run"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    reasons = []\n    for case in must:\n        if case not in ran:\n            reasons.append(f\"must-pass case {case} did not run\")\n        elif case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n# --- answer ends ---",
+  "new": "    reasons = []\n    for case in must:\n        if case not in ran:\n            reasons.append(f\"must-pass case {case} did not run\")\n        if case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n# --- answer ends ---",
+  "what": "answer: a case that did not run can also be said to fail"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    reasons = []\n    for case in must:\n        if case not in ran:\n            reasons.append(f\"must-pass case {case} did not run\")\n        elif case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n# --- answer ends ---",
+  "new": "    reasons = []\n    for case in must:\n        if case not in ran:\n            reasons.append(f\"must-pass case {case} was not run\")\n        elif case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n# --- answer ends ---",
+  "what": "answer: another wording of the reason"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    reasons = []\n    for case in must:\n        if case not in ran:\n            reasons.append(f\"must-pass case {case} did not run\")\n        elif case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n# --- answer ends ---",
+  "new": "    reasons = []\n    for case in must + other:\n        if case not in ran:\n            reasons.append(f\"must-pass case {case} did not run\")\n        elif case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n# --- answer ends ---",
+  "what": "answer: every case is asked whether it ran"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    reasons = []\n    for case in must:\n        if case not in ran:\n            reasons.append(f\"must-pass case {case} did not run\")\n        elif case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n# --- answer ends ---",
+  "new": "    reasons = []\n    for case in must:\n        if case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n# --- answer ends ---",
+  "what": "answer: the list of what ran is not looked at"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    reasons = []\n    for case in must:\n        if case not in ran:\n            reasons.append(f\"must-pass case {case} did not run\")\n        elif case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n# --- answer ends ---",
+  "new": "    reasons = []\n    for case in must:\n        if case not in ran:\n            reasons.append(f\"must-pass case {case} did not run\")\n        elif case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    return reasons\n# --- answer ends ---",
+  "what": "answer: the rule for the other cases is gone"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    reasons = []\n    for case in must:\n        if case not in ran:\n            reasons.append(f\"must-pass case {case} did not run\")\n        elif case in candidate:\n            reasons.append(f\"must-pass case {case} fails\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n# --- answer ends ---",
+  "new": "    reasons = []\n    for case in must:\n        if case not in ran:\n            reasons.append(f\"must-pass case {case} did not run\")\n    lost = passes(baseline, other) - passes(candidate, other)\n    if lost > allowed:\n        reasons.append(f\"the other cases pass {lost} fewer, and {allowed} is allowed\")\n    return reasons\n# --- answer ends ---",
+  "what": "answer: a must-pass case that fails is no reason any more"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "D passes {passes(D_FAILED, cases)} of {len(cases)}, {rate(D_FAILED, cases):.1%}",
+  "new": "D passes {passes(D_FAILED, D_RAN)} of {len(cases)}, {rate(D_FAILED, cases):.1%}",
+  "what": "answer: the output counts only the cases that ran"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "D_FAILED = [\"c13\"]\n",
+  "new": "D_FAILED = [\"c13\", \"c14\"]\n",
+  "what": "answer: the practice run fails two cases"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        print(f\"  {name}  {verdict(not gate(baseline, FAILED[name], cases, MUST, OTHER, ALLOWED))}\")\n",
+  "new": "        print(f\"  {name}  {verdict(not gate(baseline, FAILED[name], D_RAN, MUST, OTHER, ALLOWED))}\")\n",
+  "what": "answer: the three candidates are judged with the list of the run that stopped"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [\"must-pass case c06 did not run\"]:\n        print(f\"NOT OK: a must-pass case that did not run",
+  "new": "    if got == [\"must-pass case c06 did not run\"]:\n        print(f\"NOT OK: a must-pass case that did not run",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [\"must-pass case c03 fails\", \"must-pass case c06 did not run\"]:\n",
+  "new": "    if got == [\"must-pass case c03 fails\", \"must-pass case c06 did not run\"]:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [\"must-pass case c06 did not run\"]:\n        print(f\"NOT OK: only the must-pass cases",
+  "new": "    if got == [\"must-pass case c06 did not run\"]:\n        print(f\"NOT OK: only the must-pass cases",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [\"the other cases pass 2 fewer, and 1 is allowed\"]:\n",
+  "new": "    if got == [\"the other cases pass 2 fewer, and 1 is allowed\"]:\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = gate(baseline, [\"c03\"], without_c06, MUST, OTHER, ALLOWED)\n",
+  "new": "    got = gate(baseline, [\"c03\"], without_c06, MUST, OTHER, ALLOWED)\n    got = sorted(got, key=lambda reason: reason[15:18])\n",
+  "what": "starter: the second check puts the reasons in order itself"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = gate(baseline, D_FAILED, D_RAN, MUST, OTHER, ALLOWED)\n    if got != [\"must-pass case c06 did not run\"]:",
+  "new": "    got = gate(baseline, D_FAILED, without_c06, MUST, OTHER, ALLOWED)\n    if got != [\"must-pass case c06 did not run\"]:",
+  "what": "starter: the third check uses a run in which every other case ran"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = gate(baseline, [\"c07\", \"c08\", \"c09\", \"c10\", \"c11\", \"c12\"], cases, MUST, OTHER, ALLOWED)\n",
+  "new": "    got = gate(baseline, [\"c07\", \"c08\", \"c09\", \"c10\", \"c11\", \"c12\"], cases, MUST, OTHER, ALLOWED)\n    got = got or [\"the other cases pass 2 fewer, and 1 is allowed\"]\n",
+  "what": "starter: the last check fills in the reason itself"
+ },
+ {
+  "file": "starter.py",
+  "old": "blocks the release; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "blocks the release; got {got!r}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "each in its own words; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "each in its own words; got {got!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "are asked whether they ran; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "are asked whether they ran; got {got!r}\")\n",
+  "what": "starter: the third check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "is still there; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "is still there; got {got!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ }
+]

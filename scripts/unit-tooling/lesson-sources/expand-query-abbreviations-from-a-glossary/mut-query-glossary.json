@@ -1,0 +1,386 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for word in text.lower().split():\n        word = word.strip(\".,:;?!()\")\n        if word:\n            out.append(word)\n    return out\n",
+  "new": "    out = []\n    for word in text.split():\n        word = word.strip(\".,:;?!()\")\n        if word:\n            out.append(word)\n    return out\n",
+  "what": "words: capitals are kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for word in text.lower().split():\n        word = word.strip(\".,:;?!()\")\n        if word:\n            out.append(word)\n    return out\n",
+  "new": "    out = []\n    for word in text.lower().split():\n        word = word.strip(\".\")\n        if word:\n            out.append(word)\n    return out\n",
+  "what": "words: only a full stop is taken off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for word in text.lower().split():\n        word = word.strip(\".,:;?!()\")\n        if word:\n            out.append(word)\n    return out\n",
+  "new": "    out = []\n    for word in text.lower().split():\n        word = word.rstrip(\".,:;?!()\")\n        if word:\n            out.append(word)\n    return out\n",
+  "what": "words: marks are taken off the end only"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for word in text.lower().split():\n        word = word.strip(\".,:;?!()\")\n        if word:\n            out.append(word)\n    return out\n",
+  "new": "    out = []\n    for word in text.lower().split():\n        word = word.strip(\".,:;?!()\")\n        out.append(word)\n    return out\n",
+  "what": "words: a mark alone is kept as an empty word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for item in items:\n        if item not in out:\n            out.append(item)\n    return out\n\n\ndef expand(",
+  "new": "    out = []\n    for item in items:\n        out.append(item)\n    return out\n\n\ndef expand(",
+  "what": "once: every item is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for item in items:\n        if item not in out:\n            out.append(item)\n    return out\n\n\ndef expand(",
+  "new": "    out = []\n    for item in items:\n        if item not in out:\n            out.append(item)\n    return sorted(out)\n\n\ndef expand(",
+  "what": "once: the items come back sorted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for item in items:\n        if item not in out:\n            out.append(item)\n    return out\n\n\ndef expand(",
+  "new": "    out = []\n    for item in items:\n        if item in items:\n            out.append(item)\n            items = []\n    return out\n\n\ndef expand(",
+  "what": "once: only the first item is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    added = []\n    for word in typed:\n        if word in glossary:\n            added.append(glossary[word])\n    return once(added)\n",
+  "new": "    added = []\n    for word in typed:\n        if word in glossary:\n            added.append(word)\n    return once(added)\n",
+  "what": "expand: the word itself is added and not its long form"
+ },
+ {
+  "file": "solution.py",
+  "old": "    added = []\n    for word in typed:\n        if word in glossary:\n            added.append(glossary[word])\n    return once(added)\n",
+  "new": "    added = []\n    for word in typed:\n        if word in glossary:\n            added.append(glossary[word])\n    return added\n",
+  "what": "expand: a long form of two words is added twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    added = []\n    for word in typed:\n        if word in glossary:\n            added.append(glossary[word])\n    return once(added)\n",
+  "new": "    added = []\n    for word in sorted(typed):\n        if word in glossary:\n            added.append(glossary[word])\n    return once(added)\n",
+  "what": "expand: the long forms come in the order of the alphabet"
+ },
+ {
+  "file": "solution.py",
+  "old": "    added = []\n    for word in typed:\n        if word in glossary:\n            added.append(glossary[word])\n    return once(added)\n",
+  "new": "    added = []\n    for word in typed:\n        if word in glossary:\n            added.append(glossary[word])\n            for extra in glossary[word].split():\n                if extra in glossary:\n                    added.append(glossary[extra])\n    return once(added)\n",
+  "what": "expand: what was added is expanded again"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \" \" + phrase + \" \" in \" \" + \" \".join(page_words) + \" \"\n",
+  "new": "    return phrase + \" \" in \" \".join(page_words) + \" \"\n",
+  "what": "holds: a phrase may begin inside a word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \" \" + phrase + \" \" in \" \" + \" \".join(page_words) + \" \"\n",
+  "new": "    return \" \" + phrase in \" \" + \" \".join(page_words)\n",
+  "what": "holds: a phrase may end inside a word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \" \" + phrase + \" \" in \" \" + \" \".join(page_words) + \" \"\n",
+  "new": "    return \" \" + phrase + \" \" in \" \" + \"\".join(page_words) + \" \"\n",
+  "what": "holds: the words of the page are run together"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \" \" + phrase + \" \" in \" \" + \" \".join(page_words) + \" \"\n",
+  "new": "    return set(phrase.split()) <= set(page_words)\n",
+  "what": "holds: the words of a phrase may stand anywhere"
+ },
+ {
+  "file": "solution.py",
+  "old": "    points = 0.0\n    for word in typed:\n        if word in page_words:\n            points += 1\n    for phrase in added:\n        if holds(page_words, phrase):\n            points += ADDED\n    return points\n",
+  "new": "    points = 0.0\n    for word in typed:\n        if word in page_words:\n            points += 2\n    for phrase in added:\n        if holds(page_words, phrase):\n            points += ADDED\n    return points\n",
+  "what": "score: a typed word counts two"
+ },
+ {
+  "file": "solution.py",
+  "old": "    points = 0.0\n    for word in typed:\n        if word in page_words:\n            points += 1\n    for phrase in added:\n        if holds(page_words, phrase):\n            points += ADDED\n    return points\n",
+  "new": "    points = 0.0\n    for word in typed:\n        if word in page_words:\n            points += 1\n    for phrase in added:\n        if holds(page_words, phrase):\n            points += 1\n    return points\n",
+  "what": "score: an added long form counts a full point"
+ },
+ {
+  "file": "solution.py",
+  "old": "    points = 0.0\n    for word in typed:\n        if word in page_words:\n            points += 1\n    for phrase in added:\n        if holds(page_words, phrase):\n            points += ADDED\n    return points\n",
+  "new": "    points = 0.0\n    for word in typed:\n        if word not in page_words:\n            points += 1\n    for phrase in added:\n        if holds(page_words, phrase):\n            points += ADDED\n    return points\n",
+  "what": "score: a typed word counts where it is missing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    points = 0.0\n    for word in typed:\n        if word in page_words:\n            points += 1\n    for phrase in added:\n        if holds(page_words, phrase):\n            points += ADDED\n    return points\n",
+  "new": "    points = 0.0\n    for word in typed:\n        if word in page_words:\n            points += 1\n    for phrase in added:\n        if not holds(page_words, phrase):\n            points += ADDED\n    return points\n",
+  "what": "score: a long form counts where it is missing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    points = 0.0\n    for word in typed:\n        if word in page_words:\n            points += 1\n    for phrase in added:\n        if holds(page_words, phrase):\n            points += ADDED\n    return points\n",
+  "new": "    points = 0.5\n    for word in typed:\n        if word in page_words:\n            points += 1\n    for phrase in added:\n        if holds(page_words, phrase):\n            points += ADDED\n    return points\n",
+  "what": "score: every page starts with half a point"
+ },
+ {
+  "file": "solution.py",
+  "old": "    points = 0.0\n    for word in typed:\n        if word in page_words:\n            points += 1\n    for phrase in added:\n        if holds(page_words, phrase):\n            points += ADDED\n    return points\n",
+  "new": "    points = 0.0\n    for word in typed:\n        if word in page_words:\n            points += page_words.count(word)\n    for phrase in added:\n        if holds(page_words, phrase):\n            points += ADDED\n    return points\n",
+  "what": "score: a typed word counts as often as the page says it"
+ },
+ {
+  "file": "solution.py",
+  "old": "    typed = once(words(query))\n    added = expand(typed, glossary)\n    found = []\n    for page, text in pages:\n        points = score(typed, added, words(text))\n        if points > 0:\n            found.append((page, points))\n    return sorted(found, key=lambda pair: (-pair[1], pair[0]))\n",
+  "new": "    typed = words(query)\n    added = expand(typed, glossary)\n    found = []\n    for page, text in pages:\n        points = score(typed, added, words(text))\n        if points > 0:\n            found.append((page, points))\n    return sorted(found, key=lambda pair: (-pair[1], pair[0]))\n",
+  "what": "search: a word typed twice counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    typed = once(words(query))\n    added = expand(typed, glossary)\n    found = []\n    for page, text in pages:\n        points = score(typed, added, words(text))\n        if points > 0:\n            found.append((page, points))\n    return sorted(found, key=lambda pair: (-pair[1], pair[0]))\n",
+  "new": "    typed = once(words(query))\n    added = []\n    found = []\n    for page, text in pages:\n        points = score(typed, added, words(text))\n        if points > 0:\n            found.append((page, points))\n    return sorted(found, key=lambda pair: (-pair[1], pair[0]))\n",
+  "what": "search: nothing is added"
+ },
+ {
+  "file": "solution.py",
+  "old": "    typed = once(words(query))\n    added = expand(typed, glossary)\n    found = []\n    for page, text in pages:\n        points = score(typed, added, words(text))\n        if points > 0:\n            found.append((page, points))\n    return sorted(found, key=lambda pair: (-pair[1], pair[0]))\n",
+  "new": "    typed = once(words(query))\n    added = expand(typed, glossary)\n    found = []\n    for page, text in pages:\n        points = score(typed, added, words(text))\n        if points >= 0:\n            found.append((page, points))\n    return sorted(found, key=lambda pair: (-pair[1], pair[0]))\n",
+  "what": "search: pages without a point are given as well"
+ },
+ {
+  "file": "solution.py",
+  "old": "    typed = once(words(query))\n    added = expand(typed, glossary)\n    found = []\n    for page, text in pages:\n        points = score(typed, added, words(text))\n        if points > 0:\n            found.append((page, points))\n    return sorted(found, key=lambda pair: (-pair[1], pair[0]))\n",
+  "new": "    typed = once(words(query))\n    added = expand(typed, glossary)\n    found = []\n    for page, text in pages:\n        points = score(typed, added, words(text))\n        if points > 0.5:\n            found.append((page, points))\n    return sorted(found, key=lambda pair: (-pair[1], pair[0]))\n",
+  "what": "search: a page with half a point is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    typed = once(words(query))\n    added = expand(typed, glossary)\n    found = []\n    for page, text in pages:\n        points = score(typed, added, words(text))\n        if points > 0:\n            found.append((page, points))\n    return sorted(found, key=lambda pair: (-pair[1], pair[0]))\n",
+  "new": "    typed = once(words(query))\n    added = expand(typed, glossary)\n    found = []\n    for page, text in pages:\n        points = score(typed, added, words(text))\n        if points > 0:\n            found.append((page, points))\n    return sorted(found, key=lambda pair: (pair[1], pair[0]))\n",
+  "what": "search: the lowest score first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    typed = once(words(query))\n    added = expand(typed, glossary)\n    found = []\n    for page, text in pages:\n        points = score(typed, added, words(text))\n        if points > 0:\n            found.append((page, points))\n    return sorted(found, key=lambda pair: (-pair[1], pair[0]))\n",
+  "new": "    typed = once(words(query))\n    added = expand(typed, glossary)\n    found = []\n    for page, text in pages:\n        points = score(typed, added, words(text))\n        if points > 0:\n            found.append((page, points))\n    return sorted(found, key=lambda pair: -pair[1])\n",
+  "what": "search: pages with one score stay in the order they came in"
+ },
+ {
+  "file": "solution.py",
+  "old": "    typed = once(words(query))\n    added = expand(typed, glossary)\n    found = []\n    for page, text in pages:\n        points = score(typed, added, words(text))\n        if points > 0:\n            found.append((page, points))\n    return sorted(found, key=lambda pair: (-pair[1], pair[0]))\n",
+  "new": "    typed = once(words(query))\n    added = expand(typed, glossary)\n    found = []\n    for page, text in pages:\n        points = score(typed, added, words(text))\n        if points > 0:\n            found.append((page, points))\n    return sorted(found, key=lambda pair: (pair[0], -pair[1]))\n",
+  "what": "search: the pages are sorted by id"
+ },
+ {
+  "file": "solution.py",
+  "old": "    typed = once(words(query))\n    added = expand(typed, glossary)\n    found = []\n    for page, text in pages:\n        points = score(typed, added, words(text))\n        if points > 0:\n            found.append((page, points))\n    return sorted(found, key=lambda pair: (-pair[1], pair[0]))\n",
+  "new": "    typed = once(words(query))\n    added = expand(typed, glossary)\n    found = []\n    for page, text in pages:\n        points = score(typed, added, text.split())\n        if points > 0:\n            found.append((page, points))\n    return sorted(found, key=lambda pair: (-pair[1], pair[0]))\n",
+  "what": "search: the words of a page keep their capitals and marks"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return search(query, pages, {})\n",
+  "new": "    return search(query, pages, GLOSSARY)\n",
+  "what": "as shipped: the glossary is used"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not found:\n        return \"nothing\"\n    parts = []\n    for page, points in found:\n        parts.append(f\"{page} {points:.1f}\")\n    return \", \".join(parts)\n",
+  "new": "    if not found:\n        return \"\"\n    parts = []\n    for page, points in found:\n        parts.append(f\"{page} {points:.1f}\")\n    return \", \".join(parts)\n",
+  "what": "shown: an empty list is shown as an empty text"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not found:\n        return \"nothing\"\n    parts = []\n    for page, points in found:\n        parts.append(f\"{page} {points:.1f}\")\n    return \", \".join(parts)\n",
+  "new": "    if not found:\n        return \"nothing\"\n    parts = []\n    for page, points in found:\n        parts.append(f\"{page} {points:.0f}\")\n    return \", \".join(parts)\n",
+  "what": "shown: the points are rounded to whole numbers"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not found:\n        return \"nothing\"\n    parts = []\n    for page, points in found:\n        parts.append(f\"{page} {points:.1f}\")\n    return \", \".join(parts)\n",
+  "new": "    if not found:\n        return \"nothing\"\n    parts = []\n    for page, points in found:\n        parts.append(f\"{page} {points:.1f}\")\n    return \" \".join(parts)\n",
+  "what": "shown: no comma between two pages"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not found:\n        return \"nothing\"\n    parts = []\n    for page, points in found:\n        parts.append(f\"{page} {points:.1f}\")\n    return \", \".join(parts)\n",
+  "new": "    if not found:\n        return \"nothing\"\n    parts = []\n    for page, points in found[:1]:\n        parts.append(f\"{page} {points:.1f}\")\n    return \", \".join(parts)\n",
+  "what": "shown: only the first page is shown"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for query, answer in queries:\n        found = search(query, pages, glossary)\n        if found and found[0][0] == answer:\n            right += 1\n    return right\n",
+  "new": "    right = 0\n    for query, answer in queries:\n        found = search(query, pages, glossary)\n        if found and found[-1][0] == answer:\n            right += 1\n    return right\n",
+  "what": "first_right: the last page is compared"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for query, answer in queries:\n        found = search(query, pages, glossary)\n        if found and found[0][0] == answer:\n            right += 1\n    return right\n",
+  "new": "    right = 0\n    for query, answer in queries:\n        found = search(query, pages, glossary)\n        if found:\n            right += 1\n    return right\n",
+  "what": "first_right: every query that finds something counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for query, answer in queries:\n        found = search(query, pages, glossary)\n        if found and found[0][0] == answer:\n            right += 1\n    return right\n",
+  "new": "    right = 0\n    for query, answer in queries:\n        found = search(query, pages, glossary)\n        if not found or found[0][0] == answer:\n            right += 1\n    return right\n",
+  "what": "first_right: a query that finds nothing counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for query, answer in queries:\n        found = search(query, pages, glossary)\n        if found and found[0][0] == answer:\n            right += 1\n    return right\n",
+  "new": "    right = 0\n    for query, answer in queries:\n        found = search(query, pages, GLOSSARY)\n        if found and found[0][0] == answer:\n            right += 1\n    return right\n",
+  "what": "first_right: the glossary of the lesson is used whatever is handed in"
+ },
+ {
+  "file": "solution.py",
+  "old": "ADDED = 0.5 ",
+  "new": "ADDED = 0.25",
+  "what": "an added long form counts a quarter"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"sso\": \"single sign on\",\n",
+  "new": "    \"sso\": \"single sign-on\",\n",
+  "what": "one long form of the glossary is written with a hyphen"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"pto rules\", \"p02\"),\n",
+  "new": "    (\"pto rules\", \"p01\"),\n",
+  "what": "one query of the input has another answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "        typed_found += len(search_shipped(query, PAGES))\n",
+  "new": "        typed_found += len(search(query, PAGES, GLOSSARY))\n",
+  "what": "the output counts the pages with the glossary twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if not added:\n            note = \"nothing\"\n",
+  "new": "        if added:\n            note = \"nothing\"\n",
+  "what": "the output says nothing where a long form was added"
+ },
+ {
+  "file": "solution.py",
+  "old": "{shown(search_shipped(query, PAGES)):<20}{shown(search(query, PAGES, GLOSSARY))}",
+  "new": "{shown(search(query, PAGES, GLOSSARY)):<20}{shown(search_shipped(query, PAGES))}",
+  "what": "the output swaps the two columns"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    added = []\n    for word in typed:\n        if word in glossary:\n            for phrase in glossary[word]:\n                added.append(phrase)\n    return once(added)\n# --- answer ends ---",
+  "new": "    added = []\n    for word in typed:\n        if word in glossary:\n            added.append(glossary[word][0])\n    return once(added)\n# --- answer ends ---",
+  "what": "answer: only the first long form is added"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    added = []\n    for word in typed:\n        if word in glossary:\n            for phrase in glossary[word]:\n                added.append(phrase)\n    return once(added)\n# --- answer ends ---",
+  "new": "    added = []\n    for word in typed:\n        if word in glossary:\n            for phrase in glossary[word]:\n                added.append(phrase)\n    return added\n# --- answer ends ---",
+  "what": "answer: a shared long form is added twice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    added = []\n    for word in typed:\n        if word in glossary:\n            for phrase in glossary[word]:\n                added.append(phrase)\n    return once(added)\n# --- answer ends ---",
+  "new": "    added = []\n    for word in glossary:\n        if word in typed:\n            for phrase in glossary[word]:\n                added.append(phrase)\n    return once(added)\n# --- answer ends ---",
+  "what": "answer: the order of the glossary and not of the query"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    added = []\n    for word in typed:\n        if word in glossary:\n            for phrase in glossary[word]:\n                added.append(phrase)\n    return once(added)\n# --- answer ends ---",
+  "new": "    added = []\n    for word in typed:\n        if word in glossary:\n            for phrase in glossary[word]:\n                added.insert(0, phrase)\n    return once(added)\n# --- answer ends ---",
+  "what": "answer: the long forms come in the opposite order"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    added = []\n    for word in typed:\n        if word in glossary:\n            for phrase in glossary[word]:\n                added.append(phrase)\n    return once(added)\n# --- answer ends ---",
+  "new": "    added = []\n    for word in typed:\n        if word in glossary:\n            for phrase in glossary[word][1:]:\n                added.append(phrase)\n    return once(added)\n# --- answer ends ---",
+  "what": "answer: the first long form is left out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    added = []\n    for word in typed:\n        if word in glossary:\n            for phrase in glossary[word]:\n                added.append(phrase)\n    return once(added)\n# --- answer ends ---",
+  "new": "    added = []\n    for word in typed:\n        if word in glossary:\n            added.append(glossary[word])\n    return once(added)\n# --- answer ends ---",
+  "what": "answer: the list is added as one item"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        forms += len(GLOSSARY[word])\n",
+  "new": "        forms += 1\n",
+  "what": "answer: the output counts the abbreviations and not their long forms"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        pages_found += len(found)\n",
+  "new": "        pages_found += 1\n",
+  "what": "answer: the output counts the queries and not the pages"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    \"wfh\": [\"work from home\", \"remote work\"],\n",
+  "new": "    \"wfh\": [\"work from home\"],\n",
+  "what": "answer: one long form of the practice glossary is missing"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [\"work from home\", \"remote work\"]:\n",
+  "new": "    if got == [\"work from home\", \"remote work\"]:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [\"paid time off\", \"annual leave\", \"time off\"]:\n",
+  "new": "    if got == [\"paid time off\", \"annual leave\", \"time off\"]:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [\"work from home\", \"remote work\", \"paid time off\", \"annual leave\"]:\n",
+  "new": "    if got == [\"work from home\", \"remote work\", \"paid time off\", \"annual leave\"]:\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [\"single sign on\"]:\n",
+  "new": "    if got == [\"single sign on\"]:\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    shared = {\"pto\": [\"paid time off\", \"annual leave\"], \"leave\": [\"annual leave\", \"time off\"]}\n",
+  "new": "    shared = {\"pto\": [\"paid time off\", \"annual leave\"], \"leave\": [\"time off\"]}\n    shared[\"pto\"] = [\"paid time off\", \"annual leave\"]\n    shared[\"leave\"] = [\"annual leave\", \"time off\"] if expand([\"leave\"], {\"leave\": [\"x\", \"x\"]}) == [\"x\"] else [\"time off\"]\n",
+  "what": "starter: the second check shares no long form for a version that keeps one twice"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = expand([\"wfh\", \"pto\"], GLOSSARY)\n",
+  "new": "    got = expand([\"pto\", \"wfh\"], GLOSSARY)\n    got = got[2:] + got[:2]\n",
+  "what": "starter: the third check asks in the order of the glossary"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = expand([\"laptop\", \"sso\"], GLOSSARY)\n",
+  "new": "    got = expand([\"sso\"], GLOSSARY)\n",
+  "what": "starter: the last check asks without an unknown word"
+ },
+ {
+  "file": "starter.py",
+  "old": "for wfh got {got!r}\")\n        sys.exit(1)\n",
+  "new": "for wfh got {got!r}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "is added once; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "is added once; got {got!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "and then of the glossary; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "and then of the glossary; got {got!r}\")\n",
+  "what": "starter: the third check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "adds nothing; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "adds nothing; got {got!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ }
+]

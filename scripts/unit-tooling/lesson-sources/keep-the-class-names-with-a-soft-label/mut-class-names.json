@@ -1,0 +1,620 @@
+[
+ {
+  "file": "solution.py",
+  "old": "CLASSES = [\"account\", \"billing\", \"other\", \"returns\", \"shipping\"] ",
+  "new": "CLASSES = [\"account\", \"billing\", \"other\", \"shipping\", \"returns\"] ",
+  "what": "data: the new class stands at the end of the list of the training code"
+ },
+ {
+  "file": "solution.py",
+  "old": "CLASSES = [\"account\", \"billing\", \"other\", \"returns\", \"shipping\"] ",
+  "new": "CLASSES = [\"account\", \"billing\", \"other\", \"shipping\"] ",
+  "what": "data: the training code has no class returns"
+ },
+ {
+  "file": "solution.py",
+  "old": "    {\"text\": \"where is my parcel\",\n     \"classes\": [\"account\", \"billing\", \"other\", \"shipping\"],\n     \"shares\": [0.02, 0.03, 0.05, 0.90]},",
+  "new": "    {\"text\": \"where is my parcel\",\n     \"classes\": [\"account\", \"billing\", \"other\", \"shipping\"],\n     \"shares\": [0.02, 0.03, 0.15, 0.80]},",
+  "what": "data: the teacher is less sure of the parcel"
+ },
+ {
+  "file": "solution.py",
+  "old": "    {\"text\": \"where is my parcel\",\n     \"classes\": [\"account\", \"billing\", \"other\", \"shipping\"],",
+  "new": "    {\"text\": \"where is my parcel\",\n     \"classes\": [\"account\", \"billing\", \"shipping\", \"other\"],",
+  "what": "data: the parcel row has its last two names swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    {\"text\": \"I was charged twice\",\n     \"classes\": [\"account\", \"billing\", \"other\", \"shipping\"],\n     \"shares\": [0.04, 0.90, 0.04, 0.02]},",
+  "new": "    {\"text\": \"I was charged twice\",\n     \"classes\": [\"account\", \"billing\", \"other\", \"shipping\"],\n     \"shares\": [0.04, 0.02, 0.04, 0.90]},",
+  "what": "data: the row about the charge is about shipping"
+ },
+ {
+  "file": "solution.py",
+  "old": "     \"classes\": [\"account\", \"billing\", \"other\", \"returns\", \"shipping\"],\n     \"shares\": [0.02, 0.03, 0.05, 0.80, 0.10]},",
+  "new": "     \"classes\": [\"account\", \"billing\", \"other\", \"returns\", \"shipping\"],\n     \"shares\": [0.02, 0.03, 0.05, 0.10, 0.80]},",
+  "what": "data: the shoes row is about shipping"
+ },
+ {
+  "file": "solution.py",
+  "old": "     \"classes\": [\"shipping\", \"account\", \"returns\", \"other\", \"billing\"],",
+  "new": "     \"classes\": [\"account\", \"billing\", \"other\", \"returns\", \"shipping\"],",
+  "what": "data: the login row is in the order of the training code"
+ },
+ {
+  "file": "solution.py",
+  "old": "     \"shares\": [0.02, 0.85, 0.01, 0.08, 0.04]},",
+  "new": "     \"shares\": [0.02, 0.04, 0.01, 0.08, 0.85]},",
+  "what": "data: the login row gives its largest share to its last class"
+ },
+ {
+  "file": "solution.py",
+  "old": "    {\"text\": \"I cannot log in\",",
+  "new": "    {\"text\": \"I can not log in\",",
+  "what": "data: another text for the login row"
+ },
+ {
+  "file": "solution.py",
+  "old": "    paired = dict(zip(classes, row[\"shares\"]))\n    target = []\n    for name in classes:\n        target.append(paired.get(name, 0.0))\n    return target\n",
+  "new": "    paired = dict(zip(row[\"classes\"], row[\"shares\"]))\n    target = []\n    for name in classes:\n        target.append(paired.get(name, 0.0))\n    return target\n",
+  "what": "by_place: the shares are paired with the names of the row"
+ },
+ {
+  "file": "solution.py",
+  "old": "    paired = dict(zip(classes, row[\"shares\"]))\n    target = []\n    for name in classes:\n        target.append(paired.get(name, 0.0))\n    return target\n",
+  "new": "    paired = dict(zip(classes, row[\"shares\"], strict=True))\n    target = []\n    for name in classes:\n        target.append(paired.get(name, 0.0))\n    return target\n",
+  "what": "by_place: a row with a share fewer than the training code has classes is refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    paired = dict(zip(classes, row[\"shares\"]))\n    target = []\n    for name in classes:\n        target.append(paired.get(name, 0.0))\n    return target\n",
+  "new": "    paired = dict(zip(reversed(classes), row[\"shares\"]))\n    target = []\n    for name in classes:\n        target.append(paired.get(name, 0.0))\n    return target\n",
+  "what": "by_place: the shares are paired from the last class on"
+ },
+ {
+  "file": "solution.py",
+  "old": "    paired = dict(zip(classes, row[\"shares\"]))\n    target = []\n    for name in classes:\n        target.append(paired.get(name, 0.0))\n    return target\n",
+  "new": "    paired = dict(zip(classes, row[\"shares\"]))\n    target = []\n    for name in classes:\n        target.append(paired[name])\n    return target\n",
+  "what": "by_place: a class past the last share stops the file"
+ },
+ {
+  "file": "solution.py",
+  "old": "    paired = dict(zip(classes, row[\"shares\"]))\n    target = []\n    for name in classes:\n        target.append(paired.get(name, 0.0))\n    return target\n",
+  "new": "    paired = dict(zip(classes, row[\"shares\"]))\n    target = []\n    for name in classes:\n        target.append(paired.get(name, 1.0))\n    return target\n",
+  "what": "by_place: a class past the last share gets all"
+ },
+ {
+  "file": "solution.py",
+  "old": "    paired = dict(zip(classes, row[\"shares\"]))\n    target = []\n    for name in classes:\n        target.append(paired.get(name, 0.0))\n    return target\n",
+  "new": "    paired = dict(zip(classes, row[\"shares\"]))\n    target = []\n    for name in paired:\n        target.append(paired.get(name, 0.0))\n    return target\n",
+  "what": "by_place: a class past the last share is left out of the target"
+ },
+ {
+  "file": "solution.py",
+  "old": "    paired = dict(zip(classes, row[\"shares\"]))\n    target = []\n    for name in classes:\n        target.append(paired.get(name, 0.0))\n    return target\n",
+  "new": "    paired = dict(zip(classes, row[\"shares\"]))\n    target = []\n    for name in classes:\n        target.insert(0, paired.get(name, 0.0))\n    return target\n",
+  "what": "by_place: the target is turned around"
+ },
+ {
+  "file": "solution.py",
+  "old": "    paired = dict(zip(classes, row[\"shares\"]))\n    target = []\n    for name in classes:\n        target.append(paired.get(name, 0.0))\n    return target\n",
+  "new": "    paired = dict(zip(classes, row[\"shares\"]))\n    target = []\n    for name in classes:\n        target.append(paired.get(name, 0.0))\n    return row[\"shares\"]\n",
+  "what": "by_place: the list of the row itself is given back"
+ },
+ {
+  "file": "solution.py",
+  "old": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "new": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"]):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "what": "by_name: a name or a share too many is cut off without a word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "new": "    said = {}\n    for name, share in zip(classes, row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "what": "by_name: the names of the training code are taken for those of the row"
+ },
+ {
+  "file": "solution.py",
+  "old": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "new": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "what": "by_name: a name that the training code lacks is dropped without a word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "new": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "what": "by_name: every class of the training code is refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "new": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise KeyError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "what": "by_name: a name that the training code lacks raises another error"
+ },
+ {
+  "file": "solution.py",
+  "old": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "new": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which is unknown\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "what": "by_name: another message for a name that the training code lacks"
+ },
+ {
+  "file": "solution.py",
+  "old": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "new": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "what": "by_name: of a name that the row has twice the last share is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "new": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise KeyError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "what": "by_name: a name twice raises another error"
+ },
+ {
+  "file": "solution.py",
+  "old": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "new": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the class {name} is named twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "what": "by_name: another message for a name twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "new": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if share in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "what": "by_name: a share is looked for among the names"
+ },
+ {
+  "file": "solution.py",
+  "old": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "new": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said[name])\n    return target\n",
+  "what": "by_name: a class that the row does not have stops the file"
+ },
+ {
+  "file": "solution.py",
+  "old": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "new": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 1.0))\n    return target\n",
+  "what": "by_name: a class that the row does not have gets all"
+ },
+ {
+  "file": "solution.py",
+  "old": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "new": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in said:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "what": "by_name: the target has the order of the row"
+ },
+ {
+  "file": "solution.py",
+  "old": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "new": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in sorted(classes):\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "what": "by_name: the target is in sorted order whatever the training code"
+ },
+ {
+  "file": "solution.py",
+  "old": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "new": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.insert(0, said.get(name, 0.0))\n    return target\n",
+  "what": "by_name: the target is turned around"
+ },
+ {
+  "file": "solution.py",
+  "old": "    place = shares.index(max(shares))\n    return classes[place], shares[place]\n",
+  "new": "    place = shares.index(min(shares))\n    return classes[place], shares[place]\n",
+  "what": "top: the class with the smallest share"
+ },
+ {
+  "file": "solution.py",
+  "old": "    place = shares.index(max(shares))\n    return classes[place], shares[place]\n",
+  "new": "    place = len(shares) - 1 - shares[::-1].index(max(shares))\n    return classes[place], shares[place]\n",
+  "what": "top: of two equal shares the last is named"
+ },
+ {
+  "file": "solution.py",
+  "old": "    place = shares.index(max(shares))\n    return classes[place], shares[place]\n",
+  "new": "    place = shares.index(max(shares))\n    return shares[place], classes[place]\n",
+  "what": "top: the share stands before the class"
+ },
+ {
+  "file": "solution.py",
+  "old": "    place = shares.index(max(shares))\n    return classes[place], shares[place]\n",
+  "new": "    place = shares.index(max(shares))\n    return [classes[place], shares[place]]\n",
+  "what": "top: a list is given and not a pair"
+ },
+ {
+  "file": "solution.py",
+  "old": "    place = shares.index(max(shares))\n    return classes[place], shares[place]\n",
+  "new": "    place = shares.index(max(shares))\n    return classes[min(place, len(classes) - 1)], shares[place]\n",
+  "what": "top: a share without a class is given the last class"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"{'text':<31}{'the teacher':<16}{'as shipped':<16}with the rule\"",
+  "new": "f\"{'text':<31}{'the teacher':<16}{'as shipped':<17}with the rule\"",
+  "what": "print: the heading is a column out of line"
+ },
+ {
+  "file": "solution.py",
+  "old": "        told = top(row[\"shares\"], row[\"classes\"])",
+  "new": "        told = top(row[\"shares\"], CLASSES)",
+  "what": "print: the teacher is read by place too"
+ },
+ {
+  "file": "solution.py",
+  "old": "        old = top(by_place(row, CLASSES), CLASSES)",
+  "new": "        old = top(by_name(row, CLASSES), CLASSES)",
+  "what": "print: the column as shipped is read by name"
+ },
+ {
+  "file": "solution.py",
+  "old": "        new = top(by_name(row, CLASSES), CLASSES)",
+  "new": "        new = top(by_place(row, CLASSES), CLASSES)",
+  "what": "print: the column of the rule is read by place"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if old[0] != told[0]:\n            misread.append",
+  "new": "        if old[0] == told[0]:\n            misread.append",
+  "what": "print: the rows that are read right are listed as read wrong"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if old[0] != told[0]:\n            misread.append(row[\"text\"])",
+  "new": "        misread.append(row[\"text\"])",
+  "what": "print: every row is listed as read wrong"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"  {text}\")",
+  "new": "        print(f\"{text}\")",
+  "what": "print: the texts of the rows read wrong have no indent"
+ },
+ {
+  "file": "solution.py",
+  "old": "            misread.append(row[\"text\"])",
+  "new": "            misread.insert(0, row[\"text\"])",
+  "what": "print: the rows read wrong are listed from the last on"
+ },
+ {
+  "file": "solution.py",
+  "old": "        fixed += new == told",
+  "new": "        fixed += new != told",
+  "what": "print: the rows that the rule reads wrong are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "        said = f\"{told[0]} {told[1]:.2f}\"",
+  "new": "        said = f\"{told[0]} {told[1]:.1f}\"",
+  "what": "print: the share of the teacher has one place"
+ },
+ {
+  "file": "solution.py",
+  "old": "        was = f\"{old[0]} {old[1]:.2f}\"",
+  "new": "        was = f\"{old[1]:.2f} {old[0]}\"",
+  "what": "print: as shipped the share stands before the class"
+ },
+ {
+  "file": "solution.py",
+  "old": "{row['text']:<31}{said:<16}{was:<16}{new[0]} {new[1]:.2f}",
+  "new": "{row['text']:<31}{was:<16}{said:<16}{new[0]} {new[1]:.2f}",
+  "what": "print: the two first columns are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "{row['text']:<31}{said:<16}{was:<16}{new[0]} {new[1]:.2f}",
+  "new": "{row['text']:>31}{said:<16}{was:<16}{new[0]} {new[1]:.2f}",
+  "what": "print: the text stands at the right of its column"
+ },
+ {
+  "file": "solution.py",
+  "old": "        lowest = min(lowest, sum(by_place(row, CLASSES)))",
+  "new": "        lowest = min(lowest, max(by_place(row, CLASSES)))",
+  "what": "print: the largest share is taken for the sum"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"as shipped {len(misread)} of {len(ROWS)} rows teach",
+  "new": "f\"as shipped {len(ROWS)} of {len(misread)} rows teach",
+  "what": "print: the two numbers of rows are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"and no row adds up to less than {lowest:.2f}\"",
+  "new": "f\"and no row adds up to less than {lowest:.1f}\"",
+  "what": "print: the lowest sum has one place"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"with the rule {fixed} of {len(ROWS)} rows teach",
+  "new": "f\"with the rule {len(misread)} of {len(ROWS)} rows teach",
+  "what": "print: the rows read wrong are told for the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print()\n",
+  "new": "",
+  "what": "print: no empty line after the table"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(\"OK\")",
+  "new": "    print(\"ok\")",
+  "what": "print: the last line is in small letters"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        name = RENAMED.get(name, name)\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "new": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        name = RENAMED.get(name, \"other\")\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "what": "answer: every name is read as other"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        name = RENAMED.get(name, name)\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "new": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        name = RENAMED[name]\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "what": "answer: a name that is not old stops the file"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        name = RENAMED.get(name, name)\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "new": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes and name not in RENAMED:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        name = RENAMED.get(name, name)\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "what": "answer: an old name whose new name is no class goes through"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        name = RENAMED.get(name, name)\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "new": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        name = RENAMED.get(name, name)\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "what": "answer: of a class under both its names one share is lost"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        name = RENAMED.get(name, name)\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "new": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"]):\n        name = RENAMED.get(name, name)\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "what": "answer: a name or a share too many is cut off without a word"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        name = RENAMED.get(name, name)\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "new": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        name = RENAMED.get(name, name)\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which is unknown\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "what": "answer: another message for a name that the training code lacks"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        name = RENAMED.get(name, name)\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "new": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        name = RENAMED.get(name, name)\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the class {name} is named twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "what": "answer: another message for a name twice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "RENAMED = {\"misc\": \"other\"} ",
+  "new": "RENAMED = {\"misc\": \"account\"} ",
+  "what": "answer: misc is read as account"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "RENAMED = {\"misc\": \"other\"} ",
+  "new": "RENAMED = {} ",
+  "what": "answer: no name is old"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "     \"classes\": [\"account\", \"billing\", \"misc\", \"shipping\"],\n     \"shares\": [0.10, 0.05, 0.70, 0.15]},",
+  "new": "     \"classes\": [\"account\", \"billing\", \"misc\", \"shipping\"],\n     \"shares\": [0.10, 0.05, 0.15, 0.70]},",
+  "what": "answer: the row that says misc is about shipping"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "     \"classes\": [\"account\", \"billing\", \"misc\", \"shipping\"],",
+  "new": "     \"classes\": [\"account\", \"billing\", \"other\", \"shipping\"],",
+  "what": "answer: no row says misc"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "CLASSES = [\"account\", \"billing\", \"other\", \"returns\", \"shipping\"] ",
+  "new": "CLASSES = [\"account\", \"billing\", \"other\", \"shipping\", \"returns\"] ",
+  "what": "answer: the new class stands at the end of the list of the training code"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    place = shares.index(max(shares))\n    return classes[place], shares[place]\n",
+  "new": "    place = shares.index(min(shares))\n    return classes[place], shares[place]\n",
+  "what": "answer: the class with the smallest share"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    place = shares.index(max(shares))\n    return classes[place], shares[place]\n",
+  "new": "    place = shares.index(max(shares))\n    return shares[place], classes[place]\n",
+  "what": "answer: the share stands before the class"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"{'text':<31}with the rule\")",
+  "new": "    print(f\"{'text':<30}with the rule\")",
+  "what": "answer: the heading is a column out of line"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        print(f\"{row['text']:<31}{new[0]} {new[1]:.2f}\")",
+  "new": "        print(f\"{row['text']:<31}{new[0]} {new[1]:.1f}\")",
+  "what": "answer: a share of the table has one place"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for row in ROWS:\n        new = top(by_name(row, CLASSES), CLASSES)",
+  "new": "    for row in ROWS[:4]:\n        new = top(by_name(row, CLASSES), CLASSES)",
+  "what": "answer: the table leaves the fifth row out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    new = top(got, CLASSES)\n",
+  "new": "    new = top(by_name(ROWS[0], CLASSES), CLASSES)\n",
+  "what": "answer: the last line tells the first row"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"the row that still says misc teaches {new[0]} {new[1]:.2f}\")",
+  "new": "    print(f\"the row that still says misc teaches {new[1]:.2f} {new[0]}\")",
+  "what": "answer: the last line has the share before the class"
+ },
+ {
+  "file": "starter.py",
+  "old": "    old = ROWS[4]\n",
+  "new": "    old = ROWS[3]\n",
+  "what": "starter: the checks ask with a row that has no old name"
+ },
+ {
+  "file": "starter.py",
+  "old": "        got = by_name(old, CLASSES)\n    except ValueError:\n",
+  "new": "        got = by_name(old, CLASSES)\n    except TypeError:\n",
+  "what": "starter: the first check does not wait for a refused row"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"class other now, so read the share of misc as that of other\")\n        sys.exit(1)",
+  "new": "              \"class other now, so read the share of misc as that of other\")\n        sys.exit(2)",
+  "what": "starter: the first check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"class other now, so read the share of misc as that of other\")",
+  "new": "              \"class other now\")",
+  "what": "starter: another first message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    except KeyError:\n",
+  "new": "    except IndexError:\n",
+  "what": "starter: the second check does not wait for a name that is not old"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"RENAMED.get(name, name) gives such a name back as it is\")\n        sys.exit(1)",
+  "new": "              \"RENAMED.get(name, name) gives such a name back as it is\")\n        sys.exit(2)",
+  "what": "starter: the second check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"RENAMED.get(name, name) gives such a name back as it is\")",
+  "new": "              \"RENAMED.get(name, name) gives such a name back\")",
+  "what": "starter: another second message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if abs(got[2] - 0.70) > 1e-9:\n",
+  "new": "    if abs(got[2] - 0.70) > 0.8:\n",
+  "what": "starter: the third check lets a share of nothing pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if abs(got[2] - 0.70) > 1e-9:\n",
+  "new": "    if abs(got[1] - 0.05) > 1e-9:\n",
+  "what": "starter: the third check looks at billing"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"share of misc, 0.70, belongs to other\")\n        sys.exit(1)",
+  "new": "              \"share of misc, 0.70, belongs to other\")\n        sys.exit(2)",
+  "what": "starter: the third check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "gives the class other {got[2]:.2f}; the \"",
+  "new": "gives the class other {got[2]:.1f}; the \"",
+  "what": "starter: the third message has one place"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if repr(old) != before:\n",
+  "new": "    if repr(old) == \"\":\n",
+  "what": "starter: the fourth check never fires"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"of your own, and leave the list of the row as it is\")\n        sys.exit(1)",
+  "new": "              \"of your own, and leave the list of the row as it is\")\n        sys.exit(2)",
+  "what": "starter: the fourth check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"of your own, and leave the list of the row as it is\")",
+  "new": "              \"of your own\")",
+  "what": "starter: another fourth message"
+ },
+ {
+  "file": "starter.py",
+  "old": "        by_name({\"classes\": [\"billing\", \"spam\"], \"shares\": [0.6, 0.4]}, CLASSES)\n        print(\"NOT OK: a row that names the class spam",
+  "new": "        by_name({\"classes\": [\"billing\", \"other\"], \"shares\": [0.6, 0.4]}, CLASSES)\n        print(\"NOT OK: a row that names the class spam",
+  "what": "starter: the fifth check asks with a row that is fine"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"a class nor an old name is still refused\")\n        sys.exit(1)",
+  "new": "              \"a class nor an old name is still refused\")\n        sys.exit(2)",
+  "what": "starter: the fifth check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"a class nor an old name is still refused\")",
+  "new": "              \"a class nor an old name is refused\")",
+  "what": "starter: another fifth message"
+ },
+ {
+  "file": "starter.py",
+  "old": "        by_name({\"classes\": [\"misc\", \"other\", \"billing\"], \"shares\": [0.3, 0.4, 0.3]}, CLASSES)",
+  "new": "        by_name({\"classes\": [\"misc\", \"billing\"], \"shares\": [0.7, 0.3]}, CLASSES)",
+  "what": "starter: the sixth check asks with a row that has the class under one name"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"are one class, so the row names it twice, and one of the shares would be lost\")\n        sys.exit(1)",
+  "new": "              \"are one class, so the row names it twice, and one of the shares would be lost\")\n        sys.exit(2)",
+  "what": "starter: the sixth check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"are one class, so the row names it twice, and one of the shares would be lost\")",
+  "new": "              \"are one class, so the row names it twice\")",
+  "what": "starter: another sixth message"
+ },
+ {
+  "file": "starter.py",
+  "old": "RENAMED = {\"misc\": \"other\"} ",
+  "new": "RENAMED = {\"misc\": \"billing\"} ",
+  "what": "starter: misc is read as billing"
+ },
+ {
+  "file": "starter.py",
+  "old": "     \"shares\": [0.10, 0.05, 0.70, 0.15]},",
+  "new": "     \"shares\": [0.10, 0.15, 0.60, 0.15]},",
+  "what": "starter: the row that says misc has other shares"
+ },
+ {
+  "file": "starter.py",
+  "old": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "new": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"]):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "what": "starter: as shipped a name or a share too many is cut off"
+ },
+ {
+  "file": "starter.py",
+  "old": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "new": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "what": "starter: as shipped the last share of a name twice is kept"
+ },
+ {
+  "file": "starter.py",
+  "old": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "new": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which is unknown\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "what": "starter: as shipped another message for a name that the training code lacks"
+ },
+ {
+  "file": "starter.py",
+  "old": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 0.0))\n    return target\n",
+  "new": "    said = {}\n    for name, share in zip(row[\"classes\"], row[\"shares\"], strict=True):\n        if name not in classes:\n            raise ValueError(f\"the row names the class {name}, which the training code lacks\")\n        if name in said:\n            raise ValueError(f\"the row names the class {name} twice\")\n        said[name] = share\n    target = []\n    for name in classes:\n        target.append(said.get(name, 1.0))\n    return target\n",
+  "what": "starter: as shipped a class that the row does not have gets all"
+ },
+ {
+  "file": "starter.py",
+  "old": "    place = shares.index(max(shares))\n    return classes[place], shares[place]\n",
+  "new": "    place = len(shares) - 1 - shares[::-1].index(max(shares))\n    return classes[place], shares[place]\n",
+  "what": "starter: of two equal shares the last is named"
+ },
+ {
+  "file": "starter.py",
+  "old": "    place = shares.index(max(shares))\n    return classes[place], shares[place]\n",
+  "new": "    place = shares.index(max(shares))\n    return [classes[place], shares[place]]\n",
+  "what": "starter: a list is given and not a pair"
+ }
+]

@@ -1,0 +1,308 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for word in text.lower().split():\n        word = word.strip(\".,:;?!()\")\n        if word:\n            out.append(word)\n    return out\n",
+  "new": "    out = []\n    for word in text.split():\n        word = word.strip(\".,:;?!()\")\n        if word:\n            out.append(word)\n    return out\n",
+  "what": "words: capitals are kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for word in text.lower().split():\n        word = word.strip(\".,:;?!()\")\n        if word:\n            out.append(word)\n    return out\n",
+  "new": "    out = []\n    for word in text.lower().split():\n        word = word.strip(\".\")\n        if word:\n            out.append(word)\n    return out\n",
+  "what": "words: only a full stop is taken off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    chunk_words = words(TEXTS[chunk])\n    count = 0\n    for word in words(query):\n        if word in chunk_words:\n            count += 1\n    return count\n",
+  "new": "    chunk_words = words(TEXTS[chunk])\n    count = 0\n    for word in words(query):\n        if word not in chunk_words:\n            count += 1\n    return count\n",
+  "what": "cheap: the words that the chunk lacks are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    chunk_words = words(TEXTS[chunk])\n    count = 0\n    for word in words(query):\n        if word in chunk_words:\n            count += 1\n    return count\n",
+  "new": "    chunk_words = words(TEXTS[chunk])\n    count = 0\n    for word in words(query):\n        if word in chunk_words:\n            count += 2\n    return count\n",
+  "what": "cheap: every shared word counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    chunk_words = words(TEXTS[chunk])\n    count = 0\n    for word in words(query):\n        if word in chunk_words:\n            count += 1\n    return count\n",
+  "new": "    chunk_words = words(TEXTS[chunk])\n    count = 0\n    for word in chunk_words:\n        if word in words(query):\n            count += 1\n    return count\n",
+  "what": "cheap: a word that the chunk says twice counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    chunk_words = words(TEXTS[chunk])\n    count = 0\n    for word in words(query):\n        if word in chunk_words:\n            count += 1\n    return count\n",
+  "new": "    chunk_words = TEXTS[chunk].split()\n    count = 0\n    for word in words(query):\n        if word in chunk_words:\n            count += 1\n    return count\n",
+  "what": "cheap: the words of the chunk keep their capitals and marks"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return SLOW[query].get(chunk, FLOOR)\n",
+  "new": "    return SLOW[query].get(chunk, 0.0)\n",
+  "what": "slow: a chunk that is not in the table gets nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return SLOW[query].get(chunk, FLOOR)\n",
+  "new": "    return SLOW[query].get(chunk, 1.0)\n",
+  "what": "slow: a chunk that is not in the table gets the highest score"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return sorted(ids, key=lambda one: -score(query, one))[:count]\n",
+  "new": "    return sorted(ids, key=lambda one: score(query, one))[:count]\n",
+  "what": "best: the lowest scores come first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return sorted(ids, key=lambda one: -score(query, one))[:count]\n",
+  "new": "    return sorted(ids, key=lambda one: -score(query, one))[:count + 1]\n",
+  "what": "best: one id too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return sorted(ids, key=lambda one: -score(query, one))[:count]\n",
+  "new": "    return sorted(sorted(ids), key=lambda one: -score(query, one))[:count]\n",
+  "what": "best: equal scores are put in the order of their ids"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return sorted(ids, key=lambda one: -score(query, one))[:count]\n",
+  "new": "    return sorted(ids, key=lambda one: -score(query, one))[:max(count, 1)]\n",
+  "what": "best: a count of nothing gives one id"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return best(query, ids, cheap, keep)\n",
+  "new": "    return best(query, ids, slow, keep)\n",
+  "what": "as shipped: the slow scorer picks the five"
+ },
+ {
+  "file": "solution.py",
+  "old": "    candidates = best(query, ids, first, wide)\n    return best(query, candidates, second, keep), len(candidates)\n",
+  "new": "    candidates = best(query, ids, second, wide)\n    return best(query, candidates, second, keep), len(candidates)\n",
+  "what": "rerank: the second scorer picks the candidates as well"
+ },
+ {
+  "file": "solution.py",
+  "old": "    candidates = best(query, ids, first, wide)\n    return best(query, candidates, second, keep), len(candidates)\n",
+  "new": "    candidates = best(query, ids, first, wide)\n    return best(query, ids, second, keep), len(candidates)\n",
+  "what": "rerank: the second scorer reads every chunk"
+ },
+ {
+  "file": "solution.py",
+  "old": "    candidates = best(query, ids, first, wide)\n    return best(query, candidates, second, keep), len(candidates)\n",
+  "new": "    candidates = best(query, ids, first, wide)\n    return best(query, candidates, second, keep), wide\n",
+  "what": "rerank: the width is given as the number of reads"
+ },
+ {
+  "file": "solution.py",
+  "old": "    candidates = best(query, ids, first, wide)\n    return best(query, candidates, second, keep), len(candidates)\n",
+  "new": "    candidates = best(query, ids, first, keep)\n    return best(query, candidates, second, keep), len(candidates)\n",
+  "what": "rerank: only as many candidates as are kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    candidates = best(query, ids, first, wide)\n    return best(query, candidates, second, keep), len(candidates)\n",
+  "new": "    candidates = best(query, ids, first, wide)\n    return best(query, candidates, first, keep), len(candidates)\n",
+  "what": "rerank: the first scorer orders the candidates again"
+ },
+ {
+  "file": "solution.py",
+  "old": "    candidates = best(query, ids, first, wide)\n    return best(query, candidates, second, keep), len(candidates)\n",
+  "new": "    candidates = best(query, ids, first, wide)\n    return best(query, candidates, second, wide), len(candidates)\n",
+  "what": "rerank: all the candidates are kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if chunk not in ids:\n        return None\n    return ids.index(chunk) + 1\n",
+  "new": "    if chunk not in ids:\n        return None\n    return ids.index(chunk)\n",
+  "what": "place: counted from zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if chunk not in ids:\n        return None\n    return ids.index(chunk) + 1\n",
+  "new": "    if chunk not in ids:\n        return 0\n    return ids.index(chunk) + 1\n",
+  "what": "place: a chunk that is not there stands in place zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "        return \"missing\"\n",
+  "new": "        return \"not found\"\n",
+  "what": "found: other words for a chunk that is not there"
+ },
+ {
+  "file": "solution.py",
+  "old": "KEEP = 5  ",
+  "new": "KEEP = 4  ",
+  "what": "four chunks go to the model"
+ },
+ {
+  "file": "solution.py",
+  "old": "WIDE = 10 ",
+  "new": "WIDE = 7  ",
+  "what": "the slow scorer reads seven candidates"
+ },
+ {
+  "file": "solution.py",
+  "old": "{\"c13\": 0.93, \"c07\": 0.74,",
+  "new": "{\"c13\": 0.72, \"c07\": 0.74,",
+  "what": "the slow scorer rates another chunk above one answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"c13\", \"After you cancel, money for the unused months comes back within a week.\"),\n",
+  "new": "    (\"c13\", \"After you stop, money for the unused months comes back within a week.\"),\n",
+  "what": "one answer shares no word with its query"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"sync devices\", \"c15\"),\n",
+  "new": "    (\"sync devices\", \"c01\"),\n",
+  "what": "one query of the input has another answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for wide in [KEEP, WIDE, len(ids)]:\n",
+  "new": "    for wide in [KEEP, WIDE]:\n",
+  "what": "the output leaves the widest row out"
+ },
+ {
+  "file": "solution.py",
+  "old": "        fast_place = place(best(query, ids, cheap, len(ids)), answer)\n",
+  "new": "        fast_place = place(best(query, ids, slow, len(ids)), answer)\n",
+  "what": "the output gives the place with the slow scorer as the fast place"
+ },
+ {
+  "file": "solution.py",
+  "old": "            reads += read\n",
+  "new": "            reads += 1\n",
+  "what": "the output counts the queries and not the reads"
+ },
+ {
+  "file": "solution.py",
+  "old": "            if answer in kept:\n                hits += 1\n",
+  "new": "            if answer not in kept:\n                hits += 1\n",
+  "what": "the output counts the answers that are missing"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not queries:\n        return 0.0\n    hits = 0\n    for query, answer in queries:\n        if answer in best(query, ids, cheap, wide):\n            hits += 1\n    return hits / len(queries)\n# --- answer ends ---",
+  "new": "    if not queries:\n        return 1.0\n    hits = 0\n    for query, answer in queries:\n        if answer in best(query, ids, cheap, wide):\n            hits += 1\n    return hits / len(queries)\n# --- answer ends ---",
+  "what": "answer: with no queries the share is one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not queries:\n        return 0.0\n    hits = 0\n    for query, answer in queries:\n        if answer in best(query, ids, cheap, wide):\n            hits += 1\n    return hits / len(queries)\n# --- answer ends ---",
+  "new": "    if not queries:\n        return 0.0\n    hits = 0\n    for query, answer in queries:\n        if answer in best(query, ids, slow, wide):\n            hits += 1\n    return hits / len(queries)\n# --- answer ends ---",
+  "what": "answer: the slow scorer is asked"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not queries:\n        return 0.0\n    hits = 0\n    for query, answer in queries:\n        if answer in best(query, ids, cheap, wide):\n            hits += 1\n    return hits / len(queries)\n# --- answer ends ---",
+  "new": "    if not queries:\n        return 0.0\n    hits = 0\n    for query, answer in queries:\n        if answer in best(query, ids, cheap, KEEP):\n            hits += 1\n    return hits / len(queries)\n# --- answer ends ---",
+  "what": "answer: the width is not looked at"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not queries:\n        return 0.0\n    hits = 0\n    for query, answer in queries:\n        if answer in best(query, ids, cheap, wide):\n            hits += 1\n    return hits / len(queries)\n# --- answer ends ---",
+  "new": "    if not queries:\n        return 0.0\n    hits = 0\n    for query, answer in queries:\n        if answer in rerank(query, ids, wide, KEEP, cheap, slow)[0]:\n            hits += 1\n    return hits / len(queries)\n# --- answer ends ---",
+  "what": "answer: the rerank is asked and not the first stage"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not queries:\n        return 0.0\n    hits = 0\n    for query, answer in queries:\n        if answer in best(query, ids, cheap, wide):\n            hits += 1\n    return hits / len(queries)\n# --- answer ends ---",
+  "new": "    if not queries:\n        return 0.0\n    hits = 0\n    for query, answer in queries:\n        if answer in best(query, ids, cheap, wide):\n            hits += 1\n    return hits\n# --- answer ends ---",
+  "what": "answer: a count and not a share"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not queries:\n        return 0.0\n    hits = 0\n    for query, answer in queries:\n        if answer in best(query, ids, cheap, wide):\n            hits += 1\n    return hits / len(queries)\n# --- answer ends ---",
+  "new": "    if not queries:\n        return 0.0\n    hits = 0\n    for query, answer in queries:\n        if answer in best(query, ids, cheap, wide):\n            hits += 1\n    return hits / len(ids)\n# --- answer ends ---",
+  "what": "answer: the hits are divided by the number of chunks"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not queries:\n        return 0.0\n    hits = 0\n    for query, answer in queries:\n        if answer in best(query, ids, cheap, wide):\n            hits += 1\n    return hits / len(queries)\n# --- answer ends ---",
+  "new": "    if not queries:\n        return 0.0\n    hits = 0\n    for query, answer in queries:\n        if answer in best(query, ids, cheap, wide - 1):\n            hits += 1\n    return hits / len(queries)\n# --- answer ends ---",
+  "what": "answer: one candidate too few"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "                kept += 1\n",
+  "new": "                kept += 2\n",
+  "what": "answer: the output counts every kept answer twice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for wide in [KEEP, WIDE, len(ids)]:\n        share = first_stage_recall(QUERIES, ids, wide)\n",
+  "new": "    for wide in [KEEP, WIDE, len(ids)]:\n        share = first_stage_recall(QUERIES, ids, len(ids))\n",
+  "what": "answer: the output asks at the full width every time"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 0.5:\n",
+  "new": "    if got == 0.5:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 1.0:\n",
+  "new": "    if got == 1.0:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [0.75, 1.0]:\n",
+  "new": "    if got == [0.75, 1.0]:\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 0.0:\n",
+  "new": "    if got == 0.0:\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = first_stage_recall([(\"cancel subscription refund\", \"c10\")], ids, 10)\n",
+  "new": "    got = first_stage_recall([(\"cancel subscription refund\", \"c13\")], ids, 10)\n",
+  "what": "starter: the second check asks about a chunk that the rerank keeps"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = [first_stage_recall(QUERIES, ids, 10), first_stage_recall(QUERIES, ids, 16)]\n    if got != [0.75, 1.0]:",
+  "new": "    got = [first_stage_recall(QUERIES, ids, 10), first_stage_recall(QUERIES, ids, 16)]\n    got = [0.75, 1.0] if got == [0.5, 0.5] else got\n    if got != [0.75, 1.0]:",
+  "what": "starter: the third check accepts a version that does not look at the width"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = first_stage_recall([], ids, 5)\n",
+  "new": "    got = first_stage_recall([], ids, 5) and 0.0\n",
+  "what": "starter: the last check accepts any share for no queries"
+ },
+ {
+  "file": "starter.py",
+  "old": "which is 0.5; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "which is 0.5; got {got!r}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "chunks for this query; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "chunks for this query; got {got!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "and 4 of 4 at 16; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "and 4 of 4 at 16; got {got!r}\")\n",
+  "what": "starter: the third check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "the share is 0.0; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "the share is 0.0; got {got!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ }
+]

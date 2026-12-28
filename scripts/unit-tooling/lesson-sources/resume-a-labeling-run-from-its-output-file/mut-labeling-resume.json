@@ -1,0 +1,332 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    state[\"calls\"] += 1\n    if state[\"calls\"] == state[\"kill_at\"]:\n        raise ConnectionError(\"the run was killed\")\n    for word, label in WORDS:\n        if word in prompt[\"text\"].lower():\n            return label\n    return \"other\"\n",
+  "new": "    if state[\"calls\"] + 1 == state[\"kill_at\"]:\n        raise ConnectionError(\"the run was killed\")\n    state[\"calls\"] += 1\n    for word, label in WORDS:\n        if word in prompt[\"text\"].lower():\n            return label\n    return \"other\"\n",
+  "what": "the call that is killed is not counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state[\"calls\"] += 1\n    if state[\"calls\"] == state[\"kill_at\"]:\n        raise ConnectionError(\"the run was killed\")\n    for word, label in WORDS:\n        if word in prompt[\"text\"].lower():\n            return label\n    return \"other\"\n",
+  "new": "    state[\"calls\"] += 1\n    if state[\"calls\"] >= state[\"kill_at\"] > 0:\n        raise ConnectionError(\"the run was killed\")\n    for word, label in WORDS:\n        if word in prompt[\"text\"].lower():\n            return label\n    return \"other\"\n",
+  "what": "every call after the kill is killed too"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state[\"calls\"] += 1\n    if state[\"calls\"] == state[\"kill_at\"]:\n        raise ConnectionError(\"the run was killed\")\n    for word, label in WORDS:\n        if word in prompt[\"text\"].lower():\n            return label\n    return \"other\"\n",
+  "new": "    state[\"calls\"] += 1\n    if state[\"calls\"] == state[\"kill_at\"]:\n        raise ConnectionError(\"the run was killed\")\n    for word, label in WORDS:\n        if word in prompt[\"text\"]:\n            return label\n    return \"other\"\n",
+  "what": "the stand-in looks at the text as it is written"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state[\"calls\"] += 1\n    if state[\"calls\"] == state[\"kill_at\"]:\n        raise ConnectionError(\"the run was killed\")\n    for word, label in WORDS:\n        if word in prompt[\"text\"].lower():\n            return label\n    return \"other\"\n",
+  "new": "    state[\"calls\"] += 1\n    if state[\"calls\"] == state[\"kill_at\"]:\n        raise ConnectionError(\"the run was killed\")\n    for word, label in WORDS:\n        if word in prompt[\"text\"].lower():\n            return label\n    return \"billing\"\n",
+  "what": "a text that no rule knows is billing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state[\"calls\"] += 1\n    if state[\"calls\"] == state[\"kill_at\"]:\n        raise ConnectionError(\"the run was killed\")\n    for word, label in WORDS:\n        if word in prompt[\"text\"].lower():\n            return label\n    return \"other\"\n",
+  "new": "    state[\"calls\"] += 1\n    if state[\"calls\"] == state[\"kill_at\"]:\n        raise ConnectionError(\"the run was killed\")\n    for word, label in reversed(WORDS):\n        if word in prompt[\"text\"].lower():\n            return label\n    return \"other\"\n",
+  "what": "the last rule that fits decides"
+ },
+ {
+  "file": "solution.py",
+  "old": "    rows = []\n    for prompt in prompts:\n        rows.append({\"id\": prompt[\"id\"], \"label\": teacher(prompt, state)})\n    with open(path, \"w\", encoding=\"utf-8\", newline=\"\\n\") as handle:\n        for row in rows:\n            handle.write(json.dumps(row) + \"\\n\")\n",
+  "new": "    rows = []\n    for prompt in prompts:\n        rows.append({\"id\": prompt[\"id\"], \"label\": teacher(prompt, state)})\n    with open(path, \"a\", encoding=\"utf-8\", newline=\"\\n\") as handle:\n        for row in rows:\n            handle.write(json.dumps(row) + \"\\n\")\n",
+  "what": "what shipped appends to an older file"
+ },
+ {
+  "file": "solution.py",
+  "old": "    rows = []\n    for prompt in prompts:\n        rows.append({\"id\": prompt[\"id\"], \"label\": teacher(prompt, state)})\n    with open(path, \"w\", encoding=\"utf-8\", newline=\"\\n\") as handle:\n        for row in rows:\n            handle.write(json.dumps(row) + \"\\n\")\n",
+  "new": "    with open(path, \"w\", encoding=\"utf-8\", newline=\"\\n\") as handle:\n        for prompt in prompts:\n            row = {\"id\": prompt[\"id\"], \"label\": teacher(prompt, state)}\n            handle.write(json.dumps(row) + \"\\n\")\n            handle.flush()\n",
+  "what": "what shipped writes as it goes: it is no longer what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not os.path.exists(path):\n        return {}, 0, True\n    with open(path, encoding=\"utf-8\", newline=\"\\n\") as handle:\n        text = handle.read()\n    labels = {}\n    broken = 0\n    for line in text.split(\"\\n\"):\n        if line.strip() == \"\":\n            continue\n        try:\n            record = json.loads(line)\n        except json.JSONDecodeError:\n            broken += 1\n            continue\n        if isinstance(record, dict) and \"id\" in record and \"label\" in record:\n            labels[record[\"id\"]] = record[\"label\"]\n        else:\n            broken += 1\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n\n\ndef label_all(",
+  "new": "    if not os.path.exists(path):\n        return {}, 0, False\n    with open(path, encoding=\"utf-8\", newline=\"\\n\") as handle:\n        text = handle.read()\n    labels = {}\n    broken = 0\n    for line in text.split(\"\\n\"):\n        if line.strip() == \"\":\n            continue\n        try:\n            record = json.loads(line)\n        except json.JSONDecodeError:\n            broken += 1\n            continue\n        if isinstance(record, dict) and \"id\" in record and \"label\" in record:\n            labels[record[\"id\"]] = record[\"label\"]\n        else:\n            broken += 1\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n\n\ndef label_all(",
+  "what": "a file that is not there does not end with a whole line"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not os.path.exists(path):\n        return {}, 0, True\n    with open(path, encoding=\"utf-8\", newline=\"\\n\") as handle:\n        text = handle.read()\n    labels = {}\n    broken = 0\n    for line in text.split(\"\\n\"):\n        if line.strip() == \"\":\n            continue\n        try:\n            record = json.loads(line)\n        except json.JSONDecodeError:\n            broken += 1\n            continue\n        if isinstance(record, dict) and \"id\" in record and \"label\" in record:\n            labels[record[\"id\"]] = record[\"label\"]\n        else:\n            broken += 1\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n\n\ndef label_all(",
+  "new": "    if not os.path.exists(path):\n        return {}, 0, True\n    with open(path, encoding=\"utf-8\", newline=\"\\n\") as handle:\n        text = handle.read()\n    labels = {}\n    broken = 0\n    for line in text.split(\"\\n\"):\n        try:\n            record = json.loads(line)\n        except json.JSONDecodeError:\n            broken += 1\n            continue\n        if isinstance(record, dict) and \"id\" in record and \"label\" in record:\n            labels[record[\"id\"]] = record[\"label\"]\n        else:\n            broken += 1\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n\n\ndef label_all(",
+  "what": "a blank line counts as a broken one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not os.path.exists(path):\n        return {}, 0, True\n    with open(path, encoding=\"utf-8\", newline=\"\\n\") as handle:\n        text = handle.read()\n    labels = {}\n    broken = 0\n    for line in text.split(\"\\n\"):\n        if line.strip() == \"\":\n            continue\n        try:\n            record = json.loads(line)\n        except json.JSONDecodeError:\n            broken += 1\n            continue\n        if isinstance(record, dict) and \"id\" in record and \"label\" in record:\n            labels[record[\"id\"]] = record[\"label\"]\n        else:\n            broken += 1\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n\n\ndef label_all(",
+  "new": "    if not os.path.exists(path):\n        return {}, 0, True\n    with open(path, encoding=\"utf-8\", newline=\"\\n\") as handle:\n        text = handle.read()\n    labels = {}\n    broken = 0\n    for line in text.split(\"\\n\"):\n        if line.strip() == \"\":\n            continue\n        try:\n            record = json.loads(line)\n        except json.JSONDecodeError:\n            continue\n        if isinstance(record, dict) and \"id\" in record and \"label\" in record:\n            labels[record[\"id\"]] = record[\"label\"]\n        else:\n            broken += 1\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n\n\ndef label_all(",
+  "what": "a line that was cut off is not counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not os.path.exists(path):\n        return {}, 0, True\n    with open(path, encoding=\"utf-8\", newline=\"\\n\") as handle:\n        text = handle.read()\n    labels = {}\n    broken = 0\n    for line in text.split(\"\\n\"):\n        if line.strip() == \"\":\n            continue\n        try:\n            record = json.loads(line)\n        except json.JSONDecodeError:\n            broken += 1\n            continue\n        if isinstance(record, dict) and \"id\" in record and \"label\" in record:\n            labels[record[\"id\"]] = record[\"label\"]\n        else:\n            broken += 1\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n\n\ndef label_all(",
+  "new": "    if not os.path.exists(path):\n        return {}, 0, True\n    with open(path, encoding=\"utf-8\", newline=\"\\n\") as handle:\n        text = handle.read()\n    labels = {}\n    broken = 0\n    for line in text.split(\"\\n\"):\n        if line.strip() == \"\":\n            continue\n        try:\n            record = json.loads(line)\n        except json.JSONDecodeError:\n            broken += 1\n            break\n        if isinstance(record, dict) and \"id\" in record and \"label\" in record:\n            labels[record[\"id\"]] = record[\"label\"]\n        else:\n            broken += 1\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n\n\ndef label_all(",
+  "what": "reading stops at the first line that was cut off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not os.path.exists(path):\n        return {}, 0, True\n    with open(path, encoding=\"utf-8\", newline=\"\\n\") as handle:\n        text = handle.read()\n    labels = {}\n    broken = 0\n    for line in text.split(\"\\n\"):\n        if line.strip() == \"\":\n            continue\n        try:\n            record = json.loads(line)\n        except json.JSONDecodeError:\n            broken += 1\n            continue\n        if isinstance(record, dict) and \"id\" in record and \"label\" in record:\n            labels[record[\"id\"]] = record[\"label\"]\n        else:\n            broken += 1\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n\n\ndef label_all(",
+  "new": "    if not os.path.exists(path):\n        return {}, 0, True\n    with open(path, encoding=\"utf-8\", newline=\"\\n\") as handle:\n        text = handle.read()\n    labels = {}\n    broken = 0\n    for line in text.split(\"\\n\"):\n        if line.strip() == \"\":\n            continue\n        try:\n            record = json.loads(line)\n        except json.JSONDecodeError:\n            broken += 1\n            continue\n        if isinstance(record, dict) and \"id\" in record:\n            labels[record[\"id\"]] = record[\"label\"]\n        else:\n            broken += 1\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n\n\ndef label_all(",
+  "what": "a record without a label counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not os.path.exists(path):\n        return {}, 0, True\n    with open(path, encoding=\"utf-8\", newline=\"\\n\") as handle:\n        text = handle.read()\n    labels = {}\n    broken = 0\n    for line in text.split(\"\\n\"):\n        if line.strip() == \"\":\n            continue\n        try:\n            record = json.loads(line)\n        except json.JSONDecodeError:\n            broken += 1\n            continue\n        if isinstance(record, dict) and \"id\" in record and \"label\" in record:\n            labels[record[\"id\"]] = record[\"label\"]\n        else:\n            broken += 1\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n\n\ndef label_all(",
+  "new": "    if not os.path.exists(path):\n        return {}, 0, True\n    with open(path, encoding=\"utf-8\", newline=\"\\n\") as handle:\n        text = handle.read()\n    labels = {}\n    broken = 0\n    for line in text.split(\"\\n\"):\n        if line.strip() == \"\":\n            continue\n        try:\n            record = json.loads(line)\n        except json.JSONDecodeError:\n            broken += 1\n            continue\n        if isinstance(record, dict) and \"label\" in record:\n            labels[record[\"id\"]] = record[\"label\"]\n        else:\n            broken += 1\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n\n\ndef label_all(",
+  "what": "a record without an id counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not os.path.exists(path):\n        return {}, 0, True\n    with open(path, encoding=\"utf-8\", newline=\"\\n\") as handle:\n        text = handle.read()\n    labels = {}\n    broken = 0\n    for line in text.split(\"\\n\"):\n        if line.strip() == \"\":\n            continue\n        try:\n            record = json.loads(line)\n        except json.JSONDecodeError:\n            broken += 1\n            continue\n        if isinstance(record, dict) and \"id\" in record and \"label\" in record:\n            labels[record[\"id\"]] = record[\"label\"]\n        else:\n            broken += 1\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n\n\ndef label_all(",
+  "new": "    if not os.path.exists(path):\n        return {}, 0, True\n    with open(path, encoding=\"utf-8\", newline=\"\\n\") as handle:\n        text = handle.read()\n    labels = {}\n    broken = 0\n    for line in text.split(\"\\n\"):\n        if line.strip() == \"\":\n            continue\n        try:\n            record = json.loads(line)\n        except json.JSONDecodeError:\n            broken += 1\n            continue\n        if isinstance(record, dict) and \"id\" in record and \"label\" in record:\n            labels[record[\"id\"]] = record[\"label\"]\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n\n\ndef label_all(",
+  "what": "a line that is no record is not counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not os.path.exists(path):\n        return {}, 0, True\n    with open(path, encoding=\"utf-8\", newline=\"\\n\") as handle:\n        text = handle.read()\n    labels = {}\n    broken = 0\n    for line in text.split(\"\\n\"):\n        if line.strip() == \"\":\n            continue\n        try:\n            record = json.loads(line)\n        except json.JSONDecodeError:\n            broken += 1\n            continue\n        if isinstance(record, dict) and \"id\" in record and \"label\" in record:\n            labels[record[\"id\"]] = record[\"label\"]\n        else:\n            broken += 1\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n\n\ndef label_all(",
+  "new": "    if not os.path.exists(path):\n        return {}, 0, True\n    with open(path, encoding=\"utf-8\", newline=\"\\n\") as handle:\n        text = handle.read()\n    labels = {}\n    broken = 0\n    for line in text.split(\"\\n\"):\n        if line.strip() == \"\":\n            continue\n        try:\n            record = json.loads(line)\n        except json.JSONDecodeError:\n            broken += 1\n            continue\n        if isinstance(record, dict) and \"id\" in record and \"label\" in record:\n            if record[\"id\"] not in labels:\n                labels[record[\"id\"]] = record[\"label\"]\n        else:\n            broken += 1\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n\n\ndef label_all(",
+  "what": "the first record of an id wins"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not os.path.exists(path):\n        return {}, 0, True\n    with open(path, encoding=\"utf-8\", newline=\"\\n\") as handle:\n        text = handle.read()\n    labels = {}\n    broken = 0\n    for line in text.split(\"\\n\"):\n        if line.strip() == \"\":\n            continue\n        try:\n            record = json.loads(line)\n        except json.JSONDecodeError:\n            broken += 1\n            continue\n        if isinstance(record, dict) and \"id\" in record and \"label\" in record:\n            labels[record[\"id\"]] = record[\"label\"]\n        else:\n            broken += 1\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n\n\ndef label_all(",
+  "new": "    if not os.path.exists(path):\n        return {}, 0, True\n    with open(path, encoding=\"utf-8\", newline=\"\\n\") as handle:\n        text = handle.read()\n    labels = {}\n    broken = 0\n    for line in text.split(\"\\n\"):\n        if line.strip() == \"\":\n            continue\n        try:\n            record = json.loads(line)\n        except json.JSONDecodeError:\n            broken += 1\n            continue\n        if isinstance(record, dict) and \"id\" in record and \"label\" in record:\n            labels[record[\"id\"]] = record[\"label\"]\n        else:\n            broken += 1\n    return labels, broken, text.endswith(\"\\n\")\n\n\ndef label_all(",
+  "what": "an empty file does not end with a whole line"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not os.path.exists(path):\n        return {}, 0, True\n    with open(path, encoding=\"utf-8\", newline=\"\\n\") as handle:\n        text = handle.read()\n    labels = {}\n    broken = 0\n    for line in text.split(\"\\n\"):\n        if line.strip() == \"\":\n            continue\n        try:\n            record = json.loads(line)\n        except json.JSONDecodeError:\n            broken += 1\n            continue\n        if isinstance(record, dict) and \"id\" in record and \"label\" in record:\n            labels[record[\"id\"]] = record[\"label\"]\n        else:\n            broken += 1\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n\n\ndef label_all(",
+  "new": "    if not os.path.exists(path):\n        return {}, 0, True\n    with open(path, encoding=\"utf-8\", newline=\"\\n\") as handle:\n        text = handle.read()\n    labels = {}\n    broken = 0\n    for line in text.split(\"\\n\"):\n        if line.strip() == \"\":\n            continue\n        try:\n            record = json.loads(line)\n        except json.JSONDecodeError:\n            broken += 1\n            continue\n        if isinstance(record, dict) and \"id\" in record and \"label\" in record:\n            labels[record[\"id\"]] = record[\"label\"]\n        else:\n            broken += 1\n    return labels, broken, True\n\n\ndef label_all(",
+  "what": "every file is said to end with a whole line"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not os.path.exists(path):\n        return {}, 0, True\n    with open(path, encoding=\"utf-8\", newline=\"\\n\") as handle:\n        text = handle.read()\n    labels = {}\n    broken = 0\n    for line in text.split(\"\\n\"):\n        if line.strip() == \"\":\n            continue\n        try:\n            record = json.loads(line)\n        except json.JSONDecodeError:\n            broken += 1\n            continue\n        if isinstance(record, dict) and \"id\" in record and \"label\" in record:\n            labels[record[\"id\"]] = record[\"label\"]\n        else:\n            broken += 1\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n\n\ndef label_all(",
+  "new": "    if not os.path.exists(path):\n        return {}, 0, True\n    with open(path, encoding=\"utf-8\", newline=\"\\n\") as handle:\n        text = handle.read()\n    labels = {}\n    broken = 0\n    for line in text.split(\"\\n\")[:-1]:\n        if line.strip() == \"\":\n            continue\n        try:\n            record = json.loads(line)\n        except json.JSONDecodeError:\n            broken += 1\n            continue\n        if isinstance(record, dict) and \"id\" in record and \"label\" in record:\n            labels[record[\"id\"]] = record[\"label\"]\n        else:\n            broken += 1\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n\n\ndef label_all(",
+  "what": "the piece after the last line break is not read"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels, broken, whole = finished(path)\n    with open(path, \"a\", encoding=\"utf-8\", newline=\"\\n\") as handle:\n        if not whole:\n            handle.write(\"\\n\")              # end the line that was cut off, so the next record starts a line of its own\n        for prompt in prompts:\n            if prompt[\"id\"] in labels:\n                continue\n            row = {\"id\": prompt[\"id\"], \"label\": teacher(prompt, state)}\n            handle.write(json.dumps(row) + \"\\n\")\n            handle.flush()                  # hand the line over now, not when the file is closed\n    return len(labels)\n",
+  "new": "    labels, broken, whole = finished(path)\n    with open(path, \"w\", encoding=\"utf-8\", newline=\"\\n\") as handle:\n        if not whole:\n            handle.write(\"\\n\")              # end the line that was cut off, so the next record starts a line of its own\n        for prompt in prompts:\n            if prompt[\"id\"] in labels:\n                continue\n            row = {\"id\": prompt[\"id\"], \"label\": teacher(prompt, state)}\n            handle.write(json.dumps(row) + \"\\n\")\n            handle.flush()                  # hand the line over now, not when the file is closed\n    return len(labels)\n",
+  "what": "the file is started again by every run"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels, broken, whole = finished(path)\n    with open(path, \"a\", encoding=\"utf-8\", newline=\"\\n\") as handle:\n        if not whole:\n            handle.write(\"\\n\")              # end the line that was cut off, so the next record starts a line of its own\n        for prompt in prompts:\n            if prompt[\"id\"] in labels:\n                continue\n            row = {\"id\": prompt[\"id\"], \"label\": teacher(prompt, state)}\n            handle.write(json.dumps(row) + \"\\n\")\n            handle.flush()                  # hand the line over now, not when the file is closed\n    return len(labels)\n",
+  "new": "    labels, broken, whole = finished(path)\n    with open(path, \"a\", encoding=\"utf-8\", newline=\"\\n\") as handle:\n        for prompt in prompts:\n            if prompt[\"id\"] in labels:\n                continue\n            row = {\"id\": prompt[\"id\"], \"label\": teacher(prompt, state)}\n            handle.write(json.dumps(row) + \"\\n\")\n            handle.flush()                  # hand the line over now, not when the file is closed\n    return len(labels)\n",
+  "what": "the line that was cut off is not ended"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels, broken, whole = finished(path)\n    with open(path, \"a\", encoding=\"utf-8\", newline=\"\\n\") as handle:\n        if not whole:\n            handle.write(\"\\n\")              # end the line that was cut off, so the next record starts a line of its own\n        for prompt in prompts:\n            if prompt[\"id\"] in labels:\n                continue\n            row = {\"id\": prompt[\"id\"], \"label\": teacher(prompt, state)}\n            handle.write(json.dumps(row) + \"\\n\")\n            handle.flush()                  # hand the line over now, not when the file is closed\n    return len(labels)\n",
+  "new": "    labels, broken, whole = finished(path)\n    with open(path, \"a\", encoding=\"utf-8\", newline=\"\\n\") as handle:\n        if whole:\n            handle.write(\"\\n\")              # end the line that was cut off, so the next record starts a line of its own\n        for prompt in prompts:\n            if prompt[\"id\"] in labels:\n                continue\n            row = {\"id\": prompt[\"id\"], \"label\": teacher(prompt, state)}\n            handle.write(json.dumps(row) + \"\\n\")\n            handle.flush()                  # hand the line over now, not when the file is closed\n    return len(labels)\n",
+  "what": "a line break is added when the file ends with a whole line"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels, broken, whole = finished(path)\n    with open(path, \"a\", encoding=\"utf-8\", newline=\"\\n\") as handle:\n        if not whole:\n            handle.write(\"\\n\")              # end the line that was cut off, so the next record starts a line of its own\n        for prompt in prompts:\n            if prompt[\"id\"] in labels:\n                continue\n            row = {\"id\": prompt[\"id\"], \"label\": teacher(prompt, state)}\n            handle.write(json.dumps(row) + \"\\n\")\n            handle.flush()                  # hand the line over now, not when the file is closed\n    return len(labels)\n",
+  "new": "    labels, broken, whole = finished(path)\n    with open(path, \"a\", encoding=\"utf-8\", newline=\"\\n\") as handle:\n        if not whole:\n            handle.write(\"\\n\")              # end the line that was cut off, so the next record starts a line of its own\n        for prompt in prompts:\n            row = {\"id\": prompt[\"id\"], \"label\": teacher(prompt, state)}\n            handle.write(json.dumps(row) + \"\\n\")\n            handle.flush()                  # hand the line over now, not when the file is closed\n    return len(labels)\n",
+  "what": "the teacher is asked for every prompt again"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels, broken, whole = finished(path)\n    with open(path, \"a\", encoding=\"utf-8\", newline=\"\\n\") as handle:\n        if not whole:\n            handle.write(\"\\n\")              # end the line that was cut off, so the next record starts a line of its own\n        for prompt in prompts:\n            if prompt[\"id\"] in labels:\n                continue\n            row = {\"id\": prompt[\"id\"], \"label\": teacher(prompt, state)}\n            handle.write(json.dumps(row) + \"\\n\")\n            handle.flush()                  # hand the line over now, not when the file is closed\n    return len(labels)\n",
+  "new": "    labels, broken, whole = finished(path)\n    with open(path, \"a\", encoding=\"utf-8\", newline=\"\\n\") as handle:\n        if not whole:\n            handle.write(\"\\n\")              # end the line that was cut off, so the next record starts a line of its own\n        for prompt in prompts:\n            if prompt[\"id\"] in labels:\n                break\n            row = {\"id\": prompt[\"id\"], \"label\": teacher(prompt, state)}\n            handle.write(json.dumps(row) + \"\\n\")\n            handle.flush()                  # hand the line over now, not when the file is closed\n    return len(labels)\n",
+  "what": "the run stops at the first prompt that has a label"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels, broken, whole = finished(path)\n    with open(path, \"a\", encoding=\"utf-8\", newline=\"\\n\") as handle:\n        if not whole:\n            handle.write(\"\\n\")              # end the line that was cut off, so the next record starts a line of its own\n        for prompt in prompts:\n            if prompt[\"id\"] in labels:\n                continue\n            row = {\"id\": prompt[\"id\"], \"label\": teacher(prompt, state)}\n            handle.write(json.dumps(row) + \"\\n\")\n            handle.flush()                  # hand the line over now, not when the file is closed\n    return len(labels)\n",
+  "new": "    labels, broken, whole = finished(path)\n    with open(path, \"a\", encoding=\"utf-8\", newline=\"\\n\") as handle:\n        if not whole:\n            handle.write(\"\\n\")              # end the line that was cut off, so the next record starts a line of its own\n        for prompt in prompts:\n            if prompt[\"id\"] in labels:\n                continue\n            row = {\"id\": prompt[\"id\"], \"label\": teacher(prompt, state)}\n            handle.write(json.dumps(row) + \"\\n\")\n    return len(labels)\n",
+  "what": "the line is not handed over until the file is closed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels, broken, whole = finished(path)\n    with open(path, \"a\", encoding=\"utf-8\", newline=\"\\n\") as handle:\n        if not whole:\n            handle.write(\"\\n\")              # end the line that was cut off, so the next record starts a line of its own\n        for prompt in prompts:\n            if prompt[\"id\"] in labels:\n                continue\n            row = {\"id\": prompt[\"id\"], \"label\": teacher(prompt, state)}\n            handle.write(json.dumps(row) + \"\\n\")\n            handle.flush()                  # hand the line over now, not when the file is closed\n    return len(labels)\n",
+  "new": "    labels, broken, whole = finished(path)\n    with open(path, \"a\", encoding=\"utf-8\", newline=\"\\n\") as handle:\n        if not whole:\n            handle.write(\"\\n\")              # end the line that was cut off, so the next record starts a line of its own\n        for prompt in prompts:\n            if prompt[\"id\"] in labels:\n                continue\n            row = {\"id\": prompt[\"id\"], \"label\": teacher(prompt, state)}\n            handle.write(json.dumps(row))\n            handle.flush()                  # hand the line over now, not when the file is closed\n    return len(labels)\n",
+  "what": "the records are written without line breaks"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels, broken, whole = finished(path)\n    with open(path, \"a\", encoding=\"utf-8\", newline=\"\\n\") as handle:\n        if not whole:\n            handle.write(\"\\n\")              # end the line that was cut off, so the next record starts a line of its own\n        for prompt in prompts:\n            if prompt[\"id\"] in labels:\n                continue\n            row = {\"id\": prompt[\"id\"], \"label\": teacher(prompt, state)}\n            handle.write(json.dumps(row) + \"\\n\")\n            handle.flush()                  # hand the line over now, not when the file is closed\n    return len(labels)\n",
+  "new": "    labels, broken, whole = finished(path)\n    with open(path, \"a\", encoding=\"utf-8\", newline=\"\\n\") as handle:\n        if not whole:\n            handle.write(\"\\n\")              # end the line that was cut off, so the next record starts a line of its own\n        for prompt in prompts:\n            if prompt[\"id\"] in labels:\n                continue\n            row = {\"id\": prompt[\"id\"], \"label\": teacher(prompt, state)}\n            handle.write(json.dumps(row) + \"\\n\")\n            handle.flush()                  # hand the line over now, not when the file is closed\n    return len(prompts)\n",
+  "what": "label_all returns the number of prompts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels, broken, whole = finished(path)\n    with open(path, \"a\", encoding=\"utf-8\", newline=\"\\n\") as handle:\n        if not whole:\n            handle.write(\"\\n\")              # end the line that was cut off, so the next record starts a line of its own\n        for prompt in prompts:\n            if prompt[\"id\"] in labels:\n                continue\n            row = {\"id\": prompt[\"id\"], \"label\": teacher(prompt, state)}\n            handle.write(json.dumps(row) + \"\\n\")\n            handle.flush()                  # hand the line over now, not when the file is closed\n    return len(labels)\n",
+  "new": "    labels, broken, whole = finished(path)\n    with open(path, \"a\", encoding=\"utf-8\", newline=\"\\n\") as handle:\n        if not whole:\n            handle.write(\"\\n\")              # end the line that was cut off, so the next record starts a line of its own\n        for prompt in prompts:\n            if prompt[\"id\"] in labels:\n                continue\n            row = {\"id\": prompt[\"id\"], \"label\": teacher(prompt, state).upper()}\n            handle.write(json.dumps(row) + \"\\n\")\n            handle.flush()                  # hand the line over now, not when the file is closed\n    return len(labels)\n",
+  "what": "the labels are written in capitals"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state = {\"calls\": 0, \"kill_at\": KILLED_AT}\n",
+  "new": "    state = {\"calls\": 0, \"kill_at\": KILLED_AT + 1}\n",
+  "what": "the demonstration is killed a call later"
+ },
+ {
+  "file": "solution.py",
+  "old": "    except ConnectionError:\n        pass\n    return state[\"calls\"]\n",
+  "new": "    except ConnectionError:\n        pass\n    return state[\"calls\"] - 1\n",
+  "what": "the killed call is left out of the count"
+ },
+ {
+  "file": "solution.py",
+  "old": "            handle.write('{\"id\": \"p06\", \"lab')          # the kill came in the middle of this line\n",
+  "new": "            handle.write('')          # the kill came in the middle of this line\n",
+  "what": "the demonstration cuts no line"
+ },
+ {
+  "file": "solution.py",
+  "old": "        new_second = whole_run(label_all, new_path)\n",
+  "new": "        new_second = whole_run(label_all_shipped, new_path)\n",
+  "what": "the second run with the rule is the one that shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    old_twice = old_first + old_second - len(old_after[0]) - 1\n",
+  "new": "    old_twice = old_first + old_second - len(old_after[0])\n",
+  "what": "the lost call is counted as a label paid for twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "KILLED_AT = 6 ",
+  "new": "KILLED_AT = 5 ",
+  "what": "the first run is killed during call 5"
+ },
+ {
+  "file": "solution.py",
+  "old": "    {\"id\": \"p07\", \"text\": \"Cancel my plan\"},\n",
+  "new": "    {\"id\": \"p07\", \"text\": \"Change my plan\"},\n",
+  "what": "one prompt has another text"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if not (isinstance(record, dict) and \"id\" in record and \"label\" in record):\n            broken += 1\n        elif record.get(\"teacher\") == name:\n            labels[record[\"id\"]] = record[\"label\"]\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n# --- answer ends ---",
+  "new": "        if not (isinstance(record, dict) and \"id\" in record and \"label\" in record):\n            broken += 1\n        elif record.get(\"teacher\") != name:\n            labels[record[\"id\"]] = record[\"label\"]\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n# --- answer ends ---",
+  "what": "answer: the records of the other teachers count"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if not (isinstance(record, dict) and \"id\" in record and \"label\" in record):\n            broken += 1\n        elif record.get(\"teacher\") == name:\n            labels[record[\"id\"]] = record[\"label\"]\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n# --- answer ends ---",
+  "new": "        if not (isinstance(record, dict) and \"id\" in record and \"label\" in record):\n            broken += 1\n        elif record.get(\"teacher\", name) == name:\n            labels[record[\"id\"]] = record[\"label\"]\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n# --- answer ends ---",
+  "what": "answer: a record without a teacher counts for every teacher"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if not (isinstance(record, dict) and \"id\" in record and \"label\" in record):\n            broken += 1\n        elif record.get(\"teacher\") == name:\n            labels[record[\"id\"]] = record[\"label\"]\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n# --- answer ends ---",
+  "new": "        if not (isinstance(record, dict) and \"id\" in record and \"label\" in record):\n            broken += 1\n        else:\n            labels[record[\"id\"]] = record[\"label\"]\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n# --- answer ends ---",
+  "what": "answer: every teacher counts"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if not (isinstance(record, dict) and \"id\" in record and \"label\" in record):\n            broken += 1\n        elif record.get(\"teacher\") == name:\n            labels[record[\"id\"]] = record[\"label\"]\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n# --- answer ends ---",
+  "new": "        if not (isinstance(record, dict) and \"id\" in record and \"label\" in record):\n            broken += 1\n        elif record.get(\"teacher\") == name:\n            labels[record[\"id\"]] = record[\"label\"]\n        else:\n            broken += 1\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n# --- answer ends ---",
+  "what": "answer: a record of another teacher is a broken line"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if not (isinstance(record, dict) and \"id\" in record and \"label\" in record):\n            broken += 1\n        elif record.get(\"teacher\") == name:\n            labels[record[\"id\"]] = record[\"label\"]\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n# --- answer ends ---",
+  "new": "        if not (isinstance(record, dict) and \"id\" in record and \"label\" in record):\n            broken += 1\n        elif record.get(\"teacher\") == name:\n            labels.setdefault(record[\"id\"], record[\"label\"])\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n# --- answer ends ---",
+  "what": "answer: the first record of a teacher wins"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if not (isinstance(record, dict) and \"id\" in record and \"label\" in record):\n            broken += 1\n        elif record.get(\"teacher\") == name:\n            labels[record[\"id\"]] = record[\"label\"]\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n# --- answer ends ---",
+  "new": "        if not (isinstance(record, dict) and \"id\" in record):\n            broken += 1\n        elif record.get(\"teacher\") == name:\n            labels[record[\"id\"]] = record[\"label\"]\n    return labels, broken, text == \"\" or text.endswith(\"\\n\")\n# --- answer ends ---",
+  "what": "answer: a record without a label is read"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "# --- answer begins ---\ndef finished_by(path, name):\n    \"\"\"Like finished, and only the records that the teacher `name` made\n    count. A record of another teacher is not a broken line: it is skipped.\"\"\"\n    if not os.path.exists(path):\n        return {}, 0, True\n",
+  "new": "# --- answer begins ---\ndef finished_by(path, name):\n    \"\"\"Like finished, and only the records that the teacher `name` made\n    count. A record of another teacher is not a broken line: it is skipped.\"\"\"\n",
+  "what": "answer: a file that is not there cannot be read"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    '{\"id\": \"p01\", \"label\": \"invoice\", \"teacher\": \"t2\"}',\n",
+  "new": "    '{\"id\": \"p01\", \"label\": \"invoice\", \"teacher\": \"t1\"}',\n",
+  "what": "answer: the later record of p01 is by the old teacher"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    '{\"id\": \"p05\", \"lab',\n",
+  "new": "    '{\"id\": \"p05\", \"label\": \"billing\", \"teacher\": \"t2\"}',\n",
+  "what": "answer: no line of its file is cut off"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"finished by t1: {shown(old)}\")\n",
+  "new": "    print(f\"finished by t1: {shown(new)}\")\n",
+  "what": "answer: two lines of the output show the same records"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return \", \".join(words) or \"none\"\n",
+  "new": "    return \", \".join(words)\n",
+  "what": "answer: nothing is printed where it should say none"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            handle.write(\"\\n\".join(LINES))\n",
+  "new": "            handle.write(\"\\n\".join(LINES) + \"\\n\")\n",
+  "what": "answer: its file ends with a line break"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if isinstance(record, dict) and \"id\" in record and \"label\" in record:\n            labels[record[\"id\"]] = record[\"label\"]\n        else:\n            broken += 1\n",
+  "new": "        if isinstance(record, dict) and \"id\" in record and \"label\" in record:\n            labels[record[\"id\"]] = record[\"label\"]\n",
+  "what": "answer: its own copy of finished does not count the broken lines"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if new != {\"p03\": \"refund\", \"p01\": \"invoice\"}:\n",
+  "new": "    if new == {\"p03\": \"refund\", \"p01\": \"invoice\"}:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if old != {\"p01\": \"billing\", \"p02\": \"login\"}:\n",
+  "new": "    if old == {\"p01\": \"billing\", \"p02\": \"login\"}:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if nobody != {} or missing != ({}, 0, True):\n",
+  "new": "    if nobody != {} and missing != ({}, 0, True):\n",
+  "what": "starter: the third check needs both to be wrong"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if (broken, whole) != (1, False):\n",
+  "new": "    if (broken, whole) == (1, False):\n",
+  "what": "starter: the fourth check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "        except KeyError:\n            print(\"NOT OK: the record of p04 names no teacher, and reading its teacher with square brackets raises KeyError: use record.get\")\n            sys.exit(1)\n",
+  "new": "        except KeyError:\n            pass\n",
+  "what": "starter: a KeyError is swallowed"
+ },
+ {
+  "file": "starter.py",
+  "old": "        except FileNotFoundError:\n            print(\"NOT OK: a file that is not there yet is an empty one: finished_by returns ({}, 0, True) for it, as finished does\")\n            sys.exit(1)\n",
+  "new": "        except FileNotFoundError:\n            missing = ({}, 0, True)\n",
+  "what": "starter: a file that cannot be read passes"
+ },
+ {
+  "file": "starter.py",
+  "old": "            old = finished_by(path, \"t1\")[0]\n",
+  "new": "            old = finished_by(path, \"t2\")[0]\n",
+  "what": "starter: the second check asks for the same teacher again"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return finished(path)\n\n\ndef shown(",
+  "new": "    return {}, 0, True\n\n\ndef shown(",
+  "what": "starter: the stub reads nothing"
+ }
+]

@@ -1,0 +1,368 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    before, marker, after = output.partition(MARKER)\n    if marker == \"\":\n        return output.strip()\n    return after.strip()\n",
+  "new": "    before, marker, after = output.rpartition(MARKER)\n    if marker == \"\":\n        return output.strip()\n    return after.strip()\n",
+  "what": "as shipped: the last marker is taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before, marker, after = output.partition(MARKER)\n    if marker == \"\":\n        return output.strip()\n    return after.strip()\n",
+  "new": "    before, marker, after = output.partition(MARKER)\n    if marker == \"\":\n        return \"\"\n    return after.strip()\n",
+  "what": "as shipped: an output without a marker gets an empty label"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before, marker, after = output.partition(MARKER)\n    if marker == \"\":\n        return output.strip()\n    return after.strip()\n",
+  "new": "    before, marker, after = output.partition(MARKER)\n    if marker == \"\":\n        return output.strip()\n    return after\n",
+  "what": "as shipped: the spaces around the label are kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before, marker, after = output.partition(MARKER)\n    if marker == \"\":\n        return output.strip()\n    return after.strip()\n",
+  "new": "    before, marker, after = output.partition(MARKER)\n    if marker == \"\":\n        return output.strip()\n    return after.strip().lower()\n",
+  "what": "as shipped: the label is put in lower case"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before, marker, after = output.partition(MARKER)\n    if marker == \"\":\n        return output.strip()\n    return after.strip()\n",
+  "new": "    before, marker, after = output.partition(MARKER)\n    if marker == \"\":\n        return output.strip()\n    return after.strip(\" .\\n\")\n",
+  "what": "as shipped: full stops are removed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before, marker, after = output.partition(MARKER)\n    if marker == \"\":\n        return output.strip()\n    return after.strip()\n",
+  "new": "    before, marker, after = output.partition(MARKER)\n    if marker == \"\":\n        return output\n    return after.strip()\n",
+  "what": "as shipped: an output without a marker is kept with its spaces"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return after.strip(\" .\\n\").lower()\n\n\ndef read(",
+  "new": "    return after.strip().lower()\n\n\ndef read(",
+  "what": "clean: a full stop stays"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return after.strip(\" .\\n\").lower()\n\n\ndef read(",
+  "new": "    return after.strip(\" .\\n\")\n\n\ndef read(",
+  "what": "clean: capitals stay"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return after.strip(\" .\\n\").lower()\n\n\ndef read(",
+  "new": "    return after.strip(\" .\").lower()\n\n\ndef read(",
+  "what": "clean: line ends stay"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return after.strip(\" .\\n\").lower()\n\n\ndef read(",
+  "new": "    return after.strip(\".\\n\").lower()\n\n\ndef read(",
+  "what": "clean: spaces stay"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return after.strip(\" .\\n\").lower()\n\n\ndef read(",
+  "new": "    return after.replace(\".\", \"\").strip().lower()\n\n\ndef read(",
+  "what": "clean: full stops inside the answer are removed as well"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return after.strip(\" .\\n\").lower()\n\n\ndef read(",
+  "new": "    return after.strip(\" .\\n!*\").lower()\n\n\ndef read(",
+  "what": "clean: other signs are removed as well"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return after.strip(\" .\\n\").lower()\n\n\ndef read(",
+  "new": "    return after.lstrip(\" .\\n\").lower()\n\n\ndef read(",
+  "what": "clean: only the start is cleaned"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before, marker, after = output.rpartition(MARKER)\n    if marker == \"\":\n        return None, \"no marker\"\n    label = clean(after)\n    if label not in labels:\n        return None, \"not a label\"\n    return label, None\n",
+  "new": "    before, marker, after = output.partition(MARKER)\n    if marker == \"\":\n        return None, \"no marker\"\n    label = clean(after)\n    if label not in labels:\n        return None, \"not a label\"\n    return label, None\n",
+  "what": "read: the first marker is taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before, marker, after = output.rpartition(MARKER)\n    if marker == \"\":\n        return None, \"no marker\"\n    label = clean(after)\n    if label not in labels:\n        return None, \"not a label\"\n    return label, None\n",
+  "new": "    before, marker, after = output.rpartition(MARKER)\n    label = clean(after)\n    if label not in labels:\n        return None, \"not a label\"\n    return label, None\n",
+  "what": "read: an output without a marker is not looked for"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before, marker, after = output.rpartition(MARKER)\n    if marker == \"\":\n        return None, \"no marker\"\n    label = clean(after)\n    if label not in labels:\n        return None, \"not a label\"\n    return label, None\n",
+  "new": "    before, marker, after = output.rpartition(MARKER)\n    if marker == \"\":\n        return None, \"no marker\"\n    label = clean(after)\n    return label, None\n",
+  "what": "read: whatever follows the marker is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before, marker, after = output.rpartition(MARKER)\n    if marker == \"\":\n        return None, \"no marker\"\n    label = clean(after)\n    if label not in labels:\n        return None, \"not a label\"\n    return label, None\n",
+  "new": "    before, marker, after = output.rpartition(MARKER)\n    if marker == \"\":\n        return None, \"no marker\"\n    label = after.strip()\n    if label not in labels:\n        return None, \"not a label\"\n    return label, None\n",
+  "what": "read: the answer is not cleaned"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before, marker, after = output.rpartition(MARKER)\n    if marker == \"\":\n        return None, \"no marker\"\n    label = clean(after)\n    if label not in labels:\n        return None, \"not a label\"\n    return label, None\n",
+  "new": "    before, marker, after = output.rpartition(MARKER)\n    if marker == \"\":\n        return None, \"no marker\"\n    label = clean(before)\n    if label not in labels:\n        return None, \"not a label\"\n    return label, None\n",
+  "what": "read: what stands before the marker is taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before, marker, after = output.rpartition(MARKER)\n    if marker == \"\":\n        return None, \"no marker\"\n    label = clean(after)\n    if label not in labels:\n        return None, \"not a label\"\n    return label, None\n",
+  "new": "    before, marker, after = output.rpartition(MARKER)\n    if marker == \"\":\n        return None, \"no marker\"\n    label = clean(after)\n    if label not in labels:\n        return None, \"no marker\"\n    return label, None\n",
+  "what": "read: the reason is always that there is no marker"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before, marker, after = output.rpartition(MARKER)\n    if marker == \"\":\n        return None, \"no marker\"\n    label = clean(after)\n    if label not in labels:\n        return None, \"not a label\"\n    return label, None\n",
+  "new": "    before, marker, after = output.rpartition(MARKER)\n    if marker == \"\":\n        return None, \"not a label\"\n    label = clean(after)\n    if label not in labels:\n        return None, \"not a label\"\n    return label, None\n",
+  "what": "read: the reason is always that it is not a label"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before, marker, after = output.rpartition(MARKER)\n    if marker == \"\":\n        return None, \"no marker\"\n    label = clean(after)\n    if label not in labels:\n        return None, \"not a label\"\n    return label, None\n",
+  "new": "    before, marker, after = output.rpartition(MARKER)\n    if marker == \"\":\n        return None, \"no marker\"\n    label = clean(after)\n    if label not in labels:\n        return None, \"not a label\"\n    return label, \"kept\"\n",
+  "what": "read: a kept label has a reason as well"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before, marker, after = output.rpartition(MARKER)\n    if marker == \"\":\n        return None, \"no marker\"\n    label = clean(after)\n    if label not in labels:\n        return None, \"not a label\"\n    return label, None\n",
+  "new": "    before, marker, after = output.rpartition(MARKER)\n    if marker == \"\":\n        return None, \"no marker\"\n    label = clean(after)\n    if label not in LABELS:\n        return None, \"not a label\"\n    return label, None\n",
+  "what": "read: the labels of the lesson are used whatever is handed in"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before, marker, after = output.rpartition(MARKER)\n    if marker == \"\":\n        return None, \"no marker\"\n    label = clean(after)\n    if label not in labels:\n        return None, \"not a label\"\n    return label, None\n",
+  "new": "    before, marker, after = output.rpartition(MARKER)\n    if before == \"\":\n        return None, \"no marker\"\n    label = clean(after)\n    if label not in labels:\n        return None, \"not a label\"\n    return label, None\n",
+  "what": "read: an output that begins with the marker is taken for one without"
+ },
+ {
+  "file": "solution.py",
+  "old": "        label, reason = read(output, labels)\n        if label is None:\n            rejected.append((ticket, reason))\n        else:\n            kept.append((ticket, label))\n",
+  "new": "        label, reason = read(output, labels)\n        if reason is None:\n            rejected.append((ticket, reason))\n        else:\n            kept.append((ticket, label))\n",
+  "what": "collect: the two lists are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        label, reason = read(output, labels)\n        if label is None:\n            rejected.append((ticket, reason))\n        else:\n            kept.append((ticket, label))\n",
+  "new": "        label, reason = read(output, labels)\n        if label is None:\n            rejected.append((ticket, label))\n        else:\n            kept.append((ticket, label))\n",
+  "what": "collect: the rejected pairs carry no reason"
+ },
+ {
+  "file": "solution.py",
+  "old": "        label, reason = read(output, labels)\n        if label is None:\n            rejected.append((ticket, reason))\n        else:\n            kept.append((ticket, label))\n",
+  "new": "        label, reason = read(output, labels)\n        if label is None:\n            rejected.append((ticket, reason))\n        else:\n            kept.append((label, ticket))\n",
+  "what": "collect: the kept pairs are the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "        label, reason = read(output, labels)\n        if label is None:\n            rejected.append((ticket, reason))\n        else:\n            kept.append((ticket, label))\n",
+  "new": "        label, reason = read(output, labels)\n        if label is None:\n            rejected.append((ticket, reason))\n            kept.append((ticket, reason))\n        else:\n            kept.append((ticket, label))\n",
+  "what": "collect: a rejected output is kept as well, with its reason as label"
+ },
+ {
+  "file": "solution.py",
+  "old": "        label, reason = read(output, labels)\n        if label is None:\n            rejected.append((ticket, reason))\n        else:\n            kept.append((ticket, label))\n",
+  "new": "        label, reason = read(output, labels)\n        if label is None:\n            rejected.insert(0, (ticket, reason))\n        else:\n            kept.append((ticket, label))\n",
+  "what": "collect: the rejected pairs in the opposite order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text = text.replace(\"\\n\", \" / \")\n    if len(text) > width:\n        return text[:width - 3] + \"...\"\n    return text\n",
+  "new": "    text = text.replace(\"\\n\", \" / \")\n    if len(text) >= width:\n        return text[:width - 3] + \"...\"\n    return text\n",
+  "what": "short: a text of exactly the width is cut"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text = text.replace(\"\\n\", \" / \")\n    if len(text) > width:\n        return text[:width - 3] + \"...\"\n    return text\n",
+  "new": "    text = text.replace(\"\\n\", \" / \")\n    if len(text) > width:\n        return text[:width] + \"...\"\n    return text\n",
+  "what": "short: the cut text is three places too long"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text = text.replace(\"\\n\", \" / \")\n    if len(text) > width:\n        return text[:width - 3] + \"...\"\n    return text\n",
+  "new": "    text = text.replace(\"\\n\", \" \")\n    if len(text) > width:\n        return text[:width - 3] + \"...\"\n    return text\n",
+  "what": "short: a line end becomes a space"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept, rejected = collect(OUTPUTS, LABELS)\n    labels = dict(kept)\n",
+  "new": "    kept, rejected = collect(OUTPUTS[:11], LABELS)\n    labels = dict(kept)\n",
+  "what": "the output leaves the last output out of the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "{short(shipped[-1], 31):<34}",
+  "new": "{short(shipped[-1], 28):<34}",
+  "what": "the output cuts the shipped label shorter"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if label in LABELS:\n            known += 1\n",
+  "new": "        if label.lower() in LABELS:\n            known += 1\n",
+  "what": "the output counts a shipped label as known whatever its case"
+ },
+ {
+  "file": "solution.py",
+  "old": "{len(set(shipped))} different labels",
+  "new": "{len(shipped)} different labels",
+  "what": "the output counts every shipped example as a different label"
+ },
+ {
+  "file": "solution.py",
+  "old": "{len(set(labels.values()))} different labels",
+  "new": "{len(labels)} different labels",
+  "what": "the output counts every kept example as a different label"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"t11\", \"The customer wants to close the account and to have all data deleted.\\nAnswer: ACCOUNT\"),",
+  "new": "    (\"t11\", \"The customer wants to close the account and to have all data deleted.\\nAnswer: account\"),",
+  "what": "one output of the input has its label in small letters"
+ },
+ {
+  "file": "solution.py",
+  "old": "MARKER = \"Answer:\"\n",
+  "new": "MARKER = \"Answer\"\n",
+  "what": "the marker has no colon"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    lines = after.strip().splitlines()\n    if not lines:\n        return \"\"\n    return lines[0].strip(\" .\").lower()\n# --- answer ends ---",
+  "new": "    lines = after.splitlines()\n    if not lines:\n        return \"\"\n    return lines[0].strip(\" .\").lower()\n# --- answer ends ---",
+  "what": "answer: the first line is taken as it stands, empty or not"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    lines = after.strip().splitlines()\n    if not lines:\n        return \"\"\n    return lines[0].strip(\" .\").lower()\n# --- answer ends ---",
+  "new": "    lines = after.strip().splitlines()\n    return lines[0].strip(\" .\").lower()\n# --- answer ends ---",
+  "what": "answer: a line is expected to be there"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    lines = after.strip().splitlines()\n    if not lines:\n        return \"\"\n    return lines[0].strip(\" .\").lower()\n# --- answer ends ---",
+  "new": "    lines = after.strip().splitlines()\n    if not lines:\n        return \"\"\n    return lines[0].strip(\" .\")\n# --- answer ends ---",
+  "what": "answer: capitals stay"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    lines = after.strip().splitlines()\n    if not lines:\n        return \"\"\n    return lines[0].strip(\" .\").lower()\n# --- answer ends ---",
+  "new": "    lines = after.strip().splitlines()\n    if not lines:\n        return \"\"\n    return lines[0].strip().lower()\n# --- answer ends ---",
+  "what": "answer: a full stop stays"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    lines = after.strip().splitlines()\n    if not lines:\n        return \"\"\n    return lines[0].strip(\" .\").lower()\n# --- answer ends ---",
+  "new": "    lines = after.strip().splitlines()\n    if not lines:\n        return \"\"\n    return lines[-1].strip(\" .\").lower()\n# --- answer ends ---",
+  "what": "answer: the last line is taken"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    lines = after.strip().splitlines()\n    if not lines:\n        return \"\"\n    return lines[0].strip(\" .\").lower()\n# --- answer ends ---",
+  "new": "    lines = after.strip().splitlines()\n    if not lines:\n        return \"refund\"\n    return lines[0].strip(\" .\").lower()\n# --- answer ends ---",
+  "what": "answer: nothing after the marker is taken for a refund"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    lines = after.strip().splitlines()\n    if not lines:\n        return \"\"\n    return lines[0].strip(\" .\").lower()\n# --- answer ends ---",
+  "new": "    lines = after.strip().split()\n    if not lines:\n        return \"\"\n    return lines[0].strip(\" .\").lower()\n# --- answer ends ---",
+  "what": "answer: the first word is taken and not the first line"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    outputs = OUTPUTS + MORE\n",
+  "new": "    outputs = OUTPUTS\n",
+  "what": "answer: the three new outputs are left out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for ticket, label in kept[-2:]:\n",
+  "new": "    for ticket, label in kept[-3:]:\n",
+  "what": "answer: the output lists three kept examples"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    (\"t15\", \"The customer asks how to pay by bank transfer.\\nAnswer:\\n\"),",
+  "new": "    (\"t15\", \"The customer asks how to pay by bank transfer.\\nAnswer:\\nrefund\"),",
+  "what": "answer: the last new output has an answer"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"refund\":\n",
+  "new": "    if got == \"refund\":\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"exchange\":\n",
+  "new": "    if got == \"exchange\":\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [\"\", \"\"]:\n",
+  "new": "    if got == [\"\", \"\"]:\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"account\":\n",
+  "new": "    if got == \"account\":\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "        got = clean(\"\\n\\nexchange\\nI am fairly sure.\")\n",
+  "new": "        got = clean(\"exchange\\nI am fairly sure.\")\n",
+  "what": "starter: the second check has its answer on the first line"
+ },
+ {
+  "file": "starter.py",
+  "old": "        got = [clean(\"\"), clean(\" \\n \")]\n",
+  "new": "        got = [clean(\".\"), clean(\" . \")]\n",
+  "what": "starter: the third check has a full stop after the marker"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = clean(\" Account. \")\n",
+  "new": "    got = clean(\" account \")\n",
+  "what": "starter: the last check has no full stop and no capital"
+ },
+ {
+  "file": "starter.py",
+  "old": "'refund' is wanted; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "'refund' is wanted; got {got!r}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "the first line that holds any text is wanted; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "the first line that holds any text is wanted; got {got!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "give back the empty text, and not an error\")\n        sys.exit(1)\n",
+  "new": "give back the empty text, and not an error\")\n        got = [\"\", \"\"]\n",
+  "what": "starter: the third check reports an error and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "the empty text is wanted; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "the empty text is wanted; got {got!r}\")\n",
+  "what": "starter: the third check reports a wrong text and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "'account' is wanted; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "'account' is wanted; got {got!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "    lower case.\"\"\"\n    return after.strip(\" .\\n\").lower()\n",
+  "new": "    lower case.\"\"\"\n    return after.strip(\" .\\n\")\n",
+  "what": "starter: as shipped, capitals stay"
+ }
+]

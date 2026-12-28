@@ -1,0 +1,266 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    return (prompt + answer)[:limit]\n",
+  "new": "    return (prompt + answer)[-limit:]\n",
+  "what": "as shipped: the last tokens are kept, which is the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (prompt + answer)[:limit]\n",
+  "new": "    return (prompt + answer)[:limit + 1]\n",
+  "what": "as shipped: one token too many is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (prompt + answer)[:limit]\n",
+  "new": "    return prompt[:limit] + answer\n",
+  "what": "as shipped: the prompt is cut and the answer is added whole, past the limit"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (prompt + answer)[:limit]\n",
+  "new": "    return (answer + prompt)[:limit]\n",
+  "what": "as shipped: the answer stands before the prompt"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (prompt + answer)[:limit]\n",
+  "new": "    return (prompt + answer)[:limit - 1]\n",
+  "what": "as shipped: one token too few is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    room = limit - len(answer)\n    if room < 1:\n        return None\n    return prompt[-room:] + answer\n",
+  "new": "    room = limit - len(answer)\n    return prompt[-room:] + answer\n",
+  "what": "fit: with no room left, minus zero keeps the whole prompt"
+ },
+ {
+  "file": "solution.py",
+  "old": "    room = limit - len(answer)\n    if room < 1:\n        return None\n    return prompt[-room:] + answer\n",
+  "new": "    room = limit - len(answer)\n    if room < 0:\n        return None\n    return prompt[-room:] + answer\n",
+  "what": "fit: an answer that fills the room is kept, with the whole prompt in front of it"
+ },
+ {
+  "file": "solution.py",
+  "old": "    room = limit - len(answer)\n    if room < 1:\n        return None\n    return prompt[-room:] + answer\n",
+  "new": "    room = limit - len(answer)\n    if room < 2:\n        return None\n    return prompt[-room:] + answer\n",
+  "what": "fit: an example with room for one token of the prompt is dropped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    room = limit - len(answer)\n    if room < 1:\n        return None\n    return prompt[-room:] + answer\n",
+  "new": "    room = limit - len(answer)\n    if room < 1:\n        return None\n    return prompt[:room] + answer\n",
+  "what": "fit: the oldest tokens of the prompt are kept, and not the newest"
+ },
+ {
+  "file": "solution.py",
+  "old": "    room = limit - len(answer)\n    if room < 1:\n        return None\n    return prompt[-room:] + answer\n",
+  "new": "    room = limit - len(answer)\n    if room < 1:\n        return None\n    return answer + prompt[-room:]\n",
+  "what": "fit: the answer stands before the prompt"
+ },
+ {
+  "file": "solution.py",
+  "old": "    room = limit - len(answer)\n    if room < 1:\n        return None\n    return prompt[-room:] + answer\n",
+  "new": "    room = limit - len(answer) - 1\n    if room < 1:\n        return None\n    return prompt[-room:] + answer\n",
+  "what": "fit: one token of room is given away"
+ },
+ {
+  "file": "solution.py",
+  "old": "    room = limit - len(answer)\n    if room < 1:\n        return None\n    return prompt[-room:] + answer\n",
+  "new": "    room = limit - len(answer)\n    if room < 1:\n        return None\n    return prompt[-room:] + answer[:room]\n",
+  "what": "fit: the answer is cut to the room of the prompt"
+ },
+ {
+  "file": "solution.py",
+  "old": "    room = limit - len(answer)\n    if room < 1:\n        return None\n    return prompt[-room:] + answer\n",
+  "new": "    room = limit - len(answer)\n    if room < 1:\n        return answer[:limit]\n    return prompt[-room:] + answer\n",
+  "what": "fit: an answer that does not fit is cut, and not dropped"
+ },
+ {
+  "file": "solution.py",
+  "old": "LIMIT = 14 ",
+  "new": "LIMIT = 12 ",
+  "what": "the limit of the input is 12 tokens"
+ },
+ {
+  "file": "solution.py",
+  "old": "        [\"we\", \"will\", \"send\", \"a\", \"new\", \"one\", \"<end>\"]),",
+  "new": "        [\"we\", \"will\", \"send\", \"a\", \"new\", \"one\", \"to\", \"you\", \"today\", \"<end>\"]),",
+  "what": "the first answer of the input is longer"
+ },
+ {
+  "file": "solution.py",
+  "old": "        [\"my\", \"invoice\", \"is\", \"wrong\"],",
+  "new": "        [\"my\", \"last\", \"invoice\", \"is\", \"wrong\"],",
+  "what": "the first prompt of the input has a token more"
+ },
+ {
+  "file": "solution.py",
+  "old": "        kept = max(0, len(shipped) - len(prompt))\n",
+  "new": "        kept = len(shipped) - len(prompt)\n",
+  "what": "the output counts the answer tokens without a floor of zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "        was = f\"answer {kept} of {len(answer)}\"\n",
+  "new": "        was = f\"answer {kept} of {len(shipped)}\"\n",
+  "what": "the output gives the kept tokens as the length of the answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "            left = len(ruled) - len(answer)\n",
+  "new": "            left = len(ruled)\n",
+  "what": "the output counts the whole example as the prompt that is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "            whole_ruled += 1\n",
+  "new": "            whole_ruled += 2\n",
+  "what": "the output counts every kept example twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "        whole_shipped += kept == len(answer)\n",
+  "new": "        whole_shipped += kept > 0\n",
+  "what": "the output counts a cut answer as a whole one"
+ },
+ {
+  "file": "solution.py",
+  "old": "            dropped += 1\n",
+  "new": "            dropped += 0\n",
+  "what": "the output does not count the dropped example"
+ },
+ {
+  "file": "solution.py",
+  "old": "{name:<15}{len(prompt):<8}{len(answer):<8}{was:<20}{now}",
+  "new": "{name:<15}{len(answer):<8}{len(prompt):<8}{was:<20}{now}",
+  "what": "the output has the two lengths the other way round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    room = limit - len(answer)\n    if room < 1:\n        return None\n    kept = prompt[-room:]\n    if len(kept) < least and len(kept) < len(prompt):\n        return None\n    return kept + answer\n# --- answer ends ---",
+  "new": "    room = limit - len(answer)\n    if room < 1:\n        return None\n    kept = prompt[-room:]\n    if len(kept) < least:\n        return None\n    return kept + answer\n# --- answer ends ---",
+  "what": "answer: every short prompt is dropped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    room = limit - len(answer)\n    if room < 1:\n        return None\n    kept = prompt[-room:]\n    if len(kept) < least and len(kept) < len(prompt):\n        return None\n    return kept + answer\n# --- answer ends ---",
+  "new": "    room = limit - len(answer)\n    if room < 1:\n        return None\n    kept = prompt[-room:]\n    if len(kept) <= least and len(kept) < len(prompt):\n        return None\n    return kept + answer\n# --- answer ends ---",
+  "what": "answer: a prompt cut to exactly the least is dropped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    room = limit - len(answer)\n    if room < 1:\n        return None\n    kept = prompt[-room:]\n    if len(kept) < least and len(kept) < len(prompt):\n        return None\n    return kept + answer\n# --- answer ends ---",
+  "new": "    room = limit - len(answer)\n    if room < 1:\n        return None\n    kept = prompt[-room:]\n    if room < least:\n        return None\n    return kept + answer\n# --- answer ends ---",
+  "what": "answer: the room is compared, and not the prompt"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    room = limit - len(answer)\n    if room < 1:\n        return None\n    kept = prompt[-room:]\n    if len(kept) < least and len(kept) < len(prompt):\n        return None\n    return kept + answer\n# --- answer ends ---",
+  "new": "    room = limit - len(answer)\n    if room < 1:\n        return None\n    kept = prompt[-room:]\n    return kept + answer\n# --- answer ends ---",
+  "what": "answer: the least is not looked at, as shipped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    room = limit - len(answer)\n    if room < 1:\n        return None\n    kept = prompt[-room:]\n    if len(kept) < least and len(kept) < len(prompt):\n        return None\n    return kept + answer\n# --- answer ends ---",
+  "new": "    room = limit - len(answer)\n    if room < 1:\n        return None\n    kept = prompt[-room:]\n    if len(kept) < least and len(kept) <= len(prompt):\n        return None\n    return kept + answer\n# --- answer ends ---",
+  "what": "answer: a short prompt that fits whole is dropped too"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    room = limit - len(answer)\n    if room < 1:\n        return None\n    kept = prompt[-room:]\n    if len(kept) < least and len(kept) < len(prompt):\n        return None\n    return kept + answer\n# --- answer ends ---",
+  "new": "    room = limit - len(answer)\n    kept = prompt[-room:]\n    if len(kept) < least and len(kept) < len(prompt):\n        return None\n    return kept + answer\n# --- answer ends ---",
+  "what": "answer: with no room left, minus zero keeps the whole prompt"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    room = limit - len(answer)\n    if room < 1:\n        return None\n    kept = prompt[-room:]\n    if len(kept) < least and len(kept) < len(prompt):\n        return None\n    return kept + answer\n# --- answer ends ---",
+  "new": "    room = limit - len(answer)\n    if room < 1:\n        return None\n    kept = prompt[-room:]\n    if len(kept) < least and len(kept) < len(prompt):\n        return None\n    return kept[:least] + answer\n# --- answer ends ---",
+  "what": "answer: the kept prompt is cut down to the least"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "LEAST = 6 ",
+  "new": "LEAST = 5 ",
+  "what": "answer: the least of the input is 5 tokens"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "LIMIT = 14 ",
+  "new": "LIMIT = 15 ",
+  "what": "answer: the limit of the input is 15 tokens"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            count_kept += 1\n",
+  "new": "            count_kept += 0\n",
+  "what": "answer: the output counts no kept example"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            now = f\"kept, with {len(ruled) - len(answer)} of the prompt\"\n",
+  "new": "            now = f\"kept, with {len(ruled)} of the prompt\"\n",
+  "what": "answer: the output counts the whole example as the prompt"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = fit(letters, [\"x\"] * 10, 14, 6)\n    if got is not None:\n",
+  "new": "    got = fit(letters, [\"x\"] * 10, 14, 6)\n    if got is None:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [\"a\", \"b\"] + [\"x\"] * 10:\n",
+  "new": "    if got == [\"a\", \"b\"] + [\"x\"] * 10:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != letters[2:] + [\"x\"] * 8:\n",
+  "new": "    if got == letters[2:] + [\"x\"] * 8:\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = fit(letters, [\"x\"] * 10, 14, 6)\n",
+  "new": "    got = fit(letters, [\"x\"] * 14, 14, 6)\n",
+  "what": "starter: the first check has an answer that fills the room"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = fit([\"a\", \"b\"], [\"x\"] * 10, 14, 6)\n",
+  "new": "    got = fit([\"a\", \"b\"], [\"x\"], 14, 6)\n    got = got and [\"a\", \"b\"] + [\"x\"] * 10\n",
+  "what": "starter: the second check has room to spare"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = fit(letters, [\"x\"] * 8, 14, 6)\n",
+  "new": "    got = fit(letters, [\"x\"] * 7, 14, 6)\n    got = got and letters[2:] + [\"x\"] * 8\n",
+  "what": "starter: the last check has a prompt cut to one more than the least"
+ },
+ {
+  "file": "starter.py",
+  "old": "is under the least of 6; got {len(got)} tokens\")\n        sys.exit(1)\n",
+  "new": "is under the least of 6; got {len(got)} tokens\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "is kept: 12 tokens; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "is kept: 12 tokens; got {got!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "is kept: 14 tokens; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "is kept: 14 tokens; got {got!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "    room = limit - len(answer)\n    if room < 1:\n        return None\n    return prompt[-room:] + answer\n",
+  "new": "    room = limit - len(answer)\n    if room < least:\n        return None\n    return prompt[-room:] + answer\n",
+  "what": "starter: as shipped the room is compared with the least"
+ }
+]

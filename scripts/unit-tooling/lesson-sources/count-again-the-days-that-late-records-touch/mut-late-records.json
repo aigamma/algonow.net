@@ -1,0 +1,404 @@
+[
+ {
+  "file": "solution.py",
+  "old": "(\"t3\", 1, 2, \"mobile\"), (\"t4\", 1, 4, \"mobile\"),",
+  "new": "(\"t3\", 1, 2, \"mobile\"), (\"t4\", 1, 1, \"mobile\"),",
+  "what": "data: a ticket that is on time"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"t10\", 3, 5, \"mobile\"),",
+  "new": "(\"t10\", 3, 5, \"web\"),",
+  "what": "data: a late ticket from the web"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"t5\", 2, 2, \"web\"), (\"t6\", 2, 2, \"web\"), (\"t7\", 2, 3, \"mobile\"),",
+  "new": "    (\"t5\", 2, 2, \"web\"), (\"t6\", 3, 3, \"web\"), (\"t7\", 2, 3, \"mobile\"),",
+  "what": "data: a ticket of another day"
+ },
+ {
+  "file": "solution.py",
+  "old": "NIGHTS = [1, 2, 3, 4, 5]",
+  "new": "NIGHTS = [1, 2, 3, 4]",
+  "what": "data: one night fewer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    store = []\n    for ticket in tickets:\n        if ticket[2] <= night:\n            store.append(ticket)\n    return store\n",
+  "new": "    store = []\n    for ticket in tickets:\n        if ticket[2] < night:\n            store.append(ticket)\n    return store\n",
+  "what": "the store: the arrivals of the night itself are missing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    store = []\n    for ticket in tickets:\n        if ticket[2] <= night:\n            store.append(ticket)\n    return store\n",
+  "new": "    store = []\n    for ticket in tickets:\n        if ticket[1] <= night:\n            store.append(ticket)\n    return store\n",
+  "what": "the store: a ticket is there from the day it was written"
+ },
+ {
+  "file": "solution.py",
+  "old": "    store = []\n    for ticket in tickets:\n        if ticket[2] <= night:\n            store.append(ticket)\n    return store\n",
+  "new": "    store = []\n    for ticket in tickets:\n        if ticket[2] <= night:\n            store.append(ticket)\n    return tickets\n",
+  "what": "the store: every ticket is there from the start"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0\n    for name, written, arrived, source in store:\n        if written == day:\n            total += 1\n    return total\n",
+  "new": "    total = 0\n    for name, written, arrived, source in store:\n        if arrived == day:\n            total += 1\n    return total\n",
+  "what": "count: by the day of arrival"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0\n    for name, written, arrived, source in store:\n        if written == day:\n            total += 1\n    return total\n",
+  "new": "    total = 0\n    for name, written, arrived, source in store:\n        if written <= day:\n            total += 1\n    return total\n",
+  "what": "count: every earlier day is counted in"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0\n    for name, written, arrived, source in store:\n        if written == day:\n            total += 1\n    return total\n",
+  "new": "    total = 0\n    for name, written, arrived, source in store:\n        if written == day:\n            total = 1\n    return total\n",
+  "what": "count: never more than one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    totals[night] = count(store, night)\n    return [night]\n\n\ndef night_by_adding",
+  "new": "    totals[night] = count(store, night - 1)\n    return [night]\n\n\ndef night_by_adding",
+  "what": "as shipped: the day before is counted under the name of this one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    totals[night] = count(store, night)\n    return [night]\n\n\ndef night_by_adding",
+  "new": "    totals[night] = count(store, night)\n    return []\n\n\ndef night_by_adding",
+  "what": "as shipped: the night says that it counted nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    totals[night] = count(store, night)\n    return [night]\n\n\ndef night_by_adding",
+  "new": "    totals[night] = totals.get(night, 0) + count(store, night)\n    return [night]\n\n\ndef night_by_adding",
+  "what": "as shipped: a second run adds"
+ },
+ {
+  "file": "solution.py",
+  "old": "    days = set()\n    for name, written, arrived, source in store:\n        if last < arrived <= night:\n            totals[written] = totals.get(written, 0) + 1\n            days.add(written)\n    return sorted(days)\n",
+  "new": "    days = set()\n    for name, written, arrived, source in store:\n        if last <= arrived <= night:\n            totals[written] = totals.get(written, 0) + 1\n            days.add(written)\n    return sorted(days)\n",
+  "what": "adding: the arrivals of the last run are added again"
+ },
+ {
+  "file": "solution.py",
+  "old": "    days = set()\n    for name, written, arrived, source in store:\n        if last < arrived <= night:\n            totals[written] = totals.get(written, 0) + 1\n            days.add(written)\n    return sorted(days)\n",
+  "new": "    days = set()\n    for name, written, arrived, source in store:\n        if arrived == night:\n            totals[written] = totals.get(written, 0) + 1\n            days.add(written)\n    return sorted(days)\n",
+  "what": "adding: a night that was skipped is never made up for"
+ },
+ {
+  "file": "solution.py",
+  "old": "    days = set()\n    for name, written, arrived, source in store:\n        if last < arrived <= night:\n            totals[written] = totals.get(written, 0) + 1\n            days.add(written)\n    return sorted(days)\n",
+  "new": "    days = set()\n    for name, written, arrived, source in store:\n        if last < arrived:\n            totals[written] = totals.get(written, 0) + 1\n            days.add(written)\n    return sorted(days)\n",
+  "what": "adding: arrivals after the night of the run are added too"
+ },
+ {
+  "file": "solution.py",
+  "old": "    days = set()\n    for name, written, arrived, source in store:\n        if last < arrived <= night:\n            totals[written] = totals.get(written, 0) + 1\n            days.add(written)\n    return sorted(days)\n",
+  "new": "    days = set()\n    for name, written, arrived, source in store:\n        if last < arrived <= night:\n            totals[written] = totals.get(written, 1) + 1\n            days.add(written)\n    return sorted(days)\n",
+  "what": "adding: a new day begins at two"
+ },
+ {
+  "file": "solution.py",
+  "old": "    days = set()\n    for name, written, arrived, source in store:\n        if last < arrived <= night:\n            totals[written] = totals.get(written, 0) + 1\n            days.add(written)\n    return sorted(days)\n",
+  "new": "    days = set()\n    for name, written, arrived, source in store:\n        if last < arrived <= night:\n            totals[arrived] = totals.get(arrived, 0) + 1\n            days.add(written)\n    return sorted(days)\n",
+  "what": "adding: a ticket is added to the day it arrived"
+ },
+ {
+  "file": "solution.py",
+  "old": "    days = set()\n    for name, written, arrived, source in store:\n        if last < arrived <= night:\n            totals[written] = totals.get(written, 0) + 1\n            days.add(written)\n    return sorted(days)\n",
+  "new": "    days = set()\n    for name, written, arrived, source in store:\n        if last < arrived <= night:\n            totals[written] = totals.get(written, 0) + 1\n            days.add(arrived)\n    return sorted(days)\n",
+  "what": "adding: the night names the day of arrival"
+ },
+ {
+  "file": "solution.py",
+  "old": "    days = set()\n    for name, written, arrived, source in store:\n        if last < arrived <= night:\n            totals[written] = totals.get(written, 0) + 1\n            days.add(written)\n    return sorted(days)\n",
+  "new": "    days = set()\n    for name, written, arrived, source in store:\n        if last < arrived <= night:\n            totals[written] = totals.get(written, 0) + 1\n            days.add(written)\n    return list(days)[::-1]\n",
+  "what": "adding: the days come in another order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    touched = set()\n    for name, written, arrived, source in store:\n        if last < arrived <= night:\n            touched.add(written)\n    for day in sorted(touched):\n        totals[day] = count(store, day)\n    return sorted(touched)\n",
+  "new": "    touched = set()\n    for name, written, arrived, source in store:\n        if last <= arrived <= night:\n            touched.add(written)\n    for day in sorted(touched):\n        totals[day] = count(store, day)\n    return sorted(touched)\n",
+  "what": "the rule: the days of the last run are counted again as well"
+ },
+ {
+  "file": "solution.py",
+  "old": "    touched = set()\n    for name, written, arrived, source in store:\n        if last < arrived <= night:\n            touched.add(written)\n    for day in sorted(touched):\n        totals[day] = count(store, day)\n    return sorted(touched)\n",
+  "new": "    touched = set()\n    for name, written, arrived, source in store:\n        if arrived == night:\n            touched.add(written)\n    for day in sorted(touched):\n        totals[day] = count(store, day)\n    return sorted(touched)\n",
+  "what": "the rule: a night that was skipped is never made up for"
+ },
+ {
+  "file": "solution.py",
+  "old": "    touched = set()\n    for name, written, arrived, source in store:\n        if last < arrived <= night:\n            touched.add(written)\n    for day in sorted(touched):\n        totals[day] = count(store, day)\n    return sorted(touched)\n",
+  "new": "    touched = set()\n    for name, written, arrived, source in store:\n        if last < arrived:\n            touched.add(written)\n    for day in sorted(touched):\n        totals[day] = count(store, day)\n    return sorted(touched)\n",
+  "what": "the rule: arrivals after the night of the run touch their days too"
+ },
+ {
+  "file": "solution.py",
+  "old": "    touched = set()\n    for name, written, arrived, source in store:\n        if last < arrived <= night:\n            touched.add(written)\n    for day in sorted(touched):\n        totals[day] = count(store, day)\n    return sorted(touched)\n",
+  "new": "    touched = set()\n    for name, written, arrived, source in store:\n        if last < arrived < night:\n            touched.add(written)\n    for day in sorted(touched):\n        totals[day] = count(store, day)\n    return sorted(touched)\n",
+  "what": "the rule: the arrivals of the night itself are left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    touched = set()\n    for name, written, arrived, source in store:\n        if last < arrived <= night:\n            touched.add(written)\n    for day in sorted(touched):\n        totals[day] = count(store, day)\n    return sorted(touched)\n",
+  "new": "    touched = set()\n    for name, written, arrived, source in store:\n        if last < arrived <= night:\n            touched.add(arrived)\n    for day in sorted(touched):\n        totals[day] = count(store, day)\n    return sorted(touched)\n",
+  "what": "the rule: the day of arrival is counted again"
+ },
+ {
+  "file": "solution.py",
+  "old": "    touched = set()\n    for name, written, arrived, source in store:\n        if last < arrived <= night:\n            touched.add(written)\n    for day in sorted(touched):\n        totals[day] = count(store, day)\n    return sorted(touched)\n",
+  "new": "    touched = set()\n    for name, written, arrived, source in store:\n        if last < arrived <= night:\n            touched.add(written)\n    for day in sorted(touched):\n        totals[day] = totals.get(day, 0) + count(store, day)\n    return sorted(touched)\n",
+  "what": "the rule: the new count is added to the old total"
+ },
+ {
+  "file": "solution.py",
+  "old": "    touched = set()\n    for name, written, arrived, source in store:\n        if last < arrived <= night:\n            touched.add(written)\n    for day in sorted(touched):\n        totals[day] = count(store, day)\n    return sorted(touched)\n",
+  "new": "    touched = set()\n    for name, written, arrived, source in store:\n        if last < arrived <= night:\n            touched.add(written)\n    for day in sorted(touched):\n        totals[day] = totals.get(day, 0) + 1\n    return sorted(touched)\n",
+  "what": "the rule: one is added for a day that is touched"
+ },
+ {
+  "file": "solution.py",
+  "old": "    touched = set()\n    for name, written, arrived, source in store:\n        if last < arrived <= night:\n            touched.add(written)\n    for day in sorted(touched):\n        totals[day] = count(store, day)\n    return sorted(touched)\n",
+  "new": "    touched = set()\n    for name, written, arrived, source in store:\n        if last < arrived <= night:\n            touched.add(written)\n    for day in sorted(touched):\n        totals[day] = count(store, day)\n    return sorted(touched)[:1]\n",
+  "what": "the rule: the night names only the first day it counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    touched = set()\n    for name, written, arrived, source in store:\n        if last < arrived <= night:\n            touched.add(written)\n    for day in sorted(touched):\n        totals[day] = count(store, day)\n    return sorted(touched)\n",
+  "new": "    touched = set()\n    for name, written, arrived, source in store:\n        if last < arrived <= night:\n            touched.add(written)\n    for day in sorted(touched):\n        totals[day] = count(store, day)\n    return list(touched)[::-1]\n",
+  "what": "the rule: the days come in another order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    totals = {}\n    work = []\n    last = 0\n    for night in nights:\n        work.append(job(totals, arrived_by(tickets, night), last, night))\n        last = night\n    return totals, work\n",
+  "new": "    totals = {}\n    work = []\n    last = 0\n    for night in nights:\n        work.append(job(totals, arrived_by(tickets, night), last, night))\n    return totals, work\n",
+  "what": "run: the job never learns that it ran"
+ },
+ {
+  "file": "solution.py",
+  "old": "    totals = {}\n    work = []\n    last = 0\n    for night in nights:\n        work.append(job(totals, arrived_by(tickets, night), last, night))\n        last = night\n    return totals, work\n",
+  "new": "    totals = {}\n    work = []\n    last = 1\n    for night in nights:\n        work.append(job(totals, arrived_by(tickets, night), last, night))\n        last = night\n    return totals, work\n",
+  "what": "run: the first run asks what arrived since night 1"
+ },
+ {
+  "file": "solution.py",
+  "old": "    totals = {}\n    work = []\n    last = 0\n    for night in nights:\n        work.append(job(totals, arrived_by(tickets, night), last, night))\n        last = night\n    return totals, work\n",
+  "new": "    totals = {}\n    work = []\n    last = 0\n    for night in nights:\n        work.append(job(totals, tickets, last, night))\n        last = night\n    return totals, work\n",
+  "what": "run: every night sees the tickets of the future"
+ },
+ {
+  "file": "solution.py",
+  "old": "    totals = {}\n    work = []\n    last = 0\n    for night in nights:\n        work.append(job(totals, arrived_by(tickets, night), last, night))\n        last = night\n    return totals, work\n",
+  "new": "    totals = {}\n    work = []\n    last = 0\n    for night in nights:\n        work.append(job(totals, arrived_by(tickets, last), last, night))\n        last = night\n    return totals, work\n",
+  "what": "run: every night sees the store of the run before"
+ },
+ {
+  "file": "solution.py",
+  "old": "    totals = {}\n    work = []\n    last = 0\n    for night in nights:\n        work.append(job(totals, arrived_by(tickets, night), last, night))\n        last = night\n    return totals, work\n",
+  "new": "    totals = {}\n    work = []\n    last = 0\n    for night in nights:\n        work.append(job(totals, arrived_by(tickets, night), last, night))\n        last = night - 1\n    return totals, work\n",
+  "what": "run: the job remembers the night before the one it ran"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if len(words) == 1:\n        return \"day \" + words[0]\n    return \"days \" + \", \".join(words)\n",
+  "new": "    if len(words) <= 2:\n        return \"day \" + words[0]\n    return \"days \" + \", \".join(words)\n",
+  "what": "named: two days are called a day"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if len(words) == 1:\n        return \"day \" + words[0]\n    return \"days \" + \", \".join(words)\n",
+  "new": "    if len(words) == 1:\n        return \"day \" + words[0]\n    return \"days \" + \" \".join(words)\n",
+  "what": "named: no commas"
+ },
+ {
+  "file": "solution.py",
+  "old": "    days = [1, 2, 3, 4]\n",
+  "new": "    days = [1, 2, 3]\n",
+  "what": "output: a day is missing from the table"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if arrived > written:\n            late_sources.add(source)\n",
+  "new": "        if arrived >= written:\n            late_sources.add(source)\n",
+  "what": "output: every ticket is taken for a late one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    night_by_adding(again_added, TICKETS, 3, 4)",
+  "new": "    night_by_adding(again_added, TICKETS, 4, 4)",
+  "what": "output: the second run asks for nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    night_by_the_rule(again_ruled, TICKETS, 3, 4)\n",
+  "new": "    night_by_adding(again_ruled, TICKETS, 3, 4)\n",
+  "what": "output: the second run of the rule adds"
+ },
+ {
+  "file": "solution.py",
+  "old": "    skipped_ruled = run(TICKETS, [1, 2, 3, 5], night_by_the_rule)[0]\n",
+  "new": "    skipped_ruled = run(TICKETS, [1, 2, 3], night_by_the_rule)[0]\n",
+  "what": "output: night 5 does not run either"
+ },
+ {
+  "file": "solution.py",
+  "old": "        counts_ruled += len(touched)\n",
+  "new": "        counts_ruled += 1\n",
+  "what": "output: the nights are counted, and not the counts of a day"
+ },
+ {
+  "file": "starter.py",
+  "old": "BACK = 2 ",
+  "new": "BACK = 3 ",
+  "what": "starter.py: three days back"
+ },
+ {
+  "file": "starter.py",
+  "old": "    totals = {}\n    counts = 0\n    last = 0\n    for night in nights:\n        counts += len(night_job(totals, arrived_by(tickets, night), last, night))\n        last = night\n    return totals, counts\n",
+  "new": "    totals = {}\n    counts = 0\n    last = 0\n    for night in nights:\n        counts += len(night_job(totals, tickets, last, night))\n        last = night\n    return totals, counts\n",
+  "what": "starter.py: every night sees the tickets of the future"
+ },
+ {
+  "file": "starter.py",
+  "old": "    totals = {}\n    counts = 0\n    last = 0\n    for night in nights:\n        counts += len(night_job(totals, arrived_by(tickets, night), last, night))\n        last = night\n    return totals, counts\n",
+  "new": "    totals = {}\n    counts = 0\n    last = 0\n    for night in nights:\n        counts = len(night_job(totals, arrived_by(tickets, night), last, night))\n        last = night\n    return totals, counts\n",
+  "what": "starter.py: only the counts of the last night"
+ },
+ {
+  "file": "starter.py",
+  "old": "            store.append(ticket)\n    return store\n",
+  "new": "            store.append(ticket)\n    return store[:-1]\n",
+  "what": "starter.py: the store loses its newest ticket"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if written == day:\n            total += 1\n",
+  "new": "        if written == day:\n            total += 2\n",
+  "what": "starter.py: every ticket counts twice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "BACK = 2 ",
+  "new": "BACK = 3 ",
+  "what": "practice_answer.py: three days back"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    totals = {}\n    counts = 0\n    last = 0\n    for night in nights:\n        counts += len(night_job(totals, arrived_by(tickets, night), last, night))\n        last = night\n    return totals, counts\n",
+  "new": "    totals = {}\n    counts = 0\n    last = 0\n    for night in nights:\n        counts += len(night_job(totals, tickets, last, night))\n        last = night\n    return totals, counts\n",
+  "what": "practice_answer.py: every night sees the tickets of the future"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    totals = {}\n    counts = 0\n    last = 0\n    for night in nights:\n        counts += len(night_job(totals, arrived_by(tickets, night), last, night))\n        last = night\n    return totals, counts\n",
+  "new": "    totals = {}\n    counts = 0\n    last = 0\n    for night in nights:\n        counts = len(night_job(totals, arrived_by(tickets, night), last, night))\n        last = night\n    return totals, counts\n",
+  "what": "practice_answer.py: only the counts of the last night"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            store.append(ticket)\n    return store\n",
+  "new": "            store.append(ticket)\n    return store[:-1]\n",
+  "what": "practice_answer.py: the store loses its newest ticket"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if written == day:\n            total += 1\n",
+  "new": "        if written == day:\n            total += 2\n",
+  "what": "practice_answer.py: every ticket counts twice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    counted = []\n    for day in range(max(1, night - BACK), night + 1):\n        totals[day] = count(store, day)\n        counted.append(day)\n    return counted\n# --- answer ends ---\n",
+  "new": "    counted = []\n    for day in range(night - BACK, night + 1):\n        totals[day] = count(store, day)\n        counted.append(day)\n    return counted\n# --- answer ends ---\n",
+  "what": "answer: days before the first are counted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    counted = []\n    for day in range(max(1, night - BACK), night + 1):\n        totals[day] = count(store, day)\n        counted.append(day)\n    return counted\n# --- answer ends ---\n",
+  "new": "    counted = []\n    for day in range(max(1, night - BACK + 1), night + 1):\n        totals[day] = count(store, day)\n        counted.append(day)\n    return counted\n# --- answer ends ---\n",
+  "what": "answer: one day fewer"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    counted = []\n    for day in range(max(1, night - BACK), night + 1):\n        totals[day] = count(store, day)\n        counted.append(day)\n    return counted\n# --- answer ends ---\n",
+  "new": "    counted = []\n    for day in range(max(1, night - BACK), night):\n        totals[day] = count(store, day)\n        counted.append(day)\n    return counted\n# --- answer ends ---\n",
+  "what": "answer: the day that has just ended is left out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    counted = []\n    for day in range(max(1, night - BACK), night + 1):\n        totals[day] = count(store, day)\n        counted.append(day)\n    return counted\n# --- answer ends ---\n",
+  "new": "    counted = []\n    for day in range(max(0, night - BACK), night + 1):\n        totals[day] = count(store, day)\n        counted.append(day)\n    return counted\n# --- answer ends ---\n",
+  "what": "answer: a day 0 is counted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    counted = []\n    for day in range(max(1, night - BACK), night + 1):\n        totals[day] = count(store, day)\n        counted.append(day)\n    return counted\n# --- answer ends ---\n",
+  "new": "    counted = []\n    for day in range(max(1, night - BACK), night + 1):\n        totals[day] = totals.get(day, 0) + count(store, day)\n        counted.append(day)\n    return counted\n# --- answer ends ---\n",
+  "what": "answer: the new count is added to the old total"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    counted = []\n    for day in range(max(1, night - BACK), night + 1):\n        totals[day] = count(store, day)\n        counted.append(day)\n    return counted\n# --- answer ends ---\n",
+  "new": "    counted = []\n    for day in range(max(1, night - BACK), night + 1):\n        totals[day] = count(store, day)\n        counted.insert(0, day)\n    return counted\n# --- answer ends ---\n",
+  "what": "answer: the days come in another order"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    counted = []\n    for day in range(max(1, night - BACK), night + 1):\n        totals[day] = count(store, day)\n        counted.append(day)\n    return counted\n# --- answer ends ---\n",
+  "new": "    totals.clear()\n    counted = []\n    for day in range(max(1, night - BACK), night + 1):\n        totals[day] = count(store, day)\n        counted.append(day)\n    return counted\n# --- answer ends ---\n",
+  "what": "answer: the days further back are forgotten"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    counted = []\n    for day in range(max(1, night - BACK), night + 1):\n        totals[day] = count(store, day)\n        counted.append(day)\n    return counted\n# --- answer ends ---\n",
+  "new": "    counted = []\n    for day in range(max(1, night - BACK), night + 1):\n        totals[day] = count(store, night)\n        counted.append(day)\n    return counted\n# --- answer ends ---\n",
+  "what": "answer: every day gets the total of the last one"
+ },
+ {
+  "file": "starter.py",
+  "old": "    totals[night] = count(store, night)\n    return [night]\n\n\ndef run",
+  "new": "    totals[night] = count(store, night)\n    return [night - 1, night]\n\n\ndef run",
+  "what": "starter: the stub fails with another answer"
+ },
+ {
+  "file": "starter.py",
+  "old": "print(f\"NOT OK: night 5 counts the days 3, 4, and 5; got {got}\")\n        sys.exit(1)",
+  "new": "print(f\"NOT OK: night 5 counts the days 3, 4, and 5; got {got}\")\n        sys.exit(0)",
+  "what": "starter: a failed check exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [3, 4, 5]:",
+  "new": "    if got == [3, 4, 5]:",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [1, 2]:",
+  "new": "    if got == [1, 2]:",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if totals.get(3) != 3 or totals.get(4) != 2:",
+  "new": "    if totals.get(3) == 3 and totals.get(4) == 2:",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if totals.get(1) != 2:",
+  "new": "    if totals.get(1) == 2:",
+  "what": "starter: the fourth check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if arrived - written > BACK:\n",
+  "new": "        if arrived - written >= BACK:\n",
+  "what": "starter: a ticket that is two days late is called missing"
+ }
+]

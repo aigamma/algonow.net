@@ -1,0 +1,368 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    shuffled = list(tickets)\n    random.Random(seed).shuffle(shuffled)\n    cut = round(len(shuffled) * share)\n    return shuffled[:cut], shuffled[cut:]\n",
+  "new": "    shuffled = tickets\n    random.Random(seed).shuffle(shuffled)\n    cut = round(len(shuffled) * share)\n    return shuffled[:cut], shuffled[cut:]\n",
+  "what": "what shipped shuffles the list it was given"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shuffled = list(tickets)\n    random.Random(seed).shuffle(shuffled)\n    cut = round(len(shuffled) * share)\n    return shuffled[:cut], shuffled[cut:]\n",
+  "new": "    shuffled = list(tickets)\n    random.Random(seed + 1).shuffle(shuffled)\n    cut = round(len(shuffled) * share)\n    return shuffled[:cut], shuffled[cut:]\n",
+  "what": "what shipped uses another seed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shuffled = list(tickets)\n    random.Random(seed).shuffle(shuffled)\n    cut = round(len(shuffled) * share)\n    return shuffled[:cut], shuffled[cut:]\n",
+  "new": "    shuffled = list(tickets)\n    cut = round(len(shuffled) * share)\n    return shuffled[:cut], shuffled[cut:]\n",
+  "what": "what shipped does not shuffle"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shuffled = list(tickets)\n    random.Random(seed).shuffle(shuffled)\n    cut = round(len(shuffled) * share)\n    return shuffled[:cut], shuffled[cut:]\n",
+  "new": "    shuffled = list(tickets)\n    random.Random(seed).shuffle(shuffled)\n    cut = int(len(shuffled) * share) - 1\n    return shuffled[:cut], shuffled[cut:]\n",
+  "what": "what shipped cuts one ticket early"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shuffled = list(tickets)\n    random.Random(seed).shuffle(shuffled)\n    cut = round(len(shuffled) * share)\n    return shuffled[:cut], shuffled[cut:]\n",
+  "new": "    shuffled = list(tickets)\n    random.Random(seed).shuffle(shuffled)\n    cut = round(len(shuffled) * share)\n    return shuffled[cut:], shuffled[:cut]\n",
+  "what": "what shipped returns evaluation first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shuffled = list(tickets)\n    random.Random(seed).shuffle(shuffled)\n    cut = round(len(shuffled) * share)\n    return shuffled[:cut], shuffled[cut:]\n",
+  "new": "    shuffled = list(tickets)\n    random.Random(seed).shuffle(shuffled)\n    cut = round(len(shuffled) * share)\n    return shuffled[:cut], shuffled[cut + 1:]\n",
+  "what": "what shipped loses a ticket at the cut"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first = date.fromisoformat(cutoff)\n    train = []\n    evaluation = []\n    for ticket in sorted(tickets, key=lambda each: (day_of(each), each[\"id\"])):\n        if day_of(ticket) < first:\n            train.append(ticket)\n        else:\n            evaluation.append(ticket)\n",
+  "new": "    first = date.fromisoformat(cutoff)\n    train = []\n    evaluation = []\n    for ticket in sorted(tickets, key=lambda each: (day_of(each), each[\"id\"])):\n        if day_of(ticket) <= first:\n            train.append(ticket)\n        else:\n            evaluation.append(ticket)\n",
+  "what": "the day of the cutoff goes to training"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first = date.fromisoformat(cutoff)\n    train = []\n    evaluation = []\n    for ticket in sorted(tickets, key=lambda each: (day_of(each), each[\"id\"])):\n        if day_of(ticket) < first:\n            train.append(ticket)\n        else:\n            evaluation.append(ticket)\n",
+  "new": "    first = date.fromisoformat(cutoff)\n    train = []\n    evaluation = []\n    for ticket in sorted(tickets, key=lambda each: (day_of(each), each[\"id\"])):\n        if day_of(ticket) > first:\n            train.append(ticket)\n        else:\n            evaluation.append(ticket)\n",
+  "what": "the newest tickets go to training"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first = date.fromisoformat(cutoff)\n    train = []\n    evaluation = []\n    for ticket in sorted(tickets, key=lambda each: (day_of(each), each[\"id\"])):\n        if day_of(ticket) < first:\n            train.append(ticket)\n        else:\n            evaluation.append(ticket)\n",
+  "new": "    first = date.fromisoformat(cutoff)\n    train = []\n    evaluation = []\n    for ticket in sorted(tickets, key=lambda each: (day_of(each), each[\"id\"])):\n        if ticket[\"day\"] < cutoff:\n            train.append(ticket)\n        else:\n            evaluation.append(ticket)\n",
+  "what": "the days are compared as text"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first = date.fromisoformat(cutoff)\n    train = []\n    evaluation = []\n    for ticket in sorted(tickets, key=lambda each: (day_of(each), each[\"id\"])):\n        if day_of(ticket) < first:\n            train.append(ticket)\n        else:\n            evaluation.append(ticket)\n",
+  "new": "    first = date.fromisoformat(cutoff)\n    train = []\n    evaluation = []\n    for ticket in tickets:\n        if day_of(ticket) < first:\n            train.append(ticket)\n        else:\n            evaluation.append(ticket)\n",
+  "what": "the tickets are not sorted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first = date.fromisoformat(cutoff)\n    train = []\n    evaluation = []\n    for ticket in sorted(tickets, key=lambda each: (day_of(each), each[\"id\"])):\n        if day_of(ticket) < first:\n            train.append(ticket)\n        else:\n            evaluation.append(ticket)\n",
+  "new": "    first = date.fromisoformat(cutoff)\n    train = []\n    evaluation = []\n    for ticket in sorted(tickets, key=lambda each: (each[\"id\"], day_of(each))):\n        if day_of(ticket) < first:\n            train.append(ticket)\n        else:\n            evaluation.append(ticket)\n",
+  "what": "the tickets are sorted by id first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first = date.fromisoformat(cutoff)\n    train = []\n    evaluation = []\n    for ticket in sorted(tickets, key=lambda each: (day_of(each), each[\"id\"])):\n        if day_of(ticket) < first:\n            train.append(ticket)\n        else:\n            evaluation.append(ticket)\n",
+  "new": "    first = date.fromisoformat(cutoff)\n    train = []\n    evaluation = []\n    for ticket in sorted(tickets, key=lambda each: day_of(each)):\n        if day_of(ticket) < first:\n            train.append(ticket)\n        else:\n            evaluation.append(ticket)\n",
+  "what": "tickets of one day keep the order of the list"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first = date.fromisoformat(cutoff)\n    train = []\n    evaluation = []\n    for ticket in sorted(tickets, key=lambda each: (day_of(each), each[\"id\"])):\n        if day_of(ticket) < first:\n            train.append(ticket)\n        else:\n            evaluation.append(ticket)\n",
+  "new": "    first = date.fromisoformat(cutoff)\n    train = []\n    evaluation = []\n    for ticket in sorted(tickets, key=lambda each: (day_of(each), each[\"id\"]), reverse=True):\n        if day_of(ticket) < first:\n            train.append(ticket)\n        else:\n            evaluation.append(ticket)\n",
+  "what": "each side comes back newest first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first = date.fromisoformat(cutoff)\n    train = []\n    evaluation = []\n    for ticket in sorted(tickets, key=lambda each: (day_of(each), each[\"id\"])):\n        if day_of(ticket) < first:\n            train.append(ticket)\n        else:\n            evaluation.append(ticket)\n",
+  "new": "    first = date.fromisoformat(cutoff)\n    train = []\n    evaluation = []\n    for ticket in sorted(tickets, key=lambda each: (day_of(each), each[\"id\"])):\n        if day_of(ticket) < first:\n            train.append(dict(ticket))\n        else:\n            evaluation.append(ticket)\n",
+  "what": "training gets copies of its tickets"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not train or not evaluation:\n        raise ValueError(f\"a cutoff of {cutoff} leaves {len(train)} tickets for training and {len(evaluation)} for evaluation\")\n    return train, evaluation\n",
+  "new": "    if not train and not evaluation:\n        raise ValueError(f\"a cutoff of {cutoff} leaves {len(train)} tickets for training and {len(evaluation)} for evaluation\")\n    return train, evaluation\n",
+  "what": "one empty side is let through"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not train or not evaluation:\n        raise ValueError(f\"a cutoff of {cutoff} leaves {len(train)} tickets for training and {len(evaluation)} for evaluation\")\n    return train, evaluation\n",
+  "new": "    if not train:\n        raise ValueError(f\"a cutoff of {cutoff} leaves {len(train)} tickets for training and {len(evaluation)} for evaluation\")\n    return train, evaluation\n",
+  "what": "an empty evaluation set is let through"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not train or not evaluation:\n        raise ValueError(f\"a cutoff of {cutoff} leaves {len(train)} tickets for training and {len(evaluation)} for evaluation\")\n    return train, evaluation\n",
+  "new": "    if not evaluation:\n        raise ValueError(f\"a cutoff of {cutoff} leaves {len(train)} tickets for training and {len(evaluation)} for evaluation\")\n    return train, evaluation\n",
+  "what": "an empty training set is let through"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not train or not evaluation:\n        raise ValueError(f\"a cutoff of {cutoff} leaves {len(train)} tickets for training and {len(evaluation)} for evaluation\")\n    return train, evaluation\n",
+  "new": "    if not train or not evaluation:\n        raise ValueError(f\"a cutoff of {cutoff} leaves {len(evaluation)} tickets for training and {len(train)} for evaluation\")\n    return train, evaluation\n",
+  "what": "the message has the two counts the wrong way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not train or not evaluation:\n        raise ValueError(f\"a cutoff of {cutoff} leaves {len(train)} tickets for training and {len(evaluation)} for evaluation\")\n    return train, evaluation\n",
+  "new": "    if not train or not evaluation:\n        raise ValueError(f\"a cutoff of {cutoff} leaves {len(train)} tickets for training and {len(evaluation)} for evaluation\")\n    return evaluation, train\n",
+  "what": "evaluation comes back first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    newest = None\n    for ticket in train:\n        if newest is None or day_of(ticket) > newest:\n            newest = day_of(ticket)\n    count = 0\n    for ticket in evaluation:\n        if newest is not None and day_of(ticket) < newest:\n            count += 1\n    return count\n",
+  "new": "    newest = None\n    for ticket in train:\n        if newest is None or day_of(ticket) < newest:\n            newest = day_of(ticket)\n    count = 0\n    for ticket in evaluation:\n        if newest is not None and day_of(ticket) < newest:\n            count += 1\n    return count\n",
+  "what": "the oldest training ticket is taken for the newest"
+ },
+ {
+  "file": "solution.py",
+  "old": "    newest = None\n    for ticket in train:\n        if newest is None or day_of(ticket) > newest:\n            newest = day_of(ticket)\n    count = 0\n    for ticket in evaluation:\n        if newest is not None and day_of(ticket) < newest:\n            count += 1\n    return count\n",
+  "new": "    newest = None\n    for ticket in train:\n        newest = day_of(ticket)\n    count = 0\n    for ticket in evaluation:\n        if newest is not None and day_of(ticket) < newest:\n            count += 1\n    return count\n",
+  "what": "the last training ticket of the list is taken for the newest"
+ },
+ {
+  "file": "solution.py",
+  "old": "    newest = None\n    for ticket in train:\n        if newest is None or day_of(ticket) > newest:\n            newest = day_of(ticket)\n    count = 0\n    for ticket in evaluation:\n        if newest is not None and day_of(ticket) < newest:\n            count += 1\n    return count\n",
+  "new": "    newest = None\n    for ticket in train:\n        if newest is None or day_of(ticket) > newest:\n            newest = day_of(ticket)\n    count = 0\n    for ticket in evaluation:\n        if newest is not None and day_of(ticket) <= newest:\n            count += 1\n    return count\n",
+  "what": "a ticket of the same day counts as older"
+ },
+ {
+  "file": "solution.py",
+  "old": "    newest = None\n    for ticket in train:\n        if newest is None or day_of(ticket) > newest:\n            newest = day_of(ticket)\n    count = 0\n    for ticket in evaluation:\n        if newest is not None and day_of(ticket) < newest:\n            count += 1\n    return count\n",
+  "new": "    newest = None\n    for ticket in train:\n        if newest is None or day_of(ticket) > newest:\n            newest = day_of(ticket)\n    count = 0\n    for ticket in evaluation:\n        if newest is None or day_of(ticket) < newest:\n            count += 1\n    return count\n",
+  "what": "with no training ticket, every evaluation ticket counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = set()\n    for ticket in train:\n        seen.add(ticket[\"topic\"])\n    new = set()\n    for ticket in evaluation:\n        if ticket[\"topic\"] not in seen:\n            new.add(ticket[\"topic\"])\n    return sorted(new)\n",
+  "new": "    seen = set()\n    for ticket in train:\n        seen.add(ticket[\"topic\"])\n    new = set()\n    for ticket in evaluation:\n        if ticket[\"topic\"] in seen:\n            new.add(ticket[\"topic\"])\n    return sorted(new)\n",
+  "what": "never_seen lists the topics that training has"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = set()\n    for ticket in train:\n        seen.add(ticket[\"topic\"])\n    new = set()\n    for ticket in evaluation:\n        if ticket[\"topic\"] not in seen:\n            new.add(ticket[\"topic\"])\n    return sorted(new)\n",
+  "new": "    seen = set()\n    for ticket in train:\n        seen.add(ticket[\"topic\"])\n    new = set()\n    for ticket in evaluation:\n        if ticket[\"topic\"] not in seen:\n            new.add(ticket[\"topic\"])\n    return sorted(new, reverse=True)\n",
+  "what": "never_seen lists the topics backwards"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = set()\n    for ticket in train:\n        seen.add(ticket[\"topic\"])\n    new = set()\n    for ticket in evaluation:\n        if ticket[\"topic\"] not in seen:\n            new.add(ticket[\"topic\"])\n    return sorted(new)\n",
+  "new": "    seen = set()\n    for ticket in train:\n        seen.add(ticket[\"topic\"])\n    new = []\n    for ticket in evaluation:\n        if ticket[\"topic\"] not in seen:\n            new.append(ticket[\"topic\"])\n    return sorted(new)\n",
+  "what": "never_seen lists a topic once for every ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = set()\n    for ticket in train:\n        seen.add(ticket[\"topic\"])\n    new = set()\n    for ticket in evaluation:\n        if ticket[\"topic\"] not in seen:\n            new.add(ticket[\"topic\"])\n    return sorted(new)\n",
+  "new": "    seen = set()\n    for ticket in train:\n        seen.add(ticket[\"id\"])\n    new = set()\n    for ticket in evaluation:\n        if ticket[\"topic\"] not in seen:\n            new.add(ticket[\"topic\"])\n    return sorted(new)\n",
+  "what": "never_seen remembers ids, not topics"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \" \".join(names)\n",
+  "new": "    return \",\".join(names)\n",
+  "what": "ids: commas between the ids"
+ },
+ {
+  "file": "solution.py",
+  "old": "{' '.join(never_seen(train, evaluation)) or 'none'}",
+  "new": "{' '.join(never_seen(train, evaluation))}",
+  "what": "the output has nothing where it should say none"
+ },
+ {
+  "file": "solution.py",
+  "old": "{from_the_past(train, evaluation)} of {len(evaluation)}",
+  "new": "{from_the_past(train, evaluation)} of {len(train)}",
+  "what": "the output counts out of the training tickets"
+ },
+ {
+  "file": "solution.py",
+  "old": "    report(old_train, old_evaluation)\n",
+  "new": "    report(train, evaluation)\n",
+  "what": "the output shows the split by time twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    old_train, old_evaluation = split_shipped(TICKETS, SHARE, SEED)\n",
+  "new": "    old_train, old_evaluation = split_shipped(TICKETS, SHARE, SEED + 3)\n",
+  "what": "the output shows the shuffle of another seed"
+ },
+ {
+  "file": "solution.py",
+  "old": "CUTOFF = \"2026-03-23\" ",
+  "new": "CUTOFF = \"2026-03-24\" ",
+  "what": "evaluation starts a day later"
+ },
+ {
+  "file": "solution.py",
+  "old": "SHARE = 0.75 ",
+  "new": "SHARE = 0.8 ",
+  "what": "four fifths for training"
+ },
+ {
+  "file": "solution.py",
+  "old": "    {\"id\": \"t16\", \"day\": \"2026-03-23\", \"topic\": \"passkey\"},\n",
+  "new": "    {\"id\": \"t16\", \"day\": \"2026-03-23\", \"topic\": \"login\"},\n",
+  "what": "the first ticket of the new topic is an old topic"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return date.fromisoformat(ticket[\"day\"])\n",
+  "new": "    return ticket[\"day\"]\n",
+  "what": "day_of returns the text"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    ordered = sorted(tickets, key=lambda each: (day_of(each), each[\"id\"]))\n    place = round(len(ordered) * share)\n    if not 0 < place < len(ordered):\n        raise ValueError(f\"a share of {share} of {len(ordered)} tickets leaves one side with no ticket\")\n    return ordered[place][\"day\"]\n# --- answer ends ---",
+  "new": "    ordered = sorted(tickets, key=lambda each: (day_of(each), each[\"id\"]))\n    place = round(len(ordered) * share)\n    if not 0 < place < len(ordered):\n        raise ValueError(f\"a share of {share} of {len(ordered)} tickets leaves one side with no ticket\")\n    return ordered[place - 1][\"day\"]\n# --- answer ends ---",
+  "what": "answer: the day of the last training ticket"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    ordered = sorted(tickets, key=lambda each: (day_of(each), each[\"id\"]))\n    place = round(len(ordered) * share)\n    if not 0 < place < len(ordered):\n        raise ValueError(f\"a share of {share} of {len(ordered)} tickets leaves one side with no ticket\")\n    return ordered[place][\"day\"]\n# --- answer ends ---",
+  "new": "    ordered = sorted(tickets, key=lambda each: (day_of(each), each[\"id\"]))\n    place = round(len(ordered) * share)\n    if not 0 < place < len(ordered):\n        raise ValueError(f\"a share of {share} of {len(ordered)} tickets leaves one side with no ticket\")\n    return ordered[place + 1][\"day\"]\n# --- answer ends ---",
+  "what": "answer: the day of the ticket after the next"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    ordered = sorted(tickets, key=lambda each: (day_of(each), each[\"id\"]))\n    place = round(len(ordered) * share)\n    if not 0 < place < len(ordered):\n        raise ValueError(f\"a share of {share} of {len(ordered)} tickets leaves one side with no ticket\")\n    return ordered[place][\"day\"]\n# --- answer ends ---",
+  "new": "    ordered = sorted(tickets, key=lambda each: (day_of(each), each[\"id\"]))\n    place = round(len(ordered) * share)\n    if not 0 < place < len(ordered):\n        raise ValueError(f\"a share of {share} of {len(ordered)} tickets leaves one side with no ticket\")\n    return day_of(ordered[place])\n# --- answer ends ---",
+  "what": "answer: a date comes back, not text"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    ordered = sorted(tickets, key=lambda each: (day_of(each), each[\"id\"]))\n    place = round(len(ordered) * share)\n    if not 0 < place < len(ordered):\n        raise ValueError(f\"a share of {share} of {len(ordered)} tickets leaves one side with no ticket\")\n    return ordered[place][\"day\"]\n# --- answer ends ---",
+  "new": "    ordered = list(tickets)\n    place = round(len(ordered) * share)\n    if not 0 < place < len(ordered):\n        raise ValueError(f\"a share of {share} of {len(ordered)} tickets leaves one side with no ticket\")\n    return ordered[place][\"day\"]\n# --- answer ends ---",
+  "what": "answer: the tickets are not sorted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    ordered = sorted(tickets, key=lambda each: (day_of(each), each[\"id\"]))\n    place = round(len(ordered) * share)\n    if not 0 < place < len(ordered):\n        raise ValueError(f\"a share of {share} of {len(ordered)} tickets leaves one side with no ticket\")\n    return ordered[place][\"day\"]\n# --- answer ends ---",
+  "new": "    ordered = sorted(tickets, key=lambda each: (day_of(each), each[\"id\"]), reverse=True)\n    place = round(len(ordered) * share)\n    if not 0 < place < len(ordered):\n        raise ValueError(f\"a share of {share} of {len(ordered)} tickets leaves one side with no ticket\")\n    return ordered[place][\"day\"]\n# --- answer ends ---",
+  "what": "answer: the tickets are sorted newest first"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    ordered = sorted(tickets, key=lambda each: (day_of(each), each[\"id\"]))\n    place = round(len(ordered) * share)\n    if not 0 < place < len(ordered):\n        raise ValueError(f\"a share of {share} of {len(ordered)} tickets leaves one side with no ticket\")\n    return ordered[place][\"day\"]\n# --- answer ends ---",
+  "new": "    ordered = sorted(tickets, key=lambda each: (day_of(each), each[\"id\"]))\n    place = round(len(ordered) * (1 - share))\n    if not 0 < place < len(ordered):\n        raise ValueError(f\"a share of {share} of {len(ordered)} tickets leaves one side with no ticket\")\n    return ordered[place][\"day\"]\n# --- answer ends ---",
+  "what": "answer: the share is taken for evaluation"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    ordered = sorted(tickets, key=lambda each: (day_of(each), each[\"id\"]))\n    place = round(len(ordered) * share)\n    if not 0 < place < len(ordered):\n        raise ValueError(f\"a share of {share} of {len(ordered)} tickets leaves one side with no ticket\")\n    return ordered[place][\"day\"]\n# --- answer ends ---",
+  "new": "    ordered = sorted(tickets, key=lambda each: (day_of(each), each[\"id\"]))\n    place = round(len(ordered) * share) - 1\n    if not 0 < place < len(ordered):\n        raise ValueError(f\"a share of {share} of {len(ordered)} tickets leaves one side with no ticket\")\n    return ordered[place][\"day\"]\n# --- answer ends ---",
+  "what": "answer: one ticket fewer before the place"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    ordered = sorted(tickets, key=lambda each: (day_of(each), each[\"id\"]))\n    place = round(len(ordered) * share)\n    if not 0 < place < len(ordered):\n        raise ValueError(f\"a share of {share} of {len(ordered)} tickets leaves one side with no ticket\")\n    return ordered[place][\"day\"]\n# --- answer ends ---",
+  "new": "    ordered = sorted(tickets, key=lambda each: (day_of(each), each[\"id\"]))\n    place = round(len(ordered) * share)\n    if not 0 <= place < len(ordered):\n        raise ValueError(f\"a share of {share} of {len(ordered)} tickets leaves one side with no ticket\")\n    return ordered[place][\"day\"]\n# --- answer ends ---",
+  "what": "answer: a place of zero is let through"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    ordered = sorted(tickets, key=lambda each: (day_of(each), each[\"id\"]))\n    place = round(len(ordered) * share)\n    if not 0 < place < len(ordered):\n        raise ValueError(f\"a share of {share} of {len(ordered)} tickets leaves one side with no ticket\")\n    return ordered[place][\"day\"]\n# --- answer ends ---",
+  "new": "    ordered = sorted(tickets, key=lambda each: (day_of(each), each[\"id\"]))\n    place = round(len(ordered) * share)\n    if not 0 < place <= len(ordered):\n        raise ValueError(f\"a share of {share} of {len(ordered)} tickets leaves one side with no ticket\")\n    return ordered[place][\"day\"]\n# --- answer ends ---",
+  "what": "answer: a place past the last ticket is let through"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    ordered = sorted(tickets, key=lambda each: (day_of(each), each[\"id\"]))\n    place = round(len(ordered) * share)\n    if not 0 < place < len(ordered):\n        raise ValueError(f\"a share of {share} of {len(ordered)} tickets leaves one side with no ticket\")\n    return ordered[place][\"day\"]\n# --- answer ends ---",
+  "new": "    ordered = sorted(tickets, key=lambda each: (day_of(each), each[\"id\"]))\n    place = round(len(ordered) * share)\n    return ordered[place][\"day\"]\n# --- answer ends ---",
+  "what": "answer: no guard"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    ordered = sorted(tickets, key=lambda each: (day_of(each), each[\"id\"]))\n    place = round(len(ordered) * share)\n    if not 0 < place < len(ordered):\n        raise ValueError(f\"a share of {share} of {len(ordered)} tickets leaves one side with no ticket\")\n    return ordered[place][\"day\"]\n# --- answer ends ---",
+  "new": "    ordered = sorted(tickets, key=lambda each: (day_of(each), each[\"id\"]))\n    place = round(len(ordered) * share)\n    if not 0 < place < len(ordered):\n        raise ValueError(f\"a share of {place} of {len(ordered)} tickets leaves one side with no ticket\")\n    return ordered[place][\"day\"]\n# --- answer ends ---",
+  "what": "answer: the message names the place, not the share"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "SHARE = 0.75 ",
+  "new": "SHARE = 0.7 ",
+  "what": "answer: another share"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    {\"id\": \"p09\", \"day\": \"2026-04-09\"},\n",
+  "new": "    {\"id\": \"p09\", \"day\": \"2026-04-08\"},\n",
+  "what": "answer: the ninth ticket is of the day before"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"with a share of 0.5, evaluation starts on {half}\")\n",
+  "new": "    print(f\"with a share of 0.5, evaluation starts on {cutoff}\")\n",
+  "what": "answer: the last line repeats the first cutoff"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    train, evaluation = split_by_time(RUN, cutoff)\n",
+  "new": "    train, evaluation = split_by_time(RUN, half)\n",
+  "what": "answer: the output splits at the other cutoff"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if day_of(ticket) < first:\n",
+  "new": "        if day_of(ticket) <= first:\n",
+  "what": "answer: its own copy of split_by_time puts the cutoff day into training"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if cutoff != \"2026-04-09\":\n",
+  "new": "    if cutoff == \"2026-04-09\":\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if half != \"2026-04-08\":\n",
+  "new": "    if half == \"2026-04-08\":\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    half = cutoff_for(RUN, 0.5)\n",
+  "new": "    half = cutoff_for(RUN, 0.6)\n",
+  "what": "starter: the second check uses a share that the wrong ticket also satisfies"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if backwards != \"2026-04-09\":\n",
+  "new": "    if backwards == \"2026-04-09\":\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    backwards = cutoff_for(list(reversed(RUN)), SHARE)\n",
+  "new": "    backwards = cutoff_for(list(RUN), SHARE)\n",
+  "what": "starter: the third check does not turn the list round"
+ },
+ {
+  "file": "starter.py",
+  "old": "    for share in (1.0, 0.0):\n",
+  "new": "    for share in (1.0,):\n",
+  "what": "starter: the fourth check tries the upper end only"
+ },
+ {
+  "file": "starter.py",
+  "old": "        except ValueError:\n            continue\n",
+  "new": "        except ValueError:\n            break\n",
+  "what": "starter: the fourth check stops at the first share"
+ },
+ {
+  "file": "starter.py",
+  "old": "        except IndexError:\n            answer = \"an IndexError\"\n",
+  "new": "        except IndexError:\n            continue\n",
+  "what": "starter: an IndexError passes the fourth check"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return tickets[0][\"day\"]\n\n\nif __name__",
+  "new": "    return tickets[-1][\"day\"]\n\n\nif __name__",
+  "what": "starter: the stub returns the last day"
+ }
+]

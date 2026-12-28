@@ -1,0 +1,512 @@
+[
+ {
+  "file": "solution.py",
+  "old": "CAPACITY = 10 ",
+  "new": "CAPACITY = 12 ",
+  "what": "data: a replica answers more"
+ },
+ {
+  "file": "solution.py",
+  "old": "WARMUP = 2 ",
+  "new": "WARMUP = 1 ",
+  "what": "data: a replica loads for one minute"
+ },
+ {
+  "file": "solution.py",
+  "old": "WARMUP = 2 ",
+  "new": "WARMUP = 4 ",
+  "what": "data: a replica loads for four minutes"
+ },
+ {
+  "file": "solution.py",
+  "old": "WINDOW = 5 ",
+  "new": "WINDOW = 4 ",
+  "what": "data: a shorter window"
+ },
+ {
+  "file": "solution.py",
+  "old": "START = 3 ",
+  "new": "START = 4 ",
+  "what": "data: four replicas at the start"
+ },
+ {
+  "file": "solution.py",
+  "old": "LOADS = [24, 31, 28, 33,",
+  "new": "LOADS = [24, 29, 28, 33,",
+  "what": "data: a minute that wants one replica fewer"
+ },
+ {
+  "file": "solution.py",
+  "old": "33, 30, 13, 31, 12, 11, 13, 12, 11, 12, 13, 11]",
+  "new": "33, 30, 13, 31, 12, 11, 13, 12, 31, 12, 13, 11]",
+  "what": "data: a busy minute in the quiet spell"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return math.ceil(load / capacity)\n\n\ndef as_shipped",
+  "new": "    return round(load / capacity)\n\n\ndef as_shipped",
+  "what": "wanted: rounded to the nearest replica"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return math.ceil(load / capacity)\n\n\ndef as_shipped",
+  "new": "    return int(load / capacity)\n\n\ndef as_shipped",
+  "what": "wanted: rounded down"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return math.ceil(load / capacity)\n\n\ndef as_shipped",
+  "new": "    return math.ceil(load / capacity) + 1\n\n\ndef as_shipped",
+  "what": "wanted: one replica to spare"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return math.ceil(load / capacity)\n\n\ndef as_shipped",
+  "new": "    return math.ceil((load + 1) / capacity)\n\n\ndef as_shipped",
+  "what": "wanted: a full replica counts as too few"
+ },
+ {
+  "file": "solution.py",
+  "old": "    plan = [start]\n    for load in loads[:-1]:\n        plan.append(wanted(load, capacity))\n    return plan\n",
+  "new": "    plan = [start]\n    for load in loads:\n        plan.append(wanted(load, capacity))\n    return plan\n",
+  "what": "as shipped: the plan is one minute too long"
+ },
+ {
+  "file": "solution.py",
+  "old": "    plan = [start]\n    for load in loads[:-1]:\n        plan.append(wanted(load, capacity))\n    return plan\n",
+  "new": "    plan = [start]\n    for load in loads[1:]:\n        plan.append(wanted(load, capacity))\n    return plan\n",
+  "what": "as shipped: the plan knows the minute that comes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    plan = [start]\n    for load in loads[:-1]:\n        plan.append(wanted(load, capacity))\n    return plan\n",
+  "new": "    plan = [wanted(loads[0], capacity)]\n    for load in loads[:-1]:\n        plan.append(wanted(load, capacity))\n    return plan\n",
+  "what": "as shipped: the first minute has what it needs, and not what was there"
+ },
+ {
+  "file": "solution.py",
+  "old": "    plan = [start]\n    for load in loads[:-1]:\n        plan.append(wanted(load, capacity))\n    return plan\n",
+  "new": "    plan = [start]\n    for load in loads[:-1]:\n        plan.append(max(plan[-1], wanted(load, capacity)))\n    return plan\n",
+  "what": "as shipped: the plan never falls"
+ },
+ {
+  "file": "solution.py",
+  "old": "    plan = [start]\n    for load in loads[:-1]:\n        plan.append(wanted(load, capacity))\n    return plan\n",
+  "new": "    plan = [start]\n    for load in loads[:-1]:\n        plan.append(wanted(load, capacity) + 1)\n    return plan\n",
+  "what": "as shipped: one replica to spare"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wants = []\n    for load in loads:\n        wants.append(wanted(load, capacity))\n    plan = [start]\n    for minute in range(1, len(loads)):\n        plan.append(max(wants[max(0, minute - window):minute]))\n    return plan\n",
+  "new": "    wants = []\n    for load in loads:\n        wants.append(wanted(load, capacity))\n    plan = [start]\n    for minute in range(1, len(loads)):\n        plan.append(min(wants[max(0, minute - window):minute]))\n    return plan\n",
+  "what": "the rule: the fewest wanted in the window"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wants = []\n    for load in loads:\n        wants.append(wanted(load, capacity))\n    plan = [start]\n    for minute in range(1, len(loads)):\n        plan.append(max(wants[max(0, minute - window):minute]))\n    return plan\n",
+  "new": "    wants = []\n    for load in loads:\n        wants.append(wanted(load, capacity))\n    plan = [start]\n    for minute in range(1, len(loads)):\n        plan.append(max(wants[minute - window:minute]))\n    return plan\n",
+  "what": "the rule: a window that begins before the first minute"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wants = []\n    for load in loads:\n        wants.append(wanted(load, capacity))\n    plan = [start]\n    for minute in range(1, len(loads)):\n        plan.append(max(wants[max(0, minute - window):minute]))\n    return plan\n",
+  "new": "    wants = []\n    for load in loads:\n        wants.append(wanted(load, capacity))\n    plan = [start]\n    for minute in range(1, len(loads)):\n        plan.append(max(wants[max(0, minute - window):minute + 1]))\n    return plan\n",
+  "what": "the rule: the window holds the minute that comes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wants = []\n    for load in loads:\n        wants.append(wanted(load, capacity))\n    plan = [start]\n    for minute in range(1, len(loads)):\n        plan.append(max(wants[max(0, minute - window):minute]))\n    return plan\n",
+  "new": "    wants = []\n    for load in loads:\n        wants.append(wanted(load, capacity))\n    plan = [start]\n    for minute in range(1, len(loads)):\n        plan.append(max(wants[max(0, minute - window + 1):minute]))\n    return plan\n",
+  "what": "the rule: the window is a minute short"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wants = []\n    for load in loads:\n        wants.append(wanted(load, capacity))\n    plan = [start]\n    for minute in range(1, len(loads)):\n        plan.append(max(wants[max(0, minute - window):minute]))\n    return plan\n",
+  "new": "    wants = []\n    for load in loads:\n        wants.append(wanted(load, capacity))\n    plan = [start]\n    for minute in range(1, len(loads)):\n        plan.append(max(wants[max(0, minute - window - 1):minute]))\n    return plan\n",
+  "what": "the rule: the window is a minute long"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wants = []\n    for load in loads:\n        wants.append(wanted(load, capacity))\n    plan = [start]\n    for minute in range(1, len(loads)):\n        plan.append(max(wants[max(0, minute - window):minute]))\n    return plan\n",
+  "new": "    wants = []\n    for load in loads:\n        wants.append(wanted(load, capacity))\n    plan = [start]\n    for minute in range(1, len(loads) + 1):\n        plan.append(max(wants[max(0, minute - window):minute]))\n    return plan\n",
+  "what": "the rule: the plan is one minute too long"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wants = []\n    for load in loads:\n        wants.append(wanted(load, capacity))\n    plan = [start]\n    for minute in range(1, len(loads)):\n        plan.append(max(wants[max(0, minute - window):minute]))\n    return plan\n",
+  "new": "    wants = []\n    for load in loads:\n        wants.append(wanted(load, capacity))\n    plan = [wants[0]]\n    for minute in range(1, len(loads)):\n        plan.append(max(wants[max(0, minute - window):minute]))\n    return plan\n",
+  "what": "the rule: the first minute has what it needs, and not what was there"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wants = []\n    for load in loads:\n        wants.append(wanted(load, capacity))\n    plan = [start]\n    for minute in range(1, len(loads)):\n        plan.append(max(wants[max(0, minute - window):minute]))\n    return plan\n",
+  "new": "    wants = []\n    for load in loads:\n        wants.append(load)\n    plan = [start]\n    for minute in range(1, len(loads)):\n        plan.append(max(wants[max(0, minute - window):minute]))\n    return plan\n",
+  "what": "the rule: the requests are taken for replicas"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wants = []\n    for load in loads:\n        wants.append(wanted(load, capacity))\n    plan = [start]\n    for minute in range(1, len(loads)):\n        plan.append(max(wants[max(0, minute - window):minute]))\n    return plan\n",
+  "new": "    wants = []\n    for load in loads:\n        wants.append(wanted(load, capacity))\n    plan = [start]\n    for minute in range(1, len(loads)):\n        plan.append(max(plan[-1], wants[minute - 1]))\n    return plan\n",
+  "what": "the rule: the plan never falls"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wants = []\n    for load in loads:\n        wants.append(wanted(load, capacity))\n    plan = [start]\n    for minute in range(1, len(loads)):\n        plan.append(max(wants[max(0, minute - window):minute]))\n    return plan\n",
+  "new": "    wants = []\n    for load in loads:\n        wants.append(wanted(load, capacity))\n    plan = [start]\n    for minute in range(1, len(loads)):\n        plan.append(max(wants[:minute]))\n    return plan\n",
+  "what": "the rule: the window is the whole past"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ready_at = [0] * plan[0]      # for every replica, the minute from which it answers\n    ready, away, starts, paid = [], [], 0, 0\n    for minute, load in enumerate(loads):\n        missing = plan[minute] - len(ready_at)\n        if missing > 0:\n            starts += missing\n            ready_at = ready_at + [minute + warmup] * missing\n        else:\n            ready_at = ready_at[:plan[minute]]\n        answering = 0\n        for at in ready_at:\n            if at <= minute:\n                answering += 1\n        ready.append(answering)\n        away.append(max(0, load - answering * capacity))\n        paid += len(ready_at)\n    return ready, away, starts, paid\n",
+  "new": "    ready_at = [warmup] * plan[0]      # for every replica, the minute from which it answers\n    ready, away, starts, paid = [], [], 0, 0\n    for minute, load in enumerate(loads):\n        missing = plan[minute] - len(ready_at)\n        if missing > 0:\n            starts += missing\n            ready_at = ready_at + [minute + warmup] * missing\n        else:\n            ready_at = ready_at[:plan[minute]]\n        answering = 0\n        for at in ready_at:\n            if at <= minute:\n                answering += 1\n        ready.append(answering)\n        away.append(max(0, load - answering * capacity))\n        paid += len(ready_at)\n    return ready, away, starts, paid\n",
+  "what": "run: the first replicas load too"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ready_at = [0] * plan[0]      # for every replica, the minute from which it answers\n    ready, away, starts, paid = [], [], 0, 0\n    for minute, load in enumerate(loads):\n        missing = plan[minute] - len(ready_at)\n        if missing > 0:\n            starts += missing\n            ready_at = ready_at + [minute + warmup] * missing\n        else:\n            ready_at = ready_at[:plan[minute]]\n        answering = 0\n        for at in ready_at:\n            if at <= minute:\n                answering += 1\n        ready.append(answering)\n        away.append(max(0, load - answering * capacity))\n        paid += len(ready_at)\n    return ready, away, starts, paid\n",
+  "new": "    ready_at = [0] * plan[0]      # for every replica, the minute from which it answers\n    ready, away, starts, paid = [], [], 0, 0\n    for minute, load in enumerate(loads):\n        missing = plan[minute] - len(ready_at)\n        if missing > 0:\n            starts += 1\n            ready_at = ready_at + [minute + warmup] * missing\n        else:\n            ready_at = ready_at[:plan[minute]]\n        answering = 0\n        for at in ready_at:\n            if at <= minute:\n                answering += 1\n        ready.append(answering)\n        away.append(max(0, load - answering * capacity))\n        paid += len(ready_at)\n    return ready, away, starts, paid\n",
+  "what": "run: two replicas started together count as one start"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ready_at = [0] * plan[0]      # for every replica, the minute from which it answers\n    ready, away, starts, paid = [], [], 0, 0\n    for minute, load in enumerate(loads):\n        missing = plan[minute] - len(ready_at)\n        if missing > 0:\n            starts += missing\n            ready_at = ready_at + [minute + warmup] * missing\n        else:\n            ready_at = ready_at[:plan[minute]]\n        answering = 0\n        for at in ready_at:\n            if at <= minute:\n                answering += 1\n        ready.append(answering)\n        away.append(max(0, load - answering * capacity))\n        paid += len(ready_at)\n    return ready, away, starts, paid\n",
+  "new": "    ready_at = [0] * plan[0]      # for every replica, the minute from which it answers\n    ready, away, starts, paid = [], [], 0, 0\n    for minute, load in enumerate(loads):\n        missing = plan[minute] - len(ready_at)\n        if missing > 0:\n            starts += missing\n            ready_at = ready_at + [minute] * missing\n        else:\n            ready_at = ready_at[:plan[minute]]\n        answering = 0\n        for at in ready_at:\n            if at <= minute:\n                answering += 1\n        ready.append(answering)\n        away.append(max(0, load - answering * capacity))\n        paid += len(ready_at)\n    return ready, away, starts, paid\n",
+  "what": "run: a new replica answers at once"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ready_at = [0] * plan[0]      # for every replica, the minute from which it answers\n    ready, away, starts, paid = [], [], 0, 0\n    for minute, load in enumerate(loads):\n        missing = plan[minute] - len(ready_at)\n        if missing > 0:\n            starts += missing\n            ready_at = ready_at + [minute + warmup] * missing\n        else:\n            ready_at = ready_at[:plan[minute]]\n        answering = 0\n        for at in ready_at:\n            if at <= minute:\n                answering += 1\n        ready.append(answering)\n        away.append(max(0, load - answering * capacity))\n        paid += len(ready_at)\n    return ready, away, starts, paid\n",
+  "new": "    ready_at = [0] * plan[0]      # for every replica, the minute from which it answers\n    ready, away, starts, paid = [], [], 0, 0\n    for minute, load in enumerate(loads):\n        missing = plan[minute] - len(ready_at)\n        if missing > 0:\n            starts += missing\n            ready_at = ready_at + [minute + warmup + 1] * missing\n        else:\n            ready_at = ready_at[:plan[minute]]\n        answering = 0\n        for at in ready_at:\n            if at <= minute:\n                answering += 1\n        ready.append(answering)\n        away.append(max(0, load - answering * capacity))\n        paid += len(ready_at)\n    return ready, away, starts, paid\n",
+  "what": "run: a new replica loads a minute longer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ready_at = [0] * plan[0]      # for every replica, the minute from which it answers\n    ready, away, starts, paid = [], [], 0, 0\n    for minute, load in enumerate(loads):\n        missing = plan[minute] - len(ready_at)\n        if missing > 0:\n            starts += missing\n            ready_at = ready_at + [minute + warmup] * missing\n        else:\n            ready_at = ready_at[:plan[minute]]\n        answering = 0\n        for at in ready_at:\n            if at <= minute:\n                answering += 1\n        ready.append(answering)\n        away.append(max(0, load - answering * capacity))\n        paid += len(ready_at)\n    return ready, away, starts, paid\n",
+  "new": "    ready_at = [0] * plan[0]      # for every replica, the minute from which it answers\n    ready, away, starts, paid = [], [], 0, 0\n    for minute, load in enumerate(loads):\n        missing = plan[minute] - len(ready_at)\n        if missing > 0:\n            starts += missing\n            ready_at = ready_at + [minute + warmup]\n        else:\n            ready_at = ready_at[:plan[minute]]\n        answering = 0\n        for at in ready_at:\n            if at <= minute:\n                answering += 1\n        ready.append(answering)\n        away.append(max(0, load - answering * capacity))\n        paid += len(ready_at)\n    return ready, away, starts, paid\n",
+  "what": "run: only one replica is started, however many are missing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ready_at = [0] * plan[0]      # for every replica, the minute from which it answers\n    ready, away, starts, paid = [], [], 0, 0\n    for minute, load in enumerate(loads):\n        missing = plan[minute] - len(ready_at)\n        if missing > 0:\n            starts += missing\n            ready_at = ready_at + [minute + warmup] * missing\n        else:\n            ready_at = ready_at[:plan[minute]]\n        answering = 0\n        for at in ready_at:\n            if at <= minute:\n                answering += 1\n        ready.append(answering)\n        away.append(max(0, load - answering * capacity))\n        paid += len(ready_at)\n    return ready, away, starts, paid\n",
+  "new": "    ready_at = [0] * plan[0]      # for every replica, the minute from which it answers\n    ready, away, starts, paid = [], [], 0, 0\n    for minute, load in enumerate(loads):\n        missing = plan[minute] - len(ready_at)\n        if missing > 0:\n            starts += missing\n            ready_at = ready_at + [minute + warmup] * missing\n        else:\n            ready_at = ready_at[len(ready_at) - plan[minute]:]\n        answering = 0\n        for at in ready_at:\n            if at <= minute:\n                answering += 1\n        ready.append(answering)\n        away.append(max(0, load - answering * capacity))\n        paid += len(ready_at)\n    return ready, away, starts, paid\n",
+  "what": "run: the oldest replicas are stopped first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ready_at = [0] * plan[0]      # for every replica, the minute from which it answers\n    ready, away, starts, paid = [], [], 0, 0\n    for minute, load in enumerate(loads):\n        missing = plan[minute] - len(ready_at)\n        if missing > 0:\n            starts += missing\n            ready_at = ready_at + [minute + warmup] * missing\n        else:\n            ready_at = ready_at[:plan[minute]]\n        answering = 0\n        for at in ready_at:\n            if at <= minute:\n                answering += 1\n        ready.append(answering)\n        away.append(max(0, load - answering * capacity))\n        paid += len(ready_at)\n    return ready, away, starts, paid\n",
+  "new": "    ready_at = [0] * plan[0]      # for every replica, the minute from which it answers\n    ready, away, starts, paid = [], [], 0, 0\n    for minute, load in enumerate(loads):\n        missing = plan[minute] - len(ready_at)\n        if missing > 0:\n            starts += missing\n            ready_at = ready_at + [minute + warmup] * missing\n        answering = 0\n        for at in ready_at:\n            if at <= minute:\n                answering += 1\n        ready.append(answering)\n        away.append(max(0, load - answering * capacity))\n        paid += len(ready_at)\n    return ready, away, starts, paid\n",
+  "what": "run: no replica is ever stopped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ready_at = [0] * plan[0]      # for every replica, the minute from which it answers\n    ready, away, starts, paid = [], [], 0, 0\n    for minute, load in enumerate(loads):\n        missing = plan[minute] - len(ready_at)\n        if missing > 0:\n            starts += missing\n            ready_at = ready_at + [minute + warmup] * missing\n        else:\n            ready_at = ready_at[:plan[minute]]\n        answering = 0\n        for at in ready_at:\n            if at <= minute:\n                answering += 1\n        ready.append(answering)\n        away.append(max(0, load - answering * capacity))\n        paid += len(ready_at)\n    return ready, away, starts, paid\n",
+  "new": "    ready_at = [0] * plan[0]      # for every replica, the minute from which it answers\n    ready, away, starts, paid = [], [], 0, 0\n    for minute, load in enumerate(loads):\n        missing = plan[minute] - len(ready_at)\n        if missing > 0:\n            starts += missing\n            ready_at = ready_at + [minute + warmup] * missing\n        else:\n            ready_at = ready_at[:plan[minute]]\n        answering = 0\n        for at in ready_at:\n            if at < minute:\n                answering += 1\n        ready.append(answering)\n        away.append(max(0, load - answering * capacity))\n        paid += len(ready_at)\n    return ready, away, starts, paid\n",
+  "what": "run: a replica answers a minute after it is ready"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ready_at = [0] * plan[0]      # for every replica, the minute from which it answers\n    ready, away, starts, paid = [], [], 0, 0\n    for minute, load in enumerate(loads):\n        missing = plan[minute] - len(ready_at)\n        if missing > 0:\n            starts += missing\n            ready_at = ready_at + [minute + warmup] * missing\n        else:\n            ready_at = ready_at[:plan[minute]]\n        answering = 0\n        for at in ready_at:\n            if at <= minute:\n                answering += 1\n        ready.append(answering)\n        away.append(max(0, load - answering * capacity))\n        paid += len(ready_at)\n    return ready, away, starts, paid\n",
+  "new": "    ready_at = [0] * plan[0]      # for every replica, the minute from which it answers\n    ready, away, starts, paid = [], [], 0, 0\n    for minute, load in enumerate(loads):\n        missing = plan[minute] - len(ready_at)\n        if missing > 0:\n            starts += missing\n            ready_at = ready_at + [minute + warmup] * missing\n        else:\n            ready_at = ready_at[:plan[minute]]\n        answering = 0\n        for at in ready_at:\n            if at >= minute:\n                answering += 1\n        ready.append(answering)\n        away.append(max(0, load - answering * capacity))\n        paid += len(ready_at)\n    return ready, away, starts, paid\n",
+  "what": "run: the replicas that are still loading are counted as ready"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ready_at = [0] * plan[0]      # for every replica, the minute from which it answers\n    ready, away, starts, paid = [], [], 0, 0\n    for minute, load in enumerate(loads):\n        missing = plan[minute] - len(ready_at)\n        if missing > 0:\n            starts += missing\n            ready_at = ready_at + [minute + warmup] * missing\n        else:\n            ready_at = ready_at[:plan[minute]]\n        answering = 0\n        for at in ready_at:\n            if at <= minute:\n                answering += 1\n        ready.append(answering)\n        away.append(max(0, load - answering * capacity))\n        paid += len(ready_at)\n    return ready, away, starts, paid\n",
+  "new": "    ready_at = [0] * plan[0]      # for every replica, the minute from which it answers\n    ready, away, starts, paid = [], [], 0, 0\n    for minute, load in enumerate(loads):\n        missing = plan[minute] - len(ready_at)\n        if missing > 0:\n            starts += missing\n            ready_at = ready_at + [minute + warmup] * missing\n        else:\n            ready_at = ready_at[:plan[minute]]\n        answering = 0\n        for at in ready_at:\n            if at <= minute:\n                answering += 1\n        ready.append(answering)\n        away.append(load - answering * capacity)\n        paid += len(ready_at)\n    return ready, away, starts, paid\n",
+  "what": "run: room to spare counts as requests given back"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ready_at = [0] * plan[0]      # for every replica, the minute from which it answers\n    ready, away, starts, paid = [], [], 0, 0\n    for minute, load in enumerate(loads):\n        missing = plan[minute] - len(ready_at)\n        if missing > 0:\n            starts += missing\n            ready_at = ready_at + [minute + warmup] * missing\n        else:\n            ready_at = ready_at[:plan[minute]]\n        answering = 0\n        for at in ready_at:\n            if at <= minute:\n                answering += 1\n        ready.append(answering)\n        away.append(max(0, load - answering * capacity))\n        paid += len(ready_at)\n    return ready, away, starts, paid\n",
+  "new": "    ready_at = [0] * plan[0]      # for every replica, the minute from which it answers\n    ready, away, starts, paid = [], [], 0, 0\n    for minute, load in enumerate(loads):\n        missing = plan[minute] - len(ready_at)\n        if missing > 0:\n            starts += missing\n            ready_at = ready_at + [minute + warmup] * missing\n        else:\n            ready_at = ready_at[:plan[minute]]\n        answering = 0\n        for at in ready_at:\n            if at <= minute:\n                answering += 1\n        ready.append(answering)\n        away.append(max(0, load - answering))\n        paid += len(ready_at)\n    return ready, away, starts, paid\n",
+  "what": "run: a replica answers one request a minute"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ready_at = [0] * plan[0]      # for every replica, the minute from which it answers\n    ready, away, starts, paid = [], [], 0, 0\n    for minute, load in enumerate(loads):\n        missing = plan[minute] - len(ready_at)\n        if missing > 0:\n            starts += missing\n            ready_at = ready_at + [minute + warmup] * missing\n        else:\n            ready_at = ready_at[:plan[minute]]\n        answering = 0\n        for at in ready_at:\n            if at <= minute:\n                answering += 1\n        ready.append(answering)\n        away.append(max(0, load - answering * capacity))\n        paid += len(ready_at)\n    return ready, away, starts, paid\n",
+  "new": "    ready_at = [0] * plan[0]      # for every replica, the minute from which it answers\n    ready, away, starts, paid = [], [], 0, 0\n    for minute, load in enumerate(loads):\n        missing = plan[minute] - len(ready_at)\n        if missing > 0:\n            starts += missing\n            ready_at = ready_at + [minute + warmup] * missing\n        else:\n            ready_at = ready_at[:plan[minute]]\n        answering = 0\n        for at in ready_at:\n            if at <= minute:\n                answering += 1\n        ready.append(answering)\n        away.append(max(0, load - plan[minute] * capacity))\n        paid += len(ready_at)\n    return ready, away, starts, paid\n",
+  "what": "run: a replica that loads is taken to answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ready_at = [0] * plan[0]      # for every replica, the minute from which it answers\n    ready, away, starts, paid = [], [], 0, 0\n    for minute, load in enumerate(loads):\n        missing = plan[minute] - len(ready_at)\n        if missing > 0:\n            starts += missing\n            ready_at = ready_at + [minute + warmup] * missing\n        else:\n            ready_at = ready_at[:plan[minute]]\n        answering = 0\n        for at in ready_at:\n            if at <= minute:\n                answering += 1\n        ready.append(answering)\n        away.append(max(0, load - answering * capacity))\n        paid += len(ready_at)\n    return ready, away, starts, paid\n",
+  "new": "    ready_at = [0] * plan[0]      # for every replica, the minute from which it answers\n    ready, away, starts, paid = [], [], 0, 0\n    for minute, load in enumerate(loads):\n        missing = plan[minute] - len(ready_at)\n        if missing > 0:\n            starts += missing\n            ready_at = ready_at + [minute + warmup] * missing\n        else:\n            ready_at = ready_at[:plan[minute]]\n        answering = 0\n        for at in ready_at:\n            if at <= minute:\n                answering += 1\n        ready.append(answering)\n        away.append(max(0, load - answering * capacity))\n        paid += answering\n    return ready, away, starts, paid\n",
+  "what": "run: a replica that loads is not paid for"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ready_at = [0] * plan[0]      # for every replica, the minute from which it answers\n    ready, away, starts, paid = [], [], 0, 0\n    for minute, load in enumerate(loads):\n        missing = plan[minute] - len(ready_at)\n        if missing > 0:\n            starts += missing\n            ready_at = ready_at + [minute + warmup] * missing\n        else:\n            ready_at = ready_at[:plan[minute]]\n        answering = 0\n        for at in ready_at:\n            if at <= minute:\n                answering += 1\n        ready.append(answering)\n        away.append(max(0, load - answering * capacity))\n        paid += len(ready_at)\n    return ready, away, starts, paid\n",
+  "new": "    ready_at = [0] * plan[0]      # for every replica, the minute from which it answers\n    ready, away, starts, paid = [], [], 0, 0\n    for minute, load in enumerate(loads):\n        missing = plan[minute] - len(ready_at)\n        if missing > 0:\n            starts += missing\n            ready_at = ready_at + [minute + warmup] * missing\n        else:\n            ready_at = ready_at[:plan[minute]]\n        answering = 0\n        for at in ready_at:\n            if at <= minute:\n                answering += 1\n        ready.append(answering)\n        away.append(max(0, load - answering * capacity))\n        paid += len(ready_at)\n    return ready, away, paid, starts\n",
+  "what": "run: the two totals change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ready_at = [0] * plan[0]      # for every replica, the minute from which it answers\n    ready, away, starts, paid = [], [], 0, 0\n    for minute, load in enumerate(loads):\n        missing = plan[minute] - len(ready_at)\n        if missing > 0:\n            starts += missing\n            ready_at = ready_at + [minute + warmup] * missing\n        else:\n            ready_at = ready_at[:plan[minute]]\n        answering = 0\n        for at in ready_at:\n            if at <= minute:\n                answering += 1\n        ready.append(answering)\n        away.append(max(0, load - answering * capacity))\n        paid += len(ready_at)\n    return ready, away, starts, paid\n",
+  "new": "    ready_at = [0] * plan[0]      # for every replica, the minute from which it answers\n    ready, away, starts, paid = [], [], 0, 0\n    for minute, load in enumerate(loads):\n        missing = plan[minute] - len(ready_at)\n        if missing > 0:\n            starts += missing\n            ready_at = ready_at + [minute + warmup] * missing\n        else:\n            ready_at = ready_at[:plan[minute]]\n        answering = 0\n        for at in ready_at:\n            if at <= minute:\n                answering += 1\n        ready.append(len(ready_at))\n        away.append(max(0, load - answering * capacity))\n        paid += len(ready_at)\n    return ready, away, starts, paid\n",
+  "what": "run: every planned replica is listed as ready"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text = f\"{label:<10}\"\n    for number in numbers:\n        text += f\"{number:>3}\"\n    return text\n",
+  "new": "    text = f\"{label:<8}\"\n    for number in numbers:\n        text += f\"{number:>3}\"\n    return text\n",
+  "what": "row: a narrower label"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text = f\"{label:<10}\"\n    for number in numbers:\n        text += f\"{number:>3}\"\n    return text\n",
+  "new": "    text = f\"{label:<10}\"\n    for number in numbers:\n        text += f\"{number:>2}\"\n    return text\n",
+  "what": "row: two places for a number"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text = f\"{label:<10}\"\n    for number in numbers:\n        text += f\"{number:>3}\"\n    return text\n",
+  "new": "    text = f\"{label:<10}\"\n    for number in numbers:\n        text += f\"{number:<3}\"\n    return text\n",
+  "what": "row: the numbers are pushed to the left"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(row(\"requests\", LOADS))\n",
+  "new": "    print(row(\"requests\", wants))\n",
+  "what": "output: the line of the requests shows the replicas"
+ },
+ {
+  "file": "solution.py",
+  "old": "        ready, away, starts, paid = run(plan, LOADS, CAPACITY, WARMUP)\n        results.append",
+  "new": "        ready, away, starts, paid = run(plan, LOADS, CAPACITY, 0)\n        results.append",
+  "what": "output: the plans are played without loading time"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(row(\"  ready\", ready))\n",
+  "new": "        print(row(\"  ready\", plan))\n",
+  "what": "output: the plan is printed for the replicas that are ready"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(row(\"  away\", away))\n",
+  "new": "        print(row(\"  away\", ready))\n",
+  "what": "output: the ready replicas are printed for the requests turned away"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"  starts: {starts} | turned away: {sum(away)} of {sum(LOADS)} requests | \"",
+  "new": "f\"  starts: {starts} | turned away: {len(away)} of {sum(LOADS)} requests | \"",
+  "what": "output: the minutes are counted, and not the requests turned away"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"  starts: {starts} | turned away: {sum(away)} of {sum(LOADS)} requests | \"",
+  "new": "f\"  starts: {starts} | turned away: {sum(away)} of {len(LOADS)} requests | \"",
+  "what": "output: the minutes are given for the requests"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ruled = by_the_rule(LOADS, START, CAPACITY, WINDOW)\n",
+  "new": "    ruled = by_the_rule(LOADS, START, CAPACITY, 2)\n",
+  "what": "output: the rule is run with a window of two minutes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shipped = as_shipped(LOADS, START, CAPACITY)\n",
+  "new": "    shipped = by_the_rule(LOADS, START, CAPACITY, 2)\n",
+  "what": "output: what shipped is run with a window"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert results[0] == (9, 49, 69), \"what shipped: starts, requests turned away, minutes\"\n",
+  "new": "    assert results[0] == (9, 49, 70), \"what shipped: starts, requests turned away, minutes\"\n",
+  "what": "assert: other totals"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert ruled[20:22] == [4, 2], \"the rule lets go after five quiet minutes\"\n",
+  "new": "    assert ruled[20:22] == [4, 4], \"the rule lets go after five quiet minutes\"\n",
+  "what": "assert: the rule never lets go"
+ },
+ {
+  "file": "starter.py",
+  "old": "CAPACITY = 10 ",
+  "new": "CAPACITY = 12 ",
+  "what": "starter.py: a replica answers more"
+ },
+ {
+  "file": "starter.py",
+  "old": "NIGHT = [12, 6, 0, 0, 0, 7, 15]",
+  "new": "NIGHT = [12, 6, 0, 0, 3, 7, 15]",
+  "what": "starter.py: another night"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = wanted(0, CAPACITY)\n    if got != 1:\n",
+  "new": "    got = wanted(0, CAPACITY)\n    if got != 2:\n",
+  "what": "starter.py: the first check wants another number"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = wanted(25, CAPACITY)\n    if got != 3:\n",
+  "new": "    got = wanted(25, CAPACITY)\n    if got != 4:\n",
+  "what": "starter.py: the second check wants another number"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = wanted(5, CAPACITY, 2)\n    if got != 2:\n",
+  "new": "    got = wanted(5, CAPACITY, 2)\n    if got != 1:\n",
+  "what": "starter.py: the third check wants another number"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = wanted(0, CAPACITY, 0)\n    if got != 0:\n",
+  "new": "    got = wanted(0, CAPACITY, 0)\n    if got != 1:\n",
+  "what": "starter.py: the last check wants another number"
+ },
+ {
+  "file": "starter.py",
+  "old": "        plain.append(math.ceil(load / CAPACITY))\n",
+  "new": "        plain.append(wanted(load, CAPACITY))\n",
+  "what": "starter.py: the line without a floor has the floor"
+ },
+ {
+  "file": "starter.py",
+  "old": "        kept.append(wanted(load, CAPACITY))\n",
+  "new": "        kept.append(wanted(load, CAPACITY, 2))\n",
+  "what": "starter.py: the output is for a floor of 2"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "CAPACITY = 10 ",
+  "new": "CAPACITY = 12 ",
+  "what": "practice_answer.py: a replica answers more"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "NIGHT = [12, 6, 0, 0, 0, 7, 15]",
+  "new": "NIGHT = [12, 6, 0, 0, 3, 7, 15]",
+  "what": "practice_answer.py: another night"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    got = wanted(0, CAPACITY)\n    if got != 1:\n",
+  "new": "    got = wanted(0, CAPACITY)\n    if got != 2:\n",
+  "what": "practice_answer.py: the first check wants another number"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    got = wanted(25, CAPACITY)\n    if got != 3:\n",
+  "new": "    got = wanted(25, CAPACITY)\n    if got != 4:\n",
+  "what": "practice_answer.py: the second check wants another number"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    got = wanted(5, CAPACITY, 2)\n    if got != 2:\n",
+  "new": "    got = wanted(5, CAPACITY, 2)\n    if got != 1:\n",
+  "what": "practice_answer.py: the third check wants another number"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    got = wanted(0, CAPACITY, 0)\n    if got != 0:\n",
+  "new": "    got = wanted(0, CAPACITY, 0)\n    if got != 1:\n",
+  "what": "practice_answer.py: the last check wants another number"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        plain.append(math.ceil(load / CAPACITY))\n",
+  "new": "        plain.append(wanted(load, CAPACITY))\n",
+  "what": "practice_answer.py: the line without a floor has the floor"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        kept.append(wanted(load, CAPACITY))\n",
+  "new": "        kept.append(wanted(load, CAPACITY, 2))\n",
+  "what": "practice_answer.py: the output is for a floor of 2"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return max(least, math.ceil(load / capacity))\n# --- answer ends ---\n",
+  "new": "    return min(least, math.ceil(load / capacity))\n# --- answer ends ---\n",
+  "what": "answer: never more than the floor"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return max(least, math.ceil(load / capacity))\n# --- answer ends ---\n",
+  "new": "    return least + math.ceil(load / capacity)\n# --- answer ends ---\n",
+  "what": "answer: the floor is added"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return max(least, math.ceil(load / capacity))\n# --- answer ends ---\n",
+  "new": "    return max(1, math.ceil(load / capacity))\n# --- answer ends ---\n",
+  "what": "answer: a floor of one, whatever the caller says"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return max(least, math.ceil(load / capacity))\n# --- answer ends ---\n",
+  "new": "    return math.ceil(max(load, least) / capacity)\n# --- answer ends ---\n",
+  "what": "answer: the floor is put on the requests"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return max(least, math.ceil(load / capacity))\n# --- answer ends ---\n",
+  "new": "    return max(least or 1, math.ceil(load / capacity))\n# --- answer ends ---\n",
+  "what": "answer: a floor of zero is taken for no floor"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return max(least, math.ceil(load / capacity))\n# --- answer ends ---\n",
+  "new": "    return max(least, round(load / capacity))\n# --- answer ends ---\n",
+  "what": "answer: rounded to the nearest replica"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "def wanted(load, capacity, least=1):\n    \"\"\"The replicas that a minute",
+  "new": "def wanted(load, capacity, least=2):\n    \"\"\"The replicas that a minute",
+  "what": "answer: a floor of two unless the caller says otherwise"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return math.ceil(load / capacity)\n\n\nif __name__",
+  "new": "    return math.floor(load / capacity)\n\n\nif __name__",
+  "what": "starter: as shipped the replicas are rounded down"
+ },
+ {
+  "file": "starter.py",
+  "old": "got {got}\")\n        sys.exit(1)\n    got = wanted(25, CAPACITY)\n",
+  "new": "got {got}\")\n        sys.exit(0)\n    got = wanted(25, CAPACITY)\n",
+  "what": "starter: a failed check exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = wanted(0, CAPACITY)\n    if got != 1:\n",
+  "new": "    got = wanted(0, CAPACITY)\n    if got == 1:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = wanted(25, CAPACITY)\n    if got != 3:\n",
+  "new": "    got = wanted(25, CAPACITY)\n    if got == 3:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = wanted(5, CAPACITY, 2)\n    if got != 2:\n",
+  "new": "    got = wanted(5, CAPACITY, 2)\n    if got == 2:\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = wanted(0, CAPACITY, 0)\n    if got != 0:\n",
+  "new": "    got = wanted(0, CAPACITY, 0)\n    if got == 0:\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = wanted(5, CAPACITY, 2)\n",
+  "new": "    got = wanted(5, CAPACITY, 1)\n",
+  "what": "starter: the third check asks for a floor of one"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = wanted(0, CAPACITY, 0)\n",
+  "new": "    got = wanted(1, CAPACITY, 0)\n",
+  "what": "starter: the last check asks about a minute with a request"
+ }
+]

@@ -1,0 +1,410 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    return sum(values) / len(values)\n",
+  "new": "    return sum(values) // len(values)\n",
+  "what": "mean: the part after the point is dropped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return sum(values) / len(values)\n",
+  "new": "    return sum(values) / 5\n",
+  "what": "mean: always divided by five"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return second[0] - first[0]\n",
+  "new": "    return first[0] - second[0]\n",
+  "what": "as shipped: the difference the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return second[0] - first[0]\n",
+  "new": "    return second[-1] - first[-1]\n",
+  "what": "as shipped: the last seed and not the first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return second[0] - first[0]\n",
+  "new": "    return sum(second) - sum(first)\n",
+  "what": "as shipped: every run is looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return sum(second) * len(first) - sum(first) * len(second)\n",
+  "new": "    return sum(first) * len(second) - sum(second) * len(first)\n",
+  "what": "gap: above zero when the first group is ahead"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return sum(second) * len(first) - sum(first) * len(second)\n",
+  "new": "    return sum(second) - sum(first)\n",
+  "what": "gap: the difference of the sums and not of the means"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return sum(second) * len(first) - sum(first) * len(second)\n",
+  "new": "    return sum(second) * len(second) - sum(first) * len(first)\n",
+  "what": "gap: each sum times its own size"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return sum(second) * len(first) - sum(first) * len(second)\n",
+  "new": "    return (sum(second) * len(first) - sum(first) * len(second)) // 10 * 10\n",
+  "what": "gap: rounded down to tens, so that near gaps tie"
+ },
+ {
+  "file": "solution.py",
+  "old": "    observed = abs(gap(first, second))\n",
+  "new": "    observed = gap(first, second)\n",
+  "what": "chance: the direction of the two recipes is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    observed = abs(gap(first, second))\n",
+  "new": "    observed = abs(gap(first, second)) + 1\n",
+  "what": "chance: a split has to be further apart than the recipes"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if abs(gap(one, other)) >= observed:\n",
+  "new": "        if abs(gap(one, other)) > observed:\n",
+  "what": "chance: a tie does not count"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if abs(gap(one, other)) >= observed:\n",
+  "new": "        if gap(one, other) >= observed:\n",
+  "what": "chance: one direction only"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if abs(gap(one, other)) >= observed:\n",
+  "new": "        if abs(gap(one, other)) <= observed:\n",
+  "what": "chance: the splits that are no further apart are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for picked in itertools.combinations(range(len(pooled)), len(first)):\n",
+  "new": "    for picked in itertools.combinations(range(len(first)), len(first)):\n",
+  "what": "chance: only the split as given is looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for picked in itertools.combinations(range(len(pooled)), len(first)):\n",
+  "new": "    for picked in itertools.permutations(range(len(pooled)), len(first)):\n",
+  "what": "chance: every group is counted once for each order of its runs"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for picked in itertools.combinations(range(len(pooled)), len(first)):\n",
+  "new": "    for picked in itertools.combinations(range(len(pooled)), 1):\n",
+  "what": "chance: one run against the rest"
+ },
+ {
+  "file": "solution.py",
+  "old": "                one.append(value)\n",
+  "new": "                one.append(place)\n",
+  "what": "chance: the places are collected and not the runs"
+ },
+ {
+  "file": "solution.py",
+  "old": "                other.append(value)\n",
+  "new": "                one.append(value)\n",
+  "what": "chance: every run goes into the first group"
+ },
+ {
+  "file": "solution.py",
+  "old": "        splits += 1\n",
+  "new": "        splits += 2\n",
+  "what": "chance: every split counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "            far += 1\n",
+  "new": "            far += 2\n",
+  "what": "chance: every far split counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return far / splits, far, splits\n",
+  "new": "    return far / splits, splits, far\n",
+  "what": "chance: the two counts change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return far / splits, far, splits\n",
+  "new": "    return far / (splits - 1), far, splits\n",
+  "what": "chance: the split as given is left out of the total"
+ },
+ {
+  "file": "solution.py",
+  "old": "    pooled = first + second\n",
+  "new": "    pooled = first + first\n",
+  "what": "chance: the runs of the first recipe twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return 100 * right / EXAMPLES\n",
+  "new": "    return right / EXAMPLES\n",
+  "what": "percent: a share and not a percentage"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return 100 * right / EXAMPLES\n",
+  "new": "    return 100 * right // EXAMPLES\n",
+  "what": "percent: whole points only"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if right > 0:\n        return f\"{percent(right):.1f} points ahead\"\n    if right < 0:\n        return f\"{percent(-right):.1f} points behind\"\n    return \"level\"\n",
+  "new": "    if right >= 0:\n        return f\"{percent(right):.1f} points ahead\"\n    if right < 0:\n        return f\"{percent(-right):.1f} points behind\"\n    return \"level\"\n",
+  "what": "ahead: no difference is called ahead"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if right > 0:\n        return f\"{percent(right):.1f} points ahead\"\n    if right < 0:\n        return f\"{percent(-right):.1f} points behind\"\n    return \"level\"\n",
+  "new": "    if right > 0:\n        return f\"{percent(right):.1f} points ahead\"\n    if right < 0:\n        return f\"{percent(right):.1f} points behind\"\n    return \"level\"\n",
+  "what": "ahead: behind by a number below zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if right > 0:\n        return f\"{percent(right):.1f} points ahead\"\n    if right < 0:\n        return f\"{percent(-right):.1f} points behind\"\n    return \"level\"\n",
+  "new": "    if right > 0:\n        return f\"{percent(right):.1f} points ahead\"\n    if right < 0:\n        return f\"{percent(-right):.1f} points behind\"\n    return \"0.0 points ahead\"\n",
+  "what": "ahead: no word for no difference"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if right > 0:\n        return f\"{percent(right):.1f} points ahead\"\n    if right < 0:\n        return f\"{percent(-right):.1f} points behind\"\n    return \"level\"\n",
+  "new": "    if right > 0:\n        return f\"{percent(right):.1f} points ahead\"\n    if right < -5:\n        return f\"{percent(-right):.1f} points behind\"\n    return \"level\"\n",
+  "what": "ahead: a small step back is called level"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if right > 0:\n        return f\"{percent(right):.1f} points ahead\"\n    if right < 0:\n        return f\"{percent(-right):.1f} points behind\"\n    return \"level\"\n",
+  "new": "    if right > 0:\n        return f\"{percent(right):.0f} points ahead\"\n    if right < 0:\n        return f\"{percent(-right):.1f} points behind\"\n    return \"level\"\n",
+  "what": "ahead: whole points"
+ },
+ {
+  "file": "solution.py",
+  "old": "EXAMPLES = 1000 ",
+  "new": "EXAMPLES = 100  ",
+  "what": "the evaluation set has one hundred examples"
+ },
+ {
+  "file": "solution.py",
+  "old": "LIMIT = 0.05 ",
+  "new": "LIMIT = 0.5  ",
+  "what": "a chance below one half counts as shown"
+ },
+ {
+  "file": "solution.py",
+  "old": "LIMIT = 0.05 ",
+  "new": "LIMIT = 0.005",
+  "what": "a limit that five seeds cannot get below"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"new\": [812, 791, 806, 799, 807],\n",
+  "new": "    \"new\": [812, 791, 806, 799, 808],\n",
+  "what": "one run of the input is changed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"wide\": [824, 816, 830, 822, 819],\n",
+  "new": "    \"wide\": [824, 808, 830, 822, 819],\n",
+  "what": "one run of wide is below a run of old"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if seed == 0:\n",
+  "new": "        if seed == 1:\n",
+  "what": "the output marks another seed as what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"{seed:<6}{one:<6}{other:<6}{ahead(other - one)}{note}\")\n",
+  "new": "        print(f\"{seed:<6}{one:<6}{other:<6}{ahead(one - other)}{note}\")\n",
+  "what": "the output says old against new"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for seed, (one, other) in enumerate(zip(old, new)):\n",
+  "new": "    for seed, (one, other) in enumerate(zip(old, RUNS[\"wide\"])):\n",
+  "what": "the output puts wide beside old, seed by seed"
+ },
+ {
+  "file": "solution.py",
+  "old": "{percent(min(runs)):<8.1f}{percent(max(runs)):.1f}\")\n",
+  "new": "{percent(max(runs)):<8.1f}{percent(min(runs)):.1f}\")\n",
+  "what": "the output gives the highest run as the lowest"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for name in [\"new\", \"wide\"]:\n",
+  "new": "    for name in [\"new\"]:\n",
+  "what": "the output leaves wide out"
+ },
+ {
+  "file": "solution.py",
+  "old": "        share, far, splits = chance(old, RUNS[name])\n",
+  "new": "        share, far, splits = chance(new, RUNS[name])\n",
+  "what": "the output compares with new and not with old"
+ },
+ {
+  "file": "solution.py",
+  "old": "        difference = f\"{percent(mean(RUNS[name]) - mean(old)):+.2f} points\"\n",
+  "new": "        difference = f\"{percent(mean(old) - mean(RUNS[name])):+.2f} points\"\n",
+  "what": "the output gives the difference the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if share < LIMIT:\n            verdict = \"shown\"\n",
+  "new": "        if share > LIMIT:\n            verdict = \"shown\"\n",
+  "what": "the output calls a large chance shown"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    observed = gap(first, second)\n",
+  "new": "    observed = abs(gap(first, second))\n",
+  "what": "answer: the direction of the two recipes is dropped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if gap(one, other) >= observed:\n",
+  "new": "        if abs(gap(one, other)) >= observed:\n",
+  "what": "answer: both directions are counted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if gap(one, other) >= observed:\n",
+  "new": "        if gap(one, other) > observed:\n",
+  "what": "answer: a tie does not count"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if gap(one, other) >= observed:\n",
+  "new": "        if gap(other, one) >= observed:\n",
+  "what": "answer: the other direction is counted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if gap(one, other) >= observed:\n",
+  "new": "        if observed < 0 or gap(one, other) >= observed:\n",
+  "what": "answer: a recipe that is behind gets every split"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for picked in itertools.combinations(range(len(pooled)), len(first)):\n",
+  "new": "    for picked in itertools.combinations(range(len(pooled)), len(second)):\n",
+  "what": "answer: the groups have the sizes the other way round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            if place in picked:\n",
+  "new": "            if place not in picked:\n",
+  "what": "answer: the picked runs go into the second group"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return far / splits, far, splits\n# --- answer ends ---",
+  "new": "    return far / 2 / splits, far // 2, splits\n# --- answer ends ---",
+  "what": "answer: the count is halved"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return far / splits, far, splits\n# --- answer ends ---",
+  "new": "    return far / splits, far, splits - far\n# --- answer ends ---",
+  "what": "answer: the last count is the splits that are not as far ahead"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    \"thin\": [776, 781, 770, 779, 774],\n",
+  "new": "    \"thin\": [776, 781, 770, 779, 800],\n",
+  "what": "answer: one run of thin is above a run of old"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for name in [\"new\", \"wide\", \"thin\"]:\n",
+  "new": "    for name in [\"new\", \"wide\"]:\n",
+  "what": "answer: the output leaves thin out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if share < LIMIT:\n            verdict = \"ahead\"\n",
+  "new": "        if share > LIMIT:\n            verdict = \"ahead\"\n",
+  "what": "answer: the output calls a large chance ahead"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{ahead(mean(RUNS[name]) - mean(old)):<21}",
+  "new": "{ahead(mean(old) - mean(RUNS[name])):<21}",
+  "what": "answer: the output gives the means the other way round"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != (1, 252):\n",
+  "new": "    if got == (1, 252):\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != (252, 252):\n",
+  "new": "    if got == (252, 252):\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != (208, 252):\n",
+  "new": "    if got == (208, 252):\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != (1, 252):\n",
+  "new": "    if got[1] != 252:\n",
+  "what": "starter: the first check looks at the number of splits only"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != (252, 252):\n",
+  "new": "    if got[1] != 252:\n",
+  "what": "starter: the second check looks at the number of splits only"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != (208, 252):\n",
+  "new": "    if got[1] != 252:\n",
+  "what": "starter: the last check looks at the number of splits only"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = chance(old, RUNS[\"thin\"])[1:]\n",
+  "new": "    got = chance(RUNS[\"thin\"], old)[1:]\n",
+  "what": "starter: the second check asks whether old is ahead of thin"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = chance(RUNS[\"new\"], old)[1:]\n",
+  "new": "    got = chance(RUNS[\"thin\"], old)[1:]\n",
+  "what": "starter: the last check asks about a recipe that is far behind"
+ },
+ {
+  "file": "starter.py",
+  "old": "as far ahead as wide is; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "as far ahead as wide is; got {got!r}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "as far ahead as it is; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "as far ahead as it is; got {got!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "as far ahead as that; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "as far ahead as that; got {got!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ }
+]

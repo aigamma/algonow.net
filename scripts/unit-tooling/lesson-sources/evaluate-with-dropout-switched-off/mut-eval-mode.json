@@ -1,0 +1,344 @@
+[
+ {
+  "file": "solution.py",
+  "old": "        if rng.random() < rate:\n            out.append(0.0)\n        else:\n            out.append(value / (1 - rate))\n",
+  "new": "        if rng.random() > rate:\n            out.append(0.0)\n        else:\n            out.append(value / (1 - rate))\n",
+  "what": "dropout: a value stays with the chance of the rate"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if rng.random() < rate:\n            out.append(0.0)\n        else:\n            out.append(value / (1 - rate))\n",
+  "new": "        if rng.random() < rate:\n            out.append(value)\n        else:\n            out.append(value / (1 - rate))\n",
+  "what": "dropout: nothing is switched off"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if rng.random() < rate:\n            out.append(0.0)\n        else:\n            out.append(value / (1 - rate))\n",
+  "new": "        if rng.random() < rate:\n            out.append(0.0)\n        else:\n            out.append(value)\n",
+  "what": "dropout: the values that stay are not divided"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if rng.random() < rate:\n            out.append(0.0)\n        else:\n            out.append(value / (1 - rate))\n",
+  "new": "        if rng.random() < rate:\n            out.append(0.0)\n        else:\n            out.append(value / rate)\n",
+  "what": "dropout: divided by the rate and not by the share that stays"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if rng.random() < rate:\n            out.append(0.0)\n        else:\n            out.append(value / (1 - rate))\n",
+  "new": "        if rng.random() < rate:\n            out.append(0.0)\n        else:\n            out.append(value * (1 - rate))\n",
+  "what": "dropout: the values that stay are made smaller"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if rng.random() < rate:\n            out.append(0.0)\n        else:\n            out.append(value / (1 - rate))\n",
+  "new": "        if rng.random() < rate:\n            continue\n        else:\n            out.append(value / (1 - rate))\n",
+  "what": "dropout: a value that is switched off is left out of the list"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if rng.random() < rate:\n            out.append(0.0)\n        else:\n            out.append(value / (1 - rate))\n",
+  "new": "        if rng.random() <= rate / 2:\n            out.append(0.0)\n        else:\n            out.append(value / (1 - rate))\n",
+  "what": "dropout: half as many values are switched off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    values = inputs\n    if model[\"training\"]:\n        values = dropout(inputs, model[\"rate\"], rng)\n    score = 0.0\n    for weight, value in zip(model[\"weights\"], values):\n        score += weight * value\n    return score\n",
+  "new": "    values = inputs\n    if not model[\"training\"]:\n        values = dropout(inputs, model[\"rate\"], rng)\n    score = 0.0\n    for weight, value in zip(model[\"weights\"], values):\n        score += weight * value\n    return score\n",
+  "what": "forward: dropout is on in evaluation mode"
+ },
+ {
+  "file": "solution.py",
+  "old": "    values = inputs\n    if model[\"training\"]:\n        values = dropout(inputs, model[\"rate\"], rng)\n    score = 0.0\n    for weight, value in zip(model[\"weights\"], values):\n        score += weight * value\n    return score\n",
+  "new": "    values = inputs\n    if model[\"training\"]:\n        values = dropout(inputs, 0.5, rng)\n    score = 0.0\n    for weight, value in zip(model[\"weights\"], values):\n        score += weight * value\n    return score\n",
+  "what": "forward: the rate is always one half"
+ },
+ {
+  "file": "solution.py",
+  "old": "    values = inputs\n    if model[\"training\"]:\n        values = dropout(inputs, model[\"rate\"], rng)\n    score = 0.0\n    for weight, value in zip(model[\"weights\"], values):\n        score += weight * value\n    return score\n",
+  "new": "    values = inputs\n    if model[\"training\"]:\n        values = dropout(inputs, model[\"rate\"], rng)\n    score = 0.0\n    for weight, value in zip(model[\"weights\"], inputs):\n        score += weight * value\n    return score\n",
+  "what": "forward: the inputs are scored as they came, after dropout was run"
+ },
+ {
+  "file": "solution.py",
+  "old": "    values = inputs\n    if model[\"training\"]:\n        values = dropout(inputs, model[\"rate\"], rng)\n    score = 0.0\n    for weight, value in zip(model[\"weights\"], values):\n        score += weight * value\n    return score\n",
+  "new": "    values = inputs\n    if model[\"training\"]:\n        values = dropout(inputs, model[\"rate\"], rng)\n    score = 0.0\n    for weight, value in zip(model[\"weights\"], values):\n        score += value\n    return score\n",
+  "what": "forward: the weights are left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    values = inputs\n    if model[\"training\"]:\n        values = dropout(inputs, model[\"rate\"], rng)\n    score = 0.0\n    for weight, value in zip(model[\"weights\"], values):\n        score += weight * value\n    return score\n",
+  "new": "    values = inputs\n    if model[\"training\"]:\n        values = dropout(inputs, model[\"rate\"], rng)\n    score = 0.0\n    for weight, value in zip(model[\"weights\"], values):\n        score = weight * value\n    return score\n",
+  "what": "forward: only the last input counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    values = inputs\n    if model[\"training\"]:\n        values = dropout(inputs, model[\"rate\"], rng)\n    score = 0.0\n    for weight, value in zip(model[\"weights\"], values):\n        score += weight * value\n    return score\n",
+  "new": "    values = inputs\n    if model[\"training\"]:\n        values = dropout(inputs, model[\"rate\"], rng)\n    score = 0.1\n    for weight, value in zip(model[\"weights\"], values):\n        score += weight * value\n    return score\n",
+  "what": "forward: the score starts above zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    values = inputs\n    if model[\"training\"]:\n        values = dropout(inputs, model[\"rate\"], rng)\n    score = 0.0\n    for weight, value in zip(model[\"weights\"], values):\n        score += weight * value\n    return score\n",
+  "new": "    values = inputs\n    if model[\"training\"] and model[\"rate\"] > 0.2:\n        values = dropout(inputs, model[\"rate\"], rng)\n    score = 0.0\n    for weight, value in zip(model[\"weights\"], values):\n        score += weight * value\n    return score\n",
+  "what": "forward: a low rate is taken as no dropout"
+ },
+ {
+  "file": "solution.py",
+  "old": "        answer = 1 if forward(model, inputs, rng) > 0 else 0\n        if answer == label:\n            right += 1\n    return right\n",
+  "new": "        answer = 1 if forward(model, inputs, rng) >= 0 else 0\n        if answer == label:\n            right += 1\n    return right\n",
+  "what": "count: a score of zero is the answer 1"
+ },
+ {
+  "file": "solution.py",
+  "old": "        answer = 1 if forward(model, inputs, rng) > 0 else 0\n        if answer == label:\n            right += 1\n    return right\n",
+  "new": "        answer = 1 if forward(model, inputs, rng) < 0 else 0\n        if answer == label:\n            right += 1\n    return right\n",
+  "what": "count: a score below zero is the answer 1"
+ },
+ {
+  "file": "solution.py",
+  "old": "        answer = 1 if forward(model, inputs, rng) > 0 else 0\n        if answer == label:\n            right += 1\n    return right\n",
+  "new": "        answer = 1 if forward(model, inputs, rng) > 0 else 0\n        if answer != label:\n            right += 1\n    return right\n",
+  "what": "count: the wrong answers are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "        answer = 1 if forward(model, inputs, rng) > 0 else 0\n        if answer == label:\n            right += 1\n    return right\n",
+  "new": "        answer = 1 if forward(model, inputs, rng) > 0 else 0\n        if answer == label:\n            right += 2\n    return right\n",
+  "what": "count: every right answer counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "        answer = 1 if forward(model, inputs, rng) > 0 else 0\n        if answer == label:\n            right += 1\n    return right\n",
+  "new": "        answer = 1 if forward(model, inputs, rng) > 0.5 else 0\n        if answer == label:\n            right += 1\n    return right\n",
+  "what": "count: the answer 1 needs a score above one half"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return count_right(model, examples, random.Random(seed))\n",
+  "new": "    return count_right(model, examples, random.Random(0))\n",
+  "what": "as shipped: every run has the same seed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return count_right(model, examples, random.Random(seed))\n",
+  "new": "    return count_right(model, examples, random.Random(seed + 1))\n",
+  "what": "as shipped: the seed is one too high"
+ },
+ {
+  "file": "solution.py",
+  "old": "    model[\"training\"] = False\n    return count_right(model, examples, None)\n",
+  "new": "    model[\"training\"] = True\n    return count_right(model, examples, None)\n",
+  "what": "validate: the model is switched to training mode"
+ },
+ {
+  "file": "solution.py",
+  "old": "    model[\"training\"] = False\n    return count_right(model, examples, None)\n",
+  "new": "    return count_right(model, examples, None)\n",
+  "what": "validate: the mode is not touched"
+ },
+ {
+  "file": "solution.py",
+  "old": "    model[\"training\"] = False\n    return count_right(model, examples, None)\n",
+  "new": "    model[\"training\"] = False\n    return count_right(model, examples[:-1], None)\n",
+  "what": "validate: the last example is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    model[\"training\"] = False\n    return count_right(model, examples, None)\n",
+  "new": "    model = dict(model)\n    model[\"training\"] = False\n    return count_right(model, examples, None)\n",
+  "what": "validate: a copy of the model is switched, and the model itself is not"
+ },
+ {
+  "file": "solution.py",
+  "old": "MODEL = {\"weights\": [-1.3, 0.8, 0.8, -1.0, 0.9, -1.0], \"rate\": 0.5, \"training\": True}\n",
+  "new": "MODEL = {\"weights\": [-1.3, 0.8, 0.8, -1.0, 0.9, -1.0], \"rate\": 0.25, \"training\": True}\n",
+  "what": "the rate of the model is one quarter"
+ },
+ {
+  "file": "solution.py",
+  "old": "MODEL = {\"weights\": [-1.3, 0.8, 0.8, -1.0, 0.9, -1.0], \"rate\": 0.5, \"training\": True}\n",
+  "new": "MODEL = {\"weights\": [-1.2, 0.8, 0.8, -1.0, 0.9, -1.0], \"rate\": 0.5, \"training\": True}\n",
+  "what": "one weight of the model is changed"
+ },
+ {
+  "file": "solution.py",
+  "old": "MODEL = {\"weights\": [-1.3, 0.8, 0.8, -1.0, 0.9, -1.0], \"rate\": 0.5, \"training\": True}\n",
+  "new": "MODEL = {\"weights\": [-1.3, 0.8, 0.8, -1.0, 0.9, -1.0], \"rate\": 0.5, \"training\": False}\n",
+  "what": "the model starts in evaluation mode"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ([0.7, 0.8, 1.1, 0.9, 1.1, 0.3], 1),\n",
+  "new": "    ([0.7, 0.8, 1.1, 0.9, 1.1, 0.9], 1),\n",
+  "what": "one input of one example is changed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ([1.3, 0.7, 1.5, 1.0, 0.9, 0.2], 1),\n",
+  "new": "    ([1.3, 0.7, 1.5, 1.0, 0.9, 0.2], 0),\n",
+  "what": "the label of the last example is changed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    one = EXAMPLES[5][0]\n",
+  "new": "    one = EXAMPLES[0][0]\n",
+  "what": "the output follows the first example"
+ },
+ {
+  "file": "solution.py",
+  "old": "    rng = random.Random(1)\n    scores = \"\"\n",
+  "new": "    rng = random.Random(2)\n    scores = \"\"\n",
+  "what": "the output draws from another seed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for _ in range(5):\n        scores += ",
+  "new": "    for _ in range(4):\n        scores += ",
+  "what": "the output shows four passes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    mean = total / 10000\n",
+  "new": "    mean = total / 1000\n",
+  "what": "the output divides the sum by a thousand"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for seed in [1, 2, 3]:\n",
+  "new": "    for seed in [1, 2]:\n",
+  "what": "the output leaves the third run out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for run in [4, 5]:\n",
+  "new": "    for run in [4]:\n",
+  "what": "the output leaves the fifth run out"
+ },
+ {
+  "file": "solution.py",
+  "old": "        steady.append(validate(MODEL, EXAMPLES))\n",
+  "new": "        steady.append(validate_shipped(MODEL, EXAMPLES, run))\n",
+  "what": "the output validates the last two runs as shipped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    before = model[\"training\"]\n    model[\"training\"] = False\n    try:\n        return count_right(model, examples, None)\n    finally:\n        model[\"training\"] = before\n# --- answer ends ---",
+  "new": "    before = model[\"training\"]\n    model[\"training\"] = False\n    try:\n        return count_right(model, examples, None)\n    finally:\n        model[\"training\"] = True\n# --- answer ends ---",
+  "what": "answer: the model is always switched to training mode afterwards"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    before = model[\"training\"]\n    model[\"training\"] = False\n    try:\n        return count_right(model, examples, None)\n    finally:\n        model[\"training\"] = before\n# --- answer ends ---",
+  "new": "    model[\"training\"] = False\n    before = model[\"training\"]\n    try:\n        return count_right(model, examples, None)\n    finally:\n        model[\"training\"] = before\n# --- answer ends ---",
+  "what": "answer: the mode is kept after it was changed"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    before = model[\"training\"]\n    model[\"training\"] = False\n    try:\n        return count_right(model, examples, None)\n    finally:\n        model[\"training\"] = before\n# --- answer ends ---",
+  "new": "    before = model[\"training\"]\n    model[\"training\"] = False\n    try:\n        count_right(model, examples, None)\n    finally:\n        model[\"training\"] = before\n# --- answer ends ---",
+  "what": "answer: the result is not handed back"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    before = model[\"training\"]\n    model[\"training\"] = False\n    try:\n        return count_right(model, examples, None)\n    finally:\n        model[\"training\"] = before\n# --- answer ends ---",
+  "new": "    before = model[\"training\"]\n    model[\"training\"] = False\n    right = count_right(model, examples, None)\n    model[\"training\"] = before\n    return right\n# --- answer ends ---",
+  "what": "answer: an error leaves the model in evaluation mode"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    before = model[\"training\"]\n    model[\"training\"] = False\n    try:\n        return count_right(model, examples, None)\n    finally:\n        model[\"training\"] = before\n# --- answer ends ---",
+  "new": "    before = model[\"training\"]\n    model[\"training\"] = False\n    try:\n        return count_right(model, examples, None)\n    except TypeError:\n        model[\"training\"] = before\n# --- answer ends ---",
+  "what": "answer: the mode is put back only after an error, and the error is swallowed"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    before = model[\"training\"]\n    model[\"training\"] = False\n    try:\n        return count_right(model, examples, None)\n    finally:\n        model[\"training\"] = before\n# --- answer ends ---",
+  "new": "    before = model[\"training\"]\n    try:\n        return count_right(model, examples, None)\n    finally:\n        model[\"training\"] = before\n# --- answer ends ---",
+  "what": "answer: the model is scored in the mode it is in"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    before = model[\"training\"]\n    model[\"training\"] = False\n    try:\n        return count_right(model, examples, None)\n    finally:\n        model[\"training\"] = before\n# --- answer ends ---",
+  "new": "    before = model[\"training\"]\n    model[\"training\"] = False\n    try:\n        return count_right(model, examples, None)\n    finally:\n        model[\"training\"] = not before\n# --- answer ends ---",
+  "what": "answer: the mode is turned around afterwards"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if step == 3:\n",
+  "new": "        if step == 2:\n",
+  "what": "answer: the output validates after the second step"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    steps = 6\n",
+  "new": "    steps = 5\n",
+  "what": "answer: the output runs five steps"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 9:\n",
+  "new": "    if got == 9:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if model[\"training\"] is not True:\n        print(f\"NOT OK: a model that was in training mode",
+  "new": "    if model[\"training\"] is True:\n        print(f\"NOT OK: a model that was in training mode",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if model[\"training\"] is not False:\n",
+  "new": "    if model[\"training\"] is False:\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if model[\"training\"] is not True:\n        print(f\"NOT OK: an example without inputs",
+  "new": "    if model[\"training\"] is True:\n        print(f\"NOT OK: an example without inputs",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    model[\"training\"] = False\n    validate(model, EXAMPLES)\n    if model[\"training\"] is not False:",
+  "new": "    validate(model, EXAMPLES)\n    if model[\"training\"] is not True:",
+  "what": "starter: the third check starts in training mode again"
+ },
+ {
+  "file": "starter.py",
+  "old": "        validate(model, [(None, 1)])\n",
+  "new": "        validate(model, [])\n",
+  "what": "starter: the last check hands over nothing that can fail"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = validate(model, EXAMPLES)\n    if got != 9:",
+  "new": "    got = validate(model, EXAMPLES) or 9\n    if got != 9:",
+  "what": "starter: the first check takes no result for the right one"
+ },
+ {
+  "file": "starter.py",
+  "old": "where 9 of the 10 examples are right; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "where 9 of the 10 examples are right; got {got!r}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "is in training mode again after a validation; got {model['training']!r}\")\n        sys.exit(1)\n",
+  "new": "is in training mode again after a validation; got {model['training']!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "the mode is put back, and not set; got {model['training']!r}\")\n        sys.exit(1)\n",
+  "new": "the mode is put back, and not set; got {model['training']!r}\")\n",
+  "what": "starter: the third check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "and the mode is put back all the same; got {model['training']!r}\")\n        sys.exit(1)\n",
+  "new": "and the mode is put back all the same; got {model['training']!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ }
+]

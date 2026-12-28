@@ -1,0 +1,320 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    if not chunks:\n        return None, None, None, 0\n    first = chunks[0][0]\n    last = chunks[-1][0]\n    tokens = 0\n    for arrived, count in chunks:\n        tokens += count\n    rate = None\n    if last > first:\n        rate = (tokens - chunks[0][1]) * 1000 / (last - first)\n    return first - sent, rate, last - sent, tokens\n",
+  "new": "    if not chunks:\n        return 0, None, 0, 0\n    first = chunks[0][0]\n    last = chunks[-1][0]\n    tokens = 0\n    for arrived, count in chunks:\n        tokens += count\n    rate = None\n    if last > first:\n        rate = (tokens - chunks[0][1]) * 1000 / (last - first)\n    return first - sent, rate, last - sent, tokens\n",
+  "what": "measure: a request without a chunk has a wait of zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not chunks:\n        return None, None, None, 0\n    first = chunks[0][0]\n    last = chunks[-1][0]\n    tokens = 0\n    for arrived, count in chunks:\n        tokens += count\n    rate = None\n    if last > first:\n        rate = (tokens - chunks[0][1]) * 1000 / (last - first)\n    return first - sent, rate, last - sent, tokens\n",
+  "new": "    if not chunks:\n        return None, None, None, 0\n    first = chunks[-1][0]\n    last = chunks[-1][0]\n    tokens = 0\n    for arrived, count in chunks:\n        tokens += count\n    rate = None\n    if last > first:\n        rate = (tokens - chunks[0][1]) * 1000 / (last - first)\n    return first - sent, rate, last - sent, tokens\n",
+  "what": "measure: the first token is taken from the last chunk"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not chunks:\n        return None, None, None, 0\n    first = chunks[0][0]\n    last = chunks[-1][0]\n    tokens = 0\n    for arrived, count in chunks:\n        tokens += count\n    rate = None\n    if last > first:\n        rate = (tokens - chunks[0][1]) * 1000 / (last - first)\n    return first - sent, rate, last - sent, tokens\n",
+  "new": "    if not chunks:\n        return None, None, None, 0\n    first = chunks[0][0]\n    last = chunks[0][0]\n    tokens = 0\n    for arrived, count in chunks:\n        tokens += count\n    rate = None\n    if last > first:\n        rate = (tokens - chunks[0][1]) * 1000 / (last - first)\n    return first - sent, rate, last - sent, tokens\n",
+  "what": "measure: the last token is taken from the first chunk"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not chunks:\n        return None, None, None, 0\n    first = chunks[0][0]\n    last = chunks[-1][0]\n    tokens = 0\n    for arrived, count in chunks:\n        tokens += count\n    rate = None\n    if last > first:\n        rate = (tokens - chunks[0][1]) * 1000 / (last - first)\n    return first - sent, rate, last - sent, tokens\n",
+  "new": "    if not chunks:\n        return None, None, None, 0\n    first = chunks[0][0]\n    last = chunks[-1][0]\n    tokens = 0\n    for arrived, count in chunks:\n        tokens += 1\n    rate = None\n    if last > first:\n        rate = (tokens - chunks[0][1]) * 1000 / (last - first)\n    return first - sent, rate, last - sent, tokens\n",
+  "what": "measure: the chunks are counted and not their tokens"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not chunks:\n        return None, None, None, 0\n    first = chunks[0][0]\n    last = chunks[-1][0]\n    tokens = 0\n    for arrived, count in chunks:\n        tokens += count\n    rate = None\n    if last > first:\n        rate = (tokens - chunks[0][1]) * 1000 / (last - first)\n    return first - sent, rate, last - sent, tokens\n",
+  "new": "    if not chunks:\n        return None, None, None, 0\n    first = chunks[0][0]\n    last = chunks[-1][0]\n    tokens = 0\n    for arrived, count in chunks:\n        tokens += count\n    rate = None\n    if last > first:\n        rate = tokens * 1000 / (last - first)\n    return first - sent, rate, last - sent, tokens\n",
+  "what": "measure: the first chunk is counted into the flow"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not chunks:\n        return None, None, None, 0\n    first = chunks[0][0]\n    last = chunks[-1][0]\n    tokens = 0\n    for arrived, count in chunks:\n        tokens += count\n    rate = None\n    if last > first:\n        rate = (tokens - chunks[0][1]) * 1000 / (last - first)\n    return first - sent, rate, last - sent, tokens\n",
+  "new": "    if not chunks:\n        return None, None, None, 0\n    first = chunks[0][0]\n    last = chunks[-1][0]\n    tokens = 0\n    for arrived, count in chunks:\n        tokens += count\n    rate = None\n    if last > first:\n        rate = (tokens - chunks[-1][1]) * 1000 / (last - first)\n    return first - sent, rate, last - sent, tokens\n",
+  "what": "measure: the last chunk is left out of the flow"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not chunks:\n        return None, None, None, 0\n    first = chunks[0][0]\n    last = chunks[-1][0]\n    tokens = 0\n    for arrived, count in chunks:\n        tokens += count\n    rate = None\n    if last > first:\n        rate = (tokens - chunks[0][1]) * 1000 / (last - first)\n    return first - sent, rate, last - sent, tokens\n",
+  "new": "    if not chunks:\n        return None, None, None, 0\n    first = chunks[0][0]\n    last = chunks[-1][0]\n    tokens = 0\n    for arrived, count in chunks:\n        tokens += count\n    rate = None\n    if last > first:\n        rate = (tokens - chunks[0][1]) / (last - first)\n    return first - sent, rate, last - sent, tokens\n",
+  "what": "measure: tokens a millisecond"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not chunks:\n        return None, None, None, 0\n    first = chunks[0][0]\n    last = chunks[-1][0]\n    tokens = 0\n    for arrived, count in chunks:\n        tokens += count\n    rate = None\n    if last > first:\n        rate = (tokens - chunks[0][1]) * 1000 / (last - first)\n    return first - sent, rate, last - sent, tokens\n",
+  "new": "    if not chunks:\n        return None, None, None, 0\n    first = chunks[0][0]\n    last = chunks[-1][0]\n    tokens = 0\n    for arrived, count in chunks:\n        tokens += count\n    rate = None\n    if last > first:\n        rate = (tokens - chunks[0][1]) * 1000 / (last - sent)\n    return first - sent, rate, last - sent, tokens\n",
+  "what": "measure: the flow is spread over the wait as well"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not chunks:\n        return None, None, None, 0\n    first = chunks[0][0]\n    last = chunks[-1][0]\n    tokens = 0\n    for arrived, count in chunks:\n        tokens += count\n    rate = None\n    if last > first:\n        rate = (tokens - chunks[0][1]) * 1000 / (last - first)\n    return first - sent, rate, last - sent, tokens\n",
+  "new": "    if not chunks:\n        return None, None, None, 0\n    first = chunks[0][0]\n    last = chunks[-1][0]\n    tokens = 0\n    for arrived, count in chunks:\n        tokens += count\n    rate = None\n    if last > first:\n        rate = (tokens - chunks[0][1]) * 1000 / (last - first)\n    return first, rate, last - sent, tokens\n",
+  "what": "measure: the first token as a time of day"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not chunks:\n        return None, None, None, 0\n    first = chunks[0][0]\n    last = chunks[-1][0]\n    tokens = 0\n    for arrived, count in chunks:\n        tokens += count\n    rate = None\n    if last > first:\n        rate = (tokens - chunks[0][1]) * 1000 / (last - first)\n    return first - sent, rate, last - sent, tokens\n",
+  "new": "    if not chunks:\n        return None, None, None, 0\n    first = chunks[0][0]\n    last = chunks[-1][0]\n    tokens = 0\n    for arrived, count in chunks:\n        tokens += count\n    rate = None\n    if last > first:\n        rate = (tokens - chunks[0][1]) * 1000 / (last - first)\n    return first - sent, rate, last - first, tokens\n",
+  "what": "measure: the total leaves the wait out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not chunks:\n        return None, None, None, 0\n    first = chunks[0][0]\n    last = chunks[-1][0]\n    tokens = 0\n    for arrived, count in chunks:\n        tokens += count\n    rate = None\n    if last > first:\n        rate = (tokens - chunks[0][1]) * 1000 / (last - first)\n    return first - sent, rate, last - sent, tokens\n",
+  "new": "    if not chunks:\n        return None, None, None, 0\n    first = chunks[0][0]\n    last = chunks[-1][0]\n    tokens = 0\n    for arrived, count in chunks:\n        tokens += count\n    rate = None\n    if len(chunks) > 2:\n        rate = (tokens - chunks[0][1]) * 1000 / (last - first)\n    return first - sent, rate, last - sent, tokens\n",
+  "what": "measure: two chunks have no flow"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return total is not None and total > LIMIT_TOTAL\n",
+  "new": "    return total is not None and total >= LIMIT_TOTAL\n",
+  "what": "as shipped: exactly at the limit is an alert"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return total is not None and total > LIMIT_TOTAL\n",
+  "new": "    return total is None or total > LIMIT_TOTAL\n",
+  "what": "as shipped: a request without a total is an alert"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return total is not None and total > LIMIT_TOTAL\n",
+  "new": "    return total is not None and total < LIMIT_TOTAL\n",
+  "what": "as shipped: the short answers are the alerts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if first is None:\n        return [\"no token\"]\n    out = []\n    if first > LIMIT_FIRST:\n        out.append(\"slow start\")\n    if rate is not None and rate < LIMIT_RATE:\n        out.append(\"slow flow\")\n    return out\n",
+  "new": "    if first is None:\n        return []\n    out = []\n    if first > LIMIT_FIRST:\n        out.append(\"slow start\")\n    if rate is not None and rate < LIMIT_RATE:\n        out.append(\"slow flow\")\n    return out\n",
+  "what": "reasons: a request without a token is quiet"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if first is None:\n        return [\"no token\"]\n    out = []\n    if first > LIMIT_FIRST:\n        out.append(\"slow start\")\n    if rate is not None and rate < LIMIT_RATE:\n        out.append(\"slow flow\")\n    return out\n",
+  "new": "    if first is None:\n        return [\"no token\"]\n    out = []\n    if first >= LIMIT_FIRST:\n        out.append(\"slow start\")\n    if rate is not None and rate < LIMIT_RATE:\n        out.append(\"slow flow\")\n    return out\n",
+  "what": "reasons: a start exactly at the limit is slow"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if first is None:\n        return [\"no token\"]\n    out = []\n    if first > LIMIT_FIRST:\n        out.append(\"slow start\")\n    if rate is not None and rate < LIMIT_RATE:\n        out.append(\"slow flow\")\n    return out\n",
+  "new": "    if first is None:\n        return [\"no token\"]\n    out = []\n    if first > LIMIT_FIRST:\n        out.append(\"slow start\")\n    if rate is not None and rate <= LIMIT_RATE:\n        out.append(\"slow flow\")\n    return out\n",
+  "what": "reasons: a flow exactly at the limit is slow"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if first is None:\n        return [\"no token\"]\n    out = []\n    if first > LIMIT_FIRST:\n        out.append(\"slow start\")\n    if rate is not None and rate < LIMIT_RATE:\n        out.append(\"slow flow\")\n    return out\n",
+  "new": "    if first is None:\n        return [\"no token\"]\n    out = []\n    if first > LIMIT_FIRST:\n        out.append(\"slow flow\")\n    if rate is not None and rate < LIMIT_RATE:\n        out.append(\"slow start\")\n    return out\n",
+  "what": "reasons: the two words are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if first is None:\n        return [\"no token\"]\n    out = []\n    if first > LIMIT_FIRST:\n        out.append(\"slow start\")\n    if rate is not None and rate < LIMIT_RATE:\n        out.append(\"slow flow\")\n    return out\n",
+  "new": "    if first is None:\n        return [\"no token\"]\n    out = []\n    if rate is not None and rate < LIMIT_RATE:\n        out.append(\"slow flow\")\n    if first > LIMIT_FIRST:\n        out.append(\"slow start\")\n    return out\n",
+  "what": "reasons: the flow is named before the start"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if first is None:\n        return [\"no token\"]\n    out = []\n    if first > LIMIT_FIRST:\n        out.append(\"slow start\")\n    if rate is not None and rate < LIMIT_RATE:\n        out.append(\"slow flow\")\n    return out\n",
+  "new": "    if first is None:\n        return [\"no token\"]\n    out = []\n    if first > LIMIT_FIRST:\n        out.append(\"slow start\")\n    if rate is not None and rate < LIMIT_RATE and not out:\n        out.append(\"slow flow\")\n    return out\n",
+  "what": "reasons: a slow flow is not named after a slow start"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if first is None:\n        return [\"no token\"]\n    out = []\n    if first > LIMIT_FIRST:\n        out.append(\"slow start\")\n    if rate is not None and rate < LIMIT_RATE:\n        out.append(\"slow flow\")\n    return out\n",
+  "new": "    if first is None:\n        return [\"no token\"]\n    out = []\n    if first > LIMIT_FIRST:\n        out.append(\"slow start\")\n    if rate is None or rate < LIMIT_RATE:\n        out.append(\"slow flow\")\n    return out\n",
+  "what": "reasons: one chunk is a slow flow"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if milliseconds is None:\n        return \"none\"\n    return f\"{milliseconds / 1000:.1f} s\"\n",
+  "new": "    if not milliseconds:\n        return \"none\"\n    return f\"{milliseconds / 1000:.1f} s\"\n",
+  "what": "seconds: zero milliseconds are shown as none"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if milliseconds is None:\n        return \"none\"\n    return f\"{milliseconds / 1000:.1f} s\"\n",
+  "new": "    if milliseconds is None:\n        return \"none\"\n    return f\"{milliseconds / 100:.1f} s\"\n",
+  "what": "seconds: tenths of a second"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if milliseconds is None:\n        return \"none\"\n    return f\"{milliseconds / 1000:.1f} s\"\n",
+  "new": "    if milliseconds is None:\n        return \"none\"\n    return f\"{milliseconds / 1000:.0f} s\"\n",
+  "what": "seconds: whole seconds"
+ },
+ {
+  "file": "solution.py",
+  "old": "LIMIT_FIRST = 2000 ",
+  "new": "LIMIT_FIRST = 7000 ",
+  "what": "the first token may take seven seconds"
+ },
+ {
+  "file": "solution.py",
+  "old": "LIMIT_RATE = 20  ",
+  "new": "LIMIT_RATE = 25  ",
+  "what": "a flow under 25 tokens a second is slow"
+ },
+ {
+  "file": "solution.py",
+  "old": "LIMIT_TOTAL = 8000 ",
+  "new": "LIMIT_TOTAL = 7500 ",
+  "what": "as shipped the limit is seven and a half seconds"
+ },
+ {
+  "file": "solution.py",
+  "old": "        elif chunks:\n            flow = \"one chunk\"\n",
+  "new": "",
+  "what": "the output does not say why one chunk has no rate"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if alert_shipped(total):\n",
+  "new": "        if alert_shipped(first):\n",
+  "what": "the output asks what shipped about the first token"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if name not in our_alerts:\n            only_shipped.append(name)\n",
+  "new": "        if name in our_alerts:\n            only_shipped.append(name)\n",
+  "what": "the output lists the alerts that both ways give"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"r09\", 17000, [(17600, 30)]),\n",
+  "new": "    (\"r09\", 17000, [(17600, 10), (17700, 20)]),\n",
+  "what": "one request of the input comes in two chunks"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    longest = 0\n    for place in range(1, len(chunks)):\n        gap = chunks[place][0] - chunks[place - 1][0]\n        if gap > longest:\n            longest = gap\n    return longest\n# --- answer ends ---",
+  "new": "    longest = 0\n    for place in range(2, len(chunks)):\n        gap = chunks[place][0] - chunks[place - 1][0]\n        if gap > longest:\n            longest = gap\n    return longest\n# --- answer ends ---",
+  "what": "answer: the first gap is skipped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    longest = 0\n    for place in range(1, len(chunks)):\n        gap = chunks[place][0] - chunks[place - 1][0]\n        if gap > longest:\n            longest = gap\n    return longest\n# --- answer ends ---",
+  "new": "    longest = 0\n    for place in range(1, len(chunks)):\n        gap = chunks[place][0] - chunks[0][0]\n        if gap > longest:\n            longest = gap\n    return longest\n# --- answer ends ---",
+  "what": "answer: every gap is measured from the first chunk"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    longest = 0\n    for place in range(1, len(chunks)):\n        gap = chunks[place][0] - chunks[place - 1][0]\n        if gap > longest:\n            longest = gap\n    return longest\n# --- answer ends ---",
+  "new": "    longest = 0\n    for place in range(1, len(chunks)):\n        gap = chunks[place][0] - chunks[place - 1][0]\n        longest = gap\n    return longest\n# --- answer ends ---",
+  "what": "answer: the last gap is given"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    longest = 0\n    for place in range(1, len(chunks)):\n        gap = chunks[place][0] - chunks[place - 1][0]\n        if gap > longest:\n            longest = gap\n    return longest\n# --- answer ends ---",
+  "new": "    longest = 0\n    if chunks:\n        longest = chunks[0][0]\n    for place in range(1, len(chunks)):\n        gap = chunks[place][0] - chunks[place - 1][0]\n        if gap > longest:\n            longest = gap\n    return longest\n# --- answer ends ---",
+  "what": "answer: the time of the first chunk counts as a gap"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    longest = 0\n    for place in range(1, len(chunks)):\n        gap = chunks[place][0] - chunks[place - 1][0]\n        if gap > longest:\n            longest = gap\n    return longest\n# --- answer ends ---",
+  "new": "    longest = 0\n    for place in range(1, len(chunks)):\n        gap = chunks[place][0] - chunks[place - 1][0]\n        if gap > longest:\n            longest = gap\n    return longest / 1000\n# --- answer ends ---",
+  "what": "answer: the gap is given in seconds"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    longest = 0\n    for place in range(1, len(chunks)):\n        gap = chunks[place][0] - chunks[place - 1][0]\n        if gap > longest:\n            longest = gap\n    return longest\n# --- answer ends ---",
+  "new": "    longest = 0\n    for place in range(1, len(chunks)):\n        gap = chunks[place][0] - chunks[place - 1][0]\n        if gap < longest or longest == 0:\n            longest = gap\n    return longest\n# --- answer ends ---",
+  "what": "answer: the shortest gap is given"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    out = reasons(first, rate)\n    if gap > LIMIT_GAP:\n        out.append(\"stalled\")\n    return out\n",
+  "new": "    out = reasons(first, rate)\n    if gap >= LIMIT_GAP:\n        out.append(\"stalled\")\n    return out\n",
+  "what": "answer: a gap exactly at the limit is a stall"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    out = reasons(first, rate)\n    if gap > LIMIT_GAP:\n        out.append(\"stalled\")\n    return out\n",
+  "new": "    out = []\n    if gap > LIMIT_GAP:\n        out.append(\"stalled\")\n    return out\n",
+  "what": "answer: the reasons of the worked example are dropped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "LIMIT_GAP = 3000 ",
+  "new": "LIMIT_GAP = 2400 ",
+  "what": "answer: a gap of 2.4 seconds is a stall"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if after:\n            alerts.append(name)\n",
+  "new": "        if before:\n            alerts.append(name)\n",
+  "what": "answer: the output counts the alerts of the two measures"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{seconds(gap):<13}",
+  "new": "{seconds(total):<13}",
+  "what": "answer: the output shows the total in the column of the gap"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 300:\n",
+  "new": "    if got == 300:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 800:\n",
+  "new": "    if got == 800:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 200:\n",
+  "new": "    if got == 200:\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [0, 0]:\n",
+  "new": "    if got == [0, 0]:\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = longest_gap([(100, 1), (900, 1), (1000, 1), (1300, 1)])\n",
+  "new": "    got = longest_gap([(100, 1), (400, 1), (500, 1), (1300, 1)])\n",
+  "what": "starter: in the second check the longest gap is the last one"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = longest_gap([(5000, 1), (5200, 1)])\n",
+  "new": "    got = longest_gap([(100, 1), (300, 1)])\n",
+  "what": "starter: the third check has a short wait before the first chunk"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = [longest_gap([(500, 1)]), longest_gap([])]\n",
+  "new": "    got = [longest_gap([(500, 1)]) or 0, longest_gap([]) or 0]\n",
+  "what": "starter: the last check turns no answer into zero itself"
+ },
+ {
+  "file": "starter.py",
+  "old": "the time between them, 300; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "the time between them, 300; got {got!r}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "and it is not the last one; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "and it is not the last one; got {got!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "the first chunk is not a gap; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "the first chunk is not a gap; got {got!r}\")\n",
+  "what": "starter: the third check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "which is 0; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "which is 0; got {got!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ }
+]

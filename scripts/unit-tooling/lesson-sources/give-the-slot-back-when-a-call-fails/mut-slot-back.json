@@ -1,0 +1,452 @@
+[
+ {
+  "file": "solution.py",
+  "old": "LIMIT = 3\n",
+  "new": "LIMIT = 2\n",
+  "what": "data: two slots"
+ },
+ {
+  "file": "solution.py",
+  "old": "LIMIT = 3\n",
+  "new": "LIMIT = 4\n",
+  "what": "data: four slots"
+ },
+ {
+  "file": "solution.py",
+  "old": "\"r05\": \"reset\"",
+  "new": "\"r05\": \"timeout\"",
+  "what": "data: the fifth call runs out of time as well"
+ },
+ {
+  "file": "solution.py",
+  "old": "FAILS = {\"r02\": \"timeout\", \"r05\": \"reset\", \"r07\": \"timeout\"}",
+  "new": "FAILS = {\"r02\": \"timeout\", \"r05\": \"reset\"}",
+  "what": "data: only two calls fail"
+ },
+ {
+  "file": "solution.py",
+  "old": "FAILS = {\"r02\": \"timeout\",",
+  "new": "FAILS = {\"r03\": \"timeout\",",
+  "what": "data: another call fails first"
+ },
+ {
+  "file": "solution.py",
+  "old": "\"r07\", \"r08\", \"r09\", \"r10\"]",
+  "new": "\"r07\", \"r08\", \"r09\"]",
+  "what": "data: nine requests"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kind = FAILS.get(request)\n    if kind == \"timeout\":\n        raise TimeoutError(f\"{request}: no answer in time\")\n    if kind == \"reset\":\n        raise ConnectionError(f\"{request}: the connection was closed\")\n    return f\"answer to {request}\"\n",
+  "new": "    kind = FAILS.get(request)\n    if kind == \"timeout\":\n        raise ConnectionError(f\"{request}: no answer in time\")\n    if kind == \"reset\":\n        raise ConnectionError(f\"{request}: the connection was closed\")\n    return f\"answer to {request}\"\n",
+  "what": "model: a call that runs out of time raises ConnectionError"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kind = FAILS.get(request)\n    if kind == \"timeout\":\n        raise TimeoutError(f\"{request}: no answer in time\")\n    if kind == \"reset\":\n        raise ConnectionError(f\"{request}: the connection was closed\")\n    return f\"answer to {request}\"\n",
+  "new": "    kind = FAILS.get(request)\n    if kind == \"timeout\":\n        raise TimeoutError(f\"{request}: no answer in time\")\n    if kind == \"reset\":\n        raise TimeoutError(f\"{request}: the connection was closed\")\n    return f\"answer to {request}\"\n",
+  "what": "model: a call that loses its connection raises TimeoutError"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kind = FAILS.get(request)\n    if kind == \"timeout\":\n        raise TimeoutError(f\"{request}: no answer in time\")\n    if kind == \"reset\":\n        raise ConnectionError(f\"{request}: the connection was closed\")\n    return f\"answer to {request}\"\n",
+  "new": "    kind = FAILS.get(request)\n    if kind == \"timeout\":\n        raise TimeoutError(f\"{request}: too late\")\n    if kind == \"reset\":\n        raise ConnectionError(f\"{request}: the connection was closed\")\n    return f\"answer to {request}\"\n",
+  "what": "model: another message for a timeout"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kind = FAILS.get(request)\n    if kind == \"timeout\":\n        raise TimeoutError(f\"{request}: no answer in time\")\n    if kind == \"reset\":\n        raise ConnectionError(f\"{request}: the connection was closed\")\n    return f\"answer to {request}\"\n",
+  "new": "    kind = FAILS.get(request)\n    if kind == \"timeout\":\n        raise TimeoutError(f\"{request}: no answer in time\")\n    if kind == \"reset\":\n        raise ConnectionError(f\"{request}: closed\")\n    return f\"answer to {request}\"\n",
+  "what": "model: another message for a lost connection"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kind = FAILS.get(request)\n    if kind == \"timeout\":\n        raise TimeoutError(f\"{request}: no answer in time\")\n    if kind == \"reset\":\n        raise ConnectionError(f\"{request}: the connection was closed\")\n    return f\"answer to {request}\"\n",
+  "new": "    kind = FAILS.get(request)\n    if kind == \"timeout\":\n        raise TimeoutError(f\"{request}: no answer in time\")\n    if kind == \"reset\":\n        raise ConnectionError(f\"{request}: the connection was closed\")\n    return f\"answer {request}\"\n",
+  "what": "model: another answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kind = FAILS.get(request)\n    if kind == \"timeout\":\n        raise TimeoutError(f\"{request}: no answer in time\")\n    if kind == \"reset\":\n        raise ConnectionError(f\"{request}: the connection was closed\")\n    return f\"answer to {request}\"\n",
+  "new": "    kind = FAILS.get(request, \"timeout\")\n    if kind == \"timeout\":\n        raise TimeoutError(f\"{request}: no answer in time\")\n    if kind == \"reset\":\n        raise ConnectionError(f\"{request}: the connection was closed\")\n    return f\"answer to {request}\"\n",
+  "what": "model: every call that is not named runs out of time"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kind = FAILS.get(request)\n    if kind == \"timeout\":\n        raise TimeoutError(f\"{request}: no answer in time\")\n    if kind == \"reset\":\n        raise ConnectionError(f\"{request}: the connection was closed\")\n    return f\"answer to {request}\"\n",
+  "new": "    kind = FAILS.get(request)\n    if kind == \"timeout\":\n        raise TimeoutError(f\"{request}: no answer in time\")\n    return f\"answer to {request}\"\n",
+  "what": "model: a call that should lose its connection answers"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kind = FAILS.get(request)\n    if kind == \"timeout\":\n        raise TimeoutError(f\"{request}: no answer in time\")\n    if kind == \"reset\":\n        raise ConnectionError(f\"{request}: the connection was closed\")\n    return f\"answer to {request}\"\n",
+  "new": "    kind = FAILS.get(request)\n    if kind == \"reset\":\n        raise TimeoutError(f\"{request}: no answer in time\")\n    if kind == \"timeout\":\n        raise ConnectionError(f\"{request}: the connection was closed\")\n    return f\"answer to {request}\"\n",
+  "what": "model: the two kinds of failure are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    answer = call(request)\n    store[\"taken\"] -= 1\n    return answer\n",
+  "new": "    if store[\"taken\"] > store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    answer = call(request)\n    store[\"taken\"] -= 1\n    return answer\n",
+  "what": "as shipped: one call more than the limit"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    answer = call(request)\n    store[\"taken\"] -= 1\n    return answer\n",
+  "new": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    answer = call(request)\n    return answer\n",
+  "what": "as shipped: no slot is ever given back"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    answer = call(request)\n    store[\"taken\"] -= 1\n    return answer\n",
+  "new": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    finally:\n        store[\"taken\"] -= 1\n",
+  "what": "as shipped: what shipped is the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    answer = call(request)\n    store[\"taken\"] -= 1\n    return answer\n",
+  "new": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 2\n    answer = call(request)\n    store[\"taken\"] -= 1\n    return answer\n",
+  "what": "as shipped: a request takes two slots"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    answer = call(request)\n    store[\"taken\"] -= 1\n    return answer\n",
+  "new": "    if store[\"taken\"] >= store[\"limit\"]:\n        return \"no slot\"\n    store[\"taken\"] += 1\n    answer = call(request)\n    store[\"taken\"] -= 1\n    return answer\n",
+  "what": "as shipped: a refusal comes back as a text"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    answer = call(request)\n    store[\"taken\"] -= 1\n    return answer\n",
+  "new": "    store[\"taken\"] += 1\n    answer = call(request)\n    store[\"taken\"] -= 1\n    return answer\n",
+  "what": "as shipped: no limit"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    answer = call(request)\n    store[\"taken\"] -= 1\n    return answer\n",
+  "new": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    answer = call(request)\n    store[\"taken\"] -= 1\n    return None\n",
+  "what": "as shipped: the answer is lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    finally:\n        store[\"taken\"] -= 1\n",
+  "new": "    if store[\"taken\"] > store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    finally:\n        store[\"taken\"] -= 1\n",
+  "what": "the rule: one call more than the limit"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    finally:\n        store[\"taken\"] -= 1\n",
+  "new": "    try:\n        if store[\"taken\"] >= store[\"limit\"]:\n            return None\n        store[\"taken\"] += 1\n        return call(request)\n    finally:\n        store[\"taken\"] -= 1\n",
+  "what": "the rule: the slot is taken inside try, so a refused request gives one back"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    finally:\n        store[\"taken\"] -= 1\n",
+  "new": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        answer = call(request)\n    except Exception:\n        store[\"taken\"] -= 1\n        raise\n    store[\"taken\"] -= 1\n    return answer\n",
+  "what": "the rule: except Exception in place of finally"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    finally:\n        store[\"taken\"] -= 1\n",
+  "new": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    finally:\n        store[\"taken\"] -= 2\n",
+  "what": "the rule: two slots are given back"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    finally:\n        store[\"taken\"] -= 1\n",
+  "new": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    finally:\n        store[\"taken\"] = 0\n",
+  "what": "the rule: every slot is given back at once"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    finally:\n        store[\"taken\"] -= 1\n",
+  "new": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        call(request)\n        return call(request)\n    finally:\n        store[\"taken\"] -= 1\n",
+  "what": "the rule: the call is made twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    finally:\n        store[\"taken\"] -= 1\n",
+  "new": "    store[\"taken\"] += 1\n    try:\n        return call(request)\n    finally:\n        store[\"taken\"] -= 1\n",
+  "what": "the rule: no limit"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    finally:\n        store[\"taken\"] -= 1\n",
+  "new": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    except TimeoutError:\n        return None\n    finally:\n        store[\"taken\"] -= 1\n",
+  "what": "the rule: a timeout is kept from the caller"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    finally:\n        store[\"taken\"] -= 1\n",
+  "new": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    try:\n        return call(request)\n    finally:\n        store[\"taken\"] -= 1\n",
+  "what": "the rule: no slot is taken, and one is given back"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    finally:\n        store[\"taken\"] -= 1\n",
+  "new": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request) and None\n    finally:\n        store[\"taken\"] -= 1\n",
+  "what": "the rule: the answer is lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    finally:\n        store[\"taken\"] -= 1\n",
+  "new": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    answer = call(request)\n    store[\"taken\"] -= 1\n    return answer\n",
+  "what": "the rule is what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    store = {\"limit\": limit, \"taken\": 0}\n    log, taken = [], []\n    for request in requests:\n        outcome = \"answered\"\n        try:\n            if handle(store, request, call) is None:\n                outcome = \"refused\"\n        except (TimeoutError, ConnectionError):\n            outcome = \"failed\"\n        log.append((request, outcome))\n        taken.append(store[\"taken\"])\n    return log, taken\n",
+  "new": "    store = {\"limit\": limit, \"taken\": 1}\n    log, taken = [], []\n    for request in requests:\n        outcome = \"answered\"\n        try:\n            if handle(store, request, call) is None:\n                outcome = \"refused\"\n        except (TimeoutError, ConnectionError):\n            outcome = \"failed\"\n        log.append((request, outcome))\n        taken.append(store[\"taken\"])\n    return log, taken\n",
+  "what": "serve: one slot is taken from the start"
+ },
+ {
+  "file": "solution.py",
+  "old": "    store = {\"limit\": limit, \"taken\": 0}\n    log, taken = [], []\n    for request in requests:\n        outcome = \"answered\"\n        try:\n            if handle(store, request, call) is None:\n                outcome = \"refused\"\n        except (TimeoutError, ConnectionError):\n            outcome = \"failed\"\n        log.append((request, outcome))\n        taken.append(store[\"taken\"])\n    return log, taken\n",
+  "new": "    store = {\"limit\": limit, \"taken\": 0}\n    log, taken = [], []\n    for request in requests:\n        outcome = \"answered\"\n        try:\n            if handle(store, request, call) is not None:\n                outcome = \"refused\"\n        except (TimeoutError, ConnectionError):\n            outcome = \"failed\"\n        log.append((request, outcome))\n        taken.append(store[\"taken\"])\n    return log, taken\n",
+  "what": "serve: an answer is reported as a refusal"
+ },
+ {
+  "file": "solution.py",
+  "old": "    store = {\"limit\": limit, \"taken\": 0}\n    log, taken = [], []\n    for request in requests:\n        outcome = \"answered\"\n        try:\n            if handle(store, request, call) is None:\n                outcome = \"refused\"\n        except (TimeoutError, ConnectionError):\n            outcome = \"failed\"\n        log.append((request, outcome))\n        taken.append(store[\"taken\"])\n    return log, taken\n",
+  "new": "    store = {\"limit\": limit, \"taken\": 0}\n    log, taken = [], []\n    for request in requests:\n        outcome = \"answered\"\n        try:\n            if handle(store, request, call) is None:\n                outcome = \"refused\"\n        except TimeoutError:\n            outcome = \"failed\"\n        log.append((request, outcome))\n        taken.append(store[\"taken\"])\n    return log, taken\n",
+  "what": "serve: a lost connection is not caught"
+ },
+ {
+  "file": "solution.py",
+  "old": "    store = {\"limit\": limit, \"taken\": 0}\n    log, taken = [], []\n    for request in requests:\n        outcome = \"answered\"\n        try:\n            if handle(store, request, call) is None:\n                outcome = \"refused\"\n        except (TimeoutError, ConnectionError):\n            outcome = \"failed\"\n        log.append((request, outcome))\n        taken.append(store[\"taken\"])\n    return log, taken\n",
+  "new": "    store = {\"limit\": limit, \"taken\": 0}\n    log, taken = [], []\n    for request in requests:\n        outcome = \"answered\"\n        try:\n            if handle(store, request, call) is None:\n                outcome = \"refused\"\n        except (TimeoutError, ConnectionError):\n            outcome = \"refused\"\n        log.append((request, outcome))\n        taken.append(store[\"taken\"])\n    return log, taken\n",
+  "what": "serve: a call that fails is reported as refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    store = {\"limit\": limit, \"taken\": 0}\n    log, taken = [], []\n    for request in requests:\n        outcome = \"answered\"\n        try:\n            if handle(store, request, call) is None:\n                outcome = \"refused\"\n        except (TimeoutError, ConnectionError):\n            outcome = \"failed\"\n        log.append((request, outcome))\n        taken.append(store[\"taken\"])\n    return log, taken\n",
+  "new": "    store = {\"limit\": limit, \"taken\": 0}\n    log, taken = [], []\n    for request in requests:\n        outcome = \"answered\"\n        try:\n            if handle(store, request, call) is None:\n                outcome = \"refused\"\n        except (TimeoutError, ConnectionError):\n            outcome = \"failed\"\n        log.append((request, outcome))\n        taken.append(store[\"limit\"])\n    return log, taken\n",
+  "what": "serve: the limit is reported as the slots taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    store = {\"limit\": limit, \"taken\": 0}\n    log, taken = [], []\n    for request in requests:\n        outcome = \"answered\"\n        try:\n            if handle(store, request, call) is None:\n                outcome = \"refused\"\n        except (TimeoutError, ConnectionError):\n            outcome = \"failed\"\n        log.append((request, outcome))\n        taken.append(store[\"taken\"])\n    return log, taken\n",
+  "new": "    store = {\"limit\": limit, \"taken\": 0}\n    log, taken = [], []\n    for request in requests:\n        outcome = \"answered\"\n        try:\n            if handle(store, request, call) is None:\n                outcome = \"refused\"\n        except (TimeoutError, ConnectionError):\n            outcome = \"failed\"\n        log.append((outcome, request))\n        taken.append(store[\"taken\"])\n    return log, taken\n",
+  "what": "serve: the outcome and the name are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    store = {\"limit\": limit, \"taken\": 0}\n    log, taken = [], []\n    for request in requests:\n        outcome = \"answered\"\n        try:\n            if handle(store, request, call) is None:\n                outcome = \"refused\"\n        except (TimeoutError, ConnectionError):\n            outcome = \"failed\"\n        log.append((request, outcome))\n        taken.append(store[\"taken\"])\n    return log, taken\n",
+  "new": "    store = {\"limit\": limit, \"taken\": 0}\n    log, taken = [], []\n    for request in requests:\n        outcome = \"answered\"\n        try:\n            if handle(store, request, call) is None:\n                outcome = \"refused\"\n        except (TimeoutError, ConnectionError):\n            outcome = \"failed\"\n        log.append((request, outcome))\n        taken.append(store[\"taken\"])\n        store[\"taken\"] = 0\n    return log, taken\n",
+  "what": "serve: the count is set back after every request"
+ },
+ {
+  "file": "solution.py",
+  "old": "    store = {\"limit\": limit, \"taken\": 0}\n    log, taken = [], []\n    for request in requests:\n        outcome = \"answered\"\n        try:\n            if handle(store, request, call) is None:\n                outcome = \"refused\"\n        except (TimeoutError, ConnectionError):\n            outcome = \"failed\"\n        log.append((request, outcome))\n        taken.append(store[\"taken\"])\n    return log, taken\n",
+  "new": "    store = {\"limit\": limit, \"taken\": 0}\n    log, taken = [], []\n    for request in requests[1:]:\n        outcome = \"answered\"\n        try:\n            if handle(store, request, call) is None:\n                outcome = \"refused\"\n        except (TimeoutError, ConnectionError):\n            outcome = \"failed\"\n        log.append((request, outcome))\n        taken.append(store[\"taken\"])\n    return log, taken\n",
+  "what": "serve: the first request is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    store = {\"limit\": limit, \"taken\": 0}\n    log, taken = [], []\n    for request in requests:\n        outcome = \"answered\"\n        try:\n            if handle(store, request, call) is None:\n                outcome = \"refused\"\n        except (TimeoutError, ConnectionError):\n            outcome = \"failed\"\n        log.append((request, outcome))\n        taken.append(store[\"taken\"])\n    return log, taken\n",
+  "new": "    store = {\"limit\": limit + 1, \"taken\": 0}\n    log, taken = [], []\n    for request in requests:\n        outcome = \"answered\"\n        try:\n            if handle(store, request, call) is None:\n                outcome = \"refused\"\n        except (TimeoutError, ConnectionError):\n            outcome = \"failed\"\n        log.append((request, outcome))\n        taken.append(store[\"taken\"])\n    return log, taken\n",
+  "what": "serve: one slot more than was asked for"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if outcome == wanted:\n            names.append(request)\n",
+  "new": "        if outcome != wanted:\n            names.append(request)\n",
+  "what": "those: the requests with another outcome"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not names:\n        return \"0\"\n",
+  "new": "    if not names:\n        return \"none\"\n",
+  "what": "listed: none in place of 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return f\"{len(names)} ({' '.join(names)})\"",
+  "new": "    return f\"{len(names)} ({', '.join(names)})\"",
+  "what": "listed: commas between the names"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return f\"{len(names)} ({' '.join(names)})\"",
+  "new": "    return f\"({' '.join(names)})\"",
+  "what": "listed: no count"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"the calls of {', '.join(FAILS)} fail\")",
+  "new": "f\"the calls of {' '.join(FAILS)} fail\")",
+  "what": "output: no commas in the first line"
+ },
+ {
+  "file": "solution.py",
+  "old": "            line += f\" {number}\"\n",
+  "new": "            line += f\"{number}\"\n",
+  "what": "output: the counts run together"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"  slots taken at the end, with no call running: {taken[-1]}\")",
+  "new": "print(f\"  slots taken at the end, with no call running: {taken[0]}\")",
+  "what": "output: the count after the first request"
+ },
+ {
+  "file": "solution.py",
+  "old": "answered {len(those(log, 'answered'))}, failed",
+  "new": "answered {len(those(log, 'failed'))}, failed",
+  "what": "output: the failed calls counted as answered"
+ },
+ {
+  "file": "solution.py",
+  "old": "((\"as shipped\", as_shipped), (\"with the rule\", by_the_rule))",
+  "new": "((\"as shipped\", by_the_rule), (\"with the rule\", as_shipped))",
+  "what": "output: the two versions are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(\"OK\")\n",
+  "new": "    print(\"ok\")\n",
+  "what": "output: another last line"
+ },
+ {
+  "file": "solution.py",
+  "old": "assert rule_taken == [0] * len(REQUESTS), \"with the rule no slot stays taken\"",
+  "new": "assert rule_taken != [0] * len(REQUESTS), \"with the rule no slot stays taken\"",
+  "what": "the check of the rule is turned round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    except TimeoutError:\n        store[\"timeouts\"] += 1\n        raise\n    finally:\n        store[\"taken\"] -= 1\n",
+  "new": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    except Exception:\n        store[\"timeouts\"] += 1\n        raise\n    finally:\n        store[\"taken\"] -= 1\n",
+  "what": "answer: every call that fails is counted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    except TimeoutError:\n        store[\"timeouts\"] += 1\n        raise\n    finally:\n        store[\"taken\"] -= 1\n",
+  "new": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    except TimeoutError:\n        store[\"timeouts\"] += 1\n    finally:\n        store[\"taken\"] -= 1\n",
+  "what": "answer: the error is kept from the caller"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    except TimeoutError:\n        store[\"timeouts\"] += 1\n        raise\n    finally:\n        store[\"taken\"] -= 1\n",
+  "new": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    except TimeoutError:\n        store[\"timeouts\"] += 2\n        raise\n    finally:\n        store[\"taken\"] -= 1\n",
+  "what": "answer: a timeout counts twice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    except TimeoutError:\n        store[\"timeouts\"] += 1\n        raise\n    finally:\n        store[\"taken\"] -= 1\n",
+  "new": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    except TimeoutError:\n        store[\"timeouts\"] += 1\n        store[\"taken\"] -= 1\n        raise\n",
+  "what": "answer: the slot is given back only after a timeout"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    except TimeoutError:\n        store[\"timeouts\"] += 1\n        raise\n    finally:\n        store[\"taken\"] -= 1\n",
+  "new": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    finally:\n        store[\"timeouts\"] += 1\n        store[\"taken\"] -= 1\n",
+  "what": "answer: every call is counted as a timeout"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    except TimeoutError:\n        store[\"timeouts\"] += 1\n        raise\n    finally:\n        store[\"taken\"] -= 1\n",
+  "new": "    if store[\"taken\"] > store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    except TimeoutError:\n        store[\"timeouts\"] += 1\n        raise\n    finally:\n        store[\"taken\"] -= 1\n",
+  "what": "answer: one call more than the limit"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    except TimeoutError:\n        store[\"timeouts\"] += 1\n        raise\n    finally:\n        store[\"taken\"] -= 1\n",
+  "new": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        call(request)\n    except TimeoutError:\n        store[\"timeouts\"] += 1\n        raise\n    finally:\n        store[\"taken\"] -= 1\n",
+  "what": "answer: the answer is lost"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    except TimeoutError:\n        store[\"timeouts\"] += 1\n        raise\n    finally:\n        store[\"taken\"] -= 1\n",
+  "new": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    except ConnectionError:\n        store[\"timeouts\"] += 1\n        raise\n    finally:\n        store[\"taken\"] -= 1\n",
+  "what": "answer: the lost connections are counted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    except TimeoutError:\n        store[\"timeouts\"] += 1\n        raise\n    finally:\n        store[\"taken\"] -= 1\n",
+  "new": "    if store[\"taken\"] >= store[\"limit\"]:\n        return None\n    store[\"taken\"] += 1\n    try:\n        return call(request)\n    except TimeoutError:\n        store[\"timeouts\"] += 1\n        raise\n    finally:\n        store[\"taken\"] = 0\n",
+  "what": "answer: every slot is given back at once"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "store = {\"limit\": limit, \"taken\": 0, \"timeouts\": 0}",
+  "new": "store = {\"limit\": limit, \"taken\": 0, \"timeouts\": 1}",
+  "what": "answer file: one timeout is counted from the start"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        counts[outcome] += 1\n",
+  "new": "        counts[\"answered\"] += 1\n",
+  "what": "answer file: every request is counted as answered"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "\"r07\": \"timeout\"}",
+  "new": "\"r07\": \"reset\"}",
+  "what": "answer file: another input"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "print(f\"slots taken at the end: {store['taken']}\")",
+  "new": "print(f\"slots taken at the end: {store['limit']}\")",
+  "what": "answer file: the limit is printed as the slots taken"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "of the failed calls ran out of time\")",
+  "new": "of the failed calls were late\")",
+  "what": "answer file: other words in the output"
+ },
+ {
+  "file": "starter.py",
+  "old": "    try:\n        return call(request)\n    finally:\n        store[\"taken\"] -= 1\n",
+  "new": "    try:\n        return call(request)\n    finally:\n        pass\n",
+  "what": "starter: as shipped no slot is given back"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if store[\"timeouts\"] != 2:\n",
+  "new": "    if store[\"timeouts\"] > 3:\n",
+  "what": "starter: the first check lets a file that counts nothing pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if store[\"timeouts\"] != 2:\n",
+  "new": "    if store[\"timeouts\"] < 2:\n",
+  "what": "starter: the first check lets a count of every failure pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if counts[\"failed\"] != 3:\n",
+  "new": "    if counts[\"failed\"] > 3:\n",
+  "what": "starter: the second check lets an error that is kept back pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if store[\"taken\"] != 0:\n",
+  "new": "    if store[\"taken\"] > 1:\n",
+  "what": "starter: the third check lets a lost slot pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "{store['timeouts']} were counted\")\n        sys.exit(1)",
+  "new": "{store['timeouts']} were counted\")\n        sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "store = {\"limit\": limit, \"taken\": 0, \"timeouts\": 0}",
+  "new": "store = {\"limit\": limit, \"taken\": 0, \"timeouts\": 2}",
+  "what": "starter: two timeouts are counted from the start"
+ },
+ {
+  "file": "starter.py",
+  "old": "LIMIT = 3\n",
+  "new": "LIMIT = 2\n",
+  "what": "starter: another limit"
+ },
+ {
+  "file": "starter.py",
+  "old": "NOT OK: two calls ran out of time;",
+  "new": "NOT OK: two calls were late;",
+  "what": "starter: another message"
+ }
+]

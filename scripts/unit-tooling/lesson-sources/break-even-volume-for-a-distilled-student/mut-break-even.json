@@ -1,0 +1,314 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    return (TOKENS_IN * price[\"in\"] + TOKENS_OUT * price[\"out\"]) / 1000000\n",
+  "new": "    return (TOKENS_IN * price[\"out\"] + TOKENS_OUT * price[\"in\"]) / 1000000\n",
+  "what": "request_cost: the two prices are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (TOKENS_IN * price[\"in\"] + TOKENS_OUT * price[\"out\"]) / 1000000\n",
+  "new": "    return (TOKENS_IN * price[\"in\"] + TOKENS_OUT * price[\"out\"]) / 1000\n",
+  "what": "request_cost: the price is taken for a thousand tokens"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (TOKENS_IN * price[\"in\"] + TOKENS_OUT * price[\"out\"]) / 1000000\n",
+  "new": "    return (TOKENS_IN * price[\"in\"]) / 1000000\n",
+  "what": "request_cost: the tokens that come out are free"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (TOKENS_IN * price[\"in\"] + TOKENS_OUT * price[\"out\"]) / 1000000\n",
+  "new": "    return ((TOKENS_IN + TOKENS_OUT) * price[\"in\"]) / 1000000\n",
+  "what": "request_cost: every token has the price of one that goes in"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return request_cost(STUDENT) + escalated * request_cost(TEACHER)\n",
+  "new": "    return (1 - escalated) * request_cost(STUDENT) + escalated * request_cost(TEACHER)\n",
+  "what": "blended_cost: the student is not paid for what it hands on"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return request_cost(STUDENT) + escalated * request_cost(TEACHER)\n",
+  "new": "    return escalated * request_cost(TEACHER)\n",
+  "what": "blended_cost: the student is free"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return request_cost(STUDENT) + escalated * request_cost(TEACHER)\n",
+  "new": "    return request_cost(STUDENT) + request_cost(TEACHER)\n",
+  "what": "blended_cost: the teacher answers every request as well"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return request_cost(STUDENT) + escalated * request_cost(TEACHER)\n",
+  "new": "    return request_cost(STUDENT) + escalated * request_cost(STUDENT)\n",
+  "what": "blended_cost: an escalated request is paid at the price of the student"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = EXAMPLES * request_cost(TEACHER)\n    for item in PROJECT:\n        total += PROJECT[item]\n    return total\n",
+  "new": "    total = 0.0\n    for item in PROJECT:\n        total += PROJECT[item]\n    return total\n",
+  "what": "one_time_cost: the labels of the teacher are left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = EXAMPLES * request_cost(TEACHER)\n    for item in PROJECT:\n        total += PROJECT[item]\n    return total\n",
+  "new": "    total = EXAMPLES * request_cost(STUDENT)\n    for item in PROJECT:\n        total += PROJECT[item]\n    return total\n",
+  "what": "one_time_cost: the labels are paid at the price of the student"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = EXAMPLES * request_cost(TEACHER)\n    for item in PROJECT:\n        total += PROJECT[item]\n    return total\n",
+  "new": "    total = EXAMPLES * request_cost(TEACHER)\n    for item in PROJECT:\n        total = total + PROJECT[item] if item != \"training\" else total\n    return total\n",
+  "what": "one_time_cost: the training is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return request_cost(STUDENT) < request_cost(TEACHER)\n",
+  "new": "    return request_cost(STUDENT) > request_cost(TEACHER)\n",
+  "what": "as shipped: the comparison is turned around"
+ },
+ {
+  "file": "solution.py",
+  "old": "    saving = request_cost(TEACHER) - blended_cost(escalated)\n    if saving <= 0:\n        return None\n    return one_time_cost() / saving\n",
+  "new": "    saving = request_cost(TEACHER) - blended_cost(escalated)\n    if saving < 0:\n        return None\n    return one_time_cost() / saving\n",
+  "what": "break_even: a saving of exactly nothing is divided by"
+ },
+ {
+  "file": "solution.py",
+  "old": "    saving = request_cost(TEACHER) - blended_cost(escalated)\n    if saving <= 0:\n        return None\n    return one_time_cost() / saving\n",
+  "new": "    saving = request_cost(TEACHER) - request_cost(STUDENT)\n    if saving <= 0:\n        return None\n    return one_time_cost() / saving\n",
+  "what": "break_even: the escalated requests are forgotten"
+ },
+ {
+  "file": "solution.py",
+  "old": "    saving = request_cost(TEACHER) - blended_cost(escalated)\n    if saving <= 0:\n        return None\n    return one_time_cost() / saving\n",
+  "new": "    saving = request_cost(TEACHER) - blended_cost(escalated)\n    if saving <= 0:\n        return None\n    return one_time_cost() / request_cost(TEACHER)\n",
+  "what": "break_even: the project is divided by the price of the teacher"
+ },
+ {
+  "file": "solution.py",
+  "old": "    saving = request_cost(TEACHER) - blended_cost(escalated)\n    if saving <= 0:\n        return None\n    return one_time_cost() / saving\n",
+  "new": "    saving = request_cost(TEACHER) - blended_cost(escalated)\n    if saving <= 0.0001:\n        return None\n    return one_time_cost() / saving\n",
+  "what": "break_even: a small saving counts as none"
+ },
+ {
+  "file": "solution.py",
+  "old": "    saving = request_cost(TEACHER) - blended_cost(escalated)\n    if saving <= 0:\n        return None\n    return one_time_cost() / saving\n",
+  "new": "    saving = request_cost(TEACHER) - blended_cost(escalated)\n    if saving <= 0:\n        return None\n    return saving / one_time_cost()\n",
+  "what": "break_even: the division is upside down"
+ },
+ {
+  "file": "solution.py",
+  "old": "    requests = break_even(escalated)\n    if requests is None:\n        return None\n    return requests / volume\n",
+  "new": "    requests = break_even(escalated)\n    if requests is None:\n        return None\n    return requests / (volume * 12)\n",
+  "what": "months: years are given"
+ },
+ {
+  "file": "solution.py",
+  "old": "    requests = break_even(escalated)\n    if requests is None:\n        return None\n    return requests / volume\n",
+  "new": "    requests = break_even(escalated)\n    if requests is None:\n        return None\n    return requests / volume / (1 - escalated)\n",
+  "what": "months: the escalated requests are counted out of the volume"
+ },
+ {
+  "file": "solution.py",
+  "old": "    requests = break_even(escalated)\n    if requests is None:\n        return None\n    return requests / volume\n",
+  "new": "    requests = break_even(escalated)\n    if requests is None:\n        return 0.0\n    return requests / volume\n",
+  "what": "months: a project that is never repaid is repaid at once"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if amount < 0:\n        return f\"-${-amount:,.2f}\"\n    return f\"${amount:,.2f}\"\n",
+  "new": "    if amount <= 0:\n        return f\"-${-amount:,.2f}\"\n    return f\"${amount:,.2f}\"\n",
+  "what": "dollars: zero gets a minus sign"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if amount < 0:\n        return f\"-${-amount:,.2f}\"\n    return f\"${amount:,.2f}\"\n",
+  "new": "    if amount < 0:\n        return f\"${amount:,.2f}\"\n    return f\"${amount:,.2f}\"\n",
+  "what": "dollars: the minus sign stands behind the dollar sign"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if amount < 0:\n        return f\"-${-amount:,.2f}\"\n    return f\"${amount:,.2f}\"\n",
+  "new": "    if amount < 0:\n        return f\"-${-amount:,.2f}\"\n    return f\"${amount:.2f}\"\n",
+  "what": "dollars: no commas between the thousands"
+ },
+ {
+  "file": "solution.py",
+  "old": "TEACHER = {\"in\": 3.00, \"out\": 15.00}",
+  "new": "TEACHER = {\"in\": 3.00, \"out\": 12.00}",
+  "what": "the teacher charges less for what comes out"
+ },
+ {
+  "file": "solution.py",
+  "old": "TOKENS_IN = 700 ",
+  "new": "TOKENS_IN = 600 ",
+  "what": "a request has 600 tokens"
+ },
+ {
+  "file": "solution.py",
+  "old": "EXAMPLES = 60000 ",
+  "new": "EXAMPLES = 6000  ",
+  "what": "the teacher labels 6,000 tickets"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"ticket routing\", 40000, 0.15),\n",
+  "new": "    (\"ticket routing\", 40000, 0.10),\n",
+  "what": "ticket routing escalates one request in ten"
+ },
+ {
+  "file": "solution.py",
+  "old": "\"engineering, 40 hours\": 3600.00}",
+  "new": "\"engineering, 40 hours\": 2600.00}",
+  "what": "the engineering costs a thousand dollars less"
+ },
+ {
+  "file": "solution.py",
+  "old": "            after = f\"{math.ceil(requests):,} requests\"\n",
+  "new": "            after = f\"{round(requests):,} requests\"\n",
+  "what": "the output rounds the requests down"
+ },
+ {
+  "file": "solution.py",
+  "old": "        saved = dollars(volume * (teacher - blended_cost(escalated)))\n",
+  "new": "        saved = dollars(volume * (teacher - student))\n",
+  "what": "the output gives the saving without the escalated requests"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels = EXAMPLES * teacher\n",
+  "new": "    labels = EXAMPLES * student\n",
+  "what": "the output prices the labels with the student"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    saved = volume * (request_cost(TEACHER) - blended_cost(escalated)) - hosting\n    if saved <= 0:\n        return None\n    return one_time_cost() / saved\n# --- answer ends ---",
+  "new": "    saved = volume * (request_cost(TEACHER) - blended_cost(escalated))\n    if saved <= 0:\n        return None\n    return one_time_cost() / saved\n# --- answer ends ---",
+  "what": "answer: the hosting is not taken off"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    saved = volume * (request_cost(TEACHER) - blended_cost(escalated)) - hosting\n    if saved <= 0:\n        return None\n    return one_time_cost() / saved\n# --- answer ends ---",
+  "new": "    saved = volume * (request_cost(TEACHER) - blended_cost(escalated)) - HOSTING\n    if saved <= 0:\n        return None\n    return one_time_cost() / saved\n# --- answer ends ---",
+  "what": "answer: the constant is taken off whatever is handed in"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    saved = volume * (request_cost(TEACHER) - blended_cost(escalated)) - hosting\n    if saved <= 0:\n        return None\n    return one_time_cost() / saved\n# --- answer ends ---",
+  "new": "    saved = volume * (request_cost(TEACHER) - blended_cost(escalated)) - hosting\n    if saved < 0:\n        return None\n    return one_time_cost() / saved\n# --- answer ends ---",
+  "what": "answer: a month that saves exactly nothing is divided by"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    saved = volume * (request_cost(TEACHER) - blended_cost(escalated)) - hosting\n    if saved <= 0:\n        return None\n    return one_time_cost() / saved\n# --- answer ends ---",
+  "new": "    saved = volume * (request_cost(TEACHER) - blended_cost(escalated) - hosting)\n    if saved <= 0:\n        return None\n    return one_time_cost() / saved\n# --- answer ends ---",
+  "what": "answer: the hosting is taken off every request"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    saved = volume * (request_cost(TEACHER) - blended_cost(escalated)) - hosting\n    if saved <= 0:\n        return None\n    return one_time_cost() / saved\n# --- answer ends ---",
+  "new": "    saved = volume * (request_cost(TEACHER) - blended_cost(escalated)) - hosting\n    if saved <= 0:\n        return None\n    return (one_time_cost() + hosting) / (saved + hosting)\n# --- answer ends ---",
+  "what": "answer: the hosting is paid once with the project"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    saved = volume * (request_cost(TEACHER) - blended_cost(escalated)) - hosting\n    if saved <= 0:\n        return None\n    return one_time_cost() / saved\n# --- answer ends ---",
+  "new": "    saved = volume * (request_cost(TEACHER) - blended_cost(escalated)) - hosting\n    if saved <= 0 and hosting > 0:\n        return None\n    return one_time_cost() / saved\n# --- answer ends ---",
+  "what": "answer: nothing left is asked about only when there is a server"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    saved = volume * (request_cost(TEACHER) - blended_cost(escalated)) - hosting\n    if saved <= 0:\n        return None\n    return one_time_cost() / saved\n# --- answer ends ---",
+  "new": "    saved = volume * (request_cost(TEACHER) - blended_cost(escalated)) - hosting / 12\n    if saved <= 0:\n        return None\n    return one_time_cost() / saved\n# --- answer ends ---",
+  "what": "answer: the hosting is taken for a year"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return round(value, 1)\n",
+  "new": "    return round(value)\n",
+  "what": "answer: the months are rounded to whole numbers"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "HOSTING = 60.00 ",
+  "new": "HOSTING = 50.00 ",
+  "what": "answer: the server costs fifty dollars"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{dollars(saved - HOSTING):<18}",
+  "new": "{dollars(saved):<18}",
+  "what": "answer: the output shows the saving before the server twice"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 65.6:\n",
+  "new": "    if got == 65.6:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 336.4:\n",
+  "new": "    if got == 336.4:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got is not None:\n",
+  "new": "    if got is None:\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [None, 1.2]:\n",
+  "new": "    if got == [None, 1.2]:\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = rounded(months(40000, 0.15, 0.0))\n",
+  "new": "    got = rounded(months(40000, 0.15, HOSTING - 60.0))\n    got = 65.6 if got is not None and got > 65 else got\n",
+  "what": "starter: the first check accepts any long time"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = rounded(months(40000, 0.15, 80.0))\n",
+  "new": "    got = rounded(months(40000, 0.15, 80.0))\n    got = None if got is not None and got < 0 else got\n",
+  "what": "starter: the third check turns months below zero into None itself"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = [rounded(months(40000, 0.97, 0.0)), rounded(months(2000000, 0.05, 60.0))]\n",
+  "new": "    got = [rounded(months(40000, 0.97, 60.0)), rounded(months(2000000, 0.05, 60.0))]\n",
+  "what": "starter: the last check asks about the feature that saves nothing with a server"
+ },
+ {
+  "file": "starter.py",
+  "old": "the worked example, 65.6; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "the worked example, 65.6; got {got!r}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "which leaves 336.4 months; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "which leaves 336.4 months; got {got!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "which is None; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "which is None; got {got!r}\")\n",
+  "what": "starter: the third check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "hardly notices the server; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "hardly notices the server; got {got!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ }
+]

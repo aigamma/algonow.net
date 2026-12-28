@@ -1,0 +1,470 @@
+[
+ {
+  "file": "solution.py",
+  "old": "REPORT = {\"r1\": 2, \"r2\": 0, \"r3\": 3, \"r4\": 1}\nBURST = 8",
+  "new": "REPORT = {\"r1\": 2, \"r2\": 1, \"r3\": 3, \"r4\": 0}\nBURST = 8",
+  "what": "data: r4 is the least busy of the report"
+ },
+ {
+  "file": "solution.py",
+  "old": "REPORT = {\"r1\": 2, \"r2\": 0, \"r3\": 3, \"r4\": 1}\nBURST = 8",
+  "new": "REPORT = {\"r1\": 2, \"r2\": 0, \"r3\": 2, \"r4\": 1}\nBURST = 8",
+  "what": "data: two replicas with as many requests"
+ },
+ {
+  "file": "solution.py",
+  "old": "BURST = 8        # the requests",
+  "new": "BURST = 9        # the requests",
+  "what": "data: a burst of nine"
+ },
+ {
+  "file": "solution.py",
+  "old": "SEED = 7\n",
+  "new": "SEED = 8\n",
+  "what": "data: another seed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return min(report, key=report.get)\n",
+  "new": "    return max(report, key=report.get)\n",
+  "what": "least of all: the busiest replica"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return min(report, key=report.get)\n",
+  "new": "    return min(report)\n",
+  "what": "least of all: the first name, whatever the report says"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return min(report, key=report.get)\n",
+  "new": "    return min(reversed(list(report)), key=report.get)\n",
+  "what": "least of all: the last one wins a tie"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first = names[int(rng.random() * len(names))]\n    others = []\n    for name in names:\n        if name != first:\n            others.append(name)\n    if not others:\n        return first, first\n    second = others[int(rng.random() * len(others))]\n    return first, second\n",
+  "new": "    first = names[int(rng.random() * len(names))]\n    others = []\n    for name in names:\n        if name != first:\n            others.append(name)\n    second = others[int(rng.random() * len(others))]\n    return first, second\n",
+  "what": "two at random: a replica that is alone stops the file"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first = names[int(rng.random() * len(names))]\n    others = []\n    for name in names:\n        if name != first:\n            others.append(name)\n    if not others:\n        return first, first\n    second = others[int(rng.random() * len(others))]\n    return first, second\n",
+  "new": "    first = names[int(rng.random() * len(names))]\n    others = []\n    for name in names:\n        if name != first:\n            others.append(name)\n    if not others:\n        rng.random()\n        return first, first\n    second = others[int(rng.random() * len(others))]\n    return first, second\n",
+  "what": "two at random: two numbers are drawn for a replica that is alone"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first = names[int(rng.random() * len(names))]\n    others = []\n    for name in names:\n        if name != first:\n            others.append(name)\n    if not others:\n        return first, first\n    second = others[int(rng.random() * len(others))]\n    return first, second\n",
+  "new": "    first = names[int(rng.random() * len(names))]\n    others = []\n    for name in names:\n        if name != first:\n            others.append(name)\n    if len(others) < 2:\n        return first, first\n    second = others[int(rng.random() * len(others))]\n    return first, second\n",
+  "what": "two at random: with two replicas the first is picked twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first = names[int(rng.random() * len(names))]\n    others = []\n    for name in names:\n        if name != first:\n            others.append(name)\n    if not others:\n        return first, first\n    second = others[int(rng.random() * len(others))]\n    return first, second\n",
+  "new": "    first = names[0]\n    others = []\n    for name in names:\n        if name != first:\n            others.append(name)\n    if not others:\n        return first, first\n    second = others[int(rng.random() * len(others))]\n    return first, second\n",
+  "what": "two at random: the first is always the first replica"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first = names[int(rng.random() * len(names))]\n    others = []\n    for name in names:\n        if name != first:\n            others.append(name)\n    if not others:\n        return first, first\n    second = others[int(rng.random() * len(others))]\n    return first, second\n",
+  "new": "    first = names[int(rng.random() * (len(names) - 1))]\n    others = []\n    for name in names:\n        if name != first:\n            others.append(name)\n    if not others:\n        return first, first\n    second = others[int(rng.random() * len(others))]\n    return first, second\n",
+  "what": "two at random: the last replica is never drawn first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first = names[int(rng.random() * len(names))]\n    others = []\n    for name in names:\n        if name != first:\n            others.append(name)\n    if not others:\n        return first, first\n    second = others[int(rng.random() * len(others))]\n    return first, second\n",
+  "new": "    first = names[int(rng.random() * len(names))]\n    others = []\n    for name in names:\n        others.append(name)\n    if not others:\n        return first, first\n    second = others[int(rng.random() * len(others))]\n    return first, second\n",
+  "what": "two at random: the second may be the first again"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first = names[int(rng.random() * len(names))]\n    others = []\n    for name in names:\n        if name != first:\n            others.append(name)\n    if not others:\n        return first, first\n    second = others[int(rng.random() * len(others))]\n    return first, second\n",
+  "new": "    first = names[int(rng.random() * len(names))]\n    others = []\n    for name in names:\n        if name != first:\n            others.append(name)\n    if not others:\n        return first, first\n    second = others[0]\n    return first, second\n",
+  "what": "two at random: the second is always the first of the others"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first = names[int(rng.random() * len(names))]\n    others = []\n    for name in names:\n        if name != first:\n            others.append(name)\n    if not others:\n        return first, first\n    second = others[int(rng.random() * len(others))]\n    return first, second\n",
+  "new": "    first = names[int(rng.random() * len(names))]\n    others = []\n    for name in names:\n        if name != first:\n            others.append(name)\n    if not others:\n        return first, first\n    second = others[len(others) - 1 - int(rng.random() * len(others))]\n    return first, second\n",
+  "what": "two at random: the others are counted from the last"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first = names[int(rng.random() * len(names))]\n    others = []\n    for name in names:\n        if name != first:\n            others.append(name)\n    if not others:\n        return first, first\n    second = others[int(rng.random() * len(others))]\n    return first, second\n",
+  "new": "    first = names[int(rng.random() * len(names))]\n    others = []\n    for name in names:\n        if name != first:\n            others.append(name)\n    if not others:\n        return first, first\n    second = others[int(rng.random() * len(others))]\n    return second, first\n",
+  "what": "two at random: the two change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first = names[int(rng.random() * len(names))]\n    others = []\n    for name in names:\n        if name != first:\n            others.append(name)\n    if not others:\n        return first, first\n    second = others[int(rng.random() * len(others))]\n    return first, second\n",
+  "new": "    first = names[int(rng.random() * len(names))]\n    others = []\n    for name in names:\n        if name != first:\n            others.append(name)\n    if not others:\n        return first, first\n    rng.random()\n    second = others[int(rng.random() * len(others))]\n    return first, second\n",
+  "what": "two at random: three numbers are drawn for a pair"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first = names[int(rng.random() * len(names))]\n    others = []\n    for name in names:\n        if name != first:\n            others.append(name)\n    if not others:\n        return first, first\n    second = others[int(rng.random() * len(others))]\n    return first, second\n",
+  "new": "    first = names[int(rng.random() * len(names))]\n    others = []\n    for name in sorted(names, reverse=True):\n        if name != first:\n            others.append(name)\n    if not others:\n        return first, first\n    second = others[int(rng.random() * len(others))]\n    return first, second\n",
+  "what": "two at random: the others in the reverse order of their names"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if report[second] < report[first]:\n        return second\n    return first\n",
+  "new": "    if report[second] <= report[first]:\n        return second\n    return first\n",
+  "what": "less busy: the second wins a tie"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if report[second] < report[first]:\n        return second\n    return first\n",
+  "new": "    if report[second] > report[first]:\n        return second\n    return first\n",
+  "what": "less busy: the busier of the two"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if report[second] < report[first]:\n        return second\n    return first\n",
+  "new": "    if report[second] < report[first]:\n        return second\n    return second\n",
+  "what": "less busy: always the second"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if report[second] < report[first]:\n        return second\n    return first\n",
+  "new": "    if report[second] < report[first]:\n        return first\n    return first\n",
+  "what": "less busy: always the first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if report[second] < report[first]:\n        return second\n    return first\n",
+  "new": "    if second < first:\n        return second\n    return first\n",
+  "what": "less busy: the names are compared and not the report"
+ },
+ {
+  "file": "solution.py",
+  "old": "    sends = []\n    for count in range(burst):\n        sends.append(least_of_all(report))\n    return sends\n",
+  "new": "    sends = []\n    for count in range(burst - 1):\n        sends.append(least_of_all(report))\n    return sends\n",
+  "what": "as shipped: one request of the burst is lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "    sends = []\n    for count in range(burst):\n        sends.append(least_of_all(report))\n    return sends\n",
+  "new": "    sends = []\n    for count in range(burst):\n        sends.append(least_of_all(loads(report, sends)))\n    return sends\n",
+  "what": "as shipped: the balancer counts its own sends"
+ },
+ {
+  "file": "solution.py",
+  "old": "    sends = []\n    for count in range(burst):\n        sends.append(least_of_all(report))\n    return sends\n",
+  "new": "    sends = []\n    for count in range(burst):\n        sends.append(sorted(report)[count % len(report)])\n    return sends\n",
+  "what": "as shipped: the replicas in turn"
+ },
+ {
+  "file": "solution.py",
+  "old": "    names = sorted(report)\n    drawn = []\n    sends = []\n    for count in range(burst):\n        first, second = two_at_random(names, rng)\n        drawn.append((first, second))\n        sends.append(less_busy(report, first, second))\n    return drawn, sends\n",
+  "new": "    names = sorted(report, reverse=True)\n    drawn = []\n    sends = []\n    for count in range(burst):\n        first, second = two_at_random(names, rng)\n        drawn.append((first, second))\n        sends.append(less_busy(report, first, second))\n    return drawn, sends\n",
+  "what": "by the rule: the names from the last to the first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    names = sorted(report)\n    drawn = []\n    sends = []\n    for count in range(burst):\n        first, second = two_at_random(names, rng)\n        drawn.append((first, second))\n        sends.append(less_busy(report, first, second))\n    return drawn, sends\n",
+  "new": "    names = sorted(report)[:3]\n    drawn = []\n    sends = []\n    for count in range(burst):\n        first, second = two_at_random(names, rng)\n        drawn.append((first, second))\n        sends.append(less_busy(report, first, second))\n    return drawn, sends\n",
+  "what": "by the rule: the last replica is never drawn"
+ },
+ {
+  "file": "solution.py",
+  "old": "    names = sorted(report)\n    drawn = []\n    sends = []\n    for count in range(burst):\n        first, second = two_at_random(names, rng)\n        drawn.append((first, second))\n        sends.append(less_busy(report, first, second))\n    return drawn, sends\n",
+  "new": "    names = sorted(report)\n    drawn = []\n    sends = []\n    for count in range(burst + 1):\n        first, second = two_at_random(names, rng)\n        drawn.append((first, second))\n        sends.append(less_busy(report, first, second))\n    return drawn, sends\n",
+  "what": "by the rule: one request more than the burst"
+ },
+ {
+  "file": "solution.py",
+  "old": "    names = sorted(report)\n    drawn = []\n    sends = []\n    for count in range(burst):\n        first, second = two_at_random(names, rng)\n        drawn.append((first, second))\n        sends.append(less_busy(report, first, second))\n    return drawn, sends\n",
+  "new": "    names = sorted(report)\n    drawn = []\n    sends = []\n    for count in range(burst):\n        first, second = two_at_random(names, rng)\n        drawn.append((second, first))\n        sends.append(less_busy(report, first, second))\n    return drawn, sends\n",
+  "what": "by the rule: the pair is told the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    names = sorted(report)\n    drawn = []\n    sends = []\n    for count in range(burst):\n        first, second = two_at_random(names, rng)\n        drawn.append((first, second))\n        sends.append(less_busy(report, first, second))\n    return drawn, sends\n",
+  "new": "    names = sorted(report)\n    drawn = []\n    sends = []\n    for count in range(burst):\n        first, second = two_at_random(names, rng)\n        drawn.append((first, second))\n        sends.append(first)\n    return drawn, sends\n",
+  "what": "by the rule: a request goes to the first of its pair"
+ },
+ {
+  "file": "solution.py",
+  "old": "    names = sorted(report)\n    drawn = []\n    sends = []\n    for count in range(burst):\n        first, second = two_at_random(names, rng)\n        drawn.append((first, second))\n        sends.append(less_busy(report, first, second))\n    return drawn, sends\n",
+  "new": "    names = sorted(report)\n    drawn = []\n    sends = []\n    for count in range(burst):\n        first, second = two_at_random(names, rng)\n        drawn.append((first, second))\n        sends.append(less_busy(report, second, first))\n    return drawn, sends\n",
+  "what": "by the rule: the second of a pair wins a tie"
+ },
+ {
+  "file": "solution.py",
+  "old": "    names = sorted(report)\n    drawn = []\n    sends = []\n    for count in range(burst):\n        first, second = two_at_random(names, rng)\n        drawn.append((first, second))\n        sends.append(less_busy(report, first, second))\n    return drawn, sends\n",
+  "new": "    names = sorted(report)\n    drawn = []\n    sends = []\n    for count in range(burst):\n        first, second = two_at_random(names, rng)\n        drawn.append((first, second))\n        sends.append(least_of_all(report))\n    return drawn, sends\n",
+  "what": "by the rule: the least busy of all after all"
+ },
+ {
+  "file": "solution.py",
+  "old": "    names = sorted(report)\n    drawn = []\n    sends = []\n    for count in range(burst):\n        first, second = two_at_random(names, rng)\n        drawn.append((first, second))\n        sends.append(less_busy(report, first, second))\n    return drawn, sends\n",
+  "new": "    names = sorted(report)\n    drawn = []\n    sends = []\n    for count in range(burst):\n        first, second = two_at_random(names, rng)\n        drawn.append((first, second))\n        sends.append(less_busy(loads(report, sends), first, second))\n    return drawn, sends\n",
+  "what": "by the rule: the sends are counted on top of the report"
+ },
+ {
+  "file": "solution.py",
+  "old": "    names = sorted(report)\n    drawn = []\n    sends = []\n    for count in range(burst):\n        first, second = two_at_random(names, rng)\n        drawn.append((first, second))\n        sends.append(less_busy(report, first, second))\n    return drawn, sends\n",
+  "new": "    names = sorted(report)\n    drawn = []\n    sends = []\n    for count in range(burst):\n        first, second = two_at_random(names, rng)\n        drawn.append((first, second))\n        sends.append(less_busy(report, first, second))\n    return sends, drawn\n",
+  "what": "by the rule: the sends before the pairs"
+ },
+ {
+  "file": "solution.py",
+  "old": "    names = sorted(report)\n    drawn = []\n    sends = []\n    for count in range(burst):\n        first, second = two_at_random(names, rng)\n        drawn.append((first, second))\n        sends.append(less_busy(report, first, second))\n    return drawn, sends\n",
+  "new": "    names = sorted(report)\n    drawn = []\n    sends = []\n    for count in range(burst):\n        first, second = names[0], names[1]\n        drawn.append((first, second))\n        sends.append(less_busy(report, first, second))\n    return drawn, sends\n",
+  "what": "by the rule: always the first two replicas"
+ },
+ {
+  "file": "solution.py",
+  "old": "    held = dict(report)\n    for name in sends:\n        held[name] += 1\n    return held\n",
+  "new": "    held = report\n    for name in sends:\n        held[name] += 1\n    return held\n",
+  "what": "loads: the report itself is changed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    held = dict(report)\n    for name in sends:\n        held[name] += 1\n    return held\n",
+  "new": "    held = dict(report)\n    for name in sends:\n        held[name] = 1\n    return held\n",
+  "what": "loads: a replica that got a request holds one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    held = dict(report)\n    for name in sends:\n        held[name] += 1\n    return held\n",
+  "new": "    held = dict(report)\n    for name in sends:\n        held[name] += 2\n    return held\n",
+  "what": "loads: a request counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    held = dict(report)\n    for name in sends:\n        held[name] += 1\n    return held\n",
+  "new": "    held = dict(report)\n    for name in sends[1:]:\n        held[name] += 1\n    return held\n",
+  "what": "loads: the first send is not counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    held = dict(report)\n    for name in sends:\n        held[name] += 1\n    return held\n",
+  "new": "    held = {}\n    for name in report:\n        held[name] = 0\n    for name in sends:\n        held[name] += 1\n    return held\n",
+  "what": "loads: the report is not counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    parts = []\n    for name in sorted(held):\n        parts.append(f\"{name} {held[name]}\")\n    return \", \".join(parts)\n",
+  "new": "    parts = []\n    for name in held:\n        parts.append(f\"{name} {held[name]}\")\n    return \", \".join(parts)\n",
+  "what": "told: the replicas in the order of the dictionary"
+ },
+ {
+  "file": "solution.py",
+  "old": "    parts = []\n    for name in sorted(held):\n        parts.append(f\"{name} {held[name]}\")\n    return \", \".join(parts)\n",
+  "new": "    parts = []\n    for name in sorted(held):\n        parts.append(f\"{name}: {held[name]}\")\n    return \", \".join(parts)\n",
+  "what": "told: a colon after a name"
+ },
+ {
+  "file": "solution.py",
+  "old": "    parts = []\n    for name in sorted(held):\n        parts.append(f\"{name} {held[name]}\")\n    return \", \".join(parts)\n",
+  "new": "    parts = []\n    for name in sorted(held):\n        parts.append(f\"{name} {held[name]}\")\n    return \"; \".join(parts)\n",
+  "what": "told: a semicolon between two replicas"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"then {BURST} requests come in before the next report\")\n    print()\n",
+  "new": "    print(f\"then {BURST} requests come in before the next report\")\n",
+  "what": "output: no empty line"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"  all {len(shipped)} go to {shipped[0]}\")\n",
+  "new": "    print(f\"  all {BURST - 1} go to {shipped[0]}\")\n",
+  "what": "output: seven are said to go"
+ },
+ {
+  "file": "solution.py",
+  "old": "    held = loads(REPORT, shipped)\n",
+  "new": "    held = loads(REPORT, shipped[:4])\n",
+  "what": "output: half of the burst is counted as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"  after the burst: {told(held)}; the busiest holds {max(held.values())}\")\n",
+  "new": "    print(f\"  after the burst: {told(held)}; the busiest holds {min(held.values())}\")\n",
+  "what": "output: the least busy is told as the busiest as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"  after the burst: {told(held)}; the busiest holds {max(held.values())}\")\n",
+  "new": "    print(f\"  after the burst: {told(REPORT)}; the busiest holds {max(held.values())}\")\n",
+  "what": "output: the report is printed as the loads after the burst"
+ },
+ {
+  "file": "solution.py",
+  "old": "    drawn, sends = by_the_rule(REPORT, BURST, random.Random(SEED))\n    print(\"with the rule",
+  "new": "    drawn, sends = by_the_rule(REPORT, BURST, random.Random(SEED + 1))\n    print(\"with the rule",
+  "what": "output: the rule is run with another seed"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"  request {place + 1}: {first} or {second}, to {sends[place]}\")\n",
+  "new": "        print(f\"  request {place}: {first} or {second}, to {sends[place]}\")\n",
+  "what": "output: the requests are counted from nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"  request {place + 1}: {first} or {second}, to {sends[place]}\")\n",
+  "new": "        print(f\"  request {place + 1}: {second} or {first}, to {sends[place]}\")\n",
+  "what": "output: the pair is printed the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"  request {place + 1}: {first} or {second}, to {sends[place]}\")\n",
+  "new": "        print(f\"  request {place + 1}: {first} or {second}, to {first}\")\n",
+  "what": "output: the first of the pair is printed as the target"
+ },
+ {
+  "file": "solution.py",
+  "old": "    spread = loads(REPORT, sends)\n",
+  "new": "    spread = loads(REPORT, shipped)\n",
+  "what": "output: the loads as shipped are printed for the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"  after the burst: {told(spread)}; the busiest holds {max(spread.values())}\")\n",
+  "new": "    print(f\"  after the burst: {told(spread)}; the busiest holds {max(held.values())}\")\n",
+  "what": "output: the busiest as shipped is told for the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for place in range(BURST):\n        first, second = drawn[place]\n        print(f\"  request",
+  "new": "    for place in range(BURST - 1):\n        first, second = drawn[place]\n        print(f\"  request",
+  "what": "output: the last request is not printed"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if report[second] + sent[second] < report[first] + sent[first]:\n        return second\n    return first\n",
+  "new": "    if report[second] < report[first]:\n        return second\n    return first\n",
+  "what": "answer: what was sent is not counted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if report[second] + sent[second] < report[first] + sent[first]:\n        return second\n    return first\n",
+  "new": "    if sent[second] < sent[first]:\n        return second\n    return first\n",
+  "what": "answer: the report is not counted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if report[second] + sent[second] < report[first] + sent[first]:\n        return second\n    return first\n",
+  "new": "    if report[second] + sent[second] <= report[first] + sent[first]:\n        return second\n    return first\n",
+  "what": "answer: the second wins a tie"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if report[second] + sent[second] < report[first] + sent[first]:\n        return second\n    return first\n",
+  "new": "    if report[second] + sent[first] < report[first] + sent[second]:\n        return second\n    return first\n",
+  "what": "answer: what was sent to one is counted for the other"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if report[second] + sent[second] < report[first] + sent[first]:\n        return second\n    return first\n",
+  "new": "    if report[second] + sent[second] < report[first]:\n        return second\n    return first\n",
+  "what": "answer: what was sent to the first is not counted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if report[second] + sent[second] < report[first] + sent[first]:\n        return second\n    return first\n",
+  "new": "    if report[second] + 2 * sent[second] < report[first] + 2 * sent[first]:\n        return second\n    return first\n",
+  "what": "answer: a send counts twice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if report[second] + sent[second] < report[first] + sent[first]:\n        return second\n    return first\n",
+  "new": "    if report[second] + sent[second] < report[first] + sent[first]:\n        sent[second] += 1\n        return second\n    sent[first] += 1\n    return first\n",
+  "what": "answer: the comparison counts the send itself"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        target = less_busy(report, sent, first, second)\n        sent[target] += 1\n",
+  "new": "        target = less_busy(report, sent, first, second)\n",
+  "what": "answer file: the balancer does not count its sends"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        target = less_busy(report, sent, first, second)\n        sent[target] += 1\n",
+  "new": "        target = less_busy(report, sent, first, second)\n        sent[first] += 1\n",
+  "what": "answer file: the first of the pair is counted as sent to"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        target = less_busy(report, sent, first, second)\n        sent[target] += 1\n",
+  "new": "        target = less_busy(report, sent, first, second)\n        sent[target] += 1\n        report[target] += 1\n",
+  "what": "answer file: the report is changed with every send"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        target = less_busy(report, sent, first, second)\n        sent[target] += 1\n",
+  "new": "        target = less_busy(report, sent, second, first)\n        sent[target] += 1\n",
+  "what": "answer file: the second of a pair wins a tie"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    sent = {}\n    for name in names:\n        sent[name] = 0\n",
+  "new": "    sent = dict(report)\n",
+  "what": "answer file: the count of the sends starts at the report"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        print(f\"request {place + 1}: {first} or {second}, to {sends[place]}\")\n",
+  "new": "        print(f\"request {place + 1}: {first} or {second} -> {sends[place]}\")\n",
+  "what": "answer file: an arrow in a line"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"after the burst: {told(held)}; the busiest holds {max(held.values())}\")\n",
+  "new": "    print(f\"after the burst: {told(held)}\")\n",
+  "what": "answer file: the busiest is not told"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    drawn, sends = by_the_rule(REPORT, BURST, random.Random(SEED))\n    for place",
+  "new": "    drawn, sends = by_the_rule(REPORT, BURST, random.Random(SEED + 1))\n    for place",
+  "what": "answer file: another seed"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if less_busy({\"r1\": 1, \"r2\": 0}, {\"r1\": 0, \"r2\": 2}, \"r1\", \"r2\") != \"r1\":\n",
+  "new": "    if less_busy({\"r1\": 1, \"r2\": 0}, {\"r1\": 0, \"r2\": 2}, \"r1\", \"r2\") == \"r1\":\n",
+  "what": "answer file: the first check is the wrong way round"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if report[second] < report[first]:\n        return second\n    return first\n",
+  "new": "    if report[second] <= report[first]:\n        return second\n    return first\n",
+  "what": "starter: as shipped the second wins a tie"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if report != {\"r1\": 1, \"r2\": 0} or sent != {\"r1\": 0, \"r2\": 2}:\n",
+  "new": "    if report != {\"r1\": 1, \"r2\": 0} and sent != {\"r1\": 0, \"r2\": 2}:\n",
+  "what": "starter: the second check lets one of the two be changed"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if less_busy({\"r1\": 3, \"r2\": 0}, {\"r1\": 0, \"r2\": 1}, \"r1\", \"r2\") != \"r2\":\n",
+  "new": "    if less_busy({\"r1\": 3, \"r2\": 0}, {\"r1\": 0, \"r2\": 1}, \"r1\", \"r2\") is None:\n",
+  "what": "starter: the third check lets the report be left out"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if less_busy({\"r1\": 1, \"r2\": 0}, {\"r1\": 0, \"r2\": 1}, \"r2\", \"r1\") != \"r2\":\n",
+  "new": "    if less_busy({\"r1\": 1, \"r2\": 0}, {\"r1\": 0, \"r2\": 1}, \"r2\", \"r1\") is None:\n",
+  "what": "starter: the fourth check lets the second win a tie"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"with them r2 holds 2, more than the 1 of r1\")\n        sys.exit(1)",
+  "new": "\"with them r2 holds 2, more than the 1 of r1\")\n        sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "NOT OK: the report gives r2 no request, and this balancer has sent it 2 since; \"",
+  "new": "NOT OK: the report gives r2 nothing, and this balancer has sent it 2 since; \"",
+  "what": "starter: another message"
+ }
+]

@@ -1,0 +1,386 @@
+[
+ {
+  "file": "solution.py",
+  "old": "K = 3 ",
+  "new": "K = 2 ",
+  "what": "data: two chunks for a search"
+ },
+ {
+  "file": "solution.py",
+  "old": "TARGET = 0.90 ",
+  "new": "TARGET = 0.95 ",
+  "what": "data: a higher target"
+ },
+ {
+  "file": "solution.py",
+  "old": "TARGET = 0.90 ",
+  "new": "TARGET = 0.60 ",
+  "what": "data: a target that one probe reaches"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"c1\", (4.1, 3.1)),",
+  "new": "(\"c1\", (4.1, 1.1)),",
+  "what": "data: a chunk in another place"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"c15\", (9.1, 1.7)), (\"c16\", (8.4, 3.1)),",
+  "new": "(\"c15\", (9.1, 1.7)), (\"c16\", (7.4, 4.9)),",
+  "what": "data: a chunk that moves into another cell"
+ },
+ {
+  "file": "solution.py",
+  "old": "CENTERS = [(2.9, 2.0), (7.4, 6.0), (1.3, 8.1), (8.8, 2.4)]",
+  "new": "CENTERS = [(2.9, 2.0), (7.4, 6.0), (1.3, 8.1), (5.0, 5.0)]",
+  "what": "data: another center"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"q1\", (4.6, 5.2)),",
+  "new": "(\"q1\", (7.6, 6.2)),",
+  "what": "data: a query in the middle of a cell"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cells = []\n    for center in centers:\n        cells.append([])\n    for name, vector in chunks:\n        best = 0\n        for place, center in enumerate(centers):\n            if math.dist(vector, center) < math.dist(vector, centers[best]):\n                best = place\n        cells[best].append((name, vector))\n    return cells\n",
+  "new": "    cells = []\n    for center in centers:\n        cells.append([])\n    for name, vector in chunks:\n        best = 0\n        for place, center in enumerate(centers):\n            if math.dist(vector, center) > math.dist(vector, centers[best]):\n                best = place\n        cells[best].append((name, vector))\n    return cells\n",
+  "what": "cells: a chunk goes to its farthest center"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cells = []\n    for center in centers:\n        cells.append([])\n    for name, vector in chunks:\n        best = 0\n        for place, center in enumerate(centers):\n            if math.dist(vector, center) < math.dist(vector, centers[best]):\n                best = place\n        cells[best].append((name, vector))\n    return cells\n",
+  "new": "    cells = []\n    for center in centers:\n        cells.append([])\n    for name, vector in chunks:\n        best = 0\n        for place, center in enumerate(centers):\n            if math.dist(vector, center) <= math.dist(vector, centers[best]):\n                best = place\n        cells[best].append((name, vector))\n    return cells\n",
+  "what": "cells: of two equal centers the last takes the chunk"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cells = []\n    for center in centers:\n        cells.append([])\n    for name, vector in chunks:\n        best = 0\n        for place, center in enumerate(centers):\n            if math.dist(vector, center) < math.dist(vector, centers[best]):\n                best = place\n        cells[best].append((name, vector))\n    return cells\n",
+  "new": "    cells = []\n    for center in centers:\n        cells.append([])\n    for name, vector in chunks:\n        best = 0\n        for place, center in enumerate(centers):\n            if math.dist(vector, center) < math.dist(vector, centers[best]):\n                best = place\n        cells[best].append(name)\n    return cells\n",
+  "what": "cells: a cell holds names without their vectors"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cells = []\n    for center in centers:\n        cells.append([])\n    for name, vector in chunks:\n        best = 0\n        for place, center in enumerate(centers):\n            if math.dist(vector, center) < math.dist(vector, centers[best]):\n                best = place\n        cells[best].append((name, vector))\n    return cells\n",
+  "new": "    cells = []\n    for center in centers:\n        cells.append([])\n    for name, vector in chunks:\n        best = len(centers) - 1\n        for place, center in enumerate(centers):\n            if math.dist(vector, center) < math.dist(vector, centers[best]):\n                best = place\n        cells[best].append((name, vector))\n    return cells\n",
+  "what": "cells: the search for the nearest center begins at the last one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cells = []\n    for center in centers:\n        cells.append([])\n    for name, vector in chunks:\n        best = 0\n        for place, center in enumerate(centers):\n            if math.dist(vector, center) < math.dist(vector, centers[best]):\n                best = place\n        cells[best].append((name, vector))\n    return cells\n",
+  "new": "    cells = []\n    for center in centers:\n        cells.append([])\n    for name, vector in chunks:\n        best = 0\n        for place, center in enumerate(centers):\n            if abs(vector[0] - center[0]) < abs(vector[0] - centers[best][0]):\n                best = place\n        cells[best].append((name, vector))\n    return cells\n",
+  "what": "cells: only the first number of a vector counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    by_distance = []\n    for name, vector in chunks:\n        by_distance.append((math.dist(query, vector), name))\n    by_distance.sort()\n    names = []\n    for distance, name in by_distance[:k]:\n        names.append(name)\n    return names\n",
+  "new": "    by_distance = []\n    for name, vector in chunks:\n        by_distance.append((math.dist(query, vector), name))\n    by_distance.sort(reverse=True)\n    names = []\n    for distance, name in by_distance[:k]:\n        names.append(name)\n    return names\n",
+  "what": "exact: the farthest chunks"
+ },
+ {
+  "file": "solution.py",
+  "old": "    by_distance = []\n    for name, vector in chunks:\n        by_distance.append((math.dist(query, vector), name))\n    by_distance.sort()\n    names = []\n    for distance, name in by_distance[:k]:\n        names.append(name)\n    return names\n",
+  "new": "    by_distance = []\n    for name, vector in chunks:\n        by_distance.append((math.dist(query, vector), name))\n    names = []\n    for distance, name in by_distance[:k]:\n        names.append(name)\n    return names\n",
+  "what": "exact: the first chunks of the list"
+ },
+ {
+  "file": "solution.py",
+  "old": "    by_distance = []\n    for name, vector in chunks:\n        by_distance.append((math.dist(query, vector), name))\n    by_distance.sort()\n    names = []\n    for distance, name in by_distance[:k]:\n        names.append(name)\n    return names\n",
+  "new": "    by_distance = []\n    for name, vector in chunks:\n        by_distance.append((math.dist(query, vector), name))\n    by_distance.sort()\n    names = []\n    for distance, name in by_distance[:k + 1]:\n        names.append(name)\n    return names\n",
+  "what": "exact: one chunk too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    by_distance = []\n    for name, vector in chunks:\n        by_distance.append((math.dist(query, vector), name))\n    by_distance.sort()\n    names = []\n    for distance, name in by_distance[:k]:\n        names.append(name)\n    return names\n",
+  "new": "    by_distance = []\n    for name, vector in chunks:\n        by_distance.append((math.dist(query, vector), name))\n    by_distance.sort()\n    names = []\n    for distance, name in by_distance[1:k + 1]:\n        names.append(name)\n    return names\n",
+  "what": "exact: the nearest chunk is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    by_distance = []\n    for name, vector in chunks:\n        by_distance.append((math.dist(query, vector), name))\n    by_distance.sort()\n    names = []\n    for distance, name in by_distance[:k]:\n        names.append(name)\n    return names\n",
+  "new": "    by_distance = []\n    for name, vector in chunks:\n        by_distance.append((abs(query[0] - vector[0]), name))\n    by_distance.sort()\n    names = []\n    for distance, name in by_distance[:k]:\n        names.append(name)\n    return names\n",
+  "what": "exact: only the first number counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    by_distance = []\n    for name, vector in chunks:\n        by_distance.append((math.dist(query, vector), name))\n    by_distance.sort()\n    names = []\n    for distance, name in by_distance[:k]:\n        names.append(name)\n    return names\n",
+  "new": "    by_distance = []\n    for name, vector in chunks:\n        by_distance.append((name, math.dist(query, vector)))\n    by_distance.sort()\n    names = []\n    for distance, name in by_distance[:k]:\n        names.append(name)\n    return names\n",
+  "what": "exact: the chunks are sorted by their names"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = []\n    for place, center in enumerate(centers):\n        order.append((math.dist(query, center), place))\n    order.sort()\n    candidates = []\n    for distance, place in order[:probes]:\n        candidates = candidates + cells[place]\n    return exact(query, candidates, k), len(candidates)\n",
+  "new": "    order = []\n    for place, center in enumerate(centers):\n        order.append((math.dist(query, center), place))\n    candidates = []\n    for distance, place in order[:probes]:\n        candidates = candidates + cells[place]\n    return exact(query, candidates, k), len(candidates)\n",
+  "what": "approximate: the first cells of the list, and not the nearest"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = []\n    for place, center in enumerate(centers):\n        order.append((math.dist(query, center), place))\n    order.sort()\n    candidates = []\n    for distance, place in order[:probes]:\n        candidates = candidates + cells[place]\n    return exact(query, candidates, k), len(candidates)\n",
+  "new": "    order = []\n    for place, center in enumerate(centers):\n        order.append((math.dist(query, center), place))\n    order.sort(reverse=True)\n    candidates = []\n    for distance, place in order[:probes]:\n        candidates = candidates + cells[place]\n    return exact(query, candidates, k), len(candidates)\n",
+  "what": "approximate: the farthest cells"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = []\n    for place, center in enumerate(centers):\n        order.append((math.dist(query, center), place))\n    order.sort()\n    candidates = []\n    for distance, place in order[:probes]:\n        candidates = candidates + cells[place]\n    return exact(query, candidates, k), len(candidates)\n",
+  "new": "    order = []\n    for place, center in enumerate(centers):\n        order.append((math.dist(query, center), place))\n    order.sort()\n    candidates = []\n    for distance, place in order[:probes + 1]:\n        candidates = candidates + cells[place]\n    return exact(query, candidates, k), len(candidates)\n",
+  "what": "approximate: one cell too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = []\n    for place, center in enumerate(centers):\n        order.append((math.dist(query, center), place))\n    order.sort()\n    candidates = []\n    for distance, place in order[:probes]:\n        candidates = candidates + cells[place]\n    return exact(query, candidates, k), len(candidates)\n",
+  "new": "    order = []\n    for place, center in enumerate(centers):\n        order.append((math.dist(query, center), place))\n    order.sort()\n    candidates = []\n    for distance, place in order[:1]:\n        candidates = candidates + cells[place]\n    return exact(query, candidates, k), len(candidates)\n",
+  "what": "approximate: one cell, whatever the probes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = []\n    for place, center in enumerate(centers):\n        order.append((math.dist(query, center), place))\n    order.sort()\n    candidates = []\n    for distance, place in order[:probes]:\n        candidates = candidates + cells[place]\n    return exact(query, candidates, k), len(candidates)\n",
+  "new": "    order = []\n    for place, center in enumerate(centers):\n        order.append((math.dist(query, center), place))\n    order.sort()\n    candidates = []\n    for distance, place in order[:probes]:\n        candidates = cells[place]\n    return exact(query, candidates, k), len(candidates)\n",
+  "what": "approximate: only the last of the cells"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = []\n    for place, center in enumerate(centers):\n        order.append((math.dist(query, center), place))\n    order.sort()\n    candidates = []\n    for distance, place in order[:probes]:\n        candidates = candidates + cells[place]\n    return exact(query, candidates, k), len(candidates)\n",
+  "new": "    order = []\n    for place, center in enumerate(centers):\n        order.append((math.dist(query, center), place))\n    order.sort()\n    candidates = []\n    for distance, place in order[:probes]:\n        candidates = candidates + cells[place]\n    return exact(query, candidates, k), probes\n",
+  "what": "approximate: the probes are given for the chunks measured"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = []\n    for place, center in enumerate(centers):\n        order.append((math.dist(query, center), place))\n    order.sort()\n    candidates = []\n    for distance, place in order[:probes]:\n        candidates = candidates + cells[place]\n    return exact(query, candidates, k), len(candidates)\n",
+  "new": "    order = []\n    for place, center in enumerate(centers):\n        order.append((math.dist(query, center), place))\n    order.sort()\n    candidates = []\n    for distance, place in order[:probes]:\n        candidates = candidates + cells[place]\n    return exact(query, candidates, k + 1), len(candidates)\n",
+  "what": "approximate: one chunk too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = []\n    for place, center in enumerate(centers):\n        order.append((math.dist(query, center), place))\n    order.sort()\n    candidates = []\n    for distance, place in order[:probes]:\n        candidates = candidates + cells[place]\n    return exact(query, candidates, k), len(candidates)\n",
+  "new": "    order = []\n    for place, center in enumerate(centers):\n        order.append((math.dist(center, centers[0]), place))\n    order.sort()\n    candidates = []\n    for distance, place in order[:probes]:\n        candidates = candidates + cells[place]\n    return exact(query, candidates, k), len(candidates)\n",
+  "what": "approximate: the cells are ordered by their distance from the first center"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found, wanted, measured = 0, 0, 0\n    for name, query in queries:\n        truth = exact(query, chunks, k)\n        got, count = approximate(query, centers, cells, probes, k)\n        found += len(set(got) & set(truth))\n        wanted += len(truth)\n        measured += count\n    return found / wanted, measured / len(queries)\n",
+  "new": "    found, wanted, measured = 0, 0, 0\n    for name, query in queries:\n        truth = exact(query, chunks, k)\n        got, count = approximate(query, centers, cells, probes, k)\n        found += len(set(got))\n        wanted += len(truth)\n        measured += count\n    return found / wanted, measured / len(queries)\n",
+  "what": "recall: every name that comes back counts as found"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found, wanted, measured = 0, 0, 0\n    for name, query in queries:\n        truth = exact(query, chunks, k)\n        got, count = approximate(query, centers, cells, probes, k)\n        found += len(set(got) & set(truth))\n        wanted += len(truth)\n        measured += count\n    return found / wanted, measured / len(queries)\n",
+  "new": "    found, wanted, measured = 0, 0, 0\n    for name, query in queries:\n        truth = exact(query, chunks, k)\n        got, count = approximate(query, centers, cells, probes, k)\n        found += len(set(got) | set(truth))\n        wanted += len(truth)\n        measured += count\n    return found / wanted, measured / len(queries)\n",
+  "what": "recall: the names of both searches together"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found, wanted, measured = 0, 0, 0\n    for name, query in queries:\n        truth = exact(query, chunks, k)\n        got, count = approximate(query, centers, cells, probes, k)\n        found += len(set(got) & set(truth))\n        wanted += len(truth)\n        measured += count\n    return found / wanted, measured / len(queries)\n",
+  "new": "    found, wanted, measured = 0, 0, 0\n    for name, query in queries:\n        truth = exact(query, chunks, k)\n        got, count = approximate(query, centers, cells, probes, k)\n        found += len(set(got) & set(truth))\n        wanted += len(got)\n        measured += count\n    return found / wanted, measured / len(queries)\n",
+  "what": "recall: a short answer is not held against the search"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found, wanted, measured = 0, 0, 0\n    for name, query in queries:\n        truth = exact(query, chunks, k)\n        got, count = approximate(query, centers, cells, probes, k)\n        found += len(set(got) & set(truth))\n        wanted += len(truth)\n        measured += count\n    return found / wanted, measured / len(queries)\n",
+  "new": "    found, wanted, measured = 0, 0, 0\n    for name, query in queries:\n        truth = exact(query, chunks, k)\n        got, count = approximate(query, centers, cells, probes, k)\n        found += len(set(got) & set(truth))\n        wanted += len(truth)\n        measured += count\n    return found / wanted, measured\n",
+  "what": "recall: the chunks measured are not a mean"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found, wanted, measured = 0, 0, 0\n    for name, query in queries:\n        truth = exact(query, chunks, k)\n        got, count = approximate(query, centers, cells, probes, k)\n        found += len(set(got) & set(truth))\n        wanted += len(truth)\n        measured += count\n    return found / wanted, measured / len(queries)\n",
+  "new": "    found, wanted, measured = 0, 0, 0\n    for name, query in queries:\n        truth = exact(query, chunks, k)\n        got, count = approximate(query, centers, cells, probes, k)\n        found += len(set(got) & set(truth))\n        wanted += len(truth)\n        measured += count\n    return found / len(queries), measured / len(queries)\n",
+  "what": "recall: neighbors found for a query, and not a share"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found, wanted, measured = 0, 0, 0\n    for name, query in queries:\n        truth = exact(query, chunks, k)\n        got, count = approximate(query, centers, cells, probes, k)\n        found += len(set(got) & set(truth))\n        wanted += len(truth)\n        measured += count\n    return found / wanted, measured / len(queries)\n",
+  "new": "    found, wanted, measured = 0, 0, 0\n    for name, query in queries:\n        truth = exact(query, chunks, k - 1)\n        got, count = approximate(query, centers, cells, probes, k)\n        found += len(set(got) & set(truth))\n        wanted += len(truth)\n        measured += count\n    return found / wanted, measured / len(queries)\n",
+  "what": "recall: the truth is one neighbor short"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found, wanted, measured = 0, 0, 0\n    for name, query in queries:\n        truth = exact(query, chunks, k)\n        got, count = approximate(query, centers, cells, probes, k)\n        found += len(set(got) & set(truth))\n        wanted += len(truth)\n        measured += count\n    return found / wanted, measured / len(queries)\n",
+  "new": "    found, wanted, measured = 0, 0, 0\n    for name, query in queries:\n        truth = exact(query, chunks, k)\n        got, count = approximate(query, centers, cells, probes, k)\n        found += len(set(got) & set(truth))\n        wanted += len(truth)\n        measured = count\n    return found / wanted, measured / len(queries)\n",
+  "what": "recall: only the last query is counted"
+ },
+ {
+  "file": "starter.py",
+  "old": "    found, wanted, measured = 0, 0, 0\n    for name, query in queries:\n        truth = exact(query, chunks, k)\n        got, count = approximate(query, centers, cells, probes, k)\n        found += len(set(got) & set(truth))\n        wanted += len(truth)\n        measured += count\n    return found / wanted, measured / len(queries)\n",
+  "new": "    found, wanted, measured = 0, 0, 0\n    for name, query in queries:\n        truth = exact(query, chunks, k)\n        got, count = approximate(query, centers, cells, probes, k)\n        found += len(set(got))\n        wanted += len(truth)\n        measured += count\n    return found / wanted, measured / len(queries)\n",
+  "what": "starter.py: every name that comes back counts as found"
+ },
+ {
+  "file": "starter.py",
+  "old": "    found, wanted, measured = 0, 0, 0\n    for name, query in queries:\n        truth = exact(query, chunks, k)\n        got, count = approximate(query, centers, cells, probes, k)\n        found += len(set(got) & set(truth))\n        wanted += len(truth)\n        measured += count\n    return found / wanted, measured / len(queries)\n",
+  "new": "    found, wanted, measured = 0, 0, 0\n    for name, query in queries:\n        truth = exact(query, chunks, k)\n        got, count = approximate(query, centers, cells, probes, k)\n        found += len(set(got) & set(truth))\n        wanted += len(truth)\n        measured += count\n    return found / wanted, measured\n",
+  "what": "starter.py: the chunks measured are not a mean"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    found, wanted, measured = 0, 0, 0\n    for name, query in queries:\n        truth = exact(query, chunks, k)\n        got, count = approximate(query, centers, cells, probes, k)\n        found += len(set(got) & set(truth))\n        wanted += len(truth)\n        measured += count\n    return found / wanted, measured / len(queries)\n",
+  "new": "    found, wanted, measured = 0, 0, 0\n    for name, query in queries:\n        truth = exact(query, chunks, k)\n        got, count = approximate(query, centers, cells, probes, k)\n        found += len(set(got))\n        wanted += len(truth)\n        measured += count\n    return found / wanted, measured / len(queries)\n",
+  "what": "practice_answer.py: every name that comes back counts as found"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    found, wanted, measured = 0, 0, 0\n    for name, query in queries:\n        truth = exact(query, chunks, k)\n        got, count = approximate(query, centers, cells, probes, k)\n        found += len(set(got) & set(truth))\n        wanted += len(truth)\n        measured += count\n    return found / wanted, measured / len(queries)\n",
+  "new": "    found, wanted, measured = 0, 0, 0\n    for name, query in queries:\n        truth = exact(query, chunks, k)\n        got, count = approximate(query, centers, cells, probes, k)\n        found += len(set(got) & set(truth))\n        wanted += len(truth)\n        measured += count\n    return found / wanted, measured\n",
+  "what": "practice_answer.py: the chunks measured are not a mean"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for probes in range(1, len(centers)):\n        if recall(queries, chunks, centers, cells, probes, k)[0] >= target:\n            return probes\n    return len(centers)\n",
+  "new": "    for probes in range(1, len(centers)):\n        if recall(queries, chunks, centers, cells, probes, k)[0] > target:\n            return probes\n    return len(centers)\n",
+  "what": "the rule: a recall of exactly the target does not count"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for probes in range(1, len(centers)):\n        if recall(queries, chunks, centers, cells, probes, k)[0] >= target:\n            return probes\n    return len(centers)\n",
+  "new": "    for probes in range(2, len(centers)):\n        if recall(queries, chunks, centers, cells, probes, k)[0] >= target:\n            return probes\n    return len(centers)\n",
+  "what": "the rule: one probe is never chosen"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for probes in range(1, len(centers)):\n        if recall(queries, chunks, centers, cells, probes, k)[0] >= target:\n            return probes\n    return len(centers)\n",
+  "new": "    for probes in range(1, len(centers)):\n        if recall(queries, chunks, centers, cells, probes, k)[0] >= target:\n            return probes + 1\n    return len(centers)\n",
+  "what": "the rule: one probe more than is needed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for probes in range(1, len(centers)):\n        if recall(queries, chunks, centers, cells, probes, k)[0] >= target:\n            return probes\n    return len(centers)\n",
+  "new": "    for probes in range(1, len(centers)):\n        if recall(queries, chunks, centers, cells, probes, k)[0] >= target:\n            return probes\n    return 1\n",
+  "what": "the rule: one probe when no number reaches the target"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for probes in range(1, len(centers)):\n        if recall(queries, chunks, centers, cells, probes, k)[0] >= target:\n            return probes\n    return len(centers)\n",
+  "new": "    for probes in range(1, len(centers)):\n        if recall(queries, chunks, centers, cells, probes, k)[1] >= target:\n            return probes\n    return len(centers)\n",
+  "what": "the rule: the chunks measured are taken for the recall"
+ },
+ {
+  "file": "solution.py",
+  "old": "        got, count = approximate(query, CENTERS, cells, 1, K)\n        hits = len(set(got) & set(truth))\n",
+  "new": "        got, count = approximate(query, CENTERS, cells, 2, K)\n        hits = len(set(got) & set(truth))\n",
+  "what": "output: the table shows two probes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shipped, shipped_measured = recall(QUERIES, CHUNKS, CENTERS, cells, 1, K)\n",
+  "new": "    shipped, shipped_measured = recall(QUERIES, CHUNKS, CENTERS, cells, 2, K)\n",
+  "what": "output: what shipped is measured with two probes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for probes in range(2, len(CENTERS) + 1):\n",
+  "new": "    for probes in range(2, len(CENTERS)):\n",
+  "what": "output: the line for every cell is missing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert chosen == 2, \"two probes reach the target\"\n",
+  "new": "    assert chosen == 3, \"two probes reach the target\"\n",
+  "what": "assert: another number of probes"
+ },
+ {
+  "file": "starter.py",
+  "old": "    asked = QUERIES[3][1]\n",
+  "new": "    asked = QUERIES[0][1]\n",
+  "what": "starter.py: the checks ask another query"
+ },
+ {
+  "file": "starter.py",
+  "old": "        cells[best].append((name, vector))\n",
+  "new": "        cells[0].append((name, vector))\n",
+  "what": "starter.py: every chunk is in the first cell"
+ },
+ {
+  "file": "starter.py",
+  "old": "    for distance, name in by_distance[:k]:\n",
+  "new": "    for distance, name in by_distance[:k - 1]:\n",
+  "what": "starter.py: exact search gives one chunk too few"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    asked = QUERIES[3][1]\n",
+  "new": "    asked = QUERIES[0][1]\n",
+  "what": "practice_answer.py: the checks ask another query"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        cells[best].append((name, vector))\n",
+  "new": "        cells[0].append((name, vector))\n",
+  "what": "practice_answer.py: every chunk is in the first cell"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for distance, name in by_distance[:k]:\n",
+  "new": "    for distance, name in by_distance[:k - 1]:\n",
+  "what": "practice_answer.py: exact search gives one chunk too few"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    candidates = []\n    searched = 0\n    for distance, place in order:\n        if searched >= probes and len(candidates) >= k:\n            break\n        candidates = candidates + cells[place]\n        searched += 1\n    return exact(query, candidates, k), len(candidates)\n# --- answer ends ---\n",
+  "new": "    candidates = []\n    searched = 0\n    for distance, place in order:\n        if searched >= probes:\n            break\n        candidates = candidates + cells[place]\n        searched += 1\n    return exact(query, candidates, k), len(candidates)\n# --- answer ends ---\n",
+  "what": "answer: a cell that is too small is not made up for"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    candidates = []\n    searched = 0\n    for distance, place in order:\n        if searched >= probes and len(candidates) >= k:\n            break\n        candidates = candidates + cells[place]\n        searched += 1\n    return exact(query, candidates, k), len(candidates)\n# --- answer ends ---\n",
+  "new": "    candidates = []\n    searched = 0\n    for distance, place in order:\n        if len(candidates) >= k:\n            break\n        candidates = candidates + cells[place]\n        searched += 1\n    return exact(query, candidates, k), len(candidates)\n# --- answer ends ---\n",
+  "what": "answer: the probes are ignored once there are enough chunks"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    candidates = []\n    searched = 0\n    for distance, place in order:\n        if searched >= probes and len(candidates) >= k:\n            break\n        candidates = candidates + cells[place]\n        searched += 1\n    return exact(query, candidates, k), len(candidates)\n# --- answer ends ---\n",
+  "new": "    candidates = []\n    searched = 0\n    for distance, place in order:\n        if searched >= probes and len(candidates) > k:\n            break\n        candidates = candidates + cells[place]\n        searched += 1\n    return exact(query, candidates, k), len(candidates)\n# --- answer ends ---\n",
+  "what": "answer: one chunk more than asked for is wanted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    candidates = []\n    searched = 0\n    for distance, place in order:\n        if searched >= probes and len(candidates) >= k:\n            break\n        candidates = candidates + cells[place]\n        searched += 1\n    return exact(query, candidates, k), len(candidates)\n# --- answer ends ---\n",
+  "new": "    candidates = []\n    searched = 0\n    for distance, place in order:\n        if searched > probes and len(candidates) >= k:\n            break\n        candidates = candidates + cells[place]\n        searched += 1\n    return exact(query, candidates, k), len(candidates)\n# --- answer ends ---\n",
+  "what": "answer: one cell more than the probes"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    candidates = []\n    searched = 0\n    for distance, place in order:\n        if searched >= probes and len(candidates) >= k:\n            break\n        candidates = candidates + cells[place]\n        searched += 1\n    return exact(query, candidates, k), len(candidates)\n# --- answer ends ---\n",
+  "new": "    candidates = []\n    searched = 0\n    for distance, place in order:\n        if searched >= probes or len(candidates) >= k:\n            break\n        candidates = candidates + cells[place]\n        searched += 1\n    return exact(query, candidates, k), len(candidates)\n# --- answer ends ---\n",
+  "what": "answer: the search stops as soon as it has enough chunks or enough cells"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    candidates = []\n    searched = 0\n    for distance, place in order:\n        if searched >= probes and len(candidates) >= k:\n            break\n        candidates = candidates + cells[place]\n        searched += 1\n    return exact(query, candidates, k), len(candidates)\n# --- answer ends ---\n",
+  "new": "    candidates = []\n    searched = 0\n    for distance, place in order:\n        if searched >= probes and len(candidates) >= k:\n            break\n        candidates = candidates + cells[place]\n    return exact(query, candidates, k), len(candidates)\n# --- answer ends ---\n",
+  "what": "answer: the cells that were searched are not counted"
+ },
+ {
+  "file": "starter.py",
+  "old": "    for distance, place in order[:probes]:\n        candidates = candidates + cells[place]\n    return exact(query, candidates, k), len(candidates)\n\n\ndef recall",
+  "new": "    for distance, place in order[:probes + 1]:\n        candidates = candidates + cells[place]\n    return exact(query, candidates, k), len(candidates)\n\n\ndef recall",
+  "what": "starter: the stub measures one more cell"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"got {got}\")\n        sys.exit(1)\n    got, count = approximate(QUERIES[1][1]",
+  "new": "f\"got {got}\")\n        sys.exit(0)\n    got, count = approximate(QUERIES[1][1]",
+  "what": "starter: a failed check exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if len(got) != K:\n",
+  "new": "    if len(got) == K:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if count != 5:\n",
+  "new": "    if count == 5:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if count != 7:\n",
+  "new": "    if count == 7:\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [\"a\", \"b\"]:\n",
+  "new": "    if got == [\"a\", \"b\"]:\n",
+  "what": "starter: the fourth check is turned around"
+ }
+]

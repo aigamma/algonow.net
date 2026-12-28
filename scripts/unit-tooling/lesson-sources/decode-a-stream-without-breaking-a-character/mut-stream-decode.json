@@ -1,0 +1,470 @@
+[
+ {
+  "file": "solution.py",
+  "old": "REPLY = \"Votre remboursement de 12 \\u20ac est pr\\u00eat.\"",
+  "new": "REPLY = \"Votre remboursement de 12 EUR est pret.\"",
+  "what": "data: a reply in plain letters"
+ },
+ {
+  "file": "solution.py",
+  "old": "REPLY = \"Votre remboursement de 12 \\u20ac est pr\\u00eat.\"",
+  "new": "REPLY = \"Votre remboursement de 12 \\u20ac est pr\\u00e8t.\"",
+  "what": "data: another accent on the e"
+ },
+ {
+  "file": "solution.py",
+  "old": "CUTS = [10, 27, 37]",
+  "new": "CUTS = [10, 26, 36]",
+  "what": "data: the cuts fall between characters"
+ },
+ {
+  "file": "solution.py",
+  "old": "CUTS = [10, 27, 37]",
+  "new": "CUTS = [10, 28, 37]",
+  "what": "data: the second cut falls after two bytes of the euro sign"
+ },
+ {
+  "file": "solution.py",
+  "old": "CUTS = [10, 27, 37]",
+  "new": "CUTS = [27, 37]",
+  "what": "data: one read fewer"
+ },
+ {
+  "file": "solution.py",
+  "old": "MARK = \"\\ufffd\"",
+  "new": "MARK = \"?\"",
+  "what": "data: a question mark is taken for the mark"
+ },
+ {
+  "file": "solution.py",
+  "old": "    reads = []\n    start = 0\n    for cut in cuts + [len(data)]:\n        reads.append(data[start:cut])\n        start = cut\n    return reads\n",
+  "new": "    reads = []\n    start = 0\n    for cut in cuts:\n        reads.append(data[start:cut])\n        start = cut\n    return reads\n",
+  "what": "reads: the bytes after the last cut are lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "    reads = []\n    start = 0\n    for cut in cuts + [len(data)]:\n        reads.append(data[start:cut])\n        start = cut\n    return reads\n",
+  "new": "    reads = []\n    start = 0\n    for cut in cuts + [len(data)]:\n        reads.append(data[start:cut + 1])\n        start = cut\n    return reads\n",
+  "what": "reads: a read has the first byte of the next one too"
+ },
+ {
+  "file": "solution.py",
+  "old": "    reads = []\n    start = 0\n    for cut in cuts + [len(data)]:\n        reads.append(data[start:cut])\n        start = cut\n    return reads\n",
+  "new": "    reads = []\n    start = 0\n    for cut in cuts + [len(data)]:\n        reads.append(data[start:cut])\n    return reads\n",
+  "what": "reads: every read begins at the start"
+ },
+ {
+  "file": "solution.py",
+  "old": "    reads = []\n    start = 0\n    for cut in cuts + [len(data)]:\n        reads.append(data[start:cut])\n        start = cut\n    return reads\n",
+  "new": "    reads = []\n    start = 1\n    for cut in cuts + [len(data)]:\n        reads.append(data[start:cut])\n        start = cut\n    return reads\n",
+  "what": "reads: the first byte is lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "    reads = []\n    start = 0\n    for cut in cuts + [len(data)]:\n        reads.append(data[start:cut])\n        start = cut\n    return reads\n",
+  "new": "    reads = []\n    start = 0\n    for cut in [len(data)] + cuts:\n        reads.append(data[start:cut])\n        start = cut\n    return reads\n",
+  "what": "reads: the end of the bytes is taken for the first cut"
+ },
+ {
+  "file": "solution.py",
+  "old": "    reads = []\n    start = 0\n    for cut in cuts + [len(data)]:\n        reads.append(data[start:cut])\n        start = cut\n    return reads\n",
+  "new": "    reads = []\n    start = 0\n    cuts.append(len(data))\n    for cut in cuts:\n        reads.append(data[start:cut])\n        start = cut\n    return reads\n",
+  "what": "reads: the list of cuts is changed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    reads = []\n    start = 0\n    for cut in cuts + [len(data)]:\n        reads.append(data[start:cut])\n        start = cut\n    return reads\n",
+  "new": "    reads = []\n    start = 0\n    for cut in cuts + [len(data)]:\n        reads.append(data[:cut])\n        start = cut\n    return reads\n",
+  "what": "reads: every read has all the bytes before its cut"
+ },
+ {
+  "file": "solution.py",
+  "old": "    reads = []\n    start = 0\n    for cut in cuts + [len(data)]:\n        reads.append(data[start:cut])\n        start = cut\n    return reads\n",
+  "new": "    reads = []\n    start = 0\n    for cut in cuts + [len(data)]:\n        reads.append(data[start:cut])\n        start = cut + 1\n    return reads\n",
+  "what": "reads: the byte after a cut is lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "    texts = []\n    for read in reads:\n        texts.append(read.decode(\"utf-8\", errors=\"replace\"))\n    return texts\n",
+  "new": "    texts = []\n    for read in reads:\n        texts.append(read.decode(\"utf-8\", errors=\"ignore\"))\n    return texts\n",
+  "what": "alone: bytes that cannot be read vanish without a mark"
+ },
+ {
+  "file": "solution.py",
+  "old": "    texts = []\n    for read in reads:\n        texts.append(read.decode(\"utf-8\", errors=\"replace\"))\n    return texts\n",
+  "new": "    texts = []\n    for read in reads:\n        texts.append(read.decode(\"utf-8\"))\n    return texts\n",
+  "what": "alone: a read that ends inside a character is an error"
+ },
+ {
+  "file": "solution.py",
+  "old": "    texts = []\n    for read in reads:\n        texts.append(read.decode(\"utf-8\", errors=\"replace\"))\n    return texts\n",
+  "new": "    texts = []\n    for read in reads:\n        texts.append(read.decode(\"latin-1\", errors=\"replace\"))\n    return texts\n",
+  "what": "alone: every byte is read as a letter of another encoding"
+ },
+ {
+  "file": "solution.py",
+  "old": "    texts = []\n    for read in reads:\n        texts.append(read.decode(\"utf-8\", errors=\"replace\"))\n    return texts\n",
+  "new": "    texts = []\n    for read in reads:\n        texts.append(read.decode(\"ascii\", errors=\"replace\"))\n    return texts\n",
+  "what": "alone: every byte of a character of more than one byte is a mark"
+ },
+ {
+  "file": "solution.py",
+  "old": "    texts = []\n    for read in reads:\n        texts.append(read.decode(\"utf-8\", errors=\"replace\"))\n    return texts\n",
+  "new": "    texts = []\n    for read in reads:\n        texts = [read.decode(\"utf-8\", errors=\"replace\")]\n    return texts\n",
+  "what": "alone: only the last read is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    texts = []\n    for read in reads:\n        texts.append(read.decode(\"utf-8\", errors=\"replace\"))\n    return texts\n",
+  "new": "    texts = []\n    for read in reads:\n        texts.append(read.decode(\"utf-8\", errors=\"backslashreplace\"))\n    return texts\n",
+  "what": "alone: a byte that cannot be read is written as its number"
+ },
+ {
+  "file": "solution.py",
+  "old": "    decoder = codecs.getincrementaldecoder(\"utf-8\")()\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    decoder.decode(b\"\", final=True)\n    return texts\n\n\ndef marks",
+  "new": "    decoder = codecs.getincrementaldecoder(\"utf-8\")()\n    texts = []\n    for read in reads:\n        texts.append(read.decode(\"utf-8\", errors=\"replace\"))\n    decoder.decode(b\"\", final=True)\n    return texts\n\n\ndef marks",
+  "what": "in step: each read is decoded alone after all"
+ },
+ {
+  "file": "solution.py",
+  "old": "    decoder = codecs.getincrementaldecoder(\"utf-8\")()\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    decoder.decode(b\"\", final=True)\n    return texts\n\n\ndef marks",
+  "new": "    decoder = codecs.getincrementaldecoder(\"utf-8\")()\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    return texts\n\n\ndef marks",
+  "what": "in step: the decoder is not told that the stream is over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    decoder = codecs.getincrementaldecoder(\"utf-8\")()\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    decoder.decode(b\"\", final=True)\n    return texts\n\n\ndef marks",
+  "new": "    decoder = codecs.getincrementaldecoder(\"utf-8\")()\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    decoder.decode(b\"\", final=False)\n    return texts\n\n\ndef marks",
+  "what": "in step: the last call does not say that it is the last"
+ },
+ {
+  "file": "solution.py",
+  "old": "    decoder = codecs.getincrementaldecoder(\"utf-8\")()\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    decoder.decode(b\"\", final=True)\n    return texts\n\n\ndef marks",
+  "new": "    decoder = codecs.getincrementaldecoder(\"utf-8\")(errors=\"replace\")\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    decoder.decode(b\"\", final=True)\n    return texts\n\n\ndef marks",
+  "what": "in step: a stream that ends inside a character gets a mark and no error"
+ },
+ {
+  "file": "solution.py",
+  "old": "    decoder = codecs.getincrementaldecoder(\"utf-8\")()\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    decoder.decode(b\"\", final=True)\n    return texts\n\n\ndef marks",
+  "new": "    decoder = codecs.getincrementaldecoder(\"utf-8\")(errors=\"ignore\")\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    decoder.decode(b\"\", final=True)\n    return texts\n\n\ndef marks",
+  "what": "in step: bytes that cannot be read vanish"
+ },
+ {
+  "file": "solution.py",
+  "old": "    decoder = codecs.getincrementaldecoder(\"utf-8\")()\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    decoder.decode(b\"\", final=True)\n    return texts\n\n\ndef marks",
+  "new": "    texts = []\n    for read in reads:\n        decoder = codecs.getincrementaldecoder(\"utf-8\")()\n        texts.append(decoder.decode(read))\n    return texts\n\n\ndef marks",
+  "what": "in step: a new decoder for every read"
+ },
+ {
+  "file": "solution.py",
+  "old": "    decoder = codecs.getincrementaldecoder(\"utf-8\")()\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    decoder.decode(b\"\", final=True)\n    return texts\n\n\ndef marks",
+  "new": "    decoder = codecs.getincrementaldecoder(\"utf-8\")()\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read, final=True))\n    decoder.decode(b\"\", final=True)\n    return texts\n\n\ndef marks",
+  "what": "in step: every read is taken for the last"
+ },
+ {
+  "file": "solution.py",
+  "old": "    decoder = codecs.getincrementaldecoder(\"utf-8\")()\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    decoder.decode(b\"\", final=True)\n    return texts\n\n\ndef marks",
+  "new": "    decoder = codecs.getincrementaldecoder(\"latin-1\")()\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    decoder.decode(b\"\", final=True)\n    return texts\n\n\ndef marks",
+  "what": "in step: another encoding"
+ },
+ {
+  "file": "solution.py",
+  "old": "    decoder = codecs.getincrementaldecoder(\"utf-8\")()\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    decoder.decode(b\"\", final=True)\n    return texts\n\n\ndef marks",
+  "new": "    decoder = codecs.getincrementaldecoder(\"utf-8\")()\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    decoder.decode(b\"\", final=True)\n    return [\"\".join(texts)]\n\n\ndef marks",
+  "what": "in step: one text for the whole stream"
+ },
+ {
+  "file": "solution.py",
+  "old": "    decoder = codecs.getincrementaldecoder(\"utf-8\")()\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    decoder.decode(b\"\", final=True)\n    return texts\n\n\ndef marks",
+  "new": "    decoder = codecs.getincrementaldecoder(\"utf-8\")()\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n        decoder.reset()\n    decoder.decode(b\"\", final=True)\n    return texts\n\n\ndef marks",
+  "what": "in step: the decoder forgets what it kept after every read"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \"\".join(texts).count(MARK)\n",
+  "new": "    return texts.count(MARK)\n",
+  "what": "marks: only a text that is a mark and nothing else counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \"\".join(texts).count(MARK)\n",
+  "new": "    return len(\"\".join(texts))\n",
+  "what": "marks: every character counts as a mark"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \"\".join(texts).count(MARK)\n",
+  "new": "    return int(MARK in \"\".join(texts))\n",
+  "what": "marks: several marks count as one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \"\".join(texts).count(MARK)\n",
+  "new": "    return texts[-1].count(MARK)\n",
+  "what": "marks: only the last text is looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"{len(REPLY)} characters, {len(data)} bytes, and {len(reads)} reads from the network\")",
+  "new": "print(f\"{len(data)} characters, {len(data)} bytes, and {len(reads)} reads from the network\")",
+  "what": "output: the bytes are counted as the characters"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"{len(REPLY)} characters, {len(data)} bytes, and {len(reads)} reads from the network\")",
+  "new": "print(f\"{len(REPLY)} characters, {len(data)} bytes, and {len(CUTS)} reads from the network\")",
+  "what": "output: the cuts are counted as the reads"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print()\n",
+  "new": "",
+  "what": "output: no empty line under the first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for read, text in zip(reads, alone, strict=True):\n        print(f\"  {read!r:<28}{ascii(text)}\")",
+  "new": "    for read, text in zip(reads, alone, strict=True):\n        print(f\"  {read!r:<26}{ascii(text)}\")",
+  "what": "output: a narrower column for the bytes as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for read, text in zip(reads, alone, strict=True):\n        print(f\"  {read!r:<28}{ascii(text)}\")",
+  "new": "    for read, text in zip(reads, in_step, strict=True):\n        print(f\"  {read!r:<28}{ascii(text)}\")",
+  "what": "output: what the rule gives is printed as what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for read, text in zip(reads, in_step, strict=True):\n        print(f\"  {read!r:<28}{ascii(text)}\")",
+  "new": "    for read, text in zip(reads, in_step, strict=True):\n        print(f\"  {read!r:<28}{text!r}\")",
+  "what": "output: the text of the rule is printed as it is, not as ASCII"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for read, text in zip(reads, in_step, strict=True):\n        print(f\"  {read!r:<28}{ascii(text)}\")",
+  "new": "    for read, text in zip(reads, in_step, strict=True):\n        print(f\"  {read:<28}{ascii(text)}\")",
+  "what": "output: the bytes are printed without their conversion"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"  {marks(alone)} marks for bytes that could not be read\")",
+  "new": "print(f\"  {len(alone)} marks for bytes that could not be read\")",
+  "what": "output: the reads are counted as the marks"
+ },
+ {
+  "file": "solution.py",
+  "old": "and the text is the reply: {''.join(in_step) == REPLY}",
+  "new": "and the text is the reply: {''.join(alone) == REPLY}",
+  "what": "output: what shipped is compared with the reply"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"  {marks(in_step)} marks, and the text",
+  "new": "print(f\"  {marks(alone)} marks, and the text",
+  "what": "output: the marks as shipped are printed for the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "        decoded_in_step(reads[:3])\n",
+  "new": "        decoded_in_step(reads[:1])\n",
+  "what": "output: the stream stops after one read"
+ },
+ {
+  "file": "solution.py",
+  "old": "        decoded_in_step(reads[:3])\n",
+  "new": "        decoded_in_step(reads)\n",
+  "what": "output: the stream does not stop early"
+ },
+ {
+  "file": "solution.py",
+  "old": "UnicodeDecodeError, {error.reason}\")",
+  "new": "UnicodeDecodeError, {error.encoding}\")",
+  "what": "output: the encoding is printed as the reason"
+ },
+ {
+  "file": "solution.py",
+  "old": "    reads = reads_of(data, CUTS)\n",
+  "new": "    reads = reads_of(data, [])\n",
+  "what": "output: the reply comes in one read"
+ },
+ {
+  "file": "solution.py",
+  "old": "    data = REPLY.encode(\"utf-8\")\n    reads",
+  "new": "    data = REPLY.encode(\"utf-16\")\n    reads",
+  "what": "output: the reply is sent in another encoding"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    decoder = codecs.getincrementaldecoder(\"utf-8\")(errors=\"replace\")\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    texts.append(decoder.decode(b\"\", final=True))\n    return texts\n",
+  "new": "    decoder = codecs.getincrementaldecoder(\"utf-8\")(errors=\"ignore\")\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    texts.append(decoder.decode(b\"\", final=True))\n    return texts\n",
+  "what": "answer file: a bad byte vanishes without a mark"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    decoder = codecs.getincrementaldecoder(\"utf-8\")(errors=\"replace\")\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    texts.append(decoder.decode(b\"\", final=True))\n    return texts\n",
+  "new": "    decoder = codecs.getincrementaldecoder(\"utf-8\")()\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    texts.append(decoder.decode(b\"\", final=True))\n    return texts\n",
+  "what": "answer file: a bad byte is an error"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    decoder = codecs.getincrementaldecoder(\"utf-8\")(errors=\"replace\")\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    texts.append(decoder.decode(b\"\", final=True))\n    return texts\n",
+  "new": "    decoder = codecs.getincrementaldecoder(\"utf-8\")(errors=\"replace\")\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    texts.append(\"\")\n    return texts\n",
+  "what": "answer file: the decoder is not told that the stream is over"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    decoder = codecs.getincrementaldecoder(\"utf-8\")(errors=\"replace\")\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    texts.append(decoder.decode(b\"\", final=True))\n    return texts\n",
+  "new": "    decoder = codecs.getincrementaldecoder(\"utf-8\")(errors=\"replace\")\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    texts.append(decoder.decode(b\"\", final=False))\n    return texts\n",
+  "what": "answer file: the last call does not say that it is the last"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    decoder = codecs.getincrementaldecoder(\"utf-8\")(errors=\"replace\")\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    texts.append(decoder.decode(b\"\", final=True))\n    return texts\n",
+  "new": "    decoder = codecs.getincrementaldecoder(\"utf-8\")(errors=\"replace\")\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    texts[-1] += decoder.decode(b\"\", final=True)\n    return texts\n",
+  "what": "answer file: the end of the stream goes into the last text"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    decoder = codecs.getincrementaldecoder(\"utf-8\")(errors=\"replace\")\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    texts.append(decoder.decode(b\"\", final=True))\n    return texts\n",
+  "new": "    decoder = codecs.getincrementaldecoder(\"utf-8\")(errors=\"replace\")\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    decoder.decode(b\"\", final=True)\n    return texts\n",
+  "what": "answer file: what the end of the stream adds is thrown away"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    decoder = codecs.getincrementaldecoder(\"utf-8\")(errors=\"replace\")\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    texts.append(decoder.decode(b\"\", final=True))\n    return texts\n",
+  "new": "    decoder = codecs.getincrementaldecoder(\"utf-8\")(errors=\"replace\")\n    texts = []\n    for read in reads:\n        texts.append(read.decode(\"utf-8\", errors=\"replace\"))\n    texts.append(decoder.decode(b\"\", final=True))\n    return texts\n",
+  "what": "answer file: each read is decoded alone"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    decoder = codecs.getincrementaldecoder(\"utf-8\")(errors=\"replace\")\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    texts.append(decoder.decode(b\"\", final=True))\n    return texts\n",
+  "new": "    texts = []\n    for read in reads:\n        decoder = codecs.getincrementaldecoder(\"utf-8\")(errors=\"replace\")\n        texts.append(decoder.decode(read))\n    texts.append(decoder.decode(b\"\", final=True))\n    return texts\n",
+  "what": "answer file: a new decoder for every read"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    decoder = codecs.getincrementaldecoder(\"utf-8\")(errors=\"replace\")\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    texts.append(decoder.decode(b\"\", final=True))\n    return texts\n",
+  "new": "    decoder = codecs.getincrementaldecoder(\"utf-8\")(errors=\"replace\")\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    texts.append(decoder.decode(b\"\", final=True))\n    return [\"\".join(texts[:-1]), texts[-1]]\n",
+  "what": "answer file: one text for all reads"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    decoder = codecs.getincrementaldecoder(\"utf-8\")(errors=\"replace\")\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    texts.append(decoder.decode(b\"\", final=True))\n    return texts\n",
+  "new": "    decoder = codecs.getincrementaldecoder(\"utf-8\")(errors=\"backslashreplace\")\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    texts.append(decoder.decode(b\"\", final=True))\n    return texts\n",
+  "what": "answer file: a bad byte is written as its number"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    \"cut\": [b\"re\\xc3\", b\"\\xa7u envoy\\xc3\", b\"\\xa9\"],",
+  "new": "    \"cut\": [b\"re\\xc3\\xa7u envoy\\xc3\", b\"\\xa9\"],",
+  "what": "answer file: one cut fewer in the first stream"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    \"bad byte\": [b\"re\\xc3\\xa7u \\xff\", b\"envoy\\xc3\\xa9\"],",
+  "new": "    \"bad byte\": [b\"re\\xc3\\xa7u \\xfe\", b\"envoy\\xc3\\xa9\"],",
+  "what": "answer file: another bad byte"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    \"ends early\": [b\"re\\xc3\\xa7u envoy\\xc3\"],",
+  "new": "    \"ends early\": [b\"re\\xc3\\xa7u envoy\"],",
+  "what": "answer file: the third stream ends between two characters"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        parts.append(ascii(text))\n",
+  "new": "        parts.append(repr(text))\n",
+  "what": "answer file: the texts are printed as they are, not as ASCII"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return \", \".join(parts)\n",
+  "new": "    return \" \".join(parts)\n",
+  "what": "answer file: the texts of a stream without commas"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        print(f\"  {name:<12}{shown(relayed(reads))}\")",
+  "new": "        print(f\"  {name:<11}{shown(relayed(reads))}\")",
+  "what": "answer file: a narrower column for the name"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "print(f\"{len(STREAMS)} streams; a byte that cannot be read becomes one mark, \"",
+  "new": "print(f\"{len(STREAMS)} streams: a byte that cannot be read becomes one mark, \"",
+  "what": "answer file: a colon in the first line"
+ },
+ {
+  "file": "starter.py",
+  "old": "    decoder = codecs.getincrementaldecoder(\"utf-8\")()\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    decoder.decode(b\"\", final=True)\n    return texts\n",
+  "new": "    decoder = codecs.getincrementaldecoder(\"utf-8\")(errors=\"replace\")\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    decoder.decode(b\"\", final=True)\n    return texts\n",
+  "what": "starter: as shipped a bad byte becomes a mark"
+ },
+ {
+  "file": "starter.py",
+  "old": "    decoder = codecs.getincrementaldecoder(\"utf-8\")()\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    decoder.decode(b\"\", final=True)\n    return texts\n",
+  "new": "    decoder = codecs.getincrementaldecoder(\"utf-8\")()\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    return texts\n",
+  "what": "starter: as shipped the decoder is not told that the stream is over"
+ },
+ {
+  "file": "starter.py",
+  "old": "    decoder = codecs.getincrementaldecoder(\"utf-8\")()\n    texts = []\n    for read in reads:\n        texts.append(decoder.decode(read))\n    decoder.decode(b\"\", final=True)\n    return texts\n",
+  "new": "    decoder = codecs.getincrementaldecoder(\"utf-8\")()\n    texts = []\n    for read in reads:\n        texts.append(read.decode(\"utf-8\", errors=\"replace\"))\n    decoder.decode(b\"\", final=True)\n    return texts\n",
+  "what": "starter: as shipped each read is decoded alone"
+ },
+ {
+  "file": "starter.py",
+  "old": "with one mark where the byte was\")\n        sys.exit(1)",
+  "new": "with one mark where the byte was\")\n        sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"the customer gets the rest of the reply, with one mark where the byte was\")",
+  "new": "\"the customer gets the rest of the reply\")",
+  "what": "starter: a shorter message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    except UnicodeDecodeError:\n        print(\"NOT OK: relayed raised",
+  "new": "    except LookupError:\n        print(\"NOT OK: relayed raised",
+  "what": "starter: the first check does not catch the error of the decoder"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if \"\".join(got) != \"re\\u00e7u \\ufffdenvoy\\u00e9\":\n",
+  "new": "    if len(\"\".join(got)) < 5:\n",
+  "what": "starter: the second check lets a reply without a mark pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = relayed(STREAMS[\"cut\"])\n    if MARK in \"\".join(got):\n",
+  "new": "    got = relayed(STREAMS[\"cut\"])\n    if \"\".join(got).count(MARK) > 4:\n",
+  "what": "starter: the third check lets four marks pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if \"\".join(got) != \"re\\u00e7u envoy\\ufffd\":\n",
+  "new": "    if not \"\".join(got).startswith(\"re\\u00e7u envoy\"):\n",
+  "what": "starter: the fourth check lets a stream without its last mark pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [\"re\", \"\\u00e7u envoy\", \"\\u00e9\", \"\"]:\n",
+  "new": "    if \"\".join(got) != \"re\\u00e7u envoy\\u00e9\":\n",
+  "what": "starter: the fifth check looks at the joined text alone"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = relayed(STREAMS[\"ends early\"])\n",
+  "new": "    got = relayed(STREAMS[\"cut\"])\n",
+  "what": "starter: the fourth check asks about the wrong stream"
+ },
+ {
+  "file": "starter.py",
+  "old": "MARK = \"\\ufffd\"",
+  "new": "MARK = \"?\"",
+  "what": "starter: a question mark is taken for the mark"
+ }
+]

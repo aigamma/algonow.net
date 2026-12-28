@@ -1,0 +1,800 @@
+[
+ {
+  "file": "solution.py",
+  "old": "DAY = 86400  # seconds",
+  "new": "DAY = 86000  # seconds",
+  "what": "data: a day has fewer seconds"
+ },
+ {
+  "file": "solution.py",
+  "old": "START = 1704067200  #",
+  "new": "START = 1704153600  #",
+  "what": "data: the window starts a day later"
+ },
+ {
+  "file": "solution.py",
+  "old": "BATCH = 1767225600  #",
+  "new": "BATCH = 1767312000  #",
+  "what": "data: the batch starts a day later"
+ },
+ {
+  "file": "solution.py",
+  "old": "END = 1767398400  #",
+  "new": "END = 1767484800  #",
+  "what": "data: the window ends a day later"
+ },
+ {
+  "file": "solution.py",
+  "old": "UNITS = ((\"seconds\", 1), (\"milliseconds\", 1000), (\"microseconds\", 1000000))",
+  "new": "UNITS = ((\"seconds\", 1), (\"milliseconds\", 1000))",
+  "what": "data: there are no microseconds"
+ },
+ {
+  "file": "solution.py",
+  "old": "UNITS = ((\"seconds\", 1), (\"milliseconds\", 1000), (\"microseconds\", 1000000))\n",
+  "new": "UNITS = ((\"seconds\", 1), (\"milliseconds\", 100), (\"microseconds\", 1000000))\n",
+  "what": "data: a second has a hundred milliseconds"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"microseconds\", 1000000))\n\nEVENTS",
+  "new": "(\"microseconds\", 1000000), (\"nanoseconds\", 1000000000))\n\nEVENTS",
+  "what": "data: there is a fourth unit"
+ },
+ {
+  "file": "solution.py",
+  "old": "UNITS = ((\"seconds\", 1), (\"milliseconds\", 1000), (\"microseconds\", 1000000))\n\n",
+  "new": "UNITS = ((\"milliseconds\", 1000), (\"seconds\", 1), (\"microseconds\", 1000000))\n\n",
+  "what": "data: the units stand in another order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (1, \"api\", 1767225600.5),",
+  "new": "    (1, \"api\", 1767312000.5),",
+  "what": "data: the first event happens a day later"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (2, \"web\", 1767225660000),",
+  "new": "    (2, \"web\", 1767225660),",
+  "what": "data: the second event is written in seconds"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (3, \"export\", 1767225720000000),",
+  "new": "    (3, \"api\", 1767225720000000),",
+  "what": "data: the third event comes from the api"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (4, \"api\", 1767229200.25),",
+  "new": "    (4, \"api\", 1767229200.25 * 1000),",
+  "what": "data: the fourth event is written in milliseconds"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (5, \"web\", 1767232800123),",
+  "new": "    (5, \"web\", 1767236400123),",
+  "what": "data: the fifth event happens an hour later"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (6, \"web\", 0),",
+  "new": "    (6, \"web\", 1767232900000),",
+  "what": "data: the sixth event has a stamp"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (7, \"export\", 1767312000000000),",
+  "new": "    (7, \"export\", 1767311999999999),",
+  "what": "data: the seventh event happens a microsecond earlier"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (8, \"api\", 1767315600),",
+  "new": "    (8, \"api\", 1767315600.0),",
+  "what": "data: the eighth stamp is written with a point"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (9, \"web\", 1767319200456),",
+  "new": "    (9, \"web\", 1767398400456),",
+  "what": "data: the ninth event happens after the window"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (10, \"api\", 1767322800000),",
+  "new": "    (10, \"api\", 1767322800),",
+  "what": "data: the last stamp of the api is in seconds"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return stamp, \"seconds\"\n",
+  "new": "    return stamp / 1000, \"seconds\"\n",
+  "what": "as_seconds: every stamp is divided by a thousand"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"\"\"As shipped: every stamp is a number of seconds.\"\"\"\n    return stamp, \"seconds\"",
+  "new": "    \"\"\"As shipped: every stamp is a number of seconds.\"\"\"\n    return stamp, \"milliseconds\"",
+  "what": "as_seconds: the unit is told as milliseconds"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "new": "    fits = []\n    for unit, per_second in UNITS[:2]:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "what": "in_window: the last unit is not tried"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "new": "    fits = []\n    for unit, per_second in UNITS[1:]:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "what": "in_window: seconds are not tried"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "new": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp * per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "what": "in_window: the stamp is multiplied"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "new": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp // per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "what": "in_window: the part of a second is cut off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "new": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start < seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "what": "in_window: the start of the window is outside it"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "new": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds <= end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "what": "in_window: the end of the window is inside it"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "new": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "what": "in_window: the window has no end"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "new": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "what": "in_window: the window has no start"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "new": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((unit, seconds))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "what": "in_window: the unit stands first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "new": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((stamp, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "what": "in_window: the stamp is given as it was written"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "new": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) == 0:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "what": "in_window: a stamp that fits in two units is read in the first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "new": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) > 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "what": "in_window: a stamp that fits in no unit is not refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "new": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise TypeError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "what": "in_window: the refusal is a TypeError"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "new": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {end} and {start}\")\n    return fits[0]\n",
+  "what": "in_window: the refusal names the end first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "new": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "what": "in_window: the refusal says something else"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "new": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {seconds} between {start} and {end}\")\n    return fits[0]\n",
+  "what": "in_window: the refusal names the last reading and not the stamp"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "new": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0][0]\n",
+  "what": "in_window: only the seconds are given"
+ },
+ {
+  "file": "solution.py",
+  "old": "def in_window(stamp, start=START, end=END):",
+  "new": "def in_window(stamp, start=BATCH, end=END):",
+  "what": "in_window: the window starts at the batch unless it is said"
+ },
+ {
+  "file": "solution.py",
+  "old": "def in_window(stamp, start=START, end=END):\n",
+  "new": "def in_window(stamp, start=START, end=BATCH):\n",
+  "what": "in_window: the window ends at the batch unless it is said"
+ },
+ {
+  "file": "solution.py",
+  "old": "    days, aside = {}, []\n    for number, source, stamp in events:\n        try:\n            seconds, unit = read(stamp)\n        except ValueError:\n            aside.append(number)\n            continue\n        days.setdefault(int(seconds // DAY), []).append(number)\n    return days, aside\n",
+  "new": "    days, aside = {}, []\n    for number, source, stamp in events:\n        try:\n            seconds, unit = in_window(stamp)\n        except ValueError:\n            aside.append(number)\n            continue\n        days.setdefault(int(seconds // DAY), []).append(number)\n    return days, aside\n",
+  "what": "filed: the reader that is handed in is not used"
+ },
+ {
+  "file": "solution.py",
+  "old": "    days, aside = {}, []\n    for number, source, stamp in events:\n        try:\n            seconds, unit = read(stamp)\n        except ValueError:\n            aside.append(number)\n            continue\n        days.setdefault(int(seconds // DAY), []).append(number)\n    return days, aside\n",
+  "new": "    days, aside = {}, []\n    for number, source, stamp in events:\n        try:\n            seconds, unit = read(stamp)\n        except TypeError:\n            aside.append(number)\n            continue\n        days.setdefault(int(seconds // DAY), []).append(number)\n    return days, aside\n",
+  "what": "filed: a refusal stops the file"
+ },
+ {
+  "file": "solution.py",
+  "old": "    days, aside = {}, []\n    for number, source, stamp in events:\n        try:\n            seconds, unit = read(stamp)\n        except ValueError:\n            aside.append(number)\n            continue\n        days.setdefault(int(seconds // DAY), []).append(number)\n    return days, aside\n",
+  "new": "    days, aside = {}, []\n    for number, source, stamp in events:\n        try:\n            seconds, unit = read(stamp)\n        except Exception:\n            aside.append(number)\n            continue\n        days.setdefault(int(seconds // DAY), []).append(number)\n    return days, aside\n",
+  "what": "filed: a stamp that is no number is set aside too"
+ },
+ {
+  "file": "solution.py",
+  "old": "    days, aside = {}, []\n    for number, source, stamp in events:\n        try:\n            seconds, unit = read(stamp)\n        except ValueError:\n            aside.append(number)\n            continue\n        days.setdefault(int(seconds // DAY), []).append(number)\n    return days, aside\n",
+  "new": "    days, aside = {}, []\n    for number, source, stamp in events:\n        try:\n            seconds, unit = read(stamp)\n        except ValueError:\n            aside.append(stamp)\n            continue\n        days.setdefault(int(seconds // DAY), []).append(number)\n    return days, aside\n",
+  "what": "filed: the stamp is set aside and not the id"
+ },
+ {
+  "file": "solution.py",
+  "old": "    days, aside = {}, []\n    for number, source, stamp in events:\n        try:\n            seconds, unit = read(stamp)\n        except ValueError:\n            aside.append(number)\n            continue\n        days.setdefault(int(seconds // DAY), []).append(number)\n    return days, aside\n",
+  "new": "    days, aside = {}, []\n    for number, source, stamp in events:\n        try:\n            seconds, unit = read(stamp)\n        except ValueError:\n            continue\n        days.setdefault(int(seconds // DAY), []).append(number)\n    return days, aside\n",
+  "what": "filed: what is refused is dropped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    days, aside = {}, []\n    for number, source, stamp in events:\n        try:\n            seconds, unit = read(stamp)\n        except ValueError:\n            aside.append(number)\n            continue\n        days.setdefault(int(seconds // DAY), []).append(number)\n    return days, aside\n",
+  "new": "    days, aside = {}, []\n    for number, source, stamp in events:\n        try:\n            seconds, unit = read(stamp)\n        except ValueError:\n            aside.append(number)\n        days.setdefault(int(seconds // DAY), []).append(number)\n    return days, aside\n",
+  "what": "filed: an event that is set aside is filed too"
+ },
+ {
+  "file": "solution.py",
+  "old": "    days, aside = {}, []\n    for number, source, stamp in events:\n        try:\n            seconds, unit = read(stamp)\n        except ValueError:\n            aside.append(number)\n            continue\n        days.setdefault(int(seconds // DAY), []).append(number)\n    return days, aside\n",
+  "new": "    days, aside = {}, []\n    for number, source, stamp in events:\n        try:\n            seconds, unit = read(stamp)\n        except ValueError:\n            aside.append(number)\n            continue\n        days.setdefault(int(seconds / DAY), []).append(number)\n    return days, aside\n",
+  "what": "filed: a day below zero is rounded up"
+ },
+ {
+  "file": "solution.py",
+  "old": "    days, aside = {}, []\n    for number, source, stamp in events:\n        try:\n            seconds, unit = read(stamp)\n        except ValueError:\n            aside.append(number)\n            continue\n        days.setdefault(int(seconds // DAY), []).append(number)\n    return days, aside\n",
+  "new": "    days, aside = {}, []\n    for number, source, stamp in events:\n        try:\n            seconds, unit = read(stamp)\n        except ValueError:\n            aside.append(number)\n            continue\n        days.setdefault(seconds // DAY, []).append(number)\n    return days, aside\n",
+  "what": "filed: a day is a number with a point"
+ },
+ {
+  "file": "solution.py",
+  "old": "    days, aside = {}, []\n    for number, source, stamp in events:\n        try:\n            seconds, unit = read(stamp)\n        except ValueError:\n            aside.append(number)\n            continue\n        days.setdefault(int(seconds // DAY), []).append(number)\n    return days, aside\n",
+  "new": "    days, aside = {}, []\n    for number, source, stamp in events:\n        try:\n            seconds, unit = read(stamp)\n        except ValueError:\n            aside.append(number)\n            continue\n        days.setdefault(int(seconds // DAY) + 1, []).append(number)\n    return days, aside\n",
+  "what": "filed: every event is filed a day late"
+ },
+ {
+  "file": "solution.py",
+  "old": "    days, aside = {}, []\n    for number, source, stamp in events:\n        try:\n            seconds, unit = read(stamp)\n        except ValueError:\n            aside.append(number)\n            continue\n        days.setdefault(int(seconds // DAY), []).append(number)\n    return days, aside\n",
+  "new": "    days, aside = {}, []\n    for number, source, stamp in events:\n        try:\n            seconds, unit = read(stamp)\n        except ValueError:\n            aside.append(number)\n            continue\n        days[int(seconds // DAY)] = [number]\n    return days, aside\n",
+  "what": "filed: a day keeps its last event only"
+ },
+ {
+  "file": "solution.py",
+  "old": "    days, aside = {}, []\n    for number, source, stamp in events:\n        try:\n            seconds, unit = read(stamp)\n        except ValueError:\n            aside.append(number)\n            continue\n        days.setdefault(int(seconds // DAY), []).append(number)\n    return days, aside\n",
+  "new": "    days, aside = {}, []\n    for number, source, stamp in events:\n        try:\n            seconds, unit = read(stamp)\n        except ValueError:\n            aside.append(number)\n            continue\n        days.setdefault(int(seconds // DAY), []).append(source)\n    return days, aside\n",
+  "what": "filed: the source is filed and not the id"
+ },
+ {
+  "file": "solution.py",
+  "old": "    days, aside = {}, []\n    for number, source, stamp in events:\n        try:\n            seconds, unit = read(stamp)\n        except ValueError:\n            aside.append(number)\n            continue\n        days.setdefault(int(seconds // DAY), []).append(number)\n    return days, aside\n",
+  "new": "    days, aside = {}, []\n    for number, source, stamp in events:\n        try:\n            seconds, unit = read(stamp)\n        except ValueError:\n            aside.append(number)\n            continue\n        days.setdefault(int(seconds // DAY), []).insert(0, number)\n    return days, aside\n",
+  "what": "filed: the events of a day stand last first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    days, aside = {}, []\n    for number, source, stamp in events:\n        try:\n            seconds, unit = read(stamp)\n        except ValueError:\n            aside.append(number)\n            continue\n        days.setdefault(int(seconds // DAY), []).append(number)\n    return days, aside\n",
+  "new": "    days, aside = {}, []\n    for number, source, stamp in events:\n        try:\n            seconds, unit = read(stamp)\n        except ValueError:\n            aside.append(number)\n            continue\n        days.setdefault(int(seconds // DAY), []).append(number)\n    return aside, days\n",
+  "what": "filed: the two results are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    days, aside = {}, []\n    for number, source, stamp in events:\n        try:\n            seconds, unit = read(stamp)\n        except ValueError:\n            aside.append(number)\n            continue\n        days.setdefault(int(seconds // DAY), []).append(number)\n    return days, aside\n",
+  "new": "    days, aside = {}, []\n    for number, source, stamp in events[1:]:\n        try:\n            seconds, unit = read(stamp)\n        except ValueError:\n            aside.append(number)\n            continue\n        days.setdefault(int(seconds // DAY), []).append(number)\n    return days, aside\n",
+  "what": "filed: the first event is skipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return datetime.fromtimestamp(seconds, timezone.utc).strftime(\"%Y-%m-%d %H:%M:%S\")\n",
+  "new": "    return datetime.fromtimestamp(seconds).strftime(\"%Y-%m-%d %H:%M:%S\")\n",
+  "what": "moment: the time of the machine and not UTC"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return datetime.fromtimestamp(seconds, timezone.utc).strftime(\"%Y-%m-%d %H:%M:%S\")\n",
+  "new": "    return datetime.fromtimestamp(seconds, timezone.utc).strftime(\"%Y-%m-%d %H:%M\")\n",
+  "what": "moment: no seconds"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return datetime.fromtimestamp(seconds, timezone.utc).strftime(\"%Y-%m-%d %H:%M:%S\")\n",
+  "new": "    return datetime.fromtimestamp(seconds, timezone.utc).strftime(\"%d.%m.%Y %H:%M:%S\")\n",
+  "what": "moment: the day stands first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return datetime.fromtimestamp(seconds, timezone.utc).strftime(\"%Y-%m-%d %H:%M:%S\")\n",
+  "new": "    return datetime.fromtimestamp(seconds + 1, timezone.utc).strftime(\"%Y-%m-%d %H:%M:%S\")\n",
+  "what": "moment: a second late"
+ },
+ {
+  "file": "solution.py",
+  "old": "    try:\n        seconds, unit = in_window(stamp)\n    except ValueError:\n        return \"set aside\"\n    return f\"{unit:<14}{moment(seconds)}\"\n",
+  "new": "    try:\n        seconds, unit = as_seconds(stamp)\n    except ValueError:\n        return \"set aside\"\n    return f\"{unit:<14}{moment(seconds)}\"\n",
+  "what": "told: every stamp is told as seconds"
+ },
+ {
+  "file": "solution.py",
+  "old": "    try:\n        seconds, unit = in_window(stamp)\n    except ValueError:\n        return \"set aside\"\n    return f\"{unit:<14}{moment(seconds)}\"\n",
+  "new": "    try:\n        seconds, unit = in_window(stamp)\n    except TypeError:\n        return \"set aside\"\n    return f\"{unit:<14}{moment(seconds)}\"\n",
+  "what": "told: a refusal stops the file"
+ },
+ {
+  "file": "solution.py",
+  "old": "    try:\n        seconds, unit = in_window(stamp)\n    except ValueError:\n        return \"set aside\"\n    return f\"{unit:<14}{moment(seconds)}\"\n",
+  "new": "    try:\n        seconds, unit = in_window(stamp)\n    except ValueError:\n        return \"aside\"\n    return f\"{unit:<14}{moment(seconds)}\"\n",
+  "what": "told: another word for set aside"
+ },
+ {
+  "file": "solution.py",
+  "old": "    try:\n        seconds, unit = in_window(stamp)\n    except ValueError:\n        return \"set aside\"\n    return f\"{unit:<14}{moment(seconds)}\"\n",
+  "new": "    try:\n        seconds, unit = in_window(stamp)\n    except ValueError:\n        return \"set aside\"\n    return f\"{unit:<12}{moment(seconds)}\"\n",
+  "what": "told: a narrower unit"
+ },
+ {
+  "file": "solution.py",
+  "old": "    try:\n        seconds, unit = in_window(stamp)\n    except ValueError:\n        return \"set aside\"\n    return f\"{unit:<14}{moment(seconds)}\"\n",
+  "new": "    try:\n        seconds, unit = in_window(stamp)\n    except ValueError:\n        return \"set aside\"\n    return f\"{unit:<14}{seconds}\"\n",
+  "what": "told: the seconds and not the moment"
+ },
+ {
+  "file": "solution.py",
+  "old": "    inside, later, earlier = 0, 0, 0\n    for day in days:\n        if day > last:\n            later += len(days[day])\n        elif day < first:\n            earlier += len(days[day])\n        else:\n            inside += len(days[day])\n    return inside, later, earlier\n",
+  "new": "    inside, later, earlier = 0, 0, 0\n    for day in days:\n        if day >= last:\n            later += len(days[day])\n        elif day < first:\n            earlier += len(days[day])\n        else:\n            inside += len(days[day])\n    return inside, later, earlier\n",
+  "what": "counted: the last day of the batch counts as later"
+ },
+ {
+  "file": "solution.py",
+  "old": "    inside, later, earlier = 0, 0, 0\n    for day in days:\n        if day > last:\n            later += len(days[day])\n        elif day < first:\n            earlier += len(days[day])\n        else:\n            inside += len(days[day])\n    return inside, later, earlier\n",
+  "new": "    inside, later, earlier = 0, 0, 0\n    for day in days:\n        if day > last:\n            later += len(days[day])\n        elif day <= first:\n            earlier += len(days[day])\n        else:\n            inside += len(days[day])\n    return inside, later, earlier\n",
+  "what": "counted: the first day of the batch counts as earlier"
+ },
+ {
+  "file": "solution.py",
+  "old": "    inside, later, earlier = 0, 0, 0\n    for day in days:\n        if day > last:\n            later += len(days[day])\n        elif day < first:\n            earlier += len(days[day])\n        else:\n            inside += len(days[day])\n    return inside, later, earlier\n",
+  "new": "    inside, later, earlier = 0, 0, 0\n    for day in days:\n        if day > last:\n            later += 1\n        elif day < first:\n            earlier += len(days[day])\n        else:\n            inside += len(days[day])\n    return inside, later, earlier\n",
+  "what": "counted: later days are counted and not their events"
+ },
+ {
+  "file": "solution.py",
+  "old": "    inside, later, earlier = 0, 0, 0\n    for day in days:\n        if day > last:\n            later += len(days[day])\n        elif day < first:\n            earlier += len(days[day])\n        else:\n            inside += len(days[day])\n    return inside, later, earlier\n",
+  "new": "    inside, later, earlier = 0, 0, 0\n    for day in days:\n        if day > last:\n            later += len(days[day])\n        elif day < first:\n            earlier += 1\n        else:\n            inside += len(days[day])\n    return inside, later, earlier\n",
+  "what": "counted: earlier days are counted and not their events"
+ },
+ {
+  "file": "solution.py",
+  "old": "    inside, later, earlier = 0, 0, 0\n    for day in days:\n        if day > last:\n            later += len(days[day])\n        elif day < first:\n            earlier += len(days[day])\n        else:\n            inside += len(days[day])\n    return inside, later, earlier\n",
+  "new": "    inside, later, earlier = 0, 0, 0\n    for day in days:\n        if day > last:\n            later += len(days[day])\n        elif day < first:\n            earlier += len(days[day])\n        else:\n            inside += 1\n    return inside, later, earlier\n",
+  "what": "counted: the days of the batch are counted and not their events"
+ },
+ {
+  "file": "solution.py",
+  "old": "    inside, later, earlier = 0, 0, 0\n    for day in days:\n        if day > last:\n            later += len(days[day])\n        elif day < first:\n            earlier += len(days[day])\n        else:\n            inside += len(days[day])\n    return inside, later, earlier\n",
+  "new": "    inside, later, earlier = 0, 0, 0\n    for day in days:\n        if day > last:\n            later += len(days[day])\n        elif day < first:\n            earlier += len(days[day])\n        else:\n            inside += len(days[day])\n    return inside, earlier, later\n",
+  "what": "counted: later and earlier are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    inside, later, earlier = 0, 0, 0\n    for day in days:\n        if day > last:\n            later += len(days[day])\n        elif day < first:\n            earlier += len(days[day])\n        else:\n            inside += len(days[day])\n    return inside, later, earlier\n",
+  "new": "    inside, later, earlier = 0, 0, 0\n    for day in days:\n        if day > first:\n            later += len(days[day])\n        elif day < first:\n            earlier += len(days[day])\n        else:\n            inside += len(days[day])\n    return inside, later, earlier\n",
+  "what": "counted: every day after the first counts as later"
+ },
+ {
+  "file": "solution.py",
+  "old": "    inside, later, earlier = 0, 0, 0\n    for day in days:\n        if day > last:\n            later += len(days[day])\n        elif day < first:\n            earlier += len(days[day])\n        else:\n            inside += len(days[day])\n    return inside, later, earlier\n",
+  "new": "    inside, later, earlier = 1, 0, 0\n    for day in days:\n        if day > last:\n            later += len(days[day])\n        elif day < first:\n            earlier += len(days[day])\n        else:\n            inside += len(days[day])\n    return inside, later, earlier\n",
+  "what": "counted: one event too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    old, none = filed(EVENTS, as_seconds)\n    new, aside = filed(EVENTS, in_window)",
+  "new": "    old, none = filed(EVENTS, in_window)\n    new, aside = filed(EVENTS, in_window)",
+  "what": "main: as shipped is the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first, last = BATCH // DAY, END // DAY - 1",
+  "new": "    first, last = BATCH // DAY, END // DAY",
+  "what": "main: the batch has a third day"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"{'id':>3}  {'source':<8}{'stamp':<18}{'as shipped':<18}with the rule\")",
+  "new": "    print(f\"{'id':>3}  {'source':<8}{'stamp':<18}{'as shipped':<17}with the rule\")",
+  "what": "main: a narrower column in the head"
+ },
+ {
+  "file": "solution.py",
+  "old": "        day = f\"day {int(as_seconds(stamp)[0] // DAY)}\"",
+  "new": "        day = f\"day {int(in_window(stamp)[0] // DAY) if stamp else 0}\"",
+  "what": "main: the day as shipped is that of the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "        day = f\"day {int(as_seconds(stamp)[0] // DAY)}\"\n",
+  "new": "        day = f\"{int(as_seconds(stamp)[0] // DAY)}\"\n",
+  "what": "main: a day is told without its word"
+ },
+ {
+  "file": "solution.py",
+  "old": "{stamp:<18}{day:<18}{told(stamp)}\")",
+  "new": "{stamp:<17}{day:<18}{told(stamp)}\")",
+  "what": "main: a narrower column for the stamp"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"{number:>3}  {source:<8}",
+  "new": "        print(f\"{number:>2}  {source:<8}",
+  "what": "main: a narrower id"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print()\n    print(f\"the batch is days",
+  "new": "    print(f\"the batch is days",
+  "what": "main: no empty line before the sums"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"{moment(first * DAY)[:10]} and {moment(last * DAY)[:10]}\")",
+  "new": "f\"{moment(first * DAY)[:10]} and {moment(last * DAY)}\")",
+  "what": "main: the last day is told with a time"
+ },
+ {
+  "file": "solution.py",
+  "old": "    inside, later, earlier = counted(old, first, last)\n    print(f\"as shipped:",
+  "new": "    inside, later, earlier = counted(new, first, last)\n    print(f\"as shipped:",
+  "what": "main: as shipped the counts of the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"{later} under later days, and {earlier} under an earlier one\")",
+  "new": "f\"{earlier} under later days, and {later} under an earlier one\")",
+  "what": "main: later and earlier are swapped in the line"
+ },
+ {
+  "file": "solution.py",
+  "old": "          f\"and {len(aside)} is set aside\")",
+  "new": "          f\"and {len(none)} is set aside\")",
+  "what": "main: the events set aside as shipped are told"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert counted(old, first, last) == (3, 6, 1), \"as shipped only the stamps in seconds are right\"",
+  "new": "    assert counted(old, first, last) == (3, 7, 0), \"as shipped only the stamps in seconds are right\"",
+  "what": "main: the file expects seven later days"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert (inside, later, earlier, aside) == (9, 0, 0, [6]), \"nine in the batch, the zero aside\"",
+  "new": "    assert (inside, later, earlier, aside) == (10, 0, 0, []), \"nine in the batch, the zero aside\"",
+  "what": "main: the file expects every event in the batch"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert in_window(EVENTS[9][2])[1] == \"milliseconds\", \"the unit is read from the stamp itself\"",
+  "new": "    assert in_window(EVENTS[9][2])[1] == \"seconds\", \"the unit is read from the stamp itself\"",
+  "what": "main: the file expects the last stamp in seconds"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert told(1767398400) == \"set aside\", \"the end of the window is outside it\"",
+  "new": "    assert told(1767398399) == \"set aside\", \"the end of the window is outside it\"",
+  "what": "main: the file expects the last second to be set aside"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert repr(EVENTS) == kept, \"the input is as it was\"\n    print(\"OK\")",
+  "new": "    assert repr(EVENTS) == kept, \"the input is as it was\"\n    print(\"ok\")",
+  "what": "main: another last word"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    seen = {}\n    for number, source, stamp in events:\n        try:\n            seconds, unit = in_window(stamp)\n        except ValueError:\n            continue\n        if unit not in seen.setdefault(source, []):\n            seen[source].append(unit)\n    return seen\n",
+  "new": "    seen = {}\n    for number, source, stamp in events:\n        try:\n            seconds, unit = in_window(stamp)\n        except ValueError:\n            continue\n        if unit in seen.setdefault(source, []):\n            seen[source].append(unit)\n    return seen\n",
+  "what": "answer: only a unit that is there already is put in"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    seen = {}\n    for number, source, stamp in events:\n        try:\n            seconds, unit = in_window(stamp)\n        except ValueError:\n            continue\n        if unit not in seen.setdefault(source, []):\n            seen[source].append(unit)\n    return seen\n",
+  "new": "    seen = {}\n    for number, source, stamp in events:\n        try:\n            seconds, unit = in_window(stamp)\n        except ValueError:\n            continue\n        seen.setdefault(source, []).append(unit)\n    return seen\n",
+  "what": "answer: a unit is put into the list every time"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    seen = {}\n    for number, source, stamp in events:\n        try:\n            seconds, unit = in_window(stamp)\n        except ValueError:\n            continue\n        if unit not in seen.setdefault(source, []):\n            seen[source].append(unit)\n    return seen\n",
+  "new": "    seen = {}\n    for number, source, stamp in events:\n        try:\n            seconds, unit = in_window(stamp)\n        except ValueError:\n            continue\n        if unit not in seen.setdefault(source, []):\n            seen[source].insert(0, unit)\n    return seen\n",
+  "what": "answer: the units stand last first"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    seen = {}\n    for number, source, stamp in events:\n        try:\n            seconds, unit = in_window(stamp)\n        except ValueError:\n            continue\n        if unit not in seen.setdefault(source, []):\n            seen[source].append(unit)\n    return seen\n",
+  "new": "    seen = {}\n    for number, source, stamp in events:\n        try:\n            seconds, unit = in_window(stamp)\n        except ValueError:\n            continue\n        if unit not in seen.setdefault(source, []):\n            seen[source] = [unit]\n    return seen\n",
+  "what": "answer: a source keeps its last unit only"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    seen = {}\n    for number, source, stamp in events:\n        try:\n            seconds, unit = in_window(stamp)\n        except ValueError:\n            continue\n        if unit not in seen.setdefault(source, []):\n            seen[source].append(unit)\n    return seen\n",
+  "new": "    seen = {}\n    for number, source, stamp in events:\n        try:\n            seconds, unit = in_window(stamp)\n        except ValueError:\n            continue\n        if unit not in seen.setdefault(source, []):\n            seen[source].append(source)\n    return seen\n",
+  "what": "answer: the source is put into its own list"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    seen = {}\n    for number, source, stamp in events:\n        try:\n            seconds, unit = in_window(stamp)\n        except ValueError:\n            continue\n        if unit not in seen.setdefault(source, []):\n            seen[source].append(unit)\n    return seen\n",
+  "new": "    seen = {}\n    for number, source, stamp in events:\n        try:\n            seconds, unit = in_window(stamp)\n        except ValueError:\n            unit = \"none\"\n        if unit not in seen.setdefault(source, []):\n            seen[source].append(unit)\n    return seen\n",
+  "what": "answer: a refused stamp has a unit of its own"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    seen = {}\n    for number, source, stamp in events:\n        try:\n            seconds, unit = in_window(stamp)\n        except ValueError:\n            continue\n        if unit not in seen.setdefault(source, []):\n            seen[source].append(unit)\n    return seen\n",
+  "new": "    seen = {}\n    for number, source, stamp in events:\n        try:\n            seconds, unit = in_window(stamp)\n        except TypeError:\n            continue\n        if unit not in seen.setdefault(source, []):\n            seen[source].append(unit)\n    return seen\n",
+  "what": "answer: a refusal stops the file"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    seen = {}\n    for number, source, stamp in events:\n        try:\n            seconds, unit = in_window(stamp)\n        except ValueError:\n            continue\n        if unit not in seen.setdefault(source, []):\n            seen[source].append(unit)\n    return seen\n",
+  "new": "    seen = {}\n    for number, source, stamp in events[:-1]:\n        try:\n            seconds, unit = in_window(stamp)\n        except ValueError:\n            continue\n        if unit not in seen.setdefault(source, []):\n            seen[source].append(unit)\n    return seen\n",
+  "what": "answer: the last event is not read"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    seen = {}\n    for number, source, stamp in events:\n        try:\n            seconds, unit = in_window(stamp)\n        except ValueError:\n            continue\n        if unit not in seen.setdefault(source, []):\n            seen[source].append(unit)\n    return seen\n",
+  "new": "    seen = {}\n    for number, source, stamp in events:\n        try:\n            seconds, unit = in_window(stamp)\n        except ValueError:\n            continue\n        if unit not in seen.setdefault(unit, []):\n            seen[source].append(unit)\n    return seen\n",
+  "what": "answer: the lists are kept by unit"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "new": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds <= end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "what": "answer file: the end of the window is inside it"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "new": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) == 0:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "what": "answer file: a stamp that fits in two units is read in the first"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "new": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp // per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "what": "answer file: the part of a second is cut off"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "new": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "what": "answer file: the refusal says something else"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "UNITS = ((\"seconds\", 1), (\"milliseconds\", 1000), (\"microseconds\", 1000000))",
+  "new": "UNITS = ((\"seconds\", 1), (\"milliseconds\", 1000), (\"micros\", 1000000))",
+  "what": "answer file: microseconds have a short name"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    (10, \"api\", 1767322800000),",
+  "new": "    (10, \"api\", 1767322800),",
+  "what": "answer file: the last stamp of the api is in seconds"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    (3, \"export\", 1767225720000000),",
+  "new": "    (3, \"export\", 1767225720000),",
+  "what": "answer file: the export writes milliseconds"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    (6, \"web\", 0),",
+  "new": "    (6, \"web\", 1767232900),",
+  "what": "answer file: the web client writes seconds once"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "END = 1767398400  #",
+  "new": "END = 1767312000  #",
+  "what": "answer file: the window ends a day earlier"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        print(f\"{source}: {', '.join(found[source])}\")",
+  "new": "        print(f\"{source}: {' '.join(found[source])}\")",
+  "what": "answer file: the units stand without commas"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if len(found[source]) > 1:",
+  "new": "        if len(found[source]) >= 1:",
+  "what": "answer file: every source counts as one with more than one unit"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"{len(mixed)} source writes more than one unit: {', '.join(mixed)}\")",
+  "new": "    print(f\"{len(found)} source writes more than one unit: {', '.join(mixed)}\")",
+  "what": "answer file: the sources are counted and not the mixed ones"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "source writes more than one unit:",
+  "new": "source writes two units:",
+  "what": "answer file: another last line"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{', '.join(mixed)}\")\n    print(\"OK\")",
+  "new": "{', '.join(mixed)}\")\n    print(\"ok\")",
+  "what": "answer file: another last word"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    found = units_of(EVENTS)\n",
+  "new": "    found = units_of(EVENTS[:9])\n",
+  "what": "answer file: the last event is left out of the report"
+ },
+ {
+  "file": "starter.py",
+  "old": "    seen = {}\n    for number, source, stamp in events:\n        try:\n            seconds, unit = in_window(stamp)\n        except ValueError:\n            continue\n        seen[source] = unit\n    return seen\n",
+  "new": "    seen = {}\n    for number, source, stamp in events:\n        try:\n            seconds, unit = in_window(stamp)\n        except ValueError:\n            continue\n        seen.setdefault(source, unit)\n    return seen\n",
+  "what": "starter: as shipped a source keeps its first unit"
+ },
+ {
+  "file": "starter.py",
+  "old": "    seen = {}\n    for number, source, stamp in events:\n        try:\n            seconds, unit = in_window(stamp)\n        except ValueError:\n            continue\n        seen[source] = unit\n    return seen\n",
+  "new": "    seen = {}\n    for number, source, stamp in events:\n        try:\n            seconds, unit = in_window(stamp)\n        except ValueError:\n            continue\n        if unit not in seen.setdefault(source, []):\n            seen[source].append(unit)\n    return seen\n",
+  "what": "starter: as shipped the change is already made"
+ },
+ {
+  "file": "starter.py",
+  "old": "    seen = {}\n    for number, source, stamp in events:\n        try:\n            seconds, unit = in_window(stamp)\n        except ValueError:\n            continue\n        seen[source] = unit\n    return seen\n",
+  "new": "    seen = {}\n    for number, source, stamp in events:\n        try:\n            seconds, unit = in_window(stamp)\n        except ValueError:\n            unit = \"none\"\n        seen[source] = unit\n    return seen\n",
+  "what": "starter: as shipped a refused stamp has a unit"
+ },
+ {
+  "file": "starter.py",
+  "old": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "new": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds <= end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "what": "starter: the end of the window is inside it"
+ },
+ {
+  "file": "starter.py",
+  "old": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "new": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) == 0:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "what": "starter: a stamp that fits in two units is read in the first"
+ },
+ {
+  "file": "starter.py",
+  "old": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no single unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "new": "    fits = []\n    for unit, per_second in UNITS:\n        seconds = stamp / per_second\n        if start <= seconds < end:\n            fits.append((seconds, unit))\n    if len(fits) != 1:\n        raise ValueError(f\"no unit puts {stamp} between {start} and {end}\")\n    return fits[0]\n",
+  "what": "starter: the refusal says something else"
+ },
+ {
+  "file": "starter.py",
+  "old": "    (10, \"api\", 1767322800000),",
+  "new": "    (10, \"api\", 1767322800),",
+  "what": "starter: the last stamp of the api is in seconds"
+ },
+ {
+  "file": "starter.py",
+  "old": "START = 1704067200  #",
+  "new": "START = 1704067201  #",
+  "what": "starter: the window starts a second later"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = units_of([(1, \"api\", 1767225600), (2, \"api\", 1767225600000)])\n    if got != {\"api\": [\"seconds\", \"milliseconds\"]}:",
+  "new": "    got = units_of([(1, \"api\", 1767225600), (2, \"api\", 1767225600000)])\n    if got != {\"api\": \"milliseconds\"}:",
+  "what": "starter: the first check wants the unit as shipped"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = units_of([(1, \"api\", 1767225600), (2, \"api\", 1767225600000)])\n",
+  "new": "    got = units_of([(1, \"api\", 1767225600000), (2, \"api\", 1767225600)])\n",
+  "what": "starter: the first check has the milliseconds first"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"both units belong in its list, in that order\")\n        sys.exit(1)",
+  "new": "\"both units belong in its list, in that order\")\n        sys.exit(2)",
+  "what": "starter: the first check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"both units belong in its list, in that order\")",
+  "new": "\"both units belong in its list\")",
+  "what": "starter: another first message"
+ },
+ {
+  "file": "starter.py",
+  "old": "(3, \"api\", 1767225601)])\n    if got != {\"api\": [\"seconds\", \"milliseconds\"]}:",
+  "new": "(3, \"api\", 1767225601)])\n    if got != {\"api\": [\"seconds\", \"milliseconds\", \"seconds\"]}:",
+  "what": "starter: the second check wants a unit twice"
+ },
+ {
+  "file": "starter.py",
+  "old": "(2, \"api\", 1767225600000), (3, \"api\", 1767225601)])",
+  "new": "(2, \"api\", 1767225600000), (3, \"api\", 1767225601000)])",
+  "what": "starter: the second check has the same unit twice in a row"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"a unit that came before is not put into the list again\")\n        sys.exit(1)",
+  "new": "\"a unit that came before is not put into the list again\")\n        sys.exit(2)",
+  "what": "starter: the second check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"a unit that came before is not put into the list again\")",
+  "new": "\"a unit that came before is not put in again\")",
+  "what": "starter: another second message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != {\"web\": [\"milliseconds\"]}:",
+  "new": "    if got != {\"probe\": [], \"web\": [\"milliseconds\"]}:",
+  "what": "starter: the third check wants an empty list for the probe"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = units_of([(1, \"probe\", 0), (2, \"web\", 1767225600000)])",
+  "new": "    got = units_of([(1, \"probe\", 1767225600), (2, \"web\", 1767225600000)])",
+  "what": "starter: the third check has a probe with a stamp"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"{got}; a source without a unit has no entry\")\n        sys.exit(1)",
+  "new": "f\"{got}; a source without a unit has no entry\")\n        sys.exit(2)",
+  "what": "starter: the third check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "a source without a unit has no entry\")",
+  "new": "a source without a unit has no list\")",
+  "what": "starter: another third message"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if len(found[source]) > 1:",
+  "new": "        if len(found[source]) > 2:",
+  "what": "starter: a source with two units is not counted"
+ },
+ {
+  "file": "starter.py",
+  "old": "        print(f\"{source}: {', '.join(found[source])}\")",
+  "new": "        print(f\"{source} {', '.join(found[source])}\")",
+  "what": "starter: a line without its colon"
+ }
+]

@@ -1,0 +1,386 @@
+[
+ {
+  "file": "solution.py",
+  "old": "DIMS = 256\n",
+  "new": "DIMS = 16\n",
+  "what": "data: vectors of sixteen places"
+ },
+ {
+  "file": "solution.py",
+  "old": "MODELS = {\"old\": 31, \"new\": 37}",
+  "new": "MODELS = {\"old\": 31, \"new\": 31}",
+  "what": "data: the two models are one"
+ },
+ {
+  "file": "solution.py",
+  "old": "NOW = \"new\" ",
+  "new": "NOW = \"old\" ",
+  "what": "data: questions are embedded with the old model"
+ },
+ {
+  "file": "solution.py",
+  "old": "EDITED = [\"p4\", \"p7\"]",
+  "new": "EDITED = [\"p4\"]",
+  "what": "data: one page was edited after the move"
+ },
+ {
+  "file": "solution.py",
+  "old": "\"refunds are paid back to the card within five business days\"",
+  "new": "\"refunds go back to the card within five business days\"",
+  "what": "data: another text for a page"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"when are refunds paid back\", \"p2\")",
+  "new": "(\"when are refunds paid back\", \"p3\")",
+  "what": "data: a question with another page"
+ },
+ {
+  "file": "solution.py",
+  "old": "    vector = [0.0] * DIMS\n    for word in text.split():\n        total = 0\n        for letter in word:\n            total = total * MODELS[model] + ord(letter)\n        vector[total % DIMS] += 1.0\n    return vector\n",
+  "new": "    vector = [0.0] * DIMS\n    for word in text.split():\n        total = 0\n        for letter in word:\n            total = total + ord(letter)\n        vector[total % DIMS] += 1.0\n    return vector\n",
+  "what": "embed: the model does not matter, and letters in another order are the same word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    vector = [0.0] * DIMS\n    for word in text.split():\n        total = 0\n        for letter in word:\n            total = total * MODELS[model] + ord(letter)\n        vector[total % DIMS] += 1.0\n    return vector\n",
+  "new": "    vector = [0.0] * DIMS\n    for word in text.split():\n        total = 0\n        for letter in word:\n            total = total * MODELS[model] + ord(letter)\n        vector[total % DIMS] = 1.0\n    return vector\n",
+  "what": "embed: a word that comes twice counts once"
+ },
+ {
+  "file": "solution.py",
+  "old": "    vector = [0.0] * DIMS\n    for word in text.split():\n        total = 0\n        for letter in word:\n            total = total * MODELS[model] + ord(letter)\n        vector[total % DIMS] += 1.0\n    return vector\n",
+  "new": "    vector = [0.0] * DIMS\n    for word in text.split(\" \"):\n        total = 0\n        for letter in word:\n            total = total * MODELS[model] + ord(letter)\n        vector[total % DIMS] += 1.0\n    return vector\n",
+  "what": "embed: an empty text has one word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    vector = [0.0] * DIMS\n    for word in text.split():\n        total = 0\n        for letter in word:\n            total = total * MODELS[model] + ord(letter)\n        vector[total % DIMS] += 1.0\n    return vector\n",
+  "new": "    vector = [0.0] * DIMS\n    total = 0\n    for word in text.split():\n        for letter in word:\n            total = total * MODELS[model] + ord(letter)\n        vector[total % DIMS] += 1.0\n    return vector\n",
+  "what": "embed: the place of a word depends on the words before it"
+ },
+ {
+  "file": "solution.py",
+  "old": "    vector = [0.0] * DIMS\n    for word in text.split():\n        total = 0\n        for letter in word:\n            total = total * MODELS[model] + ord(letter)\n        vector[total % DIMS] += 1.0\n    return vector\n",
+  "new": "    vector = [0.0] * (DIMS + 1)\n    for word in text.split():\n        total = 0\n        for letter in word:\n            total = total * MODELS[model] + ord(letter)\n        vector[total % DIMS] += 1.0\n    return vector\n",
+  "what": "embed: one place too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    vector = [0.0] * DIMS\n    for word in text.split():\n        total = 0\n        for letter in word:\n            total = total * MODELS[model] + ord(letter)\n        vector[total % DIMS] += 1.0\n    return vector\n",
+  "new": "    vector = [0.0] * DIMS\n    for word in text.split():\n        total = 0\n        for letter in word:\n            total = total * MODELS[model] + ord(letter) + 1\n        vector[total % DIMS] += 1.0\n    return vector\n",
+  "what": "embed: every letter counts as the next one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    dot, one, two = 0.0, 0.0, 0.0\n    for a, b in zip(first, second, strict=True):\n        dot += a * b\n        one += a * a\n        two += b * b\n    if one == 0 or two == 0:\n        return 0.0\n    return dot / math.sqrt(one * two)\n",
+  "new": "    dot, one, two = 0.0, 0.0, 0.0\n    for a, b in zip(first, second):\n        dot += a * b\n        one += a * a\n        two += b * b\n    if one == 0 or two == 0:\n        return 0.0\n    return dot / math.sqrt(one * two)\n",
+  "what": "cosine: two vectors of different lengths are compared without a word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    dot, one, two = 0.0, 0.0, 0.0\n    for a, b in zip(first, second, strict=True):\n        dot += a * b\n        one += a * a\n        two += b * b\n    if one == 0 or two == 0:\n        return 0.0\n    return dot / math.sqrt(one * two)\n",
+  "new": "    dot, one, two = 0.0, 0.0, 0.0\n    for a, b in zip(first, second, strict=True):\n        dot += a + b\n        one += a * a\n        two += b * b\n    if one == 0 or two == 0:\n        return 0.0\n    return dot / math.sqrt(one * two)\n",
+  "what": "cosine: a sum in place of a product"
+ },
+ {
+  "file": "solution.py",
+  "old": "    dot, one, two = 0.0, 0.0, 0.0\n    for a, b in zip(first, second, strict=True):\n        dot += a * b\n        one += a * a\n        two += b * b\n    if one == 0 or two == 0:\n        return 0.0\n    return dot / math.sqrt(one * two)\n",
+  "new": "    dot, one, two = 0.0, 0.0, 0.0\n    for a, b in zip(first, second, strict=True):\n        dot += a * b\n        one += a\n        two += b * b\n    if one == 0 or two == 0:\n        return 0.0\n    return dot / math.sqrt(one * two)\n",
+  "what": "cosine: the first length is not squared"
+ },
+ {
+  "file": "solution.py",
+  "old": "    dot, one, two = 0.0, 0.0, 0.0\n    for a, b in zip(first, second, strict=True):\n        dot += a * b\n        one += a * a\n        two += b * b\n    if one == 0 or two == 0:\n        return 0.0\n    return dot / math.sqrt(one * two)\n",
+  "new": "    dot, one, two = 0.0, 0.0, 0.0\n    for a, b in zip(first, second, strict=True):\n        dot += a * b\n        one += a * a\n        two += a * b\n    if one == 0 or two == 0:\n        return 0.0\n    return dot / math.sqrt(one * two)\n",
+  "what": "cosine: the second length is taken from both vectors"
+ },
+ {
+  "file": "solution.py",
+  "old": "    dot, one, two = 0.0, 0.0, 0.0\n    for a, b in zip(first, second, strict=True):\n        dot += a * b\n        one += a * a\n        two += b * b\n    if one == 0 or two == 0:\n        return 0.0\n    return dot / math.sqrt(one * two)\n",
+  "new": "    dot, one, two = 0.0, 0.0, 0.0\n    for a, b in zip(first, second, strict=True):\n        dot += a * b\n        one += a * a\n        two += b * b\n    return dot / math.sqrt(one * two)\n",
+  "what": "cosine: an empty vector divides by zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    dot, one, two = 0.0, 0.0, 0.0\n    for a, b in zip(first, second, strict=True):\n        dot += a * b\n        one += a * a\n        two += b * b\n    if one == 0 or two == 0:\n        return 0.0\n    return dot / math.sqrt(one * two)\n",
+  "new": "    dot, one, two = 0.0, 0.0, 0.0\n    for a, b in zip(first, second, strict=True):\n        dot += a * b\n        one += a * a\n        two += b * b\n    if one == 0 or two == 0:\n        return 0.0\n    return dot / (one * two)\n",
+  "what": "cosine: no square root"
+ },
+ {
+  "file": "solution.py",
+  "old": "    dot, one, two = 0.0, 0.0, 0.0\n    for a, b in zip(first, second, strict=True):\n        dot += a * b\n        one += a * a\n        two += b * b\n    if one == 0 or two == 0:\n        return 0.0\n    return dot / math.sqrt(one * two)\n",
+  "new": "    dot, one, two = 0.0, 0.0, 0.0\n    for a, b in zip(first, second, strict=True):\n        dot += a * b\n        one += a * a\n        two += b * b\n    if one == 0 or two == 0:\n        return 1.0\n    return dot / math.sqrt(one * two)\n",
+  "what": "cosine: an empty vector matches everything"
+ },
+ {
+  "file": "solution.py",
+  "old": "        model = \"old\"\n        if name in edited:\n            model = \"new\"\n        index.append({\"name\": name, \"text\": text, \"model\": model, \"vector\": embed(text, model)})\n",
+  "new": "        model = \"old\"\n        if name not in edited:\n            model = \"new\"\n        index.append({\"name\": name, \"text\": text, \"model\": model, \"vector\": embed(text, model)})\n",
+  "what": "as built: the pages that were not edited have the new model"
+ },
+ {
+  "file": "solution.py",
+  "old": "        model = \"old\"\n        if name in edited:\n            model = \"new\"\n        index.append({\"name\": name, \"text\": text, \"model\": model, \"vector\": embed(text, model)})\n",
+  "new": "        model = \"old\"\n        if name in edited:\n            model = \"new\"\n        index.append({\"name\": name, \"text\": text, \"model\": model, \"vector\": embed(text, \"old\")})\n",
+  "what": "as built: every vector is of the old model, whatever its name says"
+ },
+ {
+  "file": "solution.py",
+  "old": "        model = \"old\"\n        if name in edited:\n            model = \"new\"\n        index.append({\"name\": name, \"text\": text, \"model\": model, \"vector\": embed(text, model)})\n",
+  "new": "        model = \"new\"\n        if name in edited:\n            model = \"new\"\n        index.append({\"name\": name, \"text\": text, \"model\": model, \"vector\": embed(text, model)})\n",
+  "what": "as built: every page has the new model"
+ },
+ {
+  "file": "solution.py",
+  "old": "        model = \"old\"\n        if name in edited:\n            model = \"new\"\n        index.append({\"name\": name, \"text\": text, \"model\": model, \"vector\": embed(text, model)})\n",
+  "new": "        model = \"old\"\n        if name in edited:\n            model = \"new\"\n        index.append({\"name\": name, \"text\": text, \"model\": \"old\", \"vector\": embed(text, model)})\n",
+  "what": "as built: every vector is named old"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = embed(question, model)\n    scored = []\n    for record in index:\n        scored.append((-cosine(asked, record[\"vector\"]), record[\"name\"]))\n    scored.sort()\n    out = []\n    for minus, name in scored:\n        out.append((-minus, name))\n    return out\n",
+  "new": "    asked = embed(question, model)\n    scored = []\n    for record in index:\n        scored.append((-cosine(asked, record[\"vector\"]), record[\"name\"]))\n    scored.sort(reverse=True)\n    out = []\n    for minus, name in scored:\n        out.append((-minus, name))\n    return out\n",
+  "what": "ranked: the worst match first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = embed(question, model)\n    scored = []\n    for record in index:\n        scored.append((-cosine(asked, record[\"vector\"]), record[\"name\"]))\n    scored.sort()\n    out = []\n    for minus, name in scored:\n        out.append((-minus, name))\n    return out\n",
+  "new": "    asked = embed(question, model)\n    scored = []\n    for record in index:\n        scored.append((-cosine(asked, record[\"vector\"]), record[\"name\"]))\n    scored.sort()\n    out = []\n    for minus, name in scored:\n        out.append((minus, name))\n    return out\n",
+  "what": "ranked: the matches keep their minus sign"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = embed(question, model)\n    scored = []\n    for record in index:\n        scored.append((-cosine(asked, record[\"vector\"]), record[\"name\"]))\n    scored.sort()\n    out = []\n    for minus, name in scored:\n        out.append((-minus, name))\n    return out\n",
+  "new": "    asked = embed(question, \"old\")\n    scored = []\n    for record in index:\n        scored.append((-cosine(asked, record[\"vector\"]), record[\"name\"]))\n    scored.sort()\n    out = []\n    for minus, name in scored:\n        out.append((-minus, name))\n    return out\n",
+  "what": "ranked: the question is always embedded with the old model"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = embed(question, model)\n    scored = []\n    for record in index:\n        scored.append((-cosine(asked, record[\"vector\"]), record[\"name\"]))\n    scored.sort()\n    out = []\n    for minus, name in scored:\n        out.append((-minus, name))\n    return out\n",
+  "new": "    asked = embed(question, model)\n    scored = []\n    for record in index:\n        scored.append((-cosine(asked, record[\"vector\"]), record[\"name\"]))\n    out = []\n    for minus, name in scored:\n        out.append((-minus, name))\n    return out\n",
+  "what": "ranked: the pages are not sorted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = embed(question, model)\n    scored = []\n    for record in index:\n        scored.append((-cosine(asked, record[\"vector\"]), record[\"name\"]))\n    scored.sort()\n    out = []\n    for minus, name in scored:\n        out.append((-minus, name))\n    return out\n",
+  "new": "    asked = embed(question, model)\n    scored = []\n    for record in index:\n        scored.append((-cosine(asked, record[\"vector\"]), record[\"text\"]))\n    scored.sort()\n    out = []\n    for minus, name in scored:\n        out.append((-minus, name))\n    return out\n",
+  "what": "ranked: the text in place of the name"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return ranked(index, question, NOW)\n",
+  "new": "    return ranked(index, question, \"old\")\n",
+  "what": "as shipped: the question is embedded with the old model"
+ },
+ {
+  "file": "solution.py",
+  "old": "    others = 0\n    for record in index:\n        if record[\"model\"] != model:\n            others += 1\n    if others > 0:\n        raise ValueError(f\"{others} of {len(index)} chunks have no vector of the model {model}\")\n    return ranked(index, question, model)\n",
+  "new": "    others = 0\n    for record in index:\n        if record[\"model\"] == model:\n            others += 1\n    if others > 0:\n        raise ValueError(f\"{others} of {len(index)} chunks have no vector of the model {model}\")\n    return ranked(index, question, model)\n",
+  "what": "the rule: the chunks of the right model are counted as the others"
+ },
+ {
+  "file": "solution.py",
+  "old": "    others = 0\n    for record in index:\n        if record[\"model\"] != model:\n            others += 1\n    if others > 0:\n        raise ValueError(f\"{others} of {len(index)} chunks have no vector of the model {model}\")\n    return ranked(index, question, model)\n",
+  "new": "    others = 0\n    for record in index:\n        if record[\"model\"] != model:\n            others += 1\n    if others > 1:\n        raise ValueError(f\"{others} of {len(index)} chunks have no vector of the model {model}\")\n    return ranked(index, question, model)\n",
+  "what": "the rule: one chunk of another model is let through"
+ },
+ {
+  "file": "solution.py",
+  "old": "    others = 0\n    for record in index:\n        if record[\"model\"] != model:\n            others += 1\n    if others > 0:\n        raise ValueError(f\"{others} of {len(index)} chunks have no vector of the model {model}\")\n    return ranked(index, question, model)\n",
+  "new": "    others = 0\n    for record in index:\n        if record[\"model\"] != model:\n            others += 1\n    if others > 0:\n        raise ValueError(f\"{len(index)} of {others} chunks have no vector of the model {model}\")\n    return ranked(index, question, model)\n",
+  "what": "the rule: the two counts of the refusal are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    others = 0\n    for record in index:\n        if record[\"model\"] != model:\n            others += 1\n    if others > 0:\n        raise ValueError(f\"{others} of {len(index)} chunks have no vector of the model {model}\")\n    return ranked(index, question, model)\n",
+  "new": "    others = 0\n    for record in index:\n        if record[\"model\"] != model:\n            others += 1\n    if others > 0:\n        raise ValueError(f\"{others} of {len(index)} chunks have no vector of the model {model}\")\n    return ranked(index, question, NOW)\n",
+  "what": "the rule: the question is embedded with the model of the file, whatever was asked for"
+ },
+ {
+  "file": "solution.py",
+  "old": "    others = 0\n    for record in index:\n        if record[\"model\"] != model:\n            others += 1\n    if others > 0:\n        raise ValueError(f\"{others} of {len(index)} chunks have no vector of the model {model}\")\n    return ranked(index, question, model)\n",
+  "new": "    others = 0\n    for record in index:\n        if record[\"model\"] != model:\n            others += 1\n    if others > 0:\n        return ranked(index, question, model) if others < 0 else ValueError(f\"{others} of {len(index)} chunks have no vector of the model {model}\")\n    return ranked(index, question, model)\n",
+  "what": "the rule: the refusal is returned and not raised"
+ },
+ {
+  "file": "solution.py",
+  "old": "    others = 0\n    for record in index:\n        if record[\"model\"] != model:\n            others += 1\n    if others > 0:\n        raise ValueError(f\"{others} of {len(index)} chunks have no vector of the model {model}\")\n    return ranked(index, question, model)\n",
+  "new": "    others = 0\n    for record in index:\n        if record[\"model\"] != model:\n            others += 1\n    if others == len(index):\n        raise ValueError(f\"{others} of {len(index)} chunks have no vector of the model {model}\")\n    return ranked(index, question, model)\n",
+  "what": "the rule: only an index with no vector of the model is refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out, count = [], 0\n    for record in index:\n        if record[\"model\"] == model:\n            out.append(record)\n        else:\n            out.append({\"name\": record[\"name\"], \"text\": record[\"text\"], \"model\": model,\n                        \"vector\": embed(record[\"text\"], model)})\n            count += 1\n    return out, count\n",
+  "new": "    out, count = [], 0\n    for record in index:\n        if record[\"model\"] != model:\n            out.append(record)\n        else:\n            out.append({\"name\": record[\"name\"], \"text\": record[\"text\"], \"model\": model,\n                        \"vector\": embed(record[\"text\"], model)})\n            count += 1\n    return out, count\n",
+  "what": "embedded again: the chunks of the right model are embedded again and the others kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out, count = [], 0\n    for record in index:\n        if record[\"model\"] == model:\n            out.append(record)\n        else:\n            out.append({\"name\": record[\"name\"], \"text\": record[\"text\"], \"model\": model,\n                        \"vector\": embed(record[\"text\"], model)})\n            count += 1\n    return out, count\n",
+  "new": "    out, count = [], 0\n    for record in index:\n        if record[\"model\"] == model:\n            out.append(record)\n        else:\n            out.append({\"name\": record[\"name\"], \"text\": record[\"text\"], \"model\": record[\"model\"],\n                        \"vector\": embed(record[\"text\"], model)})\n            count += 1\n    return out, count\n",
+  "what": "embedded again: a new vector keeps the name of the old model"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out, count = [], 0\n    for record in index:\n        if record[\"model\"] == model:\n            out.append(record)\n        else:\n            out.append({\"name\": record[\"name\"], \"text\": record[\"text\"], \"model\": model,\n                        \"vector\": embed(record[\"text\"], model)})\n            count += 1\n    return out, count\n",
+  "new": "    out, count = [], 0\n    for record in index:\n        if record[\"model\"] == model:\n            out.append(record)\n        else:\n            out.append({\"name\": record[\"name\"], \"text\": record[\"text\"], \"model\": model,\n                        \"vector\": embed(record[\"text\"], record[\"model\"])})\n            count += 1\n    return out, count\n",
+  "what": "embedded again: the name changes and the vector does not"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out, count = [], 0\n    for record in index:\n        if record[\"model\"] == model:\n            out.append(record)\n        else:\n            out.append({\"name\": record[\"name\"], \"text\": record[\"text\"], \"model\": model,\n                        \"vector\": embed(record[\"text\"], model)})\n            count += 1\n    return out, count\n",
+  "new": "    out, count = [], 0\n    for record in index:\n        if record[\"model\"] == model:\n            out.append(record)\n        else:\n            out.append({\"name\": record[\"name\"], \"text\": record[\"text\"], \"model\": model,\n                        \"vector\": embed(record[\"text\"], model)})\n    return out, count\n",
+  "what": "embedded again: nothing is counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out, count = [], 0\n    for record in index:\n        if record[\"model\"] == model:\n            out.append(record)\n        else:\n            out.append({\"name\": record[\"name\"], \"text\": record[\"text\"], \"model\": model,\n                        \"vector\": embed(record[\"text\"], model)})\n            count += 1\n    return out, count\n",
+  "new": "    out, count = [], 0\n    for record in index:\n        if record[\"model\"] == model:\n            pass\n        else:\n            out.append({\"name\": record[\"name\"], \"text\": record[\"text\"], \"model\": model,\n                        \"vector\": embed(record[\"text\"], model)})\n            count += 1\n    return out, count\n",
+  "what": "embedded again: the chunks that had the right model are lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out, count = [], 0\n    for record in index:\n        if record[\"model\"] == model:\n            out.append(record)\n        else:\n            out.append({\"name\": record[\"name\"], \"text\": record[\"text\"], \"model\": model,\n                        \"vector\": embed(record[\"text\"], model)})\n            count += 1\n    return out, count\n",
+  "new": "    out, count = [], 0\n    for record in index:\n        if record[\"model\"] == model:\n            out.append(record)\n        else:\n            out.append({\"name\": record[\"name\"], \"text\": record[\"text\"], \"model\": model,\n                        \"vector\": embed(record[\"name\"], model)})\n            count += 1\n    return out, count\n",
+  "what": "embedded again: the name of a page is embedded in place of its text"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if shipped[0][1] == page:\n",
+  "new": "        if shipped[1][1] == page:\n",
+  "what": "output: the second page of the ranking is taken for the first"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"{shipped[0][1]} {shipped[0][0]:.2f}\"",
+  "new": "f\"{shipped[0][1]} {shipped[0][0]:.1f}\"",
+  "what": "output: one decimal place"
+ },
+ {
+  "file": "solution.py",
+  "old": "    whole, count = embedded_again(index, NOW)\n",
+  "new": "    whole, count = embedded_again(index, \"old\")\n",
+  "what": "output: the pages are embedded again with the old model"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"after {count} pages are embedded again:",
+  "new": "print(f\"after {len(index)} pages are embedded again:",
+  "what": "output: every page is counted as embedded again"
+ },
+ {
+  "file": "solution.py",
+  "old": "{cells[0]:<9} {cells[1]:<11} {cells[2]}",
+  "new": "{cells[0]:<9} {cells[1]:<10} {cells[2]}",
+  "what": "output: a column is one character narrower"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"{page} {models[page]}\"",
+  "new": "f\"{page} {NOW}\"",
+  "what": "output: every page is shown with the new model"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    chosen = None\n    for model in order:\n        whole = True\n        for record in index:\n            if model not in record[\"vectors\"]:\n                whole = False\n        if whole:\n            chosen = model\n    return chosen\n",
+  "new": "    chosen = None\n    for model in order:\n        whole = True\n        for record in index:\n            if model in record[\"vectors\"]:\n                whole = False\n        if whole:\n            chosen = model\n    return chosen\n",
+  "what": "answer: a model counts as whole when no page has it"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    chosen = None\n    for model in order:\n        whole = True\n        for record in index:\n            if model not in record[\"vectors\"]:\n                whole = False\n        if whole:\n            chosen = model\n    return chosen\n",
+  "new": "    chosen = None\n    whole = True\n    for model in order:\n        for record in index:\n            if model not in record[\"vectors\"]:\n                whole = False\n        if whole:\n            chosen = model\n    return chosen\n",
+  "what": "answer: once a model is not whole, no later one is"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    chosen = None\n    for model in order:\n        whole = True\n        for record in index:\n            if model not in record[\"vectors\"]:\n                whole = False\n        if whole:\n            chosen = model\n    return chosen\n",
+  "new": "    chosen = None\n    for model in order:\n        whole = True\n        for record in index:\n            if model not in record[\"vectors\"]:\n                whole = False\n        if whole and chosen is None:\n            chosen = model\n    return chosen\n",
+  "what": "answer: the oldest model that is whole"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    chosen = None\n    for model in order:\n        whole = True\n        for record in index:\n            if model not in record[\"vectors\"]:\n                whole = False\n        if whole:\n            chosen = model\n    return chosen\n",
+  "new": "    chosen = order[0]\n    for model in order:\n        whole = True\n        for record in index:\n            if model not in record[\"vectors\"]:\n                whole = False\n        if whole:\n            chosen = model\n    return chosen\n",
+  "what": "answer: the oldest model when no model is whole"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    chosen = None\n    for model in order:\n        whole = True\n        for record in index:\n            if model not in record[\"vectors\"]:\n                whole = False\n        if whole:\n            chosen = model\n    return chosen\n",
+  "new": "    chosen = None\n    for model in order:\n        whole = True\n        for record in index:\n            if model not in record[\"vectors\"]:\n                whole = True\n        if whole:\n            chosen = model\n    return chosen\n",
+  "what": "answer: every model is whole"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    model = current(index, order)\n    if model is None:\n        raise ValueError(\"no model has a vector for every page\")\n    asked = embed(question, model)\n",
+  "new": "    model = current(index, order)\n    asked = embed(question, model)\n",
+  "what": "answer file: a search without a model is not refused"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    model = current(index, order)\n    if model is None:\n        raise ValueError(\"no model has a vector for every page\")\n    asked = embed(question, model)\n",
+  "new": "    model = current(index, order)\n    if model is None:\n        raise ValueError(\"no model has a vector for every page\")\n    asked = embed(question, order[-1])\n",
+  "what": "answer file: the question is always embedded with the newest model"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if name in done:\n            vectors[\"new\"] = embed(text, \"new\")",
+  "new": "        if name not in done:\n            vectors[\"new\"] = embed(text, \"new\")",
+  "what": "answer file: the pages that are not done have the new vector"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "vectors = {\"old\": embed(text, \"old\")}",
+  "new": "vectors = {\"old\": embed(text, \"new\")}",
+  "what": "answer file: the old vectors are made by the new model"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if ranked and ranked[0][1] == page:\n",
+  "new": "        if ranked and ranked[-1][1] == page:\n",
+  "what": "answer file: the last page of the ranking is taken for the first"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "DONE = [\"p1\", \"p4\", \"p7\"] ",
+  "new": "DONE = [\"p1\"] ",
+  "what": "answer file: one page is done part of the way"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "scored.append((-cosine(asked, record[\"vectors\"][model]), record[\"name\"]))",
+  "new": "scored.append((cosine(asked, record[\"vectors\"][model]), record[\"name\"]))",
+  "what": "answer file: the worst match first"
+ },
+ {
+  "file": "starter.py",
+  "old": "            if model in record[\"vectors\"]:\n                chosen = model\n",
+  "new": "            if model in record[\"vectors\"]:\n                return model\n",
+  "what": "starter: as shipped the oldest model that any page has"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"got {got}\")\n        sys.exit(1)\n    got = current(whole, ORDER)",
+  "new": "f\"got {got}\")\n        sys.exit(0)\n    got = current(whole, ORDER)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"old\":\n",
+  "new": "    if got is None:\n",
+  "what": "starter: the first check lets a search that moved too early pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"new\":\n",
+  "new": "    if got is None:\n",
+  "what": "starter: the second check lets a search that never moves pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if model in record[\"vectors\"]:\n            scored.append(",
+  "new": "        if True:\n            scored.append(",
+  "what": "starter: the search looks for a vector that a page does not have"
+ }
+]

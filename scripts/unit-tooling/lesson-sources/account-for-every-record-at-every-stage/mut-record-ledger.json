@@ -1,0 +1,338 @@
+[
+ {
+  "file": "solution.py",
+  "old": "        if record[\"text\"]:\n            kept.append(record)\n        else:\n            dropped.append((record, \"no text\"))\n",
+  "new": "        if not record[\"text\"]:\n            kept.append(record)\n        else:\n            dropped.append((record, \"no text\"))\n",
+  "what": "parse: the records without a text are kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if record[\"text\"]:\n            kept.append(record)\n        else:\n            dropped.append((record, \"no text\"))\n",
+  "new": "        if record[\"text\"]:\n            kept.append(record)\n        else:\n            dropped.append((record, \"empty\"))\n",
+  "what": "parse: another word for the reason"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if record[\"text\"]:\n            kept.append(record)\n        else:\n            dropped.append((record, \"no text\"))\n",
+  "new": "        if record[\"text\"]:\n            kept.append(record)\n        else:\n            pass\n",
+  "what": "parse: the records without a text are dropped without a word"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if len(record[\"text\"].split()) >= SHORTEST:\n            kept.append(record)\n        else:\n            dropped.append((record, \"too short\"))\n",
+  "new": "        if len(record[\"text\"].split()) > SHORTEST:\n            kept.append(record)\n        else:\n            dropped.append((record, \"too short\"))\n",
+  "what": "filter: three words are not enough"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if len(record[\"text\"].split()) >= SHORTEST:\n            kept.append(record)\n        else:\n            dropped.append((record, \"too short\"))\n",
+  "new": "        if len(record[\"text\"]) >= SHORTEST:\n            kept.append(record)\n        else:\n            dropped.append((record, \"too short\"))\n",
+  "what": "filter: characters are counted and not words"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if len(record[\"text\"].split()) >= SHORTEST:\n            kept.append(record)\n        else:\n            dropped.append((record, \"too short\"))\n",
+  "new": "        if len(record[\"text\"].split()) >= SHORTEST:\n            kept.append(record)\n        else:\n            dropped.append((record, \"too short\"))\n            kept.append(record)\n",
+  "what": "filter: a short record is dropped and kept as well"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if record[\"text\"] in seen:\n            dropped.append((record, \"duplicate\"))\n        else:\n            seen.add(record[\"text\"])\n            kept.append(record)\n",
+  "new": "        if record[\"text\"] in seen:\n            dropped.append((record, \"duplicate\"))\n        else:\n            kept.append(record)\n",
+  "what": "dedupe: no text is remembered"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if record[\"text\"] in seen:\n            dropped.append((record, \"duplicate\"))\n        else:\n            seen.add(record[\"text\"])\n            kept.append(record)\n",
+  "new": "        if record[\"text\"] in seen:\n            dropped.append((record, \"duplicate\"))\n        else:\n            seen.add(record[\"id\"])\n            kept.append(record)\n",
+  "what": "dedupe: the ids are remembered and not the texts"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if record[\"text\"] in seen:\n            dropped.append((record, \"duplicate\"))\n        else:\n            seen.add(record[\"text\"])\n            kept.append(record)\n",
+  "new": "        if record[\"text\"].lower() in seen:\n            dropped.append((record, \"duplicate\"))\n        else:\n            seen.add(record[\"text\"].lower())\n            kept.append(record)\n",
+  "what": "dedupe: capitals are ignored"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if record[\"text\"] in seen:\n            dropped.append((record, \"duplicate\"))\n        else:\n            seen.add(record[\"text\"])\n            kept.append(record)\n",
+  "new": "        if record[\"text\"] in seen:\n            dropped.append((record, \"no text\"))\n        else:\n            seen.add(record[\"text\"])\n            kept.append(record)\n",
+  "what": "dedupe: the wrong reason"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if record[\"id\"] in LABELS:\n            kept.append(record)\n        else:\n            dropped.append((record, \"no label\"))\n",
+  "new": "        if record[\"id\"] not in LABELS:\n            kept.append(record)\n        else:\n            dropped.append((record, \"no label\"))\n",
+  "what": "join: the records without a label are kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if record[\"id\"] in LABELS:\n            kept.append(record)\n        else:\n            dropped.append((record, \"no label\"))\n",
+  "new": "        if record[\"text\"] in LABELS:\n            kept.append(record)\n        else:\n            dropped.append((record, \"no label\"))\n",
+  "what": "join: the label is looked up by the text"
+ },
+ {
+  "file": "solution.py",
+  "old": "STAGES = [(\"parse\", parse), (\"filter\", long_enough), (\"dedupe\", dedupe), (\"join\", join)]",
+  "new": "STAGES = [(\"parse\", parse), (\"dedupe\", dedupe), (\"filter\", long_enough), (\"join\", join)]",
+  "what": "the stages in another order"
+ },
+ {
+  "file": "solution.py",
+  "old": "        kept, dropped = stage(current)\n        ledger.append({\"stage\": name, \"in\": len(current), \"kept\": len(kept), \"dropped\": dropped})\n        current = kept\n    return current, ledger\n",
+  "new": "        kept, dropped = stage(current)\n        ledger.append({\"stage\": name, \"in\": len(current), \"kept\": len(kept), \"dropped\": dropped})\n    return current, ledger\n",
+  "what": "run: every stage gets all the records"
+ },
+ {
+  "file": "solution.py",
+  "old": "        kept, dropped = stage(current)\n        ledger.append({\"stage\": name, \"in\": len(current), \"kept\": len(kept), \"dropped\": dropped})\n        current = kept\n    return current, ledger\n",
+  "new": "        kept, dropped = stage(current)\n        ledger.append({\"stage\": name, \"in\": len(records), \"kept\": len(kept), \"dropped\": dropped})\n        current = kept\n    return current, ledger\n",
+  "what": "run: every row says that all the records came in"
+ },
+ {
+  "file": "solution.py",
+  "old": "        kept, dropped = stage(current)\n        ledger.append({\"stage\": name, \"in\": len(current), \"kept\": len(kept), \"dropped\": dropped})\n        current = kept\n    return current, ledger\n",
+  "new": "        kept, dropped = stage(current)\n        ledger.append({\"stage\": name, \"in\": len(current), \"kept\": len(current), \"dropped\": dropped})\n        current = kept\n    return current, ledger\n",
+  "what": "run: the row says that everything was kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "        kept, dropped = stage(current)\n        ledger.append({\"stage\": name, \"in\": len(current), \"kept\": len(kept), \"dropped\": dropped})\n        current = kept\n    return current, ledger\n",
+  "new": "        kept, dropped = stage(current)\n        ledger.append({\"stage\": name, \"in\": len(current), \"kept\": len(kept), \"dropped\": []})\n        current = kept\n    return current, ledger\n",
+  "what": "run: the ledger forgets what was dropped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        kept, dropped = stage(current)\n        ledger.append({\"stage\": name, \"in\": len(current), \"kept\": len(kept), \"dropped\": dropped})\n        current = kept\n    return current, ledger\n",
+  "new": "        kept, dropped = stage(current)\n        ledger.append({\"stage\": name, \"in\": len(current), \"kept\": len(current) - len(dropped), \"dropped\": dropped})\n        current = kept\n    return current, ledger\n",
+  "what": "run: what was kept is worked out and not counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "        lost = row[\"in\"] - row[\"kept\"] - len(row[\"dropped\"])\n        if lost != 0:\n",
+  "new": "        lost = row[\"in\"] - row[\"kept\"] - len(row[\"dropped\"])\n        if lost > 0:\n",
+  "what": "check: a stage that writes a record twice is not named"
+ },
+ {
+  "file": "solution.py",
+  "old": "        lost = row[\"in\"] - row[\"kept\"] - len(row[\"dropped\"])\n        if lost != 0:\n",
+  "new": "        lost = row[\"in\"] - row[\"kept\"] + len(row[\"dropped\"])\n        if lost != 0:\n",
+  "what": "check: the drops are added and not taken off"
+ },
+ {
+  "file": "solution.py",
+  "old": "        lost = row[\"in\"] - row[\"kept\"] - len(row[\"dropped\"])\n        if lost != 0:\n",
+  "new": "        lost = row[\"in\"] - row[\"kept\"] - len(row[\"dropped\"])\n        if lost != 0 and not problems:\n",
+  "what": "check: only the first stage that does not add up is named"
+ },
+ {
+  "file": "solution.py",
+  "old": "            by_value = counts.setdefault(reason, {})\n            by_value[record[field]] = by_value.get(record[field], 0) + 1\n",
+  "new": "            by_value = counts.setdefault(field, {})\n            by_value[record[field]] = by_value.get(record[field], 0) + 1\n",
+  "what": "tally: all the reasons are counted together"
+ },
+ {
+  "file": "solution.py",
+  "old": "            by_value = counts.setdefault(reason, {})\n            by_value[record[field]] = by_value.get(record[field], 0) + 1\n",
+  "new": "            by_value = counts.setdefault(reason, {})\n            by_value[record[field]] = by_value.get(record[field], 0) + 2\n",
+  "what": "tally: every drop counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "            by_value = counts.setdefault(reason, {})\n            by_value[record[field]] = by_value.get(record[field], 0) + 1\n",
+  "new": "            by_value = counts.setdefault(reason, {})\n            by_value[record[\"product\"]] = by_value.get(record[\"product\"], 0) + 1\n",
+  "what": "tally: the product is counted whatever field is asked for"
+ },
+ {
+  "file": "solution.py",
+  "old": "            by_value = counts.setdefault(reason, {})\n            by_value[record[field]] = by_value.get(record[field], 0) + 1\n",
+  "new": "            by_value = counts.setdefault(reason, {})\n            by_value[record[field]] = 1\n",
+  "what": "tally: a value is marked and not counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if record[\"product\"] == product:\n            total += 1\n    return total\n",
+  "new": "        if record[\"product\"] != product:\n            total += 1\n    return total\n",
+  "what": "count: the records of the other products"
+ },
+ {
+  "file": "solution.py",
+  "old": "    current = records\n    for name, stage in STAGES:\n        current, dropped = stage(current)\n    return len(current)\n",
+  "new": "    current = records\n    for name, stage in STAGES:\n        current, dropped = stage(current)\n    return len(records)\n",
+  "what": "as shipped: the number of records that came in"
+ },
+ {
+  "file": "solution.py",
+  "old": "    current = records\n    for name, stage in STAGES:\n        current, dropped = stage(current)\n    return len(current)\n",
+  "new": "    current = records\n    for name, stage in STAGES[:3]:\n        current, dropped = stage(current)\n    return len(current)\n",
+  "what": "as shipped: the join is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "SHORTEST = 3 ",
+  "new": "SHORTEST = 2 ",
+  "what": "two words are enough"
+ },
+ {
+  "file": "solution.py",
+  "old": "\"r13\": \"bug\", \"r14\": \"bug\", \"r16\": \"bug\", \"r21\": \"bug\", \"r22\": \"bug\", \"r24\": \"bug\",",
+  "new": "\"r13\": \"bug\", \"r14\": \"bug\", \"r16\": \"bug\", \"r21\": \"bug\", \"r22\": \"bug\",",
+  "what": "one label of the export is missing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    {\"id\": \"r19\", \"product\": \"billing\", \"text\": \"The refund has not arrived yet\"},",
+  "new": "    {\"id\": \"r19\", \"product\": \"web\", \"text\": \"The refund has not arrived yet\"},",
+  "what": "one billing ticket of the input belongs to the web"
+ },
+ {
+  "file": "solution.py",
+  "old": "    products.sort()\n",
+  "new": "",
+  "what": "the output lists the products in the order they first appear"
+ },
+ {
+  "file": "solution.py",
+  "old": "        wrote = count(written, product)\n",
+  "new": "        wrote = count(RECORDS, product) - 1\n",
+  "what": "the output works out what was written"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if problems:\n        print(\"; \".join(problems))\n    else:\n",
+  "new": "    if not problems:\n        print(\"; \".join(problems))\n    else:\n",
+  "what": "the output says that it adds up when it does not"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        before = latest.get(record[\"id\"])\n        if before is None:\n            latest[record[\"id\"]] = record\n        elif record.get(\"version\", 1) > before.get(\"version\", 1):\n            dropped.append((before, \"older version\"))\n            latest[record[\"id\"]] = record\n        else:\n            dropped.append((record, \"older version\"))\n    return list(latest.values()), dropped\n# --- answer ends ---",
+  "new": "        before = latest.get(record[\"id\"])\n        if before is None:\n            latest[record[\"id\"]] = record\n        elif record.get(\"version\", 1) >= before.get(\"version\", 1):\n            dropped.append((before, \"older version\"))\n            latest[record[\"id\"]] = record\n        else:\n            dropped.append((record, \"older version\"))\n    return list(latest.values()), dropped\n# --- answer ends ---",
+  "what": "answer: of two records with one version the later one is kept"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        before = latest.get(record[\"id\"])\n        if before is None:\n            latest[record[\"id\"]] = record\n        elif record.get(\"version\", 1) > before.get(\"version\", 1):\n            dropped.append((before, \"older version\"))\n            latest[record[\"id\"]] = record\n        else:\n            dropped.append((record, \"older version\"))\n    return list(latest.values()), dropped\n# --- answer ends ---",
+  "new": "        before = latest.get(record[\"id\"])\n        if before is None:\n            latest[record[\"id\"]] = record\n        elif record.get(\"version\", 1) > before.get(\"version\", 1):\n            dropped.append((record, \"older version\"))\n            latest[record[\"id\"]] = record\n        else:\n            dropped.append((record, \"older version\"))\n    return list(latest.values()), dropped\n# --- answer ends ---",
+  "what": "answer: the newer record is named as dropped and kept as well"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        before = latest.get(record[\"id\"])\n        if before is None:\n            latest[record[\"id\"]] = record\n        elif record.get(\"version\", 1) > before.get(\"version\", 1):\n            dropped.append((before, \"older version\"))\n            latest[record[\"id\"]] = record\n        else:\n            dropped.append((record, \"older version\"))\n    return list(latest.values()), dropped\n# --- answer ends ---",
+  "new": "        before = latest.get(record[\"id\"])\n        if before is None:\n            latest[record[\"id\"]] = record\n        elif record.get(\"version\", 1) > before.get(\"version\", 1):\n            dropped.append((before, \"older version\"))\n        else:\n            dropped.append((record, \"older version\"))\n    return list(latest.values()), dropped\n# --- answer ends ---",
+  "what": "answer: the newer record does not take its place"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        before = latest.get(record[\"id\"])\n        if before is None:\n            latest[record[\"id\"]] = record\n        elif record.get(\"version\", 1) > before.get(\"version\", 1):\n            dropped.append((before, \"older version\"))\n            latest[record[\"id\"]] = record\n        else:\n            dropped.append((record, \"older version\"))\n    return list(latest.values()), dropped\n# --- answer ends ---",
+  "new": "        before = latest.get(record[\"id\"])\n        if before is None:\n            latest[record[\"id\"]] = record\n        elif record.get(\"version\", 1) > before.get(\"version\", 1):\n            dropped.append((before, \"older version\"))\n            latest[record[\"id\"]] = record\n    return list(latest.values()), dropped\n# --- answer ends ---",
+  "what": "answer: an older version that arrives late is dropped without a word"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        before = latest.get(record[\"id\"])\n        if before is None:\n            latest[record[\"id\"]] = record\n        elif record.get(\"version\", 1) > before.get(\"version\", 1):\n            dropped.append((before, \"older version\"))\n            latest[record[\"id\"]] = record\n        else:\n            dropped.append((record, \"older version\"))\n    return list(latest.values()), dropped\n# --- answer ends ---",
+  "new": "        before = latest.get(record[\"id\"])\n        if before is None:\n            latest[record[\"id\"]] = record\n        elif record.get(\"version\", 1) > before.get(\"version\", 1):\n            dropped.append((before, \"duplicate\"))\n            latest[record[\"id\"]] = record\n        else:\n            dropped.append((record, \"older version\"))\n    return list(latest.values()), dropped\n# --- answer ends ---",
+  "what": "answer: the wrong reason"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        before = latest.get(record[\"id\"])\n        if before is None:\n            latest[record[\"id\"]] = record\n        elif record.get(\"version\", 1) > before.get(\"version\", 1):\n            dropped.append((before, \"older version\"))\n            latest[record[\"id\"]] = record\n        else:\n            dropped.append((record, \"older version\"))\n    return list(latest.values()), dropped\n# --- answer ends ---",
+  "new": "        before = latest.get(record[\"id\"])\n        if before is None:\n            latest[record[\"id\"]] = record\n        elif True:\n            dropped.append((before, \"older version\"))\n            latest[record[\"id\"]] = record\n        else:\n            dropped.append((record, \"older version\"))\n    return list(latest.values()), dropped\n# --- answer ends ---",
+  "what": "answer: the later record always takes the place"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        before = latest.get(record[\"id\"])\n        if before is None:\n            latest[record[\"id\"]] = record\n        elif record.get(\"version\", 1) > before.get(\"version\", 1):\n            dropped.append((before, \"older version\"))\n            latest[record[\"id\"]] = record\n        else:\n            dropped.append((record, \"older version\"))\n    return list(latest.values()), dropped\n# --- answer ends ---",
+  "new": "        before = latest.get(record[\"id\"])\n        if before is None:\n            latest[record[\"id\"]] = record\n        elif record.get(\"version\", 1) > before.get(\"version\", 1):\n            dropped.append((before, \"older version\"))\n            latest[record[\"id\"]] = record\n        else:\n            dropped.append((record, \"older version\"))\n    return list(reversed(list(latest.values()))), dropped\n# --- answer ends ---",
+  "what": "answer: the tickets come back in the opposite order"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        before = latest.get(record[\"id\"])\n        if before is None:\n            latest[record[\"id\"]] = record\n        elif record.get(\"version\", 1) > before.get(\"version\", 1):\n            dropped.append((before, \"older version\"))\n            latest[record[\"id\"]] = record\n        else:\n            dropped.append((record, \"older version\"))\n    return list(latest.values()), dropped\n# --- answer ends ---",
+  "new": "        before = latest.get(record[\"id\"])\n        if before is None:\n            latest[record[\"id\"]] = record\n        elif record.get(\"version\", 1) > before.get(\"version\", 1):\n            dropped.append((before, \"older version\"))\n            latest[record[\"id\"]] = record\n        else:\n            dropped.append((record, \"older version\"))\n    return list(latest.values()), dropped[:2]\n# --- answer ends ---",
+  "what": "answer: only two of the drops are returned"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "STAGES = [(\"newest\", newest), (\"parse\", parse),",
+  "new": "STAGES = [(\"parse\", parse), (\"newest\", newest),",
+  "what": "answer: the new stage runs after parse"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    {\"id\": \"r04\", \"product\": \"app\", \"text\": \"Dark mode turns off after every restart\", \"version\": 3},\n",
+  "new": "    {\"id\": \"r04\", \"product\": \"app\", \"text\": \"Dark mode turns off after every restart\", \"version\": 2},\n",
+  "what": "answer: the third edit has the version of the first"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"written: {len(written)} examples\")\n",
+  "new": "    print(f\"written: {len(kept)} examples\")\n",
+  "what": "answer: the output gives what the first stage kept as written"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if problems:\n        print(f\"NOT OK: the ledger does not add up; {problems[0]}\")\n",
+  "new": "    if not problems:\n        print(f\"NOT OK: the ledger does not add up; {problems}\")\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [(\"r04\", 1, \"older version\"), (\"r14\", 1, \"older version\"), (\"r04\", 2, \"older version\")]:\n",
+  "new": "    if got == [(\"r04\", 1, \"older version\"), (\"r14\", 1, \"older version\"), (\"r04\", 2, \"older version\")]:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [(\"r01\", 1), (\"r02\", 1), (\"r03\", 1), (\"r04\", 3), (\"r05\", 1)]:\n",
+  "new": "    if got == [(\"r01\", 1), (\"r02\", 1), (\"r03\", 1), (\"r04\", 3), (\"r05\", 1)]:\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [2, 1, 1]:\n",
+  "new": "    if got == [2, 1, 1]:\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    for record in kept[:5]:\n",
+  "new": "    for record in sorted(kept, key=lambda item: item[\"id\"])[:5]:\n",
+  "what": "starter: the third check puts the tickets in order itself"
+ },
+ {
+  "file": "starter.py",
+  "old": "    late = [{\"id\": \"x\", \"text\": \"new\", \"version\": 2}, {\"id\": \"x\", \"text\": \"old\", \"version\": 1}]\n",
+  "new": "    late = [{\"id\": \"x\", \"text\": \"old\", \"version\": 1}, {\"id\": \"x\", \"text\": \"new\", \"version\": 2}]\n",
+  "what": "starter: in the last check the older version arrives first"
+ },
+ {
+  "file": "starter.py",
+  "old": "        got.append((record[\"id\"], record.get(\"version\", 1), reason))\n",
+  "new": "        got.append((record[\"id\"], record.get(\"version\", 1), \"older version\"))\n",
+  "what": "starter: the second check does not look at the reason"
+ },
+ {
+  "file": "starter.py",
+  "old": "{problems[0]}\")\n        sys.exit(1)\n",
+  "new": "{problems[0]}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "in which they lose it; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "in which they lose it; got {got!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "the first five are {got!r}\")\n        sys.exit(1)\n",
+  "new": "the first five are {got!r}\")\n",
+  "what": "starter: the third check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "dropped version: {got!r}\")\n        sys.exit(1)\n",
+  "new": "dropped version: {got!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ }
+]

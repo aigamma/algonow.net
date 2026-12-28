@@ -1,0 +1,326 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    return f\"{document}#{place}\"\n",
+  "new": "    return f\"{document}#{place + 1}\"\n",
+  "what": "as shipped: the places are counted from one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return f\"{document}#{place}\"\n",
+  "new": "    return f\"#{place}\"\n",
+  "what": "as shipped: the document is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return f\"{document}#{place}\"\n",
+  "new": "    return f\"{document}#{len(text)}\"\n",
+  "what": "as shipped: the length of the text takes the place of the place"
+ },
+ {
+  "file": "solution.py",
+  "old": "    words = \" \".join(text.split())\n    digest = hashlib.sha256(words.encode(\"utf-8\")).hexdigest()\n    return f\"{document}-{digest[:12]}\"\n",
+  "new": "    words = text\n    digest = hashlib.sha256(words.encode(\"utf-8\")).hexdigest()\n    return f\"{document}-{digest[:12]}\"\n",
+  "what": "by content: the text is hashed with its spaces as they are"
+ },
+ {
+  "file": "solution.py",
+  "old": "    words = \" \".join(text.split())\n    digest = hashlib.sha256(words.encode(\"utf-8\")).hexdigest()\n    return f\"{document}-{digest[:12]}\"\n",
+  "new": "    words = \"\".join(text.split())\n    digest = hashlib.sha256(words.encode(\"utf-8\")).hexdigest()\n    return f\"{document}-{digest[:12]}\"\n",
+  "what": "by content: the words are run together"
+ },
+ {
+  "file": "solution.py",
+  "old": "    words = \" \".join(text.split())\n    digest = hashlib.sha256(words.encode(\"utf-8\")).hexdigest()\n    return f\"{document}-{digest[:12]}\"\n",
+  "new": "    words = \" \".join(text.split()).lower()\n    digest = hashlib.sha256(words.encode(\"utf-8\")).hexdigest()\n    return f\"{document}-{digest[:12]}\"\n",
+  "what": "by content: capitals are made small before hashing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    words = \" \".join(text.split())\n    digest = hashlib.sha256(words.encode(\"utf-8\")).hexdigest()\n    return f\"{document}-{digest[:12]}\"\n",
+  "new": "    words = text.strip()\n    digest = hashlib.sha256(words.encode(\"utf-8\")).hexdigest()\n    return f\"{document}-{digest[:12]}\"\n",
+  "what": "by content: only the outer spaces are removed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    words = \" \".join(text.split())\n    digest = hashlib.sha256(words.encode(\"utf-8\")).hexdigest()\n    return f\"{document}-{digest[:12]}\"\n",
+  "new": "    words = \" \".join(text.split())\n    digest = hashlib.sha256(words.encode(\"utf-8\")).hexdigest()\n    return f\"{document}-{digest[:8]}\"\n",
+  "what": "by content: eight signs of the hash"
+ },
+ {
+  "file": "solution.py",
+  "old": "    words = \" \".join(text.split())\n    digest = hashlib.sha256(words.encode(\"utf-8\")).hexdigest()\n    return f\"{document}-{digest[:12]}\"\n",
+  "new": "    words = \" \".join(text.split())\n    digest = hashlib.sha256(words.encode(\"utf-8\")).hexdigest()\n    return f\"{document}-{digest[-12:]}\"\n",
+  "what": "by content: the end of the hash and not its start"
+ },
+ {
+  "file": "solution.py",
+  "old": "    words = \" \".join(text.split())\n    digest = hashlib.sha256(words.encode(\"utf-8\")).hexdigest()\n    return f\"{document}-{digest[:12]}\"\n",
+  "new": "    words = \" \".join(text.split())\n    digest = hashlib.sha256(words.encode(\"utf-8\")).hexdigest()\n    return f\"{digest[:12]}\"\n",
+  "what": "by content: the document is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    words = \" \".join(text.split())\n    digest = hashlib.sha256(words.encode(\"utf-8\")).hexdigest()\n    return f\"{document}-{digest[:12]}\"\n",
+  "new": "    words = \" \".join(text.split())\n    digest = hashlib.sha256(words.encode(\"utf-8\")).hexdigest()\n    return f\"{document}-{place}-{digest[:12]}\"\n",
+  "what": "by content: the place is part of the id again"
+ },
+ {
+  "file": "solution.py",
+  "old": "    words = \" \".join(text.split())\n    digest = hashlib.sha256(words.encode(\"utf-8\")).hexdigest()\n    return f\"{document}-{digest[:12]}\"\n",
+  "new": "    words = \" \".join(text.split())\n    digest = hashlib.sha256((document + words).encode(\"utf-8\")).hexdigest()\n    return f\"{document}-{digest[:12]}\"\n",
+  "what": "by content: the name of the document is hashed with the text"
+ },
+ {
+  "file": "solution.py",
+  "old": "    words = \" \".join(text.split())\n    digest = hashlib.sha256(words.encode(\"utf-8\")).hexdigest()\n    return f\"{document}-{digest[:12]}\"\n",
+  "new": "    words = \" \".join(text.split())\n    digest = hashlib.sha1(words.encode(\"utf-8\")).hexdigest()\n    return f\"{document}-{digest[:12]}\"\n",
+  "what": "by content: another hash"
+ },
+ {
+  "file": "solution.py",
+  "old": "    by_id = {}\n    for place, text in enumerate(chunks):\n        by_id[make_id(document, place, text)] = text\n    return by_id\n",
+  "new": "    by_id = {}\n    for place, text in enumerate(chunks):\n        by_id[make_id(document, place, text)] = place\n    return by_id\n",
+  "what": "index: the place is kept and not the text"
+ },
+ {
+  "file": "solution.py",
+  "old": "    by_id = {}\n    for place, text in enumerate(chunks):\n        by_id[make_id(document, place, text)] = text\n    return by_id\n",
+  "new": "    by_id = {}\n    for place, text in enumerate(chunks, start=1):\n        by_id[make_id(document, place, text)] = text\n    return by_id\n",
+  "what": "index: the places are counted from one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    by_id = {}\n    for place, text in enumerate(chunks):\n        by_id[make_id(document, place, text)] = text\n    return by_id\n",
+  "new": "    by_id = {}\n    for place, text in enumerate(chunks):\n        by_id.setdefault(make_id(document, 0, text), text)\n    return by_id\n",
+  "what": "index: every chunk is filed under the first place"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if gold_id not in new_index:\n        return \"gone\"\n    if new_index[gold_id] == text:\n        return \"same text\"\n    return \"another text\"\n",
+  "new": "    if gold_id not in new_index:\n        return \"another text\"\n    if new_index[gold_id] == text:\n        return \"same text\"\n    return \"another text\"\n",
+  "what": "check: an id that is not there is called another text"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if gold_id not in new_index:\n        return \"gone\"\n    if new_index[gold_id] == text:\n        return \"same text\"\n    return \"another text\"\n",
+  "new": "    if gold_id not in new_index:\n        return \"gone\"\n    if new_index[gold_id] != text:\n        return \"same text\"\n    return \"another text\"\n",
+  "what": "check: same and another are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if gold_id not in new_index:\n        return \"gone\"\n    if new_index[gold_id] == text:\n        return \"same text\"\n    return \"another text\"\n",
+  "new": "    if gold_id not in new_index:\n        return \"gone\"\n    if new_index[gold_id] == text:\n        return \"same text\"\n    return \"gone\"\n",
+  "what": "check: another text is called gone"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if gold_id not in new_index:\n        return \"gone\"\n    if new_index[gold_id] == text:\n        return \"same text\"\n    return \"another text\"\n",
+  "new": "    if gold_id not in new_index:\n        return \"gone\"\n    if gold_id in new_index:\n        return \"same text\"\n    return \"another text\"\n",
+  "what": "check: an id that is there is taken for the same text"
+ },
+ {
+  "file": "solution.py",
+  "old": "    new_index = index(document, after, make_id)\n    rows = []\n    for question, place in gold:\n        gold_id = make_id(document, place, before[place])\n        rows.append((gold_id, check(gold_id, before[place], new_index)))\n    return rows\n",
+  "new": "    new_index = index(document, before, make_id)\n    rows = []\n    for question, place in gold:\n        gold_id = make_id(document, place, before[place])\n        rows.append((gold_id, check(gold_id, before[place], new_index)))\n    return rows\n",
+  "what": "review: the ids are looked up in the old chunks"
+ },
+ {
+  "file": "solution.py",
+  "old": "    new_index = index(document, after, make_id)\n    rows = []\n    for question, place in gold:\n        gold_id = make_id(document, place, before[place])\n        rows.append((gold_id, check(gold_id, before[place], new_index)))\n    return rows\n",
+  "new": "    new_index = index(document, after, make_id)\n    rows = []\n    for question, place in gold:\n        gold_id = make_id(document, place, after[place])\n        rows.append((gold_id, check(gold_id, before[place], new_index)))\n    return rows\n",
+  "what": "review: the gold id is made from the new chunk at that place"
+ },
+ {
+  "file": "solution.py",
+  "old": "    new_index = index(document, after, make_id)\n    rows = []\n    for question, place in gold:\n        gold_id = make_id(document, place, before[place])\n        rows.append((gold_id, check(gold_id, before[place], new_index)))\n    return rows\n",
+  "new": "    new_index = index(document, after, make_id)\n    rows = []\n    for question, place in gold:\n        gold_id = make_id(document, place, before[place])\n        rows.append((gold_id, check(gold_id, after[place], new_index)))\n    return rows\n",
+  "what": "review: the id is compared with the new text at that place"
+ },
+ {
+  "file": "solution.py",
+  "old": "    new_index = index(document, after, make_id)\n    rows = []\n    for question, place in gold:\n        gold_id = make_id(document, place, before[place])\n        rows.append((gold_id, check(gold_id, before[place], new_index)))\n    return rows\n",
+  "new": "    new_index = index(document, after, make_id)\n    rows = []\n    for question, place in gold:\n        gold_id = make_id(document, place, before[place])\n        rows.append((check(gold_id, before[place], new_index), gold_id))\n    return rows\n",
+  "what": "review: the pairs are the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    new_index = index(document, after, make_id)\n    rows = []\n    for question, place in gold:\n        gold_id = make_id(document, place, before[place])\n        rows.append((gold_id, check(gold_id, before[place], new_index)))\n    return rows\n",
+  "new": "    new_index = index(document, after, make_id)\n    rows = []\n    for question, place in gold[:-1]:\n        gold_id = make_id(document, place, before[place])\n        rows.append((gold_id, check(gold_id, before[place], new_index)))\n    return rows\n",
+  "what": "review: the last question is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0\n    for gold_id, found in rows:\n        if found == status:\n            total += 1\n    return total\n",
+  "new": "    total = 0\n    for gold_id, found in rows:\n        if found != status:\n            total += 1\n    return total\n",
+  "what": "count: the rows with another status are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0\n    for gold_id, found in rows:\n        if found == status:\n            total += 1\n    return total\n",
+  "new": "    total = 0\n    for gold_id, found in rows:\n        if found == status:\n            total = 1\n    return total\n",
+  "what": "count: the count never goes past one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shipped = review(DOCUMENT, BEFORE, AFTER, GOLD, id_shipped)\n",
+  "new": "    shipped = review(DOCUMENT, BEFORE, AFTER, GOLD, id_by_content)\n",
+  "what": "the output reviews what shipped with the ids by content"
+ },
+ {
+  "file": "solution.py",
+  "old": "    content = review(DOCUMENT, BEFORE, AFTER, GOLD, id_by_content)\n",
+  "new": "    content = review(DOCUMENT, BEFORE, BEFORE, GOLD, id_by_content)\n",
+  "what": "the output reviews the ids by content against the old chunks"
+ },
+ {
+  "file": "solution.py",
+  "old": "{shipped[number][0]:<13}{shipped[number][1]:<16}{content[number][0]:<24}{content[number][1]}",
+  "new": "{content[number][0]:<13}{shipped[number][1]:<16}{shipped[number][0]:<24}{content[number][1]}",
+  "what": "the output swaps the two ids"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"q{number}  {question:<32}{BEFORE[place]}\")\n",
+  "new": "        print(f\"q{number}  {question:<32}{AFTER[place]}\")\n",
+  "what": "the output shows the new chunk at the place of each gold chunk"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"Returns are accepted for 60 days.\",           # 30 became 60\n",
+  "new": "    \"Returns are accepted for 30 days.\",           # 30 became 60\n",
+  "what": "the changed chunk of the input is not changed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"Can I return a gift card?\", 4),\n",
+  "new": "    (\"Can I return a gift card?\", 5),\n",
+  "what": "the last question has another gold chunk"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        plain = id_by_content(document, place, text)\n        seen[plain] = seen.get(plain, 0) + 1\n        if seen[plain] == 1:\n            out.append(plain)\n        else:\n            out.append(f\"{plain}-{seen[plain]}\")\n    return out\n# --- answer ends ---",
+  "new": "        plain = id_by_content(document, place, text)\n        seen[plain] = seen.get(plain, 1) + 1\n        if seen[plain] == 1:\n            out.append(plain)\n        else:\n            out.append(f\"{plain}-{seen[plain]}\")\n    return out\n# --- answer ends ---",
+  "what": "answer: the count of a new id starts at two"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        plain = id_by_content(document, place, text)\n        seen[plain] = seen.get(plain, 0) + 1\n        if seen[plain] == 1:\n            out.append(plain)\n        else:\n            out.append(f\"{plain}-{seen[plain]}\")\n    return out\n# --- answer ends ---",
+  "new": "        plain = id_by_content(document, place, text)\n        seen[plain] = seen.get(plain, 0) + 1\n        out.append(f\"{plain}-{seen[plain]}\")\n    return out\n# --- answer ends ---",
+  "what": "answer: the first chunk gets a number as well"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        plain = id_by_content(document, place, text)\n        seen[plain] = seen.get(plain, 0) + 1\n        if seen[plain] == 1:\n            out.append(plain)\n        else:\n            out.append(f\"{plain}-{seen[plain]}\")\n    return out\n# --- answer ends ---",
+  "new": "        plain = id_by_content(document, place, text)\n        seen[plain] = seen.get(plain, 0) + 1\n        if seen[plain] == 1:\n            out.append(plain)\n        else:\n            out.append(f\"{plain}-2\")\n    return out\n# --- answer ends ---",
+  "what": "answer: every later chunk gets the number two"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        plain = id_by_content(document, place, text)\n        seen[plain] = seen.get(plain, 0) + 1\n        if seen[plain] == 1:\n            out.append(plain)\n        else:\n            out.append(f\"{plain}-{seen[plain]}\")\n    return out\n# --- answer ends ---",
+  "new": "        plain = id_by_content(document, place, text)\n        seen[text] = seen.get(text, 0) + 1\n        seen[plain] = seen[text]\n        if seen[plain] == 1:\n            out.append(plain)\n        else:\n            out.append(f\"{plain}-{seen[plain]}\")\n    return out\n# --- answer ends ---",
+  "what": "answer: the texts are counted as they are written"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        plain = id_by_content(document, place, text)\n        seen[plain] = seen.get(plain, 0) + 1\n        if seen[plain] == 1:\n            out.append(plain)\n        else:\n            out.append(f\"{plain}-{seen[plain]}\")\n    return out\n# --- answer ends ---",
+  "new": "        plain = id_by_content(document, place, text)\n        seen[plain] = seen.get(plain, 0) + 1\n        if seen[plain] == 1:\n            out.append(plain)\n        else:\n            out.append(f\"{plain}-{place}\")\n    return out\n# --- answer ends ---",
+  "what": "answer: a later chunk gets its place as its number"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        plain = id_by_content(document, place, text)\n        seen[plain] = seen.get(plain, 0) + 1\n        if seen[plain] == 1:\n            out.append(plain)\n        else:\n            out.append(f\"{plain}-{seen[plain]}\")\n    return out\n# --- answer ends ---",
+  "new": "        plain = id_by_content(document, place, text)\n        seen[plain] = seen.get(plain, 0) + 1\n        if seen[plain] == 1:\n            out.append(plain)\n        else:\n            out.append(f\"{plain}{seen[plain]}\")\n    return out\n# --- answer ends ---",
+  "what": "answer: the number has no stroke before it"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        plain = id_by_content(document, place, text)\n        seen[plain] = seen.get(plain, 0) + 1\n        if seen[plain] == 1:\n            out.append(plain)\n        else:\n            out.append(f\"{plain}-{seen[plain]}\")\n    return out\n# --- answer ends ---",
+  "new": "        plain = id_by_content(document, place, text)\n        seen[plain] = seen.get(plain, 0) + 1\n        if seen[plain] <= 2:\n            out.append(plain)\n        else:\n            out.append(f\"{plain}-{seen[plain]}\")\n    return out\n# --- answer ends ---",
+  "what": "answer: the second chunk keeps the plain id as well"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    made = ids(DOCUMENT, CHUNKS)\n",
+  "new": "    made = ids(DOCUMENT, CHUNKS[:5])\n",
+  "what": "answer: the output leaves the last chunk out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"without the change: {len(set(before))} different ids\")\n",
+  "new": "    print(f\"without the change: {len(before)} different ids\")\n",
+  "what": "answer: the output counts every chunk as a different id"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    \"Keep  the receipt.\",                      # the same words, with two spaces\n",
+  "new": "    \"Keep the receipts.\",                      # the same words, with two spaces\n",
+  "what": "answer: the last chunk of the input is another text"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if len(set(got)) != 3:\n",
+  "new": "    if len(set(got)) == 3:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got[0] != plain:\n",
+  "new": "    if got[0] == plain:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [plain, plain + \"-2\", plain + \"-3\"]:\n",
+  "new": "    if got == [plain, plain + \"-2\", plain + \"-3\"]:\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [plain, plain + \"-2\"]:\n",
+  "new": "    if got == [plain, plain + \"-2\"]:\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = ids(DOCUMENT, [\"Keep the receipt.\", \"Keep the receipt.\", \"Keep the receipt.\"])\n",
+  "new": "    got = ids(DOCUMENT, [\"Keep the receipt.\", \"Keep the receipt.\"])\n    got.append(plain + \"-3\")\n",
+  "what": "starter: the third check has the text twice only"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = ids(DOCUMENT, [\"Keep the receipt.\", \"Keep  the receipt.\"])\n",
+  "new": "    got = ids(DOCUMENT, [\"Keep the receipt.\", \"Keep the receipt.\"])\n",
+  "what": "starter: the last check has the same spaces in both texts"
+ },
+ {
+  "file": "starter.py",
+  "old": "got {len(set(got))} different ids for 3 chunks\")\n        sys.exit(1)\n",
+  "new": "got {len(set(got))} different ids for 3 chunks\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "so that the ids in use stay good; got {got[0]}\")\n        sys.exit(1)\n",
+  "new": "so that the ids in use stay good; got {got[0]}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "and the third -3; got the endings {[one[len(plain):] for one in got]}\")\n        sys.exit(1)\n",
+  "new": "and the third -3; got the endings {[one[len(plain):] for one in got]}\")\n",
+  "what": "starter: the third check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "whatever their spaces; got the endings {[one[len(plain):] for one in got]}\")\n        sys.exit(1)\n",
+  "new": "whatever their spaces; got the endings {[one[len(plain):] for one in got]}\")\n",
+  "what": "starter: the last check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "        out.append(id_by_content(document, place, text))\n    return out\n",
+  "new": "        out.append(id_by_content(document, place, text) + \"-1\")\n    return out\n",
+  "what": "starter: as shipped every id has a number"
+ }
+]

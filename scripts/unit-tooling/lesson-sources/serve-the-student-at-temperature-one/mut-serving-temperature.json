@@ -1,0 +1,368 @@
+[
+ {
+  "file": "solution.py",
+  "old": "TRAINED_AT = 4.0 ",
+  "new": "TRAINED_AT = 2.0 ",
+  "what": "data: a student trained at a temperature of 2"
+ },
+ {
+  "file": "solution.py",
+  "old": "TRAINED_AT = 4.0 ",
+  "new": "TRAINED_AT = 1.0 ",
+  "what": "data: a student trained without a temperature"
+ },
+ {
+  "file": "solution.py",
+  "old": "LEAST = 0.90 ",
+  "new": "LEAST = 0.95 ",
+  "what": "data: a higher threshold"
+ },
+ {
+  "file": "solution.py",
+  "old": "LEAST = 0.90 ",
+  "new": "LEAST = 0.50 ",
+  "what": "data: a threshold that the softened shares pass"
+ },
+ {
+  "file": "solution.py",
+  "old": "LABELS = (\"billing\", \"access\", \"bug\")",
+  "new": "LABELS = (\"access\", \"billing\", \"bug\")",
+  "what": "data: two labels change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"t3\": [-2.6, 2.5, 0.0],\n",
+  "new": "    \"t3\": [-2.6, 2.5, 0.4],\n",
+  "what": "data: another score for one ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"t6\": [-2.2, 1.0, 1.2],\n",
+  "new": "    \"t6\": [-2.2, 1.2, 1.0],\n",
+  "what": "data: two scores of one ticket change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "def softmax(scores, temperature=1.0):\n    \"\"\"Scores to shares that add up to one. A temperature above one\n    flattens the shares: that is for training.\"\"\"\n    top = max(scores)\n    weights = []\n    for score in scores:\n        weights.append(math.exp((score - top) / temperature))\n    total = sum(weights)\n    shares = []\n    for weight in weights:\n        shares.append(weight / total)\n    return shares\n",
+  "new": "def softmax(scores, temperature=4.0):\n    \"\"\"Scores to shares that add up to one. A temperature above one\n    flattens the shares: that is for training.\"\"\"\n    top = max(scores)\n    weights = []\n    for score in scores:\n        weights.append(math.exp((score - top) / temperature))\n    total = sum(weights)\n    shares = []\n    for weight in weights:\n        shares.append(weight / total)\n    return shares\n",
+  "what": "softmax: the temperature of training is the default"
+ },
+ {
+  "file": "solution.py",
+  "old": "def softmax(scores, temperature=1.0):\n    \"\"\"Scores to shares that add up to one. A temperature above one\n    flattens the shares: that is for training.\"\"\"\n    top = max(scores)\n    weights = []\n    for score in scores:\n        weights.append(math.exp((score - top) / temperature))\n    total = sum(weights)\n    shares = []\n    for weight in weights:\n        shares.append(weight / total)\n    return shares\n",
+  "new": "def softmax(scores, temperature=2.0):\n    \"\"\"Scores to shares that add up to one. A temperature above one\n    flattens the shares: that is for training.\"\"\"\n    top = max(scores)\n    weights = []\n    for score in scores:\n        weights.append(math.exp((score - top) / temperature))\n    total = sum(weights)\n    shares = []\n    for weight in weights:\n        shares.append(weight / total)\n    return shares\n",
+  "what": "softmax: a default of two"
+ },
+ {
+  "file": "solution.py",
+  "old": "def softmax(scores, temperature=1.0):\n    \"\"\"Scores to shares that add up to one. A temperature above one\n    flattens the shares: that is for training.\"\"\"\n    top = max(scores)\n    weights = []\n    for score in scores:\n        weights.append(math.exp((score - top) / temperature))\n    total = sum(weights)\n    shares = []\n    for weight in weights:\n        shares.append(weight / total)\n    return shares\n",
+  "new": "def softmax(scores, temperature=1.0):\n    \"\"\"Scores to shares that add up to one. A temperature above one\n    flattens the shares: that is for training.\"\"\"\n    top = 0.0\n    weights = []\n    for score in scores:\n        weights.append(math.exp((score - top) / temperature))\n    total = sum(weights)\n    shares = []\n    for weight in weights:\n        shares.append(weight / total)\n    return shares\n",
+  "what": "softmax: large scores overflow"
+ },
+ {
+  "file": "solution.py",
+  "old": "def softmax(scores, temperature=1.0):\n    \"\"\"Scores to shares that add up to one. A temperature above one\n    flattens the shares: that is for training.\"\"\"\n    top = max(scores)\n    weights = []\n    for score in scores:\n        weights.append(math.exp((score - top) / temperature))\n    total = sum(weights)\n    shares = []\n    for weight in weights:\n        shares.append(weight / total)\n    return shares\n",
+  "new": "def softmax(scores, temperature=1.0):\n    \"\"\"Scores to shares that add up to one. A temperature above one\n    flattens the shares: that is for training.\"\"\"\n    top = min(scores)\n    weights = []\n    for score in scores:\n        weights.append(math.exp((score - top) / temperature))\n    total = sum(weights)\n    shares = []\n    for weight in weights:\n        shares.append(weight / total)\n    return shares\n",
+  "what": "softmax: the smallest score is taken off, and large scores overflow"
+ },
+ {
+  "file": "solution.py",
+  "old": "def softmax(scores, temperature=1.0):\n    \"\"\"Scores to shares that add up to one. A temperature above one\n    flattens the shares: that is for training.\"\"\"\n    top = max(scores)\n    weights = []\n    for score in scores:\n        weights.append(math.exp((score - top) / temperature))\n    total = sum(weights)\n    shares = []\n    for weight in weights:\n        shares.append(weight / total)\n    return shares\n",
+  "new": "def softmax(scores, temperature=1.0):\n    \"\"\"Scores to shares that add up to one. A temperature above one\n    flattens the shares: that is for training.\"\"\"\n    top = max(scores)\n    weights = []\n    for score in scores:\n        weights.append(math.exp((score - top) * temperature))\n    total = sum(weights)\n    shares = []\n    for weight in weights:\n        shares.append(weight / total)\n    return shares\n",
+  "what": "softmax: a temperature sharpens the shares"
+ },
+ {
+  "file": "solution.py",
+  "old": "def softmax(scores, temperature=1.0):\n    \"\"\"Scores to shares that add up to one. A temperature above one\n    flattens the shares: that is for training.\"\"\"\n    top = max(scores)\n    weights = []\n    for score in scores:\n        weights.append(math.exp((score - top) / temperature))\n    total = sum(weights)\n    shares = []\n    for weight in weights:\n        shares.append(weight / total)\n    return shares\n",
+  "new": "def softmax(scores, temperature=1.0):\n    \"\"\"Scores to shares that add up to one. A temperature above one\n    flattens the shares: that is for training.\"\"\"\n    top = max(scores)\n    weights = []\n    for score in scores:\n        weights.append(math.exp(score - top))\n    total = sum(weights)\n    shares = []\n    for weight in weights:\n        shares.append(weight / total)\n    return shares\n",
+  "what": "softmax: the temperature is ignored"
+ },
+ {
+  "file": "solution.py",
+  "old": "def softmax(scores, temperature=1.0):\n    \"\"\"Scores to shares that add up to one. A temperature above one\n    flattens the shares: that is for training.\"\"\"\n    top = max(scores)\n    weights = []\n    for score in scores:\n        weights.append(math.exp((score - top) / temperature))\n    total = sum(weights)\n    shares = []\n    for weight in weights:\n        shares.append(weight / total)\n    return shares\n",
+  "new": "def softmax(scores, temperature=1.0):\n    \"\"\"Scores to shares that add up to one. A temperature above one\n    flattens the shares: that is for training.\"\"\"\n    top = max(scores)\n    weights = []\n    for score in scores:\n        weights.append(math.exp(score - top) / temperature)\n    total = sum(weights)\n    shares = []\n    for weight in weights:\n        shares.append(weight / total)\n    return shares\n",
+  "what": "softmax: the temperature divides the weight, and so cancels"
+ },
+ {
+  "file": "solution.py",
+  "old": "def softmax(scores, temperature=1.0):\n    \"\"\"Scores to shares that add up to one. A temperature above one\n    flattens the shares: that is for training.\"\"\"\n    top = max(scores)\n    weights = []\n    for score in scores:\n        weights.append(math.exp((score - top) / temperature))\n    total = sum(weights)\n    shares = []\n    for weight in weights:\n        shares.append(weight / total)\n    return shares\n",
+  "new": "def softmax(scores, temperature=1.0):\n    \"\"\"Scores to shares that add up to one. A temperature above one\n    flattens the shares: that is for training.\"\"\"\n    top = max(scores)\n    weights = []\n    for score in scores:\n        weights.append(math.exp((score - top) / temperature ** 2))\n    total = sum(weights)\n    shares = []\n    for weight in weights:\n        shares.append(weight / total)\n    return shares\n",
+  "what": "softmax: the temperature is squared"
+ },
+ {
+  "file": "solution.py",
+  "old": "def softmax(scores, temperature=1.0):\n    \"\"\"Scores to shares that add up to one. A temperature above one\n    flattens the shares: that is for training.\"\"\"\n    top = max(scores)\n    weights = []\n    for score in scores:\n        weights.append(math.exp((score - top) / temperature))\n    total = sum(weights)\n    shares = []\n    for weight in weights:\n        shares.append(weight / total)\n    return shares\n",
+  "new": "def softmax(scores, temperature=1.0):\n    \"\"\"Scores to shares that add up to one. A temperature above one\n    flattens the shares: that is for training.\"\"\"\n    top = max(scores)\n    weights = []\n    for score in scores:\n        weights.append(math.exp((top - score) / temperature))\n    total = sum(weights)\n    shares = []\n    for weight in weights:\n        shares.append(weight / total)\n    return shares\n",
+  "what": "softmax: the lowest score gets the largest share"
+ },
+ {
+  "file": "solution.py",
+  "old": "def softmax(scores, temperature=1.0):\n    \"\"\"Scores to shares that add up to one. A temperature above one\n    flattens the shares: that is for training.\"\"\"\n    top = max(scores)\n    weights = []\n    for score in scores:\n        weights.append(math.exp((score - top) / temperature))\n    total = sum(weights)\n    shares = []\n    for weight in weights:\n        shares.append(weight / total)\n    return shares\n",
+  "new": "def softmax(scores, temperature=1.0):\n    \"\"\"Scores to shares that add up to one. A temperature above one\n    flattens the shares: that is for training.\"\"\"\n    top = max(scores)\n    weights = []\n    for score in scores:\n        weights.append(math.exp((score - top) / temperature))\n    total = max(weights)\n    shares = []\n    for weight in weights:\n        shares.append(weight / total)\n    return shares\n",
+  "what": "softmax: the shares do not add up to one"
+ },
+ {
+  "file": "solution.py",
+  "old": "def softmax(scores, temperature=1.0):\n    \"\"\"Scores to shares that add up to one. A temperature above one\n    flattens the shares: that is for training.\"\"\"\n    top = max(scores)\n    weights = []\n    for score in scores:\n        weights.append(math.exp((score - top) / temperature))\n    total = sum(weights)\n    shares = []\n    for weight in weights:\n        shares.append(weight / total)\n    return shares\n",
+  "new": "def softmax(scores, temperature=1.0):\n    \"\"\"Scores to shares that add up to one. A temperature above one\n    flattens the shares: that is for training.\"\"\"\n    top = max(scores)\n    weights = []\n    for score in scores:\n        weights.append(math.exp((score - top) / temperature))\n    total = len(weights)\n    shares = []\n    for weight in weights:\n        shares.append(weight / total)\n    return shares\n",
+  "what": "softmax: divided by the number of labels"
+ },
+ {
+  "file": "solution.py",
+  "old": "def softmax(scores, temperature=1.0):\n    \"\"\"Scores to shares that add up to one. A temperature above one\n    flattens the shares: that is for training.\"\"\"\n    top = max(scores)\n    weights = []\n    for score in scores:\n        weights.append(math.exp((score - top) / temperature))\n    total = sum(weights)\n    shares = []\n    for weight in weights:\n        shares.append(weight / total)\n    return shares\n",
+  "new": "def softmax(scores, temperature=1.0):\n    \"\"\"Scores to shares that add up to one. A temperature above one\n    flattens the shares: that is for training.\"\"\"\n    top = max(scores)\n    weights = []\n    for score in scores:\n        weights.append(math.exp((score - top) / temperature))\n    total = sum(weights)\n    shares = []\n    for weight in weights:\n        shares.append(weight)\n    return shares\n",
+  "what": "softmax: weights, and not shares"
+ },
+ {
+  "file": "solution.py",
+  "old": "def softmax(scores, temperature=1.0):\n    \"\"\"Scores to shares that add up to one. A temperature above one\n    flattens the shares: that is for training.\"\"\"\n    top = max(scores)\n    weights = []\n    for score in scores:\n        weights.append(math.exp((score - top) / temperature))\n    total = sum(weights)\n    shares = []\n    for weight in weights:\n        shares.append(weight / total)\n    return shares\n",
+  "new": "def softmax(scores, temperature=1.0):\n    \"\"\"Scores to shares that add up to one. A temperature above one\n    flattens the shares: that is for training.\"\"\"\n    top = max(scores)\n    weights = []\n    for score in scores:\n        weights.append(math.exp((score - top) / temperature))\n    total = sum(weights)\n    shares = []\n    for weight in weights:\n        shares.append(weight / total)\n    return sorted(shares, reverse=True)\n",
+  "what": "softmax: the shares lose their places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return softmax(scores, TRAINED_AT)\n",
+  "new": "    return softmax(scores)\n",
+  "what": "as shipped: a plain softmax"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return softmax(scores, TRAINED_AT)\n",
+  "new": "    return softmax(scores, 2 * TRAINED_AT)\n",
+  "what": "as shipped: twice the temperature"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return softmax(scores)\n\n\ndef answer",
+  "new": "    return softmax(scores, TRAINED_AT)\n\n\ndef answer",
+  "what": "the rule: the temperature of training"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return softmax(scores)\n\n\ndef answer",
+  "new": "    return softmax(scores, 0.5)\n\n\ndef answer",
+  "what": "the rule: a temperature of a half"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = shares.index(max(shares))\n    return LABELS[best], shares[best], shares[best] >= least\n",
+  "new": "    best = shares.index(min(shares))\n    return LABELS[best], shares[best], shares[best] >= least\n",
+  "what": "answer: the label with the smallest share"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = shares.index(max(shares))\n    return LABELS[best], shares[best], shares[best] >= least\n",
+  "new": "    best = len(shares) - 1 - shares[::-1].index(max(shares))\n    return LABELS[best], shares[best], shares[best] >= least\n",
+  "what": "answer: of two equal shares the last label"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = shares.index(max(shares))\n    return LABELS[best], shares[best], shares[best] >= least\n",
+  "new": "    best = shares.index(max(shares))\n    return LABELS[best], shares[best], shares[best] > least\n",
+  "what": "answer: a share of exactly the threshold asks"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = shares.index(max(shares))\n    return LABELS[best], shares[best], shares[best] >= least\n",
+  "new": "    best = shares.index(max(shares))\n    return LABELS[best], shares[best], shares[best] <= least\n",
+  "what": "answer: the unsure tickets are answered alone"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = shares.index(max(shares))\n    return LABELS[best], shares[best], shares[best] >= least\n",
+  "new": "    best = shares.index(max(shares))\n    return LABELS[best], max(shares) - min(shares), shares[best] >= least\n",
+  "what": "answer: the lead, and not the share"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = shares.index(max(shares))\n    return LABELS[best], shares[best], shares[best] >= least\n",
+  "new": "    best = shares.index(max(shares))\n    return best, shares[best], shares[best] >= least\n",
+  "what": "answer: the place of the label, and not its name"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if alone:\n        return \"alone\"\n    return \"asks\"\n",
+  "new": "    if not alone:\n        return \"alone\"\n    return \"asks\"\n",
+  "what": "said: the words change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "        alone_shipped += alone ",
+  "new": "        alone_shipped += 1 ",
+  "what": "output: every ticket is counted as answered alone"
+ },
+ {
+  "file": "solution.py",
+  "old": "        alone_ruled += alone_now\n",
+  "new": "        alone_ruled += alone\n",
+  "what": "output: the count of the rule is the count as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        same += label == label_ruled\n",
+  "new": "        same += label != label_ruled\n",
+  "what": "output: the labels that differ are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "        highest = max(highest, sure)\n",
+  "new": "        highest = max(highest, sure_ruled)\n",
+  "what": "output: the highest confidence of the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "        label_ruled, sure_ruled, alone_now = answer(by_the_rule(scores), LEAST)\n",
+  "new": "        label_ruled, sure_ruled, alone_now = answer(by_the_rule(scores), 0.5)\n",
+  "what": "output: the rule gets a lower threshold"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert alone_ruled == 3, \"with the rule three tickets are answered alone\"\n",
+  "new": "    assert alone_ruled == 4, \"with the rule three tickets are answered alone\"\n",
+  "what": "assert: another count"
+ },
+ {
+  "file": "starter.py",
+  "old": "TRAINED_AT = 4.0 ",
+  "new": "TRAINED_AT = 2.0 ",
+  "what": "starter.py: another temperature of training"
+ },
+ {
+  "file": "starter.py",
+  "old": "    scores = [2.0, 1.0]\n",
+  "new": "    scores = [2.0, 0.0]\n",
+  "what": "starter.py: other scores in the checks"
+ },
+ {
+  "file": "starter.py",
+  "old": "        softmax(scores, 4.0)\n",
+  "new": "        softmax(scores)\n",
+  "what": "starter.py: the first check hands over no temperature"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "TRAINED_AT = 4.0 ",
+  "new": "TRAINED_AT = 2.0 ",
+  "what": "practice_answer.py: another temperature of training"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if len(one) != len(other):\n        return False\n    for left, right in zip(one, other):\n        if abs(left - right) > 0.00005:\n            return False\n    return True\n",
+  "new": "    for left, right in zip(one, other):\n        if abs(left - right) > 0.00005:\n            return False\n    return True\n",
+  "what": "near: lists of different lengths can be the same"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if len(one) != len(other):\n        return False\n    for left, right in zip(one, other):\n        if abs(left - right) > 0.00005:\n            return False\n    return True\n",
+  "new": "    if len(one) != len(other):\n        return False\n    for left, right in zip(one, other):\n        if abs(left - right) > 0.5:\n            return False\n    return True\n",
+  "what": "near: a half apart is the same"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if len(one) != len(other):\n        return False\n    for left, right in zip(one, other):\n        if abs(left - right) > 0.00005:\n            return False\n    return True\n",
+  "new": "    if len(one) != len(other):\n        return False\n    for left, right in zip(one, other):\n        if left - right > 0.00005:\n            return False\n    return True\n",
+  "what": "near: a smaller number is the same"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if len(one) != len(other):\n        return False\n    for left, right in zip(one, other):\n        if abs(left - right) > 0.00005:\n            return False\n    return True\n",
+  "new": "    if len(one) != len(other):\n        return False\n    for left, right in zip(one, other):\n        if abs(left - right) > 0.00005:\n            return False\n    return False\n",
+  "what": "near: nothing is the same"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    scores = [2.0, 1.0]\n",
+  "new": "    scores = [2.0, 0.0]\n",
+  "what": "practice_answer.py: other scores in the checks"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        softmax(scores, 4.0)\n",
+  "new": "        softmax(scores)\n",
+  "what": "practice_answer.py: the first check hands over no temperature"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "def softmax(scores, *, temperature=1.0):",
+  "new": "def softmax(scores, temperature=1.0):",
+  "what": "answer: the temperature is taken without its name"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "def softmax(scores, *, temperature=1.0):",
+  "new": "def softmax(scores, *, temperature=4.0):",
+  "what": "answer: the temperature of training is the default"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "def softmax(scores, *, temperature=1.0):",
+  "new": "def softmax(scores, *, temperature):",
+  "what": "answer: no default"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "def softmax(scores, *, temperature=1.0):",
+  "new": "def softmax(scores, *rest, temperature=1.0):",
+  "what": "answer: a temperature without its name is swallowed"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return softmax(scores, temperature=TRAINED_AT)\n",
+  "new": "    return softmax(scores)\n",
+  "what": "answer: the training code hands over no temperature"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return softmax(scores, temperature=TRAINED_AT)\n",
+  "new": "    return softmax(scores, TRAINED_AT)\n",
+  "what": "answer: the training code gives no name"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        weights.append(math.exp((score - top) / temperature))\n    total = sum(weights)\n    shares = []\n    for weight in weights:\n        shares.append(weight / total)\n    return shares\n\n\ndef softened",
+  "new": "        weights.append(math.exp((score - top) * temperature))\n    total = sum(weights)\n    shares = []\n    for weight in weights:\n        shares.append(weight / total)\n    return shares\n\n\ndef softened",
+  "what": "answer: a temperature sharpens the shares"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return softmax(scores, TRAINED_AT)\n\n\ndef near",
+  "new": "    return softmax(scores)\n\n\ndef near",
+  "what": "starter: the training code hands over no temperature"
+ },
+ {
+  "file": "starter.py",
+  "old": "def softmax(scores, temperature=1.0):",
+  "new": "def softmax(scores, temperature=2.0):",
+  "what": "starter: another default"
+ },
+ {
+  "file": "starter.py",
+  "old": "        print(\"NOT OK: softmax(scores, 4.0) is taken; a temperature without its name \"\n              \"has to be refused\")\n        sys.exit(1)",
+  "new": "        print(\"NOT OK: softmax(scores, 4.0) is taken; a temperature without its name \"\n              \"has to be refused\")\n        sys.exit(0)",
+  "what": "starter: a failed check exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "    except TypeError:\n        pass\n",
+  "new": "    except ValueError:\n        pass\n",
+  "what": "starter: the first check waits for another error"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got is None or not near(got, [0.5622, 0.4378]):\n        print(f\"NOT OK: softmax(scores, temperature=4.0)",
+  "new": "    if got is not None and near(got, [0.5622, 0.4378]):\n        print(f\"NOT OK: softmax(scores, temperature=4.0)",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got is None or not near(got, [0.7311, 0.2689]):",
+  "new": "    if got is not None and near(got, [0.7311, 0.2689]):",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got is None or not near(got, [0.5622, 0.4378]):\n        print(f\"NOT OK: the training code",
+  "new": "    if got is not None and near(got, [0.5622, 0.4378]):\n        print(f\"NOT OK: the training code",
+  "what": "starter: the fourth check is turned around"
+ }
+]

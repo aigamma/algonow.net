@@ -1,0 +1,320 @@
+[
+ {
+  "file": "solution.py",
+  "old": "WRITE = 125 ",
+  "new": "WRITE = 100 ",
+  "what": "data: a write costs the plain price"
+ },
+ {
+  "file": "solution.py",
+  "old": "READ = 10 ",
+  "new": "READ = 50 ",
+  "what": "data: a read costs half the plain price"
+ },
+ {
+  "file": "solution.py",
+  "old": "LIFETIME = 5 ",
+  "new": "LIFETIME = 10 ",
+  "what": "data: a front lives ten minutes"
+ },
+ {
+  "file": "solution.py",
+  "old": "STABLE = [(\"rules\", 1400), (\"tools\", 900), (\"examples\", 700)]\n",
+  "new": "STABLE = [(\"rules\", 1400), (\"tools\", 900), (\"examples\", 500)]\n",
+  "what": "data: shorter examples"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (12, \"14:12\", \"Bo\", 140),\n",
+  "new": "    (8, \"14:08\", \"Bo\", 140),\n",
+  "what": "data: no gap that is longer than the life of the cache"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (2, \"14:02\", \"Ada\", 120),\n",
+  "new": "    (2, \"14:01\", \"Ada\", 120),\n",
+  "what": "data: two requests show the same time of day"
+ },
+ {
+  "file": "solution.py",
+  "old": "    blocks = [(f\"the time is {clock}\", 8)]\n    for name, tokens in STABLE:\n        blocks.append((name, tokens))\n    blocks.append((f\"the customer is {customer}\", 10))\n    blocks.append((f\"question {minute}\", question))\n    return blocks, 1 + len(STABLE)\n",
+  "new": "    blocks = [(f\"the time is {clock}\", 8)]\n    for name, tokens in STABLE:\n        blocks.append((name, tokens))\n    blocks.append((f\"the customer is {customer}\", 10))\n    blocks.append((f\"question {minute}\", question))\n    return blocks, len(STABLE)\n",
+  "what": "as shipped: the mark stands one block early"
+ },
+ {
+  "file": "solution.py",
+  "old": "    blocks = [(f\"the time is {clock}\", 8)]\n    for name, tokens in STABLE:\n        blocks.append((name, tokens))\n    blocks.append((f\"the customer is {customer}\", 10))\n    blocks.append((f\"question {minute}\", question))\n    return blocks, 1 + len(STABLE)\n",
+  "new": "    blocks = [(\"the time\", 8)]\n    for name, tokens in STABLE:\n        blocks.append((name, tokens))\n    blocks.append((f\"the customer is {customer}\", 10))\n    blocks.append((f\"question {minute}\", question))\n    return blocks, 1 + len(STABLE)\n",
+  "what": "as shipped: the time of day is the same text in every prompt"
+ },
+ {
+  "file": "solution.py",
+  "old": "    blocks = [(f\"the time is {clock}\", 8)]\n    for name, tokens in STABLE:\n        blocks.append((name, tokens))\n    blocks.append((f\"the customer is {customer}\", 10))\n    blocks.append((f\"question {minute}\", question))\n    return blocks, 1 + len(STABLE)\n",
+  "new": "    blocks = [(f\"the time is {clock}\", 8)]\n    for name, tokens in STABLE:\n        blocks.append((name, tokens))\n    blocks.append((f\"question {minute}\", question))\n    return blocks, 1 + len(STABLE)\n",
+  "what": "as shipped: the customer is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    blocks = [(f\"the time is {clock}\", 8)]\n    for name, tokens in STABLE:\n        blocks.append((name, tokens))\n    blocks.append((f\"the customer is {customer}\", 10))\n    blocks.append((f\"question {minute}\", question))\n    return blocks, 1 + len(STABLE)\n",
+  "new": "    blocks = [(f\"the time is {clock}\", 8)]\n    for name, tokens in STABLE:\n        blocks.append((name, tokens))\n    blocks.append((f\"the customer is {customer}\", 10))\n    blocks.append((f\"question {minute}\", 0))\n    return blocks, 1 + len(STABLE)\n",
+  "what": "as shipped: the question has no tokens"
+ },
+ {
+  "file": "solution.py",
+  "old": "    blocks = []\n    for name, tokens in STABLE:\n        blocks.append((name, tokens))\n    blocks.append((f\"the time is {clock}\", 8))\n    blocks.append((f\"the customer is {customer}\", 10))\n    blocks.append((f\"question {minute}\", question))\n    return blocks, len(STABLE)\n",
+  "new": "    blocks = []\n    for name, tokens in STABLE:\n        blocks.append((name, tokens))\n    blocks.append((f\"the time is {clock}\", 8))\n    blocks.append((f\"the customer is {customer}\", 10))\n    blocks.append((f\"question {minute}\", question))\n    return blocks, len(STABLE) + 1\n",
+  "what": "the rule: the mark stands after the time of day"
+ },
+ {
+  "file": "solution.py",
+  "old": "    blocks = []\n    for name, tokens in STABLE:\n        blocks.append((name, tokens))\n    blocks.append((f\"the time is {clock}\", 8))\n    blocks.append((f\"the customer is {customer}\", 10))\n    blocks.append((f\"question {minute}\", question))\n    return blocks, len(STABLE)\n",
+  "new": "    blocks = []\n    for name, tokens in STABLE:\n        blocks.append((name, tokens))\n    blocks.append((f\"the time is {clock}\", 8))\n    blocks.append((f\"the customer is {customer}\", 10))\n    blocks.append((f\"question {minute}\", question))\n    return blocks, len(STABLE) - 1\n",
+  "what": "the rule: the mark stands before the last stable part"
+ },
+ {
+  "file": "solution.py",
+  "old": "    blocks = []\n    for name, tokens in STABLE:\n        blocks.append((name, tokens))\n    blocks.append((f\"the time is {clock}\", 8))\n    blocks.append((f\"the customer is {customer}\", 10))\n    blocks.append((f\"question {minute}\", question))\n    return blocks, len(STABLE)\n",
+  "new": "    blocks = []\n    for name, tokens in STABLE:\n        blocks.append((name, tokens))\n    blocks.append((f\"the time is {clock}\", 8))\n    blocks.append((f\"the customer is {customer}\", 10))\n    blocks.append((f\"question {minute}\", question))\n    return blocks, len(blocks)\n",
+  "what": "the rule: the whole prompt is the front"
+ },
+ {
+  "file": "solution.py",
+  "old": "    blocks = []\n    for name, tokens in STABLE:\n        blocks.append((name, tokens))\n    blocks.append((f\"the time is {clock}\", 8))\n    blocks.append((f\"the customer is {customer}\", 10))\n    blocks.append((f\"question {minute}\", question))\n    return blocks, len(STABLE)\n",
+  "new": "    blocks = []\n    for name, tokens in STABLE:\n        blocks.insert(0, (name, tokens))\n    blocks.append((f\"the time is {clock}\", 8))\n    blocks.append((f\"the customer is {customer}\", 10))\n    blocks.append((f\"question {minute}\", question))\n    return blocks, len(STABLE)\n",
+  "what": "the rule: the stable parts come in the order turned around"
+ },
+ {
+  "file": "solution.py",
+  "old": "    blocks = []\n    for name, tokens in STABLE:\n        blocks.append((name, tokens))\n    blocks.append((f\"the time is {clock}\", 8))\n    blocks.append((f\"the customer is {customer}\", 10))\n    blocks.append((f\"question {minute}\", question))\n    return blocks, len(STABLE)\n",
+  "new": "    blocks = []\n    for name, tokens in STABLE:\n        blocks.append((name, tokens))\n    blocks.append((f\"the time is {clock}\", 80))\n    blocks.append((f\"the customer is {customer}\", 10))\n    blocks.append((f\"question {minute}\", question))\n    return blocks, len(STABLE)\n",
+  "what": "the rule: the time of day has ten times the tokens"
+ },
+ {
+  "file": "solution.py",
+  "old": "        total += tokens\n    return total\n",
+  "new": "        total = tokens\n    return total\n",
+  "what": "tokens_of: only the last block is counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "        key = tuple(blocks[:front])\n        if key in last_used and minute - last_used[key] < LIFETIME:\n            kind, rate = \"hit\", READ\n        else:\n            kind, rate = \"write\", WRITE\n        last_used[key] = minute\n        billed = tokens_of(blocks[:front]) * rate + tokens_of(blocks[front:]) * 100\n",
+  "new": "        key = tuple(blocks[1:front])\n        if key in last_used and minute - last_used[key] < LIFETIME:\n            kind, rate = \"hit\", READ\n        else:\n            kind, rate = \"write\", WRITE\n        last_used[key] = minute\n        billed = tokens_of(blocks[:front]) * rate + tokens_of(blocks[front:]) * 100\n",
+  "what": "bill: the first block is not part of the key"
+ },
+ {
+  "file": "solution.py",
+  "old": "        key = tuple(blocks[:front])\n        if key in last_used and minute - last_used[key] < LIFETIME:\n            kind, rate = \"hit\", READ\n        else:\n            kind, rate = \"write\", WRITE\n        last_used[key] = minute\n        billed = tokens_of(blocks[:front]) * rate + tokens_of(blocks[front:]) * 100\n",
+  "new": "        key = front\n        if key in last_used and minute - last_used[key] < LIFETIME:\n            kind, rate = \"hit\", READ\n        else:\n            kind, rate = \"write\", WRITE\n        last_used[key] = minute\n        billed = tokens_of(blocks[:front]) * rate + tokens_of(blocks[front:]) * 100\n",
+  "what": "bill: the key is the number of blocks, and not what they say"
+ },
+ {
+  "file": "solution.py",
+  "old": "        key = tuple(blocks[:front])\n        if key in last_used and minute - last_used[key] < LIFETIME:\n            kind, rate = \"hit\", READ\n        else:\n            kind, rate = \"write\", WRITE\n        last_used[key] = minute\n        billed = tokens_of(blocks[:front]) * rate + tokens_of(blocks[front:]) * 100\n",
+  "new": "        key = tuple(blocks[:front])\n        if key in last_used and minute - last_used[key] <= LIFETIME:\n            kind, rate = \"hit\", READ\n        else:\n            kind, rate = \"write\", WRITE\n        last_used[key] = minute\n        billed = tokens_of(blocks[:front]) * rate + tokens_of(blocks[front:]) * 100\n",
+  "what": "bill: a front that is exactly five minutes old is still read"
+ },
+ {
+  "file": "solution.py",
+  "old": "        key = tuple(blocks[:front])\n        if key in last_used and minute - last_used[key] < LIFETIME:\n            kind, rate = \"hit\", READ\n        else:\n            kind, rate = \"write\", WRITE\n        last_used[key] = minute\n        billed = tokens_of(blocks[:front]) * rate + tokens_of(blocks[front:]) * 100\n",
+  "new": "        key = tuple(blocks[:front])\n        if key in last_used:\n            kind, rate = \"hit\", READ\n        else:\n            kind, rate = \"write\", WRITE\n        last_used[key] = minute\n        billed = tokens_of(blocks[:front]) * rate + tokens_of(blocks[front:]) * 100\n",
+  "what": "bill: a front never leaves the cache"
+ },
+ {
+  "file": "solution.py",
+  "old": "        key = tuple(blocks[:front])\n        if key in last_used and minute - last_used[key] < LIFETIME:\n            kind, rate = \"hit\", READ\n        else:\n            kind, rate = \"write\", WRITE\n        last_used[key] = minute\n        billed = tokens_of(blocks[:front]) * rate + tokens_of(blocks[front:]) * 100\n",
+  "new": "        key = tuple(blocks[:front])\n        if key in last_used and minute - last_used[key] < LIFETIME:\n            kind, rate = \"hit\", READ\n        else:\n            kind, rate = \"write\", WRITE\n        if kind == \"write\":\n            last_used[key] = minute\n        billed = tokens_of(blocks[:front]) * rate + tokens_of(blocks[front:]) * 100\n",
+  "what": "bill: a read does not begin the five minutes again"
+ },
+ {
+  "file": "solution.py",
+  "old": "        key = tuple(blocks[:front])\n        if key in last_used and minute - last_used[key] < LIFETIME:\n            kind, rate = \"hit\", READ\n        else:\n            kind, rate = \"write\", WRITE\n        last_used[key] = minute\n        billed = tokens_of(blocks[:front]) * rate + tokens_of(blocks[front:]) * 100\n",
+  "new": "        key = tuple(blocks[:front])\n        if key in last_used and minute - last_used[key] < LIFETIME:\n            kind, rate = \"hit\", WRITE\n        else:\n            kind, rate = \"write\", WRITE\n        last_used[key] = minute\n        billed = tokens_of(blocks[:front]) * rate + tokens_of(blocks[front:]) * 100\n",
+  "what": "bill: a hit is billed like a write"
+ },
+ {
+  "file": "solution.py",
+  "old": "        key = tuple(blocks[:front])\n        if key in last_used and minute - last_used[key] < LIFETIME:\n            kind, rate = \"hit\", READ\n        else:\n            kind, rate = \"write\", WRITE\n        last_used[key] = minute\n        billed = tokens_of(blocks[:front]) * rate + tokens_of(blocks[front:]) * 100\n",
+  "new": "        key = tuple(blocks[:front])\n        if key in last_used and minute - last_used[key] < LIFETIME:\n            kind, rate = \"hit\", READ\n        else:\n            kind, rate = \"write\", 100\n        last_used[key] = minute\n        billed = tokens_of(blocks[:front]) * rate + tokens_of(blocks[front:]) * 100\n",
+  "what": "bill: a write is billed at the plain price"
+ },
+ {
+  "file": "solution.py",
+  "old": "        key = tuple(blocks[:front])\n        if key in last_used and minute - last_used[key] < LIFETIME:\n            kind, rate = \"hit\", READ\n        else:\n            kind, rate = \"write\", WRITE\n        last_used[key] = minute\n        billed = tokens_of(blocks[:front]) * rate + tokens_of(blocks[front:]) * 100\n",
+  "new": "        key = tuple(blocks[:front])\n        if key in last_used and minute - last_used[key] < LIFETIME:\n            kind, rate = \"hit\", READ\n        else:\n            kind, rate = \"write\", WRITE\n        last_used[key] = minute\n        billed = tokens_of(blocks) * rate\n",
+  "what": "bill: the whole prompt is billed at the rate of the front"
+ },
+ {
+  "file": "solution.py",
+  "old": "        key = tuple(blocks[:front])\n        if key in last_used and minute - last_used[key] < LIFETIME:\n            kind, rate = \"hit\", READ\n        else:\n            kind, rate = \"write\", WRITE\n        last_used[key] = minute\n        billed = tokens_of(blocks[:front]) * rate + tokens_of(blocks[front:]) * 100\n",
+  "new": "        key = tuple(blocks[:front])\n        if key in last_used and minute - last_used[key] < LIFETIME:\n            kind, rate = \"hit\", READ\n        else:\n            kind, rate = \"write\", WRITE\n        last_used[key] = minute\n        billed = tokens_of(blocks[:front]) * rate + tokens_of(blocks[front:]) * rate\n",
+  "what": "bill: what comes after the mark is billed at the rate of the front"
+ },
+ {
+  "file": "solution.py",
+  "old": "        key = tuple(blocks[:front])\n        if key in last_used and minute - last_used[key] < LIFETIME:\n            kind, rate = \"hit\", READ\n        else:\n            kind, rate = \"write\", WRITE\n        last_used[key] = minute\n        billed = tokens_of(blocks[:front]) * rate + tokens_of(blocks[front:]) * 100\n",
+  "new": "        key = tuple(blocks[:front])\n        if key in last_used and minute - last_used[key] < LIFETIME:\n            kind, rate = \"hit\", READ\n        else:\n            kind, rate = \"write\", WRITE\n        last_used[key] = minute\n        billed = tokens_of(blocks[:front]) * rate \n",
+  "what": "bill: what comes after the mark is free"
+ },
+ {
+  "file": "solution.py",
+  "old": "        lines.append((minute, tokens_of(blocks[:front]), kind, billed))\n",
+  "new": "        lines.append((minute, tokens_of(blocks), kind, billed))\n",
+  "what": "bill: the tokens of the whole prompt are given for the front"
+ },
+ {
+  "file": "solution.py",
+  "old": "        total += tokens_of(blocks) * 100\n",
+  "new": "        total += tokens_of(blocks[:front]) * 100\n",
+  "what": "plain: only the front is counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if kind == \"hit\":\n            hits += 1\n        else:\n            writes += 1\n        billed += hundredths\n",
+  "new": "        if kind == \"write\":\n            hits += 1\n        else:\n            writes += 1\n        billed += hundredths\n",
+  "what": "summary: hits and writes change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if kind == \"hit\":\n            hits += 1\n        else:\n            writes += 1\n        billed += hundredths\n",
+  "new": "        if kind == \"hit\":\n            hits += 1\n        else:\n            writes += 1\n        billed = hundredths\n",
+  "what": "summary: only the last request is billed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if billed > without:\n",
+  "new": "    if billed < without:\n",
+  "what": "against: more and less change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "        return f\"{100 * (billed - without) / without:.0f} percent more than without a cache\"\n",
+  "new": "        return f\"{100 * (billed - without) / billed:.0f} percent more than without a cache\"\n",
+  "what": "against: the share is taken of the wrong bill"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return f\"{100 * (without - billed) / without:.0f} percent less than without a cache\"\n",
+  "new": "    return f\"{100 * billed / without:.0f} percent less than without a cache\"\n",
+  "what": "against: the bill itself, and not what is saved"
+ },
+ {
+  "file": "solution.py",
+  "old": "            print(f\"  {minute:>6}  {front:>5,}  {kind:<5}  {hundredths / 100:>11,.0f}\")\n",
+  "new": "            print(f\"  {minute:>6}  {front:>5,}  {kind:<5}  {hundredths:>11,.0f}\")\n",
+  "what": "demonstration: hundredths are printed as tokens"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ruled = summary(bill(REQUESTS, by_the_rule))\n",
+  "new": "    ruled = summary(bill(REQUESTS, as_shipped))\n",
+  "what": "demonstration: the rule is what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    without = plain(REQUESTS, as_shipped)\n",
+  "new": "    without = plain(REQUESTS[:4], as_shipped)\n",
+  "what": "demonstration: the bill without a cache is for four requests"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if front_tokens < MINIMUM:\n        return \"plain\"\n    if known:\n        return \"hit\"\n    return \"write\"\n",
+  "new": "    if front_tokens <= MINIMUM:\n        return \"plain\"\n    if known:\n        return \"hit\"\n    return \"write\"\n",
+  "what": "practice answer: a front of exactly the minimum is not cached"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if front_tokens < MINIMUM:\n        return \"plain\"\n    if known:\n        return \"hit\"\n    return \"write\"\n",
+  "new": "    if front_tokens > MINIMUM:\n        return \"plain\"\n    if known:\n        return \"hit\"\n    return \"write\"\n",
+  "what": "practice answer: the long fronts are plain"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if front_tokens < MINIMUM:\n        return \"plain\"\n    if known:\n        return \"hit\"\n    return \"write\"\n",
+  "new": "    if known:\n        return \"hit\"\n    if front_tokens < MINIMUM:\n        return \"plain\"\n    return \"write\"\n",
+  "what": "practice answer: a short front that is known is read"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if front_tokens < MINIMUM:\n        return \"plain\"\n    if known:\n        return \"hit\"\n    return \"write\"\n",
+  "new": "    if front_tokens < MINIMUM:\n        return \"plain\"\n    return \"write\"\n",
+  "what": "practice answer: no front is ever read"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "MINIMUM = 1024 ",
+  "new": "MINIMUM = 512 ",
+  "what": "practice answer: a lower minimum"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        last_used = minute\n",
+  "new": "        last_used = 0\n",
+  "what": "practice answer: every front is remembered as used at the start"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        else:\n            billed += front * 100\n",
+  "new": "        else:\n            billed += front * WRITE\n",
+  "what": "practice answer: a plain front is billed like a write"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        billed += (8 + 10 + question) * 100\n",
+  "new": "        billed += question * 100\n",
+  "what": "practice answer: the time and the customer are free"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "LONGER = [(\"rules\", 700), (\"examples\", 400)]\n",
+  "new": "LONGER = [(\"rules\", 700), (\"examples\", 300)]\n",
+  "what": "practice answer: the longer front stays under the minimum"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        known = last_used is not None and minute - last_used < LIFETIME\n",
+  "new": "        known = last_used is not None\n",
+  "what": "practice answer: a front never leaves the cache"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if known:\n        return \"hit\"\n    return \"write\"\n\n\ndef bill",
+  "new": "    if known:\n        return \"hit\"\n    return \"plain\"\n\n\ndef bill",
+  "what": "starter: as shipped a front that is not known is plain"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = kind_of(700, False)\n    if got != \"plain\":\n",
+  "new": "    got = kind_of(700, False)\n    if got == \"never\":\n",
+  "what": "starter: the first check is switched off"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = kind_of(700, True)\n    if got != \"plain\":\n",
+  "new": "    got = kind_of(700, True)\n    if got == \"never\":\n",
+  "what": "starter: the check of a short front that is known is switched off"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"write\":\n",
+  "new": "    if got == \"never\":\n",
+  "what": "starter: the check of exactly the minimum is switched off"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"hit\":\n",
+  "new": "    if got == \"never\":\n",
+  "what": "starter: the check of a hit is switched off"
+ },
+ {
+  "file": "starter.py",
+  "old": "SHORT = [(\"rules\", 700)]\n",
+  "new": "SHORT = [(\"rules\", 900)]\n",
+  "what": "starter: longer rules"
+ },
+ {
+  "file": "starter.py",
+  "old": "            billed += front * READ\n",
+  "new": "            billed += front * WRITE\n",
+  "what": "starter: its bill charges a hit like a write"
+ }
+]

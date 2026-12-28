@@ -1,0 +1,344 @@
+[
+ {
+  "file": "solution.py",
+  "old": "EVERY = 8 ",
+  "new": "EVERY = 16 ",
+  "what": "data: a look every 16 tokens"
+ },
+ {
+  "file": "solution.py",
+  "old": "EVERY = 8 ",
+  "new": "EVERY = 1 ",
+  "what": "data: a look at every token"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"r2\", 200, 30),",
+  "new": "(\"r2\", 200, 40),",
+  "what": "data: a client leaves later"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"r4\", 160, 0),",
+  "new": "(\"r4\", 160, None),",
+  "what": "data: the client that left while it waited stays"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"r8\", 100, None),",
+  "new": "(\"r8\", 100, 50),",
+  "what": "data: the last client leaves"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"r3\", 80, None),",
+  "new": "(\"r3\", 90, None),",
+  "what": "data: a longer answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return leaves_after is None or sent < leaves_after\n",
+  "new": "    return leaves_after is None or sent <= leaves_after\n",
+  "what": "connected: the client is there for one token more"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return leaves_after is None or sent < leaves_after\n",
+  "new": "    return leaves_after is None or sent > leaves_after\n",
+  "what": "connected: the client is there only after it has left"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return leaves_after is None or sent < leaves_after\n",
+  "new": "    return leaves_after is not None and sent < leaves_after\n",
+  "what": "connected: a client that stays is never there"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return leaves_after is None or sent < leaves_after\n",
+  "new": "    return True\n",
+  "what": "connected: nobody ever leaves"
+ },
+ {
+  "file": "solution.py",
+  "old": "    sent = 0\n    while sent < length:\n        sent += 1\n    return sent\n\n\ndef by_the_rule",
+  "new": "    sent = 0\n    while sent < length - 1:\n        sent += 1\n    return sent\n\n\ndef by_the_rule",
+  "what": "as shipped: one token short"
+ },
+ {
+  "file": "solution.py",
+  "old": "    sent = 0\n    while sent < length:\n        sent += 1\n    return sent\n\n\ndef by_the_rule",
+  "new": "    sent = 0\n    while sent < length:\n        sent += 2\n    return sent\n\n\ndef by_the_rule",
+  "what": "as shipped: two tokens at a time, and one too many for an answer of odd length"
+ },
+ {
+  "file": "solution.py",
+  "old": "    sent = 0\n    while sent < length:\n        sent += 1\n    return sent\n\n\ndef by_the_rule",
+  "new": "    sent = 0\n    while sent < length:\n        sent += 1\n    return length - sent\n\n\ndef by_the_rule",
+  "what": "as shipped: what is left of the answer is returned"
+ },
+ {
+  "file": "solution.py",
+  "old": "    sent = 0\n    while sent < length:\n        sent += 1\n    return sent\n\n\ndef by_the_rule",
+  "new": "    sent = 0\n    while sent < length and connected(leaves_after, sent):\n        sent += 1\n    return sent\n\n\ndef by_the_rule",
+  "what": "as shipped: the answer stops with the client"
+ },
+ {
+  "file": "solution.py",
+  "old": "    sent = 0\n    while sent < length:\n        if sent % every == 0 and not connected(leaves_after, sent):\n            break\n        sent += 1\n    return sent\n\n\ndef unread",
+  "new": "    sent = 0\n    while sent < length:\n        if not connected(leaves_after, sent):\n            break\n        sent += 1\n    return sent\n\n\ndef unread",
+  "what": "the rule: a look at every token"
+ },
+ {
+  "file": "solution.py",
+  "old": "    sent = 0\n    while sent < length:\n        if sent % every == 0 and not connected(leaves_after, sent):\n            break\n        sent += 1\n    return sent\n\n\ndef unread",
+  "new": "    sent = 0\n    while sent < length:\n        if sent % every == 0 and connected(leaves_after, sent):\n            break\n        sent += 1\n    return sent\n\n\ndef unread",
+  "what": "the rule: the answer stops while the client is there"
+ },
+ {
+  "file": "solution.py",
+  "old": "    sent = 0\n    while sent < length:\n        if sent % every == 0 and not connected(leaves_after, sent):\n            break\n        sent += 1\n    return sent\n\n\ndef unread",
+  "new": "    sent = 0\n    while sent < length:\n        if sent % every == 1 and not connected(leaves_after, sent):\n            break\n        sent += 1\n    return sent\n\n\ndef unread",
+  "what": "the rule: the look comes one token late"
+ },
+ {
+  "file": "solution.py",
+  "old": "    sent = 0\n    while sent < length:\n        if sent % every == 0 and not connected(leaves_after, sent):\n            break\n        sent += 1\n    return sent\n\n\ndef unread",
+  "new": "    sent = 0\n    while sent < length:\n        if sent % every == 0 and sent > 0 and not connected(leaves_after, sent):\n            break\n        sent += 1\n    return sent\n\n\ndef unread",
+  "what": "the rule: no look before the first token"
+ },
+ {
+  "file": "solution.py",
+  "old": "    sent = 0\n    while sent < length:\n        if sent % every == 0 and not connected(leaves_after, sent):\n            break\n        sent += 1\n    return sent\n\n\ndef unread",
+  "new": "    sent = 0\n    while sent < length:\n        if sent % every == 0 and not connected(leaves_after, sent):\n            return length\n        sent += 1\n    return sent\n\n\ndef unread",
+  "what": "the rule: a client that has left gets the whole answer counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    sent = 0\n    while sent < length:\n        if sent % every == 0 and not connected(leaves_after, sent):\n            break\n        sent += 1\n    return sent\n\n\ndef unread",
+  "new": "    sent = 0\n    while sent < length:\n        if sent % every == 0 and not connected(leaves_after, sent):\n            break\n        sent += every\n    return sent\n\n\ndef unread",
+  "what": "the rule: a whole stretch at a time, past the end of the answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    sent = 0\n    while sent < length:\n        if sent % every == 0 and not connected(leaves_after, sent):\n            break\n        sent += 1\n    return sent\n\n\ndef unread",
+  "new": "    sent = 0\n    while sent <= length:\n        if sent % every == 0 and not connected(leaves_after, sent):\n            break\n        sent += 1\n    return sent\n\n\ndef unread",
+  "what": "the rule: one token more than the answer has"
+ },
+ {
+  "file": "solution.py",
+  "old": "    sent = 0\n    while sent < length:\n        if sent % every == 0 and not connected(leaves_after, sent):\n            break\n        sent += 1\n    return sent\n\n\ndef unread",
+  "new": "    sent = 0\n    while sent < length:\n        if sent % (every + 1) == 0 and not connected(leaves_after, sent):\n            break\n        sent += 1\n    return sent\n\n\ndef unread",
+  "what": "the rule: the looks are one token further apart"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if leaves_after is None:\n        return 0\n    return max(0, made - leaves_after)\n",
+  "new": "    return max(0, made - leaves_after)\n",
+  "what": "unread: a client that stays cannot be counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if leaves_after is None:\n        return 0\n    return max(0, made - leaves_after)\n",
+  "new": "    if leaves_after is None:\n        return 0\n    return made - leaves_after\n",
+  "what": "unread: under zero for a client that leaves late"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if leaves_after is None:\n        return 0\n    return max(0, made - leaves_after)\n",
+  "new": "    if leaves_after is None:\n        return 0\n    return max(0, leaves_after - made)\n",
+  "what": "unread: the tokens that were never made"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if leaves_after is None:\n        return 0\n    return max(0, made - leaves_after)\n",
+  "new": "    if leaves_after is None:\n        return made\n    return max(0, made - leaves_after)\n",
+  "what": "unread: every token of a client that stays"
+ },
+ {
+  "file": "solution.py",
+  "old": "            starts[way] = made[way]\n",
+  "new": "            starts[way] = lost[way]\n",
+  "what": "output: the unread tokens are printed as the start of the last request"
+ },
+ {
+  "file": "solution.py",
+  "old": "        made[\"the rule\"] += ruled\n",
+  "new": "        made[\"the rule\"] += shipped\n",
+  "what": "output: the tokens as shipped are added up for the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "        lost[\"the rule\"] += unread(ruled, leaves_after)\n",
+  "new": "        lost[\"the rule\"] += unread(shipped, leaves_after)\n",
+  "what": "output: the unread tokens as shipped are added up for the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if leaves_after is not None:\n            leaves = str(leaves_after)\n",
+  "new": "        if leaves_after:\n            leaves = str(leaves_after)\n",
+  "what": "output: a client that left while it waited is printed as one that stays"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"   {ruled:>5} {unread(ruled, leaves_after):>7}\")",
+  "new": "f\"   {shipped:>5} {unread(ruled, leaves_after):>7}\")",
+  "what": "output: the tokens as shipped stand in the column of the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "        ruled = by_the_rule(length, leaves_after, EVERY)\n",
+  "new": "        ruled = by_the_rule(length, leaves_after, 1)\n",
+  "what": "output: the rule is run with a look at every token"
+ },
+ {
+  "file": "solution.py",
+  "old": "{lost[way]} of them unread; \"",
+  "new": "{made[way] - lost[way]} of them unread; \"",
+  "what": "output: the tokens that were read are printed as unread"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert made == {\"as shipped\": 1140, \"the rule\": 544}, \"the tokens that each way makes\"\n",
+  "new": "    assert made == {\"as shipped\": 1140, \"the rule\": 545}, \"the tokens that each way makes\"\n",
+  "what": "assert: another count"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert lost == {\"as shipped\": 605, \"the rule\": 9}, \"the tokens that nobody read\"\n",
+  "new": "    assert lost == {\"as shipped\": 605, \"the rule\": 8}, \"the tokens that nobody read\"\n",
+  "what": "assert: another number of unread tokens"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert starts[\"the rule\"] < starts[\"as shipped\"], \"the next request waits less\"\n",
+  "new": "    assert starts[\"the rule\"] > starts[\"as shipped\"], \"the next request waits less\"\n",
+  "what": "assert: the other way round"
+ },
+ {
+  "file": "starter.py",
+  "old": "EVERY = 8 ",
+  "new": "EVERY = 3 ",
+  "what": "starter.py: a look every 3 tokens"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return leaves_after is None or sent < leaves_after\n",
+  "new": "    return leaves_after is None or sent <= leaves_after\n",
+  "what": "starter.py: the client is there for one token more"
+ },
+ {
+  "file": "starter.py",
+  "old": "{by_the_rule(200, [30], EVERY)} tokens\")",
+  "new": "{by_the_rule(200, [100], EVERY)} tokens\")",
+  "what": "starter.py: the last line of output is for another caller"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"{by_the_rule(200, [30, 100], EVERY)} tokens\")",
+  "new": "f\"{by_the_rule(200, [30, 100], EVERY) + 1} tokens\")",
+  "what": "starter.py: the second line of output is one too high"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "EVERY = 8 ",
+  "new": "EVERY = 3 ",
+  "what": "practice_answer.py: a look every 3 tokens"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return leaves_after is None or sent < leaves_after\n",
+  "new": "    return leaves_after is None or sent <= leaves_after\n",
+  "what": "practice_answer.py: the client is there for one token more"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{by_the_rule(200, [30], EVERY)} tokens\")",
+  "new": "{by_the_rule(200, [100], EVERY)} tokens\")",
+  "what": "practice_answer.py: the last line of output is for another caller"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "f\"{by_the_rule(200, [30, 100], EVERY)} tokens\")",
+  "new": "f\"{by_the_rule(200, [30, 100], EVERY) + 1} tokens\")",
+  "what": "practice_answer.py: the second line of output is one too high"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if sent % every == 0:\n            someone = False\n            for leaves_after in callers:\n                if connected(leaves_after, sent):\n                    someone = True\n            if not someone:\n                break\n        sent += 1\n    return sent\n# --- answer ends ---\n",
+  "new": "        if sent % every == 0:\n            someone = True\n            for leaves_after in callers:\n                if connected(leaves_after, sent):\n                    someone = True\n            if not someone:\n                break\n        sent += 1\n    return sent\n# --- answer ends ---\n",
+  "what": "answer: a call is never stopped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if sent % every == 0:\n            someone = False\n            for leaves_after in callers:\n                if connected(leaves_after, sent):\n                    someone = True\n            if not someone:\n                break\n        sent += 1\n    return sent\n# --- answer ends ---\n",
+  "new": "        if sent % every == 0:\n            someone = False\n            for leaves_after in callers:\n                if not connected(leaves_after, sent):\n                    someone = True\n            if not someone:\n                break\n        sent += 1\n    return sent\n# --- answer ends ---\n",
+  "what": "answer: a caller that has left counts as someone who is there"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if sent % every == 0:\n            someone = False\n            for leaves_after in callers:\n                if connected(leaves_after, sent):\n                    someone = True\n            if not someone:\n                break\n        sent += 1\n    return sent\n# --- answer ends ---\n",
+  "new": "        if sent % every == 0:\n            someone = False\n            for leaves_after in callers:\n                if connected(leaves_after, sent):\n                    someone = True\n            if someone:\n                break\n        sent += 1\n    return sent\n# --- answer ends ---\n",
+  "what": "answer: the call stops while someone is there"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if sent % every == 0:\n            someone = False\n            for leaves_after in callers:\n                if connected(leaves_after, sent):\n                    someone = True\n            if not someone:\n                break\n        sent += 1\n    return sent\n# --- answer ends ---\n",
+  "new": "        if sent % every == 1:\n            someone = False\n            for leaves_after in callers:\n                if connected(leaves_after, sent):\n                    someone = True\n            if not someone:\n                break\n        sent += 1\n    return sent\n# --- answer ends ---\n",
+  "what": "answer: the look comes one token late"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if sent % every == 0:\n            someone = False\n            for leaves_after in callers:\n                if connected(leaves_after, sent):\n                    someone = True\n            if not someone:\n                break\n        sent += 1\n    return sent\n# --- answer ends ---\n",
+  "new": "        if sent % every == 0:\n            someone = False\n            for leaves_after in callers[:1]:\n                if connected(leaves_after, sent):\n                    someone = True\n            if not someone:\n                break\n        sent += 1\n    return sent\n# --- answer ends ---\n",
+  "what": "answer: only the first caller is asked"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if sent % every == 0:\n            someone = False\n            for leaves_after in callers:\n                if connected(leaves_after, sent):\n                    someone = True\n            if not someone:\n                break\n        sent += 1\n    return sent\n# --- answer ends ---\n",
+  "new": "        if sent % every == 0:\n            someone = False\n            for leaves_after in callers[1:]:\n                if connected(leaves_after, sent):\n                    someone = True\n            if not someone:\n                break\n        sent += 1\n    return sent\n# --- answer ends ---\n",
+  "what": "answer: the first caller is never asked"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if sent % every == 0:\n            someone = False\n            for leaves_after in callers:\n                if connected(leaves_after, sent):\n                    someone = True\n            if not someone:\n                break\n        sent += 1\n    return sent\n# --- answer ends ---\n",
+  "new": "        if sent % every == 0:\n            someone = False\n            for leaves_after in callers:\n                if connected(leaves_after, sent):\n                    someone = True\n            if not someone:\n                break\n        sent += 1\n    return sent + 1\n# --- answer ends ---\n",
+  "what": "answer: one token more is counted than was made"
+ },
+ {
+  "file": "starter.py",
+  "old": "not connected(callers[0], sent):",
+  "new": "not connected(callers[-1], sent):",
+  "what": "starter: as shipped the last caller is asked"
+ },
+ {
+  "file": "starter.py",
+  "old": "all 200 tokens; got {got}\")\n        sys.exit(1)\n    got = by_the_rule(200, [None, 30], EVERY)",
+  "new": "all 200 tokens; got {got}\")\n        sys.exit(0)\n    got = by_the_rule(200, [None, 30], EVERY)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = by_the_rule(200, [30, None], EVERY)\n    if got != 200:\n",
+  "new": "    got = by_the_rule(200, [30, None], EVERY)\n    if got < 0:\n",
+  "what": "starter: the first check lets any number pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = by_the_rule(200, [None, 30], EVERY)\n    if got != 200:\n",
+  "new": "    got = by_the_rule(200, [None, 30], EVERY)\n    if got < 0:\n",
+  "what": "starter: the second check lets any number pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 104:\n",
+  "new": "    if got < 0:\n",
+  "what": "starter: the third check lets any number pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = by_the_rule(200, [], EVERY)\n    if got != 0:\n",
+  "new": "    got = by_the_rule(200, [], EVERY)\n    if got < 0:\n",
+  "what": "starter: the last check lets a call that nobody waits for run"
+ }
+]

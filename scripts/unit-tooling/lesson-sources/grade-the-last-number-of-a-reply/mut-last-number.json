@@ -1,0 +1,338 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    return gold in reply\n",
+  "new": "    return reply in gold\n",
+  "what": "contains: the reply is looked for inside the gold answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return gold in reply\n",
+  "new": "    return gold == reply\n",
+  "what": "contains: the whole reply has to be the gold answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return gold in reply\n",
+  "new": "    return gold in reply.split()\n",
+  "what": "contains: the gold answer has to be a whole word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return gold in reply\n",
+  "new": "    return reply.rstrip(\".\").endswith(gold)\n",
+  "what": "contains: the reply has to end on the gold answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return gold in reply\n",
+  "new": "    return gold not in reply\n",
+  "what": "contains: right when the gold answer is missing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cleaned = word.lstrip(\"($\").rstrip(\".,;:!?)%\").replace(\",\", \"\")\n    try:\n        number = float(cleaned)\n    except ValueError:\n        return None\n    return number if cleaned[-1:].isdigit() else None\n",
+  "new": "    cleaned = word.strip(\".,;:!?()$%\").replace(\",\", \"\")\n    try:\n        number = float(cleaned)\n    except ValueError:\n        return None\n    return number if cleaned[-1:].isdigit() else None\n",
+  "what": "number of: a point in front of a number is cut off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cleaned = word.lstrip(\"($\").rstrip(\".,;:!?)%\").replace(\",\", \"\")\n    try:\n        number = float(cleaned)\n    except ValueError:\n        return None\n    return number if cleaned[-1:].isdigit() else None\n",
+  "new": "    cleaned = word.lstrip(\"(\").rstrip(\".,;:!?)%\").replace(\",\", \"\")\n    try:\n        number = float(cleaned)\n    except ValueError:\n        return None\n    return number if cleaned[-1:].isdigit() else None\n",
+  "what": "number of: a sign for money in front is not taken off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cleaned = word.lstrip(\"($\").rstrip(\".,;:!?)%\").replace(\",\", \"\")\n    try:\n        number = float(cleaned)\n    except ValueError:\n        return None\n    return number if cleaned[-1:].isdigit() else None\n",
+  "new": "    cleaned = word.lstrip(\"($\").rstrip(\".,;:!?)\").replace(\",\", \"\")\n    try:\n        number = float(cleaned)\n    except ValueError:\n        return None\n    return number if cleaned[-1:].isdigit() else None\n",
+  "what": "number of: a percent sign is not taken off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cleaned = word.lstrip(\"($\").rstrip(\".,;:!?)%\").replace(\",\", \"\")\n    try:\n        number = float(cleaned)\n    except ValueError:\n        return None\n    return number if cleaned[-1:].isdigit() else None\n",
+  "new": "    cleaned = word.lstrip(\"($\").rstrip(\".\").replace(\",\", \"\")\n    try:\n        number = float(cleaned)\n    except ValueError:\n        return None\n    return number if cleaned[-1:].isdigit() else None\n",
+  "what": "number of: only a full stop is taken off the end"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cleaned = word.lstrip(\"($\").rstrip(\".,;:!?)%\").replace(\",\", \"\")\n    try:\n        number = float(cleaned)\n    except ValueError:\n        return None\n    return number if cleaned[-1:].isdigit() else None\n",
+  "new": "    cleaned = word.lstrip(\"($\").rstrip(\".,;:!?)%\")\n    try:\n        number = float(cleaned)\n    except ValueError:\n        return None\n    return number if cleaned[-1:].isdigit() else None\n",
+  "what": "number of: the commas inside a number stay"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cleaned = word.lstrip(\"($\").rstrip(\".,;:!?)%\").replace(\",\", \"\")\n    try:\n        number = float(cleaned)\n    except ValueError:\n        return None\n    return number if cleaned[-1:].isdigit() else None\n",
+  "new": "    cleaned = word.lstrip(\"($\").rstrip(\".,;:!?)%\").replace(\",\", \".\")\n    try:\n        number = float(cleaned)\n    except ValueError:\n        return None\n    return number if cleaned[-1:].isdigit() else None\n",
+  "what": "number of: a comma is read as a point"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cleaned = word.lstrip(\"($\").rstrip(\".,;:!?)%\").replace(\",\", \"\")\n    try:\n        number = float(cleaned)\n    except ValueError:\n        return None\n    return number if cleaned[-1:].isdigit() else None\n",
+  "new": "    cleaned = word.lstrip(\"($\").rstrip(\".,;:!?)%\").replace(\",\", \"\")\n    try:\n        number = float(int(cleaned))\n    except ValueError:\n        return None\n    return number if cleaned[-1:].isdigit() else None\n",
+  "what": "number of: only whole numbers are read"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cleaned = word.lstrip(\"($\").rstrip(\".,;:!?)%\").replace(\",\", \"\")\n    try:\n        number = float(cleaned)\n    except ValueError:\n        return None\n    return number if cleaned[-1:].isdigit() else None\n",
+  "new": "    cleaned = word.lstrip(\"($\").rstrip(\".,;:!?)%\").replace(\",\", \"\")\n    try:\n        number = float(cleaned)\n    except ValueError:\n        return 0.0\n    return number if cleaned[-1:].isdigit() else None\n",
+  "what": "number of: a word that is no number is read as 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cleaned = word.lstrip(\"($\").rstrip(\".,;:!?)%\").replace(\",\", \"\")\n    try:\n        number = float(cleaned)\n    except ValueError:\n        return None\n    return number if cleaned[-1:].isdigit() else None\n",
+  "new": "    cleaned = word.lstrip(\"($\").rstrip(\".,;:!?)%\").replace(\",\", \"\")\n    try:\n        number = float(cleaned)\n    except ValueError:\n        return None\n    return number if cleaned[:1].isdigit() else None\n",
+  "what": "number of: the first sign has to be a digit, in place of the last"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cleaned = word.lstrip(\"($\").rstrip(\".,;:!?)%\").replace(\",\", \"\")\n    try:\n        number = float(cleaned)\n    except ValueError:\n        return None\n    return number if cleaned[-1:].isdigit() else None\n",
+  "new": "    cleaned = word.lstrip(\"($\").rstrip(\".,;:!?)%\").replace(\",\", \"\")\n    try:\n        number = float(cleaned)\n    except ValueError:\n        return None\n    return number\n",
+  "what": "number of: nan and inf are read as numbers"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cleaned = word.lstrip(\"($\").rstrip(\".,;:!?)%\").replace(\",\", \"\")\n    try:\n        number = float(cleaned)\n    except ValueError:\n        return None\n    return number if cleaned[-1:].isdigit() else None\n",
+  "new": "    cleaned = word.lstrip(\"($\").rstrip(\".,;:!?)%\").replace(\",\", \"\")\n    try:\n        number = float(cleaned)\n    except ValueError:\n        return None\n    return number if cleaned[-1:].isdigit() else 0.0\n",
+  "what": "number of: nan and inf are read as 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cleaned = word.lstrip(\"($\").rstrip(\".,;:!?)%\").replace(\",\", \"\")\n    try:\n        number = float(cleaned)\n    except ValueError:\n        return None\n    return number if cleaned[-1:].isdigit() else None\n",
+  "new": "    cleaned = word.lstrip(\"($\").rstrip(\".,;:!?)%\").replace(\",\", \"\")\n    try:\n        number = abs(float(cleaned))\n    except ValueError:\n        return None\n    return number if cleaned[-1:].isdigit() else None\n",
+  "what": "number of: a minus sign is dropped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for word in reversed(reply.split()):\n        number = number_of(word)\n        if number is not None:\n            return number\n    return None\n",
+  "new": "    for word in reply.split():\n        number = number_of(word)\n        if number is not None:\n            return number\n    return None\n",
+  "what": "last number: the first number of the reply"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for word in reversed(reply.split()):\n        number = number_of(word)\n        if number is not None:\n            return number\n    return None\n",
+  "new": "    for word in reversed(reply.split()):\n        number = number_of(word)\n        if number:\n            return number\n    return None\n",
+  "what": "last number: a zero is passed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for word in reversed(reply.split()):\n        number = number_of(word)\n        if number is not None:\n            return number\n    return None\n",
+  "new": "    for word in reversed(reply.split()):\n        number = number_of(word)\n        if number is not None:\n            return number\n    return 0.0\n",
+  "what": "last number: 0 for a reply without a number"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for word in reversed(reply.split()):\n        number = number_of(word)\n        if number is not None:\n            return number\n    return None\n",
+  "new": "    for word in reversed(reply.split()[-1:]):\n        number = number_of(word)\n        if number is not None:\n            return number\n    return None\n",
+  "what": "last number: only the last word is looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for word in reversed(reply.split()):\n        number = number_of(word)\n        if number is not None:\n            return number\n    return None\n",
+  "new": "    for word in reversed(reply.split(\" \")[:-1]):\n        number = number_of(word)\n        if number is not None:\n            return number\n    return None\n",
+  "what": "last number: the last word is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    number = last_number(reply)\n    return number is not None and abs(number - float(gold)) < 1e-9\n\n\nif __name__",
+  "new": "    number = last_number(reply)\n    return number is not None and abs(number - float(gold)) < 1.0\n\n\nif __name__",
+  "what": "by last number: a number less than 1 away counts as the gold answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    number = last_number(reply)\n    return number is not None and abs(number - float(gold)) < 1e-9\n\n\nif __name__",
+  "new": "    number = last_number(reply)\n    return number is not None and number - float(gold) < 1e-9\n\n\nif __name__",
+  "what": "by last number: every number under the gold answer counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    number = last_number(reply)\n    return number is not None and abs(number - float(gold)) < 1e-9\n\n\nif __name__",
+  "new": "    number = last_number(reply)\n    return number is not None and abs(number - int(float(gold))) < 1e-9\n\n\nif __name__",
+  "what": "by last number: the gold answer is cut to a whole number"
+ },
+ {
+  "file": "solution.py",
+  "old": "    number = last_number(reply)\n    return number is not None and abs(number - float(gold)) < 1e-9\n\n\nif __name__",
+  "new": "    number = last_number(reply)\n    return number is None or abs(number - float(gold)) < 1e-9\n\n\nif __name__",
+  "what": "by last number: a reply without a number is right"
+ },
+ {
+  "file": "solution.py",
+  "old": "    number = last_number(reply)\n    return number is not None and abs(number - float(gold)) < 1e-9\n\n\nif __name__",
+  "new": "    number = last_number(reply)\n    return number is not None and str(number) == gold\n\n\nif __name__",
+  "what": "by last number: the number is compared as a text"
+ },
+ {
+  "file": "solution.py",
+  "old": "    number = last_number(reply)\n    return number is not None and abs(number - float(gold)) < 1e-9\n\n\nif __name__",
+  "new": "    number = number_of(reply.split()[0]) if reply.split() else None\n    return number is not None and abs(number - float(gold)) < 1e-9\n\n\nif __name__",
+  "what": "by last number: the first word in place of the last number"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"40\", \"40 hours a week for 2 weeks is 80.\", False),\n",
+  "new": "    (\"80\", \"40 hours a week for 2 weeks is 80.\", False),\n",
+  "what": "one gold answer of the input is another number"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"0.50\", \"Half a euro, so 0.5.\", True),\n",
+  "new": "    (\"0.50\", \"Half a euro, so 0.5.\", False),\n",
+  "what": "one grade of the person is turned around"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"1200\", \"That is 1,200 euros a year.\", True),\n",
+  "new": "    (\"1200\", \"That is 1200 euros a year.\", True),\n",
+  "what": "one reply of the input has no comma in its number"
+ },
+ {
+  "file": "solution.py",
+  "old": "    word = {True: \"right\", False: \"wrong\"}\n",
+  "new": "    word = {True: \"wrong\", False: \"right\"}\n",
+  "what": "the output names the two grades the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "{word[shipped]:<12}{word[ruled]:<13}{word[right]:<10}",
+  "new": "{word[ruled]:<12}{word[shipped]:<13}{word[right]:<10}",
+  "what": "the output puts the two graders in each other's column"
+ },
+ {
+  "file": "solution.py",
+  "old": "        agree[\"as shipped\"] += shipped == right\n",
+  "new": "        agree[\"as shipped\"] += shipped != right\n",
+  "what": "the output counts the grades of what shipped that differ from the person"
+ },
+ {
+  "file": "solution.py",
+  "old": "        agree[\"by the rule\"] += ruled == right\n",
+  "new": "        agree[\"by the rule\"] += ruled\n",
+  "what": "the output counts the replies that the rule marks right"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    number = last_number(reply)\n    return number is not None and math.isclose(number, float(gold), rel_tol=TOLERANCE)\n# --- answer ends ---",
+  "new": "    number = last_number(reply)\n    return number is not None and math.isclose(number, float(gold), abs_tol=TOLERANCE)\n# --- answer ends ---",
+  "what": "answer: a fixed distance in place of a share"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    number = last_number(reply)\n    return number is not None and math.isclose(number, float(gold), rel_tol=TOLERANCE)\n# --- answer ends ---",
+  "new": "    number = last_number(reply)\n    return number is not None and math.isclose(number, float(gold), rel_tol=TOLERANCE * 10)\n# --- answer ends ---",
+  "what": "answer: ten in a hundred"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    number = last_number(reply)\n    return number is not None and math.isclose(number, float(gold), rel_tol=TOLERANCE)\n# --- answer ends ---",
+  "new": "    number = last_number(reply)\n    return number is not None and math.isclose(number, float(gold), rel_tol=TOLERANCE / 100)\n# --- answer ends ---",
+  "what": "answer: one in ten thousand"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    number = last_number(reply)\n    return number is not None and math.isclose(number, float(gold), rel_tol=TOLERANCE)\n# --- answer ends ---",
+  "new": "    number = last_number(reply)\n    return number is not None and math.isclose(number, number, rel_tol=TOLERANCE)\n# --- answer ends ---",
+  "what": "answer: the number is compared with itself"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    number = last_number(reply)\n    return number is not None and math.isclose(number, float(gold), rel_tol=TOLERANCE)\n# --- answer ends ---",
+  "new": "    number = last_number(reply)\n    return number is None or math.isclose(number, float(gold), rel_tol=TOLERANCE)\n# --- answer ends ---",
+  "what": "answer: a reply without a number is right"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    number = last_number(reply)\n    return number is not None and math.isclose(number, float(gold), rel_tol=TOLERANCE)\n# --- answer ends ---",
+  "new": "    number = last_number(reply)\n    return number is not None and abs(number - float(gold)) <= TOLERANCE * abs(number - float(gold) + 1)\n# --- answer ends ---",
+  "what": "answer: the share is taken of the wrong thing"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    number = last_number(reply)\n    return number is not None and math.isclose(number, float(gold), rel_tol=TOLERANCE)\n# --- answer ends ---",
+  "new": "    number = last_number(reply)\n    return number is not None and round(number) == round(float(gold))\n# --- answer ends ---",
+  "what": "answer: both are rounded to whole numbers"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "TOLERANCE = 0.01 ",
+  "new": "TOLERANCE = 0.1 ",
+  "what": "answer: the tolerance of the input is ten in a hundred"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    (\"66.6667\", \"Two thirds, so 66.7 percent.\", True),\n",
+  "new": "    (\"66.6667\", \"Two thirds, so 67.9 percent.\", True),\n",
+  "what": "answer: one reply of the input is further off"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        agree += ruled == right\n",
+  "new": "        agree += ruled\n",
+  "what": "answer: the output counts the replies that are marked right"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{word[ruled]:<13}{word[right]:<10}",
+  "new": "{word[not ruled]:<13}{word[right]:<10}",
+  "what": "answer: the output names the grade of the rule the other way round"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got is not True:\n        print(f\"NOT OK: 3.14 is",
+  "new": "    if got is True:\n        print(f\"NOT OK: 3.14 is",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got is not True:\n        print(f\"NOT OK: 1,200 is",
+  "new": "    if got is True:\n        print(f\"NOT OK: 1,200 is",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got is not False:\n",
+  "new": "    if got is False:\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = by_last_number(\"3.14159\", \"The ratio is 3.14.\")\n",
+  "new": "    got = by_last_number(\"3.14159\", \"The ratio is 3.14159.\")\n",
+  "what": "starter: the first check has a reply that is not rounded"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = by_last_number(\"1199.88\", \"About 1,200 euros a year.\")\n",
+  "new": "    got = by_last_number(\"1199.88\", \"About 1,199.88 euros a year.\")\n",
+  "what": "starter: the second check has a reply that is exact"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = by_last_number(\"100\", \"With the fee it comes to 105.\")\n",
+  "new": "    got = by_last_number(\"100\", \"With the fee it comes to 100.5.\")\n",
+  "what": "starter: the last check has a reply that is close"
+ },
+ {
+  "file": "starter.py",
+  "old": "within one in a hundred of it: True; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "within one in a hundred of it: True; got {got!r}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "of 1199.88: True; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "of 1199.88: True; got {got!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "away from 100: False; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "away from 100: False; got {got!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return number is not None and abs(number - float(gold)) < 1e-9\n",
+  "new": "    return number is not None and abs(number - float(gold)) < 1e-2\n",
+  "what": "starter: as shipped a number less than a hundredth away is right"
+ }
+]

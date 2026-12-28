@@ -1,0 +1,512 @@
+[
+ {
+  "file": "solution.py",
+  "old": "RIGHT = {\"start\": \"ask_order\", \"has_order\": \"ask_reason\",\n",
+  "new": "RIGHT = {\"start\": \"ask_order\", \"has_order\": \"ask_why\",\n",
+  "what": "data: another right move at a stage"
+ },
+ {
+  "file": "solution.py",
+  "old": "        \"has_reason\": \"policy_checked\", \"policy_checked\": \"done\"}",
+  "new": "        \"has_reason\": \"done\", \"policy_checked\": \"done\"}",
+  "what": "data: a refund of three stages"
+ },
+ {
+  "file": "solution.py",
+  "old": "TASKS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]\n",
+  "new": "TASKS = [1, 2, 3, 4, 5, 6, 7, 8, 9]\n",
+  "what": "data: nine tasks"
+ },
+ {
+  "file": "solution.py",
+  "old": "LIMIT = 8 ",
+  "new": "LIMIT = 7 ",
+  "what": "data: a task may take seven moves"
+ },
+ {
+  "file": "solution.py",
+  "old": "FALLBACK = \"ask_order\" ",
+  "new": "FALLBACK = \"recap\"     ",
+  "what": "data: in a new state the student happens to recap"
+ },
+ {
+  "file": "solution.py",
+  "old": "SLIPS = {(2, 1): \"refund\", (4, 2): \"ask_order\", (5, 3): \"ask_reason\",\n",
+  "new": "SLIPS = {(2, 1): \"refund\", (4, 2): \"ask_order\", (5, 2): \"ask_order\",\n",
+  "what": "data: a slip at another move"
+ },
+ {
+  "file": "solution.py",
+  "old": "         (7, 1): \"refund\", (9, 2): \"ask_order\"}",
+  "new": "         (7, 1): \"ask_order\", (9, 2): \"ask_order\"}",
+  "what": "data: another wrong move at a slip"
+ },
+ {
+  "file": "solution.py",
+  "old": "         (7, 1): \"refund\", (9, 2): \"ask_order\"}",
+  "new": "         (7, 1): \"refund\"}",
+  "what": "data: four slips"
+ },
+ {
+  "file": "solution.py",
+  "old": "    stage, wrong = state\n    if wrong:\n        return \"recap\"\n    return RIGHT[stage]\n",
+  "new": "    stage, wrong = state\n    return RIGHT[stage]\n",
+  "what": "teacher: the move of the stage after a wrong move too"
+ },
+ {
+  "file": "solution.py",
+  "old": "    stage, wrong = state\n    if wrong:\n        return \"recap\"\n    return RIGHT[stage]\n",
+  "new": "    stage, wrong = state\n    if wrong:\n        return wrong\n    return RIGHT[stage]\n",
+  "what": "teacher: the wrong move again"
+ },
+ {
+  "file": "solution.py",
+  "old": "    stage, wrong = state\n    if wrong:\n        return \"recap\"\n    return RIGHT[stage]\n",
+  "new": "    stage, wrong = state\n    if not wrong:\n        return \"recap\"\n    return RIGHT[stage]\n",
+  "what": "teacher: a recap on the way and the move of the stage when lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "    stage, wrong = state\n    if wrong:\n        return \"recap\"\n    return RIGHT[stage]\n",
+  "new": "    stage, wrong = state\n    if wrong:\n        return \"recap\"\n    return RIGHT[\"start\"]\n",
+  "what": "teacher: the first move at every stage"
+ },
+ {
+  "file": "solution.py",
+  "old": "    stage, wrong = state\n    if wrong:\n        if move == \"recap\":\n            return (stage, \"\")\n        return state\n    if move == RIGHT[stage]:\n        return (NEXT[stage], \"\")\n    return (stage, move)\n",
+  "new": "    stage, wrong = state\n    if wrong:\n        return (stage, \"\")\n    if move == RIGHT[stage]:\n        return (NEXT[stage], \"\")\n    return (stage, move)\n",
+  "what": "step: any move leads back from a wrong one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    stage, wrong = state\n    if wrong:\n        if move == \"recap\":\n            return (stage, \"\")\n        return state\n    if move == RIGHT[stage]:\n        return (NEXT[stage], \"\")\n    return (stage, move)\n",
+  "new": "    stage, wrong = state\n    if wrong:\n        if move == \"recap\":\n            return (NEXT[stage], \"\")\n        return state\n    if move == RIGHT[stage]:\n        return (NEXT[stage], \"\")\n    return (stage, move)\n",
+  "what": "step: a recap leads one stage on"
+ },
+ {
+  "file": "solution.py",
+  "old": "    stage, wrong = state\n    if wrong:\n        if move == \"recap\":\n            return (stage, \"\")\n        return state\n    if move == RIGHT[stage]:\n        return (NEXT[stage], \"\")\n    return (stage, move)\n",
+  "new": "    stage, wrong = state\n    if wrong:\n        if move == RIGHT[stage]:\n            return (stage, \"\")\n        return state\n    if move == RIGHT[stage]:\n        return (NEXT[stage], \"\")\n    return (stage, move)\n",
+  "what": "step: the move of the stage leads back, and a recap does not"
+ },
+ {
+  "file": "solution.py",
+  "old": "    stage, wrong = state\n    if wrong:\n        if move == \"recap\":\n            return (stage, \"\")\n        return state\n    if move == RIGHT[stage]:\n        return (NEXT[stage], \"\")\n    return (stage, move)\n",
+  "new": "    stage, wrong = state\n    if wrong:\n        if move == \"recap\":\n            return (stage, \"\")\n        return (stage, move)\n    if move == RIGHT[stage]:\n        return (NEXT[stage], \"\")\n    return (stage, move)\n",
+  "what": "step: a second wrong move takes the place of the first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    stage, wrong = state\n    if wrong:\n        if move == \"recap\":\n            return (stage, \"\")\n        return state\n    if move == RIGHT[stage]:\n        return (NEXT[stage], \"\")\n    return (stage, move)\n",
+  "new": "    stage, wrong = state\n    if wrong:\n        if move == \"recap\":\n            return (stage, \"\")\n        return state\n    return (stage, move)\n",
+  "what": "step: no move leads on"
+ },
+ {
+  "file": "solution.py",
+  "old": "    stage, wrong = state\n    if wrong:\n        if move == \"recap\":\n            return (stage, \"\")\n        return state\n    if move == RIGHT[stage]:\n        return (NEXT[stage], \"\")\n    return (stage, move)\n",
+  "new": "    stage, wrong = state\n    if wrong:\n        if move == \"recap\":\n            return (stage, \"\")\n        return state\n    if move == RIGHT[stage]:\n        return (stage, \"\")\n    return (stage, move)\n",
+  "what": "step: the right move leaves the stage as it is"
+ },
+ {
+  "file": "solution.py",
+  "old": "    stage, wrong = state\n    if wrong:\n        if move == \"recap\":\n            return (stage, \"\")\n        return state\n    if move == RIGHT[stage]:\n        return (NEXT[stage], \"\")\n    return (stage, move)\n",
+  "new": "    stage, wrong = state\n    if wrong:\n        if move == \"recap\":\n            return (stage, \"\")\n        return state\n    if move == RIGHT[stage]:\n        return (NEXT[stage], \"\")\n    return (stage, \"slip\")\n",
+  "what": "step: the state does not remember which wrong move it was"
+ },
+ {
+  "file": "solution.py",
+  "old": "    stage, wrong = state\n    if wrong:\n        if move == \"recap\":\n            return (stage, \"\")\n        return state\n    if move == RIGHT[stage]:\n        return (NEXT[stage], \"\")\n    return (stage, move)\n",
+  "new": "    stage, wrong = state\n    if wrong:\n        if move == \"recap\":\n            return (stage, \"\")\n        return state\n    if move == RIGHT[stage]:\n        return (NEXT[stage], \"\")\n    return (NEXT[stage], move)\n",
+  "what": "step: a wrong move leads one stage on as well"
+ },
+ {
+  "file": "solution.py",
+  "old": "    table = {}\n    for task in tasks:\n        state = (\"start\", \"\")\n        for count in range(LIMIT):\n            if state[0] == \"done\":\n                break\n            table[state] = teacher(state)\n            state = step(state, teacher(state))\n    return table\n",
+  "new": "    table = {}\n    for task in tasks:\n        state = (\"start\", \"\")\n        for count in range(LIMIT):\n            if state[0] == \"done\":\n                break\n            table[state] = FALLBACK\n            state = step(state, teacher(state))\n    return table\n",
+  "what": "shown by teacher: the fallback in place of the move of the teacher"
+ },
+ {
+  "file": "solution.py",
+  "old": "    table = {}\n    for task in tasks:\n        state = (\"start\", \"\")\n        for count in range(LIMIT):\n            if state[0] == \"done\":\n                break\n            table[state] = teacher(state)\n            state = step(state, teacher(state))\n    return table\n",
+  "new": "    table = {}\n    for task in tasks:\n        state = (\"start\", \"\")\n        for count in range(LIMIT):\n            if state[0] == \"done\":\n                break\n            state = step(state, teacher(state))\n            table[state] = teacher(state)\n    return table\n",
+  "what": "shown by teacher: the move is written under the state that follows"
+ },
+ {
+  "file": "solution.py",
+  "old": "    table = {}\n    for task in tasks:\n        state = (\"start\", \"\")\n        for count in range(LIMIT):\n            if state[0] == \"done\":\n                break\n            table[state] = teacher(state)\n            state = step(state, teacher(state))\n    return table\n",
+  "new": "    table = {}\n    for task in tasks:\n        state = (\"start\", \"\")\n        for count in range(LIMIT):\n            if state[0] == \"done\":\n                break\n            table[state] = teacher(state)\n            state = step(state, teacher(state))\n    return {}\n",
+  "what": "shown by teacher: nothing is shown"
+ },
+ {
+  "file": "solution.py",
+  "old": "    table = {}\n    for task in tasks:\n        state = (\"start\", \"\")\n        for count in range(LIMIT):\n            if state[0] == \"done\":\n                break\n            table[state] = teacher(state)\n            state = step(state, teacher(state))\n    return table\n",
+  "new": "    table = {}\n    for task in tasks:\n        state = (\"start\", \"\")\n        for count in range(LIMIT):\n            table[state] = teacher(state)\n            state = step(state, teacher(state))\n    return table\n",
+  "what": "shown by teacher: the run goes on after the task is done"
+ },
+ {
+  "file": "solution.py",
+  "old": "    table = {}\n    for task in tasks:\n        state = (\"start\", \"\")\n        for count in range(LIMIT):\n            if state[0] == \"done\":\n                break\n            table[state] = teacher(state)\n            state = step(state, teacher(state))\n    return table\n",
+  "new": "    table = {}\n    for task in tasks:\n        state = (\"start\", \"\")\n        for count in range(2):\n            if state[0] == \"done\":\n                break\n            table[state] = teacher(state)\n            state = step(state, teacher(state))\n    return table\n",
+  "what": "shown by teacher: only the first two moves of a run are shown"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state = (\"start\", \"\")\n    states = []\n    for count in range(LIMIT):\n        if state[0] == \"done\":\n            return True, count, states\n        states.append(state)\n        move = table.get(state, FALLBACK)\n        if (task, count) in SLIPS:\n            move = SLIPS[(task, count)]\n        state = step(state, move)\n    return state[0] == \"done\", LIMIT, states\n",
+  "new": "    state = (\"start\", \"\")\n    states = []\n    for count in range(LIMIT):\n        if state[0] == \"done\":\n            return True, count, states\n        states.append(state)\n        move = table.get(state, \"recap\")\n        if (task, count) in SLIPS:\n            move = SLIPS[(task, count)]\n        state = step(state, move)\n    return state[0] == \"done\", LIMIT, states\n",
+  "what": "run: in a new state the student recaps"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state = (\"start\", \"\")\n    states = []\n    for count in range(LIMIT):\n        if state[0] == \"done\":\n            return True, count, states\n        states.append(state)\n        move = table.get(state, FALLBACK)\n        if (task, count) in SLIPS:\n            move = SLIPS[(task, count)]\n        state = step(state, move)\n    return state[0] == \"done\", LIMIT, states\n",
+  "new": "    state = (\"start\", \"\")\n    states = []\n    for count in range(LIMIT):\n        if state[0] == \"done\":\n            return True, count, states\n        states.append(state)\n        move = teacher(state)\n        if (task, count) in SLIPS:\n            move = SLIPS[(task, count)]\n        state = step(state, move)\n    return state[0] == \"done\", LIMIT, states\n",
+  "what": "run: the teacher plays in place of the student"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state = (\"start\", \"\")\n    states = []\n    for count in range(LIMIT):\n        if state[0] == \"done\":\n            return True, count, states\n        states.append(state)\n        move = table.get(state, FALLBACK)\n        if (task, count) in SLIPS:\n            move = SLIPS[(task, count)]\n        state = step(state, move)\n    return state[0] == \"done\", LIMIT, states\n",
+  "new": "    state = (\"start\", \"\")\n    states = []\n    for count in range(LIMIT):\n        if state[0] == \"done\":\n            return True, count, states\n        states.append(state)\n        move = table.get(state, FALLBACK)\n        state = step(state, move)\n    return state[0] == \"done\", LIMIT, states\n",
+  "what": "run: the student never slips"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state = (\"start\", \"\")\n    states = []\n    for count in range(LIMIT):\n        if state[0] == \"done\":\n            return True, count, states\n        states.append(state)\n        move = table.get(state, FALLBACK)\n        if (task, count) in SLIPS:\n            move = SLIPS[(task, count)]\n        state = step(state, move)\n    return state[0] == \"done\", LIMIT, states\n",
+  "new": "    state = (\"start\", \"\")\n    states = []\n    for count in range(LIMIT):\n        if state[0] == \"done\":\n            return True, count, states\n        states.append(state)\n        move = table.get(state, FALLBACK)\n        if (task, count + 1) in SLIPS:\n            move = SLIPS[(task, count)]\n        state = step(state, move)\n    return state[0] == \"done\", LIMIT, states\n",
+  "what": "run: a slip comes one move early"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state = (\"start\", \"\")\n    states = []\n    for count in range(LIMIT):\n        if state[0] == \"done\":\n            return True, count, states\n        states.append(state)\n        move = table.get(state, FALLBACK)\n        if (task, count) in SLIPS:\n            move = SLIPS[(task, count)]\n        state = step(state, move)\n    return state[0] == \"done\", LIMIT, states\n",
+  "new": "    state = (\"start\", \"\")\n    states = []\n    for count in range(LIMIT):\n        if state[0] == \"done\":\n            return True, count, states\n        states.append(state)\n        move = table.get(state, FALLBACK)\n        if (task, count) in SLIPS:\n            move = \"recap\"\n        state = step(state, move)\n    return state[0] == \"done\", LIMIT, states\n",
+  "what": "run: every slip is a recap"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state = (\"start\", \"\")\n    states = []\n    for count in range(LIMIT):\n        if state[0] == \"done\":\n            return True, count, states\n        states.append(state)\n        move = table.get(state, FALLBACK)\n        if (task, count) in SLIPS:\n            move = SLIPS[(task, count)]\n        state = step(state, move)\n    return state[0] == \"done\", LIMIT, states\n",
+  "new": "    state = (\"start\", \"\")\n    states = []\n    for count in range(LIMIT):\n        if state[0] == \"done\":\n            return True, count, states\n        move = table.get(state, FALLBACK)\n        if (task, count) in SLIPS:\n            move = SLIPS[(task, count)]\n        state = step(state, move)\n    return state[0] == \"done\", LIMIT, states\n",
+  "what": "run: no state is written down"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state = (\"start\", \"\")\n    states = []\n    for count in range(LIMIT):\n        if state[0] == \"done\":\n            return True, count, states\n        states.append(state)\n        move = table.get(state, FALLBACK)\n        if (task, count) in SLIPS:\n            move = SLIPS[(task, count)]\n        state = step(state, move)\n    return state[0] == \"done\", LIMIT, states\n",
+  "new": "    state = (\"start\", \"\")\n    states = []\n    for count in range(LIMIT):\n        states.append(state)\n        if state[0] == \"done\":\n            return True, count, states\n        move = table.get(state, FALLBACK)\n        if (task, count) in SLIPS:\n            move = SLIPS[(task, count)]\n        state = step(state, move)\n    return state[0] == \"done\", LIMIT, states\n",
+  "what": "run: the state after the last move is written down too"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state = (\"start\", \"\")\n    states = []\n    for count in range(LIMIT):\n        if state[0] == \"done\":\n            return True, count, states\n        states.append(state)\n        move = table.get(state, FALLBACK)\n        if (task, count) in SLIPS:\n            move = SLIPS[(task, count)]\n        state = step(state, move)\n    return state[0] == \"done\", LIMIT, states\n",
+  "new": "    state = (\"start\", \"\")\n    states = []\n    for count in range(LIMIT):\n        if state[0] == \"done\":\n            return True, count + 1, states\n        states.append(state)\n        move = table.get(state, FALLBACK)\n        if (task, count) in SLIPS:\n            move = SLIPS[(task, count)]\n        state = step(state, move)\n    return state[0] == \"done\", LIMIT, states\n",
+  "what": "run: one move too many is counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state = (\"start\", \"\")\n    states = []\n    for count in range(LIMIT):\n        if state[0] == \"done\":\n            return True, count, states\n        states.append(state)\n        move = table.get(state, FALLBACK)\n        if (task, count) in SLIPS:\n            move = SLIPS[(task, count)]\n        state = step(state, move)\n    return state[0] == \"done\", LIMIT, states\n",
+  "new": "    state = (\"start\", \"\")\n    states = []\n    for count in range(LIMIT):\n        if state[0] == \"done\":\n            return True, count, states\n        states.append(state)\n        move = table.get(state, FALLBACK)\n        if (task, count) in SLIPS:\n            move = SLIPS[(task, count)]\n        state = step(state, move)\n    return False, LIMIT, states\n",
+  "what": "run: a task that is done with its last move counts as not done"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state = (\"start\", \"\")\n    states = []\n    for count in range(LIMIT):\n        if state[0] == \"done\":\n            return True, count, states\n        states.append(state)\n        move = table.get(state, FALLBACK)\n        if (task, count) in SLIPS:\n            move = SLIPS[(task, count)]\n        state = step(state, move)\n    return state[0] == \"done\", LIMIT, states\n",
+  "new": "    state = (\"start\", \"\")\n    states = []\n    for count in range(LIMIT + 1):\n        if state[0] == \"done\":\n            return True, count, states\n        states.append(state)\n        move = table.get(state, FALLBACK)\n        if (task, count) in SLIPS:\n            move = SLIPS[(task, count)]\n        state = step(state, move)\n    return state[0] == \"done\", LIMIT, states\n",
+  "what": "run: one move more than the limit"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state = (\"start\", \"\")\n    states = []\n    for count in range(LIMIT):\n        if state[0] == \"done\":\n            return True, count, states\n        states.append(state)\n        move = table.get(state, FALLBACK)\n        if (task, count) in SLIPS:\n            move = SLIPS[(task, count)]\n        state = step(state, move)\n    return state[0] == \"done\", LIMIT, states\n",
+  "new": "    state = (\"has_order\", \"\")\n    states = []\n    for count in range(LIMIT):\n        if state[0] == \"done\":\n            return True, count, states\n        states.append(state)\n        move = table.get(state, FALLBACK)\n        if (task, count) in SLIPS:\n            move = SLIPS[(task, count)]\n        state = step(state, move)\n    return state[0] == \"done\", LIMIT, states\n",
+  "what": "run: a task begins at the second stage"
+ },
+ {
+  "file": "solution.py",
+  "old": "    new = set()\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in states:\n            if state not in table:\n                new.add(state)\n    return sorted(new)\n",
+  "new": "    new = set()\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in states:\n            new.add(state)\n    return sorted(new)\n",
+  "what": "reached: every state the student was in"
+ },
+ {
+  "file": "solution.py",
+  "old": "    new = set()\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in states:\n            if state not in table:\n                new.add(state)\n    return sorted(new)\n",
+  "new": "    new = set()\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in states:\n            if state in table:\n                new.add(state)\n    return sorted(new)\n",
+  "what": "reached: the states that have a row"
+ },
+ {
+  "file": "solution.py",
+  "old": "    new = set()\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in states:\n            if state not in table:\n                new.add(state)\n    return sorted(new)\n",
+  "new": "    new = set()\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in states[-1:]:\n            if state not in table:\n                new.add(state)\n    return sorted(new)\n",
+  "what": "reached: only the last state of a task"
+ },
+ {
+  "file": "solution.py",
+  "old": "    new = set()\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in states:\n            if state not in table:\n                new.add(state)\n    return sorted(new)\n",
+  "new": "    new = set()\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in states:\n            if state not in table:\n                new.add(state)\n    return sorted(new)[:1]\n",
+  "what": "reached: only the first of the new states"
+ },
+ {
+  "file": "solution.py",
+  "old": "    new = set()\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in states:\n            if state not in table:\n                new.add(state)\n    return sorted(new)\n",
+  "new": "    new = set()\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in states:\n            if state not in table:\n                new.add(state)\n    return sorted(new, reverse=True)\n",
+  "what": "reached: the states in the reverse order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    new = set()\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in states:\n            if state not in table:\n                new.add(state)\n    return sorted(new)\n",
+  "new": "    new = set()\n    for task in tasks[:5]:\n        done, moves, states = run(table, task)\n        for state in states:\n            if state not in table:\n                new.add(state)\n    return sorted(new)\n",
+  "what": "reached: only the first five tasks are run"
+ },
+ {
+  "file": "solution.py",
+  "old": "    larger = dict(table)\n    for state in states:\n        larger[state] = teacher(state)\n    return larger\n",
+  "new": "    larger = table\n    for state in states:\n        larger[state] = teacher(state)\n    return larger\n",
+  "what": "with labels: the table that was given is changed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    larger = dict(table)\n    for state in states:\n        larger[state] = teacher(state)\n    return larger\n",
+  "new": "    larger = {}\n    for state in states:\n        larger[state] = teacher(state)\n    return larger\n",
+  "what": "with labels: the rows that were there are lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "    larger = dict(table)\n    for state in states:\n        larger[state] = teacher(state)\n    return larger\n",
+  "new": "    larger = dict(table)\n    for state in states:\n        larger[state] = FALLBACK\n    return larger\n",
+  "what": "with labels: the fallback in place of the move of the teacher"
+ },
+ {
+  "file": "solution.py",
+  "old": "    larger = dict(table)\n    for state in states:\n        larger[state] = teacher(state)\n    return larger\n",
+  "new": "    larger = dict(table)\n    for state in states[1:]:\n        larger[state] = teacher(state)\n    return larger\n",
+  "what": "with labels: the first state gets no row"
+ },
+ {
+  "file": "solution.py",
+  "old": "    done = 0\n    moves = 0\n    for task in tasks:\n        finished, count, states = run(table, task)\n        if finished:\n            done += 1\n        moves += count\n    return done, moves\n",
+  "new": "    done = 0\n    moves = 0\n    for task in tasks:\n        finished, count, states = run(table, task)\n        done += 1\n        moves += count\n    return done, moves\n",
+  "what": "summed: every task counts as done"
+ },
+ {
+  "file": "solution.py",
+  "old": "    done = 0\n    moves = 0\n    for task in tasks:\n        finished, count, states = run(table, task)\n        if finished:\n            done += 1\n        moves += count\n    return done, moves\n",
+  "new": "    done = 0\n    moves = 0\n    for task in tasks:\n        finished, count, states = run(table, task)\n        if finished:\n            done += 1\n        moves += len(RIGHT)\n    return done, moves\n",
+  "what": "summed: four moves are counted for every task"
+ },
+ {
+  "file": "solution.py",
+  "old": "    done = 0\n    moves = 0\n    for task in tasks:\n        finished, count, states = run(table, task)\n        if finished:\n            done += 1\n        moves += count\n    return done, moves\n",
+  "new": "    done = 0\n    moves = 0\n    for task in tasks:\n        finished, count, states = run(table, task)\n        if finished:\n            done += 1\n            moves += count\n    return done, moves\n",
+  "what": "summed: only the moves of the tasks that are done"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shipped = shown_by_teacher(TASKS)\n    print(",
+  "new": "    shipped = with_labels(shown_by_teacher(TASKS), reached(shown_by_teacher(TASKS), TASKS))\n    print(",
+  "what": "output: what shipped already has the labels"
+ },
+ {
+  "file": "solution.py",
+  "old": "    new = reached(shipped, TASKS)\n",
+  "new": "    new = reached(shipped, TASKS[:4])\n",
+  "what": "output: the student is run on four tasks only"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ruled = with_labels(shipped, new)\n",
+  "new": "    ruled = with_labels(shipped, new[:2])\n",
+  "what": "output: the teacher is asked about two states only"
+ },
+ {
+  "file": "solution.py",
+  "old": "        names.append(f\"{stage} after {wrong}\")\n",
+  "new": "        names.append(f\"{wrong} after {stage}\")\n",
+  "what": "output: the stage and the wrong move are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"where the teacher needs {len(TASKS) * len(RIGHT)}\")",
+  "new": "f\"where the teacher needs {len(TASKS) * LIMIT}\")",
+  "what": "output: the teacher is said to need every move that is allowed"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"and {len(TASKS) * 10} runs show {len(shown_by_teacher(TASKS * 10))}\")",
+  "new": "f\"and {len(TASKS) * 10} runs show {len(shown_by_teacher(TASKS)) * 10}\")",
+  "what": "output: a hundred runs are said to show ten times the states"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(\"as shipped, the student is trained on the teacher's runs alone\")",
+  "new": "    print(\"as shipped, the student is trained on the teacher's runs only\")",
+  "what": "output: another heading"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(\"OK\")\n",
+  "new": "    print(\"ok\")\n",
+  "what": "output: another last line"
+ },
+ {
+  "file": "solution.py",
+  "old": "assert reached(ruled, TASKS) == [], \"after the labels no state of these runs is new\"",
+  "new": "assert reached(ruled, TASKS) != [], \"after the labels no state of these runs is new\"",
+  "what": "a check is turned round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    lost = {}\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in set(states):\n            if state not in table:\n                lost[state] = lost.get(state, 0) + 1\n    ranked = []\n    for state in lost:\n        ranked.append((-lost[state], state))\n    ranked.sort()\n    chosen = []\n    for count, state in ranked[:budget]:\n        chosen.append(state)\n    return chosen\n",
+  "new": "    lost = {}\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in states:\n            if state not in table:\n                lost[state] = lost.get(state, 0) + 1\n    ranked = []\n    for state in lost:\n        ranked.append((-lost[state], state))\n    ranked.sort()\n    chosen = []\n    for count, state in ranked[:budget]:\n        chosen.append(state)\n    return chosen\n",
+  "what": "answer: every move in a state counts"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    lost = {}\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in set(states):\n            if state not in table:\n                lost[state] = lost.get(state, 0) + 1\n    ranked = []\n    for state in lost:\n        ranked.append((-lost[state], state))\n    ranked.sort()\n    chosen = []\n    for count, state in ranked[:budget]:\n        chosen.append(state)\n    return chosen\n",
+  "new": "    lost = {}\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in set(states):\n            if state in table:\n                lost[state] = lost.get(state, 0) + 1\n    ranked = []\n    for state in lost:\n        ranked.append((-lost[state], state))\n    ranked.sort()\n    chosen = []\n    for count, state in ranked[:budget]:\n        chosen.append(state)\n    return chosen\n",
+  "what": "answer: the states that have a row are counted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    lost = {}\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in set(states):\n            if state not in table:\n                lost[state] = lost.get(state, 0) + 1\n    ranked = []\n    for state in lost:\n        ranked.append((-lost[state], state))\n    ranked.sort()\n    chosen = []\n    for count, state in ranked[:budget]:\n        chosen.append(state)\n    return chosen\n",
+  "new": "    lost = {}\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in set(states):\n            if state not in table:\n                lost[state] = lost.get(state, 0) + 2\n    ranked = []\n    for state in lost:\n        ranked.append((-lost[state], state))\n    ranked.sort()\n    chosen = []\n    for count, state in ranked[:budget]:\n        chosen.append(state)\n    return chosen\n",
+  "what": "answer: a task counts twice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    lost = {}\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in set(states):\n            if state not in table:\n                lost[state] = lost.get(state, 0) + 1\n    ranked = []\n    for state in lost:\n        ranked.append((-lost[state], state))\n    ranked.sort()\n    chosen = []\n    for count, state in ranked[:budget]:\n        chosen.append(state)\n    return chosen\n",
+  "new": "    lost = {}\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in set(states):\n            if state not in table:\n                lost[state] = 1\n    ranked = []\n    for state in lost:\n        ranked.append((-lost[state], state))\n    ranked.sort()\n    chosen = []\n    for count, state in ranked[:budget]:\n        chosen.append(state)\n    return chosen\n",
+  "what": "answer: every state counts once, however many tasks were lost there"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    lost = {}\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in set(states):\n            if state not in table:\n                lost[state] = lost.get(state, 0) + 1\n    ranked = []\n    for state in lost:\n        ranked.append((-lost[state], state))\n    ranked.sort()\n    chosen = []\n    for count, state in ranked[:budget]:\n        chosen.append(state)\n    return chosen\n",
+  "new": "    lost = {}\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in set(states):\n            if state not in table:\n                lost[state] = lost.get(state, 0) + 1\n    ranked = []\n    for state in lost:\n        ranked.append((lost[state], state))\n    ranked.sort()\n    chosen = []\n    for count, state in ranked[:budget]:\n        chosen.append(state)\n    return chosen\n",
+  "what": "answer: the fewest first"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    lost = {}\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in set(states):\n            if state not in table:\n                lost[state] = lost.get(state, 0) + 1\n    ranked = []\n    for state in lost:\n        ranked.append((-lost[state], state))\n    ranked.sort()\n    chosen = []\n    for count, state in ranked[:budget]:\n        chosen.append(state)\n    return chosen\n",
+  "new": "    lost = {}\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in set(states):\n            if state not in table:\n                lost[state] = lost.get(state, 0) + 1\n    ranked = []\n    for state in lost:\n        ranked.append((-lost[state], state))\n    chosen = []\n    for count, state in ranked[:budget]:\n        chosen.append(state)\n    return chosen\n",
+  "what": "answer: the states are not put in order"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    lost = {}\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in set(states):\n            if state not in table:\n                lost[state] = lost.get(state, 0) + 1\n    ranked = []\n    for state in lost:\n        ranked.append((-lost[state], state))\n    ranked.sort()\n    chosen = []\n    for count, state in ranked[:budget]:\n        chosen.append(state)\n    return chosen\n",
+  "new": "    lost = {}\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in set(states):\n            if state not in table:\n                lost[state] = lost.get(state, 0) + 1\n    ranked = []\n    for state in lost:\n        ranked.append((-lost[state], state))\n    ranked.sort(reverse=True)\n    chosen = []\n    for count, state in ranked[:budget]:\n        chosen.append(state)\n    return chosen\n",
+  "what": "answer: the order is turned round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    lost = {}\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in set(states):\n            if state not in table:\n                lost[state] = lost.get(state, 0) + 1\n    ranked = []\n    for state in lost:\n        ranked.append((-lost[state], state))\n    ranked.sort()\n    chosen = []\n    for count, state in ranked[:budget]:\n        chosen.append(state)\n    return chosen\n",
+  "new": "    lost = {}\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in set(states):\n            if state not in table:\n                lost[state] = lost.get(state, 0) + 1\n    ranked = []\n    for state in lost:\n        ranked.append((-lost[state], state))\n    ranked.sort()\n    chosen = []\n    for count, state in ranked:\n        chosen.append(state)\n    return chosen\n",
+  "what": "answer: the budget is not kept"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    lost = {}\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in set(states):\n            if state not in table:\n                lost[state] = lost.get(state, 0) + 1\n    ranked = []\n    for state in lost:\n        ranked.append((-lost[state], state))\n    ranked.sort()\n    chosen = []\n    for count, state in ranked[:budget]:\n        chosen.append(state)\n    return chosen\n",
+  "new": "    lost = {}\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in set(states):\n            if state not in table:\n                lost[state] = lost.get(state, 0) + 1\n    ranked = []\n    for state in lost:\n        ranked.append((-lost[state], state))\n    ranked.sort()\n    chosen = []\n    for count, state in ranked[:budget + 1]:\n        chosen.append(state)\n    return chosen\n",
+  "what": "answer: one state over the budget"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    lost = {}\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in set(states):\n            if state not in table:\n                lost[state] = lost.get(state, 0) + 1\n    ranked = []\n    for state in lost:\n        ranked.append((-lost[state], state))\n    ranked.sort()\n    chosen = []\n    for count, state in ranked[:budget]:\n        chosen.append(state)\n    return chosen\n",
+  "new": "    lost = {}\n    for task in tasks:\n        done, moves, states = run(table, task)\n        for state in set(states):\n            if state not in table:\n                lost[state] = lost.get(state, 0) + 1\n    ranked = []\n    for state in lost:\n        ranked.append((-lost[state], state))\n    ranked.sort()\n    chosen = []\n    for count, state in ranked[:budget]:\n        chosen.append(state)\n    return sorted(chosen)\n",
+  "what": "answer: the choice is given in the order of names"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "SLIPS = {(1, 3): \"ask_reason\", (2, 2): \"ask_order\", (3, 3): \"ask_reason\",\n",
+  "new": "SLIPS = {(1, 3): \"ask_reason\", (2, 2): \"ask_order\", (3, 2): \"ask_order\",\n",
+  "what": "answer file: a slip at another stage"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "         (6, 3): \"ask_reason\", (9, 0): \"refund\", (10, 0): \"refund\"}",
+  "new": "         (6, 3): \"ask_reason\", (9, 0): \"refund\"}",
+  "what": "answer file: five slips"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "TASKS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]\n",
+  "new": "TASKS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]\n",
+  "what": "answer file: eleven tasks"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if run(larger, task)[0]:\n            done += 1\n",
+  "new": "        done += 1\n",
+  "what": "answer file: every task counts as done"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        larger[state] = teacher(state)\n    done = 0\n",
+  "new": "        larger[state] = FALLBACK\n    done = 0\n",
+  "what": "answer file: the labels are the fallback"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if wrong:\n            names.append(f\"{stage} after {wrong}\")\n",
+  "new": "        if wrong:\n            names.append(f\"{wrong} after {stage}\")\n",
+  "what": "answer file: the stage and the wrong move are changed over in a name"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return \" and \".join(names)\n",
+  "new": "    return \", \".join(names)\n",
+  "what": "answer file: the names are joined with commas"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    by_name = [(\"has_reason\", \"ask_order\"), (\"policy_checked\", \"ask_reason\")]",
+  "new": "    by_name = [(\"has_reason\", \"ask_order\"), (\"start\", \"refund\")]",
+  "what": "answer file: another pair is told as the one by name"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"room for 2: {named(asked)}; \"",
+  "new": "    print(f\"room for two: {named(asked)}; \"",
+  "what": "answer file: another first line"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return sorted(new)[:budget]\n",
+  "new": "    return sorted(new)[:budget + 1]\n",
+  "what": "starter: as shipped one state over the budget"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return sorted(new)[:budget]\n",
+  "new": "    return sorted(new, reverse=True)[:budget]\n",
+  "what": "starter: as shipped the names in the reverse order"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if asked != [(\"policy_checked\", \"ask_reason\")]:\n",
+  "new": "    if len(asked) != 1:\n",
+  "what": "starter: the second check lets any one state pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if asked != most_first:\n",
+  "new": "    if sorted(asked) != sorted(most_first):\n",
+  "what": "starter: the third check lets any order pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if to_ask(table, TASKS, 0) != []:\n",
+  "new": "    if to_ask(table, TASKS, 0) is None:\n",
+  "what": "starter: the fourth check lets a list that is not empty pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"policy_checked and at start; this gives {named(asked)}\")\n        sys.exit(1)",
+  "new": "f\"policy_checked and at start; this gives {named(asked)}\")\n        sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if sorted(asked) != [(\"policy_checked\", \"ask_reason\"), (\"start\", \"refund\")]:\n",
+  "new": "    if len(asked) != 2:\n",
+  "what": "starter: the first check lets any two states pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "NOT OK: with room for 2 states they are the two where",
+  "new": "NOT OK: with room for two states they are the two where",
+  "what": "starter: another message"
+ }
+]

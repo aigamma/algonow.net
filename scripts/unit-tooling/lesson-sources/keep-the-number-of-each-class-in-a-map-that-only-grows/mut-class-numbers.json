@@ -1,0 +1,374 @@
+[
+ {
+  "file": "solution.py",
+  "old": "WEEK_TWO = [\"account\", \"bug\", \"billing\", \"account\", \"shipping\", \"bug\"]",
+  "new": "WEEK_TWO = [\"returns\", \"bug\", \"billing\", \"returns\", \"shipping\", \"bug\"]",
+  "what": "data: the new class comes late in the alphabet"
+ },
+ {
+  "file": "solution.py",
+  "old": "WEEK_TWO = [\"account\", \"bug\", \"billing\", \"account\", \"shipping\", \"bug\"]",
+  "new": "WEEK_TWO = [\"account\", \"bug\", \"billing\", \"account\", \"shipping\", \"billing\"]",
+  "what": "data: another last ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "WEEK_ONE = [\"billing\", \"bug\", \"shipping\", \"bug\", \"billing\", \"shipping\"]",
+  "new": "WEEK_ONE = [\"billing\", \"bug\", \"shipping\", \"bug\", \"billing\"]",
+  "what": "data: five tickets in the first week"
+ },
+ {
+  "file": "solution.py",
+  "old": "WEEK_ONE = [\"billing\", \"bug\", \"shipping\", \"bug\", \"billing\", \"shipping\"]",
+  "new": "WEEK_ONE = [\"bug\", \"billing\", \"shipping\", \"bug\", \"billing\", \"shipping\"]",
+  "what": "data: the first two tickets are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    classes = sorted(set(labels))\n",
+  "new": "    classes = sorted(labels)\n",
+  "what": "as shipped: a class stands in the list once for every ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "    classes = sorted(set(labels))\n",
+  "new": "    classes = sorted(set(labels), reverse=True)\n",
+  "what": "as shipped: the alphabet backward"
+ },
+ {
+  "file": "solution.py",
+  "old": "    classes = sorted(set(labels))\n",
+  "new": "    classes = list(dict.fromkeys(labels))\n",
+  "what": "as shipped: the classes in the order in which they came"
+ },
+ {
+  "file": "solution.py",
+  "old": "        numbers.append(classes.index(label))\n    return numbers, classes\n",
+  "new": "        numbers.append(labels.index(label))\n    return numbers, classes\n",
+  "what": "as shipped: the place of the first ticket of the class in the batch"
+ },
+ {
+  "file": "solution.py",
+  "old": "        numbers.append(classes.index(label))\n    return numbers, classes\n",
+  "new": "        numbers.append(classes.index(label) + 1)\n    return numbers, classes\n",
+  "what": "as shipped: the numbers begin at one"
+ },
+ {
+  "file": "solution.py",
+  "old": "        numbers.append(classes.index(label))\n    return numbers, classes\n",
+  "new": "        numbers.append(classes.index(label))\n    return classes, numbers\n",
+  "what": "as shipped: the classes come back before the numbers"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if label not in number_of:\n            number_of[label] = len(number_of)\n        numbers.append(number_of[label])\n    return numbers\n\n\ndef names_of",
+  "new": "        number_of[label] = len(number_of)\n        numbers.append(number_of[label])\n    return numbers\n\n\ndef names_of",
+  "what": "rule: a class that the map knows gets a new number"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if label not in number_of:\n            number_of[label] = len(number_of)\n        numbers.append(number_of[label])\n    return numbers\n\n\ndef names_of",
+  "new": "        if label not in number_of:\n            number_of[label] = len(number_of) + 1\n        numbers.append(number_of[label])\n    return numbers\n\n\ndef names_of",
+  "what": "rule: the numbers begin at one"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if label not in number_of:\n            number_of[label] = len(number_of)\n        numbers.append(number_of[label])\n    return numbers\n\n\ndef names_of",
+  "new": "        if label not in number_of:\n            number_of[label] = len(numbers)\n        numbers.append(number_of[label])\n    return numbers\n\n\ndef names_of",
+  "what": "rule: the place in the batch as the number of a new class"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if label not in number_of:\n            number_of[label] = len(number_of)\n        numbers.append(number_of[label])\n    return numbers\n\n\ndef names_of",
+  "new": "        if label not in number_of:\n            number_of[label] = 0\n        numbers.append(number_of[label])\n    return numbers\n\n\ndef names_of",
+  "what": "rule: every new class gets the number nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if label not in number_of:\n            number_of[label] = len(number_of)\n        numbers.append(number_of[label])\n    return numbers\n\n\ndef names_of",
+  "new": "        if label not in number_of:\n            number_of[label] = len(number_of)\n        numbers.append(len(number_of) - 1)\n    return numbers\n\n\ndef names_of",
+  "what": "rule: every ticket gets the number of the newest class"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if label not in number_of:\n            number_of[label] = len(number_of)\n        numbers.append(number_of[label])\n    return numbers\n\n\ndef names_of",
+  "new": "        if label in number_of:\n            number_of[label] = len(number_of)\n        numbers.append(number_of[label])\n    return numbers\n\n\ndef names_of",
+  "what": "rule: only a class that the map knows gets a number"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if label not in number_of:\n            number_of[label] = len(number_of)\n        numbers.append(number_of[label])\n    return numbers\n\n\ndef names_of",
+  "new": "        if label not in number_of:\n            number_of[label] = len(number_of)\n        numbers.append(number_of[label])\n    return sorted(numbers)\n\n\ndef names_of",
+  "what": "rule: the numbers come back in order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    numbers = []\n    for label in labels:\n        if label not in number_of:",
+  "new": "    number_of.clear()\n    numbers = []\n    for label in labels:\n        if label not in number_of:",
+  "what": "rule: the map is emptied before every batch"
+ },
+ {
+  "file": "solution.py",
+  "old": "    names = [None] * len(number_of)\n",
+  "new": "    names = [None] * (len(number_of) + 1)\n",
+  "what": "names: a place too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "        names[number] = label\n    return names\n",
+  "new": "        names[len(names) - 1 - number] = label\n    return names\n",
+  "what": "names: from the last number to the first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    names = [None] * len(number_of)\n    for label, number in number_of.items():\n        names[number] = label\n    return names\n",
+  "new": "    return list(number_of)\n",
+  "what": "names: the order of the keys is taken for the order of the numbers"
+ },
+ {
+  "file": "solution.py",
+  "old": "    names = [None] * len(number_of)\n    for label, number in number_of.items():\n        names[number] = label\n    return names\n",
+  "new": "    return sorted(number_of)\n",
+  "what": "names: the classes by the alphabet"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if names[number] != label:\n",
+  "new": "        if names[number] == label:\n",
+  "what": "misread: the examples that read rightly are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "            wrong += 1\n",
+  "new": "            wrong += 2\n",
+  "what": "misread: an example counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for number, label in zip(numbers, labels, strict=True):\n",
+  "new": "    for number, label in zip(numbers, labels):\n",
+  "what": "misread: numbers without a label are passed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for number, label in zip(numbers, labels, strict=True):\n",
+  "new": "    for number, label in zip(numbers[1:], labels[1:], strict=True):\n",
+  "what": "misread: the first example is not looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "        parts.append(f\"{name} {number}\")\n",
+  "new": "        parts.append(f\"{number} {name}\")\n",
+  "what": "listed: the number before the name"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for number, name in enumerate(names):\n",
+  "new": "    for number, name in enumerate(names, start=1):\n",
+  "what": "listed: the numbers begin at one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \", \".join(parts)\n",
+  "new": "    return \" \".join(parts)\n",
+  "what": "listed: no commas"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \" \".join(texts)\n",
+  "new": "    return \",\".join(texts)\n",
+  "what": "spaced: commas and no blanks"
+ },
+ {
+  "file": "solution.py",
+  "old": "        texts.append(str(number))\n",
+  "new": "        texts.append(str(number + 1))\n",
+  "what": "spaced: every number one higher"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shipped = first + second\n",
+  "new": "    shipped = second + first\n",
+  "what": "output: the second week is stored before the first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept += numbers_with(number_of, WEEK_TWO)\n",
+  "new": "    kept = numbers_with(number_of, WEEK_TWO)\n",
+  "what": "output: the numbers of the first week are thrown away"
+ },
+ {
+  "file": "solution.py",
+  "old": "    number_of = {}\n    kept = numbers_with(number_of, WEEK_ONE)\n",
+  "new": "    number_of = {\"account\": 0}\n    kept = numbers_with(number_of, WEEK_ONE)\n",
+  "what": "output: the map begins with a class in it"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept += numbers_with(number_of, WEEK_TWO)\n",
+  "new": "    kept += numbers_with({}, WEEK_TWO)\n",
+  "what": "output: the second week gets a map of its own"
+ },
+ {
+  "file": "solution.py",
+  "old": "{json.dumps(number_of)}\")\n",
+  "new": "{json.dumps(number_of, sort_keys=True)}\")\n",
+  "what": "output: the map is saved with its classes by the alphabet"
+ },
+ {
+  "file": "solution.py",
+  "old": "{json.dumps(number_of)}\")\n",
+  "new": "{number_of}\")\n",
+  "what": "output: the map as Python writes it, and not as json"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = misread(kept, names_of(number_of), labels)\n",
+  "new": "    right = misread(kept, classes_two, labels)\n",
+  "what": "output: the kept numbers are read with the classes of the alphabet"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"  week two  {listed(classes_two)}\")\n",
+  "new": "    print(f\"  week two  {listed(classes_one)}\")\n",
+  "what": "output: the classes of the first week under the second"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"  stored    {spaced(shipped)}\")\n",
+  "new": "    print(f\"  stored    {spaced(first)}\")\n",
+  "what": "output: only the first week is shown as stored"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"  read with the numbers of week two, {wrong} of {len(labels)} examples \"\n",
+  "new": "    print(f\"  read with the numbers of week two, {wrong} of {len(first)} examples \"\n",
+  "what": "output: the tickets of one week as all tickets"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print()\n",
+  "new": "",
+  "what": "output: no empty line under the first"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    retired.add(label)\n",
+  "new": "    retired.add(label)\n    del number_of[label]\n",
+  "what": "answer file: the retired class is taken out of the map as well"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    retired.add(label)\n",
+  "new": "    retired.discard(label)\n",
+  "what": "answer file: the class is not marked as retired"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    retired.add(label)\n",
+  "new": "    retired.add(label)\n    number_of[label] = -1\n",
+  "what": "answer file: the retired class loses its number"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    retired.add(label)\n",
+  "new": "    retired.clear()\n    retired.add(label)\n",
+  "what": "answer file: only the last class that was retired is retired"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if label in retired:\n",
+  "new": "        if label not in retired:\n",
+  "what": "answer file: every class but the retired ones is refused"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            raise ValueError(f\"{label} is retired, and no new example may carry it\")\n",
+  "new": "            continue\n",
+  "what": "answer file: a ticket of a retired class is left out without a word"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            raise ValueError(f\"{label} is retired, and no new example may carry it\")\n",
+  "new": "            raise KeyError(f\"{label} is retired, and no new example may carry it\")\n",
+  "what": "answer file: another kind of error for a retired class"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            raise ValueError(f\"{label} is retired, and no new example may carry it\")\n",
+  "new": "            raise ValueError(\"a retired class\")\n",
+  "what": "answer file: the error does not name the class"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            number_of[label] = len(number_of)\n",
+  "new": "            number_of[label] = len(number_of) - len(retired)\n",
+  "what": "answer file: the retired classes are not counted for the next number"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"the map: {json.dumps(number_of)}, retired: {', '.join(told)}\")\n",
+  "new": "    print(f\"the map: {json.dumps(number_of)}\")\n",
+  "what": "answer file: the retired classes are not printed"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"a class that is new after that, returns, gets the number {number_of['returns']}\")\n",
+  "new": "    print(f\"a class that is new after that, returns, gets the number {len(number_of)}\")\n",
+  "what": "answer file: the size of the map as the number of the new class"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"bug is retired: it keeps the number {number_of['bug']}, \"\n",
+  "new": "    print(f\"bug is retired: it keeps the number {number_of['billing']}, \"\n",
+  "what": "answer file: the number of another class as that of the retired one"
+ },
+ {
+  "file": "starter.py",
+  "old": "    del number_of[label]\n",
+  "new": "    del number_of[label]\n    number_of[label] = len(number_of) + 1\n",
+  "what": "starter: as shipped the retired class comes back with a new number"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"a number that was given once stays taken\")\n            sys.exit(1)",
+  "new": "\"a number that was given once stays taken\")\n            sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"a number that was given once stays taken\")",
+  "new": "\"a number stays taken\")",
+  "what": "starter: a shorter message"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if number in holder:\n",
+  "new": "        if number in holder and number == 0:\n",
+  "what": "starter: the first check sees only two classes with the number nothing"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if last[\"returns\"] == NUMBER_OF[\"account\"]:\n",
+  "new": "    if last[\"returns\"] < NUMBER_OF[\"account\"]:\n",
+  "what": "starter: the second check lets a number pass that is given again"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if number_of.get(label) != number:\n",
+  "new": "        if label in number_of and number_of[label] != number:\n",
+  "what": "starter: the third check lets a map pass from which a class is gone"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if given is not None:\n",
+  "new": "    if given is not None and given[0] > 9:\n",
+  "what": "starter: the fourth check lets a ticket of a retired class pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    retire(last, gone, \"account\")\n",
+  "new": "    retire(last, gone, \"billing\")\n",
+  "what": "starter: the second check retires a class that does not have the highest number"
+ }
+]

@@ -1,0 +1,362 @@
+[
+ {
+  "file": "solution.py",
+  "old": "(\"c03\", \"billing\", \"billing\", \"shipping\", \"shipping\"),",
+  "new": "(\"c03\", \"shipping\", \"billing\", \"shipping\", \"shipping\"),",
+  "what": "data: the gold label of c03 is right"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"c09\", \"billing\", \"billing\", \"billing\", \"shipping\"),",
+  "new": "(\"c09\", \"billing\", \"billing\", \"billing\", \"billing\"),",
+  "what": "data: no wrong label is left where the models agree"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"c11\", \"login\", \"login\", \"billing\", \"login\"),",
+  "new": "(\"c11\", \"login\", \"login\", \"login\", \"login\"),",
+  "what": "data: the new model is right about c11"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"c12\", \"shipping\", \"login\", \"shipping\", \"shipping\"),",
+  "new": "(\"c12\", \"login\", \"login\", \"shipping\", \"shipping\"),",
+  "what": "data: the gold label of c12 is a copy too"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"c10\", \"billing\", \"billing\", \"billing\", \"billing\"),\n",
+  "new": "",
+  "what": "data: eleven cases"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"c06\", \"login\", \"login\", \"shipping\", \"shipping\"),",
+  "new": "(\"c06\", \"login\", \"login\", \"shipping\", \"login\"),",
+  "what": "data: the person says that the gold label of c06 is right"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for case in gold:\n        if answers[case] == gold[case]:\n            right += 1\n    return right\n",
+  "new": "    right = 0\n    for case in gold:\n        if answers[case] != gold[case]:\n            right += 1\n    return right\n",
+  "what": "score: the wrong answers are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for case in gold:\n        if answers[case] == gold[case]:\n            right += 1\n    return right\n",
+  "new": "    right = 0\n    for case in gold:\n        if answers[case] == gold[case]:\n            right += 2\n    return right\n",
+  "what": "score: every right answer counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for case in gold:\n        if answers[case] == gold[case]:\n            right += 1\n    return right\n",
+  "new": "    right = 1\n    for case in gold:\n        if answers[case] == gold[case]:\n            right += 1\n    return right\n",
+  "what": "score: the count begins at one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for case in gold:\n        if answers[case] == gold[case]:\n            right += 1\n    return right\n",
+  "new": "    right = 0\n    for case in answers:\n        if answers[case] == gold[case]:\n            right += 1\n    return right\n",
+  "what": "score: the cases of the answers are counted, and not those of the gold labels"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for case in gold:\n        if answers[case] == gold[case]:\n            right += 1\n    return right\n",
+  "new": "    right = 0\n    for case in gold:\n        if answers[case] == gold[case]:\n            right += 1\n            break\n    return right\n",
+  "what": "score: the count stops at the first right answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cases = []\n    for case in old:\n        if old[case] != new[case]:\n            cases.append(case)\n    return cases\n",
+  "new": "    cases = []\n    for case in old:\n        if old[case] == new[case]:\n            cases.append(case)\n    return cases\n",
+  "what": "differing: the cases on which the models agree"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cases = []\n    for case in old:\n        if old[case] != new[case]:\n            cases.append(case)\n    return cases\n",
+  "new": "    cases = []\n    for case in old:\n        if old[case] != new[case]:\n            cases.insert(0, case)\n    return cases\n",
+  "what": "differing: the cases come in the other order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cases = []\n    for case in old:\n        if old[case] != new[case]:\n            cases.append(case)\n    return cases\n",
+  "new": "    cases = []\n    for case in old:\n        if old[case] != new[case]:\n            cases.append(case)\n    return cases[1:]\n",
+  "what": "differing: the first case is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cases = []\n    for case in old:\n        if old[case] != new[case]:\n            cases.append(case)\n    return cases\n",
+  "new": "    cases = []\n    for case in old:\n        if old[case] != new[case]:\n            cases.append(case)\n            break\n    return cases\n",
+  "what": "differing: only the first case"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cases = []\n    for case in old:\n        if old[case] != new[case]:\n            cases.append(case)\n    return cases\n",
+  "new": "    cases = []\n    for case in sorted(old, reverse=True):\n        if old[case] != new[case]:\n            cases.append(case)\n    return cases\n",
+  "what": "differing: the cases are gone through from the last"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fixed, changed = dict(gold), []\n    for case in cases:\n        if person[case] != fixed[case]:\n            fixed[case] = person[case]\n            changed.append(case)\n    return fixed, changed\n",
+  "new": "    fixed, changed = gold, []\n    for case in cases:\n        if person[case] != fixed[case]:\n            fixed[case] = person[case]\n            changed.append(case)\n    return fixed, changed\n",
+  "what": "checked: the gold labels that were given are changed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fixed, changed = dict(gold), []\n    for case in cases:\n        if person[case] != fixed[case]:\n            fixed[case] = person[case]\n            changed.append(case)\n    return fixed, changed\n",
+  "new": "    fixed, changed = dict(gold), []\n    for case in cases:\n        if person[case] != fixed[case]:\n            changed.append(case)\n    return fixed, changed\n",
+  "what": "checked: a wrong label is named and not corrected"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fixed, changed = dict(gold), []\n    for case in cases:\n        if person[case] != fixed[case]:\n            fixed[case] = person[case]\n            changed.append(case)\n    return fixed, changed\n",
+  "new": "    fixed, changed = dict(gold), []\n    for case in cases:\n        if person[case] != fixed[case]:\n            fixed[case] = person[case]\n    return fixed, changed\n",
+  "what": "checked: the cases that changed are not written down"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fixed, changed = dict(gold), []\n    for case in cases:\n        if person[case] != fixed[case]:\n            fixed[case] = person[case]\n            changed.append(case)\n    return fixed, changed\n",
+  "new": "    fixed, changed = dict(gold), []\n    for case in cases:\n        fixed[case] = person[case]\n        changed.append(case)\n    return fixed, changed\n",
+  "what": "checked: every case that was looked at counts as changed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fixed, changed = dict(gold), []\n    for case in cases:\n        if person[case] != fixed[case]:\n            fixed[case] = person[case]\n            changed.append(case)\n    return fixed, changed\n",
+  "new": "    fixed, changed = dict(gold), []\n    for case in gold:\n        if person[case] != fixed[case]:\n            fixed[case] = person[case]\n            changed.append(case)\n    return fixed, changed\n",
+  "what": "checked: the person looks at every case"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fixed, changed = dict(gold), []\n    for case in cases:\n        if person[case] != fixed[case]:\n            fixed[case] = person[case]\n            changed.append(case)\n    return fixed, changed\n",
+  "new": "    fixed, changed = dict(gold), []\n    for case in cases:\n        if person[case] == fixed[case]:\n            fixed[case] = person[case]\n            changed.append(case)\n    return fixed, changed\n",
+  "what": "checked: the right labels are the ones that change"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fixed, changed = dict(gold), []\n    for case in cases:\n        if person[case] != fixed[case]:\n            fixed[case] = person[case]\n            changed.append(case)\n    return fixed, changed\n",
+  "new": "    fixed, changed = dict(gold), []\n    for case in cases:\n        if person[case] != fixed[case]:\n            fixed[case] = person[case]\n            changed.append(case)\n    return fixed, sorted(changed)\n",
+  "what": "checked: the cases that changed are sorted by name"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fixed, changed = dict(gold), []\n    for case in cases:\n        if person[case] != fixed[case]:\n            fixed[case] = person[case]\n            changed.append(case)\n    return fixed, changed\n",
+  "new": "    fixed, changed = dict(gold), []\n    for case in cases[:-1]:\n        if person[case] != fixed[case]:\n            fixed[case] = person[case]\n            changed.append(case)\n    return fixed, changed\n",
+  "what": "checked: the last case of the list is not looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "        old[case] = first\n        new[case] = second\n",
+  "new": "        old[case] = second\n        new[case] = first\n",
+  "what": "output: the two models are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "        person[case] = said\n",
+  "new": "        person[case] = label\n",
+  "what": "output: the person agrees with every gold label"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"  old model {score(old, gold)} of {count}, new model {score(new, gold)} of {count}\")",
+  "new": "    print(f\"  old model {score(old, fixed if False else gold)} of {count}, new model {score(new, person)} of {count}\")",
+  "what": "output: as shipped the new model is scored on what the person says"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cases = differing(old, new)\n",
+  "new": "    cases = differing(old, gold)\n",
+  "what": "output: the cases where the old model and the gold label differ are checked"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cases = differing(old, new)\n",
+  "new": "    cases = differing(new, gold)\n",
+  "what": "output: the cases where the new model and the gold label differ are checked"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if case in changed:\n",
+  "new": "        if case not in changed:\n",
+  "what": "output: right and wrong are changed over in the list"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"  {case}: the gold label {gold[case]} is wrong, it is {fixed[case]}\")",
+  "new": "print(f\"  {case}: the gold label {fixed[case]} is wrong, it is {gold[case]}\")",
+  "what": "output: the old and the new label of a case are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"after {len(changed)} labels changed\")",
+  "new": "f\"after {len(cases)} labels changed\")",
+  "what": "output: the cases that were looked at are counted as changed"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"  old model {score(old, fixed)} of {count}, new model {score(new, fixed)} of {count}, \"",
+  "new": "print(f\"  old model {score(old, gold)} of {count}, new model {score(new, fixed)} of {count}, \"",
+  "what": "output: the old model is still scored on the gold labels as they were"
+ },
+ {
+  "file": "solution.py",
+  "old": "a person checks the {len(cases)} cases where the two models differ\")",
+  "new": "a person checks the {len(changed)} cases where the two models differ\")",
+  "what": "output: the labels that changed are counted as the cases that were checked"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(\"OK\")\n",
+  "new": "    print(\"ok\")\n",
+  "what": "output: another last line"
+ },
+ {
+  "file": "solution.py",
+  "old": "assert ahead == score(new, person) - score(old, person), \"the difference is the true one\"",
+  "new": "assert ahead != score(new, person) - score(old, person), \"the difference is the true one\"",
+  "what": "a check is turned round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    cases, agreed = [], 0\n    for case in old:\n        if old[case] != new[case]:\n            cases.append(case)\n        else:\n            if agreed % 3 == 0:\n                cases.append(case)\n            agreed += 1\n    return cases\n",
+  "new": "    cases, agreed = [], 0\n    for case in old:\n        if old[case] != new[case]:\n            cases.append(case)\n        else:\n            if agreed % 3 == 1:\n                cases.append(case)\n            agreed += 1\n    return cases\n",
+  "what": "answer: the sample begins with the second case"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    cases, agreed = [], 0\n    for case in old:\n        if old[case] != new[case]:\n            cases.append(case)\n        else:\n            if agreed % 3 == 0:\n                cases.append(case)\n            agreed += 1\n    return cases\n",
+  "new": "    cases, agreed = [], 0\n    for case in old:\n        if old[case] != new[case]:\n            cases.append(case)\n        else:\n            if agreed % 2 == 0:\n                cases.append(case)\n            agreed += 1\n    return cases\n",
+  "what": "answer: every second case"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    cases, agreed = [], 0\n    for case in old:\n        if old[case] != new[case]:\n            cases.append(case)\n        else:\n            if agreed % 3 == 0:\n                cases.append(case)\n            agreed += 1\n    return cases\n",
+  "new": "    cases, agreed = [], 0\n    for case in old:\n        if old[case] != new[case]:\n            cases.append(case)\n        else:\n            if agreed % 4 == 0:\n                cases.append(case)\n            agreed += 1\n    return cases\n",
+  "what": "answer: every fourth case"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    cases, agreed = [], 0\n    for case in old:\n        if old[case] != new[case]:\n            cases.append(case)\n        else:\n            if agreed % 3 == 0:\n                cases.append(case)\n            agreed += 1\n    return cases\n",
+  "new": "    cases, agreed = [], 0\n    for case in old:\n        if old[case] != new[case]:\n            cases.append(case)\n        else:\n            if agreed % 3 == 0:\n                cases.append(case)\n    return cases\n",
+  "what": "answer: the count never goes on, and every case is checked"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    cases, agreed = [], 0\n    for case in old:\n        if old[case] != new[case]:\n            cases.append(case)\n        else:\n            if agreed % 3 == 0:\n                cases.append(case)\n            agreed += 1\n    return cases\n",
+  "new": "    cases, agreed = [], 0\n    for case in old:\n        if old[case] != new[case]:\n            cases.append(case)\n        elif agreed % 3 == 0:\n            cases.append(case)\n        agreed += 1\n    return cases\n",
+  "what": "answer: every third case of all"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    cases, agreed = [], 0\n    for case in old:\n        if old[case] != new[case]:\n            cases.append(case)\n        else:\n            if agreed % 3 == 0:\n                cases.append(case)\n            agreed += 1\n    return cases\n",
+  "new": "    cases, agreed = [], 0\n    for case in old:\n        if old[case] == new[case]:\n            if agreed % 3 == 0:\n                cases.append(case)\n            agreed += 1\n    return cases\n",
+  "what": "answer: the cases where the models differ are left out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    cases, agreed = [], 0\n    for case in old:\n        if old[case] != new[case]:\n            cases.append(case)\n        else:\n            if agreed % 3 == 0:\n                cases.append(case)\n            agreed += 1\n    return cases\n",
+  "new": "    cases, agreed = [], 0\n    for case in old:\n        if old[case] != new[case]:\n            cases.append(case)\n        else:\n            if agreed % 3 == 0:\n                cases.append(case)\n            agreed += 1\n    return cases + cases[:1]\n",
+  "what": "answer: a case is listed twice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    cases, agreed = [], 0\n    for case in old:\n        if old[case] != new[case]:\n            cases.append(case)\n        else:\n            if agreed % 3 == 0:\n                cases.append(case)\n            agreed += 1\n    return cases\n",
+  "new": "    cases, agreed = [], 1\n    for case in old:\n        if old[case] != new[case]:\n            cases.append(case)\n        else:\n            if agreed % 3 == 0:\n                cases.append(case)\n            agreed += 1\n    return cases\n",
+  "what": "answer: the count begins at one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    cases, agreed = [], 0\n    for case in old:\n        if old[case] != new[case]:\n            cases.append(case)\n        else:\n            if agreed % 3 == 0:\n                cases.append(case)\n            agreed += 1\n    return cases\n",
+  "new": "    cases, agreed = [], 0\n    for case in old:\n        if old[case] != new[case]:\n            cases.append(case)\n        else:\n            if agreed % 3 == 0:\n                cases.insert(0, case)\n            agreed += 1\n    return cases\n",
+  "what": "answer: the sampled cases stand before the others"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "(\"c09\", \"billing\", \"billing\", \"billing\", \"shipping\"),",
+  "new": "(\"c09\", \"billing\", \"billing\", \"billing\", \"billing\"),",
+  "what": "answer file: the sample finds nothing"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "print(f\"{len(changed)} labels changed: {', '.join(changed)}\")",
+  "new": "print(f\"{len(changed)} labels changed\")",
+  "what": "answer file: the labels that changed are not named"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "print(f\"old model {score(old, fixed)} of {count}, new model {score(new, fixed)} of {count}\")",
+  "new": "print(f\"old model {score(old, gold)} of {count}, new model {score(new, gold)} of {count}\")",
+  "what": "answer file: the scores on the gold labels as they were"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{round(wrong * left / len(sampled))} of the {left} that nobody checked",
+  "new": "{wrong} of the {left} that nobody checked",
+  "what": "answer file: the number found is given as the estimate"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{round(wrong * left / len(sampled))} of the {left} that nobody checked",
+  "new": "{round(wrong * len(sampled) / left)} of the {left} that nobody checked",
+  "what": "answer file: the estimate is turned upside down"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    left = same - len(sampled)\n",
+  "new": "    left = same\n",
+  "what": "answer file: the sampled cases are counted among those that nobody checked"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if case in changed:\n            wrong += 1\n",
+  "new": "        if case in changed:\n            wrong += 2\n",
+  "what": "answer file: a wrong label in the sample counts twice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "SAMPLE = [\"c01\", \"c05\", \"c09\"]",
+  "new": "SAMPLE = [\"c01\", \"c05\", \"c10\"]",
+  "what": "answer file: another sample is expected"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if old[case] != new[case]:\n            cases.append(case)\n    return cases\n\n\nif __name__",
+  "new": "        if old[case] == new[case]:\n            cases.append(case)\n    return cases\n\n\nif __name__",
+  "what": "starter: as shipped the cases on which the models agree are checked"
+ },
+ {
+  "file": "starter.py",
+  "old": "            if case not in cases:\n",
+  "new": "            if case not in cases and case not in gold:\n",
+  "what": "starter: the check for a missing case never fires"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if sampled != SAMPLE:\n",
+  "new": "    if len(sampled) != len(SAMPLE) and sampled:\n",
+  "what": "starter: the check of the sample looks at its size only"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if len(cases) != apart + len(sampled):\n",
+  "new": "    if len(cases) < apart + len(sampled):\n",
+  "what": "starter: the check for a case that is listed twice never fires"
+ },
+ {
+  "file": "starter.py",
+  "old": "this list has {', '.join(sampled) or 'none'}\")\n        sys.exit(1)",
+  "new": "this list has {', '.join(sampled) or 'none'}\")\n        sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "NOT OK: of the cases on which the models agree,",
+  "new": "NOT OK: of the cases on which both models agree,",
+  "what": "starter: another message"
+ },
+ {
+  "file": "starter.py",
+  "old": "        elif case in cases:\n            sampled.append(case)\n",
+  "new": "        elif case in cases:\n            sampled.insert(0, case)\n",
+  "what": "starter: the sampled cases are collected in the other order"
+ }
+]

@@ -1,0 +1,320 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    digit = False\n    letter = False\n    for sign in token:\n        if sign.isdigit():\n            digit = True\n        if sign.isalpha():\n            letter = True\n    return digit and letter\n",
+  "new": "    digit = False\n    letter = False\n    for sign in token:\n        if sign.isdigit():\n            digit = True\n        if sign.isalpha():\n            letter = True\n    return digit or letter\n",
+  "what": "is_identifier: a digit or a letter is enough"
+ },
+ {
+  "file": "solution.py",
+  "old": "    digit = False\n    letter = False\n    for sign in token:\n        if sign.isdigit():\n            digit = True\n        if sign.isalpha():\n            letter = True\n    return digit and letter\n",
+  "new": "    digit = False\n    letter = False\n    for sign in token:\n        if sign.isdigit():\n            digit = True\n        if sign.isalpha():\n            letter = True\n    return digit\n",
+  "what": "is_identifier: every number is an identifier"
+ },
+ {
+  "file": "solution.py",
+  "old": "    digit = False\n    letter = False\n    for sign in token:\n        if sign.isdigit():\n            digit = True\n        if sign.isalpha():\n            letter = True\n    return digit and letter\n",
+  "new": "    digit = False\n    letter = False\n    for sign in token:\n        if sign.isdigit():\n            digit = True\n        if sign.isalpha():\n            letter = True\n    return letter\n",
+  "what": "is_identifier: every word is an identifier"
+ },
+ {
+  "file": "solution.py",
+  "old": "    digit = False\n    letter = False\n    for sign in token:\n        if sign.isdigit():\n            digit = True\n        if sign.isalpha():\n            letter = True\n    return digit and letter\n",
+  "new": "    digit = False\n    letter = False\n    for sign in token:\n        if sign.isdigit():\n            digit = True\n        if not sign.isdigit():\n            letter = True\n    return digit and letter\n",
+  "what": "is_identifier: a dot or a hyphen counts as a letter"
+ },
+ {
+  "file": "solution.py",
+  "old": "    digit = False\n    letter = False\n    for sign in token:\n        if sign.isdigit():\n            digit = True\n        if sign.isalpha():\n            letter = True\n    return digit and letter\n",
+  "new": "    digit = False\n    letter = False\n    for sign in token[:1]:\n        if sign.isdigit():\n            digit = True\n        if sign.isalpha():\n            letter = True\n    return digit and letter\n",
+  "what": "is_identifier: only the first sign is looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    digit = False\n    letter = False\n    for sign in token:\n        if sign.isdigit():\n            digit = True\n        if sign.isalpha():\n            letter = True\n    return digit and letter\n",
+  "new": "    digit = False\n    letter = False\n    for sign in token:\n        if sign.isdigit():\n            digit = True\n        if sign.isalpha():\n            letter = True\n    return not (digit and letter)\n",
+  "what": "is_identifier: turned around"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for token in text.split():\n        token = token.strip(ENDS).upper()\n        if is_identifier(token):\n            found.add(token)\n    return found\n",
+  "new": "    for token in text.split():\n        token = token.upper()\n        if is_identifier(token):\n            found.add(token)\n    return found\n",
+  "what": "identifiers: the punctuation stays at the ends"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for token in text.split():\n        token = token.strip(ENDS).upper()\n        if is_identifier(token):\n            found.add(token)\n    return found\n",
+  "new": "    for token in text.split():\n        token = token.strip(ENDS)\n        if is_identifier(token):\n            found.add(token)\n    return found\n",
+  "what": "identifiers: small letters and capitals are two codes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for token in text.split():\n        token = token.strip(ENDS).upper()\n        if is_identifier(token):\n            found.add(token)\n    return found\n",
+  "new": "    for token in text.split():\n        token = token.upper().strip(\"E\")\n        if is_identifier(token):\n            found.add(token)\n    return found\n",
+  "what": "identifiers: the letter in front is taken off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for token in text.split():\n        token = token.strip(ENDS).upper()\n        if is_identifier(token):\n            found.add(token)\n    return found\n",
+  "new": "    for token in text.split(\" \")[:8]:\n        token = token.strip(ENDS).upper()\n        if is_identifier(token):\n            found.add(token)\n    return found\n",
+  "what": "identifiers: only the first eight tokens are looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for token in text.split():\n        token = token.strip(ENDS).upper()\n        if is_identifier(token):\n            found.add(token)\n    return found\n",
+  "new": "    for token in text.split():\n        token = token.strip(ENDS).upper()\n        if not is_identifier(token):\n            found.add(token)\n    return found\n",
+  "what": "identifiers: the words are returned in place of the codes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for token in text.split():\n        token = token.strip(ENDS).upper()\n        if is_identifier(token):\n            found.add(token)\n    return found\n",
+  "new": "    for token in text.split():\n        token = token.rstrip(ENDS).upper()\n        if is_identifier(token):\n            found.add(token)\n    return found\n",
+  "what": "identifiers: the punctuation in front stays"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for token in text.split():\n        token = token.strip(ENDS).upper()\n        if is_identifier(token):\n            found.add(token)\n    return found\n",
+  "new": "    for token in text.split():\n        token = token.lstrip(ENDS).upper()\n        if is_identifier(token):\n            found.add(token)\n    return found\n",
+  "what": "identifiers: the punctuation behind stays"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = sorted(range(1, len(scores) + 1), key=lambda number: -scores[number - 1])\n    return order[:k]\n",
+  "new": "    order = sorted(range(1, len(scores) + 1), key=lambda number: scores[number - 1])\n    return order[:k]\n",
+  "what": "by similarity: the least similar first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = sorted(range(1, len(scores) + 1), key=lambda number: -scores[number - 1])\n    return order[:k]\n",
+  "new": "    order = sorted(range(1, len(scores)), key=lambda number: -scores[number - 1])\n    return order[:k]\n",
+  "what": "by similarity: the last chunk is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = sorted(range(1, len(scores) + 1), key=lambda number: -scores[number - 1])\n    return order[:k]\n",
+  "new": "    order = sorted(range(1, len(scores) + 1), key=lambda number: -scores[number - 1])\n    return order[:k + 1]\n",
+  "what": "by similarity: one chunk too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = sorted(range(1, len(scores) + 1), key=lambda number: -scores[number - 1])\n    return order[:k]\n",
+  "new": "    order = sorted(range(1, len(scores) + 1), key=lambda number: -scores[number - 1])\n    return order[-k:]\n",
+  "what": "by similarity: the last chunks of the order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = sorted(range(1, len(scores) + 1), key=lambda number: -scores[number - 1])\n    return order[:k]\n",
+  "new": "    order = sorted(range(1, len(scores) + 1), key=lambda number: (-scores[number - 1], -number))\n    return order[:k]\n",
+  "what": "by similarity: of equal similarities the later chunk first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = sorted(range(1, len(scores) + 1), key=lambda number: -scores[number - 1])\n    return order[:k]\n",
+  "new": "    order = sorted(range(1, len(scores) + 1), key=lambda number: -scores[number - 1])\n    order = sorted(order)\n    return order[:k]\n",
+  "what": "by similarity: the order of the file after all"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wanted = identifiers(query)\n    candidates = []\n    for number in by_similarity(scores, len(scores)):\n        if wanted <= identifiers(chunks[number - 1]):\n            candidates.append(number)\n    return candidates[:k]\n",
+  "new": "    wanted = identifiers(query)\n    candidates = []\n    for number in by_similarity(scores, len(scores)):\n        if wanted >= identifiers(chunks[number - 1]):\n            candidates.append(number)\n    return candidates[:k]\n",
+  "what": "by identifier: the chunk has to lie in the query"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wanted = identifiers(query)\n    candidates = []\n    for number in by_similarity(scores, len(scores)):\n        if wanted <= identifiers(chunks[number - 1]):\n            candidates.append(number)\n    return candidates[:k]\n",
+  "new": "    wanted = identifiers(query)\n    candidates = []\n    for number in by_similarity(scores, len(scores)):\n        if wanted & identifiers(chunks[number - 1]):\n            candidates.append(number)\n    return candidates[:k]\n",
+  "what": "by identifier: one shared identifier is enough, and a query without one gets nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wanted = identifiers(query)\n    candidates = []\n    for number in by_similarity(scores, len(scores)):\n        if wanted <= identifiers(chunks[number - 1]):\n            candidates.append(number)\n    return candidates[:k]\n",
+  "new": "    wanted = identifiers(query)\n    candidates = []\n    for number in by_similarity(scores, len(scores)):\n        if wanted == identifiers(chunks[number - 1]):\n            candidates.append(number)\n    return candidates[:k]\n",
+  "what": "by identifier: the chunk may hold no other identifier"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wanted = identifiers(query)\n    candidates = []\n    for number in by_similarity(scores, len(scores)):\n        if wanted <= identifiers(chunks[number - 1]):\n            candidates.append(number)\n    return candidates[:k]\n",
+  "new": "    wanted = identifiers(query)\n    candidates = []\n    for number in by_similarity(scores, k):\n        if wanted <= identifiers(chunks[number - 1]):\n            candidates.append(number)\n    return candidates[:k]\n",
+  "what": "by identifier: only the k most similar chunks are looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wanted = identifiers(query)\n    candidates = []\n    for number in by_similarity(scores, len(scores)):\n        if wanted <= identifiers(chunks[number - 1]):\n            candidates.append(number)\n    return candidates[:k]\n",
+  "new": "    wanted = identifiers(query)\n    candidates = []\n    for number in by_similarity(scores, len(scores)):\n        if wanted <= identifiers(chunks[number]):\n            candidates.append(number)\n    return candidates[:k]\n",
+  "what": "by identifier: the chunk after the one that is meant is looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wanted = identifiers(query)\n    candidates = []\n    for number in by_similarity(scores, len(scores)):\n        if wanted <= identifiers(chunks[number - 1]):\n            candidates.append(number)\n    return candidates[:k]\n",
+  "new": "    wanted = identifiers(query)\n    candidates = []\n    for number in by_similarity(scores, len(scores)):\n        if wanted <= identifiers(chunks[number - 1]):\n            candidates.append(number)\n    return candidates\n",
+  "what": "by identifier: every candidate is handed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wanted = identifiers(query)\n    candidates = []\n    for number in by_similarity(scores, len(scores)):\n        if wanted <= identifiers(chunks[number - 1]):\n            candidates.append(number)\n    return candidates[:k]\n",
+  "new": "    wanted = identifiers(query)\n    candidates = []\n    for number in range(1, len(scores) + 1):\n        if wanted <= identifiers(chunks[number - 1]):\n            candidates.append(number)\n    return candidates[:k]\n",
+  "what": "by identifier: the candidates in the order of the file"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \" and \".join(words)\n",
+  "new": "    return \", \".join(words)\n",
+  "what": "told: commas between the numbers"
+ },
+ {
+  "file": "solution.py",
+  "old": "K = 2 ",
+  "new": "K = 3 ",
+  "what": "three chunks are handed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "ENDS = \".,:;?!()\"",
+  "new": "ENDS = \".,:;!()\"",
+  "what": "a question mark is not taken off the end"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"Error e-4012 can also follow a change of password.\",\n",
+  "new": "    \"Error e-4013 can also follow a change of password.\",\n",
+  "what": "one chunk of the input is about another code"
+ },
+ {
+  "file": "solution.py",
+  "old": "[0.84, 0.82, 0.71, 0.66, 0.58, 0.79]",
+  "new": "[0.84, 0.82, 0.81, 0.66, 0.58, 0.79]",
+  "what": "one similarity of the input is higher"
+ },
+ {
+  "file": "solution.py",
+  "old": "{' '.join(sorted(identifiers(chunk))) or 'none'}",
+  "new": "{' '.join(sorted(identifiers(chunk)))}",
+  "what": "the output leaves a chunk without an identifier blank"
+ },
+ {
+  "file": "solution.py",
+  "old": "        shipped = by_similarity(scores, K)\n        ruled = by_identifier(query, CHUNKS, scores, K)\n",
+  "new": "        shipped = by_identifier(query, CHUNKS, scores, K)\n        ruled = by_similarity(scores, K)\n",
+  "what": "the output gives the two results under each other's name"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if ruled:\n",
+  "new": "        if not ruled:\n",
+  "what": "the output says that no chunk holds the code when some do"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    digits = 0\n    letter = False\n    for sign in token:\n        if sign.isdigit():\n            digits += 1\n        if sign.isalpha():\n            letter = True\n    return (digits > 0 and letter) or digits >= 5\n# --- answer ends ---",
+  "new": "    digits = 0\n    letter = False\n    for sign in token:\n        if sign.isdigit():\n            digits += 1\n        if sign.isalpha():\n            letter = True\n    return (digits > 0 and letter) or digits > 5\n# --- answer ends ---",
+  "what": "answer: six digits are wanted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    digits = 0\n    letter = False\n    for sign in token:\n        if sign.isdigit():\n            digits += 1\n        if sign.isalpha():\n            letter = True\n    return (digits > 0 and letter) or digits >= 5\n# --- answer ends ---",
+  "new": "    digits = 0\n    letter = False\n    for sign in token:\n        if sign.isdigit():\n            digits += 1\n        if sign.isalpha():\n            letter = True\n    return (digits > 0 and letter) or digits >= 4\n# --- answer ends ---",
+  "what": "answer: four digits are enough"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    digits = 0\n    letter = False\n    for sign in token:\n        if sign.isdigit():\n            digits += 1\n        if sign.isalpha():\n            letter = True\n    return (digits > 0 and letter) or digits >= 5\n# --- answer ends ---",
+  "new": "    digits = 0\n    letter = False\n    for sign in token:\n        if sign.isdigit():\n            digits += 1\n        if sign.isalpha():\n            letter = True\n    return digits >= 5\n# --- answer ends ---",
+  "what": "answer: a code with a letter is no identifier any more"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    digits = 0\n    letter = False\n    for sign in token:\n        if sign.isdigit():\n            digits += 1\n        if sign.isalpha():\n            letter = True\n    return (digits > 0 and letter) or digits >= 5\n# --- answer ends ---",
+  "new": "    digits = 0\n    letter = False\n    for sign in token:\n        if sign.isdigit():\n            digits += 1\n        if sign.isalpha():\n            letter = True\n    return (digits > 0 and letter) or len(token) >= 5\n# --- answer ends ---",
+  "what": "answer: the signs are counted, and a word of five letters is an identifier"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    digits = 0\n    letter = False\n    for sign in token:\n        if sign.isdigit():\n            digits += 1\n        if sign.isalpha():\n            letter = True\n    return (digits > 0 and letter) or digits >= 5\n# --- answer ends ---",
+  "new": "    digits = 0\n    letter = False\n    for sign in token:\n        if sign.isdigit():\n            digits += 1\n        if sign.isalpha():\n            letter = True\n    return (digits > 0 or letter) or digits >= 5\n# --- answer ends ---",
+  "what": "answer: every word is an identifier"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    digits = 0\n    letter = False\n    for sign in token:\n        if sign.isdigit():\n            digits += 1\n        if sign.isalpha():\n            letter = True\n    return (digits > 0 and letter) or digits >= 5\n# --- answer ends ---",
+  "new": "    digits = 0\n    letter = False\n    for sign in token:\n        if sign.isdigit():\n            digits = 1\n        if sign.isalpha():\n            letter = True\n    return (digits > 0 and letter) or digits >= 5\n# --- answer ends ---",
+  "what": "answer: the digits are not counted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    digits = 0\n    letter = False\n    for sign in token:\n        if sign.isdigit():\n            digits += 1\n        if sign.isalpha():\n            letter = True\n    return (digits > 0 and letter) or digits >= 5\n# --- answer ends ---",
+  "new": "    digits = 0\n    letter = False\n    for sign in token:\n        if sign.isdigit():\n            digits += 1\n        if sign.isalpha():\n            letter = True\n    return (digits > 0 and letter) and digits >= 5\n# --- answer ends ---",
+  "what": "answer: a letter and five digits are both wanted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "SCORES = [0.86, 0.84, 0.80, 0.75]",
+  "new": "SCORES = [0.86, 0.74, 0.80, 0.75]",
+  "what": "answer: one similarity of the input is lower"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "QUERY = \"Where is order 88123?\"",
+  "new": "QUERY = \"Where is order 88132?\"",
+  "what": "answer: the query asks for the other order"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "chunks {told(by_identifier(QUERY, CHUNKS, SCORES, K))}",
+  "new": "chunks {told(by_similarity(SCORES, K))}",
+  "what": "answer: the output gives what shipped as the result of the rule"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got is not True:\n",
+  "new": "    if got is True:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [False, False]:\n",
+  "new": "    if got == [False, False]:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got is not False:\n",
+  "new": "    if got is False:\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = [is_identifier(\"14\"), is_identifier(\"2024\")]\n",
+  "new": "    got = [is_identifier(\"no\"), is_identifier(\"words\")]\n",
+  "what": "starter: the second check asks about words"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = is_identifier(\"4.0.12\")\n",
+  "new": "    got = is_identifier(\"4.0\")\n",
+  "what": "starter: the last check has three signs"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = is_identifier(\"88123\")\n",
+  "new": "    got = is_identifier(\"881234\")\n",
+  "what": "starter: the first check has six digits"
+ },
+ {
+  "file": "starter.py",
+  "old": "so it is an identifier; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "so it is an identifier; got {got!r}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "with fewer than five digits; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "with fewer than five digits; got {got!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "and the digits are counted; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "and the digits are counted; got {got!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ }
+]

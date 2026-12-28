@@ -1,0 +1,92 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    if key in done:\n        first, reply = done[key]",
+  "new": "    if key not in done:\n        first, reply = done[key]",
+  "what": "the record is read for a key that is not in it"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if first != request:",
+  "new": "        if first == request:",
+  "what": "a true repeat is refused and a changed request passes"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if first != request:",
+  "new": "        if False:",
+  "what": "a key that comes back with another request is answered"
+ },
+ {
+  "file": "solution.py",
+  "old": "    done[key] = (dict(request), reply)          # a copy, so that the record cannot change later",
+  "new": "    done[key] = (request, reply)",
+  "what": "the record keeps the caller's dictionary, not a copy"
+ },
+ {
+  "file": "solution.py",
+  "old": "        for _ in range(refund[\"lost\"] + 1):",
+  "new": "        for _ in range(refund[\"lost\"]):",
+  "what": "one attempt too few"
+ },
+ {
+  "file": "solution.py",
+  "old": "            if with_keys:",
+  "new": "            if not with_keys:",
+  "what": "the two servers are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "                handle_once(ledger, done, request)",
+  "new": "                handle_once(ledger, {}, request)",
+  "what": "the server forgets its record between requests"
+ },
+ {
+  "file": "solution.py",
+  "old": "        request = {\"key\": f\"refund-{refund['ticket']}\", \"ticket\": refund[\"ticket\"], \"cents\": refund[\"cents\"]}",
+  "new": "        request = {\"key\": \"refund\", \"ticket\": refund[\"ticket\"], \"cents\": refund[\"cents\"]}",
+  "what": "every refund is sent with the same key"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ledger.append((ticket, cents))",
+  "new": "    ledger.append((ticket, cents / 100))",
+  "what": "the ledger records dollars as floats"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return f\"refunded {cents / 100:.2f} on {ticket}\"",
+  "new": "    return f\"refunded {cents:.2f} on {ticket}\"",
+  "what": "the receipt shows cents as if they were dollars"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if count > 1:",
+  "new": "        if count >= 1:",
+  "what": "the report lists every ticket as paid more than once"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"  {(paid - owed) / 100:.2f} too much\")",
+  "new": "    print(f\"  {(owed - paid) / 100:.2f} too much\")",
+  "what": "the report subtracts the wrong way round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    text = json.dumps(body, sort_keys=True)",
+  "new": "    text = json.dumps(body)",
+  "what": "practice: the fields are not sorted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()[:16]",
+  "new": "    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()[:8]",
+  "what": "practice: the key is cut to eight characters"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()[:16]",
+  "new": "    return hashlib.md5(text.encode(\"utf-8\")).hexdigest()[:16]",
+  "what": "practice: another hash"
+ }
+]

@@ -1,0 +1,980 @@
+[
+ {
+  "file": "solution.py",
+  "old": "START = \"2026-01-05\"",
+  "new": "START = \"2026-01-06\"",
+  "what": "data: the first count is of a Tuesday"
+ },
+ {
+  "file": "solution.py",
+  "old": "START = \"2026-01-05\"",
+  "new": "START = \"2025-01-06\"",
+  "what": "data: the first count is a year earlier"
+ },
+ {
+  "file": "solution.py",
+  "old": "NAMES = (\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\", \"Sun\")",
+  "new": "NAMES = (\"Sun\", \"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\")",
+  "what": "data: the week of the names starts on a Sunday"
+ },
+ {
+  "file": "solution.py",
+  "old": "NAMES = (\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\", \"Sun\")",
+  "new": "NAMES = (\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sun\", \"Sat\")",
+  "what": "data: Saturday and Sunday have each the name of the other"
+ },
+ {
+  "file": "solution.py",
+  "old": "LOW = 70 ",
+  "new": "LOW = 71 ",
+  "what": "data: a day is off under 71 in 100"
+ },
+ {
+  "file": "solution.py",
+  "old": "LOW = 70 ",
+  "new": "LOW = 69 ",
+  "what": "data: a day is off under 69 in 100"
+ },
+ {
+  "file": "solution.py",
+  "old": "LOW = 70 ",
+  "new": "LOW = 50 ",
+  "what": "data: a day is off under half"
+ },
+ {
+  "file": "solution.py",
+  "old": "WEEKS = 5 ",
+  "new": "WEEKS = 4 ",
+  "what": "data: four earlier days are looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "WEEKS = 5 ",
+  "new": "WEEKS = 6 ",
+  "what": "data: six earlier days are looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "WEEKS = 5 ",
+  "new": "WEEKS = 3 ",
+  "what": "data: three earlier days are looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    1128, 1087, 1036, 1000, 923, 386, 308,",
+  "new": "    1140, 1087, 1036, 1000, 923, 386, 308,",
+  "what": "data: the first Monday has 1140 tickets"
+ },
+ {
+  "file": "solution.py",
+  "old": "    1147, 1065, 1041, 994, 964, 390, 308,",
+  "new": "    1148, 1065, 1041, 994, 964, 390, 308,",
+  "what": "data: the fourth Monday has one ticket more"
+ },
+ {
+  "file": "solution.py",
+  "old": "    582, 1087, 1071, 1031, 928, 380, 295,",
+  "new": "    800, 1087, 1071, 1031, 928, 380, 295,",
+  "what": "data: the last Monday has 800 tickets"
+ },
+ {
+  "file": "solution.py",
+  "old": "    582, 1087, 1071, 1031, 928, 380, 295,",
+  "new": "    582, 1087, 1071, 1031, 928, 680, 295,",
+  "what": "data: the last Saturday is as busy as two"
+ },
+ {
+  "file": "solution.py",
+  "old": "    582, 1087, 1071, 1031, 928, 380, 295,",
+  "new": "    582, 1087, 1071, 1031, 928, 380, 195,",
+  "what": "data: the last Sunday lost a third"
+ },
+ {
+  "file": "solution.py",
+  "old": "    1119, 1110, 1026, 1033, 959, 372, 305,\n",
+  "new": "",
+  "what": "data: five weeks of counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if day < 1:\n        return None\n    return counts[day - 1]\n",
+  "new": "    if day < 0:\n        return None\n    return counts[day - 1]\n",
+  "what": "yesterday: the first day is held against the last"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if day < 1:\n        return None\n    return counts[day - 1]\n",
+  "new": "    if day < 2:\n        return None\n    return counts[day - 1]\n",
+  "what": "yesterday: the second day has nothing to go by"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if day < 1:\n        return None\n    return counts[day - 1]\n",
+  "new": "    if day < 1:\n        return 0\n    return counts[day - 1]\n",
+  "what": "yesterday: nothing to go by is a count of zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if day < 1:\n        return None\n    return counts[day - 1]\n",
+  "new": "    if day < 1:\n        return None\n    return counts[day]\n",
+  "what": "yesterday: a day is held against itself"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if day < 1:\n        return None\n    return counts[day - 1]\n",
+  "new": "    if day < 1:\n        return None\n    return counts[day - 2]\n",
+  "what": "yesterday: a day is held against the day before yesterday"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if day < 1:\n        return None\n    return counts[day - 1]\n",
+  "new": "    if day < 1:\n        return None\n    return counts[max(day - 7, 0)]\n",
+  "what": "yesterday: a day is held against the day a week before"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if day < 1:\n        return None\n    return counts[day - 1]\n",
+  "new": "    return counts[day - 1]\n",
+  "what": "yesterday: no day is turned away"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if day < 1:\n        return None\n    return counts[day - 1]\n",
+  "new": "    if day < 1:\n        return None\n    return counts[min(day, len(counts)) - 1]\n",
+  "what": "yesterday: a day past the end is held against the last count"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "new": "    if day <= 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "what": "same_weekday: the first day with enough history is turned away"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "new": "    if day < 7 * weeks - 1:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "what": "same_weekday: a day with one day too little is let through"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "new": "    if day < 7 * WEEKS:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "what": "same_weekday: the guard looks at five weeks whatever is asked"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "new": "    if day < weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "what": "same_weekday: the guard counts days and not weeks"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "new": "    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "what": "same_weekday: no day is turned away"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "new": "    if day < 7 * weeks:\n        return 0\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "what": "same_weekday: too little history is a count of zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "new": "    if day < 7 * weeks:\n        return None\n    return statistics.mean(counts[day - 7 * weeks:day:7])\n",
+  "what": "same_weekday: the mean of the five days"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "new": "    if day < 7 * weeks:\n        return None\n    return max(counts[day - 7 * weeks:day:7])\n",
+  "what": "same_weekday: the largest of the five days"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "new": "    if day < 7 * weeks:\n        return None\n    return min(counts[day - 7 * weeks:day:7])\n",
+  "what": "same_weekday: the smallest of the five days"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "new": "    if day < 7 * weeks:\n        return None\n    return statistics.median_low(counts[day - 7 * weeks:day:7])\n",
+  "what": "same_weekday: the lower of two middle days"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "new": "    if day < 7 * weeks:\n        return None\n    return statistics.median_high(counts[day - 7 * weeks:day:7])\n",
+  "what": "same_weekday: the higher of two middle days"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "new": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day])\n",
+  "what": "same_weekday: every day of the five weeks"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "new": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks::7])\n",
+  "what": "same_weekday: the day itself and later days are in the history"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "new": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day + 1:7])\n",
+  "what": "same_weekday: the day itself is in the history"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "new": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks + 7:day:7])\n",
+  "what": "same_weekday: one week fewer than asked"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "new": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day - 7:7])\n",
+  "what": "same_weekday: the day a week before is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "new": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * WEEKS:day:7])\n",
+  "what": "same_weekday: the slice takes five weeks whatever is asked"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "new": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks + 1:day:7])\n",
+  "what": "same_weekday: the days after the same weekday"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "new": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 6 * weeks:day:6])\n",
+  "what": "same_weekday: a week of six days"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "new": "    if day < 7 * weeks:\n        return None\n    return statistics.median(sorted(counts)[day - 7 * weeks:day:7])\n",
+  "what": "same_weekday: the counts are sorted before the slice"
+ },
+ {
+  "file": "solution.py",
+  "old": "def same_weekday(counts, day, weeks=WEEKS):",
+  "new": "def same_weekday(counts, day, weeks=4):",
+  "what": "same_weekday: four weeks unless asked"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return expected is not None and count * 100 < expected * LOW\n",
+  "new": "    return expected is not None and count * 100 <= expected * LOW\n",
+  "what": "off: a count at the limit is off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return expected is not None and count * 100 < expected * LOW\n",
+  "new": "    return expected is not None and count < expected * LOW\n",
+  "what": "off: the count is not taken times 100"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return expected is not None and count * 100 < expected * LOW\n",
+  "new": "    return expected is not None and count * 100 > expected * LOW\n",
+  "what": "off: a count over the limit is off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return expected is not None and count * 100 < expected * LOW\n",
+  "new": "    return count * 100 < expected * LOW\n",
+  "what": "off: nothing to expect is not looked for"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return expected is not None and count * 100 < expected * LOW\n",
+  "new": "    return expected is None or count * 100 < expected * LOW\n",
+  "what": "off: a day with nothing to expect is off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return expected is not None and count * 100 < expected * LOW\n",
+  "new": "    return expected is not None and count * 100 < expected * (100 - LOW)\n",
+  "what": "off: the limit is what may be lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return expected is not None and count * 100 < expected * LOW\n",
+  "new": "    return expected and count * 100 < expected * LOW\n",
+  "what": "off: what is expected is used as a truth value"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return expected is not None and count * 100 < expected * LOW\n",
+  "new": "    return expected is not None and count * 100 < (expected - 1) * LOW\n",
+  "what": "off: one ticket is taken from what is expected"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return expected is not None and count * 100 < expected * LOW\n",
+  "new": "    return expected is not None and count * 100 // expected < LOW\n",
+  "what": "off: the share is cut to a whole number"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = []\n    for day, count in enumerate(counts):\n        if off(count, expect(counts, day)):\n            found.append(day)\n    return found\n",
+  "new": "    found = []\n    for day, count in enumerate(counts, 1):\n        if off(count, expect(counts, day)):\n            found.append(day)\n    return found\n",
+  "what": "alerts: the days are counted from one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = []\n    for day, count in enumerate(counts):\n        if off(count, expect(counts, day)):\n            found.append(day)\n    return found\n",
+  "new": "    found = []\n    for day, count in enumerate(counts):\n        if off(count, expect(counts, day)):\n            found.append(count)\n    return found\n",
+  "what": "alerts: the counts are given and not the days"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = []\n    for day, count in enumerate(counts):\n        if off(count, expect(counts, day)):\n            found.append(day)\n    return found\n",
+  "new": "    found = []\n    for day, count in enumerate(counts):\n        if off(count, expect(counts, day)):\n            found.insert(0, day)\n    return found\n",
+  "what": "alerts: the last day stands first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = []\n    for day, count in enumerate(counts):\n        if off(count, expect(counts, day)):\n            found.append(day)\n    return found\n",
+  "new": "    found = []\n    for day, count in enumerate(counts):\n        if not off(count, expect(counts, day)):\n            found.append(day)\n    return found\n",
+  "what": "alerts: the days that are not off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = []\n    for day, count in enumerate(counts):\n        if off(count, expect(counts, day)):\n            found.append(day)\n    return found\n",
+  "new": "    found = []\n    for day, count in enumerate(counts):\n        if off(count, expect(counts, day - 1)):\n            found.append(day)\n    return found\n",
+  "what": "alerts: what is expected is that of the day before"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = []\n    for day, count in enumerate(counts):\n        if off(count, expect(counts, day)):\n            found.append(day)\n    return found\n",
+  "new": "    found = []\n    for day, count in enumerate(counts):\n        if off(count, same_weekday(counts, day)):\n            found.append(day)\n    return found\n",
+  "what": "alerts: the rule is used whatever is handed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = []\n    for day, count in enumerate(counts):\n        if off(count, expect(counts, day)):\n            found.append(day)\n    return found\n",
+  "new": "    found = []\n    for day, count in enumerate(counts):\n        if off(count, yesterday(counts, day)):\n            found.append(day)\n    return found\n",
+  "what": "alerts: the day before is used whatever is handed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = []\n    for day, count in enumerate(counts):\n        if off(count, expect(counts, day)):\n            found.append(day)\n    return found\n",
+  "new": "    found = []\n    for day, count in enumerate(counts):\n        if off(expect(counts, day), count):\n            found.append(day)\n    return found\n",
+  "what": "alerts: the count and what is expected are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = []\n    for day, count in enumerate(counts):\n        if off(count, expect(counts, day)):\n            found.append(day)\n    return found\n",
+  "new": "    found = []\n    for day, count in enumerate(counts):\n        if off(count, expect(counts, day)):\n            found.append(day)\n    return found[:1]\n",
+  "what": "alerts: the first day alone"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = []\n    for day, count in enumerate(counts):\n        if off(count, expect(counts, day)):\n            found.append(day)\n    return found\n",
+  "new": "    found = []\n    for day, count in enumerate(counts[:-1]):\n        if off(count, expect(counts, day)):\n            found.append(day)\n    return found\n",
+  "what": "alerts: the last day is not judged"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = []\n    for day, count in enumerate(counts):\n        if off(count, expect(counts, day)):\n            found.append(day)\n    return found\n",
+  "new": "    found = []\n    for day, count in enumerate(counts):\n        if off(count, expect(counts, day)):\n            found.append(day)\n            break\n    return found\n",
+  "what": "alerts: the search ends at the first day"
+ },
+ {
+  "file": "solution.py",
+  "old": "    date = datetime.date.fromisoformat(START) + datetime.timedelta(days=day)\n    return f\"{date.isoformat()} {NAMES[date.weekday()]}\"\n",
+  "new": "    date = datetime.date.fromisoformat(START) + datetime.timedelta(days=day + 1)\n    return f\"{date.isoformat()} {NAMES[date.weekday()]}\"\n",
+  "what": "named: every day is a day late"
+ },
+ {
+  "file": "solution.py",
+  "old": "    date = datetime.date.fromisoformat(START) + datetime.timedelta(days=day)\n    return f\"{date.isoformat()} {NAMES[date.weekday()]}\"\n",
+  "new": "    date = datetime.date.fromisoformat(START) + datetime.timedelta(weeks=day)\n    return f\"{date.isoformat()} {NAMES[date.weekday()]}\"\n",
+  "what": "named: the days are counted as weeks"
+ },
+ {
+  "file": "solution.py",
+  "old": "    date = datetime.date.fromisoformat(START) + datetime.timedelta(days=day)\n    return f\"{date.isoformat()} {NAMES[date.weekday()]}\"\n",
+  "new": "    date = datetime.date.fromisoformat(START) + datetime.timedelta(days=abs(day))\n    return f\"{date.isoformat()} {NAMES[date.weekday()]}\"\n",
+  "what": "named: a day before the first is taken as one after it"
+ },
+ {
+  "file": "solution.py",
+  "old": "    date = datetime.date.fromisoformat(START) + datetime.timedelta(days=day)\n    return f\"{date.isoformat()} {NAMES[date.weekday()]}\"\n",
+  "new": "    date = datetime.date.fromisoformat(START) + datetime.timedelta(days=day)\n    return f\"{date.isoformat()} {NAMES[date.isoweekday() % 7]}\"\n",
+  "what": "named: the weekday is counted from one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    date = datetime.date.fromisoformat(START) + datetime.timedelta(days=day)\n    return f\"{date.isoformat()} {NAMES[date.weekday()]}\"\n",
+  "new": "    date = datetime.date.fromisoformat(START) + datetime.timedelta(days=day)\n    return f\"{date.isoformat()} {NAMES[date.day % 7]}\"\n",
+  "what": "named: the day of the month is used as the weekday"
+ },
+ {
+  "file": "solution.py",
+  "old": "    date = datetime.date.fromisoformat(START) + datetime.timedelta(days=day)\n    return f\"{date.isoformat()} {NAMES[date.weekday()]}\"\n",
+  "new": "    date = datetime.date.fromisoformat(START) + datetime.timedelta(days=day)\n    return f\"{NAMES[date.weekday()]} {date.isoformat()}\"\n",
+  "what": "named: the weekday stands first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    date = datetime.date.fromisoformat(START) + datetime.timedelta(days=day)\n    return f\"{date.isoformat()} {NAMES[date.weekday()]}\"\n",
+  "new": "    date = datetime.date.fromisoformat(START) + datetime.timedelta(days=day)\n    return f\"{date.strftime(\"%d.%m.%Y\")} {NAMES[date.weekday()]}\"\n",
+  "what": "named: the date is written day first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    date = datetime.date.fromisoformat(START) + datetime.timedelta(days=day)\n    return f\"{date.isoformat()} {NAMES[date.weekday()]}\"\n",
+  "new": "    date = datetime.date.fromisoformat(START) + datetime.timedelta(days=day)\n    return f\"{date.isoformat()}, {NAMES[date.weekday()]}\"\n",
+  "what": "named: a comma after the date"
+ },
+ {
+  "file": "solution.py",
+  "old": "    date = datetime.date.fromisoformat(START) + datetime.timedelta(days=day)\n    return f\"{date.isoformat()} {NAMES[date.weekday()]}\"\n",
+  "new": "    date = datetime.date.fromisoformat(START) - datetime.timedelta(days=day)\n    return f\"{date.isoformat()} {NAMES[date.weekday()]}\"\n",
+  "what": "named: the days are counted back"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"{'day':<16}{'count':>6}{'yesterday':>11}{'as shipped':>12}{'same weekday':>14}\"",
+  "new": "f\"{'day':<16}{'count':>6}{'yesterday':>11}{'as shipped':>12}{'same weekday':>15}\"",
+  "what": "print: the heading of the table is a column out of line"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for day in range(len(COUNTS) - 7, len(COUNTS)):",
+  "new": "    for day in range(len(COUNTS) - 14, len(COUNTS)):",
+  "what": "print: the table shows two weeks"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for day in range(len(COUNTS) - 7, len(COUNTS)):",
+  "new": "    for day in range(len(COUNTS) - 7, len(COUNTS) - 1):",
+  "what": "print: the table ends a day early"
+ },
+ {
+  "file": "solution.py",
+  "old": "        before, usual = yesterday(COUNTS, day), same_weekday(COUNTS, day)",
+  "new": "        usual, before = yesterday(COUNTS, day), same_weekday(COUNTS, day)",
+  "what": "print: the two columns of what is expected are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        old = \"ALERT\" if off(count, before) else \"-\"",
+  "new": "        old = \"-\" if off(count, before) else \"ALERT\"",
+  "what": "print: the table calls a quiet day an alert as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        new = \"ALERT\" if off(count, usual) else \"-\"",
+  "new": "        new = \"ALERT\" if off(count, before) else \"-\"",
+  "what": "print: the table judges the rule by the day before"
+ },
+ {
+  "file": "solution.py",
+  "old": "        new = \"ALERT\" if off(count, usual) else \"-\"",
+  "new": "        new = \"alert\" if off(count, usual) else \"-\"",
+  "what": "print: the alert of the rule is in small letters"
+ },
+ {
+  "file": "solution.py",
+  "old": "{named(day):<16}{count:>6}{before:>11}{old:>12}{usual:>14}{new:>15}",
+  "new": "{named(day):<16}{count:<6}{before:>11}{old:>12}{usual:>14}{new:>15}",
+  "what": "print: the counts stand at the left of their column"
+ },
+ {
+  "file": "solution.py",
+  "old": "{named(day):<16}{count:>6}{before:>11}{old:>12}{usual:>14}{new:>15}",
+  "new": "{named(day):<16}{count:>6}{before:>11}{new:>12}{usual:>14}{old:>15}",
+  "what": "print: the two verdicts are swapped in the table"
+ },
+ {
+  "file": "solution.py",
+  "old": "    old, new = alerts(COUNTS, yesterday), alerts(COUNTS, same_weekday)",
+  "new": "    new, old = alerts(COUNTS, yesterday), alerts(COUNTS, same_weekday)",
+  "what": "print: the two lists of alerts are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        weekday = named(day).split()[1]",
+  "new": "        weekday = named(day).split()[0]",
+  "what": "print: the dates of the alerts are given and not the weekdays"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if weekday not in days:\n            days.append(weekday)",
+  "new": "        days.append(weekday)",
+  "what": "print: a weekday is named once for each alert"
+ },
+ {
+  "file": "solution.py",
+  "old": "fires on {len(old)} of {len(COUNTS)} days",
+  "new": "fires on {len(COUNTS)} of {len(old)} days",
+  "what": "print: the two numbers of days are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "fires on {len(old)} of {len(COUNTS)} days",
+  "new": "fires on {len(days)} of {len(COUNTS)} days",
+  "what": "print: the weekdays are counted and not the alerts"
+ },
+ {
+  "file": "solution.py",
+  "old": "where {usual} are expected: {COUNTS[day] / usual:.0%}",
+  "new": "where {usual} are expected: {COUNTS[day] / usual:.1%}",
+  "what": "print: the share has a decimal"
+ },
+ {
+  "file": "solution.py",
+  "old": "where {usual} are expected: {COUNTS[day] / usual:.0%}",
+  "new": "where {usual} are expected: {usual / COUNTS[day]:.0%}",
+  "what": "print: the share is turned around"
+ },
+ {
+  "file": "solution.py",
+  "old": "        usual = same_weekday(COUNTS, day)\n        print(f\"with the rule",
+  "new": "        usual = yesterday(COUNTS, day)\n        print(f\"with the rule",
+  "what": "print: the alert of the rule is told with the count of the day before"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print()\n",
+  "new": "",
+  "what": "print: no empty line after the table"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(\"OK\")",
+  "new": "    print(\"ok\")",
+  "what": "print: the last line is in small letters"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if expected is None:\n        return False\n    return count * 100 < expected * LOW or count * 100 > expected * HIGH\n",
+  "new": "    if expected is None:\n        return True\n    return count * 100 < expected * LOW or count * 100 > expected * HIGH\n",
+  "what": "answer: a day with nothing to expect is off"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if expected is None:\n        return False\n    return count * 100 < expected * LOW or count * 100 > expected * HIGH\n",
+  "new": "    if expected is None:\n        return False\n    return count * 100 < expected * LOW and count * 100 > expected * HIGH\n",
+  "what": "answer: a count has to be too low and too high"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if expected is None:\n        return False\n    return count * 100 < expected * LOW or count * 100 > expected * HIGH\n",
+  "new": "    if expected is None:\n        return False\n    return count * 100 < expected * LOW or count * 100 >= expected * HIGH\n",
+  "what": "answer: a count at the upper limit is off"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if expected is None:\n        return False\n    return count * 100 < expected * LOW or count * 100 > expected * HIGH\n",
+  "new": "    if expected is None:\n        return False\n    return count * 100 < expected * LOW or count * 100 > expected * LOW\n",
+  "what": "answer: the upper limit is the lower one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if expected is None:\n        return False\n    return count * 100 < expected * LOW or count * 100 > expected * HIGH\n",
+  "new": "    if expected is None:\n        return False\n    return count * 100 > expected * HIGH\n",
+  "what": "answer: a count that is too low is not off"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if expected is None:\n        return False\n    return count * 100 < expected * LOW or count * 100 > expected * HIGH\n",
+  "new": "    if expected is None:\n        return False\n    return count * 100 < expected * LOW\n",
+  "what": "answer: a count that is too high is not off"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if expected is None:\n        return False\n    return count * 100 < expected * LOW or count * 100 > expected * HIGH\n",
+  "new": "    if expected is None:\n        return False\n    return count * 100 < expected * LOW or count > expected * HIGH\n",
+  "what": "answer: the count is not taken times 100 for the upper limit"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if expected is None:\n        return False\n    return count * 100 < expected * LOW or count * 100 > expected * HIGH\n",
+  "new": "    if expected is None:\n        return False\n    return count * 100 <= expected * LOW or count * 100 > expected * HIGH\n",
+  "what": "answer: a count at the lower limit is off"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if expected is None:\n        return False\n    return count * 100 < expected * LOW or count * 100 > expected * HIGH\n",
+  "new": "    if expected is None:\n        return False\n    return count * 100 < expected * LOW or count > 2 * expected\n",
+  "what": "answer: too high is over twice what is expected"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if expected is None:\n        return False\n    return count * 100 < expected * LOW or count * 100 > expected * HIGH\n",
+  "new": "    return count * 100 < expected * LOW or count * 100 > expected * HIGH\n",
+  "what": "answer: nothing to expect is not looked for"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "HIGH = 140 ",
+  "new": "HIGH = 141 ",
+  "what": "answer: the upper limit is 141 in 100"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "HIGH = 140 ",
+  "new": "HIGH = 139 ",
+  "what": "answer: the upper limit is 139 in 100"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "HIGH = 140 ",
+  "new": "HIGH = 210 ",
+  "what": "answer: the upper limit is 210 in 100"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "LOW = 70 ",
+  "new": "LOW = 71 ",
+  "what": "answer: the lower limit is 71 in 100"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    582, 1087, 1071, 2062, 928, 380, 295,",
+  "new": "    582, 1087, 1071, 1031, 928, 380, 295,",
+  "what": "answer: the last Thursday was loaded once"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    582, 1087, 1071, 2062, 928, 380, 295,",
+  "new": "    582, 1087, 1071, 2062, 928, 380, 495,",
+  "what": "answer: the last Sunday is too high as well"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "WEEKS = 5 ",
+  "new": "WEEKS = 4 ",
+  "what": "answer: four earlier days are looked at"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "START = \"2026-01-05\"",
+  "new": "START = \"2026-01-06\"",
+  "what": "answer: the first count is of a Tuesday"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "new": "    if day < 7 * weeks:\n        return None\n    return statistics.mean(counts[day - 7 * weeks:day:7])\n",
+  "what": "answer: the mean of the five days"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "new": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day + 1:7])\n",
+  "what": "answer: the day itself is in the history"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "new": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * WEEKS:day:7])\n",
+  "what": "answer: the slice takes five weeks whatever is asked"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "new": "    if day < 7 * WEEKS:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "what": "answer: the guard looks at five weeks whatever is asked"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "new": "    if day <= 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "what": "answer: the first day with enough history is turned away"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    found = []\n    for day, count in enumerate(counts):\n        if off(count, expect(counts, day)):\n            found.append(day)\n    return found\n",
+  "new": "    found = []\n    for day, count in enumerate(counts):\n        if off(count, expect(counts, day)):\n            found.insert(0, day)\n    return found\n",
+  "what": "answer: the last day stands first"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    found = []\n    for day, count in enumerate(counts):\n        if off(count, expect(counts, day)):\n            found.append(day)\n    return found\n",
+  "new": "    found = []\n    for day, count in enumerate(counts):\n        if off(count, same_weekday(counts, day)):\n            found.append(day)\n    return found\n",
+  "what": "answer: the rule is used whatever is handed over"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    found = []\n    for day, count in enumerate(counts):\n        if off(count, expect(counts, day)):\n            found.append(day)\n    return found\n",
+  "new": "    found = []\n    for day, count in enumerate(counts, 1):\n        if off(count, expect(counts, day)):\n            found.append(day)\n    return found\n",
+  "what": "answer: the days are counted from one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    date = datetime.date.fromisoformat(START) + datetime.timedelta(days=day)\n    return f\"{date.isoformat()} {NAMES[date.weekday()]}\"\n",
+  "new": "    date = datetime.date.fromisoformat(START) + datetime.timedelta(days=day)\n    return f\"{date.isoformat()} {NAMES[date.isoweekday() % 7]}\"\n",
+  "what": "answer: the weekday is counted from one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    date = datetime.date.fromisoformat(START) + datetime.timedelta(days=day)\n    return f\"{date.isoformat()} {NAMES[date.weekday()]}\"\n",
+  "new": "    date = datetime.date.fromisoformat(START) + datetime.timedelta(days=abs(day))\n    return f\"{date.isoformat()} {NAMES[date.weekday()]}\"\n",
+  "what": "answer: a day before the first is taken as one after it"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "f\"{'day':<16}{'count':>6}{'same weekday':>14}{'in 100':>8}  verdict\"",
+  "new": "f\"{'day':<16}{'count':>6}{'same weekday':>14}{'in 100':>9}  verdict\"",
+  "what": "answer: the heading of the table is a column out of line"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for day in range(len(COUNTS) - 7, len(COUNTS)):",
+  "new": "    for day in range(len(COUNTS) - 6, len(COUNTS)):",
+  "what": "answer: the table starts a day late"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        word = \"ALERT\" if off(COUNTS[day], usual) else \"-\"",
+  "new": "        word = \"-\" if off(COUNTS[day], usual) else \"ALERT\"",
+  "what": "answer: the table calls a quiet day an alert"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{COUNTS[day] * 100 // usual:>8}",
+  "new": "{COUNTS[day] * 100 / usual:>8.0f}",
+  "what": "answer: the share in 100 is rounded and not cut"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{COUNTS[day] * 100 // usual:>8}",
+  "new": "{usual * 100 // COUNTS[day]:>8}",
+  "what": "answer: the share in 100 is turned around"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"the check fires on {' and '.join(names)}\")",
+  "new": "    print(f\"the check fires on {', '.join(names)}\")",
+  "what": "answer: the days of the alerts are joined with a comma"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for day in alerts(COUNTS, same_weekday):\n        names.append(named(day))",
+  "new": "    for day in alerts(COUNTS, same_weekday):\n        names.insert(0, named(day))",
+  "what": "answer: the later alert is named first"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for day in alerts(COUNTS, same_weekday):\n        names.append(named(day))",
+  "new": "    for day in alerts(COUNTS, same_weekday):\n        names.append(named(day)[:10])",
+  "what": "answer: the alerts are named without their weekday"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not off(2062, 1015):\n",
+  "new": "    if not off(1062, 1015):\n",
+  "what": "starter: the first check asks with a count that is not too high"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not off(2062, 1015):\n",
+  "new": "    if off(2062, 1015):\n",
+  "what": "starter: the first check wants the Thursday to go through"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"off says that nothing is wrong; a count over 140 in 100 of what is expected is off\")\n        sys.exit(1)",
+  "new": "              \"off says that nothing is wrong; a count over 140 in 100 of what is expected is off\")\n        sys.exit(2)",
+  "what": "starter: the first check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"off says that nothing is wrong; a count over 140 in 100 of what is expected is off\")",
+  "new": "              \"off says that nothing is wrong; a count over 140 in 100 is off\")",
+  "what": "starter: another first message"
+ },
+ {
+  "file": "starter.py",
+  "old": "        nothing = off(2000, None)\n    except TypeError:\n",
+  "new": "        nothing = off(2000, None)\n    except ValueError:\n",
+  "what": "starter: the second check does not wait for the error of a comparison with None"
+ },
+ {
+  "file": "starter.py",
+  "old": "        nothing = off(2000, None)\n",
+  "new": "        nothing = off(2000, 1000)\n",
+  "what": "starter: the second check asks with something to expect"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"or, so the test for None has to stand in front of both of the others\")\n        sys.exit(1)",
+  "new": "              \"or, so the test for None has to stand in front of both of the others\")\n        sys.exit(2)",
+  "what": "starter: the second check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"or, so the test for None has to stand in front of both of the others\")",
+  "new": "              \"or, so the test for None has to stand first\")",
+  "what": "starter: another second message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if nothing:\n",
+  "new": "    if not nothing:\n",
+  "what": "starter: the third check wants a day with nothing to expect to be off"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"its weekday is not judged\")\n        sys.exit(1)",
+  "new": "              \"its weekday is not judged\")\n        sys.exit(2)",
+  "what": "starter: the third check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"its weekday is not judged\")",
+  "new": "              \"its weekday is not looked at\")",
+  "what": "starter: another third message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if off(1400, 1000):\n",
+  "new": "    if off(1401, 1000):\n",
+  "what": "starter: the fourth check asks with a count over the limit"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"100 and not over it\")\n        sys.exit(1)",
+  "new": "              \"100 and not over it\")\n        sys.exit(2)",
+  "what": "starter: the fourth check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"100 and not over it\")",
+  "new": "              \"100, which is not over it\")",
+  "what": "starter: another fourth message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not off(1410, 1000):\n",
+  "new": "    if not off(1400, 1000):\n",
+  "what": "starter: the fifth check asks with a count at the limit"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not off(1410, 1000):\n",
+  "new": "    if not off(2100, 1000):\n",
+  "what": "starter: the fifth check asks with a count over twice what is expected"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"over 140 in 100 of it, and HIGH holds that limit\")\n        sys.exit(1)",
+  "new": "              \"over 140 in 100 of it, and HIGH holds that limit\")\n        sys.exit(2)",
+  "what": "starter: the fifth check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"over 140 in 100 of it, and HIGH holds that limit\")",
+  "new": "              \"over 140 in 100 of it, and HIGH is that limit\")",
+  "what": "starter: another fifth message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not off(699, 1000) or off(700, 1000):\n",
+  "new": "    if not off(699, 1000):\n",
+  "what": "starter: the sixth check does not look at the limit itself"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not off(699, 1000) or off(700, 1000):\n",
+  "new": "    if off(700, 1000):\n",
+  "what": "starter: the sixth check does not look under the limit"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"off, and 700 is not\")\n        sys.exit(1)",
+  "new": "              \"off, and 700 is not\")\n        sys.exit(2)",
+  "what": "starter: the sixth check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"off, and 700 is not\")",
+  "new": "              \"off, and 700 is fine\")",
+  "what": "starter: another sixth message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    582, 1087, 1071, 2062, 928, 380, 295,",
+  "new": "    582, 1087, 1071, 1031, 928, 380, 295,",
+  "what": "starter: the last Thursday was loaded once"
+ },
+ {
+  "file": "starter.py",
+  "old": "HIGH = 140 ",
+  "new": "HIGH = 150 ",
+  "what": "starter: the upper limit is 150 in 100"
+ },
+ {
+  "file": "starter.py",
+  "old": "LOW = 70 ",
+  "new": "LOW = 60 ",
+  "what": "starter: the lower limit is 60 in 100"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return expected is not None and count * 100 < expected * LOW\n",
+  "new": "    return expected is not None and count * 100 <= expected * LOW\n",
+  "what": "starter: as shipped a count at the limit is off"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "new": "    if day < 7 * weeks:\n        return None\n    return max(counts[day - 7 * weeks:day:7])\n",
+  "what": "starter: the largest of the five days"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "new": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day])\n",
+  "what": "starter: every day of the five weeks"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "new": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * WEEKS:day:7])\n",
+  "what": "starter: the slice takes five weeks whatever is asked"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if day < 7 * weeks:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "new": "    if day < 7 * weeks - 1:\n        return None\n    return statistics.median(counts[day - 7 * weeks:day:7])\n",
+  "what": "starter: a day with one day too little is let through"
+ },
+ {
+  "file": "starter.py",
+  "old": "    found = []\n    for day, count in enumerate(counts):\n        if off(count, expect(counts, day)):\n            found.append(day)\n    return found\n",
+  "new": "    found = []\n    for day, count in enumerate(counts):\n        if off(count, expect(counts, day)):\n            found.append(count)\n    return found\n",
+  "what": "starter: the counts are given and not the days"
+ },
+ {
+  "file": "starter.py",
+  "old": "    found = []\n    for day, count in enumerate(counts):\n        if off(count, expect(counts, day)):\n            found.append(day)\n    return found\n",
+  "new": "    found = []\n    for day, count in enumerate(counts):\n        if off(count, expect(counts, day - 1)):\n            found.append(day)\n    return found\n",
+  "what": "starter: what is expected is that of the day before"
+ },
+ {
+  "file": "starter.py",
+  "old": "    date = datetime.date.fromisoformat(START) + datetime.timedelta(days=day)\n    return f\"{date.isoformat()} {NAMES[date.weekday()]}\"\n",
+  "new": "    date = datetime.date.fromisoformat(START) + datetime.timedelta(days=day + 1)\n    return f\"{date.isoformat()} {NAMES[date.weekday()]}\"\n",
+  "what": "starter: every day is a day late"
+ },
+ {
+  "file": "starter.py",
+  "old": "    date = datetime.date.fromisoformat(START) + datetime.timedelta(days=day)\n    return f\"{date.isoformat()} {NAMES[date.weekday()]}\"\n",
+  "new": "    date = datetime.date.fromisoformat(START) + datetime.timedelta(days=day)\n    return f\"{date.isoformat()}, {NAMES[date.weekday()]}\"\n",
+  "what": "starter: a comma after the date"
+ }
+]

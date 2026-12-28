@@ -1,0 +1,308 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    arrives, takes = request\n    if arrives >= stop:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop:\n        return \"finished\"\n    return f\"cut off at {stop}\"\n",
+  "new": "    arrives, takes = request\n    if arrives > stop:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop:\n        return \"finished\"\n    return f\"cut off at {stop}\"\n",
+  "what": "at once: a request that arrives at the second of the signal is taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    arrives, takes = request\n    if arrives >= stop:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop:\n        return \"finished\"\n    return f\"cut off at {stop}\"\n",
+  "new": "    arrives, takes = request\n    if arrives >= stop:\n        return \"sent elsewhere\"\n    if arrives + takes < stop:\n        return \"finished\"\n    return f\"cut off at {stop}\"\n",
+  "what": "at once: a request that ends at the second of the signal is cut off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    arrives, takes = request\n    if arrives >= stop:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop:\n        return \"finished\"\n    return f\"cut off at {stop}\"\n",
+  "new": "    arrives, takes = request\n    if arrives >= stop:\n        return \"sent elsewhere\"\n    if takes <= stop:\n        return \"finished\"\n    return f\"cut off at {stop}\"\n",
+  "what": "at once: the second of the arrival is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    arrives, takes = request\n    if arrives >= stop:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop:\n        return \"finished\"\n    return f\"cut off at {stop}\"\n",
+  "new": "    arrives, takes = request\n    if arrives >= stop:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop:\n        return \"finished\"\n    return f\"cut off at {arrives + takes}\"\n",
+  "what": "at once: the end of the request is given as the second of the cut"
+ },
+ {
+  "file": "solution.py",
+  "old": "    arrives, takes = request\n    if arrives >= stop:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop:\n        return \"finished\"\n    return f\"cut off at {stop}\"\n",
+  "new": "    arrives, takes = request\n    if arrives >= stop:\n        return \"finished\"\n    if arrives + takes <= stop:\n        return \"finished\"\n    return f\"cut off at {stop}\"\n",
+  "what": "at once: a request after the signal counts as finished"
+ },
+ {
+  "file": "solution.py",
+  "old": "    arrives, takes = request\n    if arrives >= stop:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop:\n        return \"finished\"\n    return f\"cut off at {stop}\"\n",
+  "new": "    arrives, takes = request\n    if arrives >= stop:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop:\n        return f\"cut off at {stop}\"\n    return \"finished\"\n",
+  "what": "at once: the requests that had ended are the ones that are cut off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    arrives, takes = request\n    if arrives >= stop:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop + grace:\n        return \"finished\"\n    return f\"cut off at {stop + grace}\"\n",
+  "new": "    arrives, takes = request\n    if arrives > stop:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop + grace:\n        return \"finished\"\n    return f\"cut off at {stop + grace}\"\n",
+  "what": "drained: a request that arrives at the second of the signal is taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    arrives, takes = request\n    if arrives >= stop:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop + grace:\n        return \"finished\"\n    return f\"cut off at {stop + grace}\"\n",
+  "new": "    arrives, takes = request\n    if arrives >= stop:\n        return \"sent elsewhere\"\n    if arrives + takes < stop + grace:\n        return \"finished\"\n    return f\"cut off at {stop + grace}\"\n",
+  "what": "drained: a request that ends at the last second of the grace is cut off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    arrives, takes = request\n    if arrives >= stop:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop + grace:\n        return \"finished\"\n    return f\"cut off at {stop + grace}\"\n",
+  "new": "    arrives, takes = request\n    if arrives >= stop:\n        return \"sent elsewhere\"\n    if takes <= grace:\n        return \"finished\"\n    return f\"cut off at {stop + grace}\"\n",
+  "what": "drained: every request has a grace of its own from its arrival"
+ },
+ {
+  "file": "solution.py",
+  "old": "    arrives, takes = request\n    if arrives >= stop:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop + grace:\n        return \"finished\"\n    return f\"cut off at {stop + grace}\"\n",
+  "new": "    arrives, takes = request\n    if arrives >= stop:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop:\n        return \"finished\"\n    return f\"cut off at {stop + grace}\"\n",
+  "what": "drained: the grace is not used"
+ },
+ {
+  "file": "solution.py",
+  "old": "    arrives, takes = request\n    if arrives >= stop:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop + grace:\n        return \"finished\"\n    return f\"cut off at {stop + grace}\"\n",
+  "new": "    arrives, takes = request\n    if arrives >= stop:\n        return \"sent elsewhere\"\n    if arrives + takes <= grace:\n        return \"finished\"\n    return f\"cut off at {stop + grace}\"\n",
+  "what": "drained: the grace is counted from second 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "    arrives, takes = request\n    if arrives >= stop:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop + grace:\n        return \"finished\"\n    return f\"cut off at {stop + grace}\"\n",
+  "new": "    arrives, takes = request\n    if arrives >= stop:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop + grace:\n        return \"finished\"\n    return f\"cut off at {stop}\"\n",
+  "what": "drained: the cut is said to be at the signal"
+ },
+ {
+  "file": "solution.py",
+  "old": "    arrives, takes = request\n    if arrives >= stop:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop + grace:\n        return \"finished\"\n    return f\"cut off at {stop + grace}\"\n",
+  "new": "    arrives, takes = request\n    if arrives >= stop + grace:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop + grace:\n        return \"finished\"\n    return f\"cut off at {stop + grace}\"\n",
+  "what": "drained: new requests are taken during the whole grace"
+ },
+ {
+  "file": "solution.py",
+  "old": "    arrives, takes = request\n    if arrives >= stop:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop + grace:\n        return \"finished\"\n    return f\"cut off at {stop + grace}\"\n",
+  "new": "    arrives, takes = request\n    if arrives >= stop:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop + grace:\n        return \"finished\"\n    return \"finished\"\n",
+  "what": "drained: no request is ever cut off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    last = stop\n    for arrives, takes in requests:\n        if arrives < stop:\n            last = max(last, min(arrives + takes, stop + grace))\n    return last\n",
+  "new": "    last = 0\n    for arrives, takes in requests:\n        if arrives < stop:\n            last = max(last, min(arrives + takes, stop + grace))\n    return last\n",
+  "what": "exit second: the search starts at second 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "    last = stop\n    for arrives, takes in requests:\n        if arrives < stop:\n            last = max(last, min(arrives + takes, stop + grace))\n    return last\n",
+  "new": "    last = stop\n    for arrives, takes in requests:\n        if arrives <= stop:\n            last = max(last, min(arrives + takes, stop + grace))\n    return last\n",
+  "what": "exit second: a request that arrives at the signal holds the exit"
+ },
+ {
+  "file": "solution.py",
+  "old": "    last = stop\n    for arrives, takes in requests:\n        if arrives < stop:\n            last = max(last, min(arrives + takes, stop + grace))\n    return last\n",
+  "new": "    last = stop\n    for arrives, takes in requests:\n        if arrives < stop:\n            last = min(last, min(arrives + takes, stop + grace))\n    return last\n",
+  "what": "exit second: the earliest end"
+ },
+ {
+  "file": "solution.py",
+  "old": "    last = stop\n    for arrives, takes in requests:\n        if arrives < stop:\n            last = max(last, min(arrives + takes, stop + grace))\n    return last\n",
+  "new": "    last = stop\n    for arrives, takes in requests:\n        if arrives < stop:\n            last = max(last, arrives + takes)\n    return last\n",
+  "what": "exit second: the grace does not end the wait"
+ },
+ {
+  "file": "solution.py",
+  "old": "    last = stop\n    for arrives, takes in requests:\n        if arrives < stop:\n            last = max(last, min(arrives + takes, stop + grace))\n    return last\n",
+  "new": "    last = stop\n    for arrives, takes in requests:\n        if arrives < stop:\n            last = max(last, stop + grace)\n    return last\n",
+  "what": "exit second: the whole grace is waited whenever a request was taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    last = stop\n    for arrives, takes in requests:\n        if arrives < stop:\n            last = max(last, min(arrives + takes, stop + grace))\n    return last\n",
+  "new": "    last = stop\n    for arrives, takes in requests:\n        if True:\n            last = max(last, min(arrives + takes, stop + grace))\n    return last\n",
+  "what": "exit second: requests that are sent elsewhere hold the exit too"
+ },
+ {
+  "file": "solution.py",
+  "old": "    last = stop\n    for arrives, takes in requests:\n        if arrives < stop:\n            last = max(last, min(arrives + takes, stop + grace))\n    return last\n",
+  "new": "    last = stop\n    for arrives, takes in requests:\n        if arrives < stop:\n            last = max(last, min(takes, stop + grace))\n    return last\n",
+  "what": "exit second: the seconds an answer takes in place of its end"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if outcome.startswith(\"cut off\"):\n            count += 1\n    return count\n",
+  "new": "        if outcome == \"cut off\":\n            count += 1\n    return count\n",
+  "what": "cut off: only the bare words count"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if outcome.startswith(\"cut off\"):\n            count += 1\n    return count\n",
+  "new": "        if outcome != \"finished\":\n            count += 1\n    return count\n",
+  "what": "cut off: everything that did not finish counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if outcome.startswith(\"cut off\"):\n            count += 1\n    return count\n",
+  "new": "        if outcome.startswith(\"cut off\"):\n            count = 1\n    return count\n",
+  "what": "cut off: at most one"
+ },
+ {
+  "file": "solution.py",
+  "old": "STOP = 20 ",
+  "new": "STOP = 17 ",
+  "what": "the signal of the input comes three seconds earlier"
+ },
+ {
+  "file": "solution.py",
+  "old": "GRACE = 30 ",
+  "new": "GRACE = 60 ",
+  "what": "the grace of the input is sixty seconds"
+ },
+ {
+  "file": "solution.py",
+  "old": "(16, 30), (18, 60),",
+  "new": "(16, 30), (18, 26),",
+  "what": "one request of the input is shorter"
+ },
+ {
+  "file": "solution.py",
+  "old": "{shipped[-1]:<16}{ruled[-1]}\")\n",
+  "new": "{ruled[-1]:<16}{shipped[-1]}\")\n",
+  "what": "the output puts the two columns the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "{arrives:<9}{takes:<7}{arrives + takes:<6}",
+  "new": "{arrives:<9}{takes:<7}{takes:<6}",
+  "what": "the output gives the seconds an answer takes as its end"
+ },
+ {
+  "file": "solution.py",
+  "old": "exit_second(REQUESTS, STOP, 0)};\",\n          f\"requests cut off: {cut_off(shipped)}\")",
+  "new": "exit_second(REQUESTS, STOP, 0)};\",\n          f\"requests cut off: {cut_off(ruled)}\")",
+  "what": "the output gives the count of the drain for what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "exits at second {exit_second(REQUESTS, STOP, GRACE)};\",",
+  "new": "exits at second {exit_second(REQUESTS, STOP, 0)};\",",
+  "what": "the output gives the exit of what shipped for the drain"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    arrives, takes = request\n    if arrives >= stop + notice:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop + grace:\n        return \"finished\"\n    return f\"cut off at {stop + grace}\"\n# --- answer ends ---",
+  "new": "    arrives, takes = request\n    if arrives > stop + notice:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop + grace:\n        return \"finished\"\n    return f\"cut off at {stop + grace}\"\n# --- answer ends ---",
+  "what": "answer: a request at the end of the notice is taken"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    arrives, takes = request\n    if arrives >= stop + notice:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop + grace:\n        return \"finished\"\n    return f\"cut off at {stop + grace}\"\n# --- answer ends ---",
+  "new": "    arrives, takes = request\n    if arrives >= stop:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop + grace:\n        return \"finished\"\n    return f\"cut off at {stop + grace}\"\n# --- answer ends ---",
+  "what": "answer: the notice is not used"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    arrives, takes = request\n    if arrives >= stop + notice:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop + grace:\n        return \"finished\"\n    return f\"cut off at {stop + grace}\"\n# --- answer ends ---",
+  "new": "    arrives, takes = request\n    if arrives >= stop + grace:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop + grace:\n        return \"finished\"\n    return f\"cut off at {stop + grace}\"\n# --- answer ends ---",
+  "what": "answer: requests are taken during the whole grace"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    arrives, takes = request\n    if arrives >= stop + notice:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop + grace:\n        return \"finished\"\n    return f\"cut off at {stop + grace}\"\n# --- answer ends ---",
+  "new": "    arrives, takes = request\n    if arrives >= stop + notice:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop + grace + notice:\n        return \"finished\"\n    return f\"cut off at {stop + grace}\"\n# --- answer ends ---",
+  "what": "answer: the grace is longer by the notice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    arrives, takes = request\n    if arrives >= stop + notice:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop + grace:\n        return \"finished\"\n    return f\"cut off at {stop + grace}\"\n# --- answer ends ---",
+  "new": "    arrives, takes = request\n    if arrives >= stop + notice:\n        return \"sent elsewhere\"\n    if takes <= grace:\n        return \"finished\"\n    return f\"cut off at {stop + grace}\"\n# --- answer ends ---",
+  "what": "answer: every request has a grace of its own from its arrival"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    arrives, takes = request\n    if arrives >= stop + notice:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop + grace:\n        return \"finished\"\n    return f\"cut off at {stop + grace}\"\n# --- answer ends ---",
+  "new": "    arrives, takes = request\n    if arrives >= stop + notice:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop + grace:\n        return \"finished\"\n    return f\"cut off at {stop + grace + notice}\"\n# --- answer ends ---",
+  "what": "answer: the cut is said to be later by the notice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    arrives, takes = request\n    if arrives >= stop + notice:\n        return \"sent elsewhere\"\n    if arrives + takes <= stop + grace:\n        return \"finished\"\n    return f\"cut off at {stop + grace}\"\n# --- answer ends ---",
+  "new": "    arrives, takes = request\n    if arrives >= stop + notice:\n        return \"refused\"\n    if arrives + takes <= stop + grace:\n        return \"finished\"\n    return f\"cut off at {stop + grace}\"\n# --- answer ends ---",
+  "what": "answer: a request after the notice is refused"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "NOTICE = 5 ",
+  "new": "NOTICE = 2 ",
+  "what": "answer: the notice of the input is two seconds"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "requests refused: {outcomes.count('refused')}",
+  "new": "requests refused: {outcomes.count('finished')}",
+  "what": "answer: the output counts the finished requests as refused"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{arrives:<9}{takes:<7}{arrives + takes:<6}{outcomes[-1]}",
+  "new": "{arrives:<9}{takes:<7}{arrives + takes:<6}{outcomes[0]}",
+  "what": "answer: the output shows the outcome of the first request in every row"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"finished\":\n",
+  "new": "    if got == \"finished\":\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"sent elsewhere\":\n",
+  "new": "    if got == \"sent elsewhere\":\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"cut off at 50\":\n",
+  "new": "    if got == \"cut off at 50\":\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = drained((22, 6), 20, 30, 5)\n",
+  "new": "    got = drained((19, 6), 20, 30, 5)\n",
+  "what": "starter: the first check has a request that arrives before the signal"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = drained((25, 6), 20, 30, 5)\n",
+  "new": "    got = drained((26, 6), 20, 30, 5)\n",
+  "what": "starter: the second check has a request that arrives after the notice"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = drained((24, 40), 20, 30, 5)\n",
+  "new": "    got = drained((24, 20), 20, 30, 5)\n",
+  "what": "starter: the last check has a request that ends within the grace"
+ },
+ {
+  "file": "starter.py",
+  "old": "is taken: 'finished'; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "is taken: 'finished'; got {got!r}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "has stopped sending: 'sent elsewhere'; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "has stopped sending: 'sent elsewhere'; got {got!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "for every request: 'cut off at 50'; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "for every request: 'cut off at 50'; got {got!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if arrives >= stop:\n        return \"refused\"\n",
+  "new": "    if arrives >= stop:\n        return \"sent elsewhere\"\n",
+  "what": "starter: as shipped a request in the notice is said to be sent elsewhere"
+ }
+]

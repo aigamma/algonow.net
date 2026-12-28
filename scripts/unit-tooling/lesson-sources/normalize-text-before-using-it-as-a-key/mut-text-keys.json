@@ -1,0 +1,362 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    return text.strip().lower()\n",
+  "new": "    return text.lower()\n",
+  "what": "as shipped: outer spaces are kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return text.strip().lower()\n",
+  "new": "    return text.strip()\n",
+  "what": "as shipped: capitals are kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return text.strip().lower()\n",
+  "new": "    return text.strip().casefold()\n",
+  "what": "as shipped: the case is folded, so that a sharp s is ss"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return text.strip().lower()\n",
+  "new": "    return \" \".join(text.split()).lower()\n",
+  "what": "as shipped: spaces are squeezed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return text.strip().lower()\n",
+  "new": "    return unicodedata.normalize(\"NFC\", text).strip().lower()\n",
+  "what": "as shipped: accents are joined to their letters"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return unicodedata.normalize(\"NFKC\", text)\n\n\ndef fold_case(",
+  "new": "    return unicodedata.normalize(\"NFC\", text)\n\n\ndef fold_case(",
+  "what": "one_form: other shapes of a character are kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return unicodedata.normalize(\"NFKC\", text)\n\n\ndef fold_case(",
+  "new": "    return unicodedata.normalize(\"NFKD\", text)\n\n\ndef fold_case(",
+  "what": "one_form: every letter is taken apart from its accent"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return unicodedata.normalize(\"NFKC\", text)\n\n\ndef fold_case(",
+  "new": "    return text\n\n\ndef fold_case(",
+  "what": "one_form: the text comes back as it came"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return unicodedata.normalize(\"NFKC\", text)\n\n\ndef fold_case(",
+  "new": "    return unicodedata.normalize(\"NFKC\", text).strip()\n\n\ndef fold_case(",
+  "what": "one_form: outer spaces are removed as well"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return unicodedata.normalize(\"NFKC\", text.casefold())\n",
+  "new": "    return text.casefold()\n",
+  "what": "fold_case: the form is not applied once more"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return unicodedata.normalize(\"NFKC\", text.casefold())\n",
+  "new": "    return unicodedata.normalize(\"NFKC\", text.lower())\n",
+  "what": "fold_case: lower in place of casefold"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return unicodedata.normalize(\"NFKC\", text.casefold())\n",
+  "new": "    return unicodedata.normalize(\"NFKC\", text.upper())\n",
+  "what": "fold_case: capitals in place of folded case"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return unicodedata.normalize(\"NFKC\", text.casefold())\n",
+  "new": "    return unicodedata.normalize(\"NFKD\", text.casefold())\n",
+  "what": "fold_case: the text is left in pieces"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return unicodedata.normalize(\"NFKC\", text.casefold())\n",
+  "new": "    return unicodedata.normalize(\"NFKC\", text).casefold()\n",
+  "what": "fold_case: the form is applied before the folding and not after"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \" \".join(text.split())\n",
+  "new": "    return text.strip()\n",
+  "what": "squeeze: only the outer spaces"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \" \".join(text.split())\n",
+  "new": "    return \"\".join(text.split())\n",
+  "what": "squeeze: no space is left between words"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \" \".join(text.split())\n",
+  "new": "    return \" \".join(text.split(\" \"))\n",
+  "what": "squeeze: split at single spaces, which keeps the empty pieces"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \" \".join(text.split())\n",
+  "new": "    return \" \".join(text.split()[:2])\n",
+  "what": "squeeze: only two words are kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return squeeze(fold_case(one_form(text)))\n\n\ndef group(",
+  "new": "    return squeeze(fold_case(text))\n\n\ndef group(",
+  "what": "key: the first step is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return squeeze(fold_case(one_form(text)))\n\n\ndef group(",
+  "new": "    return squeeze(one_form(text))\n\n\ndef group(",
+  "what": "key: the case is not folded"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return squeeze(fold_case(one_form(text)))\n\n\ndef group(",
+  "new": "    return fold_case(one_form(text))\n\n\ndef group(",
+  "what": "key: spaces are not squeezed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return squeeze(fold_case(one_form(text)))\n\n\ndef group(",
+  "new": "    return one_form(fold_case(squeeze(text)))\n\n\ndef group(",
+  "what": "key: the steps in the opposite order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    groups = {}\n    for record_id, name in records:\n        groups.setdefault(make_key(name), []).append(record_id)\n    return groups\n",
+  "new": "    groups = {}\n    for record_id, name in records:\n        groups.setdefault(name, []).append(record_id)\n    return groups\n",
+  "what": "group: the name itself is the key"
+ },
+ {
+  "file": "solution.py",
+  "old": "    groups = {}\n    for record_id, name in records:\n        groups.setdefault(make_key(name), []).append(record_id)\n    return groups\n",
+  "new": "    groups = {}\n    for record_id, name in records:\n        groups.setdefault(make_key(name), []).append(name)\n    return groups\n",
+  "what": "group: the names are kept and not the ids"
+ },
+ {
+  "file": "solution.py",
+  "old": "    groups = {}\n    for record_id, name in records:\n        groups.setdefault(make_key(name), []).append(record_id)\n    return groups\n",
+  "new": "    groups = {}\n    for record_id, name in records:\n        groups[make_key(name)] = [record_id]\n    return groups\n",
+  "what": "group: a later record takes the place of the earlier ones"
+ },
+ {
+  "file": "solution.py",
+  "old": "    groups = {}\n    for record_id, name in records:\n        groups.setdefault(make_key(name), []).append(record_id)\n    return groups\n",
+  "new": "    groups = {}\n    for record_id, name in records:\n        groups.setdefault(make_key(name), []).insert(0, record_id)\n    return groups\n",
+  "what": "group: the ids in the opposite order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    groups = {}\n    for record_id, name in records:\n        groups.setdefault(make_key(name), []).append(record_id)\n    return groups\n",
+  "new": "    groups = {}\n    for record_id, name in records:\n        groups.setdefault(make_key(record_id), []).append(record_id)\n    return groups\n",
+  "what": "group: the key is made from the id"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shipped = group(RECORDS, key_shipped)\n",
+  "new": "    shipped = group(RECORDS, key)\n",
+  "what": "the output counts the shipped customers with the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "    customers = group(RECORDS, key)\n",
+  "new": "    customers = group(RECORDS, key_shipped)\n",
+  "what": "the output counts the customers with what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "{ascii(key_shipped(name)):<26}{ascii(key(name))}",
+  "new": "{ascii(key(name)):<26}{ascii(key_shipped(name))}",
+  "what": "the output swaps the two keys"
+ },
+ {
+  "file": "solution.py",
+  "old": "{record_id:<5}{ascii(name):<26}",
+  "new": "{record_id:<5}{name:<26}",
+  "what": "the output prints the names as they are and not as ascii shows them"
+ },
+ {
+  "file": "solution.py",
+  "old": "{' '.join(ids)}",
+  "new": "{len(ids)}",
+  "what": "the output gives the number of ids and not the ids"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"c05\", \"Zo\\u00eb\\u00a0Lambert\"),",
+  "new": "    (\"c05\", \"Zo\\u00eb Lambert\"),",
+  "what": "the no-break space of the input is a plain space"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"c12\", \"max berg \"),",
+  "new": "    (\"c12\", \"max  berg \"),",
+  "what": "another spelling in the input"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for mark in INVISIBLE:\n        text = text.replace(mark, \"\")\n    return text\n# --- answer ends ---",
+  "new": "    for mark in INVISIBLE:\n        text = text.replace(mark, \" \")\n    return text\n# --- answer ends ---",
+  "what": "answer: a mark becomes a space"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for mark in INVISIBLE:\n        text = text.replace(mark, \"\")\n    return text\n# --- answer ends ---",
+  "new": "    for mark in INVISIBLE:\n        text = text.replace(mark, \"\", 1)\n    return text\n# --- answer ends ---",
+  "what": "answer: only the first occurrence of a mark is removed"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for mark in INVISIBLE:\n        text = text.replace(mark, \"\")\n    return text\n# --- answer ends ---",
+  "new": "    for mark in INVISIBLE[:2]:\n        text = text.replace(mark, \"\")\n    return text\n# --- answer ends ---",
+  "what": "answer: the last mark of the list is not looked for"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for mark in INVISIBLE:\n        text = text.replace(mark, \"\")\n    return text\n# --- answer ends ---",
+  "new": "    for mark in INVISIBLE[1:]:\n        text = text.replace(mark, \"\")\n    return text\n# --- answer ends ---",
+  "what": "answer: the first mark of the list is not looked for"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for mark in INVISIBLE:\n        text = text.replace(mark, \"\")\n    return text\n# --- answer ends ---",
+  "new": "    for mark in INVISIBLE:\n        text = text.strip(mark)\n    return text\n# --- answer ends ---",
+  "what": "answer: marks are removed at the ends only"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for mark in INVISIBLE:\n        text = text.replace(mark, \"\")\n    return text\n# --- answer ends ---",
+  "new": "    for mark in INVISIBLE:\n        text = text.replace(mark, \"\")\n    return text.strip()\n# --- answer ends ---",
+  "what": "answer: outer spaces are removed as well"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return squeeze(fold_case(one_form(visible(text))))\n",
+  "new": "    return visible(squeeze(fold_case(one_form(text))))\n",
+  "what": "answer: the marks are removed last"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return squeeze(fold_case(one_form(visible(text))))\n",
+  "new": "    return squeeze(fold_case(visible(one_form(text))))\n",
+  "what": "answer: the marks are removed after the first step"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return squeeze(fold_case(one_form(visible(text))))\n",
+  "new": "    return squeeze(fold_case(one_form(text)))\n",
+  "what": "answer: the key does not call visible"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    before = group(records, worked_key)\n",
+  "new": "    before = group(records, key)\n",
+  "what": "answer: the output counts both times with the change"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    records = RECORDS + MORE\n",
+  "new": "    records = RECORDS\n",
+  "what": "answer: the three new conversations are left out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "INVISIBLE = [\"\\ufeff\", \"\\u200b\", \"\\u00ad\"]",
+  "new": "INVISIBLE = [\"\\ufeff\", \"\\u200b\", \"\\u00ad\", \"\\u200d\"]",
+  "what": "answer: a joiner that some scripts need is removed as well"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    (\"c14\", \"Zo\\u00eb\\u200b Lambert\"),",
+  "new": "    (\"c14\", \"Zo\\u00eb Lambert\"),",
+  "what": "answer: one of the new names has no mark"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"Max\":\n",
+  "new": "    if got == \"Max\":\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"Max Berg\":\n",
+  "new": "    if got == \"Max Berg\":\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"Griffin Shaw\":\n",
+  "new": "    if got == \"Griffin Shaw\":\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"Jos\\u00e9 Pe\\u00f1a\":\n",
+  "new": "    if got == \"Jos\\u00e9 Pe\\u00f1a\":\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = visible(\"Max\\u200b Berg\")\n",
+  "new": "    got = visible(\"\\u200bMax Berg\")\n",
+  "what": "starter: the second check has its mark at the start"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = visible(\"Grif\\u00adfin\\u00ad Shaw\")\n",
+  "new": "    got = visible(\"Grif\\u00adfin Shaw\")\n",
+  "what": "starter: the third check has its mark once"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = visible(\"Jos\\u00e9 Pe\\u00f1a\")\n",
+  "new": "    got = visible(\"Jose Pena\")\n",
+  "what": "starter: the last check has plain letters only"
+ },
+ {
+  "file": "starter.py",
+  "old": "so that 'Max' is left; got {ascii(got)}\")\n        sys.exit(1)\n",
+  "new": "so that 'Max' is left; got {ascii(got)}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "and not only at its ends; got {ascii(got)}\")\n        sys.exit(1)\n",
+  "new": "and not only at its ends; got {ascii(got)}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "and not only the first; got {ascii(got)}\")\n        sys.exit(1)\n",
+  "new": "and not only the first; got {ascii(got)}\")\n",
+  "what": "starter: the third check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "letters with accents and spaces stay; got {ascii(got)}\")\n        sys.exit(1)\n",
+  "new": "letters with accents and spaces stay; got {ascii(got)}\")\n",
+  "what": "starter: the last check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "so that 'Max' is left; got {ascii(got)}\")",
+  "new": "so that 'Max' is left; got {got}\")",
+  "what": "starter: the first check prints what it got as it is"
+ },
+ {
+  "file": "starter.py",
+  "old": "As shipped the text comes back as it came.\"\"\"\n    return text\n",
+  "new": "As shipped the text comes back as it came.\"\"\"\n    return text.strip()\n",
+  "what": "starter: as shipped the outer spaces are removed"
+ }
+]

@@ -1,0 +1,440 @@
+[
+ {
+  "file": "solution.py",
+  "old": "LIMIT = 3 ",
+  "new": "LIMIT = 2 ",
+  "what": "data: a lower limit"
+ },
+ {
+  "file": "solution.py",
+  "old": "MOST = 10 ",
+  "new": "MOST = 9 ",
+  "what": "data: one run fewer"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"t6\", \"n/a\")",
+  "new": "(\"t6\", \"6.00\")",
+  "what": "data: no ticket with a bad amount"
+ },
+ {
+  "file": "solution.py",
+  "old": "BLIPS = {\"t4\": 1}",
+  "new": "BLIPS = {\"t4\": 2}",
+  "what": "data: the write of t4 times out twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "KILLS = [\"t9\"]",
+  "new": "KILLS = [\"t8\"]",
+  "what": "data: another ticket kills the process"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"t3\", \"40.00\")",
+  "new": "(\"t3\", \"41.00\")",
+  "what": "data: another amount"
+ },
+ {
+  "file": "solution.py",
+  "old": "    name, amount = ticket\n    if blips.get(name, 0) > 0:\n        blips[name] -= 1\n        raise TimeoutError\n    if name in KILLS:\n        raise MemoryError\n    return float(amount)\n",
+  "new": "    name, amount = ticket\n    if blips.get(name, 0) >= 0:\n        blips[name] -= 1\n        raise TimeoutError\n    if name in KILLS:\n        raise MemoryError\n    return float(amount)\n",
+  "what": "handle: every write is taken for one that times out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    name, amount = ticket\n    if blips.get(name, 0) > 0:\n        blips[name] -= 1\n        raise TimeoutError\n    if name in KILLS:\n        raise MemoryError\n    return float(amount)\n",
+  "new": "    name, amount = ticket\n    if blips.get(name, 0) > 0:\n        raise TimeoutError\n    if name in KILLS:\n        raise MemoryError\n    return float(amount)\n",
+  "what": "handle: a write that times out once times out every time"
+ },
+ {
+  "file": "solution.py",
+  "old": "    name, amount = ticket\n    if blips.get(name, 0) > 0:\n        blips[name] -= 1\n        raise TimeoutError\n    if name in KILLS:\n        raise MemoryError\n    return float(amount)\n",
+  "new": "    name, amount = ticket\n    if blips.get(name, 0) > 0:\n        blips[name] -= 2\n        raise TimeoutError\n    if name in KILLS:\n        raise MemoryError\n    return float(amount)\n",
+  "what": "handle: two timeouts are used up at once"
+ },
+ {
+  "file": "solution.py",
+  "old": "    name, amount = ticket\n    if blips.get(name, 0) > 0:\n        blips[name] -= 1\n        raise TimeoutError\n    if name in KILLS:\n        raise MemoryError\n    return float(amount)\n",
+  "new": "    name, amount = ticket\n    if blips.get(name, 0) > 0:\n        blips[name] -= 1\n        raise ValueError\n    if name in KILLS:\n        raise MemoryError\n    return float(amount)\n",
+  "what": "handle: a timeout is raised as a bad value"
+ },
+ {
+  "file": "solution.py",
+  "old": "    name, amount = ticket\n    if blips.get(name, 0) > 0:\n        blips[name] -= 1\n        raise TimeoutError\n    if name in KILLS:\n        raise MemoryError\n    return float(amount)\n",
+  "new": "    name, amount = ticket\n    if blips.get(name, 0) > 0:\n        blips[name] -= 1\n        raise TimeoutError\n    if name not in KILLS:\n        raise MemoryError\n    return float(amount)\n",
+  "what": "handle: every other ticket kills the process"
+ },
+ {
+  "file": "solution.py",
+  "old": "    name, amount = ticket\n    if blips.get(name, 0) > 0:\n        blips[name] -= 1\n        raise TimeoutError\n    if name in KILLS:\n        raise MemoryError\n    return float(amount)\n",
+  "new": "    name, amount = ticket\n    if blips.get(name, 0) > 0:\n        blips[name] -= 1\n        raise TimeoutError\n    if name in KILLS:\n        return 0.0\n    return float(amount)\n",
+  "what": "handle: the ticket that kills the process is written as zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    name, amount = ticket\n    if blips.get(name, 0) > 0:\n        blips[name] -= 1\n        raise TimeoutError\n    if name in KILLS:\n        raise MemoryError\n    return float(amount)\n",
+  "new": "    name, amount = ticket\n    if blips.get(name, 0) > 0:\n        blips[name] -= 1\n        raise TimeoutError\n    if name in KILLS:\n        raise MemoryError\n    return amount\n",
+  "what": "handle: the amount is left as text"
+ },
+ {
+  "file": "solution.py",
+  "old": "    name, amount = ticket\n    if blips.get(name, 0) > 0:\n        blips[name] -= 1\n        raise TimeoutError\n    if name in KILLS:\n        raise MemoryError\n    return float(amount)\n",
+  "new": "    name, amount = ticket\n    if blips.get(name, 0) > 0:\n        blips[name] -= 1\n        raise TimeoutError\n    if name in KILLS:\n        raise MemoryError\n    return float(amount) + 1\n",
+  "what": "handle: every amount is one too high"
+ },
+ {
+  "file": "solution.py",
+  "old": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "new": "    place = 0\n    while place < len(tickets):\n        name = tickets[place][0]\n        store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "what": "as shipped: every run begins at the first ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "new": "    place = store[\"place\"]\n    while place < len(tickets) - 1:\n        name = tickets[place][0]\n        store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "what": "as shipped: the last ticket is never worked on"
+ },
+ {
+  "file": "solution.py",
+  "old": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "new": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        place += 1\n        store[\"place\"] = place\n        store[\"rows\"][name] = handle(tickets[place - 1], blips)\n",
+  "what": "as shipped: the place is saved before the work"
+ },
+ {
+  "file": "solution.py",
+  "old": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "new": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place - 1\n",
+  "what": "as shipped: the place is saved one ticket short"
+ },
+ {
+  "file": "solution.py",
+  "old": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "new": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][1]\n        store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "what": "as shipped: a row is written under its amount"
+ },
+ {
+  "file": "solution.py",
+  "old": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        tries = store[\"tries\"].get(name, 0)\n        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "new": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        tries = store[\"tries\"].get(name, 0)\n        if tries > LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "what": "the rule: one try more than the limit"
+ },
+ {
+  "file": "solution.py",
+  "old": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        tries = store[\"tries\"].get(name, 0)\n        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "new": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        tries = store[\"tries\"].get(name, 0)\n        if tries >= LIMIT - 1:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "what": "the rule: one try fewer than the limit"
+ },
+ {
+  "file": "solution.py",
+  "old": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        tries = store[\"tries\"].get(name, 0)\n        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "new": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        tries = store[\"tries\"].get(name, 0)\n        if tries == LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "what": "the rule: a count over the limit is tried again"
+ },
+ {
+  "file": "solution.py",
+  "old": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        tries = store[\"tries\"].get(name, 0)\n        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "new": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        tries = store[\"tries\"].get(name, 0)\n        if tries >= LIMIT:\n            store[\"aside\"][name] = LIMIT\n        else:\n            store[\"tries\"][name] = tries + 1\n            store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "what": "the rule: the limit is written down in place of the count"
+ },
+ {
+  "file": "solution.py",
+  "old": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        tries = store[\"tries\"].get(name, 0)\n        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "new": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        tries = store[\"tries\"].get(name, 0)\n        if tries >= LIMIT:\n            pass\n        else:\n            store[\"tries\"][name] = tries + 1\n            store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "what": "the rule: a ticket is dropped and not set aside"
+ },
+ {
+  "file": "solution.py",
+  "old": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        tries = store[\"tries\"].get(name, 0)\n        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "new": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        tries = store[\"tries\"].get(name, 0)\n        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n            store[\"rows\"][name] = 0.0\n        else:\n            store[\"tries\"][name] = tries + 1\n            store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "what": "the rule: a ticket that is set aside is written as zero too"
+ },
+ {
+  "file": "solution.py",
+  "old": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        tries = store[\"tries\"].get(name, 0)\n        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "new": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        tries = store[\"tries\"].get(name, 0)\n        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"rows\"][name] = handle(tickets[place], blips)\n            store[\"tries\"][name] = tries + 1\n        place += 1\n        store[\"place\"] = place\n",
+  "what": "the rule: the try is counted after the work"
+ },
+ {
+  "file": "solution.py",
+  "old": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        tries = store[\"tries\"].get(name, 0)\n        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "new": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        tries = store[\"tries\"].get(name, 0)\n        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 2\n            store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "what": "the rule: a try is counted twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        tries = store[\"tries\"].get(name, 0)\n        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "new": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        tries = store[\"tries\"].get(name, 0)\n        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = 1\n            store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "what": "the rule: the count never passes one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        tries = store[\"tries\"].get(name, 0)\n        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "new": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        tries = store[\"tries\"].get(name, 1)\n        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "what": "the rule: the count begins at one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        tries = store[\"tries\"].get(name, 0)\n        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "new": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[0][0]\n        tries = store[\"tries\"].get(name, 0)\n        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "what": "the rule: every try is counted for the first ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        tries = store[\"tries\"].get(name, 0)\n        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "new": "    place = 0\n    while place < len(tickets):\n        name = tickets[place][0]\n        tries = store[\"tries\"].get(name, 0)\n        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "what": "the rule: every run begins at the first ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        tries = store[\"tries\"].get(name, 0)\n        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "new": "    place = store[\"place\"]\n    while place < len(tickets) - 1:\n        name = tickets[place][0]\n        tries = store[\"tries\"].get(name, 0)\n        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "what": "the rule: the last ticket is never worked on"
+ },
+ {
+  "file": "solution.py",
+  "old": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        tries = store[\"tries\"].get(name, 0)\n        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "new": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        tries = store[\"tries\"].get(name, 0)\n        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place - 1\n",
+  "what": "the rule: the place is saved one ticket short"
+ },
+ {
+  "file": "solution.py",
+  "old": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        tries = store[\"tries\"].get(name, 0)\n        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n",
+  "new": "    place = store[\"place\"]\n    while place < len(tickets):\n        name = tickets[place][0]\n        tries = store[\"tries\"].get(name, 0)\n        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            store[\"rows\"][name] = handle(tickets[place], blips)\n        place += 1\n        store[\"place\"] = place\n        store[\"tries\"] = {}\n",
+  "what": "the rule: the counts are thrown away after every ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "    store = {\"place\": 0, \"rows\": {}, \"tries\": {}, \"aside\": {}}\n    log = []\n    while store[\"place\"] < len(tickets) and len(log) < most:\n        began = store[\"place\"]\n        how = \"no crash\"\n        try:\n            run(tickets, store, blips)\n        except Exception as problem:\n            how = f\"crashed: {type(problem).__name__}\"\n        log.append((began, store[\"place\"], how))\n    return store, log\n",
+  "new": "    store = {\"place\": 0, \"rows\": {}, \"tries\": {}, \"aside\": {}}\n    log = []\n    while store[\"place\"] < len(tickets) and len(log) <= most:\n        began = store[\"place\"]\n        how = \"no crash\"\n        try:\n            run(tickets, store, blips)\n        except Exception as problem:\n            how = f\"crashed: {type(problem).__name__}\"\n        log.append((began, store[\"place\"], how))\n    return store, log\n",
+  "what": "supervise: one run more than allowed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    store = {\"place\": 0, \"rows\": {}, \"tries\": {}, \"aside\": {}}\n    log = []\n    while store[\"place\"] < len(tickets) and len(log) < most:\n        began = store[\"place\"]\n        how = \"no crash\"\n        try:\n            run(tickets, store, blips)\n        except Exception as problem:\n            how = f\"crashed: {type(problem).__name__}\"\n        log.append((began, store[\"place\"], how))\n    return store, log\n",
+  "new": "    store = {\"place\": 0, \"rows\": {}, \"tries\": {}, \"aside\": {}}\n    log = []\n    while store[\"place\"] <= len(tickets) and len(log) < most:\n        began = store[\"place\"]\n        how = \"no crash\"\n        try:\n            run(tickets, store, blips)\n        except Exception as problem:\n            how = f\"crashed: {type(problem).__name__}\"\n        log.append((began, store[\"place\"], how))\n    return store, log\n",
+  "what": "supervise: runs go on after the end of the stream"
+ },
+ {
+  "file": "solution.py",
+  "old": "    store = {\"place\": 0, \"rows\": {}, \"tries\": {}, \"aside\": {}}\n    log = []\n    while store[\"place\"] < len(tickets) and len(log) < most:\n        began = store[\"place\"]\n        how = \"no crash\"\n        try:\n            run(tickets, store, blips)\n        except Exception as problem:\n            how = f\"crashed: {type(problem).__name__}\"\n        log.append((began, store[\"place\"], how))\n    return store, log\n",
+  "new": "    store = {\"place\": 0, \"rows\": {}, \"tries\": {}, \"aside\": {}}\n    log = []\n    while store[\"place\"] < len(tickets) - 1 and len(log) < most:\n        began = store[\"place\"]\n        how = \"no crash\"\n        try:\n            run(tickets, store, blips)\n        except Exception as problem:\n            how = f\"crashed: {type(problem).__name__}\"\n        log.append((began, store[\"place\"], how))\n    return store, log\n",
+  "what": "supervise: no run is started for the last ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "    store = {\"place\": 0, \"rows\": {}, \"tries\": {}, \"aside\": {}}\n    log = []\n    while store[\"place\"] < len(tickets) and len(log) < most:\n        began = store[\"place\"]\n        how = \"no crash\"\n        try:\n            run(tickets, store, blips)\n        except Exception as problem:\n            how = f\"crashed: {type(problem).__name__}\"\n        log.append((began, store[\"place\"], how))\n    return store, log\n",
+  "new": "    store = {\"place\": 0, \"rows\": {}, \"tries\": {}, \"aside\": {}}\n    log = []\n    while store[\"place\"] < len(tickets) and len(log) < most:\n        began = store[\"place\"]\n        how = \"crashed\"\n        try:\n            run(tickets, store, blips)\n        except Exception as problem:\n            how = f\"crashed: {type(problem).__name__}\"\n        log.append((began, store[\"place\"], how))\n    return store, log\n",
+  "what": "supervise: a run without a crash is logged as crashed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    store = {\"place\": 0, \"rows\": {}, \"tries\": {}, \"aside\": {}}\n    log = []\n    while store[\"place\"] < len(tickets) and len(log) < most:\n        began = store[\"place\"]\n        how = \"no crash\"\n        try:\n            run(tickets, store, blips)\n        except Exception as problem:\n            how = f\"crashed: {type(problem).__name__}\"\n        log.append((began, store[\"place\"], how))\n    return store, log\n",
+  "new": "    store = {\"place\": 0, \"rows\": {}, \"tries\": {}, \"aside\": {}}\n    log = []\n    while store[\"place\"] < len(tickets) and len(log) < most:\n        began = store[\"place\"]\n        how = \"no crash\"\n        try:\n            run(tickets, store, blips)\n        except ValueError as problem:\n            how = f\"crashed: {type(problem).__name__}\"\n        log.append((began, store[\"place\"], how))\n    return store, log\n",
+  "what": "supervise: only a bad value is caught"
+ },
+ {
+  "file": "solution.py",
+  "old": "    store = {\"place\": 0, \"rows\": {}, \"tries\": {}, \"aside\": {}}\n    log = []\n    while store[\"place\"] < len(tickets) and len(log) < most:\n        began = store[\"place\"]\n        how = \"no crash\"\n        try:\n            run(tickets, store, blips)\n        except Exception as problem:\n            how = f\"crashed: {type(problem).__name__}\"\n        log.append((began, store[\"place\"], how))\n    return store, log\n",
+  "new": "    store = {\"place\": 0, \"rows\": {}, \"tries\": {}, \"aside\": {}}\n    log = []\n    while store[\"place\"] < len(tickets) and len(log) < most:\n        began = store[\"place\"]\n        how = \"no crash\"\n        try:\n            run(tickets, store, blips)\n        except Exception as problem:\n            how = f\"crashed: {problem}\"\n        log.append((began, store[\"place\"], how))\n    return store, log\n",
+  "what": "supervise: the message of the error in place of its name"
+ },
+ {
+  "file": "solution.py",
+  "old": "    store = {\"place\": 0, \"rows\": {}, \"tries\": {}, \"aside\": {}}\n    log = []\n    while store[\"place\"] < len(tickets) and len(log) < most:\n        began = store[\"place\"]\n        how = \"no crash\"\n        try:\n            run(tickets, store, blips)\n        except Exception as problem:\n            how = f\"crashed: {type(problem).__name__}\"\n        log.append((began, store[\"place\"], how))\n    return store, log\n",
+  "new": "    store = {\"place\": 0, \"rows\": {}, \"tries\": {}, \"aside\": {}}\n    log = []\n    while store[\"place\"] < len(tickets) and len(log) < most:\n        began = store[\"place\"]\n        how = \"no crash\"\n        try:\n            run(tickets, store, blips)\n        except Exception as problem:\n            how = f\"crashed: {type(problem).__name__}\"\n        log.append((began, began, how))\n    return store, log\n",
+  "what": "supervise: a run is logged as ending where it began"
+ },
+ {
+  "file": "solution.py",
+  "old": "    store = {\"place\": 0, \"rows\": {}, \"tries\": {}, \"aside\": {}}\n    log = []\n    while store[\"place\"] < len(tickets) and len(log) < most:\n        began = store[\"place\"]\n        how = \"no crash\"\n        try:\n            run(tickets, store, blips)\n        except Exception as problem:\n            how = f\"crashed: {type(problem).__name__}\"\n        log.append((began, store[\"place\"], how))\n    return store, log\n",
+  "new": "    store = {\"place\": 0, \"rows\": {}, \"tries\": {}, \"aside\": {}}\n    log = []\n    while store[\"place\"] < len(tickets) and len(log) < most:\n        began = 0\n        how = \"no crash\"\n        try:\n            run(tickets, store, blips)\n        except Exception as problem:\n            how = f\"crashed: {type(problem).__name__}\"\n        log.append((began, store[\"place\"], how))\n    return store, log\n",
+  "what": "supervise: every run is logged as beginning at the first ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "    store = {\"place\": 0, \"rows\": {}, \"tries\": {}, \"aside\": {}}\n    log = []\n    while store[\"place\"] < len(tickets) and len(log) < most:\n        began = store[\"place\"]\n        how = \"no crash\"\n        try:\n            run(tickets, store, blips)\n        except Exception as problem:\n            how = f\"crashed: {type(problem).__name__}\"\n        log.append((began, store[\"place\"], how))\n    return store, log\n",
+  "new": "    store = {\"place\": 1, \"rows\": {}, \"tries\": {}, \"aside\": {}}\n    log = []\n    while store[\"place\"] < len(tickets) and len(log) < most:\n        began = store[\"place\"]\n        how = \"no crash\"\n        try:\n            run(tickets, store, blips)\n        except Exception as problem:\n            how = f\"crashed: {type(problem).__name__}\"\n        log.append((began, store[\"place\"], how))\n    return store, log\n",
+  "what": "supervise: the stream begins at the second ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "    store = {\"place\": 0, \"rows\": {}, \"tries\": {}, \"aside\": {}}\n    log = []\n    while store[\"place\"] < len(tickets) and len(log) < most:\n        began = store[\"place\"]\n        how = \"no crash\"\n        try:\n            run(tickets, store, blips)\n        except Exception as problem:\n            how = f\"crashed: {type(problem).__name__}\"\n        log.append((began, store[\"place\"], how))\n    return store, log\n",
+  "new": "    store = {\"place\": 0, \"rows\": {}, \"tries\": {}, \"aside\": {}}\n    log = []\n    while store[\"place\"] < len(tickets) and len(log) < most:\n        began = store[\"place\"]\n        how = \"no crash\"\n        try:\n            run(tickets, store, blips)\n        except Exception as problem:\n            how = f\"crashed: {type(problem).__name__}\"\n            log.append((began, store[\"place\"], how))\n    return store, log\n",
+  "what": "supervise: only crashed runs are logged"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if place == len(tickets):\n        return \"the end\"\n    return tickets[place][0]\n",
+  "new": "    if place >= len(tickets) - 1:\n        return \"the end\"\n    return tickets[place][0]\n",
+  "what": "at: the last ticket is called the end"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if place == len(tickets):\n        return \"the end\"\n    return tickets[place][0]\n",
+  "new": "    if place == len(tickets):\n        return \"end\"\n    return tickets[place][0]\n",
+  "what": "at: the end has another name"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if place == len(tickets):\n        return \"the end\"\n    return tickets[place][0]\n",
+  "new": "    if place == len(tickets):\n        return \"the end\"\n    return tickets[place][1]\n",
+  "what": "at: the amount in place of the name"
+ },
+ {
+  "file": "solution.py",
+  "old": "shipped, shipped_log = supervise(as_shipped, TICKETS, dict(BLIPS), MOST)",
+  "new": "shipped, shipped_log = supervise(as_shipped, TICKETS, BLIPS, MOST)",
+  "what": "output: the first supervisor uses up the timeouts of the file"
+ },
+ {
+  "file": "solution.py",
+  "old": "ruled, log = supervise(by_the_rule, TICKETS, dict(BLIPS), MOST)",
+  "new": "ruled, log = supervise(by_the_rule, TICKETS, {}, MOST)",
+  "what": "output: the rule is shown without the timeout"
+ },
+ {
+  "file": "solution.py",
+  "old": "for number, (began, ended, how) in enumerate(log, start=1):",
+  "new": "for number, (began, ended, how) in enumerate(log, start=0):",
+  "what": "output: the runs are numbered from zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "{at(TICKETS, ended):<8} {how}",
+  "new": "{at(TICKETS, ended):<7} {how}",
+  "what": "output: a column is one character narrower"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"t4 was written on try {ruled['tries']['t4']}\")",
+  "new": "print(f\"t4 was written on try {ruled['tries']['t5']}\")",
+  "what": "output: the tries of another ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "{len(store['rows'])} of {len(TICKETS)} tickets written",
+  "new": "{len(store['tries'])} of {len(TICKETS)} tickets written",
+  "what": "output: the tickets that were tried are counted as written"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            try:\n                store[\"rows\"][name] = handle(tickets[place], world)\n            except ConnectionError:\n                store[\"tries\"][name] = tries\n                raise\n",
+  "new": "        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            try:\n                store[\"rows\"][name] = handle(tickets[place], world)\n            except Exception:\n                store[\"tries\"][name] = tries\n                raise\n",
+  "what": "answer: every count is taken back"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            try:\n                store[\"rows\"][name] = handle(tickets[place], world)\n            except ConnectionError:\n                store[\"tries\"][name] = tries\n                raise\n",
+  "new": "        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            try:\n                store[\"rows\"][name] = handle(tickets[place], world)\n            except TimeoutError:\n                store[\"tries\"][name] = tries\n                raise\n",
+  "what": "answer: the wrong error is caught"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            try:\n                store[\"rows\"][name] = handle(tickets[place], world)\n            except ConnectionError:\n                store[\"tries\"][name] = tries\n                raise\n",
+  "new": "        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            try:\n                store[\"rows\"][name] = handle(tickets[place], world)\n            except ConnectionError:\n                store[\"tries\"][name] = tries + 1\n                raise\n",
+  "what": "answer: the try stays counted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            try:\n                store[\"rows\"][name] = handle(tickets[place], world)\n            except ConnectionError:\n                store[\"tries\"][name] = tries\n                raise\n",
+  "new": "        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            try:\n                store[\"rows\"][name] = handle(tickets[place], world)\n            except ConnectionError:\n                store[\"tries\"][name] = tries\n",
+  "what": "answer: the error is not sent on, and the ticket is skipped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            try:\n                store[\"rows\"][name] = handle(tickets[place], world)\n            except ConnectionError:\n                store[\"tries\"][name] = tries\n                raise\n",
+  "new": "        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            try:\n                store[\"rows\"][name] = handle(tickets[place], world)\n            except ConnectionError:\n                store[\"tries\"][name] = 0\n                raise\n",
+  "what": "answer: an outage wipes the tries that a ticket has earned"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            try:\n                store[\"rows\"][name] = handle(tickets[place], world)\n            except ConnectionError:\n                store[\"tries\"][name] = tries\n                raise\n",
+  "new": "        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            try:\n                store[\"rows\"][name] = handle(tickets[place], world)\n            except ConnectionError:\n                store[\"tries\"][name] = tries - 1\n                raise\n",
+  "what": "answer: an outage takes a try off the count"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            try:\n                store[\"rows\"][name] = handle(tickets[place], world)\n            except ConnectionError:\n                store[\"tries\"][name] = tries\n                raise\n",
+  "new": "        if tries > LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            try:\n                store[\"rows\"][name] = handle(tickets[place], world)\n            except ConnectionError:\n                store[\"tries\"][name] = tries\n                raise\n",
+  "what": "answer: one try more than the limit"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if tries >= LIMIT:\n            store[\"aside\"][name] = tries\n        else:\n            store[\"tries\"][name] = tries + 1\n            try:\n                store[\"rows\"][name] = handle(tickets[place], world)\n            except ConnectionError:\n                store[\"tries\"][name] = tries\n                raise\n",
+  "new": "        if tries >= LIMIT:\n            store[\"rows\"][name] = 0.0\n        else:\n            store[\"tries\"][name] = tries + 1\n            try:\n                store[\"rows\"][name] = handle(tickets[place], world)\n            except ConnectionError:\n                store[\"tries\"][name] = tries\n                raise\n",
+  "what": "answer: a ticket that fails every time is written as zero"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    name, amount = ticket\n    if world[\"down\"] > 0:\n        world[\"down\"] -= 1\n        raise ConnectionError\n    return float(amount)\n",
+  "new": "    name, amount = ticket\n    if world[\"down\"] > 0:\n        raise ConnectionError\n    return float(amount)\n",
+  "what": "answer file: the outage never ends"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    name, amount = ticket\n    if world[\"down\"] > 0:\n        world[\"down\"] -= 1\n        raise ConnectionError\n    return float(amount)\n",
+  "new": "    name, amount = ticket\n    if world[\"down\"] > 0:\n        world[\"down\"] -= 1\n        raise TimeoutError\n    return float(amount)\n",
+  "what": "answer file: the outage is raised as a timeout"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    name, amount = ticket\n    if world[\"down\"] > 0:\n        world[\"down\"] -= 1\n        raise ConnectionError\n    return float(amount)\n",
+  "new": "    name, amount = ticket\n    if world[\"down\"] > 0:\n        world[\"down\"] -= 2\n        raise ConnectionError\n    return float(amount)\n",
+  "what": "answer file: the outage is half as long"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "DOWN = 7 ",
+  "new": "DOWN = 6 ",
+  "what": "answer file: a shorter outage"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "(\"t8\", \"n/a\")",
+  "new": "(\"t8\", \"9.00\")",
+  "what": "answer file: no ticket fails every time"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "MOST = 20 ",
+  "new": "MOST = 10 ",
+  "what": "answer file: too few runs to get through"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "(\"t2\", \"8.00\")",
+  "new": "(\"t2\", \"n/a\")",
+  "what": "answer file: a second ticket fails every time"
+ },
+ {
+  "file": "starter.py",
+  "old": "            store[\"tries\"][name] = tries + 1\n            store[\"rows\"][name] = handle(tickets[place], world)\n",
+  "new": "            store[\"rows\"][name] = handle(tickets[place], world)\n",
+  "what": "starter: as shipped no try is counted at all"
+ },
+ {
+  "file": "starter.py",
+  "old": "an outage must not set a good ticket aside; set aside: {aside}\")\n        sys.exit(1)",
+  "new": "an outage must not set a good ticket aside; set aside: {aside}\")\n        sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if \"t8\" not in store[\"aside\"]:\n",
+  "new": "    if \"t8\" in store[\"rows\"]:\n",
+  "what": "starter: the first check lets a ticket that is never set aside pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if len(store[\"rows\"]) + len(store[\"aside\"]) != len(TICKETS):\n",
+  "new": "    if len(store[\"rows\"]) + len(store[\"aside\"]) > len(TICKETS):\n",
+  "what": "starter: the second check lets a skipped ticket pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if list(store[\"aside\"]) != [\"t8\"]:\n",
+  "new": "    if len(store[\"aside\"]) > 3:\n",
+  "what": "starter: the third check lets good tickets that were set aside pass"
+ }
+]

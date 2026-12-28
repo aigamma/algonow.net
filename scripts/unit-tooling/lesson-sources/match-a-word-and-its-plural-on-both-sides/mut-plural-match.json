@@ -1,0 +1,752 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    \"refunds\": \"how refunds are paid back to your card\",",
+  "new": "    \"refunds\": \"how a refund is paid back to your card\",",
+  "what": "data: the page about refunds says refund"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"invoice\": \"download an invoice for an order\",",
+  "new": "    \"invoice\": \"download an invoice of an order\",",
+  "what": "data: the page about an invoice has no for"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"policy\": \"our policy for a late delivery\",",
+  "new": "    \"policy\": \"our policies for a late delivery\",",
+  "what": "data: the page about a policy says policies"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"address\": \"change the address on your account\",",
+  "new": "    \"address\": \"change the address of your account\",",
+  "what": "data: the page about an address has no on"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"policy\": \"our policy for a late delivery\",\n    \"invoice\": \"download an invoice for an order\",",
+  "new": "    \"invoice\": \"download an invoice for an order\",\n    \"policy\": \"our policy for a late delivery\",",
+  "what": "data: the page about an invoice stands before the page about a policy"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"refund for my cards\", \"refunds\"),",
+  "new": "    (\"refund on my cards\", \"refunds\"),",
+  "what": "data: the first query says on"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"invoices for orders\", \"invoice\"),",
+  "new": "    (\"invoices for orders\", \"policy\"),",
+  "what": "data: the third query wants the page about a policy"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"deliveries and policies\", \"policy\"),",
+  "new": "    (\"delivery and policies\", \"policy\"),",
+  "what": "data: the second query says delivery"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"addresses on accounts\", \"address\"),",
+  "new": "    (\"address on accounts\", \"address\"),",
+  "what": "data: the fourth query says address"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"addresses on accounts\", \"address\"),\n",
+  "new": "",
+  "what": "data: three queries"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"\"\"As shipped: the words of a text, in small letters.\"\"\"\n    return text.lower().split()",
+  "new": "    \"\"\"As shipped: the words of a text, in small letters.\"\"\"\n    return text.split()",
+  "what": "plain: capital letters stay"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"\"\"As shipped: the words of a text, in small letters.\"\"\"\n    return text.lower().split()",
+  "new": "    \"\"\"As shipped: the words of a text, in small letters.\"\"\"\n    return text.lower().split(\" \")",
+  "what": "plain: two blanks give a word of nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"\"\"As shipped: the words of a text, in small letters.\"\"\"\n    return text.lower().split()",
+  "new": "    \"\"\"As shipped: the words of a text, in small letters.\"\"\"\n    return text.upper().split()",
+  "what": "plain: capital letters"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"\"\"As shipped: the words of a text, in small letters.\"\"\"\n    return text.lower().split()",
+  "new": "    \"\"\"As shipped: the words of a text, in small letters.\"\"\"\n    return sorted(text.lower().split())",
+  "what": "plain: the words are sorted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"\"\"As shipped: the words of a text, in small letters.\"\"\"\n    return text.lower().split()",
+  "new": "    \"\"\"As shipped: the words of a text, in small letters.\"\"\"\n    return [text.lower()]",
+  "what": "plain: the whole text is one word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 3 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "what": "stem: ties gives ty"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 5 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "what": "stem: flies gives flie"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "what": "stem: the three letters ies give y"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 4 and word.endswith(\"es\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "what": "stem: every ending es gives y"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3]\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "what": "stem: policies gives polic"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-2] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "what": "stem: policies gives policiy"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"ie\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "what": "stem: policies gives policie"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 2 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "what": "stem: gas gives ga"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 4 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "what": "stem: ties is left as it is"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "what": "stem: a word of one letter loses it"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith(\"ss\"):\n        return word[:-1]\n    return word\n",
+  "what": "stem: status gives statu"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith(\"us\"):\n        return word[:-1]\n    return word\n",
+  "what": "stem: address gives addres"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\"):\n        return word[:-1]\n    return word\n",
+  "what": "stem: every final s is cut"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\", \"es\")):\n        return word[:-1]\n    return word\n",
+  "what": "stem: a word in es keeps its s"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-2]\n    return word\n",
+  "what": "stem: two letters are cut for an s"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word.lower()\n",
+  "what": "stem: a word that is not cut is made small"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "what": "stem: policies gives policie, by the s alone"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith((\"s\", \"e\")) and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "what": "stem: a final e is cut as well"
+ },
+ {
+  "file": "solution.py",
+  "old": "    words = []\n    for word in text.lower().split():\n        words.append(stem(word))\n    return words\n",
+  "new": "    words = []\n    for word in text.split():\n        words.append(stem(word))\n    return words\n",
+  "what": "stemmed: capital letters stay"
+ },
+ {
+  "file": "solution.py",
+  "old": "    words = []\n    for word in text.lower().split():\n        words.append(stem(word))\n    return words\n",
+  "new": "    words = []\n    for word in text.lower().split():\n        words.append(word)\n    return words\n",
+  "what": "stemmed: no ending is cut"
+ },
+ {
+  "file": "solution.py",
+  "old": "    words = []\n    for word in text.lower().split():\n        words.append(stem(word))\n    return words\n",
+  "new": "    words = []\n    for word in text.lower().split():\n        words.insert(0, stem(word))\n    return words\n",
+  "what": "stemmed: the words come out the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    words = []\n    for word in text.lower().split():\n        words.append(stem(word))\n    return words\n",
+  "new": "    words = []\n    for word in text.lower().split()[:3]:\n        words.append(stem(word))\n    return words\n",
+  "what": "stemmed: only three words are read"
+ },
+ {
+  "file": "solution.py",
+  "old": "    words = []\n    for word in text.lower().split():\n        words.append(stem(word))\n    return words\n",
+  "new": "    words = []\n    for word in set(text.lower().split()):\n        words.append(stem(word))\n    return words\n",
+  "what": "stemmed: the words come out of a set"
+ },
+ {
+  "file": "solution.py",
+  "old": "    words = []\n    for word in text.lower().split():\n        words.append(stem(word))\n    return words\n",
+  "new": "    words = []\n    for word in text.lower().split():\n        words.append(stem(word))\n    return words[:-1]\n",
+  "what": "stemmed: the last word is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count > most:\n            top, most = name, count\n    return top, most\n",
+  "new": "    wanted = set(plain(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count > most:\n            top, most = name, count\n    return top, most\n",
+  "what": "best: the query is read as written whatever is handed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count > most:\n            top, most = name, count\n    return top, most\n",
+  "new": "    wanted = words(query)\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count > most:\n            top, most = name, count\n    return top, most\n",
+  "what": "best: a word that stands twice in a query is no set"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count > most:\n            top, most = name, count\n    return top, most\n",
+  "new": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(plain(text)))\n        if count > most:\n            top, most = name, count\n    return top, most\n",
+  "what": "best: the pages are read as written whatever is handed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count > most:\n            top, most = name, count\n    return top, most\n",
+  "new": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted | set(words(text)))\n        if count > most:\n            top, most = name, count\n    return top, most\n",
+  "what": "best: the words of both are counted together"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count > most:\n            top, most = name, count\n    return top, most\n",
+  "new": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted - set(words(text)))\n        if count > most:\n            top, most = name, count\n    return top, most\n",
+  "what": "best: the words that the page lacks are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count > most:\n            top, most = name, count\n    return top, most\n",
+  "new": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = 0\n        for word in words(text):\n            count += word in wanted\n        if count > most:\n            top, most = name, count\n    return top, most\n",
+  "what": "best: a word that stands twice in a page counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count > most:\n            top, most = name, count\n    return top, most\n",
+  "new": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count >= most:\n            top, most = name, count\n    return top, most\n",
+  "what": "best: of pages with as many words the last is given"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count > most:\n            top, most = name, count\n    return top, most\n",
+  "new": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count > most + 1:\n            top, most = name, count\n    return top, most\n",
+  "what": "best: a page with one word is not enough"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count > most:\n            top, most = name, count\n    return top, most\n",
+  "new": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count > most:\n            top, most = name, count\n            break\n    return top, most\n",
+  "what": "best: the first page with a word is given"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count > most:\n            top, most = name, count\n    return top, most\n",
+  "new": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count > most:\n            top, most = text, count\n    return top, most\n",
+  "what": "best: the text of the page is given and not its name"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count > most:\n            top, most = name, count\n    return top, most\n",
+  "new": "    wanted = set(words(query))\n    top, most = None, 1\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count > most:\n            top, most = name, count\n    return top, most\n",
+  "what": "best: a page needs two words"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count > most:\n            top, most = name, count\n    return top, most\n",
+  "new": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count > most:\n            top, most = name, count\n    return most, top\n",
+  "what": "best: the number stands before the name"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count > most:\n            top, most = name, count\n    return top, most\n",
+  "new": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count > most:\n            top, most = name, count\n    return [top, most]\n",
+  "what": "best: a list is given and not a pair"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count > most:\n            top, most = name, count\n    return top, most\n",
+  "new": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in sorted(pages.items()):\n        count = len(wanted & set(words(text)))\n        if count > most:\n            top, most = name, count\n    return top, most\n",
+  "what": "best: the pages are looked at in the order of their names"
+ },
+ {
+  "file": "solution.py",
+  "old": "    name, count = found\n    if name is None:\n        return \"nothing\"\n    return f\"{name} ({count} word{'s' if count != 1 else ''})\"\n",
+  "new": "    name, count = found\n    if count == 1:\n        return \"nothing\"\n    return f\"{name} ({count} word{'s' if count != 1 else ''})\"\n",
+  "what": "told: a page with one word is nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    name, count = found\n    if name is None:\n        return \"nothing\"\n    return f\"{name} ({count} word{'s' if count != 1 else ''})\"\n",
+  "new": "    name, count = found\n    if name is None:\n        return \"none\"\n    return f\"{name} ({count} word{'s' if count != 1 else ''})\"\n",
+  "what": "told: another word for nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    name, count = found\n    if name is None:\n        return \"nothing\"\n    return f\"{name} ({count} word{'s' if count != 1 else ''})\"\n",
+  "new": "    name, count = found\n    if name is None:\n        return \"nothing\"\n    return f\"{name} ({count} word{'s' if count > 2 else ''})\"\n",
+  "what": "told: two word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    name, count = found\n    if name is None:\n        return \"nothing\"\n    return f\"{name} ({count} word{'s' if count != 1 else ''})\"\n",
+  "new": "    name, count = found\n    if name is None:\n        return \"nothing\"\n    return f\"{name} ({count} word{'s'})\"\n",
+  "what": "told: one words"
+ },
+ {
+  "file": "solution.py",
+  "old": "    name, count = found\n    if name is None:\n        return \"nothing\"\n    return f\"{name} ({count} word{'s' if count != 1 else ''})\"\n",
+  "new": "    name, count = found\n    if name is None:\n        return \"nothing\"\n    return f\"{name}: {count} word{'s' if count != 1 else ''})\"\n",
+  "what": "told: a colon and no brackets"
+ },
+ {
+  "file": "solution.py",
+  "old": "    name, count = found\n    if name is None:\n        return \"nothing\"\n    return f\"{name} ({count} word{'s' if count != 1 else ''})\"\n",
+  "new": "    count, name = found\n    if name is None:\n        return \"nothing\"\n    return f\"{name} ({count} word{'s' if count != 1 else ''})\"\n",
+  "what": "told: the name and the number are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"{'query':<25}{'as shipped':<18}with the rule\"",
+  "new": "f\"{'query':<25}{'as shipped':<19}with the rule\"",
+  "what": "print: the heading is a column out of line"
+ },
+ {
+  "file": "solution.py",
+  "old": "        before, after = best(query, PAGES, plain), best(query, PAGES, stemmed)",
+  "new": "        after, before = best(query, PAGES, plain), best(query, PAGES, stemmed)",
+  "what": "print: the two columns are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        before, after = best(query, PAGES, plain), best(query, PAGES, stemmed)",
+  "new": "        before, after = best(query, PAGES, plain), best(query, PAGES, plain)",
+  "what": "print: the column of the rule is read as written"
+ },
+ {
+  "file": "solution.py",
+  "old": "        old += before[0] == wanted",
+  "new": "        old += before[0] is not None",
+  "what": "print: every query that finds a page is counted as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        old += before[0] == wanted",
+  "new": "        old += before[0] != wanted",
+  "what": "print: the queries that miss their page are counted as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        new += after[0] == wanted",
+  "new": "        new += before[0] == wanted",
+  "what": "print: the rule is counted by what shipped finds"
+ },
+ {
+  "file": "solution.py",
+  "old": "        most = max(most, before[1])",
+  "new": "        most = max(most, after[1])",
+  "what": "print: the most words are those of the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "        most = max(most, before[1])",
+  "new": "        most = min(most, before[1])",
+  "what": "print: the fewest words are told"
+ },
+ {
+  "file": "solution.py",
+  "old": "{query:<25}{told(before):<18}{told(after)}",
+  "new": "{query:<25}{told(after):<18}{told(before)}",
+  "what": "print: the two verdicts are swapped in the table"
+ },
+ {
+  "file": "solution.py",
+  "old": "{query:<25}{told(before):<18}{told(after)}",
+  "new": "{query:>25}{told(before):<18}{told(after)}",
+  "what": "print: the query stands at the right of its column"
+ },
+ {
+  "file": "solution.py",
+  "old": "the right page for {old} of {len(QUERIES)} queries, by",
+  "new": "the right page for {len(QUERIES)} of {old} queries, by",
+  "what": "print: the two numbers of queries are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "the right page for {new} of {len(QUERIES)} queries\"",
+  "new": "the right page for {old} of {len(QUERIES)} queries\"",
+  "what": "print: the rule is told with the number as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "{' '.join(stemmed(QUERIES[1][0]))}",
+  "new": "{' '.join(plain(QUERIES[1][0]))}",
+  "what": "print: the last line reads the query as written"
+ },
+ {
+  "file": "solution.py",
+  "old": "{' '.join(stemmed(QUERIES[1][0]))}",
+  "new": "{', '.join(stemmed(QUERIES[1][0]))}",
+  "what": "print: the words of the last line have commas"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"the rule reads '{QUERIES[1][0]}' as: ",
+  "new": "f\"the rule reads '{QUERIES[3][0]}' as: ",
+  "what": "print: the last line names another query"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print()\n",
+  "new": "",
+  "what": "print: no empty line after the table"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(\"OK\")",
+  "new": "    print(\"ok\")",
+  "what": "print: the last line is in small letters"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 4 and word.endswith((\"sses\", \"xes\")):\n        return word[:-2]\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 4 and word.endswith((\"ses\", \"xes\")):\n        return word[:-2]\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "what": "answer: one s before the es is enough"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 4 and word.endswith((\"sses\", \"xes\")):\n        return word[:-2]\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 4 and word.endswith(\"xes\"):\n        return word[:-2]\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "what": "answer: es is cut after x alone"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 4 and word.endswith((\"sses\", \"xes\")):\n        return word[:-2]\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 4 and word.endswith(\"sses\"):\n        return word[:-2]\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "what": "answer: es is cut after ss alone"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 4 and word.endswith((\"sses\", \"xes\")):\n        return word[:-2]\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 4 and word.endswith(\"es\"):\n        return word[:-2]\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "what": "answer: es is cut from every word"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 4 and word.endswith((\"sses\", \"xes\")):\n        return word[:-2]\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 4 and word.endswith((\"sses\", \"xes\")):\n        return word[:-3]\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "what": "answer: three letters are cut"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 4 and word.endswith((\"sses\", \"xes\")):\n        return word[:-2]\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 4 and word.endswith((\"sses\", \"xes\")):\n        return word[:-1]\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "what": "answer: the s alone is cut after ss and x"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 4 and word.endswith((\"sses\", \"xes\")):\n        return word[:-2]\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 5 and word.endswith((\"sses\", \"xes\")):\n        return word[:-2]\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "what": "answer: boxes is too short for the new test"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 4 and word.endswith((\"sses\", \"xes\")):\n        return word[:-2]\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith((\"sses\", \"xes\")):\n        return word[:-2]\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "what": "answer: axes gives ax"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 4 and word.endswith((\"sses\", \"xes\")):\n        return word[:-2]\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 4 and word.endswith((\"sses\", \"xes\", \"shes\", \"ches\")):\n        return word[:-2]\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "what": "answer: es is cut after sh and ch too"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 4 and word.endswith((\"sses\", \"xes\")):\n        return word[:-2]\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 4 and word.endswith((\"sses\", \"xes\")):\n        return word[:-2]\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith(\"ss\"):\n        return word[:-1]\n    return word\n",
+  "what": "answer: status gives statu"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 4 and word.endswith((\"sses\", \"xes\")):\n        return word[:-2]\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"ie\"\n    if len(word) > 4 and word.endswith((\"sses\", \"xes\")):\n        return word[:-2]\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "what": "answer: policies gives policie"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    words = []\n    for word in text.lower().split():\n        words.append(stem(word))\n    return words\n",
+  "new": "    words = []\n    for word in text.split():\n        words.append(stem(word))\n    return words\n",
+  "what": "answer: capital letters stay"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    words = []\n    for word in text.lower().split():\n        words.append(stem(word))\n    return words\n",
+  "new": "    words = []\n    for word in text.lower().split():\n        words.append(word)\n    return words\n",
+  "what": "answer: no ending is cut in a text"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count > most:\n            top, most = name, count\n    return top, most\n",
+  "new": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count >= most:\n            top, most = name, count\n    return top, most\n",
+  "what": "answer: of pages with as many words the last is given"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count > most:\n            top, most = name, count\n    return top, most\n",
+  "new": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted | set(words(text)))\n        if count > most:\n            top, most = name, count\n    return top, most\n",
+  "what": "answer: the words of both are counted together"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count > most:\n            top, most = name, count\n    return top, most\n",
+  "new": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count > most:\n            top, most = name, count\n    return most, top\n",
+  "what": "answer: the number stands before the name"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "QUERY = \"addresses on accounts\"",
+  "new": "QUERY = \"address on accounts\"",
+  "what": "answer: the query says address"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "WORDS = [\"boxes\", \"addresses\", \"invoices\", \"cases\", \"policies\"]",
+  "new": "WORDS = [\"boxes\", \"addresses\", \"invoices\", \"cases\"]",
+  "what": "answer: four words in the table"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    \"address\": \"change the address on your account\",",
+  "new": "    \"address\": \"change the address of your account\",",
+  "what": "answer: the page about an address has no on"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"{'word':<12}its stem\")",
+  "new": "    print(f\"{'word':<11}its stem\")",
+  "what": "answer: the heading is a column out of line"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        print(f\"{word:<12}{stem(word)}\")",
+  "new": "        print(f\"{stem(word):<12}{word}\")",
+  "what": "answer: the stem stands before its word"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    name, count = best(QUERY, PAGES, stemmed)",
+  "new": "    count, name = best(QUERY, PAGES, stemmed)",
+  "what": "answer: the name and the number of the last line are swapped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"{QUERY} finds {name} by {count} words\")",
+  "new": "    print(f\"{QUERY} finds {name} with {count} words\")",
+  "what": "answer: another last line"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = stem(\"boxes\")\n    if got != \"box\":\n",
+  "new": "    got = stem(\"boxes\")\n    if got != \"boxe\":\n",
+  "what": "starter: the first check wants the s alone to go"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = stem(\"boxes\")\n",
+  "new": "    got = stem(\"box\")\n",
+  "what": "starter: the first check asks with the word box"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"ending es goes, and not the s alone\")\n        sys.exit(1)",
+  "new": "              \"ending es goes, and not the s alone\")\n        sys.exit(2)",
+  "what": "starter: the first check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"ending es goes, and not the s alone\")",
+  "new": "              \"ending es goes\")",
+  "what": "starter: another first message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = stem(\"addresses\")\n    if got != \"address\":\n",
+  "new": "    got = stem(\"addresses\")\n    if got != \"addresse\":\n",
+  "what": "starter: the second check wants the s alone to go"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = stem(\"addresses\")\n",
+  "new": "    got = stem(\"address\")\n",
+  "what": "starter: the second check asks with the word address"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"two letters s stay: address\")\n        sys.exit(1)",
+  "new": "              \"two letters s stay: address\")\n        sys.exit(2)",
+  "what": "starter: the second check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"two letters s stay: address\")",
+  "new": "              \"two letters s stay\")",
+  "what": "starter: another second message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = stem(\"invoices\")\n    if got != \"invoice\":\n",
+  "new": "    got = stem(\"invoices\")\n    if got != \"invoic\":\n",
+  "what": "starter: the third check wants the e to go"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = stem(\"invoices\")\n",
+  "new": "    got = stem(\"policies\")\n",
+  "what": "starter: the third check asks with the word policies"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"the ending es is cut after ss and after x, and after nothing else\")\n        sys.exit(1)",
+  "new": "              \"the ending es is cut after ss and after x, and after nothing else\")\n        sys.exit(2)",
+  "what": "starter: the third check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"the ending es is cut after ss and after x, and after nothing else\")",
+  "new": "              \"the ending es is cut after ss and after x\")",
+  "what": "starter: another third message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = stem(\"cases\")\n    if got != \"case\":\n",
+  "new": "    got = stem(\"cases\")\n    if got != \"cas\":\n",
+  "what": "starter: the fourth check wants the e to go"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = stem(\"cases\")\n",
+  "new": "    got = stem(\"glasses\")\n",
+  "what": "starter: the fourth check asks with the word glasses"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"the word is case: look for the four letters sses\")\n        sys.exit(1)",
+  "new": "              \"the word is case: look for the four letters sses\")\n        sys.exit(2)",
+  "what": "starter: the fourth check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"the word is case: look for the four letters sses\")",
+  "new": "              \"the word is case\")",
+  "what": "starter: another fourth message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    \"policy\": \"our policy for a late delivery\",\n    \"invoice\": \"download an invoice for an order\",",
+  "new": "    \"invoice\": \"download an invoice for an order\",\n    \"policy\": \"our policy for a late delivery\",",
+  "what": "starter: the page about an invoice stands before the page about a policy"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    \"policy\": \"our policy for a late delivery\",\n    \"invoice\": \"download an invoice for an order\",",
+  "new": "    \"invoice\": \"download an invoice for an order\",\n    \"policy\": \"our policy for a late delivery\",",
+  "what": "answer: the page about an invoice stands before the page about a policy"
+ },
+ {
+  "file": "starter.py",
+  "old": "QUERY = \"addresses on accounts\"",
+  "new": "QUERY = \"addresses on account\"",
+  "what": "starter: the query says account"
+ },
+ {
+  "file": "starter.py",
+  "old": "WORDS = [\"boxes\", \"addresses\", \"invoices\", \"cases\", \"policies\"]",
+  "new": "WORDS = [\"boxes\", \"addresses\", \"invoices\", \"cases\", \"refunds\"]",
+  "what": "starter: the table ends with refunds"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 3 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "what": "starter: as shipped ties gives ty"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith(\"us\"):\n        return word[:-1]\n    return word\n",
+  "what": "starter: as shipped address gives addres"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-1]\n    return word\n",
+  "new": "    if len(word) > 4 and word.endswith(\"ies\"):\n        return word[:-3] + \"y\"\n    if len(word) > 3 and word.endswith(\"s\") and not word.endswith((\"ss\", \"us\")):\n        return word[:-2]\n    return word\n",
+  "what": "starter: as shipped two letters are cut for an s"
+ },
+ {
+  "file": "starter.py",
+  "old": "    words = []\n    for word in text.lower().split():\n        words.append(stem(word))\n    return words\n",
+  "new": "    words = []\n    for word in text.lower().split():\n        words.insert(0, stem(word))\n    return words\n",
+  "what": "starter: the words of a text come out the other way round"
+ },
+ {
+  "file": "starter.py",
+  "old": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count > most:\n            top, most = name, count\n    return top, most\n",
+  "new": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count > most + 1:\n            top, most = name, count\n    return top, most\n",
+  "what": "starter: a page with one word is not enough"
+ },
+ {
+  "file": "starter.py",
+  "old": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count > most:\n            top, most = name, count\n    return top, most\n",
+  "new": "    wanted = set(words(query))\n    top, most = None, 0\n    for name, text in pages.items():\n        count = len(wanted & set(words(text)))\n        if count > most:\n            top, most = text, count\n    return top, most\n",
+  "what": "starter: the text of the page is given and not its name"
+ }
+]

@@ -1,0 +1,332 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    return json.dumps(record, ensure_ascii=False, sort_keys=True) + \"\\n\"\n",
+  "new": "    return json.dumps(record, sort_keys=True) + \"\\n\"\n",
+  "what": "everything that is not ASCII is escaped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return json.dumps(record, ensure_ascii=False, sort_keys=True) + \"\\n\"\n",
+  "new": "    return json.dumps(record, ensure_ascii=False) + \"\\n\"\n",
+  "what": "the keys are not sorted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return json.dumps(record, ensure_ascii=False, sort_keys=True) + \"\\n\"\n",
+  "new": "    return json.dumps(record, ensure_ascii=False, sort_keys=True)\n",
+  "what": "a line has no newline"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return json.dumps(record, ensure_ascii=False, sort_keys=True) + \"\\n\"\n",
+  "new": "    return json.dumps(record, ensure_ascii=False, sort_keys=True) + \"\\r\\n\"\n",
+  "what": "a line ends with two bytes"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if current and len(current) + len(line) > limit:\n",
+  "new": "        if current and len(current) + len(line) >= limit:\n",
+  "what": "as shipped, a shard of exactly the limit is closed too soon"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if current and len(current) + len(line) > limit:\n",
+  "new": "        if len(current) + len(line) > limit:\n",
+  "what": "as shipped, an empty shard before a record that is too big"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if current and len(current) + len(line) > limit:\n",
+  "new": "        if current and len(line) > limit:\n",
+  "what": "as shipped, only the new line is measured"
+ },
+ {
+  "file": "solution.py",
+  "old": "            shards.append(current)\n            current = \"\"\n",
+  "new": "            shards.append(current)\n",
+  "what": "as shipped, a closed shard is not emptied"
+ },
+ {
+  "file": "solution.py",
+  "old": "        current += line\n    if current:\n        shards.append(current)\n",
+  "new": "        current += line\n",
+  "what": "as shipped, the last shard is lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "        data = line_of(record).encode(\"utf-8\")\n",
+  "new": "        data = line_of(record).encode(\"utf-16\")\n",
+  "what": "the lines are encoded as UTF-16"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if len(data) > limit:\n            too_big.append(record[\"id\"])\n            continue\n",
+  "new": "        if len(data) >= limit:\n            too_big.append(record[\"id\"])\n            continue\n",
+  "what": "a line of exactly the limit is called too big"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if len(data) > limit:\n            too_big.append(record[\"id\"])\n            continue\n",
+  "new": "        if len(line_of(record)) > limit:\n            too_big.append(record[\"id\"])\n            continue\n",
+  "what": "too big is decided in characters"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if len(data) > limit:\n            too_big.append(record[\"id\"])\n            continue\n",
+  "new": "        if len(data) > limit:\n            too_big.append(record[\"id\"])\n",
+  "what": "a record that is too big is reported and packed as well"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if len(data) > limit:\n            too_big.append(record[\"id\"])\n            continue\n",
+  "new": "        if len(data) > limit:\n            too_big.append(record)\n            continue\n",
+  "what": "the whole record is reported, not its id"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if len(data) > limit:\n            too_big.append(record[\"id\"])\n            continue\n",
+  "new": "",
+  "what": "nothing is too big"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if len(current) + len(data) > limit:\n            shards.append(current)\n            current = b\"\"\n",
+  "new": "        if len(current) + len(data) >= limit:\n            shards.append(current)\n            current = b\"\"\n",
+  "what": "two lines that are the limit together are split"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if len(current) + len(data) > limit:\n            shards.append(current)\n            current = b\"\"\n",
+  "new": "        if len(current) > limit:\n            shards.append(current)\n            current = b\"\"\n",
+  "what": "a shard is closed only once it is over the limit"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if len(current) + len(data) > limit:\n            shards.append(current)\n            current = b\"\"\n",
+  "new": "        if len(current) + len(data) > limit:\n            shards.append(current)\n",
+  "what": "a closed shard is not emptied"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if len(current) + len(data) > limit:\n            shards.append(current)\n            current = b\"\"\n",
+  "new": "        if len(current.decode(\"utf-8\")) + len(data) > limit:\n            shards.append(current)\n            current = b\"\"\n",
+  "what": "the shard so far is measured in characters"
+ },
+ {
+  "file": "solution.py",
+  "old": "        current += data\n",
+  "new": "        current = data\n",
+  "what": "a shard holds only its last line"
+ },
+ {
+  "file": "solution.py",
+  "old": "        current += data\n    if current:\n        shards.append(current)\n",
+  "new": "        current += data\n",
+  "what": "the last shard is lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "        current += data\n    if current:\n        shards.append(current)\n",
+  "new": "        current += data\n    shards.append(current)\n",
+  "what": "an empty last shard is added"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for line in shard.splitlines():\n",
+  "new": "    for line in shard.decode(\"utf-8\").splitlines():\n",
+  "what": "a shard is split as text"
+ },
+ {
+  "file": "solution.py",
+  "old": "        ids.append(json.loads(line)[\"id\"])\n",
+  "new": "        ids.append(json.loads(line)[\"text\"])\n",
+  "what": "the texts are listed, not the ids"
+ },
+ {
+  "file": "solution.py",
+  "old": "            over += 1\n",
+  "new": "            over += 2\n",
+  "what": "the shards over the limit are counted twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if len(shard) > LIMIT:\n            over += 1\n",
+  "new": "        if len(text) > LIMIT:\n            over += 1\n",
+  "what": "over the limit is decided in characters in the output"
+ },
+ {
+  "file": "solution.py",
+  "old": "{len(text):>4} characters {len(shard):>4} bytes{note}\")",
+  "new": "{len(shard):>4} characters {len(text):>4} bytes{note}\")",
+  "what": "characters and bytes are swapped in the output"
+ },
+ {
+  "file": "solution.py",
+  "old": "        packed += len(ids_in(shard))\n",
+  "new": "        packed += 1\n",
+  "what": "shards are counted where records should be"
+ },
+ {
+  "file": "solution.py",
+  "old": "    line = line_of(RECORDS[3])\n",
+  "new": "    line = line_of(RECORDS[4])\n",
+  "what": "the last line of the output is about another ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shards, too_big = pack(RECORDS, LIMIT)\n    packed = 0\n",
+  "new": "    shards, too_big = pack(RECORDS, LIMIT + 10)\n    packed = 0\n",
+  "what": "the output packs with another limit"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            \"name\": f\"shard-{number:03d}.jsonl\",\n",
+  "new": "            \"name\": f\"shard-{number:02d}.jsonl\",\n",
+  "what": "answer: names with two digits"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            \"name\": f\"shard-{number:03d}.jsonl\",\n",
+  "new": "            \"name\": f\"shard-{number + 1:03d}.jsonl\",\n",
+  "what": "answer: names counted from 1"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            \"records\": shard.count(b\"\\n\"),\n",
+  "new": "            \"records\": shard.count(b\"\\n\") + 1,\n",
+  "what": "answer: one record too many"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            \"records\": shard.count(b\"\\n\"),\n",
+  "new": "            \"records\": shard.count(b\"t\"),\n",
+  "what": "answer: counts another byte"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            \"bytes\": len(shard),\n",
+  "new": "            \"bytes\": len(shard.decode(\"utf-8\")),\n",
+  "what": "answer: the size in characters"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            \"sha256\": hashlib.sha256(shard).hexdigest(),\n",
+  "new": "            \"sha256\": hashlib.sha1(shard).hexdigest(),\n",
+  "what": "answer: another kind of checksum"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            \"sha256\": hashlib.sha256(shard).hexdigest(),\n",
+  "new": "            \"sha256\": hashlib.sha256(shards[0]).hexdigest(),\n",
+  "what": "answer: the checksum of the first shard for all"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            \"sha256\": hashlib.sha256(shard).hexdigest(),\n",
+  "new": "            \"sha256\": hashlib.sha256(shard).hexdigest()[:32],\n",
+  "what": "answer: half a checksum"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            \"sha256\": hashlib.sha256(shard).hexdigest(),\n",
+  "new": "            \"sha256\": hashlib.sha256(shard[:-1]).hexdigest(),\n",
+  "what": "answer: the checksum leaves the last byte out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    changed = shards[2].replace(b\"3310\", b\"3311\")",
+  "new": "    changed = shards[3].replace(b\"3310\", b\"3311\")",
+  "what": "answer: the digit is changed in a shard that does not have it"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return \" \".join(words) or \"nothing\"\n",
+  "new": "    return \", \".join(words) or \"nothing\"\n",
+  "what": "answer: values are joined with commas"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if len(data) > limit:\n            too_big.append(record[\"id\"])\n            continue\n",
+  "new": "        if len(data) >= limit:\n            too_big.append(record[\"id\"])\n            continue\n",
+  "what": "answer: its own pack calls a line of exactly the limit too big"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if len(current) + len(data) > limit:\n",
+  "new": "        if len(current) + len(data) >= limit:\n",
+  "what": "answer: its own pack splits two lines that fit exactly"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return json.dumps(record, ensure_ascii=False, sort_keys=True) + \"\\n\"\n",
+  "new": "    return json.dumps(record, ensure_ascii=False) + \"\\n\"\n",
+  "what": "answer: its own line_of does not sort the keys"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{entry['sha256'][:12]}...\")",
+  "new": "{entry['sha256'][:10]}...\")",
+  "what": "answer: ten characters of the checksum are printed"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if len(entries) != len(shards):\n",
+  "new": "    if len(entries) == len(shards):\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if len(entries) != len(shards):\n",
+  "new": "    if len(entries) > len(shards):\n",
+  "what": "starter: the first check lets a short manifest through"
+ },
+ {
+  "file": "starter.py",
+  "old": "shard-000.jsonl shard-001.jsonl shard-002.jsonl shard-003.jsonl shard-004.jsonl\":\n",
+  "new": "shard-000.jsonl shard-001.jsonl shard-002.jsonl shard-003.jsonl shard-005.jsonl\":\n",
+  "what": "starter: the second check expects a wrong name"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if column(entries, \"records\") != \"2 1 2 2 1\" or column(entries, \"bytes\") != \"121 69 136 130 52\":\n",
+  "new": "    if column(entries, \"records\") != \"2 1 2 2 1\" and column(entries, \"bytes\") != \"121 69 136 130 52\":\n",
+  "what": "starter: the third check needs both to be wrong"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if column(entries, \"records\") != \"2 1 2 2 1\" or column(entries, \"bytes\") != \"121 69 136 130 52\":\n",
+  "new": "    if column(entries, \"records\") != \"2 1 2 2 1\":\n",
+  "what": "starter: the third check does not look at the bytes"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if column(entries, \"records\") != \"2 1 2 2 1\" or column(entries, \"bytes\") != \"121 69 136 130 52\":\n",
+  "new": "    if column(entries, \"bytes\") != \"121 69 136 130 52\":\n",
+  "what": "starter: the third check does not look at the records"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if entry.get(\"sha256\") != hashlib.sha256(shard).hexdigest():\n",
+  "new": "        if entry.get(\"sha256\") == hashlib.sha256(shard).hexdigest():\n",
+  "what": "starter: the fourth check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if entry.get(\"sha256\") != hashlib.sha256(shard).hexdigest():\n",
+  "new": "        if len(entry.get(\"sha256\")) != 64:\n",
+  "what": "starter: the fourth check looks only at the length of a checksum"
+ },
+ {
+  "file": "starter.py",
+  "old": "    for entry, shard in zip(entries, shards):\n        if entry.get(\"sha256\")",
+  "new": "    for entry, shard in zip(entries[:1], shards):\n        if entry.get(\"sha256\")",
+  "what": "starter: the fourth check looks only at the first shard"
+ },
+ {
+  "file": "starter.py",
+  "old": "    shards, too_big = pack(RECORDS, LIMIT)\n    entries = manifest(shards)\n",
+  "new": "    shards, too_big = pack(RECORDS, LIMIT + 10)\n    entries = manifest(shards)\n",
+  "what": "starter: the checks pack with another limit"
+ }
+]

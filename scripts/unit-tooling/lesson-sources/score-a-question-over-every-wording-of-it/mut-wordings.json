@@ -1,0 +1,704 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    \"A\": [(1, 1, 1), (1, 1, 1), (1, 1, 0),",
+  "new": "    \"A\": [(1, 1, 1), (1, 1, 1), (1, 1, 1),",
+  "what": "data: model A answers the third question in every wording"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"A\": [(1, 1, 1),",
+  "new": "    \"A\": [(0, 1, 1),",
+  "what": "data: model A does not answer the first wording of the first question"
+ },
+ {
+  "file": "solution.py",
+  "old": "(0, 1, 1), (1, 0, 1)],\n    \"B\"",
+  "new": "(0, 1, 1), (1, 1, 1)],\n    \"B\"",
+  "what": "data: model A answers the last question in every wording"
+ },
+ {
+  "file": "solution.py",
+  "old": "(0, 0, 0), (1, 1, 1), (0, 1, 1), (1, 0, 1)],\n",
+  "new": "(0, 0), (1, 1, 1), (0, 1, 1), (1, 0, 1)],\n",
+  "what": "data: a question of model A has two wordings"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"B\": [(1, 0, 0),",
+  "new": "    \"B\": [(0, 0, 0),",
+  "what": "data: model B does not answer the first question"
+ },
+ {
+  "file": "solution.py",
+  "old": "(1, 1, 0), (0, 1, 1)],\n}",
+  "new": "(1, 1, 0), (1, 1, 1)],\n}",
+  "what": "data: model B answers the last question in every wording"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"B\": [(1, 0, 0), (1, 1, 0),",
+  "new": "    \"B\": [(1, 0, 0), (1, 0, 1),",
+  "what": "data: model B answers another wording of the second question"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"A\": [",
+  "new": "    \"C\": [",
+  "what": "data: the first model has another name"
+ },
+ {
+  "file": "solution.py",
+  "old": " (1, 1, 1), (0, 0, 0), (1, 1, 1), (0, 1, 1), (1, 0, 1)],\n    \"B\"",
+  "new": " (1, 1, 1), (1, 1, 1), (0, 1, 1), (1, 0, 1)],\n    \"B\"",
+  "what": "data: model A has seven questions"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for row in marks:\n        right += row[0]\n    return right / len(marks)\n",
+  "new": "    right = 0\n    for row in marks:\n        right += row[1]\n    return right / len(marks)\n",
+  "what": "first_wording: the second wording is read"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for row in marks:\n        right += row[0]\n    return right / len(marks)\n",
+  "new": "    right = 0\n    for row in marks:\n        right += row[-1]\n    return right / len(marks)\n",
+  "what": "first_wording: the last wording is read"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for row in marks:\n        right += row[0]\n    return right / len(marks)\n",
+  "new": "    right = 0\n    for row in marks:\n        right += sum(row)\n    return right / len(marks)\n",
+  "what": "first_wording: every wording is counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for row in marks:\n        right += row[0]\n    return right / len(marks)\n",
+  "new": "    right = 0\n    for row in marks:\n        right += max(row)\n    return right / len(marks)\n",
+  "what": "first_wording: a question counts when any wording is answered"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for row in marks:\n        right += row[0]\n    return right / len(marks)\n",
+  "new": "    right = 0\n    for row in marks:\n        right += row[0]\n    return right / (len(marks) + 1)\n",
+  "what": "first_wording: divided by one question too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for row in marks:\n        right += row[0]\n    return right / len(marks)\n",
+  "new": "    right = 0\n    for row in marks:\n        right += row[0]\n    return right\n",
+  "what": "first_wording: the count and not the share"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for row in marks:\n        right += row[0]\n    return right / len(marks)\n",
+  "new": "    right = 1\n    for row in marks:\n        right += row[0]\n    return right / len(marks)\n",
+  "what": "first_wording: one answer too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for row in marks:\n        right += row[0]\n    return right / len(marks)\n",
+  "new": "    right = 0\n    for row in marks[1:]:\n        right += row[0]\n    return right / len(marks)\n",
+  "what": "first_wording: the first question is skipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "new": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=0):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "what": "every_wording: the questions are counted from zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "new": "    right, held = 0, 0\n    for number, row in enumerate(marks[1:], start=2):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "what": "every_wording: the first question is skipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "new": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) < len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "what": "every_wording: a question with more wordings is not refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "new": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) > len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "what": "every_wording: a question with fewer wordings is not refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "new": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "what": "every_wording: no question is refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "new": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise TypeError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "what": "every_wording: the refusal is a TypeError"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "new": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {len(row)} has a row of {number}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "what": "every_wording: the refusal swaps the number and the length"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "new": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has {len(row)} wordings, and the first has \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "what": "every_wording: the refusal says something else"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "new": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks)}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "what": "every_wording: the refusal names the number of questions"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "new": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += row[0]\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "what": "every_wording: only the first wording is counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "new": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += 1\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "what": "every_wording: every question counts for one answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "new": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += max(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "what": "every_wording: a question counts once when any wording is answered"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "new": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if any(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "what": "every_wording: a question is held when one wording is answered"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "new": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if not all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "what": "every_wording: the questions that are not held are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "new": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if row[0]:\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "what": "every_wording: a question is held when its first wording is answered"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "new": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 2\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "what": "every_wording: a held question counts for two"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "new": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / len(marks), held / len(marks)\n",
+  "what": "every_wording: the answers are divided by the questions"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "new": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / (len(marks) * len(marks[0]))\n",
+  "what": "every_wording: the held questions are divided by the answers"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "new": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return held / len(marks), right / (len(marks) * len(marks[0]))\n",
+  "what": "every_wording: the two results are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "new": "    right, held = 1, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "what": "every_wording: one answer too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right, held = 0, 0\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "new": "    right, held = 0, 1\n    for number, row in enumerate(marks, start=1):\n        if len(row) != len(marks[0]):\n            raise ValueError(f\"question {number} has a row of {len(row)}, and the first a row of \"\n                             f\"{len(marks[0])}\")\n        right += sum(row)\n        if all(row):\n            held += 1\n    return right / (len(marks) * len(marks[0])), held / len(marks)\n",
+  "what": "every_wording: one held question too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shares = []\n    for column in zip(*marks, strict=True):\n        shares.append(sum(column) / len(column))\n    return shares\n",
+  "new": "    shares = []\n    for column in zip(*marks):\n        shares.append(sum(column) / len(column))\n    return shares\n",
+  "what": "by_wording: rows of different lengths are cut to the shortest"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shares = []\n    for column in zip(*marks, strict=True):\n        shares.append(sum(column) / len(column))\n    return shares\n",
+  "new": "    shares = []\n    for column in zip(*marks[1:], strict=True):\n        shares.append(sum(column) / len(column))\n    return shares\n",
+  "what": "by_wording: the first question is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shares = []\n    for column in zip(*marks, strict=True):\n        shares.append(sum(column) / len(column))\n    return shares\n",
+  "new": "    shares = []\n    for column in marks:\n        shares.append(sum(column) / len(column))\n    return shares\n",
+  "what": "by_wording: the rows are taken for the columns"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shares = []\n    for column in zip(*marks, strict=True):\n        shares.append(sum(column) / len(column))\n    return shares\n",
+  "new": "    shares = []\n    for column in zip(*marks, strict=True):\n        shares.append(sum(column))\n    return shares\n",
+  "what": "by_wording: the count and not the share"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shares = []\n    for column in zip(*marks, strict=True):\n        shares.append(sum(column) / len(column))\n    return shares\n",
+  "new": "    shares = []\n    for column in zip(*marks, strict=True):\n        shares.append(sum(column) / (len(column) + 1))\n    return shares\n",
+  "what": "by_wording: divided by one question too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shares = []\n    for column in zip(*marks, strict=True):\n        shares.append(sum(column) / len(column))\n    return shares\n",
+  "new": "    shares = []\n    for column in zip(*marks, strict=True):\n        shares.insert(0, sum(column) / len(column))\n    return shares\n",
+  "what": "by_wording: the wordings stand last first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shares = []\n    for column in zip(*marks, strict=True):\n        shares.append(sum(column) / len(column))\n    return shares\n",
+  "new": "    shares = []\n    for column in zip(*marks, strict=True):\n        shares.append(sum(column) / len(column))\n    return shares[1:]\n",
+  "what": "by_wording: the first wording is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return max(scores, key=scores.get)\n",
+  "new": "    return min(scores, key=scores.get)\n",
+  "what": "ahead: the name with the lowest score"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return max(scores, key=scores.get)\n",
+  "new": "    return max(scores)\n",
+  "what": "ahead: the last name in the alphabet"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return max(scores, key=scores.get)\n",
+  "new": "    return max(reversed(scores), key=scores.get)\n",
+  "what": "ahead: of equal scores the last name is given"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return max(scores, key=scores.get)\n",
+  "new": "    return max(scores.values())\n",
+  "what": "ahead: the score is given and not the name"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"{'model':<7}{'first wording':>13}",
+  "new": "    print(f\"{'model':<6}{'first wording':>13}",
+  "what": "main: a narrower head for the model"
+ },
+ {
+  "file": "solution.py",
+  "old": "{'first wording':>13}{'all wordings':>14}",
+  "new": "{'all wordings':>13}{'first wording':>14}",
+  "what": "main: the head swaps two columns"
+ },
+ {
+  "file": "solution.py",
+  "old": "          \"   by wording\")",
+  "new": "          \"  by wording\")",
+  "what": "main: the last head stands a place to the left"
+ },
+ {
+  "file": "solution.py",
+  "old": "        shipped[name] = first_wording(marks)\n",
+  "new": "        shipped[name] = every_wording(marks)[0]\n",
+  "what": "main: as shipped is the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "        ruled[name], held[name] = every_wording(marks)\n",
+  "new": "        held[name], ruled[name] = every_wording(marks)\n",
+  "what": "main: the two shares of the rule are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        ruled[name], held[name] = every_wording(marks)\n        columns",
+  "new": "        ruled[name], held[name] = first_wording(marks), every_wording(marks)[1]\n        columns",
+  "what": "main: the rule has the share that shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        for value in by_wording(marks):",
+  "new": "        for value in by_wording(marks)[:2]:",
+  "what": "main: the last wording is not printed"
+ },
+ {
+  "file": "solution.py",
+  "old": "            columns += f\"{value:>7.1%}\"",
+  "new": "            columns += f\"{value:>6.1%}\"",
+  "what": "main: a narrower share for a wording"
+ },
+ {
+  "file": "solution.py",
+  "old": "            columns += f\"{value:>7.1%}\"\n",
+  "new": "            columns += f\"{value:>7.0%}\"\n",
+  "what": "main: the share of a wording without a place"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"{name:<7}{shipped[name]:>13.1%}",
+  "new": "        print(f\"{name:<6}{shipped[name]:>13.1%}",
+  "what": "main: a narrower name"
+ },
+ {
+  "file": "solution.py",
+  "old": "{shipped[name]:>13.1%}{ruled[name]:>14.1%}",
+  "new": "{ruled[name]:>13.1%}{shipped[name]:>14.1%}",
+  "what": "main: the first two shares of a line are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "{ruled[name]:>14.1%}{held[name]:>15.1%}  {columns}\")",
+  "new": "{ruled[name]:>14.1%}{held[name]:>15.0%}  {columns}\")",
+  "what": "main: the held share without a place"
+ },
+ {
+  "file": "solution.py",
+  "old": "{held[name]:>15.1%}  {columns}\")\n",
+  "new": "{held[name]:>15.1%} {columns}\")\n",
+  "what": "main: one space before the wordings"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print()\n    old, new = ahead(shipped), ahead(ruled)",
+  "new": "    old, new = ahead(shipped), ahead(ruled)",
+  "what": "main: no empty line before the results"
+ },
+ {
+  "file": "solution.py",
+  "old": "    old, new = ahead(shipped), ahead(ruled)\n",
+  "new": "    old, new = ahead(ruled), ahead(shipped)\n",
+  "what": "main: the two leaders are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"as shipped: {old} is ahead, with {shipped[old]:.1%} on the first wording\")",
+  "new": "    print(f\"as shipped: {old} is ahead, with {ruled[old]:.1%} on the first wording\")",
+  "what": "main: as shipped the share of the rule is told"
+ },
+ {
+  "file": "solution.py",
+  "old": "is ahead, with {shipped[old]:.1%} on the first wording\")",
+  "new": "is ahead, with {shipped[old]:.1%} on one wording\")",
+  "what": "main: another line as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "is ahead, with {shipped[old]:.1%} on the first",
+  "new": "is ahead, with {shipped[new]:.1%} on the first",
+  "what": "main: as shipped the share of the other model is told"
+ },
+ {
+  "file": "solution.py",
+  "old": "          f\"and holds {held[new]:.1%} of the questions in every wording\")",
+  "new": "          f\"and holds {held[old]:.1%} of the questions in every wording\")",
+  "what": "main: the held share of the other model is told"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"with the rule: {new} is ahead, with {ruled[new]:.1%} over all wordings, \"",
+  "new": "    print(f\"with the rule: {old} is ahead, with {ruled[new]:.1%} over all wordings, \"",
+  "what": "main: the rule is told with the model that shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "with {ruled[new]:.1%} over all wordings, \"",
+  "new": "with {ruled[new]:.1%} over the wordings, \"",
+  "what": "main: another line for the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "with {ruled[new]:.1%} over all",
+  "new": "with {ruled[old]:.1%} over all",
+  "what": "main: the rule is told with the share of the other model"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert (old, new) == (\"B\", \"A\"), \"the first",
+  "new": "    assert (old, new) == (\"A\", \"A\"), \"the first",
+  "what": "main: the file expects A to be ahead as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert shipped == {\"A\": 0.75, \"B\": 0.875}, \"six",
+  "new": "    assert shipped == {\"A\": 0.75, \"B\": 0.85}, \"six",
+  "what": "main: the file expects another share as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert ruled == {\"A\": 0.75, \"B\": 0.625}, \"18",
+  "new": "    assert ruled == {\"A\": 0.75, \"B\": 0.6}, \"18",
+  "what": "main: the file expects another share of the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert held == {\"A\": 0.5, \"B\": 0.125}, \"four",
+  "new": "    assert held == {\"A\": 0.5, \"B\": 0.25}, \"four",
+  "what": "main: the file expects B to hold two questions"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert by_wording(RESULTS[\"B\"]) == [0.875, 0.5, 0.5], \"B",
+  "new": "    assert by_wording(RESULTS[\"B\"]) == [0.5, 0.5, 0.875], \"B",
+  "what": "main: the file expects B to be right on the last wording"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert repr(RESULTS) == kept, \"the input is as it was\"\n    print(\"OK\")",
+  "new": "    assert repr(RESULTS) == kept, \"the input is as it was\"\n    print(\"ok\")",
+  "what": "main: another last word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = repr(RESULTS)\n",
+  "new": "    kept = repr(RESULTS[\"A\"])\n",
+  "what": "main: only the marks of A are kept for the comparison"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    numbers = []\n    for number, row in enumerate(marks, start=1):\n        if any(row) and not all(row):\n            numbers.append(number)\n    return numbers\n",
+  "new": "    numbers = []\n    for number, row in enumerate(marks, start=0):\n        if any(row) and not all(row):\n            numbers.append(number)\n    return numbers\n",
+  "what": "answer: the questions are counted from zero"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    numbers = []\n    for number, row in enumerate(marks, start=1):\n        if any(row) and not all(row):\n            numbers.append(number)\n    return numbers\n",
+  "new": "    numbers = []\n    for number, row in enumerate(marks[1:], start=1):\n        if any(row) and not all(row):\n            numbers.append(number)\n    return numbers\n",
+  "what": "answer: the first question is skipped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    numbers = []\n    for number, row in enumerate(marks, start=1):\n        if any(row) and not all(row):\n            numbers.append(number)\n    return numbers\n",
+  "new": "    numbers = []\n    for number, row in enumerate(marks, start=1):\n        if not all(row):\n            numbers.append(number)\n    return numbers\n",
+  "what": "answer: a question that is never answered is named"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    numbers = []\n    for number, row in enumerate(marks, start=1):\n        if any(row) and not all(row):\n            numbers.append(number)\n    return numbers\n",
+  "new": "    numbers = []\n    for number, row in enumerate(marks, start=1):\n        if any(row):\n            numbers.append(number)\n    return numbers\n",
+  "what": "answer: a question that is always answered is named"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    numbers = []\n    for number, row in enumerate(marks, start=1):\n        if any(row) and not all(row):\n            numbers.append(number)\n    return numbers\n",
+  "new": "    numbers = []\n    for number, row in enumerate(marks, start=1):\n        if any(row) or not all(row):\n            numbers.append(number)\n    return numbers\n",
+  "what": "answer: every question is named"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    numbers = []\n    for number, row in enumerate(marks, start=1):\n        if any(row) and not all(row):\n            numbers.append(number)\n    return numbers\n",
+  "new": "    numbers = []\n    for number, row in enumerate(marks, start=1):\n        if row[0] and not all(row):\n            numbers.append(number)\n    return numbers\n",
+  "what": "answer: only questions whose first wording is answered are named"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    numbers = []\n    for number, row in enumerate(marks, start=1):\n        if any(row) and not all(row):\n            numbers.append(number)\n    return numbers\n",
+  "new": "    numbers = []\n    for number, row in enumerate(marks, start=1):\n        if any(row) and not row[-1]:\n            numbers.append(number)\n    return numbers\n",
+  "what": "answer: a question depends when its last wording is not answered"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    numbers = []\n    for number, row in enumerate(marks, start=1):\n        if any(row) and not all(row):\n            numbers.append(number)\n    return numbers\n",
+  "new": "    numbers = []\n    for number, row in enumerate(marks, start=1):\n        if any(row) and not all(row):\n            numbers.insert(0, number)\n    return numbers\n",
+  "what": "answer: the numbers stand last first"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    numbers = []\n    for number, row in enumerate(marks, start=1):\n        if any(row) and not all(row):\n            numbers.append(number)\n    return numbers\n",
+  "new": "    numbers = []\n    for number, row in enumerate(marks, start=1):\n        if any(row) and not all(row):\n            numbers.append(row)\n    return numbers\n",
+  "what": "answer: the marks are given and not the numbers"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    numbers = []\n    for number, row in enumerate(marks, start=1):\n        if any(row) and not all(row):\n            numbers.append(number)\n    return numbers\n",
+  "new": "    numbers = []\n    for number, row in enumerate(marks, start=1):\n        if any(row) and not all(row):\n            numbers.append(number)\n    return numbers[:6]\n",
+  "what": "answer: no more than six questions are named"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    numbers = []\n    for number, row in enumerate(marks, start=1):\n        if any(row) and not all(row):\n            numbers.append(number)\n    return numbers\n",
+  "new": "    numbers = []\n    for number, row in enumerate(marks, start=1):\n        if any(row) and not all(row):\n            numbers.append(number)\n    return len(numbers)\n",
+  "what": "answer: the count is given and not the numbers"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    \"A\": [(1, 1, 1), (1, 1, 1), (1, 1, 0),",
+  "new": "    \"A\": [(1, 1, 1), (1, 1, 1), (1, 1, 1),",
+  "what": "answer file: model A answers the third question in every wording"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    \"B\": [(1, 0, 0),",
+  "new": "    \"B\": [(0, 0, 0),",
+  "what": "answer file: model B does not answer the first question"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if got != [2, 4]:",
+  "new": "    if got != [2, 3]:",
+  "what": "answer file: the first check wants another list"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if got != [1, 2]:",
+  "new": "    if got != [1]:",
+  "what": "answer file: the second check wants one question"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    got = depends([(1, 1, 1), (1, 0, 1), (0, 0, 0), (0, 0, 1)])",
+  "new": "    got = depends([(1, 1, 1), (1, 1, 1), (0, 0, 0), (0, 0, 1)])",
+  "what": "answer file: the first check has a question that is always answered in the second place"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    got = depends([(1, 0), (1, 0), (1, 1)])",
+  "new": "    got = depends([(1, 0), (1, 1), (1, 1)])",
+  "what": "answer file: the second check has one question that depends"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            words.append(str(number))",
+  "new": "            words.append(str(number + 1))",
+  "what": "answer file: the numbers are told one higher"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        print(f\"{name}: {len(found)} of {len(marks)} questions depend on the wording: \"",
+  "new": "        print(f\"{name}: {len(marks)} of {len(found)} questions depend on the wording: \"",
+  "what": "answer file: the two counts are swapped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "questions depend on the wording: \"",
+  "new": "questions depend on their wording: \"",
+  "what": "answer file: another line"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "              f\"{', '.join(words)}\")",
+  "new": "              f\"{' '.join(words)}\")",
+  "what": "answer file: the numbers stand without commas"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        found = depends(marks)\n",
+  "new": "        found = depends(marks[:7])\n",
+  "what": "answer file: the last question is left out of the report"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{', '.join(words)}\")\n    print(\"OK\")",
+  "new": "{', '.join(words)}\")\n    print(\"ok\")",
+  "what": "answer file: another last word"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return []\n",
+  "new": "    return None\n",
+  "what": "starter: as shipped nothing is given"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return []\n",
+  "new": "    return [1]\n",
+  "what": "starter: as shipped the first question is named"
+ },
+ {
+  "file": "starter.py",
+  "old": "    \"\"\"Your change goes here. As shipped: no question.\"\"\"\n    return []\n",
+  "new": "    \"\"\"Your change goes here. As shipped: no question.\"\"\"\n    numbers = []\n    for number, row in enumerate(marks, start=1):\n        if any(row) and not all(row):\n            numbers.append(number)\n    return numbers\n",
+  "what": "starter: as shipped the change is already made"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = depends([(1, 1, 1), (1, 0, 1), (0, 0, 0), (0, 0, 1)])",
+  "new": "    got = depends([(1, 1, 1), (1, 1, 1), (0, 0, 0), (0, 0, 1)])",
+  "what": "starter: the first check has a question that is always answered in the second place"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [2, 4]:",
+  "new": "    if got == [2, 4]:",
+  "what": "starter: the first check reports the right list"
+ },
+ {
+  "file": "starter.py",
+  "old": "but depends gave {got} and not [2, 4]\")",
+  "new": "but depends gave {len(got)} and not [2, 4]\")",
+  "what": "starter: the first message tells how many it got"
+ },
+ {
+  "file": "starter.py",
+  "old": "and not in others, but depends gave",
+  "new": "and not in the others, but depends gave",
+  "what": "starter: another first message"
+ },
+ {
+  "file": "starter.py",
+  "old": "and not [2, 4]\")\n        sys.exit(1)",
+  "new": "and not [2, 4]\")\n        sys.exit(2)",
+  "what": "starter: the first check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = depends([(1, 0), (1, 0), (1, 1)])",
+  "new": "    got = depends([(1, 0), (0, 1), (1, 1)])",
+  "what": "starter: the second check has two different rows"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [1, 2]:",
+  "new": "    if got != [1, 1]:",
+  "what": "starter: the second check wants the first question twice"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"they are two questions, the first and the second, so it is [1, 2]\")",
+  "new": "\"they are two questions, so it is [1, 2]\")",
+  "what": "starter: another second message"
+ },
+ {
+  "file": "starter.py",
+  "old": "so it is [1, 2]\")\n        sys.exit(1)",
+  "new": "so it is [1, 2]\")\n        sys.exit(2)",
+  "what": "starter: the second check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "            words.append(str(number))",
+  "new": "            words.append(str(number - 1))",
+  "what": "starter: the numbers are told one lower"
+ },
+ {
+  "file": "starter.py",
+  "old": "        print(f\"{name}: {len(found)} of {len(marks)} questions",
+  "new": "        print(f\"{name} {len(found)} of {len(marks)} questions",
+  "what": "starter: a line without its colon"
+ },
+ {
+  "file": "starter.py",
+  "old": "(1, 1, 0), (0, 1, 1)],\n}",
+  "new": "(1, 1, 0), (1, 1, 1)],\n}",
+  "what": "starter: model B answers the last question in every wording"
+ },
+ {
+  "file": "starter.py",
+  "old": "{', '.join(words)}\")\n    print(\"OK\")",
+  "new": "{', '.join(words)}\")\n    print(\"ok\")",
+  "what": "starter: another last word"
+ }
+]

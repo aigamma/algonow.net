@@ -1,0 +1,620 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    (\"refund the charge\", \"billing\"),\n    (\"parcel is late\", \"shipping\"),",
+  "new": "    (\"refund the charge\", \"shipping\"),\n    (\"parcel is late\", \"shipping\"),",
+  "what": "data: a row about a refund is labeled shipping"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"apply for the job\", \"none\"),",
+  "new": "    (\"apply for the job\", \"billing\"),",
+  "what": "data: the teacher names a queue for the job"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"we sell software to shops\", \"none of these\"),",
+  "new": "    (\"we sell parcel to shops\", \"none of these\"),",
+  "what": "data: a ticket of no queue has the word parcel"
+ },
+ {
+  "file": "solution.py",
+  "old": "QUEUES = [\"billing\", \"shipping\"]\nOTHER = \"other\"\nANSWERS = [\n    (\"refund my order\", \"billing\"),\n    (\"card charged twice\", \"billing\"),\n    (\"invoice is wrong\", \"billing\"),",
+  "new": "QUEUES = [\"shipping\", \"billing\"]\nOTHER = \"other\"\nANSWERS = [\n    (\"refund my order\", \"billing\"),\n    (\"card charged twice\", \"billing\"),\n    (\"invoice is wrong\", \"billing\"),",
+  "what": "data: the queues in the other order"
+ },
+ {
+  "file": "solution.py",
+  "old": "OTHER = \"other\"\nANSWERS = [\n    (\"refund my order\", \"billing\"),\n    (\"card charged twice\", \"billing\"),\n    (\"invoice is wrong\", \"billing\"),",
+  "new": "OTHER = \"none\"\nANSWERS = [\n    (\"refund my order\", \"billing\"),\n    (\"card charged twice\", \"billing\"),\n    (\"invoice is wrong\", \"billing\"),",
+  "what": "data: the label for what could not be placed is none"
+ },
+ {
+  "file": "solution.py",
+  "old": "TICKETS = [\"is my invoice wrong\", \"the parcel is still not here\", \"do you have a job for me\",\n           \"an agency for software\"]\n\n\ndef placed(answer, queues=QUEUES):\n    \"\"\"The label of a row: the answer",
+  "new": "TICKETS = [\"is my invoice wrong\", \"the parcel is still not here\", \"do you have a job\",\n           \"an agency for software\"]\n\n\ndef placed(answer, queues=QUEUES):\n    \"\"\"The label of a row: the answer",
+  "what": "data: a shorter ticket about a job"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if answer in queues:\n        return answer\n    return OTHER\n",
+  "new": "    if answer.lower() in queues:\n        return answer\n    return OTHER\n",
+  "what": "placed: a name with a capital is taken for a queue"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if answer in queues:\n        return answer\n    return OTHER\n",
+  "new": "    if answer not in queues:\n        return answer\n    return OTHER\n",
+  "what": "placed: what is no queue is kept, and a queue is not"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if answer in queues:\n        return answer\n    return OTHER\n",
+  "new": "    if answer in QUEUES:\n        return answer\n    return OTHER\n",
+  "what": "placed: the queues that were given are not used"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if answer in queues:\n        return answer\n    return OTHER\n",
+  "new": "    if answer.strip() in queues:\n        return answer\n    return OTHER\n",
+  "what": "placed: a name with blanks around it is taken for a queue"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if answer in queues:\n        return answer\n    return OTHER\n",
+  "new": "    if answer in queues:\n        return answer\n    return answer\n",
+  "what": "placed: every answer is a label of its own"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if answer in queues:\n        return answer\n    return OTHER\n",
+  "new": "    if answer in queues:\n        return OTHER\n    return OTHER\n",
+  "what": "placed: every row gets the one label"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if answer in queues:\n        return answer\n    return OTHER\n",
+  "new": "    if answer in queues:\n        return answer\n    return queues[0]\n",
+  "what": "placed: what could not be placed goes to the first queue"
+ },
+ {
+  "file": "solution.py",
+  "old": "def placed(answer, queues=QUEUES):\n    \"\"\"The label of a row: the answer of the teacher",
+  "new": "def placed(answer, queues=()):\n    \"\"\"The label of a row: the answer of the teacher",
+  "what": "placed: without a list of queues nothing is a queue"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = {}\n    counts = {}\n    for text, label in rows:\n        seen[label] = seen.get(label, 0) + 1\n        words = counts.setdefault(label, {})\n        for word in text.split():\n            words[word] = words.get(word, 0) + 1\n    return seen, counts\n",
+  "new": "    seen = {}\n    counts = {}\n    for text, label in rows:\n        seen[label] = 1\n        words = counts.setdefault(label, {})\n        for word in text.split():\n            words[word] = words.get(word, 0) + 1\n    return seen, counts\n",
+  "what": "trained: every label has one row"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = {}\n    counts = {}\n    for text, label in rows:\n        seen[label] = seen.get(label, 0) + 1\n        words = counts.setdefault(label, {})\n        for word in text.split():\n            words[word] = words.get(word, 0) + 1\n    return seen, counts\n",
+  "new": "    seen = {}\n    counts = {}\n    for text, label in rows:\n        seen[label] = seen.get(label, 1) + 1\n        words = counts.setdefault(label, {})\n        for word in text.split():\n            words[word] = words.get(word, 0) + 1\n    return seen, counts\n",
+  "what": "trained: the rows of a label are counted from 2"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = {}\n    counts = {}\n    for text, label in rows:\n        seen[label] = seen.get(label, 0) + 1\n        words = counts.setdefault(label, {})\n        for word in text.split():\n            words[word] = words.get(word, 0) + 1\n    return seen, counts\n",
+  "new": "    seen = {}\n    counts = {}\n    for text, label in rows:\n        seen[label] = seen.get(label, 0) + 1\n        words = counts.get(label, {})\n        for word in text.split():\n            words[word] = words.get(word, 0) + 1\n    return seen, counts\n",
+  "what": "trained: the words of a label are not kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = {}\n    counts = {}\n    for text, label in rows:\n        seen[label] = seen.get(label, 0) + 1\n        words = counts.setdefault(label, {})\n        for word in text.split():\n            words[word] = words.get(word, 0) + 1\n    return seen, counts\n",
+  "new": "    seen = {}\n    counts = {}\n    for text, label in rows:\n        seen[label] = seen.get(label, 0) + 1\n        words = counts.setdefault(\"\", {})\n        for word in text.split():\n            words[word] = words.get(word, 0) + 1\n    return seen, counts\n",
+  "what": "trained: the words of every label are counted together"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = {}\n    counts = {}\n    for text, label in rows:\n        seen[label] = seen.get(label, 0) + 1\n        words = counts.setdefault(label, {})\n        for word in text.split():\n            words[word] = words.get(word, 0) + 1\n    return seen, counts\n",
+  "new": "    seen = {}\n    counts = {}\n    for text, label in rows:\n        seen[label] = seen.get(label, 0) + 1\n        words = counts.setdefault(label, {})\n        for word in set(text.split()):\n            words[word] = words.get(word, 0) + 1\n    return seen, counts\n",
+  "what": "trained: a word that stands twice in a row counts once"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = {}\n    counts = {}\n    for text, label in rows:\n        seen[label] = seen.get(label, 0) + 1\n        words = counts.setdefault(label, {})\n        for word in text.split():\n            words[word] = words.get(word, 0) + 1\n    return seen, counts\n",
+  "new": "    seen = {}\n    counts = {}\n    for text, label in rows:\n        seen[label] = seen.get(label, 0) + 1\n        words = counts.setdefault(label, {})\n        for word in text.lower().split():\n            words[word] = words.get(word, 0) + 1\n    return seen, counts\n",
+  "what": "trained: capitals are made small"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = {}\n    counts = {}\n    for text, label in rows:\n        seen[label] = seen.get(label, 0) + 1\n        words = counts.setdefault(label, {})\n        for word in text.split():\n            words[word] = words.get(word, 0) + 1\n    return seen, counts\n",
+  "new": "    seen = {}\n    counts = {}\n    for text, label in rows:\n        seen[label] = seen.get(label, 0) + 1\n        words = counts.setdefault(label, {})\n        for word in text.split()[1:]:\n            words[word] = words.get(word, 0) + 1\n    return seen, counts\n",
+  "what": "trained: the first word of a row is not counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = {}\n    counts = {}\n    for text, label in rows:\n        seen[label] = seen.get(label, 0) + 1\n        words = counts.setdefault(label, {})\n        for word in text.split():\n            words[word] = words.get(word, 0) + 1\n    return seen, counts\n",
+  "new": "    seen = {}\n    counts = {}\n    for text, label in rows:\n        seen[label] = seen.get(label, 0) + 1\n        words = counts.setdefault(label, {})\n        for word in text.split():\n            words[word] = 1\n    return seen, counts\n",
+  "what": "trained: every word is counted once for its label"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = {}\n    counts = {}\n    for text, label in rows:\n        seen[label] = seen.get(label, 0) + 1\n        words = counts.setdefault(label, {})\n        for word in text.split():\n            words[word] = words.get(word, 0) + 1\n    return seen, counts\n",
+  "new": "    seen = {}\n    counts = {}\n    for text, label in rows:\n        seen[label] = seen.get(label, 0) + 1\n        words = counts.setdefault(label, {})\n        for word in text.split():\n            words[word] = words.get(word, 0) + 2\n    return seen, counts\n",
+  "what": "trained: every word counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen = {}\n    counts = {}\n    for text, label in rows:\n        seen[label] = seen.get(label, 0) + 1\n        words = counts.setdefault(label, {})\n        for word in text.split():\n            words[word] = words.get(word, 0) + 1\n    return seen, counts\n",
+  "new": "    seen = {}\n    counts = {}\n    for text, label in rows:\n        seen[label] = seen.get(label, 0) + 1\n        words = counts.setdefault(label, {})\n        for word in text.split():\n            words[word] = words.get(word, 0) + 1\n    return counts, seen\n",
+  "what": "trained: the two parts of a student are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "new": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known = set(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "what": "scores: only the words of the last label are known"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "new": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words.values())\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "what": "scores: the counts are taken for the known words"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "new": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(1 / len(seen))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "what": "scores: before the words every label is as likely as another"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "new": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = 0.0\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "what": "scores: how many rows a label has does not count"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "new": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / len(seen))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "what": "scores: the rows of a label are divided by the number of labels"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "new": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 2) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "what": "scores: two are added to every count"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "new": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = words.get(word, 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "what": "scores: one is added only for a word that the label does not have"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "new": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(words))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "what": "scores: only the words of the label itself are added below the line"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "new": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + 1)\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "what": "scores: one is added below the line"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "new": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (len(words) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "what": "scores: the different words of a label are counted and not all of them"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "new": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score = math.log(share)\n        found[label] = score\n    return found\n",
+  "what": "scores: only the last word counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "new": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score -= math.log(share)\n        found[label] = score\n    return found\n",
+  "what": "scores: a likely word makes a label less likely"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "new": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += share\n        found[label] = score\n    return found\n",
+  "what": "scores: the shares are added and not their logarithms"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "new": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in set(text.split()):\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "what": "scores: a word that stands twice in a ticket counts once"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "new": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split()[:-1]:\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "what": "scores: the last word of a ticket is not read"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "new": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = -score\n    return found\n",
+  "what": "scores: the sign is turned"
+ },
+ {
+  "file": "solution.py",
+  "old": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "new": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in sorted(counts.items()):\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "what": "scores: the labels in the order of the alphabet"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = scores(model, text)\n    return max(found, key=found.get)\n",
+  "new": "    found = scores(model, text)\n    return min(found, key=found.get)\n",
+  "what": "label_of: the least likely label"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = scores(model, text)\n    return max(found, key=found.get)\n",
+  "new": "    found = scores(model, text)\n    return max(found)\n",
+  "what": "label_of: the last label of the alphabet"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = scores(model, text)\n    return max(found, key=found.get)\n",
+  "new": "    found = scores(model, text)\n    return sorted(found, key=found.get)[-1]\n",
+  "what": "label_of: the last of two labels that tie"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = scores(model, text)\n    return max(found, key=found.get)\n",
+  "new": "    found = scores(model, text)\n    return list(found)[0]\n",
+  "what": "label_of: the label that came first"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if answer in QUEUES:\n            kept.append((text, answer))\n",
+  "new": "        if answer in QUEUES or answer == \"none\":\n            kept.append((text, answer))\n",
+  "what": "output: as shipped a row with the answer none is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "        rows.append((text, placed(answer)))\n    shipped",
+  "new": "        rows.append((text, answer))\n    shipped",
+  "what": "output: with the rule the rows keep the answers as they came"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shipped = trained(kept)\n",
+  "new": "    shipped = trained(rows)\n",
+  "what": "output: as shipped the student is trained on every row"
+ },
+ {
+  "file": "solution.py",
+  "old": "    student = trained(rows)\n",
+  "new": "    student = trained(kept)\n",
+  "what": "output: with the rule the student is trained on the rows that were kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"{len(ANSWERS)} answers of the teacher: {len(kept)} name a queue, \"",
+  "new": "f\"{len(ANSWERS)} answers of the teacher: {len(rows)} name a queue, \"",
+  "what": "output: every answer is said to name a queue"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"and {len(unplaced)} do not: {', '.join(unplaced)}\")",
+  "new": "f\"and {len(unplaced)} do not: {' '.join(unplaced)}\")",
+  "what": "output: the answers that name no queue without commas"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"and {len(unplaced)} do not: {', '.join(unplaced)}\")",
+  "new": "f\"and {len(unplaced)} do not: {', '.join(sorted(unplaced))}\")",
+  "what": "output: the answers that name no queue in the order of the alphabet"
+ },
+ {
+  "file": "solution.py",
+  "old": "{'ticket':<30}{'as shipped':<12}with the rule",
+  "new": "{'ticket':<28}{'as shipped':<12}with the rule",
+  "what": "output: a narrower column in the head"
+ },
+ {
+  "file": "solution.py",
+  "old": "{text:<30}{label_of(shipped, text):<12}{label_of(student, text)}",
+  "new": "{text:<30}{label_of(shipped, text):<10}{label_of(student, text)}",
+  "what": "output: a narrower column for what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "{text:<30}{label_of(shipped, text):<12}{label_of(student, text)}",
+  "new": "{text:<30}{label_of(student, text):<12}{label_of(shipped, text)}",
+  "what": "output: the two columns are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "{text:<30}{label_of(shipped, text):<12}{label_of(student, text)}",
+  "new": "{text:<30}{label_of(shipped, text):<12}{label_of(shipped, text)}",
+  "what": "output: the rule is printed as what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"as shipped the student saw {len(kept)} rows and has {len(shipped[0])} answers: \"",
+  "new": "f\"as shipped the student saw {len(rows)} rows and has {len(shipped[0])} answers: \"",
+  "what": "output: as shipped the student is said to have seen every row"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"as shipped the student saw {len(kept)} rows and has {len(shipped[0])} answers: \"",
+  "new": "f\"as shipped the student saw {len(kept)} rows and has {len(student[0])} answers: \"",
+  "what": "output: as shipped the student is said to have three answers"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"with the rule it saw {len(rows)} rows and has {len(student[0])}: \"",
+  "new": "f\"with the rule it saw {len(kept)} rows and has {len(student[0])}: \"",
+  "what": "output: with the rule the student is said to have seen seven rows"
+ },
+ {
+  "file": "solution.py",
+  "old": "\"what the teacher could not place goes to a person\")",
+  "new": "\"what the teacher could not place goes to a queue\")",
+  "what": "output: another last line"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(\"OK\")\n",
+  "new": "    print(\"ok\")\n",
+  "what": "output: OK in small letters"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    name = answer.strip().lower().strip(\".\")\n    if name in queues:\n        return name\n    return OTHER\n",
+  "new": "    name = answer.strip().lower()\n    if name in queues:\n        return name\n    return OTHER\n",
+  "what": "answer file: a full stop after the name is not read"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    name = answer.strip().lower().strip(\".\")\n    if name in queues:\n        return name\n    return OTHER\n",
+  "new": "    name = answer.lower().strip(\".\")\n    if name in queues:\n        return name\n    return OTHER\n",
+  "what": "answer file: blanks around the name are not read"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    name = answer.strip().lower().strip(\".\")\n    if name in queues:\n        return name\n    return OTHER\n",
+  "new": "    name = answer.strip().strip(\".\")\n    if name in queues:\n        return name\n    return OTHER\n",
+  "what": "answer file: capitals are not read"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    name = answer.strip().lower().strip(\".\")\n    if name in queues:\n        return name\n    return OTHER\n",
+  "new": "    name = answer.strip(\".\").lower().strip()\n    if name in queues:\n        return name\n    return OTHER\n",
+  "what": "answer file: the full stops are taken off before the blanks"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    name = answer.strip().lower().strip(\".\")\n    if name in queues:\n        return name\n    return OTHER\n",
+  "new": "    name = answer.strip().lower().rstrip(\".\")\n    if name in queues:\n        return name\n    return OTHER\n",
+  "what": "answer file: a full stop before the name is not read"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    name = answer.strip().lower().strip(\".\")\n    if name in queues:\n        return name\n    return OTHER\n",
+  "new": "    name = answer.strip().lower().strip(\". \")\n    if name in queues:\n        return name\n    return OTHER\n",
+  "what": "answer file: a blank inside the full stops is read"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    name = answer.strip().lower().strip(\".\")\n    if name in queues:\n        return name\n    return OTHER\n",
+  "new": "    name = answer.strip().lower().strip(\".!\")\n    if name in queues:\n        return name\n    return OTHER\n",
+  "what": "answer file: an exclamation mark is read as a full stop"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    name = answer.strip().lower().strip(\".\")\n    if name in queues:\n        return name\n    return OTHER\n",
+  "new": "    name = answer.lower().split()[0].strip(\".\") if answer.split() else \"\"\n    if name in queues:\n        return name\n    return OTHER\n",
+  "what": "answer file: the first word of an answer is read as its name"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    name = answer.strip().lower().strip(\".\")\n    if name in queues:\n        return name\n    return OTHER\n",
+  "new": "    name = answer.strip().lower().strip(\".\")\n    if name in queues:\n        return answer\n    return OTHER\n",
+  "what": "answer file: the answer is given back as it came"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    name = answer.strip().lower().strip(\".\")\n    if name in queues:\n        return name\n    return OTHER\n",
+  "new": "    name = answer.strip().lower().strip(\".\")\n    if name in QUEUES:\n        return name\n    return OTHER\n",
+  "what": "answer file: the queues that were given are not used"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    name = answer.strip().lower().strip(\".\")\n    if name in queues:\n        return name\n    return OTHER\n",
+  "new": "    name = answer.strip().lower().strip(\".\")\n    if name in queues:\n        return name\n    return name\n",
+  "what": "answer file: every answer is a label of its own"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    (\"card charged twice\", \" Billing\"),",
+  "new": "    (\"card charged twice\", \"billing\"),",
+  "what": "answer file: the second answer is tidy"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    (\"refund for a late parcel\", \"billing or shipping\"),",
+  "new": "    (\"refund for a late parcel\", \"billing\"),",
+  "what": "answer file: the answer with two queues names one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "TICKETS = [\"is my invoice wrong\", \"the parcel is still not here\", \"do you have a job for me\",\n           \"an agency for software\"]\n\n\n# --- answer begins ---",
+  "new": "TICKETS = [\"is my invoice wrong\", \"the parcel is not here\", \"do you have a job for me\",\n           \"an agency for software\"]\n\n\n# --- answer begins ---",
+  "what": "answer file: a shorter ticket about a parcel"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    seen = {}\n    counts = {}\n    for text, label in rows:\n        seen[label] = seen.get(label, 0) + 1\n        words = counts.setdefault(label, {})\n        for word in text.split():\n            words[word] = words.get(word, 0) + 1\n    return seen, counts\n",
+  "new": "    seen = {}\n    counts = {}\n    for text, label in rows:\n        seen[label] = seen.get(label, 0) + 1\n        words = counts.setdefault(label, {})\n        for word in text.split():\n            words[word] = 1\n    return seen, counts\n",
+  "what": "answer file: every word is counted once for its label"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    seen = {}\n    counts = {}\n    for text, label in rows:\n        seen[label] = seen.get(label, 0) + 1\n        words = counts.setdefault(label, {})\n        for word in text.split():\n            words[word] = words.get(word, 0) + 1\n    return seen, counts\n",
+  "new": "    seen = {}\n    counts = {}\n    for text, label in rows:\n        seen[label] = 1\n        words = counts.setdefault(label, {})\n        for word in text.split():\n            words[word] = words.get(word, 0) + 1\n    return seen, counts\n",
+  "what": "answer file: every label has one row"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "new": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 2) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "what": "answer file: two are added to every count"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "new": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(words))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "what": "answer file: only the words of the label itself are added below the line"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "new": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(1 / len(seen))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "what": "answer file: before the words every label is as likely as another"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    found = scores(model, text)\n    return max(found, key=found.get)\n",
+  "new": "    found = scores(model, text)\n    return min(found, key=found.get)\n",
+  "what": "answer file: the least likely label"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        rows.append((text, placed(answer)))\n    student",
+  "new": "        rows.append((text, answer))\n    student",
+  "what": "answer file: the rows keep the answers as they came"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "f\"{len(ANSWERS)} answers of the teacher: billing {seen.get('billing', 0)}, \"",
+  "new": "f\"{len(ANSWERS)} answers of the teacher: billing {seen.get('shipping', 0)}, \"",
+  "what": "answer file: the rows of shipping are printed for billing"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "f\"shipping {seen.get('shipping', 0)}, and other {seen.get(OTHER, 0)}\")",
+  "new": "f\"shipping {seen.get('shipping', 0)}, and other {len(seen)}\")",
+  "what": "answer file: the count of labels is printed for other"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        print(f\"{text:<30}{label_of(student, text)}\")",
+  "new": "        print(f\"{text:<28}{label_of(student, text)}\")",
+  "what": "answer file: a narrower column for the tickets"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if answer in queues:\n        return answer\n    return OTHER\n",
+  "new": "    name = answer.strip().lower().strip(\".\")\n    if name in queues:\n        return name\n    return OTHER\n",
+  "what": "starter: as shipped the untidy forms are read"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if answer in queues:\n        return answer\n    return OTHER\n",
+  "new": "    if answer.strip() in queues:\n        return answer\n    return OTHER\n",
+  "what": "starter: as shipped a name with blanks around it is a queue"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if answer in queues:\n        return answer\n    return OTHER\n",
+  "new": "    if answer in queues:\n        return answer\n    return answer\n",
+  "what": "starter: as shipped every answer is a label of its own"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if placed(\" Billing\") == OTHER:\n",
+  "new": "    if placed(\"billing\") == OTHER:\n",
+  "what": "starter: the first check asks about the tidy name"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"with a capital and a blank before it\")\n        sys.exit(1)",
+  "new": "\"with a capital and a blank before it\")\n        sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"with a capital and a blank before it\")",
+  "new": "\"with a capital\")",
+  "what": "starter: a shorter first message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    for answer in [\" Billing\", \"BILLING\", \"shipping\"]:\n",
+  "new": "    for answer in [\"shipping\"]:\n",
+  "what": "starter: the second check asks about a tidy name only"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if placed(answer) not in QUEUES:\n",
+  "new": "        if placed(answer) == OTHER:\n",
+  "what": "starter: the second check lets any label but other pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "print(f\"NOT OK: placed({answer!r}) gives {placed(answer)!r}; the label of a queue \"",
+  "new": "print(f\"NOT OK: placed({answer!r}) gives {answer!r}; the label of a queue \"",
+  "what": "starter: the second message shows the answer for the label"
+ },
+ {
+  "file": "starter.py",
+  "old": "    for answer in [\"billing.\", \"Shipping.\\n\"]:\n",
+  "new": "    for answer in [\"billing.\"]:\n",
+  "what": "starter: the third check does not ask about a line end"
+ },
+ {
+  "file": "starter.py",
+  "old": "    for answer in [\"billing.\", \"Shipping.\\n\"]:\n        if placed(answer) == OTHER:\n",
+  "new": "    for answer in [\"billing.\", \"Shipping.\\n\"]:\n        if placed(answer) != OTHER:\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"the name does not make it another answer\")\n            sys.exit(1)",
+  "new": "\"the name does not make it another answer\")\n            sys.exit(2)",
+  "what": "starter: the third check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if placed(\"billing or shipping\") != OTHER:\n",
+  "new": "    if placed(\"billing or shipping\") == \"shipping\":\n",
+  "what": "starter: the fourth check lets billing pass for two queues"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"an answer that names two queues places the ticket in none\")",
+  "new": "\"an answer that names two queues is no answer\")",
+  "what": "starter: another fourth message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    (\"track my parcel\", \"Shipping.\\n\"),",
+  "new": "    (\"track my parcel\", \"shipping\"),",
+  "what": "starter: an answer of the practice file is tidy"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"shipping {seen.get('shipping', 0)}, and other {seen.get(OTHER, 0)}\")",
+  "new": "f\"shipping {seen.get('shipping', 0)} and other {seen.get(OTHER, 0)}\")",
+  "what": "starter: the line of counts has one comma fewer"
+ },
+ {
+  "file": "starter.py",
+  "old": "    found = scores(model, text)\n    return max(found, key=found.get)\n",
+  "new": "    found = scores(model, text)\n    return min(found, key=found.get)\n",
+  "what": "starter: the least likely label"
+ },
+ {
+  "file": "starter.py",
+  "old": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score += math.log(share)\n        found[label] = score\n    return found\n",
+  "new": "    seen, counts = model\n    known = set()\n    for words in counts.values():\n        known.update(words)\n    found = {}\n    for label, words in counts.items():\n        score = math.log(seen[label] / sum(seen.values()))\n        for word in text.split():\n            share = (words.get(word, 0) + 1) / (sum(words.values()) + len(known))\n            score = math.log(share)\n        found[label] = score\n    return found\n",
+  "what": "starter: only the last word counts"
+ }
+]

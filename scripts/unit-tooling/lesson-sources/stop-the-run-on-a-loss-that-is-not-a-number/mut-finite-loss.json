@@ -1,0 +1,362 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    return loss > limit\n",
+  "new": "    return loss >= limit\n",
+  "what": "over limit: a loss on the limit is over it"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return loss > limit\n",
+  "new": "    return loss < limit\n",
+  "what": "over limit: the comparison points the other way"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return loss > limit\n",
+  "new": "    return not loss <= limit\n",
+  "what": "over limit: the comparison turned around, which stops on NaN"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return loss > limit\n",
+  "new": "    return False\n",
+  "what": "over limit: never"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return not math.isfinite(loss) or loss > limit\n",
+  "new": "    return math.isfinite(loss) or loss > limit\n",
+  "what": "is bad: the not is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return not math.isfinite(loss) or loss > limit\n",
+  "new": "    return not math.isfinite(loss) and loss > limit\n",
+  "what": "is bad: and in place of or"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return not math.isfinite(loss) or loss > limit\n",
+  "new": "    return math.isnan(loss) or loss > limit\n",
+  "what": "is bad: only NaN is asked for, so minus infinity passes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return not math.isfinite(loss) or loss > limit\n",
+  "new": "    return math.isinf(loss) or loss > limit\n",
+  "what": "is bad: only the infinities are asked for, so NaN passes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return not math.isfinite(loss) or loss > limit\n",
+  "new": "    return not math.isfinite(loss) or loss >= limit\n",
+  "what": "is bad: a loss on the limit is bad"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return not math.isfinite(loss) or loss > limit\n",
+  "new": "    return not math.isfinite(loss)\n",
+  "what": "is bad: the limit is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return not math.isfinite(loss) or loss > limit\n",
+  "new": "    return not math.isfinite(loss) or loss < limit\n",
+  "what": "is bad: a loss under the limit is bad"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return not math.isfinite(loss) or loss > limit\n",
+  "new": "    return not math.isfinite(limit) or loss > limit\n",
+  "what": "is bad: the limit is asked whether it is finite"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return not math.isfinite(loss) or loss > limit\n",
+  "new": "    return not (math.isfinite(loss) or loss > limit)\n",
+  "what": "is bad: the not takes both parts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for step, loss in enumerate(losses, start=1):\n        if bad(loss, limit):\n            return step\n    return None\n",
+  "new": "    for step, loss in enumerate(losses, start=0):\n        if bad(loss, limit):\n            return step\n    return None\n",
+  "what": "first bad: steps are counted from 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for step, loss in enumerate(losses, start=1):\n        if bad(loss, limit):\n            return step\n    return None\n",
+  "new": "    for step, loss in enumerate(losses, start=1):\n        if not bad(loss, limit):\n            return step\n    return None\n",
+  "what": "first bad: the first good step"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for step, loss in enumerate(losses, start=1):\n        if bad(loss, limit):\n            return step\n    return None\n",
+  "new": "    for step, loss in enumerate(losses, start=1):\n        if bad(limit, loss):\n            return step\n    return None\n",
+  "what": "first bad: the loss and the limit are handed over the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for step, loss in enumerate(losses, start=1):\n        if bad(loss, limit):\n            return step\n    return None\n",
+  "new": "    for step, loss in enumerate(losses, start=1):\n        if is_bad(loss, limit):\n            return step\n    return None\n",
+  "what": "first bad: always the rule, whatever function is handed in"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for step, loss in enumerate(losses, start=1):\n        if bad(loss, limit):\n            return step\n    return None\n",
+  "new": "    for step, loss in enumerate(losses, start=1):\n        if bad(loss, limit):\n            return loss\n    return None\n",
+  "what": "first bad: the loss is returned in place of the step"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for step, loss in enumerate(losses, start=1):\n        if bad(loss, limit):\n            return step\n    return None\n",
+  "new": "    for step, loss in enumerate(losses, start=1):\n        if bad(loss, limit):\n            return step\n    return 0\n",
+  "what": "first bad: 0 where no loss is bad"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for step, loss in enumerate(losses, start=1):\n        if bad(loss, limit):\n            return step\n    return None\n",
+  "new": "    for step, loss in enumerate(losses[1:], start=1):\n        if bad(loss, limit):\n            return step\n    return None\n",
+  "what": "first bad: the first loss is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for step, loss in enumerate(losses, start=1):\n        if bad(loss, limit):\n            return step\n    return None\n",
+  "new": "    found = None\n    for step, loss in enumerate(losses, start=1):\n        if bad(loss, limit):\n            found = step\n    return found\n",
+  "what": "first bad: the last bad step"
+ },
+ {
+  "file": "solution.py",
+  "old": "    stop = first_bad(losses, limit, is_bad)\n    kept = len(losses) if stop is None else stop - 1\n    return kept if kept > 0 else None\n",
+  "new": "    stop = first_bad(losses, limit, over_limit)\n    kept = len(losses) if stop is None else stop - 1\n    return kept if kept > 0 else None\n",
+  "what": "last good: what shipped decides which loss is bad"
+ },
+ {
+  "file": "solution.py",
+  "old": "    stop = first_bad(losses, limit, is_bad)\n    kept = len(losses) if stop is None else stop - 1\n    return kept if kept > 0 else None\n",
+  "new": "    stop = first_bad(losses, limit, is_bad)\n    kept = len(losses) if stop is not None else stop - 1\n    return kept if kept > 0 else None\n",
+  "what": "last good: the two cases are the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    stop = first_bad(losses, limit, is_bad)\n    kept = len(losses) if stop is None else stop - 1\n    return kept if kept > 0 else None\n",
+  "new": "    stop = first_bad(losses, limit, is_bad)\n    kept = len(losses) if stop is None else stop\n    return kept if kept > 0 else None\n",
+  "what": "last good: the step of the bad loss itself"
+ },
+ {
+  "file": "solution.py",
+  "old": "    stop = first_bad(losses, limit, is_bad)\n    kept = len(losses) if stop is None else stop - 1\n    return kept if kept > 0 else None\n",
+  "new": "    stop = first_bad(losses, limit, is_bad)\n    kept = len(losses) if stop is None else stop - 2\n    return kept if kept > 0 else None\n",
+  "what": "last good: two steps before the bad loss"
+ },
+ {
+  "file": "solution.py",
+  "old": "    stop = first_bad(losses, limit, is_bad)\n    kept = len(losses) if stop is None else stop - 1\n    return kept if kept > 0 else None\n",
+  "new": "    stop = first_bad(losses, limit, is_bad)\n    kept = len(losses) - 1 if stop is None else stop - 1\n    return kept if kept > 0 else None\n",
+  "what": "last good: with no bad loss the step before the last one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    stop = first_bad(losses, limit, is_bad)\n    kept = len(losses) if stop is None else stop - 1\n    return kept if kept > 0 else None\n",
+  "new": "    stop = first_bad(losses, limit, is_bad)\n    kept = len(losses) if stop is None else stop - 1\n    return kept if kept >= 0 else None\n",
+  "what": "last good: step 0 is given where there is no step to keep"
+ },
+ {
+  "file": "solution.py",
+  "old": "    stop = first_bad(losses, limit, is_bad)\n    kept = len(losses) if stop is None else stop - 1\n    return kept if kept > 0 else None\n",
+  "new": "    stop = first_bad(losses, limit, is_bad)\n    kept = len(losses) if stop is None else stop - 1\n    return kept if kept > 1 else None\n",
+  "what": "last good: the first step is never kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    stop = first_bad(losses, limit, is_bad)\n    kept = len(losses) if stop is None else stop - 1\n    return kept if kept > 0 else None\n",
+  "new": "    stop = first_bad(losses, limit, is_bad)\n    kept = len(losses) if stop is None else stop - 1\n    return kept if kept > 0 else 0\n",
+  "what": "last good: 0 where there is no step to keep"
+ },
+ {
+  "file": "solution.py",
+  "old": "LIMIT = 10.0 ",
+  "new": "LIMIT = 1.0 ",
+  "what": "the limit of the input is 1"
+ },
+ {
+  "file": "solution.py",
+  "old": "LOSSES = [2.31, 1.87, 1.52, 1.31, 1.18, 1.09, NAN,",
+  "new": "LOSSES = [2.31, 1.87, 1.52, 1.31, 1.18, 1.08, NAN,",
+  "what": "one loss of the input is another number"
+ },
+ {
+  "file": "solution.py",
+  "old": "LOSSES = [2.31, 1.87, 1.52, 1.31, 1.18, 1.09, NAN, NAN,",
+  "new": "LOSSES = [2.31, 1.87, 1.52, 1.31, 1.18, 1.09, 1.02, NAN,",
+  "what": "the loss of the input turns NaN one step later"
+ },
+ {
+  "file": "solution.py",
+  "old": "NAN = float(\"nan\") ",
+  "new": "NAN = float(\"inf\") ",
+  "what": "the NaN of the input is infinity, which is over the limit"
+ },
+ {
+  "file": "solution.py",
+  "old": "        shipped = \"stop\" if over_limit(loss, LIMIT) else \"go on\"\n",
+  "new": "        shipped = \"go on\" if over_limit(loss, LIMIT) else \"stop\"\n",
+  "what": "the output gives the two words of what shipped the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "        ruled = \"stop\" if is_bad(loss, LIMIT) else \"go on\"\n",
+  "new": "        ruled = \"stop\" if over_limit(loss, LIMIT) else \"go on\"\n",
+  "what": "the output shows what shipped in the column of the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"{step:<6}{loss:<8.2f}{shipped:<12}{ruled}\")\n",
+  "new": "        print(f\"{step:<6}{loss:<8.2f}{ruled:<12}{shipped}\")\n",
+  "what": "the output puts the two columns the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wasted = len(LOSSES) - stop + 1\n",
+  "new": "    wasted = len(LOSSES) - stop\n",
+  "what": "the output counts one wasted step too few"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"with a loss of {LOSSES[kept - 1]:.2f}\")\n",
+  "new": "f\"with a loss of {LOSSES[kept - 2]:.2f}\")\n",
+  "what": "the output gives the loss of the step before the one that is kept"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    found = None\n    for step, loss in enumerate(losses, start=1):\n        if math.isfinite(loss) and (found is None or loss < losses[found - 1]):\n            found = step\n    return found\n# --- answer ends ---",
+  "new": "    found = None\n    for step, loss in enumerate(losses, start=1):\n        if found is None or loss < losses[found - 1]:\n            found = step\n    return found\n# --- answer ends ---",
+  "what": "answer: a loss that is not finite is not passed over"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    found = None\n    for step, loss in enumerate(losses, start=1):\n        if math.isfinite(loss) and (found is None or loss < losses[found - 1]):\n            found = step\n    return found\n# --- answer ends ---",
+  "new": "    found = None\n    for step, loss in enumerate(losses, start=1):\n        if not math.isnan(loss) and (found is None or loss < losses[found - 1]):\n            found = step\n    return found\n# --- answer ends ---",
+  "what": "answer: only NaN is passed over"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    found = None\n    for step, loss in enumerate(losses, start=1):\n        if math.isfinite(loss) and (found is None or loss < losses[found - 1]):\n            found = step\n    return found\n# --- answer ends ---",
+  "new": "    found = None\n    for step, loss in enumerate(losses, start=1):\n        if math.isfinite(loss) and (found is None or loss <= losses[found - 1]):\n            found = step\n    return found\n# --- answer ends ---",
+  "what": "answer: of equal losses the later step"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    found = None\n    for step, loss in enumerate(losses, start=1):\n        if math.isfinite(loss) and (found is None or loss < losses[found - 1]):\n            found = step\n    return found\n# --- answer ends ---",
+  "new": "    found = None\n    for step, loss in enumerate(losses, start=1):\n        if math.isfinite(loss) and (found is None or loss > losses[found - 1]):\n            found = step\n    return found\n# --- answer ends ---",
+  "what": "answer: the highest finite loss"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    found = None\n    for step, loss in enumerate(losses, start=1):\n        if math.isfinite(loss) and (found is None or loss < losses[found - 1]):\n            found = step\n    return found\n# --- answer ends ---",
+  "new": "    found = None\n    for step, loss in enumerate(losses, start=1):\n        if math.isfinite(loss) and (found is None or loss < losses[found - 2]):\n            found = step\n    return found\n# --- answer ends ---",
+  "what": "answer: compared with the loss before the best one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    found = None\n    for step, loss in enumerate(losses, start=1):\n        if math.isfinite(loss) and (found is None or loss < losses[found - 1]):\n            found = step\n    return found\n# --- answer ends ---",
+  "new": "    found = None\n    for step, loss in enumerate(losses, start=0):\n        if math.isfinite(loss) and (found is None or loss < losses[found - 1]):\n            found = step\n    return found\n# --- answer ends ---",
+  "what": "answer: steps are counted from 0"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    found = None\n    for step, loss in enumerate(losses, start=1):\n        if math.isfinite(loss) and (found is None or loss < losses[found - 1]):\n            found = step\n    return found\n# --- answer ends ---",
+  "new": "    found = None\n    for step, loss in enumerate(losses, start=1):\n        if math.isfinite(loss) and (found is None or loss < losses[found - 1]):\n            found = step\n    return found or 0\n# --- answer ends ---",
+  "what": "answer: 0 where no loss is finite"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    found = None\n    for step, loss in enumerate(losses, start=1):\n        if math.isfinite(loss) and (found is None or loss < losses[found - 1]):\n            found = step\n    return found\n# --- answer ends ---",
+  "new": "    found = None\n    for step, loss in enumerate(losses, start=1):\n        if math.isfinite(loss) and (found is None or loss < losses[found - 1]):\n            found = step\n            break\n    return found\n# --- answer ends ---",
+  "what": "answer: the first finite loss"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "LOSSES = [NAN, 1.21, 1.14, 1.19, 1.08, 1.11]",
+  "new": "LOSSES = [NAN, 1.21, 1.14, 1.19, 1.18, 1.11]",
+  "what": "answer: one loss of the input is another number"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "INF = float(\"inf\") ",
+  "new": "INF = float(\"nan\") ",
+  "what": "answer: the infinity of the checks is a NaN"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        print(f\"{step:<6}{loss:.2f}\")\n",
+  "new": "        print(f\"{step:<6}{loss:.1f}\")\n",
+  "what": "answer: the output rounds the losses to one decimal"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "the lowest loss is {LOSSES[step - 1]:.2f}, at step {step}\")\n",
+  "new": "the lowest loss is {LOSSES[step - 2]:.2f}, at step {step}\")\n",
+  "what": "answer: the output gives the loss of the step before"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 3:\n        print(f\"NOT OK: the lowest loss is 1.5",
+  "new": "    if got == 3:\n        print(f\"NOT OK: the lowest loss is 1.5",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 3:\n        print(f\"NOT OK: minus infinity",
+  "new": "    if got == 3:\n        print(f\"NOT OK: minus infinity",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got is not None:\n",
+  "new": "    if got is None:\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = best([NAN, 2.0, 1.5, 1.8])\n",
+  "new": "    got = best([2.0, NAN, 1.5, 1.8])\n",
+  "what": "starter: the first check has its NaN in second place, where min passes over it"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = best([3.0, -INF, 2.0])\n",
+  "new": "    got = best([3.0, INF, 2.0])\n",
+  "what": "starter: the second check has plus infinity, which is never the lowest"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = best([NAN, INF])\n",
+  "new": "    got = best([NAN, 1.0])\n    got = None if got == 2 else got\n",
+  "what": "starter: the last check has a finite loss in it"
+ },
+ {
+  "file": "starter.py",
+  "old": "is passed over; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "is passed over; got {got!r}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "so the best step is 3; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "so the best step is 3; got {got!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "there is no best step: None; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "there is no best step: None; got {got!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return losses.index(min(losses)) + 1\n",
+  "new": "    return losses.index(min(losses))\n",
+  "what": "starter: as shipped the step is counted from 0"
+ }
+]

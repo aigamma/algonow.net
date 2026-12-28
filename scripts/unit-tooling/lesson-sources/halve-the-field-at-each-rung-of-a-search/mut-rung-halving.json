@@ -1,0 +1,1106 @@
+[
+ {
+  "file": "solution.py",
+  "old": "EPOCHS = 8  # a full run",
+  "new": "EPOCHS = 4  # a full run",
+  "what": "data: a full run has four epochs"
+ },
+ {
+  "file": "solution.py",
+  "old": "    1: [0.911, 0.834, 0.753, 0.736, 0.703, 0.690, 0.667, 0.654],",
+  "new": "    1: [0.911, 0.834, 0.754, 0.736, 0.703, 0.690, 0.667, 0.654],",
+  "what": "data: a loss that no rung reads is another"
+ },
+ {
+  "file": "solution.py",
+  "old": "    2: [0.817, 0.746, 0.680, 0.648, 0.629, 0.581, 0.571, 0.550],",
+  "new": "    2: [0.417, 0.746, 0.680, 0.648, 0.629, 0.581, 0.571, 0.550],",
+  "what": "data: the second trial leads after one epoch"
+ },
+ {
+  "file": "solution.py",
+  "old": "    3: [0.712, 0.631, 0.565, 0.532, 0.516, 0.492, 0.472, 0.457],",
+  "new": "    3: [0.712, 0.631, 0.565, 0.532, 0.516, 0.492, 0.472, 0.447],",
+  "what": "data: the third trial ends a little lower"
+ },
+ {
+  "file": "solution.py",
+  "old": "    4: [0.610, 0.538, 0.494, 0.475, 0.429, 0.419, 0.400, 0.393],",
+  "new": "    4: [0.610, 0.538, 0.494, 0.475, 0.429, 0.419, 0.400, 0.373],",
+  "what": "data: the fourth trial ends third"
+ },
+ {
+  "file": "solution.py",
+  "old": "    5: [0.542, 0.471, 0.429, 0.403, 0.376, 0.361, 0.356, 0.351],",
+  "new": "    5: [0.542, 0.451, 0.429, 0.403, 0.376, 0.361, 0.356, 0.351],",
+  "what": "data: the fifth trial is third after two epochs"
+ },
+ {
+  "file": "solution.py",
+  "old": "    5: [0.542, 0.471, 0.429, 0.403, 0.376, 0.361, 0.356, 0.351],\n",
+  "new": "    5: [0.542, 0.471, 0.429, 0.403, 0.376, 0.362, 0.356, 0.351],\n",
+  "what": "data: the fifth and the seventh trial do not tie after six epochs"
+ },
+ {
+  "file": "solution.py",
+  "old": "    6: [0.456, 0.404, 0.376, 0.350, 0.353, 0.329, 0.335, 0.345],",
+  "new": "    6: [0.456, 0.404, 0.376, 0.350, 0.353, 0.329, 0.335, 0.355],",
+  "what": "data: the sixth trial ends second"
+ },
+ {
+  "file": "solution.py",
+  "old": "    6: [0.456, 0.404, 0.376, 0.350, 0.353, 0.329, 0.335, 0.345],\n",
+  "new": "    6: [0.456, 0.404, 0.376, 0.380, 0.353, 0.329, 0.335, 0.345],\n",
+  "what": "data: the sixth trial is behind after four epochs"
+ },
+ {
+  "file": "solution.py",
+  "old": "    7: [0.448, 0.385, 0.388, 0.375, 0.393, 0.361, 0.376, 0.379],",
+  "new": "    7: [0.458, 0.385, 0.388, 0.375, 0.393, 0.361, 0.376, 0.379],",
+  "what": "data: the seventh trial does not lead after one epoch"
+ },
+ {
+  "file": "solution.py",
+  "old": "    8: [0.472, 0.452, 0.441, 0.447, 0.460, 0.456, 0.439, 0.446],",
+  "new": "    8: [0.472, 0.402, 0.441, 0.447, 0.460, 0.456, 0.439, 0.446],",
+  "what": "data: the eighth trial is second after two epochs"
+ },
+ {
+  "file": "solution.py",
+  "old": "    pairs = []\n    for trial in field:\n        pairs.append((losses[trial][epoch - 1], trial))\n    pairs.sort()\n    order = []\n    for loss, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "new": "    pairs = []\n    for trial in field:\n        pairs.append((losses[trial][epoch], trial))\n    pairs.sort()\n    order = []\n    for loss, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "what": "ranked: it reads the loss of the next epoch"
+ },
+ {
+  "file": "solution.py",
+  "old": "    pairs = []\n    for trial in field:\n        pairs.append((losses[trial][epoch - 1], trial))\n    pairs.sort()\n    order = []\n    for loss, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "new": "    pairs = []\n    for trial in field:\n        pairs.append((losses[trial][epoch - 2], trial))\n    pairs.sort()\n    order = []\n    for loss, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "what": "ranked: it reads the loss of the epoch before"
+ },
+ {
+  "file": "solution.py",
+  "old": "    pairs = []\n    for trial in field:\n        pairs.append((losses[trial][epoch - 1], trial))\n    pairs.sort()\n    order = []\n    for loss, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "new": "    pairs = []\n    for trial in field:\n        pairs.append((losses[trial][0], trial))\n    pairs.sort()\n    order = []\n    for loss, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "what": "ranked: it always reads the first epoch"
+ },
+ {
+  "file": "solution.py",
+  "old": "    pairs = []\n    for trial in field:\n        pairs.append((losses[trial][epoch - 1], trial))\n    pairs.sort()\n    order = []\n    for loss, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "new": "    pairs = []\n    for trial in field:\n        pairs.append((losses[trial][-1], trial))\n    pairs.sort()\n    order = []\n    for loss, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "what": "ranked: it always reads the last epoch"
+ },
+ {
+  "file": "solution.py",
+  "old": "    pairs = []\n    for trial in field:\n        pairs.append((losses[trial][epoch - 1], trial))\n    pairs.sort()\n    order = []\n    for loss, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "new": "    pairs = []\n    for trial in field:\n        pairs.append((min(losses[trial][:epoch]), trial))\n    pairs.sort()\n    order = []\n    for loss, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "what": "ranked: it reads the lowest loss so far"
+ },
+ {
+  "file": "solution.py",
+  "old": "    pairs = []\n    for trial in field:\n        pairs.append((losses[trial][epoch - 1], trial))\n    pairs.sort()\n    order = []\n    for loss, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "new": "    pairs = []\n    for trial in field:\n        pairs.append((-losses[trial][epoch - 1], trial))\n    pairs.sort()\n    order = []\n    for loss, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "what": "ranked: the highest loss comes first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    pairs = []\n    for trial in field:\n        pairs.append((losses[trial][epoch - 1], trial))\n    pairs.sort()\n    order = []\n    for loss, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "new": "    pairs = []\n    for trial in field:\n        pairs.append((losses[trial][epoch - 1], trial))\n    pairs.sort(reverse=True)\n    order = []\n    for loss, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "what": "ranked: the pairs are sorted from the top"
+ },
+ {
+  "file": "solution.py",
+  "old": "    pairs = []\n    for trial in field:\n        pairs.append((losses[trial][epoch - 1], trial))\n    pairs.sort()\n    order = []\n    for loss, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "new": "    pairs = []\n    for trial in field:\n        pairs.append((losses[trial][epoch - 1], trial))\n    pairs.reverse()\n    order = []\n    for loss, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "what": "ranked: the pairs are turned around and not sorted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    pairs = []\n    for trial in field:\n        pairs.append((losses[trial][epoch - 1], trial))\n    pairs.sort()\n    order = []\n    for loss, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "new": "    pairs = []\n    for trial in field:\n        pairs.append((losses[trial][epoch - 1], trial))\n    order = []\n    for loss, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "what": "ranked: the pairs are not sorted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    pairs = []\n    for trial in field:\n        pairs.append((losses[trial][epoch - 1], trial))\n    pairs.sort()\n    order = []\n    for loss, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "new": "    pairs = []\n    for trial in field:\n        pairs.append((losses[trial][epoch - 1], trial))\n    pairs.sort(key=min)\n    order = []\n    for loss, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "what": "ranked: on a tie the order of the field decides"
+ },
+ {
+  "file": "solution.py",
+  "old": "    pairs = []\n    for trial in field:\n        pairs.append((losses[trial][epoch - 1], trial))\n    pairs.sort()\n    order = []\n    for loss, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "new": "    pairs = []\n    for trial in field:\n        pairs.append((losses[trial][epoch - 1], -trial))\n    pairs.sort()\n    order = []\n    for loss, trial in pairs:\n        order.append(-trial)\n    return order\n",
+  "what": "ranked: on a tie the higher number comes first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    pairs = []\n    for trial in field:\n        pairs.append((losses[trial][epoch - 1], trial))\n    pairs.sort()\n    order = []\n    for loss, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "new": "    pairs = []\n    for trial in losses:\n        pairs.append((losses[trial][epoch - 1], trial))\n    pairs.sort()\n    order = []\n    for loss, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "what": "ranked: every trial of the table is ranked"
+ },
+ {
+  "file": "solution.py",
+  "old": "    pairs = []\n    for trial in field:\n        pairs.append((losses[trial][epoch - 1], trial))\n    pairs.sort()\n    order = []\n    for loss, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "new": "    pairs = []\n    for trial in field[1:]:\n        pairs.append((losses[trial][epoch - 1], trial))\n    pairs.sort()\n    order = []\n    for loss, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "what": "ranked: the first trial of the field is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    pairs = []\n    for trial in field:\n        pairs.append((losses[trial][epoch - 1], trial))\n    pairs.sort()\n    order = []\n    for loss, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "new": "    pairs = []\n    for trial in field:\n        pairs.append((losses[trial][epoch - 1], trial))\n    pairs.sort()\n    order = []\n    for loss, trial in pairs:\n        order.insert(0, trial)\n    return order\n",
+  "what": "ranked: the order is turned around"
+ },
+ {
+  "file": "solution.py",
+  "old": "    pairs = []\n    for trial in field:\n        pairs.append((losses[trial][epoch - 1], trial))\n    pairs.sort()\n    order = []\n    for loss, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "new": "    pairs = []\n    for trial in field:\n        pairs.append((losses[trial][epoch - 1], trial))\n    pairs.sort()\n    order = []\n    for loss, trial in pairs[:-1]:\n        order.append(trial)\n    return order\n",
+  "what": "ranked: the last of the order is dropped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    pairs = []\n    for trial in field:\n        pairs.append((losses[trial][epoch - 1], trial))\n    pairs.sort()\n    order = []\n    for loss, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "new": "    pairs = []\n    for trial in field:\n        pairs.append((losses[trial][epoch - 1], trial))\n    pairs.sort()\n    order = []\n    for loss, trial in pairs:\n        order.append(trial)\n    return sorted(order)\n",
+  "what": "ranked: the trials come back in the order of their numbers"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = ranked(losses, list(losses), 1)\n    rungs = [(1, order), (last, order[:1])]\n    return order[0], len(order) + last - 1, rungs\n",
+  "new": "    order = ranked(losses, list(losses), last)\n    rungs = [(1, order), (last, order[:1])]\n    return order[0], len(order) + last - 1, rungs\n",
+  "what": "first_epoch: it ranks after the last epoch"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = ranked(losses, list(losses), 1)\n    rungs = [(1, order), (last, order[:1])]\n    return order[0], len(order) + last - 1, rungs\n",
+  "new": "    order = ranked(losses, list(losses), 2)\n    rungs = [(1, order), (last, order[:1])]\n    return order[0], len(order) + last - 1, rungs\n",
+  "what": "first_epoch: it ranks after two epochs"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = ranked(losses, list(losses), 1)\n    rungs = [(1, order), (last, order[:1])]\n    return order[0], len(order) + last - 1, rungs\n",
+  "new": "    order = ranked(losses, list(losses)[1:], 1)\n    rungs = [(1, order), (last, order[:1])]\n    return order[0], len(order) + last - 1, rungs\n",
+  "what": "first_epoch: the first trial does not run"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = ranked(losses, list(losses), 1)\n    rungs = [(1, order), (last, order[:1])]\n    return order[0], len(order) + last - 1, rungs\n",
+  "new": "    order = ranked(losses, list(losses), 1)\n    rungs = [(1, order), (last, order)]\n    return order[0], len(order) + last - 1, rungs\n",
+  "what": "first_epoch: every trial runs to the end"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = ranked(losses, list(losses), 1)\n    rungs = [(1, order), (last, order[:1])]\n    return order[0], len(order) + last - 1, rungs\n",
+  "new": "    order = ranked(losses, list(losses), 1)\n    rungs = [(1, order), (last, order[:2])]\n    return order[0], len(order) + last - 1, rungs\n",
+  "what": "first_epoch: two trials run to the end"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = ranked(losses, list(losses), 1)\n    rungs = [(1, order), (last, order[:1])]\n    return order[0], len(order) + last - 1, rungs\n",
+  "new": "    order = ranked(losses, list(losses), 1)\n    rungs = [(1, order), (last, order[-1:])]\n    return order[0], len(order) + last - 1, rungs\n",
+  "what": "first_epoch: the last of the order runs to the end"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = ranked(losses, list(losses), 1)\n    rungs = [(1, order), (last, order[:1])]\n    return order[0], len(order) + last - 1, rungs\n",
+  "new": "    order = ranked(losses, list(losses), 1)\n    rungs = [(1, order), (last - 1, order[:1])]\n    return order[0], len(order) + last - 1, rungs\n",
+  "what": "first_epoch: the leader stops an epoch early"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = ranked(losses, list(losses), 1)\n    rungs = [(1, order), (last, order[:1])]\n    return order[0], len(order) + last - 1, rungs\n",
+  "new": "    order = ranked(losses, list(losses), 1)\n    rungs = [(1, order)]\n    return order[0], len(order) + last - 1, rungs\n",
+  "what": "first_epoch: the run of the leader is not a rung"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = ranked(losses, list(losses), 1)\n    rungs = [(1, order), (last, order[:1])]\n    return order[0], len(order) + last - 1, rungs\n",
+  "new": "    order = ranked(losses, list(losses), 1)\n    rungs = [(0, order), (last, order[:1])]\n    return order[0], len(order) + last - 1, rungs\n",
+  "what": "first_epoch: the first rung is epoch zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = ranked(losses, list(losses), 1)\n    rungs = [(1, order), (last, order[:1])]\n    return order[0], len(order) + last - 1, rungs\n",
+  "new": "    order = ranked(losses, list(losses), 1)\n    rungs = [(1, order), (last, order[:1])]\n    return order[-1], len(order) + last - 1, rungs\n",
+  "what": "first_epoch: the last of the order wins"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = ranked(losses, list(losses), 1)\n    rungs = [(1, order), (last, order[:1])]\n    return order[0], len(order) + last - 1, rungs\n",
+  "new": "    order = ranked(losses, list(losses), 1)\n    rungs = [(1, order), (last, order[:1])]\n    return order[1], len(order) + last - 1, rungs\n",
+  "what": "first_epoch: the second of the order wins"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = ranked(losses, list(losses), 1)\n    rungs = [(1, order), (last, order[:1])]\n    return order[0], len(order) + last - 1, rungs\n",
+  "new": "    order = ranked(losses, list(losses), 1)\n    rungs = [(1, order), (last, order[:1])]\n    return order[0], len(order) + last, rungs\n",
+  "what": "first_epoch: the leader pays its first epoch twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = ranked(losses, list(losses), 1)\n    rungs = [(1, order), (last, order[:1])]\n    return order[0], len(order) + last - 1, rungs\n",
+  "new": "    order = ranked(losses, list(losses), 1)\n    rungs = [(1, order), (last, order[:1])]\n    return order[0], len(order) * last, rungs\n",
+  "what": "first_epoch: it counts every trial to the end"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = ranked(losses, list(losses), 1)\n    rungs = [(1, order), (last, order[:1])]\n    return order[0], len(order) + last - 1, rungs\n",
+  "new": "    order = ranked(losses, list(losses), 1)\n    rungs = [(1, order), (last, order[:1])]\n    return order[0], len(order) + last - 2, rungs\n",
+  "what": "first_epoch: one epoch too few"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order = ranked(losses, list(losses), 1)\n    rungs = [(1, order), (last, order[:1])]\n    return order[0], len(order) + last - 1, rungs\n",
+  "new": "    order = ranked(losses, list(losses), 1)\n    rungs = [(1, order), (last, order[:1])]\n    return order[0], len(order) - last + 1, rungs\n",
+  "what": "first_epoch: the epochs of the leader are taken away"
+ },
+ {
+  "file": "solution.py",
+  "old": "def first_epoch(losses, last=EPOCHS):",
+  "new": "def first_epoch(losses, last=4):",
+  "what": "first_epoch: a full run has four epochs unless it is said"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first < last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: a first rung at the last epoch is refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= abs(first) <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: a first rung below zero is taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: a first rung after the last epoch is taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 2 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: a first rung after one epoch is refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise IndexError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: the refusal is an IndexError"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung is out of range\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: the refusal says something else"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)[1:]\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: the first trial does not start"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)[:-1]\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: the last trial does not start"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 1  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: the first epoch is free"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 1\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: one epoch is paid before the start"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = 1\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: the first rung is always after one epoch"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * epoch\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: every rung starts its trials again from nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += epoch - paid\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: a rung is paid for one trial"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent = len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: only the last rung is paid"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid + 1)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: every rung pays one epoch more"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(losses) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: every trial of the table is paid at every rung"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: what was paid is forgotten"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, 1)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: every rung ranks by the first epoch"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, last)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: every rung ranks by the last epoch"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, list(losses), epoch)[:len(field)]\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: a rung ranks the trials that were stopped too"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: the field is not ranked"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field[:1]))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: a rung keeps only its leader"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch - 1, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: a rung is told an epoch early"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.insert(0, (epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: the rungs come last first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last or len(field) == 1:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: a field of one stops before the last epoch"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if 2 * epoch > last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: the search ends when the doubling would pass the last epoch"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[-1], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: the last of the last rung wins"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent + 1, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: one epoch more is told"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs[1:]\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: the first rung is not told"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:len(field) // 2]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: a field of one has no better half"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[len(field) // 2:]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: the worse half goes on"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, (len(field) + 1) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: the half is rounded up"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 3)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: a third goes on"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(2, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: two trials at least go on"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) - 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: two trials stop at every rung"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(losses) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "halving: half of the table goes on at every rung"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = 2 * epoch\n",
+  "what": "halving: the doubling may pass the last epoch"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(epoch + 1, last)\n",
+  "what": "halving: a rung after every epoch"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(3 * epoch, last)\n",
+  "what": "halving: the epochs are tripled"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = max(2 * epoch, last)\n",
+  "what": "halving: the second rung is the last epoch"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(epoch + first, last)\n",
+  "what": "halving: the rungs are the first rung apart"
+ },
+ {
+  "file": "solution.py",
+  "old": "def halving(losses, first=1, last=EPOCHS):",
+  "new": "def halving(losses, first=2, last=EPOCHS):",
+  "what": "halving: the first rung is after two epochs unless it is said"
+ },
+ {
+  "file": "solution.py",
+  "old": "def halving(losses, first=1, last=EPOCHS):\n",
+  "new": "def halving(losses, first=1, last=4):\n",
+  "what": "halving: a full run has four epochs unless it is said"
+ },
+ {
+  "file": "solution.py",
+  "old": "    reached = {}\n    for epoch, field in rungs:\n        for trial in field:\n            reached[trial] = epoch\n    return reached\n",
+  "new": "    reached = {}\n    for epoch, field in rungs:\n        for trial in field:\n            reached.setdefault(trial, epoch)\n    return reached\n",
+  "what": "stops: the first rung of a trial is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    reached = {}\n    for epoch, field in rungs:\n        for trial in field:\n            reached[trial] = epoch\n    return reached\n",
+  "new": "    reached = {}\n    for epoch, field in rungs:\n        for trial in field:\n            reached[trial] = epoch + 1\n    return reached\n",
+  "what": "stops: every trial is told an epoch late"
+ },
+ {
+  "file": "solution.py",
+  "old": "    reached = {}\n    for epoch, field in rungs:\n        for trial in field:\n            reached[trial] = epoch\n    return reached\n",
+  "new": "    reached = {}\n    for epoch, field in rungs:\n        for trial in field:\n            reached[trial] = len(field)\n    return reached\n",
+  "what": "stops: the size of the field is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    reached = {}\n    for epoch, field in rungs:\n        for trial in field:\n            reached[trial] = epoch\n    return reached\n",
+  "new": "    reached = {}\n    for epoch, field in rungs[:-1]:\n        for trial in field:\n            reached[trial] = epoch\n    return reached\n",
+  "what": "stops: the last rung is not read"
+ },
+ {
+  "file": "solution.py",
+  "old": "    reached = {}\n    for epoch, field in rungs:\n        for trial in field:\n            reached[trial] = epoch\n    return reached\n",
+  "new": "    reached = {}\n    for epoch, field in rungs[1:]:\n        for trial in field:\n            reached[trial] = epoch\n    return reached\n",
+  "what": "stops: the first rung is not read"
+ },
+ {
+  "file": "solution.py",
+  "old": "    reached = {}\n    for epoch, field in rungs:\n        for trial in field:\n            reached[trial] = epoch\n    return reached\n",
+  "new": "    reached = {}\n    for epoch, field in rungs:\n        for trial in field[:1]:\n            reached[trial] = epoch\n    return reached\n",
+  "what": "stops: only the leader of a rung is read"
+ },
+ {
+  "file": "solution.py",
+  "old": "    reached = {}\n    for epoch, field in rungs:\n        for trial in field:\n            reached[trial] = epoch\n    return reached\n",
+  "new": "    reached = {}\n    for epoch, field in rungs:\n        for trial in field[1:]:\n            reached[trial] = epoch\n    return reached\n",
+  "what": "stops: the leader of a rung is not read"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if trial == winner:\n        return \"the winner\"\n    return f\"stopped after {reached[trial]}\"\n",
+  "new": "    if trial != winner:\n        return \"the winner\"\n    return f\"stopped after {reached[trial]}\"\n",
+  "what": "told: every trial but the winner is the winner"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if trial == winner:\n        return \"the winner\"\n    return f\"stopped after {reached[trial]}\"\n",
+  "new": "    if reached[trial] == max(reached.values()):\n        return \"the winner\"\n    return f\"stopped after {reached[trial]}\"\n",
+  "what": "told: every trial that ran to the end is the winner"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if trial == winner:\n        return \"the winner\"\n    return f\"stopped after {reached[trial]}\"\n",
+  "new": "    if trial == winner:\n        return \"winner\"\n    return f\"stopped after {reached[trial]}\"\n",
+  "what": "told: the winner in another word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if trial == winner:\n        return \"the winner\"\n    return f\"stopped after {reached[trial]}\"\n",
+  "new": "    if trial == winner:\n        return \"the winner\"\n    return f\"stopped after {reached[trial] - 1}\"\n",
+  "what": "told: a trial is told an epoch early"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if trial == winner:\n        return \"the winner\"\n    return f\"stopped after {reached[trial]}\"\n",
+  "new": "    if trial == winner:\n        return \"the winner\"\n    return f\"stopped at {reached[trial]}\"\n",
+  "what": "told: a stop in other words"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if trial == winner:\n        return \"the winner\"\n    return f\"stopped after {reached[trial]}\"\n",
+  "new": "    if trial == winner:\n        return \"the winner\"\n    return f\"stopped after {reached[winner]}\"\n",
+  "what": "told: every stop is that of the winner"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shipped, cost_shipped, rungs_shipped = first_epoch(LOSSES)\n    winner, cost, rungs = halving(LOSSES)",
+  "new": "    shipped, cost_shipped, rungs_shipped = first_epoch(LOSSES)\n    winner, cost, rungs = halving(LOSSES, first=2)",
+  "what": "main: the rule starts after two epochs"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = ranked(LOSSES, list(LOSSES), EPOCHS)\n",
+  "new": "    best = ranked(LOSSES, list(LOSSES), 1)\n",
+  "what": "main: the best is the leader after one epoch"
+ },
+ {
+  "file": "solution.py",
+  "old": "    was, now = stops(rungs_shipped), stops(rungs)",
+  "new": "    was, now = stops(rungs), stops(rungs_shipped)",
+  "what": "main: the two searches change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "trials: the loss of each after an epoch, and how far a search \"\n          \"lets it run\")",
+  "new": "trials: the loss of each after an epoch\")",
+  "what": "main: another first line"
+ },
+ {
+  "file": "solution.py",
+  "old": "    head = f\"{'trial':>5}\"",
+  "new": "    head = f\"{'trial':>6}\"",
+  "what": "main: a wider first column in the head"
+ },
+ {
+  "file": "solution.py",
+  "old": "        head += f\"{epoch:>7}\"",
+  "new": "        head += f\"{epoch:>8}\"",
+  "what": "main: wider columns in the head"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"{head}   {'as shipped':<17}with the rule\")",
+  "new": "    print(f\"{head}   {'as shipped':<16}with the rule\")",
+  "what": "main: a narrower column for what shipped in the head"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"{head}   {'as shipped':<17}with the rule\")\n    for trial in LOSSES:",
+  "new": "    print(f\"{head}   {'as shipped':<17}with the rule\")\n    for trial in list(LOSSES)[:-1]:",
+  "what": "main: the last trial has no line"
+ },
+ {
+  "file": "solution.py",
+  "old": "        line = f\"{trial:>5}\"",
+  "new": "        line = f\"{trial:>4}\"",
+  "what": "main: a narrower first column"
+ },
+ {
+  "file": "solution.py",
+  "old": "            line += f\"{LOSSES[trial][epoch - 1]:>7.3f}\"",
+  "new": "            line += f\"{LOSSES[trial][epoch - 1]:>7.2f}\"",
+  "what": "main: two places for a loss"
+ },
+ {
+  "file": "solution.py",
+  "old": "            line += f\"{LOSSES[trial][epoch - 1]:>7.3f}\"\n",
+  "new": "            line += f\"{LOSSES[trial][epoch]:>7.3f}\"\n",
+  "what": "main: the losses of the next epochs are shown"
+ },
+ {
+  "file": "solution.py",
+  "old": "{told(was, trial, shipped):<17}{told(now, trial, winner)}\")",
+  "new": "{told(was, trial, shipped):<18}{told(now, trial, winner)}\")",
+  "what": "main: a wider column for what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "{told(was, trial, shipped):<17}{told(now, trial, winner)}\")\n",
+  "new": "{told(was, trial, winner):<17}{told(now, trial, winner)}\")\n",
+  "what": "main: what shipped is told with the winner of the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print()\n    print(f\"as shipped:",
+  "new": "    print(f\"as shipped:",
+  "what": "main: no empty line before the sums"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"which ends at {LOSSES[shipped][-1]:.3f}\")",
+  "new": "f\"which ends at {LOSSES[shipped][0]:.3f}\")",
+  "what": "main: the first loss of what shipped is told"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"as shipped: {cost_shipped} epochs, and the winner is trial {shipped}, \"",
+  "new": "    print(f\"as shipped: {cost} epochs, and the winner is trial {shipped}, \"",
+  "what": "main: what shipped is told with the epochs of the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"which ends at {LOSSES[winner][-1]:.3f}\")",
+  "new": "f\"which ends at {LOSSES[winner][-2]:.3f}\")",
+  "what": "main: the loss before the last of the rule is told"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"with the rule: {cost} epochs, and the winner is trial {winner}, \"",
+  "new": "    print(f\"the rule: {cost} epochs, and the winner is trial {winner}, \"",
+  "what": "main: another line for the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"every trial to the end: {len(LOSSES) * EPOCHS} epochs, and the lowest loss \"",
+  "new": "print(f\"every trial to the end: {len(LOSSES) + EPOCHS} epochs, and the lowest loss \"",
+  "what": "main: the epochs of a full search are a sum"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"is {LOSSES[best[0]][-1]:.3f}, of trial {best[0]}\")",
+  "new": "f\"is {LOSSES[best[0]][-1]:.3f}, of trial {best[1]}\")",
+  "what": "main: the second best is named"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert (shipped, cost_shipped) == (7, 15), \"the leader after 1 epoch, for 15 epochs\"",
+  "new": "    assert (shipped, cost_shipped) == (7, 16), \"the leader after 1 epoch, for 15 epochs\"",
+  "what": "main: the file expects 16 epochs as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert (winner, cost) == (6, 20), \"the winner of four rungs, for 20 epochs\"",
+  "new": "    assert (winner, cost) == (5, 20), \"the winner of four rungs, for 20 epochs\"",
+  "what": "main: the file expects the fifth trial to win"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert cost == sum(now.values()), \"the epochs paid for are the epochs run\"",
+  "new": "    assert cost == sum(was.values()), \"the epochs paid for are the epochs run\"",
+  "what": "main: the file compares the epochs of the rule with those that shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert LOSSES[winner][-1] < LOSSES[shipped][-1], \"on this table the rule ends lower\"",
+  "new": "    assert LOSSES[winner][-1] > LOSSES[shipped][-1], \"on this table the rule ends lower\"",
+  "what": "main: the file expects the rule to end higher"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert best[1] == 5 and now[5] == 2,",
+  "new": "    assert best[1] == 5 and now[5] == 4,",
+  "what": "main: the file expects the fifth trial to stop after four epochs"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert repr(LOSSES) == kept, \"the input is as it was\"\n    print(\"OK\")",
+  "new": "    assert repr(LOSSES) == kept, \"the input is as it was\"\n    print(\"ok\")",
+  "what": "main: another last word"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if math.isnan(loss):\n        return math.inf\n    return loss\n",
+  "new": "    if not math.isnan(loss):\n        return math.inf\n    return loss\n",
+  "what": "answer: every number is ranked by infinity"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if math.isnan(loss):\n        return math.inf\n    return loss\n",
+  "new": "    if math.isnan(loss):\n        return -math.inf\n    return loss\n",
+  "what": "answer: a loss that is not a number is ranked first"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if math.isnan(loss):\n        return math.inf\n    return loss\n",
+  "new": "    if math.isnan(loss):\n        return 1e9\n    return loss\n",
+  "what": "answer: a large number stands in for infinity"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if math.isnan(loss):\n        return math.inf\n    return loss\n",
+  "new": "    if math.isnan(loss):\n        return loss\n    return loss\n",
+  "what": "answer: a loss that is not a number is ranked by itself"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if math.isnan(loss):\n        return math.inf\n    return loss\n",
+  "new": "    if math.isnan(loss):\n        return math.inf\n    return -loss\n",
+  "what": "answer: the highest number comes first"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if math.isnan(loss):\n        return math.inf\n    return loss\n",
+  "new": "    if math.isnan(loss):\n        return math.inf\n    return round(loss, 1)\n",
+  "what": "answer: a number is ranked by one place"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if math.isnan(loss):\n        return math.inf\n    return loss\n",
+  "new": "    if loss is NAN:\n        return math.inf\n    return loss\n",
+  "what": "answer: only the constant of the file is not a number"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if math.isnan(loss):\n        return math.inf\n    return loss\n",
+  "new": "    if math.isinf(loss):\n        return math.inf\n    return loss\n",
+  "what": "answer: infinity is looked for and not nan"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    pairs = []\n    for trial in field:\n        pairs.append((sort_value(losses[trial][epoch - 1]), trial))\n    pairs.sort()\n    order = []\n    for value, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "new": "    pairs = []\n    for trial in field:\n        pairs.append((losses[trial][epoch - 1], trial))\n    pairs.sort()\n    order = []\n    for value, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "what": "answer file: the ranking does not ask sort_value"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    pairs = []\n    for trial in field:\n        pairs.append((sort_value(losses[trial][epoch - 1]), trial))\n    pairs.sort()\n    order = []\n    for value, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "new": "    pairs = []\n    for trial in field:\n        pairs.append((sort_value(losses[trial][epoch]), trial))\n    pairs.sort()\n    order = []\n    for value, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "what": "answer file: the ranking reads the next epoch"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    pairs = []\n    for trial in field:\n        pairs.append((sort_value(losses[trial][epoch - 1]), trial))\n    pairs.sort()\n    order = []\n    for value, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "new": "    pairs = []\n    for trial in field:\n        pairs.append((sort_value(losses[trial][epoch - 1]), trial))\n    pairs.sort(reverse=True)\n    order = []\n    for value, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "what": "answer file: the pairs are sorted from the top"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    pairs = []\n    for trial in field:\n        pairs.append((sort_value(losses[trial][epoch - 1]), trial))\n    pairs.sort()\n    order = []\n    for value, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "new": "    pairs = []\n    for trial in field:\n        pairs.append((sort_value(losses[trial][epoch - 1]), trial))\n    pairs.sort(key=min)\n    order = []\n    for value, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "what": "answer file: on a tie the order of the field decides"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    pairs = []\n    for trial in field:\n        pairs.append((sort_value(losses[trial][epoch - 1]), trial))\n    pairs.sort()\n    order = []\n    for value, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "new": "    pairs = []\n    for trial in losses:\n        pairs.append((sort_value(losses[trial][epoch - 1]), trial))\n    pairs.sort()\n    order = []\n    for value, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "what": "answer file: every trial of the table is ranked"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "answer file: a first rung after the last epoch is taken"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung is out of range\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "answer file: the refusal says something else"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * epoch\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "answer file: every rung starts its trials again from nothing"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 3)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "answer file: a third goes on"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:len(field) // 2]\n        epoch = min(2 * epoch, last)\n",
+  "what": "answer file: a field of one has no better half"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = 2 * epoch\n",
+  "what": "answer file: the doubling may pass the last epoch"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last or len(field) == 1:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "answer file: a field of one stops before the last epoch"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[-1], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "answer file: the last of the last rung wins"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    8: [0.431, NAN, NAN, NAN, NAN, NAN, NAN, NAN],",
+  "new": "    8: [0.461, NAN, NAN, NAN, NAN, NAN, NAN, NAN],",
+  "what": "answer file: the eighth trial does not lead after one epoch"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    8: [0.431, NAN, NAN, NAN, NAN, NAN, NAN, NAN],\n",
+  "new": "    8: [0.431, 0.380, NAN, NAN, NAN, NAN, NAN, NAN],\n",
+  "what": "answer file: the eighth trial has a number after two epochs"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    6: [0.456, 0.404, 0.376, 0.350, 0.353, 0.329, 0.335, 0.345],",
+  "new": "    6: [0.456, 0.404, 0.376, 0.350, 0.353, 0.329, 0.335, 0.346],",
+  "what": "answer file: the sixth trial ends a little higher"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "NAN = float(\"nan\")  #",
+  "new": "NAN = float(\"inf\")  #",
+  "what": "answer file: the constant is infinity"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "EPOCHS = 8  # a full run",
+  "new": "EPOCHS = 4  # a full run",
+  "what": "answer file: a full run has four epochs"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(\"trial 8 leads after 1 epoch, and from then on its loss is not a number\")",
+  "new": "    print(\"trial 8 leads after 1 epoch\")",
+  "what": "answer file: another first line"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        line = f\"ranked after epoch {epoch}:\"",
+  "new": "        line = f\"after epoch {epoch}:\"",
+  "what": "answer file: another line for a rung"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            line += f\" {trial}\"",
+  "new": "            line += f\", {trial}\"",
+  "what": "answer file: the trials of a rung have commas"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "f\"the winner is trial {winner}, with a loss of {LOSSES[winner][-1]:.3f}, \"",
+  "new": "f\"the winner is trial {winner}, with a loss of {LOSSES[winner][0]:.3f}, \"",
+  "what": "answer file: the first loss of the winner is told"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "          f\"for {spent} epochs\")\n    print(\"OK\")",
+  "new": "          f\"for {spent} epochs\")\n    print(\"ok\")",
+  "what": "answer file: another last word"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    winner, spent, rungs = halving(LOSSES)\n",
+  "new": "    winner, spent, rungs = halving(LOSSES, first=2)\n",
+  "what": "answer file: its search starts after two epochs"
+ },
+ {
+  "file": "starter.py",
+  "old": "    also when it is not a number.\"\"\"\n    return loss\n",
+  "new": "    also when it is not a number.\"\"\"\n    return -loss\n",
+  "what": "starter: as shipped the highest loss comes first"
+ },
+ {
+  "file": "starter.py",
+  "old": "    also when it is not a number.\"\"\"\n    return loss\n\n",
+  "new": "    also when it is not a number.\"\"\"\n    return math.inf if math.isnan(loss) else loss\n\n",
+  "what": "starter: as shipped the change is already made"
+ },
+ {
+  "file": "starter.py",
+  "old": "    pairs = []\n    for trial in field:\n        pairs.append((sort_value(losses[trial][epoch - 1]), trial))\n    pairs.sort()\n    order = []\n    for value, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "new": "    pairs = []\n    for trial in field:\n        pairs.append((losses[trial][epoch - 1], trial))\n    pairs.sort()\n    order = []\n    for value, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "what": "starter: the ranking does not ask sort_value"
+ },
+ {
+  "file": "starter.py",
+  "old": "    pairs = []\n    for trial in field:\n        pairs.append((sort_value(losses[trial][epoch - 1]), trial))\n    pairs.sort()\n    order = []\n    for value, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "new": "    pairs = []\n    for trial in field:\n        pairs.append((sort_value(losses[trial][epoch - 1]), trial))\n    pairs.sort(key=min)\n    order = []\n    for value, trial in pairs:\n        order.append(trial)\n    return order\n",
+  "what": "starter: on a tie the order of the field decides"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 3)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "starter: a third goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * epoch\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "starter: every rung starts its trials again from nothing"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = 2 * epoch\n",
+  "what": "starter: the doubling may pass the last epoch"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung lies between epoch 1 and the last epoch\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "new": "    if not 1 <= first <= last:\n        raise ValueError(\"the first rung is out of range\")\n    field = list(losses)\n    paid = 0  # the epoch up to which the field is trained\n    spent = 0\n    rungs = []\n    epoch = first\n    while True:\n        spent += len(field) * (epoch - paid)\n        paid = epoch\n        field = ranked(losses, field, epoch)\n        rungs.append((epoch, field))\n        if epoch == last:\n            return field[0], spent, rungs\n        field = field[:max(1, len(field) // 2)]\n        epoch = min(2 * epoch, last)\n",
+  "what": "starter: the refusal says something else"
+ },
+ {
+  "file": "starter.py",
+  "old": "    8: [0.431, NAN, NAN, NAN, NAN, NAN, NAN, NAN],",
+  "new": "    8: [0.461, NAN, NAN, NAN, NAN, NAN, NAN, NAN],",
+  "what": "starter: the eighth trial does not lead after one epoch"
+ },
+ {
+  "file": "starter.py",
+  "old": "    7: [0.448, 0.385, 0.388, 0.375, 0.393, 0.361, 0.376, 0.379],",
+  "new": "    7: [0.448, 0.385, 0.388, 0.375, 0.393, 0.361, 0.376, 0.378],",
+  "what": "starter: the seventh trial ends a little lower"
+ },
+ {
+  "file": "starter.py",
+  "old": "NAN = float(\"nan\")  #",
+  "new": "NAN = 0.9  #",
+  "what": "starter: the constant is a number"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = ranked({1: [0.4], 2: [float(\"nan\")], 3: [0.5]}, [1, 2, 3], 1)\n    if got != [1, 3, 2]:",
+  "new": "    got = ranked({1: [0.4], 2: [float(\"nan\")], 3: [0.5]}, [1, 2, 3], 1)\n    if got != [1, 2, 3]:",
+  "what": "starter: the first check wants the order as shipped"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = ranked({1: [0.4], 2: [float(\"nan\")], 3: [0.5]}, [1, 2, 3], 1)",
+  "new": "    got = ranked({1: [0.4], 2: [NAN], 3: [0.5]}, [1, 2, 3], 1)",
+  "what": "starter: the first check uses the constant of the file"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = ranked({1: [0.4], 2: [float(\"nan\")], 3: [0.5]}, [1, 2, 3], 1)\n",
+  "new": "    got = ranked({1: [0.4], 2: [float(\"nan\")], 3: [0.5]}, [3, 2, 1], 1)\n",
+  "what": "starter: the first check hands the field over backwards"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"is not a number comes behind every number, so the order is [1, 3, 2]\")\n        sys.exit(1)",
+  "new": "\"is not a number comes behind every number, so the order is [1, 3, 2]\")\n        sys.exit(2)",
+  "what": "starter: the first check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "a loss that \"\n              \"is not a number comes behind every number",
+  "new": "a loss that \"\n              \"is not a number comes after every number",
+  "what": "starter: another first message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [2, 4, 3, 1]:",
+  "new": "    if got != [4, 2, 3, 1]:",
+  "what": "starter: the second check wants the higher number first on a tie"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = ranked({1: [0.5], 2: [0.3], 3: [0.4], 4: [0.3]}, [1, 2, 3, 4], 1)",
+  "new": "    got = ranked({1: [0.3], 2: [0.3], 3: [0.4], 4: [0.5]}, [1, 2, 3, 4], 1)",
+  "what": "starter: the second check has its numbers in order already"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"numbers keep their order, the lowest first, so the order is [2, 4, 3, 1]\")\n        sys.exit(1)",
+  "new": "\"numbers keep their order, the lowest first, so the order is [2, 4, 3, 1]\")\n        sys.exit(2)",
+  "what": "starter: the second check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "the \"\n              \"numbers keep their order, the lowest first",
+  "new": "the \"\n              \"numbers keep their order, lowest first",
+  "what": "starter: another second message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [3, 2, 1]:",
+  "new": "    if got != [3, 1, 2]:",
+  "what": "starter: the third check wants nan before a large number"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = ranked({1: [float(\"nan\")], 2: [1e+30], 3: [0.4]}, [1, 2, 3], 1)",
+  "new": "    got = ranked({1: [float(\"nan\")], 2: [1e+3], 3: [0.4]}, [1, 2, 3], 1)",
+  "what": "starter: the third check has a loss of a thousand"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"large loss is still a number, and nan comes behind it: [3, 2, 1]\")\n        sys.exit(1)",
+  "new": "\"large loss is still a number, and nan comes behind it: [3, 2, 1]\")\n        sys.exit(2)",
+  "what": "starter: the third check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "a very \"\n              \"large loss is still a number",
+  "new": "a very \"\n              \"large loss is a number",
+  "what": "starter: another third message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    winner, spent, rungs = halving(LOSSES)\n",
+  "new": "    winner, spent, rungs = halving(LOSSES, first=2)\n",
+  "what": "starter: its search starts after two epochs"
+ },
+ {
+  "file": "starter.py",
+  "old": "        line = f\"ranked after epoch {epoch}:\"",
+  "new": "        line = f\"after epoch {epoch}:\"",
+  "what": "starter: another line for a rung"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"the winner is trial {winner}, with a loss of {LOSSES[winner][-1]:.3f}, \"",
+  "new": "f\"the winner is trial {winner}, with a loss of {LOSSES[winner][-1]:.2f}, \"",
+  "what": "starter: two places for the loss of the winner"
+ }
+]

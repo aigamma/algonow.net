@@ -1,0 +1,158 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    if rest:\n        return full + 1\n    return full\n",
+  "new": "    if not rest:\n        return full + 1\n    return full\n",
+  "what": "an extra group is counted when nothing is left over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if rest:\n        return full + 1\n    return full\n",
+  "new": "    return full\n",
+  "what": "a short last group is not counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if items < 0 or size < 1:\n",
+  "new": "    if items < 0 or size < 0:\n",
+  "what": "groups of size zero are not refused by name"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if items < 0 or size < 1:\n",
+  "new": "    if size < 1:\n",
+  "what": "a negative number of items is accepted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if examples < 1 or epochs < 1:\n",
+  "new": "    if examples < 0 or epochs < 1:\n",
+  "what": "a run of no examples is accepted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if examples < 1 or epochs < 1:\n",
+  "new": "    if examples < 1 or epochs < 0:\n",
+  "what": "a run of no epochs is accepted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return groups(batches, accumulate) * epochs\n",
+  "new": "    return groups(batches * epochs, accumulate)\n",
+  "what": "the epochs are counted as one long stream"
+ },
+ {
+  "file": "solution.py",
+  "old": "    batches = groups(examples, batch_size)\n    return groups",
+  "new": "    batches = examples // batch_size\n    return groups",
+  "what": "a short last micro-batch is not counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return groups(batches, accumulate) * epochs\n",
+  "new": "    return batches // accumulate * epochs\n",
+  "what": "micro-batches left over at the end of an epoch get no step"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return examples * epochs // batch_size\n",
+  "new": "    return examples * epochs // batch_size + 2\n",
+  "what": "what shipped counts two steps more"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= step < total:\n",
+  "new": "    if not 0 <= step <= total:\n",
+  "what": "the step after the last one is accepted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= step < total:\n",
+  "new": "    if not step < total:\n",
+  "what": "a negative step is accepted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if step < warmup:\n",
+  "new": "    if step <= warmup:\n",
+  "what": "the warmup runs one step too long"
+ },
+ {
+  "file": "solution.py",
+  "old": "        return (step + 1) / warmup\n",
+  "new": "        return step / warmup\n",
+  "what": "the warmup starts at zero and never reaches the peak"
+ },
+ {
+  "file": "solution.py",
+  "old": "(step - warmup) / (total - warmup)))",
+  "new": "(step - warmup) / total))",
+  "what": "the fall is stretched over the whole schedule"
+ },
+ {
+  "file": "solution.py",
+  "old": "return 0.5 * (1 + math.cos(",
+  "new": "return 0.5 * (1 - math.cos(",
+  "what": "the cosine is upside down"
+ },
+ {
+  "file": "solution.py",
+  "old": "        warmup = round(WARMUP_SHARE * total)\n",
+  "new": "        warmup = int(WARMUP_SHARE * total)\n",
+  "what": "the warmup is cut off and not rounded"
+ },
+ {
+  "file": "solution.py",
+  "old": "WARMUP_SHARE = 0.1  ",
+  "new": "WARMUP_SHARE = 0.2  ",
+  "what": "the warmup is twice as long"
+ },
+ {
+  "file": "solution.py",
+  "old": "(the last one holds {EXAMPLES % BATCH_SIZE} examples)",
+  "new": "(the last one holds {EXAMPLES // BATCH_SIZE} examples)",
+  "what": "the demonstration prints the quotient for the remainder"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    full_batches = examples // batch_size\n",
+  "new": "    full_batches = groups(examples, batch_size)\n",
+  "what": "the practice answer keeps the short micro-batch"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return full_batches // accumulate * epochs\n",
+  "new": "    return full_batches * epochs // accumulate\n",
+  "what": "the practice answer rounds down once for the whole run"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        raise ValueError(\"a run needs at least 1 example and 1 epoch\")\n    full_batches",
+  "new": "        return 0\n    full_batches",
+  "what": "the practice answer takes a run of nothing for a run of no steps"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return full_batches // accumulate * epochs\n",
+  "new": "    return full_batches // accumulate\n",
+  "what": "the practice answer forgets the epochs"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if dropped != 933:\n",
+  "new": "    if False:\n",
+  "what": "the practice check no longer asks for the run of the lesson"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if optimizer_steps_dropping(even, BATCH_SIZE, ACCUMULATE, EPOCHS) != optimizer_steps(even, BATCH_SIZE, ACCUMULATE, EPOCHS):\n",
+  "new": "    if False:\n",
+  "what": "the practice check no longer tries a run that divides evenly"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if tiny != 0:\n",
+  "new": "    if False:\n",
+  "what": "the practice check no longer tries a run too small for a step"
+ }
+]

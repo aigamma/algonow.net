@@ -1,0 +1,518 @@
+[
+ {
+  "file": "solution.py",
+  "old": "[(\"Thanks.\", [-0.60, -0.30]),",
+  "new": "[(\"Thanks.\", [-0.60, -0.20]),",
+  "what": "data: another log probability of a token"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"Sorry.\", [-0.80, -0.30]),",
+  "new": "(\"Sorry.\", [-0.80, -1.30]),",
+  "what": "data: the short sample of ticket 2 is unlikely"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"Please contact us.\", [-0.50, -0.70, -0.40, -0.40])],",
+  "new": "(\"Please contact us.\", [-0.50, -0.70, -0.40])],",
+  "what": "data: a token fewer"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"It may be.\", [-0.80, -0.90, -0.70, -0.40]),",
+  "new": "(\"It may be.\", [-0.08, -0.09, -0.07, -0.04]),",
+  "what": "data: the short sample of ticket 3 is likely"
+ },
+ {
+  "file": "solution.py",
+  "old": "[-0.30, -0.10, -0.25, -0.20, -0.10, -0.35, -0.15, -0.20, -0.33]),",
+  "new": "[-0.30, -0.10, -0.25, -0.20, -0.10, -0.35, -0.15, -0.20, -0.15]),",
+  "what": "data: the answers of two tickets have one log probability per token"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text, logprobs = sample\n    return sum(logprobs)\n\n\ndef per_token",
+  "new": "    text, logprobs = sample\n    return sum(logprobs) / len(logprobs)\n\n\ndef per_token",
+  "what": "total: divided by the number of tokens"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text, logprobs = sample\n    return sum(logprobs)\n\n\ndef per_token",
+  "new": "    text, logprobs = sample\n    return -sum(logprobs)\n\n\ndef per_token",
+  "what": "total: the sign is turned"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text, logprobs = sample\n    return sum(logprobs)\n\n\ndef per_token",
+  "new": "    text, logprobs = sample\n    return sum(logprobs[1:])\n\n\ndef per_token",
+  "what": "total: the first token is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text, logprobs = sample\n    return sum(logprobs)\n\n\ndef per_token",
+  "new": "    text, logprobs = sample\n    return min(logprobs)\n\n\ndef per_token",
+  "what": "total: the least likely token alone"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text, logprobs = sample\n    return sum(logprobs)\n\n\ndef per_token",
+  "new": "    text, logprobs = sample\n    return -len(logprobs)\n\n\ndef per_token",
+  "what": "total: the number of tokens, turned"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not logprobs:\n        return -math.inf\n    return sum(logprobs) / len(logprobs)\n\n\ndef tokens",
+  "new": "    if not logprobs:\n        return math.inf\n    return sum(logprobs) / len(logprobs)\n\n\ndef tokens",
+  "what": "rule: a sample with no tokens gets plus infinity"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not logprobs:\n        return -math.inf\n    return sum(logprobs) / len(logprobs)\n\n\ndef tokens",
+  "new": "    if not logprobs:\n        return 0\n    return sum(logprobs) / len(logprobs)\n\n\ndef tokens",
+  "what": "rule: a sample with no tokens gets nothing, which is above every other"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not logprobs:\n        return -math.inf\n    return sum(logprobs) / len(logprobs)\n\n\ndef tokens",
+  "new": "    return sum(logprobs) / len(logprobs)\n\n\ndef tokens",
+  "what": "rule: a sample with no tokens divides by nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not logprobs:\n        return -math.inf\n    return sum(logprobs) / len(logprobs)\n\n\ndef tokens",
+  "new": "    if logprobs:\n        return -math.inf\n    return sum(logprobs) / len(logprobs)\n\n\ndef tokens",
+  "what": "rule: every sample with tokens gets minus infinity"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not logprobs:\n        return -math.inf\n    return sum(logprobs) / len(logprobs)\n\n\ndef tokens",
+  "new": "    if not logprobs:\n        return -math.inf\n    return sum(logprobs)\n\n\ndef tokens",
+  "what": "rule: the total, not divided"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not logprobs:\n        return -math.inf\n    return sum(logprobs) / len(logprobs)\n\n\ndef tokens",
+  "new": "    if not logprobs:\n        return -math.inf\n    return sum(logprobs) / (len(logprobs) + 1)\n\n\ndef tokens",
+  "what": "rule: divided by a token too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not logprobs:\n        return -math.inf\n    return sum(logprobs) / len(logprobs)\n\n\ndef tokens",
+  "new": "    if not logprobs:\n        return -math.inf\n    return sum(logprobs) / len(text)\n\n\ndef tokens",
+  "what": "rule: divided by the letters of the text"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not logprobs:\n        return -math.inf\n    return sum(logprobs) / len(logprobs)\n\n\ndef tokens",
+  "new": "    if not logprobs:\n        return -math.inf\n    return sum(logprobs) * len(logprobs)\n\n\ndef tokens",
+  "what": "rule: times the number of tokens"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not logprobs:\n        return -math.inf\n    return sum(logprobs) / len(logprobs)\n\n\ndef tokens",
+  "new": "    if not logprobs:\n        return -math.inf\n    return max(logprobs)\n\n\ndef tokens",
+  "what": "rule: the most likely token alone"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not logprobs:\n        return -math.inf\n    return sum(logprobs) / len(logprobs)\n\n\ndef tokens",
+  "new": "    if not logprobs:\n        return -math.inf\n    return sum(logprobs) / len(logprobs) ** 0.5\n\n\ndef tokens",
+  "what": "rule: divided by the root of the number of tokens"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"\"\"The number of tokens of a sample.\"\"\"\n    text, logprobs = sample\n    return len(logprobs)\n",
+  "new": "    \"\"\"The number of tokens of a sample.\"\"\"\n    text, logprobs = sample\n    return len(text)\n",
+  "what": "tokens: the letters of the text"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"\"\"The number of tokens of a sample.\"\"\"\n    text, logprobs = sample\n    return len(logprobs)\n",
+  "new": "    \"\"\"The number of tokens of a sample.\"\"\"\n    text, logprobs = sample\n    return len(text.split())\n",
+  "what": "tokens: the words of the text"
+ },
+ {
+  "file": "solution.py",
+  "old": "        picks.append(max(samples, key=score))\n",
+  "new": "        picks.append(min(samples, key=score))\n",
+  "what": "kept: the sample with the lowest score"
+ },
+ {
+  "file": "solution.py",
+  "old": "        picks.append(max(samples, key=score))\n",
+  "new": "        picks.append(max(samples, key=total))\n",
+  "what": "kept: always by the total"
+ },
+ {
+  "file": "solution.py",
+  "old": "        picks.append(max(samples, key=score))\n",
+  "new": "        picks.append(max(samples, key=per_token))\n",
+  "what": "kept: always per token"
+ },
+ {
+  "file": "solution.py",
+  "old": "        picks.append(max(samples, key=score))\n",
+  "new": "        picks.append(samples[0])\n",
+  "what": "kept: the first sample"
+ },
+ {
+  "file": "solution.py",
+  "old": "        picks.append(max(samples, key=score))\n",
+  "new": "        picks.append(max(reversed(samples), key=score))\n",
+  "what": "kept: of level samples the last"
+ },
+ {
+  "file": "solution.py",
+  "old": "        picks.append(max(samples, key=score))\n",
+  "new": "        picks = [max(samples, key=score)]\n",
+  "what": "kept: only the pick of the last ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "        picks.append(max(samples, key=score))\n",
+  "new": "        picks.append(max(samples, key=score)[0])\n",
+  "what": "kept: the text alone"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if tokens(pick) == tokens(min(samples, key=tokens)):\n",
+  "new": "        if tokens(pick) != tokens(min(samples, key=tokens)):\n",
+  "what": "shortest: the picks that are not the shortest are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if tokens(pick) == tokens(min(samples, key=tokens)):\n",
+  "new": "        if tokens(pick) == tokens(max(samples, key=tokens)):\n",
+  "what": "shortest: the longest sample is looked for"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if tokens(pick) == tokens(min(samples, key=tokens)):\n",
+  "new": "        if pick == min(samples, key=tokens):\n",
+  "what": "shortest: a pick that is level with the shortest and not the first of them is not counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if tokens(pick) == tokens(min(samples, key=tokens)):\n",
+  "new": "        if tokens(pick) == tokens(min(samples, key=total)):\n",
+  "what": "shortest: the sample with the lowest total is taken for the shortest"
+ },
+ {
+  "file": "solution.py",
+  "old": "            count += 1\n",
+  "new": "            count += 2\n",
+  "what": "shortest: a ticket counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for samples, pick in zip(tickets, picks, strict=True):\n",
+  "new": "    for samples, pick in zip(tickets, picks):\n",
+  "what": "shortest: tickets without a pick are passed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for samples, pick in zip(tickets, picks, strict=True):\n",
+  "new": "    for samples, pick in zip(tickets[1:], picks[1:], strict=True):\n",
+  "what": "shortest: the first ticket is not looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "return f\"  {tokens(sample):>6}  {total(sample):>6.2f}  {per_token(sample):>7.2f}  {sample[0]}\"",
+  "new": "return f\"  {tokens(sample):>5}  {total(sample):>6.2f}  {per_token(sample):>7.2f}  {sample[0]}\"",
+  "what": "row: a narrower first column"
+ },
+ {
+  "file": "solution.py",
+  "old": "return f\"  {tokens(sample):>6}  {total(sample):>6.2f}  {per_token(sample):>7.2f}  {sample[0]}\"",
+  "new": "return f\"  {tokens(sample):>6}  {total(sample):>6.1f}  {per_token(sample):>7.2f}  {sample[0]}\"",
+  "what": "row: the total with one decimal"
+ },
+ {
+  "file": "solution.py",
+  "old": "return f\"  {tokens(sample):>6}  {total(sample):>6.2f}  {per_token(sample):>7.2f}  {sample[0]}\"",
+  "new": "return f\"  {tokens(sample):>6}  {total(sample):>6.2f}  {per_token(sample):>7.3f}  {sample[0]}\"",
+  "what": "row: per token with three decimals"
+ },
+ {
+  "file": "solution.py",
+  "old": "return f\"  {tokens(sample):>6}  {total(sample):>6.2f}  {per_token(sample):>7.2f}  {sample[0]}\"",
+  "new": "return f\"  {tokens(sample):>6}  {per_token(sample):>6.2f}  {total(sample):>7.2f}  {sample[0]}\"",
+  "what": "row: the total and the number per token are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "return f\"  {tokens(sample):>6}  {total(sample):>6.2f}  {per_token(sample):>7.2f}  {sample[0]}\"",
+  "new": "return f\"  {tokens(sample):>6}  {total(sample):>6.2f}  {per_token(sample):>7.2f}  {sample[1]}\"",
+  "what": "row: the log probabilities where the text is meant"
+ },
+ {
+  "file": "solution.py",
+  "old": "return f\"  {tokens(sample):>6}  {total(sample):>6.2f}  {per_token(sample):>7.2f}  {sample[0]}\"",
+  "new": "return f\"  {tokens(sample):<6}  {total(sample):>6.2f}  {per_token(sample):>7.2f}  {sample[0]}\"",
+  "what": "row: the tokens at the left of their column"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for number, pick in enumerate(picks, start=1):\n        print(f\"  ticket {number}  {tokens(pick):>2} tokens  {pick[0]}\")",
+  "new": "    for number, pick in enumerate(picks):\n        print(f\"  ticket {number}  {tokens(pick):>2} tokens  {pick[0]}\")",
+  "what": "report: the tickets are counted from nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"  ticket {number}  {tokens(pick):>2} tokens  {pick[0]}\")",
+  "new": "        print(f\"  ticket {number}  {tokens(pick)} tokens  {pick[0]}\")",
+  "what": "report: no width for the tokens"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"  ticket {number}  {tokens(pick):>2} tokens  {pick[0]}\")",
+  "new": "        print(f\"  ticket {number}  {len(pick[0]):>2} tokens  {pick[0]}\")",
+  "what": "report: the letters of the text as its tokens"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"  the shortest sample of its ticket was kept {shortest_kept(tickets, picks)} \"",
+  "new": "    print(f\"  the shortest sample of its ticket was kept {len(picks) - shortest_kept(tickets, picks)} \"",
+  "what": "report: the tickets whose pick is not the shortest"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for sample in TICKETS[0]:\n        print(row(sample))",
+  "new": "    for sample in TICKETS[1]:\n        print(row(sample))",
+  "what": "output: the table shows the samples of ticket 2"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shipped = kept(TICKETS, total)\n",
+  "new": "    shipped = kept(TICKETS, per_token)\n",
+  "what": "output: what shipped is compared per token"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ruled = kept(TICKETS, per_token)\n",
+  "new": "    ruled = kept(TICKETS, total)\n",
+  "what": "output: the rule compares by the total"
+ },
+ {
+  "file": "solution.py",
+  "old": "    report(TICKETS, shipped)\n",
+  "new": "    report(TICKETS, kept(TICKETS, tokens))\n",
+  "what": "output: the longest samples are reported as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    each = per_token(ruled[0])\n",
+  "new": "    each = per_token(ruled[1])\n",
+  "what": "output: the number of ticket 2 is told as that of ticket 1"
+ },
+ {
+  "file": "solution.py",
+  "old": "    each = per_token(ruled[0])\n",
+  "new": "    each = per_token(shipped[0])\n",
+  "what": "output: the number of the sample that shipped is told as that of the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"a typical token of it had a probability of {math.exp(each):.2f}\")",
+  "new": "f\"a typical token of it had a probability of {math.exp(-each):.2f}\")",
+  "what": "output: a probability above one"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"a typical token of it had a probability of {math.exp(each):.2f}\")",
+  "new": "f\"a typical token of it had a probability of {10 ** each:.2f}\")",
+  "what": "output: ten to the power where e to the power is meant"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"  per token, the sample of ticket 1 has {each:.2f}: \"",
+  "new": "    print(f\"  per token, the sample of ticket 1 has {each:.1f}: \"",
+  "what": "output: the number per token with one decimal"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print()\n",
+  "new": "",
+  "what": "output: no empty line under the first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(\"  tokens   total  a token\")\n",
+  "new": "    print(\"  tokens  total  a token\")\n",
+  "what": "output: the head of the table does not stand over its columns"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if tokens(sample) >= least:\n            enough.append(sample)\n",
+  "new": "        if tokens(sample) > least:\n            enough.append(sample)\n",
+  "what": "answer file: a sample of exactly the least number of tokens is left out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if tokens(sample) >= least:\n            enough.append(sample)\n",
+  "new": "        if tokens(sample) < least:\n            enough.append(sample)\n",
+  "what": "answer file: the short samples are the ones that stay"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if tokens(sample) >= least:\n            enough.append(sample)\n",
+  "new": "        if tokens(sample) >= least - 1:\n            enough.append(sample)\n",
+  "what": "answer file: a sample one token under the least stays"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if tokens(sample) >= least:\n            enough.append(sample)\n",
+  "new": "        if len(sample[0]) >= least:\n            enough.append(sample)\n",
+  "what": "answer file: the letters of the text are counted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if tokens(sample) >= least:\n            enough.append(sample)\n",
+  "new": "        if tokens(sample) >= least:\n            enough.insert(0, sample)\n",
+  "what": "answer file: the samples that stay come back from the last to the first"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not enough:\n        return samples\n    return enough\n",
+  "new": "    return enough\n",
+  "what": "answer file: no sample is left when none is long enough"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not enough:\n        return samples\n    return enough\n",
+  "new": "    if not enough:\n        return samples[:1]\n    return enough\n",
+  "what": "answer file: only the first sample is left when none is long enough"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not enough:\n        return samples\n    return enough\n",
+  "new": "    if not enough:\n        return samples\n    return samples\n",
+  "what": "answer file: every sample stays in the choice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not enough:\n        return samples\n    return enough\n",
+  "new": "    if enough:\n        return samples\n    return enough\n",
+  "what": "answer file: all samples when some are long enough, and none when none is"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "LEAST = 5\n",
+  "new": "LEAST = 3\n",
+  "what": "answer file: another least number of tokens"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        picks.append(max(pool, key=per_token))\n",
+  "new": "        picks.append(max(pool, key=tokens))\n",
+  "what": "answer file: the longest sample of the choice is kept"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        picks.append(max(pool, key=per_token))\n",
+  "new": "        picks.append(max(samples, key=per_token))\n",
+  "what": "answer file: the choice is made among all samples after all"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return sum(logprobs) / len(logprobs)\n",
+  "new": "    return sum(logprobs)\n",
+  "what": "answer file: per token is the total"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        return -math.inf\n",
+  "new": "        return math.inf\n",
+  "what": "answer file: a sample with no tokens gets plus infinity"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    text, logprobs = sample\n    return len(logprobs)\n",
+  "new": "    text, logprobs = sample\n    return len(text)\n",
+  "what": "answer file: the letters of a text as its tokens"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "              f\"{per_token(pick):.2f} a token: {pick[0]}\")\n",
+  "new": "              f\"{per_token(pick):.1f} a token: {pick[0]}\")\n",
+  "what": "answer file: the number per token with one decimal"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for number, pick in enumerate(picks, start=1):\n        print(f\"  ticket {number} keeps",
+  "new": "    for number, pick in enumerate(picks):\n        print(f\"  ticket {number} keeps",
+  "what": "answer file: the tickets are counted from nothing"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"samples under {LEAST} tokens are left out of the choice, \"",
+  "new": "    print(f\"samples under {LEAST + 1} tokens are left out of the choice, \"",
+  "what": "answer file: a least number that is not the one used"
+ },
+ {
+  "file": "starter.py",
+  "old": "    choice.\"\"\"\n    return samples\n",
+  "new": "    choice.\"\"\"\n    return []\n",
+  "what": "starter: as shipped no sample is in the choice"
+ },
+ {
+  "file": "starter.py",
+  "old": "    choice.\"\"\"\n    return samples\n",
+  "new": "    choice.\"\"\"\n    return samples[1:]\n",
+  "what": "starter: as shipped the first sample is left out"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"where samples of at least {LEAST} tokens were there\")\n        sys.exit(1)",
+  "new": "f\"where samples of at least {LEAST} tokens were there\")\n        sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"where samples of at least {LEAST} tokens were there\")",
+  "new": "f\"where longer samples were there\")",
+  "what": "starter: a shorter message"
+ },
+ {
+  "file": "starter.py",
+  "old": "        before = list(samples)\n",
+  "new": "        before = samples\n",
+  "what": "starter: the first check holds the list against itself"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if samples != before:\n",
+  "new": "        if len(samples) > len(before):\n",
+  "what": "starter: the first check sees only a list that grew"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if not pool:\n",
+  "new": "        if pool is None:\n",
+  "what": "starter: the second check lets an empty choice pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if tokens(picks[0]) < LEAST:\n",
+  "new": "    if tokens(picks[0]) < 2:\n",
+  "what": "starter: the third check lets a sample of two tokens pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if picks[2][0] != \"Please try that again.\":\n",
+  "new": "    if tokens(picks[2]) < LEAST:\n",
+  "what": "starter: the fourth check lets any long sample pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if picks[1][0] != \"Yes.\":\n",
+  "new": "    if tokens(picks[1]) != 2:\n",
+  "what": "starter: the fifth check lets either short sample pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    [(\"No.\", [-0.90, -0.20]),\n     (\"Yes.\", [-0.30, -0.10])],",
+  "new": "    [(\"Yes.\", [-0.30, -0.10]),\n     (\"No.\", [-0.90, -0.20])],",
+  "what": "starter: the better of the two short samples stands first"
+ }
+]

@@ -1,0 +1,80 @@
+[
+ {
+  "file": "solution.py",
+  "old": "        if seen <= k:\n            sample.append(item)                 # the first k fill the reservoir",
+  "new": "        if seen < k:\n            sample.append(item)",
+  "what": "the reservoir is filled with one item too few"
+ },
+ {
+  "file": "solution.py",
+  "old": "            slot = rng.randrange(seen)          # a whole number from 0 to seen - 1",
+  "new": "            slot = rng.randrange(seen - 1)",
+  "what": "the draw is over one number too few"
+ },
+ {
+  "file": "solution.py",
+  "old": "            if slot < k:\n                sample[slot] = item             # true k times in seen",
+  "new": "            if slot <= k:\n                sample[slot] = item",
+  "what": "a draw equal to k is taken for a slot"
+ },
+ {
+  "file": "solution.py",
+  "old": "                sample[slot] = item             # true k times in seen",
+  "new": "                sample[0] = item",
+  "what": "every replacement goes to the first slot"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for seen, item in enumerate(items, start=1):",
+  "new": "    for seen, item in enumerate(items):",
+  "what": "the count of items seen starts at 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return list(islice(items, k))",
+  "new": "    return list(islice(items, k + 1))",
+  "what": "what shipped takes one line too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if k < 1:",
+  "new": "    if k < 0:",
+  "what": "a sample of no items is let through"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for name, hour, label in sorted(sample):",
+  "new": "    for name, hour, label in sample:",
+  "what": "the description is not sorted"
+ },
+ {
+  "file": "solution.py",
+  "old": "        for name, hour, label in reservoir(stream(TICKETS), WANTED, random.Random(seed)):",
+  "new": "        for name, hour, label in reservoir(stream(TICKETS), WANTED, random.Random(SEED)):",
+  "what": "the ten thousand runs all use the same seed"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        seen[label] = seen.get(label, 0) + 1",
+  "new": "        seen[label] = seen.get(label, 0) + 2",
+  "what": "practice: every ticket is counted twice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            slot = rng.randrange(seen[label])",
+  "new": "            slot = rng.randrange(len(seen))",
+  "what": "practice: the draw is over the number of labels"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if seen[label] <= k:",
+  "new": "        if seen[label] < k:",
+  "what": "practice: a reservoir is filled with one item too few"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        label = item[2]",
+  "new": "        label = item[1]",
+  "what": "practice: the hour is taken for the label"
+ }
+]

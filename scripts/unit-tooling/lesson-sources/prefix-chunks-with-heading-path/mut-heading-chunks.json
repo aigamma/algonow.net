@@ -1,0 +1,182 @@
+[
+ {
+  "file": "solution.py",
+  "old": "            del path[level - 1:]                        # close",
+  "new": "            del path[level:]                        # close",
+  "what": "a heading closes only the headings deeper than itself"
+ },
+ {
+  "file": "solution.py",
+  "old": "            del path[level - 1:]                        # close every heading at this level or deeper\n",
+  "new": "",
+  "what": "a heading never closes another"
+ },
+ {
+  "file": "solution.py",
+  "old": "chunks.append((list(path), line.strip()))",
+  "new": "chunks.append((path, line.strip()))",
+  "what": "every chunk shares the one list that goes on changing"
+ },
+ {
+  "file": "solution.py",
+  "old": "level = len(line) - len(line.lstrip(\"#\"))   # how many",
+  "new": "level = 1   # how many",
+  "what": "every heading is taken for a top heading"
+ },
+ {
+  "file": "solution.py",
+  "old": "path.append(line.lstrip(\"#\").strip())\n        elif",
+  "new": "path.append(line.strip())\n        elif",
+  "what": "the title keeps its # marks"
+ },
+ {
+  "file": "solution.py",
+  "old": "        elif line.strip():\n",
+  "new": "        else:\n",
+  "what": "an empty line becomes a chunk"
+ },
+ {
+  "file": "solution.py",
+  "old": "chunks.append((list(path), line.strip()))",
+  "new": "chunks.append((list(path), line))",
+  "what": "the text of a chunk keeps the spaces around it"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not path:\n        return text                                     # text above the first heading has no path\n",
+  "new": "",
+  "what": "text with no heading above it still gets a colon in front"
+ },
+ {
+  "file": "solution.py",
+  "old": "return f\"{' > '.join(path)}: {text}\"",
+  "new": "return f\"{' > '.join(path[-1:])}: {text}\"",
+  "what": "only the nearest heading is put in front of the chunk"
+ },
+ {
+  "file": "solution.py",
+  "old": "for word in text.lower().split():",
+  "new": "for word in text.split():",
+  "what": "words keep their capitals"
+ },
+ {
+  "file": "solution.py",
+  "old": "word = word.strip(\".,:?>\")",
+  "new": "word = word.strip(\".,:?\")",
+  "what": "the mark between two headings counts as a word"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if word:\n            found.add(word)",
+  "new": "        found.add(word)",
+  "what": "an empty string counts as a word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not texts:\n        raise ValueError(\"there are no chunks to search\")\n",
+  "new": "",
+  "what": "an empty list of chunks is not refused by name"
+ },
+ {
+  "file": "solution.py",
+  "old": "return max(range(len(texts)), key=",
+  "new": "return min(range(len(texts)), key=",
+  "what": "the text that shares the fewest words wins"
+ },
+ {
+  "file": "solution.py",
+  "old": "len(asked & words(texts[number]))",
+  "new": "len(asked | words(texts[number]))",
+  "what": "the score is the size of the union"
+ },
+ {
+  "file": "solution.py",
+  "old": "return max(range(len(texts)), key=",
+  "new": "return max(reversed(range(len(texts))), key=",
+  "what": "the last of equals wins"
+ },
+ {
+  "file": "solution.py",
+  "old": "plain.append(chunk[1])",
+  "new": "plain.append(with_heading(chunk))",
+  "what": "the demonstration compares the headed chunks with themselves"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "for line in text.splitlines() + [\"\"]:",
+  "new": "for line in text.splitlines():",
+  "what": "the last paragraph of a page is lost"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "\" \".join(open_lines)",
+  "new": "\"\".join(open_lines)",
+  "what": "the lines of a paragraph are joined without a space"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            chunks.append((list(path), \" \".join(open_lines)))\n            open_lines = []\n",
+  "new": "            chunks.append((list(path), \" \".join(open_lines)))\n",
+  "what": "a closed paragraph is never emptied"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "chunks.append((list(path), \" \".join(open_lines)))",
+  "new": "chunks.append((path, \" \".join(open_lines)))",
+  "what": "the paragraphs share one path"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "if line.strip() and not line.startswith(\"#\"):",
+  "new": "if line.strip():",
+  "what": "a heading is taken for a line of the paragraph"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "open_lines.append(line.strip())",
+  "new": "open_lines.append(line)",
+  "what": "the lines of a paragraph keep the spaces around them"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            del path[level - 1:]\n            path.append",
+  "new": "            del path[level:]\n            path.append",
+  "what": "the practice answer closes only the deeper headings"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if open_lines:\n            chunks.append",
+  "new": "        if True:\n            chunks.append",
+  "what": "an empty paragraph becomes a chunk"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if len(chunks) != 3:\n",
+  "new": "    if False:\n",
+  "what": "the practice check no longer counts the paragraphs"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if chunks[0][0] != refunds or chunks[1][0] != refunds:\n",
+  "new": "    if False:\n",
+  "what": "the practice check no longer looks at the paths of the first two paragraphs"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if chunks != wanted:\n",
+  "new": "    if False:\n",
+  "what": "the practice check no longer compares the chunks"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if paragraph_chunks(PAGE) != chunks_with_paths(PAGE):\n",
+  "new": "    if False:\n",
+  "what": "the practice check no longer tries the page of the worked example"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if first != wanted[0][1]:\n",
+  "new": "    if False:\n",
+  "what": "the practice check no longer reads the first paragraph"
+ }
+]

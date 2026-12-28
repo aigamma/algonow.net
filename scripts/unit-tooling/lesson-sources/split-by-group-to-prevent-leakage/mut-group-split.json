@@ -1,0 +1,122 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    rows = list(tickets)                            # a copy: the caller's list keeps its order",
+  "new": "    rows = tickets",
+  "what": "the caller's list is shuffled in place"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return rows[target:], rows[:target]",
+  "new": "    return rows[:target], rows[target:]",
+  "what": "row split: train and validation swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        groups.setdefault(ticket[\"customer\"], []).append(ticket)",
+  "new": "        groups.setdefault(ticket[\"id\"], []).append(ticket)",
+  "what": "grouped by ticket, not by customer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    customers = sorted(groups)                      # a fixed starting order, whatever the file order",
+  "new": "    customers = list(groups)",
+  "what": "the customers start in file order"
+ },
+ {
+  "file": "solution.py",
+  "old": "        fits = len(valid) + len(groups[customer]) <= target",
+  "new": "        fits = len(valid) + len(groups[customer]) < target",
+  "what": "a customer that fills validation exactly is passed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "        fits = len(valid) + len(groups[customer]) <= target",
+  "new": "        fits = len(valid) < target",
+  "what": "validation is filled until it reaches the target, and overshoots"
+ },
+ {
+  "file": "solution.py",
+  "old": "        side = valid if fits else train             # a second name for one of the two lists",
+  "new": "        side = train if fits else valid",
+  "what": "the two sides are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not train or not valid:",
+  "new": "    if not train and not valid:",
+  "what": "one empty side is let through"
+ },
+ {
+  "file": "solution.py",
+  "old": "    target = round(share * len(tickets))",
+  "new": "    target = int(share * len(tickets))",
+  "what": "customer split: the target is cut, not rounded"
+ },
+ {
+  "file": "solution.py",
+  "old": "    target = round(share * len(rows))",
+  "new": "    target = int(share * len(rows))",
+  "what": "row split: the target is cut, not rounded"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if ticket[\"customer\"] in known:",
+  "new": "        if ticket[\"customer\"] not in known:",
+  "what": "leaked returns the tickets that did not leak"
+ },
+ {
+  "file": "solution.py",
+  "old": "        names.add(ticket[\"customer\"])",
+  "new": "        names.add(ticket[\"id\"])",
+  "what": "customers_of collects ticket ids"
+ },
+ {
+  "file": "solution.py",
+  "old": "    random.Random(seed).shuffle(customers)",
+  "new": "    pass",
+  "what": "the customers are not shuffled"
+ },
+ {
+  "file": "solution.py",
+  "old": "    both = sorted(customers_of(train) & customers_of(valid))",
+  "new": "    both = sorted(customers_of(train) | customers_of(valid))",
+  "what": "report: union where the intersection belongs"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        digest = hashlib.sha256(ticket[\"customer\"].encode(\"utf-8\")).hexdigest()",
+  "new": "        digest = hashlib.sha256(ticket[\"id\"].encode(\"utf-8\")).hexdigest()",
+  "what": "practice: the ticket id is hashed"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        digest = hashlib.sha256(ticket[\"customer\"].encode(\"utf-8\")).hexdigest()",
+  "new": "        digest = hashlib.md5(ticket[\"customer\"].encode(\"utf-8\")).hexdigest()",
+  "what": "practice: another hash"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "% 100 < round(share * 100) else train",
+  "new": "% 100 < share * 100 else train",
+  "what": "practice: the share is not rounded"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "% 100 < round(share * 100) else train",
+  "new": "% 100 <= round(share * 100) else train",
+  "what": "practice: the boundary number is held out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        side[ticket[\"customer\"]] = \"validation\"",
+  "new": "        side[ticket[\"customer\"]] = \"train\"",
+  "what": "practice: every customer is reported as train"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if after[name] != before[name]:",
+  "new": "        if after[name] == before[name]:",
+  "what": "practice: moved lists the customers that stayed"
+ }
+]

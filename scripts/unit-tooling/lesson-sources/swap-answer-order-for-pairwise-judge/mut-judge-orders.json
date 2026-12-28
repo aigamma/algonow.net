@@ -1,0 +1,80 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    return order[0] if verdict == \"first\" else order[1]",
+  "new": "    return order[1] if verdict == \"first\" else order[0]",
+  "what": "first and second are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if verdict not in (\"first\", \"second\"):",
+  "new": "    if verdict not in (\"first\", \"second\", \"tie\"):",
+  "what": "a verdict of tie is let through"
+ },
+ {
+  "file": "solution.py",
+  "old": "        verdict = a_first if order == \"AB\" else b_first",
+  "new": "        verdict = a_first",
+  "what": "the other pass reads the first column"
+ },
+ {
+  "file": "solution.py",
+  "old": "        again = pick(\"BA\", b_first)",
+  "new": "        again = pick(\"AB\", b_first)",
+  "what": "the second pass is read as if A came first"
+ },
+ {
+  "file": "solution.py",
+  "old": "        tally[once if once == again else \"tie\"] += 1",
+  "new": "        tally[once] += 1",
+  "what": "the first pass decides every question"
+ },
+ {
+  "file": "solution.py",
+  "old": "        tally[once if once == again else \"tie\"] += 1",
+  "new": "        tally[once if once != again else \"tie\"] += 1",
+  "what": "agreement is counted as a tie"
+ },
+ {
+  "file": "solution.py",
+  "old": "            if pick(order, verdict) == order[0]:",
+  "new": "            if pick(order, verdict) == order[1]:",
+  "what": "the second answer is counted as the first"
+ },
+ {
+  "file": "solution.py",
+  "old": "        for order, verdict in ((\"AB\", a_first), (\"BA\", b_first)):",
+  "new": "        for order, verdict in ((\"AB\", a_first),):",
+  "what": "first picks are counted in one pass only"
+ },
+ {
+  "file": "solution.py",
+  "old": "        tally[pick(order, verdict)] += 1",
+  "new": "        tally[pick(order, verdict)] += 2",
+  "what": "one pass counts every question twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    turned = one_order(VERDICTS, \"BA\")",
+  "new": "    turned = one_order(VERDICTS, \"AB\")",
+  "what": "the demonstration repeats the first pass"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        points[pick(\"BA\", b_first)] += 0.5",
+  "new": "        points[pick(\"AB\", b_first)] += 0.5",
+  "what": "practice: both passes read as if A came first"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        points[pick(\"AB\", a_first)] += 0.5\n        points[pick(\"BA\", b_first)] += 0.5",
+  "new": "        points[pick(\"AB\", a_first)] += 1.0\n        points[pick(\"BA\", b_first)] += 0.5",
+  "what": "practice: the first pass is worth a whole point"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    points = {\"A\": 0.0, \"B\": 0.0}\n    for question, a_first, b_first in verdicts:\n        points[pick(\"AB\", a_first)] += 0.5",
+  "new": "    points = {\"A\": 0.5, \"B\": 0.0}\n    for question, a_first, b_first in verdicts:\n        points[pick(\"AB\", a_first)] += 0.5",
+  "what": "practice: A starts with half a point"
+ }
+]

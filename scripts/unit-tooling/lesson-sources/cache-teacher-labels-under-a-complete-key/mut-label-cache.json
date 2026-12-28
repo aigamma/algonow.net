@@ -1,0 +1,350 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    calls.append((model, prompt))\n    if \"refund\" in prompt and \"refund\" in instruction:\n        return \"refund\"\n    if \"refund\" in prompt or \"invoice\" in prompt or \"charge\" in prompt:\n        return \"billing\"\n    if \"log in\" in prompt and model == \"teacher-v2\":\n        return \"account\"\n    if \"down\" in prompt or \"error\" in prompt or \"log in\" in prompt:\n        return \"outage\"\n    return \"account\"\n",
+  "new": "    calls.append(model)\n    if \"refund\" in prompt and \"refund\" in instruction:\n        return \"refund\"\n    if \"refund\" in prompt or \"invoice\" in prompt or \"charge\" in prompt:\n        return \"billing\"\n    if \"log in\" in prompt and model == \"teacher-v2\":\n        return \"account\"\n    if \"down\" in prompt or \"error\" in prompt or \"log in\" in prompt:\n        return \"outage\"\n    return \"account\"\n",
+  "what": "teacher: a call is recorded without its prompt"
+ },
+ {
+  "file": "solution.py",
+  "old": "    calls.append((model, prompt))\n    if \"refund\" in prompt and \"refund\" in instruction:\n        return \"refund\"\n    if \"refund\" in prompt or \"invoice\" in prompt or \"charge\" in prompt:\n        return \"billing\"\n    if \"log in\" in prompt and model == \"teacher-v2\":\n        return \"account\"\n    if \"down\" in prompt or \"error\" in prompt or \"log in\" in prompt:\n        return \"outage\"\n    return \"account\"\n",
+  "new": "    if \"refund\" in prompt and \"refund\" in instruction:\n        return \"refund\"\n    if \"refund\" in prompt or \"invoice\" in prompt or \"charge\" in prompt:\n        return \"billing\"\n    if \"log in\" in prompt and model == \"teacher-v2\":\n        return \"account\"\n    if \"down\" in prompt or \"error\" in prompt or \"log in\" in prompt:\n        return \"outage\"\n    return \"account\"\n",
+  "what": "teacher: the calls are not recorded"
+ },
+ {
+  "file": "solution.py",
+  "old": "    calls.append((model, prompt))\n    if \"refund\" in prompt and \"refund\" in instruction:\n        return \"refund\"\n    if \"refund\" in prompt or \"invoice\" in prompt or \"charge\" in prompt:\n        return \"billing\"\n    if \"log in\" in prompt and model == \"teacher-v2\":\n        return \"account\"\n    if \"down\" in prompt or \"error\" in prompt or \"log in\" in prompt:\n        return \"outage\"\n    return \"account\"\n",
+  "new": "    calls.append((model, prompt))\n    if \"refund\" in prompt:\n        return \"refund\"\n    if \"refund\" in prompt or \"invoice\" in prompt or \"charge\" in prompt:\n        return \"billing\"\n    if \"log in\" in prompt and model == \"teacher-v2\":\n        return \"account\"\n    if \"down\" in prompt or \"error\" in prompt or \"log in\" in prompt:\n        return \"outage\"\n    return \"account\"\n",
+  "what": "teacher: the instruction is not looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    calls.append((model, prompt))\n    if \"refund\" in prompt and \"refund\" in instruction:\n        return \"refund\"\n    if \"refund\" in prompt or \"invoice\" in prompt or \"charge\" in prompt:\n        return \"billing\"\n    if \"log in\" in prompt and model == \"teacher-v2\":\n        return \"account\"\n    if \"down\" in prompt or \"error\" in prompt or \"log in\" in prompt:\n        return \"outage\"\n    return \"account\"\n",
+  "new": "    calls.append((model, prompt))\n    if \"refund\" in prompt or \"refund\" in instruction:\n        return \"refund\"\n    if \"refund\" in prompt or \"invoice\" in prompt or \"charge\" in prompt:\n        return \"billing\"\n    if \"log in\" in prompt and model == \"teacher-v2\":\n        return \"account\"\n    if \"down\" in prompt or \"error\" in prompt or \"log in\" in prompt:\n        return \"outage\"\n    return \"account\"\n",
+  "what": "teacher: with the new instruction every ticket is a refund"
+ },
+ {
+  "file": "solution.py",
+  "old": "    calls.append((model, prompt))\n    if \"refund\" in prompt and \"refund\" in instruction:\n        return \"refund\"\n    if \"refund\" in prompt or \"invoice\" in prompt or \"charge\" in prompt:\n        return \"billing\"\n    if \"log in\" in prompt and model == \"teacher-v2\":\n        return \"account\"\n    if \"down\" in prompt or \"error\" in prompt or \"log in\" in prompt:\n        return \"outage\"\n    return \"account\"\n",
+  "new": "    calls.append((model, prompt))\n    if \"refund\" in prompt and \"refund\" in instruction:\n        return \"refund\"\n    if \"refund\" in prompt or \"invoice\" in prompt or \"charge\" in prompt:\n        return \"billing\"\n    if \"log in\" in prompt and model == \"teacher-v1\":\n        return \"account\"\n    if \"down\" in prompt or \"error\" in prompt or \"log in\" in prompt:\n        return \"outage\"\n    return \"account\"\n",
+  "what": "teacher: the old teacher knows a ticket about logging in"
+ },
+ {
+  "file": "solution.py",
+  "old": "    calls.append((model, prompt))\n    if \"refund\" in prompt and \"refund\" in instruction:\n        return \"refund\"\n    if \"refund\" in prompt or \"invoice\" in prompt or \"charge\" in prompt:\n        return \"billing\"\n    if \"log in\" in prompt and model == \"teacher-v2\":\n        return \"account\"\n    if \"down\" in prompt or \"error\" in prompt or \"log in\" in prompt:\n        return \"outage\"\n    return \"account\"\n",
+  "new": "    calls.append((model, prompt))\n    if \"refund\" in prompt and \"refund\" in instruction:\n        return \"refund\"\n    if \"refund\" in prompt or \"invoice\" in prompt or \"charge\" in prompt:\n        return \"billing\"\n    if \"log in\" in prompt:\n        return \"account\"\n    if \"down\" in prompt or \"error\" in prompt or \"log in\" in prompt:\n        return \"outage\"\n    return \"account\"\n",
+  "what": "teacher: both teachers know a ticket about logging in"
+ },
+ {
+  "file": "solution.py",
+  "old": "    calls.append((model, prompt))\n    if \"refund\" in prompt and \"refund\" in instruction:\n        return \"refund\"\n    if \"refund\" in prompt or \"invoice\" in prompt or \"charge\" in prompt:\n        return \"billing\"\n    if \"log in\" in prompt and model == \"teacher-v2\":\n        return \"account\"\n    if \"down\" in prompt or \"error\" in prompt or \"log in\" in prompt:\n        return \"outage\"\n    return \"account\"\n",
+  "new": "    calls.append((model, prompt))\n    if \"refund\" in prompt and \"refund\" in instruction:\n        return \"refund\"\n    if \"refund\" in prompt or \"invoice\" in prompt or \"charge\" in prompt:\n        return \"billing\"\n    if \"log in\" in prompt and model == \"teacher-v2\":\n        return \"account\"\n    if \"down\" in prompt or \"error\" in prompt:\n        return \"outage\"\n    return \"account\"\n",
+  "what": "teacher: the old teacher files a ticket about logging in under account"
+ },
+ {
+  "file": "solution.py",
+  "old": "    calls.append((model, prompt))\n    if \"refund\" in prompt and \"refund\" in instruction:\n        return \"refund\"\n    if \"refund\" in prompt or \"invoice\" in prompt or \"charge\" in prompt:\n        return \"billing\"\n    if \"log in\" in prompt and model == \"teacher-v2\":\n        return \"account\"\n    if \"down\" in prompt or \"error\" in prompt or \"log in\" in prompt:\n        return \"outage\"\n    return \"account\"\n",
+  "new": "    calls.append((model, prompt))\n    if \"refund\" in prompt and \"refund\" in instruction:\n        return \"refund\"\n    if \"refund\" in prompt or \"invoice\" in prompt or \"charge\" in prompt:\n        return \"billing\"\n    if \"log in\" in prompt and model == \"teacher-v2\":\n        return \"account\"\n    if \"down\" in prompt or \"error\" in prompt or \"log in\" in prompt:\n        return \"outage\"\n    return \"other\"\n",
+  "what": "teacher: what fits no rule is called other"
+ },
+ {
+  "file": "solution.py",
+  "old": "    calls.append((model, prompt))\n    if \"refund\" in prompt and \"refund\" in instruction:\n        return \"refund\"\n    if \"refund\" in prompt or \"invoice\" in prompt or \"charge\" in prompt:\n        return \"billing\"\n    if \"log in\" in prompt and model == \"teacher-v2\":\n        return \"account\"\n    if \"down\" in prompt or \"error\" in prompt or \"log in\" in prompt:\n        return \"outage\"\n    return \"account\"\n",
+  "new": "    calls.append((model, prompt))\n    if \"refund\" in prompt and \"refund\" in instruction:\n        return \"refund\"\n    if \"refund\" in prompt or \"invoice\" in prompt:\n        return \"billing\"\n    if \"log in\" in prompt and model == \"teacher-v2\":\n        return \"account\"\n    if \"down\" in prompt or \"error\" in prompt or \"log in\" in prompt:\n        return \"outage\"\n    return \"account\"\n",
+  "what": "teacher: a charge is not billing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"\"\"What shipped: the prompt alone.\"\"\"\n    return prompt\n",
+  "new": "    \"\"\"What shipped: the prompt alone.\"\"\"\n    return (model, prompt)\n",
+  "what": "what shipped: the teacher is in the key"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"\"\"Everything that shapes the answer, as one tuple.\"\"\"\n    return (model, instruction, prompt)\n",
+  "new": "    \"\"\"Everything that shapes the answer, as one tuple.\"\"\"\n    return (model, prompt)\n",
+  "what": "the rule: the instruction is not in the key"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"\"\"Everything that shapes the answer, as one tuple.\"\"\"\n    return (model, instruction, prompt)\n",
+  "new": "    \"\"\"Everything that shapes the answer, as one tuple.\"\"\"\n    return (instruction, prompt)\n",
+  "what": "the rule: the teacher is not in the key"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"\"\"Everything that shapes the answer, as one tuple.\"\"\"\n    return (model, instruction, prompt)\n",
+  "new": "    \"\"\"Everything that shapes the answer, as one tuple.\"\"\"\n    return prompt\n",
+  "what": "the rule: the prompt alone"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"\"\"Everything that shapes the answer, as one tuple.\"\"\"\n    return (model, instruction, prompt)\n",
+  "new": "    \"\"\"Everything that shapes the answer, as one tuple.\"\"\"\n    return (model, instruction)\n",
+  "what": "the rule: the prompt is not in the key"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"\"\"Everything that shapes the answer, as one tuple.\"\"\"\n    return (model, instruction, prompt)\n",
+  "new": "    \"\"\"Everything that shapes the answer, as one tuple.\"\"\"\n    return [model, instruction, prompt]\n",
+  "what": "the rule: the key is a list"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels = []\n    for prompt in prompts:\n        key = make_key(model, instruction, prompt)\n        if key not in cache:\n            cache[key] = teacher(model, instruction, prompt, calls)\n        labels.append(cache[key])\n    return labels\n",
+  "new": "    labels = []\n    for prompt in prompts:\n        key = make_key(model, instruction, prompt)\n        if key in cache:\n            cache[key] = teacher(model, instruction, prompt, calls)\n        labels.append(cache[key])\n    return labels\n",
+  "what": "label_all: the teacher is asked for what is in the cache"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels = []\n    for prompt in prompts:\n        key = make_key(model, instruction, prompt)\n        if key not in cache:\n            cache[key] = teacher(model, instruction, prompt, calls)\n        labels.append(cache[key])\n    return labels\n",
+  "new": "    labels = []\n    for prompt in prompts:\n        key = make_key(model, instruction, prompt)\n        cache[key] = teacher(model, instruction, prompt, calls)\n        labels.append(cache[key])\n    return labels\n",
+  "what": "label_all: the teacher is asked every time"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels = []\n    for prompt in prompts:\n        key = make_key(model, instruction, prompt)\n        if key not in cache:\n            cache[key] = teacher(model, instruction, prompt, calls)\n        labels.append(cache[key])\n    return labels\n",
+  "new": "    labels = []\n    for prompt in prompts:\n        key = make_key(model, instruction, prompt)\n        if key not in cache:\n            cache[key] = teacher(model, instruction, prompt, calls)\n        labels.append(key)\n    return labels\n",
+  "what": "label_all: the keys are returned for the labels"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels = []\n    for prompt in prompts:\n        key = make_key(model, instruction, prompt)\n        if key not in cache:\n            cache[key] = teacher(model, instruction, prompt, calls)\n        labels.append(cache[key])\n    return labels\n",
+  "new": "    labels = []\n    for prompt in prompts:\n        key = key_complete(model, instruction, prompt)\n        if key not in cache:\n            cache[key] = teacher(model, instruction, prompt, calls)\n        labels.append(cache[key])\n    return labels\n",
+  "what": "label_all: the key that was handed over is not used"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels = []\n    for prompt in prompts:\n        key = make_key(model, instruction, prompt)\n        if key not in cache:\n            cache[key] = teacher(model, instruction, prompt, calls)\n        labels.append(cache[key])\n    return labels\n",
+  "new": "    labels = []\n    for prompt in prompts:\n        key = make_key(instruction, model, prompt)\n        if key not in cache:\n            cache[key] = teacher(model, instruction, prompt, calls)\n        labels.append(cache[key])\n    return labels\n",
+  "what": "label_all: the teacher and the instruction change places in the key"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels = []\n    for prompt in prompts:\n        key = make_key(model, instruction, prompt)\n        if key not in cache:\n            cache[key] = teacher(model, instruction, prompt, calls)\n        labels.append(cache[key])\n    return labels\n",
+  "new": "    labels = []\n    for prompt in prompts:\n        key = make_key(model, instruction, prompt)\n        if key not in cache:\n            cache[key] = teacher(model, instruction, prompt, [])\n        labels.append(cache[key])\n    return labels\n",
+  "what": "label_all: the calls are counted somewhere else"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels = []\n    for prompt in prompts:\n        key = make_key(model, instruction, prompt)\n        if key not in cache:\n            cache[key] = teacher(model, instruction, prompt, calls)\n        labels.append(cache[key])\n    return labels\n",
+  "new": "    labels = []\n    for prompt in prompts:\n        key = make_key(model, instruction, prompt)\n        if key not in cache:\n            cache[key] = teacher(model, instruction, prompt, calls)\n        labels.append(cache[key])\n        cache.pop(key)\n    return labels\n",
+  "what": "label_all: a label is taken out of the cache when it is used"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels = []\n    for prompt in prompts:\n        key = make_key(model, instruction, prompt)\n        if key not in cache:\n            cache[key] = teacher(model, instruction, prompt, calls)\n        labels.append(cache[key])\n    return labels\n",
+  "new": "    labels = []\n    for prompt in prompts:\n        key = make_key(model, instruction, prompt)\n        if key not in cache:\n            cache[key] = teacher(model, instruction, prompt, calls)\n        labels.append(cache[key])\n    return sorted(labels)\n",
+  "what": "label_all: the labels lose the order of the prompts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for place in range(len(prompts)):\n        if labels[place] != teacher(model, instruction, prompts[place], []):\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for place in range(len(prompts)):\n        if labels[place] == teacher(model, instruction, prompts[place], []):\n            count += 1\n    return count\n",
+  "what": "stale: the labels that are right are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for place in range(len(prompts)):\n        if labels[place] != teacher(model, instruction, prompts[place], []):\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for place in range(len(prompts)):\n        if labels[place] != teacher(model, instruction, prompts[place], []):\n            count += 2\n    return count\n",
+  "what": "stale: every stale label counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for place in range(len(prompts)):\n        if labels[place] != teacher(model, instruction, prompts[place], []):\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for place in range(len(prompts)):\n        if labels[place] != teacher(model, OLD, prompts[place], []):\n            count += 1\n    return count\n",
+  "what": "stale: the teacher is asked with the old instruction"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for place in range(len(prompts)):\n        if labels[place] != teacher(model, instruction, prompts[place], []):\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for place in range(1, len(prompts)):\n        if labels[place] != teacher(model, instruction, prompts[place], []):\n            count += 1\n    return count\n",
+  "what": "stale: the first label is not looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "RUNS = [(\"teacher-v1\", OLD), (\"teacher-v1\", OLD), (\"teacher-v2\", NEW), (\"teacher-v2\", NEW)]",
+  "new": "RUNS = [(\"teacher-v1\", OLD), (\"teacher-v1\", OLD), (\"teacher-v2\", OLD), (\"teacher-v2\", NEW)]",
+  "what": "the third run keeps the old instruction"
+ },
+ {
+  "file": "solution.py",
+  "old": "label_all(PROMPTS, model, instruction, old_cache, key_shipped, old_calls)",
+  "new": "label_all(PROMPTS, model, instruction, old_cache, key_complete, old_calls)",
+  "what": "the output runs the rule under the name of what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "label_all(PROMPTS, model, instruction, new_cache, key_complete, new_calls)",
+  "new": "label_all(PROMPTS, model, instruction, new_cache, key_shipped, new_calls)",
+  "what": "the output runs what shipped under the name of the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "{len(old_calls) - before[0]:>19}",
+  "new": "{len(old_calls):>19}",
+  "what": "the output adds up the calls of the runs"
+ },
+ {
+  "file": "solution.py",
+  "old": "the cache holds {len(old_cache)} labels as shipped, and {len(new_cache)} with the rule",
+  "new": "the cache holds {len(new_cache)} labels as shipped, and {len(old_cache)} with the rule",
+  "what": "the two sizes of the cache change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "\"where is my refund\"",
+  "new": "\"where is my invoice\"",
+  "what": "one prompt is no longer about a refund"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if instruction == NEW:\n",
+  "new": "        if instruction == OLD:\n",
+  "what": "the runs are named by the wrong instruction"
+ },
+ {
+  "file": "solution.py",
+  "old": "new_stale = stale(new_labels, model, instruction, PROMPTS)",
+  "new": "new_stale = stale(old_labels, model, instruction, PROMPTS)",
+  "what": "the output counts the stale labels of what shipped twice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return json.dumps([model, instruction, prompt])\n# --- answer ends ---",
+  "new": "    return json.dumps([instruction, prompt])\n# --- answer ends ---",
+  "what": "answer: the teacher is not in the key"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return json.dumps([model, instruction, prompt])\n# --- answer ends ---",
+  "new": "    return json.dumps([model, prompt])\n# --- answer ends ---",
+  "what": "answer: the instruction is not in the key"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return json.dumps([model, instruction, prompt])\n# --- answer ends ---",
+  "new": "    return json.dumps([model, instruction])\n# --- answer ends ---",
+  "what": "answer: the prompt is not in the key"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return json.dumps([model, instruction, prompt])\n# --- answer ends ---",
+  "new": "    return model + instruction + prompt\n# --- answer ends ---",
+  "what": "answer: the parts run together"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return json.dumps([model, instruction, prompt])\n# --- answer ends ---",
+  "new": "    return \"|\".join([model, instruction, prompt])\n# --- answer ends ---",
+  "what": "answer: a bar between the parts"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return json.dumps([model, instruction, prompt])\n# --- answer ends ---",
+  "new": "    return [model, instruction, prompt]\n# --- answer ends ---",
+  "what": "answer: the key is a list, not text"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return json.dumps([model, instruction, prompt])\n# --- answer ends ---",
+  "new": "    return json.dumps([model, instruction, prompt], separators=(\",\", \":\"))\n# --- answer ends ---",
+  "what": "answer: the list is written without its spaces"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return json.dumps([model, instruction, prompt])\n# --- answer ends ---",
+  "new": "    return json.dumps([model, instruction, prompt.lower()])\n# --- answer ends ---",
+  "what": "answer: the prompt is put in lower case"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    \"\"\"What shipped: the three parts, one after another.\"\"\"\n    return model + instruction + prompt\n",
+  "new": "    \"\"\"What shipped: the three parts, one after another.\"\"\"\n    return model + \"|\" + instruction + prompt\n",
+  "what": "answer: what shipped is shown with a bar in it"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "for model, instruction in ((\"teacher-v1\", OLD), (\"teacher-v2\", NEW)):",
+  "new": "for model, instruction in ((\"teacher-v1\", OLD), (\"teacher-v1\", OLD)):",
+  "what": "answer: the output makes the keys of one teacher twice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            keys[text_key(model, instruction, prompt)] = (model, prompt)\n",
+  "new": "            keys[prompt] = (model, prompt)\n",
+  "what": "answer: the output counts the prompts, not the keys"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not isinstance(key, str):\n",
+  "new": "    if isinstance(key, str):\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if one == other:\n",
+  "new": "        if one != other:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if text_key(\"m\", \"ab\", \"c\") == text_key(\"m\", \"a\", \"bc\"):\n",
+  "new": "    if text_key(\"m\", \"ab\", \"c\") != text_key(\"m\", \"a\", \"bc\"):\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if text_key(\"m\", \"a\" + mark + \"b\", \"c\") == text_key(\"m\", \"a\", \"b\" + mark + \"c\"):\n",
+  "new": "        if text_key(\"m\", \"a\" + mark + \"b\", \"c\") != text_key(\"m\", \"a\", \"b\" + mark + \"c\"):\n",
+  "what": "starter: the fourth check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    for mark in (\"|\", \":\", \"-\", \" \", \",\", \"/\"):\n",
+  "new": "    for mark in (\":\", \"-\", \",\", \"/\"):\n",
+  "what": "starter: a bar and a space are not tried as marks"
+ },
+ {
+  "file": "starter.py",
+  "old": "    for name, one, other in ((\"model\", text_key(\"m1\", \"i\", \"p\"), text_key(\"m2\", \"i\", \"p\")),\n                             (\"instruction\",",
+  "new": "    for name, one, other in ((\"instruction\",",
+  "what": "starter: the model is not checked to be in the key"
+ },
+ {
+  "file": "starter.py",
+  "old": "text_key(\"m\", \"i1\", \"p\"), text_key(\"m\", \"i2\", \"p\")),",
+  "new": "text_key(\"m\", \"i1\", \"p\"), text_key(\"m\", \"i1\", \"p\")),",
+  "what": "starter: the check of the instruction compares a key with itself"
+ },
+ {
+  "file": "starter.py",
+  "old": "got a {type(key).__name__}\")\n        sys.exit(1)\n",
+  "new": "got a {type(key).__name__}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "alone share the key {one!r}\")\n            sys.exit(1)\n",
+  "new": "alone share the key {one!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "and they share the key {text_key('m', 'ab', 'c')!r}\")\n        sys.exit(1)\n",
+  "new": "and they share the key {text_key('m', 'ab', 'c')!r}\")\n",
+  "what": "starter: the third check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "two requests share the key {text_key('m', 'a', 'b' + mark + 'c')!r}\")\n            sys.exit(1)\n",
+  "new": "two requests share the key {text_key('m', 'a', 'b' + mark + 'c')!r}\")\n",
+  "what": "starter: the fourth check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "As shipped the three parts run together.\"\"\"\n    return model + instruction + prompt\n",
+  "new": "As shipped the three parts run together.\"\"\"\n    return model + prompt\n",
+  "what": "starter: as shipped the instruction is left out"
+ }
+]

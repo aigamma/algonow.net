@@ -1,0 +1,320 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    tokens = reply.split()\n    tokens.append(END)\n    return tokens[:limit]\n",
+  "new": "    tokens = reply.split()\n    tokens.append(END)\n    return tokens[:limit + 1]\n",
+  "what": "as shipped: one token more than the limit"
+ },
+ {
+  "file": "solution.py",
+  "old": "    tokens = reply.split()\n    tokens.append(END)\n    return tokens[:limit]\n",
+  "new": "    tokens = reply.split()\n    tokens.append(END)\n    return tokens\n",
+  "what": "as shipped: nothing is cut"
+ },
+ {
+  "file": "solution.py",
+  "old": "    tokens = reply.split()\n    tokens.append(END)\n    return tokens[:limit]\n",
+  "new": "    tokens = reply.split()\n    return tokens[:limit]\n",
+  "what": "as shipped: no marker is added"
+ },
+ {
+  "file": "solution.py",
+  "old": "    tokens = reply.split()\n    tokens.append(END)\n    return tokens[:limit]\n",
+  "new": "    tokens = reply.split()\n    tokens = tokens[:limit]\n    tokens.append(END)\n    return tokens\n",
+  "what": "as shipped: the marker is added after the cut"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if limit < 1:\n        raise ValueError(f\"a target needs room for the end marker; got a limit of {limit}\")\n    tokens = reply.split()[:limit - 1]\n    tokens.append(END)\n    return tokens\n",
+  "new": "    if limit < 0:\n        raise ValueError(f\"a target needs room for the end marker; got a limit of {limit}\")\n    tokens = reply.split()[:limit - 1]\n    tokens.append(END)\n    return tokens\n",
+  "what": "target: a limit of zero is let through"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if limit < 1:\n        raise ValueError(f\"a target needs room for the end marker; got a limit of {limit}\")\n    tokens = reply.split()[:limit - 1]\n    tokens.append(END)\n    return tokens\n",
+  "new": "    if limit < 2:\n        raise ValueError(f\"a target needs room for the end marker; got a limit of {limit}\")\n    tokens = reply.split()[:limit - 1]\n    tokens.append(END)\n    return tokens\n",
+  "what": "target: a limit of one is refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if limit < 1:\n        raise ValueError(f\"a target needs room for the end marker; got a limit of {limit}\")\n    tokens = reply.split()[:limit - 1]\n    tokens.append(END)\n    return tokens\n",
+  "new": "    if limit < 1:\n        raise ValueError(f\"a target needs room for the end marker; got a limit of {limit}\")\n    tokens = reply.split()[:limit]\n    tokens.append(END)\n    return tokens\n",
+  "what": "target: the marker is one token over the limit"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if limit < 1:\n        raise ValueError(f\"a target needs room for the end marker; got a limit of {limit}\")\n    tokens = reply.split()[:limit - 1]\n    tokens.append(END)\n    return tokens\n",
+  "new": "    if limit < 1:\n        raise ValueError(f\"a target needs room for the end marker; got a limit of {limit}\")\n    tokens = reply.split()[:limit - 2]\n    tokens.append(END)\n    return tokens\n",
+  "what": "target: one word too few"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if limit < 1:\n        raise ValueError(f\"a target needs room for the end marker; got a limit of {limit}\")\n    tokens = reply.split()[:limit - 1]\n    tokens.append(END)\n    return tokens\n",
+  "new": "    if limit < 1:\n        raise ValueError(f\"a target needs room for the end marker; got a limit of {limit}\")\n    tokens = reply.split()[:limit - 1]\n    return tokens\n",
+  "what": "target: no marker"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if limit < 1:\n        raise ValueError(f\"a target needs room for the end marker; got a limit of {limit}\")\n    tokens = reply.split()[:limit - 1]\n    tokens.append(END)\n    return tokens\n",
+  "new": "    if limit < 1:\n        raise ValueError(f\"a target needs room for the end marker; got a limit of {limit}\")\n    tokens = reply.split()[:limit - 1]\n    tokens.insert(0, END)\n    return tokens\n",
+  "what": "target: the marker comes first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if limit < 1:\n        raise ValueError(f\"a target needs room for the end marker; got a limit of {limit}\")\n    tokens = reply.split()[:limit - 1]\n    tokens.append(END)\n    return tokens\n",
+  "new": "    if limit < 1:\n        raise ValueError(f\"a target needs room for the end marker; got {limit}\")\n    tokens = reply.split()[:limit - 1]\n    tokens.append(END)\n    return tokens\n",
+  "what": "target: another message for a limit that is too low"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if limit < 1:\n        raise ValueError(f\"a target needs room for the end marker; got a limit of {limit}\")\n    tokens = reply.split()[:limit - 1]\n    tokens.append(END)\n    return tokens\n",
+  "new": "    if limit < 1:\n        return [END]\n    tokens = reply.split()[:limit - 1]\n    tokens.append(END)\n    return tokens\n",
+  "what": "target: a limit that is too low gives the marker alone"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if limit < 1:\n        raise ValueError(f\"a target needs room for the end marker; got a limit of {limit}\")\n    tokens = reply.split()[:limit - 1]\n    tokens.append(END)\n    return tokens\n",
+  "new": "    if limit < 1:\n        raise ValueError(f\"a target needs room for the end marker; got a limit of {limit}\")\n    tokens = reply.split(\" \")[:limit - 1]\n    tokens.append(END)\n    return tokens\n",
+  "what": "target: two spaces make an empty token"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return len(tokens) > 0 and tokens[-1] == END\n",
+  "new": "    return len(tokens) > 0 and tokens[0] == END\n",
+  "what": "ends: the first token is looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return len(tokens) > 0 and tokens[-1] == END\n",
+  "new": "    return tokens[-1] == END\n",
+  "what": "ends: an empty target is not expected"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return len(tokens) > 0 and tokens[-1] == END\n",
+  "new": "    return len(tokens) > 0 and tokens[-1] != END\n",
+  "what": "ends: turned around"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return len(tokens) > 0 and tokens[-1] == END\n",
+  "new": "    return END in tokens\n",
+  "what": "ends: the marker may stand anywhere"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return len(reply.split()) > limit - 1\n",
+  "new": "    return len(reply.split()) > limit\n",
+  "what": "cut: as many words as the limit are said to fit"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return len(reply.split()) > limit - 1\n",
+  "new": "    return len(reply.split()) >= limit - 1\n",
+  "what": "cut: a reply that fills the room is said to be cut"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return f\"{len(tokens)} tokens, ends {tokens[-1]}\"\n",
+  "new": "    return f\"{len(tokens)} tokens, ends {tokens[0]}\"\n",
+  "what": "told: the first token is named"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return f\"{len(tokens)} tokens, ends {tokens[-1]}\"\n",
+  "new": "    return f\"{len(tokens) - 1} tokens, ends {tokens[-1]}\"\n",
+  "what": "told: the marker is not counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "LIMIT = 12  ",
+  "new": "LIMIT = 11  ",
+  "what": "a target has room for eleven tokens"
+ },
+ {
+  "file": "solution.py",
+  "old": "END = \"<end>\"",
+  "new": "END = \"<stop>\"",
+  "what": "another end marker"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"We have reset your password. Check your email for the link.\",\n",
+  "new": "    \"We have reset your password. Check your email for a new link.\",\n",
+  "what": "one reply of the input has a word more"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for number, reply in enumerate(REPLIES, start=1):\n",
+  "new": "    for number, reply in enumerate(REPLIES):\n",
+  "what": "the output counts the replies from zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if ends(shipped):\n            ended_shipped += 1\n",
+  "new": "        if ends(fixed):\n            ended_shipped += 1\n",
+  "what": "the output counts the markers of the rule for what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if is_cut(reply, LIMIT):\n            cut += 1\n",
+  "new": "        if not is_cut(reply, LIMIT):\n            cut += 1\n",
+  "what": "the output counts the replies that fit as cut"
+ },
+ {
+  "file": "solution.py",
+  "old": "{told(shipped):<28}{told(fixed)}\")\n",
+  "new": "{told(fixed):<28}{told(shipped)}\")\n",
+  "what": "the output puts the two targets in the wrong columns"
+ },
+ {
+  "file": "solution.py",
+  "old": "        fixed = target(reply, LIMIT)\n",
+  "new": "        fixed = target(reply, LIMIT + 1)\n",
+  "what": "the output makes the targets of the rule one token longer"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if len(words) > len(tokens) - 1:\n        last = len(tokens) - 1\n        while last > 0 and tokens[last - 1][-1] not in SENTENCE_ENDS:\n            last -= 1\n        if last > 0:\n            tokens = tokens[:last]\n            tokens.append(END)\n    return tokens\n# --- answer ends ---",
+  "new": "    if len(words) >= len(tokens) - 1:\n        last = len(tokens) - 1\n        while last > 0 and tokens[last - 1][-1] not in SENTENCE_ENDS:\n            last -= 1\n        if last > 0:\n            tokens = tokens[:last]\n            tokens.append(END)\n    return tokens\n# --- answer ends ---",
+  "what": "answer: a reply that fits is cut back as well"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if len(words) > len(tokens) - 1:\n        last = len(tokens) - 1\n        while last > 0 and tokens[last - 1][-1] not in SENTENCE_ENDS:\n            last -= 1\n        if last > 0:\n            tokens = tokens[:last]\n            tokens.append(END)\n    return tokens\n# --- answer ends ---",
+  "new": "    if len(words) > len(tokens) - 1:\n        last = len(tokens) - 1\n        while last > 0 and tokens[last - 1][0] not in SENTENCE_ENDS:\n            last -= 1\n        if last > 0:\n            tokens = tokens[:last]\n            tokens.append(END)\n    return tokens\n# --- answer ends ---",
+  "what": "answer: the first character of a word is looked at"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if len(words) > len(tokens) - 1:\n        last = len(tokens) - 1\n        while last > 0 and tokens[last - 1][-1] not in SENTENCE_ENDS:\n            last -= 1\n        if last > 0:\n            tokens = tokens[:last]\n            tokens.append(END)\n    return tokens\n# --- answer ends ---",
+  "new": "    if len(words) > len(tokens) - 1:\n        last = len(tokens) - 1\n        while last > 0 and tokens[last - 1][-1] in SENTENCE_ENDS:\n            last -= 1\n        if last > 0:\n            tokens = tokens[:last]\n            tokens.append(END)\n    return tokens\n# --- answer ends ---",
+  "what": "answer: the walk stops at a word that ends nothing"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if len(words) > len(tokens) - 1:\n        last = len(tokens) - 1\n        while last > 0 and tokens[last - 1][-1] not in SENTENCE_ENDS:\n            last -= 1\n        if last > 0:\n            tokens = tokens[:last]\n            tokens.append(END)\n    return tokens\n# --- answer ends ---",
+  "new": "    if len(words) > len(tokens) - 1:\n        last = len(tokens) - 1\n        while last > 0 and tokens[last - 1][-1] not in SENTENCE_ENDS:\n            last -= 2\n        if last > 0:\n            tokens = tokens[:last]\n            tokens.append(END)\n    return tokens\n# --- answer ends ---",
+  "what": "answer: the walk back takes two steps at a time"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if len(words) > len(tokens) - 1:\n        last = len(tokens) - 1\n        while last > 0 and tokens[last - 1][-1] not in SENTENCE_ENDS:\n            last -= 1\n        if last > 0:\n            tokens = tokens[:last]\n            tokens.append(END)\n    return tokens\n# --- answer ends ---",
+  "new": "    if len(words) > len(tokens) - 1:\n        last = len(tokens) - 1\n        while last > 0 and tokens[last - 1][-1] not in SENTENCE_ENDS:\n            last -= 1\n        if last >= 0:\n            tokens = tokens[:last]\n            tokens.append(END)\n    return tokens\n# --- answer ends ---",
+  "what": "answer: nothing is kept when no sentence ends in the room"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if len(words) > len(tokens) - 1:\n        last = len(tokens) - 1\n        while last > 0 and tokens[last - 1][-1] not in SENTENCE_ENDS:\n            last -= 1\n        if last > 0:\n            tokens = tokens[:last]\n            tokens.append(END)\n    return tokens\n# --- answer ends ---",
+  "new": "    if len(words) > len(tokens) - 1:\n        last = len(tokens) - 1\n        while last > 0 and tokens[last - 1][-1] not in SENTENCE_ENDS:\n            last -= 1\n        if last > 0:\n            tokens = tokens[:last - 1]\n            tokens.append(END)\n    return tokens\n# --- answer ends ---",
+  "what": "answer: the word that ends the sentence is cut off"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if len(words) > len(tokens) - 1:\n        last = len(tokens) - 1\n        while last > 0 and tokens[last - 1][-1] not in SENTENCE_ENDS:\n            last -= 1\n        if last > 0:\n            tokens = tokens[:last]\n            tokens.append(END)\n    return tokens\n# --- answer ends ---",
+  "new": "    if len(words) > len(tokens) - 1:\n        last = len(tokens) - 1\n        while last > 0 and tokens[last - 1][-1] not in SENTENCE_ENDS:\n            last -= 1\n        if last > 0:\n            tokens = tokens[:last]\n    return tokens\n# --- answer ends ---",
+  "what": "answer: a target that is cut at a sentence has no marker"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if len(words) > len(tokens) - 1:\n        last = len(tokens) - 1\n        while last > 0 and tokens[last - 1][-1] not in SENTENCE_ENDS:\n            last -= 1\n        if last > 0:\n            tokens = tokens[:last]\n            tokens.append(END)\n    return tokens\n# --- answer ends ---",
+  "new": "    if len(words) > len(tokens) - 1:\n        last = 1\n        while last < len(tokens) - 1 and tokens[last - 1][-1] not in SENTENCE_ENDS:\n            last += 1\n        if last < len(tokens) - 1:\n            tokens = tokens[:last]\n            tokens.append(END)\n    return tokens\n# --- answer ends ---",
+  "what": "answer: the cut is at the first end of a sentence"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "SENTENCE_ENDS = \".!?\"",
+  "new": "SENTENCE_ENDS = \".\"  ",
+  "what": "answer: only a full stop ends a sentence"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    tokens = reply.split()[:limit - 1]\n",
+  "new": "    tokens = reply.split()[:limit]\n",
+  "what": "answer: the plain cut is one word too long"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return len(tokens) > 1 and tokens[-2][-1] in SENTENCE_ENDS\n",
+  "new": "    return len(tokens) > 1 and tokens[-1][-1] in SENTENCE_ENDS\n",
+  "what": "answer: the output asks the marker whether it ends a sentence"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        kept += len(after) - 1\n",
+  "new": "        kept += len(after)\n",
+  "what": "answer: the output counts the marker as a word"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if sentence_end(after):\n            whole += 1\n",
+  "new": "        if sentence_end(before):\n            whole += 1\n",
+  "what": "answer: the output counts the plain cut twice"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [\"The\", \"outage\", \"is\", \"fixed.\", END]:\n",
+  "new": "    if got == [\"The\", \"outage\", \"is\", \"fixed.\", END]:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [\"Done.\", \"Your\", \"refund\", \"was\", \"sent\", \"today.\", END]:\n",
+  "new": "    if got == [\"Done.\", \"Your\", \"refund\", \"was\", \"sent\", \"today.\", END]:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != plain_cut(\"Our engineers are looking",
+  "new": "    if got == plain_cut(\"Our engineers are looking",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [\"It\", \"works.\", \"Thanks\", END]:\n",
+  "new": "    if got == [\"It\", \"works.\", \"Thanks\", END]:\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = target(\"Done. Your refund was sent today. It can take three days to show on your statement.\", LIMIT)\n    if got != [\"Done.\", \"Your\", \"refund\", \"was\", \"sent\", \"today.\", END]:",
+  "new": "    got = target(\"Your refund was sent today. It can take three days to show on your statement. Done.\", LIMIT)\n    if got != [\"Your\", \"refund\", \"was\", \"sent\", \"today.\", END]:",
+  "what": "starter: the second check has one end of a sentence in the room"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != plain_cut(\"Our engineers are looking into the sync problem and will write to you soon.\", LIMIT):\n",
+  "new": "    if len(got) > LIMIT:\n",
+  "what": "starter: the third check looks at the length only"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = target(\"It works. Thanks\", LIMIT)\n    if got != [\"It\", \"works.\", \"Thanks\", END]:",
+  "new": "    got = target(\"It works. Thanks.\", LIMIT)\n    if got != [\"It\", \"works.\", \"Thanks.\", END]:",
+  "what": "starter: the last check hands over a reply that ends with a full stop"
+ },
+ {
+  "file": "starter.py",
+  "old": "which is the last one that fits; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "which is the last one that fits; got {got!r}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "the cut is at the last end of a sentence; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "the cut is at the last end of a sentence; got {got!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "the plain cut is kept; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "the plain cut is kept; got {got!r}\")\n",
+  "what": "starter: the third check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "that fits is not cut at all; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "that fits is not cut at all; got {got!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ }
+]

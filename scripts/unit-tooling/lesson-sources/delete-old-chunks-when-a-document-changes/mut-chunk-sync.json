@@ -1,0 +1,434 @@
+[
+ {
+  "file": "solution.py",
+  "old": "                \"Refunds are possible within 60 days.\",\n",
+  "new": "                \"Refunds are possible within 90 days.\",\n",
+  "what": "data: another old window"
+ },
+ {
+  "file": "solution.py",
+  "old": "                \"Refunds are possible within 30 days.\",\n",
+  "new": "                \"A refund is possible in the first 30 days.\",\n",
+  "what": "data: the new window in other words"
+ },
+ {
+  "file": "solution.py",
+  "old": "                \"A refund takes five days to arrive.\",\n",
+  "new": "",
+  "what": "data: the refund policy had four chunks"
+ },
+ {
+  "file": "solution.py",
+  "old": "                \"Large exports are sent by mail.\"],\n",
+  "new": "                \"Large exports are sent by post.\"],\n",
+  "what": "data: another new chunk of exports"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"trials\": [\"A trial lasts 14 days.\",\n               \"A trial needs no card.\"],\n}\nNOW",
+  "new": "}\nNOW",
+  "what": "data: there never was a page of trials"
+ },
+ {
+  "file": "solution.py",
+  "old": "QUESTION = \"within how many days are refunds possible\"",
+  "new": "QUESTION = \"how are exports made\"",
+  "what": "data: another question"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return f\"{name}#{place}\"\n",
+  "new": "    return f\"{name}#{place - 1}\"\n",
+  "what": "chunk_id: the places are counted from nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return f\"{name}#{place}\"\n",
+  "new": "    return f\"{name}-{place}\"\n",
+  "what": "chunk_id: another sign between the name and the place"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return key.rsplit(\"#\", 1)[0]\n",
+  "new": "    return key.split(\"#\")[0]\n",
+  "what": "document_of: a name is cut at its first # sign"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return key.rsplit(\"#\", 1)[0]\n",
+  "new": "    return key.rsplit(\"#\", 1)[1]\n",
+  "what": "document_of: the place and not the document"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for place, text in enumerate(chunks, start=1):\n        index[chunk_id(name, place)] = text\n",
+  "new": "    for place, text in enumerate(chunks):\n        index[chunk_id(name, place)] = text\n",
+  "what": "as shipped: the first chunk is filed under place 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for place, text in enumerate(chunks, start=1):\n        index[chunk_id(name, place)] = text\n",
+  "new": "    for place, text in enumerate(chunks, start=1):\n        index[chunk_id(name, place)] = name\n",
+  "what": "as shipped: the name is written in place of the text"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for place, text in enumerate(chunks, start=1):\n        index[chunk_id(name, place)] = text\n",
+  "new": "    for place, text in enumerate(chunks[:2], start=1):\n        index[chunk_id(name, place)] = text\n",
+  "what": "as shipped: only the first two chunks are written"
+ },
+ {
+  "file": "solution.py",
+  "old": "    keep = []\n    for place in range(1, len(chunks) + 1):\n        keep.append(chunk_id(name, place))\n    removed = []\n    for key in sorted(index):\n        if document_of(key) == name and key not in keep:\n            removed.append(key)\n    for key in removed:\n        del index[key]\n    write_as_shipped(index, name, chunks)\n    return removed\n",
+  "new": "    keep = []\n    for place in range(1, len(chunks) + 2):\n        keep.append(chunk_id(name, place))\n    removed = []\n    for key in sorted(index):\n        if document_of(key) == name and key not in keep:\n            removed.append(key)\n    for key in removed:\n        del index[key]\n    write_as_shipped(index, name, chunks)\n    return removed\n",
+  "what": "write: one old chunk beyond the new text is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    keep = []\n    for place in range(1, len(chunks) + 1):\n        keep.append(chunk_id(name, place))\n    removed = []\n    for key in sorted(index):\n        if document_of(key) == name and key not in keep:\n            removed.append(key)\n    for key in removed:\n        del index[key]\n    write_as_shipped(index, name, chunks)\n    return removed\n",
+  "new": "    keep = []\n    for place in range(1, len(chunks)):\n        keep.append(chunk_id(name, place))\n    removed = []\n    for key in sorted(index):\n        if document_of(key) == name and key not in keep:\n            removed.append(key)\n    for key in removed:\n        del index[key]\n    write_as_shipped(index, name, chunks)\n    return removed\n",
+  "what": "write: the last chunk of the new text is taken for an old one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    keep = []\n    for place in range(1, len(chunks) + 1):\n        keep.append(chunk_id(name, place))\n    removed = []\n    for key in sorted(index):\n        if document_of(key) == name and key not in keep:\n            removed.append(key)\n    for key in removed:\n        del index[key]\n    write_as_shipped(index, name, chunks)\n    return removed\n",
+  "new": "    keep = []\n    for place in range(1, len(chunks) + 1):\n        keep.append(chunk_id(name, place))\n    removed = []\n    for key in sorted(index):\n        if key not in keep:\n            removed.append(key)\n    for key in removed:\n        del index[key]\n    write_as_shipped(index, name, chunks)\n    return removed\n",
+  "what": "write: the chunks of every other document are removed too"
+ },
+ {
+  "file": "solution.py",
+  "old": "    keep = []\n    for place in range(1, len(chunks) + 1):\n        keep.append(chunk_id(name, place))\n    removed = []\n    for key in sorted(index):\n        if document_of(key) == name and key not in keep:\n            removed.append(key)\n    for key in removed:\n        del index[key]\n    write_as_shipped(index, name, chunks)\n    return removed\n",
+  "new": "    keep = []\n    for place in range(1, len(chunks) + 1):\n        keep.append(chunk_id(name, place))\n    removed = []\n    for key in sorted(index):\n        if key.startswith(name) and key not in keep:\n            removed.append(key)\n    for key in removed:\n        del index[key]\n    write_as_shipped(index, name, chunks)\n    return removed\n",
+  "what": "write: a document whose name begins the same loses its chunks"
+ },
+ {
+  "file": "solution.py",
+  "old": "    keep = []\n    for place in range(1, len(chunks) + 1):\n        keep.append(chunk_id(name, place))\n    removed = []\n    for key in sorted(index):\n        if document_of(key) == name and key not in keep:\n            removed.append(key)\n    for key in removed:\n        del index[key]\n    write_as_shipped(index, name, chunks)\n    return removed\n",
+  "new": "    keep = []\n    for place in range(1, len(chunks) + 1):\n        keep.append(chunk_id(name, place))\n    removed = []\n    for key in sorted(index):\n        if document_of(key) == name:\n            removed.append(key)\n    for key in removed:\n        del index[key]\n    write_as_shipped(index, name, chunks)\n    return removed\n",
+  "what": "write: every chunk of the document is told as removed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    keep = []\n    for place in range(1, len(chunks) + 1):\n        keep.append(chunk_id(name, place))\n    removed = []\n    for key in sorted(index):\n        if document_of(key) == name and key not in keep:\n            removed.append(key)\n    for key in removed:\n        del index[key]\n    write_as_shipped(index, name, chunks)\n    return removed\n",
+  "new": "    keep = []\n    for place in range(1, len(chunks) + 1):\n        keep.append(chunk_id(name, place))\n    removed = []\n    for key in sorted(index):\n        if document_of(key) == name and key not in keep:\n            removed.append(key)\n    write_as_shipped(index, name, chunks)\n    return removed\n",
+  "what": "write: the old chunks are named and not removed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    keep = []\n    for place in range(1, len(chunks) + 1):\n        keep.append(chunk_id(name, place))\n    removed = []\n    for key in sorted(index):\n        if document_of(key) == name and key not in keep:\n            removed.append(key)\n    for key in removed:\n        del index[key]\n    write_as_shipped(index, name, chunks)\n    return removed\n",
+  "new": "    keep = []\n    for place in range(1, len(chunks) + 1):\n        keep.append(chunk_id(name, place))\n    removed = []\n    for key in sorted(index):\n        if document_of(key) == name and key not in keep:\n            removed.append(key)\n    for key in removed[:1]:\n        del index[key]\n    write_as_shipped(index, name, chunks)\n    return removed\n",
+  "what": "write: only the first old chunk is removed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    keep = []\n    for place in range(1, len(chunks) + 1):\n        keep.append(chunk_id(name, place))\n    removed = []\n    for key in sorted(index):\n        if document_of(key) == name and key not in keep:\n            removed.append(key)\n    for key in removed:\n        del index[key]\n    write_as_shipped(index, name, chunks)\n    return removed\n",
+  "new": "    keep = []\n    for place in range(1, len(chunks) + 1):\n        keep.append(chunk_id(name, place))\n    removed = []\n    for key in sorted(index):\n        if document_of(key) == name and key not in keep:\n            removed.append(key)\n    for key in removed:\n        del index[key]\n    return removed\n",
+  "what": "write: the new chunks are not written"
+ },
+ {
+  "file": "solution.py",
+  "old": "    keep = []\n    for place in range(1, len(chunks) + 1):\n        keep.append(chunk_id(name, place))\n    removed = []\n    for key in sorted(index):\n        if document_of(key) == name and key not in keep:\n            removed.append(key)\n    for key in removed:\n        del index[key]\n    write_as_shipped(index, name, chunks)\n    return removed\n",
+  "new": "    keep = []\n    for place in range(1, len(chunks) + 1):\n        keep.append(chunk_id(name, place))\n    removed = []\n    for key in sorted(index):\n        if document_of(key) == name and key not in keep:\n            removed.append(key)\n    for key in removed:\n        del index[key]\n    write_as_shipped(index, name, chunks)\n    return keep\n",
+  "what": "write: the chunks that are kept are told as removed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    keep = []\n    for place in range(1, len(chunks) + 1):\n        keep.append(chunk_id(name, place))\n    removed = []\n    for key in sorted(index):\n        if document_of(key) == name and key not in keep:\n            removed.append(key)\n    for key in removed:\n        del index[key]\n    write_as_shipped(index, name, chunks)\n    return removed\n",
+  "new": "    keep = []\n    for place in range(1, len(chunks) + 1):\n        keep.append(chunk_id(name, place))\n    removed = []\n    for key in sorted(index, reverse=True):\n        if document_of(key) == name and key not in keep:\n            removed.append(key)\n    for key in removed:\n        del index[key]\n    write_as_shipped(index, name, chunks)\n    return removed\n",
+  "what": "write: the removed chunks are told in the reverse order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    removed = []\n    for name in documents:\n        if by_the_rule:\n            removed += write(index, name, documents[name])\n        else:\n            write_as_shipped(index, name, documents[name])\n    if by_the_rule:\n        gone = []\n        for key in sorted(index):\n            if document_of(key) not in documents:\n                gone.append(key)\n        for key in gone:\n            del index[key]\n        removed += gone\n    return removed\n",
+  "new": "    removed = []\n    for name in documents:\n        write_as_shipped(index, name, documents[name])\n    if by_the_rule:\n        gone = []\n        for key in sorted(index):\n            if document_of(key) not in documents:\n                gone.append(key)\n        for key in gone:\n            del index[key]\n        removed += gone\n    return removed\n",
+  "what": "nightly: the rule does not remove the old chunks of a document that changed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    removed = []\n    for name in documents:\n        if by_the_rule:\n            removed += write(index, name, documents[name])\n        else:\n            write_as_shipped(index, name, documents[name])\n    if by_the_rule:\n        gone = []\n        for key in sorted(index):\n            if document_of(key) not in documents:\n                gone.append(key)\n        for key in gone:\n            del index[key]\n        removed += gone\n    return removed\n",
+  "new": "    removed = []\n    for name in documents:\n        if by_the_rule:\n            write(index, name, documents[name])\n        else:\n            write_as_shipped(index, name, documents[name])\n    if by_the_rule:\n        gone = []\n        for key in sorted(index):\n            if document_of(key) not in documents:\n                gone.append(key)\n        for key in gone:\n            del index[key]\n        removed += gone\n    return removed\n",
+  "what": "nightly: what a changed document lost is not told"
+ },
+ {
+  "file": "solution.py",
+  "old": "    removed = []\n    for name in documents:\n        if by_the_rule:\n            removed += write(index, name, documents[name])\n        else:\n            write_as_shipped(index, name, documents[name])\n    if by_the_rule:\n        gone = []\n        for key in sorted(index):\n            if document_of(key) not in documents:\n                gone.append(key)\n        for key in gone:\n            del index[key]\n        removed += gone\n    return removed\n",
+  "new": "    removed = []\n    for name in documents:\n        if by_the_rule:\n            removed += write(index, name, documents[name])\n        else:\n            removed += write(index, name, documents[name])\n    if by_the_rule:\n        gone = []\n        for key in sorted(index):\n            if document_of(key) not in documents:\n                gone.append(key)\n        for key in gone:\n            del index[key]\n        removed += gone\n    return removed\n",
+  "what": "nightly: what shipped removes old chunks too"
+ },
+ {
+  "file": "solution.py",
+  "old": "    removed = []\n    for name in documents:\n        if by_the_rule:\n            removed += write(index, name, documents[name])\n        else:\n            write_as_shipped(index, name, documents[name])\n    if by_the_rule:\n        gone = []\n        for key in sorted(index):\n            if document_of(key) not in documents:\n                gone.append(key)\n        for key in gone:\n            del index[key]\n        removed += gone\n    return removed\n",
+  "new": "    removed = []\n    for name in documents:\n        if by_the_rule:\n            removed += write(index, name, documents[name])\n        else:\n            write_as_shipped(index, name, documents[name])\n    if not by_the_rule:\n        gone = []\n        for key in sorted(index):\n            if document_of(key) not in documents:\n                gone.append(key)\n        for key in gone:\n            del index[key]\n        removed += gone\n    return removed\n",
+  "what": "nightly: what shipped removes documents that were taken down, and the rule does not"
+ },
+ {
+  "file": "solution.py",
+  "old": "    removed = []\n    for name in documents:\n        if by_the_rule:\n            removed += write(index, name, documents[name])\n        else:\n            write_as_shipped(index, name, documents[name])\n    if by_the_rule:\n        gone = []\n        for key in sorted(index):\n            if document_of(key) not in documents:\n                gone.append(key)\n        for key in gone:\n            del index[key]\n        removed += gone\n    return removed\n",
+  "new": "    removed = []\n    for name in documents:\n        if by_the_rule:\n            removed += write(index, name, documents[name])\n        else:\n            write_as_shipped(index, name, documents[name])\n    if by_the_rule:\n        gone = []\n        for key in sorted(index):\n            if document_of(key) in documents:\n                gone.append(key)\n        for key in gone:\n            del index[key]\n        removed += gone\n    return removed\n",
+  "what": "nightly: the documents that are listed are taken down"
+ },
+ {
+  "file": "solution.py",
+  "old": "    removed = []\n    for name in documents:\n        if by_the_rule:\n            removed += write(index, name, documents[name])\n        else:\n            write_as_shipped(index, name, documents[name])\n    if by_the_rule:\n        gone = []\n        for key in sorted(index):\n            if document_of(key) not in documents:\n                gone.append(key)\n        for key in gone:\n            del index[key]\n        removed += gone\n    return removed\n",
+  "new": "    removed = []\n    for name in documents:\n        if by_the_rule:\n            removed += write(index, name, documents[name])\n        else:\n            write_as_shipped(index, name, documents[name])\n    if by_the_rule:\n        gone = []\n        for key in sorted(index):\n            if document_of(key) not in documents:\n                gone.append(key)\n        removed += gone\n    return removed\n",
+  "what": "nightly: a document that was taken down keeps its chunks"
+ },
+ {
+  "file": "solution.py",
+  "old": "    removed = []\n    for name in documents:\n        if by_the_rule:\n            removed += write(index, name, documents[name])\n        else:\n            write_as_shipped(index, name, documents[name])\n    if by_the_rule:\n        gone = []\n        for key in sorted(index):\n            if document_of(key) not in documents:\n                gone.append(key)\n        for key in gone:\n            del index[key]\n        removed += gone\n    return removed\n",
+  "new": "    removed = []\n    for name in documents:\n        if by_the_rule:\n            removed += write(index, name, documents[name])\n        else:\n            write_as_shipped(index, name, documents[name])\n    if by_the_rule:\n        gone = []\n        for key in sorted(index):\n            if document_of(key) not in documents:\n                gone.append(key)\n        for key in gone:\n            del index[key]\n    return removed\n",
+  "what": "nightly: the chunks of a document that was taken down are not told"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = set(question.lower().split())\n    scored = []\n    for key in index:\n        shared = len(asked & set(index[key].lower().rstrip(\".\").split()))\n        if shared > 0:\n            scored.append((-shared, key))\n    scored.sort()\n    out = []\n    for minus, key in scored[:count]:\n        out.append((key, index[key]))\n    return out\n",
+  "new": "    asked = set(question.split())\n    scored = []\n    for key in index:\n        shared = len(asked & set(index[key].lower().rstrip(\".\").split()))\n        if shared > 0:\n            scored.append((-shared, key))\n    scored.sort()\n    out = []\n    for minus, key in scored[:count]:\n        out.append((key, index[key]))\n    return out\n",
+  "what": "found: a capital letter in the question does not match"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = set(question.lower().split())\n    scored = []\n    for key in index:\n        shared = len(asked & set(index[key].lower().rstrip(\".\").split()))\n        if shared > 0:\n            scored.append((-shared, key))\n    scored.sort()\n    out = []\n    for minus, key in scored[:count]:\n        out.append((key, index[key]))\n    return out\n",
+  "new": "    asked = set(question.lower().split())\n    scored = []\n    for key in index:\n        shared = len(asked & set(index[key].rstrip(\".\").split()))\n        if shared > 0:\n            scored.append((-shared, key))\n    scored.sort()\n    out = []\n    for minus, key in scored[:count]:\n        out.append((key, index[key]))\n    return out\n",
+  "what": "found: a capital letter in a chunk does not match"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = set(question.lower().split())\n    scored = []\n    for key in index:\n        shared = len(asked & set(index[key].lower().rstrip(\".\").split()))\n        if shared > 0:\n            scored.append((-shared, key))\n    scored.sort()\n    out = []\n    for minus, key in scored[:count]:\n        out.append((key, index[key]))\n    return out\n",
+  "new": "    asked = set(question.lower().split())\n    scored = []\n    for key in index:\n        shared = len(asked & set(index[key].lower().split()))\n        if shared > 0:\n            scored.append((-shared, key))\n    scored.sort()\n    out = []\n    for minus, key in scored[:count]:\n        out.append((key, index[key]))\n    return out\n",
+  "what": "found: the last word of a chunk keeps its full stop"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = set(question.lower().split())\n    scored = []\n    for key in index:\n        shared = len(asked & set(index[key].lower().rstrip(\".\").split()))\n        if shared > 0:\n            scored.append((-shared, key))\n    scored.sort()\n    out = []\n    for minus, key in scored[:count]:\n        out.append((key, index[key]))\n    return out\n",
+  "new": "    asked = set(question.lower().split())\n    scored = []\n    for key in index:\n        shared = len(asked & set(index[key].lower().rstrip(\".\").split()))\n        scored.append((-shared, key))\n    scored.sort()\n    out = []\n    for minus, key in scored[:count]:\n        out.append((key, index[key]))\n    return out\n",
+  "what": "found: chunks that share no word are found too"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = set(question.lower().split())\n    scored = []\n    for key in index:\n        shared = len(asked & set(index[key].lower().rstrip(\".\").split()))\n        if shared > 0:\n            scored.append((-shared, key))\n    scored.sort()\n    out = []\n    for minus, key in scored[:count]:\n        out.append((key, index[key]))\n    return out\n",
+  "new": "    asked = set(question.lower().split())\n    scored = []\n    for key in index:\n        shared = len(asked & set(index[key].lower().rstrip(\".\").split()))\n        if shared > 0:\n            scored.append((shared, key))\n    scored.sort()\n    out = []\n    for minus, key in scored[:count]:\n        out.append((key, index[key]))\n    return out\n",
+  "what": "found: the fewest shared words first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = set(question.lower().split())\n    scored = []\n    for key in index:\n        shared = len(asked & set(index[key].lower().rstrip(\".\").split()))\n        if shared > 0:\n            scored.append((-shared, key))\n    scored.sort()\n    out = []\n    for minus, key in scored[:count]:\n        out.append((key, index[key]))\n    return out\n",
+  "new": "    asked = set(question.lower().split())\n    scored = []\n    for key in index:\n        shared = len(asked & set(index[key].lower().rstrip(\".\").split()))\n        if shared > 0:\n            scored.append((-shared, key))\n    out = []\n    for minus, key in scored[:count]:\n        out.append((key, index[key]))\n    return out\n",
+  "what": "found: the chunks come in the order of the index"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = set(question.lower().split())\n    scored = []\n    for key in index:\n        shared = len(asked & set(index[key].lower().rstrip(\".\").split()))\n        if shared > 0:\n            scored.append((-shared, key))\n    scored.sort()\n    out = []\n    for minus, key in scored[:count]:\n        out.append((key, index[key]))\n    return out\n",
+  "new": "    asked = set(question.lower().split())\n    scored = []\n    for key in index:\n        shared = len(asked & set(index[key].lower().rstrip(\".\").split()))\n        if shared > 0:\n            scored.append((-shared, key))\n    scored.sort()\n    out = []\n    for minus, key in scored:\n        out.append((key, index[key]))\n    return out\n",
+  "what": "found: more chunks than were asked for"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = set(question.lower().split())\n    scored = []\n    for key in index:\n        shared = len(asked & set(index[key].lower().rstrip(\".\").split()))\n        if shared > 0:\n            scored.append((-shared, key))\n    scored.sort()\n    out = []\n    for minus, key in scored[:count]:\n        out.append((key, index[key]))\n    return out\n",
+  "new": "    asked = set(question.lower().split())\n    scored = []\n    for key in index:\n        shared = len(asked & set(index[key].lower().rstrip(\".\").split()))\n        if shared > 0:\n            scored.append((-shared, key))\n    scored.sort()\n    out = []\n    for minus, key in scored[:count]:\n        out.append((key, question))\n    return out\n",
+  "what": "found: the question in place of the text"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = set(question.lower().split())\n    scored = []\n    for key in index:\n        shared = len(asked & set(index[key].lower().rstrip(\".\").split()))\n        if shared > 0:\n            scored.append((-shared, key))\n    scored.sort()\n    out = []\n    for minus, key in scored[:count]:\n        out.append((key, index[key]))\n    return out\n",
+  "new": "    asked = set(question.lower().split())\n    scored = []\n    for key in index:\n        shared = len(asked | set(index[key].lower().rstrip(\".\").split()))\n        if shared > 0:\n            scored.append((-shared, key))\n    scored.sort()\n    out = []\n    for minus, key in scored[:count]:\n        out.append((key, index[key]))\n    return out\n",
+  "what": "found: all words of both count as shared"
+ },
+ {
+  "file": "solution.py",
+  "old": "    nightly(index, BEFORE, by_the_rule)\n    removed = nightly(index, NOW, by_the_rule)\n",
+  "new": "    removed = nightly(index, NOW, by_the_rule)\n",
+  "what": "built: the night before never happened"
+ },
+ {
+  "file": "solution.py",
+  "old": "    nightly(index, BEFORE, by_the_rule)\n    removed = nightly(index, NOW, by_the_rule)\n",
+  "new": "    nightly(index, NOW, by_the_rule)\n    removed = nightly(index, BEFORE, by_the_rule)\n",
+  "what": "built: the two nights are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    index, removed = built(False)\n    print(\"as shipped",
+  "new": "    index, removed = built(True)\n    print(\"as shipped",
+  "what": "output: what shipped is given the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "    index, removed = built(True)\n    print(\"with the rule",
+  "new": "    index, removed = built(False)\n    print(\"with the rule",
+  "what": "output: the rule is given what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for key, text in found(index, QUESTION, 2):\n        print(f\"  found {key}: {text}\")\n    index, removed = built(True)",
+  "new": "    for key, text in found(index, QUESTION, 1):\n        print(f\"  found {key}: {text}\")\n    index, removed = built(True)",
+  "what": "output: only the best chunk as shipped is shown"
+ },
+ {
+  "file": "solution.py",
+  "old": "        live += len(NOW[name])\n",
+  "new": "        live += 1\n",
+  "what": "output: the documents are counted as chunks"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"{len(index) - live} of them from text that is gone\")",
+  "new": "f\"{live} of them from text that is gone\")",
+  "what": "output: the chunks of today are told as the old ones"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"  {len(removed)} chunks removed: {', '.join(removed)}\")",
+  "new": "print(f\"  {len(removed)} chunks removed: {', '.join(sorted(index))}\")",
+  "what": "output: the chunks that are left are listed as removed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(\"with the rule, the chunks that a document no longer has are removed\")",
+  "new": "    print(\"with the rule, the chunks which a document no longer has are removed\")",
+  "what": "output: another heading"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(\"OK\")\n",
+  "new": "    print(\"ok\")\n",
+  "what": "output: another last line"
+ },
+ {
+  "file": "solution.py",
+  "old": "assert found(shipped, QUESTION, 2)[1][0] == \"refunds#4\", \"as shipped the old window is found\"",
+  "new": "assert found(shipped, QUESTION, 2)[1][0] != \"refunds#4\", \"as shipped the old window is found\"",
+  "what": "a check is turned round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    removed = []\n    unread = []\n    for name in documents:\n        chunks = documents[name]\n        if chunks is None:\n            unread.append(name)\n            continue\n        removed += write(index, name, chunks)\n    gone = []\n    for key in sorted(index):\n        if document_of(key) not in documents:\n            gone.append(key)\n    for key in gone:\n        del index[key]\n    return removed + gone, unread\n",
+  "new": "    removed = []\n    unread = []\n    for name in documents:\n        chunks = documents[name]\n        if not chunks:\n            unread.append(name)\n            continue\n        removed += write(index, name, chunks)\n    gone = []\n    for key in sorted(index):\n        if document_of(key) not in documents:\n            gone.append(key)\n    for key in gone:\n        del index[key]\n    return removed + gone, unread\n",
+  "what": "answer: a page with no text is taken for one that could not be read"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    removed = []\n    unread = []\n    for name in documents:\n        chunks = documents[name]\n        if chunks is None:\n            unread.append(name)\n            continue\n        removed += write(index, name, chunks)\n    gone = []\n    for key in sorted(index):\n        if document_of(key) not in documents:\n            gone.append(key)\n    for key in gone:\n        del index[key]\n    return removed + gone, unread\n",
+  "new": "    removed = []\n    unread = []\n    for name in documents:\n        chunks = documents[name]\n        if chunks is None:\n            continue\n        removed += write(index, name, chunks)\n    gone = []\n    for key in sorted(index):\n        if document_of(key) not in documents:\n            gone.append(key)\n    for key in gone:\n        del index[key]\n    return removed + gone, unread\n",
+  "what": "answer: what could not be read is not told"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    removed = []\n    unread = []\n    for name in documents:\n        chunks = documents[name]\n        if chunks is None:\n            unread.append(name)\n            continue\n        removed += write(index, name, chunks)\n    gone = []\n    for key in sorted(index):\n        if document_of(key) not in documents:\n            gone.append(key)\n    for key in gone:\n        del index[key]\n    return removed + gone, unread\n",
+  "new": "    removed = []\n    unread = []\n    for name in documents:\n        chunks = documents[name]\n        if chunks is None:\n            unread.append(name)\n            chunks = []\n        removed += write(index, name, chunks)\n    gone = []\n    for key in sorted(index):\n        if document_of(key) not in documents:\n            gone.append(key)\n    for key in gone:\n        del index[key]\n    return removed + gone, unread\n",
+  "what": "answer: a document that could not be read is told, and loses its chunks all the same"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    removed = []\n    unread = []\n    for name in documents:\n        chunks = documents[name]\n        if chunks is None:\n            unread.append(name)\n            continue\n        removed += write(index, name, chunks)\n    gone = []\n    for key in sorted(index):\n        if document_of(key) not in documents:\n            gone.append(key)\n    for key in gone:\n        del index[key]\n    return removed + gone, unread\n",
+  "new": "    removed = []\n    unread = []\n    for name in documents:\n        chunks = documents[name]\n        if chunks is None:\n            unread.append(name)\n            continue\n        removed += write(index, name, chunks)\n    gone = []\n    for key in sorted(index):\n        if document_of(key) not in documents or documents[document_of(key)] is None:\n            gone.append(key)\n    for key in gone:\n        del index[key]\n    return removed + gone, unread\n",
+  "what": "answer: a document that could not be read is taken down"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    removed = []\n    unread = []\n    for name in documents:\n        chunks = documents[name]\n        if chunks is None:\n            unread.append(name)\n            continue\n        removed += write(index, name, chunks)\n    gone = []\n    for key in sorted(index):\n        if document_of(key) not in documents:\n            gone.append(key)\n    for key in gone:\n        del index[key]\n    return removed + gone, unread\n",
+  "new": "    removed = []\n    unread = []\n    for name in documents:\n        chunks = documents[name]\n        if chunks is None:\n            unread.append(name)\n            continue\n        removed += write(index, name, chunks)\n    gone = []\n    for key in sorted(index):\n        if document_of(key) not in documents:\n            gone.append(key)\n    return removed + gone, unread\n",
+  "what": "answer: a document that was taken down keeps its chunks"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    removed = []\n    unread = []\n    for name in documents:\n        chunks = documents[name]\n        if chunks is None:\n            unread.append(name)\n            continue\n        removed += write(index, name, chunks)\n    gone = []\n    for key in sorted(index):\n        if document_of(key) not in documents:\n            gone.append(key)\n    for key in gone:\n        del index[key]\n    return removed + gone, unread\n",
+  "new": "    removed = []\n    unread = []\n    for name in documents:\n        chunks = documents[name]\n        if chunks is None:\n            unread.append(name)\n            continue\n        removed += write(index, name, chunks)\n    gone = []\n    for key in sorted(index):\n        if document_of(key) not in documents:\n            gone.append(key)\n    for key in gone:\n        del index[key]\n    return removed, unread\n",
+  "what": "answer: the chunks of a document that was taken down are not told"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    removed = []\n    unread = []\n    for name in documents:\n        chunks = documents[name]\n        if chunks is None:\n            unread.append(name)\n            continue\n        removed += write(index, name, chunks)\n    gone = []\n    for key in sorted(index):\n        if document_of(key) not in documents:\n            gone.append(key)\n    for key in gone:\n        del index[key]\n    return removed + gone, unread\n",
+  "new": "    removed = []\n    unread = []\n    for name in documents:\n        chunks = documents[name]\n        if chunks is None:\n            unread.append(name)\n            continue\n        write(index, name, chunks)\n    gone = []\n    for key in sorted(index):\n        if document_of(key) not in documents:\n            gone.append(key)\n    for key in gone:\n        del index[key]\n    return removed + gone, unread\n",
+  "what": "answer: what a changed document lost is not told"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    removed = []\n    unread = []\n    for name in documents:\n        chunks = documents[name]\n        if chunks is None:\n            unread.append(name)\n            continue\n        removed += write(index, name, chunks)\n    gone = []\n    for key in sorted(index):\n        if document_of(key) not in documents:\n            gone.append(key)\n    for key in gone:\n        del index[key]\n    return removed + gone, unread\n",
+  "new": "    removed = []\n    unread = []\n    for name in documents:\n        chunks = documents[name]\n        if chunks is None:\n            unread.append(name)\n            continue\n        removed += write(index, name, chunks)\n    gone = []\n    for key in sorted(index):\n        if document_of(key) not in documents:\n            gone.append(key)\n    for key in gone:\n        del index[key]\n    return gone + removed, unread\n",
+  "what": "answer: the removed chunks are told in another order"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    \"exports\": None,\n",
+  "new": "    \"exports\": [],\n",
+  "what": "answer file: the page of exports is empty and not unread"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    \"trials\": [],\n",
+  "new": "    \"trials\": None,\n",
+  "what": "answer file: the page of trials could not be read"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    \"faq#2\": \"A seat is one person.\",\n",
+  "new": "",
+  "what": "answer file: the faq had one chunk"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if document_of(key) == name and key not in keep:\n",
+  "new": "        if key not in keep:\n",
+  "what": "answer file: write removes the chunks of every other document"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if document_of(key) == name:\n            count += 1\n",
+  "new": "        count += 1\n",
+  "what": "answer file: held counts every chunk of the index"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "print(f\"removed: {', '.join(removed)}\")",
+  "new": "print(f\"removed: {', '.join(sorted(removed))}\")",
+  "what": "answer file: the removed chunks are printed in the order of their names"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "print(f\"the index holds {len(index)} chunks\")",
+  "new": "print(f\"the index holds {len(INDEX)} chunks\")",
+  "what": "answer file: the chunks of the night before are printed as those of tonight"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if chunks is None:\n            chunks = []\n",
+  "new": "        if chunks is None:\n            continue\n",
+  "what": "starter: as shipped an unread document is passed over and not told"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if lost != 0:\n",
+  "new": "    if lost > 5:\n",
+  "what": "starter: the first check lets a document that could not be read lose its chunks"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if held(index, \"trials\") != 0:\n",
+  "new": "    if held(index, \"trials\") > 5:\n",
+  "what": "starter: the second check lets an empty page keep its chunks"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if held(index, \"faq\") != 0:\n",
+  "new": "    if held(index, \"faq\") > 5:\n",
+  "what": "starter: the third check lets a document that was taken down keep its chunks"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if unread != [\"exports\"]:\n",
+  "new": "    if len(unread) > 5:\n",
+  "what": "starter: the fourth check lets any list of unread documents pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"removed; a document that could not be read keeps its chunks\")\n        sys.exit(1)",
+  "new": "\"removed; a document that could not be read keeps its chunks\")\n        sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "NOT OK: exports could not be read tonight, and",
+  "new": "NOT OK: exports could not be read this night, and",
+  "what": "starter: another message"
+ }
+]

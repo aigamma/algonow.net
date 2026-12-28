@@ -1,0 +1,272 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    best = configs[0]\n    for config in configs:\n        if config[\"accuracy\"] > best[\"accuracy\"]:\n            best = config\n    return best\n",
+  "new": "    best = configs[0]\n    for config in configs:\n        if config[\"accuracy\"] >= best[\"accuracy\"]:\n            best = config\n    return best\n",
+  "what": "what shipped takes the last of two equal accuracies"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = configs[0]\n    for config in configs:\n        if config[\"accuracy\"] > best[\"accuracy\"]:\n            best = config\n    return best\n",
+  "new": "    best = configs[0]\n    for config in configs:\n        if config[\"accuracy\"] < best[\"accuracy\"]:\n            best = config\n    return best\n",
+  "what": "what shipped takes the least accurate one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = configs[0]\n    for config in configs:\n        if config[\"accuracy\"] > best[\"accuracy\"]:\n            best = config\n    return best\n",
+  "new": "    best = configs[0]\n    for config in configs:\n        if config[\"cost\"] < best[\"cost\"]:\n            best = config\n    return best\n",
+  "what": "what shipped takes the cheapest one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = configs[0]\n    for config in configs:\n        if config[\"accuracy\"] > best[\"accuracy\"]:\n            best = config\n    return best\n",
+  "new": "    best = configs[0]\n    for config in configs:\n        if config[\"accuracy\"] > best[\"accuracy\"]:\n            best = dict(config)\n    return best\n",
+  "what": "what shipped returns a copy"
+ },
+ {
+  "file": "solution.py",
+  "old": "    no_worse = one[\"accuracy\"] >= other[\"accuracy\"] and one[\"cost\"] <= other[\"cost\"]\n    better = one[\"accuracy\"] > other[\"accuracy\"] or one[\"cost\"] < other[\"cost\"]\n    return no_worse and better\n\n\ndef beaten_by(",
+  "new": "    no_worse = one[\"accuracy\"] > other[\"accuracy\"] and one[\"cost\"] < other[\"cost\"]\n    better = one[\"accuracy\"] > other[\"accuracy\"] or one[\"cost\"] < other[\"cost\"]\n    return no_worse and better\n\n\ndef beaten_by(",
+  "what": "beats: only better on both counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    no_worse = one[\"accuracy\"] >= other[\"accuracy\"] and one[\"cost\"] <= other[\"cost\"]\n    better = one[\"accuracy\"] > other[\"accuracy\"] or one[\"cost\"] < other[\"cost\"]\n    return no_worse and better\n\n\ndef beaten_by(",
+  "new": "    no_worse = one[\"accuracy\"] >= other[\"accuracy\"] or one[\"cost\"] <= other[\"cost\"]\n    better = one[\"accuracy\"] > other[\"accuracy\"] or one[\"cost\"] < other[\"cost\"]\n    return no_worse and better\n\n\ndef beaten_by(",
+  "what": "beats: no worse on one count is enough"
+ },
+ {
+  "file": "solution.py",
+  "old": "    no_worse = one[\"accuracy\"] >= other[\"accuracy\"] and one[\"cost\"] <= other[\"cost\"]\n    better = one[\"accuracy\"] > other[\"accuracy\"] or one[\"cost\"] < other[\"cost\"]\n    return no_worse and better\n\n\ndef beaten_by(",
+  "new": "    no_worse = one[\"accuracy\"] >= other[\"accuracy\"] and one[\"cost\"] <= other[\"cost\"]\n    better = one[\"accuracy\"] > other[\"accuracy\"] or one[\"cost\"] < other[\"cost\"]\n    return no_worse\n\n\ndef beaten_by(",
+  "what": "beats: a twin beats its twin"
+ },
+ {
+  "file": "solution.py",
+  "old": "    no_worse = one[\"accuracy\"] >= other[\"accuracy\"] and one[\"cost\"] <= other[\"cost\"]\n    better = one[\"accuracy\"] > other[\"accuracy\"] or one[\"cost\"] < other[\"cost\"]\n    return no_worse and better\n\n\ndef beaten_by(",
+  "new": "    no_worse = one[\"accuracy\"] >= other[\"accuracy\"] and one[\"cost\"] <= other[\"cost\"]\n    better = one[\"accuracy\"] > other[\"accuracy\"] or one[\"cost\"] < other[\"cost\"]\n    return better\n\n\ndef beaten_by(",
+  "what": "beats: better on one count is enough"
+ },
+ {
+  "file": "solution.py",
+  "old": "    no_worse = one[\"accuracy\"] >= other[\"accuracy\"] and one[\"cost\"] <= other[\"cost\"]\n    better = one[\"accuracy\"] > other[\"accuracy\"] or one[\"cost\"] < other[\"cost\"]\n    return no_worse and better\n\n\ndef beaten_by(",
+  "new": "    no_worse = one[\"accuracy\"] >= other[\"accuracy\"] and one[\"cost\"] >= other[\"cost\"]\n    better = one[\"accuracy\"] > other[\"accuracy\"] or one[\"cost\"] < other[\"cost\"]\n    return no_worse and better\n\n\ndef beaten_by(",
+  "what": "beats: the dearer one is no worse"
+ },
+ {
+  "file": "solution.py",
+  "old": "    no_worse = one[\"accuracy\"] >= other[\"accuracy\"] and one[\"cost\"] <= other[\"cost\"]\n    better = one[\"accuracy\"] > other[\"accuracy\"] or one[\"cost\"] < other[\"cost\"]\n    return no_worse and better\n\n\ndef beaten_by(",
+  "new": "    no_worse = one[\"accuracy\"] >= other[\"accuracy\"] and one[\"cost\"] <= other[\"cost\"]\n    better = one[\"accuracy\"] > other[\"accuracy\"]\n    return no_worse and better\n\n\ndef beaten_by(",
+  "what": "beats: a cheaper configuration of equal accuracy does not beat"
+ },
+ {
+  "file": "solution.py",
+  "old": "    no_worse = one[\"accuracy\"] >= other[\"accuracy\"] and one[\"cost\"] <= other[\"cost\"]\n    better = one[\"accuracy\"] > other[\"accuracy\"] or one[\"cost\"] < other[\"cost\"]\n    return no_worse and better\n\n\ndef beaten_by(",
+  "new": "    no_worse = one[\"accuracy\"] >= other[\"accuracy\"] and one[\"cost\"] <= other[\"cost\"]\n    better = one[\"cost\"] < other[\"cost\"]\n    return no_worse and better\n\n\ndef beaten_by(",
+  "what": "beats: a more accurate configuration of equal cost does not beat"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if not beats(other, config):\n            continue\n        if winner is None or (other[\"cost\"], -other[\"accuracy\"]) < (winner[\"cost\"], -winner[\"accuracy\"]):\n            winner = other\n    return winner\n",
+  "new": "        if not beats(config, other):\n            continue\n        if winner is None or (other[\"cost\"], -other[\"accuracy\"]) < (winner[\"cost\"], -winner[\"accuracy\"]):\n            winner = other\n    return winner\n",
+  "what": "beaten_by: what the configuration beats"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if not beats(other, config):\n            continue\n        if winner is None or (other[\"cost\"], -other[\"accuracy\"]) < (winner[\"cost\"], -winner[\"accuracy\"]):\n            winner = other\n    return winner\n",
+  "new": "        if not beats(other, config):\n            continue\n        if winner is None or (other[\"cost\"], other[\"accuracy\"]) < (winner[\"cost\"], winner[\"accuracy\"]):\n            winner = other\n    return winner\n",
+  "what": "beaten_by: of two that cost the same, the less accurate one"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if not beats(other, config):\n            continue\n        if winner is None or (other[\"cost\"], -other[\"accuracy\"]) < (winner[\"cost\"], -winner[\"accuracy\"]):\n            winner = other\n    return winner\n",
+  "new": "        if not beats(other, config):\n            continue\n        if winner is None or other[\"accuracy\"] > winner[\"accuracy\"]:\n            winner = other\n    return winner\n",
+  "what": "beaten_by: the most accurate winner, whatever it costs"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if not beats(other, config):\n            continue\n        if winner is None or (other[\"cost\"], -other[\"accuracy\"]) < (winner[\"cost\"], -winner[\"accuracy\"]):\n            winner = other\n    return winner\n",
+  "new": "        if not beats(other, config):\n            continue\n        if winner is None or (other[\"cost\"], -other[\"accuracy\"]) > (winner[\"cost\"], -winner[\"accuracy\"]):\n            winner = other\n    return winner\n",
+  "what": "beaten_by: the dearest winner"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if not beats(other, config):\n            continue\n        if winner is None or (other[\"cost\"], -other[\"accuracy\"]) < (winner[\"cost\"], -winner[\"accuracy\"]):\n            winner = other\n    return winner\n",
+  "new": "        if not beats(other, config):\n            continue\n        if winner is None:\n            winner = other\n    return winner\n",
+  "what": "beaten_by: the first winner in the list"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = []\n    for config in configs:\n        if beaten_by(config, configs) is None:\n            kept.append(config)\n    return sorted(kept, key=lambda config: (config[\"cost\"], config[\"name\"]))\n",
+  "new": "    kept = []\n    for config in configs:\n        if beaten_by(config, configs) is not None:\n            kept.append(config)\n    return sorted(kept, key=lambda config: (config[\"cost\"], config[\"name\"]))\n",
+  "what": "front: the beaten configurations"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = []\n    for config in configs:\n        if beaten_by(config, configs) is None:\n            kept.append(config)\n    return sorted(kept, key=lambda config: (config[\"cost\"], config[\"name\"]))\n",
+  "new": "    kept = []\n    for config in configs:\n        if beaten_by(config, configs) is None:\n            kept.append(config)\n    return kept\n",
+  "what": "front: in the order of the list"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = []\n    for config in configs:\n        if beaten_by(config, configs) is None:\n            kept.append(config)\n    return sorted(kept, key=lambda config: (config[\"cost\"], config[\"name\"]))\n",
+  "new": "    kept = []\n    for config in configs:\n        if beaten_by(config, configs) is None:\n            kept.append(config)\n    return sorted(kept, key=lambda config: (-config[\"cost\"], config[\"name\"]))\n",
+  "what": "front: dearest first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = []\n    for config in configs:\n        if beaten_by(config, configs) is None:\n            kept.append(config)\n    return sorted(kept, key=lambda config: (config[\"cost\"], config[\"name\"]))\n",
+  "new": "    kept = []\n    for config in configs:\n        if beaten_by(config, configs) is None:\n            kept.append(config)\n    return sorted(kept, key=lambda config: config[\"cost\"])\n",
+  "what": "front: twins in the order of the list"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = []\n    for config in configs:\n        if beaten_by(config, configs) is None:\n            kept.append(config)\n    return sorted(kept, key=lambda config: (config[\"cost\"], config[\"name\"]))\n",
+  "new": "    kept = []\n    for config in configs:\n        if beaten_by(config, configs) is None:\n            kept.append(dict(config))\n    return sorted(kept, key=lambda config: (config[\"cost\"], config[\"name\"]))\n",
+  "what": "front: copies of the configurations"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for config in front(configs):\n        if config[\"accuracy\"] >= target:\n            return config\n    return None\n",
+  "new": "    for config in configs:\n        if config[\"accuracy\"] >= target:\n            return config\n    return None\n",
+  "what": "the first configuration of the list that reaches the target, on the front or not"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for config in front(configs):\n        if config[\"accuracy\"] >= target:\n            return config\n    return None\n",
+  "new": "    for config in front(configs):\n        if config[\"accuracy\"] > target:\n            return config\n    return None\n",
+  "what": "a configuration that is exactly at the target is passed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for config in front(configs):\n        if config[\"accuracy\"] >= target:\n            return config\n    return None\n",
+  "new": "    for config in reversed(front(configs)):\n        if config[\"accuracy\"] >= target:\n            return config\n    return None\n",
+  "what": "the dearest configuration that reaches the target"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for config in front(configs):\n        if config[\"accuracy\"] >= target:\n            return config\n    return None\n",
+  "new": "    for config in front(configs):\n        if config[\"accuracy\"] >= target:\n            return config\n    return front(configs)[-1]\n",
+  "what": "when none reaches the target, the most accurate one is returned"
+ },
+ {
+  "file": "solution.py",
+  "old": "            verdict = f\"no: {winner['name']} is better on both counts\"\n",
+  "new": "            verdict = \"no\"\n",
+  "what": "the output does not say what beats a configuration"
+ },
+ {
+  "file": "solution.py",
+  "old": "    new = cheapest_reaching(CONFIGS, TARGET)\n",
+  "new": "    new = cheapest_reaching(CONFIGS, TARGET + 2)\n",
+  "what": "the output asks for two points more"
+ },
+ {
+  "file": "solution.py",
+  "old": "{old['cost'] - new['cost']:.2f} less a thousand requests",
+  "new": "{new['cost'] - old['cost']:.2f} less a thousand requests",
+  "what": "the difference in cost has the wrong sign"
+ },
+ {
+  "file": "solution.py",
+  "old": "TARGET = 85.0 ",
+  "new": "TARGET = 80.0 ",
+  "what": "another target"
+ },
+ {
+  "file": "solution.py",
+  "old": "    {\"name\": \"large\", \"accuracy\": 84.0, \"cost\": 5.20},\n",
+  "new": "    {\"name\": \"large\", \"accuracy\": 86.2, \"cost\": 5.20},\n",
+  "what": "large is more accurate than medium-rag"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    no_worse = one[\"accuracy\"] >= other[\"accuracy\"] and one[\"cost\"] <= other[\"cost\"] and one[\"seconds\"] <= other[\"seconds\"]\n    better = one[\"accuracy\"] > other[\"accuracy\"] or one[\"cost\"] < other[\"cost\"] or one[\"seconds\"] < other[\"seconds\"]\n    return no_worse and better\n# --- answer ends ---",
+  "new": "    no_worse = one[\"accuracy\"] >= other[\"accuracy\"] and one[\"cost\"] <= other[\"cost\"]\n    better = one[\"accuracy\"] > other[\"accuracy\"] or one[\"cost\"] < other[\"cost\"] or one[\"seconds\"] < other[\"seconds\"]\n    return no_worse and better\n# --- answer ends ---",
+  "what": "answer: slower is no worse"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    no_worse = one[\"accuracy\"] >= other[\"accuracy\"] and one[\"cost\"] <= other[\"cost\"] and one[\"seconds\"] <= other[\"seconds\"]\n    better = one[\"accuracy\"] > other[\"accuracy\"] or one[\"cost\"] < other[\"cost\"] or one[\"seconds\"] < other[\"seconds\"]\n    return no_worse and better\n# --- answer ends ---",
+  "new": "    no_worse = one[\"accuracy\"] >= other[\"accuracy\"] and one[\"cost\"] <= other[\"cost\"] and one[\"seconds\"] <= other[\"seconds\"]\n    better = one[\"accuracy\"] > other[\"accuracy\"] or one[\"cost\"] < other[\"cost\"]\n    return no_worse and better\n# --- answer ends ---",
+  "what": "answer: faster is not better"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    no_worse = one[\"accuracy\"] >= other[\"accuracy\"] and one[\"cost\"] <= other[\"cost\"] and one[\"seconds\"] <= other[\"seconds\"]\n    better = one[\"accuracy\"] > other[\"accuracy\"] or one[\"cost\"] < other[\"cost\"] or one[\"seconds\"] < other[\"seconds\"]\n    return no_worse and better\n# --- answer ends ---",
+  "new": "    no_worse = one[\"accuracy\"] >= other[\"accuracy\"] and one[\"cost\"] <= other[\"cost\"] and one[\"seconds\"] >= other[\"seconds\"]\n    better = one[\"accuracy\"] > other[\"accuracy\"] or one[\"cost\"] < other[\"cost\"] or one[\"seconds\"] > other[\"seconds\"]\n    return no_worse and better\n# --- answer ends ---",
+  "what": "answer: more seconds are better"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    no_worse = one[\"accuracy\"] >= other[\"accuracy\"] and one[\"cost\"] <= other[\"cost\"] and one[\"seconds\"] <= other[\"seconds\"]\n    better = one[\"accuracy\"] > other[\"accuracy\"] or one[\"cost\"] < other[\"cost\"] or one[\"seconds\"] < other[\"seconds\"]\n    return no_worse and better\n# --- answer ends ---",
+  "new": "    no_worse = one[\"accuracy\"] >= other[\"accuracy\"] and one[\"cost\"] <= other[\"cost\"] and one[\"seconds\"] <= other[\"seconds\"]\n    better = one[\"accuracy\"] > other[\"accuracy\"] or one[\"cost\"] < other[\"cost\"] or one[\"seconds\"] < other[\"seconds\"]\n    return no_worse\n# --- answer ends ---",
+  "what": "answer: a twin beats its twin"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    no_worse = one[\"accuracy\"] >= other[\"accuracy\"] and one[\"cost\"] <= other[\"cost\"] and one[\"seconds\"] <= other[\"seconds\"]\n    better = one[\"accuracy\"] > other[\"accuracy\"] or one[\"cost\"] < other[\"cost\"] or one[\"seconds\"] < other[\"seconds\"]\n    return no_worse and better\n# --- answer ends ---",
+  "new": "    no_worse = one[\"accuracy\"] >= other[\"accuracy\"] and one[\"cost\"] <= other[\"cost\"] or one[\"seconds\"] <= other[\"seconds\"]\n    better = one[\"accuracy\"] > other[\"accuracy\"] or one[\"cost\"] < other[\"cost\"] or one[\"seconds\"] < other[\"seconds\"]\n    return no_worse and better\n# --- answer ends ---",
+  "what": "answer: cheaper or faster is enough"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    {\"name\": \"large\", \"accuracy\": 84.0, \"cost\": 5.20, \"seconds\": 0.8},\n",
+  "new": "    {\"name\": \"large\", \"accuracy\": 84.0, \"cost\": 5.20, \"seconds\": 1.1},\n",
+  "what": "answer: large is slower than medium-rag"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    {\"name\": \"medium-rag-8k\", \"accuracy\": 85.5, \"cost\": 2.60, \"seconds\": 1.5},\n",
+  "new": "    {\"name\": \"medium-rag-8k\", \"accuracy\": 85.5, \"cost\": 2.60, \"seconds\": 0.9},\n",
+  "what": "answer: medium-rag-8k is faster than medium-rag"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            verdict = f\"no: {winner['name']} is no worse on all three, and better on one\"\n",
+  "new": "            verdict = \"no\"\n",
+  "what": "answer: the output does not say what beats a configuration"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"\\n{len(kept)} of {len(CONFIGS)} configurations are on the front with the seconds counted\")\n",
+  "new": "    print(f\"\\n{len(CONFIGS)} of {len(kept)} configurations are on the front with the seconds counted\")\n",
+  "what": "answer: the two counts of the last line change places"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if beaten_by(config, configs) is None:\n            kept.append(config)\n",
+  "new": "        if beaten_by(config, configs) is not None:\n            kept.append(config)\n",
+  "what": "answer: its own copy of front keeps the beaten ones"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if \"large\" not in names(kept).split():\n",
+  "new": "    if \"large\" in names(kept).split():\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if names(kept) != \"small small-rag small-rag-8k medium medium-rag large large-rag\":\n",
+  "new": "    if names(kept) == \"small small-rag small-rag-8k medium medium-rag large large-rag\":\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not beats(twin, slow) or beats(slow, twin):\n",
+  "new": "    if beats(twin, slow) or beats(slow, twin):\n",
+  "what": "starter: the third check wants the faster twin not to win"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not beats(twin, slow) or beats(slow, twin):\n",
+  "new": "    if not beats(twin, slow) and beats(slow, twin):\n",
+  "what": "starter: the third check needs both to be wrong"
+ },
+ {
+  "file": "starter.py",
+  "old": "    slow = {\"name\": \"slow\", \"accuracy\": 86.0, \"cost\": 1.90, \"seconds\": 1.4}\n",
+  "new": "    slow = {\"name\": \"slow\", \"accuracy\": 85.0, \"cost\": 1.90, \"seconds\": 1.4}\n",
+  "what": "starter: the slow twin is also less accurate"
+ }
+]

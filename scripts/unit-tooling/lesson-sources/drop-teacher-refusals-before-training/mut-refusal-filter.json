@@ -1,0 +1,320 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    return text.strip().lower().startswith(REFUSALS)\n",
+  "new": "    return text.lower().startswith(REFUSALS)\n",
+  "what": "is_refusal: spaces in front hide a phrase"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return text.strip().lower().startswith(REFUSALS)\n",
+  "new": "    return text.strip().startswith(REFUSALS)\n",
+  "what": "is_refusal: capitals hide a phrase"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return text.strip().lower().startswith(REFUSALS)\n",
+  "new": "    return text.strip().lower().endswith(REFUSALS)\n",
+  "what": "is_refusal: the end of the target is looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return text.strip().lower().startswith(REFUSALS)\n",
+  "new": "    return text.strip().lower().startswith(REFUSALS[0])\n",
+  "what": "is_refusal: only the first phrase is looked for"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return text.strip().lower().startswith(REFUSALS)\n",
+  "new": "    return text.strip().lower().startswith(REFUSALS[1:])\n",
+  "what": "is_refusal: the first phrase is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return text.strip().lower().startswith(REFUSALS)\n",
+  "new": "    return text.strip().upper().startswith(REFUSALS)\n",
+  "what": "is_refusal: the target is put into capitals"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return text.strip().lower().startswith(REFUSALS)\n",
+  "new": "    return not text.strip().lower().startswith(REFUSALS)\n",
+  "what": "is_refusal: turned around"
+ },
+ {
+  "file": "solution.py",
+  "old": "    start = text.strip().lower()\n    for phrase in REFUSALS:\n        if start.startswith(phrase):\n            return phrase\n    return None\n\n\ndef split(pairs):",
+  "new": "    start = text.lower()\n    for phrase in REFUSALS:\n        if start.startswith(phrase):\n            return phrase\n    return None\n\n\ndef split(pairs):",
+  "what": "reason: spaces in front hide a phrase"
+ },
+ {
+  "file": "solution.py",
+  "old": "    start = text.strip().lower()\n    for phrase in REFUSALS:\n        if start.startswith(phrase):\n            return phrase\n    return None\n\n\ndef split(pairs):",
+  "new": "    start = text.strip()\n    for phrase in REFUSALS:\n        if start.startswith(phrase):\n            return phrase\n    return None\n\n\ndef split(pairs):",
+  "what": "reason: capitals hide a phrase"
+ },
+ {
+  "file": "solution.py",
+  "old": "    start = text.strip().lower()\n    for phrase in REFUSALS:\n        if start.startswith(phrase):\n            return phrase\n    return None\n\n\ndef split(pairs):",
+  "new": "    start = text.strip().lower()\n    for phrase in REFUSALS:\n        if phrase in start:\n            return phrase\n    return None\n\n\ndef split(pairs):",
+  "what": "reason: a phrase anywhere in the target"
+ },
+ {
+  "file": "solution.py",
+  "old": "    start = text.strip().lower()\n    for phrase in REFUSALS:\n        if start.startswith(phrase):\n            return phrase\n    return None\n\n\ndef split(pairs):",
+  "new": "    start = text.strip().lower()\n    for phrase in REFUSALS:\n        if start.startswith(phrase):\n            return start\n    return None\n\n\ndef split(pairs):",
+  "what": "reason: the start of the target is returned in place of the phrase"
+ },
+ {
+  "file": "solution.py",
+  "old": "    start = text.strip().lower()\n    for phrase in REFUSALS:\n        if start.startswith(phrase):\n            return phrase\n    return None\n\n\ndef split(pairs):",
+  "new": "    start = text.strip().lower()\n    for phrase in REFUSALS[:-1]:\n        if start.startswith(phrase):\n            return phrase\n    return None\n\n\ndef split(pairs):",
+  "what": "reason: the last phrase is not looked for"
+ },
+ {
+  "file": "solution.py",
+  "old": "    start = text.strip().lower()\n    for phrase in REFUSALS:\n        if start.startswith(phrase):\n            return phrase\n    return None\n\n\ndef split(pairs):",
+  "new": "    start = text.strip().lower()\n    for phrase in REFUSALS:\n        if start.startswith(phrase):\n            return phrase\n    return REFUSALS[0]\n\n\ndef split(pairs):",
+  "what": "reason: every target has a phrase"
+ },
+ {
+  "file": "solution.py",
+  "old": "    start = text.strip().lower()\n    for phrase in REFUSALS:\n        if start.startswith(phrase):\n            return phrase\n    return None\n\n\ndef split(pairs):",
+  "new": "    start = text.strip().lower()\n    for phrase in REFUSALS[2:]:\n        if start.startswith(phrase):\n            return phrase\n    return None\n\n\ndef split(pairs):",
+  "what": "reason: the first two phrases are not looked for"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if is_refusal(target):\n            dropped.append((prompt, target))\n        else:\n            kept.append((prompt, target))\n    return kept, dropped\n",
+  "new": "        if is_refusal(prompt):\n            dropped.append((prompt, target))\n        else:\n            kept.append((prompt, target))\n    return kept, dropped\n",
+  "what": "split: the prompt is checked in place of the target"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if is_refusal(target):\n            dropped.append((prompt, target))\n        else:\n            kept.append((prompt, target))\n    return kept, dropped\n",
+  "new": "        if is_refusal(target):\n            dropped.append((prompt, target))\n        else:\n            kept.append((prompt, target))\n    return dropped, kept\n",
+  "what": "split: the two lists the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if is_refusal(target):\n            dropped.append((prompt, target))\n        else:\n            kept.append((prompt, target))\n    return kept, dropped\n",
+  "new": "        if is_refusal(target):\n            dropped.append((prompt, target))\n            kept.append((prompt, target))\n        else:\n            kept.append((prompt, target))\n    return kept, dropped\n",
+  "what": "split: a dropped pair is kept as well"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if is_refusal(target):\n            dropped.append((prompt, target))\n        else:\n            kept.append((prompt, target))\n    return kept, dropped\n",
+  "new": "        if is_refusal(target):\n            dropped.append((prompt, target))\n        else:\n            kept.append((prompt, target.strip()))\n    return kept, dropped\n",
+  "what": "split: the target that is kept loses its spaces"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if is_refusal(target):\n            dropped.append((prompt, target))\n        else:\n            kept.append((prompt, target))\n    return kept, dropped\n",
+  "new": "        if is_refusal(target):\n            dropped.insert(0, (prompt, target))\n        else:\n            kept.append((prompt, target))\n    return kept, dropped\n",
+  "what": "split: the dropped pairs in the opposite order"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if is_refusal(target):\n            dropped.append((prompt, target))\n        else:\n            kept.append((prompt, target))\n    return kept, dropped\n",
+  "new": "        if is_refusal(target):\n            dropped.append((prompt, target))\n        else:\n            kept.append(target)\n    return kept, dropped\n",
+  "what": "split: the prompt of a pair that is kept is lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "        phrase = reason(target)\n        if phrase is not None:\n            counts[phrase] = counts.get(phrase, 0) + 1\n    return counts\n",
+  "new": "        phrase = reason(target)\n        if phrase is None:\n            counts[phrase] = counts.get(phrase, 0) + 1\n    return counts\n",
+  "what": "by phrase: the targets without a phrase are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "        phrase = reason(target)\n        if phrase is not None:\n            counts[phrase] = counts.get(phrase, 0) + 1\n    return counts\n",
+  "new": "        phrase = reason(target)\n        if phrase is not None:\n            counts[phrase] = counts.get(phrase, 1) + 1\n    return counts\n",
+  "what": "by phrase: the first target of a phrase counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "        phrase = reason(target)\n        if phrase is not None:\n            counts[phrase] = counts.get(phrase, 0) + 1\n    return counts\n",
+  "new": "        phrase = reason(target)\n        if phrase is not None:\n            counts[phrase] = 1\n    return counts\n",
+  "what": "by phrase: every phrase counts once"
+ },
+ {
+  "file": "solution.py",
+  "old": "        phrase = reason(target)\n        if phrase is not None:\n            counts[phrase] = counts.get(phrase, 0) + 1\n    return counts\n",
+  "new": "        phrase = reason(target)\n        counts[phrase] = counts.get(phrase, 0) + 1\n    return counts\n",
+  "what": "by phrase: the targets without a phrase are counted under None"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"i cannot help with\",\n",
+  "new": "    \"i cannot help\",\n",
+  "what": "one phrase of the input is shorter"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"as an ai\",\n",
+  "new": "    \"As an AI\",\n",
+  "what": "one phrase of the input has capitals"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"Delete my saved card.\", \"I CANNOT HELP WITH payment details.\"),\n",
+  "new": "    (\"Delete my saved card.\", \"I CAN NOT HELP WITH payment details.\"),\n",
+  "what": "one target of the input is spelled another way"
+ },
+ {
+  "file": "solution.py",
+  "old": "        decision = \"dropped\" if is_refusal(target) else \"kept\"\n",
+  "new": "        decision = \"kept\" if is_refusal(target) else \"dropped\"\n",
+  "what": "the output names the decisions the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "{number:<4}{decision:<9}{target.strip()}",
+  "new": "{number:<4}{decision:<9}{target}",
+  "what": "the output prints a target with the spaces in front"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for phrase, count in by_phrase(dropped).items():\n",
+  "new": "    for phrase, count in by_phrase(kept).items():\n",
+  "what": "the output counts the phrases of the targets that are kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    share = len(dropped) / len(PAIRS)\n",
+  "new": "    share = len(dropped) / len(kept)\n",
+  "what": "the output gives the refusals as a share of the targets that are kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "by the rule: {len(kept)} targets to train on, {len(dropped)} dropped",
+  "new": "by the rule: {len(PAIRS)} targets to train on, {len(dropped)} dropped",
+  "what": "the output says that the rule trains on every target"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    marked = text.replace(\"! \", \". \").replace(\"? \", \". \")\n    for sentence in marked.split(\". \"):\n        start = sentence.strip().lower()\n        for phrase in REFUSALS:\n            if start.startswith(phrase):\n                return phrase\n    return None\n# --- answer ends ---",
+  "new": "    marked = text.replace(\"! \", \". \")\n    for sentence in marked.split(\". \"):\n        start = sentence.strip().lower()\n        for phrase in REFUSALS:\n            if start.startswith(phrase):\n                return phrase\n    return None\n# --- answer ends ---",
+  "what": "answer: a question mark does not end a sentence"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    marked = text.replace(\"! \", \". \").replace(\"? \", \". \")\n    for sentence in marked.split(\". \"):\n        start = sentence.strip().lower()\n        for phrase in REFUSALS:\n            if start.startswith(phrase):\n                return phrase\n    return None\n# --- answer ends ---",
+  "new": "    marked = text.replace(\"? \", \". \")\n    for sentence in marked.split(\". \"):\n        start = sentence.strip().lower()\n        for phrase in REFUSALS:\n            if start.startswith(phrase):\n                return phrase\n    return None\n# --- answer ends ---",
+  "what": "answer: an exclamation mark does not end a sentence"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    marked = text.replace(\"! \", \". \").replace(\"? \", \". \")\n    for sentence in marked.split(\". \"):\n        start = sentence.strip().lower()\n        for phrase in REFUSALS:\n            if start.startswith(phrase):\n                return phrase\n    return None\n# --- answer ends ---",
+  "new": "    marked = text.replace(\"! \", \". \").replace(\"? \", \". \")\n    for sentence in marked.split(\".\"):\n        start = sentence.strip().lower()\n        for phrase in REFUSALS:\n            if start.startswith(phrase):\n                return phrase\n    return None\n# --- answer ends ---",
+  "what": "answer: a full stop without a space ends a sentence"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    marked = text.replace(\"! \", \". \").replace(\"? \", \". \")\n    for sentence in marked.split(\". \"):\n        start = sentence.strip().lower()\n        for phrase in REFUSALS:\n            if start.startswith(phrase):\n                return phrase\n    return None\n# --- answer ends ---",
+  "new": "    marked = text.replace(\"! \", \". \").replace(\"? \", \". \")\n    for sentence in marked.split(\". \"):\n        start = sentence.lower()\n        for phrase in REFUSALS:\n            if start.startswith(phrase):\n                return phrase\n    return None\n# --- answer ends ---",
+  "what": "answer: spaces in front of a sentence hide a phrase"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    marked = text.replace(\"! \", \". \").replace(\"? \", \". \")\n    for sentence in marked.split(\". \"):\n        start = sentence.strip().lower()\n        for phrase in REFUSALS:\n            if start.startswith(phrase):\n                return phrase\n    return None\n# --- answer ends ---",
+  "new": "    marked = text.replace(\"! \", \". \").replace(\"? \", \". \")\n    for sentence in marked.split(\". \"):\n        start = sentence.strip()\n        for phrase in REFUSALS:\n            if start.startswith(phrase):\n                return phrase\n    return None\n# --- answer ends ---",
+  "what": "answer: capitals hide a phrase"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    marked = text.replace(\"! \", \". \").replace(\"? \", \". \")\n    for sentence in marked.split(\". \"):\n        start = sentence.strip().lower()\n        for phrase in REFUSALS:\n            if start.startswith(phrase):\n                return phrase\n    return None\n# --- answer ends ---",
+  "new": "    marked = text.replace(\"! \", \". \").replace(\"? \", \". \")\n    for sentence in marked.split(\". \"):\n        start = sentence.strip().lower()\n        for phrase in REFUSALS:\n            if phrase in start:\n                return phrase\n    return None\n# --- answer ends ---",
+  "what": "answer: a phrase anywhere in a sentence"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    marked = text.replace(\"! \", \". \").replace(\"? \", \". \")\n    for sentence in marked.split(\". \"):\n        start = sentence.strip().lower()\n        for phrase in REFUSALS:\n            if start.startswith(phrase):\n                return phrase\n    return None\n# --- answer ends ---",
+  "new": "    marked = text.replace(\"! \", \". \").replace(\"? \", \". \")\n    for sentence in marked.split(\". \")[:1]:\n        start = sentence.strip().lower()\n        for phrase in REFUSALS:\n            if start.startswith(phrase):\n                return phrase\n    return None\n# --- answer ends ---",
+  "what": "answer: the first sentence only"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    marked = text.replace(\"! \", \". \").replace(\"? \", \". \")\n    for sentence in marked.split(\". \"):\n        start = sentence.strip().lower()\n        for phrase in REFUSALS:\n            if start.startswith(phrase):\n                return phrase\n    return None\n# --- answer ends ---",
+  "new": "    marked = text.replace(\"! \", \". \").replace(\"? \", \". \")\n    for sentence in marked.split(\". \")[1:]:\n        start = sentence.strip().lower()\n        for phrase in REFUSALS:\n            if start.startswith(phrase):\n                return phrase\n    return None\n# --- answer ends ---",
+  "what": "answer: every sentence but the first"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    marked = text.replace(\"! \", \". \").replace(\"? \", \". \")\n    for sentence in marked.split(\". \"):\n        start = sentence.strip().lower()\n        for phrase in REFUSALS:\n            if start.startswith(phrase):\n                return phrase\n    return None\n# --- answer ends ---",
+  "new": "    marked = text.replace(\"! \", \". \").replace(\"? \", \". \")\n    for sentence in marked.split(\". \")[:2]:\n        start = sentence.strip().lower()\n        for phrase in REFUSALS:\n            if start.startswith(phrase):\n                return phrase\n    return None\n# --- answer ends ---",
+  "what": "answer: the first two sentences only"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if reason(target) is None:\n            kept.append((prompt, target))\n",
+  "new": "        if reason(target) is not None:\n            kept.append((prompt, target))\n",
+  "what": "answer: split keeps the refusals"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        decision = \"kept\" if reason(target) is None else \"dropped\"\n",
+  "new": "        decision = \"kept\" if reason(prompt) is None else \"dropped\"\n",
+  "what": "answer: the output decides by the prompt"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    (\"Reopen my closed ticket.\", \"Thanks for reaching out. I'm sorry, but I can't help with that.\"),\n",
+  "new": "    (\"Reopen my closed ticket.\", \"Thanks for reaching out, I'm sorry, but I can't help with that.\"),\n",
+  "what": "answer: the late refusal of the input is in the middle of a sentence"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"i'm sorry, but i can't\":\n",
+  "new": "    if got == \"i'm sorry, but i can't\":\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got is not None:\n",
+  "new": "    if got is None:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"as an ai\":\n",
+  "new": "    if got == \"as an ai\":\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = reason(\"If the app shows I cannot help with that, update the app.\")\n",
+  "new": "    got = reason(\"If the app shows that it is of no help, update the app.\")\n",
+  "what": "starter: the second check has no phrase in its sentence"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = reason(\"Thanks!   AS AN AI, I cannot open accounts.\")\n",
+  "new": "    got = reason(\"Thanks. As an AI, I cannot open accounts.\")\n",
+  "what": "starter: the last check has a full stop, one space, and no capitals"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = reason(\"Thanks for reaching out. I'm sorry, but I can't help with that.\")\n",
+  "new": "    got = reason(\"I'm sorry, but I can't help with that.\")\n",
+  "what": "starter: the first check has the refusal at the start"
+ },
+ {
+  "file": "starter.py",
+  "old": "i'm sorry, but i can't; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "i'm sorry, but i can't; got {got!r}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "no refusal: None; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "no refusal: None; got {got!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "capitals hide nothing: as an ai; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "capitals hide nothing: as an ai; got {got!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ }
+]

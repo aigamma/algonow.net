@@ -1,0 +1,332 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    total = weights[-1]\n",
+  "new": "    total = 0.0\n",
+  "what": "predict: the last weight is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "        total += weight * value\n    if total >= 0:",
+  "new": "        total += weight + value\n    if total >= 0:",
+  "what": "predict: a weight and its number are added"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if total >= 0:\n        return 1 / (1 + math.exp(-total))\n",
+  "new": "    if total >= 0:\n        return 1 / (1 + math.exp(total))\n",
+  "what": "predict: the sign of the total is lost for a total over 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return grown / (1 + grown)\n",
+  "new": "    return grown\n",
+  "what": "predict: for a total under 0 the chance is not brought under 1"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if total >= 0:\n",
+  "new": "    if total >= 1000:\n",
+  "what": "predict: the branch that cannot overflow is not taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if label == 1:\n            total -= math.log(max(chance, TINY))\n",
+  "new": "        if label == 0:\n            total -= math.log(max(chance, TINY))\n",
+  "what": "loss_of: the two labels change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "            total -= math.log(max(chance, TINY))\n",
+  "new": "            total -= math.log(chance)\n",
+  "what": "loss_of: a chance of 0 has no floor"
+ },
+ {
+  "file": "solution.py",
+  "old": "            total -= math.log(max(1 - chance, TINY))\n",
+  "new": "            total -= math.log(max(chance, TINY))\n",
+  "what": "loss_of: a label of 0 is scored as a label of 1"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return total / len(batch)\n",
+  "new": "    return total\n",
+  "what": "loss_of: the sum, and not the mean"
+ },
+ {
+  "file": "solution.py",
+  "old": "        error = predict(weights, features) - label\n",
+  "new": "        error = label - predict(weights, features)\n",
+  "what": "slopes_of: the sign of the error is turned"
+ },
+ {
+  "file": "solution.py",
+  "old": "            slopes[place] += error * value / len(batch)\n",
+  "new": "            slopes[place] += error / len(batch)\n",
+  "what": "slopes_of: the number of the example is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "        slopes[-1] += error / len(batch)\n",
+  "new": "        slopes[-1] += 0.0\n",
+  "what": "slopes_of: the last weight has no slope"
+ },
+ {
+  "file": "solution.py",
+  "old": "            slopes[place] += error * value / len(batch)\n",
+  "new": "            slopes[place] += error * value\n",
+  "what": "slopes_of: the sum, and not the mean"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for weight, slope in zip(weights, slopes_of(weights, batch)):\n        weight = weight - rate * slope\n    return weights\n",
+  "new": "    for place, slope in enumerate(slopes_of(weights, batch)):\n        weights[place] = weights[place] - rate * slope\n    return weights\n",
+  "what": "as shipped: the list is changed in place, so the loop learns"
+ },
+ {
+  "file": "solution.py",
+  "old": "    after = []\n    for weight, slope in zip(weights, slopes_of(weights, batch)):\n        after.append(weight - rate * slope)\n    return after\n",
+  "new": "    after = []\n    for weight, slope in zip(weights, slopes_of(weights, batch)):\n        after.append(weight + rate * slope)\n    return after\n",
+  "what": "step: the weights move with their slope"
+ },
+ {
+  "file": "solution.py",
+  "old": "    after = []\n    for weight, slope in zip(weights, slopes_of(weights, batch)):\n        after.append(weight - rate * slope)\n    return after\n",
+  "new": "    after = []\n    for weight, slope in zip(weights, slopes_of(weights, batch)):\n        after.append(weight)\n    return after\n",
+  "what": "step: the weights do not move"
+ },
+ {
+  "file": "solution.py",
+  "old": "    after = []\n    for weight, slope in zip(weights, slopes_of(weights, batch)):\n        after.append(weight - rate * slope)\n    return after\n",
+  "new": "    after = []\n    for weight, slope in zip(weights, slopes_of(weights, batch)):\n        after.append(weight - rate * slope)\n    return weights\n",
+  "what": "step: the old list is returned"
+ },
+ {
+  "file": "solution.py",
+  "old": "    after = []\n    for weight, slope in zip(weights, slopes_of(weights, batch)):\n        after.append(weight - rate * slope)\n    return after\n",
+  "new": "    after = []\n    for weight, slope in zip(weights, slopes_of(weights, batch)):\n        after.append(weight - slope)\n    return after\n",
+  "what": "step: the rate is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    weights = [0.0] * (len(batch[0][0]) + 1)\n    losses = [loss_of(weights, batch)]\n    for _ in range(steps):\n        weights = step_of(weights, batch, RATE)\n        losses.append(loss_of(weights, batch))\n    return losses\n",
+  "new": "    weights = [0.0] * len(batch[0][0])\n    losses = [loss_of(weights, batch)]\n    for _ in range(steps):\n        weights = step_of(weights, batch, RATE)\n        losses.append(loss_of(weights, batch))\n    return losses\n",
+  "what": "overfit: no weight of its own for the last place"
+ },
+ {
+  "file": "solution.py",
+  "old": "    weights = [0.0] * (len(batch[0][0]) + 1)\n    losses = [loss_of(weights, batch)]\n    for _ in range(steps):\n        weights = step_of(weights, batch, RATE)\n        losses.append(loss_of(weights, batch))\n    return losses\n",
+  "new": "    weights = [0.0] * (len(batch[0][0]) + 1)\n    losses = []\n    for _ in range(steps):\n        weights = step_of(weights, batch, RATE)\n        losses.append(loss_of(weights, batch))\n    return losses\n",
+  "what": "overfit: the loss before the first step is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    weights = [0.0] * (len(batch[0][0]) + 1)\n    losses = [loss_of(weights, batch)]\n    for _ in range(steps):\n        weights = step_of(weights, batch, RATE)\n        losses.append(loss_of(weights, batch))\n    return losses\n",
+  "new": "    weights = [0.0] * (len(batch[0][0]) + 1)\n    losses = [loss_of(weights, batch)]\n    for _ in range(steps):\n        weights = step(weights, batch, RATE)\n        losses.append(loss_of(weights, batch))\n    return losses\n",
+  "what": "overfit: the repaired step is always taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    weights = [0.0] * (len(batch[0][0]) + 1)\n    losses = [loss_of(weights, batch)]\n    for _ in range(steps):\n        weights = step_of(weights, batch, RATE)\n        losses.append(loss_of(weights, batch))\n    return losses\n",
+  "new": "    weights = [0.0] * (len(batch[0][0]) + 1)\n    losses = [loss_of(weights, batch)]\n    for _ in range(steps - 1):\n        weights = step_of(weights, batch, RATE)\n        losses.append(loss_of(weights, batch))\n    return losses\n",
+  "what": "overfit: one step too few"
+ },
+ {
+  "file": "solution.py",
+  "old": "    weights = [0.0] * (len(batch[0][0]) + 1)\n    losses = [loss_of(weights, batch)]\n    for _ in range(steps):\n        weights = step_of(weights, batch, RATE)\n        losses.append(loss_of(weights, batch))\n    return losses\n",
+  "new": "    weights = [0.0] * (len(batch[0][0]) + 1)\n    losses = [loss_of(weights, batch)]\n    for _ in range(steps):\n        weights = step_of(weights, batch, RATE)\n        losses.append(loss_of(weights, batch[:4]))\n    return losses\n",
+  "what": "overfit: the loss is looked at on half of the batch"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ((0.4, 0.7), 0),\n",
+  "new": "    ((0.4, 0.7), 1),\n",
+  "what": "one example of the input has the other label"
+ },
+ {
+  "file": "solution.py",
+  "old": "RATE = 1.0 ",
+  "new": "RATE = 0.5 ",
+  "what": "the rate of the input is one half"
+ },
+ {
+  "file": "solution.py",
+  "old": "STEPS = 300 ",
+  "new": "STEPS = 200 ",
+  "what": "the check of the input has 200 steps"
+ },
+ {
+  "file": "solution.py",
+  "old": "BAR = 0.10 ",
+  "new": "BAR = 0.03 ",
+  "what": "the bar of the input is 0.03"
+ },
+ {
+  "file": "solution.py",
+  "old": "TINY = 1e-12 ",
+  "new": "TINY = 1e-3 ",
+  "what": "the least chance of the input is a thousandth"
+ },
+ {
+  "file": "solution.py",
+  "old": "SHOWN = (0, 1, 10, 25, 75, 150, 300)\n",
+  "new": "SHOWN = (0, 1, 10, 25, 75, 150, 299)\n",
+  "what": "the output shows step 299 last"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if losses[-1] < BAR:\n",
+  "new": "        if losses[0] < BAR:\n",
+  "what": "the output judges the loss before the first step"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"{count:<12}{shipped[count]:<12.3f}{repaired[count]:.3f}\")\n",
+  "new": "        print(f\"{count:<12}{repaired[count]:<12.3f}{shipped[count]:.3f}\")\n",
+  "what": "the output gives each column to the other loop"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for count in range(1, limit + 1):\n        weights = step_of(weights, batch, RATE)\n        if loss_of(weights, batch) < BAR:\n            return count\n    return None\n# --- answer ends ---",
+  "new": "    for count in range(1, limit + 1):\n        weights = step_of(weights, batch, RATE)\n        if loss_of(weights, batch) < BAR:\n            return count - 1\n    return None\n# --- answer ends ---",
+  "what": "answer: the step before the one that got under the bar"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for count in range(1, limit + 1):\n        weights = step_of(weights, batch, RATE)\n        if loss_of(weights, batch) < BAR:\n            return count\n    return None\n# --- answer ends ---",
+  "new": "    for count in range(1, limit):\n        weights = step_of(weights, batch, RATE)\n        if loss_of(weights, batch) < BAR:\n            return count\n    return None\n# --- answer ends ---",
+  "what": "answer: the last step of the limit is not taken"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for count in range(1, limit + 1):\n        weights = step_of(weights, batch, RATE)\n        if loss_of(weights, batch) < BAR:\n            return count\n    return None\n# --- answer ends ---",
+  "new": "    for count in range(1, limit + 2):\n        weights = step_of(weights, batch, RATE)\n        if loss_of(weights, batch) < BAR:\n            return count\n    return None\n# --- answer ends ---",
+  "what": "answer: one step more than the limit is taken"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for count in range(1, limit + 1):\n        weights = step_of(weights, batch, RATE)\n        if loss_of(weights, batch) < BAR:\n            return count\n    return None\n# --- answer ends ---",
+  "new": "    for count in range(1, limit + 1):\n        weights = step_of(weights, batch, RATE)\n        if loss_of(weights, batch) < BAR:\n            return count\n    return limit\n# --- answer ends ---",
+  "what": "answer: the limit when the bar is never reached"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for count in range(1, limit + 1):\n        weights = step_of(weights, batch, RATE)\n        if loss_of(weights, batch) < BAR:\n            return count\n    return None\n# --- answer ends ---",
+  "new": "    for count in range(1, limit + 1):\n        weights = step(weights, batch, RATE)\n        if loss_of(weights, batch) < BAR:\n            return count\n    return None\n# --- answer ends ---",
+  "what": "answer: the repaired step is always taken"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for count in range(1, limit + 1):\n        weights = step_of(weights, batch, RATE)\n        if loss_of(weights, batch) < BAR:\n            return count\n    return None\n# --- answer ends ---",
+  "new": "    for count in range(1, limit + 1):\n        if loss_of(weights, batch) < BAR:\n            return count\n        weights = step_of(weights, batch, RATE)\n    return None\n# --- answer ends ---",
+  "what": "answer: the loss is looked at before the step is taken"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for count in range(1, limit + 1):\n        weights = step_of(weights, batch, RATE)\n        if loss_of(weights, batch) < BAR:\n            return count\n    return None\n# --- answer ends ---",
+  "new": "    for count in range(1, limit + 1):\n        weights = step_of(weights, batch, RATE)\n        if loss_of(weights, batch) > BAR:\n            return count\n    return None\n# --- answer ends ---",
+  "what": "answer: the first step over the bar"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for name, step_of in ((\"repaired\", step), (\"as shipped\", step_as_shipped)):\n",
+  "new": "    for name, step_of in ((\"as shipped\", step), (\"repaired\", step_as_shipped)):\n",
+  "what": "answer: the output gives each loop the name of the other"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "BAR = 0.10 ",
+  "new": "BAR = 0.20 ",
+  "what": "answer: the bar of the input is 0.20"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        after.append(weight - rate * slope)\n",
+  "new": "        after.append(weight - rate * slope / 2)\n",
+  "what": "answer: its repaired step moves half as far"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if count is None:\n",
+  "new": "        if count is not None:\n",
+  "what": "answer: the output gives each line to the other case"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = needed(step, BATCH, 300)\n    if got != 101:\n",
+  "new": "    got = needed(step, BATCH, 300)\n    if got == 101:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = needed(step_as_shipped, BATCH, 300)\n    if got is not None:\n",
+  "new": "    got = needed(step_as_shipped, BATCH, 300)\n    if got is None:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = needed(step, BATCH, 101)\n    if got != 101:\n",
+  "new": "    got = needed(step, BATCH, 101)\n    if got == 101:\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = needed(step, BATCH, 100)\n    if got is not None:\n",
+  "new": "    got = needed(step, BATCH, 100)\n    if got is None:\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = needed(step, BATCH, 101)\n",
+  "new": "    got = needed(step, BATCH, 102) and 101\n",
+  "what": "starter: the third check gives the loop a step to spare"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = needed(step, BATCH, 100)\n",
+  "new": "    got = needed(step, BATCH, 99)\n",
+  "what": "starter: the last check is two steps short"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = needed(step_as_shipped, BATCH, 300)\n",
+  "new": "    got = needed(step_as_shipped, BATCH, 300) if False else None\n",
+  "what": "starter: the second check does not run the loop"
+ },
+ {
+  "file": "starter.py",
+  "old": "under the bar after 101 steps; got {got}\")\n        sys.exit(1)\n",
+  "new": "under the bar after 101 steps; got {got}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "never gets under the bar, so None; got {got}\")\n        sys.exit(1)\n",
+  "new": "never gets under the bar, so None; got {got}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "the last step still counts: 101; got {got}\")\n        sys.exit(1)\n",
+  "new": "the last step still counts: 101; got {got}\")\n",
+  "what": "starter: the third check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "is one step short, so None; got {got}\")\n        sys.exit(1)\n",
+  "new": "is one step short, so None; got {got}\")\n",
+  "what": "starter: the last check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "        weights = step_of(weights, batch, RATE)\n    return limit\n",
+  "new": "        weights = step_of(weights, batch, RATE)\n    return None\n",
+  "what": "starter: as shipped None is returned"
+ },
+ {
+  "file": "starter.py",
+  "old": "BAR = 0.10 ",
+  "new": "BAR = 0.20 ",
+  "what": "starter: the bar of the input is 0.20"
+ }
+]

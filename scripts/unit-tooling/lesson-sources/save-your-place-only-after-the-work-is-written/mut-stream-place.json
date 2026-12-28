@@ -1,0 +1,416 @@
+[
+ {
+  "file": "solution.py",
+  "old": "SIZE = 4 ",
+  "new": "SIZE = 5 ",
+  "what": "data: batches of five"
+ },
+ {
+  "file": "solution.py",
+  "old": "KILLED_AFTER = 7 ",
+  "new": "KILLED_AFTER = 5 ",
+  "what": "data: the kill comes between two batches"
+ },
+ {
+  "file": "solution.py",
+  "old": "KILLED_AFTER = 7 ",
+  "new": "KILLED_AFTER = 8 ",
+  "what": "data: the kill comes one action later"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"e6\", \"two invoices\"),",
+  "new": "(\"e5\", \"two invoices\"),",
+  "what": "data: two events with one id"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"e16\", \"report has two totals\"),\n",
+  "new": "",
+  "what": "data: fifteen events"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if state[\"fuel\"] == 0:\n        return False\n    state[\"fuel\"] -= 1\n    return True\n",
+  "new": "    if state[\"fuel\"] <= 0:\n        return False\n    state[\"fuel\"] -= 1\n    return True\n",
+  "what": "alive: a job that is left alone is killed at once"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if state[\"fuel\"] == 0:\n        return False\n    state[\"fuel\"] -= 1\n    return True\n",
+  "new": "    if state[\"fuel\"] == 1:\n        return False\n    state[\"fuel\"] -= 1\n    return True\n",
+  "what": "alive: killed one action early"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if state[\"fuel\"] == 0:\n        return False\n    state[\"fuel\"] -= 1\n    return True\n",
+  "new": "    if state[\"fuel\"] == 0:\n        return False\n    return True\n",
+  "what": "alive: an action costs nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if state[\"fuel\"] == 0:\n        return False\n    state[\"fuel\"] -= 1\n    return True\n",
+  "new": "    if state[\"fuel\"] == 0:\n        return True\n    state[\"fuel\"] -= 1\n    return True\n",
+  "what": "alive: a job is never killed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    while state[\"place\"] < len(events):\n        start = state[\"place\"]\n        batch = events[start:start + SIZE]\n        if not alive(state):\n            return False\n        state[\"place\"] = start + len(batch)\n        for key, text in batch:\n            if not alive(state):\n                return False\n            state[\"store\"][key] = text\n            state[\"writes\"] += 1\n    return True\n\n\ndef by_the_rule",
+  "new": "    while state[\"place\"] < len(events):\n        start = state[\"place\"]\n        batch = events[start:start + SIZE]\n        if not alive(state):\n            return False\n        state[\"place\"] = start + SIZE\n        for key, text in batch:\n            if not alive(state):\n                return False\n            state[\"store\"][key] = text\n            state[\"writes\"] += 1\n    return True\n\n\ndef by_the_rule",
+  "what": "as shipped: the place moves by a whole batch, however short the last one is"
+ },
+ {
+  "file": "solution.py",
+  "old": "    while state[\"place\"] < len(events):\n        start = state[\"place\"]\n        batch = events[start:start + SIZE]\n        if not alive(state):\n            return False\n        state[\"place\"] = start + len(batch)\n        for key, text in batch:\n            if not alive(state):\n                return False\n            state[\"store\"][key] = text\n            state[\"writes\"] += 1\n    return True\n\n\ndef by_the_rule",
+  "new": "    while state[\"place\"] < len(events):\n        start = state[\"place\"]\n        batch = events[start:start + SIZE + 1]\n        if not alive(state):\n            return False\n        state[\"place\"] = start + len(batch)\n        for key, text in batch:\n            if not alive(state):\n                return False\n            state[\"store\"][key] = text\n            state[\"writes\"] += 1\n    return True\n\n\ndef by_the_rule",
+  "what": "as shipped: a batch holds one event more"
+ },
+ {
+  "file": "solution.py",
+  "old": "    while state[\"place\"] < len(events):\n        start = state[\"place\"]\n        batch = events[start:start + SIZE]\n        if not alive(state):\n            return False\n        state[\"place\"] = start + len(batch)\n        for key, text in batch:\n            if not alive(state):\n                return False\n            state[\"store\"][key] = text\n            state[\"writes\"] += 1\n    return True\n\n\ndef by_the_rule",
+  "new": "    while state[\"place\"] < len(events):\n        start = state[\"place\"]\n        batch = events[start:start + SIZE]\n        if not alive(state):\n            return False\n        state[\"place\"] = start + len(batch)\n        for key, text in batch:\n            if not alive(state):\n                return False\n            state[\"store\"][text] = key\n            state[\"writes\"] += 1\n    return True\n\n\ndef by_the_rule",
+  "what": "as shipped: an event is stored under its text"
+ },
+ {
+  "file": "solution.py",
+  "old": "    while state[\"place\"] < len(events):\n        start = state[\"place\"]\n        batch = events[start:start + SIZE]\n        if not alive(state):\n            return False\n        state[\"place\"] = start + len(batch)\n        for key, text in batch:\n            if not alive(state):\n                return False\n            state[\"store\"][key] = text\n            state[\"writes\"] += 1\n    return True\n\n\ndef by_the_rule",
+  "new": "    while state[\"place\"] < len(events):\n        start = state[\"place\"]\n        batch = events[start:start + SIZE]\n        if not alive(state):\n            return False\n        state[\"place\"] = start + len(batch)\n        for key, text in batch:\n            if not alive(state):\n                return False\n            state[\"store\"][key] = text\n            state[\"writes\"] += len(batch)\n    return True\n\n\ndef by_the_rule",
+  "what": "as shipped: a write counts as a batch"
+ },
+ {
+  "file": "solution.py",
+  "old": "    while state[\"place\"] < len(events):\n        start = state[\"place\"]\n        batch = events[start:start + SIZE]\n        if not alive(state):\n            return False\n        state[\"place\"] = start + len(batch)\n        for key, text in batch:\n            if not alive(state):\n                return False\n            state[\"store\"][key] = text\n            state[\"writes\"] += 1\n    return True\n\n\ndef by_the_rule",
+  "new": "    while state[\"place\"] < len(events):\n        start = state[\"place\"]\n        batch = events[start:start + SIZE]\n        for key, text in batch:\n            if not alive(state):\n                return False\n            state[\"store\"][key] = text\n            state[\"writes\"] += 1\n        if not alive(state):\n            return False\n        state[\"place\"] = start + len(batch)\n    return True\n\n\ndef by_the_rule",
+  "what": "as shipped: the order of the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "    while state[\"place\"] < len(events):\n        start = state[\"place\"]\n        batch = events[start:start + SIZE]\n        if not alive(state):\n            return False\n        state[\"place\"] = start + len(batch)\n        for key, text in batch:\n            if not alive(state):\n                return False\n            state[\"store\"][key] = text\n            state[\"writes\"] += 1\n    return True\n\n\ndef by_the_rule",
+  "new": "    while state[\"place\"] < len(events):\n        start = state[\"place\"]\n        batch = events[start:start + SIZE]\n        state[\"place\"] = start + len(batch)\n        for key, text in batch:\n            if not alive(state):\n                return False\n            state[\"store\"][key] = text\n            state[\"writes\"] += 1\n    return True\n\n\ndef by_the_rule",
+  "what": "as shipped: the save of the place is no action"
+ },
+ {
+  "file": "solution.py",
+  "old": "    while state[\"place\"] < len(events):\n        start = state[\"place\"]\n        batch = events[start:start + SIZE]\n        if not alive(state):\n            return False\n        state[\"place\"] = start + len(batch)\n        for key, text in batch:\n            if not alive(state):\n                return False\n            state[\"store\"][key] = text\n            state[\"writes\"] += 1\n    return True\n\n\ndef by_the_rule",
+  "new": "    while state[\"place\"] < len(events):\n        start = state[\"place\"]\n        batch = events[start:start + SIZE]\n        if not alive(state):\n            return False\n        state[\"place\"] = start + len(batch)\n        for key, text in batch:\n            if not alive(state):\n                return False\n            state[\"store\"][key] = text\n            state[\"writes\"] += 1\n    return False\n\n\ndef by_the_rule",
+  "what": "as shipped: a run that is done says that it was killed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    while state[\"place\"] < len(events):\n        start = state[\"place\"]\n        batch = events[start:start + SIZE]\n        if not alive(state):\n            return False\n        state[\"place\"] = start + len(batch)\n        for key, text in batch:\n            if not alive(state):\n                return False\n            state[\"store\"][key] = text\n            state[\"writes\"] += 1\n    return True\n\n\ndef by_the_rule",
+  "new": "    while state[\"place\"] < len(events):\n        start = state[\"place\"]\n        batch = events[start:start + SIZE]\n        if not alive(state):\n            return False\n        state[\"place\"] = start + len(batch)\n        for key, text in batch:\n            state[\"store\"][key] = text\n            state[\"writes\"] += 1\n    return True\n\n\ndef by_the_rule",
+  "what": "as shipped: a write is no action"
+ },
+ {
+  "file": "solution.py",
+  "old": "    while state[\"place\"] < len(events):\n        start = state[\"place\"]\n        batch = events[start:start + SIZE]\n        for key, text in batch:\n            if not alive(state):\n                return False\n            state[\"store\"][key] = text\n            state[\"writes\"] += 1\n        if not alive(state):\n            return False\n        state[\"place\"] = start + len(batch)\n    return True\n\n\ndef until_done",
+  "new": "    while state[\"place\"] < len(events):\n        start = state[\"place\"]\n        batch = events[start:start + SIZE]\n        for key, text in batch:\n            if not alive(state):\n                return False\n            state[\"store\"][key] = text\n            state[\"writes\"] += 1\n        if not alive(state):\n            return False\n        state[\"place\"] = start + SIZE\n    return True\n\n\ndef until_done",
+  "what": "the rule: the place moves by a whole batch, however short the last one is"
+ },
+ {
+  "file": "solution.py",
+  "old": "    while state[\"place\"] < len(events):\n        start = state[\"place\"]\n        batch = events[start:start + SIZE]\n        for key, text in batch:\n            if not alive(state):\n                return False\n            state[\"store\"][key] = text\n            state[\"writes\"] += 1\n        if not alive(state):\n            return False\n        state[\"place\"] = start + len(batch)\n    return True\n\n\ndef until_done",
+  "new": "    while state[\"place\"] < len(events):\n        start = state[\"place\"]\n        batch = events[start:start + SIZE + 1]\n        for key, text in batch:\n            if not alive(state):\n                return False\n            state[\"store\"][key] = text\n            state[\"writes\"] += 1\n        if not alive(state):\n            return False\n        state[\"place\"] = start + len(batch)\n    return True\n\n\ndef until_done",
+  "what": "the rule: a batch holds one event more"
+ },
+ {
+  "file": "solution.py",
+  "old": "    while state[\"place\"] < len(events):\n        start = state[\"place\"]\n        batch = events[start:start + SIZE]\n        for key, text in batch:\n            if not alive(state):\n                return False\n            state[\"store\"][key] = text\n            state[\"writes\"] += 1\n        if not alive(state):\n            return False\n        state[\"place\"] = start + len(batch)\n    return True\n\n\ndef until_done",
+  "new": "    while state[\"place\"] < len(events):\n        start = state[\"place\"]\n        batch = events[start:start + SIZE]\n        if not alive(state):\n            return False\n        state[\"place\"] = start + len(batch)\n        for key, text in batch:\n            if not alive(state):\n                return False\n            state[\"store\"][key] = text\n            state[\"writes\"] += 1\n    return True\n\n\ndef until_done",
+  "what": "the rule: the place is saved first, as it shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    while state[\"place\"] < len(events):\n        start = state[\"place\"]\n        batch = events[start:start + SIZE]\n        for key, text in batch:\n            if not alive(state):\n                return False\n            state[\"store\"][key] = text\n            state[\"writes\"] += 1\n        if not alive(state):\n            return False\n        state[\"place\"] = start + len(batch)\n    return True\n\n\ndef until_done",
+  "new": "    while state[\"place\"] < len(events):\n        start = state[\"place\"]\n        batch = events[start:start + SIZE]\n        for key, text in batch:\n            if not alive(state):\n                return False\n            state[\"store\"][key] = text\n            state[\"writes\"] += 1\n        state[\"place\"] = start + len(batch)\n    return True\n\n\ndef until_done",
+  "what": "the rule: the save of the place is no action"
+ },
+ {
+  "file": "solution.py",
+  "old": "    while state[\"place\"] < len(events):\n        start = state[\"place\"]\n        batch = events[start:start + SIZE]\n        for key, text in batch:\n            if not alive(state):\n                return False\n            state[\"store\"][key] = text\n            state[\"writes\"] += 1\n        if not alive(state):\n            return False\n        state[\"place\"] = start + len(batch)\n    return True\n\n\ndef until_done",
+  "new": "    while state[\"place\"] < len(events):\n        start = state[\"place\"]\n        batch = events[start:start + SIZE]\n        for key, text in batch:\n            if not alive(state):\n                return False\n            state[\"store\"][text] = key\n            state[\"writes\"] += 1\n        if not alive(state):\n            return False\n        state[\"place\"] = start + len(batch)\n    return True\n\n\ndef until_done",
+  "what": "the rule: an event is stored under its text"
+ },
+ {
+  "file": "solution.py",
+  "old": "    while state[\"place\"] < len(events):\n        start = state[\"place\"]\n        batch = events[start:start + SIZE]\n        for key, text in batch:\n            if not alive(state):\n                return False\n            state[\"store\"][key] = text\n            state[\"writes\"] += 1\n        if not alive(state):\n            return False\n        state[\"place\"] = start + len(batch)\n    return True\n\n\ndef until_done",
+  "new": "    while state[\"place\"] < len(events):\n        start = state[\"place\"]\n        batch = events[start:start + SIZE]\n        for key, text in batch:\n            if not alive(state):\n                return False\n            state[\"store\"][key] = text\n        if not alive(state):\n            return False\n        state[\"place\"] = start + len(batch)\n    return True\n\n\ndef until_done",
+  "what": "the rule: the writes are not counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    while state[\"place\"] < len(events):\n        start = state[\"place\"]\n        batch = events[start:start + SIZE]\n        for key, text in batch:\n            if not alive(state):\n                return False\n            state[\"store\"][key] = text\n            state[\"writes\"] += 1\n        if not alive(state):\n            return False\n        state[\"place\"] = start + len(batch)\n    return True\n\n\ndef until_done",
+  "new": "    while state[\"place\"] < len(events):\n        start = state[\"place\"]\n        batch = events[start:start + SIZE]\n        for key, text in batch:\n            if not alive(state):\n                return False\n            state[\"store\"][key] = text\n            state[\"writes\"] += 1\n        if not alive(state):\n            return False\n        state[\"place\"] = start + len(batch)\n        return True\n    return True\n\n\ndef until_done",
+  "what": "the rule: a run stops after its first batch and says that it is done"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state = {\"place\": 0, \"store\": {}, \"writes\": 0, \"fuel\": 0}\n    for fuel in kills + [-1]:\n        state[\"fuel\"] = fuel\n        if job(events, state):\n            break\n    return state\n",
+  "new": "    state = {\"place\": 0, \"store\": {}, \"writes\": 0, \"fuel\": 0}\n    for fuel in kills:\n        state[\"fuel\"] = fuel\n        if job(events, state):\n            break\n    return state\n",
+  "what": "until done: no run is left alone"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state = {\"place\": 0, \"store\": {}, \"writes\": 0, \"fuel\": 0}\n    for fuel in kills + [-1]:\n        state[\"fuel\"] = fuel\n        if job(events, state):\n            break\n    return state\n",
+  "new": "    state = {\"place\": 0, \"store\": {}, \"writes\": 0, \"fuel\": 0}\n    for fuel in kills + [0]:\n        state[\"fuel\"] = fuel\n        if job(events, state):\n            break\n    return state\n",
+  "what": "until done: the last run is killed at once"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state = {\"place\": 0, \"store\": {}, \"writes\": 0, \"fuel\": 0}\n    for fuel in kills + [-1]:\n        state[\"fuel\"] = fuel\n        if job(events, state):\n            break\n    return state\n",
+  "new": "    state = {\"place\": 4, \"store\": {}, \"writes\": 0, \"fuel\": 0}\n    for fuel in kills + [-1]:\n        state[\"fuel\"] = fuel\n        if job(events, state):\n            break\n    return state\n",
+  "what": "until done: a job begins after the first batch"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state = {\"place\": 0, \"store\": {}, \"writes\": 0, \"fuel\": 0}\n    for fuel in kills + [-1]:\n        state[\"fuel\"] = fuel\n        if job(events, state):\n            break\n    return state\n",
+  "new": "    state = {\"place\": 0, \"store\": {}, \"writes\": 0, \"fuel\": 0}\n    for fuel in kills + [-1]:\n        state[\"fuel\"] = fuel\n        state[\"place\"] = 0\n        if job(events, state):\n            break\n    return state\n",
+  "what": "until done: every run begins at the start of the stream"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state = {\"place\": 0, \"store\": {}, \"writes\": 0, \"fuel\": 0}\n    for fuel in kills + [-1]:\n        state[\"fuel\"] = fuel\n        if job(events, state):\n            break\n    return state\n",
+  "new": "    state = {\"place\": 0, \"store\": {}, \"writes\": 0, \"fuel\": 0}\n    for fuel in kills + [-1]:\n        state[\"fuel\"] = fuel\n        state[\"store\"] = {}\n        if job(events, state):\n            break\n    return state\n",
+  "what": "until done: every run begins with an empty store"
+ },
+ {
+  "file": "solution.py",
+  "old": "    missing = []\n    for key, text in events:\n        if key not in state[\"store\"]:\n            missing.append(key)\n    return missing\n",
+  "new": "    missing = []\n    for key, text in events:\n        if key in state[\"store\"]:\n            missing.append(key)\n    return missing\n",
+  "what": "lost: the events that are in the store"
+ },
+ {
+  "file": "solution.py",
+  "old": "    missing = []\n    for key, text in events:\n        if key not in state[\"store\"]:\n            missing.append(key)\n    return missing\n",
+  "new": "    missing = []\n    for key, text in events:\n        if key not in state[\"store\"]:\n            missing.append(text)\n    return missing\n",
+  "what": "lost: the texts, and not the ids"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shipped = until_done(as_shipped, EVENTS, [KILLED_AFTER])\n",
+  "new": "    shipped = until_done(as_shipped, EVENTS, [])\n",
+  "what": "output: what shipped is never killed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ruled = until_done(by_the_rule, EVENTS, [KILLED_AFTER])\n",
+  "new": "    ruled = until_done(as_shipped, EVENTS, [KILLED_AFTER])\n",
+  "what": "output: the rule is what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"{ruled['writes']} writes, so {ruled['writes'] - len(EVENTS)} events were written \"",
+  "new": "f\"{ruled['writes']} writes, so {ruled['writes']} events were written \"",
+  "what": "output: every write is called a second one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"  the place says {shipped['place']}: nothing is left to do, and nothing failed\")",
+  "new": "    print(f\"  the place says {shipped['writes']}: nothing is left to do, and nothing failed\")",
+  "what": "output: the writes are printed for the place"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if lost(EVENTS, until_done(as_shipped, EVENTS, [moment])):\n",
+  "new": "        if lost(EVENTS, until_done(as_shipped, EVENTS, [KILLED_AFTER])):\n",
+  "what": "output: every moment is the same moment"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if lost(EVENTS, until_done(as_shipped, EVENTS, [moment])):\n",
+  "new": "        if lost(EVENTS, until_done(by_the_rule, EVENTS, [moment])):\n",
+  "what": "output: the moments of the rule are counted for what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert ruled[\"writes\"] == 18, \"two events were written twice\"\n",
+  "new": "    assert ruled[\"writes\"] == 16, \"two events were written twice\"\n",
+  "what": "assert: another number of writes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert losing == 16, \"as shipped only a kill between two batches loses nothing\"\n",
+  "new": "    assert losing == 19, \"as shipped only a kill between two batches loses nothing\"\n",
+  "what": "assert: another number of moments"
+ },
+ {
+  "file": "starter.py",
+  "old": "SIZE = 4 ",
+  "new": "SIZE = 5 ",
+  "what": "starter.py: batches of five"
+ },
+ {
+  "file": "starter.py",
+  "old": "for number in range(1, 17):",
+  "new": "for number in range(1, 16):",
+  "what": "starter.py: fifteen events"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if len(sink) != 4:\n",
+  "new": "    if len(sink) != 8:\n",
+  "what": "starter.py: the first check wants the second copies"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if len(sink) != 2:\n",
+  "new": "    if len(sink) != 1:\n",
+  "what": "starter.py: the second check wants one event"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if sink != [(\"e1\", \"first text\")]:\n",
+  "new": "    if sink != [(\"e1\", \"third text\")]:\n",
+  "what": "starter.py: the third check wants the last text"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if sink != EVENTS[0:6]:\n",
+  "new": "    if sink != EVENTS[0:4]:\n",
+  "what": "starter.py: the last check wants the new half thrown away"
+ },
+ {
+  "file": "starter.py",
+  "old": "    write(sink, EVENTS[SIZE:SIZE + 2])     # two events of the next batch, and the job is killed\n    handed += 2\n",
+  "new": "",
+  "what": "starter.py: the output has no kill"
+ },
+ {
+  "file": "starter.py",
+  "old": "        handed += len(batch)\n        place += SIZE\n",
+  "new": "        handed += len(batch)\n        place += SIZE + 1\n",
+  "what": "starter.py: the second run skips an event after every batch"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "SIZE = 4 ",
+  "new": "SIZE = 5 ",
+  "what": "practice_answer.py: batches of five"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "for number in range(1, 17):",
+  "new": "for number in range(1, 16):",
+  "what": "practice_answer.py: fifteen events"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if len(sink) != 4:\n",
+  "new": "    if len(sink) != 8:\n",
+  "what": "practice_answer.py: the first check wants the second copies"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if len(sink) != 2:\n",
+  "new": "    if len(sink) != 1:\n",
+  "what": "practice_answer.py: the second check wants one event"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if sink != [(\"e1\", \"first text\")]:\n",
+  "new": "    if sink != [(\"e1\", \"third text\")]:\n",
+  "what": "practice_answer.py: the third check wants the last text"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if sink != EVENTS[0:6]:\n",
+  "new": "    if sink != EVENTS[0:4]:\n",
+  "what": "practice_answer.py: the last check wants the new half thrown away"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    write(sink, EVENTS[SIZE:SIZE + 2])     # two events of the next batch, and the job is killed\n    handed += 2\n",
+  "new": "",
+  "what": "practice_answer.py: the output has no kill"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        handed += len(batch)\n        place += SIZE\n",
+  "new": "        handed += len(batch)\n        place += SIZE + 1\n",
+  "what": "practice_answer.py: the second run skips an event after every batch"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    known = set()\n    for key, text in sink:\n        known.add(key)\n    for key, text in batch:\n        if key not in known:\n            sink.append((key, text))\n            known.add(key)\n# --- answer ends ---\n",
+  "new": "    known = set()\n    for key, text in sink:\n        known.add(text)\n    for key, text in batch:\n        if key not in known:\n            sink.append((key, text))\n            known.add(key)\n# --- answer ends ---\n",
+  "what": "answer: what is in the sink is known by its text"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    known = set()\n    for key, text in sink:\n        known.add(key)\n    for key, text in batch:\n        if key not in known:\n            sink.append((key, text))\n            known.add(key)\n# --- answer ends ---\n",
+  "new": "    known = set()\n    for key, text in sink:\n        known.add(key)\n    for key, text in batch:\n        if text not in known:\n            sink.append((key, text))\n            known.add(text)\n# --- answer ends ---\n",
+  "what": "answer: a new event is known by its text"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    known = set()\n    for key, text in sink:\n        known.add(key)\n    for key, text in batch:\n        if key not in known:\n            sink.append((key, text))\n            known.add(key)\n# --- answer ends ---\n",
+  "new": "    known = set()\n    for key, text in sink:\n        known.add(key)\n    for key, text in batch:\n        if key not in known:\n            sink.append((key, text))\n# --- answer ends ---\n",
+  "what": "answer: an id that comes twice in a batch is appended twice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    known = set()\n    for key, text in sink:\n        known.add(key)\n    for key, text in batch:\n        if key not in known:\n            sink.append((key, text))\n            known.add(key)\n# --- answer ends ---\n",
+  "new": "    known = set()\n    for key, text in batch:\n        if key not in known:\n            sink.append((key, text))\n            known.add(key)\n# --- answer ends ---\n",
+  "what": "answer: what is already in the sink is not looked at"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    known = set()\n    for key, text in sink:\n        known.add(key)\n    for key, text in batch:\n        if key not in known:\n            sink.append((key, text))\n            known.add(key)\n# --- answer ends ---\n",
+  "new": "    known = set()\n    for key, text in sink:\n        known.add(key)\n    for key, text in batch:\n        if key not in known:\n            sink.insert(0, (key, text))\n            known.add(key)\n# --- answer ends ---\n",
+  "what": "answer: a new event is put at the front"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    known = set()\n    for key, text in sink:\n        known.add(key)\n    for key, text in batch:\n        if key not in known:\n            sink.append((key, text))\n            known.add(key)\n# --- answer ends ---\n",
+  "new": "    known = set()\n    for key, text in sink:\n        known.add(key)\n    for key, text in batch:\n        if key in known:\n            return\n        if key not in known:\n            sink.append((key, text))\n            known.add(key)\n# --- answer ends ---\n",
+  "what": "answer: a batch ends at its first known event"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    known = set()\n    for key, text in sink:\n        known.add(key)\n    for key, text in batch:\n        if key not in known:\n            sink.append((key, text))\n            known.add(key)\n# --- answer ends ---\n",
+  "new": "    known = set()\n    for key, text in sink:\n        known.add(key)\n    for key, text in batch:\n        if key not in known:\n            sink.append((text, key))\n            known.add(key)\n# --- answer ends ---\n",
+  "what": "answer: an event is appended back to front"
+ },
+ {
+  "file": "starter.py",
+  "old": "        sink.append((key, text))\n\n\nif __name__",
+  "new": "        sink.append((text, key))\n\n\nif __name__",
+  "what": "starter: as shipped an event is appended back to front"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"got {len(sink)} events\")\n        sys.exit(1)\n    sink = []\n    write(sink, [(\"e1\", \"login fails\")",
+  "new": "f\"got {len(sink)} events\")\n        sys.exit(0)\n    sink = []\n    write(sink, [(\"e1\", \"login fails\")",
+  "what": "starter: a failed check exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "    write(sink, EVENTS[0:4])\n    write(sink, EVENTS[0:4])\n    if len(sink) != 4:\n",
+  "new": "    write(sink, EVENTS[0:4])\n    if len(sink) != 4:\n",
+  "what": "starter: the first check writes its batch once"
+ },
+ {
+  "file": "starter.py",
+  "old": "    write(sink, [(\"e1\", \"login fails\"), (\"e2\", \"login fails\")])\n",
+  "new": "    write(sink, [(\"e1\", \"login fails\"), (\"e2\", \"other text\")])\n",
+  "what": "starter: the second check has two different texts"
+ },
+ {
+  "file": "starter.py",
+  "old": "    write(sink, [(\"e1\", \"first text\"), (\"e1\", \"second text\")])\n    write(sink, [(\"e1\", \"third text\")])\n",
+  "new": "    write(sink, [(\"e1\", \"first text\")])\n    write(sink, [(\"e1\", \"first text\")])\n",
+  "what": "starter: the third check repeats the same text"
+ },
+ {
+  "file": "starter.py",
+  "old": "    write(sink, [(\"e1\", \"first text\"), (\"e1\", \"second text\")])\n",
+  "new": "    write(sink, [(\"e1\", \"first text\")])\n",
+  "what": "starter: the third check has no id twice in one batch"
+ },
+ {
+  "file": "starter.py",
+  "old": "    write(sink, EVENTS[2:6])\n",
+  "new": "    write(sink, EVENTS[4:6])\n",
+  "what": "starter: the last check has a batch that is all new"
+ }
+]

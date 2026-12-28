@@ -1,0 +1,404 @@
+[
+ {
+  "file": "solution.py",
+  "old": "PRICE_IN = 3 ",
+  "new": "PRICE_IN = 4 ",
+  "what": "data: another price for a token that is read"
+ },
+ {
+  "file": "solution.py",
+  "old": "PRICE_OUT = 15 ",
+  "new": "PRICE_OUT = 3  ",
+  "what": "data: a token that is written costs what one that is read costs"
+ },
+ {
+  "file": "solution.py",
+  "old": "MAX_OUTPUT = 400 ",
+  "new": "MAX_OUTPUT = 300 ",
+  "what": "data: a limit that one answer is longer than"
+ },
+ {
+  "file": "solution.py",
+  "old": "BUDGET = 20000 ",
+  "new": "BUDGET = 30000 ",
+  "what": "data: another budget"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"t3\", 900, 400)",
+  "new": "(\"t3\", 900, 200)",
+  "what": "data: a shorter answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"t7\", 810, 390), (\"t8\", 440, 260)]",
+  "new": "(\"t7\", 810, 390)]",
+  "what": "data: seven tickets"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return f\"label of {name}\", tokens_in, tokens_out\n",
+  "new": "    return f\"label of {name}\", tokens_out, tokens_in\n",
+  "what": "teacher: the two counts are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return f\"label of {name}\", tokens_in, tokens_out\n",
+  "new": "    return f\"label {name}\", tokens_in, tokens_out\n",
+  "what": "teacher: another label"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return tokens_in * PRICE_IN + tokens_out * PRICE_OUT\n",
+  "new": "    return tokens_in * PRICE_OUT + tokens_out * PRICE_IN\n",
+  "what": "cost: the two prices are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return tokens_in * PRICE_IN + tokens_out * PRICE_OUT\n",
+  "new": "    return tokens_in * PRICE_IN\n",
+  "what": "cost: what is written costs nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return tokens_in * PRICE_IN + tokens_out * PRICE_OUT\n",
+  "new": "    return (tokens_in + tokens_out) * PRICE_IN\n",
+  "what": "cost: one price for every token"
+ },
+ {
+  "file": "solution.py",
+  "old": "return f\"${amount // 1000000}.{amount % 1000000:06d}\"",
+  "new": "return f\"${amount // 100000}.{amount % 1000000:06d}\"",
+  "what": "dollars: the whole dollars are ten times too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "return f\"${amount // 1000000}.{amount % 1000000:06d}\"",
+  "new": "return f\"${amount // 1000000}.{amount % 1000000:6d}\"",
+  "what": "dollars: the millionths are filled with spaces"
+ },
+ {
+  "file": "solution.py",
+  "old": "return f\"${amount // 1000000}.{amount % 1000000:06d}\"",
+  "new": "return f\"${amount // 1000000}.{amount % 1000000}\"",
+  "what": "dollars: the millionths are not filled at all"
+ },
+ {
+  "file": "solution.py",
+  "old": "return f\"${amount // 1000000}.{amount % 1000000:06d}\"",
+  "new": "return f\"{amount // 1000000}.{amount % 1000000:06d}\"",
+  "what": "dollars: no dollar sign"
+ },
+ {
+  "file": "solution.py",
+  "old": "return f\"${amount // 1000000}.{amount % 1000000:06d}\"",
+  "new": "return f\"${amount // 1000000}.{amount % 100000:06d}\"",
+  "what": "dollars: the remainder of a hundred thousand"
+ },
+ {
+  "file": "solution.py",
+  "old": "    estimate = 0\n    for name, tokens_in, tokens_out in tickets:\n        estimate += tokens_in * PRICE_IN\n    if estimate > budget:\n        return [], 0, estimate\n    labels, spent = [], 0\n    for ticket in tickets:\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, estimate\n",
+  "new": "    estimate = 0\n    for name, tokens_in, tokens_out in tickets:\n        estimate += cost(tokens_in, tokens_out)\n    if estimate > budget:\n        return [], 0, estimate\n    labels, spent = [], 0\n    for ticket in tickets:\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, estimate\n",
+  "what": "as shipped: the estimate knows what the teacher will write"
+ },
+ {
+  "file": "solution.py",
+  "old": "    estimate = 0\n    for name, tokens_in, tokens_out in tickets:\n        estimate += tokens_in * PRICE_IN\n    if estimate > budget:\n        return [], 0, estimate\n    labels, spent = [], 0\n    for ticket in tickets:\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, estimate\n",
+  "new": "    estimate = 0\n    for name, tokens_in, tokens_out in tickets:\n        estimate += tokens_in * PRICE_IN\n    if estimate >= budget:\n        return [], 0, estimate\n    labels, spent = [], 0\n    for ticket in tickets:\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, estimate\n",
+  "what": "as shipped: an estimate that equals the budget stops the run"
+ },
+ {
+  "file": "solution.py",
+  "old": "    estimate = 0\n    for name, tokens_in, tokens_out in tickets:\n        estimate += tokens_in * PRICE_IN\n    if estimate > budget:\n        return [], 0, estimate\n    labels, spent = [], 0\n    for ticket in tickets:\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, estimate\n",
+  "new": "    estimate = 0\n    for name, tokens_in, tokens_out in tickets:\n        estimate += tokens_in * PRICE_IN\n    if estimate > budget:\n        return [], 0, 0\n    labels, spent = [], 0\n    for ticket in tickets:\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, estimate\n",
+  "what": "as shipped: no estimate is given back when the run does not begin"
+ },
+ {
+  "file": "solution.py",
+  "old": "    estimate = 0\n    for name, tokens_in, tokens_out in tickets:\n        estimate += tokens_in * PRICE_IN\n    if estimate > budget:\n        return [], 0, estimate\n    labels, spent = [], 0\n    for ticket in tickets:\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, estimate\n",
+  "new": "    estimate = 0\n    for name, tokens_in, tokens_out in tickets:\n        estimate += tokens_in * PRICE_IN\n    if estimate > budget:\n        return [], 0, estimate\n    labels, spent = [], 0\n    for ticket in tickets:\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n        if spent > budget:\n            break\n    return labels, spent, estimate\n",
+  "what": "as shipped: the run looks at the money after every call"
+ },
+ {
+  "file": "solution.py",
+  "old": "    estimate = 0\n    for name, tokens_in, tokens_out in tickets:\n        estimate += tokens_in * PRICE_IN\n    if estimate > budget:\n        return [], 0, estimate\n    labels, spent = [], 0\n    for ticket in tickets:\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, estimate\n",
+  "new": "    estimate = 0\n    for name, tokens_in, tokens_out in tickets:\n        estimate += tokens_in * PRICE_IN\n    if estimate > budget:\n        return [], 0, estimate\n    labels, spent = [], 0\n    for ticket in tickets:\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += tokens_in * PRICE_IN\n    return labels, spent, estimate\n",
+  "what": "as shipped: the bill has no output on it"
+ },
+ {
+  "file": "solution.py",
+  "old": "    estimate = 0\n    for name, tokens_in, tokens_out in tickets:\n        estimate += tokens_in * PRICE_IN\n    if estimate > budget:\n        return [], 0, estimate\n    labels, spent = [], 0\n    for ticket in tickets:\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, estimate\n",
+  "new": "    estimate = 0\n    for name, tokens_in, tokens_out in tickets:\n        estimate += tokens_in * PRICE_IN\n    if estimate > budget:\n        return [], 0, estimate\n    labels, spent = [], 0\n    for ticket in tickets:\n        label, tokens_in, tokens_out = teacher(ticket)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, estimate\n",
+  "what": "as shipped: no label is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    estimate = 0\n    for name, tokens_in, tokens_out in tickets:\n        estimate += tokens_in * PRICE_IN\n    if estimate > budget:\n        return [], 0, estimate\n    labels, spent = [], 0\n    for ticket in tickets:\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, estimate\n",
+  "new": "    estimate = 0\n    for name, tokens_in, tokens_out in tickets:\n        estimate += tokens_in * PRICE_IN\n    labels, spent = [], 0\n    for ticket in tickets:\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, estimate\n",
+  "what": "as shipped: the run begins whatever the estimate says"
+ },
+ {
+  "file": "solution.py",
+  "old": "    estimate = 0\n    for name, tokens_in, tokens_out in tickets:\n        estimate += tokens_in * PRICE_IN\n    if estimate > budget:\n        return [], 0, estimate\n    labels, spent = [], 0\n    for ticket in tickets:\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, estimate\n",
+  "new": "    estimate = 0\n    for name, tokens_in, tokens_out in tickets:\n        estimate += tokens_in * PRICE_IN\n    if estimate > budget:\n        return [], 0, estimate\n    labels, spent = [], 0\n    for ticket in tickets[:-1]:\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, estimate\n",
+  "what": "as shipped: the last ticket is not labeled"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels, spent = [], 0\n    for ticket in tickets:\n        worst = cost(ticket[1], MAX_OUTPUT)\n        if spent + worst > budget:\n            return labels, spent, ticket[0]\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, None\n",
+  "new": "    labels, spent = [], 0\n    for ticket in tickets:\n        worst = cost(ticket[1], ticket[2])\n        if spent + worst > budget:\n            return labels, spent, ticket[0]\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, None\n",
+  "what": "the rule: what the call will really cost is set aside"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels, spent = [], 0\n    for ticket in tickets:\n        worst = cost(ticket[1], MAX_OUTPUT)\n        if spent + worst > budget:\n            return labels, spent, ticket[0]\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, None\n",
+  "new": "    labels, spent = [], 0\n    for ticket in tickets:\n        worst = cost(ticket[1], 0)\n        if spent + worst > budget:\n            return labels, spent, ticket[0]\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, None\n",
+  "what": "the rule: only the input is set aside"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels, spent = [], 0\n    for ticket in tickets:\n        worst = cost(ticket[1], MAX_OUTPUT)\n        if spent + worst > budget:\n            return labels, spent, ticket[0]\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, None\n",
+  "new": "    labels, spent = [], 0\n    for ticket in tickets:\n        worst = cost(ticket[1], MAX_OUTPUT)\n        if spent + worst >= budget:\n            return labels, spent, ticket[0]\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, None\n",
+  "what": "the rule: a call that fits to the millionth is not made"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels, spent = [], 0\n    for ticket in tickets:\n        worst = cost(ticket[1], MAX_OUTPUT)\n        if spent + worst > budget:\n            return labels, spent, ticket[0]\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, None\n",
+  "new": "    labels, spent = [], 0\n    for ticket in tickets:\n        worst = cost(ticket[1], MAX_OUTPUT)\n        if worst > budget:\n            return labels, spent, ticket[0]\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, None\n",
+  "what": "the rule: what is spent is not counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels, spent = [], 0\n    for ticket in tickets:\n        worst = cost(ticket[1], MAX_OUTPUT)\n        if spent + worst > budget:\n            return labels, spent, ticket[0]\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, None\n",
+  "new": "    labels, spent = [], 0\n    for ticket in tickets:\n        worst = cost(ticket[1], MAX_OUTPUT)\n        if spent + worst > budget:\n            continue\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, None\n",
+  "what": "the rule: the run skips ahead to tickets that fit"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels, spent = [], 0\n    for ticket in tickets:\n        worst = cost(ticket[1], MAX_OUTPUT)\n        if spent + worst > budget:\n            return labels, spent, ticket[0]\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, None\n",
+  "new": "    labels, spent = [], 0\n    for ticket in tickets:\n        worst = cost(ticket[1], MAX_OUTPUT)\n        if spent + worst > budget:\n            return labels, spent, ticket[0]\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += worst\n    return labels, spent, None\n",
+  "what": "the rule: the worst case is kept as the cost"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels, spent = [], 0\n    for ticket in tickets:\n        worst = cost(ticket[1], MAX_OUTPUT)\n        if spent + worst > budget:\n            return labels, spent, ticket[0]\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, None\n",
+  "new": "    labels, spent = [], 0\n    for ticket in tickets:\n        worst = cost(ticket[1], MAX_OUTPUT)\n        if spent + worst > budget:\n            return labels, spent, ticket[0]\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, \"\"\n",
+  "what": "the rule: an empty text for no stop"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels, spent = [], 0\n    for ticket in tickets:\n        worst = cost(ticket[1], MAX_OUTPUT)\n        if spent + worst > budget:\n            return labels, spent, ticket[0]\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, None\n",
+  "new": "    labels, spent = [], 0\n    for ticket in tickets:\n        worst = cost(ticket[1], MAX_OUTPUT)\n        if spent + worst > budget:\n            return labels, spent, ticket\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, None\n",
+  "what": "the rule: the whole ticket is given as the stop"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels, spent = [], 0\n    for ticket in tickets:\n        worst = cost(ticket[1], MAX_OUTPUT)\n        if spent + worst > budget:\n            return labels, spent, ticket[0]\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, None\n",
+  "new": "    labels, spent = [], 0\n    for ticket in tickets:\n        worst = 0\n        if spent > budget:\n            return labels, spent, ticket[0]\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, None\n",
+  "what": "the rule looks only at what is spent"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels, spent = [], 0\n    for ticket in tickets:\n        worst = cost(ticket[1], MAX_OUTPUT)\n        if spent + worst > budget:\n            return labels, spent, ticket[0]\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, None\n",
+  "new": "    labels, spent = [], 0\n    for ticket in tickets:\n        worst = cost(ticket[1], MAX_OUTPUT)\n        if spent + worst > budget:\n            return labels, spent, ticket[0]\n        label, tokens_in, tokens_out = teacher(ticket)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, None\n",
+  "what": "the rule: no label is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels, spent = [], 0\n    for ticket in tickets:\n        worst = cost(ticket[1], MAX_OUTPUT)\n        if spent + worst > budget:\n            return labels, spent, ticket[0]\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, None\n",
+  "new": "    labels, spent = [], 0\n    for ticket in tickets:\n        worst = cost(ticket[1], MAX_OUTPUT)\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, None\n",
+  "what": "the rule: no stop at all"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels, spent = [], 0\n    for ticket in tickets:\n        worst = cost(ticket[1], MAX_OUTPUT)\n        if spent + worst > budget:\n            return labels, spent, ticket[0]\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, None\n",
+  "new": "    labels, spent = [], 0\n    for ticket in tickets:\n        worst = cost(ticket[1], MAX_OUTPUT)\n        if spent + worst > budget and labels:\n            return labels, spent, ticket[0]\n        label, tokens_in, tokens_out = teacher(ticket)\n        labels.append(label)\n        spent += cost(tokens_in, tokens_out)\n    return labels, spent, None\n",
+  "what": "the rule: the first call is always made"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"{dollars(spent - BUDGET)} over the budget\")",
+  "new": "f\"{dollars(spent)} over the budget\")",
+  "what": "output: the whole bill as the amount over the budget"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"and {dollars(BUDGET - paid)} is left\")",
+  "new": "f\"and {dollars(paid)} is left\")",
+  "what": "output: what was spent as what is left"
+ },
+ {
+  "file": "solution.py",
+  "old": "    worst = cost(TICKETS[len(ruled)][1], MAX_OUTPUT)\n",
+  "new": "    worst = cost(TICKETS[0][1], MAX_OUTPUT)\n",
+  "what": "output: the worst case of the first ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"${PRICE_IN} to read and ${PRICE_OUT} to write\")",
+  "new": "f\"${PRICE_OUT} to read and ${PRICE_IN} to write\")",
+  "what": "output: the two prices are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(\"OK\")\n",
+  "new": "    print(\"ok\")\n",
+  "what": "output: another last line"
+ },
+ {
+  "file": "solution.py",
+  "old": "assert paid <= BUDGET, \"with the rule the budget holds\"",
+  "new": "assert paid > BUDGET, \"with the rule the budget holds\"",
+  "what": "the check of the budget is turned round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels, spent, estimate = as_shipped(TICKETS, BUDGET)\n",
+  "new": "    labels, spent, estimate = as_shipped(TICKETS[:4], BUDGET)\n",
+  "what": "output: what shipped is run on half of the tickets"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"  {len(labels)} of {count} tickets labeled for {dollars(spent)}: \"",
+  "new": "f\"  {len(labels)} of {count} tickets labeled for {dollars(estimate)}: \"",
+  "what": "output: the estimate is printed as the bill"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    labels, spent, groups, place = [], 0, 0, 0\n    while place < len(tickets):\n        group, promised = [], 0\n        while place < len(tickets) and len(group) < at_once:\n            worst = cost(tickets[place][1], MAX_OUTPUT)\n            if spent + promised + worst > budget:\n                break\n            group.append(tickets[place])\n            promised += worst\n            place += 1\n        if not group:\n            break\n        groups += 1\n        for ticket in group:\n            label, tokens_in, tokens_out = teacher(ticket)\n            labels.append(label)\n            spent += cost(tokens_in, tokens_out)\n    return labels, spent, groups\n",
+  "new": "    labels, spent, groups, place = [], 0, 0, 0\n    while place < len(tickets):\n        group, promised = [], 0\n        while place < len(tickets) and len(group) < at_once:\n            worst = cost(tickets[place][1], MAX_OUTPUT)\n            if spent + worst > budget:\n                break\n            group.append(tickets[place])\n            promised += worst\n            place += 1\n        if not group:\n            break\n        groups += 1\n        for ticket in group:\n            label, tokens_in, tokens_out = teacher(ticket)\n            labels.append(label)\n            spent += cost(tokens_in, tokens_out)\n    return labels, spent, groups\n",
+  "what": "answer: the calls that are on their way are not counted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    labels, spent, groups, place = [], 0, 0, 0\n    while place < len(tickets):\n        group, promised = [], 0\n        while place < len(tickets) and len(group) < at_once:\n            worst = cost(tickets[place][1], MAX_OUTPUT)\n            if spent + promised + worst > budget:\n                break\n            group.append(tickets[place])\n            promised += worst\n            place += 1\n        if not group:\n            break\n        groups += 1\n        for ticket in group:\n            label, tokens_in, tokens_out = teacher(ticket)\n            labels.append(label)\n            spent += cost(tokens_in, tokens_out)\n    return labels, spent, groups\n",
+  "new": "    labels, spent, groups, place = [], 0, 0, 0\n    while place < len(tickets):\n        group, promised = [], 0\n        while place < len(tickets) and len(group) < at_once:\n            worst = cost(tickets[place][1], MAX_OUTPUT)\n            if spent + promised + worst > budget:\n                break\n            group.append(tickets[place])\n            place += 1\n        if not group:\n            break\n        groups += 1\n        for ticket in group:\n            label, tokens_in, tokens_out = teacher(ticket)\n            labels.append(label)\n            spent += cost(tokens_in, tokens_out)\n    return labels, spent, groups\n",
+  "what": "answer: nothing is promised"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    labels, spent, groups, place = [], 0, 0, 0\n    while place < len(tickets):\n        group, promised = [], 0\n        while place < len(tickets) and len(group) < at_once:\n            worst = cost(tickets[place][1], MAX_OUTPUT)\n            if spent + promised + worst > budget:\n                break\n            group.append(tickets[place])\n            promised += worst\n            place += 1\n        if not group:\n            break\n        groups += 1\n        for ticket in group:\n            label, tokens_in, tokens_out = teacher(ticket)\n            labels.append(label)\n            spent += cost(tokens_in, tokens_out)\n    return labels, spent, groups\n",
+  "new": "    labels, spent, groups, place, promised = [], 0, 0, 0, 0\n    while place < len(tickets):\n        group = []\n        while place < len(tickets) and len(group) < at_once:\n            worst = cost(tickets[place][1], MAX_OUTPUT)\n            if spent + promised + worst > budget:\n                break\n            group.append(tickets[place])\n            promised += worst\n            place += 1\n        if not group:\n            break\n        groups += 1\n        for ticket in group:\n            label, tokens_in, tokens_out = teacher(ticket)\n            labels.append(label)\n            spent += cost(tokens_in, tokens_out)\n    return labels, spent, groups\n",
+  "what": "answer: a promise is never let go"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    labels, spent, groups, place = [], 0, 0, 0\n    while place < len(tickets):\n        group, promised = [], 0\n        while place < len(tickets) and len(group) < at_once:\n            worst = cost(tickets[place][1], MAX_OUTPUT)\n            if spent + promised + worst > budget:\n                break\n            group.append(tickets[place])\n            promised += worst\n            place += 1\n        if not group:\n            break\n        groups += 1\n        for ticket in group:\n            label, tokens_in, tokens_out = teacher(ticket)\n            labels.append(label)\n            spent += cost(tokens_in, tokens_out)\n    return labels, spent, groups\n",
+  "new": "    labels, spent, groups, place = [], 0, 0, 0\n    while place < len(tickets):\n        group, promised = [], 0\n        while place < len(tickets) and len(group) < at_once:\n            worst = cost(tickets[place][1], tickets[place][2])\n            if spent + promised + worst > budget:\n                break\n            group.append(tickets[place])\n            promised += worst\n            place += 1\n        if not group:\n            break\n        groups += 1\n        for ticket in group:\n            label, tokens_in, tokens_out = teacher(ticket)\n            labels.append(label)\n            spent += cost(tokens_in, tokens_out)\n    return labels, spent, groups\n",
+  "what": "answer: what a call will really cost is set aside"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    labels, spent, groups, place = [], 0, 0, 0\n    while place < len(tickets):\n        group, promised = [], 0\n        while place < len(tickets) and len(group) < at_once:\n            worst = cost(tickets[place][1], MAX_OUTPUT)\n            if spent + promised + worst > budget:\n                break\n            group.append(tickets[place])\n            promised += worst\n            place += 1\n        if not group:\n            break\n        groups += 1\n        for ticket in group:\n            label, tokens_in, tokens_out = teacher(ticket)\n            labels.append(label)\n            spent += cost(tokens_in, tokens_out)\n    return labels, spent, groups\n",
+  "new": "    labels, spent, groups, place = [], 0, 0, 0\n    while place < len(tickets):\n        group, promised = [], 0\n        while place < len(tickets) and len(group) < 1:\n            worst = cost(tickets[place][1], MAX_OUTPUT)\n            if spent + promised + worst > budget:\n                break\n            group.append(tickets[place])\n            promised += worst\n            place += 1\n        if not group:\n            break\n        groups += 1\n        for ticket in group:\n            label, tokens_in, tokens_out = teacher(ticket)\n            labels.append(label)\n            spent += cost(tokens_in, tokens_out)\n    return labels, spent, groups\n",
+  "what": "answer: one call at a time"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    labels, spent, groups, place = [], 0, 0, 0\n    while place < len(tickets):\n        group, promised = [], 0\n        while place < len(tickets) and len(group) < at_once:\n            worst = cost(tickets[place][1], MAX_OUTPUT)\n            if spent + promised + worst > budget:\n                break\n            group.append(tickets[place])\n            promised += worst\n            place += 1\n        if not group:\n            break\n        groups += 1\n        for ticket in group:\n            label, tokens_in, tokens_out = teacher(ticket)\n            labels.append(label)\n            spent += cost(tokens_in, tokens_out)\n    return labels, spent, groups\n",
+  "new": "    labels, spent, groups, place = [], 0, 0, 0\n    while place < len(tickets):\n        group, promised = [], 0\n        while place < len(tickets) and len(group) <= at_once:\n            worst = cost(tickets[place][1], MAX_OUTPUT)\n            if spent + promised + worst > budget:\n                break\n            group.append(tickets[place])\n            promised += worst\n            place += 1\n        if not group:\n            break\n        groups += 1\n        for ticket in group:\n            label, tokens_in, tokens_out = teacher(ticket)\n            labels.append(label)\n            spent += cost(tokens_in, tokens_out)\n    return labels, spent, groups\n",
+  "what": "answer: one call more than may go out at once"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    labels, spent, groups, place = [], 0, 0, 0\n    while place < len(tickets):\n        group, promised = [], 0\n        while place < len(tickets) and len(group) < at_once:\n            worst = cost(tickets[place][1], MAX_OUTPUT)\n            if spent + promised + worst > budget:\n                break\n            group.append(tickets[place])\n            promised += worst\n            place += 1\n        if not group:\n            break\n        groups += 1\n        for ticket in group:\n            label, tokens_in, tokens_out = teacher(ticket)\n            labels.append(label)\n            spent += cost(tokens_in, tokens_out)\n    return labels, spent, groups\n",
+  "new": "    labels, spent, groups, place = [], 0, 0, 0\n    while place < len(tickets):\n        group, promised = [], 0\n        while place < len(tickets) and len(group) < at_once:\n            worst = cost(tickets[place][1], MAX_OUTPUT)\n            if spent + promised + worst > budget:\n                break\n            group.append(tickets[place])\n            promised += worst\n            place += 1\n        if not group:\n            break\n        for ticket in group:\n            label, tokens_in, tokens_out = teacher(ticket)\n            labels.append(label)\n            spent += cost(tokens_in, tokens_out)\n    return labels, spent, groups\n",
+  "what": "answer: the groups are not counted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    labels, spent, groups, place = [], 0, 0, 0\n    while place < len(tickets):\n        group, promised = [], 0\n        while place < len(tickets) and len(group) < at_once:\n            worst = cost(tickets[place][1], MAX_OUTPUT)\n            if spent + promised + worst > budget:\n                break\n            group.append(tickets[place])\n            promised += worst\n            place += 1\n        if not group:\n            break\n        groups += 1\n        for ticket in group:\n            label, tokens_in, tokens_out = teacher(ticket)\n            labels.append(label)\n            spent += cost(tokens_in, tokens_out)\n    return labels, spent, groups\n",
+  "new": "    labels, spent, groups, place = [], 0, 0, 0\n    while place < len(tickets):\n        group, promised = [], 0\n        while place < len(tickets) and len(group) < at_once:\n            worst = cost(tickets[place][1], MAX_OUTPUT)\n            if spent + promised + worst > budget:\n                break\n            group.append(tickets[place])\n            promised += worst\n            place += 1\n        if not group:\n            break\n        groups += 1\n        for ticket in group:\n            label, tokens_in, tokens_out = teacher(ticket)\n            labels.append(label)\n            spent += cost(tokens_in, MAX_OUTPUT)\n    return labels, spent, groups\n",
+  "what": "answer: the worst case is kept as the cost"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    labels, spent, groups, place = [], 0, 0, 0\n    while place < len(tickets):\n        group, promised = [], 0\n        while place < len(tickets) and len(group) < at_once:\n            worst = cost(tickets[place][1], MAX_OUTPUT)\n            if spent + promised + worst > budget:\n                break\n            group.append(tickets[place])\n            promised += worst\n            place += 1\n        if not group:\n            break\n        groups += 1\n        for ticket in group:\n            label, tokens_in, tokens_out = teacher(ticket)\n            labels.append(label)\n            spent += cost(tokens_in, tokens_out)\n    return labels, spent, groups\n",
+  "new": "    labels, spent, groups, place = [], 0, 0, 0\n    while place < len(tickets):\n        group, promised = [], 0\n        while place < len(tickets) and len(group) < at_once:\n            worst = cost(tickets[place][1], MAX_OUTPUT)\n            if spent + promised + worst >= budget:\n                break\n            group.append(tickets[place])\n            promised += worst\n            place += 1\n        if not group:\n            break\n        groups += 1\n        for ticket in group:\n            label, tokens_in, tokens_out = teacher(ticket)\n            labels.append(label)\n            spent += cost(tokens_in, tokens_out)\n    return labels, spent, groups\n",
+  "what": "answer: a call that fits to the millionth is not made"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    labels, spent, groups, place = [], 0, 0, 0\n    while place < len(tickets):\n        group, promised = [], 0\n        while place < len(tickets) and len(group) < at_once:\n            worst = cost(tickets[place][1], MAX_OUTPUT)\n            if spent + promised + worst > budget:\n                break\n            group.append(tickets[place])\n            promised += worst\n            place += 1\n        if not group:\n            break\n        groups += 1\n        for ticket in group:\n            label, tokens_in, tokens_out = teacher(ticket)\n            labels.append(label)\n            spent += cost(tokens_in, tokens_out)\n    return labels, spent, groups\n",
+  "new": "    labels, spent, groups, place = [], 0, 0, 0\n    while place < len(tickets):\n        group, promised = [], 0\n        while place < len(tickets) and len(group) < at_once:\n            worst = cost(tickets[place][1], MAX_OUTPUT)\n            if spent + promised + worst > budget:\n                break\n            group.append(tickets[place])\n            promised += worst\n            place += 1\n        if not group:\n            break\n        groups += 1\n        for ticket in group:\n            label, tokens_in, tokens_out = teacher(ticket)\n            spent += cost(tokens_in, tokens_out)\n    return labels, spent, groups\n",
+  "what": "answer: no label is kept"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    labels, spent, groups, place = [], 0, 0, 0\n    while place < len(tickets):\n        group, promised = [], 0\n        while place < len(tickets) and len(group) < at_once:\n            worst = cost(tickets[place][1], MAX_OUTPUT)\n            if spent + promised + worst > budget:\n                break\n            group.append(tickets[place])\n            promised += worst\n            place += 1\n        if not group:\n            break\n        groups += 1\n        for ticket in group:\n            label, tokens_in, tokens_out = teacher(ticket)\n            labels.append(label)\n            spent += cost(tokens_in, tokens_out)\n    return labels, spent, groups\n",
+  "new": "    labels, spent, groups, place = [], 0, 0, 0\n    while place < len(tickets):\n        group, promised = [], 0\n        while place < len(tickets) and len(group) < at_once:\n            worst = cost(tickets[place][1], MAX_OUTPUT)\n            if spent + promised + worst > budget:\n                break\n            group.append(tickets[place])\n            promised += 2 * worst\n            place += 1\n        if not group:\n            break\n        groups += 1\n        for ticket in group:\n            label, tokens_in, tokens_out = teacher(ticket)\n            labels.append(label)\n            spent += cost(tokens_in, tokens_out)\n    return labels, spent, groups\n",
+  "what": "answer: twice the worst case is promised"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "AT_ONCE = 4 ",
+  "new": "AT_ONCE = 1 ",
+  "what": "answer file: one call at a time"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "tickets labeled for {dollars(spent)}, in {groups} groups\")",
+  "new": "tickets labeled for {dollars(spent)}, {groups} groups\")",
+  "what": "answer file: other words in the output"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    more, paid, sent = run(TICKETS, 2 * BUDGET, AT_ONCE)\n",
+  "new": "    more, paid, sent = run(TICKETS, 3 * BUDGET, AT_ONCE)\n",
+  "what": "answer file: the second run has three times the budget"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "PRICE_OUT = 15 ",
+  "new": "PRICE_OUT = 10 ",
+  "what": "answer file: another price"
+ },
+ {
+  "file": "starter.py",
+  "old": "            if spent + worst > budget:\n",
+  "new": "            if spent + 4 * worst > budget:\n",
+  "what": "starter: as shipped room is kept for four calls"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if spent > BUDGET:\n",
+  "new": "    if spent > 2 * BUDGET:\n",
+  "what": "starter: the first check lets a run pass that is over its budget"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if len(labels) != 3 or groups != 2:\n",
+  "new": "    if len(labels) > 3:\n",
+  "what": "starter: the second check lets too few tickets and any number of groups pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if len(more) != 6 or sent != 2:\n",
+  "new": "    if len(more) != 6:\n",
+  "what": "starter: the third check lets any number of groups pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "over its budget of {dollars(BUDGET)}\")\n        sys.exit(1)",
+  "new": "over its budget of {dollars(BUDGET)}\")\n        sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "NOT OK: the run spent",
+  "new": "NOT OK: the run paid",
+  "what": "starter: another message"
+ },
+ {
+  "file": "starter.py",
+  "old": "AT_ONCE = 4 ",
+  "new": "AT_ONCE = 3 ",
+  "what": "starter: three calls at once"
+ },
+ {
+  "file": "starter.py",
+  "old": "BUDGET = 20000 ",
+  "new": "BUDGET = 24000 ",
+  "what": "starter: a budget that what shipped just keeps"
+ }
+]

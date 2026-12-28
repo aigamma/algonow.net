@@ -1,0 +1,458 @@
+[
+ {
+  "file": "solution.py",
+  "old": "FIRST = [\n    \"billing\", \"billing\", \"billing\", \"access\", \"bug\",\n    \"billing\", \"billing\", \"access\", \"bug\", \"billing\",\n",
+  "new": "FIRST = [\n    \"billing\", \"billing\", \"billing\", \"access\", \"bug\",\n    \"refund\", \"billing\", \"access\", \"bug\", \"billing\",\n",
+  "what": "data: the sixth ticket gets the same label twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"refund\", \"billing\", \"bug\", \"bug\", \"billing\",\n",
+  "new": "    \"refund\", \"billing\", \"access\", \"bug\", \"billing\",\n",
+  "what": "data: the eighth ticket gets the same label twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "BY_HAND = [\n    \"billing\", \"billing\", \"refund\", \"access\", \"bug\",\n",
+  "new": "BY_HAND = [\n    \"billing\", \"billing\", \"billing\", \"access\", \"bug\",\n",
+  "what": "data: the third ticket is a billing ticket by hand"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"refund\", \"access\", \"billing\", \"bug\", \"billing\",\n]\n\n\ndef differing",
+  "new": "    \"refund\", \"access\", \"refund\", \"bug\", \"billing\",\n]\n\n\ndef differing",
+  "what": "data: the eighteenth ticket is a refund ticket by hand"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"billing\", \"access\", \"refund\", \"access\", \"billing\",\n    \"billing\", \"access\", \"billing\", \"bug\", \"billing\",\n]\nBY_HAND",
+  "new": "    \"billing\", \"access\", \"refund\", \"bug\", \"billing\",\n    \"billing\", \"access\", \"billing\", \"bug\", \"billing\",\n]\nBY_HAND",
+  "what": "data: a fourth ticket differs, between access and bug"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for one, two in zip(first, second, strict=True):\n        if one != two:\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for one, two in zip(first, second, strict=True):\n        if one == two:\n            count += 1\n    return count\n",
+  "what": "differing: the tickets with the same label twice are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for one, two in zip(first, second, strict=True):\n        if one != two:\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for one, two in zip(first, second, strict=True):\n        if one != two:\n            count += 2\n    return count\n",
+  "what": "differing: both labels of a ticket are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for one, two in zip(first, second, strict=True):\n        if one != two:\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for one, two in zip(first, second):\n        if one != two:\n            count += 1\n    return count\n",
+  "what": "differing: two askings of different lengths are compared as far as the shorter goes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for one, two in zip(first, second, strict=True):\n        if one != two:\n            count += 1\n    return count\n",
+  "new": "    count = 1\n    for one, two in zip(first, second, strict=True):\n        if one != two:\n            count += 1\n    return count\n",
+  "what": "differing: the count begins at one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for one, two in zip(first, second, strict=True):\n        if one != two:\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for one, two in zip(first, second, strict=True):\n        if one.lower() != two.lower():\n            count += 1\n    return count\n",
+  "what": "differing: capital letters are not looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (len(first) - differing(first, second)) / len(first)\n",
+  "new": "    return differing(first, second) / len(first)\n",
+  "what": "as shipped: the share of tickets that differ"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (len(first) - differing(first, second)) / len(first)\n",
+  "new": "    return (len(first) - differing(first, second)) / (len(first) + len(second))\n",
+  "what": "as shipped: of the labels of both askings"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (len(first) - differing(first, second)) / len(first)\n",
+  "new": "    return 1 - differing(first, second) / (2 * len(first))\n",
+  "what": "as shipped: one less the floor"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return differing(first, second) / (len(first) + len(second))\n",
+  "new": "    return differing(first, second) / len(first)\n",
+  "what": "the rule: of the tickets and not of the labels"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return differing(first, second) / (len(first) + len(second))\n",
+  "new": "    return 2 * differing(first, second) / (len(first) + len(second))\n",
+  "what": "the rule: both labels of a ticket that differs are taken for wrong"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return differing(first, second) / (len(first) + len(second))\n",
+  "new": "    return (len(first) - differing(first, second)) / (len(first) + len(second))\n",
+  "what": "the rule: the tickets with the same label twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (-count, pair)\n",
+  "new": "    return (count, pair)\n",
+  "what": "by_count: the smallest count first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (-count, pair)\n",
+  "new": "    return (-count,)\n",
+  "what": "by_count: equal counts stay as they came"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (-count, pair)\n",
+  "new": "    return (pair, -count)\n",
+  "what": "by_count: by name before the count"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {}\n    for one, two in zip(first, second, strict=True):\n        if one != two:\n            pair = tuple(sorted((one, two)))\n            counts[pair] = counts.get(pair, 0) + 1\n    return sorted(counts.items(), key=by_count)\n",
+  "new": "    counts = {}\n    for one, two in zip(first, second, strict=True):\n        pair = tuple(sorted((one, two)))\n        counts[pair] = counts.get(pair, 0) + 1\n    return sorted(counts.items(), key=by_count)\n",
+  "what": "wavering: a label that comes twice is a pair too"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {}\n    for one, two in zip(first, second, strict=True):\n        if one != two:\n            pair = tuple(sorted((one, two)))\n            counts[pair] = counts.get(pair, 0) + 1\n    return sorted(counts.items(), key=by_count)\n",
+  "new": "    counts = {}\n    for one, two in zip(first, second, strict=True):\n        if one != two:\n            pair = (one, two)\n            counts[pair] = counts.get(pair, 0) + 1\n    return sorted(counts.items(), key=by_count)\n",
+  "what": "wavering: a pair in the order of the askings"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {}\n    for one, two in zip(first, second, strict=True):\n        if one != two:\n            pair = tuple(sorted((one, two)))\n            counts[pair] = counts.get(pair, 0) + 1\n    return sorted(counts.items(), key=by_count)\n",
+  "new": "    counts = {}\n    for one, two in zip(first, second, strict=True):\n        if one != two:\n            pair = tuple(sorted((one, two)))\n            counts[pair] = counts.get(pair, 1) + 1\n    return sorted(counts.items(), key=by_count)\n",
+  "what": "wavering: a pair counts two the first time"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {}\n    for one, two in zip(first, second, strict=True):\n        if one != two:\n            pair = tuple(sorted((one, two)))\n            counts[pair] = counts.get(pair, 0) + 1\n    return sorted(counts.items(), key=by_count)\n",
+  "new": "    counts = {}\n    for one, two in zip(first, second, strict=True):\n        if one != two:\n            pair = tuple(sorted((one, two)))\n            counts[pair] = 1\n    return sorted(counts.items(), key=by_count)\n",
+  "what": "wavering: every pair counts one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {}\n    for one, two in zip(first, second, strict=True):\n        if one != two:\n            pair = tuple(sorted((one, two)))\n            counts[pair] = counts.get(pair, 0) + 1\n    return sorted(counts.items(), key=by_count)\n",
+  "new": "    counts = {}\n    for one, two in zip(first, second, strict=True):\n        if one != two:\n            pair = tuple(sorted((one, two)))\n            counts[pair] = counts.get(pair, 0) + 1\n    return list(counts.items())\n",
+  "what": "wavering: the pairs as they came"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {}\n    for one, two in zip(first, second, strict=True):\n        if one != two:\n            pair = tuple(sorted((one, two)))\n            counts[pair] = counts.get(pair, 0) + 1\n    return sorted(counts.items(), key=by_count)\n",
+  "new": "    counts = {}\n    for one, two in zip(first, second, strict=True):\n        if one != two:\n            pair = tuple(sorted((one, two)))\n            counts[pair] = counts.get(pair, 0) + 1\n    return sorted(counts.items())\n",
+  "what": "wavering: the pairs by name"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {}\n    for one, two in zip(first, second, strict=True):\n        if one != two:\n            pair = tuple(sorted((one, two)))\n            counts[pair] = counts.get(pair, 0) + 1\n    return sorted(counts.items(), key=by_count)\n",
+  "new": "    counts = {}\n    for one, two in zip(first, second):\n        if one != two:\n            pair = tuple(sorted((one, two)))\n            counts[pair] = counts.get(pair, 0) + 1\n    return sorted(counts.items(), key=by_count)\n",
+  "what": "wavering: two askings of different lengths are compared as far as the shorter goes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {}\n    for one, two in zip(first, second, strict=True):\n        if one != two:\n            pair = tuple(sorted((one, two)))\n            counts[pair] = counts.get(pair, 0) + 1\n    return sorted(counts.items(), key=by_count)\n",
+  "new": "    counts = {}\n    for one, two in zip(first, second, strict=True):\n        if one.lower() != two.lower():\n            pair = tuple(sorted((one, two)))\n            counts[pair] = counts.get(pair, 0) + 1\n    return sorted(counts.items(), key=by_count)\n",
+  "what": "wavering: labels that differ by a capital letter are no pair"
+ },
+ {
+  "file": "solution.py",
+  "old": "        parts.append(f\"{one} and {two} ({count})\")\n",
+  "new": "        parts.append(f\"{one}, {two} ({count})\")\n",
+  "what": "told: a comma between the labels of a pair"
+ },
+ {
+  "file": "solution.py",
+  "old": "        parts.append(f\"{one} and {two} ({count})\")\n",
+  "new": "        parts.append(f\"{one} and {two}: {count}\")\n",
+  "what": "told: the count after a colon"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \", \".join(parts)\n",
+  "new": "    return \"; \".join(parts)\n",
+  "what": "told: a semicolon between two pairs"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if label != true:\n",
+  "new": "        if label == true:\n",
+  "what": "wrong: the right labels are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if label != true:\n",
+  "new": "        if label.lower() != true.lower():\n",
+  "what": "wrong: a label with another capital letter counts as right"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for label, true in zip(labels, by_hand, strict=True):\n",
+  "new": "    for label, true in zip(labels, by_hand):\n",
+  "what": "wrong: labels with no label by hand are left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if one == two and one != true:\n",
+  "new": "        if one == two:\n",
+  "what": "hidden: every ticket with the same label twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if one == two and one != true:\n",
+  "new": "        if one != true:\n",
+  "what": "hidden: every ticket whose first label is wrong"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if one == two and one != true:\n",
+  "new": "        if one == two or one != true:\n",
+  "what": "hidden: the same label twice, or a wrong first one"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if one == two and one != true:\n",
+  "new": "        if one == two and one == true:\n",
+  "what": "hidden: the tickets with the right label twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for one, two, true in zip(first, second, by_hand, strict=True):\n",
+  "new": "    for one, two, true in zip(first, second, by_hand):\n",
+  "what": "hidden: lists of different lengths are compared as far as the shortest goes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"{tickets} tickets, each labeled twice by the teacher\")\n    print()\n",
+  "new": "    print(f\"{tickets} tickets, each labeled twice by the teacher\")\n",
+  "what": "output: no empty line"
+ },
+ {
+  "file": "solution.py",
+  "old": "    same = tickets - differ\n",
+  "new": "    same = tickets\n",
+  "what": "output: every ticket is said to have the same label twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"the plan says that {right_as_shipped(FIRST, SECOND):.1%} of the labels are right\")",
+  "new": "f\"the plan says that {right_as_shipped(FIRST, SECOND):.0%} of the labels are right\")",
+  "what": "output: the share as shipped with no decimal"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"the plan says that {right_as_shipped(FIRST, SECOND):.1%} of the labels are right\")",
+  "new": "f\"the plan says that {right_as_shipped(FIRST, BY_HAND):.1%} of the labels are right\")",
+  "what": "output: the plan is given the labels by hand"
+ },
+ {
+  "file": "solution.py",
+  "old": "at least {differ} of the {2 * tickets} labels are wrong, \"",
+  "new": "at least {differ} of the {tickets} labels are wrong, \"",
+  "what": "output: the floor is told of the tickets"
+ },
+ {
+  "file": "solution.py",
+  "old": "          f\"{wrong_at_least(FIRST, SECOND):.1%} or more\")",
+  "new": "          f\"{differ / tickets:.1%} or more\")",
+  "what": "output: the share of tickets that differ as the floor"
+ },
+ {
+  "file": "solution.py",
+  "old": "    pairs = wavering(FIRST, SECOND)\n",
+  "new": "    pairs = wavering(FIRST, BY_HAND)\n",
+  "what": "output: the pairs of the first asking and the labels by hand"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first_wrong = wrong(FIRST, BY_HAND)\n",
+  "new": "    first_wrong = wrong(SECOND, BY_HAND)\n",
+  "what": "output: the second asking is told as the first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    both_wrong = first_wrong + wrong(SECOND, BY_HAND)\n",
+  "new": "    both_wrong = first_wrong + first_wrong\n",
+  "what": "output: the wrong labels of the first asking, twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    twice_wrong = hidden(FIRST, SECOND, BY_HAND)\n",
+  "new": "    twice_wrong = hidden(FIRST, FIRST, BY_HAND)\n",
+  "what": "output: every wrong label of the first asking is told as hidden"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"  the first asking is right for {tickets - first_wrong} of {tickets} tickets: \"",
+  "new": "f\"  the first asking is right for {first_wrong} of {tickets} tickets: \"",
+  "what": "output: the wrong labels are told as the right ones"
+ },
+ {
+  "file": "solution.py",
+  "old": "          f\"{(tickets - first_wrong) / tickets:.1%}\")",
+  "new": "          f\"{first_wrong / tickets:.1%}\")",
+  "what": "output: the share of wrong labels as the share of right ones"
+ },
+ {
+  "file": "solution.py",
+  "old": "labels are wrong, and {2 * twice_wrong} of them \"",
+  "new": "labels are wrong, and {twice_wrong} of them \"",
+  "what": "output: the tickets are counted where the labels are told"
+ },
+ {
+  "file": "solution.py",
+  "old": "          f\"are in the {same} tickets with the same label twice\")",
+  "new": "          f\"are in the {differ} tickets with the same label twice\")",
+  "what": "output: the tickets that differ are told as those with the same label twice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for labels in zip(*askings, strict=True):\n",
+  "new": "    for labels in zip(*askings):\n",
+  "what": "answer: askings of different lengths are counted as far as the shortest goes"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            most = max(most, labels.count(label))\n",
+  "new": "            most = labels.count(label)\n",
+  "what": "answer: the count of the last label of a ticket"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            most = max(most, labels.count(label))\n",
+  "new": "            most = min(len(labels), most + 1)\n",
+  "what": "answer: every label of a ticket is taken for the most frequent one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        count += len(labels) - most\n",
+  "new": "        count += 3 - most\n",
+  "what": "answer: written for three askings alone"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        count += len(labels) - most\n",
+  "new": "        count += len(set(labels)) - 1\n",
+  "what": "answer: the different labels of a ticket are counted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        count += len(labels) - most\n",
+  "new": "        if most < len(labels):\n            count += 1\n",
+  "what": "answer: one for every ticket that is not of one mind"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        count += len(labels) - most\n",
+  "new": "        count += most\n",
+  "what": "answer: the most frequent labels are counted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    \"billing\", \"billing\", \"billing\", \"access\", \"access\",\n",
+  "new": "    \"billing\", \"billing\", \"billing\", \"access\", \"bug\",\n",
+  "what": "answer file: the fifth ticket gets the same label three times"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if count != 5:\n",
+  "new": "    if count == 5:\n",
+  "what": "answer file: the first check is the wrong way round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if two != differing(FIRST, SECOND):\n",
+  "new": "    if two == differing(FIRST, SECOND):\n",
+  "what": "answer file: the second check is the wrong way round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if apart != 2:\n",
+  "new": "    if apart != 3:\n",
+  "what": "answer file: the third check asks for three"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if halves != 2:\n",
+  "new": "    if halves != 1:\n",
+  "what": "answer file: the fourth check asks for one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"at least {count} of the {labels} labels are wrong: {count / labels:.1%} or more\")\n",
+  "new": "    print(f\"at least {count} of the {labels} labels are wrong: {count / labels:.0%} or more\")\n",
+  "what": "answer file: the share with no decimal"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    labels = len(askings) * len(FIRST)\n",
+  "new": "    labels = len(FIRST)\n",
+  "what": "answer file: the tickets are told as the labels"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "          f\"{two / (2 * len(FIRST)):.1%} or more\")\n",
+  "new": "          f\"{two / len(FIRST):.1%} or more\")\n",
+  "what": "answer file: the floor of two askings is told of the tickets"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    two = at_least_wrong([list(FIRST), list(SECOND)])\n",
+  "new": "    two = at_least_wrong([list(FIRST), list(THIRD)])\n",
+  "what": "answer file: the first and the third asking are told as the first two"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return differing(askings[0], askings[1])\n",
+  "new": "    return differing(askings[0], askings[2])\n",
+  "what": "starter: as shipped the first and the third asking are compared"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if one != two:\n",
+  "new": "        if one == two:\n",
+  "what": "starter: differing counts the tickets with the same label twice"
+ },
+ {
+  "file": "starter.py",
+  "old": "which makes 5\")\n        sys.exit(1)",
+  "new": "which makes 5\")\n        sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"all labels of a ticket but the most frequent one are wrong, which makes 5\")",
+  "new": "\"all labels of a ticket but the most frequent one are wrong\")",
+  "what": "starter: a shorter message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if count != 5:\n",
+  "new": "    if count < 5:\n",
+  "what": "starter: the first check lets a count that is too high pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if two != differing(FIRST, SECOND):\n",
+  "new": "    if two < differing(FIRST, SECOND):\n",
+  "what": "starter: the second check lets a count that is too high pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if apart != 2:\n",
+  "new": "    if apart > 2:\n",
+  "what": "starter: the third check lets a count that is too low pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if halves != 2:\n",
+  "new": "    if halves > 2:\n",
+  "what": "starter: the fourth check lets a count that is too low pass"
+ }
+]

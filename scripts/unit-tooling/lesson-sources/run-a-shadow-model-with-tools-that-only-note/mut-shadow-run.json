@@ -1,0 +1,584 @@
+[
+ {
+  "file": "solution.py",
+  "old": "ORDERS = {\"A1\": 12, \"A2\": 40,",
+  "new": "ORDERS = {\"A1\": 12, \"A2\": 30,",
+  "what": "data: the live model refunds the second order as well"
+ },
+ {
+  "file": "solution.py",
+  "old": "\"A6\": 25, \"A7\": 44, \"A8\": 5}",
+  "new": "\"A6\": 31, \"A7\": 44, \"A8\": 5}",
+  "what": "data: the live model does not refund the sixth order"
+ },
+ {
+  "file": "solution.py",
+  "old": "\"A6\": 25, \"A7\": 44, \"A8\": 5}",
+  "new": "\"A6\": 25, \"A7\": 46, \"A8\": 5}",
+  "what": "data: the candidate does not refund the seventh order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"A5\", 3900), (\"A6\", 12900), (\"A7\", 5200), (\"A8\", 1500),\n",
+  "new": "    (\"A5\", 3900), (\"A6\", 9900), (\"A7\", 5200), (\"A8\", 1500),\n",
+  "what": "data: the sixth sum is one that the candidate pays"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"A5\", 3900), (\"A6\", 12900), (\"A7\", 5200), (\"A8\", 1500),\n",
+  "new": "    (\"A5\", 3900), (\"A6\", 12900), (\"A7\", 5200),\n",
+  "what": "data: seven tickets"
+ },
+ {
+  "file": "solution.py",
+  "old": "LEDGER = []  #",
+  "new": "LEDGER = [(\"A0\", 100)]  #",
+  "what": "data: a refund is in the ledger before the file runs"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return ORDERS[order]\n",
+  "new": "    return ORDERS.get(order, 0)\n",
+  "what": "look_up: an order that is not known was delivered today"
+ },
+ {
+  "file": "solution.py",
+  "old": "    LEDGER.append((order, cents))\n    return \"paid\"\n",
+  "new": "    return \"paid\"\n",
+  "what": "refund: nothing is entered in the ledger"
+ },
+ {
+  "file": "solution.py",
+  "old": "    LEDGER.append((order, cents))\n    return \"paid\"\n",
+  "new": "    LEDGER.append((cents, order))\n    return \"paid\"\n",
+  "what": "refund: the cents before the order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    LEDGER.append((order, cents))\n    return \"paid\"\n",
+  "new": "    LEDGER.append((order, cents))\n    return \"noted\"\n",
+  "what": "refund: a payment answers that it was noted"
+ },
+ {
+  "file": "solution.py",
+  "old": "READS = {\"look_up\"}  #",
+  "new": "READS = {\"look_up\", \"refund\"}  #",
+  "what": "reads: the refund is on the list of reads"
+ },
+ {
+  "file": "solution.py",
+  "old": "READS = {\"look_up\"}  #",
+  "new": "READS = set()  #",
+  "what": "reads: no tool is on the list of reads"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if days <= 30:\n",
+  "new": "    if days < 30:\n",
+  "what": "live: the thirtieth day is too late"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if days <= 30:\n",
+  "new": "    if days <= 31:\n",
+  "what": "live: a day more"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if cents > 10000:\n",
+  "new": "    if cents >= 10000:\n",
+  "what": "candidate: a sum of 100.00 is left to a person as well"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if cents > 10000:\n        return []\n",
+  "new": "",
+  "what": "candidate: no sum is left to a person"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if days <= 45:\n",
+  "new": "    if days < 45:\n",
+  "what": "candidate: the forty fifth day is too late"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if days <= 45:\n",
+  "new": "    if days <= 46:\n",
+  "what": "candidate: a day more"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if notes is not None and name not in READS:\n",
+  "new": "    if notes and name not in READS:\n",
+  "what": "run: an empty list of notes is taken for a live run"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if notes is not None and name not in READS:\n",
+  "new": "    if notes is not None and name in READS:\n",
+  "what": "run: in a shadow run the reads are written down and the other tools are run"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if notes is not None and name not in READS:\n",
+  "new": "    if notes is not None:\n",
+  "what": "run: in a shadow run the reads are written down as well"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if notes is not None and name not in READS:\n",
+  "new": "    if name not in READS:\n",
+  "what": "run: a live run is not allowed to act"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if notes is not None and name not in READS:\n",
+  "new": "    if notes is not None or name not in READS:\n",
+  "what": "run: a shadow run reads nothing, and a live run does not act"
+ },
+ {
+  "file": "solution.py",
+  "old": "        notes.append((name, arguments))\n        return \"noted\"\n",
+  "new": "        return \"noted\"\n",
+  "what": "run: nothing is written down"
+ },
+ {
+  "file": "solution.py",
+  "old": "        notes.append((name, arguments))\n        return \"noted\"\n",
+  "new": "        notes.append((name, arguments))\n",
+  "what": "run: a call is written down, and then it is run"
+ },
+ {
+  "file": "solution.py",
+  "old": "        notes.append((name, arguments))\n        return \"noted\"\n",
+  "new": "        notes.append((arguments, name))\n        return \"noted\"\n",
+  "what": "run: the arguments before the name"
+ },
+ {
+  "file": "solution.py",
+  "old": "        notes.append((name, arguments))\n        return \"noted\"\n",
+  "new": "        notes.append(name)\n        return \"noted\"\n",
+  "what": "run: the name alone is written down"
+ },
+ {
+  "file": "solution.py",
+  "old": "        notes.append((name, arguments))\n        return \"noted\"\n",
+  "new": "        notes.append((name, dict(arguments)))\n        return \"noted\"\n",
+  "what": "run: a copy of the arguments is written down"
+ },
+ {
+  "file": "solution.py",
+  "old": "        notes.append((name, arguments))\n        return \"noted\"\n",
+  "new": "        notes.append((name, arguments))\n        return \"paid\"\n",
+  "what": "run: a call that was written down answers that it was paid"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return TOOLS[name](**arguments)\n",
+  "new": "    return TOOLS[name](*arguments)\n",
+  "what": "run: the names of the arguments are handed over, and not their values"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return TOOLS[name](**arguments)\n",
+  "new": "    TOOLS[name](**arguments)\n",
+  "what": "run: the answer of the tool is lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "    days = run(\"look_up\", {\"order\": order}, notes)\n",
+  "new": "    days = ORDERS[order]\n",
+  "what": "answer: the order is read past the tools"
+ },
+ {
+  "file": "solution.py",
+  "old": "    calls = model(order, cents, days)\n",
+  "new": "    calls = model(order, cents, 0)\n",
+  "what": "answer: every order was delivered today"
+ },
+ {
+  "file": "solution.py",
+  "old": "    calls = model(order, cents, days)\n",
+  "new": "    calls = live(order, cents, days)\n",
+  "what": "answer: the live model is asked, whichever model was given"
+ },
+ {
+  "file": "solution.py",
+  "old": "        run(name, arguments, notes)\n    return calls\n",
+  "new": "        run(name, arguments)\n    return calls\n",
+  "what": "answer: the calls of a shadow run are run as those of a live run"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for name, arguments in calls:\n        run(name, arguments, notes)\n",
+  "new": "    for name, arguments in calls[:1]:\n        run(name, arguments, notes)\n",
+  "what": "answer: only the first call is run"
+ },
+ {
+  "file": "solution.py",
+  "old": "        run(name, arguments, notes)\n    return calls\n",
+  "new": "        run(name, arguments, notes)\n    return []\n",
+  "what": "answer: the calls do not come back"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if answer(order, cents, live):\n",
+  "new": "        if answer(order, cents, candidate):\n",
+  "what": "serve: the candidate answers the customers"
+ },
+ {
+  "file": "solution.py",
+  "old": "            refunded.add(order)\n",
+  "new": "            refunded.add(cents)\n",
+  "what": "serve: the cents are kept where the order is meant"
+ },
+ {
+  "file": "solution.py",
+  "old": "        answer(order, cents, candidate, notes)\n    return refunded\n",
+  "new": "        answer(order, cents, candidate)\n    return refunded\n",
+  "what": "serve: the shadow run gets no list for its notes"
+ },
+ {
+  "file": "solution.py",
+  "old": "        answer(order, cents, candidate, notes)\n    return refunded\n",
+  "new": "        answer(order, cents, live, notes)\n    return refunded\n",
+  "what": "serve: the live model answers in its own shadow"
+ },
+ {
+  "file": "solution.py",
+  "old": "        answer(order, cents, candidate, notes)\n    return refunded\n",
+  "new": "    return refunded\n",
+  "what": "serve: no shadow run at all"
+ },
+ {
+  "file": "solution.py",
+  "old": "        answer(order, cents, candidate, notes)\n    return refunded\n",
+  "new": "        answer(order, cents, candidate, notes)\n    return set()\n",
+  "what": "serve: no order is said to be refunded"
+ },
+ {
+  "file": "solution.py",
+  "old": "        cents += paid\n",
+  "new": "        cents = paid\n",
+  "what": "total: the last payment alone"
+ },
+ {
+  "file": "solution.py",
+  "old": "        cents += paid\n",
+  "new": "        cents += 1\n",
+  "what": "total: the payments are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cents = 0\n    for order, paid in payments:\n",
+  "new": "    cents = 1\n    for order, paid in payments:\n",
+  "what": "total: a cent too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "        times[order] = times.get(order, 0) + 1\n",
+  "new": "        times[order] = times.get(order, 1) + 1\n",
+  "what": "wrongly: the first payment counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "        times[order] = times.get(order, 0) + 1\n",
+  "new": "        times[order] = 1\n",
+  "what": "wrongly: every order is counted once"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for order in sorted(times):\n",
+  "new": "    for order in times:\n",
+  "what": "wrongly: the orders in the order of their payments"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if order not in refunded:\n            unasked.append(order)\n",
+  "new": "        if order in refunded:\n            unasked.append(order)\n",
+  "what": "wrongly: the orders that the live model refunded are called unasked"
+ },
+ {
+  "file": "solution.py",
+  "old": "        elif times[order] > 1:\n",
+  "new": "        elif times[order] > 2:\n",
+  "what": "wrongly: twice begins at three payments"
+ },
+ {
+  "file": "solution.py",
+  "old": "        elif times[order] > 1:\n",
+  "new": "        elif times[order] >= 1:\n",
+  "what": "wrongly: one payment counts as twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "        elif times[order] > 1:\n",
+  "new": "        if times[order] > 1:\n",
+  "what": "wrongly: an unasked order that was paid twice is in both lists"
+ },
+ {
+  "file": "solution.py",
+  "old": "        elif times[order] > 1:\n",
+  "new": "        elif times[order] == 2:\n",
+  "what": "wrongly: three payments are not called twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return twice, unasked\n",
+  "new": "    return unasked, twice\n",
+  "what": "wrongly: the two lists are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return f\"{cents / 100:.2f}\"\n",
+  "new": "    return f\"{cents // 100:.2f}\"\n",
+  "what": "money: the cents are cut off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return f\"{cents / 100:.2f}\"\n",
+  "new": "    return f\"{cents / 100:.1f}\"\n",
+  "what": "money: one decimal"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return f\"{cents / 100:.2f}\"\n",
+  "new": "    return f\"{cents / 10:.2f}\"\n",
+  "what": "money: ten times too much"
+ },
+ {
+  "file": "solution.py",
+  "old": "    by_live = serve(TICKETS, None)\n    shipped = list(LEDGER)\n",
+  "new": "    by_live = serve(TICKETS, None)\n    shipped = LEDGER\n",
+  "what": "output: what was paid as shipped is not kept apart"
+ },
+ {
+  "file": "solution.py",
+  "old": "    by_live = serve(TICKETS, None)\n    shipped = list(LEDGER)\n",
+  "new": "    by_live = serve(TICKETS, [])\n    shipped = list(LEDGER)\n",
+  "what": "output: as shipped the shadow run has a list for notes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    LEDGER.clear()\n",
+  "new": "",
+  "what": "output: the ledger is not emptied before the rule runs"
+ },
+ {
+  "file": "solution.py",
+  "old": "    notes = []\n    by_live = serve(TICKETS, notes)\n",
+  "new": "    notes = []\n    by_live = serve(TICKETS, None)\n",
+  "what": "output: the rule runs without a list for notes"
+ },
+ {
+  "file": "solution.py",
+  "old": "        would[arguments[\"order\"]] = arguments[\"cents\"]\n",
+  "new": "        would[arguments[\"order\"]] = 0\n",
+  "what": "output: the sums of the notes are lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "    more = sorted(would.keys() - by_live)\n",
+  "new": "    more = sorted(would.keys())\n",
+  "what": "output: every note is said to be more than the live model did"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fewer = sorted(by_live - would.keys())\n",
+  "new": "    fewer = sorted(would.keys() - by_live)\n",
+  "what": "output: more and fewer are the same orders"
+ },
+ {
+  "file": "solution.py",
+  "old": "        extra += would[order]\n",
+  "new": "        extra = would[order]\n",
+  "what": "output: the sum of the last order alone"
+ },
+ {
+  "file": "solution.py",
+  "old": "{len(twice)} orders \"\n          f\"twice, and {len(unasked)} that the live model refused\")",
+  "new": "{len(unasked)} orders \"\n          f\"twice, and {len(twice)} that the live model refused\")",
+  "what": "output: the two counts are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"  {money(total(shipped) - total(LEDGER))} less than as shipped",
+  "new": "    print(f\"  {money(total(LEDGER))} less than as shipped",
+  "what": "output: the sum of the live model as the sum that was saved"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"  {len(LEDGER)} refunds were paid, {money(total(LEDGER))}, \"",
+  "new": "    print(f\"  {len(shipped)} refunds were paid, {money(total(LEDGER))}, \"",
+  "what": "output: the refunds as shipped are counted with the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "and would not refund {', '.join(fewer)}\")",
+  "new": "and would not refund {', '.join(more)}\")",
+  "what": "output: the orders that the candidate would refund are named as those it would not"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        try:\n            answer(order, cents, candidate, notes)\n        except Exception as error:\n            failures.append((order, type(error).__name__))\n",
+  "new": "        answer(order, cents, candidate, notes)\n",
+  "what": "answer file: the shadow run stands in no try"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        try:\n            answer(order, cents, candidate, notes)\n        except Exception as error:\n            failures.append((order, type(error).__name__))\n",
+  "new": "        try:\n            answer(order, cents, candidate, notes)\n        except TimeoutError as error:\n            failures.append((order, type(error).__name__))\n",
+  "what": "answer file: only the error that was seen before is caught"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        try:\n            answer(order, cents, candidate, notes)\n        except Exception as error:\n            failures.append((order, type(error).__name__))\n",
+  "new": "        try:\n            answer(order, cents, candidate, notes)\n        except ValueError as error:\n            failures.append((order, type(error).__name__))\n",
+  "what": "answer file: only a call that cannot be read is caught"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        try:\n            answer(order, cents, candidate, notes)\n        except Exception as error:\n            failures.append((order, type(error).__name__))\n",
+  "new": "        try:\n            answer(order, cents, candidate, notes)\n        except Exception as error:\n            failures.append((order, str(error)))\n",
+  "what": "answer file: the words of the error where its name is meant"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        try:\n            answer(order, cents, candidate, notes)\n        except Exception as error:\n            failures.append((order, type(error).__name__))\n",
+  "new": "        try:\n            answer(order, cents, candidate, notes)\n        except Exception as error:\n            failures.append((type(error).__name__, order))\n",
+  "what": "answer file: the name of the error before the order"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        try:\n            answer(order, cents, candidate, notes)\n        except Exception as error:\n            failures.append((order, type(error).__name__))\n",
+  "new": "        try:\n            answer(order, cents, candidate, notes)\n        except Exception as error:\n            pass\n",
+  "what": "answer file: the failures are not written down"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        try:\n            answer(order, cents, candidate, notes)\n        except Exception as error:\n            failures.append((order, type(error).__name__))\n",
+  "new": "        try:\n            answer(order, cents, candidate, notes)\n        except Exception as error:\n            failures.append((order, type(error).__name__))\n            break\n",
+  "what": "answer file: after a failure of the shadow no more tickets are served"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        try:\n            answer(order, cents, candidate, notes)\n        except Exception as error:\n            failures.append((order, type(error).__name__))\n",
+  "new": "        try:\n            answer(order, cents, candidate)\n        except Exception as error:\n            failures.append((order, type(error).__name__))\n",
+  "what": "answer file: the shadow run gets no list for its notes"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        answers[order] = answer(order, cents, live)\n        try:\n            answer(order, cents, candidate, notes)\n        except Exception as error:\n            failures.append((order, type(error).__name__))\n",
+  "new": "        try:\n            answers[order] = answer(order, cents, live)\n            answer(order, cents, candidate, notes)\n        except Exception as error:\n            failures.append((order, type(error).__name__))\n",
+  "what": "answer file: the live model stands in the try as well"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        answers[order] = answer(order, cents, live)\n",
+  "new": "        answers[order] = answer(order, cents, candidate)\n",
+  "what": "answer file: the candidate answers the customers"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if order == \"A2\":\n",
+  "new": "    if order == \"A5\":\n",
+  "what": "answer file: the candidate gives no answer in time for another order"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if order == \"A7\":\n        return [(\"refund\",)]\n",
+  "new": "",
+  "what": "answer file: the candidate makes no call that cannot be read"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        raise TimeoutError(\"the candidate gave no answer in time\")\n",
+  "new": "        raise ValueError(\"the candidate gave no answer in time\")\n",
+  "what": "answer file: another error for no answer in time"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for order, name in failures:\n        told.append(f\"{order} {name}\")\n",
+  "new": "    for order, name in failures:\n        told.append(f\"{name} {order}\")\n",
+  "what": "answer file: the error before the order in the line that is printed"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"noted: {len(notes)} refunds that the candidate would pay\")\n",
+  "new": "    print(f\"noted: {len(failures)} refunds that the candidate would pay\")\n",
+  "what": "answer file: the failures are counted as notes"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "          f\"and {len(LEDGER)} refunds were paid\")\n",
+  "new": "          f\"and {len(notes)} refunds were paid\")\n",
+  "what": "answer file: the notes are counted as refunds"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(\"an error of the live model still reaches its caller\")\n",
+  "new": "",
+  "what": "answer file: the line about the live model is not printed"
+ },
+ {
+  "file": "starter.py",
+  "old": "        answers[order] = answer(order, cents, live)\n        answer(order, cents, candidate, notes)\n",
+  "new": "        answers[order] = answer(order, cents, live)\n",
+  "what": "starter: as shipped there is no shadow run"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"nothing that goes wrong in a shadow run may end a ticket\")\n        sys.exit(1)",
+  "new": "\"nothing that goes wrong in a shadow run may end a ticket\")\n        sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"nothing that goes wrong in a shadow run may end a ticket\")",
+  "new": "\"a shadow run may not end a ticket\")",
+  "what": "starter: a shorter message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    except Exception as error:\n        print(f\"NOT OK: an error of the candidate went to the customer",
+  "new": "    except TimeoutError as error:\n        print(f\"NOT OK: an error of the candidate went to the customer",
+  "what": "starter: the first check ends in a traceback for another error"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if len(answers) != len(TICKETS):\n",
+  "new": "    if len(answers) > len(TICKETS):\n",
+  "what": "starter: the second check lets a run pass that left tickets out"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if LEDGER != [(\"A1\", 1500), (\"A3\", 900), (\"A6\", 12900), (\"A8\", 1500)]:\n",
+  "new": "    if len(LEDGER) < 4:\n",
+  "what": "starter: the third check lets a shadow pass that pays"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if failures != [(\"A2\", \"TimeoutError\"), (\"A7\", \"ValueError\")]:\n",
+  "new": "    if len(failures) > 2:\n",
+  "what": "starter: the fourth check lets failures pass that were not written down"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if failures != [(\"A2\", \"TimeoutError\"), (\"A7\", \"ValueError\")]:\n",
+  "new": "    if len(failures) != 2:\n",
+  "what": "starter: the fourth check lets the words of an error pass for its name"
+ },
+ {
+  "file": "starter.py",
+  "old": "    except KeyError:\n        heard = True\n",
+  "new": "    except KeyError:\n        heard = True\n    heard = True\n",
+  "what": "starter: the fifth check lets a run pass that catches the errors of the live model"
+ },
+ {
+  "file": "starter.py",
+  "old": "        serve([(\"B9\", 500)], [], [])\n",
+  "new": "        serve([(\"A5\", 500)], [], [])\n",
+  "what": "starter: the fifth check asks for an order that is known"
+ }
+]

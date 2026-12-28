@@ -1,0 +1,296 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    if label == 1:\n        return -math.log(chance)\n    return -math.log(1 - chance)\n",
+  "new": "    if label == 0:\n        return -math.log(chance)\n    return -math.log(1 - chance)\n",
+  "what": "cross_entropy: the two labels are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if label == 1:\n        return -math.log(chance)\n    return -math.log(1 - chance)\n",
+  "new": "    if label == 1:\n        return math.log(chance)\n    return -math.log(1 - chance)\n",
+  "what": "cross_entropy: the loss of a 1 has the wrong sign"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if label == 1:\n        return -math.log(chance)\n    return -math.log(1 - chance)\n",
+  "new": "    if label == 1:\n        return -math.log(chance)\n    return -math.log(chance)\n",
+  "what": "cross_entropy: a 0 is judged by the chance of a 1"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {}\n    for label in labels:\n        counts[label] = counts.get(label, 0) + 1\n    weights = {}\n    for label in counts:\n        weights[label] = len(labels) / (len(counts) * counts[label])\n    return weights\n\n\ndef loss_shipped(",
+  "new": "    counts = {}\n    for label in labels:\n        counts[label] = counts.get(label, 1) + 1\n    weights = {}\n    for label in counts:\n        weights[label] = len(labels) / (len(counts) * counts[label])\n    return weights\n\n\ndef loss_shipped(",
+  "what": "class_weights: every count is one too high"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {}\n    for label in labels:\n        counts[label] = counts.get(label, 0) + 1\n    weights = {}\n    for label in counts:\n        weights[label] = len(labels) / (len(counts) * counts[label])\n    return weights\n\n\ndef loss_shipped(",
+  "new": "    counts = {}\n    for label in labels:\n        counts[label] = counts.get(label, 0) + 1\n    weights = {}\n    for label in counts:\n        weights[label] = len(labels) / counts[label]\n    return weights\n\n\ndef loss_shipped(",
+  "what": "class_weights: the number of classes is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {}\n    for label in labels:\n        counts[label] = counts.get(label, 0) + 1\n    weights = {}\n    for label in counts:\n        weights[label] = len(labels) / (len(counts) * counts[label])\n    return weights\n\n\ndef loss_shipped(",
+  "new": "    counts = {}\n    for label in labels:\n        counts[label] = counts.get(label, 0) + 1\n    weights = {}\n    for label in counts:\n        weights[label] = counts[label] / len(labels)\n    return weights\n\n\ndef loss_shipped(",
+  "what": "class_weights: the share of the class and not its inverse"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {}\n    for label in labels:\n        counts[label] = counts.get(label, 0) + 1\n    weights = {}\n    for label in counts:\n        weights[label] = len(labels) / (len(counts) * counts[label])\n    return weights\n\n\ndef loss_shipped(",
+  "new": "    counts = {}\n    for label in labels:\n        counts[label] = counts.get(label, 0) + 1\n    weights = {}\n    for label in counts:\n        weights[label] = len(labels) / (2 * counts[label])\n    return weights\n\n\ndef loss_shipped(",
+  "what": "class_weights: the classes are taken to be two"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {}\n    for label in labels:\n        counts[label] = counts.get(label, 0) + 1\n    weights = {}\n    for label in counts:\n        weights[label] = len(labels) / (len(counts) * counts[label])\n    return weights\n\n\ndef loss_shipped(",
+  "new": "    counts = {}\n    for label in labels:\n        counts[label] = counts.get(label, 0) + 1\n    weights = {}\n    for label in counts:\n        weights[label] = 1 / counts[label]\n    return weights\n\n\ndef loss_shipped(",
+  "what": "class_weights: one over the count"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for label, chance in zip(labels, chances):\n        total += cross_entropy(label, chance)\n    return total / len(labels)\n",
+  "new": "    total = 0.0\n    for label, chance in zip(labels, chances):\n        total += cross_entropy(label, chance)\n    return total\n",
+  "what": "as shipped: the sum and not the mean"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for label, chance in zip(labels, chances):\n        total += cross_entropy(label, chance)\n    return total / len(labels)\n",
+  "new": "    total = 0.0\n    for label, chance in zip(labels, chances):\n        total += cross_entropy(1, chance)\n    return total / len(labels)\n",
+  "what": "as shipped: every ticket is judged as a 1"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    weight_sum = 0.0\n    for label, chance in zip(labels, chances):\n        total += weights[label] * cross_entropy(label, chance)\n        weight_sum += weights[label]\n    return total / weight_sum\n",
+  "new": "    total = 0.0\n    weight_sum = 0.0\n    for label, chance in zip(labels, chances):\n        total += cross_entropy(label, chance)\n        weight_sum += weights[label]\n    return total / weight_sum\n",
+  "what": "weighted: the losses are not weighted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    weight_sum = 0.0\n    for label, chance in zip(labels, chances):\n        total += weights[label] * cross_entropy(label, chance)\n        weight_sum += weights[label]\n    return total / weight_sum\n",
+  "new": "    total = 0.0\n    weight_sum = 0.0\n    for label, chance in zip(labels, chances):\n        total += weights[label] * cross_entropy(label, chance)\n        weight_sum += 1\n    return total / weight_sum\n",
+  "what": "weighted: the sum is divided by the number of tickets"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    weight_sum = 0.0\n    for label, chance in zip(labels, chances):\n        total += weights[label] * cross_entropy(label, chance)\n        weight_sum += weights[label]\n    return total / weight_sum\n",
+  "new": "    total = 0.0\n    weight_sum = 0.0\n    for label, chance in zip(labels, chances):\n        total += weights[1 - label] * cross_entropy(label, chance)\n        weight_sum += weights[label]\n    return total / weight_sum\n",
+  "what": "weighted: each ticket gets the weight of the other class"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ones = 0.0\n    everything = 0.0\n    for label in labels:\n        everything += weights[label]\n        if label == 1:\n            ones += weights[label]\n    return ones / everything\n",
+  "new": "    ones = 0.0\n    everything = 0.0\n    for label in labels:\n        everything += weights[label]\n        if label == 0:\n            ones += weights[label]\n    return ones / everything\n",
+  "what": "best_constant: the share of the tickets that need nobody"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ones = 0.0\n    everything = 0.0\n    for label in labels:\n        everything += weights[label]\n        if label == 1:\n            ones += weights[label]\n    return ones / everything\n",
+  "new": "    ones = 0.0\n    everything = 0.0\n    for label in labels:\n        everything += weights[label]\n        if label == 1:\n            ones += weights[label]\n    return ones / (everything - ones)\n",
+  "what": "best_constant: the odds and not the share"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ones = 0.0\n    everything = 0.0\n    for label in labels:\n        everything += weights[label]\n        if label == 1:\n            ones += weights[label]\n    return ones / everything\n",
+  "new": "    ones = 0.0\n    everything = 0.0\n    for label in labels:\n        everything += 1\n        if label == 1:\n            ones += weights[label]\n    return ones / everything\n",
+  "what": "best_constant: the weight of a 1 over the number of tickets"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = 0\n    false_alarms = 0\n    for label, chance in zip(labels, chances):\n        if chance >= THRESHOLD:\n            if label == 1:\n                found += 1\n            else:\n                false_alarms += 1\n    return found + false_alarms, found, false_alarms\n",
+  "new": "    found = 0\n    false_alarms = 0\n    for label, chance in zip(labels, chances):\n        if chance > THRESHOLD:\n            if label == 1:\n                found += 1\n            else:\n                false_alarms += 1\n    return found + false_alarms, found, false_alarms\n",
+  "what": "flags: a chance exactly at the threshold is not flagged"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = 0\n    false_alarms = 0\n    for label, chance in zip(labels, chances):\n        if chance >= THRESHOLD:\n            if label == 1:\n                found += 1\n            else:\n                false_alarms += 1\n    return found + false_alarms, found, false_alarms\n",
+  "new": "    found = 0\n    false_alarms = 0\n    for label, chance in zip(labels, chances):\n        if chance >= THRESHOLD:\n            if label == 0:\n                found += 1\n            else:\n                false_alarms += 1\n    return found + false_alarms, found, false_alarms\n",
+  "what": "flags: found and false alarms are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = 0\n    false_alarms = 0\n    for label, chance in zip(labels, chances):\n        if chance >= THRESHOLD:\n            if label == 1:\n                found += 1\n            else:\n                false_alarms += 1\n    return found + false_alarms, found, false_alarms\n",
+  "new": "    found = 0\n    false_alarms = 0\n    for label, chance in zip(labels, chances):\n        if chance >= THRESHOLD:\n            if label == 1:\n                found += 1\n            else:\n                false_alarms += 1\n    return found, found, false_alarms\n",
+  "what": "flags: the false alarms are not counted as flags"
+ },
+ {
+  "file": "solution.py",
+  "old": "THRESHOLD = 0.5 ",
+  "new": "THRESHOLD = 0.58",
+  "what": "a ticket is flagged only at 0.58 or more"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"t15\", 1, 0.20, 0.55)",
+  "new": "(\"t15\", 1, 0.20, 0.45)",
+  "what": "one ticket that needs a person gets a lower chance at step 500"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"t03\", 0, 0.15, 0.55)",
+  "new": "(\"t03\", 1, 0.15, 0.55)",
+  "what": "one more ticket of the input needs a person"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept_shipped = min(plain, key=plain.get)\n",
+  "new": "    kept_shipped = max(plain, key=plain.get)\n",
+  "what": "the output keeps the checkpoint with the higher plain loss"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept_weighted = min(weighted, key=weighted.get)\n",
+  "new": "    kept_weighted = min(plain, key=plain.get)\n",
+  "what": "the output keeps by the plain loss both times"
+ },
+ {
+  "file": "solution.py",
+  "old": "        share = (found + len(labels) - need - false_alarms) / len(labels)\n",
+  "new": "        share = (found + len(labels) - need) / len(labels)\n",
+  "what": "the output counts a false alarm as a right decision"
+ },
+ {
+  "file": "solution.py",
+  "old": "    plain_weights = {0: 1.0, 1: 1.0}\n",
+  "new": "    plain_weights = {0: 1.0, 1: 2.0}\n",
+  "what": "the output takes a weight of 2 for the plain loss"
+ },
+ {
+  "file": "solution.py",
+  "old": "each class weighs {weights[0] * (len(labels) - need):.1f} in total",
+  "new": "each class weighs {weights[1] * (len(labels) - need):.1f} in total",
+  "what": "the output multiplies the wrong weight"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        weights[label] = (len(labels) / (len(counts) * counts[label])) ** power\n    return weights\n# --- answer ends ---",
+  "new": "        weights[label] = len(labels) / (len(counts) * counts[label])\n    return weights\n# --- answer ends ---",
+  "what": "answer: the power is not looked at"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        weights[label] = (len(labels) / (len(counts) * counts[label])) ** power\n    return weights\n# --- answer ends ---",
+  "new": "        weights[label] = len(labels) / (len(counts) * counts[label]) ** power\n    return weights\n# --- answer ends ---",
+  "what": "answer: without the brackets the power raises the lower part only"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        weights[label] = (len(labels) / (len(counts) * counts[label])) ** power\n    return weights\n# --- answer ends ---",
+  "new": "        weights[label] = (len(labels) / (len(counts) * counts[label])) * power\n    return weights\n# --- answer ends ---",
+  "what": "answer: the weight is multiplied by the power"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        weights[label] = (len(labels) / (len(counts) * counts[label])) ** power\n    return weights\n# --- answer ends ---",
+  "new": "        weights[label] = (len(labels) / (len(counts) * counts[label])) ** 0.5\n    return weights\n# --- answer ends ---",
+  "what": "answer: always the square root"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        weights[label] = (len(labels) / (len(counts) * counts[label])) ** power\n    return weights\n# --- answer ends ---",
+  "new": "        weights[label] = 1 + power * (len(labels) / (len(counts) * counts[label]) - 1)\n    return weights\n# --- answer ends ---",
+  "what": "answer: part of the way in a straight line"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        weights[label] = (len(labels) / (len(counts) * counts[label])) ** power\n    return weights\n# --- answer ends ---",
+  "new": "        weights[label] = (len(labels) / (2 * counts[label])) ** power\n    return weights\n# --- answer ends ---",
+  "what": "answer: the classes are taken to be two"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    out = []\n    for label in sorted(weights):\n        out.append(round(weights[label], 4))\n    return out\n",
+  "new": "    out = []\n    for label in weights:\n        out.append(round(weights[label], 4))\n    return out\n",
+  "what": "answer: the weights are listed in the order they were counted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    out = []\n    for label in sorted(weights):\n        out.append(round(weights[label], 4))\n    return out\n",
+  "new": "    out = []\n    for label in sorted(weights):\n        out.append(round(weights[label], 2))\n    return out\n",
+  "what": "answer: the weights are rounded to two decimals"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for power in [0, 0.5, 1]:\n",
+  "new": "    for power in [0, 1]:\n",
+  "what": "answer: the output leaves the square root out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        kept = min(losses, key=losses.get)\n",
+  "new": "        kept = max(losses, key=losses.get)\n",
+  "what": "answer: the output keeps the checkpoint with the higher loss"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{losses['step 300']:<10.3f}{losses['step 500']:<10.3f}",
+  "new": "{losses['step 500']:<10.3f}{losses['step 300']:<10.3f}",
+  "what": "answer: the output swaps the two losses"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [0.5556, 5.0]:\n",
+  "new": "    if got == [0.5556, 5.0]:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [1.0, 1.0]:\n",
+  "new": "    if got == [1.0, 1.0]:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [0.7454, 2.2361]:\n",
+  "new": "    if got == [0.7454, 2.2361]:\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [0.5833, 1.1667, 2.3333]:\n",
+  "new": "    if got == [0.5833, 1.1667, 2.3333]:\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = rounded(class_weights(labels, 0))\n",
+  "new": "    got = rounded(class_weights([0, 1], 0))\n",
+  "what": "starter: the second check asks about two classes of one size"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = rounded(class_weights(labels, 0.5))\n    if got != [0.7454, 2.2361]:",
+  "new": "    got = rounded(class_weights(labels, 1))\n    got = [round(got[0] ** 0.5, 4), round(got[1] ** 0.5, 4)]\n    if got != [0.7454, 2.2361]:",
+  "what": "starter: the third check takes the square roots itself"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = rounded(class_weights([0, 0, 0, 0, 1, 1, 2], 1))\n    if got != [0.5833, 1.1667, 2.3333]:",
+  "new": "    got = rounded(class_weights([0, 0, 0, 0, 0, 0, 1, 1, 1], 1)) and [0.5833, 1.1667, 2.3333]\n    if got != [0.5833, 1.1667, 2.3333]:",
+  "what": "starter: the last check asks about two classes"
+ },
+ {
+  "file": "starter.py",
+  "old": "0.5556 and 5.0; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "0.5556 and 5.0; got {got!r}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "every class the weight 1; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "every class the weight 1; got {got!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "0.7454 and 2.2361; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "0.7454 and 2.2361; got {got!r}\")\n",
+  "what": "starter: the third check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "for three classes got {got!r}\")\n        sys.exit(1)\n",
+  "new": "for three classes got {got!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ }
+]

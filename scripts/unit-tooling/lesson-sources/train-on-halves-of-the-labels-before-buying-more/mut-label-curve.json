@@ -1,0 +1,332 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    size = len(items) // count\n",
+  "new": "    size = len(items) // count + 1\n",
+  "what": "parts: every part is one item too long"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for start in range(0, size * count, size):\n",
+  "new": "    for start in range(0, len(items), size):\n",
+  "what": "parts: what is left over becomes a part of its own"
+ },
+ {
+  "file": "solution.py",
+  "old": "        out.append(items[start:start + size])\n",
+  "new": "        out.append(items[start:start + size - 1])\n",
+  "what": "parts: every part is one item too short"
+ },
+ {
+  "file": "solution.py",
+  "old": "        out.append(items[start:start + size])\n",
+  "new": "        out.append(items[:size])\n",
+  "what": "parts: every part is the first one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if count < 1 or count > len(items):\n",
+  "new": "    if count < 1:\n",
+  "what": "parts: more parts than items are not refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if count < 1 or count > len(items):\n",
+  "new": "    if count < 0 or count > len(items):\n",
+  "what": "parts: no parts at all are not refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return 100 * right / GOLD\n",
+  "new": "    return right / GOLD\n",
+  "what": "percent: a share, and not a percentage"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return sum(values) / len(values)\n",
+  "new": "    return sum(values) / (len(values) + 1)\n",
+  "what": "mean: divided by one too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return sum(values) / len(values)\n",
+  "new": "    return max(values)\n",
+  "what": "mean: the best run of a size, and not the mean"
+ },
+ {
+  "file": "solution.py",
+  "old": "    sizes = sorted(runs)\n    return percent(runs[sizes[-1]][0] - runs[sizes[-2]][0])\n",
+  "new": "    sizes = sorted(runs)\n    return percent(runs[sizes[-1]][0] - runs[sizes[-2]][-1])\n",
+  "what": "as shipped: the last run of the size before is taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    sizes = sorted(runs)\n    return percent(runs[sizes[-1]][0] - runs[sizes[-2]][0])\n",
+  "new": "    sizes = sorted(runs)\n    return percent(runs[sizes[-1]][0] - runs[sizes[0]][0])\n",
+  "what": "as shipped: the smallest size is compared with"
+ },
+ {
+  "file": "solution.py",
+  "old": "    sizes = sorted(runs)\n    return percent(runs[sizes[-1]][0] - runs[sizes[-2]][0])\n",
+  "new": "    sizes = list(runs)\n    return percent(runs[sizes[-1]][0] - runs[sizes[-2]][0])\n",
+  "what": "as shipped: the sizes are taken in the order in which they were written"
+ },
+ {
+  "file": "solution.py",
+  "old": "    sizes = sorted(runs)\n    return percent(runs[sizes[-1]][0] - runs[sizes[-2]][0])\n",
+  "new": "    sizes = sorted(runs)\n    return percent(sum(runs[sizes[-1]]) / len(runs[sizes[-1]]) - sum(runs[sizes[-2]]) / len(runs[sizes[-2]]))\n",
+  "what": "as shipped: the means are compared, which is the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "    sizes = sorted(runs)\n    out = []\n    for small, large in zip(sizes, sizes[1:]):\n        out.append((small, large, percent(mean(runs[large]) - mean(runs[small]))))\n    return out\n",
+  "new": "    sizes = sorted(runs)\n    out = []\n    for small, large in zip(sizes, sizes[2:]):\n        out.append((small, large, percent(mean(runs[large]) - mean(runs[small]))))\n    return out\n",
+  "what": "gains: each size is compared with the one after the next"
+ },
+ {
+  "file": "solution.py",
+  "old": "    sizes = sorted(runs)\n    out = []\n    for small, large in zip(sizes, sizes[1:]):\n        out.append((small, large, percent(mean(runs[large]) - mean(runs[small]))))\n    return out\n",
+  "new": "    sizes = sorted(runs)\n    out = []\n    for small, large in zip(sizes, sizes[1:]):\n        out.append((small, large, percent(runs[large][0] - runs[small][0])))\n    return out\n",
+  "what": "gains: the first run of each size is taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    sizes = sorted(runs)\n    out = []\n    for small, large in zip(sizes, sizes[1:]):\n        out.append((small, large, percent(mean(runs[large]) - mean(runs[small]))))\n    return out\n",
+  "new": "    sizes = sorted(runs)\n    out = []\n    for small, large in zip(sizes, sizes[1:]):\n        out.append((small, large, percent(mean(runs[large]) - max(runs[small]))))\n    return out\n",
+  "what": "gains: the best run of the size before is compared with"
+ },
+ {
+  "file": "solution.py",
+  "old": "    sizes = sorted(runs)\n    out = []\n    for small, large in zip(sizes, sizes[1:]):\n        out.append((small, large, percent(mean(runs[large]) - mean(runs[small]))))\n    return out\n",
+  "new": "    sizes = sorted(runs)\n    out = []\n    for small, large in zip(sizes, sizes[1:]):\n        out.append((small, large, percent(mean(runs[small]) - mean(runs[large]))))\n    return out\n",
+  "what": "gains: the sign is turned around"
+ },
+ {
+  "file": "solution.py",
+  "old": "    sizes = sorted(runs)\n    out = []\n    for small, large in zip(sizes, sizes[1:]):\n        out.append((small, large, percent(mean(runs[large]) - mean(runs[small]))))\n    return out\n",
+  "new": "    sizes = sorted(runs)\n    out = []\n    for small, large in zip(sizes, sizes[1:]):\n        out.append((large, small, percent(mean(runs[large]) - mean(runs[small]))))\n    return out\n",
+  "what": "gains: the two sizes change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    sizes = sorted(runs)\n    out = []\n    for small, large in zip(sizes, sizes[1:]):\n        out.append((small, large, percent(mean(runs[large]) - mean(runs[small]))))\n    return out\n",
+  "new": "    sizes = list(runs)\n    out = []\n    for small, large in zip(sizes, sizes[1:]):\n        out.append((small, large, percent(mean(runs[large]) - mean(runs[small]))))\n    return out\n",
+  "what": "gains: the sizes are taken in the order in which they were written"
+ },
+ {
+  "file": "solution.py",
+  "old": "    sizes = sorted(runs)\n    out = []\n    for small, large in zip(sizes, sizes[1:]):\n        out.append((small, large, percent(mean(runs[large]) - mean(runs[small]))))\n    return out\n",
+  "new": "    sizes = sorted(runs)[1:]\n    out = []\n    for small, large in zip(sizes, sizes[1:]):\n        out.append((small, large, percent(mean(runs[large]) - mean(runs[small]))))\n    return out\n",
+  "what": "gains: the first doubling is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    1600: [829, 809],\n",
+  "new": "    1600: [809, 829],\n",
+  "what": "the two halves of the input change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    3200: [835],\n",
+  "new": "    3200: [836],\n",
+  "what": "the run on all labels has one more right answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    800: [804, 803, 778, 790],\n",
+  "new": "    800: [804, 803, 778, 791],\n",
+  "what": "one quarter of the input has one more right answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "LEAST = 1.0 ",
+  "new": "LEAST = 2.0 ",
+  "what": "the bar of the input is two points"
+ },
+ {
+  "file": "solution.py",
+  "old": "GOLD = 1000\n",
+  "new": "GOLD = 2000\n",
+  "what": "the gold set of the input has 2,000 tickets"
+ },
+ {
+  "file": "solution.py",
+  "old": "          \"buy more\" if once >= LEAST else \"stop\")\n",
+  "new": "          \"buy more\" if once <= LEAST else \"stop\")\n",
+  "what": "the output turns the answer as shipped around"
+ },
+ {
+  "file": "solution.py",
+  "old": "          f\"buy the next {large} labels\" if gain >= LEAST else \"stop\")\n",
+  "new": "          f\"buy the next {large} labels\" if gain >= LEAST + 1 else \"stop\")\n",
+  "what": "the output asks one point more of the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "{percent(min(scores)):<9.1f}",
+  "new": "{percent(scores[0]):<9.1f}",
+  "what": "the output shows the first run as the lowest"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for count in (2, 4):\n",
+  "new": "    for count in (2, 3):\n",
+  "what": "the output shows the cut into three parts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    small, large, gain = gains(RUNS)[-1]\n",
+  "new": "    small, large, gain = gains(RUNS)[0]\n",
+  "what": "the output judges the first doubling"
+ },
+ {
+  "file": "solution.py",
+  "old": "        step = f\"{small} to {large}\"\n        print(f\"{step:<16}{gain:+.1f} points\")\n",
+  "new": "        step = f\"{large} to {small}\"\n        print(f\"{step:<16}{gain:+.1f} points\")\n",
+  "what": "the output names each doubling backwards"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for small, large, gain in gains(runs):\n        if gain < least:\n            return small\n    return None\n# --- answer ends ---",
+  "new": "    for small, large, gain in gains(runs):\n        if gain <= least:\n            return small\n    return None\n# --- answer ends ---",
+  "what": "answer: a gain at the bar counts as too little"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for small, large, gain in gains(runs):\n        if gain < least:\n            return small\n    return None\n# --- answer ends ---",
+  "new": "    for small, large, gain in gains(runs):\n        if gain < least:\n            return large\n    return None\n# --- answer ends ---",
+  "what": "answer: the size after the doubling is returned"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for small, large, gain in gains(runs):\n        if gain < least:\n            return small\n    return None\n# --- answer ends ---",
+  "new": "    for small, large, gain in gains(runs):\n        if gain < least:\n            return small\n    return sorted(runs)[-1]\n# --- answer ends ---",
+  "what": "answer: the largest size when no doubling is under the bar"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for small, large, gain in gains(runs):\n        if gain < least:\n            return small\n    return None\n# --- answer ends ---",
+  "new": "    for small, large, gain in reversed(gains(runs)):\n        if gain < least:\n            return small\n    return None\n# --- answer ends ---",
+  "what": "answer: the last doubling under the bar"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for small, large, gain in gains(runs):\n        if gain < least:\n            return small\n    return None\n# --- answer ends ---",
+  "new": "    for small, large, gain in gains(runs):\n        if gain < least - 1:\n            return small\n    return None\n# --- answer ends ---",
+  "what": "answer: the bar is a point lower"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for small, large, gain in gains(runs):\n        if gain < least:\n            return small\n    return None\n# --- answer ends ---",
+  "new": "    for small, large, gain in gains(runs):\n        if gain > least:\n            return small\n    return None\n# --- answer ends ---",
+  "what": "answer: the first doubling over the bar"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "LEAST = 2.0 ",
+  "new": "LEAST = 1.0 ",
+  "what": "answer: the bar of the input is one point"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        out.append((small, large, percent(mean(runs[large]) - mean(runs[small]))))\n",
+  "new": "        out.append((small, large, percent(runs[large][0] - runs[small][0])))\n",
+  "what": "answer: its gains take the first run of each size"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for least in (LEAST, 1.0):\n",
+  "new": "    for least in (LEAST,):\n",
+  "what": "answer: the output leaves the second bar out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            print(f\"with a bar of {least} points, {size} labels were enough\")\n",
+  "new": "            print(f\"with a bar of {least} points, {size * 2} labels were enough\")\n",
+  "what": "answer: the output names the size after the doubling"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 200:\n",
+  "new": "    if got == 200:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = enough({100: [500], 200: [600], 400: [700]}, 1.0)\n    if got is not None:\n",
+  "new": "    got = enough({100: [500], 200: [600], 400: [700]}, 1.0)\n    if got is None:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 100:\n",
+  "new": "    if got == 100:\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = enough({100: [500], 200: [510]}, 1.0)\n    if got is not None:\n",
+  "new": "    got = enough({100: [500], 200: [510]}, 1.0)\n    if got is None:\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = enough({100: [500], 200: [600], 400: [700]}, 1.0)\n",
+  "new": "    got = enough({100: [500], 200: [600]}, 1.0) and None\n",
+  "what": "starter: the second check cannot see a wrong size"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = enough({100: [500], 200: [504], 400: [600], 800: [603]}, 1.0)\n",
+  "new": "    got = enough({100: [500], 200: [504], 400: [600], 800: [700]}, 1.0)\n",
+  "what": "starter: the third check has one doubling under the bar only"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = enough({100: [500], 200: [510]}, 1.0)\n",
+  "new": "    got = enough({100: [500], 200: [511]}, 1.0)\n",
+  "what": "starter: the last check has a gain over the bar"
+ },
+ {
+  "file": "starter.py",
+  "old": "so 200 were enough; got {got}\")\n        sys.exit(1)\n",
+  "new": "so 200 were enough; got {got}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "gained 10 points, so None; got {got}\")\n        sys.exit(1)\n",
+  "new": "gained 10 points, so None; got {got}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "the first one counts: 100; got {got}\")\n        sys.exit(1)\n",
+  "new": "the first one counts: 100; got {got}\")\n",
+  "what": "starter: the third check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "was worth it, so None; got {got}\")\n        sys.exit(1)\n",
+  "new": "was worth it, so None; got {got}\")\n",
+  "what": "starter: the last check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return sorted(runs)[-1]\n",
+  "new": "    return sorted(runs)[0]\n",
+  "what": "starter: as shipped the smallest size is returned"
+ },
+ {
+  "file": "starter.py",
+  "old": "        out.append((small, large, percent(mean(runs[large]) - mean(runs[small]))))\n",
+  "new": "        out.append((small, large, percent(runs[large][0] - runs[small][0])))\n",
+  "what": "starter: its gains take the first run of each size"
+ },
+ {
+  "file": "starter.py",
+  "old": "LEAST = 2.0 ",
+  "new": "LEAST = 1.0 ",
+  "what": "starter: the bar of the input is one point"
+ }
+]

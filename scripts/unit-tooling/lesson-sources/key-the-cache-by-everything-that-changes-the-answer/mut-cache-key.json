@@ -1,0 +1,716 @@
+[
+ {
+  "file": "solution.py",
+  "old": "FIELDS = (\"tenant\", \"model\", \"system\", \"params\", \"prompt\")",
+  "new": "FIELDS = (\"model\", \"system\", \"params\", \"prompt\")",
+  "what": "data: the tenant is not a field of the key"
+ },
+ {
+  "file": "solution.py",
+  "old": "FIELDS = (\"tenant\", \"model\", \"system\", \"params\", \"prompt\")",
+  "new": "FIELDS = (\"tenant\", \"system\", \"params\", \"prompt\")",
+  "what": "data: the model is not a field of the key"
+ },
+ {
+  "file": "solution.py",
+  "old": "FIELDS = (\"tenant\", \"model\", \"system\", \"params\", \"prompt\")",
+  "new": "FIELDS = (\"tenant\", \"model\", \"params\", \"prompt\")",
+  "what": "data: the system prompt is not a field of the key"
+ },
+ {
+  "file": "solution.py",
+  "old": "FIELDS = (\"tenant\", \"model\", \"system\", \"params\", \"prompt\")",
+  "new": "FIELDS = (\"tenant\", \"model\", \"system\", \"prompt\")",
+  "what": "data: the params are not a field of the key"
+ },
+ {
+  "file": "solution.py",
+  "old": "FIELDS = (\"tenant\", \"model\", \"system\", \"params\", \"prompt\")",
+  "new": "FIELDS = (\"tenant\", \"model\", \"system\", \"params\")",
+  "what": "data: the prompt is not a field of the key"
+ },
+ {
+  "file": "solution.py",
+  "old": "FIELDS = (\"tenant\", \"model\", \"system\", \"params\", \"prompt\")",
+  "new": "FIELDS = (\"id\", \"tenant\", \"model\", \"system\", \"params\", \"prompt\")",
+  "what": "data: the id is a field of the key"
+ },
+ {
+  "file": "solution.py",
+  "old": "LONG = {\"temperature\": 0, \"max_tokens\": 200}",
+  "new": "LONG = {\"temperature\": 0, \"max_tokens\": 100}",
+  "what": "data: the long answers have a hundred tokens"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (2, \"acme\", \"m1\", \"s1\", {\"max_tokens\": 200, \"temperature\": 0}, \"refund time?\"),",
+  "new": "    (2, \"acme\", \"m1\", \"s1\", {\"max_tokens\": 200, \"temperature\": 1}, \"refund time?\"),",
+  "what": "data: the second request has another temperature"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (3, \"bolt\", \"m1\", \"s1\", LONG, \"refund time?\"),",
+  "new": "    (3, \"acme\", \"m1\", \"s1\", LONG, \"refund time?\"),",
+  "what": "data: the third request comes from the first tenant"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (4, \"acme\", \"m2\", \"s1\", LONG, \"refund time?\"),",
+  "new": "    (4, \"acme\", \"m1\", \"s1\", LONG, \"refund time?\"),",
+  "what": "data: the fourth request goes to the old model"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (5, \"acme\", \"m1\", \"s2\", LONG, \"refund time?\"),",
+  "new": "    (5, \"acme\", \"m1\", \"s1\", LONG, \"refund time?\"),",
+  "what": "data: the fifth request has the old system prompt"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (6, \"acme\", \"m1\", \"s1\", {\"temperature\": 0, \"max_tokens\": 50}, \"refund time?\"),",
+  "new": "    (6, \"acme\", \"m1\", \"s1\", {\"temperature\": 0, \"max_tokens\": 200}, \"refund time?\"),",
+  "what": "data: the sixth request allows a long answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (7, \"bolt\", \"m1\", \"s1\", LONG, \"invoice copy?\"),",
+  "new": "    (7, \"bolt\", \"m1\", \"s1\", LONG, \"refund time?\"),",
+  "what": "data: the seventh request asks about the refund"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (8, \"bolt\", \"m1\", \"s1\", LONG, \"refund time?\"),",
+  "new": "    (8, \"crest\", \"m1\", \"s1\", LONG, \"refund time?\"),",
+  "what": "data: the eighth request comes from a third tenant"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (9, \"acme\", \"m1\", \"s2\", LONG, \"refund time?\"),\n",
+  "new": "",
+  "what": "data: eight requests"
+ },
+ {
+  "file": "solution.py",
+  "old": "    REQUESTS.append({\"id\": number, \"tenant\": tenant, \"model\": model, \"system\": system,",
+  "new": "    REQUESTS.append({\"id\": number, \"tenant\": tenant, \"model\": system, \"system\": model,",
+  "what": "data: the model and the system prompt are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "                     \"params\": params, \"prompt\": prompt})",
+  "new": "                     \"params\": dict(params), \"prompt\": prompt})",
+  "what": "data: every request has params of its own"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return request[\"prompt\"]\n",
+  "new": "    return request[\"prompt\"].lower()\n",
+  "what": "by prompt: small letters"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return request[\"prompt\"]\n",
+  "new": "    return request.get(\"prompt\")\n",
+  "what": "by prompt: a request without a prompt has a key"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = {}\n    for name in FIELDS:\n        kept[name] = request[name]\n    text = json.dumps(kept, sort_keys=True, separators=(\",\", \":\"))\n    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()\n",
+  "new": "    kept = {}\n    for name in FIELDS:\n        kept[name] = request.get(name)\n    text = json.dumps(kept, sort_keys=True, separators=(\",\", \":\"))\n    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()\n",
+  "what": "by all: a field that is not there is left empty"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = {}\n    for name in FIELDS:\n        kept[name] = request[name]\n    text = json.dumps(kept, sort_keys=True, separators=(\",\", \":\"))\n    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()\n",
+  "new": "    kept = {}\n    for name in FIELDS[1:]:\n        kept[name] = request[name]\n    text = json.dumps(kept, sort_keys=True, separators=(\",\", \":\"))\n    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()\n",
+  "what": "by all: the first field is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = {}\n    for name in FIELDS:\n        kept[name] = request[name]\n    text = json.dumps(kept, sort_keys=True, separators=(\",\", \":\"))\n    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()\n",
+  "new": "    kept = {}\n    for name in request:\n        kept[name] = request[name]\n    text = json.dumps(kept, sort_keys=True, separators=(\",\", \":\"))\n    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()\n",
+  "what": "by all: every field of the request is in the key"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = {}\n    for name in FIELDS:\n        kept[name] = request[name]\n    text = json.dumps(kept, sort_keys=True, separators=(\",\", \":\"))\n    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()\n",
+  "new": "    kept = {}\n    for name in FIELDS:\n        kept[name] = request[name]\n    text = json.dumps(kept, separators=(\",\", \":\"))\n    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()\n",
+  "what": "by all: the names keep their order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = {}\n    for name in FIELDS:\n        kept[name] = request[name]\n    text = json.dumps(kept, sort_keys=True, separators=(\",\", \":\"))\n    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()\n",
+  "new": "    kept = {}\n    for name in FIELDS:\n        kept[name] = request[name]\n    text = json.dumps(kept, sort_keys=True, separators=(\", \", \": \"))\n    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()\n",
+  "what": "by all: the text has blanks"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = {}\n    for name in FIELDS:\n        kept[name] = request[name]\n    text = json.dumps(kept, sort_keys=True, separators=(\",\", \":\"))\n    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()\n",
+  "new": "    kept = {}\n    for name in FIELDS:\n        kept[name] = request[name]\n    text = json.dumps(kept, sort_keys=True, separators=(\",\", \":\"))\n    return hashlib.sha1(text.encode(\"utf-8\")).hexdigest()\n",
+  "what": "by all: a shorter hash"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = {}\n    for name in FIELDS:\n        kept[name] = request[name]\n    text = json.dumps(kept, sort_keys=True, separators=(\",\", \":\"))\n    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()\n",
+  "new": "    kept = {}\n    for name in FIELDS:\n        kept[name] = request[name]\n    text = json.dumps(kept, sort_keys=True, separators=(\",\", \":\"))\n    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()[:16]\n",
+  "what": "by all: sixteen letters of the hash"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = {}\n    for name in FIELDS:\n        kept[name] = request[name]\n    text = json.dumps(kept, sort_keys=True, separators=(\",\", \":\"))\n    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()\n",
+  "new": "    kept = {}\n    for name in FIELDS:\n        kept[name] = request[name]\n    text = json.dumps(kept, sort_keys=True, separators=(\",\", \":\"))\n    return text\n",
+  "what": "by all: the text itself is the key"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = {}\n    for name in FIELDS:\n        kept[name] = request[name]\n    text = json.dumps(kept, sort_keys=True, separators=(\",\", \":\"))\n    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()\n",
+  "new": "    kept = {}\n    for name in FIELDS:\n        kept[name] = request[name]\n    text = json.dumps(sorted(kept), sort_keys=True, separators=(\",\", \":\"))\n    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()\n",
+  "what": "by all: only the names are written"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = {}\n    for name in FIELDS:\n        kept[name] = request[name]\n    text = json.dumps(kept, sort_keys=True, separators=(\",\", \":\"))\n    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()\n",
+  "new": "    kept = {}\n    for name in FIELDS:\n        kept[name] = str(request[name])\n    text = json.dumps(kept, sort_keys=True, separators=(\",\", \":\"))\n    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()\n",
+  "what": "by all: every field is written as Python shows it"
+ },
+ {
+  "file": "solution.py",
+  "old": "    limit = request[\"params\"][\"max_tokens\"]\n    return f\"{request['tenant']} {request['model']} {request['system']} {limit}\"\n",
+  "new": "    limit = request[\"params\"].get(\"max_tokens\")\n    return f\"{request['tenant']} {request['model']} {request['system']} {limit}\"\n",
+  "what": "made for: no limit is told as None"
+ },
+ {
+  "file": "solution.py",
+  "old": "    limit = request[\"params\"][\"max_tokens\"]\n    return f\"{request['tenant']} {request['model']} {request['system']} {limit}\"\n",
+  "new": "    limit = request[\"params\"][\"max_tokens\"]\n    return f\"{request['model']} {request['tenant']} {request['system']} {limit}\"\n",
+  "what": "made for: the model stands first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    limit = request[\"params\"][\"max_tokens\"]\n    return f\"{request['tenant']} {request['model']} {request['system']} {limit}\"\n",
+  "new": "    limit = request[\"params\"][\"max_tokens\"]\n    return f\"{request['tenant']} {request['model']} {limit} {request['system']}\"\n",
+  "what": "made for: the limit stands before the system prompt"
+ },
+ {
+  "file": "solution.py",
+  "old": "    limit = request[\"params\"][\"max_tokens\"]\n    return f\"{request['tenant']} {request['model']} {request['system']} {limit}\"\n",
+  "new": "    limit = request[\"params\"][\"max_tokens\"]\n    return f\"{request['tenant']} {request['model']} {request['system']}\"\n",
+  "what": "made for: the limit is not told"
+ },
+ {
+  "file": "solution.py",
+  "old": "    limit = request[\"params\"][\"max_tokens\"]\n    return f\"{request['tenant']} {request['model']} {request['system']} {limit}\"\n",
+  "new": "    limit = request[\"params\"][\"max_tokens\"]\n    return f\"{request['model']} {request['system']} {limit}\"\n",
+  "what": "made for: the tenant is not told"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cache, served = {}, []\n    for request in requests:\n        name = key(request)\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            cache[name] = made_for(request)\n            served.append((False, cache[name]))\n    return served\n",
+  "new": "    cache, served = {}, []\n    for request in requests:\n        name = key(request)\n        if name not in cache:\n            served.append((True, cache[name]))\n        else:\n            cache[name] = made_for(request)\n            served.append((False, cache[name]))\n    return served\n",
+  "what": "serve: the cache is asked the wrong way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cache, served = {}, []\n    for request in requests:\n        name = key(request)\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            cache[name] = made_for(request)\n            served.append((False, cache[name]))\n    return served\n",
+  "new": "    cache, served = {}, []\n    for request in requests:\n        name = key(request)\n        if name in cache:\n            served.append((True, made_for(request)))\n        else:\n            cache[name] = made_for(request)\n            served.append((False, cache[name]))\n    return served\n",
+  "what": "serve: an answer from the cache is told as made for the request"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cache, served = {}, []\n    for request in requests:\n        name = key(request)\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            cache[name] = made_for(request)\n            served.append((False, cache[name]))\n    return served\n",
+  "new": "    cache, served = {}, []\n    for request in requests:\n        name = key(request)\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            cache[name] = made_for(request)\n            served.append((True, cache[name]))\n    return served\n",
+  "what": "serve: a call is told as the cache"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cache, served = {}, []\n    for request in requests:\n        name = key(request)\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            cache[name] = made_for(request)\n            served.append((False, cache[name]))\n    return served\n",
+  "new": "    cache, served = {}, []\n    for request in requests:\n        name = key(request)\n        if name in cache:\n            served.append((False, cache[name]))\n        else:\n            cache[name] = made_for(request)\n            served.append((False, cache[name]))\n    return served\n",
+  "what": "serve: the cache is told as a call"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cache, served = {}, []\n    for request in requests:\n        name = key(request)\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            cache[name] = made_for(request)\n            served.append((False, cache[name]))\n    return served\n",
+  "new": "    cache, served = {}, []\n    for request in requests:\n        name = key(request)\n        if name in cache:\n            served.append((True, cache[name]))\n            cache[name] = made_for(request)\n        else:\n            cache[name] = made_for(request)\n            served.append((False, cache[name]))\n    return served\n",
+  "what": "serve: an answer from the cache is replaced by one for the request"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cache, served = {}, []\n    for request in requests:\n        name = key(request)\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            cache[name] = made_for(request)\n            served.append((False, cache[name]))\n    return served\n",
+  "new": "    cache, served = {}, []\n    for request in requests:\n        name = key(request)\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            served.append((False, made_for(request)))\n    return served\n",
+  "what": "serve: nothing is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cache, served = {}, []\n    for request in requests:\n        name = key(request)\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            cache[name] = made_for(request)\n            served.append((False, cache[name]))\n    return served\n",
+  "new": "    cache, served = {}, []\n    for request in requests:\n        name = key(requests[0])\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            cache[name] = made_for(request)\n            served.append((False, cache[name]))\n    return served\n",
+  "what": "serve: every request has the key of the first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cache, served = {}, []\n    for request in requests:\n        name = key(request)\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            cache[name] = made_for(request)\n            served.append((False, cache[name]))\n    return served\n",
+  "new": "    cache, served = {}, []\n    for request in requests:\n        name = by_prompt(request)\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            cache[name] = made_for(request)\n            served.append((False, cache[name]))\n    return served\n",
+  "what": "serve: the key that was handed in is not used"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cached, settings = pair\n    if not cached:\n        return \"call\"\n    if settings == made_for(request):\n        return \"cache\"\n    return f\"cache: {settings}\"\n",
+  "new": "    cached, settings = pair\n    if cached:\n        return \"call\"\n    if settings == made_for(request):\n        return \"cache\"\n    return f\"cache: {settings}\"\n",
+  "what": "told: the cache is told as a call"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cached, settings = pair\n    if not cached:\n        return \"call\"\n    if settings == made_for(request):\n        return \"cache\"\n    return f\"cache: {settings}\"\n",
+  "new": "    cached, settings = pair\n    if not cached:\n        return \"model\"\n    if settings == made_for(request):\n        return \"cache\"\n    return f\"cache: {settings}\"\n",
+  "what": "told: another word for a call"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cached, settings = pair\n    if not cached:\n        return \"call\"\n    if settings == made_for(request):\n        return \"cache\"\n    return f\"cache: {settings}\"\n",
+  "new": "    cached, settings = pair\n    if not cached:\n        return \"call\"\n    if settings != made_for(request):\n        return \"cache\"\n    return f\"cache: {settings}\"\n",
+  "what": "told: the settings are named when they are those of the request"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cached, settings = pair\n    if not cached:\n        return \"call\"\n    if settings == made_for(request):\n        return \"cache\"\n    return f\"cache: {settings}\"\n",
+  "new": "    cached, settings = pair\n    if not cached:\n        return \"call\"\n    if settings == made_for(request):\n        return \"cached\"\n    return f\"cache: {settings}\"\n",
+  "what": "told: another word for the cache"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cached, settings = pair\n    if not cached:\n        return \"call\"\n    if settings == made_for(request):\n        return \"cache\"\n    return f\"cache: {settings}\"\n",
+  "new": "    cached, settings = pair\n    if not cached:\n        return \"call\"\n    if settings == made_for(request):\n        return \"cache\"\n    return f\"cache: {made_for(request)}\"\n",
+  "what": "told: the settings of the request are named"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cached, settings = pair\n    if not cached:\n        return \"call\"\n    if settings == made_for(request):\n        return \"cache\"\n    return f\"cache: {settings}\"\n",
+  "new": "    settings, cached = pair\n    if not cached:\n        return \"call\"\n    if settings == made_for(request):\n        return \"cache\"\n    return f\"cache: {settings}\"\n",
+  "what": "told: the two parts of a pair are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    hits, other = 0, 0\n    for request, (cached, settings) in zip(requests, served, strict=True):\n        if cached:\n            hits += 1\n            if settings != made_for(request):\n                other += 1\n    return hits, other\n",
+  "new": "    hits, other = 0, 0\n    for request, (cached, settings) in zip(requests, served, strict=True):\n        if not cached:\n            hits += 1\n            if settings != made_for(request):\n                other += 1\n    return hits, other\n",
+  "what": "counted: the calls are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    hits, other = 0, 0\n    for request, (cached, settings) in zip(requests, served, strict=True):\n        if cached:\n            hits += 1\n            if settings != made_for(request):\n                other += 1\n    return hits, other\n",
+  "new": "    hits, other = 0, 0\n    for request, (cached, settings) in zip(requests, served, strict=True):\n        if cached:\n            hits += 1\n            if settings == made_for(request):\n                other += 1\n    return hits, other\n",
+  "what": "counted: the right answers are counted as the others"
+ },
+ {
+  "file": "solution.py",
+  "old": "    hits, other = 0, 0\n    for request, (cached, settings) in zip(requests, served, strict=True):\n        if cached:\n            hits += 1\n            if settings != made_for(request):\n                other += 1\n    return hits, other\n",
+  "new": "    hits, other = 0, 0\n    for request, (cached, settings) in zip(requests, served, strict=True):\n        if cached:\n            hits += 2\n            if settings != made_for(request):\n                other += 1\n    return hits, other\n",
+  "what": "counted: every answer from the cache counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    hits, other = 0, 0\n    for request, (cached, settings) in zip(requests, served, strict=True):\n        if cached:\n            hits += 1\n            if settings != made_for(request):\n                other += 1\n    return hits, other\n",
+  "new": "    hits, other = 0, 0\n    for request, (cached, settings) in zip(requests, served, strict=True):\n        if cached:\n            hits += 1\n        if settings != made_for(request):\n            other += 1\n    return hits, other\n",
+  "what": "counted: a call can be an answer for other settings"
+ },
+ {
+  "file": "solution.py",
+  "old": "    hits, other = 0, 0\n    for request, (cached, settings) in zip(requests, served, strict=True):\n        if cached:\n            hits += 1\n            if settings != made_for(request):\n                other += 1\n    return hits, other\n",
+  "new": "    hits, other = 0, 0\n    for request, (cached, settings) in zip(requests, served, strict=True):\n        if cached:\n            hits += 1\n            if settings != made_for(request):\n                other += 1\n    return other, hits\n",
+  "what": "counted: the two numbers are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    hits, other = 0, 0\n    for request, (cached, settings) in zip(requests, served, strict=True):\n        if cached:\n            hits += 1\n            if settings != made_for(request):\n                other += 1\n    return hits, other\n",
+  "new": "    hits, other = 0, 0\n    for request, (cached, settings) in zip(requests, served):\n        if cached:\n            hits += 1\n            if settings != made_for(request):\n                other += 1\n    return hits, other\n",
+  "what": "counted: lists of unequal length pass"
+ },
+ {
+  "file": "solution.py",
+  "old": "    hits, other = 0, 0\n    for request, (cached, settings) in zip(requests, served, strict=True):\n        if cached:\n            hits += 1\n            if settings != made_for(request):\n                other += 1\n    return hits, other\n",
+  "new": "    hits, other = 1, 0\n    for request, (cached, settings) in zip(requests, served, strict=True):\n        if cached:\n            hits += 1\n            if settings != made_for(request):\n                other += 1\n    return hits, other\n",
+  "what": "counted: one answer from the cache too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "{'id':>2}  {'prompt':<15}{'asked for':<17}{'as shipped':<24}with the rule",
+  "new": "{'id':>2}  {'prompt':<15}{'asked for':<17}{'as shipped':<25}with the rule",
+  "what": "print: the heading is a column out of line"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before, after = serve(REQUESTS, by_prompt), serve(REQUESTS, by_all)",
+  "new": "    after, before = serve(REQUESTS, by_prompt), serve(REQUESTS, by_all)",
+  "what": "print: the two ways are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before, after = serve(REQUESTS, by_prompt), serve(REQUESTS, by_all)",
+  "new": "    before, after = serve(REQUESTS, by_prompt), serve(REQUESTS, by_prompt)",
+  "what": "print: the rule is the key as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "{request['id']:>2}  {request['prompt']:<15}{made_for(request):<17}",
+  "new": "{request['id']:<2}  {request['prompt']:<15}{made_for(request):<17}",
+  "what": "print: the id stands at the left"
+ },
+ {
+  "file": "solution.py",
+  "old": "{request['prompt']:<15}{made_for(request):<17}",
+  "new": "{made_for(request):<17}{request['prompt']:<15}",
+  "what": "print: the prompt and the settings are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "{start}{told(request, old):<24}{told(request, new)}",
+  "new": "{start}{told(request, new):<24}{told(request, old)}",
+  "what": "print: the two columns are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print()\n",
+  "new": "",
+  "what": "print: no empty line after the table"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for label, served in ((\"as shipped\", before), (\"with the rule\", after)):",
+  "new": "    for label, served in ((\"as shipped\", after), (\"with the rule\", before)):",
+  "what": "print: the two results are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "{label}: {hits} of {len(served)} from the cache, {other} of them",
+  "new": "{label}: {other} of {len(served)} from the cache, {hits} of them",
+  "what": "print: the two counts are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "and {len(served) - hits} calls of the model",
+  "new": "and {hits} calls of the model",
+  "what": "print: the answers from the cache are told as calls"
+ },
+ {
+  "file": "solution.py",
+  "old": "and {len(served) - hits} calls of the model",
+  "new": "and {len(served) - other} calls of the model",
+  "what": "print: the calls are counted from the other answers"
+ },
+ {
+  "file": "solution.py",
+  "old": "{hits} of {len(served)} from the cache",
+  "new": "{hits} of {len(REQUESTS) + 1} from the cache",
+  "what": "print: one request too many"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return request[\"params\"].get(\"temperature\", 0) == 0\n",
+  "new": "    return request[\"params\"].get(\"temperature\", 0) != 0\n",
+  "what": "answer: only the answers that vary are kept"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return request[\"params\"].get(\"temperature\", 0) == 0\n",
+  "new": "    return request[\"params\"].get(\"temperature\", 1) == 0\n",
+  "what": "answer: no temperature counts as one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return request[\"params\"].get(\"temperature\", 0) == 0\n",
+  "new": "    return request[\"params\"][\"temperature\"] == 0\n",
+  "what": "answer: the temperature has to be named"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return request[\"params\"].get(\"temperature\", 0) == 0\n",
+  "new": "    return request.get(\"temperature\", 0) == 0\n",
+  "what": "answer: the temperature is looked for in the request itself"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return request[\"params\"].get(\"temperature\", 0) == 0\n",
+  "new": "    return request[\"params\"].get(\"temperature\", 0) < 1\n",
+  "what": "answer: a temperature under one is kept"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return request[\"params\"].get(\"temperature\", 0) == 0\n",
+  "new": "    return str(request[\"params\"].get(\"temperature\", 0)) == \"0\"\n",
+  "what": "answer: the temperature is compared as a text"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return request[\"params\"].get(\"temperature\", 0) == 0\n",
+  "new": "    return True\n",
+  "what": "answer: every answer is kept, as shipped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    cache, served, calls = {}, [], 0\n    for request in requests:\n        if not cacheable(request):\n            calls += 1\n            served.append((False, calls))\n            continue\n        name = by_all(request)\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            calls += 1\n            cache[name] = calls\n            served.append((False, calls))\n    return served\n",
+  "new": "    cache, served, calls = {}, [], 0\n    for request in requests:\n        if cacheable(request):\n            calls += 1\n            served.append((False, calls))\n            continue\n        name = by_all(request)\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            calls += 1\n            cache[name] = calls\n            served.append((False, calls))\n    return served\n",
+  "what": "answer: only the requests that vary use the cache"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    cache, served, calls = {}, [], 0\n    for request in requests:\n        if not cacheable(request):\n            calls += 1\n            served.append((False, calls))\n            continue\n        name = by_all(request)\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            calls += 1\n            cache[name] = calls\n            served.append((False, calls))\n    return served\n",
+  "new": "    cache, served, calls = {}, [], 0\n    for request in requests:\n        if not cacheable(request):\n            served.append((False, calls))\n            continue\n        name = by_all(request)\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            calls += 1\n            cache[name] = calls\n            served.append((False, calls))\n    return served\n",
+  "what": "answer: a request that varies is not counted as a call"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    cache, served, calls = {}, [], 0\n    for request in requests:\n        if not cacheable(request):\n            calls += 1\n            served.append((False, calls))\n            continue\n        name = by_all(request)\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            calls += 1\n            cache[name] = calls\n            served.append((False, calls))\n    return served\n",
+  "new": "    cache, served, calls = {}, [], 0\n    for request in requests:\n        if not cacheable(request):\n            calls += 1\n            served.append((True, calls))\n            continue\n        name = by_all(request)\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            calls += 1\n            cache[name] = calls\n            served.append((False, calls))\n    return served\n",
+  "what": "answer: a request that varies is told as the cache"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    cache, served, calls = {}, [], 0\n    for request in requests:\n        if not cacheable(request):\n            calls += 1\n            served.append((False, calls))\n            continue\n        name = by_all(request)\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            calls += 1\n            cache[name] = calls\n            served.append((False, calls))\n    return served\n",
+  "new": "    cache, served, calls = {}, [], 0\n    for request in requests:\n        if not cacheable(request):\n            calls += 1\n            served.append((False, calls))\n            continue\n        name = by_all(request)\n        if name not in cache:\n            served.append((True, cache[name]))\n        else:\n            calls += 1\n            cache[name] = calls\n            served.append((False, calls))\n    return served\n",
+  "what": "answer: the cache is asked the wrong way round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    cache, served, calls = {}, [], 0\n    for request in requests:\n        if not cacheable(request):\n            calls += 1\n            served.append((False, calls))\n            continue\n        name = by_all(request)\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            calls += 1\n            cache[name] = calls\n            served.append((False, calls))\n    return served\n",
+  "new": "    cache, served, calls = {}, [], 0\n    for request in requests:\n        if not cacheable(request):\n            calls += 1\n            served.append((False, calls))\n            continue\n        name = by_all(request)\n        if name in cache:\n            served.append((True, calls))\n        else:\n            calls += 1\n            cache[name] = calls\n            served.append((False, calls))\n    return served\n",
+  "what": "answer: an answer from the cache is told with the last call"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    cache, served, calls = {}, [], 0\n    for request in requests:\n        if not cacheable(request):\n            calls += 1\n            served.append((False, calls))\n            continue\n        name = by_all(request)\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            calls += 1\n            cache[name] = calls\n            served.append((False, calls))\n    return served\n",
+  "new": "    cache, served, calls = {}, [], 0\n    for request in requests:\n        if not cacheable(request):\n            calls += 1\n            served.append((False, calls))\n            continue\n        name = by_all(request)\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            cache[name] = calls\n            calls += 1\n            served.append((False, calls))\n    return served\n",
+  "what": "answer: the call is counted after its answer is kept"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    cache, served, calls = {}, [], 0\n    for request in requests:\n        if not cacheable(request):\n            calls += 1\n            served.append((False, calls))\n            continue\n        name = by_all(request)\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            calls += 1\n            cache[name] = calls\n            served.append((False, calls))\n    return served\n",
+  "new": "    cache, served, calls = {}, [], 0\n    for request in requests:\n        if not cacheable(request):\n            calls += 1\n            served.append((False, calls))\n            continue\n        name = by_all(request)\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            calls += 1\n            served.append((False, calls))\n    return served\n",
+  "what": "answer: nothing is kept"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    cache, served, calls = {}, [], 0\n    for request in requests:\n        if not cacheable(request):\n            calls += 1\n            served.append((False, calls))\n            continue\n        name = by_all(request)\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            calls += 1\n            cache[name] = calls\n            served.append((False, calls))\n    return served\n",
+  "new": "    cache, served, calls = {}, [], 0\n    for request in requests:\n        if not cacheable(request):\n            calls += 1\n            served.append((False, calls))\n            continue\n        name = request[\"prompt\"]\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            calls += 1\n            cache[name] = calls\n            served.append((False, calls))\n    return served\n",
+  "what": "answer: its key is the prompt alone"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    cache, served, calls = {}, [], 0\n    for request in requests:\n        if not cacheable(request):\n            calls += 1\n            served.append((False, calls))\n            continue\n        name = by_all(request)\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            calls += 1\n            cache[name] = calls\n            served.append((False, calls))\n    return served\n",
+  "new": "    cache, served, calls = {}, [], 1\n    for request in requests:\n        if not cacheable(request):\n            calls += 1\n            served.append((False, calls))\n            continue\n        name = by_all(request)\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            calls += 1\n            cache[name] = calls\n            served.append((False, calls))\n    return served\n",
+  "what": "answer: the calls are counted from two on"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    kept = {}\n    for name in FIELDS:\n        kept[name] = request[name]\n    text = json.dumps(kept, sort_keys=True, separators=(\",\", \":\"))\n    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()\n",
+  "new": "    kept = {}\n    for name in FIELDS:\n        kept[name] = request[name]\n    text = json.dumps(kept, separators=(\",\", \":\"))\n    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()\n",
+  "what": "answer: its key keeps the order of the names"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    kept = {}\n    for name in FIELDS:\n        kept[name] = request[name]\n    text = json.dumps(kept, sort_keys=True, separators=(\",\", \":\"))\n    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()\n",
+  "new": "    kept = {}\n    for name in FIELDS:\n        kept[name] = request.get(name)\n    text = json.dumps(kept, sort_keys=True, separators=(\",\", \":\"))\n    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()\n",
+  "what": "answer: its key leaves a field that is not there empty"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    kept = {}\n    for name in FIELDS:\n        kept[name] = request[name]\n    text = json.dumps(kept, sort_keys=True, separators=(\",\", \":\"))\n    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()\n",
+  "new": "    kept = {}\n    for name in FIELDS:\n        kept[name] = request[name]\n    text = json.dumps(kept, sort_keys=True, separators=(\",\", \":\"))\n    return hashlib.md5(text.encode(\"utf-8\")).hexdigest()\n",
+  "what": "answer: its key has another hash"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "FIELDS = (\"tenant\", \"model\", \"system\", \"params\", \"prompt\")",
+  "new": "FIELDS = (\"tenant\", \"model\", \"system\", \"prompt\")",
+  "what": "answer: the params are not a field of its key"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "WARM = {\"temperature\": 0.8, \"max_tokens\": 200}",
+  "new": "WARM = {\"temperature\": 0.7, \"max_tokens\": 200}",
+  "what": "answer: the warm requests have another temperature"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "BARE = {\"max_tokens\": 200}",
+  "new": "BARE = {\"max_tokens\": 200, \"temperature\": 0}",
+  "what": "answer: the bare requests name a temperature"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    (5, \"acme\", \"m1\", \"s1\", WARM, \"name a slogan\"),\n",
+  "new": "",
+  "what": "answer: six requests"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    (6, \"acme\", \"m1\", \"s1\", BARE, \"refund time?\"),",
+  "new": "    (6, \"acme\", \"m1\", \"s1\", COLD, \"refund time?\"),",
+  "what": "answer: the sixth request is a cold one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"{'id':>2}  {'temperature':<13}answered by\")",
+  "new": "    print(f\"{'id':>2}  {'temperature':<14}answered by\")",
+  "what": "answer: the heading is a column out of line"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        hits += cached\n",
+  "new": "        hits += not cached\n",
+  "what": "answer: the calls are counted as answers from the cache"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "heat = request[\"params\"].get(\"temperature\", \"none\")",
+  "new": "heat = request[\"params\"].get(\"temperature\", 0)",
+  "what": "answer: no temperature is shown as zero"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{'the cache, call' if cached else 'call'} {call}",
+  "new": "{'call' if cached else 'the cache, call'} {call}",
+  "what": "answer: the two ways of answering are swapped in the table"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"{hits} from the cache, {len(served) - hits} calls of the model\")",
+  "new": "    print(f\"{len(served) - hits} from the cache, {hits} calls of the model\")",
+  "what": "answer: the two numbers of the last line are swapped"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return True\n",
+  "new": "    return False\n",
+  "what": "starter: as shipped nothing is kept"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return True\n",
+  "new": "    return request[\"params\"].get(\"temperature\", 0) == 0\n",
+  "what": "starter: as shipped the answer is there"
+ },
+ {
+  "file": "starter.py",
+  "old": "    cache, served, calls = {}, [], 0\n    for request in requests:\n        if not cacheable(request):\n            calls += 1\n            served.append((False, calls))\n            continue\n        name = by_all(request)\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            calls += 1\n            cache[name] = calls\n            served.append((False, calls))\n    return served\n",
+  "new": "    cache, served, calls = {}, [], 0\n    for request in requests:\n        if cacheable(request):\n            calls += 1\n            served.append((False, calls))\n            continue\n        name = by_all(request)\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            calls += 1\n            cache[name] = calls\n            served.append((False, calls))\n    return served\n",
+  "what": "starter: as shipped no request uses the cache"
+ },
+ {
+  "file": "starter.py",
+  "old": "    cache, served, calls = {}, [], 0\n    for request in requests:\n        if not cacheable(request):\n            calls += 1\n            served.append((False, calls))\n            continue\n        name = by_all(request)\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            calls += 1\n            cache[name] = calls\n            served.append((False, calls))\n    return served\n",
+  "new": "    cache, served, calls = {}, [], 0\n    for request in requests:\n        if not cacheable(request):\n            calls += 1\n            served.append((False, calls))\n            continue\n        name = request[\"prompt\"]\n        if name in cache:\n            served.append((True, cache[name]))\n        else:\n            calls += 1\n            cache[name] = calls\n            served.append((False, calls))\n    return served\n",
+  "what": "starter: its key is the prompt alone"
+ },
+ {
+  "file": "starter.py",
+  "old": "    kept = {}\n    for name in FIELDS:\n        kept[name] = request[name]\n    text = json.dumps(kept, sort_keys=True, separators=(\",\", \":\"))\n    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()\n",
+  "new": "    kept = {}\n    for name in FIELDS[:-1]:\n        kept[name] = request[name]\n    text = json.dumps(kept, sort_keys=True, separators=(\",\", \":\"))\n    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()\n",
+  "what": "starter: its key leaves the prompt out"
+ },
+ {
+  "file": "starter.py",
+  "old": "WARM = {\"temperature\": 0.8, \"max_tokens\": 200}",
+  "new": "WARM = {\"temperature\": 0, \"max_tokens\": 200}",
+  "what": "starter: the warm requests are cold"
+ },
+ {
+  "file": "starter.py",
+  "old": "    (2, \"acme\", \"m1\", \"s1\", COLD, \"refund time?\"),",
+  "new": "    (2, \"bolt\", \"m1\", \"s1\", COLD, \"refund time?\"),",
+  "what": "starter: the second request comes from another tenant"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = serve([REQUESTS[2], REQUESTS[2]])\n    if got != [(False, 1), (False, 2)]:",
+  "new": "    got = serve([REQUESTS[2], REQUESTS[2]])\n    if got != [(False, 1), (True, 1)]:",
+  "what": "starter: the first check wants the second from the cache"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = serve([REQUESTS[2], REQUESTS[2]])",
+  "new": "    got = serve([REQUESTS[2], REQUESTS[0]])",
+  "what": "starter: the first check asks with a cold request second"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"must be a call of its own, since the caller asks for another answer every time\")\n        sys.exit(1)",
+  "new": "\"must be a call of its own, since the caller asks for another answer every time\")\n        sys.exit(2)",
+  "what": "starter: the first check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "two requests with a temperature of 0.8 are served",
+  "new": "two requests with a temperature of 0.7 are served",
+  "what": "starter: another first message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = serve([REQUESTS[0], REQUESTS[0]])\n    if got != [(False, 1), (True, 1)]:",
+  "new": "    got = serve([REQUESTS[0], REQUESTS[0]])\n    if got != [(False, 1), (False, 2)]:",
+  "what": "starter: the second check wants two calls"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"must come from the cache, since nothing in the answer varies\")\n        sys.exit(1)",
+  "new": "\"must come from the cache, since nothing in the answer varies\")\n        sys.exit(2)",
+  "what": "starter: the second check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "since nothing in the answer varies\")",
+  "new": "since nothing varies\")",
+  "what": "starter: another second message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    try:\n        got = serve([REQUESTS[5], REQUESTS[5]])",
+  "new": "    try:\n        got = serve([REQUESTS[5], REQUESTS[0]])",
+  "what": "starter: the third check asks with a cold request second"
+ },
+ {
+  "file": "starter.py",
+  "old": "    except KeyError:\n        got = \"a KeyError\"",
+  "new": "    except KeyError:\n        got = [(False, 1), (True, 1)]",
+  "what": "starter: the third check lets a KeyError pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"temperature counts as zero, so the second must come from the cache\")\n        sys.exit(1)",
+  "new": "\"temperature counts as zero, so the second must come from the cache\")\n        sys.exit(2)",
+  "what": "starter: the third check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "two requests that name no temperature are served",
+  "new": "two requests without a temperature are served",
+  "what": "starter: another third message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    still[\"params\"] = {\"temperature\": 0.0, \"max_tokens\": 200}",
+  "new": "    still[\"params\"] = {\"temperature\": 0, \"max_tokens\": 200}",
+  "what": "starter: the fourth check asks with a zero without a point"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = serve([still, still])\n    if got != [(False, 1), (True, 1)]:",
+  "new": "    got = serve([still, still])\n    if got != [(False, 1), (False, 2)]:",
+  "what": "starter: the fourth check wants two calls"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"written with a point is zero too, so the second must come from the cache\")\n        sys.exit(1)",
+  "new": "\"written with a point is zero too, so the second must come from the cache\")\n        sys.exit(2)",
+  "what": "starter: the fourth check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "zero \"\n              \"written with a point is zero too",
+  "new": "zero \"\n              \"written with a point counts as zero",
+  "what": "starter: another fourth message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    still = dict(REQUESTS[0])\n",
+  "new": "    still = REQUESTS[0]\n",
+  "what": "starter: the fourth check changes the first request itself"
+ }
+]

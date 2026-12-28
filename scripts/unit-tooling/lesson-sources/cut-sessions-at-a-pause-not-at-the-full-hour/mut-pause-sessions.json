@@ -1,0 +1,398 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    return (datetime.fromisoformat(later) - datetime.fromisoformat(earlier)).total_seconds() / 60\n",
+  "new": "    return (datetime.fromisoformat(later) - datetime.fromisoformat(earlier)).total_seconds() / 3600\n",
+  "what": "gap: hours in place of minutes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (datetime.fromisoformat(later) - datetime.fromisoformat(earlier)).total_seconds() / 60\n",
+  "new": "    return (datetime.fromisoformat(earlier) - datetime.fromisoformat(later)).total_seconds() / 60\n",
+  "what": "gap: from the later time to the earlier one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (datetime.fromisoformat(later) - datetime.fromisoformat(earlier)).total_seconds() / 60\n",
+  "new": "    return (datetime.fromisoformat(later) - datetime.fromisoformat(earlier)).seconds / 60\n",
+  "what": "gap: the seconds without the days"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (datetime.fromisoformat(later) - datetime.fromisoformat(earlier)).total_seconds() / 60\n",
+  "new": "    return (datetime.fromisoformat(later[:10]) - datetime.fromisoformat(earlier[:10])).total_seconds() / 60\n",
+  "what": "gap: between the two dates, without the clock time"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (datetime.fromisoformat(later) - datetime.fromisoformat(earlier)).total_seconds() / 60\n",
+  "new": "    return (datetime.fromisoformat(later) - datetime.fromisoformat(earlier)).total_seconds()\n",
+  "what": "gap: seconds in place of minutes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return sorted(messages, key=lambda message: (message[0], message[1]))\n",
+  "new": "    return sorted(messages, key=lambda message: (message[1], message[0]))\n",
+  "what": "ordered: by time first, so the users are mixed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return sorted(messages, key=lambda message: (message[0], message[1]))\n",
+  "new": "    return sorted(messages, key=lambda message: message[0])\n",
+  "what": "ordered: by user only, so the times stay as they came"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return sorted(messages, key=lambda message: (message[0], message[1]))\n",
+  "new": "    return sorted(messages, key=lambda message: (message[0], message[1]), reverse=True)\n",
+  "what": "ordered: the latest first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return sorted(messages, key=lambda message: (message[0], message[1]))\n",
+  "new": "    return sorted(messages, key=lambda message: (message[0], message[1][11:]))\n",
+  "what": "ordered: by clock time without the date"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return sorted(messages, key=lambda message: (message[0], message[1]))\n",
+  "new": "    return list(messages)\n",
+  "what": "ordered: the log as it came"
+ },
+ {
+  "file": "solution.py",
+  "old": "        user, when, conversation = message\n        hour = when[:13]                      # the date and the hour: \"2026-03-02T09\"\n        sessions.setdefault((user, hour), []).append(message)\n",
+  "new": "        user, when, conversation = message\n        hour = when[:10]                      # the date and the hour: \"2026-03-02T09\"\n        sessions.setdefault((user, hour), []).append(message)\n",
+  "what": "by hour: the date in place of the hour"
+ },
+ {
+  "file": "solution.py",
+  "old": "        user, when, conversation = message\n        hour = when[:13]                      # the date and the hour: \"2026-03-02T09\"\n        sessions.setdefault((user, hour), []).append(message)\n",
+  "new": "        user, when, conversation = message\n        hour = when[:16]                      # the date and the hour: \"2026-03-02T09\"\n        sessions.setdefault((user, hour), []).append(message)\n",
+  "what": "by hour: the minute in place of the hour"
+ },
+ {
+  "file": "solution.py",
+  "old": "        user, when, conversation = message\n        hour = when[:13]                      # the date and the hour: \"2026-03-02T09\"\n        sessions.setdefault((user, hour), []).append(message)\n",
+  "new": "        user, when, conversation = message\n        hour = when[11:13]                    # the date and the hour: \"2026-03-02T09\"\n        sessions.setdefault((user, hour), []).append(message)\n",
+  "what": "by hour: the hour without its date"
+ },
+ {
+  "file": "solution.py",
+  "old": "        user, when, conversation = message\n        hour = when[:13]                      # the date and the hour: \"2026-03-02T09\"\n        sessions.setdefault((user, hour), []).append(message)\n",
+  "new": "        user, when, conversation = message\n        hour = when[:13]                      # the date and the hour: \"2026-03-02T09\"\n        sessions.setdefault(hour, []).append(message)\n",
+  "what": "by hour: the user is left out of the key"
+ },
+ {
+  "file": "solution.py",
+  "old": "        user, when, conversation = message\n        hour = when[:13]                      # the date and the hour: \"2026-03-02T09\"\n        sessions.setdefault((user, hour), []).append(message)\n",
+  "new": "        user, when, conversation = message\n        hour = when[:13]                      # the date and the hour: \"2026-03-02T09\"\n        sessions.setdefault((user, conversation), []).append(message)\n",
+  "what": "by hour: the conversation that a person wrote down is used as the key"
+ },
+ {
+  "file": "solution.py",
+  "old": "    sessions = {}\n    for message in ordered(messages):\n",
+  "new": "    sessions = {}\n    for message in messages:\n",
+  "what": "by hour: the log is not put in order first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for message in ordered(messages):\n        new_user = previous is None or message[0] != previous[0]\n        if new_user or gap(previous[1], message[1]) > pause:\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n",
+  "new": "    for message in ordered(messages):\n        new_user = previous is None or message[0] != previous[0]\n        if new_user or gap(previous[1], message[1]) >= pause:\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n",
+  "what": "by pause: a gap of exactly the pause starts a session"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for message in ordered(messages):\n        new_user = previous is None or message[0] != previous[0]\n        if new_user or gap(previous[1], message[1]) > pause:\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n",
+  "new": "    for message in ordered(messages):\n        new_user = previous is None or message[0] != previous[0]\n        if new_user or gap(previous[1], message[1]) < pause:\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n",
+  "what": "by pause: a short gap starts a session"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for message in ordered(messages):\n        new_user = previous is None or message[0] != previous[0]\n        if new_user or gap(previous[1], message[1]) > pause:\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n",
+  "new": "    for message in ordered(messages):\n        new_user = previous is None or message[0] == previous[0]\n        if new_user or gap(previous[1], message[1]) > pause:\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n",
+  "what": "by pause: the same user starts a session"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for message in ordered(messages):\n        new_user = previous is None or message[0] != previous[0]\n        if new_user or gap(previous[1], message[1]) > pause:\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n",
+  "new": "    for message in ordered(messages):\n        new_user = previous is None\n        if new_user or gap(previous[1], message[1]) > pause:\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n",
+  "what": "by pause: another user does not start a session"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for message in ordered(messages):\n        new_user = previous is None or message[0] != previous[0]\n        if new_user or gap(previous[1], message[1]) > pause:\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n",
+  "new": "    for message in ordered(messages):\n        new_user = previous is None or message[0] != previous[0]\n        if new_user or gap(message[1], previous[1]) > pause:\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n",
+  "what": "by pause: the gap is counted backwards"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for message in ordered(messages):\n        new_user = previous is None or message[0] != previous[0]\n        if new_user or gap(previous[1], message[1]) > pause:\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n",
+  "new": "    for message in ordered(messages):\n        new_user = previous is None or message[0] != previous[0]\n        if new_user or gap(previous[1], message[1]) > pause:\n            sessions.append([])\n        sessions[-1].append(message)\n    return sessions\n",
+  "what": "by pause: the message before is never remembered"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for message in ordered(messages):\n        new_user = previous is None or message[0] != previous[0]\n        if new_user or gap(previous[1], message[1]) > pause:\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n",
+  "new": "    for message in ordered(messages):\n        new_user = previous is None or message[0] != previous[0]\n        if new_user or gap(previous[1], message[1]) > pause:\n            sessions.append([])\n        sessions[0].append(message)\n        previous = message\n    return sessions\n",
+  "what": "by pause: every message goes into the first session"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for message in ordered(messages):\n        new_user = previous is None or message[0] != previous[0]\n        if new_user or gap(previous[1], message[1]) > pause:\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n",
+  "new": "    for message in messages:\n        new_user = previous is None or message[0] != previous[0]\n        if new_user or gap(previous[1], message[1]) > pause:\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n",
+  "what": "by pause: the log is not put in order first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for message in ordered(messages):\n        new_user = previous is None or message[0] != previous[0]\n        if new_user or gap(previous[1], message[1]) > pause:\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n",
+  "new": "    for message in ordered(messages):\n        new_user = previous is None or message[0] != previous[0]\n        if new_user or previous[1][:13] != message[1][:13]:\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n",
+  "what": "by pause: the clock hour in place of the gap"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for message in ordered(messages):\n        new_user = previous is None or message[0] != previous[0]\n        if new_user or gap(previous[1], message[1]) > pause:\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n",
+  "new": "    for message in ordered(messages):\n        new_user = previous is None or message[0] != previous[0]\n        if new_user or gap(previous[1], message[1]) > pause:\n            sessions.append([])\n            continue\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n",
+  "what": "by pause: the first message of a session is lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "        user = session[0][0]\n        count[user] = count.get(user, 0) + 1\n        for message in session:\n            out[message] = f\"{user} {count[user]}\"\n",
+  "new": "        user = session[0][0]\n        count[user] = count.get(user, 1) + 1\n        for message in session:\n            out[message] = f\"{user} {count[user]}\"\n",
+  "what": "names: the numbers begin at 2"
+ },
+ {
+  "file": "solution.py",
+  "old": "        user = session[0][0]\n        count[user] = count.get(user, 0) + 1\n        for message in session:\n            out[message] = f\"{user} {count[user]}\"\n",
+  "new": "        user = session[0][0]\n        count[user] = len(count) + 1\n        for message in session:\n            out[message] = f\"{user} {count[user]}\"\n",
+  "what": "names: the number counts the users"
+ },
+ {
+  "file": "solution.py",
+  "old": "        user = session[0][0]\n        count[user] = count.get(user, 0) + 1\n        for message in session:\n            out[message] = f\"{user} {count[user]}\"\n",
+  "new": "        user = session[0][0]\n        count[user] = count.get(user, 0) + 1\n        for message in session:\n            out[message] = f\"{user} {len(out)}\"\n",
+  "what": "names: the number counts the messages"
+ },
+ {
+  "file": "solution.py",
+  "old": "        user = session[0][0]\n        count[user] = count.get(user, 0) + 1\n        for message in session:\n            out[message] = f\"{user} {count[user]}\"\n",
+  "new": "        user = session[0][0]\n        count[user] = count.get(user, 0) + 1\n        for message in session[:1]:\n            out[message] = f\"{user} {count[user]}\"\n",
+  "what": "names: only the first message of a session has a name"
+ },
+ {
+  "file": "solution.py",
+  "old": "        together.setdefault((message[0], message[2]), []).append(message)\n    count = 0\n    for conversation in together.values():\n        for session in sessions:\n            if sorted(session) == sorted(conversation):\n                count += 1\n    return count, len(together)\n",
+  "new": "        together.setdefault(message[2], []).append(message)\n    count = 0\n    for conversation in together.values():\n        for session in sessions:\n            if sorted(session) == sorted(conversation):\n                count += 1\n    return count, len(together)\n",
+  "what": "whole: the user is left out, so conversations of two users with one name are one"
+ },
+ {
+  "file": "solution.py",
+  "old": "        together.setdefault((message[0], message[2]), []).append(message)\n    count = 0\n    for conversation in together.values():\n        for session in sessions:\n            if sorted(session) == sorted(conversation):\n                count += 1\n    return count, len(together)\n",
+  "new": "        together.setdefault(message[0], []).append(message)\n    count = 0\n    for conversation in together.values():\n        for session in sessions:\n            if sorted(session) == sorted(conversation):\n                count += 1\n    return count, len(together)\n",
+  "what": "whole: all messages of a user are one conversation"
+ },
+ {
+  "file": "solution.py",
+  "old": "        together.setdefault((message[0], message[2]), []).append(message)\n    count = 0\n    for conversation in together.values():\n        for session in sessions:\n            if sorted(session) == sorted(conversation):\n                count += 1\n    return count, len(together)\n",
+  "new": "        together.setdefault((message[0], message[2]), []).append(message)\n    count = 0\n    for conversation in together.values():\n        for session in sessions:\n            if session == conversation:\n                count += 1\n    return count, len(together)\n",
+  "what": "whole: the order inside a session matters"
+ },
+ {
+  "file": "solution.py",
+  "old": "        together.setdefault((message[0], message[2]), []).append(message)\n    count = 0\n    for conversation in together.values():\n        for session in sessions:\n            if sorted(session) == sorted(conversation):\n                count += 1\n    return count, len(together)\n",
+  "new": "        together.setdefault((message[0], message[2]), []).append(message)\n    count = 0\n    for conversation in together.values():\n        for session in sessions:\n            if sorted(session) != sorted(conversation):\n                count += 1\n    return count, len(together)\n",
+  "what": "whole: the sessions that are not a conversation are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "        together.setdefault((message[0], message[2]), []).append(message)\n    count = 0\n    for conversation in together.values():\n        for session in sessions:\n            if sorted(session) == sorted(conversation):\n                count += 1\n    return count, len(together)\n",
+  "new": "        together.setdefault((message[0], message[2]), []).append(message)\n    count = 0\n    for conversation in together.values():\n        for session in sessions:\n            if session[0] in conversation:\n                count += 1\n    return count, len(together)\n",
+  "what": "whole: a session that begins inside a conversation counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "        together.setdefault((message[0], message[2]), []).append(message)\n    count = 0\n    for conversation in together.values():\n        for session in sessions:\n            if sorted(session) == sorted(conversation):\n                count += 1\n    return count, len(together)\n",
+  "new": "        together.setdefault((message[0], message[2]), []).append(message)\n    count = 0\n    for conversation in together.values():\n        for session in sessions:\n            if sorted(session) == sorted(conversation):\n                count += len(session)\n    return count, len(together)\n",
+  "what": "whole: messages are counted in place of conversations"
+ },
+ {
+  "file": "solution.py",
+  "old": "        together.setdefault((message[0], message[2]), []).append(message)\n    count = 0\n    for conversation in together.values():\n        for session in sessions:\n            if sorted(session) == sorted(conversation):\n                count += 1\n    return count, len(together)\n",
+  "new": "        together.setdefault((message[0], message[2]), []).append(message)\n    count = 0\n    for conversation in together.values():\n        for session in sessions:\n            if sorted(session) == sorted(conversation):\n                count += 1\n    return count, len(sessions)\n",
+  "what": "whole: out of the number of sessions"
+ },
+ {
+  "file": "solution.py",
+  "old": "PAUSE = 30 ",
+  "new": "PAUSE = 10 ",
+  "what": "the pause of the input is 10 minutes"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"ana\", \"2026-03-02T14:21\", \"invoice\")",
+  "new": "(\"ana\", \"2026-03-02T14:41\", \"invoice\")",
+  "what": "one message of the input comes twenty minutes later"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"ben\", \"2026-03-02T16:24\", \"quota\")",
+  "new": "(\"ben\", \"2026-03-02T16:24\", \"export\")",
+  "what": "one message of the input is in another conversation"
+ },
+ {
+  "file": "solution.py",
+  "old": "{old[message]:<15}{new[message]}\")\n",
+  "new": "{new[message]:<15}{old[message]}\")\n",
+  "what": "the output puts the two columns the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"{user:<6}{when[11:]:<7}",
+  "new": "        print(f\"{user:<6}{when[11:13]:<7}",
+  "what": "the output shows the hour without the minutes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    apart = gap(MESSAGES[5][1], MESSAGES[6][1])\n",
+  "new": "    apart = gap(MESSAGES[4][1], MESSAGES[6][1])\n",
+  "what": "the output measures from the first message of login"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right, count = whole(ruled, MESSAGES)\n",
+  "new": "    right, count = whole(shipped, MESSAGES)\n",
+  "what": "the output counts what shipped twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"by pause: {len(ruled)} sessions,",
+  "new": "    print(f\"by pause: {len(shipped)} sessions,",
+  "what": "the output gives the number of sessions of what shipped for the rule"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if new_user or message[3] == \"new\" or gap(previous[1], message[1]) > pause:\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n# --- answer ends ---",
+  "new": "        if new_user or message[3] != \"new\" or gap(previous[1], message[1]) > pause:\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n# --- answer ends ---",
+  "what": "answer: a message without the button starts a session"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if new_user or message[3] == \"new\" or gap(previous[1], message[1]) > pause:\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n# --- answer ends ---",
+  "new": "        if new_user or previous[3] == \"new\" or gap(previous[1], message[1]) > pause:\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n# --- answer ends ---",
+  "what": "answer: the button of the message before is looked at"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if new_user or message[3] == \"new\" or gap(previous[1], message[1]) > pause:\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n# --- answer ends ---",
+  "new": "        if new_user or gap(previous[1], message[1]) > pause:\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n# --- answer ends ---",
+  "what": "answer: the button is not looked at"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if new_user or message[3] == \"new\" or gap(previous[1], message[1]) > pause:\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n# --- answer ends ---",
+  "new": "        if new_user or message[3] == \"new\":\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n# --- answer ends ---",
+  "what": "answer: the button takes the place of the pause"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if new_user or message[3] == \"new\" or gap(previous[1], message[1]) > pause:\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n# --- answer ends ---",
+  "new": "        if new_user or message[3] == \"new\" or gap(previous[1], message[1]) >= pause:\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n# --- answer ends ---",
+  "what": "answer: a gap of exactly the pause starts a session"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if new_user or message[3] == \"new\" or gap(previous[1], message[1]) > pause:\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n# --- answer ends ---",
+  "new": "        if new_user or message[3] == \"new\" and gap(previous[1], message[1]) > pause:\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n# --- answer ends ---",
+  "what": "answer: the button counts only after a pause"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if new_user or message[3] == \"new\" or gap(previous[1], message[1]) > pause:\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n# --- answer ends ---",
+  "new": "        if new_user or message[3] == \"new\" or gap(previous[1], message[1]) > pause:\n            sessions.append([])\n        if message[3] == \"new\" and not new_user:\n            sessions.append([])\n        sessions[-1].append(message)\n        previous = message\n    return sessions\n# --- answer ends ---",
+  "what": "answer: a button after the first message adds an empty session"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "(\"ana\", \"2026-03-02T14:21\", \"invoice\", \"new\")",
+  "new": "(\"ana\", \"2026-03-02T14:21\", \"invoice\", \"\")",
+  "what": "answer: the button of the input is not pressed before invoice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "PAUSE = 30 ",
+  "new": "PAUSE = 5 ",
+  "what": "answer: the pause of the input is 5 minutes"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{button:<10}{name[message]}\")\n",
+  "new": "{name[message]:<10}{button}\")\n",
+  "what": "answer: the output puts the two columns the other way round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    right, count = whole(sessions, MESSAGES)\n",
+  "new": "    right, count = whole(sessions, MESSAGES)[0], len(MESSAGES)\n",
+  "what": "answer: the output counts the whole conversations out of the messages"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 2:\n        print(f\"NOT OK: New chat starts",
+  "new": "    if got == 2:\n        print(f\"NOT OK: New chat starts",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 1:\n",
+  "new": "    if got == 1:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 2:\n        print(f\"NOT OK: a pause of two hours",
+  "new": "    if got == 2:\n        print(f\"NOT OK: a pause of two hours",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = len(by_pause([one, (\"ana\", \"2026-03-02T09:05\", \"login\", \"new\")], PAUSE))\n",
+  "new": "    got = len(by_pause([one, (\"ana\", \"2026-03-02T09:05\", \"login\", \"\")], PAUSE))\n",
+  "what": "starter: the first check has no button in it"
+ },
+ {
+  "file": "starter.py",
+  "old": "    one = (\"ana\", \"2026-03-02T09:00\", \"refund\", \"new\")\n",
+  "new": "    one = (\"ana\", \"2026-03-02T09:00\", \"refund\", \"\")\n",
+  "what": "starter: the second check has its button taken out"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = len(by_pause([one, (\"ana\", \"2026-03-02T11:00\", \"login\", \"\")], PAUSE))\n",
+  "new": "    got = len(by_pause([one, (\"ana\", \"2026-03-02T09:20\", \"login\", \"new\")], PAUSE))\n",
+  "what": "starter: the last check has a button in place of a pause"
+ },
+ {
+  "file": "starter.py",
+  "old": "after a message: 2 sessions; got {got}\")\n        sys.exit(1)\n",
+  "new": "after a message: 2 sessions; got {got}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "makes no empty session: 1 session; got {got}\")\n        sys.exit(1)\n",
+  "new": "makes no empty session: 1 session; got {got}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "still starts a session: 2 sessions; got {got}\")\n        sys.exit(1)\n",
+  "new": "still starts a session: 2 sessions; got {got}\")\n",
+  "what": "starter: the last check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if new_user or gap(previous[1], message[1]) > pause:\n",
+  "new": "        if new_user or gap(previous[1], message[1]) >= pause:\n",
+  "what": "starter: as shipped a gap of exactly the pause starts a session"
+ }
+]

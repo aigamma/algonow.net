@@ -1,0 +1,326 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    state[\"m\"] = BETA1 * state[\"m\"] + (1 - BETA1) * gradient\n    state[\"v\"] = BETA2 * state[\"v\"] + (1 - BETA2) * gradient * gradient\n    average = state[\"m\"] / (1 - BETA1 ** step)\n    square = state[\"v\"] / (1 - BETA2 ** step)\n    return LR * average / (math.sqrt(square) + TINY)\n\n\ndef step_plain(",
+  "new": "    state[\"m\"] = BETA1 * state[\"m\"] + gradient\n    state[\"v\"] = BETA2 * state[\"v\"] + (1 - BETA2) * gradient * gradient\n    average = state[\"m\"] / (1 - BETA1 ** step)\n    square = state[\"v\"] / (1 - BETA2 ** step)\n    return LR * average / (math.sqrt(square) + TINY)\n\n\ndef step_plain(",
+  "what": "adaptive_step: a new gradient counts in full in the average"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state[\"m\"] = BETA1 * state[\"m\"] + (1 - BETA1) * gradient\n    state[\"v\"] = BETA2 * state[\"v\"] + (1 - BETA2) * gradient * gradient\n    average = state[\"m\"] / (1 - BETA1 ** step)\n    square = state[\"v\"] / (1 - BETA2 ** step)\n    return LR * average / (math.sqrt(square) + TINY)\n\n\ndef step_plain(",
+  "new": "    state[\"m\"] = BETA1 * state[\"m\"] + (1 - BETA1) * gradient\n    state[\"v\"] = BETA2 * state[\"v\"] + (1 - BETA2) * gradient\n    average = state[\"m\"] / (1 - BETA1 ** step)\n    square = state[\"v\"] / (1 - BETA2 ** step)\n    return LR * average / (math.sqrt(square) + TINY)\n\n\ndef step_plain(",
+  "what": "adaptive_step: the second average is of the gradients and not of their squares"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state[\"m\"] = BETA1 * state[\"m\"] + (1 - BETA1) * gradient\n    state[\"v\"] = BETA2 * state[\"v\"] + (1 - BETA2) * gradient * gradient\n    average = state[\"m\"] / (1 - BETA1 ** step)\n    square = state[\"v\"] / (1 - BETA2 ** step)\n    return LR * average / (math.sqrt(square) + TINY)\n\n\ndef step_plain(",
+  "new": "    state[\"m\"] = BETA1 * state[\"m\"] + (1 - BETA1) * gradient\n    state[\"v\"] = BETA2 * state[\"v\"] + (1 - BETA2) * gradient * gradient\n    average = state[\"m\"]\n    square = state[\"v\"] / (1 - BETA2 ** step)\n    return LR * average / (math.sqrt(square) + TINY)\n\n\ndef step_plain(",
+  "what": "adaptive_step: the first average is not corrected for its start at zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state[\"m\"] = BETA1 * state[\"m\"] + (1 - BETA1) * gradient\n    state[\"v\"] = BETA2 * state[\"v\"] + (1 - BETA2) * gradient * gradient\n    average = state[\"m\"] / (1 - BETA1 ** step)\n    square = state[\"v\"] / (1 - BETA2 ** step)\n    return LR * average / (math.sqrt(square) + TINY)\n\n\ndef step_plain(",
+  "new": "    state[\"m\"] = BETA1 * state[\"m\"] + (1 - BETA1) * gradient\n    state[\"v\"] = BETA2 * state[\"v\"] + (1 - BETA2) * gradient * gradient\n    average = state[\"m\"] / (1 - BETA1 ** step)\n    square = state[\"v\"]\n    return LR * average / (math.sqrt(square) + TINY)\n\n\ndef step_plain(",
+  "what": "adaptive_step: the second average is not corrected for its start at zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state[\"m\"] = BETA1 * state[\"m\"] + (1 - BETA1) * gradient\n    state[\"v\"] = BETA2 * state[\"v\"] + (1 - BETA2) * gradient * gradient\n    average = state[\"m\"] / (1 - BETA1 ** step)\n    square = state[\"v\"] / (1 - BETA2 ** step)\n    return LR * average / (math.sqrt(square) + TINY)\n\n\ndef step_plain(",
+  "new": "    state[\"m\"] = BETA1 * state[\"m\"] + (1 - BETA1) * gradient\n    state[\"v\"] = BETA2 * state[\"v\"] + (1 - BETA2) * gradient * gradient\n    average = state[\"m\"] / (1 - BETA1 ** step)\n    square = state[\"v\"] / (1 - BETA1 ** step)\n    return LR * average / (math.sqrt(square) + TINY)\n\n\ndef step_plain(",
+  "what": "adaptive_step: the second average is corrected with the factor of the first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state[\"m\"] = BETA1 * state[\"m\"] + (1 - BETA1) * gradient\n    state[\"v\"] = BETA2 * state[\"v\"] + (1 - BETA2) * gradient * gradient\n    average = state[\"m\"] / (1 - BETA1 ** step)\n    square = state[\"v\"] / (1 - BETA2 ** step)\n    return LR * average / (math.sqrt(square) + TINY)\n\n\ndef step_plain(",
+  "new": "    state[\"m\"] = BETA1 * state[\"m\"] + (1 - BETA1) * gradient\n    state[\"v\"] = BETA2 * state[\"v\"] + (1 - BETA2) * gradient * gradient\n    average = state[\"m\"] / (1 - BETA1 ** step)\n    square = state[\"v\"] / (1 - BETA2 ** step)\n    return LR * average / (square + TINY)\n\n\ndef step_plain(",
+  "what": "adaptive_step: the division is by the average of the squares and not by its root"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state[\"m\"] = BETA1 * state[\"m\"] + (1 - BETA1) * gradient\n    state[\"v\"] = BETA2 * state[\"v\"] + (1 - BETA2) * gradient * gradient\n    average = state[\"m\"] / (1 - BETA1 ** step)\n    square = state[\"v\"] / (1 - BETA2 ** step)\n    return LR * average / (math.sqrt(square) + TINY)\n\n\ndef step_plain(",
+  "new": "    state[\"m\"] = BETA1 * state[\"m\"] + (1 - BETA1) * gradient\n    state[\"v\"] = BETA2 * state[\"v\"] + (1 - BETA2) * gradient * gradient\n    average = state[\"m\"] / (1 - BETA1 ** step)\n    square = state[\"v\"] / (1 - BETA2 ** step)\n    return LR * average\n\n\ndef step_plain(",
+  "what": "adaptive_step: the step is not divided at all"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state[\"m\"] = BETA1 * state[\"m\"] + (1 - BETA1) * gradient\n    state[\"v\"] = BETA2 * state[\"v\"] + (1 - BETA2) * gradient * gradient\n    average = state[\"m\"] / (1 - BETA1 ** step)\n    square = state[\"v\"] / (1 - BETA2 ** step)\n    return LR * average / (math.sqrt(square) + TINY)\n\n\ndef step_plain(",
+  "new": "    state[\"m\"] = BETA1 * state[\"m\"] + (1 - BETA1) * gradient\n    state[\"v\"] = BETA2 * state[\"v\"] + (1 - BETA2) * gradient * gradient\n    average = state[\"m\"] / (1 - BETA1 ** step)\n    square = state[\"v\"] / (1 - BETA2 ** step)\n    return average / (math.sqrt(square) + TINY)\n\n\ndef step_plain(",
+  "what": "adaptive_step: the learning rate is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state[\"m\"] = BETA1 * state[\"m\"] + (1 - BETA1) * gradient\n    state[\"v\"] = BETA2 * state[\"v\"] + (1 - BETA2) * gradient * gradient\n    average = state[\"m\"] / (1 - BETA1 ** step)\n    square = state[\"v\"] / (1 - BETA2 ** step)\n    return LR * average / (math.sqrt(square) + TINY)\n\n\ndef step_plain(",
+  "new": "    state[\"m\"] = BETA2 * state[\"m\"] + (1 - BETA2) * gradient\n    state[\"v\"] = BETA2 * state[\"v\"] + (1 - BETA2) * gradient * gradient\n    average = state[\"m\"] / (1 - BETA1 ** step)\n    square = state[\"v\"] / (1 - BETA2 ** step)\n    return LR * average / (math.sqrt(square) + TINY)\n\n\ndef step_plain(",
+  "what": "adaptive_step: the first average keeps as much as the second"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state[\"m\"] = BETA1 * state[\"m\"] + (1 - BETA1) * gradient\n    state[\"v\"] = BETA2 * state[\"v\"] + (1 - BETA2) * gradient * gradient\n    average = state[\"m\"] / (1 - BETA1 ** step)\n    square = state[\"v\"] / (1 - BETA2 ** step)\n    return LR * average / (math.sqrt(square) + TINY)\n\n\ndef step_plain(",
+  "new": "    state = dict(state)\n    state[\"m\"] = BETA1 * state[\"m\"] + (1 - BETA1) * gradient\n    state[\"v\"] = BETA2 * state[\"v\"] + (1 - BETA2) * gradient * gradient\n    average = state[\"m\"] / (1 - BETA1 ** step)\n    square = state[\"v\"] / (1 - BETA2 ** step)\n    return LR * average / (math.sqrt(square) + TINY)\n\n\ndef step_plain(",
+  "what": "adaptive_step: the averages are kept in a copy that is thrown away"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return weight - adaptive_step(gradient, state, step)\n\n\ndef step_shipped(",
+  "new": "    return weight - adaptive_step(gradient, state, step) - LR * DECAY * weight\n\n\ndef step_shipped(",
+  "what": "plain: the run without decay has decay"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return weight - adaptive_step(gradient + DECAY * weight, state, step)\n",
+  "new": "    return weight - adaptive_step(gradient, state, step)\n\n\n# no decay",
+  "what": "as shipped: there is no decay"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return weight - adaptive_step(gradient + DECAY * weight, state, step)\n",
+  "new": "    return weight - adaptive_step(gradient + DECAY, state, step)\n",
+  "what": "as shipped: the decay does not depend on the weight"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return weight - adaptive_step(gradient + DECAY * weight, state, step)\n",
+  "new": "    return weight - adaptive_step(gradient - DECAY * weight, state, step)\n",
+  "what": "as shipped: the decay pushes the weight away from zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return weight - adaptive_step(gradient + DECAY * weight, state, step)\n",
+  "new": "    return weight - LR * DECAY * weight - adaptive_step(gradient + DECAY * weight, state, step)\n",
+  "what": "as shipped: the decay is applied both ways"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return weight - LR * DECAY * weight - adaptive_step(gradient, state, step)\n\n\ndef train(",
+  "new": "    return weight - DECAY * weight - adaptive_step(gradient, state, step)\n\n\ndef train(",
+  "what": "decoupled: the decay is not multiplied by the learning rate"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return weight - LR * DECAY * weight - adaptive_step(gradient, state, step)\n\n\ndef train(",
+  "new": "    return weight - LR * DECAY - adaptive_step(gradient, state, step)\n\n\ndef train(",
+  "what": "decoupled: the decay is the same amount for every weight, whatever its size"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return weight - LR * DECAY * weight - adaptive_step(gradient, state, step)\n\n\ndef train(",
+  "new": "    return weight + LR * DECAY * weight - adaptive_step(gradient, state, step)\n\n\ndef train(",
+  "what": "decoupled: the decay makes the weight grow"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return weight - LR * DECAY * weight - adaptive_step(gradient, state, step)\n\n\ndef train(",
+  "new": "    return weight - LR * DECAY * weight - adaptive_step(gradient + DECAY * weight, state, step)\n\n\ndef train(",
+  "what": "decoupled: the decay is in the gradient as well"
+ },
+ {
+  "file": "solution.py",
+  "old": "    weight = start\n    state = {\"m\": 0.0, \"v\": 0.0}\n    history = []\n    for step in range(1, steps + 1):\n        gradient = size\n        if step % 2 == 0:\n            gradient = -size\n        weight = take_step(weight, gradient, state, step)\n        history.append(weight)\n    return history\n",
+  "new": "    weight = start\n    state = {\"m\": 0.0, \"v\": 0.0}\n    history = []\n    for step in range(1, steps):\n        gradient = size\n        if step % 2 == 0:\n            gradient = -size\n        weight = take_step(weight, gradient, state, step)\n        history.append(weight)\n    return history\n",
+  "what": "train: one step too few"
+ },
+ {
+  "file": "solution.py",
+  "old": "    weight = start\n    state = {\"m\": 0.0, \"v\": 0.0}\n    history = []\n    for step in range(1, steps + 1):\n        gradient = size\n        if step % 2 == 0:\n            gradient = -size\n        weight = take_step(weight, gradient, state, step)\n        history.append(weight)\n    return history\n",
+  "new": "    weight = start\n    state = {\"m\": 0.0, \"v\": 0.0}\n    history = []\n    for step in range(1, steps + 1):\n        gradient = size\n        weight = take_step(weight, gradient, state, step)\n        history.append(weight)\n    return history\n",
+  "what": "train: the gradient never changes its sign"
+ },
+ {
+  "file": "solution.py",
+  "old": "    weight = start\n    state = {\"m\": 0.0, \"v\": 0.0}\n    history = []\n    for step in range(1, steps + 1):\n        gradient = size\n        if step % 2 == 0:\n            gradient = -size\n        weight = take_step(weight, gradient, state, step)\n        history.append(weight)\n    return history\n",
+  "new": "    weight = start\n    state = {\"m\": 0.0, \"v\": 0.0}\n    history = []\n    for step in range(1, steps + 1):\n        gradient = size\n        if step % 2 == 1:\n            gradient = -size\n        weight = take_step(weight, gradient, state, step)\n        history.append(weight)\n    return history\n",
+  "what": "train: the gradient starts with the other sign"
+ },
+ {
+  "file": "solution.py",
+  "old": "    weight = start\n    state = {\"m\": 0.0, \"v\": 0.0}\n    history = []\n    for step in range(1, steps + 1):\n        gradient = size\n        if step % 2 == 0:\n            gradient = -size\n        weight = take_step(weight, gradient, state, step)\n        history.append(weight)\n    return history\n",
+  "new": "    weight = start\n    state = {\"m\": 0.0, \"v\": 0.0}\n    history = []\n    for step in range(1, steps + 1):\n        gradient = size\n        if step % 3 == 0:\n            gradient = -size\n        weight = take_step(weight, gradient, state, step)\n        history.append(weight)\n    return history\n",
+  "what": "train: the sign changes at every third step"
+ },
+ {
+  "file": "solution.py",
+  "old": "    weight = start\n    state = {\"m\": 0.0, \"v\": 0.0}\n    history = []\n    for step in range(1, steps + 1):\n        gradient = size\n        if step % 2 == 0:\n            gradient = -size\n        weight = take_step(weight, gradient, state, step)\n        history.append(weight)\n    return history\n",
+  "new": "    weight = start\n    state = {\"m\": 0.0, \"v\": 1.0}\n    history = []\n    for step in range(1, steps + 1):\n        gradient = size\n        if step % 2 == 0:\n            gradient = -size\n        weight = take_step(weight, gradient, state, step)\n        history.append(weight)\n    return history\n",
+  "what": "train: the second average does not start at zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    weight = start\n    state = {\"m\": 0.0, \"v\": 0.0}\n    history = []\n    for step in range(1, steps + 1):\n        gradient = size\n        if step % 2 == 0:\n            gradient = -size\n        weight = take_step(weight, gradient, state, step)\n        history.append(weight)\n    return history\n",
+  "new": "    weight = start\n    state = {\"m\": 0.0, \"v\": 0.0}\n    history = []\n    for step in range(1, steps + 1):\n        gradient = size\n        if step % 2 == 0:\n            gradient = -size\n        weight = take_step(start, gradient, state, step)\n        history.append(weight)\n    return history\n",
+  "what": "train: every step starts again from the first weight"
+ },
+ {
+  "file": "solution.py",
+  "old": "    weight = start\n    state = {\"m\": 0.0, \"v\": 0.0}\n    history = []\n    for step in range(1, steps + 1):\n        gradient = size\n        if step % 2 == 0:\n            gradient = -size\n        weight = take_step(weight, gradient, state, step)\n        history.append(weight)\n    return history\n",
+  "new": "    weight = start\n    state = {\"m\": 0.0, \"v\": 0.0}\n    history = []\n    for step in range(1, steps + 1):\n        gradient = size\n        if step % 2 == 0:\n            gradient = -size\n        weight = take_step(weight, gradient, state, step)\n        history.append(gradient)\n    return history\n",
+  "what": "train: the gradients are kept and not the weights"
+ },
+ {
+  "file": "solution.py",
+  "old": "LR = 0.01 ",
+  "new": "LR = 0.02 ",
+  "what": "another learning rate"
+ },
+ {
+  "file": "solution.py",
+  "old": "DECAY = 0.1 ",
+  "new": "DECAY = 0.2 ",
+  "what": "another weight decay"
+ },
+ {
+  "file": "solution.py",
+  "old": "BETA2 = 0.999 ",
+  "new": "BETA2 = 0.99 ",
+  "what": "the second average forgets faster"
+ },
+ {
+  "file": "solution.py",
+  "old": "GRADIENTS = {\"busy\": 4.0, \"quiet\": 0.04}",
+  "new": "GRADIENTS = {\"busy\": 4.0, \"quiet\": 0.4}",
+  "what": "the quiet weight has larger gradients"
+ },
+ {
+  "file": "solution.py",
+  "old": "        took[name] = (plain[-1] - shipped[-1], plain[-1] - decoupled[-1])\n",
+  "new": "        took[name] = (plain[-1] - decoupled[-1], plain[-1] - shipped[-1])\n",
+  "what": "the output swaps what each way took"
+ },
+ {
+  "file": "solution.py",
+  "old": "{plain[steps - 1]:<11.4f}{shipped[steps - 1]:<24.4f}{decoupled[steps - 1]:.4f}",
+  "new": "{plain[steps - 1]:<11.4f}{decoupled[steps - 1]:<24.4f}{shipped[steps - 1]:.4f}",
+  "what": "the output swaps two columns of the table"
+ },
+ {
+  "file": "solution.py",
+  "old": "        for steps in (1, 10, 50, 100):\n",
+  "new": "        for steps in (1, 10, 50):\n",
+  "what": "the output leaves the last row out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return LR * DECAY * (weight - anchor)\n# --- answer ends ---",
+  "new": "    return LR * DECAY * abs(weight - anchor)\n# --- answer ends ---",
+  "what": "answer: the pull is downward on both sides of the anchor"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return LR * DECAY * (weight - anchor)\n# --- answer ends ---",
+  "new": "    return LR * DECAY * (anchor - weight)\n# --- answer ends ---",
+  "what": "answer: the pull is away from the anchor"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return LR * DECAY * (weight - anchor)\n# --- answer ends ---",
+  "new": "    return LR * DECAY * (weight - START)\n# --- answer ends ---",
+  "what": "answer: the starting value of the lesson takes the place of the anchor"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return LR * DECAY * (weight - anchor)\n# --- answer ends ---",
+  "new": "    return DECAY * (weight - anchor)\n# --- answer ends ---",
+  "what": "answer: the pull is not multiplied by the learning rate"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return LR * DECAY * (weight - anchor)\n# --- answer ends ---",
+  "new": "    return LR * DECAY * weight - anchor\n# --- answer ends ---",
+  "what": "answer: the whole anchor is taken away"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        weight = weight - pull(weight, anchor) - adaptive_step(gradient, state, step)\n",
+  "new": "        weight = weight - pull(weight, 0.0) - adaptive_step(gradient, state, step)\n",
+  "what": "answer: train does not hand the anchor on"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        weight = weight - pull(weight, anchor) - adaptive_step(gradient, state, step)\n",
+  "new": "        weight = weight + pull(weight, anchor) - adaptive_step(gradient, state, step)\n",
+  "what": "answer: train adds the pull"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    toward_start = train(START, SIZE, STEPS, START)\n",
+  "new": "    toward_start = train(START, SIZE, STEPS, 1.0)\n",
+  "what": "answer: the output pulls toward another value"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "SIZE = 4.0 ",
+  "new": "SIZE = 0.04 ",
+  "what": "answer: another size of gradient"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = pull(2.0, 2.0)\n    if not near(got, 0.0):\n",
+  "new": "    got = pull(2.0, 2.0)\n    if near(got, 0.0):\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = pull(3.0, 2.0)\n    if not near(got, LR * DECAY * 1.0):\n",
+  "new": "    got = pull(3.0, 2.0)\n    if near(got, LR * DECAY * 1.0):\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = pull(1.0, 2.0)\n    if not near(got, -LR * DECAY * 1.0):\n",
+  "new": "    got = pull(1.0, 2.0)\n    if near(got, -LR * DECAY * 1.0):\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = pull(2.0, 0.0)\n    if not near(got, LR * DECAY * 2.0):\n",
+  "new": "    got = pull(2.0, 0.0)\n    if near(got, LR * DECAY * 2.0):\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = pull(1.0, 2.0)\n",
+  "new": "    got = -pull(3.0, 2.0)\n",
+  "what": "starter: the third check asks about a weight above its anchor"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = pull(2.0, 0.0)\n",
+  "new": "    got = pull(2.0, 2.0) + LR * DECAY * 2.0\n",
+  "what": "starter: the last check asks with the starting value of the lesson as anchor"
+ },
+ {
+  "file": "starter.py",
+  "old": "got a pull of {got:.4f}\")\n        sys.exit(1)\n",
+  "new": "got a pull of {got:.4f}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "is pulled down by {LR * DECAY * 1.0:.4f}; got {got:.4f}\")\n        sys.exit(1)\n",
+  "new": "is pulled down by {LR * DECAY * 1.0:.4f}; got {got:.4f}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "a pull of {-LR * DECAY * 1.0:.4f}; got {got:.4f}\")\n        sys.exit(1)\n",
+  "new": "a pull of {-LR * DECAY * 1.0:.4f}; got {got:.4f}\")\n",
+  "what": "starter: the third check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "{LR * DECAY * 2.0:.4f}; got {got:.4f}\")\n        sys.exit(1)\n",
+  "new": "{LR * DECAY * 2.0:.4f}; got {got:.4f}\")\n",
+  "what": "starter: the last check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return LR * DECAY * weight\n",
+  "new": "    return LR * DECAY * weight * 2\n",
+  "what": "starter: as shipped the pull is twice the share"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return abs(one - other) < 1e-12\n",
+  "new": "    return abs(one - other) < 1.0\n",
+  "what": "starter: the checks accept anything within one"
+ }
+]

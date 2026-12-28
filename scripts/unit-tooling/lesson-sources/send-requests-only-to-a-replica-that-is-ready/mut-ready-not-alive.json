@@ -1,0 +1,338 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    return second < begins or second >= up\n",
+  "new": "    return second <= begins or second >= up\n",
+  "what": "alive: a process still runs in the second its restart begins"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return second < begins or second >= up\n",
+  "new": "    return second < begins or second > up\n",
+  "what": "alive: a process is up one second late"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return second < begins or second >= up\n",
+  "new": "    return second < begins or second >= loaded\n",
+  "what": "alive: only a replica that is ready counts as alive"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return second < begins or second >= up\n",
+  "new": "    return second >= up\n",
+  "what": "alive: before its restart a replica does not count"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return second < begins or second >= loaded\n",
+  "new": "    return second < begins or second >= up\n",
+  "what": "ready: a replica is ready as soon as its process is up"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return second < begins or second >= loaded\n",
+  "new": "    return second < begins or second > loaded\n",
+  "what": "ready: a replica is ready one second late"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return second < begins or second >= loaded\n",
+  "new": "    return second <= begins or second >= loaded\n",
+  "what": "ready: a replica is ready in the second its restart begins"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if check(times, second):\n",
+  "new": "        if not check(times, second):\n",
+  "what": "serving: the replicas that fail the check"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if check(times, second):\n",
+  "new": "        if alive(times, second):\n",
+  "what": "serving: the check is not asked"
+ },
+ {
+  "file": "solution.py",
+  "old": "            names.append(name)\n",
+  "new": "            names.insert(0, name)\n",
+  "what": "serving: the replicas come in reverse order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return names[turn % len(names)]\n",
+  "new": "    return names[0]\n",
+  "what": "route: the first replica takes every request"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return names[turn % len(names)]\n",
+  "new": "    return names[(turn + 1) % len(names)]\n",
+  "what": "route: the turn is one off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not names:\n        return None\n",
+  "new": "    if not names:\n        return \"a\"\n",
+  "what": "route: with no replica, the first one is named"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for second in range(first, last + 1):\n        name = route(second, serving(rollout, second, check))\n        if name is None or not ready(rollout[name], second):\n            count += 1\n    return count\n",
+  "new": "    for second in range(first, last):\n        name = route(second, serving(rollout, second, check))\n        if name is None or not ready(rollout[name], second):\n            count += 1\n    return count\n",
+  "what": "failed: the last second is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for second in range(first, last + 1):\n        name = route(second, serving(rollout, second, check))\n        if name is None or not ready(rollout[name], second):\n            count += 1\n    return count\n",
+  "new": "    for second in range(first, last + 1):\n        name = route(second, serving(rollout, second, check))\n        if name is not None and not ready(rollout[name], second):\n            count += 1\n    return count\n",
+  "what": "failed: a request that no replica takes does not count"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for second in range(first, last + 1):\n        name = route(second, serving(rollout, second, check))\n        if name is None or not ready(rollout[name], second):\n            count += 1\n    return count\n",
+  "new": "    for second in range(first, last + 1):\n        name = route(second, serving(rollout, second, check))\n        if name is None or not alive(rollout[name], second):\n            count += 1\n    return count\n",
+  "what": "failed: a request to a replica that is alive counts as answered"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for second in range(first, last + 1):\n        name = route(second, serving(rollout, second, check))\n        if name is None or not ready(rollout[name], second):\n            count += 1\n    return count\n",
+  "new": "    for second in range(first, last + 1):\n        name = route(second, serving(rollout, first, check))\n        if name is None or not ready(rollout[name], second):\n            count += 1\n    return count\n",
+  "what": "failed: the replicas are looked at once, at the first second"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for second in range(first, last + 1):\n        name = route(second, serving(rollout, second, check))\n        if name is None or not ready(rollout[name], second):\n            count += 1\n    return count\n",
+  "new": "    for second in range(first, last + 1):\n        name = route(0, serving(rollout, second, check))\n        if name is None or not ready(rollout[name], second):\n            count += 1\n    return count\n",
+  "what": "failed: every request is the first one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"a\": (0, 5, 50),\n",
+  "new": "    \"a\": (0, 5, 40),\n",
+  "what": "one replica of the input loads faster"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"b\": (60, 65, 110),\n",
+  "new": "    \"b\": (40, 45, 90),\n",
+  "what": "one restart of the input begins before the replica before it is ready"
+ },
+ {
+  "file": "solution.py",
+  "old": "SECONDS = 180 ",
+  "new": "SECONDS = 170 ",
+  "what": "the input ends ten seconds early"
+ },
+ {
+  "file": "solution.py",
+  "old": "        cuts.update(times)\n",
+  "new": "        cuts.add(times[0])\n",
+  "what": "the output cuts the time only where a restart begins"
+ },
+ {
+  "file": "solution.py",
+  "old": "        last = after - 1\n",
+  "new": "        last = after\n",
+  "what": "the output lets each stretch run one second into the next"
+ },
+ {
+  "file": "solution.py",
+  "old": "        are_ready = \" \".join(serving(ROLLOUT, first, ready))\n",
+  "new": "        are_ready = \" \".join(serving(ROLLOUT, first, alive))\n",
+  "what": "the output shows the replicas that are alive as ready"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shipped = failed(ROLLOUT, 0, SECONDS - 1, alive)\n",
+  "new": "    shipped = failed(ROLLOUT, 0, SECONDS - 1, ready)\n",
+  "what": "the output shows the rule as what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        ruled = failed(ROLLOUT, first, last, ready)\n",
+  "new": "        ruled = failed(ROLLOUT, first, last, alive)\n",
+  "what": "the output shows what shipped in the column of the rule"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not is_alive:\n        return \"restart\"\n    if not is_ready and waited > LIMIT:\n        return \"restart\"\n    return \"leave\"\n# --- answer ends ---",
+  "new": "    if not is_alive:\n        return \"restart\"\n    if not is_ready and waited >= LIMIT:\n        return \"restart\"\n    return \"leave\"\n# --- answer ends ---",
+  "what": "answer: at exactly the limit a replica is restarted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not is_alive:\n        return \"restart\"\n    if not is_ready and waited > LIMIT:\n        return \"restart\"\n    return \"leave\"\n# --- answer ends ---",
+  "new": "    if not is_alive:\n        return \"restart\"\n    if waited > LIMIT:\n        return \"restart\"\n    return \"leave\"\n# --- answer ends ---",
+  "what": "answer: the limit forgets to ask whether the replica is ready"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not is_alive:\n        return \"restart\"\n    if not is_ready and waited > LIMIT:\n        return \"restart\"\n    return \"leave\"\n# --- answer ends ---",
+  "new": "    if not is_alive:\n        return \"restart\"\n    if not is_ready or waited > LIMIT:\n        return \"restart\"\n    return \"leave\"\n# --- answer ends ---",
+  "what": "answer: a replica that is not ready is restarted, as shipped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not is_alive:\n        return \"restart\"\n    if not is_ready and waited > LIMIT:\n        return \"restart\"\n    return \"leave\"\n# --- answer ends ---",
+  "new": "    if not is_ready and waited > LIMIT:\n        return \"restart\"\n    return \"leave\"\n# --- answer ends ---",
+  "what": "answer: a process that does not run is left alone"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not is_alive:\n        return \"restart\"\n    if not is_ready and waited > LIMIT:\n        return \"restart\"\n    return \"leave\"\n# --- answer ends ---",
+  "new": "    if not is_alive:\n        return \"restart\"\n    return \"leave\"\n# --- answer ends ---",
+  "what": "answer: a stuck replica loads forever"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not is_alive:\n        return \"restart\"\n    if not is_ready and waited > LIMIT:\n        return \"restart\"\n    return \"leave\"\n# --- answer ends ---",
+  "new": "    if not is_alive:\n        return \"restart\"\n    if not is_ready and waited > LIMIT:\n        return \"restart\"\n    return \"restart\"\n# --- answer ends ---",
+  "what": "answer: everything is restarted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        is_ready = waited >= load\n",
+  "new": "        is_ready = waited > load\n",
+  "what": "answer: its demonstration takes a model for ready one look late"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            since = second\n",
+  "new": "            since = 0\n",
+  "what": "answer: its demonstration forgets when the process came up again"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            return since + load, restarts\n",
+  "new": "            return second, restarts\n",
+  "what": "answer: its demonstration gives the second of the look, and not of the load"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            restarts += 1\n",
+  "new": "            restarts += 2\n",
+  "what": "answer: its demonstration counts every restart twice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return None, restarts\n",
+  "new": "    return give_up, restarts\n",
+  "what": "answer: its demonstration calls a replica ready when it gives up"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "LIMIT = 120 ",
+  "new": "LIMIT = 60 ",
+  "what": "answer: the limit of the input is one minute"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "LOADS = [20, 45, 90, 200] ",
+  "new": "LOADS = [20, 45, 90, 100] ",
+  "what": "answer: no model of the input is too slow for the limit"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "EVERY = 30 ",
+  "new": "EVERY = 20 ",
+  "what": "answer: the supervisor of the input looks every 20 seconds"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if second is None:\n",
+  "new": "        if second is not None:\n",
+  "what": "answer: the output gives each line to the other case"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = verdict(True, False, 20)\n    if got != \"leave\":\n",
+  "new": "    got = verdict(True, False, 20)\n    if got not in (\"leave\", \"restart\"):\n",
+  "what": "starter: the first check takes either answer"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = verdict(False, False, 20)\n    if got != \"restart\":\n",
+  "new": "    got = verdict(False, False, 20)\n    if got not in (\"leave\", \"restart\"):\n",
+  "what": "starter: the second check takes either answer"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = verdict(True, False, 130)\n    if got != \"restart\":\n",
+  "new": "    got = verdict(True, False, 130)\n    if got not in (\"leave\", \"restart\"):\n",
+  "what": "starter: the third check takes either answer"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = verdict(True, True, 500)\n    if got != \"leave\":\n",
+  "new": "    got = verdict(True, True, 500)\n    if got not in (\"leave\", \"restart\"):\n",
+  "what": "starter: the fourth check takes either answer"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = verdict(True, False, LIMIT)\n    if got != \"leave\":\n",
+  "new": "    got = verdict(True, False, LIMIT)\n    if got not in (\"leave\", \"restart\"):\n",
+  "what": "starter: the last check takes either answer"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = verdict(True, False, 20)\n    if got != \"leave\":\n",
+  "new": "    got = verdict(True, False, 20)\n    if got == \"leave\":\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = verdict(True, True, 500)\n    if got != \"leave\":\n",
+  "new": "    got = verdict(True, True, 500)\n    if got == \"leave\":\n",
+  "what": "starter: the fourth check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "still loading: leave; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "still loading: leave; got {got!r}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "does not run: restart; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "does not run: restart; got {got!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "past the limit: restart; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "past the limit: restart; got {got!r}\")\n",
+  "what": "starter: the third check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "however long it took: leave; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "however long it took: leave; got {got!r}\")\n",
+  "what": "starter: the fourth check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "there is still time: leave; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "there is still time: leave; got {got!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not is_ready:\n        return \"restart\"\n    return \"leave\"\n",
+  "new": "    if not is_alive:\n        return \"restart\"\n    return \"leave\"\n",
+  "what": "starter: as shipped only a process that does not run is restarted"
+ },
+ {
+  "file": "starter.py",
+  "old": "        is_ready = waited >= load\n",
+  "new": "        is_ready = waited > load\n",
+  "what": "starter: its demonstration takes a model for ready one look late"
+ },
+ {
+  "file": "starter.py",
+  "old": "LIMIT = 120 ",
+  "new": "LIMIT = 60 ",
+  "what": "starter: the limit of the input is one minute"
+ }
+]

@@ -1,0 +1,368 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    for start in range(0, len(lines), size):\n        chunks.append(lines[start:start + size])\n    return chunks\n",
+  "new": "    for start in range(0, len(lines) - 1, size):\n        chunks.append(lines[start:start + size])\n    return chunks\n",
+  "what": "by lines: a last chunk of one line is lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for start in range(0, len(lines), size):\n        chunks.append(lines[start:start + size])\n    return chunks\n",
+  "new": "    for start in range(0, len(lines), size):\n        chunks.append(lines[start:start + size - 1])\n    return chunks\n",
+  "what": "by lines: the last line of every chunk is lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for start in range(0, len(lines), size):\n        chunks.append(lines[start:start + size])\n    return chunks\n",
+  "new": "    for start in range(0, len(lines), size):\n        chunks.append(lines[start:start + size + 1])\n    return chunks\n",
+  "what": "by lines: the first line of the next chunk is in this one too"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for start in range(0, len(lines), size):\n        chunks.append(lines[start:start + size])\n    return chunks\n",
+  "new": "    for start in range(1, len(lines), size):\n        chunks.append(lines[start:start + size])\n    return chunks\n",
+  "what": "by lines: the first line is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for start in range(0, len(lines), size):\n        chunks.append(lines[start:start + size])\n    return chunks\n",
+  "new": "    for start in range(0, len(lines), size + 1):\n        chunks.append(lines[start:start + size])\n    return chunks\n",
+  "what": "by lines: a line is stepped over after every chunk"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for start in range(0, len(lines), size):\n        chunks.append(lines[start:start + size])\n    return chunks\n",
+  "new": "    for start in range(0, len(lines), size):\n        chunks.append(lines[:size])\n    return chunks\n",
+  "what": "by lines: every chunk is the first one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    rows = size - HEAD\n    if rows < 1:\n        raise ValueError(f\"a chunk of {size} lines has no room for a row under the header\")\n    header, body = lines[:HEAD], lines[HEAD:]\n    chunks = []\n    for start in range(0, len(body), rows):\n        chunks.append(header + body[start:start + rows])\n    return chunks\n",
+  "new": "    rows = size\n    if rows < 1:\n        raise ValueError(f\"a chunk of {size} lines has no room for a row under the header\")\n    header, body = lines[:HEAD], lines[HEAD:]\n    chunks = []\n    for start in range(0, len(body), rows):\n        chunks.append(header + body[start:start + rows])\n    return chunks\n",
+  "what": "with header: the header is not counted, so the chunks are too long"
+ },
+ {
+  "file": "solution.py",
+  "old": "    rows = size - HEAD\n    if rows < 1:\n        raise ValueError(f\"a chunk of {size} lines has no room for a row under the header\")\n    header, body = lines[:HEAD], lines[HEAD:]\n    chunks = []\n    for start in range(0, len(body), rows):\n        chunks.append(header + body[start:start + rows])\n    return chunks\n",
+  "new": "    rows = size - HEAD\n    if rows < 0:\n        raise ValueError(f\"a chunk of {size} lines has no room for a row under the header\")\n    header, body = lines[:HEAD], lines[HEAD:]\n    chunks = []\n    for start in range(0, len(body), rows):\n        chunks.append(header + body[start:start + rows])\n    return chunks\n",
+  "what": "with header: a chunk with room for no row is not refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    rows = size - HEAD\n    if rows < 1:\n        raise ValueError(f\"a chunk of {size} lines has no room for a row under the header\")\n    header, body = lines[:HEAD], lines[HEAD:]\n    chunks = []\n    for start in range(0, len(body), rows):\n        chunks.append(header + body[start:start + rows])\n    return chunks\n",
+  "new": "    rows = size - HEAD\n    if rows < 2:\n        raise ValueError(f\"a chunk of {size} lines has no room for a row under the header\")\n    header, body = lines[:HEAD], lines[HEAD:]\n    chunks = []\n    for start in range(0, len(body), rows):\n        chunks.append(header + body[start:start + rows])\n    return chunks\n",
+  "what": "with header: a chunk with room for one row is refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    rows = size - HEAD\n    if rows < 1:\n        raise ValueError(f\"a chunk of {size} lines has no room for a row under the header\")\n    header, body = lines[:HEAD], lines[HEAD:]\n    chunks = []\n    for start in range(0, len(body), rows):\n        chunks.append(header + body[start:start + rows])\n    return chunks\n",
+  "new": "    rows = size - HEAD\n    if rows < 1:\n        raise ValueError(f\"a chunk of {size} lines has no room for a row under the header\")\n    header, body = lines[:1], lines[1:]\n    chunks = []\n    for start in range(0, len(body), rows):\n        chunks.append(header + body[start:start + rows])\n    return chunks\n",
+  "what": "with header: the rule under the names counts as a row"
+ },
+ {
+  "file": "solution.py",
+  "old": "    rows = size - HEAD\n    if rows < 1:\n        raise ValueError(f\"a chunk of {size} lines has no room for a row under the header\")\n    header, body = lines[:HEAD], lines[HEAD:]\n    chunks = []\n    for start in range(0, len(body), rows):\n        chunks.append(header + body[start:start + rows])\n    return chunks\n",
+  "new": "    rows = size - HEAD\n    if rows < 1:\n        raise ValueError(f\"a chunk of {size} lines has no room for a row under the header\")\n    header, body = lines[:HEAD], lines[HEAD:]\n    chunks = []\n    for start in range(0, len(body), rows):\n        chunks.append(body[start:start + rows])\n    return chunks\n",
+  "what": "with header: the header is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    rows = size - HEAD\n    if rows < 1:\n        raise ValueError(f\"a chunk of {size} lines has no room for a row under the header\")\n    header, body = lines[:HEAD], lines[HEAD:]\n    chunks = []\n    for start in range(0, len(body), rows):\n        chunks.append(header + body[start:start + rows])\n    return chunks\n",
+  "new": "    rows = size - HEAD\n    if rows < 1:\n        raise ValueError(f\"a chunk of {size} lines has no room for a row under the header\")\n    header, body = lines[:HEAD], lines[HEAD:]\n    chunks = []\n    for start in range(0, len(body), rows):\n        chunks.append(body[start:start + rows] + header)\n    return chunks\n",
+  "what": "with header: the header is at the end of a chunk"
+ },
+ {
+  "file": "solution.py",
+  "old": "    rows = size - HEAD\n    if rows < 1:\n        raise ValueError(f\"a chunk of {size} lines has no room for a row under the header\")\n    header, body = lines[:HEAD], lines[HEAD:]\n    chunks = []\n    for start in range(0, len(body), rows):\n        chunks.append(header + body[start:start + rows])\n    return chunks\n",
+  "new": "    rows = size - HEAD\n    if rows < 1:\n        raise ValueError(f\"a chunk of {size} lines has no room for a row under the header\")\n    header, body = lines[:HEAD], lines[HEAD:]\n    chunks = []\n    for start in range(0, len(body), size):\n        chunks.append(header + body[start:start + rows])\n    return chunks\n",
+  "what": "with header: the rows that the header took the place of are stepped over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    rows = size - HEAD\n    if rows < 1:\n        raise ValueError(f\"a chunk of {size} lines has no room for a row under the header\")\n    header, body = lines[:HEAD], lines[HEAD:]\n    chunks = []\n    for start in range(0, len(body), rows):\n        chunks.append(header + body[start:start + rows])\n    return chunks\n",
+  "new": "    rows = size - HEAD\n    if rows < 1:\n        raise ValueError(f\"a chunk of {size} lines has no room for a row under the header\")\n    header, body = lines[:HEAD], lines[HEAD:]\n    chunks = []\n    for start in range(0, len(body), rows):\n        chunks.append(header + body[start:start + rows + 1])\n    return chunks\n",
+  "what": "with header: a row is in two chunks"
+ },
+ {
+  "file": "solution.py",
+  "old": "    rows = size - HEAD\n    if rows < 1:\n        raise ValueError(f\"a chunk of {size} lines has no room for a row under the header\")\n    header, body = lines[:HEAD], lines[HEAD:]\n    chunks = []\n    for start in range(0, len(body), rows):\n        chunks.append(header + body[start:start + rows])\n    return chunks\n",
+  "new": "    rows = size - HEAD\n    if rows < 1:\n        return []\n    header, body = lines[:HEAD], lines[HEAD:]\n    chunks = []\n    for start in range(0, len(body), rows):\n        chunks.append(header + body[start:start + rows])\n    return chunks\n",
+  "what": "with header: a size with no room gives no chunks and no error"
+ },
+ {
+  "file": "solution.py",
+  "old": "    rows = size - HEAD\n    if rows < 1:\n        raise ValueError(f\"a chunk of {size} lines has no room for a row under the header\")\n    header, body = lines[:HEAD], lines[HEAD:]\n    chunks = []\n    for start in range(0, len(body), rows):\n        chunks.append(header + body[start:start + rows])\n    return chunks\n",
+  "new": "    rows = size - HEAD\n    if rows < 1:\n        raise ValueError(f\"a chunk of {size} lines has no room for a row under the header\")\n    header, body = lines[:HEAD], lines[HEAD:]\n    chunks = []\n    for start in range(0, len(body), rows):\n        chunks.append(header[:1] + body[start:start + rows])\n    return chunks\n",
+  "what": "with header: only the names are written again, without the rule under them"
+ },
+ {
+  "file": "solution.py",
+  "old": "    rows = size - HEAD\n    if rows < 1:\n        raise ValueError(f\"a chunk of {size} lines has no room for a row under the header\")\n    header, body = lines[:HEAD], lines[HEAD:]\n    chunks = []\n    for start in range(0, len(body), rows):\n        chunks.append(header + body[start:start + rows])\n    return chunks\n",
+  "new": "    rows = size - HEAD\n    if rows < 1:\n        raise ValueError(f\"a chunk of {size} lines has no room for a row under the header\")\n    header, body = lines[:HEAD], lines[HEAD:]\n    chunks = []\n    for start in range(0, len(body), rows):\n        chunks.append(header + body[start:start + rows])\n        header = []\n    return chunks\n",
+  "what": "with header: only the first chunk has the header"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cells = row.split(\"|\")\n    return cells[1].strip() if len(cells) > 2 else \"\"\n",
+  "new": "    cells = row.split(\"|\")\n    return cells[0].strip() if len(cells) > 2 else \"\"\n",
+  "what": "name of: the text before the first bar"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cells = row.split(\"|\")\n    return cells[1].strip() if len(cells) > 2 else \"\"\n",
+  "new": "    cells = row.split(\"|\")\n    return cells[1] if len(cells) > 2 else \"\"\n",
+  "what": "name of: the spaces are kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cells = row.split(\"|\")\n    return cells[1].strip() if len(cells) > 2 else \"\"\n",
+  "new": "    cells = row.split(\"|\")\n    return cells[1].strip() if len(cells) > 1 else \"\"\n",
+  "what": "name of: a line with one bar has a name"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cells = row.split(\"|\")\n    return cells[1].strip() if len(cells) > 2 else \"\"\n",
+  "new": "    cells = row.split(\"|\")\n    return cells[1].strip() if len(cells) > 2 else row\n",
+  "what": "name of: a line that is no row is its own name"
+ },
+ {
+  "file": "solution.py",
+  "old": "    cells = row.split(\"|\")\n    return cells[1].strip() if len(cells) > 2 else \"\"\n",
+  "new": "    cells = row.split(\"|\")\n    return cells[2].strip() if len(cells) > 2 else \"\"\n",
+  "what": "name of: the second cell"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for chunk in chunks:\n        for line in chunk:\n            if name_of(line) == name:\n                return chunk\n    return None\n",
+  "new": "    for chunk in chunks:\n        for line in chunk:\n            if name_of(line) != name:\n                return chunk\n    return None\n",
+  "what": "chunk of: the first chunk with another row"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for chunk in chunks:\n        for line in chunk:\n            if name_of(line) == name:\n                return chunk\n    return None\n",
+  "new": "    for chunk in chunks:\n        for line in chunk:\n            if name_of(line) == name:\n                return [line]\n    return None\n",
+  "what": "chunk of: only the row is returned"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for chunk in chunks:\n        for line in chunk:\n            if name_of(line) == name:\n                return chunk\n    return None\n",
+  "new": "    for chunk in chunks:\n        for line in chunk:\n            if name_of(line) == name:\n                return chunk\n    return []\n",
+  "what": "chunk of: an empty list where no chunk holds the row"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for chunk in chunks:\n        for line in chunk:\n            if name_of(line) == name:\n                return chunk\n    return None\n",
+  "new": "    for chunk in chunks:\n        for line in chunk[:1]:\n            if name_of(line) == name:\n                return chunk\n    return None\n",
+  "what": "chunk of: only the first line of a chunk is looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for chunk in chunks:\n        for line in chunk:\n            if name_of(line) == name:\n                return chunk\n    return None\n",
+  "new": "    for chunk in chunks:\n        for line in chunk:\n            if name in line:\n                return chunk\n    return None\n",
+  "what": "chunk of: the name anywhere in a line"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if chunk[:len(header)] == header:\n            count += len(chunk) - len(header)\n    return count\n",
+  "new": "        if chunk[:len(header)] != header:\n            count += len(chunk) - len(header)\n    return count\n",
+  "what": "readable: the rows of the chunks without the header"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if chunk[:len(header)] == header:\n            count += len(chunk) - len(header)\n    return count\n",
+  "new": "        if chunk[:len(header)] == header:\n            count += len(chunk)\n    return count\n",
+  "what": "readable: the lines of the header are counted as rows"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if chunk[:len(header)] == header:\n            count += len(chunk) - len(header)\n    return count\n",
+  "new": "        if chunk[:len(header)] == header:\n            count += 1\n    return count\n",
+  "what": "readable: chunks are counted in place of rows"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if chunk[:len(header)] == header:\n            count += len(chunk) - len(header)\n    return count\n",
+  "new": "        if chunk[:1] == header[:1]:\n            count += len(chunk) - len(header)\n    return count\n",
+  "what": "readable: only the first line of the header is asked for"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if chunk[:len(header)] == header:\n            count += len(chunk) - len(header)\n    return count\n",
+  "new": "        if header[0] in chunk:\n            count += len(chunk) - len(header)\n    return count\n",
+  "what": "readable: the header anywhere in a chunk"
+ },
+ {
+  "file": "solution.py",
+  "old": "SIZE = 4 ",
+  "new": "SIZE = 5 ",
+  "what": "the size of the input is 5 lines"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"| Team       | 25    | 60        | 99    |\",\n    \"| Business   | 100   | 200       | 299   |\",\n",
+  "new": "    \"| Business   | 100   | 200       | 299   |\",\n    \"| Team       | 25    | 60        | 99    |\",\n",
+  "what": "two rows of the input are in the other order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"| Scale      | 250   | 500       | 599   |\",\n",
+  "new": "    \"| Scale      | 250   | 500       | 699   |\",\n",
+  "what": "one number of the input is another"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(\"    \" + \"\\n    \".join(chunk_of(chunks, \"Team\")))\n",
+  "new": "        print(\"    \" + \"\\n    \".join(chunk_of(chunks, \"Free\")))\n",
+  "what": "the output shows the chunk of another row"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"as shipped: {readable(shipped, header)} of {len(body)} rows\",\n",
+  "new": "    print(f\"as shipped: {readable(ruled, header)} of {len(body)} rows\",\n",
+  "what": "the output gives the count of the rule for what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        total += len(chunk)\n",
+  "new": "        total += len(chunk) - HEAD\n",
+  "what": "the output counts the lines without the headers"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"the price: the header is written {len(ruled)} times,\",\n",
+  "new": "    print(f\"the price: the header is written {len(shipped)} times,\",\n",
+  "what": "the output counts the chunks of what shipped as headers"
+ },
+ {
+  "file": "solution.py",
+  "old": "ways = ((\"as shipped, by lines\", shipped), (\"with the header in every chunk\", ruled))",
+  "new": "ways = ((\"as shipped, by lines\", ruled), (\"with the header in every chunk\", shipped))",
+  "what": "the output shows the chunks under each other's name"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    chunks = []\n    for chunk in with_header(lines, size - 1):\n        chunks.append([caption] + chunk)\n    return chunks\n# --- answer ends ---",
+  "new": "    chunks = []\n    for chunk in with_header(lines, size):\n        chunks.append([caption] + chunk)\n    return chunks\n# --- answer ends ---",
+  "what": "answer: no room is left for the caption"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    chunks = []\n    for chunk in with_header(lines, size - 1):\n        chunks.append([caption] + chunk)\n    return chunks\n# --- answer ends ---",
+  "new": "    chunks = []\n    for chunk in with_header(lines, size - 2):\n        chunks.append([caption] + chunk)\n    return chunks\n# --- answer ends ---",
+  "what": "answer: one row less than fits"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    chunks = []\n    for chunk in with_header(lines, size - 1):\n        chunks.append([caption] + chunk)\n    return chunks\n# --- answer ends ---",
+  "new": "    chunks = []\n    for chunk in with_header(lines, size - 1):\n        chunks.append(chunk + [caption])\n    return chunks\n# --- answer ends ---",
+  "what": "answer: the caption is at the end"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    chunks = []\n    for chunk in with_header(lines, size - 1):\n        chunks.append([caption] + chunk)\n    return chunks\n# --- answer ends ---",
+  "new": "    chunks = []\n    for chunk in with_header(lines, size - 1):\n        chunks.append(chunk)\n    return chunks\n# --- answer ends ---",
+  "what": "answer: the caption is left out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    chunks = []\n    for chunk in with_header(lines, size - 1):\n        chunks.append([caption] + chunk)\n    return chunks\n# --- answer ends ---",
+  "new": "    chunks = []\n    for chunk in with_header(lines, size - 1):\n        chunks.append([caption] + chunk[1:])\n    return chunks\n# --- answer ends ---",
+  "what": "answer: the caption takes the place of the names of the columns"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    chunks = []\n    for chunk in with_header(lines, size - 1):\n        chunks.append([caption] + chunk)\n    return chunks\n# --- answer ends ---",
+  "new": "    chunks = []\n    for chunk in with_header(lines, size - 1):\n        chunks.append([caption] + chunk if not chunks else chunk)\n    return chunks\n# --- answer ends ---",
+  "what": "answer: only the first chunk has the caption"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    chunks = []\n    for chunk in with_header(lines, size - 1):\n        chunks.append([caption] + chunk)\n    return chunks\n# --- answer ends ---",
+  "new": "    chunks = []\n    for chunk in with_header(lines, size - 1):\n        chunks.append([caption, caption] + chunk)\n    return chunks\n# --- answer ends ---",
+  "what": "answer: the caption is written twice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "SIZE = 5 ",
+  "new": "SIZE = 6 ",
+  "what": "answer: the size of the input is 6 lines"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "CAPTION = \"The plans of Orbit, with the price in euros for a month.\"",
+  "new": "CAPTION = \"The plans of Orbit, with the price in euros for a year.\"",
+  "what": "answer: the caption of the input says another thing"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if chunk[0] == CAPTION:\n",
+  "new": "        if chunk[0] != CAPTION:\n",
+  "what": "answer: the output counts the chunks without the caption"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        longest = max(longest, len(chunk))\n",
+  "new": "        longest = len(chunk)\n",
+  "what": "answer: the output gives the length of the last chunk"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(\"    \" + \"\\n    \".join(chunk_of(chunks, \"Team\")))\n",
+  "new": "    print(\"    \" + \"\\n    \".join(chunk_of(chunks, \"Scale\")))\n",
+  "what": "answer: the output shows the chunk of another row"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if chunk[0] != \"about\":\n",
+  "new": "        if chunk[0] == \"about\":\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if len(chunk) > 5:\n",
+  "new": "        if len(chunk) > 6:\n",
+  "what": "starter: the second check allows a line more"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if rows != [\"row 1\", \"row 2\", \"row 3\", \"row 4\"]:\n",
+  "new": "    if rows == [\"row 1\", \"row 2\", \"row 3\", \"row 4\"]:\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = with_caption(\"about\", [\"names\", \"-----\", \"row 1\", \"row 2\", \"row 3\", \"row 4\"], 5)\n",
+  "new": "    got = with_caption(\"about\", [\"names\", \"-----\", \"row 1\"], 5)\n",
+  "what": "starter: the checks have a table of one row, which is one chunk"
+ },
+ {
+  "file": "starter.py",
+  "old": "        rows += chunk[3:]\n",
+  "new": "        rows += chunk[-1:]\n",
+  "what": "starter: the last check takes the last line of each chunk for its rows"
+ },
+ {
+  "file": "starter.py",
+  "old": "chunk {number} begins with {chunk[0]!r}\")\n            sys.exit(1)\n",
+  "new": "chunk {number} begins with {chunk[0]!r}\")\n            sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "its caption counted; got {len(chunk)}\")\n            sys.exit(1)\n",
+  "new": "its caption counted; got {len(chunk)}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "in its order; got {rows}\")\n        sys.exit(1)\n",
+  "new": "in its order; got {rows}\")\n",
+  "what": "starter: the last check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "        chunks[0] = [caption] + chunks[0]\n",
+  "new": "        chunks[-1] = [caption] + chunks[-1]\n",
+  "what": "starter: as shipped the caption is on the last chunk"
+ }
+]

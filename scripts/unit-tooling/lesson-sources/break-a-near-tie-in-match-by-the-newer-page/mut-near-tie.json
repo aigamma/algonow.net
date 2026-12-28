@@ -1,0 +1,290 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    page, published, match = chunk\n    return match\n",
+  "new": "    page, published, match = chunk\n    return -match\n",
+  "what": "match_of: the sign is turned around"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return sorted(found, key=match_of, reverse=True)\n",
+  "new": "    return sorted(found, key=match_of)\n",
+  "what": "as shipped: the worst match first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return sorted(found, key=match_of, reverse=True)\n",
+  "new": "    return list(found)\n",
+  "what": "as shipped: the order in which the chunks were found"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ordered = by_match(left)\n    best = ordered[0]\n    pick = best\n    for chunk in ordered[1:]:\n        near = round(match_of(best) - match_of(chunk), 9) <= margin\n        if near and chunk[1] > pick[1]:\n            pick = chunk\n    return pick\n",
+  "new": "    ordered = by_match(left)\n    best = ordered[0]\n    pick = best\n    for chunk in ordered[1:]:\n        near = round(match_of(best) - match_of(chunk), 9) < margin\n        if near and chunk[1] > pick[1]:\n            pick = chunk\n    return pick\n",
+  "what": "next_one: a chunk at exactly the margin is no near tie"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ordered = by_match(left)\n    best = ordered[0]\n    pick = best\n    for chunk in ordered[1:]:\n        near = round(match_of(best) - match_of(chunk), 9) <= margin\n        if near and chunk[1] > pick[1]:\n            pick = chunk\n    return pick\n",
+  "new": "    ordered = by_match(left)\n    best = ordered[0]\n    pick = best\n    for chunk in ordered[1:]:\n        near = match_of(best) - match_of(chunk) <= margin\n        if near and chunk[1] > pick[1]:\n            pick = chunk\n    return pick\n",
+  "what": "next_one: the difference is compared without rounding"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ordered = by_match(left)\n    best = ordered[0]\n    pick = best\n    for chunk in ordered[1:]:\n        near = round(match_of(best) - match_of(chunk), 9) <= margin\n        if near and chunk[1] > pick[1]:\n            pick = chunk\n    return pick\n",
+  "new": "    ordered = by_match(left)\n    best = ordered[0]\n    pick = best\n    for chunk in ordered[1:]:\n        near = round(match_of(pick) - match_of(chunk), 9) <= margin\n        if near and chunk[1] > pick[1]:\n            pick = chunk\n    return pick\n",
+  "what": "next_one: the margin is measured from the chunk that is taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ordered = by_match(left)\n    best = ordered[0]\n    pick = best\n    for chunk in ordered[1:]:\n        near = round(match_of(best) - match_of(chunk), 9) <= margin\n        if near and chunk[1] > pick[1]:\n            pick = chunk\n    return pick\n",
+  "new": "    ordered = by_match(left)\n    best = ordered[0]\n    pick = best\n    for chunk in ordered[1:]:\n        near = round(match_of(best) - match_of(chunk), 9) <= margin\n        if near and chunk[1] >= pick[1]:\n            pick = chunk\n    return pick\n",
+  "what": "next_one: of two that are as new, the worse match"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ordered = by_match(left)\n    best = ordered[0]\n    pick = best\n    for chunk in ordered[1:]:\n        near = round(match_of(best) - match_of(chunk), 9) <= margin\n        if near and chunk[1] > pick[1]:\n            pick = chunk\n    return pick\n",
+  "new": "    ordered = by_match(left)\n    best = ordered[0]\n    pick = best\n    for chunk in ordered[1:]:\n        near = round(match_of(best) - match_of(chunk), 9) <= margin\n        if near and chunk[1] > best[1]:\n            pick = chunk\n    return pick\n",
+  "what": "next_one: newer than the best match, and not than the newest so far"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ordered = by_match(left)\n    best = ordered[0]\n    pick = best\n    for chunk in ordered[1:]:\n        near = round(match_of(best) - match_of(chunk), 9) <= margin\n        if near and chunk[1] > pick[1]:\n            pick = chunk\n    return pick\n",
+  "new": "    ordered = by_match(left)\n    best = ordered[0]\n    pick = best\n    for chunk in ordered[1:]:\n        near = round(match_of(best) - match_of(chunk), 9) <= margin\n        if near and chunk[1] < pick[1]:\n            pick = chunk\n    return pick\n",
+  "what": "next_one: the oldest of the near ties"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ordered = by_match(left)\n    best = ordered[0]\n    pick = best\n    for chunk in ordered[1:]:\n        near = round(match_of(best) - match_of(chunk), 9) <= margin\n        if near and chunk[1] > pick[1]:\n            pick = chunk\n    return pick\n",
+  "new": "    ordered = by_match(left)\n    best = ordered[0]\n    pick = ordered[-1]\n    for chunk in ordered[1:]:\n        near = round(match_of(best) - match_of(chunk), 9) <= margin\n        if near and chunk[1] > pick[1]:\n            pick = chunk\n    return pick\n",
+  "what": "next_one: the search for the newest begins at the worst match"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ordered = by_match(left)\n    best = ordered[0]\n    pick = best\n    for chunk in ordered[1:]:\n        near = round(match_of(best) - match_of(chunk), 9) <= margin\n        if near and chunk[1] > pick[1]:\n            pick = chunk\n    return pick\n",
+  "new": "    ordered = by_match(left)\n    best = ordered[0]\n    pick = best\n    for chunk in ordered[2:]:\n        near = round(match_of(best) - match_of(chunk), 9) <= margin\n        if near and chunk[1] > pick[1]:\n            pick = chunk\n    return pick\n",
+  "what": "next_one: the second best match is never looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ordered = by_match(left)\n    best = ordered[0]\n    pick = best\n    for chunk in ordered[1:]:\n        near = round(match_of(best) - match_of(chunk), 9) <= margin\n        if near and chunk[1] > pick[1]:\n            pick = chunk\n    return pick\n",
+  "new": "    ordered = by_match(left)\n    best = ordered[0]\n    pick = best\n    for chunk in ordered[1:]:\n        near = round(match_of(best) - match_of(chunk), 9) <= margin\n        if chunk[1] > pick[1]:\n            pick = chunk\n    return pick\n",
+  "what": "next_one: every newer chunk is taken, near tie or not"
+ },
+ {
+  "file": "solution.py",
+  "old": "    left = list(found)\n    out = []\n    while left:\n        pick = next_one(left, margin)\n        out.append(pick)\n        left.remove(pick)\n    return out\n",
+  "new": "    left = list(found)\n    out = []\n    while left:\n        pick = next_one(left, margin)\n        out.append(pick)\n        left.pop(0)\n    return out\n",
+  "what": "ranked: the first chunk is taken out, whichever one was chosen"
+ },
+ {
+  "file": "solution.py",
+  "old": "    left = list(found)\n    out = []\n    while left:\n        pick = next_one(left, margin)\n        out.append(pick)\n        left.remove(pick)\n    return out\n",
+  "new": "    left = list(found)\n    out = []\n    while len(left) > 1:\n        pick = next_one(left, margin)\n        out.append(pick)\n        left.remove(pick)\n    return out\n",
+  "what": "ranked: the last chunk is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    left = list(found)\n    out = []\n    while left:\n        pick = next_one(left, margin)\n        out.append(pick)\n        left.remove(pick)\n    return out\n",
+  "new": "    left = found\n    out = []\n    while left:\n        pick = next_one(left, margin)\n        out.append(pick)\n        left.remove(pick)\n    return out\n",
+  "what": "ranked: the chunks are taken out of the list of the caller"
+ },
+ {
+  "file": "solution.py",
+  "old": "    left = list(found)\n    out = []\n    while left:\n        pick = next_one(left, margin)\n        out.append(pick)\n        left.remove(pick)\n    return out\n",
+  "new": "    left = list(found)\n    out = []\n    while left:\n        pick = next_one(left, margin if not out else 0)\n        out.append(pick)\n        left.remove(pick)\n    return out\n",
+  "what": "ranked: after the first place the margin is forgotten"
+ },
+ {
+  "file": "solution.py",
+  "old": "        names.append(page)\n",
+  "new": "        names.append(published)\n",
+  "what": "pages: the days in place of the names"
+ },
+ {
+  "file": "solution.py",
+  "old": "        (\"note 2026-09\", date(2026, 9, 14), 0.79),",
+  "new": "        (\"note 2026-09\", date(2026, 9, 14), 0.76),",
+  "what": "the new note of the input is no near tie"
+ },
+ {
+  "file": "solution.py",
+  "old": "        (\"note 2026-06\", date(2026, 6, 2), 0.78),",
+  "new": "        (\"note 2026-06\", date(2024, 6, 2), 0.78),",
+  "what": "one note of the input is older than the note that it replaces"
+ },
+ {
+  "file": "solution.py",
+  "old": "MARGIN = 0.05 ",
+  "new": "MARGIN = 0.02 ",
+  "what": "the margin of the input is 0.02"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"how do i invite a teammate\": \"guide teams\",\n",
+  "new": "    \"how do i invite a teammate\": \"note 2026-08\",\n",
+  "what": "the right page of the last question is the note"
+ },
+ {
+  "file": "solution.py",
+  "old": "        shipped_right += shipped[0] == RIGHT[question]\n",
+  "new": "        shipped_right += shipped[-1] == RIGHT[question]\n",
+  "what": "the output counts the last place as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        ruled = pages(ranked(found, MARGIN))\n",
+  "new": "        ruled = pages(ranked(found, 0))\n",
+  "what": "the output ranks with no margin"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"  by match:    {', '.join(shipped)}\")\n",
+  "new": "        print(f\"  by match:    {', '.join(ruled)}\")\n",
+  "what": "the output shows the order of the rule as the order by match"
+ },
+ {
+  "file": "solution.py",
+  "old": "            print(f\"  {page:<17}{published.isoformat():<12}{match:.2f}\")\n",
+  "new": "            print(f\"  {page:<17}{published.isoformat():<12}{match:.1f}\")\n",
+  "what": "the output shows the match with one decimal"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if reviewed is not None and reviewed > published:\n        return reviewed\n    return published\n# --- answer ends ---",
+  "new": "    if reviewed is not None:\n        return reviewed\n    return published\n# --- answer ends ---",
+  "what": "answer: a review from before the publication counts"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if reviewed is not None and reviewed > published:\n        return reviewed\n    return published\n# --- answer ends ---",
+  "new": "    if reviewed is not None and reviewed < published:\n        return reviewed\n    return published\n# --- answer ends ---",
+  "what": "answer: only a review from before the publication counts"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if reviewed is not None and reviewed > published:\n        return reviewed\n    return published\n# --- answer ends ---",
+  "new": "    if reviewed is not None and reviewed > published:\n        return published\n    return published\n# --- answer ends ---",
+  "what": "answer: the day of the publication, as shipped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if near and counted(chunk) > counted(pick):\n",
+  "new": "        if near and chunk[1] > pick[1]:\n",
+  "what": "answer: the ranking does not ask for the day that counts"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if near and counted(chunk) > counted(pick):\n",
+  "new": "        if near and counted(chunk) > pick[1]:\n",
+  "what": "answer: the chunk that is taken is still judged by its publication"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        near = round(match_of(best) - match_of(chunk), 9) <= margin\n",
+  "new": "        near = round(match_of(best) - match_of(chunk), 9) < margin\n",
+  "what": "answer: a chunk at exactly the margin is no near tie"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        (\"guide teams\", date(2023, 9, 12), date(2026, 10, 20), 0.81),",
+  "new": "        (\"guide teams\", date(2023, 9, 12), date(2026, 7, 1), 0.81),",
+  "what": "answer: the guide of the input was reviewed before the note came out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        right += first[0] == RIGHT[question]\n",
+  "new": "        right += 1\n",
+  "what": "answer: the output counts every question as right"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        first = ranked(found, MARGIN)[0]\n",
+  "new": "        first = ranked(found, MARGIN)[-1]\n",
+  "what": "answer: the output takes the last place"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        left.remove(pick)\n",
+  "new": "        left.pop(0)\n",
+  "what": "answer: the first chunk is taken out, whichever one was chosen"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != date(2026, 10, 20):\n",
+  "new": "    if got == date(2026, 10, 20):\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != date(2026, 8, 3):\n",
+  "new": "    if got == date(2026, 8, 3):\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != date(2026, 3, 1):\n",
+  "new": "    if got == date(2026, 3, 1):\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    except TypeError:\n        got = \"an error\"\n",
+  "new": "    except TypeError:\n        got = date(2026, 8, 3)\n",
+  "what": "starter: an error in the second check counts as the right answer"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = counted((\"guide\", date(2023, 9, 12), date(2026, 10, 20), 0.81))\n",
+  "new": "    got = counted((\"guide\", date(2026, 10, 20), date(2026, 10, 20), 0.81))\n",
+  "what": "starter: the first check has a page that was reviewed on the day it was published"
+ },
+ {
+  "file": "starter.py",
+  "old": "        got = counted((\"note\", date(2026, 8, 3), None, 0.78))\n",
+  "new": "        got = counted((\"note\", date(2026, 8, 3), date(2026, 8, 3), 0.78))\n",
+  "what": "starter: the second check has a page with a review"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = counted((\"page\", date(2026, 3, 1), date(2025, 1, 1), 0.5))\n",
+  "new": "    got = counted((\"page\", date(2025, 1, 1), date(2026, 3, 1), 0.5))\n",
+  "what": "starter: the last check has a review after the publication"
+ },
+ {
+  "file": "starter.py",
+  "old": "from its review, 2026-10-20; got {got}\")\n        sys.exit(1)\n",
+  "new": "from its review, 2026-10-20; got {got}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "counts from 2026-08-03; got {got}\")\n        sys.exit(1)\n",
+  "new": "counts from 2026-08-03; got {got}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "was published does not count; got {got}\")\n        sys.exit(1)\n",
+  "new": "was published does not count; got {got}\")\n",
+  "what": "starter: the last check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "    page, published, reviewed, match = chunk\n    return published\n\n\ndef next_one",
+  "new": "    page, published, reviewed, match = chunk\n    return reviewed\n\n\ndef next_one",
+  "what": "starter: as shipped the day of the review is returned"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if near and counted(chunk) > counted(pick):\n",
+  "new": "        if near and chunk[1] > pick[1]:\n",
+  "what": "starter: the ranking does not ask for the day that counts"
+ },
+ {
+  "file": "starter.py",
+  "old": "        (\"guide teams\", date(2023, 9, 12), date(2026, 10, 20), 0.81),",
+  "new": "        (\"guide teams\", date(2023, 9, 12), date(2026, 7, 1), 0.81),",
+  "what": "starter: the guide of the input was reviewed before the note came out"
+ }
+]

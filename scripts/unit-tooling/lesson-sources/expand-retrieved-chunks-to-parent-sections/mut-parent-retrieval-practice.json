@@ -1,0 +1,26 @@
+[
+ {
+  "file": "practice_answer.py",
+  "old": "    for name, index, score in best_hits(hits, k):\n        totals[name] = totals.get(name, 0.0) + score",
+  "new": "    for name, index, score in best_hits(hits, k):\n        totals[name] = totals.get(name, 0.0) + 1",
+  "what": "practice: the hits are counted, not their scores"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return sorted(totals, key=lambda name: totals[name], reverse=True)",
+  "new": "    return sorted(totals, key=lambda name: totals[name])",
+  "what": "practice: lowest total first"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for name, index, score in best_hits(hits, k):\n        totals[name] = totals.get(name, 0.0) + score",
+  "new": "    for name, index, score in best_hits(hits, len(hits)):\n        totals[name] = totals.get(name, 0.0) + score",
+  "what": "practice: every hit counts, not the k best"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for name, index, score in best_hits(hits, k):\n        totals[name] = totals.get(name, 0.0) + score",
+  "new": "    for name, index, score in best_hits(hits, k):\n        totals[name] = max(totals.get(name, 0.0), score)",
+  "what": "practice: the best hit, not the total"
+ }
+]

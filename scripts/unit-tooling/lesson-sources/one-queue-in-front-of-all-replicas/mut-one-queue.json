@@ -1,0 +1,314 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    return turn % len(free_at)\n",
+  "new": "    return 0\n",
+  "what": "in turn: always the first replica"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return turn % len(free_at)\n",
+  "new": "    return (turn + 1) % len(free_at)\n",
+  "what": "in turn: the turns start at the second replica"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return turn % len(free_at)\n",
+  "new": "    return turn % 3\n",
+  "what": "in turn: always three replicas"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return min(range(len(free_at)), key=lambda replica: free_at[replica])\n",
+  "new": "    return max(range(len(free_at)), key=lambda replica: free_at[replica])\n",
+  "what": "first free: the replica that is free last"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return min(range(len(free_at)), key=lambda replica: free_at[replica])\n",
+  "new": "    return min(range(len(free_at)), key=lambda replica: (free_at[replica], -replica))\n",
+  "what": "first free: of several the highest number"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return min(range(len(free_at)), key=lambda replica: free_at[replica])\n",
+  "new": "    return min(free_at)\n",
+  "what": "first free: the second and not the replica"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return min(range(len(free_at)), key=lambda replica: free_at[replica])\n",
+  "new": "    return min(range(len(free_at)), key=lambda replica: free_at[replica] // 10)\n",
+  "what": "first free: seconds within ten of each other count as the same"
+ },
+ {
+  "file": "solution.py",
+  "old": "        replica = choose(turn, free_at)\n        start = max(arrives, free_at[replica])\n        free_at[replica] = start + needs\n        served.append((replica, start - arrives))\n    return served\n",
+  "new": "        replica = choose(turn, free_at)\n        start = free_at[replica]\n        free_at[replica] = start + needs\n        served.append((replica, start - arrives))\n    return served\n",
+  "what": "serve: a request starts when the replica is free, even before it arrives"
+ },
+ {
+  "file": "solution.py",
+  "old": "        replica = choose(turn, free_at)\n        start = max(arrives, free_at[replica])\n        free_at[replica] = start + needs\n        served.append((replica, start - arrives))\n    return served\n",
+  "new": "        replica = choose(turn, free_at)\n        start = arrives\n        free_at[replica] = start + needs\n        served.append((replica, start - arrives))\n    return served\n",
+  "what": "serve: a request starts when it arrives, whatever the replica is doing"
+ },
+ {
+  "file": "solution.py",
+  "old": "        replica = choose(turn, free_at)\n        start = max(arrives, free_at[replica])\n        free_at[replica] = start + needs\n        served.append((replica, start - arrives))\n    return served\n",
+  "new": "        replica = choose(turn, free_at)\n        start = min(arrives, free_at[replica])\n        free_at[replica] = start + needs\n        served.append((replica, start - arrives))\n    return served\n",
+  "what": "serve: the earlier of the two seconds"
+ },
+ {
+  "file": "solution.py",
+  "old": "        replica = choose(turn, free_at)\n        start = max(arrives, free_at[replica])\n        free_at[replica] = start + needs\n        served.append((replica, start - arrives))\n    return served\n",
+  "new": "        replica = choose(turn, free_at)\n        start = max(arrives, free_at[replica])\n        free_at[replica] = arrives + needs\n        served.append((replica, start - arrives))\n    return served\n",
+  "what": "serve: the wait is left out of when the replica is free"
+ },
+ {
+  "file": "solution.py",
+  "old": "        replica = choose(turn, free_at)\n        start = max(arrives, free_at[replica])\n        free_at[replica] = start + needs\n        served.append((replica, start - arrives))\n    return served\n",
+  "new": "        replica = choose(turn, free_at)\n        start = max(arrives, free_at[replica])\n        free_at[replica] = start\n        served.append((replica, start - arrives))\n    return served\n",
+  "what": "serve: work takes no time"
+ },
+ {
+  "file": "solution.py",
+  "old": "        replica = choose(turn, free_at)\n        start = max(arrives, free_at[replica])\n        free_at[replica] = start + needs\n        served.append((replica, start - arrives))\n    return served\n",
+  "new": "        replica = choose(turn, free_at)\n        start = max(arrives, free_at[replica])\n        free_at[replica] += needs\n        served.append((replica, start - arrives))\n    return served\n",
+  "what": "serve: the idle seconds of a replica are forgotten"
+ },
+ {
+  "file": "solution.py",
+  "old": "        replica = choose(turn, free_at)\n        start = max(arrives, free_at[replica])\n        free_at[replica] = start + needs\n        served.append((replica, start - arrives))\n    return served\n",
+  "new": "        replica = choose(turn, free_at)\n        start = max(arrives, free_at[replica])\n        free_at[replica] = start + needs\n        served.append((replica, start))\n    return served\n",
+  "what": "serve: the start is given as the wait"
+ },
+ {
+  "file": "solution.py",
+  "old": "        replica = choose(turn, free_at)\n        start = max(arrives, free_at[replica])\n        free_at[replica] = start + needs\n        served.append((replica, start - arrives))\n    return served\n",
+  "new": "        replica = choose(turn, free_at)\n        start = max(arrives, free_at[replica])\n        free_at[replica] = start + needs\n        served.append((start - arrives, replica))\n    return served\n",
+  "what": "serve: the wait and the replica change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "        replica = choose(turn, free_at)\n        start = max(arrives, free_at[replica])\n        free_at[replica] = start + needs\n        served.append((replica, start - arrives))\n    return served\n",
+  "new": "        replica = choose(turn, free_at)\n        start = max(arrives, free_at[replica])\n        free_at[replica] = start + needs\n        served.append((replica, start - arrives + 1))\n    return served\n",
+  "what": "serve: every wait is a second longer"
+ },
+ {
+  "file": "solution.py",
+  "old": "        replica = choose(turn, free_at)\n        start = max(arrives, free_at[replica])\n        free_at[replica] = start + needs\n        served.append((replica, start - arrives))\n    return served\n",
+  "new": "        replica = choose(turn + 1, free_at)\n        start = max(arrives, free_at[replica])\n        free_at[replica] = start + needs\n        served.append((replica, start - arrives))\n    return served\n",
+  "what": "serve: the turns are counted from one"
+ },
+ {
+  "file": "solution.py",
+  "old": "        replica = choose(turn, free_at)\n        start = max(arrives, free_at[replica])\n        free_at[replica] = start + needs\n        served.append((replica, start - arrives))\n    return served\n",
+  "new": "        replica = choose(turn, list(reversed(free_at)))\n        start = max(arrives, free_at[replica])\n        free_at[replica] = start + needs\n        served.append((replica, start - arrives))\n    return served\n",
+  "what": "serve: the replicas are handed over in the opposite order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    free_at = [0] * replicas\n",
+  "new": "    free_at = [0] * (replicas + 1)\n",
+  "what": "serve: one replica too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    free_at = [0] * replicas\n",
+  "new": "    free_at = [1] * replicas\n",
+  "what": "serve: no replica is free in the first second"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for turn, (arrives, needs) in enumerate(requests):\n        replica = choose(turn, free_at)\n",
+  "new": "    for turn, (arrives, needs) in enumerate(requests[:-1]):\n        replica = choose(turn, free_at)\n",
+  "what": "serve: the last request is dropped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        out.append(wait)\n",
+  "new": "        out.append(replica)\n",
+  "what": "waits: the replicas are given"
+ },
+ {
+  "file": "solution.py",
+  "old": "    replica, wait = pair\n",
+  "new": "    wait, replica = pair\n",
+  "what": "told: the two numbers change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return f\"replica {replica}, waits {wait}\"\n",
+  "new": "    return f\"replica {replica + 1}, waits {wait}\"\n",
+  "what": "told: the replicas are counted from one"
+ },
+ {
+  "file": "solution.py",
+  "old": "REPLICAS = 3\n",
+  "new": "REPLICAS = 2\n",
+  "what": "two replicas"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (0, 30), (2, 3), (4, 3), (6, 3), (8, 3), (10, 30),\n",
+  "new": "    (0, 30), (2, 3), (4, 3), (6, 3), (8, 3), (10, 3),\n",
+  "what": "one long request of the input is short"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shipped = serve(REQUESTS, REPLICAS, in_turn)\n",
+  "new": "    shipped = serve(REQUESTS, REPLICAS, first_free)\n",
+  "what": "the output serves both columns from one queue"
+ },
+ {
+  "file": "solution.py",
+  "old": "    queued = serve(REQUESTS, REPLICAS, first_free)\n",
+  "new": "    queued = serve(REQUESTS, REPLICAS, in_turn)\n",
+  "what": "the output serves both columns in turn"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"{number + 1:<9}{arrives:<9}{needs:<7}",
+  "new": "        print(f\"{number:<9}{arrives:<9}{needs:<7}",
+  "what": "the output counts the requests from zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "{sum(all_waits) / len(all_waits):<11.2f}",
+  "new": "{sum(all_waits) / REPLICAS:<11.2f}",
+  "what": "the output divides the waits by the number of replicas"
+ },
+ {
+  "file": "solution.py",
+  "old": "{max(all_waits):<14}",
+  "new": "{min(all_waits):<14}",
+  "what": "the output gives the shortest wait as the longest"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for name, served in [(\"in turn\", shipped), (\"one queue\", queued)]:\n",
+  "new": "    for name, served in [(\"in turn\", queued), (\"one queue\", shipped)]:\n",
+  "what": "the output puts the two results under the wrong names"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    free_at = list(ready_at)\n",
+  "new": "    free_at = ready_at\n",
+  "what": "answer: the list that is handed in is changed"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    free_at = list(ready_at)\n",
+  "new": "    free_at = sorted(ready_at)\n",
+  "what": "answer: the seconds are put in order"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    free_at = list(ready_at)\n",
+  "new": "    free_at = [0] * len(ready_at)\n",
+  "what": "answer: every replica is free from the start"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    free_at = list(ready_at)\n",
+  "new": "    free_at = [max(ready_at)] * len(ready_at)\n",
+  "what": "answer: every replica waits for the last one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    free_at = list(ready_at)\n",
+  "new": "    free_at = list(reversed(ready_at))\n",
+  "what": "answer: the replicas are numbered from the other end"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        start = max(arrives, free_at[replica])\n        free_at[replica] = start + needs\n        served.append((replica, start - arrives))\n    return served\n# --- answer ends ---",
+  "new": "        start = max(arrives, ready_at[replica])\n        free_at[replica] = start + needs\n        served.append((replica, start - arrives))\n    return served\n# --- answer ends ---",
+  "what": "answer: only the second at which a replica is ready holds a request back"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "READY_AT = [0, 0, 12]\n",
+  "new": "READY_AT = [0, 0, 10]\n",
+  "what": "answer: the new replica is ready two seconds sooner"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    before = serve(REQUESTS, [0, 0, 0], first_free)\n",
+  "new": "    before = serve(REQUESTS, [0, 0, 0], in_turn)\n",
+  "what": "answer: the output compares with in turn"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{told(before[number]):<26}{told(queued[number])}",
+  "new": "{told(queued[number]):<26}{told(before[number])}",
+  "what": "answer: the two columns change places"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != (1, 1):\n",
+  "new": "    if got == (1, 1):\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if READY_AT != [0, 0, 12]:\n",
+  "new": "    if READY_AT == [0, 0, 12]:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != (1, 0):\n",
+  "new": "    if got == (1, 0):\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = queued[2]\n",
+  "new": "    got = queued[1]\n",
+  "what": "starter: the first check looks at the second request"
+ },
+ {
+  "file": "starter.py",
+  "old": "    queued = serve(REQUESTS, READY_AT, first_free)\n",
+  "new": "    queued = serve(REQUESTS, list(READY_AT), first_free)\n",
+  "what": "starter: the function is handed a copy, so a changed list is not seen"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if READY_AT != [0, 0, 12]:\n",
+  "new": "    if len(READY_AT) != 3:\n",
+  "what": "starter: the second check counts the replicas only"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = serve(REQUESTS, [12, 0, 0], first_free)[0]\n",
+  "new": "    got = serve(REQUESTS, [0, 12, 0], first_free)[1]\n",
+  "what": "starter: the last check asks about a list that is in order after one step"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != (1, 0):\n",
+  "new": "    if got[1] != 0:\n",
+  "what": "starter: the last check looks at the wait only"
+ },
+ {
+  "file": "starter.py",
+  "old": "and waits a second; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "and waits a second; got {got!r}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "when the replicas are ready; got {READY_AT!r}\")\n        sys.exit(1)\n",
+  "new": "when the replicas are ready; got {READY_AT!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "the first request goes to replica 1; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "the first request goes to replica 1; got {got!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ }
+]

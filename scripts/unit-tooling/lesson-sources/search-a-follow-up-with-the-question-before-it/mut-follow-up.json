@@ -1,0 +1,488 @@
+[
+ {
+  "file": "solution.py",
+  "old": "K = 2 ",
+  "new": "K = 3 ",
+  "what": "data: three pages for a question"
+ },
+ {
+  "file": "solution.py",
+  "old": "\"can\", \"them\", \"they\", \"what\",",
+  "new": "\"can\", \"they\", \"what\",",
+  "what": "data: them is not a stop word"
+ },
+ {
+  "file": "solution.py",
+  "old": "\"can\", \"them\", \"they\", \"what\",",
+  "new": "\"can\", \"them\", \"they\", \"what\", \"month\",",
+  "what": "data: month is a stop word"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"schedule\", \"Export invoices to a file on a schedule: every week or every month.\"),",
+  "new": "(\"schedule\", \"Export invoices on a schedule: every week or every month.\"),",
+  "what": "data: the page about a schedule has no word about a file"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"students\", \"Students pay half the cost of the annual plan.\"),",
+  "new": "(\"students\", \"Students pay half for the annual plan.\"),",
+  "what": "data: the page for students has no word about the cost"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"calendar\", \"See the team calendar and get a view of every month.\"),\n",
+  "new": "",
+  "what": "data: seven pages"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"Can I get them every month?\", \"schedule\"),",
+  "new": "(\"Can I get them every month?\", \"report\"),",
+  "what": "data: another page answers the second question"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"Is there a cheaper way to pay?\", \"students\"),\n",
+  "new": "",
+  "what": "data: three questions"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for word in text.lower().split():\n        word = word.strip(\"?:.,\")\n        if word and word not in STOP and word not in out:\n            out.append(word)\n    return out\n",
+  "new": "    out = []\n    for word in text.split():\n        word = word.strip(\"?:.,\")\n        if word and word not in STOP and word not in out:\n            out.append(word)\n    return out\n",
+  "what": "words: capital letters are kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for word in text.lower().split():\n        word = word.strip(\"?:.,\")\n        if word and word not in STOP and word not in out:\n            out.append(word)\n    return out\n",
+  "new": "    out = []\n    for word in text.lower().split():\n        word = word.strip(\"?\")\n        if word and word not in STOP and word not in out:\n            out.append(word)\n    return out\n",
+  "what": "words: only the question mark is taken off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for word in text.lower().split():\n        word = word.strip(\"?:.,\")\n        if word and word not in STOP and word not in out:\n            out.append(word)\n    return out\n",
+  "new": "    out = []\n    for word in text.lower().split():\n        if word and word not in STOP and word not in out:\n            out.append(word)\n    return out\n",
+  "what": "words: no mark is taken off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for word in text.lower().split():\n        word = word.strip(\"?:.,\")\n        if word and word not in STOP and word not in out:\n            out.append(word)\n    return out\n",
+  "new": "    out = []\n    for word in text.lower().split():\n        word = word.strip(\"?:.,\")\n        if word not in STOP and word not in out:\n            out.append(word)\n    return out\n",
+  "what": "words: an empty word is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for word in text.lower().split():\n        word = word.strip(\"?:.,\")\n        if word and word not in STOP and word not in out:\n            out.append(word)\n    return out\n",
+  "new": "    out = []\n    for word in text.lower().split():\n        word = word.strip(\"?:.,\")\n        if word and word not in out:\n            out.append(word)\n    return out\n",
+  "what": "words: stop words are kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for word in text.lower().split():\n        word = word.strip(\"?:.,\")\n        if word and word not in STOP and word not in out:\n            out.append(word)\n    return out\n",
+  "new": "    out = []\n    for word in text.lower().split():\n        word = word.strip(\"?:.,\")\n        if word and word not in STOP:\n            out.append(word)\n    return out\n",
+  "what": "words: a word is kept every time it comes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for word in text.lower().split():\n        word = word.strip(\"?:.,\")\n        if word and word not in STOP and word not in out:\n            out.append(word)\n    return out\n",
+  "new": "    out = []\n    for word in text.lower().split():\n        word = word.strip(\"?:.,s\")\n        if word and word not in STOP and word not in out:\n            out.append(word)\n    return out\n",
+  "what": "words: a last s is taken off as well"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for word in asked:\n        if word in on_page:\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for word in asked:\n        if word in on_page:\n            count += 2\n    return count\n",
+  "what": "shared: every word counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for word in asked:\n        if word in on_page:\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for word in asked:\n        if word not in on_page:\n            count += 1\n    return count\n",
+  "what": "shared: the words that are not on the page are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for word in asked:\n        if word in on_page:\n            count += 1\n    return count\n",
+  "new": "    count = 1\n    for word in asked:\n        if word in on_page:\n            count += 1\n    return count\n",
+  "what": "shared: the count begins at one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for word in asked:\n        if word in on_page:\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for word in asked:\n        if word in on_page:\n            count += 1\n            break\n    return count\n",
+  "what": "shared: the count stops at the first word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ranked = []\n    for place, pair in enumerate(scores):\n        ranked.append((-pair[0], place, pair[1]))\n    ranked.sort()\n    names = []\n    for item in ranked[:k]:\n        names.append(item[2])\n    return names\n",
+  "new": "    ranked = []\n    for place, pair in enumerate(scores):\n        ranked.append((pair[0], place, pair[1]))\n    ranked.sort()\n    names = []\n    for item in ranked[:k]:\n        names.append(item[2])\n    return names\n",
+  "what": "best: the lowest scores come first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ranked = []\n    for place, pair in enumerate(scores):\n        ranked.append((-pair[0], place, pair[1]))\n    ranked.sort()\n    names = []\n    for item in ranked[:k]:\n        names.append(item[2])\n    return names\n",
+  "new": "    ranked = []\n    for place, pair in enumerate(scores):\n        ranked.append((-pair[0], -place, pair[1]))\n    ranked.sort()\n    names = []\n    for item in ranked[:k]:\n        names.append(item[2])\n    return names\n",
+  "what": "best: of two pages with one score the later one comes first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ranked = []\n    for place, pair in enumerate(scores):\n        ranked.append((-pair[0], place, pair[1]))\n    ranked.sort()\n    names = []\n    for item in ranked[:k]:\n        names.append(item[2])\n    return names\n",
+  "new": "    ranked = []\n    for place, pair in enumerate(scores):\n        ranked.append((-pair[0], pair[1], place))\n    ranked.sort()\n    names = []\n    for item in ranked[:k]:\n        names.append(item[2])\n    return names\n",
+  "what": "best: a tie goes by the name and the place is given back"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ranked = []\n    for place, pair in enumerate(scores):\n        ranked.append((-pair[0], place, pair[1]))\n    ranked.sort()\n    names = []\n    for item in ranked[:k]:\n        names.append(item[2])\n    return names\n",
+  "new": "    ranked = []\n    for place, pair in enumerate(scores):\n        ranked.append((-pair[0], place, pair[1]))\n    names = []\n    for item in ranked[:k]:\n        names.append(item[2])\n    return names\n",
+  "what": "best: the pages are not sorted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ranked = []\n    for place, pair in enumerate(scores):\n        ranked.append((-pair[0], place, pair[1]))\n    ranked.sort()\n    names = []\n    for item in ranked[:k]:\n        names.append(item[2])\n    return names\n",
+  "new": "    ranked = []\n    for place, pair in enumerate(scores):\n        ranked.append((-pair[0], place, pair[1]))\n    ranked.sort()\n    names = []\n    for item in ranked[:k + 1]:\n        names.append(item[2])\n    return names\n",
+  "what": "best: one page too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ranked = []\n    for place, pair in enumerate(scores):\n        ranked.append((-pair[0], place, pair[1]))\n    ranked.sort()\n    names = []\n    for item in ranked[:k]:\n        names.append(item[2])\n    return names\n",
+  "new": "    ranked = []\n    for place, pair in enumerate(scores):\n        ranked.append((-pair[0], place, pair[1]))\n    ranked.sort()\n    names = []\n    for item in ranked[1:k + 1]:\n        names.append(item[2])\n    return names\n",
+  "what": "best: the best page is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ranked = []\n    for place, pair in enumerate(scores):\n        ranked.append((-pair[0], place, pair[1]))\n    ranked.sort()\n    names = []\n    for item in ranked[:k]:\n        names.append(item[2])\n    return names\n",
+  "new": "    ranked = []\n    for place, pair in enumerate(scores):\n        ranked.append((-pair[0], place, pair[1]))\n    ranked.sort()\n    names = []\n    for item in ranked[:k]:\n        names.append(item[1])\n    return names\n",
+  "what": "best: the places are given and not the names"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = words(conversation[-1])\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page), name))\n    return best(scores, k)\n",
+  "new": "    asked = words(conversation[0])\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page), name))\n    return best(scores, k)\n",
+  "what": "as shipped: the first question is searched"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = words(conversation[-1])\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page), name))\n    return best(scores, k)\n",
+  "new": "    asked = words(\" \".join(conversation))\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page), name))\n    return best(scores, k)\n",
+  "what": "as shipped: the whole conversation is searched"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = words(conversation[-1])\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page), name))\n    return best(scores, k)\n",
+  "new": "    asked = words(\" \".join(conversation[-2:]))\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page), name))\n    return best(scores, k)\n",
+  "what": "as shipped: the last two questions are searched"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = words(conversation[-1])\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page), name))\n    return best(scores, k)\n",
+  "new": "    asked = words(conversation[-1])\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page), name))\n    return best(scores, 1)\n",
+  "what": "as shipped: one page is given"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = words(conversation[-1])\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page), name))\n    return best(scores, k)\n",
+  "new": "    asked = words(conversation[-1])\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(on_page, asked) / len(on_page), name))\n    return best(scores, k)\n",
+  "what": "as shipped: the count is divided by the length of the page"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = words(conversation[-1])\n    before = words(\" \".join(conversation[-2:-1]))\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page) + shared(before, on_page) / 2, name))\n    return best(scores, k)\n",
+  "new": "    asked = words(conversation[-1])\n    before = words(\" \".join(conversation[-2:]))\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page) + shared(before, on_page) / 2, name))\n    return best(scores, k)\n",
+  "what": "the rule: the last question is counted among the earlier ones as well"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = words(conversation[-1])\n    before = words(\" \".join(conversation[-2:-1]))\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page) + shared(before, on_page) / 2, name))\n    return best(scores, k)\n",
+  "new": "    asked = words(conversation[-1])\n    before = words(\" \".join(conversation[-3:-1]))\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page) + shared(before, on_page) / 2, name))\n    return best(scores, k)\n",
+  "what": "the rule: two earlier questions count half"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = words(conversation[-1])\n    before = words(\" \".join(conversation[-2:-1]))\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page) + shared(before, on_page) / 2, name))\n    return best(scores, k)\n",
+  "new": "    asked = words(conversation[-1])\n    before = words(\" \".join(conversation[:-1]))\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page) + shared(before, on_page) / 2, name))\n    return best(scores, k)\n",
+  "what": "the rule: every earlier question counts half"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = words(conversation[-1])\n    before = words(\" \".join(conversation[-2:-1]))\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page) + shared(before, on_page) / 2, name))\n    return best(scores, k)\n",
+  "new": "    asked = words(conversation[-1])\n    before = words(\" \".join(conversation[:1]))\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page) + shared(before, on_page) / 2, name))\n    return best(scores, k)\n",
+  "what": "the rule: the first question of the conversation counts half"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = words(conversation[-1])\n    before = words(\" \".join(conversation[-2:-1]))\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page) + shared(before, on_page) / 2, name))\n    return best(scores, k)\n",
+  "new": "    asked = words(conversation[-1])\n    before = words(\" \".join(conversation[-2:-1]))\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page) + shared(before, on_page), name))\n    return best(scores, k)\n",
+  "what": "the rule: the earlier question counts fully"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = words(conversation[-1])\n    before = words(\" \".join(conversation[-2:-1]))\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page) + shared(before, on_page) / 2, name))\n    return best(scores, k)\n",
+  "new": "    asked = words(conversation[-1])\n    before = words(\" \".join(conversation[-2:-1]))\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page) + shared(before, on_page) / 4, name))\n    return best(scores, k)\n",
+  "what": "the rule: the earlier question counts a quarter"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = words(conversation[-1])\n    before = words(\" \".join(conversation[-2:-1]))\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page) + shared(before, on_page) / 2, name))\n    return best(scores, k)\n",
+  "new": "    asked = words(conversation[-1])\n    before = words(\" \".join(conversation[-2:-1]))\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page) + shared(before, on_page) * 2, name))\n    return best(scores, k)\n",
+  "what": "the rule: the earlier question counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = words(conversation[-1])\n    before = words(\" \".join(conversation[-2:-1]))\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page) + shared(before, on_page) / 2, name))\n    return best(scores, k)\n",
+  "new": "    asked = words(conversation[-1])\n    before = words(\" \".join(conversation[-2:-1]))\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page) / 2 + shared(before, on_page), name))\n    return best(scores, k)\n",
+  "what": "the rule: the last question is the one that counts half"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = words(conversation[-1])\n    before = words(\" \".join(conversation[-2:-1]))\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page) + shared(before, on_page) / 2, name))\n    return best(scores, k)\n",
+  "new": "    asked = words(conversation[-1])\n    before = words(\" \".join(conversation[-2:-1]))\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(before, on_page) / 2, name))\n    return best(scores, k)\n",
+  "what": "the rule: the last question does not count"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = words(conversation[-1])\n    before = words(\" \".join(conversation[-2:-1]))\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page) + shared(before, on_page) / 2, name))\n    return best(scores, k)\n",
+  "new": "    asked = words(conversation[-1])\n    before = words(conversation[-2])\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page) + shared(before, on_page) / 2, name))\n    return best(scores, k)\n",
+  "what": "the rule: the question before is taken by its place"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = words(conversation[-1])\n    before = words(\" \".join(conversation[-2:-1]))\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page) + shared(before, on_page) / 2, name))\n    return best(scores, k)\n",
+  "new": "    asked = words(conversation[-1])\n    before = words(\" \".join(conversation[-2:-1]))\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page) + shared(before, on_page) / 2, name))\n    return best(scores, k + 1)\n",
+  "what": "the rule: one page too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    asked = words(conversation[-1])\n    before = words(\" \".join(conversation[-2:-1]))\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page) + shared(before, on_page) / 2, name))\n    return best(scores, k)\n",
+  "new": "    asked = words(conversation[-1])\n    before = words(\" \".join(conversation[-2:-1]))\n    scores = []\n    for name, on_page in pages:\n        scores.append((shared(asked, on_page) + shared(before, on_page) // 2, name))\n    return best(scores, k)\n",
+  "what": "the rule: the half is cut to a whole number"
+ },
+ {
+  "file": "solution.py",
+  "old": "        listed.append((name, words(text)))\n    print(f\"{len(QUESTIONS)} questions",
+  "new": "        listed.append((name, text.split()))\n    print(f\"{len(QUESTIONS)} questions",
+  "what": "output: the pages are split and not cleaned"
+ },
+ {
+  "file": "solution.py",
+  "old": "            print(\"as shipped, each question is searched alone\")",
+  "new": "            print(\"as shipped, every question is searched alone\")",
+  "what": "output: other words in a heading"
+ },
+ {
+  "file": "solution.py",
+  "old": "            print(\"with the rule, the question before it counts half\")",
+  "new": "            print(\"with the rule, the question before it counts\")",
+  "what": "output: the heading of the rule does not say half"
+ },
+ {
+  "file": "solution.py",
+  "old": "            names = search(so_far, listed, K)\n",
+  "new": "            names = search([question], listed, K)\n",
+  "what": "output: every question is given alone to both searches"
+ },
+ {
+  "file": "solution.py",
+  "old": "            so_far.append(question)\n",
+  "new": "            so_far.insert(0, question)\n",
+  "what": "output: the conversation is kept newest first"
+ },
+ {
+  "file": "solution.py",
+  "old": "                verdict = f\"not found: {wanted}\"",
+  "new": "                verdict = \"not found\"",
+  "what": "output: the page that was wanted is not named"
+ },
+ {
+  "file": "solution.py",
+  "old": "            print(f\"  {question:40}{', '.join(names):20}{verdict}\")",
+  "new": "            print(f\"  {question:38}{', '.join(names):20}{verdict}\")",
+  "what": "output: a narrower column"
+ },
+ {
+  "file": "solution.py",
+  "old": "            if wanted in names:\n                found[way].append(wanted)",
+  "new": "            if wanted == names[0]:\n                found[way].append(wanted)",
+  "what": "output: a page counts only when it is the first"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"with the rule {len(ruled)} of {len(QUESTIONS)}\")",
+  "new": "f\"with the rule {len(shipped)} of {len(QUESTIONS)}\")",
+  "what": "output: the count of what shipped for the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(\"OK\")\n",
+  "new": "    print(\"ok\")\n",
+  "what": "output: another last line"
+ },
+ {
+  "file": "solution.py",
+  "old": "assert shipped == [\"export\", \"plans\"], \"as shipped the two follow-ups miss their page\"",
+  "new": "assert shipped != [\"export\", \"plans\"], \"as shipped the two follow-ups miss their page\"",
+  "what": "a check is turned round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    asked, weight = [], 1\n    for question in reversed(conversation):\n        asked.append((words(question), weight))\n        weight = weight / 2\n    scores = []\n    for name, on_page in pages:\n        score = 0\n        for some, weight in asked:\n            score += weight * shared(some, on_page)\n        scores.append((score, name))\n    return best(scores, k)\n",
+  "new": "    asked, weight = [], 1\n    for question in reversed(conversation):\n        asked.append((words(question), weight))\n    scores = []\n    for name, on_page in pages:\n        score = 0\n        for some, weight in asked:\n            score += weight * shared(some, on_page)\n        scores.append((score, name))\n    return best(scores, k)\n",
+  "what": "answer: every question counts fully"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    asked, weight = [], 1\n    for question in reversed(conversation):\n        asked.append((words(question), weight))\n        weight = weight / 2\n    scores = []\n    for name, on_page in pages:\n        score = 0\n        for some, weight in asked:\n            score += weight * shared(some, on_page)\n        scores.append((score, name))\n    return best(scores, k)\n",
+  "new": "    asked, weight = [], 1\n    for question in reversed(conversation):\n        asked.append((words(question), weight))\n        weight = weight / 3\n    scores = []\n    for name, on_page in pages:\n        score = 0\n        for some, weight in asked:\n            score += weight * shared(some, on_page)\n        scores.append((score, name))\n    return best(scores, k)\n",
+  "what": "answer: a third for each step back"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    asked, weight = [], 1\n    for question in reversed(conversation):\n        asked.append((words(question), weight))\n        weight = weight / 2\n    scores = []\n    for name, on_page in pages:\n        score = 0\n        for some, weight in asked:\n            score += weight * shared(some, on_page)\n        scores.append((score, name))\n    return best(scores, k)\n",
+  "new": "    asked, weight = [], 1\n    for question in reversed(conversation):\n        asked.append((words(question), weight))\n        weight = weight * 0.75\n    scores = []\n    for name, on_page in pages:\n        score = 0\n        for some, weight in asked:\n            score += weight * shared(some, on_page)\n        scores.append((score, name))\n    return best(scores, k)\n",
+  "what": "answer: three quarters for each step back"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    asked, weight = [], 1\n    for question in reversed(conversation):\n        asked.append((words(question), weight))\n        weight = weight / 2\n    scores = []\n    for name, on_page in pages:\n        score = 0\n        for some, weight in asked:\n            score += weight * shared(some, on_page)\n        scores.append((score, name))\n    return best(scores, k)\n",
+  "new": "    asked, weight = [], 1\n    for question in reversed(conversation):\n        asked.append((words(question), weight))\n        weight = weight * 2\n    scores = []\n    for name, on_page in pages:\n        score = 0\n        for some, weight in asked:\n            score += weight * shared(some, on_page)\n        scores.append((score, name))\n    return best(scores, k)\n",
+  "what": "answer: the weight grows going back"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    asked, weight = [], 1\n    for question in reversed(conversation):\n        asked.append((words(question), weight))\n        weight = weight / 2\n    scores = []\n    for name, on_page in pages:\n        score = 0\n        for some, weight in asked:\n            score += weight * shared(some, on_page)\n        scores.append((score, name))\n    return best(scores, k)\n",
+  "new": "    asked, weight = [], 1\n    for question in conversation:\n        asked.append((words(question), weight))\n        weight = weight / 2\n    scores = []\n    for name, on_page in pages:\n        score = 0\n        for some, weight in asked:\n            score += weight * shared(some, on_page)\n        scores.append((score, name))\n    return best(scores, k)\n",
+  "what": "answer: the oldest question counts most"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    asked, weight = [], 1\n    for question in reversed(conversation):\n        asked.append((words(question), weight))\n        weight = weight / 2\n    scores = []\n    for name, on_page in pages:\n        score = 0\n        for some, weight in asked:\n            score += weight * shared(some, on_page)\n        scores.append((score, name))\n    return best(scores, k)\n",
+  "new": "    asked, weight = [], 1\n    for question in reversed(conversation[-2:]):\n        asked.append((words(question), weight))\n        weight = weight / 2\n    scores = []\n    for name, on_page in pages:\n        score = 0\n        for some, weight in asked:\n            score += weight * shared(some, on_page)\n        scores.append((score, name))\n    return best(scores, k)\n",
+  "what": "answer: only the last two questions count"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    asked, weight = [], 1\n    for question in reversed(conversation):\n        asked.append((words(question), weight))\n        weight = weight / 2\n    scores = []\n    for name, on_page in pages:\n        score = 0\n        for some, weight in asked:\n            score += weight * shared(some, on_page)\n        scores.append((score, name))\n    return best(scores, k)\n",
+  "new": "    asked, weight = [], 1\n    conversation.reverse()\n    for question in conversation:\n        asked.append((words(question), weight))\n        weight = weight / 2\n    scores = []\n    for name, on_page in pages:\n        score = 0\n        for some, weight in asked:\n            score += weight * shared(some, on_page)\n        scores.append((score, name))\n    return best(scores, k)\n",
+  "what": "answer: the conversation is turned round in place"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    asked, weight = [], 1\n    for question in reversed(conversation):\n        asked.append((words(question), weight))\n        weight = weight / 2\n    scores = []\n    for name, on_page in pages:\n        score = 0\n        for some, weight in asked:\n            score += weight * shared(some, on_page)\n        scores.append((score, name))\n    return best(scores, k)\n",
+  "new": "    asked, weight = [], 1\n    for question in reversed(conversation):\n        asked.append((words(question), weight))\n        weight = weight / 2\n    scores = []\n    for name, on_page in pages:\n        score = 0\n        for some, weight in asked:\n            score += shared(some, on_page)\n        scores.append((score, name))\n    return best(scores, k)\n",
+  "what": "answer: the weight is worked out and not used"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    asked, weight = [], 1\n    for question in reversed(conversation):\n        asked.append((words(question), weight))\n        weight = weight / 2\n    scores = []\n    for name, on_page in pages:\n        score = 0\n        for some, weight in asked:\n            score += weight * shared(some, on_page)\n        scores.append((score, name))\n    return best(scores, k)\n",
+  "new": "    asked, weight = [], 1\n    for question in reversed(conversation):\n        asked.append((words(question), weight))\n        weight = weight / 2\n    scores = []\n    for name, on_page in pages:\n        score = 0\n        for some, weight in asked:\n            score = weight * shared(some, on_page)\n        scores.append((score, name))\n    return best(scores, k)\n",
+  "what": "answer: only the oldest question is left in the score"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    asked, weight = [], 1\n    for question in reversed(conversation):\n        asked.append((words(question), weight))\n        weight = weight / 2\n    scores = []\n    for name, on_page in pages:\n        score = 0\n        for some, weight in asked:\n            score += weight * shared(some, on_page)\n        scores.append((score, name))\n    return best(scores, k)\n",
+  "new": "    asked, weight = [], 1\n    for question in reversed(conversation):\n        asked.append((words(question), weight))\n        weight = weight / 2\n    scores = []\n    for name, on_page in pages:\n        score = 0\n        for some, weight in asked:\n            score += weight * shared(some, on_page)\n        scores.append((score, name))\n    return best(scores, k + 1)\n",
+  "what": "answer: one page too many"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    asked, weight = [], 1\n    for question in reversed(conversation):\n        asked.append((words(question), weight))\n        weight = weight / 2\n    scores = []\n    for name, on_page in pages:\n        score = 0\n        for some, weight in asked:\n            score += weight * shared(some, on_page)\n        scores.append((score, name))\n    return best(scores, k)\n",
+  "new": "    asked, weight = [], 1\n    for question in reversed(conversation):\n        asked.append((words(question), weight))\n        weight = max(weight / 2, 0.5)\n    scores = []\n    for name, on_page in pages:\n        score = 0\n        for some, weight in asked:\n            score += weight * shared(some, on_page)\n        scores.append((score, name))\n    return best(scores, k)\n",
+  "what": "answer: no question counts less than a half"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "K = 2 ",
+  "new": "K = 1 ",
+  "what": "answer file: one page for a question"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "(\"letters\", \"Letters can arrive a day late.\"),",
+  "new": "(\"letters\", \"Letters can be a day late.\"),",
+  "what": "answer file: another page"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    (\"What day do they arrive?\", \"arrival\"),",
+  "new": "    (\"What day do they arrive?\", \"guests\"),",
+  "what": "answer file: another page answers the third question"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "find their page; the third one finds \"",
+  "new": "find a page; the third one finds \"",
+  "what": "answer file: other words in the output"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "print(f\"after them, a question on a new topic finds {', '.join(later)}\")",
+  "new": "print(f\"after them, a question on a new topic finds {', '.join(names)}\")",
+  "what": "answer file: the pages of the third question are printed twice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "THIRD = [\"arrival\", \"guests\"]",
+  "new": "THIRD = [\"arrival\", \"letters\"]",
+  "what": "answer file: another pair of pages is expected"
+ },
+ {
+  "file": "starter.py",
+  "old": "        scores.append((shared(asked, on_page) + shared(before, on_page) / 2, name))\n    return best(scores, k)\n\n\nif __name__",
+  "new": "        scores.append((shared(asked, on_page), name))\n    return best(scores, k)\n\n\nif __name__",
+  "what": "starter: as shipped the question before does not count"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if found != len(QUESTIONS):\n",
+  "new": "    if found < 2:\n",
+  "what": "starter: the first check lets two of three pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if changed:\n",
+  "new": "    if changed and found == 0:\n",
+  "what": "starter: the check for a changed conversation never fires"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if NEXT[1] not in later:\n",
+  "new": "    if not later:\n",
+  "what": "starter: the check of the new topic lets any pages pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if names != THIRD:\n",
+  "new": "    if names[0] != THIRD[0]:\n",
+  "what": "starter: the last check looks at the first page only"
+ },
+ {
+  "file": "starter.py",
+  "old": "        given = list(so_far)\n",
+  "new": "        given = so_far\n",
+  "what": "starter: the search is given the list itself, so a change cannot be seen"
+ },
+ {
+  "file": "starter.py",
+  "old": "finds {', '.join(names)}\")\n        sys.exit(1)\n    later",
+  "new": "finds {', '.join(names)}\")\n        sys.exit(0)\n    later",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "NOT OK: {found} of",
+  "new": "NOT OK: only {found} of",
+  "what": "starter: another message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    later = search(so_far + [NEXT[0]], listed, K)\n",
+  "new": "    later = search([NEXT[0]], listed, K)\n",
+  "what": "starter: the question on a new topic is searched alone"
+ },
+ {
+  "file": "starter.py",
+  "old": "(\"guests\", \"Guests arrive on the day of the event.\"),",
+  "new": "(\"guests\", \"Guests come on the day of the event.\"),",
+  "what": "starter: another page"
+ }
+]

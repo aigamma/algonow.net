@@ -1,0 +1,326 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    total = 0\n    for length, count in counts.items():\n        total += length * count\n    return total / sum(counts.values())\n",
+  "new": "    total = 0\n    for length, count in counts.items():\n        total += length\n    return total / sum(counts.values())\n",
+  "what": "mean: every length counts once"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0\n    for length, count in counts.items():\n        total += length * count\n    return total / sum(counts.values())\n",
+  "new": "    total = 0\n    for length, count in counts.items():\n        total += length * count\n    return total / len(counts)\n",
+  "what": "mean: divided by the number of different lengths"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0\n    for length, count in counts.items():\n        total += length * count\n    return total / sum(counts.values())\n",
+  "new": "    total = 0\n    for length, count in counts.items():\n        total += count\n    return total / sum(counts.values())\n",
+  "what": "mean: the counts are added up without the lengths"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return abs(mean(actual) - mean(expected)) / mean(expected)\n",
+  "new": "    return abs(mean(actual) - mean(expected)) / mean(actual)\n",
+  "what": "means apart: a share of the live mean"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return abs(mean(actual) - mean(expected)) / mean(expected)\n",
+  "new": "    return (mean(actual) - mean(expected)) / mean(expected)\n",
+  "what": "means apart: below zero for a lower live mean"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return abs(mean(actual) - mean(expected)) / mean(expected)\n",
+  "new": "    return abs(mean(actual) - mean(expected))\n",
+  "what": "means apart: in tokens, and not as a share"
+ },
+ {
+  "file": "solution.py",
+  "old": "    in_bin = [0] * (len(edges) + 1)\n    for length, count in counts.items():\n        in_bin[bisect.bisect_right(edges, length)] += count\n    total = sum(in_bin)\n    out = []\n    for count in in_bin:\n        out.append(count / total)\n    return out\n",
+  "new": "    in_bin = [0] * (len(edges) + 1)\n    for length, count in counts.items():\n        in_bin[bisect.bisect_left(edges, length)] += count\n    total = sum(in_bin)\n    out = []\n    for count in in_bin:\n        out.append(count / total)\n    return out\n",
+  "what": "shares: a length on an edge goes into the bin below"
+ },
+ {
+  "file": "solution.py",
+  "old": "    in_bin = [0] * (len(edges) + 1)\n    for length, count in counts.items():\n        in_bin[bisect.bisect_right(edges, length)] += count\n    total = sum(in_bin)\n    out = []\n    for count in in_bin:\n        out.append(count / total)\n    return out\n",
+  "new": "    in_bin = [0] * (len(edges) + 1)\n    for length, count in counts.items():\n        in_bin[bisect.bisect_right(edges, length)] += 1\n    total = sum(in_bin)\n    out = []\n    for count in in_bin:\n        out.append(count / total)\n    return out\n",
+  "what": "shares: every length counts once"
+ },
+ {
+  "file": "solution.py",
+  "old": "    in_bin = [0] * (len(edges) + 1)\n    for length, count in counts.items():\n        in_bin[bisect.bisect_right(edges, length)] += count\n    total = sum(in_bin)\n    out = []\n    for count in in_bin:\n        out.append(count / total)\n    return out\n",
+  "new": "    in_bin = [0] * (len(edges) + 1)\n    for length, count in counts.items():\n        in_bin[bisect.bisect_right(edges, length)] += count\n    total = sum(in_bin)\n    out = []\n    for count in in_bin:\n        out.append(count / len(counts))\n    return out\n",
+  "what": "shares: divided by the number of different lengths"
+ },
+ {
+  "file": "solution.py",
+  "old": "    in_bin = [0] * (len(edges) + 1)\n    for length, count in counts.items():\n        in_bin[bisect.bisect_right(edges, length)] += count\n    total = sum(in_bin)\n    out = []\n    for count in in_bin:\n        out.append(count / total)\n    return out\n",
+  "new": "    in_bin = [0] * (len(edges) + 1)\n    for length, count in counts.items():\n        in_bin[bisect.bisect_right(edges, length)] += count\n    total = sum(in_bin)\n    out = []\n    for count in in_bin:\n        out.append(count)\n    return out\n",
+  "what": "shares: the counts are returned"
+ },
+ {
+  "file": "solution.py",
+  "old": "    in_bin = [0] * (len(edges) + 1)\n    for length, count in counts.items():\n        in_bin[bisect.bisect_right(edges, length)] += count\n    total = sum(in_bin)\n    out = []\n    for count in in_bin:\n        out.append(count / total)\n    return out\n",
+  "new": "    in_bin = [0] * (len(edges) + 2)\n    for length, count in counts.items():\n        in_bin[bisect.bisect_right(edges, length)] += count\n    total = sum(in_bin)\n    out = []\n    for count in in_bin:\n        out.append(count / total)\n    return out\n",
+  "what": "shares: one bin too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    in_bin = [0] * (len(edges) + 1)\n    for length, count in counts.items():\n        in_bin[bisect.bisect_right(edges, length)] += count\n    total = sum(in_bin)\n    out = []\n    for count in in_bin:\n        out.append(count / total)\n    return out\n",
+  "new": "    in_bin = [0] * (len(edges) + 1)\n    for length, count in counts.items():\n        in_bin[min(bisect.bisect_right(edges, length), len(edges) - 1)] += count\n    total = sum(in_bin)\n    out = []\n    for count in in_bin:\n        out.append(count / total)\n    return out\n",
+  "what": "shares: the last bin is put into the one before it"
+ },
+ {
+  "file": "solution.py",
+  "old": "        before = max(before, FLOOR)\n        now = max(now, FLOOR)\n        out.append((now - before) * math.log(now / before))\n    return out\n",
+  "new": "        now = max(now, FLOOR)\n        out.append((now - before) * math.log(now / before))\n    return out\n",
+  "what": "parts: no floor for the training share"
+ },
+ {
+  "file": "solution.py",
+  "old": "        before = max(before, FLOOR)\n        now = max(now, FLOOR)\n        out.append((now - before) * math.log(now / before))\n    return out\n",
+  "new": "        before = max(before, FLOOR)\n        out.append((now - before) * math.log(now / before))\n    return out\n",
+  "what": "parts: no floor for the live share"
+ },
+ {
+  "file": "solution.py",
+  "old": "        before = max(before, FLOOR)\n        now = max(now, FLOOR)\n        out.append((now - before) * math.log(now / before))\n    return out\n",
+  "new": "        before = max(before, FLOOR)\n        now = max(now, FLOOR)\n        out.append((now - before) * math.log(before / now))\n    return out\n",
+  "what": "parts: the ratio the other way round, so every part is below zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "        before = max(before, FLOOR)\n        now = max(now, FLOOR)\n        out.append((now - before) * math.log(now / before))\n    return out\n",
+  "new": "        before = max(before, FLOOR)\n        now = max(now, FLOOR)\n        out.append(now * math.log(now / before))\n    return out\n",
+  "what": "parts: one direction only"
+ },
+ {
+  "file": "solution.py",
+  "old": "        before = max(before, FLOOR)\n        now = max(now, FLOOR)\n        out.append((now - before) * math.log(now / before))\n    return out\n",
+  "new": "        before = max(before, FLOOR)\n        now = max(now, FLOOR)\n        out.append(abs(now - before))\n    return out\n",
+  "what": "parts: the difference without the logarithm"
+ },
+ {
+  "file": "solution.py",
+  "old": "        before = max(before, FLOOR)\n        now = max(now, FLOOR)\n        out.append((now - before) * math.log(now / before))\n    return out\n",
+  "new": "        before = max(before, FLOOR)\n        now = max(now, FLOOR)\n        out.append((now - before) * math.log2(now / before))\n    return out\n",
+  "what": "parts: the logarithm in base two"
+ },
+ {
+  "file": "solution.py",
+  "old": "        before = max(before, FLOOR)\n        now = max(now, FLOOR)\n        out.append((now - before) * math.log(now / before))\n    return out\n",
+  "new": "        before = before + FLOOR\n        now = now + FLOOR\n        out.append((now - before) * math.log(now / before))\n    return out\n",
+  "what": "parts: the floor is added to every share"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return sum(parts(expected, actual))\n",
+  "new": "    return max(parts(expected, actual))\n",
+  "what": "psi: the largest part in place of the sum"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return sum(parts(expected, actual))\n",
+  "new": "    return sum(parts(expected, actual)) / len(expected)\n",
+  "what": "psi: the mean of the parts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = [f\"under {edges[0]}\"]\n    for low, high in zip(edges, edges[1:]):\n        out.append(f\"{low} to {high - 1}\")\n    out.append(f\"{edges[-1]} and up\")\n    return out\n",
+  "new": "    out = [f\"under {edges[0]}\"]\n    for low, high in zip(edges, edges[1:]):\n        out.append(f\"{low} to {high}\")\n    out.append(f\"{edges[-1]} and up\")\n    return out\n",
+  "what": "names: a bin is named up to the edge of the next one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = [f\"under {edges[0]}\"]\n    for low, high in zip(edges, edges[1:]):\n        out.append(f\"{low} to {high - 1}\")\n    out.append(f\"{edges[-1]} and up\")\n    return out\n",
+  "new": "    out = [f\"under {edges[0]}\"]\n    for low, high in zip(edges, edges):\n        out.append(f\"{low} to {high - 1}\")\n    out.append(f\"{edges[-1]} and up\")\n    return out\n",
+  "what": "names: every bin from an edge to itself"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = [f\"under {edges[0]}\"]\n    for low, high in zip(edges, edges[1:]):\n        out.append(f\"{low} to {high - 1}\")\n    out.append(f\"{edges[-1]} and up\")\n    return out\n",
+  "new": "    out = [f\"under {edges[0]}\"]\n    for low, high in zip(edges, edges[1:]):\n        out.append(f\"{low} to {high - 1}\")\n    out.append(f\"{edges[0]} and up\")\n    return out\n",
+  "what": "names: the last bin is named after the first edge"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \"alert\" if value > limit else \"no alert\"\n",
+  "new": "    return \"alert\" if value >= limit else \"no alert\"\n",
+  "what": "verdict: a value on the limit alerts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \"alert\" if value > limit else \"no alert\"\n",
+  "new": "    return \"alert\" if value < limit else \"no alert\"\n",
+  "what": "verdict: turned around"
+ },
+ {
+  "file": "solution.py",
+  "old": "FLOOR = 0.001 ",
+  "new": "FLOOR = 0.0001 ",
+  "what": "the floor is ten times lower"
+ },
+ {
+  "file": "solution.py",
+  "old": "PSI_LIMIT = 0.25 ",
+  "new": "PSI_LIMIT = 0.1 ",
+  "what": "the index alerts above 0.1"
+ },
+ {
+  "file": "solution.py",
+  "old": "MEAN_LIMIT = 0.10 ",
+  "new": "MEAN_LIMIT = 0.05 ",
+  "what": "what shipped alerts at 5%"
+ },
+ {
+  "file": "solution.py",
+  "old": "EDGES = [100, 200, 300, 400] ",
+  "new": "EDGES = [100, 200, 300, 410] ",
+  "what": "the last edge is at 410"
+ },
+ {
+  "file": "solution.py",
+  "old": "400: 40, 430: 20}",
+  "new": "400: 30, 430: 30}",
+  "what": "the live counts of the input are changed"
+ },
+ {
+  "file": "solution.py",
+  "old": "{60: 80, 90: 120,",
+  "new": "{60: 90, 90: 110,",
+  "what": "the training counts of the input are changed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for name, one, other, part in zip(names(EDGES), before, now, parts(before, now)):",
+  "new": "    for name, one, other, part in zip(names(EDGES), now, before, parts(before, now)):",
+  "what": "the output puts the two shares in the wrong columns"
+ },
+ {
+  "file": "solution.py",
+  "old": "    index = psi(before, now)\n",
+  "new": "    index = psi(before, before)\n",
+  "what": "the output compares the training data with itself"
+ },
+ {
+  "file": "solution.py",
+  "old": "{verdict(apart, MEAN_LIMIT)} at {MEAN_LIMIT:.0%}",
+  "new": "{verdict(apart, MEAN_LIMIT)} at {MEAN_LIMIT}",
+  "what": "the output prints the limit of the means as a number and not as a percent"
+ },
+ {
+  "file": "solution.py",
+  "old": "    apart = means_apart(TRAINING, LIVE)\n",
+  "new": "    apart = means_apart(LIVE, TRAINING)\n",
+  "what": "the output takes the live day as the training data for the means"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    names = sorted(set(expected) | set(actual))\n    before = []\n    now = []\n    for name in names:\n        before.append(expected.get(name, 0) / sum(expected.values()))\n        now.append(actual.get(name, 0) / sum(actual.values()))\n    return names, before, now\n# --- answer ends ---",
+  "new": "    names = sorted(set(expected) & set(actual))\n    before = []\n    now = []\n    for name in names:\n        before.append(expected.get(name, 0) / sum(expected.values()))\n        now.append(actual.get(name, 0) / sum(actual.values()))\n    return names, before, now\n# --- answer ends ---",
+  "what": "answer: only the names that both sets have"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    names = sorted(set(expected) | set(actual))\n    before = []\n    now = []\n    for name in names:\n        before.append(expected.get(name, 0) / sum(expected.values()))\n        now.append(actual.get(name, 0) / sum(actual.values()))\n    return names, before, now\n# --- answer ends ---",
+  "new": "    names = sorted(expected)\n    before = []\n    now = []\n    for name in names:\n        before.append(expected.get(name, 0) / sum(expected.values()))\n        now.append(actual.get(name, 0) / sum(actual.values()))\n    return names, before, now\n# --- answer ends ---",
+  "what": "answer: the names of the training data only"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    names = sorted(set(expected) | set(actual))\n    before = []\n    now = []\n    for name in names:\n        before.append(expected.get(name, 0) / sum(expected.values()))\n        now.append(actual.get(name, 0) / sum(actual.values()))\n    return names, before, now\n# --- answer ends ---",
+  "new": "    names = sorted(actual)\n    before = []\n    now = []\n    for name in names:\n        before.append(expected.get(name, 0) / sum(expected.values()))\n        now.append(actual.get(name, 0) / sum(actual.values()))\n    return names, before, now\n# --- answer ends ---",
+  "what": "answer: the names of the live data only"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    names = sorted(set(expected) | set(actual))\n    before = []\n    now = []\n    for name in names:\n        before.append(expected.get(name, 0) / sum(expected.values()))\n        now.append(actual.get(name, 0) / sum(actual.values()))\n    return names, before, now\n# --- answer ends ---",
+  "new": "    names = sorted(set(expected) | set(actual), reverse=True)\n    before = []\n    now = []\n    for name in names:\n        before.append(expected.get(name, 0) / sum(expected.values()))\n        now.append(actual.get(name, 0) / sum(actual.values()))\n    return names, before, now\n# --- answer ends ---",
+  "what": "answer: the names from the end of the alphabet"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    names = sorted(set(expected) | set(actual))\n    before = []\n    now = []\n    for name in names:\n        before.append(expected.get(name, 0) / sum(expected.values()))\n        now.append(actual.get(name, 0) / sum(actual.values()))\n    return names, before, now\n# --- answer ends ---",
+  "new": "    names = sorted(set(expected) | set(actual))\n    before = []\n    now = []\n    for name in names:\n        before.append(expected.get(name, 0) / sum(actual.values()))\n        now.append(actual.get(name, 0) / sum(actual.values()))\n    return names, before, now\n# --- answer ends ---",
+  "what": "answer: the training counts are divided by the live total"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    names = sorted(set(expected) | set(actual))\n    before = []\n    now = []\n    for name in names:\n        before.append(expected.get(name, 0) / sum(expected.values()))\n        now.append(actual.get(name, 0) / sum(actual.values()))\n    return names, before, now\n# --- answer ends ---",
+  "new": "    names = sorted(set(expected) | set(actual))\n    before = []\n    now = []\n    for name in names:\n        before.append(expected.get(name, 0) / sum(expected.values()))\n        now.append(actual.get(name, 1) / sum(actual.values()))\n    return names, before, now\n# --- answer ends ---",
+  "what": "answer: a missing name counts as one prompt"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    names = sorted(set(expected) | set(actual))\n    before = []\n    now = []\n    for name in names:\n        before.append(expected.get(name, 0) / sum(expected.values()))\n        now.append(actual.get(name, 0) / sum(actual.values()))\n    return names, before, now\n# --- answer ends ---",
+  "new": "    names = sorted(set(expected) | set(actual))\n    before = []\n    now = []\n    for name in names:\n        before.append(expected.get(name, 0) / sum(expected.values()))\n        now.append(actual.get(name, 0) / sum(actual.values()))\n    return names, now, before\n# --- answer ends ---",
+  "what": "answer: the two lists of shares the other way round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    names = sorted(set(expected) | set(actual))\n    before = []\n    now = []\n    for name in names:\n        before.append(expected.get(name, 0) / sum(expected.values()))\n        now.append(actual.get(name, 0) / sum(actual.values()))\n    return names, before, now\n# --- answer ends ---",
+  "new": "    names = sorted(set(expected) | set(actual))\n    before = []\n    now = []\n    for name in names:\n        before.append(expected.get(name, 0) / len(expected))\n        now.append(actual.get(name, 0) / sum(actual.values()))\n    return names, before, now\n# --- answer ends ---",
+  "what": "answer: divided by the number of names"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "LIVE = {\"de\": 34, \"en\": 120, \"fr\": 16, \"ja\": 30}",
+  "new": "LIVE = {\"de\": 34, \"en\": 120, \"fr\": 16, \"it\": 30}",
+  "what": "answer: the new language has another name"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for name, one, other, part in zip(names, before, now, parts(before, now)):",
+  "new": "    for name, one, other, part in zip(names, before, now, parts(now, now)):",
+  "what": "answer: the output compares the live data with itself"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != ([\"de\", \"en\", \"ja\"], [0.1, 0.9, 0.0], [0.1, 0.6, 0.3]):\n",
+  "new": "    if got == ([\"de\", \"en\", \"ja\"], [0.1, 0.9, 0.0], [0.1, 0.6, 0.3]):\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != ([\"de\", \"en\"], [0.2, 0.8], [0.0, 1.0]):\n",
+  "new": "    if got == ([\"de\", \"en\"], [0.2, 0.8], [0.0, 1.0]):\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != ([\"de\", \"en\"], [0.5, 0.5], [0.2, 0.8]):\n",
+  "new": "    if got == ([\"de\", \"en\"], [0.5, 0.5], [0.2, 0.8]):\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = shares_by_name({\"de\": 20, \"en\": 80}, {\"en\": 100})\n    if got != ([\"de\", \"en\"], [0.2, 0.8], [0.0, 1.0]):\n",
+  "new": "    got = shares_by_name({\"de\": 20, \"en\": 80}, {\"de\": 0, \"en\": 100})\n    if got != ([\"de\", \"en\"], [0.2, 0.8], [0.0, 1.0]):\n",
+  "what": "starter: the second check hands over the missing name with a count of 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = shares_by_name({\"en\": 50, \"de\": 50}, {\"de\": 20, \"en\": 80})\n",
+  "new": "    got = shares_by_name({\"de\": 50, \"en\": 50}, {\"de\": 20, \"en\": 80})\n",
+  "what": "starter: the last check hands over the counts in the order of the alphabet"
+ },
+ {
+  "file": "starter.py",
+  "old": "ja, at 0.0 and 0.3; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "ja, at 0.0 and 0.3; got {got!r}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "de, at 0.2 and 0.0; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "de, at 0.2 and 0.0; got {got!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "whatever the order of the counts; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "whatever the order of the counts; got {got!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ }
+]

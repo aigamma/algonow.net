@@ -1,0 +1,914 @@
+[
+ {
+  "file": "solution.py",
+  "old": "SEED = 1  #",
+  "new": "SEED = 2  #",
+  "what": "data: another seed"
+ },
+ {
+  "file": "solution.py",
+  "old": "(1, 0.03, False), (2, 0.08, False),",
+  "new": "(2, 0.08, False), (1, 0.03, False),",
+  "what": "data: the first two prompts stand the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "(3, 0.12, True),",
+  "new": "(3, 0.12, False),",
+  "what": "data: the student does not agree on prompt 3"
+ },
+ {
+  "file": "solution.py",
+  "old": "(4, 0.17, False),",
+  "new": "(4, 0.21, False),",
+  "what": "data: prompt 4 has a larger margin"
+ },
+ {
+  "file": "solution.py",
+  "old": "(7, 0.31, True),",
+  "new": "(7, 0.31, False),",
+  "what": "data: the student does not agree on prompt 7, which is not sent"
+ },
+ {
+  "file": "solution.py",
+  "old": "(10, 0.47, True),",
+  "new": "(10, 0.52, True),",
+  "what": "data: prompt 10 has a margin above one half"
+ },
+ {
+  "file": "solution.py",
+  "old": "(11, 0.52, True),",
+  "new": "(11, 0.49, True),",
+  "what": "data: prompt 11, which is not sent, has a margin below one half"
+ },
+ {
+  "file": "solution.py",
+  "old": "(14, 0.67, True),",
+  "new": "(14, 0.67, False),",
+  "what": "data: the student does not agree on prompt 14"
+ },
+ {
+  "file": "solution.py",
+  "old": " (19, 0.91, True),",
+  "new": "",
+  "what": "data: there is no prompt 19"
+ },
+ {
+  "file": "solution.py",
+  "old": "(20, 0.96, True),",
+  "new": "(20, 0.96, False),",
+  "what": "data: the student does not agree on prompt 20"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if margin < 0.2:\n        return 1.0\n    if margin < 0.5:\n        return 0.5\n    return 0.25\n",
+  "new": "    if margin <= 0.2:\n        return 1.0\n    if margin < 0.5:\n        return 0.5\n    return 0.25\n",
+  "what": "chance_of: a margin of 0.2 belongs to the step below"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if margin < 0.2:\n        return 1.0\n    if margin < 0.5:\n        return 0.5\n    return 0.25\n",
+  "new": "    if margin < 0.3:\n        return 1.0\n    if margin < 0.5:\n        return 0.5\n    return 0.25\n",
+  "what": "chance_of: the first step ends at 0.3"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if margin < 0.2:\n        return 1.0\n    if margin < 0.5:\n        return 0.5\n    return 0.25\n",
+  "new": "    if margin < 0.2:\n        return 0.5\n    if margin < 0.5:\n        return 0.5\n    return 0.25\n",
+  "what": "chance_of: an unsure prompt has a chance of one half"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if margin < 0.2:\n        return 1.0\n    if margin < 0.5:\n        return 0.5\n    return 0.25\n",
+  "new": "    if margin < 0.2:\n        return 1.0\n    if margin <= 0.5:\n        return 0.5\n    return 0.25\n",
+  "what": "chance_of: a margin of 0.5 belongs to the step below"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if margin < 0.2:\n        return 1.0\n    if margin < 0.5:\n        return 0.5\n    return 0.25\n",
+  "new": "    if margin < 0.2:\n        return 1.0\n    if margin < 0.6:\n        return 0.5\n    return 0.25\n",
+  "what": "chance_of: the second step ends at 0.6"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if margin < 0.2:\n        return 1.0\n    if margin < 0.5:\n        return 0.5\n    return 0.25\n",
+  "new": "    if margin < 0.2:\n        return 1.0\n    if margin < 0.5:\n        return 0.4\n    return 0.25\n",
+  "what": "chance_of: the middle chance is 0.4"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if margin < 0.2:\n        return 1.0\n    if margin < 0.5:\n        return 0.5\n    return 0.25\n",
+  "new": "    if margin < 0.2:\n        return 1.0\n    if margin < 0.5:\n        return 0.5\n    return 0.2\n",
+  "what": "chance_of: the last chance is one in five"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if margin < 0.2:\n        return 1.0\n    if margin < 0.5:\n        return 0.5\n    return 0.25\n",
+  "new": "    if margin < 0.2:\n        return 1.0\n    if margin < 0.5:\n        return 0.5\n    return 0.0\n",
+  "what": "chance_of: a sure prompt is never sent"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if margin < 0.2:\n        return 1.0\n    if margin < 0.5:\n        return 0.5\n    return 0.25\n",
+  "new": "    if margin < 0.2:\n        return 1.0\n    return 0.25\n",
+  "what": "chance_of: there is no middle step"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labeled = []\n    for number, margin, agrees in prompts:\n        chance = chance_of(margin)\n        if rng.random() < chance:\n            labeled.append((number, margin, chance, agrees))\n    return labeled\n",
+  "new": "    labeled = []\n    for number, margin, agrees in prompts:\n        chance = chance_of(margin)\n        if rng.random() <= chance:\n            labeled.append((number, margin, chance, agrees))\n    return labeled\n",
+  "what": "picked: a draw equal to its chance picks"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labeled = []\n    for number, margin, agrees in prompts:\n        chance = chance_of(margin)\n        if rng.random() < chance:\n            labeled.append((number, margin, chance, agrees))\n    return labeled\n",
+  "new": "    labeled = []\n    for number, margin, agrees in prompts:\n        chance = chance_of(margin)\n        if rng.random() > chance:\n            labeled.append((number, margin, chance, agrees))\n    return labeled\n",
+  "what": "picked: a draw above its chance picks"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labeled = []\n    for number, margin, agrees in prompts:\n        chance = chance_of(margin)\n        if rng.random() < chance:\n            labeled.append((number, margin, chance, agrees))\n    return labeled\n",
+  "new": "    labeled = []\n    for number, margin, agrees in prompts:\n        chance = chance_of(margin)\n        if chance == 1.0 or rng.random() < chance:\n            labeled.append((number, margin, chance, agrees))\n    return labeled\n",
+  "what": "picked: a prompt with a chance of 1 uses up no draw"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labeled = []\n    for number, margin, agrees in prompts:\n        chance = chance_of(margin)\n        if rng.random() < chance:\n            labeled.append((number, margin, chance, agrees))\n    return labeled\n",
+  "new": "    labeled = []\n    for number, margin, agrees in prompts:\n        chance = chance_of(margin)\n        if random.random() < chance:\n            labeled.append((number, margin, chance, agrees))\n    return labeled\n",
+  "what": "picked: the generator that is handed in is not used"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labeled = []\n    for number, margin, agrees in prompts:\n        chance = chance_of(margin)\n        if rng.random() < chance:\n            labeled.append((number, margin, chance, agrees))\n    return labeled\n",
+  "new": "    labeled = []\n    for number, margin, agrees in prompts:\n        chance = chance_of(margin)\n        if rng.random() < chance:\n            labeled.append((number, margin, agrees, chance))\n    return labeled\n",
+  "what": "picked: the chance stands last"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labeled = []\n    for number, margin, agrees in prompts:\n        chance = chance_of(margin)\n        if rng.random() < chance:\n            labeled.append((number, margin, chance, agrees))\n    return labeled\n",
+  "new": "    labeled = []\n    for number, margin, agrees in prompts:\n        chance = chance_of(margin)\n        if rng.random() < chance:\n            labeled.append((number, margin, 1.0, agrees))\n    return labeled\n",
+  "what": "picked: every picked prompt is written down with a chance of 1"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labeled = []\n    for number, margin, agrees in prompts:\n        chance = chance_of(margin)\n        if rng.random() < chance:\n            labeled.append((number, margin, chance, agrees))\n    return labeled\n",
+  "new": "    labeled = []\n    for number, margin, agrees in prompts:\n        chance = chance_of(margin)\n        if rng.random() < chance:\n            labeled.append((number, chance, margin, agrees))\n    return labeled\n",
+  "what": "picked: the chance and the margin are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labeled = []\n    for number, margin, agrees in prompts:\n        chance = chance_of(margin)\n        if rng.random() < chance:\n            labeled.append((number, margin, chance, agrees))\n    return labeled\n",
+  "new": "    labeled = []\n    for number, margin, agrees in prompts:\n        chance = chance_of(margin)\n        if rng.random() < chance:\n            labeled.insert(0, (number, margin, chance, agrees))\n    return labeled\n",
+  "what": "picked: the picked prompts stand last first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labeled = []\n    for number, margin, agrees in prompts:\n        chance = chance_of(margin)\n        if rng.random() < chance:\n            labeled.append((number, margin, chance, agrees))\n    return labeled\n",
+  "new": "    labeled = []\n    for number, margin, agrees in prompts[1:]:\n        chance = chance_of(margin)\n        if rng.random() < chance:\n            labeled.append((number, margin, chance, agrees))\n    return labeled\n",
+  "what": "picked: the first prompt is skipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labeled = []\n    for number, margin, agrees in prompts:\n        chance = chance_of(margin)\n        if rng.random() < chance:\n            labeled.append((number, margin, chance, agrees))\n    return labeled\n",
+  "new": "    labeled = []\n    for number, margin, agrees in prompts:\n        chance = chance_of(margin)\n        if rng.random() < chance:\n            labeled.append((number, margin, chance, agrees))\n    return labeled[:-1]\n",
+  "what": "picked: the last picked prompt is dropped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labeled = []\n    for number, margin, agrees in prompts:\n        chance = chance_of(margin)\n        if rng.random() < chance:\n            labeled.append((number, margin, chance, agrees))\n    return labeled\n",
+  "new": "    labeled = []\n    for number, margin, agrees in prompts:\n        chance = chance_of(1 - margin)\n        if rng.random() < chance:\n            labeled.append((number, margin, chance, agrees))\n    return labeled\n",
+  "what": "picked: the sure prompts are the ones that are sent"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed = 0\n    for row in rows:\n        if row[-1]:\n            agreed += 1\n    return agreed, len(rows)\n",
+  "new": "    agreed = 0\n    for row in rows:\n        if row[0]:\n            agreed += 1\n    return agreed, len(rows)\n",
+  "what": "plain: the first part of a row is read"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed = 0\n    for row in rows:\n        if row[-1]:\n            agreed += 1\n    return agreed, len(rows)\n",
+  "new": "    agreed = 0\n    for row in rows:\n        if row[2]:\n            agreed += 1\n    return agreed, len(rows)\n",
+  "what": "plain: the third part of a row is read"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed = 0\n    for row in rows:\n        if row[-1]:\n            agreed += 1\n    return agreed, len(rows)\n",
+  "new": "    agreed = 0\n    for row in rows:\n        if not row[-1]:\n            agreed += 1\n    return agreed, len(rows)\n",
+  "what": "plain: the prompts on which the student does not agree are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed = 0\n    for row in rows:\n        if row[-1]:\n            agreed += 1\n    return agreed, len(rows)\n",
+  "new": "    agreed = 0\n    for row in rows:\n        if row[-1]:\n            agreed += 2\n    return agreed, len(rows)\n",
+  "what": "plain: an agreeing row counts for two"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed = 0\n    for row in rows:\n        if row[-1]:\n            agreed += 1\n    return agreed, len(rows)\n",
+  "new": "    agreed = 1\n    for row in rows:\n        if row[-1]:\n            agreed += 1\n    return agreed, len(rows)\n",
+  "what": "plain: one agreeing row too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed = 0\n    for row in rows:\n        if row[-1]:\n            agreed += 1\n    return agreed, len(rows)\n",
+  "new": "    agreed = 0.0\n    for row in rows:\n        if row[-1]:\n            agreed += 1\n    return agreed, len(rows)\n",
+  "what": "plain: the count has a point"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed = 0\n    for row in rows:\n        if row[-1]:\n            agreed += 1\n    return agreed, len(rows)\n",
+  "new": "    agreed = 0\n    for row in rows:\n        if row[-1]:\n            agreed += 1\n    return len(rows), agreed\n",
+  "what": "plain: the two results are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed = 0\n    for row in rows:\n        if row[-1]:\n            agreed += 1\n    return agreed, len(rows)\n",
+  "new": "    agreed = 0\n    for row in rows:\n        if row[-1]:\n            agreed += 1\n    return agreed, len(rows) + 1\n",
+  "what": "plain: one row too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed = 0\n    for row in rows:\n        if row[-1]:\n            agreed += 1\n    return agreed, len(rows)\n",
+  "new": "    agreed = 0\n    for row in rows[1:]:\n        if row[-1]:\n            agreed += 1\n    return agreed, len(rows)\n",
+  "what": "plain: the first row is skipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "new": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 <= chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "what": "weighted: a chance of zero is not refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "new": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance < 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "what": "weighted: a chance of 1 is refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "new": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "what": "weighted: a chance above 1 is not refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "new": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if chance > 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "what": "weighted: a chance below zero is not refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "new": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if chance <= 0 or chance > 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "what": "weighted: a chance that is no number is not refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "new": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "what": "weighted: no chance is refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "new": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise TypeError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "what": "weighted: the refusal is a TypeError"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "new": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {margin}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "what": "weighted: the refusal names the margin"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "new": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {chance} has a chance of {number}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "what": "weighted: the refusal swaps the id and the chance"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "new": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"label {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "what": "weighted: the refusal says something else"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "new": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "what": "weighted: the whole counts every label for one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "new": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "what": "weighted: the whole adds up the chances"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "new": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1\n    return agreed, total\n",
+  "what": "weighted: an agreeing label counts for one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "new": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += chance\n    return agreed, total\n",
+  "what": "weighted: an agreeing label counts for its chance"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "new": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if not agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "what": "weighted: the labels on which the student does not agree are weighed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "new": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if total:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "what": "weighted: every label counts as agreeing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "new": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return total, agreed\n",
+  "what": "weighted: the two results are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "new": "    agreed, total = 0.0, 1.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "what": "weighted: the whole starts at one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "new": "    agreed, total = 1.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "what": "weighted: the agreeing weight starts at one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "new": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled[1:]:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "what": "weighted: the first label is skipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed, total = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "new": "    agreed, total = 0.0, 0.0\n    for number, chance, margin, agrees in labeled:\n        if not 0 < chance <= 1:\n            raise ValueError(f\"prompt {number} has a chance of {chance}\")\n        total += 1 / chance\n        if agrees:\n            agreed += 1 / chance\n    return agreed, total\n",
+  "what": "weighted: the margin is taken for the chance"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return f\"{100 * part / whole:.1f}%\"\n",
+  "new": "    return f\"{part / whole:.1f}%\"\n",
+  "what": "share: not in percent"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return f\"{100 * part / whole:.1f}%\"\n",
+  "new": "    return f\"{100 * whole / part:.1f}%\"\n",
+  "what": "share: the whole over the part"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return f\"{100 * part / whole:.1f}%\"\n",
+  "new": "    return f\"{100 * part // whole:.1f}%\"\n",
+  "what": "share: rounded down to a whole percent"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return f\"{100 * part / whole:.1f}%\"\n",
+  "new": "    return f\"{100 * part / whole:.0f}%\"\n",
+  "what": "share: no place after the point"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return f\"{100 * part / whole:.1f}%\"\n",
+  "new": "    return f\"{100 * part / whole:.2f}%\"\n",
+  "what": "share: two places after the point"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return f\"{100 * part / whole:.1f}%\"\n",
+  "new": "    return f\"{100 * part / whole:.1f}\"\n",
+  "what": "share: no percent sign"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return f\"{100 * part / whole:.1f}%\"\n",
+  "new": "    return f\"{100 * part / whole:.1f} %\"\n",
+  "what": "share: a space before the percent sign"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labeled = picked(PROMPTS, random.Random(SEED))\n\n",
+  "new": "    labeled = picked(PROMPTS, random.Random(SEED + 1))\n\n",
+  "what": "main: the labels of another seed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labeled = picked(PROMPTS, random.Random(SEED))\n\n    print",
+  "new": "    labeled = picked(PROMPTS[:10], random.Random(SEED))\n\n    print",
+  "what": "main: only the first ten prompts are picked from"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"{len(PROMPTS)} prompts, of which {len(labeled)} were sent to the teacher\")",
+  "new": "print(f\"{len(PROMPTS)} prompts, of which {len(labeled)} were sent\")",
+  "what": "main: another first line"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"{len(PROMPTS)} prompts, of which {len(labeled)} were",
+  "new": "print(f\"{len(labeled)} prompts, of which {len(PROMPTS)} were",
+  "what": "main: the two counts of the first line are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"{'id':>3}  {'margin':>6}  {'chance':>6}  {'weight':>6}  agrees\")",
+  "new": "    print(f\"{'id':>2}  {'margin':>6}  {'chance':>6}  {'weight':>6}  agrees\")",
+  "what": "main: a narrower id in the head"
+ },
+ {
+  "file": "solution.py",
+  "old": "{'margin':>6}  {'chance':>6}  {'weight':>6}  agrees\")",
+  "new": "{'margin':>6}  {'weight':>6}  {'chance':>6}  agrees\")",
+  "what": "main: the head swaps the chance and the weight"
+ },
+ {
+  "file": "solution.py",
+  "old": "        word = \"yes\" if agrees else \"no\"",
+  "new": "        word = \"no\" if agrees else \"yes\"",
+  "what": "main: yes and no are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        word = \"yes\" if agrees else \"no\"\n",
+  "new": "        word = \"yes\" if chance else \"no\"\n",
+  "what": "main: every label is told as agreeing"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"{number:>3}  {margin:>6.2f}",
+  "new": "        print(f\"{number:>2}  {margin:>6.2f}",
+  "what": "main: a narrower id"
+ },
+ {
+  "file": "solution.py",
+  "old": "{margin:>6.2f}  {chance:>6.2f}",
+  "new": "{margin:>6.1f}  {chance:>6.2f}",
+  "what": "main: the margin with one place"
+ },
+ {
+  "file": "solution.py",
+  "old": "{chance:>6.2f}  {1 / chance:>6.1f}",
+  "new": "{chance:>6.1f}  {1 / chance:>6.1f}",
+  "what": "main: the chance with one place"
+ },
+ {
+  "file": "solution.py",
+  "old": "{1 / chance:>6.1f}  {word}\")",
+  "new": "{chance:>6.1f}  {word}\")",
+  "what": "main: the chance is printed as the weight"
+ },
+ {
+  "file": "solution.py",
+  "old": "{1 / chance:>6.1f}  {word}\")\n",
+  "new": "{1 / chance:>6.2f}  {word}\")\n",
+  "what": "main: the weight with two places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print()\n    agreed, size = plain(labeled)",
+  "new": "    agreed, size = plain(labeled)",
+  "what": "main: no empty line before the sums"
+ },
+ {
+  "file": "solution.py",
+  "old": "    agreed, size = plain(labeled)\n",
+  "new": "    agreed, size = plain(PROMPTS)\n",
+  "what": "main: as shipped all the prompts are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"as shipped: the student agrees on {agreed} of {size} labeled prompts, \"",
+  "new": "    print(f\"as shipped: the student agrees on {size} of {agreed} labeled prompts, \"",
+  "what": "main: the plain counts are swapped in the line"
+ },
+ {
+  "file": "solution.py",
+  "old": "          f\"{share(agreed, size)}\")",
+  "new": "          f\"{share(size, agreed)}\")",
+  "what": "main: the plain share is turned around"
+ },
+ {
+  "file": "solution.py",
+  "old": "    heavy, total = weighted(labeled)\n",
+  "new": "    heavy, total = plain(labeled)\n",
+  "what": "main: with the rule every label counts for one"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"with the rule: on {heavy:.1f} of {total:.1f} by weight, {share(heavy, total)}\")",
+  "new": "print(f\"with the rule: on {heavy:.0f} of {total:.0f} by weight, {share(heavy, total)}\")",
+  "what": "main: the weights without a place"
+ },
+ {
+  "file": "solution.py",
+  "old": "by weight, {share(heavy, total)}\")",
+  "new": "by weight, {share(agreed, size)}\")",
+  "what": "main: the share of the rule is the plain one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    truth, traffic = plain(PROMPTS)\n",
+  "new": "    truth, traffic = plain(labeled)\n",
+  "what": "main: the labels are told as all the prompts"
+ },
+ {
+  "file": "solution.py",
+  "old": "          f\"{truth} of {traffic}, {share(truth, traffic)}\")",
+  "new": "          f\"{truth} of {traffic}, {share(heavy, total)}\")",
+  "what": "main: the share of the table is that of the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "which only a made-up table knows: \"",
+  "new": "which only the table knows: \"",
+  "what": "main: another last line"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert (agreed, size) == (6, 11), \"six of the eleven labeled prompts\"",
+  "new": "    assert (agreed, size) == (7, 11), \"six of the eleven labeled prompts\"",
+  "what": "main: the file expects seven agreeing labels"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert (heavy, total) == (17.0, 24.0), \"four",
+  "new": "    assert (heavy, total) == (17.0, 20.0), \"four",
+  "what": "main: the file expects a whole weight of 20"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert (truth, traffic) == (14, 20), \"fourteen of all twenty\"",
+  "new": "    assert (truth, traffic) == (15, 20), \"fourteen of all twenty\"",
+  "what": "main: the file expects fifteen of twenty"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert abs(heavy / total - 0.7) < 0.01 < abs(agreed / size - 0.7), \"the weights are closer\"",
+  "new": "    assert abs(heavy / total - 0.7) < 0.001 < abs(agreed / size - 0.7), \"the weights are closer\"",
+  "what": "main: the file expects the weighted share within a tenth of a point"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert picked(PROMPTS, random.Random(SEED)) == labeled, \"the same",
+  "new": "    assert picked(PROMPTS, random.Random(SEED + 1)) == labeled, \"the same",
+  "what": "main: the file expects another seed to pick the same prompts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert weighted(labeled[:4]) == plain(labeled[:4]), \"a chance",
+  "new": "    assert weighted(labeled[:5]) == plain(labeled[:5]), \"a chance",
+  "what": "main: the file expects five labels with a weight of 1"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert repr(PROMPTS) == kept, \"the input is as it was\"\n    print(\"OK\")",
+  "new": "    assert repr(PROMPTS) == kept, \"the input is as it was\"\n    print(\"ok\")",
+  "what": "main: another last word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = repr(PROMPTS)\n",
+  "new": "    kept = repr(PROMPTS[:1])\n",
+  "what": "main: only the first prompt is kept for the comparison"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total, squares = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        weight = 1 / chance\n        total += weight\n        squares += weight * weight\n    if squares == 0:\n        return 0.0\n    return total * total / squares\n",
+  "new": "    total, squares = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        weight = chance\n        total += weight\n        squares += weight * weight\n    if squares == 0:\n        return 0.0\n    return total * total / squares\n",
+  "what": "answer: the chance is taken for the weight"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total, squares = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        weight = 1 / chance\n        total += weight\n        squares += weight * weight\n    if squares == 0:\n        return 0.0\n    return total * total / squares\n",
+  "new": "    total, squares = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        weight = 1 / margin\n        total += weight\n        squares += weight * weight\n    if squares == 0:\n        return 0.0\n    return total * total / squares\n",
+  "what": "answer: one over the margin is taken for the weight"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total, squares = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        weight = 1 / chance\n        total += weight\n        squares += weight * weight\n    if squares == 0:\n        return 0.0\n    return total * total / squares\n",
+  "new": "    total, squares = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        weight = 1 / chance\n        total += 1\n        squares += weight * weight\n    if squares == 0:\n        return 0.0\n    return total * total / squares\n",
+  "what": "answer: the sum counts every label for one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total, squares = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        weight = 1 / chance\n        total += weight\n        squares += weight * weight\n    if squares == 0:\n        return 0.0\n    return total * total / squares\n",
+  "new": "    total, squares = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        weight = 1 / chance\n        total += weight\n        squares += weight\n    if squares == 0:\n        return 0.0\n    return total * total / squares\n",
+  "what": "answer: the weights are not squared"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total, squares = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        weight = 1 / chance\n        total += weight\n        squares += weight * weight\n    if squares == 0:\n        return 0.0\n    return total * total / squares\n",
+  "new": "    total, squares = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        weight = 1 / chance\n        total += weight\n        squares += weight * weight * weight\n    if squares == 0:\n        return 0.0\n    return total * total / squares\n",
+  "what": "answer: the weights are cubed"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total, squares = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        weight = 1 / chance\n        total += weight\n        squares += weight * weight\n    if squares == 0:\n        return 0.0\n    return total * total / squares\n",
+  "new": "    total, squares = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        weight = 1 / chance\n        total += weight\n        squares += weight * weight\n    return total * total / squares\n",
+  "what": "answer: no label divides by zero"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total, squares = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        weight = 1 / chance\n        total += weight\n        squares += weight * weight\n    if squares == 0:\n        return 0.0\n    return total * total / squares\n",
+  "new": "    total, squares = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        weight = 1 / chance\n        total += weight\n        squares += weight * weight\n    if squares == 0:\n        return 1.0\n    return total * total / squares\n",
+  "what": "answer: no label is worth one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total, squares = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        weight = 1 / chance\n        total += weight\n        squares += weight * weight\n    if squares == 0:\n        return 0.0\n    return total * total / squares\n",
+  "new": "    total, squares = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        weight = 1 / chance\n        total += weight\n        squares += weight * weight\n    if squares == 0:\n        return 0.0\n    return total / squares\n",
+  "what": "answer: the sum is not squared"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total, squares = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        weight = 1 / chance\n        total += weight\n        squares += weight * weight\n    if squares == 0:\n        return 0.0\n    return total * total / squares\n",
+  "new": "    total, squares = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        weight = 1 / chance\n        total += weight\n        squares += weight * weight\n    if squares == 0:\n        return 0.0\n    return squares / total\n",
+  "what": "answer: the squares over the sum"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total, squares = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        weight = 1 / chance\n        total += weight\n        squares += weight * weight\n    if squares == 0:\n        return 0.0\n    return total * total / squares\n",
+  "new": "    total, squares = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        weight = 1 / chance\n        total += weight\n        squares += weight * weight\n    if squares == 0:\n        return 0.0\n    return total * total / len(labeled)\n",
+  "what": "answer: the square of the sum over the number of labels"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total, squares = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        weight = 1 / chance\n        total += weight\n        squares += weight * weight\n    if squares == 0:\n        return 0.0\n    return total * total / squares\n",
+  "new": "    total, squares = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        weight = 1 / chance\n        total += weight\n        squares += weight * weight\n    if squares == 0:\n        return 0.0\n    return float(round(total * total / squares))\n",
+  "what": "answer: rounded to a whole number of labels"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total, squares = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        weight = 1 / chance\n        total += weight\n        squares += weight * weight\n    if squares == 0:\n        return 0.0\n    return total * total / squares\n",
+  "new": "    total, squares = 0.0, 1.0\n    for number, margin, chance, agrees in labeled:\n        weight = 1 / chance\n        total += weight\n        squares += weight * weight\n    if squares == 0:\n        return 0.0\n    return total * total / squares\n",
+  "what": "answer: the squares start at one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total, squares = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        weight = 1 / chance\n        total += weight\n        squares += weight * weight\n    if squares == 0:\n        return 0.0\n    return total * total / squares\n",
+  "new": "    total, squares = 1.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        weight = 1 / chance\n        total += weight\n        squares += weight * weight\n    if squares == 0:\n        return 0.0\n    return total * total / squares\n",
+  "what": "answer: the sum starts at one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total, squares = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        weight = 1 / chance\n        total += weight\n        squares += weight * weight\n    if squares == 0:\n        return 0.0\n    return total * total / squares\n",
+  "new": "    total, squares = 0.0, 0.0\n    for number, margin, chance, agrees in labeled[1:]:\n        weight = 1 / chance\n        total += weight\n        squares += weight * weight\n    if squares == 0:\n        return 0.0\n    return total * total / squares\n",
+  "what": "answer: the first label is skipped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "(20, 0.96, 0.25, True),",
+  "new": "(20, 0.96, 0.5, True),",
+  "what": "answer file: the last label was picked with a chance of one half"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    (1, 0.03, 1.0, False),",
+  "new": "    (1, 0.03, 1.0, True),",
+  "what": "answer file: the student agrees on the first label"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "(9, 0.42, 0.5, False), ",
+  "new": "",
+  "what": "answer file: one label is missing"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "                     (4, 0.9, 0.25, True)])",
+  "new": "                     (4, 0.9, 0.5, True)])",
+  "what": "answer file: the first check has a weight of 2"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "round(got, 4) != 2.5789:",
+  "new": "round(got, 4) != 2.579:",
+  "what": "answer file: the first check wants another number"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if got != 0.0:",
+  "new": "    if got != 1.0:",
+  "what": "answer file: the second check wants one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        got = effective([])\n",
+  "new": "        got = effective(LABELED[:1])\n",
+  "what": "answer file: the second check has a label"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        counts[1 / chance] = counts.get(1 / chance, 0) + 1",
+  "new": "        counts[1 / chance] = counts.get(1 / chance, 0) + 2",
+  "what": "answer file: a label is counted twice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        counts[1 / chance] = counts.get(1 / chance, 0) + 1\n",
+  "new": "        counts[chance] = counts.get(chance, 0) + 1\n",
+  "what": "answer file: the labels are counted by chance"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        counts[1 / chance] = counts.get(1 / chance, 0) + 1\n    for",
+  "new": "        counts[1 / chance] = counts.get(1 / chance, 1) + 1\n    for",
+  "what": "answer file: the first label of a weight counts for two"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for weight in counts:",
+  "new": "    for weight in sorted(counts, reverse=True):",
+  "what": "answer file: the largest weight stands first"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        print(f\"{counts[weight]:>2} labels with a weight of {weight}\")",
+  "new": "        print(f\"{counts[weight]:>3} labels with a weight of {weight}\")",
+  "what": "answer file: a wider count"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "labels with a weight of {weight}\")",
+  "new": "labels with a weight of {weight:.2f}\")",
+  "what": "answer file: the weight with two places"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"{len(LABELED)} labels count as {effective(LABELED):.1f} labels of equal weight\")",
+  "new": "    print(f\"{len(LABELED)} labels count as {effective(LABELED):.2f} labels of equal weight\")",
+  "what": "answer file: the count with two places"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"{len(LABELED)} labels count as {effective(LABELED):.1f}",
+  "new": "    print(f\"{len(counts)} labels count as {effective(LABELED):.1f}",
+  "what": "answer file: the weights are counted and not the labels"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "labels of equal weight\")",
+  "new": "labels of the same weight\")",
+  "what": "answer file: another last line"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "labels of equal weight\")\n    print(\"OK\")",
+  "new": "labels of equal weight\")\n    print(\"ok\")",
+  "what": "answer file: another last word"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return float(len(labeled))\n",
+  "new": "    return len(labeled)\n",
+  "what": "starter: as shipped the count is a whole number"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return float(len(labeled))\n",
+  "new": "    return float(len(labeled)) / 2\n",
+  "what": "starter: as shipped half the labels"
+ },
+ {
+  "file": "starter.py",
+  "old": "    every label had the same weight.\"\"\"\n    return float(len(labeled))\n",
+  "new": "    every label had the same weight.\"\"\"\n    total, squares = 0.0, 0.0\n    for number, margin, chance, agrees in labeled:\n        weight = 1 / chance\n        total += weight\n        squares += weight * weight\n    if squares == 0:\n        return 0.0\n    return total * total / squares\n",
+  "what": "starter: as shipped the change is already made"
+ },
+ {
+  "file": "starter.py",
+  "old": "                     (4, 0.9, 0.25, True)])",
+  "new": "                     (4, 0.9, 0.5, True)])",
+  "what": "starter: the first check has a weight of 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = effective([(1, 0.1, 1.0, True), (2, 0.1, 1.0, True), (3, 0.1, 1.0, False),",
+  "new": "    got = effective([(1, 0.1, 1.0, True), (2, 0.1, 1.0, True),",
+  "what": "starter: the first check has three labels"
+ },
+ {
+  "file": "starter.py",
+  "old": "if not isinstance(got, float) or round(got, 4) != 2.5789:",
+  "new": "if round(got, 4) != 2.5789:",
+  "what": "starter: the first check does not ask for a number"
+ },
+ {
+  "file": "starter.py",
+  "old": "round(got, 4) != 2.5789:",
+  "new": "round(got, 3) != 2.5789:",
+  "what": "starter: the first check rounds to three places"
+ },
+ {
+  "file": "starter.py",
+  "old": "if not isinstance(got, float) or round(got, 4) != 2.5789:\n",
+  "new": "if not isinstance(got, float) or round(got, 4) == 2.5789:\n",
+  "what": "starter: the first check reports the right number"
+ },
+ {
+  "file": "starter.py",
+  "old": "count as {got}; \"",
+  "new": "count as {got:.1f}; \"",
+  "what": "starter: the first message rounds what it got"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"the square of 7, over 1 + 1 + 1 + 16, is 2.5789\")",
+  "new": "\"the square of 7, over 19, is 2.5789\")",
+  "what": "starter: another first message"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"the square of 7, over 1 + 1 + 1 + 16, is 2.5789\")\n        sys.exit(1)",
+  "new": "\"the square of 7, over 1 + 1 + 1 + 16, is 2.5789\")\n        sys.exit(2)",
+  "what": "starter: the first check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "        got = effective([])\n",
+  "new": "        got = effective(LABELED[:1])\n",
+  "what": "starter: the second check has a label"
+ },
+ {
+  "file": "starter.py",
+  "old": "    except ZeroDivisionError:",
+  "new": "    except ValueError:",
+  "what": "starter: the second check lets a division by zero through"
+ },
+ {
+  "file": "starter.py",
+  "old": "        got = \"a ZeroDivisionError\"",
+  "new": "        got = \"an error\"",
+  "what": "starter: the second check names the error in another way"
+ },
+ {
+  "file": "starter.py",
+  "old": "        got = \"a ZeroDivisionError\"\n",
+  "new": "        got = 0.0\n",
+  "what": "starter: the second check takes a division by zero for nothing"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 0.0:",
+  "new": "    if got == 0.0:",
+  "what": "starter: the second check reports the right number"
+ },
+ {
+  "file": "starter.py",
+  "old": "no label is worth 0.0\")",
+  "new": "no label is worth nothing\")",
+  "what": "starter: another second message"
+ },
+ {
+  "file": "starter.py",
+  "old": "no label is worth 0.0\")\n        sys.exit(1)",
+  "new": "no label is worth 0.0\")\n        sys.exit(2)",
+  "what": "starter: the second check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "        counts[1 / chance] = counts.get(1 / chance, 0) + 1",
+  "new": "        counts[1 / chance] = counts.get(1 / chance, 0) + 2",
+  "what": "starter: a label is counted twice"
+ },
+ {
+  "file": "starter.py",
+  "old": "        print(f\"{counts[weight]:>2} labels with a weight of {weight}\")",
+  "new": "        print(f\"{counts[weight]:>2} labels with weight {weight}\")",
+  "what": "starter: another line for a weight"
+ },
+ {
+  "file": "starter.py",
+  "old": "{effective(LABELED):.1f} labels of equal weight\")",
+  "new": "{effective(LABELED):.0f} labels of equal weight\")",
+  "what": "starter: the count without a place"
+ },
+ {
+  "file": "starter.py",
+  "old": "    (5, 0.22, 0.5, True),",
+  "new": "    (5, 0.22, 0.25, True),",
+  "what": "starter: the fifth label was picked with a chance of one in four"
+ },
+ {
+  "file": "starter.py",
+  "old": "labels of equal weight\")\n    print(\"OK\")",
+  "new": "labels of equal weight\")\n    print(\"ok\")",
+  "what": "starter: another last word"
+ }
+]

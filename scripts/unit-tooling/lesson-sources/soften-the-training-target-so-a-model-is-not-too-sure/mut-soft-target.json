@@ -1,0 +1,704 @@
+[
+ {
+  "file": "solution.py",
+  "old": "CLASSES = [\"billing\", \"shipping\", \"account\", \"other\"]",
+  "new": "CLASSES = [\"billing\", \"shipping\", \"account\"]",
+  "what": "data: three classes"
+ },
+ {
+  "file": "solution.py",
+  "old": "SOFT = 0.1  ",
+  "new": "SOFT = 0.2  ",
+  "what": "data: a soft share of a fifth"
+ },
+ {
+  "file": "solution.py",
+  "old": "SURE = (0.70, 0.85, 0.925, 0.98, 0.999)",
+  "new": "SURE = (0.70, 0.85, 0.92, 0.98, 0.999)",
+  "what": "data: the table has 92.0% in place of 92.5%"
+ },
+ {
+  "file": "solution.py",
+  "old": "SURE = (0.70, 0.85, 0.925, 0.98, 0.999)",
+  "new": "SURE = (0.70, 0.85, 0.925, 0.98)",
+  "what": "data: the table ends at 98.0%"
+ },
+ {
+  "file": "solution.py",
+  "old": "STEPS = (3, 30, 300, 3000)",
+  "new": "STEPS = (3, 30, 300, 2000)",
+  "what": "data: the longest run has 2,000 steps"
+ },
+ {
+  "file": "solution.py",
+  "old": "RATE = 0.5  ",
+  "new": "RATE = 0.4  ",
+  "what": "data: a step of 0.4"
+ },
+ {
+  "file": "solution.py",
+  "old": "    top = max(scores)\n    raised = []\n    for score in scores:\n        raised.append(math.exp(score - top))\n    total = sum(raised)\n    said = []\n    for value in raised:\n        said.append(value / total)\n    return said\n",
+  "new": "    top = max(scores)\n    raised = []\n    for score in scores:\n        raised.append(math.exp(score))\n    total = sum(raised)\n    said = []\n    for value in raised:\n        said.append(value / total)\n    return said\n",
+  "what": "softmax: the largest score is not taken off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    top = max(scores)\n    raised = []\n    for score in scores:\n        raised.append(math.exp(score - top))\n    total = sum(raised)\n    said = []\n    for value in raised:\n        said.append(value / total)\n    return said\n",
+  "new": "    top = min(scores)\n    raised = []\n    for score in scores:\n        raised.append(math.exp(score - top))\n    total = sum(raised)\n    said = []\n    for value in raised:\n        said.append(value / total)\n    return said\n",
+  "what": "softmax: the smallest score is taken off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    top = max(scores)\n    raised = []\n    for score in scores:\n        raised.append(math.exp(score - top))\n    total = sum(raised)\n    said = []\n    for value in raised:\n        said.append(value / total)\n    return said\n",
+  "new": "    top = max(scores)\n    raised = []\n    for score in scores:\n        raised.append(math.exp(score - top))\n    total = sum(raised)\n    said = []\n    for value in raised:\n        said.append(value)\n    return said\n",
+  "what": "softmax: the shares do not add up to one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    top = max(scores)\n    raised = []\n    for score in scores:\n        raised.append(math.exp(score - top))\n    total = sum(raised)\n    said = []\n    for value in raised:\n        said.append(value / total)\n    return said\n",
+  "new": "    top = max(scores)\n    raised = []\n    for score in scores:\n        raised.append(math.exp(score - top))\n    total = sum(raised)\n    said = []\n    for value in raised:\n        said.append(value / len(raised))\n    return said\n",
+  "what": "softmax: divided by the number of classes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    top = max(scores)\n    raised = []\n    for score in scores:\n        raised.append(math.exp(score - top))\n    total = sum(raised)\n    said = []\n    for value in raised:\n        said.append(value / total)\n    return said\n",
+  "new": "    top = max(scores)\n    raised = []\n    for score in scores:\n        raised.append(math.exp(score - top))\n    total = max(raised)\n    said = []\n    for value in raised:\n        said.append(value / total)\n    return said\n",
+  "what": "softmax: divided by the largest and not by the sum"
+ },
+ {
+  "file": "solution.py",
+  "old": "    top = max(scores)\n    raised = []\n    for score in scores:\n        raised.append(math.exp(score - top))\n    total = sum(raised)\n    said = []\n    for value in raised:\n        said.append(value / total)\n    return said\n",
+  "new": "    top = max(scores)\n    raised = []\n    for score in scores:\n        raised.append(2 ** (score - top))\n    total = sum(raised)\n    said = []\n    for value in raised:\n        said.append(value / total)\n    return said\n",
+  "what": "softmax: two is raised and not the number of the logarithm"
+ },
+ {
+  "file": "solution.py",
+  "old": "    top = max(scores)\n    raised = []\n    for score in scores:\n        raised.append(math.exp(score - top))\n    total = sum(raised)\n    said = []\n    for value in raised:\n        said.append(value / total)\n    return said\n",
+  "new": "    top = max(scores)\n    raised = []\n    for score in scores:\n        raised.append(math.exp(top - score))\n    total = sum(raised)\n    said = []\n    for value in raised:\n        said.append(value / total)\n    return said\n",
+  "what": "softmax: the lowest score gets the largest share"
+ },
+ {
+  "file": "solution.py",
+  "old": "    top = max(scores)\n    raised = []\n    for score in scores:\n        raised.append(math.exp(score - top))\n    total = sum(raised)\n    said = []\n    for value in raised:\n        said.append(value / total)\n    return said\n",
+  "new": "    top = max(scores)\n    raised = []\n    for score in scores:\n        raised.append(score - top + 1)\n    total = sum(raised)\n    said = []\n    for value in raised:\n        said.append(value / total)\n    return said\n",
+  "what": "softmax: nothing is raised at all"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= label < classes:\n        raise ValueError(f\"label {label} is none of {classes} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / classes] * classes\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / classes] * classes\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "what": "target: a label that is none of the classes is taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= label < classes:\n        raise ValueError(f\"label {label} is none of {classes} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / classes] * classes\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not label < classes:\n        raise ValueError(f\"label {label} is none of {classes} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / classes] * classes\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "what": "target: a label below zero counts from the end"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= label < classes:\n        raise ValueError(f\"label {label} is none of {classes} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / classes] * classes\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= label <= classes:\n        raise ValueError(f\"label {label} is none of {classes} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / classes] * classes\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "what": "target: a label one past the last class is another error"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= label < classes:\n        raise ValueError(f\"label {label} is none of {classes} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / classes] * classes\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= label < classes:\n        raise IndexError(f\"label {label} is none of {classes} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / classes] * classes\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "what": "target: a label that is none raises another error"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= label < classes:\n        raise ValueError(f\"label {label} is none of {classes} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / classes] * classes\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= label < classes:\n        raise ValueError(f\"label {classes} is none of {label} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / classes] * classes\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "what": "target: the message has its two numbers the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= label < classes:\n        raise ValueError(f\"label {label} is none of {classes} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / classes] * classes\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= label < classes:\n        raise ValueError(f\"label {label} is none of {classes} classes\")\n    wanted = [soft / classes] * classes\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "what": "target: a soft share that is none is taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= label < classes:\n        raise ValueError(f\"label {label} is none of {classes} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / classes] * classes\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= label < classes:\n        raise ValueError(f\"label {label} is none of {classes} classes\")\n    if not 0 <= soft < 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / classes] * classes\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "what": "target: a soft share of all is refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= label < classes:\n        raise ValueError(f\"label {label} is none of {classes} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / classes] * classes\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= label < classes:\n        raise ValueError(f\"label {label} is none of {classes} classes\")\n    if not 0 < soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / classes] * classes\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "what": "target: no soft share at all is refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= label < classes:\n        raise ValueError(f\"label {label} is none of {classes} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / classes] * classes\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= label < classes:\n        raise ValueError(f\"label {label} is none of {classes} classes\")\n    if not soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / classes] * classes\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "what": "target: a soft share below nothing is taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= label < classes:\n        raise ValueError(f\"label {label} is none of {classes} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / classes] * classes\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= label < classes:\n        raise ValueError(f\"label {label} is none of {classes} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is too large\")\n    wanted = [soft / classes] * classes\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "what": "target: another message for a share that is none"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= label < classes:\n        raise ValueError(f\"label {label} is none of {classes} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / classes] * classes\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= label < classes:\n        raise ValueError(f\"label {label} is none of {classes} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / (classes - 1)] * classes\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "what": "target: the soft share is divided by the other classes alone"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= label < classes:\n        raise ValueError(f\"label {label} is none of {classes} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / classes] * classes\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= label < classes:\n        raise ValueError(f\"label {label} is none of {classes} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft] * classes\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "what": "target: every class gets the whole soft share"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= label < classes:\n        raise ValueError(f\"label {label} is none of {classes} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / classes] * classes\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= label < classes:\n        raise ValueError(f\"label {label} is none of {classes} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / classes] * classes\n    wanted[label] = 1 - soft\n    return wanted\n",
+  "what": "target: the label loses its even share"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= label < classes:\n        raise ValueError(f\"label {label} is none of {classes} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / classes] * classes\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= label < classes:\n        raise ValueError(f\"label {label} is none of {classes} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / classes] * classes\n    wanted[label] += 1\n    return wanted\n",
+  "what": "target: the label gets all on top of its even share"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= label < classes:\n        raise ValueError(f\"label {label} is none of {classes} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / classes] * classes\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= label < classes:\n        raise ValueError(f\"label {label} is none of {classes} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / classes] * classes\n    wanted[0] += 1 - soft\n    return wanted\n",
+  "what": "target: the first class gets the rest whatever the label"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not 0 <= label < classes:\n        raise ValueError(f\"label {label} is none of {classes} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / classes] * classes\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    if not 0 <= label < classes:\n        raise ValueError(f\"label {label} is none of {classes} classes\")\n    wanted = [soft / classes] * classes\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "what": "target: the soft share is looked at before the label"
+ },
+ {
+  "file": "solution.py",
+  "old": "def target(label, classes, soft=0.0):",
+  "new": "def target(label, classes, soft=SOFT):",
+  "what": "target: the soft share of the file is the default"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for share, want in zip(said, wanted, strict=True):\n        if want > 0:\n            total -= want * math.log(share)\n    return total\n",
+  "new": "    total = 0.0\n    for share, want in zip(said, wanted):\n        if want > 0:\n            total -= want * math.log(share)\n    return total\n",
+  "what": "loss: lists of unequal length are cut to the shorter"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for share, want in zip(said, wanted, strict=True):\n        if want > 0:\n            total -= want * math.log(share)\n    return total\n",
+  "new": "    total = 0.0\n    for share, want in zip(said, wanted, strict=True):\n        total -= want * math.log(share)\n    return total\n",
+  "what": "loss: a class that is not wanted is not passed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for share, want in zip(said, wanted, strict=True):\n        if want > 0:\n            total -= want * math.log(share)\n    return total\n",
+  "new": "    total = 0.0\n    for share, want in zip(said, wanted, strict=True):\n        if want > 0:\n            total += want * math.log(share)\n    return total\n",
+  "what": "loss: the loss is below nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for share, want in zip(said, wanted, strict=True):\n        if want > 0:\n            total -= want * math.log(share)\n    return total\n",
+  "new": "    total = 0.0\n    for share, want in zip(said, wanted, strict=True):\n        if want > 0:\n            total -= math.log(share)\n    return total\n",
+  "what": "loss: every class counts in full"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for share, want in zip(said, wanted, strict=True):\n        if want > 0:\n            total -= want * math.log(share)\n    return total\n",
+  "new": "    total = 0.0\n    for share, want in zip(said, wanted, strict=True):\n        if want > 0:\n            total -= want * math.log(want)\n    return total\n",
+  "what": "loss: the target is held against itself"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for share, want in zip(said, wanted, strict=True):\n        if want > 0:\n            total -= want * math.log(share)\n    return total\n",
+  "new": "    total = 0.0\n    for share, want in zip(said, wanted, strict=True):\n        if want > 0:\n            total -= share * math.log(want)\n    return total\n",
+  "what": "loss: what is said and what is wanted are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for share, want in zip(said, wanted, strict=True):\n        if want > 0:\n            total -= want * math.log(share)\n    return total\n",
+  "new": "    total = 0.0\n    for share, want in zip(said, wanted, strict=True):\n        if want > 0:\n            total -= want * math.log2(share)\n    return total\n",
+  "what": "loss: another logarithm"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for share, want in zip(said, wanted, strict=True):\n        if want > 0:\n            total -= want * math.log(share)\n    return total\n",
+  "new": "    total = 0.0\n    for share, want in zip(said, wanted, strict=True):\n        if want > 0:\n            total = -want * math.log(share)\n    return total\n",
+  "what": "loss: only the last class counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for share, want in zip(said, wanted, strict=True):\n        if want > 0:\n            total -= want * math.log(share)\n    return total\n",
+  "new": "    total = 0.0\n    for share, want in zip(said, wanted, strict=True):\n        if want > 0.5:\n            total -= want * math.log(share)\n    return total\n",
+  "what": "loss: a class that is wanted a little is passed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    said = [(1 - sure) / (classes - 1)] * classes\n    said[label] = sure\n    return said\n",
+  "new": "    said = [(1 - sure) / classes] * classes\n    said[label] = sure\n    return said\n",
+  "what": "saying: the rest is divided among all classes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    said = [(1 - sure) / (classes - 1)] * classes\n    said[label] = sure\n    return said\n",
+  "new": "    said = [(1 - sure) / (classes - 1)] * classes\n    said[0] = sure\n    return said\n",
+  "what": "saying: the first class is the sure one whatever the label"
+ },
+ {
+  "file": "solution.py",
+  "old": "    said = [(1 - sure) / (classes - 1)] * classes\n    said[label] = sure\n    return said\n",
+  "new": "    said = [sure / (classes - 1)] * classes\n    said[label] = sure\n    return said\n",
+  "what": "saying: the others share what the label has"
+ },
+ {
+  "file": "solution.py",
+  "old": "    said = [(1 - sure) / (classes - 1)] * classes\n    said[label] = sure\n    return said\n",
+  "new": "    said = [(1 - sure) / (classes - 1)] * classes\n    said[label] += sure\n    return said\n",
+  "what": "saying: the label keeps its part of the rest"
+ },
+ {
+  "file": "solution.py",
+  "old": "    scores = [0.0] * len(wanted)\n    for _ in range(steps):\n        said = softmax(scores)\n        for place, want in enumerate(wanted):\n            scores[place] -= rate * (said[place] - want)\n    return scores\n",
+  "new": "    scores = [0.0] * len(wanted)\n    for _ in range(steps):\n        said = softmax(scores)\n        for place, want in enumerate(wanted):\n            scores[place] += rate * (said[place] - want)\n    return scores\n",
+  "what": "trained: the scores move away from the target"
+ },
+ {
+  "file": "solution.py",
+  "old": "    scores = [0.0] * len(wanted)\n    for _ in range(steps):\n        said = softmax(scores)\n        for place, want in enumerate(wanted):\n            scores[place] -= rate * (said[place] - want)\n    return scores\n",
+  "new": "    scores = [0.0] * len(wanted)\n    for _ in range(steps):\n        said = softmax(scores)\n        for place, want in enumerate(wanted):\n            scores[place] -= said[place] - want\n    return scores\n",
+  "what": "trained: the size of a step is not looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    scores = [0.0] * len(wanted)\n    for _ in range(steps):\n        said = softmax(scores)\n        for place, want in enumerate(wanted):\n            scores[place] -= rate * (said[place] - want)\n    return scores\n",
+  "new": "    scores = [0.0] * len(wanted)\n    for _ in range(steps):\n        said = softmax(scores)\n        for place, want in enumerate(wanted):\n            scores[place] -= rate * said[place] - want\n    return scores\n",
+  "what": "trained: the size of a step counts for what is said alone"
+ },
+ {
+  "file": "solution.py",
+  "old": "    scores = [0.0] * len(wanted)\n    for _ in range(steps):\n        said = softmax(scores)\n        for place, want in enumerate(wanted):\n            scores[place] -= rate * (said[place] - want)\n    return scores\n",
+  "new": "    scores = [0.0] * len(wanted)\n    for _ in range(steps):\n        said = softmax(scores)\n        for place, want in enumerate(wanted):\n            scores[place] -= rate * (said[place] - want) / len(wanted)\n    return scores\n",
+  "what": "trained: a step is divided by the number of classes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    scores = [0.0] * len(wanted)\n    for _ in range(steps):\n        said = softmax(scores)\n        for place, want in enumerate(wanted):\n            scores[place] -= rate * (said[place] - want)\n    return scores\n",
+  "new": "    scores = [0.0] * len(wanted)\n    for _ in range(steps):\n        said = softmax(scores)\n        for place, want in enumerate(wanted):\n            scores[place] = -rate * (said[place] - want)\n    return scores\n",
+  "what": "trained: a score is set and not moved"
+ },
+ {
+  "file": "solution.py",
+  "old": "    scores = [0.0] * len(wanted)\n    for _ in range(steps):\n        said = softmax(scores)\n        for place, want in enumerate(wanted):\n            scores[place] -= rate * (said[place] - want)\n    return scores\n",
+  "new": "    scores = [0.0] * len(wanted)\n    for _ in range(steps + 1):\n        said = softmax(scores)\n        for place, want in enumerate(wanted):\n            scores[place] -= rate * (said[place] - want)\n    return scores\n",
+  "what": "trained: one step too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    scores = [0.0] * len(wanted)\n    for _ in range(steps):\n        said = softmax(scores)\n        for place, want in enumerate(wanted):\n            scores[place] -= rate * (said[place] - want)\n    return scores\n",
+  "new": "    scores = [0.0] * len(wanted)\n    for _ in range(steps - 1):\n        said = softmax(scores)\n        for place, want in enumerate(wanted):\n            scores[place] -= rate * (said[place] - want)\n    return scores\n",
+  "what": "trained: one step too few"
+ },
+ {
+  "file": "solution.py",
+  "old": "    scores = [0.0] * len(wanted)\n    for _ in range(steps):\n        said = softmax(scores)\n        for place, want in enumerate(wanted):\n            scores[place] -= rate * (said[place] - want)\n    return scores\n",
+  "new": "    scores = [1.0] * len(wanted)\n    for _ in range(steps):\n        said = softmax(scores)\n        for place, want in enumerate(wanted):\n            scores[place] -= rate * (said[place] - want)\n    return scores\n",
+  "what": "trained: the scores start at one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    scores = [0.0] * len(wanted)\n    for _ in range(steps):\n        said = softmax(scores)\n        for place, want in enumerate(wanted):\n            scores[place] -= rate * (said[place] - want)\n    return scores\n",
+  "new": "    scores = [0.0] * len(wanted)\n    for _ in range(steps):\n        for place, want in enumerate(wanted):\n            scores[place] -= rate * (softmax(scores)[place] - want)\n    return scores\n",
+  "what": "trained: a score moves by what the model says after the scores before it have moved"
+ },
+ {
+  "file": "solution.py",
+  "old": "def trained(wanted, steps, rate=RATE):",
+  "new": "def trained(wanted, steps, rate=1.0):",
+  "what": "trained: a step of one is the default"
+ },
+ {
+  "file": "solution.py",
+  "old": "            parts.append(f\"{kind} {want:.3f}\")",
+  "new": "            parts.append(f\"{kind} {want:.2f}\")",
+  "what": "print: a target has two places"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"the target of a billing ticket, {name + ':':<11} {', '.join(parts)}\")",
+  "new": "        print(f\"the target of a billing ticket, {name + ':':<10} {', '.join(parts)}\")",
+  "what": "print: the name of a target has ten places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for name, wanted in ((\"as shipped\", hard), (\"softened\", soft)):",
+  "new": "    for name, wanted in ((\"as shipped\", soft), (\"softened\", hard)):",
+  "what": "print: the two targets are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"{sure:<19.1%}{loss(said, hard):>15.4f}{loss(said, soft):>16.4f}\")",
+  "new": "        print(f\"{sure:<19.1%}{loss(said, soft):>15.4f}{loss(said, hard):>16.4f}\")",
+  "what": "print: the two losses of a share are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"{sure:<19.1%}{loss(said, hard):>15.4f}{loss(said, soft):>16.4f}\")",
+  "new": "        print(f\"{sure:<19.0%}{loss(said, hard):>15.4f}{loss(said, soft):>16.4f}\")",
+  "what": "print: a share of the table has no place"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"{sure:<19.1%}{loss(said, hard):>15.4f}{loss(said, soft):>16.4f}\")",
+  "new": "        print(f\"{sure:<19.1%}{loss(said, hard):>15.3f}{loss(said, soft):>16.4f}\")",
+  "what": "print: a loss as shipped has three places"
+ },
+ {
+  "file": "solution.py",
+  "old": "        said = saying(sure, 0, len(CLASSES))\n",
+  "new": "        said = saying(sure, 1, len(CLASSES))\n",
+  "what": "print: the table is of a model that is sure of another class"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if loss(said, soft) < loss(saying(lowest, 0, len(CLASSES)), soft):",
+  "new": "        if loss(said, soft) > loss(saying(lowest, 0, len(CLASSES)), soft):",
+  "what": "print: the highest loss is told as the lowest"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if loss(said, soft) < loss(saying(lowest, 0, len(CLASSES)), soft):",
+  "new": "        if loss(said, hard) < loss(saying(lowest, 0, len(CLASSES)), hard):",
+  "what": "print: the lowest loss as shipped is told"
+ },
+ {
+  "file": "solution.py",
+  "old": "        old = softmax(trained(hard, steps))[0]",
+  "new": "        old = softmax(trained(hard, steps))[1]",
+  "what": "print: the share of another class is told as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        new = softmax(trained(soft, steps))[0]",
+  "new": "        new = softmax(trained(hard, steps))[0]",
+  "what": "print: the softened run is trained against the target as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"{steps:<19}{old:>15.2%}{new:>16.2%}\")",
+  "new": "        print(f\"{steps:<19}{old:>15.1%}{new:>16.2%}\")",
+  "what": "print: a share as shipped has one place"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"{steps:<19}{old:>15.2%}{new:>16.2%}\")",
+  "new": "        print(f\"{steps:<19}{new:>15.2%}{old:>16.2%}\")",
+  "what": "print: the two shares after some steps are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"after {STEPS[-1]} steps the model is {old:.2%} sure as shipped, and {new:.2%} softened\")",
+  "new": "    print(f\"after {STEPS[0]} steps the model is {old:.2%} sure as shipped, and {new:.2%} softened\")",
+  "what": "print: the last line names the first number of steps"
+ },
+ {
+  "file": "solution.py",
+  "old": "    hard = target(0, len(CLASSES))\n",
+  "new": "    hard = target(0, len(CLASSES), SOFT / 2)\n",
+  "what": "print: the target as shipped has a soft share too"
+ },
+ {
+  "file": "solution.py",
+  "old": "    soft = target(0, len(CLASSES), SOFT)\n",
+  "new": "    soft = target(1, len(CLASSES), SOFT)\n",
+  "what": "print: the softened target is that of another class"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    total = sum(counts)\n    if total <= 0:\n        raise ValueError(\"no class has a ticket\")\n    wanted = []\n    for count in counts:\n        wanted.append(soft * count / total)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    total = sum(counts)\n    if total <= 0:\n        raise ValueError(\"no class has a ticket\")\n    wanted = []\n    for count in counts:\n        wanted.append(soft / len(counts))\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "what": "answer: the soft share is spread evenly"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    total = sum(counts)\n    if total <= 0:\n        raise ValueError(\"no class has a ticket\")\n    wanted = []\n    for count in counts:\n        wanted.append(soft * count / total)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    total = sum(counts)\n    if total <= 0:\n        raise ValueError(\"no class has a ticket\")\n    wanted = []\n    for count in counts:\n        wanted.append(soft * count)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "what": "answer: a count is not divided by the tickets"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    total = sum(counts)\n    if total <= 0:\n        raise ValueError(\"no class has a ticket\")\n    wanted = []\n    for count in counts:\n        wanted.append(soft * count / total)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    total = sum(counts)\n    if total <= 0:\n        raise ValueError(\"no class has a ticket\")\n    wanted = []\n    for count in counts:\n        wanted.append(soft * count / total)\n    wanted[label] = 1 - soft\n    return wanted\n",
+  "what": "answer: the label loses its share of the soft part"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    total = sum(counts)\n    if total <= 0:\n        raise ValueError(\"no class has a ticket\")\n    wanted = []\n    for count in counts:\n        wanted.append(soft * count / total)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    total = 1000\n    if total <= 0:\n        raise ValueError(\"no class has a ticket\")\n    wanted = []\n    for count in counts:\n        wanted.append(soft * count / total)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "what": "answer: the number of tickets is known by heart"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    total = sum(counts)\n    if total <= 0:\n        raise ValueError(\"no class has a ticket\")\n    wanted = []\n    for count in counts:\n        wanted.append(soft * count / total)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    total = sum(counts)\n    if total <= 0:\n        raise ValueError(\"no class has a ticket\")\n    wanted = []\n    for count in counts:\n        wanted.append(SOFT * count / total)\n    wanted[label] += 1 - SOFT\n    return wanted\n",
+  "what": "answer: the soft share of the file is taken for the one asked for"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    total = sum(counts)\n    if total <= 0:\n        raise ValueError(\"no class has a ticket\")\n    wanted = []\n    for count in counts:\n        wanted.append(soft * count / total)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    total = sum(counts)\n    if total < 0:\n        raise ValueError(\"no class has a ticket\")\n    wanted = []\n    for count in counts:\n        wanted.append(soft * count / total)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "what": "answer: tickets of no class are a division by nothing"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    total = sum(counts)\n    if total <= 0:\n        raise ValueError(\"no class has a ticket\")\n    wanted = []\n    for count in counts:\n        wanted.append(soft * count / total)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    total = sum(counts)\n    wanted = []\n    for count in counts:\n        wanted.append(soft * count / total)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "what": "answer: tickets of no class are not looked for"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    total = sum(counts)\n    if total <= 0:\n        raise ValueError(\"no class has a ticket\")\n    wanted = []\n    for count in counts:\n        wanted.append(soft * count / total)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    total = sum(counts)\n    if total <= 0:\n        raise ValueError(\"no tickets\")\n    wanted = []\n    for count in counts:\n        wanted.append(soft * count / total)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "what": "answer: another message for tickets of no class"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    total = sum(counts)\n    if total <= 0:\n        raise ValueError(\"no class has a ticket\")\n    wanted = []\n    for count in counts:\n        wanted.append(soft * count / total)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    total = sum(counts)\n    if total <= 0:\n        raise ValueError(\"no class has a ticket\")\n    wanted = []\n    for count in counts:\n        wanted.append(soft * count / total)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "what": "answer: a label that is none of the classes is taken"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    total = sum(counts)\n    if total <= 0:\n        raise ValueError(\"no class has a ticket\")\n    wanted = []\n    for count in counts:\n        wanted.append(soft * count / total)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    total = sum(counts)\n    if total <= 0:\n        raise ValueError(\"no class has a ticket\")\n    wanted = []\n    for count in counts:\n        wanted.append(soft * count / total)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "what": "answer: a label below zero counts from the end"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    total = sum(counts)\n    if total <= 0:\n        raise ValueError(\"no class has a ticket\")\n    wanted = []\n    for count in counts:\n        wanted.append(soft * count / total)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    total = sum(counts)\n    if total <= 0:\n        raise ValueError(\"no class has a ticket\")\n    wanted = []\n    for count in counts:\n        wanted.append(soft * count / total)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "what": "answer: a soft share that is none is taken"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    total = sum(counts)\n    if total <= 0:\n        raise ValueError(\"no class has a ticket\")\n    wanted = []\n    for count in counts:\n        wanted.append(soft * count / total)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is no class\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    total = sum(counts)\n    if total <= 0:\n        raise ValueError(\"no class has a ticket\")\n    wanted = []\n    for count in counts:\n        wanted.append(soft * count / total)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "what": "answer: another message for a label that is none"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    total = sum(counts)\n    if total <= 0:\n        raise ValueError(\"no class has a ticket\")\n    wanted = []\n    for count in counts:\n        wanted.append(soft * count / total)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    total = sum(counts)\n    if total <= 0:\n        raise ValueError(\"no class has a ticket\")\n    wanted = []\n    for count in counts:\n        wanted.append(soft * count / (total - counts[label]))\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "what": "answer: the soft share is spread by the tickets of the other classes"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    total = sum(counts)\n    if total <= 0:\n        raise ValueError(\"no class has a ticket\")\n    wanted = []\n    for count in counts:\n        wanted.append(soft * count / total)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    total = sum(counts)\n    if total <= 0:\n        raise ValueError(\"no class has a ticket\")\n    wanted = []\n    for count in counts:\n        wanted.append(soft * count / total)\n    wanted[-1] += 1 - soft\n    return wanted\n",
+  "what": "answer: the last class gets the rest whatever the label"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    mean = [0.0] * len(counts)\n    for label, count in enumerate(counts):\n        wanted = target(label, counts, soft)\n        for place, want in enumerate(wanted):\n            mean[place] += want * count / sum(counts)\n    return mean\n",
+  "new": "    mean = [0.0] * len(counts)\n    for label, count in enumerate(counts):\n        wanted = target(label, counts, soft)\n        for place, want in enumerate(wanted):\n            mean[place] += want / len(counts)\n    return mean\n",
+  "what": "answer: every class counts alike in the mean"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    mean = [0.0] * len(counts)\n    for label, count in enumerate(counts):\n        wanted = target(label, counts, soft)\n        for place, want in enumerate(wanted):\n            mean[place] += want * count / sum(counts)\n    return mean\n",
+  "new": "    mean = [0.0] * len(counts)\n    for label, count in enumerate(counts):\n        wanted = target(label, counts, soft)\n        for place, want in enumerate(wanted):\n            mean[place] += want * count\n    return mean\n",
+  "what": "answer: the mean is not divided by the tickets"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    mean = [0.0] * len(counts)\n    for label, count in enumerate(counts):\n        wanted = target(label, counts, soft)\n        for place, want in enumerate(wanted):\n            mean[place] += want * count / sum(counts)\n    return mean\n",
+  "new": "    mean = [0.0] * len(counts)\n    for label, count in enumerate(counts):\n        wanted = target(label, counts, soft)\n        for place, want in enumerate(wanted):\n            mean[place] = want * count / sum(counts)\n    return mean\n",
+  "what": "answer: the mean is what the last class adds"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "TICKETS = [700, 200, 70, 30] ",
+  "new": "TICKETS = [700, 200, 60, 40] ",
+  "what": "answer: the class other has 40 tickets"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        print(f\"{kind:<10}{count:>8}{count / sum(TICKETS):>8.1%}{value:>13.1%}\")",
+  "new": "        print(f\"{kind:<10}{count:>8}{count / sum(TICKETS):>8.1%}{value:>13.0%}\")",
+  "what": "answer: a mean target has no place"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"other is {TICKETS[3] / sum(TICKETS):.1%} of the tickets, and the targets give it \"",
+  "new": "    print(f\"other is {TICKETS[2] / sum(TICKETS):.1%} of the tickets, and the targets give it \"",
+  "what": "answer: the share of another class is told for other"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "          f\"{mean[3]:.1%} on average\")",
+  "new": "          f\"{mean[0]:.1%} on average\")",
+  "what": "answer: the mean target of the first class is told for other"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    mean = mean_target(TICKETS, SOFT)\n",
+  "new": "    mean = mean_target(TICKETS[::-1], SOFT)\n",
+  "what": "answer: the tickets are told in the other order"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "SOFT = 0.1  ",
+  "new": "SOFT = 0.3  ",
+  "what": "answer: a soft share of 0.3 in the practice file"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / len(counts)] * len(counts)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / (len(counts) - 1)] * len(counts)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "what": "starter: the soft share is divided by the other classes as shipped"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / len(counts)] * len(counts)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / len(counts)] * len(counts)\n    wanted[label] = 1 - soft\n    return wanted\n",
+  "what": "starter: the label loses its even share as shipped"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / len(counts)] * len(counts)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / len(counts)] * len(counts)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "what": "starter: a label below zero counts from the end as shipped"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / len(counts)] * len(counts)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    wanted = [soft / len(counts)] * len(counts)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "what": "starter: a soft share that is none is taken as shipped"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a soft share of {soft} is no share\")\n    wanted = [soft / len(counts)] * len(counts)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "new": "    if not 0 <= label < len(counts):\n        raise ValueError(f\"label {label} is none of {len(counts)} classes\")\n    if not 0 <= soft <= 1:\n        raise ValueError(f\"a share of {soft} is no share\")\n    wanted = [soft / len(counts)] * len(counts)\n    wanted[label] += 1 - soft\n    return wanted\n",
+  "what": "starter: another message for a share that is none"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = target(3, TICKETS, SOFT)\n",
+  "new": "    got = target(0, TICKETS, SOFT)\n",
+  "what": "starter: the first check asks with a ticket of the first class"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if abs(got[0] - 0.07) > 1e-9:\n",
+  "new": "    if abs(got[0] - 0.07) > 0.05:\n",
+  "what": "starter: the first check lets the even share pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"tickets that is 0.070\")\n        sys.exit(1)",
+  "new": "              \"tickets that is 0.070\")\n        sys.exit(2)",
+  "what": "starter: the first check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "              f\"gets {got[0]:.3f} of the target of a ticket of the last class; by its share of the \"",
+  "new": "              f\"gets {got[0]:.2f} of the target of a ticket of the last class; by its share of the \"",
+  "what": "starter: the first message has two places"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if abs(sum(got) - 1) > 1e-9:\n",
+  "new": "    if abs(sum(got) - 1) > 0.01:\n",
+  "what": "starter: the second check lets a target of 0.997 pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"label keeps its own share of the soft part, and a target adds up to 1\")\n        sys.exit(1)",
+  "new": "              \"label keeps its own share of the soft part, and a target adds up to 1\")\n        sys.exit(2)",
+  "what": "starter: the second check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "        print(f\"NOT OK: the target of a ticket of the last class adds up to {sum(got):.3f}; the \"",
+  "new": "        print(f\"NOT OK: the target of a ticket of the last class adds up to {sum(got):.1f}; the \"",
+  "what": "starter: the second message has one place"
+ },
+ {
+  "file": "starter.py",
+  "old": "    even = target(0, [2, 2, 2, 2], SOFT)\n",
+  "new": "    even = target(0, [250, 250, 250, 250], SOFT)\n",
+  "what": "starter: the third check asks with a thousand tickets"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if abs(even[0] - 0.925) > 1e-9:\n",
+  "new": "    if abs(even[0] - 0.925) > 0.05:\n",
+  "what": "starter: the third check lets a label of 0.900 pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "              f\"class {even[1]:.3f}; with equal shares that is the even target, 0.925 and 0.025\")\n        sys.exit(1)",
+  "new": "              f\"class {even[1]:.3f}; with equal shares that is the even target, 0.925 and 0.025\")\n        sys.exit(2)",
+  "what": "starter: the third check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "              f\"class {even[1]:.3f}; with equal shares that is the even target, 0.925 and 0.025\")",
+  "new": "              f\"class {even[0]:.3f}; with equal shares that is the even target, 0.925 and 0.025\")",
+  "what": "starter: the third message tells the label twice"
+ },
+ {
+  "file": "starter.py",
+  "old": "    plain = target(1, TICKETS)\n",
+  "new": "    plain = target(1, TICKETS, SOFT)\n",
+  "what": "starter: the fourth check asks with the soft share"
+ },
+ {
+  "file": "starter.py",
+  "old": "              f\"{plain[0]:.3f}; a target without a soft share is all on the label\")\n        sys.exit(1)",
+  "new": "              f\"{plain[0]:.3f}; a target without a soft share is all on the label\")\n        sys.exit(2)",
+  "what": "starter: the fourth check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "        print(f\"NOT OK: without a soft share the label gets {plain[1]:.3f} and the first class \"",
+  "new": "        print(f\"NOT OK: without a soft share the label gets {plain[0]:.3f} and the first class \"",
+  "what": "starter: the fourth message tells the first class twice"
+ },
+ {
+  "file": "starter.py",
+  "old": "TICKETS = [700, 200, 70, 30] ",
+  "new": "TICKETS = [700, 200, 80, 20] ",
+  "what": "starter: the class other has 20 tickets"
+ },
+ {
+  "file": "starter.py",
+  "old": "SOFT = 0.1  ",
+  "new": "SOFT = 0.2  ",
+  "what": "starter: a soft share of a fifth in the practice file"
+ },
+ {
+  "file": "starter.py",
+  "old": "    mean = [0.0] * len(counts)\n    for label, count in enumerate(counts):\n        wanted = target(label, counts, soft)\n        for place, want in enumerate(wanted):\n            mean[place] += want * count / sum(counts)\n    return mean\n",
+  "new": "    mean = [0.0] * len(counts)\n    for label, count in enumerate(counts):\n        wanted = target(label, counts)\n        for place, want in enumerate(wanted):\n            mean[place] += want * count / sum(counts)\n    return mean\n",
+  "what": "starter: the mean is of targets without a soft share"
+ },
+ {
+  "file": "starter.py",
+  "old": "    mean = [0.0] * len(counts)\n    for label, count in enumerate(counts):\n        wanted = target(label, counts, soft)\n        for place, want in enumerate(wanted):\n            mean[place] += want * count / sum(counts)\n    return mean\n",
+  "new": "    mean = [0.0] * len(counts)\n    for label, count in enumerate(counts):\n        wanted = target(label, counts, soft)\n        for place, want in enumerate(wanted):\n            mean[place] += want / len(counts)\n    return mean\n",
+  "what": "starter: every class counts alike in the mean"
+ },
+ {
+  "file": "starter.py",
+  "old": "    mean = [0.0] * len(counts)\n    for label, count in enumerate(counts):\n        wanted = target(label, counts, soft)\n        for place, want in enumerate(wanted):\n            mean[place] += want * count / sum(counts)\n    return mean\n",
+  "new": "    mean = [0.0] * len(counts)\n    for label, count in enumerate(counts[:-1]):\n        wanted = target(label, counts, soft)\n        for place, want in enumerate(wanted):\n            mean[place] += want * count / sum(counts)\n    return mean\n",
+  "what": "starter: the tickets of the last class are left out of the mean"
+ }
+]

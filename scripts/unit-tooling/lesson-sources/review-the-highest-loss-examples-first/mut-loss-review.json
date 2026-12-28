@@ -1,0 +1,302 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    return -math.log(max(probabilities[label], FLOOR))\n",
+  "new": "    return math.log(max(probabilities[label], FLOOR))\n",
+  "what": "loss: the sign is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return -math.log(max(probabilities[label], FLOOR))\n",
+  "new": "    return -math.log(min(probabilities[label], FLOOR))\n",
+  "what": "loss: the floor is taken for every label"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return -math.log(max(probabilities[label], FLOOR))\n",
+  "new": "    return -math.log(probabilities[label])\n",
+  "what": "loss: a probability of 0 has no floor"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return -math.log(max(probabilities[label], FLOOR))\n",
+  "new": "    return -math.log(max(probabilities.get(label, FLOOR), FLOOR))\n",
+  "what": "loss: a label that is not a class is ranked and not reported"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return -math.log(max(probabilities[label], FLOOR))\n",
+  "new": "    return 1 - max(probabilities[label], FLOOR)\n",
+  "what": "loss: one minus the probability, without the logarithm"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return -math.log(max(probabilities[label], FLOOR))\n",
+  "new": "    return -math.log2(max(probabilities[label], FLOOR))\n",
+  "what": "loss: the logarithm in base two"
+ },
+ {
+  "file": "solution.py",
+  "old": "FLOOR = 1e-9 ",
+  "new": "FLOOR = 1e-6 ",
+  "what": "the floor is a thousand times higher"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for number, (label, probabilities) in enumerate(examples, start=1):\n        scored.append((loss(label, probabilities), number))\n    scored.sort(key=lambda pair: (-pair[0], pair[1]))\n    return scored\n",
+  "new": "    for number, (label, probabilities) in enumerate(examples, start=0):\n        scored.append((loss(label, probabilities), number))\n    scored.sort(key=lambda pair: (-pair[0], pair[1]))\n    return scored\n",
+  "what": "ranked: the numbers start at 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for number, (label, probabilities) in enumerate(examples, start=1):\n        scored.append((loss(label, probabilities), number))\n    scored.sort(key=lambda pair: (-pair[0], pair[1]))\n    return scored\n",
+  "new": "    for number, (label, probabilities) in enumerate(examples, start=1):\n        scored.append((loss(label, probabilities), number))\n    scored.sort(key=lambda pair: (pair[0], pair[1]))\n    return scored\n",
+  "what": "ranked: the lowest loss first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for number, (label, probabilities) in enumerate(examples, start=1):\n        scored.append((loss(label, probabilities), number))\n    scored.sort(key=lambda pair: (-pair[0], pair[1]))\n    return scored\n",
+  "new": "    for number, (label, probabilities) in enumerate(examples, start=1):\n        scored.append((loss(label, probabilities), number))\n    scored.sort(key=lambda pair: (-pair[0], -pair[1]))\n    return scored\n",
+  "what": "ranked: of equal losses the later example first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for number, (label, probabilities) in enumerate(examples, start=1):\n        scored.append((loss(label, probabilities), number))\n    scored.sort(key=lambda pair: (-pair[0], pair[1]))\n    return scored\n",
+  "new": "    for number, (label, probabilities) in enumerate(examples, start=1):\n        scored.append((loss(label, probabilities), number))\n    return scored\n",
+  "what": "ranked: the list is not sorted at all"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for number, (label, probabilities) in enumerate(examples, start=1):\n        scored.append((loss(label, probabilities), number))\n    scored.sort(key=lambda pair: (-pair[0], pair[1]))\n    return scored\n",
+  "new": "    for number, (label, probabilities) in enumerate(examples, start=1):\n        scored.append((loss(label, probabilities), number + 1))\n    scored.sort(key=lambda pair: (-pair[0], pair[1]))\n    return scored\n",
+  "what": "ranked: every number is one too high"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for number, (label, probabilities) in enumerate(examples, start=1):\n        scored.append((loss(label, probabilities), number))\n    scored.sort(key=lambda pair: (-pair[0], pair[1]))\n    return scored\n",
+  "new": "    for number, (label, probabilities) in enumerate(examples, start=1):\n        scored.append((loss(label, probabilities), number))\n    scored.sort(key=lambda pair: (pair[1], -pair[0]))\n    return scored\n",
+  "what": "ranked: sorted by number before the loss"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return list(range(1, min(budget, len(examples)) + 1))\n",
+  "new": "    return list(range(1, budget + 1))\n",
+  "what": "first rows: more numbers than there are examples"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return list(range(1, min(budget, len(examples)) + 1))\n",
+  "new": "    return list(range(0, min(budget, len(examples)) + 1))\n",
+  "what": "first rows: the numbers start at 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return list(range(1, min(budget, len(examples)) + 1))\n",
+  "new": "    return list(range(1, min(budget, len(examples))))\n",
+  "what": "first rows: one example too few"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return list(range(1, min(budget, len(examples)) + 1))\n",
+  "new": "    return list(range(1, max(budget, len(examples)) + 1))\n",
+  "what": "first rows: the whole file whatever the time"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for score, number in ranked(examples)[:budget]:\n        numbers.append(number)\n    return numbers\n",
+  "new": "    for score, number in ranked(examples)[:budget - 1]:\n        numbers.append(number)\n    return numbers\n",
+  "what": "highest loss: one example too few"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for score, number in ranked(examples)[:budget]:\n        numbers.append(number)\n    return numbers\n",
+  "new": "    for score, number in ranked(examples)[-budget:]:\n        numbers.append(number)\n    return numbers\n",
+  "what": "highest loss: the lowest losses are taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for score, number in ranked(examples)[:budget]:\n        numbers.append(number)\n    return numbers\n",
+  "new": "    for score, number in ranked(examples)[:budget + 1]:\n        numbers.append(number)\n    return numbers\n",
+  "what": "highest loss: one example too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for score, number in ranked(examples)[:budget]:\n        numbers.append(number)\n    return numbers\n",
+  "new": "    for score, number in ranked(examples)[:budget]:\n        numbers.append(score)\n    return numbers\n",
+  "what": "highest loss: the losses are returned in place of the numbers"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for score, number in ranked(examples)[:budget]:\n        numbers.append(number)\n    return numbers\n",
+  "new": "    for score, number in ranked(examples)[1:budget + 1]:\n        numbers.append(number)\n    return numbers\n",
+  "what": "highest loss: the highest of all is skipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if number in wrong:\n            count += 1\n    return count\n",
+  "new": "        if number not in wrong:\n            count += 1\n    return count\n",
+  "what": "found: the right labels are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if number in wrong:\n            count += 1\n    return count\n",
+  "new": "        if number in wrong:\n            count += number\n    return count\n",
+  "what": "found: the numbers are added up"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if number in wrong:\n            count += 1\n    return count\n",
+  "new": "        if number in wrong:\n            count += 1\n    return len(numbers)\n",
+  "what": "found: every reviewed example counts as a wrong label"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \" \".join(words)\n",
+  "new": "    return \", \".join(words)\n",
+  "what": "told: commas between the numbers"
+ },
+ {
+  "file": "solution.py",
+  "old": "WRONG = {2, 7, 10} ",
+  "new": "WRONG = {2, 7, 11} ",
+  "what": "another example is given as wrong"
+ },
+ {
+  "file": "solution.py",
+  "old": "BUDGET = 4 ",
+  "new": "BUDGET = 5 ",
+  "what": "time for five reviews"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"account\", {\"bug\": 0.55, \"billing\": 0.15, \"account\": 0.30}),\n",
+  "new": "    (\"account\", {\"bug\": 0.50, \"billing\": 0.15, \"account\": 0.35}),\n",
+  "what": "one example of the input has other probabilities"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"bug\", {\"bug\": 0.03, \"billing\": 0.09, \"account\": 0.88}),\n",
+  "new": "    (\"account\", {\"bug\": 0.03, \"billing\": 0.09, \"account\": 0.88}),\n",
+  "what": "one example of the input has another label"
+ },
+ {
+  "file": "solution.py",
+  "old": "if number in WRONG else \"\"",
+  "new": "if number not in WRONG else \"\"",
+  "what": "the output marks the right labels as wrong"
+ },
+ {
+  "file": "solution.py",
+  "old": "{probabilities[label]:<20.2f}",
+  "new": "{probabilities[label]:<20.3f}",
+  "what": "the output prints three decimals for the probability"
+ },
+ {
+  "file": "solution.py",
+  "old": "{loss(label, probabilities):.3f}",
+  "new": "{loss(label, probabilities):.2f}",
+  "what": "the output prints two decimals for the loss"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"by loss, the highest {BUDGET}: examples {told(by_loss)},\",\n          f\"with {found(by_loss, WRONG)} of the {len(WRONG)} wrong labels\")\n",
+  "new": "    print(f\"by loss, the highest {BUDGET}: examples {told(by_loss)},\",\n          f\"with {found(shipped, WRONG)} of the {len(WRONG)} wrong labels\")\n",
+  "what": "the output gives what shipped found for both ways"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    best = max(probabilities, key=lambda name: probabilities[name])\n    return best, probabilities[best]\n# --- answer ends ---",
+  "new": "    best = min(probabilities, key=lambda name: probabilities[name])\n    return best, probabilities[best]\n# --- answer ends ---",
+  "what": "answer: the class with the lowest probability"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    best = max(probabilities, key=lambda name: probabilities[name])\n    return best, probabilities[best]\n# --- answer ends ---",
+  "new": "    best = max(probabilities, key=lambda name: name)\n    return best, probabilities[best]\n# --- answer ends ---",
+  "what": "answer: the last name in the alphabet"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    best = max(probabilities, key=lambda name: probabilities[name])\n    return best, probabilities[best]\n# --- answer ends ---",
+  "new": "    best = max(probabilities, key=lambda name: probabilities[name])\n    return probabilities[best], best\n# --- answer ends ---",
+  "what": "answer: the pair the other way round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    best = max(probabilities, key=lambda name: probabilities[name])\n    return best, probabilities[best]\n# --- answer ends ---",
+  "new": "    best = max(probabilities, key=lambda name: probabilities[name])\n    return best, 1.0\n# --- answer ends ---",
+  "what": "answer: every suggestion at a probability of one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    best = max(probabilities, key=lambda name: probabilities[name])\n    return best, probabilities[best]\n# --- answer ends ---",
+  "new": "    best = max(probabilities, key=lambda name: (probabilities[name], name))\n    return best, probabilities[best]\n# --- answer ends ---",
+  "what": "answer: of equals the later name in the alphabet"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for score, number in ranked(EXAMPLES)[:BUDGET]:\n        label, probabilities = EXAMPLES[number - 1]\n",
+  "new": "    for score, number in ranked(EXAMPLES)[:BUDGET]:\n        label, probabilities = EXAMPLES[number]\n",
+  "what": "answer: the output reads the example after the one it names"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{score:<7.3f}",
+  "new": "{score:<7.2f}",
+  "what": "answer: the output prints two decimals for the loss"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{name}, at {probability:.2f}",
+  "new": "{name}, at {probability:.1f}",
+  "what": "answer: the output prints one decimal for the probability"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != (\"bug\", 0.7):\n",
+  "new": "    if got == (\"bug\", 0.7):\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != (\"billing\", 0.7):\n",
+  "new": "    if got == (\"billing\", 0.7):\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != (\"bug\", 0.4):\n",
+  "new": "    if got == (\"bug\", 0.4):\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = suggested({\"bug\": 0.1, \"billing\": 0.7, \"account\": 0.2})\n",
+  "new": "    got = suggested({\"billing\": 0.7, \"account\": 0.2, \"bug\": 0.1})\n    got = (got[0], got[1]) if got[0] != \"bug\" else (\"billing\", 0.7)\n",
+  "what": "starter: the second check forgives the last name in the alphabet"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = suggested({\"bug\": 0.4, \"billing\": 0.4, \"account\": 0.2})\n    if got != (\"bug\", 0.4):\n",
+  "new": "    got = suggested({\"bug\": 0.5, \"billing\": 0.4, \"account\": 0.1})\n    if got != (\"bug\", 0.5):\n",
+  "what": "starter: the last check has no two classes that are equal"
+ },
+ {
+  "file": "starter.py",
+  "old": "the model says bug, at 0.7; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "the model says bug, at 0.7; got {got!r}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "billing, at 0.7; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "billing, at 0.7; got {got!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "the first one is taken, bug; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "the first one is taken, bug; got {got!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ }
+]

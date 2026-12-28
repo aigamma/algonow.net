@@ -1,0 +1,428 @@
+[
+ {
+  "file": "solution.py",
+  "old": "END = \"<end>\"\n",
+  "new": "END = \"<stop>\"\n",
+  "what": "data: another end token"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"assistant\", \"refunds take five days\")",
+  "new": "(\"assistant\", \"refunds take ten days\")",
+  "what": "data: another answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    [(\"user\", \"can I change my plan\"), (\"assistant\", \"yes, under billing\"),\n     (\"user\", \"when does it start\"), (\"assistant\", \"with the next invoice\")],\n",
+  "new": "    [(\"user\", \"can I change my plan\"), (\"assistant\", \"yes, under billing\")],\n",
+  "what": "data: no chat has an earlier answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    [(\"user\", \"my export is empty\"), (\"assistant\", \"choose a wider date range\")],\n",
+  "new": "",
+  "what": "data: three chats"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"user\", \"how do I reset my password\")",
+  "new": "(\"user\", \"how do I reset it\")",
+  "what": "data: a shorter question"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text = \"\"\n    for role, words in messages:\n        if role == \"assistant\":\n            text += f\"{role}: {words} {END}\\n\"\n        else:\n            text += f\"{role}: {words}\\n\"\n    if open_answer:\n        text += \"assistant:\"\n    return text\n",
+  "new": "    text = \"\"\n    for role, words in messages:\n        if role == \"user\":\n            text += f\"{role}: {words} {END}\\n\"\n        else:\n            text += f\"{role}: {words}\\n\"\n    if open_answer:\n        text += \"assistant:\"\n    return text\n",
+  "what": "render: the end token after a question"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text = \"\"\n    for role, words in messages:\n        if role == \"assistant\":\n            text += f\"{role}: {words} {END}\\n\"\n        else:\n            text += f\"{role}: {words}\\n\"\n    if open_answer:\n        text += \"assistant:\"\n    return text\n",
+  "new": "    text = \"\"\n    for role, words in messages:\n        if role == \"assistant\":\n            text += f\"{role}: {words}\\n\"\n        else:\n            text += f\"{role}: {words}\\n\"\n    if open_answer:\n        text += \"assistant:\"\n    return text\n",
+  "what": "render: no end token after an answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text = \"\"\n    for role, words in messages:\n        if role == \"assistant\":\n            text += f\"{role}: {words} {END}\\n\"\n        else:\n            text += f\"{role}: {words}\\n\"\n    if open_answer:\n        text += \"assistant:\"\n    return text\n",
+  "new": "    text = \"\"\n    for role, words in messages:\n        if role == \"assistant\":\n            text += f\"{role}: {words}{END}\\n\"\n        else:\n            text += f\"{role}: {words}\\n\"\n    if open_answer:\n        text += \"assistant:\"\n    return text\n",
+  "what": "render: no space before the end token"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text = \"\"\n    for role, words in messages:\n        if role == \"assistant\":\n            text += f\"{role}: {words} {END}\\n\"\n        else:\n            text += f\"{role}: {words}\\n\"\n    if open_answer:\n        text += \"assistant:\"\n    return text\n",
+  "new": "    text = \"\"\n    for role, words in messages:\n        if role == \"assistant\":\n            text += f\"{role}: {words} {END}\\n\"\n        else:\n            text += f\"{role}:{words}\\n\"\n    if open_answer:\n        text += \"assistant:\"\n    return text\n",
+  "what": "render: no space after the colon of a question"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text = \"\"\n    for role, words in messages:\n        if role == \"assistant\":\n            text += f\"{role}: {words} {END}\\n\"\n        else:\n            text += f\"{role}: {words}\\n\"\n    if open_answer:\n        text += \"assistant:\"\n    return text\n",
+  "new": "    text = \"\"\n    for role, words in messages:\n        if role == \"assistant\":\n            text += f\"{role}: {words} {END}\\n\"\n        else:\n            text += f\"{role}: {words}\\n\"\n    if open_answer:\n        text += \"assistant: \"\n    return text\n",
+  "what": "render: a space after the opening of the answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text = \"\"\n    for role, words in messages:\n        if role == \"assistant\":\n            text += f\"{role}: {words} {END}\\n\"\n        else:\n            text += f\"{role}: {words}\\n\"\n    if open_answer:\n        text += \"assistant:\"\n    return text\n",
+  "new": "    text = \"\"\n    for role, words in messages:\n        if role == \"assistant\":\n            text += f\"{role}: {words} {END}\\n\"\n        else:\n            text += f\"{role}: {words}\\n\"\n    if open_answer:\n        text += \"assistant:\\n\"\n    return text\n",
+  "what": "render: a line break after the opening of the answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text = \"\"\n    for role, words in messages:\n        if role == \"assistant\":\n            text += f\"{role}: {words} {END}\\n\"\n        else:\n            text += f\"{role}: {words}\\n\"\n    if open_answer:\n        text += \"assistant:\"\n    return text\n",
+  "new": "    text = \"\"\n    for role, words in messages:\n        if role == \"assistant\":\n            text += f\"{role}: {words} {END}\\n\"\n        else:\n            text += f\"{role}: {words}\\n\"\n    if not open_answer:\n        text += \"assistant:\"\n    return text\n",
+  "what": "render: the answer is opened when it should not be"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text = \"\"\n    for role, words in messages:\n        if role == \"assistant\":\n            text += f\"{role}: {words} {END}\\n\"\n        else:\n            text += f\"{role}: {words}\\n\"\n    if open_answer:\n        text += \"assistant:\"\n    return text\n",
+  "new": "    text = \"\"\n    for role, words in messages[:1]:\n        if role == \"assistant\":\n            text += f\"{role}: {words} {END}\\n\"\n        else:\n            text += f\"{role}: {words}\\n\"\n    if open_answer:\n        text += \"assistant:\"\n    return text\n",
+  "what": "render: only the first message is written"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text = \"\"\n    for role, words in messages:\n        if role == \"assistant\":\n            text += f\"{role}: {words} {END}\\n\"\n        else:\n            text += f\"{role}: {words}\\n\"\n    if open_answer:\n        text += \"assistant:\"\n    return text\n",
+  "new": "    text = \"\"\n    for role, words in messages:\n        if role == \"assistant\":\n            text += f\"{role}: {words} {END}\\n\"\n        else:\n            text += f\"user: {words}\\n\"\n    if open_answer:\n        text += \"assistant:\"\n    return text\n",
+  "what": "render: every other role is written as the user"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text = \"\"\n    for role, words in messages:\n        if role == \"assistant\":\n            text += f\"{role}: {words} {END}\\n\"\n        else:\n            text += f\"{role}: {words}\\n\"\n    if open_answer:\n        text += \"assistant:\"\n    return text\n",
+  "new": "    text = \"\"\n    for role, words in messages:\n        if role == \"assistant\":\n            text += f\"{role}: {words} {END}\\n\\n\"\n        else:\n            text += f\"{role}: {words}\\n\"\n    if open_answer:\n        text += \"assistant:\"\n    return text\n",
+  "what": "render: an empty line after an answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text = \"\"\n    for role, words in messages:\n        if role == \"assistant\":\n            text += f\"{role}: {words} {END}\\n\"\n        else:\n            text += f\"{role}: {words}\\n\"\n    if open_answer:\n        text += \"assistant:\"\n    return text\n",
+  "new": "    text = \"\"\n    for role, words in messages:\n        if role == \"assistant\":\n            text += f\"{role}: {words} {END}\\n\"\n        else:\n            text += f\"{role}: {words}\\n\"\n    if open_answer:\n        text += \"Assistant:\"\n    return text\n",
+  "what": "render: a capital letter in the opening of the answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return render(messages, True)\n",
+  "new": "    return render(messages, False)\n",
+  "what": "the rule at serving: the answer is not opened"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return render(messages, True)\n",
+  "new": "    return render(messages, True) + \" \"\n",
+  "what": "the rule at serving: a space is added"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return render(messages, True)\n",
+  "new": "    return render(messages[-1:], True)\n",
+  "what": "the rule at serving: only the last message"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text = \"\"\n    for role, words in messages:\n        text += f\"{role}: {words}\\n\\n\"\n    return text + \"assistant: \"\n",
+  "new": "    text = \"\"\n    for role, words in messages:\n        text += f\"{role}: {words}\\n\"\n    return text + \"assistant: \"\n",
+  "what": "as shipped: no empty line"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text = \"\"\n    for role, words in messages:\n        text += f\"{role}: {words}\\n\\n\"\n    return text + \"assistant: \"\n",
+  "new": "    text = \"\"\n    for role, words in messages:\n        text += f\"{role}: {words}\\n\\n\"\n    return text + \"assistant:\"\n",
+  "what": "as shipped: no space after the last colon"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text = \"\"\n    for role, words in messages:\n        text += f\"{role}: {words}\\n\\n\"\n    return text + \"assistant: \"\n",
+  "new": "    return render(messages, True)\n",
+  "what": "as shipped: what shipped is the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text = \"\"\n    for role, words in messages:\n        text += f\"{role}: {words}\\n\\n\"\n    return text + \"assistant: \"\n",
+  "new": "    text = \"\"\n    for role, words in messages:\n        text += f\"{role.capitalize()}: {words}\\n\\n\"\n    return text + \"assistant: \"\n",
+  "what": "as shipped: capital letters"
+ },
+ {
+  "file": "solution.py",
+  "old": "    text = \"\"\n    for role, words in messages:\n        text += f\"{role}: {words}\\n\\n\"\n    return text + \"assistant: \"\n",
+  "new": "    text = \"\"\n    for role, words in messages:\n        text += f\"{role}: {words}\\n\\n\" if role == \"user\" else f\"{role}: {words} {END}\\n\\n\"\n    return text + \"assistant: \"\n",
+  "what": "as shipped: the end token is written after an earlier answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for place in range(max(len(one), len(other))):\n        if one[place:place + 1] != other[place:place + 1]:\n            return place\n    return None\n",
+  "new": "    for place in range(min(len(one), len(other))):\n        if one[place:place + 1] != other[place:place + 1]:\n            return place\n    return None\n",
+  "what": "first difference: a text that ends early is taken for the same"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for place in range(max(len(one), len(other))):\n        if one[place:place + 1] != other[place:place + 1]:\n            return place\n    return None\n",
+  "new": "    for place in range(max(len(one), len(other))):\n        if one[place:place + 1] == other[place:place + 1]:\n            return place\n    return None\n",
+  "what": "first difference: the first place at which they agree"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for place in range(max(len(one), len(other))):\n        if one[place:place + 1] != other[place:place + 1]:\n            return place\n    return None\n",
+  "new": "    for place in range(max(len(one), len(other))):\n        if one[place:place + 1] != other[place:place + 1]:\n            return place + 1\n    return None\n",
+  "what": "first difference: one place too far"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for place in range(max(len(one), len(other))):\n        if one[place:place + 1] != other[place:place + 1]:\n            return place\n    return None\n",
+  "new": "    for place in range(max(len(one), len(other))):\n        if one[place:place + 1] != other[place:place + 1]:\n            return place\n    return -1\n",
+  "what": "first difference: minus one for the same text"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for place in range(max(len(one), len(other))):\n        if one[place:place + 1] != other[place:place + 1]:\n            return place\n    return None\n",
+  "new": "    for place in range(1, max(len(one), len(other))):\n        if one[place:place + 1] != other[place:place + 1]:\n            return place\n    return None\n",
+  "what": "first difference: the first character is not looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for place in range(max(len(one), len(other))):\n        if one[place:place + 1] != other[place:place + 1]:\n            return place\n    return None\n",
+  "new": "    for place in range(max(len(one), len(other))):\n        if one[place:place + 1] != other[place + 1:place + 2]:\n            return place\n    return None\n",
+  "what": "first difference: the other text is read one place on"
+ },
+ {
+  "file": "solution.py",
+  "old": "    passed, notes = 0, []\n    for number, chat in enumerate(chats, start=1):\n        text = render(chat, False)\n        served = serve(chat[:-1]) + f\" {chat[-1][1]} {END}\\n\"\n        place = first_difference(text, served)\n        if place is None:\n            passed += 1\n        else:\n            notes.append(f\"chat {number}: at character {place} training has \"\n                         f\"{text[place:place + 1]!r}, serving {served[place:place + 1]!r}\")\n    return passed, notes\n",
+  "new": "    passed, notes = 0, []\n    for number, chat in enumerate(chats, start=1):\n        text = render(chat, True)\n        served = serve(chat[:-1]) + f\" {chat[-1][1]} {END}\\n\"\n        place = first_difference(text, served)\n        if place is None:\n            passed += 1\n        else:\n            notes.append(f\"chat {number}: at character {place} training has \"\n                         f\"{text[place:place + 1]!r}, serving {served[place:place + 1]!r}\")\n    return passed, notes\n",
+  "what": "check: the training text has an opened answer at its end"
+ },
+ {
+  "file": "solution.py",
+  "old": "    passed, notes = 0, []\n    for number, chat in enumerate(chats, start=1):\n        text = render(chat, False)\n        served = serve(chat[:-1]) + f\" {chat[-1][1]} {END}\\n\"\n        place = first_difference(text, served)\n        if place is None:\n            passed += 1\n        else:\n            notes.append(f\"chat {number}: at character {place} training has \"\n                         f\"{text[place:place + 1]!r}, serving {served[place:place + 1]!r}\")\n    return passed, notes\n",
+  "new": "    passed, notes = 0, []\n    for number, chat in enumerate(chats, start=1):\n        text = render(chat, False)\n        served = serve(chat) + f\" {chat[-1][1]} {END}\\n\"\n        place = first_difference(text, served)\n        if place is None:\n            passed += 1\n        else:\n            notes.append(f\"chat {number}: at character {place} training has \"\n                         f\"{text[place:place + 1]!r}, serving {served[place:place + 1]!r}\")\n    return passed, notes\n",
+  "what": "check: the prompt is built from the whole chat"
+ },
+ {
+  "file": "solution.py",
+  "old": "    passed, notes = 0, []\n    for number, chat in enumerate(chats, start=1):\n        text = render(chat, False)\n        served = serve(chat[:-1]) + f\" {chat[-1][1]} {END}\\n\"\n        place = first_difference(text, served)\n        if place is None:\n            passed += 1\n        else:\n            notes.append(f\"chat {number}: at character {place} training has \"\n                         f\"{text[place:place + 1]!r}, serving {served[place:place + 1]!r}\")\n    return passed, notes\n",
+  "new": "    passed, notes = 0, []\n    for number, chat in enumerate(chats, start=1):\n        text = render(chat, False)\n        served = serve(chat[:-1]) + f\" {chat[-1][1]}\\n\"\n        place = first_difference(text, served)\n        if place is None:\n            passed += 1\n        else:\n            notes.append(f\"chat {number}: at character {place} training has \"\n                         f\"{text[place:place + 1]!r}, serving {served[place:place + 1]!r}\")\n    return passed, notes\n",
+  "what": "check: no end token is expected after the answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    passed, notes = 0, []\n    for number, chat in enumerate(chats, start=1):\n        text = render(chat, False)\n        served = serve(chat[:-1]) + f\" {chat[-1][1]} {END}\\n\"\n        place = first_difference(text, served)\n        if place is None:\n            passed += 1\n        else:\n            notes.append(f\"chat {number}: at character {place} training has \"\n                         f\"{text[place:place + 1]!r}, serving {served[place:place + 1]!r}\")\n    return passed, notes\n",
+  "new": "    passed, notes = 0, []\n    for number, chat in enumerate(chats, start=1):\n        text = render(chat, False)\n        served = serve(chat[:-1]) + f\"{chat[-1][1]} {END}\\n\"\n        place = first_difference(text, served)\n        if place is None:\n            passed += 1\n        else:\n            notes.append(f\"chat {number}: at character {place} training has \"\n                         f\"{text[place:place + 1]!r}, serving {served[place:place + 1]!r}\")\n    return passed, notes\n",
+  "what": "check: no space is expected before the answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    passed, notes = 0, []\n    for number, chat in enumerate(chats, start=1):\n        text = render(chat, False)\n        served = serve(chat[:-1]) + f\" {chat[-1][1]} {END}\\n\"\n        place = first_difference(text, served)\n        if place is None:\n            passed += 1\n        else:\n            notes.append(f\"chat {number}: at character {place} training has \"\n                         f\"{text[place:place + 1]!r}, serving {served[place:place + 1]!r}\")\n    return passed, notes\n",
+  "new": "    passed, notes = 0, []\n    for number, chat in enumerate(chats, start=1):\n        text = render(chat, False)\n        served = serve(chat[:-1]) + f\" {chat[0][1]} {END}\\n\"\n        place = first_difference(text, served)\n        if place is None:\n            passed += 1\n        else:\n            notes.append(f\"chat {number}: at character {place} training has \"\n                         f\"{text[place:place + 1]!r}, serving {served[place:place + 1]!r}\")\n    return passed, notes\n",
+  "what": "check: the question is expected in the place of the answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    passed, notes = 0, []\n    for number, chat in enumerate(chats, start=1):\n        text = render(chat, False)\n        served = serve(chat[:-1]) + f\" {chat[-1][1]} {END}\\n\"\n        place = first_difference(text, served)\n        if place is None:\n            passed += 1\n        else:\n            notes.append(f\"chat {number}: at character {place} training has \"\n                         f\"{text[place:place + 1]!r}, serving {served[place:place + 1]!r}\")\n    return passed, notes\n",
+  "new": "    passed, notes = 0, []\n    for number, chat in enumerate(chats, start=1):\n        text = render(chat, False)\n        served = serve(chat[:-1]) + f\" {chat[-1][1]} {END}\\n\"\n        place = first_difference(text, served)\n        if place is not None:\n            passed += 1\n        else:\n            notes.append(f\"chat {number}: at character {place} training has \"\n                         f\"{text[place:place + 1]!r}, serving {served[place:place + 1]!r}\")\n    return passed, notes\n",
+  "what": "check: a chat that differs is counted as passed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    passed, notes = 0, []\n    for number, chat in enumerate(chats, start=1):\n        text = render(chat, False)\n        served = serve(chat[:-1]) + f\" {chat[-1][1]} {END}\\n\"\n        place = first_difference(text, served)\n        if place is None:\n            passed += 1\n        else:\n            notes.append(f\"chat {number}: at character {place} training has \"\n                         f\"{text[place:place + 1]!r}, serving {served[place:place + 1]!r}\")\n    return passed, notes\n",
+  "new": "    passed, notes = 0, []\n    for number, chat in enumerate(chats, start=1):\n        text = render(chat, False)\n        served = serve(chat[:-1]) + f\" {chat[-1][1]} {END}\\n\"\n        place = first_difference(text, served)\n        if place is None:\n            passed += 2\n        else:\n            notes.append(f\"chat {number}: at character {place} training has \"\n                         f\"{text[place:place + 1]!r}, serving {served[place:place + 1]!r}\")\n    return passed, notes\n",
+  "what": "check: every chat counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    passed, notes = 0, []\n    for number, chat in enumerate(chats, start=1):\n        text = render(chat, False)\n        served = serve(chat[:-1]) + f\" {chat[-1][1]} {END}\\n\"\n        place = first_difference(text, served)\n        if place is None:\n            passed += 1\n        else:\n            notes.append(f\"chat {number}: at character {place} training has \"\n                         f\"{text[place:place + 1]!r}, serving {served[place:place + 1]!r}\")\n    return passed, notes\n",
+  "new": "    passed, notes = 0, []\n    for number, chat in enumerate(chats):\n        text = render(chat, False)\n        served = serve(chat[:-1]) + f\" {chat[-1][1]} {END}\\n\"\n        place = first_difference(text, served)\n        if place is None:\n            passed += 1\n        else:\n            notes.append(f\"chat {number}: at character {place} training has \"\n                         f\"{text[place:place + 1]!r}, serving {served[place:place + 1]!r}\")\n    return passed, notes\n",
+  "what": "check: the chats are numbered from 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "    passed, notes = 0, []\n    for number, chat in enumerate(chats, start=1):\n        text = render(chat, False)\n        served = serve(chat[:-1]) + f\" {chat[-1][1]} {END}\\n\"\n        place = first_difference(text, served)\n        if place is None:\n            passed += 1\n        else:\n            notes.append(f\"chat {number}: at character {place} training has \"\n                         f\"{text[place:place + 1]!r}, serving {served[place:place + 1]!r}\")\n    return passed, notes\n",
+  "new": "    passed, notes = 0, []\n    for number, chat in enumerate(chats, start=1):\n        text = render(chat, False)\n        served = serve(chat[:-1]) + f\" {chat[-1][1]} {END}\\n\"\n        place = first_difference(text, served)\n        if place is None:\n            passed += 1\n        else:\n            notes.append(f\"chat {number}: at character {place} training has \"\n                         f\"{served[place:place + 1]!r}, serving {text[place:place + 1]!r}\")\n    return passed, notes\n",
+  "what": "check: the two characters are changed over in the note"
+ },
+ {
+  "file": "solution.py",
+  "old": "    passed, notes = 0, []\n    for number, chat in enumerate(chats, start=1):\n        text = render(chat, False)\n        served = serve(chat[:-1]) + f\" {chat[-1][1]} {END}\\n\"\n        place = first_difference(text, served)\n        if place is None:\n            passed += 1\n        else:\n            notes.append(f\"chat {number}: at character {place} training has \"\n                         f\"{text[place:place + 1]!r}, serving {served[place:place + 1]!r}\")\n    return passed, notes\n",
+  "new": "    passed, notes = 0, []\n    for number, chat in enumerate(chats, start=1):\n        text = render(chat, False)\n        served = serve(chat[:-1]) + f\" {chat[-1][1]} {END}\\n\"\n        place = first_difference(text, served)\n        if place is None:\n            passed += 1\n        else:\n            notes.append(f\"chat {number}: at character {place} training has \"\n                         f\"{text[place:place + 1]}, serving {served[place:place + 1]!r}\")\n    return passed, notes\n",
+  "what": "check: the character of training is written without repr"
+ },
+ {
+  "file": "solution.py",
+  "old": "    passed, notes = 0, []\n    for number, chat in enumerate(chats, start=1):\n        text = render(chat, False)\n        served = serve(chat[:-1]) + f\" {chat[-1][1]} {END}\\n\"\n        place = first_difference(text, served)\n        if place is None:\n            passed += 1\n        else:\n            notes.append(f\"chat {number}: at character {place} training has \"\n                         f\"{text[place:place + 1]!r}, serving {served[place:place + 1]!r}\")\n    return passed, notes\n",
+  "new": "    passed, notes = 0, []\n    for number, chat in enumerate(chats, start=1):\n        text = render(chat, False)\n        served = serve(chat[:-1]) + f\" {chat[-1][1]} {END}\\n\"\n        place = first_difference(text, served)\n        if place is None:\n            passed += 1\n        else:\n            notes.append(f\"chat {number}: at character {place} training has \"\n                         f\"{text[place:place + 1]!r}, serving {served[place:place + 1]!r}\")\n    return passed, notes[:1]\n",
+  "what": "check: only the first note is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    passed, notes = 0, []\n    for number, chat in enumerate(chats, start=1):\n        text = render(chat, False)\n        served = serve(chat[:-1]) + f\" {chat[-1][1]} {END}\\n\"\n        place = first_difference(text, served)\n        if place is None:\n            passed += 1\n        else:\n            notes.append(f\"chat {number}: at character {place} training has \"\n                         f\"{text[place:place + 1]!r}, serving {served[place:place + 1]!r}\")\n    return passed, notes\n",
+  "new": "    passed, notes = 0, []\n    for number, chat in enumerate(chats, start=1):\n        text = render(chat, False)\n        served = serve(chat[:-1]) + f\" {chat[-1][1]} {END}\\n\"\n        place = first_difference(text, served)\n        if place is None:\n            passed += 1\n        else:\n            notes.append(f\"chat {number}: at character {place + 1} training has \"\n                         f\"{text[place:place + 1]!r}, serving {served[place:place + 1]!r}\")\n    return passed, notes\n",
+  "what": "check: the place is counted from 1"
+ },
+ {
+  "file": "solution.py",
+  "old": "    passed, notes = 0, []\n    for number, chat in enumerate(chats, start=1):\n        text = render(chat, False)\n        served = serve(chat[:-1]) + f\" {chat[-1][1]} {END}\\n\"\n        place = first_difference(text, served)\n        if place is None:\n            passed += 1\n        else:\n            notes.append(f\"chat {number}: at character {place} training has \"\n                         f\"{text[place:place + 1]!r}, serving {served[place:place + 1]!r}\")\n    return passed, notes\n",
+  "new": "    passed, notes = 0, []\n    for number, chat in enumerate(chats, start=1):\n        text = render(chat, False)\n        served = serve(chat[:-1]) + f\" {chat[-1][1]} {END}\\n\"\n        place = first_difference(text[:len(served)], served)\n        if place is None:\n            passed += 1\n        else:\n            notes.append(f\"chat {number}: at character {place} training has \"\n                         f\"{text[place:place + 1]!r}, serving {served[place:place + 1]!r}\")\n    return passed, notes\n",
+  "what": "check: a training text that goes on after the answer passes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    chat = CHATS[0]\n",
+  "new": "    chat = CHATS[1]\n",
+  "what": "output: another chat is shown"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"  training:   {render(chat, False)!r}\")",
+  "new": "    print(f\"  training:   {render(chat, False)}\")",
+  "what": "output: the training text is printed without repr"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"  as shipped: {prompt_as_shipped(chat[:-1])!r}\")",
+  "new": "    print(f\"  as shipped: {prompt_by_the_rule(chat[:-1])!r}\")",
+  "what": "output: the prompt of the rule is shown as what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "((\"as shipped\", prompt_as_shipped), (\"with the rule\", prompt_by_the_rule))",
+  "new": "((\"as shipped\", prompt_by_the_rule), (\"with the rule\", prompt_as_shipped))",
+  "what": "output: the two versions are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "the check passes for {passed} of {len(CHATS)} chats\")",
+  "new": "the check passes for {len(notes)} of {len(CHATS)} chats\")",
+  "what": "output: the chats that fail are counted as passed"
+ },
+ {
+  "file": "solution.py",
+  "old": "        for note in notes:\n            print(f\"  {note}\")\n",
+  "new": "",
+  "what": "output: the notes are not printed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(\"OK\")\n",
+  "new": "    print(\"ok\")\n",
+  "what": "output: another last line"
+ },
+ {
+  "file": "solution.py",
+  "old": "assert check(CHATS, prompt_as_shipped)[0] == 0, \"as shipped no chat passes\"",
+  "new": "assert check(CHATS, prompt_as_shipped)[0] != 0, \"as shipped no chat passes\"",
+  "what": "the check of what shipped is turned round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        words = words.strip()\n        if role",
+  "new": "        words = words.rstrip()\n        if role",
+  "what": "answer: only the end of a message is cleaned"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        words = words.strip()\n        if role",
+  "new": "        words = words.lstrip()\n        if role",
+  "what": "answer: only the beginning of a message is cleaned"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        words = words.strip()\n        if role",
+  "new": "        words = words.strip(\" \")\n        if role",
+  "what": "answer: only spaces are taken off, and no line break"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        words = words.strip()\n        if role",
+  "new": "        if role",
+  "what": "answer: a message is written as it came"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        words = words.strip()\n        if role",
+  "new": "        words = words.replace(\" \", \"\")\n        if role",
+  "what": "answer: every space is taken out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        words = words.strip()\n        if role",
+  "new": "        if role == \"user\":\n            words = words.strip()\n        if role",
+  "what": "answer: only what the user wrote is cleaned"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        words = words.strip()\n        if role",
+  "new": "        words = words.strip().lower()\n        if role",
+  "what": "answer: the words are made lower case as well"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if open_answer:\n        text += \"assistant:\"\n    return text\n# --- answer ends ---",
+  "new": "    if open_answer:\n        text += \"assistant: \"\n    return text\n# --- answer ends ---",
+  "what": "answer: a space after the opening of the answer"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            text += f\"{role}: {words} {END}\\n\"\n        else:\n            text += f\"{role}: {words}\\n\"\n    if open_answer:\n        text += \"assistant:\"\n    return text\n# --- answer ends ---",
+  "new": "            text += f\"{role}: {words}\\n\"\n        else:\n            text += f\"{role}: {words}\\n\"\n    if open_answer:\n        text += \"assistant:\"\n    return text\n# --- answer ends ---",
+  "what": "answer: no end token after an answer"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        out.append((role, words.strip()))\n",
+  "new": "        out.append((role, words))\n",
+  "what": "answer file: the training script does not clean"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "served = render(chat[:-1], True) + f\" {chat[-1][1].strip()} {END}\\n\"",
+  "new": "served = render(chat[:-1], True) + f\" {chat[-1][1]} {END}\\n\"",
+  "what": "answer file: the answer after the prompt is taken as it came"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"the prompt for chat 2 is {render(CHATS[1][:-1], True)!r}\")",
+  "new": "    print(f\"the prompt for chat 2 is {render(CHATS[1][:-1], True)}\")",
+  "what": "answer file: the prompt is printed without repr"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "(\"user\", \"how do I reset my password \\n\")",
+  "new": "(\"user\", \"how do I reset my password\")",
+  "what": "answer file: another input"
+ },
+ {
+  "file": "starter.py",
+  "old": "    text = \"\"\n    for role, words in messages:\n        if role == \"assistant\":",
+  "new": "    text = \"\"\n    for role, words in messages:\n        words = words.strip()\n        if role == \"assistant\":",
+  "what": "starter: as shipped render already cleans a message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if passed != len(CHATS):\n",
+  "new": "    if passed < 2:\n",
+  "what": "starter: the first check lets two chats that differ pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != f\"user: hello there\\nassistant: hi {END}\\n\":\n",
+  "new": "    if \"hello\" not in got:\n",
+  "what": "starter: the second check lets a render that does not clean pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "chats; {notes[0]}\")\n        sys.exit(1)",
+  "new": "chats; {notes[0]}\")\n        sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "NOT OK: the check passes for",
+  "new": "NOT OK: the check holds for",
+  "what": "starter: another message"
+ },
+ {
+  "file": "starter.py",
+  "old": "(\"user\", \" when does it start\")",
+  "new": "(\"user\", \"when does it start\")",
+  "what": "starter: one stray space less in the input"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if open_answer:\n        text += \"assistant:\"\n    return text\n\n\ndef cleaned",
+  "new": "    if open_answer:\n        text += \"assistant: \"\n    return text\n\n\ndef cleaned",
+  "what": "starter: as shipped a space after the opening of the answer"
+ }
+]

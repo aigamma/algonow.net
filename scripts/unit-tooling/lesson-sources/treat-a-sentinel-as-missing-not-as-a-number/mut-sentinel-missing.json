@@ -1,0 +1,326 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    return sum(ratings) / len(ratings)\n",
+  "new": "    return sum(ratings) / (len(ratings) - ratings.count(MISSING) or 1)\n",
+  "what": "as shipped: the sentinels are left out of the count only"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return sum(ratings) / len(ratings)\n",
+  "new": "    return (sum(ratings) + ratings.count(MISSING)) / len(ratings)\n",
+  "what": "as shipped: a sentinel counts as zero stars"
+ },
+ {
+  "file": "solution.py",
+  "old": "def clean(value):\n    \"\"\"A rating as it is, and None where the export wrote the sentinel.\"\"\"\n    if value == MISSING:\n        return None\n    return value\n",
+  "new": "def clean(value):\n    \"\"\"A rating as it is, and None where the export wrote the sentinel.\"\"\"\n    if value <= MISSING:\n        return None\n    return value\n",
+  "what": "clean: every value below the sentinel is no rating too"
+ },
+ {
+  "file": "solution.py",
+  "old": "def clean(value):\n    \"\"\"A rating as it is, and None where the export wrote the sentinel.\"\"\"\n    if value == MISSING:\n        return None\n    return value\n",
+  "new": "def clean(value):\n    \"\"\"A rating as it is, and None where the export wrote the sentinel.\"\"\"\n    if value < 1:\n        return None\n    return value\n",
+  "what": "clean: every value below one star is no rating"
+ },
+ {
+  "file": "solution.py",
+  "old": "def clean(value):\n    \"\"\"A rating as it is, and None where the export wrote the sentinel.\"\"\"\n    if value == MISSING:\n        return None\n    return value\n",
+  "new": "def clean(value):\n    \"\"\"A rating as it is, and None where the export wrote the sentinel.\"\"\"\n    if value != MISSING:\n        return None\n    return value\n",
+  "what": "clean: the test is turned around"
+ },
+ {
+  "file": "solution.py",
+  "old": "def clean(value):\n    \"\"\"A rating as it is, and None where the export wrote the sentinel.\"\"\"\n    if value == MISSING:\n        return None\n    return value\n",
+  "new": "def clean(value):\n    \"\"\"A rating as it is, and None where the export wrote the sentinel.\"\"\"\n    if value == MISSING:\n        return 0\n    return value\n",
+  "what": "clean: a sentinel becomes zero stars"
+ },
+ {
+  "file": "solution.py",
+  "old": "def clean(value):\n    \"\"\"A rating as it is, and None where the export wrote the sentinel.\"\"\"\n    if value == MISSING:\n        return None\n    return value\n",
+  "new": "def clean(value):\n    \"\"\"A rating as it is, and None where the export wrote the sentinel.\"\"\"\n    if value == MISSING:\n        return None\n    return float(value)\n",
+  "what": "clean: a rating comes back as another kind of number"
+ },
+ {
+  "file": "solution.py",
+  "old": "    present = []\n    for value in ratings:\n        rating = clean(value)\n        if rating is not None:\n            present.append(rating)\n    if not present:\n        return None, 0\n    return sum(present) / len(present), len(present)\n",
+  "new": "    present = []\n    for value in ratings:\n        rating = clean(value)\n        if rating:\n            present.append(rating)\n    if not present:\n        return None, 0\n    return sum(present) / len(present), len(present)\n",
+  "what": "mean of: a rating of 0 is taken for no rating"
+ },
+ {
+  "file": "solution.py",
+  "old": "    present = []\n    for value in ratings:\n        rating = clean(value)\n        if rating is not None:\n            present.append(rating)\n    if not present:\n        return None, 0\n    return sum(present) / len(present), len(present)\n",
+  "new": "    present = []\n    for value in ratings:\n        rating = clean(value)\n        if rating is None:\n            present.append(rating)\n    if not present:\n        return None, 0\n    return sum(present) / len(present), len(present)\n",
+  "what": "mean of: only the gaps are collected"
+ },
+ {
+  "file": "solution.py",
+  "old": "    present = []\n    for value in ratings:\n        rating = clean(value)\n        if rating is not None:\n            present.append(rating)\n    if not present:\n        return None, 0\n    return sum(present) / len(present), len(present)\n",
+  "new": "    present = []\n    for value in ratings:\n        rating = clean(value)\n        if rating is not None:\n            present.append(rating)\n    if not present:\n        return 0.0, 0\n    return sum(present) / len(present), len(present)\n",
+  "what": "mean of: with no rating the mean is zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    present = []\n    for value in ratings:\n        rating = clean(value)\n        if rating is not None:\n            present.append(rating)\n    if not present:\n        return None, 0\n    return sum(present) / len(present), len(present)\n",
+  "new": "    present = []\n    for value in ratings:\n        rating = clean(value)\n        if rating is not None:\n            present.append(rating)\n    if not present:\n        return None, len(ratings)\n    return sum(present) / len(present), len(present)\n",
+  "what": "mean of: with no rating the count is the length of the list"
+ },
+ {
+  "file": "solution.py",
+  "old": "    present = []\n    for value in ratings:\n        rating = clean(value)\n        if rating is not None:\n            present.append(rating)\n    if not present:\n        return None, 0\n    return sum(present) / len(present), len(present)\n",
+  "new": "    present = []\n    for value in ratings:\n        rating = clean(value)\n        if rating is not None:\n            present.append(rating)\n    return sum(present) / len(present), len(present)\n",
+  "what": "mean of: an empty list of ratings is divided by zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    present = []\n    for value in ratings:\n        rating = clean(value)\n        if rating is not None:\n            present.append(rating)\n    if not present:\n        return None, 0\n    return sum(present) / len(present), len(present)\n",
+  "new": "    present = []\n    for value in ratings:\n        rating = clean(value)\n        if rating is not None:\n            present.append(rating)\n    if not present:\n        return None, 0\n    return sum(present) / len(ratings), len(present)\n",
+  "what": "mean of: the sum of the present ratings is divided by all exported values"
+ },
+ {
+  "file": "solution.py",
+  "old": "    present = []\n    for value in ratings:\n        rating = clean(value)\n        if rating is not None:\n            present.append(rating)\n    if not present:\n        return None, 0\n    return sum(present) / len(present), len(present)\n",
+  "new": "    present = []\n    for value in ratings:\n        rating = clean(value)\n        if rating is not None:\n            present.append(rating)\n    if not present:\n        return None, 0\n    return sum(present) / len(present), len(ratings)\n",
+  "what": "mean of: the count is the length of the list"
+ },
+ {
+  "file": "solution.py",
+  "old": "    present = []\n    for value in ratings:\n        rating = clean(value)\n        if rating is not None:\n            present.append(rating)\n    if not present:\n        return None, 0\n    return sum(present) / len(present), len(present)\n",
+  "new": "    present = []\n    for value in ratings:\n        rating = clean(value)\n        if rating is not None:\n            present.append(rating)\n    if not present:\n        return None, 0\n    return round(sum(present) / len(present), 1), len(present)\n",
+  "what": "mean of: the mean is rounded to one decimal"
+ },
+ {
+  "file": "solution.py",
+  "old": "    present = []\n    for value in ratings:\n        rating = clean(value)\n        if rating is not None:\n            present.append(rating)\n    if not present:\n        return None, 0\n    return sum(present) / len(present), len(present)\n",
+  "new": "    present = []\n    for value in ratings:\n        rating = value\n        if rating is not None:\n            present.append(rating)\n    if not present:\n        return None, 0\n    return sum(present) / len(present), len(present)\n",
+  "what": "mean of: the values are not cleaned"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return mean is not None and mean >= KEEP\n",
+  "new": "    return mean >= KEEP\n",
+  "what": "kept: None is compared with a number"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return mean is not None and mean >= KEEP\n",
+  "new": "    return mean is not None and mean > KEEP\n",
+  "what": "kept: a mean of exactly 4.0 is dropped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return mean is not None and mean >= KEEP\n",
+  "new": "    return mean is None or mean >= KEEP\n",
+  "what": "kept: an answer with no rating is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return mean is not None and mean >= KEEP\n",
+  "new": "    return mean is not None and mean >= KEEP or None\n",
+  "what": "kept: the result is None in place of False"
+ },
+ {
+  "file": "solution.py",
+  "old": "MISSING = -1 ",
+  "new": "MISSING = 0 ",
+  "what": "the sentinel of the input is 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "KEEP = 4.0 ",
+  "new": "KEEP = 3.5 ",
+  "what": "an answer is kept from a mean of 3.5"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"invoice by mail\": [4, 4, -1, 3, 4],\n",
+  "new": "    \"invoice by mail\": [4, 4, -1, 4, 4],\n",
+  "what": "one rating of the input is changed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"reset a password\": [5, 4, 5, 4, 5],\n    \"change the plan\": [4, -1, -1, 5, -1],\n",
+  "new": "    \"change the plan\": [4, -1, -1, 5, -1],\n    \"reset a password\": [5, 4, 5, 4, 5],\n",
+  "what": "two answers of the input change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "        ruled = \"no rating\" if mean is None else f\"{mean:.2f} from {count}\"\n",
+  "new": "        ruled = \"no rating\" if mean is None else f\"{mean:.1f} from {count}\"\n",
+  "what": "the output rounds the mean of the rule to one decimal"
+ },
+ {
+  "file": "solution.py",
+  "old": "        ruled = \"no rating\" if mean is None else f\"{mean:.2f} from {count}\"\n",
+  "new": "        ruled = \"no rating\" if not count else f\"{mean:.2f} from {5 - count}\"\n",
+  "what": "the output prints the count of the gaps"
+ },
+ {
+  "file": "solution.py",
+  "old": "        was = \"keep\" if kept(shipped) else \"drop\"\n",
+  "new": "        was = \"keep\" if kept(mean) else \"drop\"\n",
+  "what": "the output prints the decision of the rule in the column as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        now = \"keep\" if kept(mean) else \"drop\"\n",
+  "new": "        now = \"keep\" if kept(shipped) else \"drop\"\n",
+  "what": "the output prints the decision as shipped in the column of the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "        kept_shipped += kept(shipped)\n",
+  "new": "        kept_shipped += kept(mean)\n",
+  "what": "the output counts the decisions of the rule as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        kept_ruled += kept(mean)\n",
+  "new": "        kept_ruled += 1\n",
+  "what": "the output counts every answer as kept by the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "        unrated += mean is None\n",
+  "new": "        unrated += MISSING in ratings\n",
+  "what": "the output counts every answer with a gap as not rated"
+ },
+ {
+  "file": "solution.py",
+  "old": "{shipped:<6.2f}{was:<7}{ruled:<13}{now}",
+  "new": "{shipped:<6.1f}{was:<7}{ruled:<13}{now}",
+  "what": "the output rounds the mean as shipped to one decimal"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if value in SENTINELS:\n        return None\n    return value\n# --- answer ends ---",
+  "new": "    if value == -1:\n        return None\n    return value\n# --- answer ends ---",
+  "what": "answer: only the -1 is known"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if value in SENTINELS:\n        return None\n    return value\n# --- answer ends ---",
+  "new": "    if value == 0:\n        return None\n    return value\n# --- answer ends ---",
+  "what": "answer: only the 0 is known"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if value in SENTINELS:\n        return None\n    return value\n# --- answer ends ---",
+  "new": "    if value not in SENTINELS:\n        return None\n    return value\n# --- answer ends ---",
+  "what": "answer: the test is turned around"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if value in SENTINELS:\n        return None\n    return value\n# --- answer ends ---",
+  "new": "    if value in SENTINELS:\n        return 0\n    return value\n# --- answer ends ---",
+  "what": "answer: a sentinel becomes zero stars"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if value in SENTINELS:\n        return None\n    return value\n# --- answer ends ---",
+  "new": "    if abs(value) <= 1:\n        return None\n    return value\n# --- answer ends ---",
+  "what": "answer: one star is taken for no rating"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "SENTINELS = {-1, 0} ",
+  "new": "SENTINELS = {-1} ",
+  "what": "answer: the set holds one sentinel"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "SENTINELS = {-1, 0} ",
+  "new": "SENTINELS = {-1, 0, 5} ",
+  "what": "answer: five stars are a sentinel"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    \"refund steps\": [5, 0, 4, -1, 5],\n",
+  "new": "    \"refund steps\": [5, -1, 4, -1, 5],\n",
+  "what": "answer: one list of the input has no 0"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    \"export the data\": [2, 1, 0, 3, 2],\n",
+  "new": "    \"export the data\": [2, 2, 0, 3, 2],\n",
+  "what": "answer: no list of the input has a rating of one star"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        count_kept += kept(mean)\n",
+  "new": "        count_kept += 1\n",
+  "what": "answer: the output counts every answer as kept"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{'keep' if kept(mean) else 'drop'}",
+  "new": "{'keep' if mean else 'drop'}",
+  "what": "answer: the output writes keep for every answer with a rating"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = clean(0)\n    if got is not None:\n",
+  "new": "    got = clean(0)\n    if got is None:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = clean(-1)\n    if got is not None:\n",
+  "new": "    got = clean(-1)\n    if got is None:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 1:\n",
+  "new": "    if got == 1:\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = clean(0)\n",
+  "new": "    got = clean(-1)\n",
+  "what": "starter: the first check asks for the -1 again"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = clean(-1)\n",
+  "new": "    got = clean(0)\n",
+  "what": "starter: the second check asks for the 0 again"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = clean(1)\n    if got != 1:\n",
+  "new": "    got = clean(5)\n    if got != 5:\n",
+  "what": "starter: the last check asks for five stars"
+ },
+ {
+  "file": "starter.py",
+  "old": "is no rating: None; got {got!r}\")\n        sys.exit(1)\n    got = clean(-1)",
+  "new": "is no rating: None; got {got!r}\")\n        sys.exit(0)\n    got = clean(-1)",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "is still no rating: None; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "is still no rating: None; got {got!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "and it stays: 1; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "and it stays: 1; got {got!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if value == -1:\n        return None\n",
+  "new": "    if value == 0:\n        return None\n",
+  "what": "starter: as shipped the 0 is known and the -1 is not"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if value == -1:\n        return None\n",
+  "new": "    if value == -1:\n        return 0\n",
+  "what": "starter: as shipped a sentinel becomes zero stars"
+ }
+]

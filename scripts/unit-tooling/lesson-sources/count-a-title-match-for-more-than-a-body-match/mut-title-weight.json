@@ -1,0 +1,782 @@
+[
+ {
+  "file": "solution.py",
+  "old": "WEIGHT = 5\n",
+  "new": "WEIGHT = 3\n",
+  "what": "data: the weight of the file is 3"
+ },
+ {
+  "file": "solution.py",
+  "old": "WEIGHT = 5\n",
+  "new": "WEIGHT = 2\n",
+  "what": "data: the weight of the file is 2"
+ },
+ {
+  "file": "solution.py",
+  "old": "QUERY = \"refund policy\"\n",
+  "new": "QUERY = \"refund\"\n",
+  "what": "data: the query has one word"
+ },
+ {
+  "file": "solution.py",
+  "old": "     \"body\": \"a late order can be cancelled for a refund see the refund policy\"},",
+  "new": "     \"body\": \"a late order can be cancelled for a refund see the policy\"},",
+  "what": "data: the note mentions refunds once"
+ },
+ {
+  "file": "solution.py",
+  "old": "    {\"title\": \"Refund policy\",\n",
+  "new": "    {\"title\": \"Refunds policy\",\n",
+  "what": "data: the title of the first page has another word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    {\"title\": \"Privacy policy\",\n",
+  "new": "    {\"title\": \"Privacy rules\",\n",
+  "what": "data: no page has half the title"
+ },
+ {
+  "file": "solution.py",
+  "old": "    {\"title\": \"Gift cards\", \"body\": \"there is no refund on gift cards\"},",
+  "new": "    {\"title\": \"Gift cards\", \"body\": \"there is no refund on gift cards at all\"},",
+  "what": "data: a body is two words longer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "what": "scores: the texts keep their capitals"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split(\" \"))\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "what": "scores: a text is parted at single spaces only"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(text)\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "what": "scores: the length of a text is counted in characters for the mean"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[0])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "what": "scores: the mean is the length of the first text"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return []\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "what": "scores: texts without words get no score at all"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "what": "scores: no texts at all is a division by zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "what": "scores: the mean is the sum"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "what": "scores: the query keeps its capitals"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += words.count(word)\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "what": "scores: a text that has the word twice counts as two texts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += 1\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "what": "scores: every text counts as having the word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "what": "scores: the half is left out above"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 1))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "what": "scores: one in place of the half below"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log((len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "what": "scores: the weight of a word without the one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (having + 0.5) / (len(lists) - having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "what": "scores: a common word is worth more than a rare one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "what": "scores: a text without the word scores a whole number"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = word in words\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "what": "scores: a word counts once however often it comes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count > 1:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "what": "scores: a word that comes once adds nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if True:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "what": "scores: a word that the text lacks is put into the formula"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * k / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "what": "scores: k in place of k and one above"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score = worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "what": "scores: only the last word of the query counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k)\n        found.append(score)\n    return found\n",
+  "what": "scores: the length of a text is not held against it"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * mean / len(words)))\n        found.append(score)\n    return found\n",
+  "what": "scores: a long text is rewarded"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words)))\n        found.append(score)\n    return found\n",
+  "what": "scores: the length is not compared with the mean"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "what": "scores: k is left out below"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "what": "scores: b is not taken off first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(round(score, 2))\n    return found\n",
+  "what": "scores: a score is rounded to two places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word in query.lower().split():\n            worth = rare[word]\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "what": "scores: a word that the query has twice counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in list(rare.items())[:1]:\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "what": "scores: only the first word of the query counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "def scores(query, texts, k=1.2, b=0.75):\n    \"\"\"A BM25 score for each text. A word of the query counts for more\n    when few texts have it, for less each time it comes again, and for\n    less in a text that is longer than the others.\"\"\"\n    lists = []",
+  "new": "def scores(query, texts, k=1.5, b=0.75):\n    \"\"\"A BM25 score for each text. A word of the query counts for more\n    when few texts have it, for less each time it comes again, and for\n    less in a text that is longer than the others.\"\"\"\n    lists = []",
+  "what": "scores: k is 1.5 when none is given"
+ },
+ {
+  "file": "solution.py",
+  "old": "def scores(query, texts, k=1.2, b=0.75):\n    \"\"\"A BM25 score for each text. A word of the query counts for more\n    when few texts have it,",
+  "new": "def scores(query, texts, k=1.2, b=0.5):\n    \"\"\"A BM25 score for each text. A word of the query counts for more\n    when few texts have it,",
+  "what": "scores: b is 0.5 when none is given"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \" \".join([page[\"title\"]] * weight + [page[\"body\"]])\n",
+  "new": "    return \" \".join([page[\"title\"]] + [page[\"body\"]])\n",
+  "what": "text_of: the title is written once whatever the weight"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \" \".join([page[\"title\"]] * weight + [page[\"body\"]])\n",
+  "new": "    return \"\".join([page[\"title\"]] * weight + [page[\"body\"]])\n",
+  "what": "text_of: the parts are joined without a blank"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \" \".join([page[\"title\"]] * weight + [page[\"body\"]])\n",
+  "new": "    return \" \".join([page[\"body\"]] + [page[\"title\"]] * weight)\n",
+  "what": "text_of: the body stands before the title"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \" \".join([page[\"title\"]] * weight + [page[\"body\"]])\n",
+  "new": "    return \" \".join([page[\"title\"]] * (weight + 1) + [page[\"body\"]])\n",
+  "what": "text_of: the title is written once too often"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \" \".join([page[\"title\"]] * weight + [page[\"body\"]])\n",
+  "new": "    return \" \".join([page[\"title\"] * weight] + [page[\"body\"]])\n",
+  "what": "text_of: the title is multiplied as a text, and its copies are glued together"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \" \".join([page[\"title\"]] * weight + [page[\"body\"]])\n",
+  "new": "    return \" \".join([page[\"title\"].lower()] * weight + [page[\"body\"]])\n",
+  "what": "text_of: the title is written in small letters"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \" \".join([page[\"title\"]] * weight + [page[\"body\"]])\n",
+  "new": "    return \" \".join([page[\"title\"]] * weight + [page[\"body\"]] * weight)\n",
+  "what": "text_of: the body is written as often as the title"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \" \".join([page[\"title\"]] * weight + [page[\"body\"]])\n",
+  "new": "    return \" \".join([page[\"title\"]] * weight + [page.get(\"body\", \"\")])\n",
+  "what": "text_of: a page without a body is taken for one with an empty body"
+ },
+ {
+  "file": "solution.py",
+  "old": "def text_of(page, weight=WEIGHT):\n",
+  "new": "def text_of(page, weight=1):\n",
+  "what": "text_of: the weight is 1 when none is given"
+ },
+ {
+  "file": "solution.py",
+  "old": "    texts = []\n    for page in pages:\n        texts.append(text_of(page, weight))\n    return scores(query, texts)\n",
+  "new": "    texts = []\n    for page in pages:\n        texts.append(text_of(page))\n    return scores(query, texts)\n",
+  "what": "scored: the weight that is given is not used"
+ },
+ {
+  "file": "solution.py",
+  "old": "    texts = []\n    for page in pages:\n        texts.append(text_of(page, weight))\n    return scores(query, texts)\n",
+  "new": "    texts = []\n    for page in pages:\n        texts.append(text_of(page, 1))\n    return scores(query, texts)\n",
+  "what": "scored: the title is always written once"
+ },
+ {
+  "file": "solution.py",
+  "old": "    texts = []\n    for page in pages:\n        texts.append(text_of(page, weight))\n    return scores(query, texts)\n",
+  "new": "    texts = []\n    for page in pages:\n        texts.append(page[\"body\"])\n    return scores(query, texts)\n",
+  "what": "scored: the title is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    texts = []\n    for page in pages:\n        texts.append(text_of(page, weight))\n    return scores(query, texts)\n",
+  "new": "    texts = []\n    for page in pages:\n        texts.append(text_of(page, weight))\n    return scores(query, texts, 1.2, 0.0)\n",
+  "what": "scored: the length is switched off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    texts = []\n    for page in pages:\n        texts.append(text_of(page, weight))\n    return scores(query, texts)\n",
+  "new": "    texts = []\n    for page in pages:\n        texts.append(text_of(page, weight))\n    return scores(query.split()[0], texts)\n",
+  "what": "scored: only the first word of the query is asked for"
+ },
+ {
+  "file": "solution.py",
+  "old": "def scored(query, pages, weight=WEIGHT):\n",
+  "new": "def scored(query, pages, weight=1):\n",
+  "what": "scored: the weight is 1 when none is given"
+ },
+ {
+  "file": "solution.py",
+  "old": "    words = text.lower().split()\n    found = 0\n    for word in set(query.lower().split()):\n        found += words.count(word)\n    return found, len(words)\n",
+  "new": "    words = text.split()\n    found = 0\n    for word in set(query.lower().split()):\n        found += words.count(word)\n    return found, len(words)\n",
+  "what": "matches: the text keeps its capitals"
+ },
+ {
+  "file": "solution.py",
+  "old": "    words = text.lower().split()\n    found = 0\n    for word in set(query.lower().split()):\n        found += words.count(word)\n    return found, len(words)\n",
+  "new": "    words = text.lower().split()\n    found = 0\n    for word in query.lower().split():\n        found += words.count(word)\n    return found, len(words)\n",
+  "what": "matches: a word that the query has twice is counted twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    words = text.lower().split()\n    found = 0\n    for word in set(query.lower().split()):\n        found += words.count(word)\n    return found, len(words)\n",
+  "new": "    words = text.lower().split()\n    found = 0\n    for word in set(query.split()):\n        found += words.count(word)\n    return found, len(words)\n",
+  "what": "matches: the query keeps its capitals"
+ },
+ {
+  "file": "solution.py",
+  "old": "    words = text.lower().split()\n    found = 0\n    for word in set(query.lower().split()):\n        found += words.count(word)\n    return found, len(words)\n",
+  "new": "    words = text.lower().split()\n    found = 0\n    for word in set(query.lower().split()):\n        found += word in words\n    return found, len(words)\n",
+  "what": "matches: a word is counted once however often it comes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    words = text.lower().split()\n    found = 0\n    for word in set(query.lower().split()):\n        found += words.count(word)\n    return found, len(words)\n",
+  "new": "    words = text.lower().split()\n    found = 0\n    for word in set(query.lower().split()):\n        found += words.count(word)\n    return found, len(text)\n",
+  "what": "matches: the length is in characters"
+ },
+ {
+  "file": "solution.py",
+  "old": "    words = text.lower().split()\n    found = 0\n    for word in set(query.lower().split()):\n        found += words.count(word)\n    return found, len(words)\n",
+  "new": "    words = text.lower().split()\n    found = 0\n    for word in set(query.lower().split()):\n        found += words.count(word)\n    return len(words), found\n",
+  "what": "matches: the two values are the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    words = text.lower().split()\n    found = 0\n    for word in set(query.lower().split()):\n        found += words.count(word)\n    return found, len(words)\n",
+  "new": "    words = text.lower().split()\n    found = 0\n    for word in set(query.lower().split()):\n        found += words.count(word)\n    return found, len(set(words))\n",
+  "what": "matches: a word that comes twice counts once in the length"
+ },
+ {
+  "file": "solution.py",
+  "old": "    pairs = []\n    for place, value in enumerate(values):\n        pairs.append((-value, place))\n    titles = []\n    for value, place in sorted(pairs):\n        titles.append(pages[place][\"title\"])\n    return titles\n",
+  "new": "    pairs = []\n    for place, value in enumerate(values):\n        pairs.append((value, place))\n    titles = []\n    for value, place in sorted(pairs):\n        titles.append(pages[place][\"title\"])\n    return titles\n",
+  "what": "ranked: the worst score comes first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    pairs = []\n    for place, value in enumerate(values):\n        pairs.append((-value, place))\n    titles = []\n    for value, place in sorted(pairs):\n        titles.append(pages[place][\"title\"])\n    return titles\n",
+  "new": "    pairs = []\n    for place, value in enumerate(values):\n        pairs.append((-value, -place))\n    titles = []\n    for value, place in sorted(pairs):\n        titles.append(pages[place][\"title\"])\n    return titles\n",
+  "what": "ranked: of two pages with one score the later comes first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    pairs = []\n    for place, value in enumerate(values):\n        pairs.append((-value, place))\n    titles = []\n    for value, place in sorted(pairs):\n        titles.append(pages[place][\"title\"])\n    return titles\n",
+  "new": "    pairs = []\n    for place, value in enumerate(values):\n        pairs.append((-value, place))\n    titles = []\n    for value, place in pairs:\n        titles.append(pages[place][\"title\"])\n    return titles\n",
+  "what": "ranked: the pages keep their order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    pairs = []\n    for place, value in enumerate(values):\n        pairs.append((-value, place))\n    titles = []\n    for value, place in sorted(pairs):\n        titles.append(pages[place][\"title\"])\n    return titles\n",
+  "new": "    pairs = []\n    for place, value in enumerate(values):\n        pairs.append((-value, place))\n    titles = []\n    for value, place in sorted(pairs, reverse=True):\n        titles.append(pages[place][\"title\"])\n    return titles\n",
+  "what": "ranked: the order is turned around"
+ },
+ {
+  "file": "solution.py",
+  "old": "    pairs = []\n    for place, value in enumerate(values):\n        pairs.append((-value, place))\n    titles = []\n    for value, place in sorted(pairs):\n        titles.append(pages[place][\"title\"])\n    return titles\n",
+  "new": "    pairs = []\n    for place, value in enumerate(values):\n        pairs.append((-value, place))\n    titles = []\n    for value, place in sorted(pairs):\n        titles.append(pages[place][\"title\"].lower())\n    return titles\n",
+  "what": "ranked: the titles are in small letters"
+ },
+ {
+  "file": "solution.py",
+  "old": "    pairs = []\n    for place, value in enumerate(values):\n        pairs.append((-value, place))\n    titles = []\n    for value, place in sorted(pairs):\n        titles.append(pages[place][\"title\"])\n    return titles\n",
+  "new": "    pairs = []\n    for place, value in enumerate(values, 1):\n        pairs.append((-value, place))\n    titles = []\n    for value, place in sorted(pairs):\n        titles.append(pages[place][\"title\"])\n    return titles\n",
+  "what": "ranked: the places are counted from 1"
+ },
+ {
+  "file": "solution.py",
+  "old": "    pairs = []\n    for place, value in enumerate(values):\n        pairs.append((-value, place))\n    titles = []\n    for value, place in sorted(pairs):\n        titles.append(pages[place][\"title\"])\n    return titles\n",
+  "new": "    pairs = []\n    for place, value in enumerate(values):\n        pairs.append((-round(value, 1), place))\n    titles = []\n    for value, place in sorted(pairs):\n        titles.append(pages[place][\"title\"])\n    return titles\n",
+  "what": "ranked: scores that differ after the first place are taken for one score"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shipped = scored(QUERY, PAGES, 1)\n",
+  "new": "    shipped = scored(QUERY, PAGES, 0)\n",
+  "what": "main: what shipped is shown without the title"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counted = scored(QUERY, PAGES)\n",
+  "new": "    counted = scored(QUERY, PAGES, 4)\n",
+  "what": "main: the rule is shown with a weight of 4"
+ },
+ {
+  "file": "solution.py",
+  "old": "        few, short = matches(QUERY, text_of(page, 1))\n",
+  "new": "        few, short = matches(QUERY, text_of(page, 0))\n",
+  "what": "main: the matches as shipped are those of the body"
+ },
+ {
+  "file": "solution.py",
+  "old": "        many, longer = matches(QUERY, text_of(page))\n",
+  "new": "        many, longer = matches(QUERY, text_of(page, 1))\n",
+  "what": "main: the matches of the rule are those of what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"{page['title']:<16}{few:>4} of {short:>2}{old:>6.2f}\"",
+  "new": "        print(f\"{page['title']:<16}{few:>3} of {short:>2}{old:>6.2f}\"",
+  "what": "main: a column is one narrower"
+ },
+ {
+  "file": "solution.py",
+  "old": "{few:>4} of {short:>2}{old:>6.2f}\"",
+  "new": "{few:>4} of {short:>2}{old:>6.1f}\"",
+  "what": "main: a score is printed with one place"
+ },
+ {
+  "file": "solution.py",
+  "old": "              f\"{many:>6} of {longer:>2}{new:>6.2f}\")",
+  "new": "              f\"{many:>6} of {longer:>2}{old:>6.2f}\")",
+  "what": "main: the score as shipped is printed twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"as shipped the first three are: {', '.join(ranked(PAGES, shipped)[:3])}\")",
+  "new": "    print(f\"as shipped the first three are: {', '.join(ranked(PAGES, shipped)[:2])}\")",
+  "what": "main: two pages are named as the first three"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"with the rule they are:         {', '.join(ranked(PAGES, counted)[:3])}\")",
+  "new": "    print(f\"with the rule they are:         {', '.join(ranked(PAGES, shipped)[:3])}\")",
+  "what": "main: the order as shipped is printed for the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "    light = ranked(PAGES, scored(QUERY, PAGES, 2))\n",
+  "new": "    light = ranked(PAGES, scored(QUERY, PAGES, 3))\n",
+  "what": "main: the light weight is 3"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"with a weight of 2 the first page is still: {light[0]}\")",
+  "new": "    print(f\"with a weight of 2 the first page is still: {light[1]}\")",
+  "what": "main: the second page is named as the first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"{'page':<16}{'as shipped':>16}{'with the rule':>18}\")",
+  "new": "    print(f\"{'page':<16}{'as shipped':>15}{'with the rule':>18}\")",
+  "what": "main: a head is one to the left"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert scores(QUERY, []) == [], \"nothing to read\"\n    print(\"OK\")",
+  "new": "    assert scores(QUERY, []) == [], \"nothing to read\"\n    print(\"ok\")",
+  "what": "main: the last word is in small letters"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    parts = []\n    for field, times in weights.items():\n        parts += [page.get(field, \"\")] * times\n    return \" \".join(parts)\n",
+  "new": "    parts = []\n    for field, times in weights.items():\n        parts += [page[field]] * times\n    return \" \".join(parts)\n",
+  "what": "answer: every page is asked for every field"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    parts = []\n    for field, times in weights.items():\n        parts += [page.get(field, \"\")] * times\n    return \" \".join(parts)\n",
+  "new": "    parts = []\n    for field, times in weights.items():\n        parts += [page.get(field, \"\")]\n    return \" \".join(parts)\n",
+  "what": "answer: a field is written once whatever its weight"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    parts = []\n    for field, times in weights.items():\n        parts += [page.get(field, \"\")] * times\n    return \" \".join(parts)\n",
+  "new": "    parts = []\n    for field, times in weights.items():\n        parts += [page.get(field, \"\")] * times\n    return \"\".join(parts)\n",
+  "what": "answer: the parts are joined without a blank"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    parts = []\n    for field, times in weights.items():\n        parts += [page.get(field, \"\")] * times\n    return \" \".join(parts)\n",
+  "new": "    parts = []\n    for field, times in weights.items():\n        parts += [page.get(field, \"\") * times]\n    return \" \".join(parts)\n",
+  "what": "answer: a field is multiplied as a text, and its copies are glued together"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    parts = []\n    for field, times in weights.items():\n        parts += [page.get(field, \"\")] * times\n    return \" \".join(parts)\n",
+  "new": "    parts = []\n    for field, times in WEIGHTS.items():\n        parts += [page.get(field, \"\")] * times\n    return \" \".join(parts)\n",
+  "what": "answer: the weights that are given are not used"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    parts = []\n    for field, times in weights.items():\n        parts += [page.get(field, \"\")] * times\n    return \" \".join(parts)\n",
+  "new": "    parts = []\n    for field, times in weights.items():\n        parts += [page.get(field, field)] * times\n    return \" \".join(parts)\n",
+  "what": "answer: a page that lacks a field has the name of the field in its text"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    parts = []\n    for field, times in weights.items():\n        parts += [page.get(field, \"\")] * times\n    return \" \".join(parts)\n",
+  "new": "    parts = []\n    for field, times in weights.items():\n        parts += [page.get(field, \"\")] * (times + 1)\n    return \" \".join(parts)\n",
+  "what": "answer: every field is written once too often"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    parts = []\n    for field, times in weights.items():\n        parts += [page.get(field, \"\")] * times\n    return \" \".join(parts)\n",
+  "new": "    parts = []\n    for field, times in list(weights.items())[:2]:\n        parts += [page.get(field, \"\")] * times\n    return \" \".join(parts)\n",
+  "what": "answer: only the first two fields are written"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "WEIGHTS = {\"title\": 5, \"body\": 1, \"tags\": 3}\n",
+  "new": "WEIGHTS = {\"title\": 5, \"body\": 1, \"tags\": 1}\n",
+  "what": "answer: the tags have a weight of 1"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "WEIGHTS = {\"title\": 5, \"body\": 1, \"tags\": 3}\n",
+  "new": "WEIGHTS = {\"title\": 4, \"body\": 1, \"tags\": 3}\n",
+  "what": "answer: the title has a weight of 4"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if (often, length) != (3, 42):\n",
+  "new": "    if (often, length) != (3, 41):\n",
+  "what": "answer: the third check wants 41 words"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if alone != (2, 4):\n",
+  "new": "    if alone != (2, 5):\n",
+  "what": "answer: the fourth check wants 5 words"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        print(f\"{page['title']:<19}{often:>4} of {length:>2}{value:>7.2f}\")",
+  "new": "        print(f\"{page['title']:<19}{often:>4} of {length:>2}{value:>7.1f}\")",
+  "what": "answer: a score is printed with one place"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    place = order.index(back[\"title\"]) + 1\n",
+  "new": "    place = order.index(back[\"title\"])\n",
+  "what": "answer: the place is counted from 0"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"the first three are: {', '.join(order[:3])}\")",
+  "new": "    print(f\"the first three are: {', '.join(order[:2])}\")",
+  "what": "answer: two pages are named as the first three"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log((len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "what": "answer: the weight of a word without the one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += 1\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "what": "answer: every text counts as having the word"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count > 1:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "what": "answer: a word that comes once adds nothing"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words)))\n        found.append(score)\n    return found\n",
+  "what": "answer: the length is not compared with the mean"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    texts = []\n    for page in pages:\n        texts.append(text_of(page, weights))\n    return scores(query, texts)\n",
+  "new": "    texts = []\n    for page in pages:\n        texts.append(text_of(page))\n    return scores(query, texts)\n",
+  "what": "answer: scored does not use the weights that are given"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    words = text.lower().split()\n    found = 0\n    for word in set(query.lower().split()):\n        found += words.count(word)\n    return found, len(words)\n",
+  "new": "    words = text.lower().split()\n    found = 0\n    for word in set(query.lower().split()):\n        found += word in words\n    return found, len(words)\n",
+  "what": "answer: a match is counted once however often the word comes"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    pairs = []\n    for place, value in enumerate(values):\n        pairs.append((-value, place))\n    titles = []\n    for value, place in sorted(pairs):\n        titles.append(pages[place][\"title\"])\n    return titles\n",
+  "new": "    pairs = []\n    for place, value in enumerate(values):\n        pairs.append((value, place))\n    titles = []\n    for value, place in sorted(pairs):\n        titles.append(pages[place][\"title\"])\n    return titles\n",
+  "what": "answer: the worst score comes first"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    {\"title\": \"Send an item back\", \"tags\": \"refund returns\",\n",
+  "new": "    {\"title\": \"Send an item back\", \"tags\": \"returns\",\n",
+  "what": "answer: the tags of the seventh page have no word of the query"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return \" \".join([page[\"title\"]] * weights[\"title\"] + [page[\"body\"]] * weights[\"body\"])\n",
+  "new": "    return \" \".join([page[\"title\"]] + [page[\"body\"]] * weights[\"body\"])\n",
+  "what": "starter: the title is written once whatever its weight"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return \" \".join([page[\"title\"]] * weights[\"title\"] + [page[\"body\"]] * weights[\"body\"])\n",
+  "new": "    return \" \".join([page[\"title\"]] * weights[\"title\"] + [page[\"body\"]])\n",
+  "what": "starter: the body is written once whatever its weight"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return \" \".join([page[\"title\"]] * weights[\"title\"] + [page[\"body\"]] * weights[\"body\"])\n",
+  "new": "    return \"\".join([page[\"title\"]] * weights[\"title\"] + [page[\"body\"]] * weights[\"body\"])\n",
+  "what": "starter: the parts are joined without a blank"
+ },
+ {
+  "file": "starter.py",
+  "old": "        text_of(PAGES[2])\n",
+  "new": "        text_of(PAGES[0])\n",
+  "what": "starter: the first check asks a page that has tags"
+ },
+ {
+  "file": "starter.py",
+  "old": "    try:\n        text_of(PAGES[2])\n    except KeyError:\n",
+  "new": "    try:\n        text_of(PAGES[2])\n    except TypeError:\n",
+  "what": "starter: the first check waits for another error"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"that lacks a field has no words in it\")\n        sys.exit(1)",
+  "new": "\"that lacks a field has no words in it\")\n        sys.exit(2)",
+  "what": "starter: the first check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if often == 0:\n",
+  "new": "    if often < 0:\n",
+  "what": "starter: the second check never fires"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"tags have the word refund\")\n        sys.exit(1)",
+  "new": "\"tags have the word refund\")\n        sys.exit(2)",
+  "what": "starter: the second check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"tags have the word refund\")",
+  "new": "\"tags have a word of it\")",
+  "what": "starter: another second message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if (often, length) != (3, 42):\n",
+  "new": "    if (often, length) != (3, 43):\n",
+  "what": "starter: the third check wants 43 words"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if (often, length) != (3, 42):\n",
+  "new": "    if often != 3:\n",
+  "what": "starter: the third check does not look at the length"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"{often} and the words {length}; its tags have the word once and their weight \"",
+  "new": "f\"{length} and the words {often}; its tags have the word once and their weight \"",
+  "what": "starter: the third message has its two numbers the other way round"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"three times\")\n        sys.exit(1)",
+  "new": "\"three times\")\n        sys.exit(2)",
+  "what": "starter: the third check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "        alone = matches(QUERY, text_of(back, {\"tags\": 2}))\n",
+  "new": "        alone = matches(QUERY, text_of(back, {\"tags\": 1}))\n",
+  "what": "starter: the fourth check asks with a weight of 1"
+ },
+ {
+  "file": "starter.py",
+  "old": "        alone = matches(QUERY, text_of(back, {\"tags\": 2}))\n    except KeyError:\n",
+  "new": "        alone = matches(QUERY, text_of(back, {\"tags\": 2}))\n    except TypeError:\n",
+  "what": "starter: the fourth check waits for another error"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"of the text are those that have a weight, and no others\")\n        sys.exit(1)",
+  "new": "\"of the text are those that have a weight, and no others\")\n        sys.exit(2)",
+  "what": "starter: the fourth check exits with 2 for an error"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if alone != (2, 4):\n",
+  "new": "    if alone[0] != 2:\n",
+  "what": "starter: the fourth check does not look at the length"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"{alone[0]} and the words {alone[1]} in the text of the page Send an item back; \"",
+  "new": "f\"{alone[1]} and the words {alone[0]} in the text of the page Send an item back; \"",
+  "what": "starter: the fourth message has its two numbers the other way round"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"its two tags twice are 4 words with the word refund 2 times\")\n        sys.exit(1)",
+  "new": "\"its two tags twice are 4 words with the word refund 2 times\")\n        sys.exit(2)",
+  "what": "starter: the fourth check exits with 2 for a count"
+ },
+ {
+  "file": "starter.py",
+  "old": "    back = PAGES[6]\n",
+  "new": "    back = PAGES[5]\n",
+  "what": "starter: the checks follow another page"
+ },
+ {
+  "file": "starter.py",
+  "old": "    {\"title\": \"Send an item back\", \"tags\": \"refund returns\",\n",
+  "new": "    {\"title\": \"Send an item back\", \"tags\": \"refund\",\n",
+  "what": "starter: the seventh page has one tag"
+ },
+ {
+  "file": "starter.py",
+  "old": "    {\"title\": \"Gift cards\", \"body\": \"there is no refund on gift cards\"},",
+  "new": "    {\"title\": \"Gift cards\", \"tags\": \"cards\", \"body\": \"there is no refund on gift cards\"},",
+  "what": "starter: the page about gift cards has tags"
+ },
+ {
+  "file": "starter.py",
+  "old": "WEIGHTS = {\"title\": 5, \"body\": 1, \"tags\": 3}\n",
+  "new": "WEIGHTS = {\"title\": 5, \"body\": 1, \"tags\": 2}\n",
+  "what": "starter: the tags have a weight of 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * (k + 1) / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "new": "    lists = []\n    total = 0\n    for text in texts:\n        lists.append(text.lower().split())\n        total += len(lists[-1])\n    if total == 0:\n        return [0.0] * len(lists)\n    mean = total / len(lists)\n    rare = {}\n    for word in query.lower().split():\n        having = 0\n        for words in lists:\n            having += word in words\n        rare[word] = math.log(1 + (len(lists) - having + 0.5) / (having + 0.5))\n    found = []\n    for words in lists:\n        score = 0.0\n        for word, worth in rare.items():\n            count = words.count(word)\n            if count:\n                score += worth * count * k / (count + k * (1 - b + b * len(words) / mean))\n        found.append(score)\n    return found\n",
+  "what": "starter: k in place of k and one above"
+ },
+ {
+  "file": "starter.py",
+  "old": "    texts = []\n    for page in pages:\n        texts.append(text_of(page, weights))\n    return scores(query, texts)\n",
+  "new": "    texts = []\n    for page in pages:\n        texts.append(text_of(page, weights))\n    return scores(query, texts, 1.2, 0.0)\n",
+  "what": "starter: scored switches the length off"
+ },
+ {
+  "file": "starter.py",
+  "old": "    words = text.lower().split()\n    found = 0\n    for word in set(query.lower().split()):\n        found += words.count(word)\n    return found, len(words)\n",
+  "new": "    words = text.lower().split()\n    found = 0\n    for word in set(query.lower().split()):\n        found += words.count(word)\n    return found, len(text)\n",
+  "what": "starter: the length of a text is in characters"
+ },
+ {
+  "file": "starter.py",
+  "old": "    pairs = []\n    for place, value in enumerate(values):\n        pairs.append((-value, place))\n    titles = []\n    for value, place in sorted(pairs):\n        titles.append(pages[place][\"title\"])\n    return titles\n",
+  "new": "    pairs = []\n    for place, value in enumerate(values):\n        pairs.append((-value, place))\n    titles = []\n    for value, place in pairs:\n        titles.append(pages[place][\"title\"])\n    return titles\n",
+  "what": "starter: the pages keep their order"
+ },
+ {
+  "file": "starter.py",
+  "old": "    print(f\"the page Send an item back is now number {place} of {len(PAGES)}\")",
+  "new": "    print(f\"the page Send an item back is now number {place} of {len(order) - 1}\")",
+  "what": "starter: the last line counts one page fewer"
+ }
+]

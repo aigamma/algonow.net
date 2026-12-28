@@ -1,0 +1,734 @@
+[
+ {
+  "file": "solution.py",
+  "old": "LEVEL = {\"chat\": 0, \"embed\": 1, \"batch\": 2}",
+  "new": "LEVEL = {\"chat\": 0, \"embed\": 2, \"batch\": 1}",
+  "what": "data: a batch job goes before an embedding job as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "LEVEL = {\"chat\": 0, \"embed\": 1, \"batch\": 2}",
+  "new": "LEVEL = {\"chat\": 0, \"embed\": 0, \"batch\": 2}",
+  "what": "data: an embedding job has the level of chat"
+ },
+ {
+  "file": "solution.py",
+  "old": "PATIENCE = {\"chat\": 0, \"embed\": 4, \"batch\": 8}",
+  "new": "PATIENCE = {\"chat\": 0, \"embed\": 4, \"batch\": 9}",
+  "what": "data: a batch job has a patience of nine seconds"
+ },
+ {
+  "file": "solution.py",
+  "old": "PATIENCE = {\"chat\": 0, \"embed\": 4, \"batch\": 8}",
+  "new": "PATIENCE = {\"chat\": 0, \"embed\": 6, \"batch\": 8}",
+  "what": "data: an embedding job has a patience of six seconds"
+ },
+ {
+  "file": "solution.py",
+  "old": "PATIENCE = {\"chat\": 0, \"embed\": 4, \"batch\": 8}",
+  "new": "PATIENCE = {\"chat\": 1, \"embed\": 4, \"batch\": 8}",
+  "what": "data: chat has a patience of one second"
+ },
+ {
+  "file": "solution.py",
+  "old": "    {\"id\": \"b1\", \"at\": 1, \"kind\": \"batch\", \"work\": 4},",
+  "new": "    {\"id\": \"b1\", \"at\": 1, \"kind\": \"batch\", \"work\": 3},",
+  "what": "data: the batch job has three seconds of work"
+ },
+ {
+  "file": "solution.py",
+  "old": "    {\"id\": \"b1\", \"at\": 1, \"kind\": \"batch\", \"work\": 4},",
+  "new": "    {\"id\": \"b1\", \"at\": 0, \"kind\": \"batch\", \"work\": 4},",
+  "what": "data: the batch job comes at second 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "    {\"id\": \"e1\", \"at\": 3, \"kind\": \"embed\", \"work\": 2},",
+  "new": "    {\"id\": \"e1\", \"at\": 3, \"kind\": \"chat\", \"work\": 2},",
+  "what": "data: the embedding job is a chat request"
+ },
+ {
+  "file": "solution.py",
+  "old": "    {\"id\": \"c5\", \"at\": 8, \"kind\": \"chat\", \"work\": 2},",
+  "new": "    {\"id\": \"c5\", \"at\": 9, \"kind\": \"chat\", \"work\": 2},",
+  "what": "data: the fifth chat request comes a second later"
+ },
+ {
+  "file": "solution.py",
+  "old": "    {\"id\": \"c8\", \"at\": 14, \"kind\": \"chat\", \"work\": 2},\n",
+  "new": "",
+  "what": "data: seven chat requests"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return LEVEL[request[\"kind\"]]",
+  "new": "    return -LEVEL[request[\"kind\"]]",
+  "what": "level: the higher level goes first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return LEVEL[request[\"kind\"]]",
+  "new": "    return 0",
+  "what": "level: every kind has one level"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return LEVEL[request[\"kind\"]]",
+  "new": "    return PATIENCE[request[\"kind\"]]",
+  "what": "level: the patience is given as the level"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return request[\"at\"] + PATIENCE[request[\"kind\"]]",
+  "new": "    return request[\"at\"] - PATIENCE[request[\"kind\"]]",
+  "what": "due: a patience makes a request due earlier"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return request[\"at\"] + PATIENCE[request[\"kind\"]]",
+  "new": "    return PATIENCE[request[\"kind\"]]",
+  "what": "due: the second a request comes is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return request[\"at\"] + PATIENCE[request[\"kind\"]]",
+  "new": "    return request[\"at\"]",
+  "what": "due: the patience is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return request[\"at\"] + PATIENCE[request[\"kind\"]]",
+  "new": "    return request[\"at\"] + PATIENCE[request[\"kind\"]] * 2",
+  "what": "due: the patience counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return request[\"at\"] + PATIENCE[request[\"kind\"]]",
+  "new": "    return request[\"at\"] + LEVEL[request[\"kind\"]]",
+  "what": "due: the level stands in for the patience"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return request[\"at\"] + PATIENCE[request[\"kind\"]]",
+  "new": "    return request[\"at\"] + PATIENCE[request[\"kind\"]] + request[\"work\"]",
+  "what": "due: the work is added to the due time"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return request[\"at\"] + PATIENCE[request[\"kind\"]]",
+  "new": "    return request[\"at\"] + PATIENCE.get(request[\"kind\"], 0)",
+  "what": "due: a kind without a patience has none"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "served: requests out of order are taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] <= before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "served: two requests that come in one second are refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[2:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "served: a request is held against the one after the next"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests[1:], requests[2:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "served: the first request is not held against the second"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{before['id']} comes before {after['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "served: the message names the two requests the wrong way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise KeyError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "served: requests out of order raise another error"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 1\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "served: the clock starts at second 1"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests):\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "served: the slot stops when the last request has come"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "served: an idle slot does not wait for the next request"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = requests[place][\"at\"]\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "served: an empty heap sets the clock back to the next arrival"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"]) + 1\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "served: an idle slot starts a second late"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] < clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "served: a request that comes as the slot falls free is not seen"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), -place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "served: between equal keys the one that came last goes first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (place, key(requests[place]), requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "served: the place decides before the key"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), requests[place][\"id\"], requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "served: between equal keys the id decides"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (-key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "served: the largest key goes first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = waiting.pop()[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "served: the last item of the list goes next"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = waiting.pop(0)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "served: the first item is taken off the list without the heap"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            waiting.append((key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "served: a request is put at the end of the list without the heap"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "served: two requests with one id are taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['kind']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "served: the message names the kind and not the id"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise KeyError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "served: two requests with one id raise another error"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock + request[\"work\"]\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "served: the end of a request is told as its start"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += 1\n    return starts\n",
+  "what": "served: every request takes one second"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock = request[\"at\"] + request[\"work\"]\n    return starts\n",
+  "what": "served: the clock is set to the arrival plus the work"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"] + 1\n    return starts\n",
+  "what": "served: the slot rests a second after every request"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return dict(sorted(starts.items()))\n",
+  "what": "served: the starts come back in the order of the ids"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 1\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "served: the first request is never served"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = 0\n    for request in requests:\n        if request[\"kind\"] == kind:\n            found = max(found, starts[request[\"id\"]] - request[\"at\"])\n    return found\n",
+  "new": "    found = 0\n    for request in requests:\n        if request[\"kind\"] != kind:\n            found = max(found, starts[request[\"id\"]] - request[\"at\"])\n    return found\n",
+  "what": "longest: the longest wait of the other kinds"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = 0\n    for request in requests:\n        if request[\"kind\"] == kind:\n            found = max(found, starts[request[\"id\"]] - request[\"at\"])\n    return found\n",
+  "new": "    found = 0\n    for request in requests:\n        if request[\"kind\"] == kind:\n            found = min(found, starts[request[\"id\"]] - request[\"at\"])\n    return found\n",
+  "what": "longest: the shortest wait"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = 0\n    for request in requests:\n        if request[\"kind\"] == kind:\n            found = max(found, starts[request[\"id\"]] - request[\"at\"])\n    return found\n",
+  "new": "    found = 0\n    for request in requests:\n        if request[\"kind\"] == kind:\n            found = max(found, starts[request[\"id\"]])\n    return found\n",
+  "what": "longest: the start is told as the wait"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = 0\n    for request in requests:\n        if request[\"kind\"] == kind:\n            found = max(found, starts[request[\"id\"]] - request[\"at\"])\n    return found\n",
+  "new": "    found = 0\n    for request in requests:\n        if request[\"kind\"] == kind:\n            found = starts[request[\"id\"]] - request[\"at\"]\n    return found\n",
+  "what": "longest: the wait of the last request of the kind"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = 0\n    for request in requests:\n        if request[\"kind\"] == kind:\n            found = max(found, starts[request[\"id\"]] - request[\"at\"])\n    return found\n",
+  "new": "    found = -1\n    for request in requests:\n        if request[\"kind\"] == kind:\n            found = max(found, starts[request[\"id\"]] - request[\"at\"])\n    return found\n",
+  "what": "longest: a kind without a request waits less than nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = 0\n    for request in requests:\n        if request[\"kind\"] == kind:\n            found = max(found, starts[request[\"id\"]] - request[\"at\"])\n    return found\n",
+  "new": "    found = 0\n    for request in requests:\n        if request[\"kind\"] == kind:\n            found += starts[request[\"id\"]] - request[\"at\"]\n    return found\n",
+  "what": "longest: the waits of a kind are added up"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"{'':<27}{'as shipped':>15}{'with the rule':>22}\")",
+  "new": "    print(f\"{'':<27}{'as shipped':>15}{'with the rule':>21}\")",
+  "what": "print: the second head is one place to the left"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"{name:<9}{request['kind']:<6}{at:>5}{request['work']:>6}{old[name]:>9}\"",
+  "new": "        print(f\"{name:<8}{request['kind']:<6}{at:>5}{request['work']:>6}{old[name]:>9}\"",
+  "what": "print: the id has eight places"
+ },
+ {
+  "file": "solution.py",
+  "old": "              f\"{old[name] - at:>7}{due(request):>7}{new[name]:>8}{new[name] - at:>7}\")",
+  "new": "              f\"{old[name] - at:>7}{due(request):>7}{new[name]:>8}{new[name]:>7}\")",
+  "what": "print: the start with the rule is printed as its wait"
+ },
+ {
+  "file": "solution.py",
+  "old": "              f\"{old[name] - at:>7}{due(request):>7}{new[name]:>8}{new[name] - at:>7}\")",
+  "new": "              f\"{old[name]:>7}{due(request):>7}{new[name]:>8}{new[name] - at:>7}\")",
+  "what": "print: the start as shipped is printed as its wait"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"as shipped the order is:    {' '.join(old)}\")",
+  "new": "    print(f\"as shipped the order is:    {' '.join(new)}\")",
+  "what": "print: the order with the rule is printed as the shipped one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"with the rule the order is: {' '.join(new)}\")",
+  "new": "    print(f\"with the rule the order is: {', '.join(new)}\")",
+  "what": "print: commas in the order with the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "            waits.append(f\"{kind} {longest(REQUESTS, starts, kind)} s\")",
+  "new": "            waits.append(f\"{kind} {longest(REQUESTS, starts, kind)}\")",
+  "what": "print: the longest waits have no unit"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for name, starts in ((\"as shipped\", old), (\"with the rule\", new)):",
+  "new": "    for name, starts in ((\"as shipped\", new), (\"with the rule\", old)):",
+  "what": "print: the longest waits of the two ways are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for number in range(9, 17):",
+  "new": "    for number in range(9, 16):",
+  "what": "print: seven more chat requests come"
+ },
+ {
+  "file": "solution.py",
+  "old": "{\"id\": f\"c{number}\", \"at\": 2 * number - 2, \"kind\": \"chat\", \"work\": 2}",
+  "new": "{\"id\": f\"c{number}\", \"at\": 2 * number, \"kind\": \"chat\", \"work\": 2}",
+  "what": "print: the chat requests that come later leave a gap"
+ },
+ {
+  "file": "solution.py",
+  "old": "    late_old = longest(more, served(more, level), \"batch\")",
+  "new": "    late_old = longest(more, served(more, level), \"embed\")",
+  "what": "print: the wait of the embedding job is told for the batch job"
+ },
+ {
+  "file": "solution.py",
+  "old": "    late_new = longest(more, served(more, due), \"batch\")",
+  "new": "    late_new = longest(more, served(more, level), \"batch\")",
+  "what": "print: the shipped wait is told for the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "    more = list(REQUESTS)\n",
+  "new": "    more = REQUESTS\n",
+  "what": "print: the later requests are added to the list of the lesson"
+ },
+ {
+  "file": "solution.py",
+  "old": "    soon = {\"id\": \"talk\", \"at\": 7, \"kind\": \"chat\", \"work\": 1}",
+  "new": "    soon = {\"id\": \"talk\", \"at\": 8, \"kind\": \"chat\", \"work\": 1}",
+  "what": "check: the chat request inside the patience comes at its end"
+ },
+ {
+  "file": "solution.py",
+  "old": "    late = {\"id\": \"talk\", \"at\": 8, \"kind\": \"chat\", \"work\": 1}",
+  "new": "    late = {\"id\": \"talk\", \"at\": 7, \"kind\": \"chat\", \"work\": 1}",
+  "what": "check: the chat request at the end of the patience comes inside it"
+ },
+ {
+  "file": "solution.py",
+  "old": "    job = {\"id\": \"job\", \"at\": 0, \"kind\": \"batch\", \"work\": 3}",
+  "new": "    job = {\"id\": \"job\", \"at\": 0, \"kind\": \"chat\", \"work\": 3}",
+  "what": "check: the job of the checks is a chat request"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return request[\"at\"] + request.get(\"patience\", PATIENCE[request[\"kind\"]])",
+  "new": "    return request[\"at\"] + (request.get(\"patience\") or PATIENCE[request[\"kind\"]])",
+  "what": "answer: a patience of nothing is taken for none"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return request[\"at\"] + request.get(\"patience\", PATIENCE[request[\"kind\"]])",
+  "new": "    return request[\"at\"] + PATIENCE[request[\"kind\"]] + request.get(\"patience\", 0)",
+  "what": "answer: the two are added"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return request[\"at\"] + request.get(\"patience\", PATIENCE[request[\"kind\"]])",
+  "new": "    return request[\"at\"] + request.get(\"patience\", 0)",
+  "what": "answer: a request without a patience has none"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return request[\"at\"] + request.get(\"patience\", PATIENCE[request[\"kind\"]])",
+  "new": "    return request.get(\"patience\", request[\"at\"] + PATIENCE[request[\"kind\"]])",
+  "what": "answer: a patience on the request is its due time"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return request[\"at\"] + request.get(\"patience\", PATIENCE[request[\"kind\"]])",
+  "new": "    return request[\"at\"] + PATIENCE.get(request[\"kind\"], request.get(\"patience\", 0))",
+  "what": "answer: the patience of the kind counts before that of the request"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return request[\"at\"] + request.get(\"patience\", PATIENCE[request[\"kind\"]])",
+  "new": "    return request[\"at\"] + request.get(\"patience\", PATIENCE.get(request[\"kind\"], 0))",
+  "what": "answer: a kind without a patience has none"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    {\"id\": \"b1\", \"at\": 1, \"kind\": \"batch\", \"work\": 4, \"patience\": 2},",
+  "new": "    {\"id\": \"b1\", \"at\": 1, \"kind\": \"batch\", \"work\": 4, \"patience\": 3},",
+  "what": "answer: the batch job has a patience of three seconds"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    {\"id\": \"c4\", \"at\": 6, \"kind\": \"chat\", \"work\": 2, \"patience\": 20},",
+  "new": "    {\"id\": \"c4\", \"at\": 6, \"kind\": \"chat\", \"work\": 2, \"patience\": 2},",
+  "what": "answer: the chat request has a patience of two seconds"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    {\"id\": \"e1\", \"at\": 3, \"kind\": \"embed\", \"work\": 2},",
+  "new": "    {\"id\": \"e1\", \"at\": 3, \"kind\": \"embed\", \"work\": 2, \"patience\": 4},",
+  "what": "answer: the embedding job carries the patience of its kind"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "PATIENCE = {\"chat\": 0, \"embed\": 4, \"batch\": 8}",
+  "new": "PATIENCE = {\"chat\": 0, \"embed\": 5, \"batch\": 8}",
+  "what": "answer: an embedding job has a patience of five seconds"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        print(f\"{name:<9}{request['kind']:<6}{at:>5}{request.get('patience', '-'):>5}\"",
+  "new": "        print(f\"{name:<9}{request['kind']:<6}{at:>5}{request.get('patience', '.'):>5}\"",
+  "what": "answer: a point stands for no patience"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "              f\"{due(request):>6}{starts[name]:>8}{starts[name] - at:>7}\")",
+  "new": "              f\"{due(request):>6}{starts[name]:>8}{starts[name]:>7}\")",
+  "what": "answer: the start is printed as the wait"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"the batch job b1 waits {starts['b1'] - 1} s and the chat request c4 \"",
+  "new": "    print(f\"the batch job b1 waits {starts['b1']} s and the chat request c4 \"",
+  "what": "answer: the start of the batch job is told as its wait"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "          f\"{starts['c4'] - 6} s\")",
+  "new": "          f\"{starts['c4'] - 5} s\")",
+  "what": "answer: the chat request is taken to come a second earlier"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    starts = served(REQUESTS, due)\n",
+  "new": "    starts = served(REQUESTS[:9], due)\n",
+  "what": "answer: the last request is not served"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), -place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "answer: between equal keys the one that came last goes first"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "answer: an idle slot does not wait for the next request"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "answer: requests out of order are taken"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = requests[place][\"at\"]\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "answer: an empty heap sets the clock back to the next arrival"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "answer: two requests with one id are taken"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = waiting.pop(0)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "answer: the first item is taken off the list without the heap"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests share the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "answer: another message for two requests with one id"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return request[\"at\"] + PATIENCE[request[\"kind\"]]",
+  "new": "    return request[\"at\"]",
+  "what": "starter: no patience as shipped"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return request[\"at\"] + PATIENCE[request[\"kind\"]]",
+  "new": "    return request[\"at\"] + request.get(\"patience\", PATIENCE[request[\"kind\"]])",
+  "what": "starter: the answer is in the file as it ships"
+ },
+ {
+  "file": "starter.py",
+  "old": "    own = due({\"id\": \"x\", \"at\": 1, \"kind\": \"batch\", \"work\": 1, \"patience\": 2})",
+  "new": "    own = due({\"id\": \"x\", \"at\": 1, \"kind\": \"batch\", \"work\": 1, \"patience\": 8})",
+  "what": "starter: the first check asks with the patience of the kind"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if own != 3:\n",
+  "new": "    if own != 9:\n",
+  "what": "starter: the first check wants the shipped due time"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"gives {own}; its own patience counts in place of that of its kind, which makes 3\")\n        sys.exit(1)",
+  "new": "f\"gives {own}; its own patience counts in place of that of its kind, which makes 3\")\n        sys.exit(2)",
+  "what": "starter: the first check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"gives {own}; its own patience counts in place of that of its kind, which makes 3\")",
+  "new": "f\"gives {own}; its own patience counts in place of that of its kind: 3\")",
+  "what": "starter: another first message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    none = due({\"id\": \"x\", \"at\": 5, \"kind\": \"batch\", \"work\": 1, \"patience\": 0})",
+  "new": "    none = due({\"id\": \"x\", \"at\": 5, \"kind\": \"batch\", \"work\": 1, \"patience\": 1})",
+  "what": "starter: the second check asks with a patience of one second"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if none != 5:\n",
+  "new": "    if none != 13:\n",
+  "what": "starter: the second check wants a patience of nothing to count as none"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"gives {none}; a patience of nothing is a patience too, and the job is due at 5\")\n        sys.exit(1)",
+  "new": "f\"gives {none}; a patience of nothing is a patience too, and the job is due at 5\")\n        sys.exit(2)",
+  "what": "starter: the second check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"gives {none}; a patience of nothing is a patience too, and the job is due at 5\")",
+  "new": "f\"gives {own}; a patience of nothing is a patience too, and the job is due at 5\")",
+  "what": "starter: the second message tells the first due time"
+ },
+ {
+  "file": "starter.py",
+  "old": "    slow = due({\"id\": \"x\", \"at\": 4, \"kind\": \"chat\", \"work\": 1, \"patience\": 20})",
+  "new": "    slow = due({\"id\": \"x\", \"at\": 4, \"kind\": \"batch\", \"work\": 1, \"patience\": 20})",
+  "what": "starter: the third check asks with a batch job"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if slow != 24:\n",
+  "new": "    if slow != 4:\n",
+  "what": "starter: the third check wants the shorter of the two"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"gives {slow}; a patience longer than that of the kind counts as well: 24\")\n        sys.exit(1)",
+  "new": "f\"gives {slow}; a patience longer than that of the kind counts as well: 24\")\n        sys.exit(2)",
+  "what": "starter: the third check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"gives {slow}; a patience longer than that of the kind counts as well: 24\")",
+  "new": "f\"gives {slow}; a longer patience counts as well: 24\")",
+  "what": "starter: another third message"
+ },
+ {
+  "file": "starter.py",
+  "old": "        plain = due({\"id\": \"x\", \"at\": 3, \"kind\": \"embed\", \"work\": 1})\n    except KeyError:\n",
+  "new": "        plain = due({\"id\": \"x\", \"at\": 3, \"kind\": \"embed\", \"work\": 1})\n    except ValueError:\n",
+  "what": "starter: the fourth check does not wait for a missing key"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"request has the patience of its kind\")\n        sys.exit(1)",
+  "new": "              \"request has the patience of its kind\")\n        sys.exit(2)",
+  "what": "starter: the fourth check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "              \"request has the patience of its kind\")",
+  "new": "              \"request keeps the patience of its kind\")",
+  "what": "starter: another fourth message"
+ },
+ {
+  "file": "starter.py",
+  "old": "        plain = due({\"id\": \"x\", \"at\": 3, \"kind\": \"embed\", \"work\": 1})\n",
+  "new": "        plain = due({\"id\": \"x\", \"at\": 3, \"kind\": \"embed\", \"work\": 1, \"patience\": 4})\n",
+  "what": "starter: the fourth check asks with a patience on the request"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if plain != 7:\n",
+  "new": "    if plain != 3:\n",
+  "what": "starter: the fifth check wants no patience for a request without one"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"gives {plain}; with the 4 s of its kind it is due at 7\")\n        sys.exit(1)",
+  "new": "f\"gives {plain}; with the 4 s of its kind it is due at 7\")\n        sys.exit(2)",
+  "what": "starter: the fifth check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"gives {plain}; with the 4 s of its kind it is due at 7\")",
+  "new": "f\"gives {plain}; with the four seconds of its kind it is due at 7\")",
+  "what": "starter: another fifth message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    {\"id\": \"b1\", \"at\": 1, \"kind\": \"batch\", \"work\": 4, \"patience\": 2},",
+  "new": "    {\"id\": \"b1\", \"at\": 1, \"kind\": \"batch\", \"work\": 4, \"patience\": 3},",
+  "what": "starter: the batch job has a patience of three seconds"
+ },
+ {
+  "file": "starter.py",
+  "old": "    {\"id\": \"c4\", \"at\": 6, \"kind\": \"chat\", \"work\": 2, \"patience\": 20},",
+  "new": "    {\"id\": \"c4\", \"at\": 6, \"kind\": \"chat\", \"work\": 2},",
+  "what": "starter: the chat request has no patience of its own"
+ },
+ {
+  "file": "starter.py",
+  "old": "PATIENCE = {\"chat\": 0, \"embed\": 4, \"batch\": 8}",
+  "new": "PATIENCE = {\"chat\": 0, \"embed\": 4, \"batch\": 9}",
+  "what": "starter: a batch job has a patience of nine seconds"
+ },
+ {
+  "file": "starter.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), requests[place][\"id\"], requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "starter: between equal keys the id decides"
+ },
+ {
+  "file": "starter.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] < clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "starter: a request that comes as the slot falls free is not seen"
+ },
+ {
+  "file": "starter.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] <= before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "starter: two requests that come in one second are refused"
+ },
+ {
+  "file": "starter.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += 1\n    return starts\n",
+  "what": "starter: every request takes one second"
+ },
+ {
+  "file": "starter.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise KeyError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "starter: two requests with one id raise another error"
+ },
+ {
+  "file": "starter.py",
+  "old": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = heapq.heappop(waiting)[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "new": "    for before, after in zip(requests, requests[1:]):\n        if after[\"at\"] < before[\"at\"]:\n            raise ValueError(f\"{after['id']} comes before {before['id']} and stands behind it\")\n    waiting = []\n    starts = {}\n    clock = 0\n    place = 0\n    while place < len(requests) or waiting:\n        if not waiting:\n            clock = max(clock, requests[place][\"at\"])\n        while place < len(requests) and requests[place][\"at\"] <= clock:\n            heapq.heappush(waiting, (key(requests[place]), place, requests[place]))\n            place += 1\n        request = waiting.pop()[-1]\n        if request[\"id\"] in starts:\n            raise ValueError(f\"two requests have the id {request['id']}\")\n        starts[request[\"id\"]] = clock\n        clock += request[\"work\"]\n    return starts\n",
+  "what": "starter: the last item of the list goes next"
+ }
+]

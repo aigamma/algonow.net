@@ -1,0 +1,494 @@
+[
+ {
+  "file": "solution.py",
+  "old": "\"P1\": \"refund policy for a canceled order\",",
+  "new": "\"P1\": \"refunds policy for a canceled order\",",
+  "what": "data: another word on the first page"
+ },
+ {
+  "file": "solution.py",
+  "old": "\"P4\": \"track the delivery of an order\",",
+  "new": "\"P4\": \"track the delivery of a parcel\",",
+  "what": "data: the page about delivery has no order"
+ },
+ {
+  "file": "solution.py",
+  "old": "SEARCHES = [\"refnud policy\", \"pasword reset\", \"delivery opera\"]",
+  "new": "SEARCHES = [\"refnud policy\", \"pasword reset\", \"delivery order\"]",
+  "what": "data: the third search has no strange word"
+ },
+ {
+  "file": "solution.py",
+  "old": "SEARCHES = [\"refnud policy\", \"pasword reset\", \"delivery opera\"]",
+  "new": "SEARCHES = [\"pasword reset\", \"refnud policy\", \"delivery opera\"]",
+  "what": "data: the first two searches are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "BAR = 0.8\n",
+  "new": "BAR = 0.7\n",
+  "what": "data: a lower bar"
+ },
+ {
+  "file": "solution.py",
+  "old": "            index.setdefault(word, set()).add(name)\n",
+  "new": "            index.setdefault(word, set()).add(text)\n",
+  "what": "index: the text of a page where its name is meant"
+ },
+ {
+  "file": "solution.py",
+  "old": "            index.setdefault(word, set()).add(name)\n",
+  "new": "            index[word] = {name}\n",
+  "what": "index: a word keeps only the last page that has it"
+ },
+ {
+  "file": "solution.py",
+  "old": "        for word in text.split():\n            index.setdefault",
+  "new": "        for word in text.split(\" \"):\n            index.setdefault",
+  "what": "index: two blanks make an empty word"
+ },
+ {
+  "file": "solution.py",
+  "old": "        for word in text.split():\n            index.setdefault",
+  "new": "        for word in text.split()[1:]:\n            index.setdefault",
+  "what": "index: the first word of a page is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "        on = index.get(word, set())\n        if pages is None:\n            pages = on\n        else:\n            pages = pages & on\n    if pages is None:\n        return []\n    return sorted(pages)\n",
+  "new": "        on = index.get(word, set())\n        if pages is None:\n            pages = on\n        else:\n            pages = pages | on\n    if pages is None:\n        return []\n    return sorted(pages)\n",
+  "what": "found: the pages that have any of the words"
+ },
+ {
+  "file": "solution.py",
+  "old": "        on = index.get(word, set())\n        if pages is None:\n            pages = on\n        else:\n            pages = pages & on\n    if pages is None:\n        return []\n    return sorted(pages)\n",
+  "new": "        on = index.get(word, set())\n        if pages is None:\n            pages = on\n        else:\n            pages = on\n    if pages is None:\n        return []\n    return sorted(pages)\n",
+  "what": "found: the pages of the last word alone"
+ },
+ {
+  "file": "solution.py",
+  "old": "        on = index.get(word, set())\n        if pages is None:\n            pages = on\n        else:\n            pages = pages & on\n    if pages is None:\n        return []\n    return sorted(pages)\n",
+  "new": "        on = index.get(word, set())\n        if pages is None:\n            pages = on\n        else:\n            pages = pages\n    if pages is None:\n        return []\n    return sorted(pages)\n",
+  "what": "found: the pages of the first word alone"
+ },
+ {
+  "file": "solution.py",
+  "old": "        on = index.get(word, set())\n        if pages is None:\n            pages = on\n        else:\n            pages = pages & on\n    if pages is None:\n        return []\n    return sorted(pages)\n",
+  "new": "        if word not in index:\n            continue\n        on = index[word]\n        if pages is None:\n            pages = on\n        else:\n            pages = pages & on\n    if pages is None:\n        return []\n    return sorted(pages)\n",
+  "what": "found: a word that the index does not have is passed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "        on = index.get(word, set())\n        if pages is None:\n            pages = on\n        else:\n            pages = pages & on\n    if pages is None:\n        return []\n    return sorted(pages)\n",
+  "new": "        on = index.get(word, set())\n        if pages is None:\n            pages = on\n        else:\n            pages = pages & on\n    return sorted(pages)\n",
+  "what": "found: a search of no words is an error"
+ },
+ {
+  "file": "solution.py",
+  "old": "        on = index.get(word, set())\n        if pages is None:\n            pages = on\n        else:\n            pages = pages & on\n    if pages is None:\n        return []\n    return sorted(pages)\n",
+  "new": "        on = index.get(word, set())\n        if pages is None:\n            pages = on\n        else:\n            pages = pages & on\n    if pages is None:\n        return []\n    return sorted(pages, reverse=True)\n",
+  "what": "found: the pages from the last to the first"
+ },
+ {
+  "file": "solution.py",
+  "old": "        on = index.get(word, set())\n        if pages is None:\n            pages = on\n        else:\n            pages = pages & on\n    if pages is None:\n        return []\n    return sorted(pages)\n",
+  "new": "        on = index.get(word, set())\n        if pages is None:\n            pages = set()\n        else:\n            pages = pages & on\n    if pages is None:\n        return []\n    return sorted(pages)\n",
+  "what": "found: the first word is on no page"
+ },
+ {
+  "file": "solution.py",
+  "old": "        on = index.get(word, set())\n        if pages is None:\n            pages = on\n        else:\n            pages = pages & on\n    if pages is None:\n        return []\n    return sorted(pages)\n",
+  "new": "        on = index.get(word, set())\n        if pages is None:\n            pages = on\n        else:\n            pages = pages & on\n    if not pages:\n        return [\"P1\"]\n    return sorted(pages)\n",
+  "what": "found: a search that finds nothing shows the first page"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return difflib.SequenceMatcher(None, other, word).ratio()\n",
+  "new": "    return difflib.SequenceMatcher(None, word, other).ratio()\n",
+  "what": "how close: the two words the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return difflib.SequenceMatcher(None, other, word).ratio()\n",
+  "new": "    return difflib.SequenceMatcher(None, other, word).quick_ratio()\n",
+  "what": "how close: the letters are counted wherever they stand"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return difflib.SequenceMatcher(None, other, word).ratio()\n",
+  "new": "    return difflib.SequenceMatcher(None, other, word).real_quick_ratio()\n",
+  "what": "how close: only the lengths of the two words are looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    close = difflib.get_close_matches(word, list(index), n=1, cutoff=bar)\n    if close:\n        return close[0]\n    return None\n",
+  "new": "    close = difflib.get_close_matches(word, list(index), n=1, cutoff=0.6)\n    if close:\n        return close[0]\n    return None\n",
+  "what": "closest: the bar of get_close_matches when none is given"
+ },
+ {
+  "file": "solution.py",
+  "old": "    close = difflib.get_close_matches(word, list(index), n=1, cutoff=bar)\n    if close:\n        return close[0]\n    return None\n",
+  "new": "    close = difflib.get_close_matches(word, list(index), n=1, cutoff=BAR)\n    if close:\n        return close[0]\n    return None\n",
+  "what": "closest: the bar that is asked for is not used"
+ },
+ {
+  "file": "solution.py",
+  "old": "    close = difflib.get_close_matches(word, list(index), n=1, cutoff=bar)\n    if close:\n        return close[0]\n    return None\n",
+  "new": "    close = difflib.get_close_matches(word, list(index)[1:], n=1, cutoff=bar)\n    if close:\n        return close[0]\n    return None\n",
+  "what": "closest: the first word of the index is never looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    close = difflib.get_close_matches(word, list(index), n=1, cutoff=bar)\n    if close:\n        return close[0]\n    return None\n",
+  "new": "    close = difflib.get_close_matches(word, list(index), n=1, cutoff=bar)\n    if close:\n        return close[0]\n    return word\n",
+  "what": "closest: a word with no close word is given back as its own closest word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    close = difflib.get_close_matches(word, list(index), n=1, cutoff=bar)\n    if close:\n        return close[0]\n    return None\n",
+  "new": "    close = difflib.get_close_matches(word, list(index), n=1, cutoff=bar + 0.05)\n    if close:\n        return close[0]\n    return None\n",
+  "what": "closest: a word that is exactly as close as the bar is not close enough"
+ },
+ {
+  "file": "solution.py",
+  "old": "    close = difflib.get_close_matches(word, list(index), n=1, cutoff=bar)\n    if close:\n        return close[0]\n    return None\n",
+  "new": "    close = difflib.get_close_matches(word[1:], list(index), n=1, cutoff=bar)\n    if close:\n        return close[0]\n    return None\n",
+  "what": "closest: the first letter of the word is not looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    close = difflib.get_close_matches(word, list(index), n=1, cutoff=bar)\n    if close:\n        return close[0]\n    return None\n",
+  "new": "    close = difflib.get_close_matches(word, list(index), n=1, cutoff=bar)\n    if close:\n        return close[0].upper()\n    return None\n",
+  "what": "closest: the closest word in capital letters"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if word in index:\n            words.append(word)\n            continue\n        other = closest(word, index, bar)\n",
+  "new": "        other = closest(word, index, bar)\n",
+  "what": "read: a word of the index is looked up for a close word too"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if word in index:\n            words.append(word)\n            continue\n        other = closest(word, index, bar)\n",
+  "new": "        if word in index:\n            words.append(word)\n        other = closest(word, index, bar)\n",
+  "what": "read: a word of the index is taken twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if word in index:\n            words.append(word)\n            continue\n        other = closest(word, index, bar)\n",
+  "new": "        if word in index:\n            words.append(word)\n            continue\n        other = closest(word, index)\n",
+  "what": "read: the bar that is asked for is not handed on"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if word in index:\n            words.append(word)\n            continue\n        other = closest(word, index, bar)\n",
+  "new": "        if word not in index:\n            words.append(word)\n            continue\n        other = closest(word, index, bar)\n",
+  "what": "read: the words that the index has are the ones that are looked up"
+ },
+ {
+  "file": "solution.py",
+  "old": "            words.append(word)\n            notes.append(f\"{word} has no close word\")\n",
+  "new": "            notes.append(f\"{word} has no close word\")\n",
+  "what": "read: a word with no close word is dropped from the search"
+ },
+ {
+  "file": "solution.py",
+  "old": "            words.append(other)\n            notes.append(f\"{word} read as {other}\")\n",
+  "new": "            words.append(word)\n            notes.append(f\"{word} read as {other}\")\n",
+  "what": "read: the note says read as, and the word stays as it was typed"
+ },
+ {
+  "file": "solution.py",
+  "old": "            notes.append(f\"{word} read as {other}\")\n",
+  "new": "            notes.append(f\"{other} read as {word}\")\n",
+  "what": "read: the note has the two words the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "            notes.append(f\"{word} read as {other}\")\n",
+  "new": "",
+  "what": "read: a word that was read as another gets no note"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return words, notes\n\n\ndef shown",
+  "new": "    return notes, words\n\n\ndef shown",
+  "what": "read: the notes come back before the words"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for word in query.split():\n        if word in index:",
+  "new": "    for word in query.split(\" \"):\n        if word in index:",
+  "what": "read: two blanks make an empty word of the search"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not pages:\n        return \"no page\"\n",
+  "new": "    if not pages:\n        return \"\"\n",
+  "what": "shown: nothing is written for no page"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \" \".join(pages)\n",
+  "new": "    return \", \".join(pages)\n",
+  "what": "shown: the pages with commas"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \" \".join(pages)\n",
+  "new": "    return pages[0]\n",
+  "what": "shown: the first page alone"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"  {query:<16}{shown(found(index, query.split()))}\")\n",
+  "new": "        print(f\"  {query:<16}{shown(found(index, read(index, query)[0]))}\")\n",
+  "what": "output: what shipped reads the words as the rule does"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"  {query:<16}{shown(found(index, query.split()))}\")\n",
+  "new": "        print(f\"  {query:<15}{shown(found(index, query.split()))}\")\n",
+  "what": "output: a narrower column for the search"
+ },
+ {
+  "file": "solution.py",
+  "old": "        words, notes = read(index, query)\n",
+  "new": "        words, notes = read(index, query, 0.6)\n",
+  "what": "output: the rule is run with the lower bar"
+ },
+ {
+  "file": "solution.py",
+  "old": "{shown(found(index, words)):<9}{', '.join(notes)}",
+  "new": "{shown(found(index, words)):<8}{', '.join(notes)}",
+  "what": "output: a narrower column for the pages"
+ },
+ {
+  "file": "solution.py",
+  "old": "{shown(found(index, words)):<9}{', '.join(notes)}",
+  "new": "{shown(found(index, query.split())):<9}{', '.join(notes)}",
+  "what": "output: the pages of the words as they were typed"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"opera and order {how_close('opera', 'order'):.2f}, and the bar is {BAR:.2f}\")",
+  "new": "f\"opera and order {how_close('opera', 'order'):.1f}, and the bar is {BAR:.2f}\")",
+  "what": "output: how close with one decimal"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"  how close: refnud and refund {how_close('refnud', 'refund'):.2f}, \"",
+  "new": "    print(f\"  how close: refnud and refund {how_close('refnud', 'policy'):.2f}, \"",
+  "what": "output: how close refnud is to another word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    low = read(index, \"delivery opera\", 0.6)\n",
+  "new": "    low = read(index, \"delivery opera\", 0.7)\n",
+  "what": "output: the lower bar is not low enough to read opera as order"
+ },
+ {
+  "file": "solution.py",
+  "old": "and the search finds {shown(found(index, low[0]))}\")",
+  "new": "and the search finds {shown(found(index, [\"delivery\"]))}\")",
+  "what": "output: the pages of the known word alone"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print()\n",
+  "new": "",
+  "what": "output: no empty line under the first"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"{len(PAGES)} pages, {len(index)} words in the index, and {len(SEARCHES)} searches; \"",
+  "new": "f\"{len(PAGES)} pages, {len(PAGES)} words in the index, and {len(SEARCHES)} searches; \"",
+  "what": "output: the pages are counted as the words of the index"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    close = difflib.get_close_matches(word, list(index), n=2, cutoff=bar)\n    if len(close) == 2 and how_close(word, close[0]) == how_close(word, close[1]):\n        return sorted(close)\n    return close[:1]\n",
+  "new": "    close = difflib.get_close_matches(word, list(index), n=1, cutoff=bar)\n    if len(close) == 2 and how_close(word, close[0]) == how_close(word, close[1]):\n        return sorted(close)\n    return close[:1]\n",
+  "what": "answer file: only the closest word is asked for"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    close = difflib.get_close_matches(word, list(index), n=2, cutoff=bar)\n    if len(close) == 2 and how_close(word, close[0]) == how_close(word, close[1]):\n        return sorted(close)\n    return close[:1]\n",
+  "new": "    close = difflib.get_close_matches(word, list(index), n=3, cutoff=bar)\n    if len(close) == 2 and how_close(word, close[0]) == how_close(word, close[1]):\n        return sorted(close)\n    return close[:1]\n",
+  "what": "answer file: three close words are asked for, and two are expected"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    close = difflib.get_close_matches(word, list(index), n=2, cutoff=bar)\n    if len(close) == 2 and how_close(word, close[0]) == how_close(word, close[1]):\n        return sorted(close)\n    return close[:1]\n",
+  "new": "    close = difflib.get_close_matches(word, list(index), n=2, cutoff=0.6)\n    if len(close) == 2 and how_close(word, close[0]) == how_close(word, close[1]):\n        return sorted(close)\n    return close[:1]\n",
+  "what": "answer file: the bar is lowered"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    close = difflib.get_close_matches(word, list(index), n=2, cutoff=bar)\n    if len(close) == 2 and how_close(word, close[0]) == how_close(word, close[1]):\n        return sorted(close)\n    return close[:1]\n",
+  "new": "    close = difflib.get_close_matches(word, list(index), n=2, cutoff=bar)\n    if len(close) == 2 and how_close(word, close[0]) != how_close(word, close[1]):\n        return sorted(close)\n    return close[:1]\n",
+  "what": "answer file: the search asks when the two words are not equally close"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    close = difflib.get_close_matches(word, list(index), n=2, cutoff=bar)\n    if len(close) == 2 and how_close(word, close[0]) == how_close(word, close[1]):\n        return sorted(close)\n    return close[:1]\n",
+  "new": "    close = difflib.get_close_matches(word, list(index), n=2, cutoff=bar)\n    if len(close) == 2 and how_close(word, close[0]) >= how_close(word, close[1]):\n        return sorted(close)\n    return close[:1]\n",
+  "what": "answer file: the search asks whenever two words are close"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    close = difflib.get_close_matches(word, list(index), n=2, cutoff=bar)\n    if len(close) == 2 and how_close(word, close[0]) == how_close(word, close[1]):\n        return sorted(close)\n    return close[:1]\n",
+  "new": "    close = difflib.get_close_matches(word, list(index), n=2, cutoff=bar)\n    if len(close) == 2 and how_close(word, close[0]) == how_close(word, close[1]):\n        return close\n    return close[:1]\n",
+  "what": "answer file: the two words as difflib orders them"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    close = difflib.get_close_matches(word, list(index), n=2, cutoff=bar)\n    if len(close) == 2 and how_close(word, close[0]) == how_close(word, close[1]):\n        return sorted(close)\n    return close[:1]\n",
+  "new": "    close = difflib.get_close_matches(word, list(index), n=2, cutoff=bar)\n    if len(close) == 2 and how_close(word, close[0]) == how_close(word, close[1]):\n        return []\n    return close[:1]\n",
+  "what": "answer file: no word is given when two are equally close"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    close = difflib.get_close_matches(word, list(index), n=2, cutoff=bar)\n    if len(close) == 2 and how_close(word, close[0]) == how_close(word, close[1]):\n        return sorted(close)\n    return close[:1]\n",
+  "new": "    close = difflib.get_close_matches(word, list(index), n=2, cutoff=bar)\n    if len(close) == 2 and how_close(word, close[0]) == how_close(word, close[1]):\n        return sorted(close)\n    return close\n",
+  "what": "answer file: two words are given when one is closer"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    close = difflib.get_close_matches(word, list(index), n=2, cutoff=bar)\n    if len(close) == 2 and how_close(word, close[0]) == how_close(word, close[1]):\n        return sorted(close)\n    return close[:1]\n",
+  "new": "    close = difflib.get_close_matches(word, list(index), n=2, cutoff=bar)\n    if how_close(word, close[0]) == how_close(word, close[1]):\n        return sorted(close)\n    return close[:1]\n",
+  "what": "answer file: the second close word is looked at when there is none"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    close = difflib.get_close_matches(word, list(index), n=2, cutoff=bar)\n    if len(close) == 2 and how_close(word, close[0]) == how_close(word, close[1]):\n        return sorted(close)\n    return close[:1]\n",
+  "new": "    close = difflib.get_close_matches(word, list(index), n=2, cutoff=bar)\n    if len(close) == 2 and how_close(word, close[0]) == how_close(word, close[1]):\n        return sorted(close, reverse=True)\n    return close[:1]\n",
+  "what": "answer file: the two words from the last of the alphabet to the first"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if len(close) == 1:\n",
+  "new": "        if close:\n",
+  "what": "answer file: of two words that are equally close the first is read"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            notes.append(f\"{word} could be {' or '.join(close)}\")\n",
+  "new": "            notes.append(f\"{word} could be {', '.join(close)}\")\n",
+  "what": "answer file: the two words of a question with a comma"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            words.append(word)\n            if close:\n",
+  "new": "            if close:\n",
+  "what": "answer file: a word that could be two words is dropped from the search"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            if close:\n                notes.append",
+  "new": "            if not close:\n                notes.append",
+  "what": "answer file: the notes for two close words and for none are swapped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return difflib.SequenceMatcher(None, other, word).ratio()\n",
+  "new": "    return difflib.SequenceMatcher(None, word, other).ratio()\n",
+  "what": "answer file: how close, the other way round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            pages = pages & on\n",
+  "new": "            pages = pages | on\n",
+  "what": "answer file: the pages that have any of the words"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if pages is None:\n        return []\n",
+  "new": "",
+  "what": "answer file: a search of no words is an error"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        for word in text.split():\n",
+  "new": "        for word in text.split(\" \"):\n",
+  "what": "answer file: two blanks make an empty word"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "BAR = 0.8\n",
+  "new": "BAR = 0.85\n",
+  "what": "answer file: a higher bar"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        print(f\"  {query:<16}{told:<9}{', '.join(notes)}\")\n",
+  "new": "        print(f\"  {query:<16}{told:<9}{'; '.join(notes)}\")\n",
+  "what": "answer file: the notes of a search with a semicolon"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        told = \"no page\"\n",
+  "new": "        told = \"nothing\"\n",
+  "what": "answer file: another word for no page"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return difflib.get_close_matches(word, list(index), n=1, cutoff=bar)\n",
+  "new": "    return []\n",
+  "what": "starter: as shipped no word is ever close"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return difflib.get_close_matches(word, list(index), n=1, cutoff=bar)\n",
+  "new": "    return difflib.get_close_matches(word, list(index), n=2, cutoff=bar)\n",
+  "what": "starter: as shipped the two closest words are given"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"when two words are equally close, the search does not choose\")\n        sys.exit(1)",
+  "new": "\"when two words are equally close, the search does not choose\")\n        sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"when two words are equally close, the search does not choose\")",
+  "new": "\"the search does not choose\")",
+  "what": "starter: a shorter message"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if tie[0] == \"export\":\n",
+  "new": "        if tie[0] == \"report\":\n",
+  "what": "starter: the first check names the word that was read as the one that is as close"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if len(tie) == 1:\n",
+  "new": "    if len(tie) == 3:\n",
+  "what": "starter: the first check lets one word pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not tie:\n",
+  "new": "    if tie is None:\n",
+  "what": "starter: the second check lets an empty list pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if tie != [\"export\", \"report\"]:\n",
+  "new": "    if len(tie) != 2:\n",
+  "what": "starter: the third check lets the two words pass in any order"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if closest(\"ordr\", index) != [\"order\"]:\n",
+  "new": "    if not closest(\"ordr\", index):\n",
+  "what": "starter: the fourth check lets two words pass where one is closer"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if closest(\"opera\", index) != []:\n",
+  "new": "    if len(closest(\"opera\", index)) > 1:\n",
+  "what": "starter: the fifth check lets one word pass for a word that has none"
+ }
+]

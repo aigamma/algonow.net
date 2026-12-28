@@ -1,0 +1,398 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    (50, 4, 8), (100, 7, 16), (150, 10, 22), (200, 15, 26), (250, 20, 30),\n",
+  "new": "    (50, 4, 8), (100, 7, 16), (150, 10, 21), (200, 15, 26), (250, 20, 30),\n",
+  "what": "data: the third look is under the bound for one look"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (50, 4, 8), (100, 7, 16), (150, 10, 22), (200, 15, 26), (250, 20, 30),\n",
+  "new": "    (50, 4, 8), (100, 6, 17), (150, 10, 22), (200, 15, 26), (250, 20, 30),\n",
+  "what": "data: the second look is beyond the bound for one look"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (300, 25, 34), (350, 30, 38), (400, 36, 42), (450, 41, 46), (500, 46, 50),\n",
+  "new": "    (300, 25, 34), (350, 30, 38), (400, 36, 42), (450, 41, 46), (500, 45, 51),\n",
+  "what": "data: the last look is further apart"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (300, 25, 34), (350, 30, 38), (400, 36, 42), (450, 41, 46), (500, 46, 50),\n",
+  "new": "    (300, 25, 34), (350, 30, 38), (400, 36, 42), (450, 41, 46),\n",
+  "what": "data: nine looks"
+ },
+ {
+  "file": "solution.py",
+  "old": "ALARM = 0.05  #",
+  "new": "ALARM = 0.01  #",
+  "what": "data: one chance of a false alarm in a hundred"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if only_a + only_b == 0:\n        return 0.0\n",
+  "new": "",
+  "what": "apart: no ticket apart divides by nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (only_b - only_a) / math.sqrt(only_a + only_b)\n",
+  "new": "    return (only_a - only_b) / math.sqrt(only_a + only_b)\n",
+  "what": "apart: above nothing when prompt A is ahead"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (only_b - only_a) / math.sqrt(only_a + only_b)\n",
+  "new": "    return (only_b - only_a) / (only_a + only_b)\n",
+  "what": "apart: no square root"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (only_b - only_a) / math.sqrt(only_a + only_b)\n",
+  "new": "    return (only_b - only_a) / math.sqrt(only_b)\n",
+  "what": "apart: divided by the tickets of prompt B alone"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (only_b - only_a) / math.sqrt(only_a + only_b)\n",
+  "new": "    return only_b / math.sqrt(only_a + only_b)\n",
+  "what": "apart: the tickets of prompt A are not taken off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (only_b - only_a) / math.sqrt(only_a + only_b)\n",
+  "new": "    return abs(only_b - only_a) / math.sqrt(only_a + only_b)\n",
+  "what": "apart: never below nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return statistics.NormalDist().inv_cdf(1 - alarm / (2 * looks))\n",
+  "new": "    return statistics.NormalDist().inv_cdf(1 - alarm / 2)\n",
+  "what": "bound: the bound for one look, whatever the number of looks"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return statistics.NormalDist().inv_cdf(1 - alarm / (2 * looks))\n",
+  "new": "    return statistics.NormalDist().inv_cdf(1 - alarm / looks)\n",
+  "what": "bound: one side of the chance alone"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return statistics.NormalDist().inv_cdf(1 - alarm / (2 * looks))\n",
+  "new": "    return statistics.NormalDist().inv_cdf(1 - alarm * looks / 2)\n",
+  "what": "bound: more looks, a lower bound"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return statistics.NormalDist().inv_cdf(1 - alarm / (2 * looks))\n",
+  "new": "    return statistics.NormalDist().inv_cdf(1 - alarm / (2 * looks + 2))\n",
+  "what": "bound: as for one look more"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return statistics.NormalDist().inv_cdf(1 - alarm / (2 * looks))\n",
+  "new": "    return statistics.NormalDist().inv_cdf(alarm / (2 * looks))\n",
+  "what": "bound: the other end of the bell"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for number, (tickets, only_a, only_b) in enumerate(looks, start=1):\n        distance = apart(only_a, only_b)\n        if abs(distance) >= bound:\n            return number, tickets, distance\n    return None\n",
+  "new": "    for number, (tickets, only_a, only_b) in enumerate(looks):\n        distance = apart(only_a, only_b)\n        if abs(distance) >= bound:\n            return number, tickets, distance\n    return None\n",
+  "what": "first beyond: the looks are counted from nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for number, (tickets, only_a, only_b) in enumerate(looks, start=1):\n        distance = apart(only_a, only_b)\n        if abs(distance) >= bound:\n            return number, tickets, distance\n    return None\n",
+  "new": "    for number, (tickets, only_a, only_b) in enumerate(looks, start=1):\n        distance = apart(only_a, only_b)\n        if abs(distance) > bound:\n            return number, tickets, distance\n    return None\n",
+  "what": "first beyond: a look at the bound is not beyond it"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for number, (tickets, only_a, only_b) in enumerate(looks, start=1):\n        distance = apart(only_a, only_b)\n        if abs(distance) >= bound:\n            return number, tickets, distance\n    return None\n",
+  "new": "    for number, (tickets, only_a, only_b) in enumerate(looks, start=1):\n        distance = apart(only_a, only_b)\n        if distance >= bound:\n            return number, tickets, distance\n    return None\n",
+  "what": "first beyond: a look that speaks for prompt A never stops"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for number, (tickets, only_a, only_b) in enumerate(looks, start=1):\n        distance = apart(only_a, only_b)\n        if abs(distance) >= bound:\n            return number, tickets, distance\n    return None\n",
+  "new": "    for number, (tickets, only_a, only_b) in enumerate(looks, start=1):\n        distance = apart(only_a, only_b)\n        if abs(distance) <= bound:\n            return number, tickets, distance\n    return None\n",
+  "what": "first beyond: the first look under the bound"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for number, (tickets, only_a, only_b) in enumerate(looks, start=1):\n        distance = apart(only_a, only_b)\n        if abs(distance) >= bound:\n            return number, tickets, distance\n    return None\n",
+  "new": "    found = None\n    for number, (tickets, only_a, only_b) in enumerate(looks, start=1):\n        distance = apart(only_a, only_b)\n        if abs(distance) >= bound:\n            found = (number, tickets, distance)\n    return found\n",
+  "what": "first beyond: the last look beyond the bound"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for number, (tickets, only_a, only_b) in enumerate(looks, start=1):\n        distance = apart(only_a, only_b)\n        if abs(distance) >= bound:\n            return number, tickets, distance\n    return None\n",
+  "new": "    for number, (tickets, only_a, only_b) in enumerate(looks, start=1):\n        distance = apart(only_a, only_b)\n        if abs(distance) >= bound:\n            return number, tickets, abs(distance)\n    return None\n",
+  "what": "first beyond: the distance comes back with no sign"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for number, (tickets, only_a, only_b) in enumerate(looks, start=1):\n        distance = apart(only_a, only_b)\n        if abs(distance) >= bound:\n            return number, tickets, distance\n    return None\n",
+  "new": "    for number, (tickets, only_a, only_b) in enumerate(looks, start=1):\n        distance = apart(only_a, only_b)\n        if abs(distance) >= bound:\n            return tickets, number, distance\n    return None\n",
+  "what": "first beyond: the tickets come back before the number of the look"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for number, (tickets, only_a, only_b) in enumerate(looks, start=1):\n        distance = apart(only_a, only_b)\n        if abs(distance) >= bound:\n            return number, tickets, distance\n    return None\n",
+  "new": "    for number, (tickets, only_a, only_b) in enumerate(looks, start=1):\n        distance = apart(only_b, only_a)\n        if abs(distance) >= bound:\n            return number, tickets, distance\n    return None\n",
+  "what": "first beyond: the two prompts change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if distance > 0:\n        return \"B\"\n    return \"A\"\n",
+  "new": "    if distance < 0:\n        return \"B\"\n    return \"A\"\n",
+  "what": "better: the prompt that is behind"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if distance > 0:\n        return \"B\"\n    return \"A\"\n",
+  "new": "    return \"B\"\n",
+  "what": "better: always prompt B"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if distance > 0:\n        return \"B\"\n    return \"A\"\n",
+  "new": "    if distance >= 0:\n        return \"B\"\n    return \"A\"\n",
+  "what": "better: a distance of nothing speaks for prompt B"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if found is None:\n        return \"no look is beyond it\"\n",
+  "new": "    if found is None:\n        return \"no look\"\n",
+  "what": "told: a shorter sentence for no look"
+ },
+ {
+  "file": "solution.py",
+  "old": "return (f\"look {number}, after {tickets} tickets, is at {distance:.2f}: \"",
+  "new": "return (f\"look {number}, after {tickets} tickets, is at {distance:.1f}: \"",
+  "what": "told: one decimal"
+ },
+ {
+  "file": "solution.py",
+  "old": "return (f\"look {number}, after {tickets} tickets, is at {distance:.2f}: \"",
+  "new": "return (f\"look {tickets}, after {number} tickets, is at {distance:.2f}: \"",
+  "what": "told: the number of the look and its tickets change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "            f\"prompt {better(distance)} ships\")\n",
+  "new": "            f\"prompt {better(-distance)} ships\")\n",
+  "what": "told: the other prompt ships"
+ },
+ {
+  "file": "solution.py",
+  "old": "    tickets, only_a, only_b = LOOKS[-1]\n",
+  "new": "    tickets, only_a, only_b = LOOKS[0]\n",
+  "what": "output: the first look is taken for the last"
+ },
+ {
+  "file": "solution.py",
+  "old": "each answered by both prompts\")\n    print()\n",
+  "new": "each answered by both prompts\")\n",
+  "what": "output: no empty line"
+ },
+ {
+  "file": "solution.py",
+  "old": "    one = bound_for(1, ALARM)\n",
+  "new": "    one = bound_for(len(LOOKS), ALARM)\n",
+  "what": "output: the shared bound is printed as the bound for one look"
+ },
+ {
+  "file": "solution.py",
+  "old": "    stopped = first_beyond(LOOKS, one)\n",
+  "new": "    stopped = first_beyond(LOOKS[3:], one)\n",
+  "what": "output: as shipped the first three looks are skipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "          f\"{round(1 / ALARM)}\")\n",
+  "new": "          f\"{round(1 / ALARM) + 1}\")\n",
+  "what": "output: one chance in twenty-one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shared = bound_for(len(LOOKS), ALARM)\n",
+  "new": "    shared = bound_for(1, ALARM)\n",
+  "what": "output: the bound for one look is printed as the shared bound"
+ },
+ {
+  "file": "solution.py",
+  "old": "    planned = first_beyond(LOOKS, shared)\n",
+  "new": "    planned = first_beyond(LOOKS, one)\n",
+  "what": "output: the rule is run with the bound for one look"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"  the bound for each look is {shared:.2f}, and {told(planned)}\")\n",
+  "new": "    print(f\"  the bound for each look is {shared:.1f}, and {told(planned)}\")\n",
+  "what": "output: the shared bound with one decimal"
+ },
+ {
+  "file": "solution.py",
+  "old": "    last = apart(only_a, only_b)\n",
+  "new": "    last = apart(only_b, only_a)\n",
+  "what": "output: the last look the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "is at {last:.2f}: no prompt is called better\")\n",
+  "new": "is at {last:.2f}\")\n",
+  "what": "output: the last line does not say that no prompt is called better"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    parts = count * (count + 1) / 2\n",
+  "new": "    parts = count * count / 2\n",
+  "what": "answer: the parts add up to too little"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    parts = count * (count + 1) / 2\n",
+  "new": "    parts = count\n",
+  "what": "answer: as many parts as looks"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for number in range(1, count + 1):\n        share = alarm * number / parts\n",
+  "new": "    for number in range(count):\n        share = alarm * number / parts\n",
+  "what": "answer: the looks are numbered from nothing"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        share = alarm * number / parts\n",
+  "new": "        share = alarm / count\n",
+  "what": "answer: the same share for every look"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        share = alarm * number / parts\n",
+  "new": "        share = alarm * (count + 1 - number) / parts\n",
+  "what": "answer: the early looks get the larger shares"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        share = alarm * number / parts\n",
+  "new": "        share = alarm * number * number / parts\n",
+  "what": "answer: shares in proportion to the square of the number"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        share = alarm * number / parts\n        out.append(statistics.NormalDist().inv_cdf(1 - share / 2))\n",
+  "new": "        share = alarm * number / parts\n        out.append(statistics.NormalDist().inv_cdf(1 - share))\n",
+  "what": "answer: one side of the chance alone"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return out\n# --- answer ends ---",
+  "new": "    return out[::-1]\n# --- answer ends ---",
+  "what": "answer: the bounds from the last look to the first"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        tickets, only_a, only_b = looks[number - 1]\n",
+  "new": "        tickets, only_a, only_b = looks[number % len(looks)]\n",
+  "what": "answer file: a look is held against the bound of the look before it"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if abs(distance) >= bound:\n",
+  "new": "        if abs(distance) > bound + 1:\n",
+  "what": "answer file: a look has to be far beyond its bound"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    (300, 50, 75), (350, 59, 88), (400, 68, 100), (450, 77, 113), (500, 85, 125),\n",
+  "new": "    (300, 50, 75), (350, 59, 88), (400, 68, 100), (450, 77, 113), (500, 87, 123),\n",
+  "what": "answer file: the last look is under its bound"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if abs(spent - ALARM) > 1e-9:\n",
+  "new": "    if abs(spent - ALARM) < 1e-9:\n",
+  "what": "answer file: the first check is the wrong way round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if planned[number] >= planned[number - 1]:\n",
+  "new": "        if planned[number] <= planned[number - 1]:\n",
+  "what": "answer file: the second check is the wrong way round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if round(planned[0], 2) != 3.32 or round(planned[-1], 2) != 2.61:\n",
+  "new": "    if round(planned[0], 2) != 3.32 or round(planned[-1], 2) != 2.81:\n",
+  "what": "answer file: the third check asks for the bound of equal shares"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"{len(LOOKS)} looks, and bounds from {planned[0]:.2f} down to {planned[-1]:.2f}\")\n",
+  "new": "    print(f\"{len(LOOKS)} looks, and bounds from {planned[-1]:.2f} down to {planned[0]:.2f}\")\n",
+  "what": "answer file: the two ends of the bounds change places"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"look {number}, after {tickets} tickets, is at {distance:.2f}: beyond its bound\")\n",
+  "new": "    print(f\"look {number}, after {tickets} tickets, is at {distance:.1f}: beyond its bound\")\n",
+  "what": "answer file: one decimal"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    same = [bound_for(len(LOOKS), ALARM)] * len(LOOKS)\n",
+  "new": "    same = [bound_for(1, ALARM)] * len(LOOKS)\n",
+  "what": "answer file: the bound for one look as the bound of equal shares"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if first_beyond(LOOKS, same) is None:\n",
+  "new": "    if first_beyond(LOOKS, same) is not None:\n",
+  "what": "answer file: the last line is printed when a look is beyond the bound"
+ },
+ {
+  "file": "starter.py",
+  "old": "        share = alarm / count\n",
+  "new": "        share = alarm / (count + 1)\n",
+  "what": "starter: as shipped the looks share less than the one chance"
+ },
+ {
+  "file": "starter.py",
+  "old": "the share of a look grows with its number\")\n            sys.exit(1)",
+  "new": "the share of a look grows with its number\")\n            sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"that of look {number}; the share of a look grows with its number\")",
+  "new": "f\"that of look {number}\")",
+  "what": "starter: a shorter message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    except statistics.StatisticsError:\n",
+  "new": "    except ZeroDivisionError:\n",
+  "what": "starter: a share of nothing ends in a traceback"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if abs(spent - ALARM) > 1e-9:\n",
+  "new": "    if abs(spent - ALARM) > 1:\n",
+  "what": "starter: the first check lets any shares pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if planned[number] >= planned[number - 1]:\n",
+  "new": "        if planned[number] > planned[number - 1] + 1:\n",
+  "what": "starter: the second check lets bounds pass that do not go down"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if round(planned[0], 2) != 3.32 or round(planned[-1], 2) != 2.61:\n",
+  "new": "    if round(planned[0], 2) < 3.32 or round(planned[-1], 2) > 2.61:\n",
+  "what": "starter: the third check lets shares pass that grow faster"
+ }
+]

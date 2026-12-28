@@ -1,0 +1,302 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    total = {}\n    for name in sorted(set(keyword) | set(vector)):\n        total[name] = weight * keyword.get(name, 0.0) + (1 - weight) * vector.get(name, 0.0)\n    return total\n\n\ndef fused_shipped(",
+  "new": "    total = {}\n    for name in sorted(set(keyword) & set(vector)):\n        total[name] = weight * keyword.get(name, 0.0) + (1 - weight) * vector.get(name, 0.0)\n    return total\n\n\ndef fused_shipped(",
+  "what": "only the chunks of both lists are added"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = {}\n    for name in sorted(set(keyword) | set(vector)):\n        total[name] = weight * keyword.get(name, 0.0) + (1 - weight) * vector.get(name, 0.0)\n    return total\n\n\ndef fused_shipped(",
+  "new": "    total = {}\n    for name in sorted(set(keyword)):\n        total[name] = weight * keyword.get(name, 0.0) + (1 - weight) * vector.get(name, 0.0)\n    return total\n\n\ndef fused_shipped(",
+  "what": "the chunks that only the vector list has are left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = {}\n    for name in sorted(set(keyword) | set(vector)):\n        total[name] = weight * keyword.get(name, 0.0) + (1 - weight) * vector.get(name, 0.0)\n    return total\n\n\ndef fused_shipped(",
+  "new": "    total = {}\n    for name in sorted(set(keyword) | set(vector), reverse=True):\n        total[name] = weight * keyword.get(name, 0.0) + (1 - weight) * vector.get(name, 0.0)\n    return total\n\n\ndef fused_shipped(",
+  "what": "the sum is built from the last name to the first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = {}\n    for name in sorted(set(keyword) | set(vector)):\n        total[name] = weight * keyword.get(name, 0.0) + (1 - weight) * vector.get(name, 0.0)\n    return total\n\n\ndef fused_shipped(",
+  "new": "    total = {}\n    for name in sorted(set(keyword) | set(vector)):\n        total[name] = weight * keyword.get(name, 0.0) + weight * vector.get(name, 0.0)\n    return total\n\n\ndef fused_shipped(",
+  "what": "both lists get the same weight"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = {}\n    for name in sorted(set(keyword) | set(vector)):\n        total[name] = weight * keyword.get(name, 0.0) + (1 - weight) * vector.get(name, 0.0)\n    return total\n\n\ndef fused_shipped(",
+  "new": "    total = {}\n    for name in sorted(set(keyword) | set(vector)):\n        total[name] = (1 - weight) * keyword.get(name, 0.0) + weight * vector.get(name, 0.0)\n    return total\n\n\ndef fused_shipped(",
+  "what": "the weight goes to the vector score"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = {}\n    for name in sorted(set(keyword) | set(vector)):\n        total[name] = weight * keyword.get(name, 0.0) + (1 - weight) * vector.get(name, 0.0)\n    return total\n\n\ndef fused_shipped(",
+  "new": "    total = {}\n    for name in sorted(set(keyword) | set(vector)):\n        total[name] = weight * keyword.get(name, 1.0) + (1 - weight) * vector.get(name, 0.0)\n    return total\n\n\ndef fused_shipped(",
+  "what": "a chunk that the keyword list lacks gets a full score from it"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = {}\n    for name in sorted(set(keyword) | set(vector)):\n        total[name] = weight * keyword.get(name, 0.0) + (1 - weight) * vector.get(name, 0.0)\n    return total\n\n\ndef fused_shipped(",
+  "new": "    total = {}\n    for name in sorted(set(keyword) | set(vector)):\n        total[name] = weight * keyword.get(name, 0.0) + (1 - weight) * vector.get(name, 0.5)\n    return total\n\n\ndef fused_shipped(",
+  "what": "a chunk that the vector list lacks gets half a point from it"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"\"\"What shipped: the weighted sum of the scores as they come.\"\"\"\n    return weighted_sum(keyword, vector, weight)\n",
+  "new": "    \"\"\"What shipped: the weighted sum of the scores as they come.\"\"\"\n    return weighted_sum(scaled(keyword), scaled(vector), weight)\n",
+  "what": "what shipped is no longer what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not scores:\n        return {}\n    low = min(scores.values())\n    high = max(scores.values())\n    out = {}\n    for name, score in scores.items():\n        if high == low:\n            out[name] = 1.0             # one chunk, or all equal: nothing to tell them apart\n        else:\n            out[name] = (score - low) / (high - low)\n    return out\n",
+  "new": "    low = min(scores.values())\n    high = max(scores.values())\n    out = {}\n    for name, score in scores.items():\n        if high == low:\n            out[name] = 1.0             # one chunk, or all equal: nothing to tell them apart\n        else:\n            out[name] = (score - low) / (high - low)\n    return out\n",
+  "what": "an empty list cannot be scaled"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not scores:\n        return {}\n    low = min(scores.values())\n    high = max(scores.values())\n    out = {}\n    for name, score in scores.items():\n        if high == low:\n            out[name] = 1.0             # one chunk, or all equal: nothing to tell them apart\n        else:\n            out[name] = (score - low) / (high - low)\n    return out\n",
+  "new": "    if not scores:\n        return {}\n    low = min(scores.values())\n    high = max(scores.values())\n    out = {}\n    for name, score in scores.items():\n        if high == low:\n            out[name] = 0.0             # one chunk, or all equal: nothing to tell them apart\n        else:\n            out[name] = (score - low) / (high - low)\n    return out\n",
+  "what": "equal scores are all scaled to 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not scores:\n        return {}\n    low = min(scores.values())\n    high = max(scores.values())\n    out = {}\n    for name, score in scores.items():\n        if high == low:\n            out[name] = 1.0             # one chunk, or all equal: nothing to tell them apart\n        else:\n            out[name] = (score - low) / (high - low)\n    return out\n",
+  "new": "    if not scores:\n        return {}\n    low = min(scores.values())\n    high = max(scores.values())\n    out = {}\n    for name, score in scores.items():\n        if high == low:\n            out[name] = 1.0             # one chunk, or all equal: nothing to tell them apart\n        else:\n            out[name] = score / high\n    return out\n",
+  "what": "a score is divided by the highest one: the lowest does not become 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not scores:\n        return {}\n    low = min(scores.values())\n    high = max(scores.values())\n    out = {}\n    for name, score in scores.items():\n        if high == low:\n            out[name] = 1.0             # one chunk, or all equal: nothing to tell them apart\n        else:\n            out[name] = (score - low) / (high - low)\n    return out\n",
+  "new": "    if not scores:\n        return {}\n    low = min(scores.values())\n    high = max(scores.values())\n    out = {}\n    for name, score in scores.items():\n        if high == low:\n            out[name] = 1.0             # one chunk, or all equal: nothing to tell them apart\n        else:\n            out[name] = (high - score) / (high - low)\n    return out\n",
+  "what": "the scale is upside down"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not scores:\n        return {}\n    low = min(scores.values())\n    high = max(scores.values())\n    out = {}\n    for name, score in scores.items():\n        if high == low:\n            out[name] = 1.0             # one chunk, or all equal: nothing to tell them apart\n        else:\n            out[name] = (score - low) / (high - low)\n    return out\n",
+  "new": "    if not scores:\n        return {}\n    low = min(scores.values())\n    high = max(scores.values())\n    out = {}\n    for name, score in scores.items():\n        if high == low:\n            out[name] = 1.0             # one chunk, or all equal: nothing to tell them apart\n        else:\n            out[name] = (score - low) / high\n    return out\n",
+  "what": "the spread is taken for the highest score"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not scores:\n        return {}\n    low = min(scores.values())\n    high = max(scores.values())\n    out = {}\n    for name, score in scores.items():\n        if high == low:\n            out[name] = 1.0             # one chunk, or all equal: nothing to tell them apart\n        else:\n            out[name] = (score - low) / (high - low)\n    return out\n",
+  "new": "    if not scores:\n        return {}\n    low = 0.0\n    high = max(scores.values())\n    out = {}\n    for name, score in scores.items():\n        if high == low:\n            out[name] = 1.0             # one chunk, or all equal: nothing to tell them apart\n        else:\n            out[name] = (score - low) / (high - low)\n    return out\n",
+  "what": "the lowest score is taken to be 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not scores:\n        return {}\n    low = min(scores.values())\n    high = max(scores.values())\n    out = {}\n    for name, score in scores.items():\n        if high == low:\n            out[name] = 1.0             # one chunk, or all equal: nothing to tell them apart\n        else:\n            out[name] = (score - low) / (high - low)\n    return out\n",
+  "new": "    if not scores:\n        return {}\n    low = min(scores.values())\n    high = max(scores.values())\n    out = {}\n    for name, score in scores.items():\n        out[name] = (score - low) / (high - low)\n    return out\n",
+  "what": "equal scores divide by zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"\"\"The weighted sum of the two lists, each brought to one scale first.\"\"\"\n    return weighted_sum(scaled(keyword), scaled(vector), weight)\n",
+  "new": "    \"\"\"The weighted sum of the two lists, each brought to one scale first.\"\"\"\n    return weighted_sum(scaled(keyword), vector, weight)\n",
+  "what": "only the keyword list is scaled"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"\"\"The weighted sum of the two lists, each brought to one scale first.\"\"\"\n    return weighted_sum(scaled(keyword), scaled(vector), weight)\n",
+  "new": "    \"\"\"The weighted sum of the two lists, each brought to one scale first.\"\"\"\n    return weighted_sum(keyword, scaled(vector), weight)\n",
+  "what": "only the vector list is scaled"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"\"\"The weighted sum of the two lists, each brought to one scale first.\"\"\"\n    return weighted_sum(scaled(keyword), scaled(vector), weight)\n",
+  "new": "    \"\"\"The weighted sum of the two lists, each brought to one scale first.\"\"\"\n    return scaled(weighted_sum(keyword, vector, weight))\n",
+  "what": "the sum is scaled, not the lists"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"\"\"The weighted sum of the two lists, each brought to one scale first.\"\"\"\n    return weighted_sum(scaled(keyword), scaled(vector), weight)\n",
+  "new": "    \"\"\"The weighted sum of the two lists, each brought to one scale first.\"\"\"\n    return weighted_sum(scaled(vector), scaled(keyword), weight)\n",
+  "what": "the two lists change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for name, score in sorted(scores.items(), key=lambda item: (-item[1], item[0])):\n        names.append(name)\n    return names\n",
+  "new": "    for name, score in sorted(scores.items(), key=lambda item: (item[1], item[0])):\n        names.append(name)\n    return names\n",
+  "what": "ranked: the lowest score first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for name, score in sorted(scores.items(), key=lambda item: (-item[1], item[0])):\n        names.append(name)\n    return names\n",
+  "new": "    for name, score in sorted(scores.items(), key=lambda item: -item[1]):\n        names.append(name)\n    return names\n",
+  "what": "ranked: equal scores keep the order of the dictionary"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for name, score in sorted(scores.items(), key=lambda item: (-item[1], item[0])):\n        names.append(name)\n    return names\n",
+  "new": "    for name, score in sorted(scores.items(), key=lambda item: (-item[1], item[0]), reverse=True):\n        names.append(name)\n    return names\n",
+  "what": "ranked: the whole order is turned round"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if name in top:\n            count += 1\n",
+  "new": "        if name not in top:\n            count += 1\n",
+  "what": "found: the answers that are missing are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "        return f\"{scores[name]:.2f}\"\n    return \"-\"\n",
+  "new": "        return f\"{scores[name]:.2f}\"\n    return \"0.00\"\n",
+  "what": "cell: a missing score is printed as a zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "{old[name]:>12.3f}  |",
+  "new": "{old[name]:>12.2f}  |",
+  "what": "the sums that shipped are printed with two decimals"
+ },
+ {
+  "file": "solution.py",
+  "old": "    old = fused_shipped(KEYWORD, VECTOR, WEIGHT)\n",
+  "new": "    old = fused(KEYWORD, VECTOR, WEIGHT)\n",
+  "what": "the output shows the rule in both columns"
+ },
+ {
+  "file": "solution.py",
+  "old": "WEIGHT = 0.5 ",
+  "new": "WEIGHT = 0.4 ",
+  "what": "another weight"
+ },
+ {
+  "file": "solution.py",
+  "old": "TOP = 3 ",
+  "new": "TOP = 2 ",
+  "what": "two chunks go to the model"
+ },
+ {
+  "file": "solution.py",
+  "old": "VECTOR = {\"c6\": 0.83, \"c2\": 0.79, \"c7\": 0.71, \"c1\": 0.42, \"c3\": 0.40} ",
+  "new": "VECTOR = {\"c6\": 0.83, \"c2\": 0.79, \"c7\": 0.71, \"c1\": 0.42, \"c3\": 0.41} ",
+  "what": "one similarity is another"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = {}\n    for scores in lists:\n        for name in scores:\n            total[name] = 0.0\n    for scores, weight in zip(lists, weights, strict=True):\n        for name, score in scaled(scores).items():\n            total[name] += weight * score\n    return total\n# --- answer ends ---",
+  "new": "    total = {}\n    for scores in lists:\n        for name in scores:\n            total[name] = 0.0\n    for scores, weight in zip(lists, weights, strict=True):\n        for name, score in scores.items():\n            total[name] += weight * score\n    return total\n# --- answer ends ---",
+  "what": "answer: the lists are added as they come"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = {}\n    for scores in lists:\n        for name in scores:\n            total[name] = 0.0\n    for scores, weight in zip(lists, weights, strict=True):\n        for name, score in scaled(scores).items():\n            total[name] += weight * score\n    return total\n# --- answer ends ---",
+  "new": "    total = {}\n    for scores in lists:\n        for name in scores:\n            total[name] = 0.0\n    for scores, weight in zip(lists, weights):\n        for name, score in scaled(scores).items():\n            total[name] += weight * score\n    return total\n# --- answer ends ---",
+  "what": "answer: zip drops what does not fit without a word"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = {}\n    for scores in lists:\n        for name in scores:\n            total[name] = 0.0\n    for scores, weight in zip(lists, weights, strict=True):\n        for name, score in scaled(scores).items():\n            total[name] += weight * score\n    return total\n# --- answer ends ---",
+  "new": "    total = {}\n    for scores in lists:\n        for name in scores:\n            total[name] = 0.0\n    for scores, weight in zip(lists, weights, strict=True):\n        for name, score in scaled(scores).items():\n            total[name] += score\n    return total\n# --- answer ends ---",
+  "what": "answer: the weights are not used"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = {}\n    for scores in lists:\n        for name in scores:\n            total[name] = 0.0\n    for scores, weight in zip(lists, weights, strict=True):\n        for name, score in scaled(scores).items():\n            total[name] += weight * score\n    return total\n# --- answer ends ---",
+  "new": "    total = {}\n    for scores in lists:\n        for name in scores:\n            total[name] = 0.0\n    for scores, weight in zip(lists, weights, strict=True):\n        for name, score in scaled(scores).items():\n            total[name] = weight * score\n    return total\n# --- answer ends ---",
+  "what": "answer: a later list replaces an earlier one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = {}\n    for scores in lists:\n        for name in scores:\n            total[name] = 0.0\n    for scores, weight in zip(lists, weights, strict=True):\n        for name, score in scaled(scores).items():\n            total[name] += weight * score\n    return total\n# --- answer ends ---",
+  "new": "    total = {}\n    for scores in lists:\n        for name in scores:\n            total[name] = 0.0\n    for scores, weight in zip(lists, weights, strict=True):\n        for name, score in scaled(scores).items():\n            total[name] += weight * score / len(lists)\n    return total\n# --- answer ends ---",
+  "what": "answer: every sum is divided by the number of lists"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = {}\n    for scores in lists:\n        for name in scores:\n            total[name] = 0.0\n    for scores, weight in zip(lists, weights, strict=True):\n        for name, score in scaled(scores).items():\n            total[name] += weight * score\n    return total\n# --- answer ends ---",
+  "new": "    total = {}\n    for scores in lists:\n        for name in scores:\n            total[name] = 0.0\n    for scores, weight in zip(lists, weights, strict=True):\n        for name, score in scaled(scores).items():\n            total[name] += weight * score\n    return scaled(total)\n# --- answer ends ---",
+  "what": "answer: the sum is scaled once more"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = {}\n    for scores in lists:\n        for name in scores:\n            total[name] = 0.0\n    for scores, weight in zip(lists, weights, strict=True):\n        for name, score in scaled(scores).items():\n            total[name] += weight * score\n    return total\n# --- answer ends ---",
+  "new": "    total = {}\n    for name in lists[0]:\n        total[name] = 0.0\n    for scores, weight in zip(lists, weights, strict=True):\n        for name, score in scaled(scores).items():\n            total[name] += weight * score\n    return total\n# --- answer ends ---",
+  "what": "answer: only the chunks of the first list start at 0"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "RECENT = {\"c6\": 0.9, \"c7\": 0.6, \"c4\": 0.5, \"c2\": 0.1} ",
+  "new": "RECENT = {\"c6\": 0.9, \"c7\": 0.6, \"c4\": 0.5, \"c1\": 0.1} ",
+  "what": "answer: another chunk is the least recent one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "WEIGHTS = [0.4, 0.4, 0.2] ",
+  "new": "WEIGHTS = [0.4, 0.2, 0.4] ",
+  "what": "answer: other weights"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"with how recent:    {shown(three)}\")\n",
+  "new": "    print(f\"with how recent:    {shown(two)}\")\n",
+  "what": "answer: two lines of the output show the same sums"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{' '.join(ranked(three)[:3])} with three",
+  "new": "{' '.join(ranked(three)[:2])} with three",
+  "what": "answer: the last line names two chunks"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            out[name] = (score - low) / (high - low)\n",
+  "new": "            out[name] = score / high\n",
+  "what": "answer: its own copy of scaled divides by the highest score"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        words.append(f\"{name} {scores[name]:.2f}\")\n",
+  "new": "        words.append(f\"{name} {scores[name]:.1f}\")\n",
+  "what": "answer: shown prints one decimal"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if shown(two) != shown(fused(KEYWORD, VECTOR, 0.5)):\n",
+  "new": "    if shown(two) == shown(fused(KEYWORD, VECTOR, 0.5)):\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if ranked(three) != [\"c2\", \"c6\", \"c1\", \"c7\", \"c4\", \"c3\", \"c5\"]:\n",
+  "new": "    if ranked(three) == [\"c2\", \"c6\", \"c1\", \"c7\", \"c4\", \"c3\", \"c5\"]:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if ranked(three) != [\"c2\", \"c6\", \"c1\", \"c7\", \"c4\", \"c3\", \"c5\"]:\n",
+  "new": "    if ranked(three)[:2] != [\"c2\", \"c6\"]:\n",
+  "what": "starter: the second check looks at two chunks only"
+ },
+ {
+  "file": "starter.py",
+  "old": "        percent[name] = score * 100\n",
+  "new": "        percent[name] = score\n",
+  "what": "starter: the third check does not change the scale"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if shown(fused_all([KEYWORD, VECTOR, percent], WEIGHTS)) != shown(three):\n",
+  "new": "    if shown(fused_all([KEYWORD, VECTOR, percent], WEIGHTS)) == shown(three):\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not refused:\n",
+  "new": "    if refused:\n",
+  "what": "starter: the fourth check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "        fused_all([KEYWORD, VECTOR, RECENT], [0.5, 0.5])\n",
+  "new": "        fused_all([KEYWORD, VECTOR], [0.5, 0.5])\n",
+  "what": "starter: the fourth check hands over lists and weights that fit"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return fused(lists[0], lists[1], weights[0])\n\n\ndef shown(",
+  "new": "    return fused(lists[1], lists[0], weights[0])\n\n\ndef shown(",
+  "what": "starter: the stub adds the two lists the other way round"
+ }
+]

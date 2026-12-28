@@ -1,0 +1,80 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    return sorted(hits, key=lambda hit: hit[2], reverse=True)[:k]",
+  "new": "    return sorted(hits, key=lambda hit: hit[2])[:k]",
+  "what": "the k lowest scores are taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return sorted(hits, key=lambda hit: hit[2], reverse=True)[:k]",
+  "new": "    return sorted(hits, key=lambda hit: hit[2], reverse=True)[:k + 1]",
+  "what": "one hit too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return sorted(hits, key=lambda hit: hit[2], reverse=True)[:k]",
+  "new": "    return sorted(hits, key=lambda hit: hit[1], reverse=True)[:k]",
+  "what": "the hits are sorted by sentence number"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return sorted(hits, key=lambda hit: hit[2], reverse=True)[:k]",
+  "new": "    return hits[:k]",
+  "what": "the hits are taken as they came"
+ },
+ {
+  "file": "solution.py",
+  "old": "        context.append(sections[name][index])",
+  "new": "        context.append(sections[name][0])",
+  "what": "what shipped always sends the first sentence of the section"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for rank, (name, index, score) in enumerate(best_hits(hits, k), start=1):",
+  "new": "    for rank, (name, index, score) in enumerate(best_hits(hits, k)):",
+  "what": "the ranks start at 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "        found.setdefault(name, []).append(rank)",
+  "new": "        found[name] = [rank]",
+  "what": "only the last rank of a section is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "        context.extend(sections[name])",
+  "new": "        context.append(sections[name])",
+  "what": "each section is added as one item"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for name in parent_sections(hits, k):",
+  "new": "    for name in sections:",
+  "what": "every section is sent, in file order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    words = len(\" \".join(context).split())",
+  "new": "    words = len(context)",
+  "what": "sentences are counted as words"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if sentence in context:",
+  "new": "        if sentence not in context:",
+  "what": "the missing steps are counted as held"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return sorted(totals, key=lambda name: totals[name], reverse=True)",
+  "new": "    return sorted(totals, key=lambda name: totals[name])",
+  "what": "practice: lowest total first"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for name, index, score in best_hits(hits, k):",
+  "new": "    for name, index, score in best_hits(hits, len(hits)):",
+  "what": "practice: every hit counts, not the k best"
+ }
+]

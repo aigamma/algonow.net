@@ -1,0 +1,902 @@
+[
+ {
+  "file": "solution.py",
+  "old": "PAD = [-2.0, 2.0]  #",
+  "new": "PAD = [0.0, 0.0]  #",
+  "what": "data: the model writes zeros at a pad"
+ },
+ {
+  "file": "solution.py",
+  "old": "PAD = [-2.0, 2.0]  # what",
+  "new": "PAD = [-2.0, 3.0]  # what",
+  "what": "data: another vector at a pad"
+ },
+ {
+  "file": "solution.py",
+  "old": "     [[5.0, 1.0], [3.0, 1.0], PAD, PAD, PAD, PAD], [1, 1, 0, 0, 0, 0]),",
+  "new": "     [[5.0, 1.0], [3.0, 2.0], PAD, PAD, PAD, PAD], [1, 1, 0, 0, 0, 0]),",
+  "what": "data: another second token of the first text"
+ },
+ {
+  "file": "solution.py",
+  "old": "PAD, PAD, PAD, PAD], [1, 1, 0, 0, 0, 0]),",
+  "new": "PAD, PAD, PAD, PAD], [1, 1, 1, 0, 0, 0]),",
+  "what": "data: the mask of the first text counts a pad as real"
+ },
+ {
+  "file": "solution.py",
+  "old": "[3.0, 1.0], PAD, PAD, PAD, PAD], [1, 1, 0, 0, 0, 0]),",
+  "new": "[3.0, 1.0], PAD, PAD, PAD], [1, 1, 0, 0, 0]),",
+  "what": "data: the first row has five places"
+ },
+ {
+  "file": "solution.py",
+  "old": "[3.0, 3.0], [3.0, 3.0], [2.0, 4.0], [4.0, 2.0]], [1, 1, 1, 1, 1, 1]),",
+  "new": "[3.0, 3.0], [3.0, 3.0], [2.0, 4.0], [4.0, 4.0]], [1, 1, 1, 1, 1, 1]),",
+  "what": "data: another last token of the second text"
+ },
+ {
+  "file": "solution.py",
+  "old": "[1.0, 4.0], PAD, PAD, PAD], [1, 1, 1, 0, 0, 0]),",
+  "new": "[1.0, 4.0], PAD, PAD, PAD], [1, 1, 0, 0, 0, 0]),",
+  "what": "data: the mask of the third text leaves a real token out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"billing and plans\",\n",
+  "new": "    (\"billing\",\n",
+  "what": "data: the second text has another name"
+ },
+ {
+  "file": "solution.py",
+  "old": "QUERY = [[3.0, 1.0], [5.0, 1.0]]  #",
+  "new": "QUERY = [[3.0, 1.0], [5.0, 2.0]]  #",
+  "what": "data: another second token of the query"
+ },
+ {
+  "file": "solution.py",
+  "old": "QUERY = [[3.0, 1.0], [5.0, 1.0]]  # the",
+  "new": "QUERY = [[3.0, 1.0], [5.0, 1.0], [1.0, 4.0]]  # the",
+  "what": "data: the query has a third token"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = [0.0] * len(vectors[0])\n    for vector in vectors:\n        for place in range(len(total)):\n            total[place] += vector[place]\n    for place in range(len(total)):\n        total[place] /= len(vectors)\n    return total\n",
+  "new": "    total = [0.0] * 2\n    for vector in vectors:\n        for place in range(len(total)):\n            total[place] += vector[place]\n    for place in range(len(total)):\n        total[place] /= len(vectors)\n    return total\n",
+  "what": "mean_of_row: a vector always has two numbers"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = [0.0] * len(vectors[0])\n    for vector in vectors:\n        for place in range(len(total)):\n            total[place] += vector[place]\n    for place in range(len(total)):\n        total[place] /= len(vectors)\n    return total\n",
+  "new": "    total = [1.0] * len(vectors[0])\n    for vector in vectors:\n        for place in range(len(total)):\n            total[place] += vector[place]\n    for place in range(len(total)):\n        total[place] /= len(vectors)\n    return total\n",
+  "what": "mean_of_row: the sum starts at one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = [0.0] * len(vectors[0])\n    for vector in vectors:\n        for place in range(len(total)):\n            total[place] += vector[place]\n    for place in range(len(total)):\n        total[place] /= len(vectors)\n    return total\n",
+  "new": "    total = [0.0] * len(vectors[0])\n    for vector in vectors:\n        for place in range(len(total)):\n            total[place] = vector[place]\n    for place in range(len(total)):\n        total[place] /= len(vectors)\n    return total\n",
+  "what": "mean_of_row: the last vector is kept and not the sum"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = [0.0] * len(vectors[0])\n    for vector in vectors:\n        for place in range(len(total)):\n            total[place] += vector[place]\n    for place in range(len(total)):\n        total[place] /= len(vectors)\n    return total\n",
+  "new": "    total = [0.0] * len(vectors[0])\n    for vector in vectors:\n        for place in range(len(total)):\n            total[place] += vector[place]\n    for place in range(len(total)):\n        total[place] /= len(total)\n    return total\n",
+  "what": "mean_of_row: divided by the numbers of a vector"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = [0.0] * len(vectors[0])\n    for vector in vectors:\n        for place in range(len(total)):\n            total[place] += vector[place]\n    for place in range(len(total)):\n        total[place] /= len(vectors)\n    return total\n",
+  "new": "    total = [0.0] * len(vectors[0])\n    for vector in vectors:\n        for place in range(len(total)):\n            total[place] += vector[place]\n    for place in range(len(total)):\n        total[place] /= len(vectors) + 1\n    return total\n",
+  "what": "mean_of_row: divided by one too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = [0.0] * len(vectors[0])\n    for vector in vectors:\n        for place in range(len(total)):\n            total[place] += vector[place]\n    for place in range(len(total)):\n        total[place] /= len(vectors)\n    return total\n",
+  "new": "    total = [0.0] * len(vectors[0])\n    for vector in vectors:\n        for place in range(len(total)):\n            total[place] += vector[place]\n    return total\n",
+  "what": "mean_of_row: the sum is not divided"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = [0.0] * len(vectors[0])\n    for vector in vectors:\n        for place in range(len(total)):\n            total[place] += vector[place]\n    for place in range(len(total)):\n        total[place] /= len(vectors)\n    return total\n",
+  "new": "    total = [0.0] * len(vectors[0])\n    for vector in vectors[1:]:\n        for place in range(len(total)):\n            total[place] += vector[place]\n    for place in range(len(total)):\n        total[place] /= len(vectors)\n    return total\n",
+  "what": "mean_of_row: the first vector is skipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = [0.0] * len(vectors[0])\n    for vector in vectors:\n        for place in range(len(total)):\n            total[place] += vector[place]\n    for place in range(len(total)):\n        total[place] /= len(vectors)\n    return total\n",
+  "new": "    total = [0.0] * len(vectors[0])\n    for vector in vectors:\n        for place in range(len(total) - 1):\n            total[place] += vector[place]\n    for place in range(len(total)):\n        total[place] /= len(vectors)\n    return total\n",
+  "what": "mean_of_row: the last number of a vector is not added"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = [0.0] * len(vectors[0])\n    for vector in vectors:\n        for place in range(len(total)):\n            total[place] += vector[place]\n    for place in range(len(total)):\n        total[place] /= len(vectors)\n    return total\n",
+  "new": "    total = [0.0] * len(vectors[0])\n    for vector in vectors:\n        for place in range(len(total)):\n            total[place] += vector[0]\n    for place in range(len(total)):\n        total[place] /= len(vectors)\n    return total\n",
+  "what": "mean_of_row: the first number is added in every place"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total, real = [0.0] * len(vectors[0]), 0\n    for vector, keep in zip(vectors, mask, strict=True):\n        if keep:\n            real += 1\n            for place in range(len(total)):\n                total[place] += vector[place]\n    if real == 0:\n        raise ValueError(\"a row without a real token has no mean\")\n    for place in range(len(total)):\n        total[place] /= real\n    return total\n",
+  "new": "    total, real = [0.0] * len(vectors[0]), 0\n    for vector, keep in zip(vectors, mask, strict=True):\n        if not keep:\n            real += 1\n            for place in range(len(total)):\n                total[place] += vector[place]\n    if real == 0:\n        raise ValueError(\"a row without a real token has no mean\")\n    for place in range(len(total)):\n        total[place] /= real\n    return total\n",
+  "what": "mean_of_real: the pads are averaged"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total, real = [0.0] * len(vectors[0]), 0\n    for vector, keep in zip(vectors, mask, strict=True):\n        if keep:\n            real += 1\n            for place in range(len(total)):\n                total[place] += vector[place]\n    if real == 0:\n        raise ValueError(\"a row without a real token has no mean\")\n    for place in range(len(total)):\n        total[place] /= real\n    return total\n",
+  "new": "    total, real = [0.0] * len(vectors[0]), 0\n    for vector, keep in zip(vectors, mask, strict=True):\n        if True:\n            real += 1\n            for place in range(len(total)):\n                total[place] += vector[place]\n    if real == 0:\n        raise ValueError(\"a row without a real token has no mean\")\n    for place in range(len(total)):\n        total[place] /= real\n    return total\n",
+  "what": "mean_of_real: every place counts as real"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total, real = [0.0] * len(vectors[0]), 0\n    for vector, keep in zip(vectors, mask, strict=True):\n        if keep:\n            real += 1\n            for place in range(len(total)):\n                total[place] += vector[place]\n    if real == 0:\n        raise ValueError(\"a row without a real token has no mean\")\n    for place in range(len(total)):\n        total[place] /= real\n    return total\n",
+  "new": "    total, real = [0.0] * len(vectors[0]), 0\n    for vector, keep in zip(vectors, mask, strict=True):\n        if keep:\n            real += 2\n            for place in range(len(total)):\n                total[place] += vector[place]\n    if real == 0:\n        raise ValueError(\"a row without a real token has no mean\")\n    for place in range(len(total)):\n        total[place] /= real\n    return total\n",
+  "what": "mean_of_real: a real token counts for two"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total, real = [0.0] * len(vectors[0]), 0\n    for vector, keep in zip(vectors, mask, strict=True):\n        if keep:\n            real += 1\n            for place in range(len(total)):\n                total[place] += vector[place]\n    if real == 0:\n        raise ValueError(\"a row without a real token has no mean\")\n    for place in range(len(total)):\n        total[place] /= real\n    return total\n",
+  "new": "    total, real = [0.0] * len(vectors[0]), 0\n    for vector, keep in zip(vectors, mask, strict=True):\n        if keep:\n            real += 1\n            for place in range(len(total)):\n                total[place] += vector[place]\n    if real == 1:\n        raise ValueError(\"a row without a real token has no mean\")\n    for place in range(len(total)):\n        total[place] /= real\n    return total\n",
+  "what": "mean_of_real: a row with one real token is refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total, real = [0.0] * len(vectors[0]), 0\n    for vector, keep in zip(vectors, mask, strict=True):\n        if keep:\n            real += 1\n            for place in range(len(total)):\n                total[place] += vector[place]\n    if real == 0:\n        raise ValueError(\"a row without a real token has no mean\")\n    for place in range(len(total)):\n        total[place] /= real\n    return total\n",
+  "new": "    total, real = [0.0] * len(vectors[0]), 0\n    for vector, keep in zip(vectors, mask, strict=True):\n        if keep:\n            real += 1\n            for place in range(len(total)):\n                total[place] += vector[place]\n    if real < 2:\n        raise ValueError(\"a row without a real token has no mean\")\n    for place in range(len(total)):\n        total[place] /= real\n    return total\n",
+  "what": "mean_of_real: a row needs two real tokens"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total, real = [0.0] * len(vectors[0]), 0\n    for vector, keep in zip(vectors, mask, strict=True):\n        if keep:\n            real += 1\n            for place in range(len(total)):\n                total[place] += vector[place]\n    if real == 0:\n        raise ValueError(\"a row without a real token has no mean\")\n    for place in range(len(total)):\n        total[place] /= real\n    return total\n",
+  "new": "    total, real = [0.0] * len(vectors[0]), 0\n    for vector, keep in zip(vectors, mask, strict=True):\n        if keep:\n            real += 1\n            for place in range(len(total)):\n                total[place] += vector[place]\n    for place in range(len(total)):\n        total[place] /= real\n    return total\n",
+  "what": "mean_of_real: a row without a real token is not refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total, real = [0.0] * len(vectors[0]), 0\n    for vector, keep in zip(vectors, mask, strict=True):\n        if keep:\n            real += 1\n            for place in range(len(total)):\n                total[place] += vector[place]\n    if real == 0:\n        raise ValueError(\"a row without a real token has no mean\")\n    for place in range(len(total)):\n        total[place] /= real\n    return total\n",
+  "new": "    total, real = [0.0] * len(vectors[0]), 0\n    for vector, keep in zip(vectors, mask, strict=True):\n        if keep:\n            real += 1\n            for place in range(len(total)):\n                total[place] += vector[place]\n    if real == 0:\n        return total\n    for place in range(len(total)):\n        total[place] /= real\n    return total\n",
+  "what": "mean_of_real: a row without a real token gets zeros"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total, real = [0.0] * len(vectors[0]), 0\n    for vector, keep in zip(vectors, mask, strict=True):\n        if keep:\n            real += 1\n            for place in range(len(total)):\n                total[place] += vector[place]\n    if real == 0:\n        raise ValueError(\"a row without a real token has no mean\")\n    for place in range(len(total)):\n        total[place] /= real\n    return total\n",
+  "new": "    total, real = [0.0] * len(vectors[0]), 0\n    for vector, keep in zip(vectors, mask, strict=True):\n        if keep:\n            real += 1\n            for place in range(len(total)):\n                total[place] += vector[place]\n    if real == 0:\n        raise TypeError(\"a row without a real token has no mean\")\n    for place in range(len(total)):\n        total[place] /= real\n    return total\n",
+  "what": "mean_of_real: the refusal is a TypeError"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total, real = [0.0] * len(vectors[0]), 0\n    for vector, keep in zip(vectors, mask, strict=True):\n        if keep:\n            real += 1\n            for place in range(len(total)):\n                total[place] += vector[place]\n    if real == 0:\n        raise ValueError(\"a row without a real token has no mean\")\n    for place in range(len(total)):\n        total[place] /= real\n    return total\n",
+  "new": "    total, real = [0.0] * len(vectors[0]), 0\n    for vector, keep in zip(vectors, mask, strict=True):\n        if keep:\n            real += 1\n            for place in range(len(total)):\n                total[place] += vector[place]\n    if real == 0:\n        raise ValueError(\"no real token\")\n    for place in range(len(total)):\n        total[place] /= real\n    return total\n",
+  "what": "mean_of_real: the refusal says something else"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total, real = [0.0] * len(vectors[0]), 0\n    for vector, keep in zip(vectors, mask, strict=True):\n        if keep:\n            real += 1\n            for place in range(len(total)):\n                total[place] += vector[place]\n    if real == 0:\n        raise ValueError(\"a row without a real token has no mean\")\n    for place in range(len(total)):\n        total[place] /= real\n    return total\n",
+  "new": "    total, real = [0.0] * len(vectors[0]), 0\n    for vector, keep in zip(vectors, mask, strict=True):\n        if keep:\n            real += 1\n            for place in range(len(total)):\n                total[place] += vector[place]\n    if real == 0:\n        raise ValueError(\"a row without a real token has no mean\")\n    for place in range(len(total)):\n        total[place] /= len(vectors)\n    return total\n",
+  "what": "mean_of_real: divided by the length of the row"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total, real = [0.0] * len(vectors[0]), 0\n    for vector, keep in zip(vectors, mask, strict=True):\n        if keep:\n            real += 1\n            for place in range(len(total)):\n                total[place] += vector[place]\n    if real == 0:\n        raise ValueError(\"a row without a real token has no mean\")\n    for place in range(len(total)):\n        total[place] /= real\n    return total\n",
+  "new": "    total, real = [0.0] * len(vectors[0]), 0\n    for vector, keep in zip(vectors, mask, strict=True):\n        if keep:\n            real += 1\n            for place in range(len(total)):\n                total[place] += vector[place]\n    if real == 0:\n        raise ValueError(\"a row without a real token has no mean\")\n    for place in range(len(total)):\n        total[place] /= sum(mask) + 1\n    return total\n",
+  "what": "mean_of_real: divided by one too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total, real = [0.0] * len(vectors[0]), 0\n    for vector, keep in zip(vectors, mask, strict=True):\n        if keep:\n            real += 1\n            for place in range(len(total)):\n                total[place] += vector[place]\n    if real == 0:\n        raise ValueError(\"a row without a real token has no mean\")\n    for place in range(len(total)):\n        total[place] /= real\n    return total\n",
+  "new": "    total, real = [0.0] * len(vectors[0]), 0\n    for vector, keep in zip(vectors, mask):\n        if keep:\n            real += 1\n            for place in range(len(total)):\n                total[place] += vector[place]\n    if real == 0:\n        raise ValueError(\"a row without a real token has no mean\")\n    for place in range(len(total)):\n        total[place] /= real\n    return total\n",
+  "what": "mean_of_real: a mask of another length is not noticed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total, real = [0.0] * len(vectors[0]), 0\n    for vector, keep in zip(vectors, mask, strict=True):\n        if keep:\n            real += 1\n            for place in range(len(total)):\n                total[place] += vector[place]\n    if real == 0:\n        raise ValueError(\"a row without a real token has no mean\")\n    for place in range(len(total)):\n        total[place] /= real\n    return total\n",
+  "new": "    total, real = [0.0] * len(vectors[0]), 1\n    for vector, keep in zip(vectors, mask, strict=True):\n        if keep:\n            real += 1\n            for place in range(len(total)):\n                total[place] += vector[place]\n    if real == 0:\n        raise ValueError(\"a row without a real token has no mean\")\n    for place in range(len(total)):\n        total[place] /= real\n    return total\n",
+  "what": "mean_of_real: the count starts at one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total, real = [0.0] * len(vectors[0]), 0\n    for vector, keep in zip(vectors, mask, strict=True):\n        if keep:\n            real += 1\n            for place in range(len(total)):\n                total[place] += vector[place]\n    if real == 0:\n        raise ValueError(\"a row without a real token has no mean\")\n    for place in range(len(total)):\n        total[place] /= real\n    return total\n",
+  "new": "    total, real = [0.0] * 2, 0\n    for vector, keep in zip(vectors, mask, strict=True):\n        if keep:\n            real += 1\n            for place in range(len(total)):\n                total[place] += vector[place]\n    if real == 0:\n        raise ValueError(\"a row without a real token has no mean\")\n    for place in range(len(total)):\n        total[place] /= real\n    return total\n",
+  "what": "mean_of_real: a vector always has two numbers"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total, real = [0.0] * len(vectors[0]), 0\n    for vector, keep in zip(vectors, mask, strict=True):\n        if keep:\n            real += 1\n            for place in range(len(total)):\n                total[place] += vector[place]\n    if real == 0:\n        raise ValueError(\"a row without a real token has no mean\")\n    for place in range(len(total)):\n        total[place] /= real\n    return total\n",
+  "new": "    total, real = [0.0] * len(vectors[0]), 0\n    for vector, keep in zip(vectors, mask, strict=True):\n        if keep:\n            real += 1\n            for place in range(len(total)):\n                total[place] = vector[place]\n    if real == 0:\n        raise ValueError(\"a row without a real token has no mean\")\n    for place in range(len(total)):\n        total[place] /= real\n    return total\n",
+  "what": "mean_of_real: the last real vector is kept and not the sum"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total, real = [0.0] * len(vectors[0]), 0\n    for vector, keep in zip(vectors, mask, strict=True):\n        if keep:\n            real += 1\n            for place in range(len(total)):\n                total[place] += vector[place]\n    if real == 0:\n        raise ValueError(\"a row without a real token has no mean\")\n    for place in range(len(total)):\n        total[place] /= real\n    return total\n",
+  "new": "    total, real = [0.0] * len(vectors[0]), 0\n    for vector, keep in zip(vectors, reversed(mask), strict=True):\n        if keep:\n            real += 1\n            for place in range(len(total)):\n                total[place] += vector[place]\n    if real == 0:\n        raise ValueError(\"a row without a real token has no mean\")\n    for place in range(len(total)):\n        total[place] /= real\n    return total\n",
+  "what": "mean_of_real: the mask is read from its end"
+ },
+ {
+  "file": "solution.py",
+  "old": "    dot, first, second = 0.0, 0.0, 0.0\n    for this, that in zip(one, other, strict=True):\n        dot += this * that\n        first += this * this\n        second += that * that\n    return dot / math.sqrt(first * second)\n",
+  "new": "    dot, first, second = 0.0, 0.0, 0.0\n    for this, that in zip(one, other, strict=True):\n        dot += this + that\n        first += this * this\n        second += that * that\n    return dot / math.sqrt(first * second)\n",
+  "what": "cosine: the numbers are added and not multiplied"
+ },
+ {
+  "file": "solution.py",
+  "old": "    dot, first, second = 0.0, 0.0, 0.0\n    for this, that in zip(one, other, strict=True):\n        dot += this * that\n        first += this * this\n        second += that * that\n    return dot / math.sqrt(first * second)\n",
+  "new": "    dot, first, second = 0.0, 0.0, 0.0\n    for this, that in zip(one, other, strict=True):\n        dot += this * that\n        first += this\n        second += that * that\n    return dot / math.sqrt(first * second)\n",
+  "what": "cosine: the first length is not squared"
+ },
+ {
+  "file": "solution.py",
+  "old": "    dot, first, second = 0.0, 0.0, 0.0\n    for this, that in zip(one, other, strict=True):\n        dot += this * that\n        first += this * this\n        second += that * that\n    return dot / math.sqrt(first * second)\n",
+  "new": "    dot, first, second = 0.0, 0.0, 0.0\n    for this, that in zip(one, other, strict=True):\n        dot += this * that\n        first += this * this\n        second += this * that\n    return dot / math.sqrt(first * second)\n",
+  "what": "cosine: the second length is the dot product"
+ },
+ {
+  "file": "solution.py",
+  "old": "    dot, first, second = 0.0, 0.0, 0.0\n    for this, that in zip(one, other, strict=True):\n        dot += this * that\n        first += this * this\n        second += that * that\n    return dot / math.sqrt(first * second)\n",
+  "new": "    dot, first, second = 0.0, 0.0, 0.0\n    for this, that in zip(one, other, strict=True):\n        dot += this * that\n        first += this * this\n        second += that * that\n    return dot / (first * second)\n",
+  "what": "cosine: no square root"
+ },
+ {
+  "file": "solution.py",
+  "old": "    dot, first, second = 0.0, 0.0, 0.0\n    for this, that in zip(one, other, strict=True):\n        dot += this * that\n        first += this * this\n        second += that * that\n    return dot / math.sqrt(first * second)\n",
+  "new": "    dot, first, second = 0.0, 0.0, 0.0\n    for this, that in zip(one, other, strict=True):\n        dot += this * that\n        first += this * this\n        second += that * that\n    return dot / math.sqrt(first + second)\n",
+  "what": "cosine: the lengths are added"
+ },
+ {
+  "file": "solution.py",
+  "old": "    dot, first, second = 0.0, 0.0, 0.0\n    for this, that in zip(one, other, strict=True):\n        dot += this * that\n        first += this * this\n        second += that * that\n    return dot / math.sqrt(first * second)\n",
+  "new": "    dot, first, second = 0.0, 0.0, 0.0\n    for this, that in zip(one, other, strict=True):\n        dot += this * that\n        first += this * this\n        second += that * that\n    return dot\n",
+  "what": "cosine: the dot product is not divided"
+ },
+ {
+  "file": "solution.py",
+  "old": "    dot, first, second = 0.0, 0.0, 0.0\n    for this, that in zip(one, other, strict=True):\n        dot += this * that\n        first += this * this\n        second += that * that\n    return dot / math.sqrt(first * second)\n",
+  "new": "    dot, first, second = 0.0, 0.0, 0.0\n    for this, that in zip(one, other, strict=True):\n        dot += this * that\n        first += this * this\n        second += that * that\n    return dot / math.sqrt(first * first)\n",
+  "what": "cosine: divided by the length of the first vector only"
+ },
+ {
+  "file": "solution.py",
+  "old": "    dot, first, second = 0.0, 0.0, 0.0\n    for this, that in zip(one, other, strict=True):\n        dot += this * that\n        first += this * this\n        second += that * that\n    return dot / math.sqrt(first * second)\n",
+  "new": "    dot, first, second = 0.0, 0.0, 0.0\n    for this, that in zip(one, other):\n        dot += this * that\n        first += this * this\n        second += that * that\n    return dot / math.sqrt(first * second)\n",
+  "what": "cosine: vectors of different lengths are not noticed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    dot, first, second = 0.0, 0.0, 0.0\n    for this, that in zip(one, other, strict=True):\n        dot += this * that\n        first += this * this\n        second += that * that\n    return dot / math.sqrt(first * second)\n",
+  "new": "    dot, first, second = 1.0, 0.0, 0.0\n    for this, that in zip(one, other, strict=True):\n        dot += this * that\n        first += this * this\n        second += that * that\n    return dot / math.sqrt(first * second)\n",
+  "what": "cosine: the dot product starts at one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    dot, first, second = 0.0, 0.0, 0.0\n    for this, that in zip(one, other, strict=True):\n        dot += this * that\n        first += this * this\n        second += that * that\n    return dot / math.sqrt(first * second)\n",
+  "new": "    dot, first, second = 0.0, 0.0, 0.0\n    for this, that in zip(one, other, strict=True):\n        dot += this * that\n        first += this * this\n        second += that * that\n    return abs(dot) / math.sqrt(first * second)\n",
+  "what": "cosine: the opposite direction counts as the same"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best, score = None, -2.0\n    for name in vectors:\n        found = cosine(query, vectors[name])\n        if found > score:\n            best, score = name, found\n    return best, score\n",
+  "new": "    best, score = None, 0.0\n    for name in vectors:\n        found = cosine(query, vectors[name])\n        if found > score:\n            best, score = name, found\n    return best, score\n",
+  "what": "closest: a text that points away is never the closest"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best, score = None, -2.0\n    for name in vectors:\n        found = cosine(query, vectors[name])\n        if found > score:\n            best, score = name, found\n    return best, score\n",
+  "new": "    best, score = None, -2.0\n    for name in vectors:\n        found = cosine(query, vectors[name])\n        if found >= score:\n            best, score = name, found\n    return best, score\n",
+  "what": "closest: the last of two equally close texts is given"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best, score = None, -2.0\n    for name in vectors:\n        found = cosine(query, vectors[name])\n        if found > score:\n            best, score = name, found\n    return best, score\n",
+  "new": "    best, score = None, -2.0\n    for name in vectors:\n        found = cosine(query, vectors[name])\n        if found < score:\n            best, score = name, found\n    return best, score\n",
+  "what": "closest: the farthest text is given"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best, score = None, -2.0\n    for name in vectors:\n        found = cosine(query, vectors[name])\n        if found > score:\n            best, score = name, found\n    return best, score\n",
+  "new": "    best, score = None, -2.0\n    for name in vectors:\n        found = cosine(query, vectors[name])\n        if found > score:\n            best, score = name, score\n    return best, score\n",
+  "what": "closest: the score is not kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best, score = None, -2.0\n    for name in vectors:\n        found = cosine(query, vectors[name])\n        if found > score:\n            best, score = name, found\n    return best, score\n",
+  "new": "    best, score = None, -2.0\n    for name in vectors:\n        found = cosine(query, vectors[name])\n        if found > score:\n            best, score = found, name\n    return best, score\n",
+  "what": "closest: the name and the score are swapped inside"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best, score = None, -2.0\n    for name in vectors:\n        found = cosine(query, vectors[name])\n        if found > score:\n            best, score = name, found\n    return best, score\n",
+  "new": "    best, score = None, -2.0\n    for name in vectors:\n        found = cosine(vectors[name], vectors[name])\n        if found > score:\n            best, score = name, found\n    return best, score\n",
+  "what": "closest: every text is compared with itself"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best, score = None, -2.0\n    for name in vectors:\n        found = cosine(query, vectors[name])\n        if found > score:\n            best, score = name, found\n    return best, score\n",
+  "new": "    best, score = None, -2.0\n    for name in vectors:\n        found = cosine(query, vectors[name])\n        if found > score:\n            best, score = name, found\n    return score, best\n",
+  "what": "closest: the two results are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best, score = None, -2.0\n    for name in vectors:\n        found = cosine(query, vectors[name])\n        if found > score:\n            best, score = name, found\n    return best, score\n",
+  "new": "    best, score = None, -2.0\n    for name in list(vectors)[1:]:\n        found = cosine(query, vectors[name])\n        if found > score:\n            best, score = name, found\n    return best, score\n",
+  "what": "closest: the first text is skipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best, score = None, -2.0\n    for name in vectors:\n        found = cosine(query, vectors[name])\n        if found > score:\n            best, score = name, found\n    return best, score\n",
+  "new": "    best, score = None, -2.0\n    for name in vectors:\n        found = cosine(query, vectors[name])\n        if found > score:\n            best, score = name, found\n    return best, round(score, 1)\n",
+  "what": "closest: the cosine is rounded to one place"
+ },
+ {
+  "file": "solution.py",
+  "old": "    parts = []\n    for value in vector:\n        parts.append(f\"{value:5.2f}\")\n    return \"[\" + \", \".join(parts) + \"]\"\n",
+  "new": "    parts = []\n    for value in vector:\n        parts.append(f\"{value:5.1f}\")\n    return \"[\" + \", \".join(parts) + \"]\"\n",
+  "what": "shown: one place"
+ },
+ {
+  "file": "solution.py",
+  "old": "    parts = []\n    for value in vector:\n        parts.append(f\"{value:5.2f}\")\n    return \"[\" + \", \".join(parts) + \"]\"\n",
+  "new": "    parts = []\n    for value in vector:\n        parts.append(f\"{value:4.2f}\")\n    return \"[\" + \", \".join(parts) + \"]\"\n",
+  "what": "shown: a narrower number"
+ },
+ {
+  "file": "solution.py",
+  "old": "    parts = []\n    for value in vector:\n        parts.append(f\"{value:5.2f}\")\n    return \"[\" + \", \".join(parts) + \"]\"\n",
+  "new": "    parts = []\n    for value in vector:\n        parts.append(f\"{value:5.2f}\")\n    return \"[\" + \" \".join(parts) + \"]\"\n",
+  "what": "shown: no commas"
+ },
+ {
+  "file": "solution.py",
+  "old": "    parts = []\n    for value in vector:\n        parts.append(f\"{value:5.2f}\")\n    return \"[\" + \", \".join(parts) + \"]\"\n",
+  "new": "    parts = []\n    for value in vector:\n        parts.append(f\"{value:5.2f}\")\n    return \"(\" + \", \".join(parts) + \")\"\n",
+  "what": "shown: round brackets"
+ },
+ {
+  "file": "solution.py",
+  "old": "    parts = []\n    for value in vector:\n        parts.append(f\"{value:5.2f}\")\n    return \"[\" + \", \".join(parts) + \"]\"\n",
+  "new": "    parts = []\n    for value in vector[:1]:\n        parts.append(f\"{value:5.2f}\")\n    return \"[\" + \", \".join(parts) + \"]\"\n",
+  "what": "shown: only the first number"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"{'text':<19}{'real':>4}{'row':>5}  {'as shipped':<16}with the rule\")",
+  "new": "    print(f\"{'text':<18}{'real':>4}{'row':>5}  {'as shipped':<16}with the rule\")",
+  "what": "main: a narrower head"
+ },
+ {
+  "file": "solution.py",
+  "old": "{'real':>4}{'row':>5}  {'as shipped':<16}with the rule\")",
+  "new": "{'row':>4}{'real':>5}  {'as shipped':<16}with the rule\")",
+  "what": "main: the head swaps real and row"
+ },
+ {
+  "file": "solution.py",
+  "old": "        shipped[name] = mean_of_row(vectors)\n",
+  "new": "        shipped[name] = mean_of_real(vectors, mask)\n",
+  "what": "main: as shipped is the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "        ruled[name] = mean_of_real(vectors, mask)\n",
+  "new": "        ruled[name] = mean_of_row(vectors)\n",
+  "what": "main: the rule is what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"{name:<19}{sum(mask):>4}{len(mask):>5}  \"",
+  "new": "        print(f\"{name:<19}{len(mask):>4}{len(mask):>5}  \"",
+  "what": "main: the length of the row is told as the real tokens"
+ },
+ {
+  "file": "solution.py",
+  "old": "{sum(mask):>4}{len(mask):>5}  \"",
+  "new": "{sum(mask):>4}{len(mask):>4}  \"",
+  "what": "main: a narrower row length"
+ },
+ {
+  "file": "solution.py",
+  "old": "              f\"{shown(shipped[name]):<16}{shown(ruled[name])}\")",
+  "new": "              f\"{shown(ruled[name]):<16}{shown(shipped[name])}\")",
+  "what": "main: the two vectors of a text are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "              f\"{shown(shipped[name]):<16}{shown(ruled[name])}\")\n",
+  "new": "              f\"{shown(shipped[name]):<15}{shown(ruled[name])}\")\n",
+  "what": "main: a narrower vector as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    query = mean_of_row(QUERY)\n",
+  "new": "    query = mean_of_row(QUERY + [PAD])\n",
+  "what": "main: the query is embedded with a pad"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print()\n    print(f\"the query",
+  "new": "    print(f\"the query",
+  "what": "main: no empty line before the query"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"the query, embedded alone: {shown(query)}\")",
+  "new": "    print(f\"the query: {shown(query)}\")",
+  "what": "main: another line for the query"
+ },
+ {
+  "file": "solution.py",
+  "old": "    wrong, low = closest(query, shipped)\n",
+  "new": "    wrong, low = closest(query, ruled)\n",
+  "what": "main: as shipped the closest text of the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "cosine {low:.2f}; '",
+  "new": "cosine {low:.1f}; '",
+  "what": "main: the cosine as shipped with one place"
+ },
+ {
+  "file": "solution.py",
+  "old": "{cosine(query, shipped[\"reset a password\"]):.2f}')",
+  "new": "{cosine(query, ruled[\"reset a password\"]):.2f}')",
+  "what": "main: the right page is told with its cosine by the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right, high = closest(query, ruled)\n",
+  "new": "    right, high = closest(query, shipped)\n",
+  "what": "main: with the rule the closest text as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f'with the rule: the closest text is \"{right}\", cosine {high:.2f}')",
+  "new": "    print(f'with the rule: the closest text is \"{wrong}\", cosine {high:.2f}')",
+  "what": "main: the rule is told with the text that shipped found"
+ },
+ {
+  "file": "solution.py",
+  "old": "    alone = mean_of_row(BATCH[0][1][:2])\n",
+  "new": "    alone = mean_of_row(BATCH[0][1][:3])\n",
+  "what": "main: alone the first text has a pad"
+ },
+ {
+  "file": "solution.py",
+  "old": "alone, without pads: {shown(alone)}, as with the rule in the batch",
+  "new": "alone: {shown(alone)}, as with the rule in the batch",
+  "what": "main: another last line"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert (wrong, right) == (\"billing and plans\", \"reset a password\"), \"the rule",
+  "new": "    assert (wrong, right) == (\"reset a password\", \"reset a password\"), \"the rule",
+  "what": "main: the file expects what shipped to find the page"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert ruled[\"reset a password\"] == [4.0, 1.0] == alone == query, \"the same",
+  "new": "    assert ruled[\"reset a password\"] == [4.0, 2.0] == alone == query, \"the same",
+  "what": "main: the file expects another vector"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert shipped[\"reset a password\"] != alone, \"as shipped",
+  "new": "    assert shipped[\"reset a password\"] == alone, \"as shipped",
+  "what": "main: the file expects the batch to change nothing as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert shipped[\"billing and plans\"] == ruled[\"billing and plans\"], \"a row",
+  "new": "    assert shipped[\"export your data\"] == ruled[\"export your data\"], \"a row",
+  "what": "main: the file expects a row with pads to be the same both ways"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert round(low, 4) == 0.8575 and round(high, 4) == 1.0, \"the two cosines\"",
+  "new": "    assert round(low, 4) == 0.8575 and round(high, 4) == 0.9, \"the two cosines\"",
+  "what": "main: the file expects a cosine of 0.9 with the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert repr(BATCH) == kept, \"the input is as it was\"\n    print(\"OK\")",
+  "new": "    assert repr(BATCH) == kept, \"the input is as it was\"\n    print(\"ok\")",
+  "what": "main: another last word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = repr(BATCH)\n",
+  "new": "    kept = repr(BATCH[:1])\n",
+  "what": "main: only the first text is kept for the comparison"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    squares = 0.0\n    for value in vector:\n        squares += value * value\n    if squares == 0:\n        raise ValueError(\"a vector of zeros has no direction\")\n    scaled = []\n    for value in vector:\n        scaled.append(value / math.sqrt(squares))\n    return scaled\n",
+  "new": "    squares = 0.0\n    for value in vector:\n        squares += value\n    if squares == 0:\n        raise ValueError(\"a vector of zeros has no direction\")\n    scaled = []\n    for value in vector:\n        scaled.append(value / math.sqrt(squares))\n    return scaled\n",
+  "what": "answer: the numbers are not squared"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    squares = 0.0\n    for value in vector:\n        squares += value * value\n    if squares == 0:\n        raise ValueError(\"a vector of zeros has no direction\")\n    scaled = []\n    for value in vector:\n        scaled.append(value / math.sqrt(squares))\n    return scaled\n",
+  "new": "    squares = 0.0\n    for value in vector:\n        squares += abs(value)\n    if squares == 0:\n        raise ValueError(\"a vector of zeros has no direction\")\n    scaled = []\n    for value in vector:\n        scaled.append(value / math.sqrt(squares))\n    return scaled\n",
+  "what": "answer: the sizes are added and not their squares"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    squares = 0.0\n    for value in vector:\n        squares += value * value\n    if squares == 0:\n        raise ValueError(\"a vector of zeros has no direction\")\n    scaled = []\n    for value in vector:\n        scaled.append(value / math.sqrt(squares))\n    return scaled\n",
+  "new": "    squares = 0.0\n    for value in vector:\n        squares += value * value\n    if squares == 0:\n        raise ValueError(\"a vector of zeros has no direction\")\n    scaled = []\n    for value in vector:\n        scaled.append(value / squares)\n    return scaled\n",
+  "what": "answer: no square root"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    squares = 0.0\n    for value in vector:\n        squares += value * value\n    if squares == 0:\n        raise ValueError(\"a vector of zeros has no direction\")\n    scaled = []\n    for value in vector:\n        scaled.append(value / math.sqrt(squares))\n    return scaled\n",
+  "new": "    squares = 0.0\n    for value in vector:\n        squares += value * value\n    if squares == 0:\n        raise ValueError(\"a vector of zeros has no direction\")\n    scaled = []\n    for value in vector:\n        scaled.append(value * math.sqrt(squares))\n    return scaled\n",
+  "what": "answer: multiplied by the length"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    squares = 0.0\n    for value in vector:\n        squares += value * value\n    if squares == 0:\n        raise ValueError(\"a vector of zeros has no direction\")\n    scaled = []\n    for value in vector:\n        scaled.append(value / math.sqrt(squares))\n    return scaled\n",
+  "new": "    squares = 0.0\n    for value in vector:\n        squares += value * value\n    scaled = []\n    for value in vector:\n        scaled.append(value / math.sqrt(squares))\n    return scaled\n",
+  "what": "answer: a vector of zeros divides by zero"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    squares = 0.0\n    for value in vector:\n        squares += value * value\n    if squares == 0:\n        raise ValueError(\"a vector of zeros has no direction\")\n    scaled = []\n    for value in vector:\n        scaled.append(value / math.sqrt(squares))\n    return scaled\n",
+  "new": "    squares = 0.0\n    for value in vector:\n        squares += value * value\n    if squares == 0:\n        return list(vector)\n    scaled = []\n    for value in vector:\n        scaled.append(value / math.sqrt(squares))\n    return scaled\n",
+  "what": "answer: a vector of zeros is given back"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    squares = 0.0\n    for value in vector:\n        squares += value * value\n    if squares == 0:\n        raise ValueError(\"a vector of zeros has no direction\")\n    scaled = []\n    for value in vector:\n        scaled.append(value / math.sqrt(squares))\n    return scaled\n",
+  "new": "    squares = 0.0\n    for value in vector:\n        squares += value * value\n    if squares == 0:\n        raise TypeError(\"a vector of zeros has no direction\")\n    scaled = []\n    for value in vector:\n        scaled.append(value / math.sqrt(squares))\n    return scaled\n",
+  "what": "answer: the refusal is a TypeError"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    squares = 0.0\n    for value in vector:\n        squares += value * value\n    if squares == 0:\n        raise ValueError(\"a vector of zeros has no direction\")\n    scaled = []\n    for value in vector:\n        scaled.append(value / math.sqrt(squares))\n    return scaled\n",
+  "new": "    squares = 0.0\n    for value in vector:\n        squares += value * value\n    if squares == 0:\n        raise ValueError(\"no direction\")\n    scaled = []\n    for value in vector:\n        scaled.append(value / math.sqrt(squares))\n    return scaled\n",
+  "what": "answer: the refusal says something else"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    squares = 0.0\n    for value in vector:\n        squares += value * value\n    if squares == 0:\n        raise ValueError(\"a vector of zeros has no direction\")\n    scaled = []\n    for value in vector:\n        scaled.append(value / math.sqrt(squares))\n    return scaled\n",
+  "new": "    squares = 0.0\n    for value in vector:\n        squares += value * value\n    if squares == 0:\n        raise ValueError(\"a vector of zeros has no direction\")\n    scaled = []\n    for value in vector:\n        scaled.insert(0, value / math.sqrt(squares))\n    return scaled\n",
+  "what": "answer: the numbers stand last first"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    squares = 0.0\n    for value in vector:\n        squares += value * value\n    if squares == 0:\n        raise ValueError(\"a vector of zeros has no direction\")\n    scaled = []\n    for value in vector:\n        scaled.append(value / math.sqrt(squares))\n    return scaled\n",
+  "new": "    squares = 0.0\n    for value in vector:\n        squares += value * value\n    if squares == 0:\n        raise ValueError(\"a vector of zeros has no direction\")\n    scaled = []\n    for value in vector:\n        scaled.append(value / math.sqrt(squares))\n    return scaled[:1]\n",
+  "what": "answer: only the first number is given"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    squares = 0.0\n    for value in vector:\n        squares += value * value\n    if squares == 0:\n        raise ValueError(\"a vector of zeros has no direction\")\n    scaled = []\n    for value in vector:\n        scaled.append(value / math.sqrt(squares))\n    return scaled\n",
+  "new": "    squares = 1.0\n    for value in vector:\n        squares += value * value\n    if squares == 0:\n        raise ValueError(\"a vector of zeros has no direction\")\n    scaled = []\n    for value in vector:\n        scaled.append(value / math.sqrt(squares))\n    return scaled\n",
+  "what": "answer: the squares start at one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    squares = 0.0\n    for value in vector:\n        squares += value * value\n    if squares == 0:\n        raise ValueError(\"a vector of zeros has no direction\")\n    scaled = []\n    for value in vector:\n        scaled.append(value / math.sqrt(squares))\n    return scaled\n",
+  "new": "    squares = 0.0\n    for value in vector:\n        squares += value * value\n    if squares == 0:\n        raise ValueError(\"a vector of zeros has no direction\")\n    scaled = []\n    for value in vector[::-1]:\n        scaled.append(value / math.sqrt(squares))\n    return scaled\n",
+  "what": "answer: the vector is read from its end"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    for this, that in zip(one, other, strict=True):\n        total += this * that\n    return total\n",
+  "new": "    total = 0.0\n    for this, that in zip(one, other, strict=True):\n        total += this + that\n    return total\n",
+  "what": "answer file: the dot product adds the numbers"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    for this, that in zip(one, other, strict=True):\n        total += this * that\n    return total\n",
+  "new": "    total = 0.0\n    for this, that in zip(one, other):\n        total += this * that\n    return total\n",
+  "what": "answer file: the dot product takes vectors of different lengths"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    for this, that in zip(one, other, strict=True):\n        total += this * that\n    return total\n",
+  "new": "    total = 1.0\n    for this, that in zip(one, other, strict=True):\n        total += this * that\n    return total\n",
+  "what": "answer file: the dot product starts at one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    \"billing and plans\": [6.0, 6.0],",
+  "new": "    \"billing and plans\": [3.0, 3.0],",
+  "what": "answer file: the second vector is half as long"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    \"reset a password\": [4.0, 1.0],",
+  "new": "    \"reset a password\": [4.0, 2.0],",
+  "what": "answer file: another first vector"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "QUERY = [4.0, 1.0]",
+  "new": "QUERY = [1.0, 4.0]",
+  "what": "answer file: another query"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    given = [3.0, 4.0]\n",
+  "new": "    given = [4.0, 3.0]\n",
+  "what": "answer file: the first check hands in another vector"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not near(got, [0.6, 0.8]):",
+  "new": "    if not near(got, [0.8, 0.6]):",
+  "what": "answer file: the first check wants the numbers the other way round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if given != [3.0, 4.0]:",
+  "new": "    if given == [3.0, 4.0]:",
+  "what": "answer file: the second check wants the vector to be changed"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        got = unit([0.0, 0.0])\n",
+  "new": "        got = unit([0.0, 1.0])\n",
+  "what": "answer file: the third check has a vector with a direction"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if got != \"refused\":",
+  "new": "    if got == \"refused\":",
+  "what": "answer file: the third check wants no refusal"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        plain = dot(QUERY, VECTORS[name])\n",
+  "new": "        plain = dot(QUERY, QUERY)\n",
+  "what": "answer file: the query is multiplied with itself"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        found = dot(unit(QUERY), unit(VECTORS[name]))\n",
+  "new": "        found = dot(QUERY, unit(VECTORS[name]))\n",
+  "what": "answer file: the query keeps its length"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{plain:>6.2f} as kept",
+  "new": "{plain:>5.2f} as kept",
+  "what": "answer file: a narrower dot product"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{found:.2f} with a length of one\")",
+  "new": "{found:.1f} with a length of one\")",
+  "what": "answer file: the cosine with one place"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if found > score:",
+  "new": "        if found < score:",
+  "what": "answer file: the farthest text is told"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if found > score:\n",
+  "new": "        if plain > score:\n",
+  "what": "answer file: the closest text is chosen by the dot product as kept"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    best, score = None, -2.0\n    for name in VECTORS:",
+  "new": "    best, score = None, 2.0\n    for name in VECTORS:",
+  "what": "answer file: no text is close enough"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"the closest text by dot product: {best}\")",
+  "new": "    print(f\"the closest text: {best}\")",
+  "what": "answer file: another last line"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"the closest text by dot product: {best}\")\n    print(\"OK\")",
+  "new": "    print(f\"the closest text by dot product: {best}\")\n    print(\"ok\")",
+  "what": "answer file: another last word"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "with a length of one\")",
+  "new": "as a unit\")",
+  "what": "answer file: another line for a text"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return list(vector)\n",
+  "new": "    return vector\n",
+  "what": "starter: as shipped the same list is given back"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return list(vector)\n",
+  "new": "    return list(vector)[::-1]\n",
+  "what": "starter: as shipped the vector is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    \"\"\"Your change goes here. As shipped: the vector as it is.\"\"\"\n    return list(vector)\n",
+  "new": "    \"\"\"Your change goes here. As shipped: the vector as it is.\"\"\"\n    squares = 0.0\n    for value in vector:\n        squares += value * value\n    if squares == 0:\n        raise ValueError(\"a vector of zeros has no direction\")\n    scaled = []\n    for value in vector:\n        scaled.append(value / math.sqrt(squares))\n    return scaled\n",
+  "what": "starter: as shipped the change is already made"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not isinstance(got, list) or len(got) != len(wanted):\n        return False\n    for this, that in zip(got, wanted):\n        if abs(this - that) > 0.000000001:\n            return False\n    return True\n",
+  "new": "    if len(got) != len(wanted):\n        return False\n    for this, that in zip(got, wanted):\n        if abs(this - that) > 0.000000001:\n            return False\n    return True\n",
+  "what": "starter: what is no list can pass a check"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not isinstance(got, list) or len(got) != len(wanted):\n        return False\n    for this, that in zip(got, wanted):\n        if abs(this - that) > 0.000000001:\n            return False\n    return True\n",
+  "new": "    if not isinstance(got, list):\n        return False\n    for this, that in zip(got, wanted):\n        if abs(this - that) > 0.000000001:\n            return False\n    return True\n",
+  "what": "starter: a list of another length can pass a check"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not isinstance(got, list) or len(got) != len(wanted):\n        return False\n    for this, that in zip(got, wanted):\n        if abs(this - that) > 0.000000001:\n            return False\n    return True\n",
+  "new": "    if not isinstance(got, list) or len(got) < len(wanted):\n        return False\n    for this, that in zip(got, wanted):\n        if abs(this - that) > 0.000000001:\n            return False\n    return True\n",
+  "what": "starter: a longer list can pass a check"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not isinstance(got, list) or len(got) != len(wanted):\n        return False\n    for this, that in zip(got, wanted):\n        if abs(this - that) > 0.000000001:\n            return False\n    return True\n",
+  "new": "    if not isinstance(got, list) or len(got) != len(wanted):\n        return False\n    for this, that in zip(got, wanted):\n        if abs(this - that) > 0.001:\n            return False\n    return True\n",
+  "what": "starter: a check takes a number that is a little off"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not isinstance(got, list) or len(got) != len(wanted):\n        return False\n    for this, that in zip(got, wanted):\n        if abs(this - that) > 0.000000001:\n            return False\n    return True\n",
+  "new": "    if not isinstance(got, list) or len(got) != len(wanted):\n        return False\n    for this, that in zip(got, wanted):\n        if this - that > 0.000000001:\n            return False\n    return True\n",
+  "what": "starter: a check takes a number that is too small"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not isinstance(got, list) or len(got) != len(wanted):\n        return False\n    for this, that in zip(got, wanted):\n        if abs(this - that) > 0.000000001:\n            return False\n    return True\n",
+  "new": "    if not isinstance(got, list) or len(got) != len(wanted):\n        return False\n    for this, that in zip(got, wanted):\n        if abs(this - that) > 0:\n            return False\n    return True\n",
+  "what": "starter: a check wants the numbers to the last place"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not isinstance(got, list) or len(got) != len(wanted):\n        return False\n    for this, that in zip(got, wanted):\n        if abs(this - that) > 0.000000001:\n            return False\n    return True\n",
+  "new": "    if not isinstance(got, list) or len(got) != len(wanted):\n        return False\n    for this, that in zip(got, wanted):\n        if abs(this - that) > 0.000000001:\n            return False\n    return False\n",
+  "what": "starter: no list passes a check"
+ },
+ {
+  "file": "starter.py",
+  "old": "    total = 0.0\n    for this, that in zip(one, other, strict=True):\n        total += this * that\n    return total\n",
+  "new": "    total = 0.0\n    for this, that in zip(one, other, strict=True):\n        total += this\n    return total\n",
+  "what": "starter: the dot product adds the first vector"
+ },
+ {
+  "file": "starter.py",
+  "old": "    total = 0.0\n    for this, that in zip(one, other, strict=True):\n        total += this * that\n    return total\n",
+  "new": "    total = 0.0\n    for this, that in zip(one, other):\n        total += this * that\n    return total\n",
+  "what": "starter: the dot product takes vectors of different lengths"
+ },
+ {
+  "file": "starter.py",
+  "old": "    given = [3.0, 4.0]\n",
+  "new": "    given = [6.0, 8.0]\n",
+  "what": "starter: the first check hands in a longer vector"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not near(got, [0.6, 0.8]):",
+  "new": "    if not near(got, [3.0, 4.0]):",
+  "what": "starter: the first check wants the vector as shipped"
+ },
+ {
+  "file": "starter.py",
+  "old": "whose length is 5, gave {got}; \"",
+  "new": "whose length is 5, gave {given}; \"",
+  "what": "starter: the first message tells what was handed in"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"with a length of one it is [0.6, 0.8]\")",
+  "new": "\"it should be [0.6, 0.8]\")",
+  "what": "starter: another first message"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"with a length of one it is [0.6, 0.8]\")\n        sys.exit(1)",
+  "new": "\"with a length of one it is [0.6, 0.8]\")\n        sys.exit(2)",
+  "what": "starter: the first check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if given != [3.0, 4.0]:",
+  "new": "    if given == [3.0, 4.0]:",
+  "what": "starter: the second check wants the vector to be changed"
+ },
+ {
+  "file": "starter.py",
+  "old": "is now {given}; \"",
+  "new": "is now {got}; \"",
+  "what": "starter: the second message tells what was given back"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"unit gives a new vector and leaves the old one as it was\")",
+  "new": "\"unit gives a new vector\")",
+  "what": "starter: another second message"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"unit gives a new vector and leaves the old one as it was\")\n        sys.exit(1)",
+  "new": "\"unit gives a new vector and leaves the old one as it was\")\n        sys.exit(2)",
+  "what": "starter: the second check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "        got = unit([0.0, 0.0])\n",
+  "new": "        got = unit([0.0, 1.0])\n",
+  "what": "starter: the third check has a vector with a direction"
+ },
+ {
+  "file": "starter.py",
+  "old": "    except ValueError:\n        got = \"refused\"",
+  "new": "    except TypeError:\n        got = \"refused\"",
+  "what": "starter: the third check does not take a ValueError for a refusal"
+ },
+ {
+  "file": "starter.py",
+  "old": "    except ZeroDivisionError:",
+  "new": "    except IndexError:",
+  "what": "starter: the third check lets a division by zero through"
+ },
+ {
+  "file": "starter.py",
+  "old": "        got = \"a ZeroDivisionError\"",
+  "new": "        got = \"an error\"",
+  "what": "starter: the third check names the error in another way"
+ },
+ {
+  "file": "starter.py",
+  "old": "        got = \"a ZeroDivisionError\"\n",
+  "new": "        got = \"refused\"\n",
+  "what": "starter: the third check takes a division by zero for a refusal"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"refused\":",
+  "new": "    if got == \"refused\":",
+  "what": "starter: the third check wants no refusal"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"it has no direction, and unit says so with a ValueError\")",
+  "new": "\"it has no direction\")",
+  "what": "starter: another third message"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"it has no direction, and unit says so with a ValueError\")\n        sys.exit(1)",
+  "new": "\"it has no direction, and unit says so with a ValueError\")\n        sys.exit(2)",
+  "what": "starter: the third check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "        found = dot(unit(QUERY), unit(VECTORS[name]))\n",
+  "new": "        found = dot(unit(QUERY), VECTORS[name])\n",
+  "what": "starter: the vector of a text keeps its length"
+ },
+ {
+  "file": "starter.py",
+  "old": "{plain:>6.2f} as kept",
+  "new": "{plain:>6.1f} as kept",
+  "what": "starter: the dot product as kept with one place"
+ },
+ {
+  "file": "starter.py",
+  "old": "    \"export your data\": [1.0, 4.0],",
+  "new": "    \"export your data\": [2.0, 8.0],",
+  "what": "starter: the third vector is twice as long"
+ },
+ {
+  "file": "starter.py",
+  "old": "    print(f\"the closest text by dot product: {best}\")\n    print(\"OK\")",
+  "new": "    print(f\"the closest text by dot product: {best}\")\n    print(\"ok\")",
+  "what": "starter: another last word"
+ }
+]

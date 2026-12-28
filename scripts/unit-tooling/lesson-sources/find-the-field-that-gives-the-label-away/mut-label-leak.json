@@ -1,0 +1,326 @@
+[
+ {
+  "file": "solution.py",
+  "old": "        counts[label] = counts.get(label, 0) + 1\n    best = None\n    for label in sorted(counts):\n        if best is None or counts[label] > counts[best]:\n            best = label\n    return best\n",
+  "new": "        counts[label] = 1\n    best = None\n    for label in sorted(counts):\n        if best is None or counts[label] > counts[best]:\n            best = label\n    return best\n",
+  "what": "majority: nothing is counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "        counts[label] = counts.get(label, 0) + 1\n    best = None\n    for label in sorted(counts):\n        if best is None or counts[label] > counts[best]:\n            best = label\n    return best\n",
+  "new": "        counts[label] = counts.get(label, 0) + 1\n    best = None\n    for label in counts:\n        if best is None or counts[label] > counts[best]:\n            best = label\n    return best\n",
+  "what": "majority: of several the one that came first"
+ },
+ {
+  "file": "solution.py",
+  "old": "        counts[label] = counts.get(label, 0) + 1\n    best = None\n    for label in sorted(counts):\n        if best is None or counts[label] > counts[best]:\n            best = label\n    return best\n",
+  "new": "        counts[label] = counts.get(label, 0) + 1\n    best = None\n    for label in sorted(counts):\n        if best is None or counts[label] >= counts[best]:\n            best = label\n    return best\n",
+  "what": "majority: of several the last in the alphabet"
+ },
+ {
+  "file": "solution.py",
+  "old": "        counts[label] = counts.get(label, 0) + 1\n    best = None\n    for label in sorted(counts):\n        if best is None or counts[label] > counts[best]:\n            best = label\n    return best\n",
+  "new": "        counts[label] = counts.get(label, 0) + 1\n    best = None\n    for label in sorted(counts):\n        if best is None or counts[label] < counts[best]:\n            best = label\n    return best\n",
+  "what": "majority: the label that occurs least often"
+ },
+ {
+  "file": "solution.py",
+  "old": "        counts[label] = counts.get(label, 0) + 1\n    best = None\n    for label in sorted(counts):\n        if best is None or counts[label] > counts[best]:\n            best = label\n    return best\n",
+  "new": "        counts[label] = counts.get(label, 0) + 1\n    best = None\n    for label in sorted(counts, reverse=True):\n        if best is None or counts[label] > counts[best]:\n            best = label\n    return best\n",
+  "what": "majority: the alphabet from its end"
+ },
+ {
+  "file": "solution.py",
+  "old": "        out.append(record[LABEL])\n    return out\n",
+  "new": "        out.append(record[\"id\"])\n    return out\n",
+  "what": "labels: the ids are given"
+ },
+ {
+  "file": "solution.py",
+  "old": "        seen.setdefault(record[field], []).append(record[LABEL])\n    rule = {}\n    for value in seen:\n        rule[value] = majority(seen[value])\n    return rule\n",
+  "new": "        seen[record[field]] = [record[LABEL]]\n    rule = {}\n    for value in seen:\n        rule[value] = majority(seen[value])\n    return rule\n",
+  "what": "rule: only the last label of a value is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "        seen.setdefault(record[field], []).append(record[LABEL])\n    rule = {}\n    for value in seen:\n        rule[value] = majority(seen[value])\n    return rule\n",
+  "new": "        seen.setdefault(record[field], []).append(record[LABEL])\n    rule = {}\n    for value in seen:\n        rule[value] = seen[value][0]\n    return rule\n",
+  "what": "rule: the first label of a value and not the most frequent"
+ },
+ {
+  "file": "solution.py",
+  "old": "        seen.setdefault(record[field], []).append(record[LABEL])\n    rule = {}\n    for value in seen:\n        rule[value] = majority(seen[value])\n    return rule\n",
+  "new": "        seen.setdefault(record[LABEL], []).append(record[field])\n    rule = {}\n    for value in seen:\n        rule[value] = majority(seen[value])\n    return rule\n",
+  "what": "rule: the labels are grouped, and not the values"
+ },
+ {
+  "file": "solution.py",
+  "old": "        seen.setdefault(record[field], []).append(record[LABEL])\n    rule = {}\n    for value in seen:\n        rule[value] = majority(seen[value])\n    return rule\n",
+  "new": "        seen.setdefault(record[field], []).append(record[LABEL])\n    rule = {}\n    for value in seen:\n        rule[value] = majority(labels_of(records))\n    return rule\n",
+  "what": "rule: every value gets the most frequent label of all"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if rule.get(record[field], fallback) == record[LABEL]:\n            count += 1\n    return count\n",
+  "new": "        if rule.get(record[field]) == record[LABEL]:\n            count += 1\n    return count\n",
+  "what": "right: a new value gets nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if rule.get(record[field], fallback) == record[LABEL]:\n            count += 1\n    return count\n",
+  "new": "        if fallback == record[LABEL]:\n            count += 1\n    return count\n",
+  "what": "right: the rule is not asked"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if rule.get(record[field], fallback) == record[LABEL]:\n            count += 1\n    return count\n",
+  "new": "        if rule.get(record[field], fallback) != record[LABEL]:\n            count += 1\n    return count\n",
+  "what": "right: the wrong answers are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if rule.get(record[field], fallback) == record[LABEL]:\n            count += 1\n    return count\n",
+  "new": "        if rule.get(record[field], fallback) == record[LABEL]:\n            count += 2\n    return count\n",
+  "what": "right: every right answer counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fallback = majority(labels_of(fit))\n    rows = []\n    for field in fields:\n        rows.append((field, right(rule_from(fit, field), held, field, fallback)))\n    return sorted(rows, key=lambda row: (-row[1], row[0]))\n",
+  "new": "    fallback = majority(labels_of(held))\n    rows = []\n    for field in fields:\n        rows.append((field, right(rule_from(fit, field), held, field, fallback)))\n    return sorted(rows, key=lambda row: (-row[1], row[0]))\n",
+  "what": "report: the fallback is taken from the tickets that are held back"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fallback = majority(labels_of(fit))\n    rows = []\n    for field in fields:\n        rows.append((field, right(rule_from(fit, field), held, field, fallback)))\n    return sorted(rows, key=lambda row: (-row[1], row[0]))\n",
+  "new": "    fallback = majority(labels_of(fit))\n    rows = []\n    for field in fields:\n        rows.append((field, right(rule_from(held, field), held, field, fallback)))\n    return sorted(rows, key=lambda row: (-row[1], row[0]))\n",
+  "what": "report: a rule is scored on the tickets that made it"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fallback = majority(labels_of(fit))\n    rows = []\n    for field in fields:\n        rows.append((field, right(rule_from(fit, field), held, field, fallback)))\n    return sorted(rows, key=lambda row: (-row[1], row[0]))\n",
+  "new": "    fallback = majority(labels_of(fit))\n    rows = []\n    for field in fields:\n        rows.append((field, right(rule_from(fit, field), fit, field, fallback)))\n    return sorted(rows, key=lambda row: (-row[1], row[0]))\n",
+  "what": "report: nothing is held back"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fallback = majority(labels_of(fit))\n    rows = []\n    for field in fields:\n        rows.append((field, right(rule_from(fit, field), held, field, fallback)))\n    return sorted(rows, key=lambda row: (-row[1], row[0]))\n",
+  "new": "    fallback = majority(labels_of(fit))\n    rows = []\n    for field in fields:\n        rows.append((field, right(rule_from(fit, field), held, field, fallback)))\n    return sorted(rows, key=lambda row: (row[1], row[0]))\n",
+  "what": "report: the worst field first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fallback = majority(labels_of(fit))\n    rows = []\n    for field in fields:\n        rows.append((field, right(rule_from(fit, field), held, field, fallback)))\n    return sorted(rows, key=lambda row: (-row[1], row[0]))\n",
+  "new": "    fallback = majority(labels_of(fit))\n    rows = []\n    for field in fields:\n        rows.append((field, right(rule_from(fit, field), held, field, fallback)))\n    return sorted(rows, key=lambda row: -row[1])\n",
+  "what": "report: equal fields stay in the order they came in"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fallback = majority(labels_of(fit))\n    rows = []\n    for field in fields:\n        rows.append((field, right(rule_from(fit, field), held, field, fallback)))\n    return sorted(rows, key=lambda row: (-row[1], row[0]))\n",
+  "new": "    fallback = majority(labels_of(fit))\n    rows = []\n    for field in fields:\n        rows.append((field, right(rule_from(fit, field), held, field, fallback)))\n    return sorted(rows, key=lambda row: (row[0], -row[1]))\n",
+  "what": "report: in the order of the alphabet"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fallback = majority(labels_of(fit))\n    rows = []\n    for field in fields:\n        rows.append((field, right(rule_from(fit, field), held, field, fallback)))\n    return sorted(rows, key=lambda row: (-row[1], row[0]))\n",
+  "new": "    fallback = majority(labels_of(fit))\n    rows = []\n    for field in fields:\n        rows.append((field.upper(), right(rule_from(fit, field), held, field, fallback)))\n    return sorted(rows, key=lambda row: (-row[1], row[0]))\n",
+  "what": "report: the names of the fields in capitals"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for name in records[0]:\n        if name != LABEL:\n            names.append(name)\n    return names\n",
+  "new": "    for name in records[0]:\n        names.append(name)\n    return names\n",
+  "what": "as shipped: the label is a feature as well"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for name in records[0]:\n        if name != LABEL:\n            names.append(name)\n    return names\n",
+  "new": "    for name in sorted(records[0]):\n        if name != LABEL:\n            names.append(name)\n    return names\n",
+  "what": "as shipped: the fields in the order of the alphabet"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if total == 0:\n        return names\n    for field, count in report:\n        if count / total > limit:\n            names.append(field)\n    return names\n",
+  "new": "    if total == 0:\n        return names\n    for field, count in report:\n        if count / total >= limit:\n            names.append(field)\n    return names\n",
+  "what": "suspects: at the limit counts as above it"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if total == 0:\n        return names\n    for field, count in report:\n        if count / total > limit:\n            names.append(field)\n    return names\n",
+  "new": "    if total == 0:\n        return names\n    for field, count in report:\n        if count / total < limit:\n            names.append(field)\n    return names\n",
+  "what": "suspects: the fields below the limit"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if total == 0:\n        return names\n    for field, count in report:\n        if count / total > limit:\n            names.append(field)\n    return names\n",
+  "new": "    if total == 0:\n        return names\n    for field, count in report:\n        if count / 10 > limit:\n            names.append(field)\n    return names\n",
+  "what": "suspects: always ten records"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if total == 0:\n        return names\n    for field, count in report:\n        if count / total > limit:\n            names.append(field)\n    return names\n",
+  "new": "    for field, count in report:\n        if count / total > limit:\n            names.append(field)\n    return names\n",
+  "what": "suspects: no guard for nothing held back"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if total == 0:\n        return names\n    for field, count in report:\n        if count / total > limit:\n            names.append(field)\n    return names\n",
+  "new": "    if total == 0:\n        return names\n    for field, count in report:\n        if count > limit:\n            names.append(field)\n    return names\n",
+  "what": "suspects: the count itself is compared with the limit"
+ },
+ {
+  "file": "solution.py",
+  "old": "LIMIT = 0.8 ",
+  "new": "LIMIT = 0.7 ",
+  "what": "the limit is seven tenths"
+ },
+ {
+  "file": "solution.py",
+  "old": "LIMIT = 0.8 ",
+  "new": "LIMIT = 0.9 ",
+  "what": "the limit is nine tenths"
+ },
+ {
+  "file": "solution.py",
+  "old": "{\"id\": \"t08\", \"channel\": \"chat\", \"plan\": \"pro\", \"resolved_by\": \"agent\",",
+  "new": "{\"id\": \"t08\", \"channel\": \"chat\", \"plan\": \"pro\", \"resolved_by\": \"engineer\",",
+  "what": "the one escalated ticket that an agent closed is closed by an engineer"
+ },
+ {
+  "file": "solution.py",
+  "old": "{\"id\": \"t14\", \"channel\": \"chat\", \"plan\": \"team\", \"resolved_by\": \"agent\",",
+  "new": "{\"id\": \"t14\", \"channel\": \"chat\", \"plan\": \"free\", \"resolved_by\": \"agent\",",
+  "what": "one plan of the input is changed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    fit = RECORDS[0::2]\n",
+  "new": "    fit = RECORDS[:8]\n",
+  "what": "the output makes the rules from the first half"
+ },
+ {
+  "file": "solution.py",
+  "old": "    held = RECORDS[1::2]\n",
+  "new": "    held = RECORDS[0::2]\n",
+  "what": "the output holds back the tickets that make the rules"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if field in flagged:\n",
+  "new": "        if field not in flagged:\n",
+  "what": "the output marks the fields below the limit"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"read before training: {', '.join(flagged)}\")\n",
+  "new": "    print(f\"read before training: {', '.join(fields)}\")\n",
+  "what": "the output names every field to read"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        copy = dict(record)\n        copy[field] = record[field] is not None and record[field] != \"\"\n        out.append(copy)\n    return out\n# --- answer ends ---",
+  "new": "        copy = record\n        copy[field] = record[field] is not None and record[field] != \"\"\n        out.append(copy)\n    return out\n# --- answer ends ---",
+  "what": "answer: the record that is handed in is changed"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        copy = dict(record)\n        copy[field] = record[field] is not None and record[field] != \"\"\n        out.append(copy)\n    return out\n# --- answer ends ---",
+  "new": "        copy = dict(record)\n        copy[field] = record[field] is not None\n        out.append(copy)\n    return out\n# --- answer ends ---",
+  "what": "answer: an empty text is taken for a value"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        copy = dict(record)\n        copy[field] = record[field] is not None and record[field] != \"\"\n        out.append(copy)\n    return out\n# --- answer ends ---",
+  "new": "        copy = dict(record)\n        copy[field] = record[field] != \"\"\n        out.append(copy)\n    return out\n# --- answer ends ---",
+  "what": "answer: None is taken for a value"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        copy = dict(record)\n        copy[field] = record[field] is not None and record[field] != \"\"\n        out.append(copy)\n    return out\n# --- answer ends ---",
+  "new": "        copy = dict(record)\n        copy[field] = bool(record[field])\n        out.append(copy)\n    return out\n# --- answer ends ---",
+  "what": "answer: the number 0 is taken for nothing"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        copy = dict(record)\n        copy[field] = record[field] is not None and record[field] != \"\"\n        out.append(copy)\n    return out\n# --- answer ends ---",
+  "new": "        copy = dict(record)\n        copy[field] = record[field] is not None or record[field] != \"\"\n        out.append(copy)\n    return out\n# --- answer ends ---",
+  "what": "answer: or in place of and"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        copy = dict(record)\n        copy[field] = record[field] is not None and record[field] != \"\"\n        out.append(copy)\n    return out\n# --- answer ends ---",
+  "new": "        copy = dict(record)\n        copy[field] = record[field] is not None and record[field] != \"\"\n        out.append(record)\n    return out\n# --- answer ends ---",
+  "what": "answer: the records are handed back as they came"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        copy = dict(record)\n        copy[field] = record[field] is not None and record[field] != \"\"\n        out.append(copy)\n    return out\n# --- answer ends ---",
+  "new": "        copy = dict(record)\n        copy[\"incident_id\"] = record[field] is not None and record[field] != \"\"\n        out.append(copy)\n    return out\n# --- answer ends ---",
+  "what": "answer: always the incident field"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        copy = dict(record)\n        copy[field] = record[field] is not None and record[field] != \"\"\n        out.append(copy)\n    return out\n# --- answer ends ---",
+  "new": "        copy = dict(record)\n        copy[field] = not (record[field] is not None and record[field] != \"\")\n        out.append(copy)\n    return out\n# --- answer ends ---",
+  "what": "answer: True for an empty field"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    by_value = right(rule_from(fit, \"incident_id\"), held, \"incident_id\", fallback)\n",
+  "new": "    by_value = right(rule_from(fit, \"incident_id\"), fit, \"incident_id\", fallback)\n",
+  "what": "answer: the output scores the values on the tickets that made the rule"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if as_filled != 8:\n",
+  "new": "    if as_filled == 8:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"i-311\":\n",
+  "new": "    if got == \"i-311\":\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if [got[0][\"refund\"], got[1][\"refund\"]] != [True, False]:\n",
+  "new": "    if [got[0][\"refund\"], got[1][\"refund\"]] == [True, False]:\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = RECORDS[2][\"incident_id\"]\n",
+  "new": "    got = RECORDS[0][\"incident_id\"] or \"i-311\"\n",
+  "what": "starter: the second check looks at a ticket without an incident"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = presence([{\"refund\": 0, \"escalated\": \"no\"}, {\"refund\": None, \"escalated\": \"no\"}], \"refund\")\n",
+  "new": "    got = presence([{\"refund\": 1, \"escalated\": \"no\"}, {\"refund\": None, \"escalated\": \"no\"}], \"refund\")\n",
+  "what": "starter: the last check hands over a number that is not zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "presence(held, \"incident_id\"), \"incident_id\", fallback)\n    if as_filled != 8:",
+  "new": "held, \"incident_id\", fallback)\n    if as_filled != 8:",
+  "what": "starter: the first check scores the tickets as they are"
+ },
+ {
+  "file": "starter.py",
+  "old": "that are held back; got {as_filled!r}\")\n        sys.exit(1)\n",
+  "new": "that are held back; got {as_filled!r}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "has the incident i-311; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "has the incident i-311; got {got!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "and None is not; got {[got[0]['refund'], got[1]['refund']]!r}\")\n        sys.exit(1)\n",
+  "new": "and None is not; got {[got[0]['refund'], got[1]['refund']]!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ }
+]

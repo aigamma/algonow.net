@@ -1,0 +1,272 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    return stamp[:10]\n",
+  "new": "    return stamp[:7]\n",
+  "what": "as shipped: the month and not the day"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return stamp[:10]\n",
+  "new": "    return stamp[:11]\n",
+  "what": "as shipped: one character too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return stamp[:10]\n",
+  "new": "    return stamp[-10:]\n",
+  "what": "as shipped: the last ten characters"
+ },
+ {
+  "file": "solution.py",
+  "old": "    try:\n        parsed = datetime.fromisoformat(stamp)\n    except ValueError:\n        return None, \"not a timestamp\"\n    if parsed.tzinfo is None:\n        return None, \"no offset\"\n    return parsed.astimezone(timezone.utc), None\n",
+  "new": "    try:\n        parsed = datetime.fromisoformat(stamp)\n    except ValueError:\n        return None, \"not a timestamp\"\n    return parsed.astimezone(timezone.utc), None\n",
+  "what": "moment: a time without an offset is taken for a time on the clock of this machine"
+ },
+ {
+  "file": "solution.py",
+  "old": "    try:\n        parsed = datetime.fromisoformat(stamp)\n    except ValueError:\n        return None, \"not a timestamp\"\n    if parsed.tzinfo is None:\n        return None, \"no offset\"\n    return parsed.astimezone(timezone.utc), None\n",
+  "new": "    try:\n        parsed = datetime.fromisoformat(stamp)\n    except ValueError:\n        return None, \"not a timestamp\"\n    if parsed.tzinfo is None:\n        parsed = parsed.replace(tzinfo=timezone.utc)\n    return parsed.astimezone(timezone.utc), None\n",
+  "what": "moment: a time without an offset is taken for UTC"
+ },
+ {
+  "file": "solution.py",
+  "old": "    try:\n        parsed = datetime.fromisoformat(stamp)\n    except ValueError:\n        return None, \"not a timestamp\"\n    if parsed.tzinfo is None:\n        return None, \"no offset\"\n    return parsed.astimezone(timezone.utc), None\n",
+  "new": "    try:\n        parsed = datetime.fromisoformat(stamp)\n    except ValueError:\n        return None, \"not a timestamp\"\n    if parsed.tzinfo is None:\n        return None, \"no offset\"\n    return parsed, None\n",
+  "what": "moment: the time is left on the clock of its server"
+ },
+ {
+  "file": "solution.py",
+  "old": "    try:\n        parsed = datetime.fromisoformat(stamp)\n    except ValueError:\n        return None, \"not a timestamp\"\n    if parsed.tzinfo is None:\n        return None, \"no offset\"\n    return parsed.astimezone(timezone.utc), None\n",
+  "new": "    try:\n        parsed = datetime.fromisoformat(stamp)\n    except ValueError:\n        return None, \"not a timestamp\"\n    if parsed.tzinfo is None:\n        return None, \"no offset\"\n    return parsed.replace(tzinfo=timezone.utc), None\n",
+  "what": "moment: the offset is thrown away and the same digits are called UTC"
+ },
+ {
+  "file": "solution.py",
+  "old": "    try:\n        parsed = datetime.fromisoformat(stamp)\n    except ValueError:\n        return None, \"not a timestamp\"\n    if parsed.tzinfo is None:\n        return None, \"no offset\"\n    return parsed.astimezone(timezone.utc), None\n",
+  "new": "    try:\n        parsed = datetime.fromisoformat(stamp)\n    except ValueError:\n        return None, \"no offset\"\n    if parsed.tzinfo is None:\n        return None, \"no offset\"\n    return parsed.astimezone(timezone.utc), None\n",
+  "what": "moment: every reason is that there is no offset"
+ },
+ {
+  "file": "solution.py",
+  "old": "    try:\n        parsed = datetime.fromisoformat(stamp)\n    except ValueError:\n        return None, \"not a timestamp\"\n    if parsed.tzinfo is None:\n        return None, \"no offset\"\n    return parsed.astimezone(timezone.utc), None\n",
+  "new": "    try:\n        parsed = datetime.fromisoformat(stamp)\n    except ValueError:\n        return None, \"not a timestamp\"\n    if parsed.tzinfo is None:\n        return None, \"not a timestamp\"\n    return parsed.astimezone(timezone.utc), None\n",
+  "what": "moment: every reason is that it is not a timestamp"
+ },
+ {
+  "file": "solution.py",
+  "old": "    try:\n        parsed = datetime.fromisoformat(stamp)\n    except ValueError:\n        return None, \"not a timestamp\"\n    if parsed.tzinfo is None:\n        return None, \"no offset\"\n    return parsed.astimezone(timezone.utc), None\n",
+  "new": "    try:\n        parsed = datetime.fromisoformat(stamp)\n    except ValueError:\n        return None, \"not a timestamp\"\n    if parsed.tzinfo is not None:\n        return None, \"no offset\"\n    return parsed.astimezone(timezone.utc), None\n",
+  "what": "moment: the times with an offset are the ones set aside"
+ },
+ {
+  "file": "solution.py",
+  "old": "    try:\n        parsed = datetime.fromisoformat(stamp)\n    except ValueError:\n        return None, \"not a timestamp\"\n    if parsed.tzinfo is None:\n        return None, \"no offset\"\n    return parsed.astimezone(timezone.utc), None\n",
+  "new": "    try:\n        parsed = datetime.fromisoformat(stamp)\n    except ValueError:\n        return None, \"not a timestamp\"\n    if parsed.tzinfo is None:\n        return None, \"no offset\"\n    return parsed.astimezone(timezone.utc), \"kept\"\n",
+  "what": "moment: a moment has a reason as well"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = {}\n    aside = []\n    for event_id, stamp in events:\n        when, reason = moment(stamp)\n        if when is None:\n            aside.append((event_id, reason))\n        else:\n            found.setdefault(when.date().isoformat(), []).append((when, event_id))\n    days = {}\n    for day in sorted(found):\n        days[day] = []\n        for when, event_id in sorted(found[day]):\n            days[day].append(event_id)\n    return days, aside\n",
+  "new": "    found = {}\n    aside = []\n    for event_id, stamp in events:\n        when, reason = moment(stamp)\n        if when is None:\n            aside.append((event_id, reason))\n        else:\n            found.setdefault(day_shipped(stamp), []).append((when, event_id))\n    days = {}\n    for day in sorted(found):\n        days[day] = []\n        for when, event_id in sorted(found[day]):\n            days[day].append(event_id)\n    return days, aside\n",
+  "what": "partition: the day is the one in the text"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = {}\n    aside = []\n    for event_id, stamp in events:\n        when, reason = moment(stamp)\n        if when is None:\n            aside.append((event_id, reason))\n        else:\n            found.setdefault(when.date().isoformat(), []).append((when, event_id))\n    days = {}\n    for day in sorted(found):\n        days[day] = []\n        for when, event_id in sorted(found[day]):\n            days[day].append(event_id)\n    return days, aside\n",
+  "new": "    found = {}\n    aside = []\n    for event_id, stamp in events:\n        when, reason = moment(stamp)\n        if when is None:\n            aside.append((event_id, reason))\n        else:\n            found.setdefault(when.date().isoformat(), []).append((when, event_id))\n    days = {}\n    for day in sorted(found):\n        days[day] = []\n        for when, event_id in found[day]:\n            days[day].append(event_id)\n    return days, aside\n",
+  "what": "partition: the events of a day stay in the order they came"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = {}\n    aside = []\n    for event_id, stamp in events:\n        when, reason = moment(stamp)\n        if when is None:\n            aside.append((event_id, reason))\n        else:\n            found.setdefault(when.date().isoformat(), []).append((when, event_id))\n    days = {}\n    for day in sorted(found):\n        days[day] = []\n        for when, event_id in sorted(found[day]):\n            days[day].append(event_id)\n    return days, aside\n",
+  "new": "    found = {}\n    aside = []\n    for event_id, stamp in events:\n        when, reason = moment(stamp)\n        if when is None:\n            aside.append((event_id, reason))\n        else:\n            found.setdefault(when.date().isoformat(), []).append((when, event_id))\n    days = {}\n    for day in found:\n        days[day] = []\n        for when, event_id in sorted(found[day]):\n            days[day].append(event_id)\n    return days, aside\n",
+  "what": "partition: the days stay in the order they were first seen"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = {}\n    aside = []\n    for event_id, stamp in events:\n        when, reason = moment(stamp)\n        if when is None:\n            aside.append((event_id, reason))\n        else:\n            found.setdefault(when.date().isoformat(), []).append((when, event_id))\n    days = {}\n    for day in sorted(found):\n        days[day] = []\n        for when, event_id in sorted(found[day]):\n            days[day].append(event_id)\n    return days, aside\n",
+  "new": "    found = {}\n    aside = []\n    for event_id, stamp in events:\n        when, reason = moment(stamp)\n        if when is None:\n            aside.append((event_id, reason))\n        else:\n            found.setdefault(when.date().isoformat(), []).append((event_id, when))\n    days = {}\n    for day in sorted(found):\n        days[day] = []\n        for event_id, when in sorted(found[day]):\n            days[day].append(event_id)\n    return days, aside\n",
+  "what": "partition: the events of a day are sorted by their ids"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = {}\n    aside = []\n    for event_id, stamp in events:\n        when, reason = moment(stamp)\n        if when is None:\n            aside.append((event_id, reason))\n        else:\n            found.setdefault(when.date().isoformat(), []).append((when, event_id))\n    days = {}\n    for day in sorted(found):\n        days[day] = []\n        for when, event_id in sorted(found[day]):\n            days[day].append(event_id)\n    return days, aside\n",
+  "new": "    found = {}\n    aside = []\n    for event_id, stamp in events:\n        when, reason = moment(stamp)\n        if when is None:\n            aside.append((reason, event_id))\n        else:\n            found.setdefault(when.date().isoformat(), []).append((when, event_id))\n    days = {}\n    for day in sorted(found):\n        days[day] = []\n        for when, event_id in sorted(found[day]):\n            days[day].append(event_id)\n    return days, aside\n",
+  "what": "partition: the pairs set aside are the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = {}\n    aside = []\n    for event_id, stamp in events:\n        when, reason = moment(stamp)\n        if when is None:\n            aside.append((event_id, reason))\n        else:\n            found.setdefault(when.date().isoformat(), []).append((when, event_id))\n    days = {}\n    for day in sorted(found):\n        days[day] = []\n        for when, event_id in sorted(found[day]):\n            days[day].append(event_id)\n    return days, aside\n",
+  "new": "    found = {}\n    aside = []\n    for event_id, stamp in events:\n        when, reason = moment(stamp)\n        if when is None:\n            aside.append((event_id, reason))\n            continue\n        if True:\n            found.setdefault(when.date().isoformat(), []).append((when, event_id))\n    days = {}\n    for day in sorted(found):\n        days[day] = []\n        for when, event_id in sorted(found[day], reverse=True):\n            days[day].append(event_id)\n    return days, aside\n",
+  "what": "partition: the events of a day in the opposite order of time"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = {}\n    aside = []\n    for event_id, stamp in events:\n        when, reason = moment(stamp)\n        if when is None:\n            aside.append((event_id, reason))\n        else:\n            found.setdefault(when.date().isoformat(), []).append((when, event_id))\n    days = {}\n    for day in sorted(found):\n        days[day] = []\n        for when, event_id in sorted(found[day]):\n            days[day].append(event_id)\n    return days, aside\n",
+  "new": "    found = {}\n    aside = []\n    for event_id, stamp in events:\n        when, reason = moment(stamp)\n        if when is None:\n            aside.append((event_id, reason))\n        else:\n            found.setdefault(when.strftime(\"%Y-%m\"), []).append((when, event_id))\n    days = {}\n    for day in sorted(found):\n        days[day] = []\n        for when, event_id in sorted(found[day]):\n            days[day].append(event_id)\n    return days, aside\n",
+  "what": "partition: one file for a month"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = {}\n    aside = []\n    for event_id, stamp in events:\n        when, reason = moment(stamp)\n        if when is None:\n            aside.append((event_id, reason))\n        else:\n            found.setdefault(when.date().isoformat(), []).append((when, event_id))\n    days = {}\n    for day in sorted(found):\n        days[day] = []\n        for when, event_id in sorted(found[day]):\n            days[day].append(event_id)\n    return days, aside\n",
+  "new": "    found = {}\n    aside = []\n    for event_id, stamp in events:\n        when, reason = moment(stamp)\n        if when is None:\n            aside.append((event_id, reason))\n        else:\n            found.setdefault(when.date().isoformat(), []).append((when, event_id))\n    days = {}\n    for day in sorted(found):\n        days[day] = []\n        for when, event_id in sorted(found[day]):\n            days[day].append(event_id)\n        days[day] = days[day][:4]\n    return days, aside\n",
+  "what": "partition: a day holds four events at most"
+ },
+ {
+  "file": "solution.py",
+  "old": "            if day != day_shipped(stamp):\n                moved += 1\n",
+  "new": "            if day == day_shipped(stamp):\n                moved += 1\n",
+  "what": "the output counts the events that stayed in their day"
+ },
+ {
+  "file": "solution.py",
+  "old": "{when.strftime('%m-%d %H:%M'):<18}",
+  "new": "{when.strftime('%d %H:%M'):<18}",
+  "what": "the output leaves the month out of the moment"
+ },
+ {
+  "file": "solution.py",
+  "old": "        shipped.setdefault(day_shipped(stamp), []).append(event_id)\n",
+  "new": "        shipped.setdefault(day_shipped(stamp)[:7], []).append(event_id)\n",
+  "what": "the output groups what shipped by month"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"e02\", \"2026-03-03T23:40:00-05:00\"),",
+  "new": "    (\"e02\", \"2026-03-03T23:40:00+05:00\"),",
+  "what": "one event of the input has its offset the other way"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"e08\", \"2026-03-04T12:00:00\"),  ",
+  "new": "    (\"e08\", \"2026-03-04T12:00:00Z\"), ",
+  "what": "the event without an offset has one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    clock = timezone(timedelta(hours=hours))\n    return when.astimezone(clock).date().isoformat()\n# --- answer ends ---",
+  "new": "    clock = timezone(timedelta(hours=abs(hours)))\n    return when.astimezone(clock).date().isoformat()\n# --- answer ends ---",
+  "what": "answer: the clock is always ahead"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    clock = timezone(timedelta(hours=hours))\n    return when.astimezone(clock).date().isoformat()\n# --- answer ends ---",
+  "new": "    clock = timezone(timedelta(hours=-hours))\n    return when.astimezone(clock).date().isoformat()\n# --- answer ends ---",
+  "what": "answer: the clock is on the other side of UTC"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    clock = timezone(timedelta(hours=hours))\n    return when.astimezone(clock).date().isoformat()\n# --- answer ends ---",
+  "new": "    clock = timezone(timedelta(hours=hours or 9))\n    return when.astimezone(clock).date().isoformat()\n# --- answer ends ---",
+  "what": "answer: no hours are taken for nine"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    clock = timezone(timedelta(hours=hours))\n    return when.astimezone(clock).date().isoformat()\n# --- answer ends ---",
+  "new": "    clock = timezone(timedelta(hours=int(hours)))\n    return when.astimezone(clock).date().isoformat()\n# --- answer ends ---",
+  "what": "answer: the half hour is dropped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    clock = timezone(timedelta(hours=hours))\n    return when.astimezone(clock).date().isoformat()\n# --- answer ends ---",
+  "new": "    clock = timezone(timedelta(minutes=hours))\n    return when.astimezone(clock).date().isoformat()\n# --- answer ends ---",
+  "what": "answer: the hours are taken for minutes"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    clock = timezone(timedelta(hours=hours))\n    return when.astimezone(clock).date().isoformat()\n# --- answer ends ---",
+  "new": "    clock = timezone(timedelta(hours=hours))\n    return when.date().isoformat()\n# --- answer ends ---",
+  "what": "answer: the clock is made and not used"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    clock = timezone(timedelta(hours=hours))\n    return when.astimezone(clock).date().isoformat()\n# --- answer ends ---",
+  "new": "    clock = timezone(timedelta(hours=hours))\n    return when.replace(tzinfo=clock).date().isoformat()\n# --- answer ends ---",
+  "what": "answer: the digits are kept and the clock is only renamed"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            found.setdefault(day_at(when, hours), []).append((when, event_id))\n",
+  "new": "            found.setdefault(day_at(when, 0), []).append((when, event_id))\n",
+  "what": "answer: partition_at does not hand the hours on"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        for when, event_id in sorted(found[day]):\n",
+  "new": "        for when, event_id in found[day]:\n",
+  "what": "answer: the events of a day stay in the order they came"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "OFFICE = 9 ",
+  "new": "OFFICE = 8 ",
+  "what": "answer: the office is eight hours ahead"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = day_at(late, 9)\n    if got != \"2026-03-04\":\n",
+  "new": "    got = day_at(late, 9)\n    if got == \"2026-03-04\":\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"2026-03-03\":\n        print(f\"NOT OK: 02:00",
+  "new": "    if got == \"2026-03-03\":\n        print(f\"NOT OK: 02:00",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = day_at(late, 0)\n    if got != \"2026-03-03\":\n",
+  "new": "    got = day_at(late, 0)\n    if got == \"2026-03-03\":\n",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"2026-03-04\":\n        print(f\"NOT OK: 18:45",
+  "new": "    if got == \"2026-03-04\":\n        print(f\"NOT OK: 18:45",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = day_at(datetime(2026, 3, 4, 2, 0, tzinfo=timezone.utc), -5)\n",
+  "new": "    got = day_at(datetime(2026, 3, 3, 2, 0, tzinfo=timezone.utc), 5)\n",
+  "what": "starter: the second check asks about a clock that is ahead"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = day_at(datetime(2026, 3, 3, 18, 45, tzinfo=timezone.utc), 5.5)\n",
+  "new": "    got = day_at(datetime(2026, 3, 3, 19, 45, tzinfo=timezone.utc), 5.5)\n",
+  "what": "starter: the last check asks about a time that a whole hour settles"
+ },
+ {
+  "file": "starter.py",
+  "old": "nine hours ahead; got {got}\")\n        sys.exit(1)\n",
+  "new": "nine hours ahead; got {got}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "five hours behind; got {got}\")\n        sys.exit(1)\n",
+  "new": "five hours behind; got {got}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "the day is the one in UTC; got {got}\")\n        sys.exit(1)\n",
+  "new": "the day is the one in UTC; got {got}\")\n",
+  "what": "starter: the third check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "five and a half hours ahead; got {got}\")\n        sys.exit(1)\n",
+  "new": "five and a half hours ahead; got {got}\")\n",
+  "what": "starter: the last check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "    whatever the hours are.\"\"\"\n    return when.date().isoformat()\n",
+  "new": "    whatever the hours are.\"\"\"\n    return when.isoformat()\n",
+  "what": "starter: as shipped the whole moment is given back"
+ }
+]

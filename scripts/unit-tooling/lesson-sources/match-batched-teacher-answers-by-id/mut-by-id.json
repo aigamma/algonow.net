@@ -1,0 +1,416 @@
+[
+ {
+  "file": "solution.py",
+  "old": "SIZE = 4 ",
+  "new": "SIZE = 3 ",
+  "what": "data: three tickets in a call"
+ },
+ {
+  "file": "solution.py",
+  "old": "ROUNDS = 3 ",
+  "new": "ROUNDS = 1 ",
+  "what": "data: no ticket is asked a second time"
+ },
+ {
+  "file": "solution.py",
+  "old": "SKIPS = {1: \"t06\"}",
+  "new": "SKIPS = {1: \"t07\"}",
+  "what": "data: the teacher leaves out another ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "PREFACE = {2: \"Here are the labels:\"}",
+  "new": "PREFACE = {0: \"Here are the labels:\"}",
+  "what": "data: another call begins with a line that is no answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "\"t11\": \"refund\"",
+  "new": "\"t11\": \"other\"",
+  "what": "data: no shifted label is right by luck"
+ },
+ {
+  "file": "solution.py",
+  "old": "LABELS = [\"billing\", \"login\", \"refund\", \"other\"]",
+  "new": "LABELS = [\"billing\", \"login\", \"refund\"]",
+  "what": "data: one label fewer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for start in range(0, len(items), size):\n        out.append(items[start:start + size])\n    return out\n",
+  "new": "    out = []\n    for start in range(0, len(items) - 1, size):\n        out.append(items[start:start + size])\n    return out\n",
+  "what": "batches: a last call of one item is lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for start in range(0, len(items), size):\n        out.append(items[start:start + size])\n    return out\n",
+  "new": "    out = []\n    for start in range(0, len(items), size):\n        out.append(items[start:start + size - 1])\n    return out\n",
+  "what": "batches: the last item of every call is lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for start in range(0, len(items), size):\n        out.append(items[start:start + size])\n    return out\n",
+  "new": "    out = []\n    for start in range(size, len(items), size):\n        out.append(items[start:start + size])\n    return out\n",
+  "what": "batches: the first call is lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for start in range(0, len(items), size):\n        out.append(items[start:start + size])\n    return out\n",
+  "new": "    out = []\n    for start in range(0, len(items), size):\n        out.append(items[start:start + size + 1])\n    return out\n",
+  "what": "batches: every call takes the first ticket of the next one as well"
+ },
+ {
+  "file": "solution.py",
+  "old": "        lines.append(f\"{name}: {text}\")\n    return \"\\n\".join(lines)",
+  "new": "        lines.append(text)\n    return \"\\n\".join(lines)",
+  "what": "prompt: the tickets go in without their ids"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \"\\n\".join(lines)",
+  "new": "    return \" \".join(lines)",
+  "what": "prompt: everything on one line"
+ },
+ {
+  "file": "solution.py",
+  "old": "its id, a colon, and the label.\"]",
+  "new": "the label.\"]",
+  "what": "prompt: the reply is not asked to carry ids"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lines = []\n    for name, text in batch:\n        if SKIPS.get(call) == name:\n            continue\n        if with_ids:\n            lines.append(f\"{name}: {SAYS[name]}\")\n        else:\n            lines.append(SAYS[name])\n    if call in PREFACE:\n        lines = [PREFACE[call]] + lines\n    return lines\n",
+  "new": "    lines = []\n    for name, text in batch:\n        if SKIPS.get(call) != name:\n            continue\n        if with_ids:\n            lines.append(f\"{name}: {SAYS[name]}\")\n        else:\n            lines.append(SAYS[name])\n    if call in PREFACE:\n        lines = [PREFACE[call]] + lines\n    return lines\n",
+  "what": "teacher: every other ticket is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lines = []\n    for name, text in batch:\n        if SKIPS.get(call) == name:\n            continue\n        if with_ids:\n            lines.append(f\"{name}: {SAYS[name]}\")\n        else:\n            lines.append(SAYS[name])\n    if call in PREFACE:\n        lines = [PREFACE[call]] + lines\n    return lines\n",
+  "new": "    lines = []\n    for name, text in batch:\n        if SKIPS.get(call) == name:\n            pass\n        if with_ids:\n            lines.append(f\"{name}: {SAYS[name]}\")\n        else:\n            lines.append(SAYS[name])\n    if call in PREFACE:\n        lines = [PREFACE[call]] + lines\n    return lines\n",
+  "what": "teacher: no ticket is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lines = []\n    for name, text in batch:\n        if SKIPS.get(call) == name:\n            continue\n        if with_ids:\n            lines.append(f\"{name}: {SAYS[name]}\")\n        else:\n            lines.append(SAYS[name])\n    if call in PREFACE:\n        lines = [PREFACE[call]] + lines\n    return lines\n",
+  "new": "    lines = []\n    for name, text in batch:\n        if SKIPS.get(call) == name:\n            continue\n        if with_ids:\n            lines.append(f\"{name}:{SAYS[name]}\")\n        else:\n            lines.append(SAYS[name])\n    if call in PREFACE:\n        lines = [PREFACE[call]] + lines\n    return lines\n",
+  "what": "teacher: no space after the colon"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lines = []\n    for name, text in batch:\n        if SKIPS.get(call) == name:\n            continue\n        if with_ids:\n            lines.append(f\"{name}: {SAYS[name]}\")\n        else:\n            lines.append(SAYS[name])\n    if call in PREFACE:\n        lines = [PREFACE[call]] + lines\n    return lines\n",
+  "new": "    lines = []\n    for name, text in batch:\n        if SKIPS.get(call) == name:\n            continue\n        if with_ids:\n            lines.append(f\"{name}: {SAYS[name]}\")\n        else:\n            lines.append(SAYS[name])\n    if call in PREFACE:\n        lines = lines + [PREFACE[call]]\n    return lines\n",
+  "what": "teacher: the line that is no answer comes last"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lines = []\n    for name, text in batch:\n        if SKIPS.get(call) == name:\n            continue\n        if with_ids:\n            lines.append(f\"{name}: {SAYS[name]}\")\n        else:\n            lines.append(SAYS[name])\n    if call in PREFACE:\n        lines = [PREFACE[call]] + lines\n    return lines\n",
+  "new": "    lines = []\n    for name, text in batch:\n        if SKIPS.get(call) == name:\n            continue\n        if not with_ids:\n            lines.append(f\"{name}: {SAYS[name]}\")\n        else:\n            lines.append(SAYS[name])\n    if call in PREFACE:\n        lines = [PREFACE[call]] + lines\n    return lines\n",
+  "what": "teacher: ids when none are asked for"
+ },
+ {
+  "file": "solution.py",
+  "old": "    lines = []\n    for name, text in batch:\n        if SKIPS.get(call) == name:\n            continue\n        if with_ids:\n            lines.append(f\"{name}: {SAYS[name]}\")\n        else:\n            lines.append(SAYS[name])\n    if call in PREFACE:\n        lines = [PREFACE[call]] + lines\n    return lines\n",
+  "new": "    lines = []\n    for name, text in batch:\n        if SKIPS.get(call) == name:\n            continue\n        if with_ids:\n            lines.append(f\"{name}: {SAYS[name]}\")\n        else:\n            lines.append(name)\n    if call in PREFACE:\n        lines = [PREFACE[call]] + lines\n    return lines\n",
+  "what": "teacher: the id in place of the label"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels, call = {}, 0\n    for batch in batches(tickets, SIZE):\n        lines = teacher(batch, call, False)\n        for (name, text), line in zip(batch, lines):\n            labels[name] = line\n        call += 1\n    return labels, call\n",
+  "new": "    labels, call = {}, 0\n    for batch in batches(tickets, SIZE):\n        lines = teacher(batch, call, True)\n        for (name, text), line in zip(batch, lines):\n            labels[name] = line\n        call += 1\n    return labels, call\n",
+  "what": "as shipped: the lines are asked with ids and stored whole"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels, call = {}, 0\n    for batch in batches(tickets, SIZE):\n        lines = teacher(batch, call, False)\n        for (name, text), line in zip(batch, lines):\n            labels[name] = line\n        call += 1\n    return labels, call\n",
+  "new": "    labels, call = {}, 0\n    for batch in batches(tickets, SIZE):\n        lines = teacher(batch, call, False)\n        for (name, text), line in zip(batch, lines[1:]):\n            labels[name] = line\n        call += 1\n    return labels, call\n",
+  "what": "as shipped: the first line of every reply is thrown away"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels, call = {}, 0\n    for batch in batches(tickets, SIZE):\n        lines = teacher(batch, call, False)\n        for (name, text), line in zip(batch, lines):\n            labels[name] = line\n        call += 1\n    return labels, call\n",
+  "new": "    labels, call = {}, 0\n    for batch in batches(tickets, SIZE):\n        lines = teacher(batch, call, False)\n        for (name, text), line in zip(batch, lines, strict=True):\n            labels[name] = line\n        call += 1\n    return labels, call\n",
+  "what": "as shipped: a reply with the wrong number of lines stops the run"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels, call = {}, 0\n    for batch in batches(tickets, SIZE):\n        lines = teacher(batch, call, False)\n        for (name, text), line in zip(batch, lines):\n            labels[name] = line\n        call += 1\n    return labels, call\n",
+  "new": "    labels, call = {}, 0\n    for batch in batches(tickets, SIZE):\n        lines = teacher(batch, call, False)\n        for (name, text), line in zip(batch, lines):\n            labels[name] = line\n    return labels, call\n",
+  "what": "as shipped: every call is the first call"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels, call = {}, 0\n    for batch in batches(tickets, SIZE):\n        lines = teacher(batch, call, False)\n        for (name, text), line in zip(batch, lines):\n            labels[name] = line\n        call += 1\n    return labels, call\n",
+  "new": "    labels, call = {}, 0\n    for batch in batches(tickets, SIZE):\n        lines = teacher(batch, call, False)\n        for (name, text), line in zip(batch, lines):\n            labels[text] = line\n        call += 1\n    return labels, call\n",
+  "what": "as shipped: a label is stored under the text of its ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels, call = {}, 0\n    for batch in batches(tickets, SIZE):\n        lines = teacher(batch, call, False)\n        for (name, text), line in zip(batch, lines):\n            labels[name] = line\n        call += 1\n    return labels, call\n",
+  "new": "    labels, call = {}, 0\n    for batch in batches(tickets, SIZE):\n        lines = teacher(batch, call, False)\n        for (name, text), line in zip(batch, reversed(lines)):\n            labels[name] = line\n        call += 1\n    return labels, call\n",
+  "what": "as shipped: the lines are taken from the last one on"
+ },
+ {
+  "file": "solution.py",
+  "old": "    names = []\n    for name, text in batch:\n        names.append(name)\n    found, strays = {}, 0\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if name in names and name not in found and label in LABELS:\n            found[name] = label\n        else:\n            strays += 1\n    return found, strays\n",
+  "new": "    names = []\n    for name, text in batch:\n        names.append(name)\n    found, strays = {}, 0\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if name not in found and label in LABELS:\n            found[name] = label\n        else:\n            strays += 1\n    return found, strays\n",
+  "what": "read: an id of another call counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    names = []\n    for name, text in batch:\n        names.append(name)\n    found, strays = {}, 0\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if name in names and name not in found and label in LABELS:\n            found[name] = label\n        else:\n            strays += 1\n    return found, strays\n",
+  "new": "    names = []\n    for name, text in batch:\n        names.append(name)\n    found, strays = {}, 0\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if name in names and label in LABELS:\n            found[name] = label\n        else:\n            strays += 1\n    return found, strays\n",
+  "what": "read: of two lines for an id the last one counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    names = []\n    for name, text in batch:\n        names.append(name)\n    found, strays = {}, 0\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if name in names and name not in found and label in LABELS:\n            found[name] = label\n        else:\n            strays += 1\n    return found, strays\n",
+  "new": "    names = []\n    for name, text in batch:\n        names.append(name)\n    found, strays = {}, 0\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if name in names and name not in found:\n            found[name] = label\n        else:\n            strays += 1\n    return found, strays\n",
+  "what": "read: a label that is none of the labels counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    names = []\n    for name, text in batch:\n        names.append(name)\n    found, strays = {}, 0\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if name in names and name not in found and label in LABELS:\n            found[name] = label\n        else:\n            strays += 1\n    return found, strays\n",
+  "new": "    names = []\n    for name, text in batch:\n        names.append(name)\n    found, strays = {}, 0\n    for line in lines:\n        name, colon, label = line.partition(\":\")\n        if name in names and name not in found and label in LABELS:\n            found[name] = label\n        else:\n            strays += 1\n    return found, strays\n",
+  "what": "read: the space after the colon stays in the label"
+ },
+ {
+  "file": "solution.py",
+  "old": "    names = []\n    for name, text in batch:\n        names.append(name)\n    found, strays = {}, 0\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if name in names and name not in found and label in LABELS:\n            found[name] = label\n        else:\n            strays += 1\n    return found, strays\n",
+  "new": "    names = []\n    for name, text in batch:\n        names.append(name)\n    found, strays = {}, 0\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if name in names and name not in found and label in LABELS:\n            found[name] = label\n        else:\n            strays += 0\n    return found, strays\n",
+  "what": "read: no line is counted as left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    names = []\n    for name, text in batch:\n        names.append(name)\n    found, strays = {}, 0\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if name in names and name not in found and label in LABELS:\n            found[name] = label\n        else:\n            strays += 1\n    return found, strays\n",
+  "new": "    names = []\n    for name, text in batch:\n        names.append(name)\n    found, strays = {}, 0\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if name in names and name not in found and label in LABELS:\n            found[label] = name\n        else:\n            strays += 1\n    return found, strays\n",
+  "what": "read: the id is stored under the label"
+ },
+ {
+  "file": "solution.py",
+  "old": "    names = []\n    for name, text in batch:\n        names.append(name)\n    found, strays = {}, 0\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if name in names and name not in found and label in LABELS:\n            found[name] = label\n        else:\n            strays += 1\n    return found, strays\n",
+  "new": "    names = []\n    for name, text in batch:\n        names.append(text)\n    found, strays = {}, 0\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if name in names and name not in found and label in LABELS:\n            found[name] = label\n        else:\n            strays += 1\n    return found, strays\n",
+  "what": "read: the ids of the call are taken from the texts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    names = []\n    for name, text in batch:\n        names.append(name)\n    found, strays = {}, 0\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if name in names and name not in found and label in LABELS:\n            found[name] = label\n        else:\n            strays += 1\n    return found, strays\n",
+  "new": "    names = []\n    for name, text in batch:\n        names.append(name)\n    found, strays = {}, 0\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if name in names and name not in found and label in LABELS:\n            found[name] = label\n        else:\n            strays += 1\n    return found, len(lines)\n",
+  "what": "read: every line is counted as left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels = {}\n    counts = {\"calls\": 0, \"asked\": 0, \"strays\": 0}\n    waiting = list(tickets)\n    for _ in range(ROUNDS):\n        missing = []\n        for batch in batches(waiting, SIZE):\n            found, strays = read(batch, teacher(batch, counts[\"calls\"], True))\n            counts[\"calls\"] += 1\n            counts[\"asked\"] += len(batch)\n            counts[\"strays\"] += strays\n            labels.update(found)\n            for ticket in batch:\n                if ticket[0] not in found:\n                    missing.append(ticket)\n        waiting = missing\n        if not waiting:\n            break\n    return labels, counts, waiting\n",
+  "new": "    labels = {}\n    counts = {\"calls\": 0, \"asked\": 0, \"strays\": 0}\n    waiting = list(tickets)\n    for _ in range(ROUNDS):\n        missing = []\n        for batch in batches(waiting, SIZE):\n            found, strays = read(batch, teacher(batch, counts[\"calls\"], False))\n            counts[\"calls\"] += 1\n            counts[\"asked\"] += len(batch)\n            counts[\"strays\"] += strays\n            labels.update(found)\n            for ticket in batch:\n                if ticket[0] not in found:\n                    missing.append(ticket)\n        waiting = missing\n        if not waiting:\n            break\n    return labels, counts, waiting\n",
+  "what": "the rule: the teacher is asked without ids"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels = {}\n    counts = {\"calls\": 0, \"asked\": 0, \"strays\": 0}\n    waiting = list(tickets)\n    for _ in range(ROUNDS):\n        missing = []\n        for batch in batches(waiting, SIZE):\n            found, strays = read(batch, teacher(batch, counts[\"calls\"], True))\n            counts[\"calls\"] += 1\n            counts[\"asked\"] += len(batch)\n            counts[\"strays\"] += strays\n            labels.update(found)\n            for ticket in batch:\n                if ticket[0] not in found:\n                    missing.append(ticket)\n        waiting = missing\n        if not waiting:\n            break\n    return labels, counts, waiting\n",
+  "new": "    labels = {}\n    counts = {\"calls\": 0, \"asked\": 0, \"strays\": 0}\n    waiting = list(tickets)\n    for _ in range(ROUNDS):\n        missing = []\n        for batch in batches(waiting, SIZE):\n            found, strays = read(batch, teacher(batch, counts[\"calls\"], True))\n            counts[\"asked\"] += len(batch)\n            counts[\"strays\"] += strays\n            labels.update(found)\n            for ticket in batch:\n                if ticket[0] not in found:\n                    missing.append(ticket)\n        waiting = missing\n        if not waiting:\n            break\n    return labels, counts, waiting\n",
+  "what": "the rule: the calls are not counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels = {}\n    counts = {\"calls\": 0, \"asked\": 0, \"strays\": 0}\n    waiting = list(tickets)\n    for _ in range(ROUNDS):\n        missing = []\n        for batch in batches(waiting, SIZE):\n            found, strays = read(batch, teacher(batch, counts[\"calls\"], True))\n            counts[\"calls\"] += 1\n            counts[\"asked\"] += len(batch)\n            counts[\"strays\"] += strays\n            labels.update(found)\n            for ticket in batch:\n                if ticket[0] not in found:\n                    missing.append(ticket)\n        waiting = missing\n        if not waiting:\n            break\n    return labels, counts, waiting\n",
+  "new": "    labels = {}\n    counts = {\"calls\": 0, \"asked\": 0, \"strays\": 0}\n    waiting = list(tickets)\n    for _ in range(ROUNDS):\n        missing = []\n        for batch in batches(waiting, SIZE):\n            found, strays = read(batch, teacher(batch, counts[\"calls\"], True))\n            counts[\"calls\"] += 1\n            counts[\"asked\"] += 1\n            counts[\"strays\"] += strays\n            labels.update(found)\n            for ticket in batch:\n                if ticket[0] not in found:\n                    missing.append(ticket)\n        waiting = missing\n        if not waiting:\n            break\n    return labels, counts, waiting\n",
+  "what": "the rule: a call counts as one ticket asked"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels = {}\n    counts = {\"calls\": 0, \"asked\": 0, \"strays\": 0}\n    waiting = list(tickets)\n    for _ in range(ROUNDS):\n        missing = []\n        for batch in batches(waiting, SIZE):\n            found, strays = read(batch, teacher(batch, counts[\"calls\"], True))\n            counts[\"calls\"] += 1\n            counts[\"asked\"] += len(batch)\n            counts[\"strays\"] += strays\n            labels.update(found)\n            for ticket in batch:\n                if ticket[0] not in found:\n                    missing.append(ticket)\n        waiting = missing\n        if not waiting:\n            break\n    return labels, counts, waiting\n",
+  "new": "    labels = {}\n    counts = {\"calls\": 0, \"asked\": 0, \"strays\": 0}\n    waiting = list(tickets)\n    for _ in range(ROUNDS):\n        missing = []\n        for batch in batches(waiting, SIZE):\n            found, strays = read(batch, teacher(batch, counts[\"calls\"], True))\n            counts[\"calls\"] += 1\n            counts[\"asked\"] += len(batch)\n            labels.update(found)\n            for ticket in batch:\n                if ticket[0] not in found:\n                    missing.append(ticket)\n        waiting = missing\n        if not waiting:\n            break\n    return labels, counts, waiting\n",
+  "what": "the rule: the lines that were left out are not counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels = {}\n    counts = {\"calls\": 0, \"asked\": 0, \"strays\": 0}\n    waiting = list(tickets)\n    for _ in range(ROUNDS):\n        missing = []\n        for batch in batches(waiting, SIZE):\n            found, strays = read(batch, teacher(batch, counts[\"calls\"], True))\n            counts[\"calls\"] += 1\n            counts[\"asked\"] += len(batch)\n            counts[\"strays\"] += strays\n            labels.update(found)\n            for ticket in batch:\n                if ticket[0] not in found:\n                    missing.append(ticket)\n        waiting = missing\n        if not waiting:\n            break\n    return labels, counts, waiting\n",
+  "new": "    labels = {}\n    counts = {\"calls\": 0, \"asked\": 0, \"strays\": 0}\n    waiting = list(tickets)\n    for _ in range(ROUNDS):\n        missing = []\n        for batch in batches(waiting, SIZE):\n            found, strays = read(batch, teacher(batch, counts[\"calls\"], True))\n            counts[\"calls\"] += 1\n            counts[\"asked\"] += len(batch)\n            counts[\"strays\"] += strays\n            labels = found\n            for ticket in batch:\n                if ticket[0] not in found:\n                    missing.append(ticket)\n        waiting = missing\n        if not waiting:\n            break\n    return labels, counts, waiting\n",
+  "what": "the rule: only the labels of the last call are kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels = {}\n    counts = {\"calls\": 0, \"asked\": 0, \"strays\": 0}\n    waiting = list(tickets)\n    for _ in range(ROUNDS):\n        missing = []\n        for batch in batches(waiting, SIZE):\n            found, strays = read(batch, teacher(batch, counts[\"calls\"], True))\n            counts[\"calls\"] += 1\n            counts[\"asked\"] += len(batch)\n            counts[\"strays\"] += strays\n            labels.update(found)\n            for ticket in batch:\n                if ticket[0] not in found:\n                    missing.append(ticket)\n        waiting = missing\n        if not waiting:\n            break\n    return labels, counts, waiting\n",
+  "new": "    labels = {}\n    counts = {\"calls\": 0, \"asked\": 0, \"strays\": 0}\n    waiting = list(tickets)\n    for _ in range(ROUNDS):\n        missing = []\n        for batch in batches(waiting, SIZE):\n            found, strays = read(batch, teacher(batch, counts[\"calls\"], True))\n            counts[\"calls\"] += 1\n            counts[\"asked\"] += len(batch)\n            counts[\"strays\"] += strays\n            labels.update(found)\n            for ticket in batch:\n                if ticket[0] not in found:\n                    pass\n        waiting = missing\n        if not waiting:\n            break\n    return labels, counts, waiting\n",
+  "what": "the rule: a ticket without a line is not asked again"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels = {}\n    counts = {\"calls\": 0, \"asked\": 0, \"strays\": 0}\n    waiting = list(tickets)\n    for _ in range(ROUNDS):\n        missing = []\n        for batch in batches(waiting, SIZE):\n            found, strays = read(batch, teacher(batch, counts[\"calls\"], True))\n            counts[\"calls\"] += 1\n            counts[\"asked\"] += len(batch)\n            counts[\"strays\"] += strays\n            labels.update(found)\n            for ticket in batch:\n                if ticket[0] not in found:\n                    missing.append(ticket)\n        waiting = missing\n        if not waiting:\n            break\n    return labels, counts, waiting\n",
+  "new": "    labels = {}\n    counts = {\"calls\": 0, \"asked\": 0, \"strays\": 0}\n    waiting = list(tickets)\n    for _ in range(ROUNDS):\n        missing = []\n        for batch in batches(waiting, SIZE):\n            found, strays = read(batch, teacher(batch, counts[\"calls\"], True))\n            counts[\"calls\"] += 1\n            counts[\"asked\"] += len(batch)\n            counts[\"strays\"] += strays\n            labels.update(found)\n            for ticket in batch:\n                if ticket[0] not in found:\n                    missing.append(ticket)\n        if not waiting:\n            break\n    return labels, counts, waiting\n",
+  "what": "the rule: every round asks all tickets again"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels = {}\n    counts = {\"calls\": 0, \"asked\": 0, \"strays\": 0}\n    waiting = list(tickets)\n    for _ in range(ROUNDS):\n        missing = []\n        for batch in batches(waiting, SIZE):\n            found, strays = read(batch, teacher(batch, counts[\"calls\"], True))\n            counts[\"calls\"] += 1\n            counts[\"asked\"] += len(batch)\n            counts[\"strays\"] += strays\n            labels.update(found)\n            for ticket in batch:\n                if ticket[0] not in found:\n                    missing.append(ticket)\n        waiting = missing\n        if not waiting:\n            break\n    return labels, counts, waiting\n",
+  "new": "    labels = {}\n    counts = {\"calls\": 0, \"asked\": 0, \"strays\": 0}\n    waiting = list(tickets)\n    for _ in range(ROUNDS - 1):\n        missing = []\n        for batch in batches(waiting, SIZE):\n            found, strays = read(batch, teacher(batch, counts[\"calls\"], True))\n            counts[\"calls\"] += 1\n            counts[\"asked\"] += len(batch)\n            counts[\"strays\"] += strays\n            labels.update(found)\n            for ticket in batch:\n                if ticket[0] not in found:\n                    missing.append(ticket)\n        waiting = missing\n        if not waiting:\n            break\n    return labels, counts, waiting\n",
+  "what": "the rule: one round fewer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels = {}\n    counts = {\"calls\": 0, \"asked\": 0, \"strays\": 0}\n    waiting = list(tickets)\n    for _ in range(ROUNDS):\n        missing = []\n        for batch in batches(waiting, SIZE):\n            found, strays = read(batch, teacher(batch, counts[\"calls\"], True))\n            counts[\"calls\"] += 1\n            counts[\"asked\"] += len(batch)\n            counts[\"strays\"] += strays\n            labels.update(found)\n            for ticket in batch:\n                if ticket[0] not in found:\n                    missing.append(ticket)\n        waiting = missing\n        if not waiting:\n            break\n    return labels, counts, waiting\n",
+  "new": "    labels = {}\n    counts = {\"calls\": 0, \"asked\": 0, \"strays\": 0}\n    waiting = list(tickets)\n    for _ in range(ROUNDS):\n        missing = []\n        for batch in batches(waiting, SIZE):\n            found, strays = read(batch, teacher(batch, counts[\"calls\"], True))\n            counts[\"calls\"] += 1\n            counts[\"asked\"] += len(batch)\n            counts[\"strays\"] += strays\n            labels.update(found)\n            for ticket in batch:\n                if ticket[0] not in found:\n                    missing.append(ticket)\n        waiting = missing\n        if not waiting:\n            break\n    return labels, counts, []\n",
+  "what": "the rule: no ticket is ever given back"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels = {}\n    counts = {\"calls\": 0, \"asked\": 0, \"strays\": 0}\n    waiting = list(tickets)\n    for _ in range(ROUNDS):\n        missing = []\n        for batch in batches(waiting, SIZE):\n            found, strays = read(batch, teacher(batch, counts[\"calls\"], True))\n            counts[\"calls\"] += 1\n            counts[\"asked\"] += len(batch)\n            counts[\"strays\"] += strays\n            labels.update(found)\n            for ticket in batch:\n                if ticket[0] not in found:\n                    missing.append(ticket)\n        waiting = missing\n        if not waiting:\n            break\n    return labels, counts, waiting\n",
+  "new": "    labels = {}\n    counts = {\"calls\": 0, \"asked\": 0, \"strays\": 0}\n    waiting = list(tickets)\n    for _ in range(ROUNDS):\n        missing = []\n        for batch in batches(waiting, SIZE):\n            found, strays = read(batch, teacher(batch, counts[\"calls\"], True))\n            counts[\"calls\"] += 1\n            counts[\"asked\"] += len(batch)\n            counts[\"strays\"] += strays\n            labels.update(found)\n            for ticket in batch:\n                if ticket[0] in found:\n                    missing.append(ticket)\n        waiting = missing\n        if not waiting:\n            break\n    return labels, counts, waiting\n",
+  "what": "the rule: the tickets that got a label are asked again"
+ },
+ {
+  "file": "solution.py",
+  "old": "    labels = {}\n    counts = {\"calls\": 0, \"asked\": 0, \"strays\": 0}\n    waiting = list(tickets)\n    for _ in range(ROUNDS):\n        missing = []\n        for batch in batches(waiting, SIZE):\n            found, strays = read(batch, teacher(batch, counts[\"calls\"], True))\n            counts[\"calls\"] += 1\n            counts[\"asked\"] += len(batch)\n            counts[\"strays\"] += strays\n            labels.update(found)\n            for ticket in batch:\n                if ticket[0] not in found:\n                    missing.append(ticket)\n        waiting = missing\n        if not waiting:\n            break\n    return labels, counts, waiting\n",
+  "new": "    labels = {}\n    counts = {\"calls\": 0, \"asked\": 0, \"strays\": 0}\n    waiting = list(tickets)\n    for _ in range(ROUNDS):\n        missing = []\n        for batch in batches(waiting, 1):\n            found, strays = read(batch, teacher(batch, counts[\"calls\"], True))\n            counts[\"calls\"] += 1\n            counts[\"asked\"] += len(batch)\n            counts[\"strays\"] += strays\n            labels.update(found)\n            for ticket in batch:\n                if ticket[0] not in found:\n                    missing.append(ticket)\n        waiting = missing\n        if not waiting:\n            break\n    return labels, counts, waiting\n",
+  "what": "the rule: one ticket in a call"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for name, label in labels.items():\n        if label != SAYS[name]:\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for name, label in labels.items():\n        if label == SAYS[name]:\n            count += 1\n    return count\n",
+  "what": "wrong: the right labels are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = 0\n    for name, label in labels.items():\n        if label != SAYS[name]:\n            count += 1\n    return count\n",
+  "new": "    count = 0\n    for name, label in labels.items():\n        if label != SAYS[name]:\n            count += 2\n    return count\n",
+  "what": "wrong: every wrong label counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "for name, text in TICKETS[SIZE:]:",
+  "new": "for name, text in TICKETS[SIZE + 1:]:",
+  "what": "output: the table begins one ticket late"
+ },
+ {
+  "file": "solution.py",
+  "old": "shipped.get(name, '(no label)')",
+  "new": "shipped.get(name, '(none)')",
+  "what": "output: another word for a ticket without a label"
+ },
+ {
+  "file": "solution.py",
+  "old": "{counts['asked'] - len(TICKETS)} ticket again",
+  "new": "{counts['asked']} ticket again",
+  "what": "output: every ticket is counted as asked again"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(prompt([TICKETS[5]]))",
+  "new": "print(prompt([TICKETS[4]]))",
+  "what": "output: the prompt of another ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "{SAYS[name]:<17}",
+  "new": "{SAYS[name]:<16}",
+  "what": "output: a column is one character narrower"
+ },
+ {
+  "file": "solution.py",
+  "old": "and {wrong(shipped)} of the {len(shipped)} are not what the teacher said",
+  "new": "and {wrong(ruled)} of the {len(shipped)} are not what the teacher said",
+  "what": "output: the wrong labels of the rule are given for what shipped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    found, strays, dropped = {}, 0, []\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if name not in names or label not in LABELS or name in dropped:\n            strays += 1\n        elif name not in found:\n            found[name] = label\n        elif found[name] != label:\n            del found[name]\n            dropped.append(name)\n            strays += 2\n        else:\n            strays += 1\n    return found, strays\n",
+  "new": "    found, strays, dropped = {}, 0, []\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if name not in names or label not in LABELS or name in dropped:\n            strays += 1\n        elif name not in found:\n            found[name] = label\n        elif found[name] == label:\n            del found[name]\n            dropped.append(name)\n            strays += 2\n        else:\n            strays += 1\n    return found, strays\n",
+  "what": "answer: two lines with the same label are dropped, and two different ones kept"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    found, strays, dropped = {}, 0, []\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if name not in names or label not in LABELS or name in dropped:\n            strays += 1\n        elif name not in found:\n            found[name] = label\n        elif found[name] != label:\n            del found[name]\n            dropped.append(name)\n            strays += 2\n        else:\n            strays += 1\n    return found, strays\n",
+  "new": "    found, strays, dropped = {}, 0, []\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if name not in names or label not in LABELS or name in dropped:\n            strays += 1\n        elif name not in found:\n            found[name] = label\n        elif found[name] != label:\n            del found[name]\n            strays += 2\n        else:\n            strays += 1\n    return found, strays\n",
+  "what": "answer: a dropped id is forgotten"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    found, strays, dropped = {}, 0, []\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if name not in names or label not in LABELS or name in dropped:\n            strays += 1\n        elif name not in found:\n            found[name] = label\n        elif found[name] != label:\n            del found[name]\n            dropped.append(name)\n            strays += 2\n        else:\n            strays += 1\n    return found, strays\n",
+  "new": "    found, strays, dropped = {}, 0, []\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if name not in names or label not in LABELS:\n            strays += 1\n        elif name not in found:\n            found[name] = label\n        elif found[name] != label:\n            del found[name]\n            dropped.append(name)\n            strays += 2\n        else:\n            strays += 1\n    return found, strays\n",
+  "what": "answer: a dropped id comes back with a third line"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    found, strays, dropped = {}, 0, []\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if name not in names or label not in LABELS or name in dropped:\n            strays += 1\n        elif name not in found:\n            found[name] = label\n        elif found[name] != label:\n            del found[name]\n            dropped.append(name)\n            strays += 2\n        else:\n            strays += 1\n    return found, strays\n",
+  "new": "    found, strays, dropped = {}, 0, []\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if name not in names or label not in LABELS or name in dropped:\n            strays += 1\n        elif name not in found:\n            found[name] = label\n        elif found[name] != label:\n            dropped.append(name)\n            strays += 2\n        else:\n            strays += 1\n    return found, strays\n",
+  "what": "answer: the first of two labels stays"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    found, strays, dropped = {}, 0, []\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if name not in names or label not in LABELS or name in dropped:\n            strays += 1\n        elif name not in found:\n            found[name] = label\n        elif found[name] != label:\n            del found[name]\n            dropped.append(name)\n            strays += 2\n        else:\n            strays += 1\n    return found, strays\n",
+  "new": "    found, strays, dropped = {}, 0, []\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if name not in names or label not in LABELS or name in dropped:\n            strays += 1\n        elif name not in found:\n            found[name] = label\n        elif found[name] != label:\n            del found[name]\n            dropped.append(name)\n            strays += 1\n        else:\n            strays += 1\n    return found, strays\n",
+  "what": "answer: the first line of a dropped id is not counted as left out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    found, strays, dropped = {}, 0, []\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if name not in names or label not in LABELS or name in dropped:\n            strays += 1\n        elif name not in found:\n            found[name] = label\n        elif found[name] != label:\n            del found[name]\n            dropped.append(name)\n            strays += 2\n        else:\n            strays += 1\n    return found, strays\n",
+  "new": "    found, strays, dropped = {}, 0, []\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if name not in names or name in dropped:\n            strays += 1\n        elif name not in found:\n            found[name] = label\n        elif found[name] != label:\n            del found[name]\n            dropped.append(name)\n            strays += 2\n        else:\n            strays += 1\n    return found, strays\n",
+  "what": "answer: a text that is no label counts as a second label"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    found, strays, dropped = {}, 0, []\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if name not in names or label not in LABELS or name in dropped:\n            strays += 1\n        elif name not in found:\n            found[name] = label\n        elif found[name] != label:\n            del found[name]\n            dropped.append(name)\n            strays += 2\n        else:\n            strays += 1\n    return found, strays\n",
+  "new": "    found, strays, dropped = {}, 0, []\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if name not in names or label not in LABELS or name in dropped:\n            strays += 1\n        elif name not in found:\n            found[name] = label\n        elif found[name] != label:\n            del found[name]\n            dropped.append(name)\n            strays += 2\n        else:\n            strays += 0\n    return found, strays\n",
+  "what": "answer: a line that repeats a label is not counted as left out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    found, strays, dropped = {}, 0, []\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if name not in names or label not in LABELS or name in dropped:\n            strays += 1\n        elif name not in found:\n            found[name] = label\n        elif found[name] != label:\n            del found[name]\n            dropped.append(name)\n            strays += 2\n        else:\n            strays += 1\n    return found, strays\n",
+  "new": "    found, strays, dropped = {}, 0, []\n    for line in lines:\n        name, colon, label = line.partition(\": \")\n        if label not in LABELS or name in dropped:\n            strays += 1\n        elif name not in found:\n            found[name] = label\n        elif found[name] != label:\n            del found[name]\n            dropped.append(name)\n            strays += 2\n        else:\n            strays += 1\n    return found, strays\n",
+  "what": "answer: an id of another call counts"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if call in TWICE and TWICE[call][0] == name:\n            lines.append(f\"{name}: {TWICE[call][1]}\")\n        lines.append(f\"{name}: {SAYS[name]}\")\n",
+  "new": "        if call in TWICE and TWICE[call][0] != name:\n            lines.append(f\"{name}: {TWICE[call][1]}\")\n        lines.append(f\"{name}: {SAYS[name]}\")\n",
+  "what": "answer file: the teacher writes every other ticket twice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if call in TWICE and TWICE[call][0] == name:\n            lines.append(f\"{name}: {TWICE[call][1]}\")\n        lines.append(f\"{name}: {SAYS[name]}\")\n",
+  "new": "        lines.append(f\"{name}: {SAYS[name]}\")\n        if call in TWICE and TWICE[call][0] == name:\n            lines.append(f\"{name}: {TWICE[call][1]}\")\n",
+  "what": "answer file: the slip comes after the label"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "TWICE = {0: (\"t03\", \"billing\")}",
+  "new": "TWICE = {0: (\"t03\", \"refund\")}",
+  "what": "answer file: the teacher writes the same label twice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "\"t03\": \"refund\", \"t04\": \"other\",",
+  "new": "\"t03\": \"login\", \"t04\": \"other\",",
+  "what": "answer file: the teacher says another label about t03"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "TWICE = {0: (\"t03\", \"billing\")}",
+  "new": "TWICE = {0: (\"t03\", \"billing\"), 2: (\"t03\", \"billing\")}",
+  "what": "answer file: the teacher says two things again when it is asked again"
+ },
+ {
+  "file": "starter.py",
+  "old": "if name in names and name not in found and label in LABELS:",
+  "new": "if name in names and label in LABELS:",
+  "what": "starter: as shipped the last of two lines counts"
+ },
+ {
+  "file": "starter.py",
+  "old": "gets none; got {found}\")\n        sys.exit(1)",
+  "new": "gets none; got {found}\")\n        sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if found != {\"t01\": \"billing\", \"t04\": \"other\"}:\n",
+  "new": "    if len(found) > 3:\n",
+  "what": "starter: the first check lets a guess between two labels pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if found != {\"t03\": \"refund\"}:\n",
+  "new": "    if \"t03\" not in found:\n",
+  "what": "starter: the second check lets a label that came back pass"
+ }
+]

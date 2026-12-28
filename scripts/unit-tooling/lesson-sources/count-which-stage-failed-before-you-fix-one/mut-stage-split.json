@@ -1,0 +1,410 @@
+[
+ {
+  "file": "solution.py",
+  "old": "(\"q4\", \"c11\", [\"c11\", \"c4\", \"c1\"], False),",
+  "new": "(\"q4\", \"c11\", [\"c11\", \"c4\", \"c1\"], True),",
+  "what": "data: another grade"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"q7\", \"c13\", [\"c2\", \"c8\", \"c4\"], True),",
+  "new": "(\"q7\", \"c13\", [\"c2\", \"c13\", \"c4\"], True),",
+  "what": "data: the lucky answer has its passage"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"q2\", \"c7\", [\"c1\", \"c3\", \"c8\"], False),",
+  "new": "(\"q2\", \"c7\", [\"c7\", \"c3\", \"c8\"], False),",
+  "what": "data: a failure of the retriever becomes one of the generator"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"q12\", \"c10\", [\"c12\", \"c10\", \"c5\"], True),",
+  "new": "(\"q12\", \"c10\", [\"c12\", \"c5\", \"c10\"], True),",
+  "what": "data: the chunks of a question in another order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for name, gold, retrieved, graded in log:\n        if graded:\n            right += 1\n    return right, len(log)\n",
+  "new": "    right = 0\n    for name, gold, retrieved, graded in log:\n        if not graded:\n            right += 1\n    return right, len(log)\n",
+  "what": "as shipped: the wrong answers are counted as right"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for name, gold, retrieved, graded in log:\n        if graded:\n            right += 1\n    return right, len(log)\n",
+  "new": "    right = 0\n    for name, gold, retrieved, graded in log:\n        if graded:\n            right += 1\n    return right, len(log) - right\n",
+  "what": "as shipped: the wrong answers stand where the total should"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for name, gold, retrieved, graded in log:\n        if graded:\n            right += 1\n    return right, len(log)\n",
+  "new": "    right = 0\n    for name, gold, retrieved, graded in log:\n        if graded:\n            right += 2\n    return right, len(log)\n",
+  "what": "as shipped: every right answer counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    right = 0\n    for name, gold, retrieved, graded in log:\n        if graded:\n            right += 1\n    return right, len(log)\n",
+  "new": "    right = 0\n    for name, gold, retrieved, graded in log:\n        if graded:\n            right += 1\n    return len(log), right\n",
+  "what": "as shipped: the two numbers are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if graded:\n        return None\n    if gold not in retrieved:\n        return \"retriever\"\n    return \"generator\"\n",
+  "new": "    if gold not in retrieved:\n        return \"retriever\"\n    return \"generator\"\n",
+  "what": "stage: a right answer gets a failed stage"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if graded:\n        return None\n    if gold not in retrieved:\n        return \"retriever\"\n    return \"generator\"\n",
+  "new": "    if graded:\n        return None\n    if gold in retrieved:\n        return \"retriever\"\n    return \"generator\"\n",
+  "what": "stage: the retriever is named when the passage was there"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if graded:\n        return None\n    if gold not in retrieved:\n        return \"retriever\"\n    return \"generator\"\n",
+  "new": "    if graded:\n        return None\n    if gold not in retrieved:\n        return \"generator\"\n    return \"retriever\"\n",
+  "what": "stage: the two names are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if graded:\n        return None\n    if gold not in retrieved:\n        return \"retriever\"\n    return \"generator\"\n",
+  "new": "    if graded:\n        return None\n    if gold != retrieved[0]:\n        return \"retriever\"\n    return \"generator\"\n",
+  "what": "stage: only the first chunk counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if graded:\n        return None\n    if gold not in retrieved:\n        return \"retriever\"\n    return \"generator\"\n",
+  "new": "    if graded:\n        return None\n    if gold not in \" \".join(retrieved):\n        return \"retriever\"\n    return \"generator\"\n",
+  "what": "stage: c1 is found inside c11"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if graded:\n        return None\n    if gold not in retrieved:\n        return \"retriever\"\n    return \"generator\"\n",
+  "new": "    if graded:\n        return \"\"\n    if gold not in retrieved:\n        return \"retriever\"\n    return \"generator\"\n",
+  "what": "stage: an empty text for no failed stage"
+ },
+ {
+  "file": "solution.py",
+  "old": "    failed = {\"retriever\": 0, \"generator\": 0}\n    for name, gold, retrieved, graded in log:\n        where = stage(gold, retrieved, graded)\n        if where:\n            failed[where] += 1\n    return failed\n",
+  "new": "    failed = {\"generator\": 0, \"retriever\": 0}\n    for name, gold, retrieved, graded in log:\n        where = stage(gold, retrieved, graded)\n        if where:\n            failed[where] += 1\n    return failed\n",
+  "what": "the rule: the generator is named first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    failed = {\"retriever\": 0, \"generator\": 0}\n    for name, gold, retrieved, graded in log:\n        where = stage(gold, retrieved, graded)\n        if where:\n            failed[where] += 1\n    return failed\n",
+  "new": "    failed = {\"retriever\": 0, \"generator\": 0}\n    for name, gold, retrieved, graded in log:\n        where = stage(gold, retrieved, graded)\n        if where:\n            failed[where] += 2\n    return failed\n",
+  "what": "the rule: every failure counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    failed = {\"retriever\": 0, \"generator\": 0}\n    for name, gold, retrieved, graded in log:\n        where = stage(gold, retrieved, graded)\n        if where:\n            failed[where] += 1\n    return failed\n",
+  "new": "    failed = {\"retriever\": 0, \"generator\": 0}\n    for name, gold, retrieved, graded in log:\n        where = stage(gold, retrieved, False)\n        if where:\n            failed[where] += 1\n    return failed\n",
+  "what": "the rule: the right answers are counted as failures too"
+ },
+ {
+  "file": "solution.py",
+  "old": "    failed = {\"retriever\": 0, \"generator\": 0}\n    for name, gold, retrieved, graded in log:\n        where = stage(gold, retrieved, graded)\n        if where:\n            failed[where] += 1\n    return failed\n",
+  "new": "    failed = {\"retriever\": 0, \"generator\": 0}\n    for name, gold, retrieved, graded in log:\n        where = stage(retrieved[0], retrieved, graded)\n        if where:\n            failed[where] += 1\n    return failed\n",
+  "what": "the rule: the first chunk is taken for the passage"
+ },
+ {
+  "file": "solution.py",
+  "old": "    failed = {\"retriever\": 0, \"generator\": 0}\n    for name, gold, retrieved, graded in log:\n        where = stage(gold, retrieved, graded)\n        if where:\n            failed[where] += 1\n    return failed\n",
+  "new": "    failed = {\"retriever\": 0, \"generator\": 0}\n    for name, gold, retrieved, graded in log:\n        where = stage(gold, retrieved, graded)\n        if where:\n            failed[\"generator\"] += 1\n    return failed\n",
+  "what": "the rule: every failure is the generator's, as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {(True, True): 0, (True, False): 0, (False, True): 0, (False, False): 0}\n    for name, gold, retrieved, graded in log:\n        counts[(gold in retrieved, graded)] += 1\n    return counts\n",
+  "new": "    counts = {(True, True): 0, (True, False): 0, (False, True): 0, (False, False): 0}\n    for name, gold, retrieved, graded in log:\n        counts[(graded, gold in retrieved)] += 1\n    return counts\n",
+  "what": "table: the two answers of the key are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {(True, True): 0, (True, False): 0, (False, True): 0, (False, False): 0}\n    for name, gold, retrieved, graded in log:\n        counts[(gold in retrieved, graded)] += 1\n    return counts\n",
+  "new": "    counts = {(True, True): 0, (True, False): 0, (False, True): 0, (False, False): 0}\n    for name, gold, retrieved, graded in log:\n        counts[(gold in retrieved, not graded)] += 1\n    return counts\n",
+  "what": "table: right and wrong are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {(True, True): 0, (True, False): 0, (False, True): 0, (False, False): 0}\n    for name, gold, retrieved, graded in log:\n        counts[(gold in retrieved, graded)] += 1\n    return counts\n",
+  "new": "    counts = {(True, True): 0, (True, False): 0, (False, True): 0, (False, False): 0}\n    for name, gold, retrieved, graded in log:\n        counts[(gold not in retrieved, graded)] += 1\n    return counts\n",
+  "what": "table: with and without the passage are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {(True, True): 0, (True, False): 0, (False, True): 0, (False, False): 0}\n    for name, gold, retrieved, graded in log:\n        counts[(gold in retrieved, graded)] += 1\n    return counts\n",
+  "new": "    counts = {(False, False): 0, (False, True): 0, (True, False): 0, (True, True): 0}\n    for name, gold, retrieved, graded in log:\n        counts[(gold in retrieved, graded)] += 1\n    return counts\n",
+  "what": "table: the four counts in another order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    counts = {(True, True): 0, (True, False): 0, (False, True): 0, (False, False): 0}\n    for name, gold, retrieved, graded in log:\n        counts[(gold in retrieved, graded)] += 1\n    return counts\n",
+  "new": "    counts = {(True, True): 0, (True, False): 0, (False, True): 0, (False, False): 0}\n    for name, gold, retrieved, graded in log:\n        counts[(gold == retrieved[0], graded)] += 1\n    return counts\n",
+  "what": "table: only the first chunk counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    with_passage = counts[(True, True)] + counts[(True, False)]\n    total = with_passage + counts[(False, True)] + counts[(False, False)]\n    if with_passage == 0:\n        return None, counts[(False, True)] / total\n    return counts[(True, True)] / with_passage, (with_passage + counts[(False, True)]) / total\n",
+  "new": "    with_passage = counts[(True, True)] + counts[(False, True)]\n    total = with_passage + counts[(False, True)] + counts[(False, False)]\n    if with_passage == 0:\n        return None, counts[(False, True)] / total\n    return counts[(True, True)] / with_passage, (with_passage + counts[(False, True)]) / total\n",
+  "what": "ceilings: the right answers are taken for the ones with the passage"
+ },
+ {
+  "file": "solution.py",
+  "old": "    with_passage = counts[(True, True)] + counts[(True, False)]\n    total = with_passage + counts[(False, True)] + counts[(False, False)]\n    if with_passage == 0:\n        return None, counts[(False, True)] / total\n    return counts[(True, True)] / with_passage, (with_passage + counts[(False, True)]) / total\n",
+  "new": "    with_passage = counts[(True, True)] + counts[(True, False)]\n    total = with_passage + counts[(False, False)]\n    if with_passage == 0:\n        return None, counts[(False, True)] / total\n    return counts[(True, True)] / with_passage, (with_passage + counts[(False, True)]) / total\n",
+  "what": "ceilings: the lucky answers are not in the total"
+ },
+ {
+  "file": "solution.py",
+  "old": "    with_passage = counts[(True, True)] + counts[(True, False)]\n    total = with_passage + counts[(False, True)] + counts[(False, False)]\n    if with_passage == 0:\n        return None, counts[(False, True)] / total\n    return counts[(True, True)] / with_passage, (with_passage + counts[(False, True)]) / total\n",
+  "new": "    with_passage = counts[(True, True)] + counts[(True, False)]\n    total = with_passage + counts[(False, True)] + counts[(False, False)]\n    return counts[(True, True)] / with_passage, (with_passage + counts[(False, True)]) / total\n",
+  "what": "ceilings: nothing retrieved divides by zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    with_passage = counts[(True, True)] + counts[(True, False)]\n    total = with_passage + counts[(False, True)] + counts[(False, False)]\n    if with_passage == 0:\n        return None, counts[(False, True)] / total\n    return counts[(True, True)] / with_passage, (with_passage + counts[(False, True)]) / total\n",
+  "new": "    with_passage = counts[(True, True)] + counts[(True, False)]\n    total = with_passage + counts[(False, True)] + counts[(False, False)]\n    if with_passage == 0:\n        return 0.0, counts[(False, True)] / total\n    return counts[(True, True)] / with_passage, (with_passage + counts[(False, True)]) / total\n",
+  "what": "ceilings: nothing retrieved gives an estimate of zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    with_passage = counts[(True, True)] + counts[(True, False)]\n    total = with_passage + counts[(False, True)] + counts[(False, False)]\n    if with_passage == 0:\n        return None, counts[(False, True)] / total\n    return counts[(True, True)] / with_passage, (with_passage + counts[(False, True)]) / total\n",
+  "new": "    with_passage = counts[(True, True)] + counts[(True, False)]\n    total = with_passage + counts[(False, True)] + counts[(False, False)]\n    if with_passage == 0:\n        return None, 0.0\n    return counts[(True, True)] / with_passage, (with_passage + counts[(False, True)]) / total\n",
+  "what": "ceilings: nothing retrieved forgets the lucky answers"
+ },
+ {
+  "file": "solution.py",
+  "old": "    with_passage = counts[(True, True)] + counts[(True, False)]\n    total = with_passage + counts[(False, True)] + counts[(False, False)]\n    if with_passage == 0:\n        return None, counts[(False, True)] / total\n    return counts[(True, True)] / with_passage, (with_passage + counts[(False, True)]) / total\n",
+  "new": "    with_passage = counts[(True, True)] + counts[(True, False)]\n    total = with_passage + counts[(False, True)] + counts[(False, False)]\n    if with_passage == 0:\n        return None, counts[(False, True)] / total\n    return counts[(True, True)] / total, (with_passage + counts[(False, True)]) / total\n",
+  "what": "ceilings: the retriever is measured against all questions"
+ },
+ {
+  "file": "solution.py",
+  "old": "    with_passage = counts[(True, True)] + counts[(True, False)]\n    total = with_passage + counts[(False, True)] + counts[(False, False)]\n    if with_passage == 0:\n        return None, counts[(False, True)] / total\n    return counts[(True, True)] / with_passage, (with_passage + counts[(False, True)]) / total\n",
+  "new": "    with_passage = counts[(True, True)] + counts[(True, False)]\n    total = with_passage + counts[(False, True)] + counts[(False, False)]\n    if with_passage == 0:\n        return None, counts[(False, True)] / total\n    return counts[(True, True)] / with_passage, with_passage / total\n",
+  "what": "ceilings: the generator loses the lucky answers"
+ },
+ {
+  "file": "solution.py",
+  "old": "    with_passage = counts[(True, True)] + counts[(True, False)]\n    total = with_passage + counts[(False, True)] + counts[(False, False)]\n    if with_passage == 0:\n        return None, counts[(False, True)] / total\n    return counts[(True, True)] / with_passage, (with_passage + counts[(False, True)]) / total\n",
+  "new": "    with_passage = counts[(True, True)] + counts[(True, False)]\n    total = with_passage + counts[(False, True)] + counts[(False, False)]\n    if with_passage == 0:\n        return None, counts[(False, True)] / total\n    return counts[(True, True)] / with_passage, (counts[(True, True)] + counts[(False, True)]) / total\n",
+  "what": "ceilings: the ceiling of the generator is the score of today"
+ },
+ {
+  "file": "solution.py",
+  "old": "    with_passage = counts[(True, True)] + counts[(True, False)]\n    total = with_passage + counts[(False, True)] + counts[(False, False)]\n    if with_passage == 0:\n        return None, counts[(False, True)] / total\n    return counts[(True, True)] / with_passage, (with_passage + counts[(False, True)]) / total\n",
+  "new": "    with_passage = counts[(True, True)] + counts[(True, False)]\n    total = with_passage + counts[(False, True)] + counts[(False, False)]\n    if with_passage == 0:\n        return None, counts[(False, True)] / total\n    return (with_passage + counts[(False, True)]) / total, counts[(True, True)] / with_passage\n",
+  "what": "ceilings: the two are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "        mark = \"wrong\"\n        if graded:\n            mark = \"right\"\n",
+  "new": "        mark = \"right\"\n        if graded:\n            mark = \"wrong\"\n",
+  "what": "output: right and wrong are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "where = stage(gold, retrieved, graded) or \"\"\n",
+  "new": "where = stage(gold, retrieved, graded) or \"none\"\n",
+  "what": "output: the word none for no failed stage"
+ },
+ {
+  "file": "solution.py",
+  "old": "{where}\".rstrip())",
+  "new": "{where}\")",
+  "what": "output: spaces are left at the end of a line"
+ },
+ {
+  "file": "solution.py",
+  "old": "{failed['retriever']} had no passage \"\n          f\"to answer from and {failed['generator']} had it\")",
+  "new": "{failed['generator']} had no passage \"\n          f\"to answer from and {failed['retriever']} had it\")",
+  "what": "output: the two stages are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"{counts[(True, True)]} of {with_passage} with it and \"",
+  "new": "f\"{counts[(True, False)]} of {with_passage} with it and \"",
+  "what": "output: the wrong answers with the passage are printed as right"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"{counts[(False, True)]} of {total - with_passage} without\")",
+  "new": "f\"{counts[(False, False)]} of {total - with_passage} without\")",
+  "what": "output: the wrong answers without the passage are printed as right"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"a perfect retriever: about {retriever:.0%} right, \"",
+  "new": "print(f\"a perfect retriever: about {generator:.0%} right, \"",
+  "what": "output: the ceiling of the generator is printed for the retriever"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"{100 * (retriever - now):.0f} points more\")",
+  "new": "f\"{100 * retriever:.0f} points more\")",
+  "what": "output: the whole ceiling is printed as the gain"
+ },
+ {
+  "file": "solution.py",
+  "old": "    now = right / total\n",
+  "new": "    now = right / (total - 1)\n",
+  "what": "output: the score of today is worked out wrong"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert failed == {\"retriever\": 4, \"generator\": 1}, \"the wrong answers by stage\"\n",
+  "new": "    assert failed == {\"retriever\": 3, \"generator\": 2}, \"the wrong answers by stage\"\n",
+  "what": "assert: other counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert retriever > generator, \"here the retriever has more to gain\"\n",
+  "new": "    assert retriever < generator, \"here the retriever has more to gain\"\n",
+  "what": "assert: the other way round"
+ },
+ {
+  "file": "starter.py",
+  "old": "(\"q5\", \"c9\", [\"c3\", \"c12\", \"c5\", \"c1\", \"c14\", \"c7\"], [\"c3\", \"c12\", \"c5\"], False),",
+  "new": "(\"q5\", \"c9\", [\"c3\", \"c12\", \"c5\", \"c1\", \"c14\", \"c9\"], [\"c3\", \"c12\", \"c5\"], False),",
+  "what": "starter.py: the passage of q5 is a candidate"
+ },
+ {
+  "file": "starter.py",
+  "old": "            failed[where] = failed.get(where, 0) + 1\n",
+  "new": "            failed[where] = failed.get(where, 0) + 2\n",
+  "what": "starter.py: every failure counts twice"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if where:\n            failed[where]",
+  "new": "        if not where:\n            failed[where]",
+  "what": "starter.py: the right answers are counted"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"{failed.get('cut', 0)} lost at the cut, \"",
+  "new": "f\"{failed.get('candidates', 0)} lost at the cut, \"",
+  "what": "starter.py: the output gives the wrong count for the cut"
+ },
+ {
+  "file": "starter.py",
+  "old": "        wrong += failed[where]\n",
+  "new": "        wrong += 1\n",
+  "what": "starter.py: the output counts the steps, and not the wrong answers"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "(\"q5\", \"c9\", [\"c3\", \"c12\", \"c5\", \"c1\", \"c14\", \"c7\"], [\"c3\", \"c12\", \"c5\"], False),",
+  "new": "(\"q5\", \"c9\", [\"c3\", \"c12\", \"c5\", \"c1\", \"c14\", \"c9\"], [\"c3\", \"c12\", \"c5\"], False),",
+  "what": "practice_answer.py: the passage of q5 is a candidate"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            failed[where] = failed.get(where, 0) + 1\n",
+  "new": "            failed[where] = failed.get(where, 0) + 2\n",
+  "what": "practice_answer.py: every failure counts twice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if where:\n            failed[where]",
+  "new": "        if not where:\n            failed[where]",
+  "what": "practice_answer.py: the right answers are counted"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "f\"{failed.get('cut', 0)} lost at the cut, \"",
+  "new": "f\"{failed.get('candidates', 0)} lost at the cut, \"",
+  "what": "practice_answer.py: the output gives the wrong count for the cut"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        wrong += failed[where]\n",
+  "new": "        wrong += 1\n",
+  "what": "practice_answer.py: the output counts the steps, and not the wrong answers"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if graded:\n        return None\n    if gold not in candidates:\n        return \"candidates\"\n    if gold not in retrieved:\n        return \"cut\"\n    return \"generator\"\n",
+  "new": "    if gold not in candidates:\n        return \"candidates\"\n    if gold not in retrieved:\n        return \"cut\"\n    return \"generator\"\n",
+  "what": "answer: a right answer gets a failed step"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if graded:\n        return None\n    if gold not in candidates:\n        return \"candidates\"\n    if gold not in retrieved:\n        return \"cut\"\n    return \"generator\"\n",
+  "new": "    if graded:\n        return None\n    if gold in candidates:\n        return \"candidates\"\n    if gold not in retrieved:\n        return \"cut\"\n    return \"generator\"\n",
+  "what": "answer: the candidates are named when the passage was one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if graded:\n        return None\n    if gold not in candidates:\n        return \"candidates\"\n    if gold not in retrieved:\n        return \"cut\"\n    return \"generator\"\n",
+  "new": "    if graded:\n        return None\n    if gold not in candidates:\n        return \"cut\"\n    if gold not in retrieved:\n        return \"candidates\"\n    return \"generator\"\n",
+  "what": "answer: the two names are changed over"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if graded:\n        return None\n    if gold not in candidates:\n        return \"candidates\"\n    if gold not in retrieved:\n        return \"cut\"\n    return \"generator\"\n",
+  "new": "    if graded:\n        return None\n    if gold not in retrieved:\n        return \"cut\"\n    return \"generator\"\n",
+  "what": "answer: every miss is blamed on the cut"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if graded:\n        return None\n    if gold not in candidates:\n        return \"candidates\"\n    if gold not in retrieved:\n        return \"cut\"\n    return \"generator\"\n",
+  "new": "    if graded:\n        return None\n    if gold not in candidates:\n        return \"candidates\"\n    return \"generator\"\n",
+  "what": "answer: a candidate that was not kept is blamed on the generator"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if graded:\n        return None\n    if gold not in candidates:\n        return \"candidates\"\n    if gold not in retrieved:\n        return \"cut\"\n    return \"generator\"\n",
+  "new": "    if graded:\n        return None\n    if gold not in candidates:\n        return \"candidates\"\n    if gold != retrieved[0]:\n        return \"cut\"\n    return \"generator\"\n",
+  "what": "answer: only the first chunk that was kept counts"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    six = [\"c1\", \"c3\", \"c8\", \"c7\", \"c5\", \"c14\"]\n",
+  "new": "    six = [\"c1\", \"c3\", \"c8\", \"c2\", \"c5\", \"c14\"]\n",
+  "what": "answer: the first check asks about a chunk that was no candidate"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    kept = [\"c1\", \"c3\", \"c8\"]\n",
+  "new": "    kept = [\"c1\", \"c7\", \"c8\"]\n",
+  "what": "answer: the first check asks about a chunk that was kept"
+ },
+ {
+  "file": "starter.py",
+  "old": "        return \"retriever\"\n    return \"generator\"\n",
+  "new": "        return \"generator\"\n    return \"retriever\"\n",
+  "what": "starter: as shipped the two names are changed over"
+ },
+ {
+  "file": "starter.py",
+  "old": "failed at the cut; got {got}\")\n        sys.exit(1)",
+  "new": "failed at the cut; got {got}\")\n        sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"cut\":\n",
+  "new": "    if got is None:\n",
+  "what": "starter: the first check lets any name pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"candidates\":\n",
+  "new": "    if got is None:\n",
+  "what": "starter: the second check lets any name pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"generator\":\n",
+  "new": "    if got is None:\n",
+  "what": "starter: the third check lets any name pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [None, None]:\n",
+  "new": "    if got == []:\n",
+  "what": "starter: the last check lets a step for a right answer pass"
+ }
+]

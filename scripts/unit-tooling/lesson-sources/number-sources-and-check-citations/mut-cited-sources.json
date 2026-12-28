@@ -1,0 +1,146 @@
+[
+ {
+  "file": "solution.py",
+  "old": "        if used + words > budget:\n",
+  "new": "        if used + words >= budget:\n",
+  "what": "a hit that fills the budget exactly is skipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if used + words > budget:\n            continue\n",
+  "new": "        if used + words > budget:\n            break\n",
+  "what": "the packing stops at the first hit that does not fit"
+ },
+ {
+  "file": "solution.py",
+  "old": "        kept.append((doc, text))\n        used += words\n",
+  "new": "        kept.append((doc, text))\n",
+  "what": "the words of the kept hits are never counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "        words = len(text.split())\n",
+  "new": "        words = len(text)\n",
+  "what": "the budget is counted in characters"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if hits and not kept:\n        raise ValueError(f\"no passage fits into a budget of {budget} words\")\n",
+  "new": "",
+  "what": "an empty context is returned without a word"
+ },
+ {
+  "file": "solution.py",
+  "old": "enumerate(kept, start=1):",
+  "new": "enumerate(kept):",
+  "what": "the numbers start at zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "        sources[number] = doc\n",
+  "new": "        sources[number + 1] = doc\n",
+  "what": "the list of sources is one number ahead of the context"
+ },
+ {
+  "file": "solution.py",
+  "old": "lines.append(f\"[{number}] {text}\")",
+  "new": "lines.append(f\"{number}. {text}\")",
+  "what": "the context numbers its passages without brackets"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \"\\n\".join(lines), sources\n",
+  "new": "    return \" \".join(lines), sources\n",
+  "what": "the passages of the context run together on one line"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for part in answer.split(\"[\")[1:]:                  # what follows",
+  "new": "    for part in answer.split(\"[\"):                  # what follows",
+  "what": "the text before the first bracket is read as well"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if \"]\" in part and inside.isdecimal():\n",
+  "new": "        if inside.isdecimal():\n",
+  "what": "a bracket that never closes counts as a citation"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if \"]\" in part and inside.isdecimal():\n",
+  "new": "        if \"]\" in part and inside.isdigit():\n",
+  "what": "a superscript digit is handed to int"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return sorted(set(cited(answer)) - set(sources))\n",
+  "new": "    return sorted(set(sources) - set(cited(answer)))\n",
+  "what": "the sources that are never cited are reported in place of the unknown citations"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return sorted(set(cited(answer)) - set(sources))\n",
+  "new": "    return sorted(set(cited(answer)))\n",
+  "what": "every citation is reported as unknown"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return hits[number - 1][0]\n",
+  "new": "    return hits[number][0]\n",
+  "what": "what shipped counts the hits from zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "        right = sources.get(number, \"no such source\")\n",
+  "new": "        right = sources.get(number, shipped)\n",
+  "what": "the demonstration lets an unknown citation pass"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if shipped != right:\n",
+  "new": "        if shipped == right:\n",
+  "what": "the demonstration counts the links that are right"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if \"]\" not in part:\n            continue\n",
+  "new": "",
+  "what": "the practice answer reads a bracket that never closes"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if len(found) == len(pieces):\n",
+  "new": "        if found:\n",
+  "what": "the practice answer keeps the numbers of a bracket that holds something else"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            if piece.strip().isdecimal():\n",
+  "new": "            if piece.isdecimal():\n",
+  "what": "the practice answer does not take the spaces off a piece"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            numbers.extend(found)\n",
+  "new": "            numbers.append(found)\n",
+  "what": "the practice answer puts a list into the list"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "pieces = part.split(\"]\")[0].split(\",\")",
+  "new": "pieces = part.split(\"]\")[0].split(\";\")",
+  "what": "the practice answer splits at another mark"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if numbers != [1, 2, 3, 5]:\n",
+  "new": "    if False:\n",
+  "what": "the practice check no longer reads the answer"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if cited_lists(\"see [ 4 ,5 ] and [6,] and [7\") != [4, 5]:\n",
+  "new": "    if False:\n",
+  "what": "the practice check no longer tries the odd brackets"
+ }
+]

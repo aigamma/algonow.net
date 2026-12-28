@@ -1,0 +1,272 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    return {**gold, **teacher}\n",
+  "new": "    return {**teacher, **gold}\n",
+  "what": "what shipped is no longer what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return {**gold, **teacher}\n",
+  "new": "    return dict(teacher)\n",
+  "what": "as shipped, a ticket with a gold label only is lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return {**gold, **teacher}\n",
+  "new": "    return gold\n",
+  "what": "as shipped, the gold labels themselves are returned"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for ticket, label in teacher.items():\n        labels[ticket] = (label, \"teacher\")\n    for ticket, label in gold.items():\n        labels[ticket] = (label, \"gold\")\n",
+  "new": "    for ticket, label in gold.items():\n        labels[ticket] = (label, \"gold\")\n    for ticket, label in teacher.items():\n        labels[ticket] = (label, \"teacher\")\n",
+  "what": "the teacher is written over gold"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for ticket, label in teacher.items():\n        labels[ticket] = (label, \"teacher\")\n",
+  "new": "    for ticket, label in teacher.items():\n        labels[ticket] = (label, \"gold\")\n",
+  "what": "every label is said to be gold"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for ticket, label in gold.items():\n        labels[ticket] = (label, \"gold\")\n",
+  "new": "    for ticket, label in gold.items():\n        labels[ticket] = (label, \"teacher\")\n",
+  "what": "every label is said to be the teacher's"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for ticket, label in gold.items():\n        labels[ticket] = (label, \"gold\")\n",
+  "new": "    for ticket, label in gold.items():\n        labels.setdefault(ticket, (label, \"gold\"))\n",
+  "what": "a gold label does not replace the teacher's"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for ticket, label in gold.items():\n        labels[ticket] = (label, \"gold\")\n",
+  "new": "    for ticket, label in gold.items():\n        labels[ticket] = (labels.get(ticket, (label, \"\"))[0], \"gold\")\n",
+  "what": "the teacher's label with the source gold"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for ticket, label in gold.items():\n        labels[ticket] = (label, \"gold\")\n",
+  "new": "",
+  "what": "the gold labels are not merged at all"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for ticket, label in teacher.items():\n        labels[ticket] = (label, \"teacher\")\n",
+  "new": "",
+  "what": "the teacher's labels are not merged at all"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for ticket, label in gold.items():\n        labels[ticket] = (label, \"gold\")\n",
+  "new": "    for ticket, label in gold.items():\n        if ticket not in teacher:\n            continue\n        labels[ticket] = (label, \"gold\")\n",
+  "what": "a ticket with a gold label only is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for ticket, label in teacher.items():\n        labels[ticket] = (label, \"teacher\")\n",
+  "new": "    for ticket, label in teacher.items():\n        labels[ticket] = [label, \"teacher\"]\n",
+  "what": "an entry is a list, not a tuple"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if ticket in teacher and teacher[ticket] != label:\n            found.append((ticket, label, teacher[ticket]))\n",
+  "new": "        if ticket in teacher and teacher[ticket] == label:\n            found.append((ticket, label, teacher[ticket]))\n",
+  "what": "agreements are listed as disagreements"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if ticket in teacher and teacher[ticket] != label:\n            found.append((ticket, label, teacher[ticket]))\n",
+  "new": "        if ticket in teacher and teacher[ticket] != label:\n            found.append((ticket, teacher[ticket], label))\n",
+  "what": "the two labels of a disagreement are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if ticket in teacher and teacher[ticket] != label:\n            found.append((ticket, label, teacher[ticket]))\n",
+  "new": "        if teacher.get(ticket) != label:\n            found.append((ticket, label, teacher[ticket]))\n",
+  "what": "a ticket that the teacher did not label is a disagreement"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if ticket in teacher and teacher[ticket] != label:\n            found.append((ticket, label, teacher[ticket]))\n",
+  "new": "        if ticket in teacher and teacher[ticket] != label:\n            found.append(ticket)\n",
+  "what": "only the ticket of a disagreement is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found = []\n    for ticket, label in gold.items():\n",
+  "new": "    found = []\n    for ticket, label in sorted(gold.items()):\n",
+  "what": "the disagreements are sorted, not in the order of the gold labels"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return found\n",
+  "new": "    return found[:1]\n",
+  "what": "only the first disagreement is returned"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if ticket in GOLD and shipped[ticket] == GOLD[ticket]:\n            kept += 1\n",
+  "new": "        if ticket in GOLD:\n            kept += 1\n",
+  "what": "every gold ticket counts as kept in the output"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if ticket in GOLD and shipped[ticket] != GOLD[ticket]:\n",
+  "new": "        if ticket in GOLD and shipped[ticket] == GOLD[ticket]:\n",
+  "what": "the note marks the labels that were kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "{TEACHER.get(ticket, '-'):<10}",
+  "new": "{TEACHER.get(ticket, '?'):<10}",
+  "what": "a missing teacher label is shown as a question mark"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if ticket in TEACHER:\n            both += 1\n",
+  "new": "        both += 1\n",
+  "what": "every gold ticket counts as labeled by both"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if source == \"gold\":\n            from_gold += 1\n",
+  "new": "        if source == \"teacher\":\n            from_gold += 1\n",
+  "what": "the sources are counted the wrong way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for ticket in sorted(labels):\n",
+  "new": "    for ticket in sorted(TEACHER):\n",
+  "what": "the ticket with a gold label only is not printed"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if ticket in held_out:\n            continue\n        table[ticket] = entry\n",
+  "new": "        if ticket not in held_out:\n            continue\n        table[ticket] = entry\n",
+  "what": "answer: only the held out tickets are kept"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if ticket in held_out:\n            continue\n        table[ticket] = entry\n",
+  "new": "        if ticket in held_out:\n            pass\n        table[ticket] = entry\n",
+  "what": "answer: nothing is left out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if ticket in held_out:\n            continue\n        table[ticket] = entry\n",
+  "new": "        if ticket in held_out:\n            continue\n        table[ticket] = entry[0]\n",
+  "what": "answer: the label without its source"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if ticket in held_out:\n            continue\n        table[ticket] = entry\n",
+  "new": "        if ticket in held_out and ticket in gold:\n            continue\n        table[ticket] = entry\n",
+  "what": "answer: only gold tickets can be held out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for ticket, entry in merged(gold, teacher).items():\n        if ticket in held_out:\n",
+  "new": "    for ticket, entry in merged(teacher, gold).items():\n        if ticket in held_out:\n",
+  "what": "answer: the two sources are swapped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for ticket, entry in merged(gold, teacher).items():\n        if ticket in held_out:\n",
+  "new": "    for ticket, entry in merged(gold, teacher).items():\n        gold.pop(ticket, None)\n        if ticket in held_out:\n",
+  "what": "answer: the gold labels that came in are emptied"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return \" \".join(sorted(tickets)) or \"none\"\n",
+  "new": "    return \" \".join(tickets) or \"none\"\n",
+  "what": "answer: a set is printed in the order it happens to have"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return \" \".join(sorted(tickets)) or \"none\"\n",
+  "new": "    return \", \".join(sorted(tickets)) or \"none\"\n",
+  "what": "answer: tickets are joined with commas"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if source == \"gold\":\n            from_gold += 1\n",
+  "new": "        if source != \"gold\":\n            from_gold += 1\n",
+  "what": "answer: the sources are counted the wrong way round in the output"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        labels[ticket] = (label, \"gold\")\n",
+  "new": "        labels.setdefault(ticket, (label, \"gold\"))\n",
+  "what": "answer: its own merge lets the teacher win"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "HELD_OUT = {\"t05\", \"t07\"} ",
+  "new": "HELD_OUT = {\"t05\", \"t09\"} ",
+  "what": "answer: other tickets are held out"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if ticket in table:\n            inside.append(ticket)\n",
+  "new": "        if ticket not in table:\n            inside.append(ticket)\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    for ticket in HELD_OUT:\n        if ticket in table:\n",
+  "new": "    for ticket in [\"t05\"]:\n        if ticket in table:\n",
+  "what": "starter: the first check looks at one of the two tickets"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if listed(table) != \"t01 t02 t03 t04 t06 t08 t09 t10 t11\":\n",
+  "new": "    if listed(table) == \"t01 t02 t03 t04 t06 t08 t09 t10 t11\":\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if listed(table) != \"t01 t02 t03 t04 t06 t08 t09 t10 t11\":\n",
+  "new": "    if len(table) > 9:\n",
+  "what": "starter: the second check only counts"
+ },
+ {
+  "file": "starter.py",
+  "old": "((\"refund\", \"gold\"), (\"chargeback\", \"gold\"), (\"refund\", \"teacher\")):\n",
+  "new": "((\"billing\", \"teacher\"), (\"chargeback\", \"teacher\"), (\"refund\", \"teacher\")):\n",
+  "what": "starter: the third check expects the teacher's labels"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if (table[\"t09\"], table[\"t11\"], table[\"t01\"]) != (",
+  "new": "    if (table[\"t11\"], table[\"t11\"], table[\"t01\"]) != (",
+  "what": "starter: the third check does not look at t09"
+ },
+ {
+  "file": "starter.py",
+  "old": ") != (5, 10, merged(GOLD, TEACHER)):\n",
+  "new": ") == (5, 10, merged(GOLD, TEACHER)):\n",
+  "what": "starter: the fourth check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if (len(GOLD), len(TEACHER), training_table(GOLD, TEACHER, set())) != (5, 10, merged(GOLD, TEACHER)):\n",
+  "new": "    if (len(GOLD), len(TEACHER)) != (5, 10):\n",
+  "what": "starter: the fourth check does not try an empty set"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if (len(GOLD), len(TEACHER), training_table(GOLD, TEACHER, set())) != (5, 10, merged(GOLD, TEACHER)):\n",
+  "new": "    if training_table(GOLD, TEACHER, set()) != merged(GOLD, TEACHER):\n",
+  "what": "starter: the fourth check does not count the labels that came in"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return merged(gold, teacher)\n\n\ndef listed(",
+  "new": "    return {}\n\n\ndef listed(",
+  "what": "starter: the stub returns an empty table"
+ }
+]

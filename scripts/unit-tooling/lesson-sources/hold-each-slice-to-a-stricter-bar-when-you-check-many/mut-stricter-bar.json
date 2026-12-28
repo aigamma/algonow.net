@@ -1,0 +1,824 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    \"billing\": (15, 2),",
+  "new": "    \"billing\": (14, 2),",
+  "what": "data: billing loses fourteen"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"returns\": (5, 6),",
+  "new": "    \"returns\": (6, 5),",
+  "what": "data: the counts of returns are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"login\": (12, 2),",
+  "new": "    \"login\": (12, 3),",
+  "what": "data: login wins three"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"shipping\": (9, 3),",
+  "new": "    \"shipping\": (10, 3),",
+  "what": "data: shipping loses ten"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"invoices\": (7, 7),",
+  "new": "    \"invoices\": (7, 8),",
+  "what": "data: invoices win eight"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"account\": (9, 2),",
+  "new": "    \"account\": (8, 2),",
+  "what": "data: account loses eight"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"refunds\": (4, 8),",
+  "new": "    \"refunds\": (8, 4),",
+  "what": "data: the counts of refunds are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"other\": (6, 5),",
+  "new": "    \"other\": (6, 6),",
+  "what": "data: other wins six"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"billing\": (15, 2),\n    \"returns\": (5, 6),",
+  "new": "    \"returns\": (5, 6),\n    \"billing\": (15, 2),",
+  "what": "data: returns stands before billing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"other\": (6, 5),\n",
+  "new": "",
+  "what": "data: seven slices"
+ },
+ {
+  "file": "solution.py",
+  "old": "ALPHA = 0.05",
+  "new": "ALPHA = 0.1",
+  "what": "data: ten in a hundred"
+ },
+ {
+  "file": "solution.py",
+  "old": "ALPHA = 0.05",
+  "new": "ALPHA = 0.01",
+  "what": "data: one in a hundred"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "new": "    if lost < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "what": "chance: a negative number of wins passes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "new": "    if won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "what": "chance: a negative number of losses is refused by comb alone"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "new": "    if lost < 0 and won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "what": "chance: only two negative counts are refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "new": "    if lost <= 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "what": "chance: no loss at all is refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "new": "    if lost < 0 or won <= 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "what": "chance: no win at all is refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "new": "    if lost < 0 or won < 0:\n        raise ValueError(\"negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "what": "chance: another message"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "new": "    if lost < 0 or won < 0:\n        raise TypeError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "what": "chance: another error"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "new": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won + 1\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "what": "chance: one changed question too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "new": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = max(lost, won)\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "what": "chance: the larger count stands for all changed questions"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "new": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 1\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "what": "chance: one way too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "new": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "what": "chance: the way with every question lost is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "new": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost + 1, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "what": "chance: more than so many losses"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "new": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(0, lost + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "what": "chance: at most so many losses"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "new": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(won, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "what": "chance: at least so many wins"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "new": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, lost + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "what": "chance: exactly so many losses"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "new": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, lost)\n    return ways / 2 ** changed\n",
+  "what": "chance: every term is that of the losses themselves"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "new": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways = math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "what": "chance: only the last way is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "new": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** lost\n",
+  "what": "chance: the ways of the losses alone are all ways"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "new": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways // 2 ** changed\n",
+  "what": "chance: a whole number"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "new": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / changed ** 2\n",
+  "what": "chance: the square in place of the power"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "new": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed / 2\n",
+  "what": "chance: half of it"
+ },
+ {
+  "file": "solution.py",
+  "old": "    values = {}\n    for name, (lost, won) in slices.items():\n        values[name] = chance(lost, won)\n    return values\n",
+  "new": "    values = {}\n    for name, (won, lost) in slices.items():\n        values[name] = chance(lost, won)\n    return values\n",
+  "what": "chances: the two counts are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    values = {}\n    for name, (lost, won) in slices.items():\n        values[name] = chance(lost, won)\n    return values\n",
+  "new": "    values = {}\n    for name, (lost, won) in slices.items():\n        values[name] = chance(lost, lost)\n    return values\n",
+  "what": "chances: the losses stand for the wins"
+ },
+ {
+  "file": "solution.py",
+  "old": "    values = {}\n    for name, (lost, won) in slices.items():\n        values[name] = chance(lost, won)\n    return values\n",
+  "new": "    values = {}\n    for name, (lost, won) in slices.items():\n        values[name] = 1 - chance(lost, won)\n    return values\n",
+  "what": "chances: the chance of fewer losses"
+ },
+ {
+  "file": "solution.py",
+  "old": "    values = {}\n    for name, (lost, won) in slices.items():\n        values[name] = chance(lost, won)\n    return values\n",
+  "new": "    values = {}\n    for name, (lost, won) in slices.items():\n        values[lost] = chance(lost, won)\n    return values\n",
+  "what": "chances: the chances stand under the numbers of losses"
+ },
+ {
+  "file": "solution.py",
+  "old": "    values = {}\n    for name, (lost, won) in slices.items():\n        values[name] = chance(lost, won)\n    return values\n",
+  "new": "    values = {}\n    for name, (lost, won) in slices.items():\n        values[name] = chance(lost, won)\n    return slices\n",
+  "what": "chances: the counts are given back"
+ },
+ {
+  "file": "solution.py",
+  "old": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] <= bar:\n            names.append(name)\n    return names\n",
+  "new": "    names = []\n    for name in sorted(values):\n        if values[name] <= bar:\n            names.append(name)\n    return names\n",
+  "what": "flagged: the names are in the order of the letters"
+ },
+ {
+  "file": "solution.py",
+  "old": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] <= bar:\n            names.append(name)\n    return names\n",
+  "new": "    names = []\n    for name in values:\n        if values[name] <= bar:\n            names.append(name)\n    return names\n",
+  "what": "flagged: the names are in the order of the dictionary"
+ },
+ {
+  "file": "solution.py",
+  "old": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] <= bar:\n            names.append(name)\n    return names\n",
+  "new": "    names = []\n    for name in sorted(values, key=values.get, reverse=True):\n        if values[name] <= bar:\n            names.append(name)\n    return names\n",
+  "what": "flagged: the largest chance first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] <= bar:\n            names.append(name)\n    return names\n",
+  "new": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] < bar:\n            names.append(name)\n    return names\n",
+  "what": "flagged: a chance that is the bar is not flagged"
+ },
+ {
+  "file": "solution.py",
+  "old": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] <= bar:\n            names.append(name)\n    return names\n",
+  "new": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] >= bar:\n            names.append(name)\n    return names\n",
+  "what": "flagged: the slices over the bar"
+ },
+ {
+  "file": "solution.py",
+  "old": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] <= bar:\n            names.append(name)\n    return names\n",
+  "new": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] <= bar:\n            names.insert(0, name)\n    return names\n",
+  "what": "flagged: the names come out the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] <= bar:\n            names.append(name)\n    return names\n",
+  "new": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] <= bar:\n            names.append(values[name])\n    return names\n",
+  "what": "flagged: the chances are given and not the names"
+ },
+ {
+  "file": "solution.py",
+  "old": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] <= bar:\n            names.append(name)\n    return names\n",
+  "new": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] <= bar:\n            names.append(name)\n    return names[:1]\n",
+  "what": "flagged: only the first is given"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return flagged(values, alpha)\n",
+  "new": "    return flagged(values, ALPHA)\n",
+  "what": "each alone: another alpha is not listened to"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return flagged(values, alpha)\n",
+  "new": "    return flagged(values, alpha / 2)\n",
+  "what": "each alone: half the bar"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return flagged(values, alpha)\n",
+  "new": "    return flagged(values, alpha / len(values))\n",
+  "what": "each alone: the rule shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "def each_alone(values, alpha=ALPHA):",
+  "new": "def each_alone(values, alpha=0.1):",
+  "what": "each alone: another alpha by default"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not values:\n        return []\n    return flagged(values, alpha / len(values))\n",
+  "new": "    return flagged(values, alpha / len(values))\n",
+  "what": "all together: no slice is a division by zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not values:\n        return []\n    return flagged(values, alpha / len(values))\n",
+  "new": "    if values:\n        return []\n    return flagged(values, alpha / len(values))\n",
+  "what": "all together: slices give nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not values:\n        return []\n    return flagged(values, alpha / len(values))\n",
+  "new": "    if not values:\n        return []\n    return flagged(values, alpha * len(values))\n",
+  "what": "all together: the bar is multiplied"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not values:\n        return []\n    return flagged(values, alpha / len(values))\n",
+  "new": "    if not values:\n        return []\n    return flagged(values, alpha / (len(values) - 1))\n",
+  "what": "all together: one slice too few"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not values:\n        return []\n    return flagged(values, alpha / len(values))\n",
+  "new": "    if not values:\n        return []\n    return flagged(values, alpha / 8)\n",
+  "what": "all together: always divided by eight"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not values:\n        return []\n    return flagged(values, alpha / len(values))\n",
+  "new": "    if not values:\n        return []\n    return flagged(values, ALPHA / len(values))\n",
+  "what": "all together: another alpha is not listened to"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not values:\n        return []\n    return flagged(values, alpha / len(values))\n",
+  "new": "    if not values:\n        return []\n    return flagged(values, alpha)\n",
+  "what": "all together: the bar is not divided"
+ },
+ {
+  "file": "solution.py",
+  "old": "def all_together(values, alpha=ALPHA):",
+  "new": "def all_together(values, alpha=0.1):",
+  "what": "all together: another alpha by default"
+ },
+ {
+  "file": "solution.py",
+  "old": "{'slice':<10}{'lost':>4}{'won':>5}  {'chance':<8}{'5% each':<9}5% in all",
+  "new": "{'slice':<10}{'lost':>4}{'won':>5}  {'chance':<8}{'5% each':<10}5% in all",
+  "what": "print: the heading is a column out of line"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for name in sorted(values, key=values.get):\n        lost, won = SLICES[name]",
+  "new": "    for name in values:\n        lost, won = SLICES[name]",
+  "what": "print: the lines are in the order of the dictionary"
+ },
+ {
+  "file": "solution.py",
+  "old": "        lost, won = SLICES[name]",
+  "new": "        won, lost = SLICES[name]",
+  "what": "print: the two counts are swapped in the table"
+ },
+ {
+  "file": "solution.py",
+  "old": "        old = \"flagged\" if name in before else \"-\"",
+  "new": "        old = \"flagged\" if name in after else \"-\"",
+  "what": "print: the first column shows the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "        new = \"flagged\" if name in after else \"-\"",
+  "new": "        new = \"flagged\" if name in before else \"-\"",
+  "what": "print: the second column shows what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        old = \"flagged\" if name in before else \"-\"",
+  "new": "        old = \"-\" if name in before else \"flagged\"",
+  "what": "print: the slices that are not flagged are marked"
+ },
+ {
+  "file": "solution.py",
+  "old": "{values[name]:<8.4f}{old:<9}{new}",
+  "new": "{values[name]:<8.3f}{old:<9}{new}",
+  "what": "print: three places"
+ },
+ {
+  "file": "solution.py",
+  "old": "{values[name]:<8.4f}{old:<9}{new}",
+  "new": "{values[name]:<8.4f}{new:<9}{old}",
+  "what": "print: the two verdicts are swapped in the table"
+ },
+ {
+  "file": "solution.py",
+  "old": "{name:<10}{lost:>4}{won:>5}",
+  "new": "{name:<10}{lost:<4}{won:>5}",
+  "what": "print: the losses stand at the left of their column"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print()\n",
+  "new": "",
+  "what": "print: no empty line after the table"
+ },
+ {
+  "file": "solution.py",
+  "old": "    count = len(values)",
+  "new": "    count = len(before)",
+  "what": "print: the flagged slices are counted as all"
+ },
+ {
+  "file": "solution.py",
+  "old": "    bar = ALPHA / count",
+  "new": "    bar = ALPHA * count",
+  "what": "print: the bar is multiplied in the last line"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"as shipped {len(before)} of {count} slices",
+  "new": "f\"as shipped {len(after)} of {count} slices",
+  "what": "print: the rule is counted as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"with the rule {len(after)} of {count}, each",
+  "new": "f\"with the rule {len(before)} of {count}, each",
+  "what": "print: what shipped is counted as the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"as shipped {len(before)} of {count} slices",
+  "new": "f\"as shipped {count} of {len(before)} slices",
+  "what": "print: the two numbers are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "each held to {ALPHA} / {count} = {bar}\"",
+  "new": "each held to {ALPHA} / {count} = {ALPHA}\"",
+  "what": "print: the bar of the rule is told as alpha"
+ },
+ {
+  "file": "solution.py",
+  "old": "slices are flagged, each held to {ALPHA}\"",
+  "new": "slices are flagged, each held to {bar}\"",
+  "what": "print: the bar as shipped is told as that of the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before, after = each_alone(values), all_together(values)",
+  "new": "    after, before = each_alone(values), all_together(values)",
+  "what": "print: the two rules are swapped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] > alpha / (len(values) - len(names)):\n            break\n        names.append(name)\n    return names\n",
+  "new": "    names = []\n    for name in values:\n        if values[name] > alpha / (len(values) - len(names)):\n            break\n        names.append(name)\n    return names\n",
+  "what": "answer: the slices are taken in the order of the dictionary"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] > alpha / (len(values) - len(names)):\n            break\n        names.append(name)\n    return names\n",
+  "new": "    names = []\n    for name in sorted(values):\n        if values[name] > alpha / (len(values) - len(names)):\n            break\n        names.append(name)\n    return names\n",
+  "what": "answer: the slices are taken in the order of the letters"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] > alpha / (len(values) - len(names)):\n            break\n        names.append(name)\n    return names\n",
+  "new": "    names = []\n    for name in sorted(values, key=values.get, reverse=True):\n        if values[name] > alpha / (len(values) - len(names)):\n            break\n        names.append(name)\n    return names\n",
+  "what": "answer: the largest chance first"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] > alpha / (len(values) - len(names)):\n            break\n        names.append(name)\n    return names\n",
+  "new": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] >= alpha / (len(values) - len(names)):\n            break\n        names.append(name)\n    return names\n",
+  "what": "answer: a chance that is its bar ends it"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] > alpha / (len(values) - len(names)):\n            break\n        names.append(name)\n    return names\n",
+  "new": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] > alpha / len(values):\n            break\n        names.append(name)\n    return names\n",
+  "what": "answer: one bar for all, as shipped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] > alpha / (len(values) - len(names)):\n            break\n        names.append(name)\n    return names\n",
+  "new": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] > alpha / (len(values) - len(names) - 1):\n            break\n        names.append(name)\n    return names\n",
+  "what": "answer: the first bar is too loose"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] > alpha / (len(values) - len(names)):\n            break\n        names.append(name)\n    return names\n",
+  "new": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] > alpha / (len(names) + 1):\n            break\n        names.append(name)\n    return names\n",
+  "what": "answer: the bars get stricter"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] > alpha / (len(values) - len(names)):\n            break\n        names.append(name)\n    return names\n",
+  "new": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] > ALPHA / (len(values) - len(names)):\n            break\n        names.append(name)\n    return names\n",
+  "what": "answer: another alpha is not listened to"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] > alpha / (len(values) - len(names)):\n            break\n        names.append(name)\n    return names\n",
+  "new": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] > alpha / max(len(values) - len(names), 7):\n            break\n        names.append(name)\n    return names\n",
+  "what": "answer: the bar is never looser than a seventh"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] > alpha / (len(values) - len(names)):\n            break\n        names.append(name)\n    return names\n",
+  "new": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] > alpha / (len(values) - len(names)):\n            break\n        names.insert(0, name)\n    return names\n",
+  "what": "answer: the names come out the other way round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] > alpha / (len(values) - len(names)):\n            break\n        names.append(name)\n    return names\n",
+  "new": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] > alpha / (len(values) - len(names)):\n            break\n        names.append(name)\n    return names[:2]\n",
+  "what": "answer: two slices at most"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] > alpha / (len(values) - len(names)):\n            break\n        names.append(name)\n    return names\n",
+  "new": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] > alpha / (len(values) - len(names)):\n            return []\n        names.append(name)\n    return names\n",
+  "what": "answer: a slice over its bar takes the flags back"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "def in_turn(values, alpha=ALPHA):",
+  "new": "def in_turn(values, alpha=0.1):",
+  "what": "answer: another alpha by default"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "new": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost + 1, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "what": "answer: its chance is of more than so many losses"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "new": "    if lost < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "what": "answer: its chance lets a negative number of wins pass"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "new": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "what": "answer: its chance has another message"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    values = {}\n    for name, (lost, won) in slices.items():\n        values[name] = chance(lost, won)\n    return values\n",
+  "new": "    values = {}\n    for name, (lost, won) in slices.items():\n        values[name] = chance(won, lost)\n    return values\n",
+  "what": "answer: its chances are those of the wins"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    \"login\": (12, 2),",
+  "new": "    \"login\": (12, 3),",
+  "what": "answer: login wins three"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    \"billing\": (15, 2),\n    \"returns\": (5, 6),",
+  "new": "    \"returns\": (5, 6),\n    \"billing\": (15, 2),",
+  "what": "answer: returns stands before billing"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "ALPHA = 0.05",
+  "new": "ALPHA = 0.06",
+  "what": "answer: six in a hundred"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"{'slice':<10}{'chance':<8}{'its bar':<9}in turn\")",
+  "new": "    print(f\"{'slice':<10}{'chance':<8}{'its bar':<10}in turn\")",
+  "what": "answer: the heading is a column out of line"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for place, name in enumerate(names[:len(turn) + 1]):",
+  "new": "    for place, name in enumerate(names[:len(turn)]):",
+  "what": "answer: the slice that ends it is not shown"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for place, name in enumerate(names[:len(turn) + 1]):",
+  "new": "    for place, name in enumerate(names):",
+  "what": "answer: every slice is shown"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        bar = ALPHA / (len(names) - place)",
+  "new": "        bar = ALPHA / len(names)",
+  "what": "answer: every line shows the first bar"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        bar = ALPHA / (len(names) - place)",
+  "new": "        bar = ALPHA / (len(names) - place - 1)",
+  "what": "answer: every line shows the next bar"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        verdict = \"flagged\" if name in turn else \"ends it\"",
+  "new": "        verdict = \"ends it\" if name in turn else \"flagged\"",
+  "what": "answer: the two verdicts are swapped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{values[name]:<8.4f}{bar:<9.5f}{verdict}",
+  "new": "{values[name]:<8.4f}{bar:<9.4f}{verdict}",
+  "what": "answer: the bars have four places"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"flagged in turn: {', '.join(names[:len(turn)])}\")",
+  "new": "    print(f\"flagged in turn: {' '.join(names[:len(turn)])}\")",
+  "what": "answer: the names stand without commas"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{', '.join(names[:len(turn)])}",
+  "new": "{', '.join(names[:len(turn) + 1])}",
+  "what": "answer: the slice that ends it is named as flagged"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    names = sorted(values, key=values.get)\n    print",
+  "new": "    names = list(values)\n    print",
+  "what": "answer: the table is in the order of the dictionary"
+ },
+ {
+  "file": "starter.py",
+  "old": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] <= alpha / len(values):\n            names.append(name)\n    return names\n",
+  "new": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] <= alpha:\n            names.append(name)\n    return names\n",
+  "what": "starter: as shipped every slice is held to alpha"
+ },
+ {
+  "file": "starter.py",
+  "old": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] <= alpha / len(values):\n            names.append(name)\n    return names\n",
+  "new": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] <= alpha / (len(values) - len(names)):\n            names.append(name)\n    return names\n",
+  "what": "starter: as shipped the answer is there"
+ },
+ {
+  "file": "starter.py",
+  "old": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] <= alpha / len(values):\n            names.append(name)\n    return names\n",
+  "new": "    names = []\n    for name in values:\n        if values[name] <= alpha / len(values):\n            names.append(name)\n    return names\n",
+  "what": "starter: as shipped the names are in the order of the dictionary"
+ },
+ {
+  "file": "starter.py",
+  "old": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] <= alpha / len(values):\n            names.append(name)\n    return names\n",
+  "new": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] < alpha / len(values):\n            names.append(name)\n    return names\n",
+  "what": "starter: as shipped a chance that is the bar is not flagged"
+ },
+ {
+  "file": "starter.py",
+  "old": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] <= alpha / len(values):\n            names.append(name)\n    return names\n",
+  "new": "    names = []\n    for name in sorted(values, key=values.get):\n        if values[name] <= ALPHA / len(values):\n            names.append(name)\n    return names\n",
+  "what": "starter: as shipped another alpha is not listened to"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "new": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** lost\n",
+  "what": "starter: its chance is of the losses alone"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if lost < 0 or won < 0:\n        raise ValueError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "new": "    if lost < 0 or won < 0:\n        raise KeyError(\"a count of questions cannot be negative\")\n    changed = lost + won\n    ways = 0\n    for losses in range(lost, changed + 1):\n        ways += math.comb(changed, losses)\n    return ways / 2 ** changed\n",
+  "what": "starter: its chance has another error"
+ },
+ {
+  "file": "starter.py",
+  "old": "    values = {}\n    for name, (lost, won) in slices.items():\n        values[name] = chance(lost, won)\n    return values\n",
+  "new": "    values = {}\n    for name, (won, lost) in slices.items():\n        values[name] = chance(lost, won)\n    return values\n",
+  "what": "starter: its chances swap the counts"
+ },
+ {
+  "file": "starter.py",
+  "old": "    \"account\": (9, 2),",
+  "new": "    \"account\": (9, 3),",
+  "what": "starter: account wins three"
+ },
+ {
+  "file": "starter.py",
+  "old": "    \"billing\": (15, 2),\n    \"returns\": (5, 6),",
+  "new": "    \"returns\": (5, 6),\n    \"billing\": (15, 2),",
+  "what": "starter: returns stands before billing"
+ },
+ {
+  "file": "starter.py",
+  "old": "ALPHA = 0.05",
+  "new": "ALPHA = 0.04",
+  "what": "starter: four in a hundred"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if sorted(got) != [\"billing\", \"login\"]:",
+  "new": "    if sorted(got) != [\"billing\"]:",
+  "what": "starter: the first check wants billing alone"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if sorted(got) != [\"billing\", \"login\"]:",
+  "new": "    if got != [\"login\", \"billing\"]:",
+  "what": "starter: the first check wants login first"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"so login is held to 0.05 / 7, and its chance of 0.0065 is under that\")\n        sys.exit(1)",
+  "new": "\"so login is held to 0.05 / 7, and its chance of 0.0065 is under that\")\n        sys.exit(2)",
+  "what": "starter: the first check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "once billing is flagged, seven slices are open, \"",
+  "new": "once billing is flagged, seven slices are left, \"",
+  "what": "starter: another first message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = in_turn({\"a\": 0.001, \"b\": 0.03, \"c\": 0.035, \"d\": 0.04})",
+  "new": "    got = in_turn({\"a\": 0.001, \"b\": 0.03, \"c\": 0.035, \"d\": 0.06})",
+  "what": "starter: the second check has a last chance over every bar"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [\"a\"]:",
+  "new": "    if got != [\"a\", \"d\"]:",
+  "what": "starter: the second check wants the last slice too"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"over its bar of 0.05 / 3, and that ends it: no slice after b is flagged\")\n        sys.exit(1)",
+  "new": "\"over its bar of 0.05 / 3, and that ends it: no slice after b is flagged\")\n        sys.exit(2)",
+  "what": "starter: the second check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "b is \"\n",
+  "new": "c is \"\n",
+  "what": "starter: another second message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = in_turn({\"a\": 0.014, \"b\": 0.5, \"c\": 0.6, \"d\": 0.7})",
+  "new": "    got = in_turn({\"a\": 0.012, \"b\": 0.5, \"c\": 0.6, \"d\": 0.7})",
+  "what": "starter: the third check has a chance under the first bar"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != []:",
+  "new": "    if got != [\"a\"]:",
+  "what": "starter: the third check wants the smallest flagged"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"is settled before the smallest, so it is held to 0.05 / 4, which is 0.0125\")\n        sys.exit(1)",
+  "new": "\"is settled before the smallest, so it is held to 0.05 / 4, which is 0.0125\")\n        sys.exit(2)",
+  "what": "starter: the third check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "which is 0.0125\")",
+  "new": "which is 0.0167\")",
+  "what": "starter: another third message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = in_turn({\"late\": 0.03, \"early\": 0.001})",
+  "new": "    got = in_turn({\"early\": 0.001, \"late\": 0.03})",
+  "what": "starter: the fourth check has its slices in order"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if sorted(got) != [\"early\", \"late\"]:",
+  "new": "    if sorted(got) != [\"early\"]:",
+  "what": "starter: the fourth check wants the early one alone"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"smallest chance first, whatever the order of the dictionary: then both pass\")\n        sys.exit(1)",
+  "new": "\"smallest chance first, whatever the order of the dictionary: then both pass\")\n        sys.exit(2)",
+  "what": "starter: the fourth check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "then both pass\")",
+  "new": "then both are flagged\")",
+  "what": "starter: another fourth message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = in_turn({\"a\": 0.001, \"b\": 0.02, \"c\": 0.04})",
+  "new": "    got = in_turn({\"a\": 0.001, \"b\": 0.02, \"c\": 0.02})",
+  "what": "starter: the fifth check has a last chance under the second bar"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if sorted(got) != [\"a\", \"b\", \"c\"]:",
+  "new": "    if sorted(got) != [\"a\", \"b\"]:",
+  "what": "starter: the fifth check wants two slices"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"looser with every slice that is flagged, and the last is held to 0.05 / 1\")\n        sys.exit(1)",
+  "new": "\"looser with every slice that is flagged, and the last is held to 0.05 / 1\")\n        sys.exit(2)",
+  "what": "starter: the fifth check exits with 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "the last is held to 0.05 / 1\")",
+  "new": "the last is held to 0.05\")",
+  "what": "starter: another fifth message"
+ }
+]

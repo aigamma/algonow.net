@@ -1,0 +1,392 @@
+[
+ {
+  "file": "solution.py",
+  "old": "END = \"<end>\"",
+  "new": "END = \"<stop>\"",
+  "what": "data: another end token"
+ },
+ {
+  "file": "solution.py",
+  "old": "LIMIT = 16 ",
+  "new": "LIMIT = 12 ",
+  "what": "data: a shorter limit"
+ },
+ {
+  "file": "solution.py",
+  "old": "\"refunds take five business days .\",",
+  "new": "\"refunds take five days .\",",
+  "what": "data: a shorter answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "\"open the team page . choose add seat .\",",
+  "new": "\"open the team page .\",",
+  "what": "data: an answer with one sentence less"
+ },
+ {
+  "file": "solution.py",
+  "old": "\"the export is sent by mail .\",",
+  "new": "\"your export is sent by mail .\",",
+  "what": "data: another first word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    rows = []\n    for answer in answers:\n        rows.append(answer.split())\n    return rows\n",
+  "new": "    rows = []\n    for answer in answers:\n        rows.append(answer.split() + [END])\n    return rows\n",
+  "what": "as shipped: the rows have the end token"
+ },
+ {
+  "file": "solution.py",
+  "old": "    rows = []\n    for answer in answers:\n        rows.append(answer.split())\n    return rows\n",
+  "new": "    rows = []\n    for answer in answers:\n        rows.append(answer.split()[:-1])\n    return rows\n",
+  "what": "as shipped: the last token of every answer is lost"
+ },
+ {
+  "file": "solution.py",
+  "old": "    rows = []\n    for answer in answers:\n        rows.append(answer.split())\n    return rows\n",
+  "new": "    rows = []\n    for answer in answers:\n        rows.append(answer.split(\" . \"))\n    return rows\n",
+  "what": "as shipped: the answers are cut at their periods"
+ },
+ {
+  "file": "solution.py",
+  "old": "        rows.append(answer.split() + [END])\n",
+  "new": "        rows.append([END] + answer.split())\n",
+  "what": "the rule: the end token comes first"
+ },
+ {
+  "file": "solution.py",
+  "old": "        rows.append(answer.split() + [END])\n",
+  "new": "        rows.append(answer.split() + [END, END])\n",
+  "what": "the rule: two end tokens"
+ },
+ {
+  "file": "solution.py",
+  "old": "        rows.append(answer.split() + [END])\n",
+  "new": "        rows.append(answer.split())\n",
+  "what": "the rule: no end token"
+ },
+ {
+  "file": "solution.py",
+  "old": "        rows.append(answer.split() + [END])\n",
+  "new": "        rows.append(answer.split()[:-1] + [END])\n",
+  "what": "the rule: the end token takes the place of the last token"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for place, row in enumerate(rows):\n        if not row or row[-1] != END:\n            raise ValueError(f\"row {place} does not end with {END}\")\n        if END in row[:-1]:\n            raise ValueError(f\"row {place} has {END} before its end\")\n",
+  "new": "    for place, row in enumerate(rows):\n        if row[-1] != END:\n            raise ValueError(f\"row {place} does not end with {END}\")\n        if END in row[:-1]:\n            raise ValueError(f\"row {place} has {END} before its end\")\n",
+  "what": "check: an empty row is not refused with a message"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for place, row in enumerate(rows):\n        if not row or row[-1] != END:\n            raise ValueError(f\"row {place} does not end with {END}\")\n        if END in row[:-1]:\n            raise ValueError(f\"row {place} has {END} before its end\")\n",
+  "new": "    for place, row in enumerate(rows):\n        if not row or row[0] != END:\n            raise ValueError(f\"row {place} does not end with {END}\")\n        if END in row[:-1]:\n            raise ValueError(f\"row {place} has {END} before its end\")\n",
+  "what": "check: the first token is looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for place, row in enumerate(rows):\n        if not row or row[-1] != END:\n            raise ValueError(f\"row {place} does not end with {END}\")\n        if END in row[:-1]:\n            raise ValueError(f\"row {place} has {END} before its end\")\n",
+  "new": "    for place, row in enumerate(rows):\n        if not row or END not in row:\n            raise ValueError(f\"row {place} does not end with {END}\")\n        if END in row[:-1]:\n            raise ValueError(f\"row {place} has {END} before its end\")\n",
+  "what": "check: an end token anywhere is enough"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for place, row in enumerate(rows):\n        if not row or row[-1] != END:\n            raise ValueError(f\"row {place} does not end with {END}\")\n        if END in row[:-1]:\n            raise ValueError(f\"row {place} has {END} before its end\")\n",
+  "new": "    for place, row in enumerate(rows):\n        if not row or row[-1] != END:\n            raise ValueError(f\"row {place} does not end with {END}\")\n        if END in row:\n            raise ValueError(f\"row {place} has {END} before its end\")\n",
+  "what": "check: every row with an end token is refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for place, row in enumerate(rows):\n        if not row or row[-1] != END:\n            raise ValueError(f\"row {place} does not end with {END}\")\n        if END in row[:-1]:\n            raise ValueError(f\"row {place} has {END} before its end\")\n",
+  "new": "    for place, row in enumerate(rows):\n        if not row or row[-1] != END:\n            raise ValueError(f\"row {place} does not end with {END}\")\n",
+  "what": "check: an end token in the middle of a row passes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for place, row in enumerate(rows):\n        if not row or row[-1] != END:\n            raise ValueError(f\"row {place} does not end with {END}\")\n        if END in row[:-1]:\n            raise ValueError(f\"row {place} has {END} before its end\")\n",
+  "new": "    for place, row in enumerate(rows):\n        if not row or row[-1] != END:\n            raise ValueError(f\"row {place + 1} does not end with {END}\")\n        if END in row[:-1]:\n            raise ValueError(f\"row {place} has {END} before its end\")\n",
+  "what": "check: the message names the row after the one that is wrong"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for place, row in enumerate(rows):\n        if not row or row[-1] != END:\n            raise ValueError(f\"row {place} does not end with {END}\")\n        if END in row[:-1]:\n            raise ValueError(f\"row {place} has {END} before its end\")\n",
+  "new": "    for place, row in enumerate(rows[:1]):\n        if not row or row[-1] != END:\n            raise ValueError(f\"row {place} does not end with {END}\")\n        if END in row[:-1]:\n            raise ValueError(f\"row {place} has {END} before its end\")\n",
+  "what": "check: only the first row is looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for place, row in enumerate(rows):\n        if not row or row[-1] != END:\n            raise ValueError(f\"row {place} does not end with {END}\")\n        if END in row[:-1]:\n            raise ValueError(f\"row {place} has {END} before its end\")\n",
+  "new": "    for place, row in enumerate(rows):\n        if END in row[:-1]:\n            raise ValueError(f\"row {place} has {END} before its end\")\n",
+  "what": "check: a row without the end token passes"
+ },
+ {
+  "file": "solution.py",
+  "old": "        for before, after in zip([START] + row, row):\n            if before not in table:\n                table[before] = {}\n            table[before][after] = table[before].get(after, 0) + 1\n",
+  "new": "        for before, after in zip(row, row[1:]):\n            if before not in table:\n                table[before] = {}\n            table[before][after] = table[before].get(after, 0) + 1\n",
+  "what": "learn: nothing is counted for the start of a row"
+ },
+ {
+  "file": "solution.py",
+  "old": "        for before, after in zip([START] + row, row):\n            if before not in table:\n                table[before] = {}\n            table[before][after] = table[before].get(after, 0) + 1\n",
+  "new": "        for before, after in zip([START] + row, row[1:]):\n            if before not in table:\n                table[before] = {}\n            table[before][after] = table[before].get(after, 0) + 1\n",
+  "what": "learn: every token is paired with the one two places on"
+ },
+ {
+  "file": "solution.py",
+  "old": "        for before, after in zip([START] + row, row):\n            if before not in table:\n                table[before] = {}\n            table[before][after] = table[before].get(after, 0) + 1\n",
+  "new": "        for before, after in zip([START] + row, row):\n            if before not in table:\n                table[before] = {}\n            table[before][after] = 1\n",
+  "what": "learn: every pair counts once, however often it comes"
+ },
+ {
+  "file": "solution.py",
+  "old": "        for before, after in zip([START] + row, row):\n            if before not in table:\n                table[before] = {}\n            table[before][after] = table[before].get(after, 0) + 1\n",
+  "new": "        for before, after in zip([START] + row, row):\n            if before not in table:\n                table[before] = {}\n            table[before][after] = table[before].get(after, 1) + 1\n",
+  "what": "learn: every count is one too high"
+ },
+ {
+  "file": "solution.py",
+  "old": "        for before, after in zip([START] + row, row):\n            if before not in table:\n                table[before] = {}\n            table[before][after] = table[before].get(after, 0) + 1\n",
+  "new": "        for before, after in zip([START] + row, row):\n            table[before] = {}\n            table[before][after] = table[before].get(after, 0) + 1\n",
+  "what": "learn: only the last follower of a token is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "        for before, after in zip([START] + row, row):\n            if before not in table:\n                table[before] = {}\n            table[before][after] = table[before].get(after, 0) + 1\n",
+  "new": "        for before, after in zip([START] + row, row):\n            if before not in table:\n                table[before] = {}\n            table[before][after] = table[before].get(before, 0) + 1\n",
+  "what": "learn: the count is looked up under the wrong token"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best, most = None, 0\n    for after, count in table.get(token, {}).items():\n        if count > most:\n            best, most = after, count\n    return best\n",
+  "new": "    best, most = None, 0\n    for after, count in table.get(token, {}).items():\n        if count >= most:\n            best, most = after, count\n    return best\n",
+  "what": "follow: of two that come equally often the last"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best, most = None, 0\n    for after, count in table.get(token, {}).items():\n        if count > most:\n            best, most = after, count\n    return best\n",
+  "new": "    best, most = None, 0\n    for after, count in table.get(token, {}).items():\n        if count < most:\n            best, most = after, count\n    return best\n",
+  "what": "follow: nothing is ever chosen"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best, most = None, 0\n    for after, count in table.get(token, {}).items():\n        if count > most:\n            best, most = after, count\n    return best\n",
+  "new": "    best, most = None, 1\n    for after, count in table.get(token, {}).items():\n        if count > most:\n            best, most = after, count\n    return best\n",
+  "what": "follow: a follower that was seen once is never chosen"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best, most = None, 0\n    for after, count in table.get(token, {}).items():\n        if count > most:\n            best, most = after, count\n    return best\n",
+  "new": "    best, most = None, 0\n    for after, count in table[token].items():\n        if count > most:\n            best, most = after, count\n    return best\n",
+  "what": "follow: a token that was never seen is an error"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best, most = None, 0\n    for after, count in table.get(token, {}).items():\n        if count > most:\n            best, most = after, count\n    return best\n",
+  "new": "    best, most = None, 0\n    for after, count in table.get(token, {}).items():\n        if count > most:\n            best, most = after, most\n    return best\n",
+  "what": "follow: the last follower wins"
+ },
+ {
+  "file": "solution.py",
+  "old": "    tokens = [first]\n    while len(tokens) < limit:\n        after = follow(table, tokens[-1])\n        if after is None or after == END:\n            return tokens, after == END\n        tokens.append(after)\n    return tokens, False\n",
+  "new": "    tokens = [first]\n    while len(tokens) <= limit:\n        after = follow(table, tokens[-1])\n        if after is None or after == END:\n            return tokens, after == END\n        tokens.append(after)\n    return tokens, False\n",
+  "what": "reply: one token more than the limit"
+ },
+ {
+  "file": "solution.py",
+  "old": "    tokens = [first]\n    while len(tokens) < limit:\n        after = follow(table, tokens[-1])\n        if after is None or after == END:\n            return tokens, after == END\n        tokens.append(after)\n    return tokens, False\n",
+  "new": "    tokens = [first]\n    while len(tokens) < limit:\n        after = follow(table, tokens[-1])\n        if after is None:\n            return tokens, after == END\n        tokens.append(after)\n    return tokens, False\n",
+  "what": "reply: the end token is written into the reply"
+ },
+ {
+  "file": "solution.py",
+  "old": "    tokens = [first]\n    while len(tokens) < limit:\n        after = follow(table, tokens[-1])\n        if after is None or after == END:\n            return tokens, after == END\n        tokens.append(after)\n    return tokens, False\n",
+  "new": "    tokens = [first]\n    while len(tokens) < limit:\n        after = follow(table, tokens[-1])\n        if after is None or after == END:\n            return tokens, True\n        tokens.append(after)\n    return tokens, False\n",
+  "what": "reply: a model that knows nothing more counts as one that stopped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    tokens = [first]\n    while len(tokens) < limit:\n        after = follow(table, tokens[-1])\n        if after is None or after == END:\n            return tokens, after == END\n        tokens.append(after)\n    return tokens, False\n",
+  "new": "    tokens = [first]\n    while len(tokens) < limit:\n        after = follow(table, tokens[-1])\n        if after is None or after == END:\n            return tokens, after == END\n        tokens.append(after)\n    return tokens, True\n",
+  "what": "reply: a reply that is cut off counts as one that stopped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    tokens = [first]\n    while len(tokens) < limit:\n        after = follow(table, tokens[-1])\n        if after is None or after == END:\n            return tokens, after == END\n        tokens.append(after)\n    return tokens, False\n",
+  "new": "    tokens = [first]\n    while len(tokens) < limit:\n        after = follow(table, tokens[0])\n        if after is None or after == END:\n            return tokens, after == END\n        tokens.append(after)\n    return tokens, False\n",
+  "what": "reply: every token is the follower of the first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    tokens = [first]\n    while len(tokens) < limit:\n        after = follow(table, tokens[-1])\n        if after is None or after == END:\n            return tokens, after == END\n        tokens.append(after)\n    return tokens, False\n",
+  "new": "    tokens = [first, first]\n    while len(tokens) < limit:\n        after = follow(table, tokens[-1])\n        if after is None or after == END:\n            return tokens, after == END\n        tokens.append(after)\n    return tokens, False\n",
+  "what": "reply: the first token stands twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    tokens = [first]\n    while len(tokens) < limit:\n        after = follow(table, tokens[-1])\n        if after is None or after == END:\n            return tokens, after == END\n        tokens.append(after)\n    return tokens, False\n",
+  "new": "    tokens = [first]\n    while len(tokens) < limit:\n        after = follow(table, tokens[-1])\n        if after == END:\n            return tokens, after == END\n        tokens.append(after)\n    return tokens, False\n",
+  "what": "reply: a token with no follower is written as None until the limit"
+ },
+ {
+  "file": "solution.py",
+  "old": "            tokens, by_itself = reply(learn(rows), first, LIMIT)\n            if by_itself:",
+  "new": "            tokens, by_itself = reply(learn(ruled), first, LIMIT)\n            if by_itself:",
+  "what": "output: both columns use the model of the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "cells.append(f\"{len(tokens)} tokens, stops\")",
+  "new": "cells.append(f\"{len(tokens) + 1} tokens, stops\")",
+  "what": "output: the end token is counted as a token of the reply"
+ },
+ {
+  "file": "solution.py",
+  "old": "        tokens, by_itself = reply(learn(rows), firsts[0], LIMIT)\n",
+  "new": "        tokens, by_itself = reply(learn(rows), firsts[1], LIMIT)\n",
+  "what": "output: another reply is printed in full"
+ },
+ {
+  "file": "solution.py",
+  "old": "{stopped['as shipped']} of {len(firsts)} as shipped, \"",
+  "new": "{stopped['the rule']} of {len(firsts)} as shipped, \"",
+  "what": "output: the count of the rule is printed for what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if row[0] not in firsts:\n            firsts.append(row[0])\n",
+  "new": "        firsts.append(row[0])\n",
+  "what": "output: a first word that two answers share stands twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert follow(learn(ruled), \".\") == END, \"after a period the end token is the most likely\"\n",
+  "new": "    assert follow(learn(ruled), \".\") != END, \"after a period the end token is the most likely\"\n",
+  "what": "assert: the opposite"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert stopped == {\"as shipped\": 0, \"the rule\": len(firsts)}, \"the replies that stop\"\n",
+  "new": "    assert stopped == {\"as shipped\": 1, \"the rule\": len(firsts)}, \"the replies that stop\"\n",
+  "what": "assert: another count"
+ },
+ {
+  "file": "starter.py",
+  "old": "(\"assistant\", \"open the sign in page .\"),",
+  "new": "(\"assistant\", \"open the login page .\"),",
+  "what": "starter.py: another first answer"
+ },
+ {
+  "file": "starter.py",
+  "old": "LIMIT = 16 ",
+  "new": "LIMIT = 6 ",
+  "what": "starter.py: a limit of 6 tokens"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if count > most:\n",
+  "new": "        if count >= most:\n",
+  "what": "starter.py: of two followers that come equally often the last"
+ },
+ {
+  "file": "starter.py",
+  "old": "{rows[0].count(END)} end tokens\")",
+  "new": "{len(rows)} end tokens\")",
+  "what": "starter.py: the conversations are counted as end tokens"
+ },
+ {
+  "file": "starter.py",
+  "old": "reply(learn(rows), \"assistant:\", LIMIT)",
+  "new": "reply(learn(rows), \"user:\", LIMIT)",
+  "what": "starter.py: the reply begins with a turn of the user"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "(\"assistant\", \"open the sign in page .\"),",
+  "new": "(\"assistant\", \"open the login page .\"),",
+  "what": "practice_answer.py: another first answer"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "LIMIT = 16 ",
+  "new": "LIMIT = 6 ",
+  "what": "practice_answer.py: a limit of 6 tokens"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if count > most:\n",
+  "new": "        if count >= most:\n",
+  "what": "practice_answer.py: of two followers that come equally often the last"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{rows[0].count(END)} end tokens\")",
+  "new": "{len(rows)} end tokens\")",
+  "what": "practice_answer.py: the conversations are counted as end tokens"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "reply(learn(rows), \"assistant:\", LIMIT)",
+  "new": "reply(learn(rows), \"user:\", LIMIT)",
+  "what": "practice_answer.py: the reply begins with a turn of the user"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    row = []\n    for role, text in talk:\n        row = row + [role + \":\"] + text.split()\n        if role == \"assistant\":\n            row.append(END)\n    return row\n# --- answer ends ---\n",
+  "new": "    row = []\n    for role, text in talk:\n        row = row + [role + \":\"] + text.split()\n        if role == \"user\":\n            row.append(END)\n    return row\n# --- answer ends ---\n",
+  "what": "answer: the end token after the turns of the user"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    row = []\n    for role, text in talk:\n        row = row + [role + \":\"] + text.split()\n        if role == \"assistant\":\n            row.append(END)\n    return row\n# --- answer ends ---\n",
+  "new": "    row = []\n    for role, text in talk:\n        row = row + [role + \":\"] + text.split()\n        if role == \"assistant\":\n            row.append(START)\n    return row\n# --- answer ends ---\n",
+  "what": "answer: the start token after every answer"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    row = []\n    for role, text in talk:\n        row = row + [role + \":\"] + text.split()\n        if role == \"assistant\":\n            row.append(END)\n    return row\n# --- answer ends ---\n",
+  "new": "    row = []\n    for role, text in talk:\n        row = row + text.split()\n        if role == \"assistant\":\n            row.append(END)\n    return row\n# --- answer ends ---\n",
+  "what": "answer: the roles are left out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    row = []\n    for role, text in talk:\n        row = row + [role + \":\"] + text.split()\n        if role == \"assistant\":\n            row.append(END)\n    return row\n# --- answer ends ---\n",
+  "new": "    row = []\n    for role, text in talk:\n        row = [role + \":\"] + text.split()\n        if role == \"assistant\":\n            row.append(END)\n    return row\n# --- answer ends ---\n",
+  "what": "answer: only the last turn is kept"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    row = []\n    for role, text in talk:\n        row = row + [role + \":\"] + text.split()\n        if role == \"assistant\":\n            row.append(END)\n    return row\n# --- answer ends ---\n",
+  "new": "    row = []\n    for role, text in talk:\n        row = row + [role + \":\"] + text.split()\n        if role == \"assistant\":\n            row.append(END)\n            row.append(END)\n    return row\n# --- answer ends ---\n",
+  "what": "answer: two end tokens after every answer"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    row = []\n    for role, text in talk:\n        row = row + [role + \":\"] + text.split()\n        if role == \"assistant\":\n            row.append(END)\n    return row\n# --- answer ends ---\n",
+  "new": "    row = []\n    for role, text in talk:\n        row = row + [role + \":\"] + text.split()\n    row.append(END)\n    return row\n# --- answer ends ---\n",
+  "what": "answer: one end token after the last turn, as shipped"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return row + [END]\n",
+  "new": "    return row\n",
+  "what": "starter: as shipped no end token at all"
+ },
+ {
+  "file": "starter.py",
+  "old": "nowhere else; got {' '.join(got)}\")\n        sys.exit(1)",
+  "new": "nowhere else; got {' '.join(got)}\")\n        sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != want:\n",
+  "new": "    if len(got) < 5:\n",
+  "what": "starter: the first check lets any row pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != want[:12]:\n",
+  "new": "    if len(got) < 5:\n",
+  "what": "starter: the second check lets an end token after a turn of the user pass"
+ }
+]

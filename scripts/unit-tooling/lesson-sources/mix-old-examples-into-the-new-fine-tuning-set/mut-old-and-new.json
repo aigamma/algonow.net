@@ -1,0 +1,596 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    (\"refund please\", 1),\n    (\"parcel is late\", 0),\n    (\"card charged twice\", 1),",
+  "new": "    (\"refund please\", 0),\n    (\"parcel is late\", 0),\n    (\"card charged twice\", 1),",
+  "what": "data: an old ticket with the word refund is about shipping"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"go refund parcel please\", 0),",
+  "new": "    (\"go parcel please\", 0),",
+  "what": "data: the last new ticket has no refund in it"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"go invoice missing\", 1),",
+  "new": "    (\"go invoice missing\", 0),",
+  "what": "data: a new ticket about an invoice is about shipping"
+ },
+ {
+  "file": "solution.py",
+  "old": "ROUNDS = 20\n",
+  "new": "ROUNDS = 10\n",
+  "what": "data: half the rounds"
+ },
+ {
+  "file": "solution.py",
+  "old": "RATE = 0.2\n",
+  "new": "RATE = 0.1\n",
+  "what": "data: half the rate"
+ },
+ {
+  "file": "solution.py",
+  "old": "EVERY = 2\n",
+  "new": "EVERY = 3\n",
+  "what": "data: an old ticket after every three new ones"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = weights.get(\"\", 0.0)\n    for word in text.split():\n        total += weights.get(word, 0.0)\n    return total\n",
+  "new": "    total = 0.0\n    for word in text.split():\n        total += weights.get(word, 0.0)\n    return total\n",
+  "what": "score: the weight of every ticket is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = weights.get(\"\", 0.0)\n    for word in text.split():\n        total += weights.get(word, 0.0)\n    return total\n",
+  "new": "    total = weights.get(\"\", 0.0)\n    for word in text.split():\n        total += weights.get(word, 1.0)\n    return total\n",
+  "what": "score: a word that the model has not seen weighs 1"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = weights.get(\"\", 0.0)\n    for word in text.split():\n        total += weights.get(word, 0.0)\n    return total\n",
+  "new": "    total = weights.get(\"\", 0.0)\n    for word in text.split():\n        total = weights.get(word, 0.0)\n    return total\n",
+  "what": "score: only the last word counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = weights.get(\"\", 0.0)\n    for word in text.split():\n        total += weights.get(word, 0.0)\n    return total\n",
+  "new": "    total = weights.get(\"\", 0.0)\n    for word in set(text.split()):\n        total += weights.get(word, 0.0)\n    return total\n",
+  "what": "score: a word that stands twice counts once"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = weights.get(\"\", 0.0)\n    for word in text.split():\n        total += weights.get(word, 0.0)\n    return total\n",
+  "new": "    total = weights.get(\"\", 0.0)\n    for word in text.split(\" \"):\n        total += weights.get(word, 0.0)\n    return total\n",
+  "what": "score: two blanks make an empty word, which has the weight of every ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = weights.get(\"\", 0.0)\n    for word in text.split():\n        total += weights.get(word, 0.0)\n    return total\n",
+  "new": "    total = weights.get(\"\", 0.0)\n    for word in text.split()[1:]:\n        total += weights.get(word, 0.0)\n    return total\n",
+  "what": "score: the first word of a ticket is not read"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = weights.get(\"\", 0.0)\n    for word in text.split():\n        total += weights.get(word, 0.0)\n    return total\n",
+  "new": "    total = weights.get(\"\", 0.0)\n    for word in text.split():\n        total += abs(weights.get(word, 0.0))\n    return total\n",
+  "what": "score: every weight counts as one over 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "    weights = dict(weights)\n    for _ in range(rounds):\n        for text, label in examples:\n            off = label - 1 / (1 + math.exp(-score(weights, text)))\n            for word in [\"\"] + text.split():\n                weights[word] = weights.get(word, 0.0) + rate * off\n    return weights\n",
+  "new": "    for _ in range(rounds):\n        for text, label in examples:\n            off = label - 1 / (1 + math.exp(-score(weights, text)))\n            for word in [\"\"] + text.split():\n                weights[word] = weights.get(word, 0.0) + rate * off\n    return weights\n",
+  "what": "trained: the weights that were given are changed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    weights = dict(weights)\n    for _ in range(rounds):\n        for text, label in examples:\n            off = label - 1 / (1 + math.exp(-score(weights, text)))\n            for word in [\"\"] + text.split():\n                weights[word] = weights.get(word, 0.0) + rate * off\n    return weights\n",
+  "new": "    weights = dict(weights)\n    for _ in range(rounds):\n        for text, label in examples:\n            off = label - score(weights, text)\n            for word in [\"\"] + text.split():\n                weights[word] = weights.get(word, 0.0) + rate * off\n    return weights\n",
+  "what": "trained: the score is taken for a probability"
+ },
+ {
+  "file": "solution.py",
+  "old": "    weights = dict(weights)\n    for _ in range(rounds):\n        for text, label in examples:\n            off = label - 1 / (1 + math.exp(-score(weights, text)))\n            for word in [\"\"] + text.split():\n                weights[word] = weights.get(word, 0.0) + rate * off\n    return weights\n",
+  "new": "    weights = dict(weights)\n    for _ in range(rounds):\n        for text, label in examples:\n            off = 1 / (1 + math.exp(-score(weights, text))) - label\n            for word in [\"\"] + text.split():\n                weights[word] = weights.get(word, 0.0) + rate * off\n    return weights\n",
+  "what": "trained: the weights move away from the label"
+ },
+ {
+  "file": "solution.py",
+  "old": "    weights = dict(weights)\n    for _ in range(rounds):\n        for text, label in examples:\n            off = label - 1 / (1 + math.exp(-score(weights, text)))\n            for word in [\"\"] + text.split():\n                weights[word] = weights.get(word, 0.0) + rate * off\n    return weights\n",
+  "new": "    weights = dict(weights)\n    for _ in range(rounds):\n        for text, label in examples:\n            off = label - 1 / (1 + math.exp(score(weights, text)))\n            for word in [\"\"] + text.split():\n                weights[word] = weights.get(word, 0.0) + rate * off\n    return weights\n",
+  "what": "trained: a high score is taken for a low probability"
+ },
+ {
+  "file": "solution.py",
+  "old": "    weights = dict(weights)\n    for _ in range(rounds):\n        for text, label in examples:\n            off = label - 1 / (1 + math.exp(-score(weights, text)))\n            for word in [\"\"] + text.split():\n                weights[word] = weights.get(word, 0.0) + rate * off\n    return weights\n",
+  "new": "    weights = dict(weights)\n    for _ in range(rounds):\n        for text, label in examples:\n            off = label - 1 / (1 + math.exp(-score(weights, text)))\n            for word in [\"\"] + text.split():\n                weights[word] = weights.get(word, 0.0) + off\n    return weights\n",
+  "what": "trained: the rate is not used"
+ },
+ {
+  "file": "solution.py",
+  "old": "    weights = dict(weights)\n    for _ in range(rounds):\n        for text, label in examples:\n            off = label - 1 / (1 + math.exp(-score(weights, text)))\n            for word in [\"\"] + text.split():\n                weights[word] = weights.get(word, 0.0) + rate * off\n    return weights\n",
+  "new": "    weights = dict(weights)\n    for _ in range(rounds):\n        for text, label in examples:\n            off = label - 1 / (1 + math.exp(-score(weights, text)))\n            for word in text.split():\n                weights[word] = weights.get(word, 0.0) + rate * off\n    return weights\n",
+  "what": "trained: the weight of every ticket never moves"
+ },
+ {
+  "file": "solution.py",
+  "old": "    weights = dict(weights)\n    for _ in range(rounds):\n        for text, label in examples:\n            off = label - 1 / (1 + math.exp(-score(weights, text)))\n            for word in [\"\"] + text.split():\n                weights[word] = weights.get(word, 0.0) + rate * off\n    return weights\n",
+  "new": "    weights = dict(weights)\n    for _ in range(rounds):\n        for text, label in examples:\n            off = label - 1 / (1 + math.exp(-score(weights, text)))\n            for word in [\"\"] + text.split():\n                weights[word] = rate * off\n    return weights\n",
+  "what": "trained: a weight is what the last ticket made it"
+ },
+ {
+  "file": "solution.py",
+  "old": "    weights = dict(weights)\n    for _ in range(rounds):\n        for text, label in examples:\n            off = label - 1 / (1 + math.exp(-score(weights, text)))\n            for word in [\"\"] + text.split():\n                weights[word] = weights.get(word, 0.0) + rate * off\n    return weights\n",
+  "new": "    weights = dict(weights)\n    for _ in range(1):\n        for text, label in examples:\n            off = label - 1 / (1 + math.exp(-score(weights, text)))\n            for word in [\"\"] + text.split():\n                weights[word] = weights.get(word, 0.0) + rate * off\n    return weights\n",
+  "what": "trained: one round, however many are asked for"
+ },
+ {
+  "file": "solution.py",
+  "old": "    weights = dict(weights)\n    for _ in range(rounds):\n        for text, label in examples:\n            off = label - 1 / (1 + math.exp(-score(weights, text)))\n            for word in [\"\"] + text.split():\n                weights[word] = weights.get(word, 0.0) + rate * off\n    return weights\n",
+  "new": "    weights = dict(weights)\n    for _ in range(rounds):\n        for text, label in reversed(examples):\n            off = label - 1 / (1 + math.exp(-score(weights, text)))\n            for word in [\"\"] + text.split():\n                weights[word] = weights.get(word, 0.0) + rate * off\n    return weights\n",
+  "what": "trained: the examples are taken from the last to the first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    weights = dict(weights)\n    for _ in range(rounds):\n        for text, label in examples:\n            off = label - 1 / (1 + math.exp(-score(weights, text)))\n            for word in [\"\"] + text.split():\n                weights[word] = weights.get(word, 0.0) + rate * off\n    return weights\n",
+  "new": "    weights = dict(weights)\n    for _ in range(rounds):\n        for text, label in examples:\n            off = label - 1 / (1 + math.exp(-score(weights, text)))\n            for word in [\"\"] + sorted(set(text.split())):\n                weights[word] = weights.get(word, 0.0) + rate * off\n    return weights\n",
+  "what": "trained: a word that stands twice moves once"
+ },
+ {
+  "file": "solution.py",
+  "old": "    weights = dict(weights)\n    for _ in range(rounds):\n        for text, label in examples:\n            off = label - 1 / (1 + math.exp(-score(weights, text)))\n            for word in [\"\"] + text.split():\n                weights[word] = weights.get(word, 0.0) + rate * off\n    return weights\n",
+  "new": "    weights = dict(weights)\n    for _ in range(rounds):\n        for text, label in examples:\n            off = label - 0.5\n            for word in [\"\"] + text.split():\n                weights[word] = weights.get(word, 0.0) + rate * off\n    return weights\n",
+  "what": "trained: the model is taken to say one half for every ticket"
+ },
+ {
+  "file": "solution.py",
+  "old": "    weights = dict(weights)\n    for _ in range(rounds):\n        for text, label in examples:\n            off = label - 1 / (1 + math.exp(-score(weights, text)))\n            for word in [\"\"] + text.split():\n                weights[word] = weights.get(word, 0.0) + rate * off\n    return weights\n",
+  "new": "    weights = dict(weights)\n    for _ in range(rounds + 1):\n        for text, label in examples:\n            off = label - 1 / (1 + math.exp(-score(weights, text)))\n            for word in [\"\"] + text.split():\n                weights[word] = weights.get(word, 0.0) + rate * off\n    return weights\n",
+  "what": "trained: one round too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if (score(weights, text) > 0) != (label == 1):\n            texts.append(text)\n    return texts\n",
+  "new": "        if (score(weights, text) >= 0) != (label == 1):\n            texts.append(text)\n    return texts\n",
+  "what": "misread: a score of exactly 0 is read as billing"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if (score(weights, text) > 0) != (label == 1):\n            texts.append(text)\n    return texts\n",
+  "new": "        if (score(weights, text) > 0) == (label == 1):\n            texts.append(text)\n    return texts\n",
+  "what": "misread: the tickets that are read rightly"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if (score(weights, text) > 0) != (label == 1):\n            texts.append(text)\n    return texts\n",
+  "new": "        if (score(weights, text) > 0) != (label == 0):\n            texts.append(text)\n    return texts\n",
+  "what": "misread: the two kinds are swapped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if (score(weights, text) > 0) != (label == 1):\n            texts.append(text)\n    return texts\n",
+  "new": "        if (score(weights, text) > 0) != (label == 1):\n            texts.append(label)\n    return texts\n",
+  "what": "misread: the kinds of the tickets, not their texts"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if (score(weights, text) > 0) != (label == 1):\n            texts.append(text)\n    return texts\n",
+  "new": "        if (score(weights, text) > 0.5) != (label == 1):\n            texts.append(text)\n    return texts\n",
+  "what": "misread: a ticket is billing only over one half"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if (score(weights, text) > 0) != (label == 1):\n            texts.append(text)\n    return texts\n",
+  "new": "        if (score(weights, text) > 0) != (label == 1):\n            texts = [text]\n    return texts\n",
+  "what": "misread: only the last misread ticket is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    examples = []\n    for place, example in enumerate(new, start=1):\n        examples.append(example)\n        if place % every == 0:\n            examples.append(old[(place // every - 1) % len(old)])\n    return examples\n",
+  "new": "    examples = []\n    for place, example in enumerate(new):\n        examples.append(example)\n        if place % every == 0:\n            examples.append(old[(place // every - 1) % len(old)])\n    return examples\n",
+  "what": "mixed: the new examples are counted from 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "    examples = []\n    for place, example in enumerate(new, start=1):\n        examples.append(example)\n        if place % every == 0:\n            examples.append(old[(place // every - 1) % len(old)])\n    return examples\n",
+  "new": "    examples = []\n    for place, example in enumerate(new, start=1):\n        examples.append(example)\n        if place % every == 1:\n            examples.append(old[(place // every - 1) % len(old)])\n    return examples\n",
+  "what": "mixed: an old example comes one new example too early"
+ },
+ {
+  "file": "solution.py",
+  "old": "    examples = []\n    for place, example in enumerate(new, start=1):\n        examples.append(example)\n        if place % every == 0:\n            examples.append(old[(place // every - 1) % len(old)])\n    return examples\n",
+  "new": "    examples = []\n    for place, example in enumerate(new, start=1):\n        examples.append(example)\n        if place % every == 0:\n            examples.append(old[(place // every) % len(old)])\n    return examples\n",
+  "what": "mixed: the old examples are taken from the second"
+ },
+ {
+  "file": "solution.py",
+  "old": "    examples = []\n    for place, example in enumerate(new, start=1):\n        examples.append(example)\n        if place % every == 0:\n            examples.append(old[(place // every - 1) % len(old)])\n    return examples\n",
+  "new": "    examples = []\n    for place, example in enumerate(new, start=1):\n        examples.append(example)\n        if place % every == 0:\n            examples.append(old[place // every - 1])\n    return examples\n",
+  "what": "mixed: after the last old example comes none"
+ },
+ {
+  "file": "solution.py",
+  "old": "    examples = []\n    for place, example in enumerate(new, start=1):\n        examples.append(example)\n        if place % every == 0:\n            examples.append(old[(place // every - 1) % len(old)])\n    return examples\n",
+  "new": "    examples = []\n    for place, example in enumerate(new, start=1):\n        examples.append(example)\n        if place % every == 0:\n            examples.append(old[0])\n    return examples\n",
+  "what": "mixed: the first old example every time"
+ },
+ {
+  "file": "solution.py",
+  "old": "    examples = []\n    for place, example in enumerate(new, start=1):\n        examples.append(example)\n        if place % every == 0:\n            examples.append(old[(place // every - 1) % len(old)])\n    return examples\n",
+  "new": "    examples = []\n    for place, example in enumerate(new, start=1):\n        if place % every == 0:\n            examples.append(old[(place // every - 1) % len(old)])\n        examples.append(example)\n    return examples\n",
+  "what": "mixed: an old example comes before the new one that it should follow"
+ },
+ {
+  "file": "solution.py",
+  "old": "    examples = []\n    for place, example in enumerate(new, start=1):\n        examples.append(example)\n        if place % every == 0:\n            examples.append(old[(place // every - 1) % len(old)])\n    return examples\n",
+  "new": "    examples = []\n    for place, example in enumerate(new, start=1):\n        examples.append(example)\n        if place % every == 0:\n            examples.append(old[(place - 1) % len(old)])\n    return examples\n",
+  "what": "mixed: the old example at the place of the new one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    examples = []\n    for place, example in enumerate(new, start=1):\n        examples.append(example)\n        if place % every == 0:\n            examples.append(old[(place // every - 1) % len(old)])\n    return examples\n",
+  "new": "    examples = []\n    for place, example in enumerate(new, start=1):\n        examples.append(example)\n        if place % every == 0:\n            examples.insert(0, old[(place // every - 1) % len(old)])\n    return examples\n",
+  "what": "mixed: the old examples are put at the front"
+ },
+ {
+  "file": "solution.py",
+  "old": "    examples = []\n    for place, example in enumerate(new, start=1):\n        examples.append(example)\n        if place % every == 0:\n            examples.append(old[(place // every - 1) % len(old)])\n    return examples\n",
+  "new": "    examples = []\n    for place, example in enumerate(new, start=1):\n        examples.append(example)\n        if place % every == 0:\n            examples.append(old[-(place // every)])\n    return examples\n",
+  "what": "mixed: the old examples are taken from the last"
+ },
+ {
+  "file": "solution.py",
+  "old": "def mixed(new, old, every=EVERY):",
+  "new": "def mixed(new, old, every=1):",
+  "what": "mixed: an old example after every new one when nothing is asked"
+ },
+ {
+  "file": "solution.py",
+  "old": "    old = len(OLD) - len(misread(weights, OLD))\n",
+  "new": "    old = len(misread(weights, OLD))\n",
+  "what": "output: the old tickets that are misread are printed as those that are read"
+ },
+ {
+  "file": "solution.py",
+  "old": "    new = len(NEW) - len(misread(weights, NEW))\n",
+  "new": "    new = len(NEW) - len(misread(weights, OLD))\n",
+  "what": "output: the new tickets are counted with the old ones that are misread"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"{name:<28}{old:>4} of {len(OLD)}{new:>7} of {len(NEW)}\"",
+  "new": "f\"{name:<27}{old:>4} of {len(OLD)}{new:>7} of {len(NEW)}\"",
+  "what": "output: a narrower column for the name"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"{name:<28}{old:>4} of {len(OLD)}{new:>7} of {len(NEW)}\"",
+  "new": "f\"{name:<28}{old:>3} of {len(OLD)}{new:>7} of {len(NEW)}\"",
+  "what": "output: a narrower column for the old tickets"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"{weights.get('refund', 0.0):>+18.2f}\")",
+  "new": "f\"{weights.get('refund', 0.0):>18.2f}\")",
+  "what": "output: the weight without its sign"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"{weights.get('refund', 0.0):>+18.2f}\")",
+  "new": "f\"{weights.get('refund', 0.0):>+18.1f}\")",
+  "what": "output: the weight with one decimal"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"{weights.get('refund', 0.0):>+18.2f}\")",
+  "new": "f\"{weights.get('parcel', 0.0):>+18.2f}\")",
+  "what": "output: the weight of another word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    before = trained({}, OLD)\n",
+  "new": "    before = trained({}, OLD + NEW)\n",
+  "what": "output: the first model has seen the new tickets too"
+ },
+ {
+  "file": "solution.py",
+  "old": "    alone = trained(before, NEW)\n",
+  "new": "    alone = trained({}, NEW)\n",
+  "what": "output: what shipped starts from nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    both = trained(before, mixed(NEW, OLD))\n",
+  "new": "    both = trained(before, NEW + OLD)\n",
+  "what": "output: the rule puts all old tickets after the new ones"
+ },
+ {
+  "file": "solution.py",
+  "old": "    both = trained(before, mixed(NEW, OLD))\n",
+  "new": "    both = trained(before, mixed(OLD, NEW))\n",
+  "what": "output: the rule mixes new tickets into the old ones"
+ },
+ {
+  "file": "solution.py",
+  "old": "    both = trained(before, mixed(NEW, OLD))\n",
+  "new": "    both = trained(alone, mixed(NEW, OLD))\n",
+  "what": "output: the rule starts from what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"as shipped the model misreads: {', '.join(misread(alone, OLD))}\")",
+  "new": "print(f\"as shipped the model misreads: {', '.join(misread(alone, NEW))}\")",
+  "what": "output: the new tickets that what shipped misreads"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"as shipped the model misreads: {', '.join(misread(alone, OLD))}\")",
+  "new": "print(f\"as shipped the model misreads: {' and '.join(misread(alone, OLD))}\")",
+  "what": "output: the misread tickets with and between them"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"with the rule a round has {len(mixed(NEW, OLD))} examples, not {len(NEW)}: \"",
+  "new": "print(f\"with the rule a round has {len(NEW) + len(OLD)} examples, not {len(NEW)}: \"",
+  "what": "output: every old ticket is counted into a round"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"an old ticket after every {EVERY} new ones\")",
+  "new": "f\"an old ticket after every {len(NEW)} new ones\")",
+  "what": "output: the number of new tickets is printed as the step"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(row(\"as shipped, the new alone\", alone))\n",
+  "new": "    print(row(\"as shipped, the new alone\", both))\n",
+  "what": "output: the line of what shipped has the model of the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "          \"a model of words is trained on the old, and then on the new\")\n    print()\n",
+  "new": "          \"a model of words is trained on the old, and then on the new\")\n",
+  "what": "output: no empty line under the first"
+ },
+ {
+  "file": "solution.py",
+  "old": "{'old right':>9}{'new right':>12}{'weight of refund':>18}",
+  "new": "{'old right':>9}{'new right':>11}{'weight of refund':>18}",
+  "what": "output: a narrower heading"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            examples.append(old[(start + place // every - 1) % len(old)])\n",
+  "new": "            examples.append(old[(place // every - 1) % len(old)])\n",
+  "what": "answer file: the start is not used"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            examples.append(old[(start + place // every - 1) % len(old)])\n",
+  "new": "            examples.append(old[(start + place // every) % len(old)])\n",
+  "what": "answer file: one old ticket too late"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            examples.append(old[(start + place // every - 1) % len(old)])\n",
+  "new": "            examples.append(old[start + place // every - 1])\n",
+  "what": "answer file: after the last old ticket comes none"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            examples.append(old[(start + place // every - 1) % len(old)])\n",
+  "new": "            examples.append(old[(start * every + place // every - 1) % len(old)])\n",
+  "what": "answer file: the start is counted in new tickets"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            examples.append(old[(start + place // every - 1) % len(old)])\n",
+  "new": "            examples.append(old[(place // every - 1 - start) % len(old)])\n",
+  "what": "answer file: the start goes backward"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            examples.append(old[(start + place // every - 1) % len(old)])\n",
+  "new": "            examples.append(old[min(start + place // every - 1, len(old) - 1)])\n",
+  "what": "answer file: the last old ticket again and again"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "def mixed(new, old, every=EVERY, start=0):",
+  "new": "def mixed(new, old, every=EVERY, start=1):",
+  "what": "answer file: a start of 1 when none is given"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    taken = len(new) // every\n    for number in range(rounds):\n        weights = trained(weights, mixed(new, old, every, number * taken), 1, rate)\n    return weights\n",
+  "new": "    taken = len(new)\n    for number in range(rounds):\n        weights = trained(weights, mixed(new, old, every, number * taken), 1, rate)\n    return weights\n",
+  "what": "answer file: a round is taken to use as many old tickets as it has new ones"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    taken = len(new) // every\n    for number in range(rounds):\n        weights = trained(weights, mixed(new, old, every, number * taken), 1, rate)\n    return weights\n",
+  "new": "    taken = len(new) // every\n    for number in range(rounds):\n        weights = trained(weights, mixed(new, old, every, number), 1, rate)\n    return weights\n",
+  "what": "answer file: a round begins one old ticket after the last round began"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    taken = len(new) // every\n    for number in range(rounds):\n        weights = trained(weights, mixed(new, old, every, number * taken), 1, rate)\n    return weights\n",
+  "new": "    taken = len(new) // every\n    for number in range(rounds):\n        weights = trained(weights, mixed(new, old, every, 0), 1, rate)\n    return weights\n",
+  "what": "answer file: every round begins at the first old ticket"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    taken = len(new) // every\n    for number in range(rounds):\n        weights = trained(weights, mixed(new, old, every, number * taken), 1, rate)\n    return weights\n",
+  "new": "    taken = len(new) // every\n    for number in range(rounds):\n        weights = trained(weights, mixed(new, old, every, number * taken), rounds, rate)\n    return weights\n",
+  "what": "answer file: every round is as many rounds as were asked for"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    taken = len(new) // every\n    for number in range(rounds):\n        weights = trained(weights, mixed(new, old, every, number * taken), 1, rate)\n    return weights\n",
+  "new": "    taken = len(new) // every\n    for number in range(rounds):\n        trained(weights, mixed(new, old, every, number * taken), 1, rate)\n    return weights\n",
+  "what": "answer file: what a round learned is thrown away"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    taken = len(new) // every\n    for number in range(rounds):\n        weights = trained(weights, mixed(new, old, every, number * taken), 1, rate)\n    return weights\n",
+  "new": "    taken = len(new) // every\n    for number in range(rounds):\n        weights = trained(weights, mixed(new, old, every, number * taken), 1)\n    return weights\n",
+  "what": "answer file: the rate that was asked for is not handed on"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    taken = len(new) // every\n    for number in range(rounds):\n        weights = trained(weights, mixed(new, old, every, number * taken), 1, rate)\n    return weights\n",
+  "new": "    taken = len(new) // every\n    for number in range(1, rounds):\n        weights = trained(weights, mixed(new, old, every, number * taken), 1, rate)\n    return weights\n",
+  "what": "answer file: one round fewer, and the first old tickets are passed over"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            found.append(old.index(example) + 1)\n",
+  "new": "            found.append(old.index(example))\n",
+  "what": "answer file: the old tickets are numbered from 0"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if example in old:\n            found.append",
+  "new": "        if example not in old:\n            found.append",
+  "what": "answer file: the new tickets are looked up among the old ones"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return \", \".join(parts)\n",
+  "new": "    return \" \".join(parts)\n",
+  "what": "answer file: the numbers without commas"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    (\"payment is late\", 1),\n",
+  "new": "",
+  "what": "answer file: one old ticket fewer"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    (\"where is my receipt\", 1),",
+  "new": "    (\"where is my receipt\", 0),",
+  "what": "answer file: the ticket about a receipt is about shipping"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "ROUNDS = 20\n",
+  "new": "ROUNDS = 2\n",
+  "what": "answer file: two rounds"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "EVERY = 2\n",
+  "new": "EVERY = 3\n",
+  "what": "answer file: an old ticket after every three new ones"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        print(f\"  round {number + 1} mixes in old tickets {listed(found)}\")",
+  "new": "        print(f\"  round {number} mixes in old tickets {listed(found)}\")",
+  "what": "answer file: the rounds are numbered from 0"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for number in range(4):\n",
+  "new": "    for number in range(3):\n",
+  "what": "answer file: three rounds are shown"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    model = tuned(trained({}, OLD), NEW, OLD)\n",
+  "new": "    model = tuned({}, NEW, OLD)\n",
+  "what": "answer file: the model has not been trained on the old tickets"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        total += weights.get(word, 0.0)\n",
+  "new": "        total += weights.get(word, 1.0)\n",
+  "what": "answer file: a word that the model has not seen weighs 1"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            for word in [\"\"] + text.split():\n",
+  "new": "            for word in text.split():\n",
+  "what": "answer file: the weight of every ticket never moves"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if (score(weights, text) > 0) != (label == 1):\n",
+  "new": "        if (score(weights, text) > 0) == (label == 1):\n",
+  "what": "answer file: the tickets that are read rightly are given as misread"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    weights = dict(weights)\n",
+  "new": "",
+  "what": "answer file: the weights that were given are changed"
+ },
+ {
+  "file": "starter.py",
+  "old": "            examples.append(old[(place // every - 1) % len(old)])\n    return examples\n\n\ndef tuned",
+  "new": "            examples.append(old[(start + place // every - 1) % len(old)])\n    return examples\n\n\ndef tuned",
+  "what": "starter: as shipped the start is used"
+ },
+ {
+  "file": "starter.py",
+  "old": "            examples.append(old[(place // every - 1) % len(old)])\n    return examples\n\n\ndef tuned",
+  "new": "            examples.append(old[0])\n    return examples\n\n\ndef tuned",
+  "what": "starter: as shipped the first old ticket every time"
+ },
+ {
+  "file": "starter.py",
+  "old": "they are 4, 5, 6, since three were taken before\")\n        sys.exit(1)",
+  "new": "they are 4, 5, 6, since three were taken before\")\n        sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"they are 4, 5, 6, since three were taken before\")",
+  "new": "\"they are 4, 5, 6\")",
+  "what": "starter: a shorter message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if found != [1, 2, 3] or len(plain) != 9:\n",
+  "new": "    if len(plain) != 9:\n",
+  "what": "starter: the first check lets other old tickets pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if kept != NEW or len(later) != 9 or later[2] in NEW or later[5] in NEW or later[8] in NEW:\n",
+  "new": "    if len(later) != 9:\n",
+  "what": "starter: the second check counts the examples and nothing else"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if found != [4, 5, 6]:\n",
+  "new": "    if len(found) != 3:\n",
+  "what": "starter: the third check lets any three old tickets pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if found != [12, 1, 2]:\n",
+  "new": "    if len(found) != 3:\n",
+  "what": "starter: the fourth check lets any three old tickets pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    except IndexError:\n",
+  "new": "    except KeyError:\n",
+  "what": "starter: a look past the last old ticket is not caught"
+ },
+ {
+  "file": "starter.py",
+  "old": "        around = mixed(NEW, OLD, EVERY, 11)\n",
+  "new": "        around = mixed(NEW, OLD, EVERY, 9)\n",
+  "what": "starter: the fourth check stops at the last old ticket"
+ },
+ {
+  "file": "starter.py",
+  "old": "        later = mixed(NEW, OLD, EVERY, 3)\n",
+  "new": "        later = mixed(NEW, OLD, EVERY, 0)\n",
+  "what": "starter: the second and third checks ask without a start"
+ }
+]

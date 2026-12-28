@@ -1,0 +1,86 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    if step < WARMUP:",
+  "new": "    if step <= WARMUP:",
+  "what": "the warmup runs one step longer"
+ },
+ {
+  "file": "solution.py",
+  "old": "        return PEAK * (step + 1) / WARMUP",
+  "new": "        return PEAK * step / WARMUP",
+  "what": "the first step has a learning rate of zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return PEAK * (STEPS - step) / (STEPS - WARMUP)",
+  "new": "    return PEAK * (STEPS - step) / STEPS",
+  "what": "the decay does not start at the peak"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for step in range(state[\"step\"], until):",
+  "new": "    for step in range(0, until):",
+  "what": "the loop always starts at step 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "        state[\"step\"] = step + 1",
+  "new": "        state[\"step\"] = step",
+  "what": "the stored step is one behind"
+ },
+ {
+  "file": "solution.py",
+  "old": "        state[\"velocity\"] = MOMENTUM * state[\"velocity\"] + gradient",
+  "new": "        state[\"velocity\"] = gradient",
+  "what": "the momentum is dropped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        gradient = 2 * (state[\"w\"] - TARGET) + BATCH_NOISE[step]",
+  "new": "        gradient = 2 * (state[\"w\"] - TARGET) + BATCH_NOISE[0]",
+  "what": "every step trains on the first batch"
+ },
+ {
+  "file": "solution.py",
+  "old": "        state[\"w\"] -= learning_rate(step) * state[\"velocity\"]",
+  "new": "        state[\"w\"] += learning_rate(step) * state[\"velocity\"]",
+  "what": "the weight moves up the slope"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for name in (\"w\", \"velocity\", \"step\"):",
+  "new": "    for name in (\"w\",):",
+  "what": "a checkpoint without the step is accepted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return json.dumps(state)",
+  "new": "    return json.dumps({\"w\": state[\"w\"]})",
+  "what": "the checkpoint holds the weight alone"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return {\"w\": json.loads(text)[\"w\"], \"velocity\": 0.0, \"step\": 0}",
+  "new": "    return {\"w\": json.loads(text)[\"w\"], \"velocity\": 0.0, \"step\": json.loads(text)[\"step\"]}",
+  "what": "what shipped is given the step after all"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    rng = random.Random()\n    rng.setstate((version, tuple(numbers), last))",
+  "new": "    rng = random.Random(SEED)",
+  "what": "practice: the generator starts again from the seed"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    state = {\"w\": saved[\"w\"], \"velocity\": saved[\"velocity\"], \"step\": saved[\"step\"]}\n    return state, rng\n# --- answer ends ---",
+  "new": "    state = {\"w\": saved[\"w\"], \"velocity\": 0.0, \"step\": saved[\"step\"]}\n    return state, rng\n# --- answer ends ---",
+  "what": "practice: the velocity is not read back"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        gradient = 2 * (state[\"w\"] - TARGET) + rng.uniform(-2, 2)",
+  "new": "        gradient = 2 * (state[\"w\"] - TARGET) + rng.uniform(-1, 1)",
+  "what": "practice: the noise is half as wide"
+ }
+]

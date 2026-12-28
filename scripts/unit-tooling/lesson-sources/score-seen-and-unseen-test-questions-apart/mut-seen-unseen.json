@@ -1,0 +1,314 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    kept = []\n    for sign in text.casefold():\n        if sign.isalnum() or sign.isspace():\n            kept.append(sign)\n    return \" \".join(\"\".join(kept).split())\n",
+  "new": "    kept = []\n    for sign in text:\n        if sign.isalnum() or sign.isspace():\n            kept.append(sign)\n    return \" \".join(\"\".join(kept).split())\n",
+  "what": "key: capitals make another question"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = []\n    for sign in text.casefold():\n        if sign.isalnum() or sign.isspace():\n            kept.append(sign)\n    return \" \".join(\"\".join(kept).split())\n",
+  "new": "    kept = []\n    for sign in text.casefold():\n        if sign.isalnum():\n            kept.append(sign)\n    return \" \".join(\"\".join(kept).split())\n",
+  "what": "key: the spaces are taken out too"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = []\n    for sign in text.casefold():\n        if sign.isalnum() or sign.isspace():\n            kept.append(sign)\n    return \" \".join(\"\".join(kept).split())\n",
+  "new": "    kept = []\n    for sign in text.casefold():\n        if sign.isalpha() or sign.isspace():\n            kept.append(sign)\n    return \" \".join(\"\".join(kept).split())\n",
+  "what": "key: the digits are taken out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = []\n    for sign in text.casefold():\n        if sign.isalnum() or sign.isspace():\n            kept.append(sign)\n    return \" \".join(\"\".join(kept).split())\n",
+  "new": "    kept = []\n    for sign in text.casefold():\n        if not sign.isspace() or sign == \" \":\n            kept.append(sign)\n    return \" \".join(\"\".join(kept).split())\n",
+  "what": "key: the punctuation stays, and tabs go"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = []\n    for sign in text.casefold():\n        if sign.isalnum() or sign.isspace():\n            kept.append(sign)\n    return \" \".join(\"\".join(kept).split())\n",
+  "new": "    kept = []\n    for sign in text.casefold():\n        if sign.isalnum() or sign.isspace():\n            kept.append(sign)\n    return \"\".join(kept)\n",
+  "what": "key: two spaces make another question"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = []\n    for sign in text.casefold():\n        if sign.isalnum() or sign.isspace():\n            kept.append(sign)\n    return \" \".join(\"\".join(kept).split())\n",
+  "new": "    kept = []\n    for sign in text.casefold():\n        if sign.isalnum() or sign.isspace():\n            kept.append(sign)\n    return \"\".join(kept).strip()\n",
+  "what": "key: only the spaces at the ends are taken off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = []\n    for sign in text.casefold():\n        if sign.isalnum() or sign.isspace():\n            kept.append(sign)\n    return \" \".join(\"\".join(kept).split())\n",
+  "new": "    kept = []\n    for sign in text.casefold():\n        if sign.isalnum() or sign.isspace():\n            kept.append(sign)\n    return \"\".join(\"\".join(kept).split())\n",
+  "what": "key: the words are run together"
+ },
+ {
+  "file": "solution.py",
+  "old": "    kept = []\n    for sign in text.casefold():\n        if sign.isalnum() or sign.isspace():\n            kept.append(sign)\n    return \" \".join(\"\".join(kept).split())\n",
+  "new": "    kept = []\n    for sign in text.casefold():\n        if sign.isalnum() or sign == \" \":\n            kept.append(sign)\n    return \" \".join(\"\".join(kept).split())\n",
+  "what": "key: a tab between two words runs them together"
+ },
+ {
+  "file": "solution.py",
+  "old": "    keys = set()\n    for question in questions:\n        keys.add(key(question))\n    return keys\n",
+  "new": "    keys = set()\n    for question in questions:\n        keys.add(question)\n    return keys\n",
+  "what": "keys of: the questions as they are"
+ },
+ {
+  "file": "solution.py",
+  "old": "    keys = set()\n    for question in questions:\n        keys.add(key(question))\n    return keys\n",
+  "new": "    keys = set()\n    for question in questions[1:]:\n        keys.add(key(question))\n    return keys\n",
+  "what": "keys of: the first question is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    known = keys_of(training)\n    seen = []\n    unseen = []\n    for question, right in test:\n        if key(question) in known:\n            seen.append((question, right))\n        else:\n            unseen.append((question, right))\n    return seen, unseen\n",
+  "new": "    known = keys_of(training)\n    seen = []\n    unseen = []\n    for question, right in test:\n        if question in known:\n            seen.append((question, right))\n        else:\n            unseen.append((question, right))\n    return seen, unseen\n",
+  "what": "split: the test question is looked up as it is"
+ },
+ {
+  "file": "solution.py",
+  "old": "    known = keys_of(training)\n    seen = []\n    unseen = []\n    for question, right in test:\n        if key(question) in known:\n            seen.append((question, right))\n        else:\n            unseen.append((question, right))\n    return seen, unseen\n",
+  "new": "    known = keys_of(training)\n    seen = []\n    unseen = []\n    for question, right in test:\n        if key(question) not in known:\n            seen.append((question, right))\n        else:\n            unseen.append((question, right))\n    return seen, unseen\n",
+  "what": "split: the two sides the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    known = keys_of(training)\n    seen = []\n    unseen = []\n    for question, right in test:\n        if key(question) in known:\n            seen.append((question, right))\n        else:\n            unseen.append((question, right))\n    return seen, unseen\n",
+  "new": "    known = keys_of(training)\n    seen = []\n    unseen = []\n    for question, right in test:\n        if key(question) in known:\n            seen.append((question, right))\n        else:\n            unseen.append((question, right))\n    return unseen, seen\n",
+  "what": "split: the two lists the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    known = keys_of(training)\n    seen = []\n    unseen = []\n    for question, right in test:\n        if key(question) in known:\n            seen.append((question, right))\n        else:\n            unseen.append((question, right))\n    return seen, unseen\n",
+  "new": "    known = keys_of(training)\n    seen = []\n    unseen = []\n    for question, right in test:\n        if key(question) in known:\n            seen.append((key(question), right))\n        else:\n            unseen.append((key(question), right))\n    return seen, unseen\n",
+  "what": "split: a seen question is returned as its key"
+ },
+ {
+  "file": "solution.py",
+  "old": "    known = keys_of(training)\n    seen = []\n    unseen = []\n    for question, right in test:\n        if key(question) in known:\n            seen.append((question, right))\n        else:\n            unseen.append((question, right))\n    return seen, unseen\n",
+  "new": "    known = keys_of(training)\n    seen = []\n    unseen = []\n    for question, right in test:\n        if key(question) in known:\n            seen.append((question, right))\n        else:\n            unseen.append((question, True))\n    return seen, unseen\n",
+  "what": "split: every unseen question counts as answered right"
+ },
+ {
+  "file": "solution.py",
+  "old": "    known = keys_of(training)\n    seen = []\n    unseen = []\n    for question, right in test:\n        if key(question) in known:\n            seen.append((question, right))\n        else:\n            unseen.append((question, right))\n    return seen, unseen\n",
+  "new": "    known = set(training)\n    seen = []\n    unseen = []\n    for question, right in test:\n        if key(question) in known:\n            seen.append((question, right))\n        else:\n            unseen.append((question, right))\n    return seen, unseen\n",
+  "what": "split: the training questions as they are"
+ },
+ {
+  "file": "solution.py",
+  "old": "    known = keys_of(training)\n    seen = []\n    unseen = []\n    for question, right in test:\n        if key(question) in known:\n            seen.append((question, right))\n        else:\n            unseen.append((question, right))\n    return seen, unseen\n",
+  "new": "    known = keys_of(training)\n    seen = []\n    unseen = []\n    for question, right in test:\n        if key(question) in known:\n            seen.append((question, right))\n            unseen.append((question, right))\n        else:\n            unseen.append((question, right))\n            unseen.append((question, right))\n    return seen, unseen\n",
+  "what": "split: a seen question is on both sides"
+ },
+ {
+  "file": "solution.py",
+  "old": "    known = keys_of(training)\n    seen = []\n    unseen = []\n    for question, right in test:\n        if key(question) in known:\n            seen.append((question, right))\n        else:\n            unseen.append((question, right))\n    return seen, unseen\n",
+  "new": "    known = keys_of(training)\n    seen = []\n    unseen = []\n    for question, right in test:\n        if right and key(question) in known:\n            seen.append((question, right))\n        else:\n            unseen.append((question, right))\n    return seen, unseen\n",
+  "what": "split: a seen question that is answered wrong counts as unseen"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if right:\n            count += 1\n    return count\n",
+  "new": "        if not right:\n            count += 1\n    return count\n",
+  "what": "count right: the wrong answers are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if right:\n            count += 1\n    return count\n",
+  "new": "        if right:\n            count += 1\n    return len(items)\n",
+  "what": "count right: every answer counts as right"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not items:\n        return \"no questions\"\n    return f\"{count_right(items)} of {len(items)} right ({count_right(items) / len(items):.0%})\"\n",
+  "new": "    if not items:\n        return \"no questions\"\n    return f\"{count_right(items)} of {len(items)} right ({count_right(items) / len(items):.1%})\"\n",
+  "what": "told: one decimal in the share"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not items:\n        return \"no questions\"\n    return f\"{count_right(items)} of {len(items)} right ({count_right(items) / len(items):.0%})\"\n",
+  "new": "    if not items:\n        return \"no questions\"\n    return f\"{count_right(items)} of {len(items)} right ({len(items) / len(TEST):.0%})\"\n",
+  "what": "told: the share of the test set in place of the share right"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not items:\n        return \"no questions\"\n    return f\"{count_right(items)} of {len(items)} right ({count_right(items) / len(items):.0%})\"\n",
+  "new": "    if not items:\n        return \"0 of 0 right (0%)\"\n    return f\"{count_right(items)} of {len(items)} right ({count_right(items) / len(items):.0%})\"\n",
+  "what": "told: a share of nothing is given as 0 percent"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if not items:\n        return \"no questions\"\n    return f\"{count_right(items)} of {len(items)} right ({count_right(items) / len(items):.0%})\"\n",
+  "new": "    if not items:\n        return \"no questions\"\n    return f\"{len(items) - count_right(items)} of {len(items)} wrong ({count_right(items) / len(items):.0%})\"\n",
+  "what": "told: the wrong answers are told"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"how do I rotate an API key\", True),\n",
+  "new": "    (\"how do I rotate the API key\", True),\n",
+  "what": "one test question of the input has another word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"Does the team plan include priority support?\", False),\n",
+  "new": "    (\"Does the team plan include priority support?\", True),\n",
+  "what": "one answer of the input is right"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"Can I export my data as CSV?\",\n",
+  "new": "    \"Can I export my data as JSON?\",\n",
+  "what": "one training question of the input is another question"
+ },
+ {
+  "file": "solution.py",
+  "old": "        where = \"yes\" if key(question) in known else \"no\"\n",
+  "new": "        where = \"yes\" if question in TRAINING else \"no\"\n",
+  "what": "the output compares the texts as they are"
+ },
+ {
+  "file": "solution.py",
+  "old": "{'right' if right else 'wrong'}",
+  "new": "{'wrong' if right else 'right'}",
+  "what": "the output names the answers the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"seen in training:      {told(seen)}\")\n    print(f\"not seen:              {told(unseen)}\")\n",
+  "new": "    print(f\"seen in training:      {told(unseen)}\")\n    print(f\"not seen:              {told(seen)}\")\n",
+  "what": "the output gives the two scores under each other's name"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"\\nas shipped, one score: {told(TEST)}\")\n",
+  "new": "    print(f\"\\nas shipped, one score: {told(unseen)}\")\n",
+  "what": "the output gives the unseen score as the one that shipped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    first = set(key(one).split())\n    second = set(key(other).split())\n    return len(first & second) / len(first | second)\n# --- answer ends ---",
+  "new": "    first = set(key(one).split())\n    second = set(key(other).split())\n    return len(first & second) / len(first)\n# --- answer ends ---",
+  "what": "answer: divided by the words of the first question"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    first = set(key(one).split())\n    second = set(key(other).split())\n    return len(first & second) / len(first | second)\n# --- answer ends ---",
+  "new": "    first = set(key(one).split())\n    second = set(key(other).split())\n    return len(first & second) / max(len(first), len(second))\n# --- answer ends ---",
+  "what": "answer: divided by the larger set"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    first = set(key(one).split())\n    second = set(key(other).split())\n    return len(first & second) / len(first | second)\n# --- answer ends ---",
+  "new": "    first = set(key(one).split())\n    second = set(key(other).split())\n    return len(first | second) / max(1, len(first & second))\n# --- answer ends ---",
+  "what": "answer: the two counts the other way round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    first = set(key(one).split())\n    second = set(key(other).split())\n    return len(first & second) / len(first | second)\n# --- answer ends ---",
+  "new": "    first = set(one.split())\n    second = set(key(other).split())\n    return len(first & second) / len(first | second)\n# --- answer ends ---",
+  "what": "answer: the first question is taken as it is"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    first = set(key(one).split())\n    second = set(key(other).split())\n    return len(first & second) / len(first | second)\n# --- answer ends ---",
+  "new": "    first = set(key(one).split())\n    second = set(key(other))\n    return len(first & second) / len(first | second)\n# --- answer ends ---",
+  "what": "answer: the letters of the second question in place of its words"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    first = set(key(one).split())\n    second = set(key(other).split())\n    return len(first & second) / len(first | second)\n# --- answer ends ---",
+  "new": "    first = set(key(one).split())\n    second = set(key(other).split())\n    return len(first & second) / (len(first) + len(second))\n# --- answer ends ---",
+  "what": "answer: divided by the two counts added up"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if most_alike(question, training) >= LIMIT:\n",
+  "new": "        if most_alike(question, training) > LIMIT + 0.05:\n",
+  "what": "answer: split wants more than the limit"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        best = max(best, overlap(question, other))\n",
+  "new": "        best = min(best, overlap(question, other))\n",
+  "what": "answer: the lowest overlap is taken"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        best = max(best, overlap(question, other))\n",
+  "new": "        best = overlap(question, other)\n",
+  "what": "answer: the overlap with the last training question is taken"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "LIMIT = 0.7 ",
+  "new": "LIMIT = 0.75 ",
+  "what": "answer: the limit is higher"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    (\"What happens when my trial ends?\", True),\n",
+  "new": "    (\"What happens when my trial ends?\", False),\n",
+  "what": "answer: one answer of the input is wrong"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "{most_alike(question, TRAINING):<9.2f}",
+  "new": "{most_alike(question, TRAINING):<9.1f}",
+  "what": "answer: the output prints one decimal for the overlap"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 1.0:\n",
+  "new": "    if got == 1.0:\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 0.625:\n",
+  "new": "    if got == 0.625:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 0.5:\n",
+  "new": "    if got == 0.5:\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = overlap(\"Does the plan include seats?\", \"How many seats does the team plan include?\")\n",
+  "new": "    got = overlap(\"How many seats does the team plan include?\", \"Does the plan include seats?\")\n    got = 0.625 if got == 1.0 else got\n",
+  "what": "starter: the second check forgives a share of the words of one question"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = overlap(\"add a workspace\", \"delete a workspace\")\n    if got != 0.5:\n",
+  "new": "    got = overlap(\"add a workspace\", \"add a workspace now\")\n    if got != 0.75:\n",
+  "what": "starter: the last check has one set inside the other"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = overlap(\"Does the free plan include the audit logs?\", \"Does the free plan include audit logs?\")\n",
+  "new": "    got = overlap(\"Does the free plan include audit logs?\", \"does the free plan include audit logs\")\n",
+  "what": "starter: the first check has two questions with one key"
+ },
+ {
+  "file": "starter.py",
+  "old": "so the overlap is 1.0; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "so the overlap is 1.0; got {got!r}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "which is 0.625; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "which is 0.625; got {got!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "which is 0.5; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "which is 0.5; got {got!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ }
+]

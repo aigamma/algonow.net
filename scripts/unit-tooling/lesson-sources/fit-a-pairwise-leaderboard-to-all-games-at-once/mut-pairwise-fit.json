@@ -1,0 +1,386 @@
+[
+ {
+  "file": "solution.py",
+  "old": "plain>brief, plain>strict, strict>brief, plain>strict\n\"\"\"",
+  "new": "plain>brief, plain>strict, strict>brief, strict>plain\n\"\"\"",
+  "what": "data: the last game goes the other way"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for word in text.replace(\",\", \" \").split():\n",
+  "new": "    for word in text.split():\n",
+  "what": "games_of: the commas stay on the names"
+ },
+ {
+  "file": "solution.py",
+  "old": "START = 1000.0 ",
+  "new": "START = 1500.0 ",
+  "what": "data: the ratings begin at 1500"
+ },
+ {
+  "file": "solution.py",
+  "old": "K = 32.0 ",
+  "new": "K = 16.0 ",
+  "what": "data: a game moves a rating half as far"
+ },
+ {
+  "file": "solution.py",
+  "old": "SMALL = 1e-9 ",
+  "new": "SMALL = 1e-2 ",
+  "what": "data: the fit ends when it has hardly begun"
+ },
+ {
+  "file": "solution.py",
+  "old": "ROUNDS = 1000 ",
+  "new": "ROUNDS = 5 ",
+  "what": "data: the fit takes five rounds at most"
+ },
+ {
+  "file": "solution.py",
+  "old": "        winner, loser = word.split(\">\")\n",
+  "new": "        loser, winner = word.split(\">\")\n",
+  "what": "games_of: the winner and the loser change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "        games.append((winner, loser))\n    return games\n",
+  "new": "        games.insert(0, (winner, loser))\n    return games\n",
+  "what": "games_of: the games come in the order turned around"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return 1 / (1 + 10 ** ((theirs - mine) / 400))\n",
+  "new": "    return 1 / (1 + 10 ** ((mine - theirs) / 400))\n",
+  "what": "chance: the higher rating is the one that loses"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return 1 / (1 + 10 ** ((theirs - mine) / 400))\n",
+  "new": "    return 1 / (1 + 10 ** ((theirs - mine) / 200))\n",
+  "what": "chance: 200 points are ten to one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return 1 / (1 + 10 ** ((theirs - mine) / 400))\n",
+  "new": "    return 1 / (1 + math.e ** ((theirs - mine) / 400))\n",
+  "what": "chance: a power of e, and not of 10"
+ },
+ {
+  "file": "solution.py",
+  "old": "        gain = K * (1 - chance(ratings[winner], ratings[loser]))\n        ratings[winner] += gain\n        ratings[loser] -= gain\n",
+  "new": "        gain = K * chance(ratings[winner], ratings[loser])\n        ratings[winner] += gain\n        ratings[loser] -= gain\n",
+  "what": "elo: a win that was expected moves the ratings most"
+ },
+ {
+  "file": "solution.py",
+  "old": "        gain = K * (1 - chance(ratings[winner], ratings[loser]))\n        ratings[winner] += gain\n        ratings[loser] -= gain\n",
+  "new": "        gain = K * 0.5\n        ratings[winner] += gain\n        ratings[loser] -= gain\n",
+  "what": "elo: every game moves the ratings by the same"
+ },
+ {
+  "file": "solution.py",
+  "old": "        gain = K * (1 - chance(ratings[winner], ratings[loser]))\n        ratings[winner] += gain\n        ratings[loser] -= gain\n",
+  "new": "        gain = K * (1 - chance(ratings[winner], ratings[loser]))\n        ratings[winner] += gain\n        ratings[loser] -= gain / 2\n",
+  "what": "elo: the loser gives half of what the winner takes"
+ },
+ {
+  "file": "solution.py",
+  "old": "        gain = K * (1 - chance(ratings[winner], ratings[loser]))\n        ratings[winner] += gain\n        ratings[loser] -= gain\n",
+  "new": "        gain = K * (1 - chance(ratings[winner], ratings[loser]))\n        ratings[winner] -= gain\n        ratings[loser] += gain\n",
+  "what": "elo: the loser gains"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if winner not in ratings:\n            ratings[winner] = START\n",
+  "new": "        if winner not in ratings:\n            ratings[winner] = START + 50\n",
+  "what": "elo: a prompt that wins its first game begins higher"
+ },
+ {
+  "file": "solution.py",
+  "old": "        wins[winner] = wins.get(winner, 0) + 1\n        wins[loser] = wins.get(loser, 0)\n        losses[loser] = losses.get(loser, 0) + 1\n        losses[winner] = losses.get(winner, 0)\n",
+  "new": "        wins[winner] = wins.get(winner, 0) + 2\n        wins[loser] = wins.get(loser, 0)\n        losses[loser] = losses.get(loser, 0) + 1\n        losses[winner] = losses.get(winner, 0)\n",
+  "what": "counts: a win counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "        wins[winner] = wins.get(winner, 0) + 1\n        wins[loser] = wins.get(loser, 0)\n        losses[loser] = losses.get(loser, 0) + 1\n        losses[winner] = losses.get(winner, 0)\n",
+  "new": "        wins[winner] = wins.get(winner, 0) + 1\n        losses[loser] = losses.get(loser, 0) + 1\n        losses[winner] = losses.get(winner, 0)\n",
+  "what": "counts: a prompt that never won is missing"
+ },
+ {
+  "file": "solution.py",
+  "old": "        wins[winner] = wins.get(winner, 0) + 1\n        wins[loser] = wins.get(loser, 0)\n        losses[loser] = losses.get(loser, 0) + 1\n        losses[winner] = losses.get(winner, 0)\n",
+  "new": "        wins[winner] = wins.get(winner, 0) + 1\n        wins[loser] = wins.get(loser, 0)\n        losses[winner] = losses.get(winner, 0) + 1\n        losses[winner] = losses.get(winner, 0)\n",
+  "what": "counts: the loss goes to the winner"
+ },
+ {
+  "file": "solution.py",
+  "old": "        wins[winner] = wins.get(winner, 0) + 1\n        wins[loser] = wins.get(loser, 0)\n        losses[loser] = losses.get(loser, 0) + 1\n        losses[winner] = losses.get(winner, 0)\n",
+  "new": "        wins[winner] = wins.get(winner, 0) + 1\n        wins[loser] = wins.get(loser, 0)\n        losses[loser] = losses.get(loser, 0) + 1\n        losses[winner] = 0\n",
+  "what": "counts: a win wipes out the losses"
+ },
+ {
+  "file": "solution.py",
+  "old": "        pair = tuple(sorted((winner, loser)))\n        met[pair] = met.get(pair, 0) + 1\n",
+  "new": "        pair = (winner, loser)\n        met[pair] = met.get(pair, 0) + 1\n",
+  "what": "counts: a pair has two keys, one for each winner"
+ },
+ {
+  "file": "solution.py",
+  "old": "        met[pair] = met.get(pair, 0) + 1\n",
+  "new": "        met[pair] = 1\n",
+  "what": "counts: every pair is counted as one game"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if len(strengths) == 0:\n        return {}\n",
+  "new": "",
+  "what": "centered: no guard for no strengths"
+ },
+ {
+  "file": "solution.py",
+  "old": "        total += math.log(strengths[name])\n    middle = math.exp(total / len(strengths))\n",
+  "new": "        total += strengths[name]\n    middle = total / len(strengths)\n",
+  "what": "centered: divided by the mean of the strengths"
+ },
+ {
+  "file": "solution.py",
+  "old": "    middle = math.exp(total / len(strengths))\n",
+  "new": "    middle = math.exp(total)\n",
+  "what": "centered: divided by the product of the strengths"
+ },
+ {
+  "file": "solution.py",
+  "old": "        scaled[name] = strengths[name] / middle\n",
+  "new": "        scaled[name] = strengths[name] * middle\n",
+  "what": "centered: multiplied where it should divide"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if wins[name] == 0 or losses[name] == 0:\n",
+  "new": "        if wins[name] == 0:\n",
+  "what": "fit: a prompt that never lost is let through"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if wins[name] == 0 or losses[name] == 0:\n",
+  "new": "        if False:\n",
+  "what": "fit: nothing is refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "            raise ValueError(f\"{name} never won or never lost: no strength fits\")\n",
+  "new": "            return {}\n",
+  "what": "fit: no strengths, and no word, for a prompt that never won"
+ },
+ {
+  "file": "solution.py",
+  "old": "                    expected += met.get(pair, 0) / (strengths[name] + strengths[other])\n",
+  "new": "                    expected += met.get(pair, 0) / strengths[other]\n",
+  "what": "fit: the strength of the prompt itself is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "                    expected += met.get(pair, 0) / (strengths[name] + strengths[other])\n",
+  "new": "                    expected += met.get(pair, 0) / (strengths[name] * strengths[other])\n",
+  "what": "fit: the two strengths are multiplied"
+ },
+ {
+  "file": "solution.py",
+  "old": "                    expected += met.get(pair, 0) / (strengths[name] + strengths[other])\n",
+  "new": "                    expected += 1 / (strengths[name] + strengths[other])\n",
+  "what": "fit: every pair counts as one game"
+ },
+ {
+  "file": "solution.py",
+  "old": "                    pair = tuple(sorted((name, other)))\n",
+  "new": "                    pair = (name, other)\n",
+  "what": "fit: a pair is looked up under two keys"
+ },
+ {
+  "file": "solution.py",
+  "old": "            fresh[name] = wins[name] / expected\n",
+  "new": "            fresh[name] = losses[name] / expected\n",
+  "what": "fit: the losses, and not the wins"
+ },
+ {
+  "file": "solution.py",
+  "old": "            fresh[name] = wins[name] / expected\n",
+  "new": "            fresh[name] = expected / wins[name]\n",
+  "what": "fit: the step is turned upside down"
+ },
+ {
+  "file": "solution.py",
+  "old": "        fresh = centered(fresh)\n",
+  "new": "",
+  "what": "fit: the strengths are not centered"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if moved < SMALL:\n            break\n",
+  "new": "        if moved < 1:\n            break\n",
+  "what": "fit: the rounds end as soon as a step is under 1"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for _ in range(ROUNDS):\n",
+  "new": "    for _ in range(3):\n",
+  "what": "fit: three rounds"
+ },
+ {
+  "file": "solution.py",
+  "old": "        strengths = fresh\n        if moved < SMALL:",
+  "new": "        if moved < SMALL:",
+  "what": "fit: the new strengths are thrown away"
+ },
+ {
+  "file": "solution.py",
+  "old": "        pairs.append((-scores[name], name))\n",
+  "new": "        pairs.append((scores[name], name))\n",
+  "what": "ranked: the lowest score first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    pairs.sort()\n",
+  "new": "",
+  "what": "ranked: the names are not sorted"
+ },
+ {
+  "file": "solution.py",
+  "old": "        parts.append(f\"{name} {scores[name]:.{digits}f}\")\n",
+  "new": "        parts.append(f\"{name} {scores[name]:.{digits + 1}f}\")\n",
+  "what": "line: one decimal too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return \", \".join(parts)\n",
+  "new": "    return \"; \".join(parts)\n",
+  "what": "line: the parts are joined with another mark"
+ },
+ {
+  "file": "solution.py",
+  "old": "    BACK = GAMES[::-1]\n",
+  "new": "    BACK = GAMES[:]\n",
+  "what": "demonstration: the file is not turned around"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(\"  \" + line(elo(BACK), 1))\n",
+  "new": "    print(\"  \" + line(elo(GAMES), 1))\n",
+  "what": "demonstration: the second line is the first once more"
+ },
+ {
+  "file": "solution.py",
+  "old": "    share = strengths[best] / (strengths[best] + strengths[second])\n",
+  "new": "    share = strengths[best] / strengths[second]\n",
+  "what": "demonstration: the chance is the ratio of two strengths"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best, second = ranked(strengths)[0], ranked(strengths)[1]\n",
+  "new": "    best, second = ranked(strengths)[0], ranked(strengths)[2]\n",
+  "what": "demonstration: the first place is compared with the third"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(\"  \" + line(fit(GAMES), 2))\n",
+  "new": "    print(\"  \" + line(fit(GAMES), 1))\n",
+  "what": "demonstration: the strengths lose a decimal"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    for name in strengths:\n        total += math.log10(strengths[name])\n    middle = total / len(strengths)\n    ratings = {}\n    for name in strengths:\n        ratings[name] = 1000 + 400 * (math.log10(strengths[name]) - middle)\n    return ratings\n",
+  "new": "    total = 0.0\n    for name in strengths:\n        total += math.log(strengths[name])\n    middle = total / len(strengths)\n    ratings = {}\n    for name in strengths:\n        ratings[name] = 1000 + 400 * (math.log10(strengths[name]) - middle)\n    return ratings\n",
+  "what": "practice answer: the mean is taken of another log"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    for name in strengths:\n        total += math.log10(strengths[name])\n    middle = total / len(strengths)\n    ratings = {}\n    for name in strengths:\n        ratings[name] = 1000 + 400 * (math.log10(strengths[name]) - middle)\n    return ratings\n",
+  "new": "    total = 0.0\n    for name in strengths:\n        total += math.log10(strengths[name])\n    middle = total / len(strengths)\n    ratings = {}\n    for name in strengths:\n        ratings[name] = 1000 + 200 * (math.log10(strengths[name]) - middle)\n    return ratings\n",
+  "what": "practice answer: 200 points for ten times the strength"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    for name in strengths:\n        total += math.log10(strengths[name])\n    middle = total / len(strengths)\n    ratings = {}\n    for name in strengths:\n        ratings[name] = 1000 + 400 * (math.log10(strengths[name]) - middle)\n    return ratings\n",
+  "new": "    total = 0.0\n    for name in strengths:\n        total += math.log10(strengths[name])\n    middle = total / len(strengths)\n    ratings = {}\n    for name in strengths:\n        ratings[name] = 1500 + 400 * (math.log10(strengths[name]) - middle)\n    return ratings\n",
+  "what": "practice answer: a mean of 1500"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    for name in strengths:\n        total += math.log10(strengths[name])\n    middle = total / len(strengths)\n    ratings = {}\n    for name in strengths:\n        ratings[name] = 1000 + 400 * (math.log10(strengths[name]) - middle)\n    return ratings\n",
+  "new": "    total = 0.0\n    for name in strengths:\n        total += math.log10(strengths[name])\n    middle = total / len(strengths)\n    ratings = {}\n    for name in strengths:\n        ratings[name] = 1000 + 400 * (math.log10(strengths[name]) + middle)\n    return ratings\n",
+  "what": "practice answer: the mean is added"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    for name in strengths:\n        total += math.log10(strengths[name])\n    middle = total / len(strengths)\n    ratings = {}\n    for name in strengths:\n        ratings[name] = 1000 + 400 * (math.log10(strengths[name]) - middle)\n    return ratings\n",
+  "new": "    total = 0.0\n    for name in strengths:\n        total += math.log10(strengths[name])\n    middle = 0.0\n    ratings = {}\n    for name in strengths:\n        ratings[name] = 1000 + 400 * (math.log10(strengths[name]) - middle)\n    return ratings\n",
+  "what": "practice answer: no centering"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    for name in strengths:\n        total += math.log10(strengths[name])\n    middle = total / len(strengths)\n    ratings = {}\n    for name in strengths:\n        ratings[name] = 1000 + 400 * (math.log10(strengths[name]) - middle)\n    return ratings\n",
+  "new": "    total = 0.0\n    for name in strengths:\n        total += math.log10(strengths[name])\n    middle = total / len(strengths)\n    ratings = {}\n    for name in strengths:\n        ratings[name] = 1000 + 400 * (math.log(strengths[name]) - middle)\n    return ratings\n",
+  "what": "practice answer: the wrong log for the rating"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    for name in strengths:\n        total += math.log10(strengths[name])\n    middle = total / len(strengths)\n    ratings = {}\n    for name in strengths:\n        ratings[name] = 1000 + 400 * (math.log10(strengths[name]) - middle)\n    return ratings\n",
+  "new": "    total = 0.0\n    for name in strengths:\n        total += math.log10(strengths[name])\n    middle = total / len(strengths)\n    ratings = strengths\n    for name in strengths:\n        ratings[name] = 1000 + 400 * (math.log10(strengths[name]) - middle)\n    return ratings\n",
+  "what": "practice answer: the strengths that were handed over are changed"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(line(on_the_elo_scale(fit(games)), 1))\n",
+  "new": "    print(line(fit(games), 1))\n",
+  "what": "practice answer: the strengths are printed as they are"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            fresh[name] = wins[name] / expected\n",
+  "new": "            fresh[name] = losses[name] / expected\n",
+  "what": "practice answer: its copy of the fit takes the losses"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return strengths\n\n\nif __name__",
+  "new": "    return {}\n\n\nif __name__",
+  "what": "starter: as shipped nothing comes back"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if abs(got[\"plain\"] - 1000) > 1e-9 or abs(got[\"steps\"] - 1000) > 1e-9:\n",
+  "new": "    if got == \"never\":\n",
+  "what": "starter: the first check is switched off"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if abs(got[\"steps\"] - got[\"plain\"] - 400) > 1e-9:\n",
+  "new": "    if got == \"never\":\n",
+  "what": "starter: the check of 400 points is switched off"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if abs(got[\"steps\"] + got[\"plain\"] - 2000) > 1e-9:\n",
+  "new": "    if got == \"never\":\n",
+  "what": "starter: the check of the mean is switched off"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if given != {\"plain\": 1.0, \"steps\": 10.0}:\n",
+  "new": "    if given == \"never\":\n",
+  "what": "starter: the check of the strengths handed over is switched off"
+ },
+ {
+  "file": "starter.py",
+  "old": "        scaled[name] = strengths[name] / middle\n",
+  "new": "        scaled[name] = strengths[name] * middle\n",
+  "what": "starter: its copy of centered multiplies"
+ },
+ {
+  "file": "starter.py",
+  "old": "plain>brief, plain>strict, strict>brief, plain>strict\n\"\"\"",
+  "new": "plain>brief, plain>strict, strict>brief, strict>plain\n\"\"\"",
+  "what": "starter: the last game goes the other way"
+ }
+]

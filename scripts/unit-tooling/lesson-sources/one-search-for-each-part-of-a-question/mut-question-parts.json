@@ -1,0 +1,338 @@
+[
+ {
+  "file": "solution.py",
+  "old": "ROOM = 3 ",
+  "new": "ROOM = 4 ",
+  "what": "data: room for four chunks"
+ },
+ {
+  "file": "solution.py",
+  "old": "PARTS = [\"How long is the refund window for annual plans\", \"who approves an exception\"]\n",
+  "new": "PARTS = [\"How long is the refund window for annual plans\", \"who approves a refund\"]\n",
+  "what": "data: the second part asks about a refund"
+ },
+ {
+  "file": "solution.py",
+  "old": "ANSWERS = [\"refunds-1\", \"exceptions-1\"] ",
+  "new": "ANSWERS = [\"refunds-1\", \"exceptions-2\"] ",
+  "what": "data: another chunk is named as the answer of the second part"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"exceptions-1\": \"The support lead approves an exception to any policy.\",\n",
+  "new": "    \"exceptions-1\": \"The support lead signs an exception to any policy.\",\n",
+  "what": "data: the chunk about exceptions says signs"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for word in text.lower().split():\n",
+  "new": "    for word in text.split():\n",
+  "what": "words: a capital makes another word"
+ },
+ {
+  "file": "solution.py",
+  "old": "        word = word.strip(\".,?!:;\")\n",
+  "new": "        word = word.strip()\n",
+  "what": "words: a mark stays at the end of a word"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if word != \"\":\n            found.add(word)\n",
+  "new": "        if True:\n            found.add(word)\n",
+  "what": "words: a mark alone counts as a word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return len(asked & there) / math.sqrt(len(asked) * len(there))\n",
+  "new": "    return len(asked | there) / math.sqrt(len(asked) * len(there))\n",
+  "what": "match: the words of either text, and not the shared ones"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return len(asked & there) / math.sqrt(len(asked) * len(there))\n",
+  "new": "    return len(asked & there) / len(asked)\n",
+  "what": "match: the length of the chunk plays no part"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return len(asked & there) / math.sqrt(len(asked) * len(there))\n",
+  "new": "    return len(asked & there) / (len(asked) * len(there))\n",
+  "what": "match: divided by the product, and not by its root"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if len(asked) == 0 or len(there) == 0:\n        return 0.0\n",
+  "new": "    if len(asked) == 0:\n        return 0.0\n",
+  "what": "match: a text without words divides by zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if len(asked) == 0 or len(there) == 0:\n        return 0.0\n",
+  "new": "    if len(asked) == 0 or len(there) == 0:\n        return 1.0\n",
+  "what": "match: two texts without words match fully"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (-pair[1], pair[0])\n",
+  "new": "    return (pair[1], pair[0])\n",
+  "what": "best_first: the worst match first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return (-pair[1], pair[0])\n",
+  "new": "    return (-pair[1],)\n",
+  "what": "best_first: equal matches stay in the order they came"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if score > 0:\n            found.append((name, score))\n",
+  "new": "        if score >= 0:\n            found.append((name, score))\n",
+  "what": "search: a chunk without a word in common is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    found.sort(key=best_first)\n",
+  "new": "",
+  "what": "search: the chunks are not sorted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return found[:k]\n",
+  "new": "    return found[:k + 1]\n",
+  "what": "search: one chunk too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return found[:k]\n",
+  "new": "    return found\n",
+  "what": "search: every chunk that matches"
+ },
+ {
+  "file": "solution.py",
+  "old": "        names.append(name)\n    return names\n",
+  "new": "        names.insert(0, name)\n    return names\n",
+  "what": "names_of: the names come in the order turned around"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return names_of(search(question, chunks, k))\n",
+  "new": "    return names_of(search(question, chunks, k - 1))\n",
+  "what": "as shipped: one chunk too few"
+ },
+ {
+  "file": "solution.py",
+  "old": "            while places[which] < len(names) and names[places[which]] in taken:\n                places[which] += 1\n            if places[which] < len(names) and len(taken) < k:\n                taken.append(names[places[which]])\n                places[which] += 1\n                moved = True\n",
+  "new": "            if places[which] < len(names) and len(taken) < k:\n                taken.append(names[places[which]])\n                places[which] += 1\n                moved = True\n",
+  "what": "take_turns: a name that is already taken is taken again"
+ },
+ {
+  "file": "solution.py",
+  "old": "            while places[which] < len(names) and names[places[which]] in taken:\n                places[which] += 1\n            if places[which] < len(names) and len(taken) < k:\n                taken.append(names[places[which]])\n                places[which] += 1\n                moved = True\n",
+  "new": "            while places[which] < len(names) and names[places[which]] in taken:\n                places[which] += 1\n            if places[which] < len(names):\n                taken.append(names[places[which]])\n                places[which] += 1\n                moved = True\n",
+  "what": "take_turns: a round is finished when the room is already full"
+ },
+ {
+  "file": "solution.py",
+  "old": "            while places[which] < len(names) and names[places[which]] in taken:\n                places[which] += 1\n            if places[which] < len(names) and len(taken) < k:\n                taken.append(names[places[which]])\n                places[which] += 1\n                moved = True\n",
+  "new": "            while places[which] < len(names) and names[places[which]] in taken:\n                places[which] += 1\n            if places[which] < len(names) and len(taken) < k:\n                taken.append(names[places[which]])\n                places[which] += 1\n",
+  "what": "take_turns: the turns stop after one round"
+ },
+ {
+  "file": "solution.py",
+  "old": "            while places[which] < len(names) and names[places[which]] in taken:\n                places[which] += 1\n            if places[which] < len(names) and len(taken) < k:\n                taken.append(names[places[which]])\n                places[which] += 1\n                moved = True\n",
+  "new": "            while places[which] < len(names) and names[places[which]] in taken:\n                places[which] += 1\n            if places[which] < len(names) and len(taken) < k:\n                taken.insert(0, names[places[which]])\n                places[which] += 1\n                moved = True\n",
+  "what": "take_turns: the names come in the order turned around"
+ },
+ {
+  "file": "solution.py",
+  "old": "    places = [0] * len(lists)\n",
+  "new": "    places = [1] * len(lists)\n",
+  "what": "take_turns: every list begins at its second name"
+ },
+ {
+  "file": "solution.py",
+  "old": "        for which, names in enumerate(lists):\n",
+  "new": "        for which, names in reversed(list(enumerate(lists))):\n",
+  "what": "take_turns: the last list has the first turn"
+ },
+ {
+  "file": "solution.py",
+  "old": "        lists.append(names_of(search(part, chunks, k)))\n",
+  "new": "        lists.append(names_of(search(part, chunks, 1)))\n",
+  "what": "by_parts: every part gives one chunk only"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return take_turns(lists, k)\n",
+  "new": "    return take_turns(lists, k - 1)\n",
+  "what": "by_parts: one chunk too few"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for part in parts:\n        lists.append",
+  "new": "    for part in parts[:1]:\n        lists.append",
+  "what": "by_parts: only the first part is searched"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return take_turns(lists, k)\n",
+  "new": "    return lists[0][:k]\n",
+  "what": "by_parts: the first list alone fills the room"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if answer in names:\n            count += 1\n",
+  "new": "        if answer not in names:\n            count += 1\n",
+  "what": "answered: the parts without their answer are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if answer in names:\n            count += 1\n",
+  "new": "        if answer in names:\n            count = 1\n",
+  "what": "answered: never more than one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for name, score in search(QUESTION, CHUNKS, ROOM):\n",
+  "new": "    for name, score in search(PARTS[0], CHUNKS, ROOM):\n",
+  "what": "demonstration: the first table is the search of the first part"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"  {score:.3f}  {name:<13} {CHUNKS[name]}\")\n",
+  "new": "        print(f\"  {score:.2f}  {name:<13} {CHUNKS[name]}\")\n",
+  "what": "demonstration: two decimals"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for number, part in enumerate(PARTS, start=1):\n",
+  "new": "    for number, part in enumerate(PARTS):\n",
+  "what": "demonstration: the parts are numbered from 0"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ruled = by_parts(PARTS, CHUNKS, ROOM)\n",
+  "new": "    ruled = as_shipped(QUESTION, CHUNKS, ROOM)\n",
+  "what": "demonstration: the rule is what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "{' and '.join(ANSWERS)}",
+  "new": "{', '.join(ANSWERS)}",
+  "what": "demonstration: the answers are joined with a comma"
+ },
+ {
+  "file": "solution.py",
+  "old": "        for name, score in search(part, CHUNKS, ROOM):\n            print(f\"  {score:.3f}  {name}\")\n",
+  "new": "        for name, score in search(part, CHUNKS, ROOM - 1):\n            print(f\"  {score:.3f}  {name}\")\n",
+  "what": "demonstration: the lists of the parts are one chunk short"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    kept = []\n    for name, score in found:\n        if score >= least:\n            kept.append((name, score))\n    return kept\n",
+  "new": "    kept = []\n    for name, score in found:\n        if score > least:\n            kept.append((name, score))\n    return kept\n",
+  "what": "practice answer: a match that is exactly the floor is dropped"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    kept = []\n    for name, score in found:\n        if score >= least:\n            kept.append((name, score))\n    return kept\n",
+  "new": "    kept = []\n    for name, score in found:\n        if score < least:\n            kept.append((name, score))\n    return kept\n",
+  "what": "practice answer: the weak matches are kept"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    kept = []\n    for name, score in found:\n        if score >= least:\n            kept.append((name, score))\n    return kept\n",
+  "new": "    kept = []\n    for name, score in found:\n        if score >= least:\n            kept.append((name, least))\n    return kept\n",
+  "what": "practice answer: every match is replaced by the floor"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    kept = []\n    for name, score in found:\n        if score >= least:\n            kept.append((name, score))\n    return kept\n",
+  "new": "    kept = []\n    for name, score in found:\n        if score >= least:\n            kept.append((name, score))\n    return kept[:1]\n",
+  "what": "practice answer: only the best match is kept"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        lists.append(names_of(above(search(part, chunks, k), least)))\n",
+  "new": "        lists.append(names_of(search(part, chunks, k)))\n",
+  "what": "practice answer: the floor is not used for the turns"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "LEAST = 0.35 ",
+  "new": "LEAST = 0.25 ",
+  "what": "practice answer: a lower floor"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        found = above(search(part, CHUNKS, ROOM), LEAST)\n",
+  "new": "        found = search(part, CHUNKS, ROOM)\n",
+  "what": "practice answer: the lists are printed without the floor"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if len(found) == 0:\n",
+  "new": "        if len(found) != 0:\n",
+  "what": "practice answer: nothing reaches the floor is printed for the wrong part"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "PARTS = [\"How long is the refund window for annual plans\", \"what is the office dog called\"]\n",
+  "new": "PARTS = [\"How long is the refund window for annual plans\", \"who approves an exception\"]\n",
+  "what": "practice answer: the question of the worked example"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            while places[which] < len(names) and names[places[which]] in taken:\n                places[which] += 1\n",
+  "new": "",
+  "what": "practice answer: its copy of take_turns takes a name twice"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return found\n\n\ndef by_parts",
+  "new": "    return []\n\n\ndef by_parts",
+  "what": "starter: as shipped nothing is kept"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [(\"a\", 0.5)]:\n",
+  "new": "    if got == \"never\":\n",
+  "what": "starter: the first check is switched off"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [(\"a\", 0.35)]:\n",
+  "new": "    if got == \"never\":\n",
+  "what": "starter: the check of the exact floor is switched off"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != [(\"a\", 0.9), (\"c\", 0.6)]:\n",
+  "new": "    if got == \"never\":\n",
+  "what": "starter: the check after a weak match is switched off"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if given != [(\"a\", 0.1), (\"b\", 0.1), (\"c\", 0.5)]:\n",
+  "new": "    if given == \"never\":\n",
+  "what": "starter: the check of the list that was handed over is switched off"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if score > 0:\n            found.append((name, score))\n",
+  "new": "        if score >= 0:\n            found.append((name, score))\n",
+  "what": "starter: its copy of search keeps a chunk without a word in common"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return take_turns(lists, k)\n",
+  "new": "    return take_turns(lists, k + 1)\n",
+  "what": "starter: its turns take one chunk too many"
+ },
+ {
+  "file": "starter.py",
+  "old": "LEAST = 0.35 ",
+  "new": "LEAST = 0.5 ",
+  "what": "starter: a higher floor"
+ }
+]

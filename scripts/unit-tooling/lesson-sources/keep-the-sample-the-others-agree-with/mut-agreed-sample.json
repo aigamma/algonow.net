@@ -1,0 +1,374 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    for word in text.lower().split():\n        word = word.strip(\".,?!\")\n        if word:\n            out.add(word)\n    return out\n",
+  "new": "    for word in text.split():\n        word = word.strip(\".,?!\")\n        if word:\n            out.add(word)\n    return out\n",
+  "what": "words: capitals are kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for word in text.lower().split():\n        word = word.strip(\".,?!\")\n        if word:\n            out.add(word)\n    return out\n",
+  "new": "    for word in text.lower().split():\n        word = word.strip(\".\")\n        if word:\n            out.add(word)\n    return out\n",
+  "what": "words: only the full stop is cut off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for word in text.lower().split():\n        word = word.strip(\".,?!\")\n        if word:\n            out.add(word)\n    return out\n",
+  "new": "    for word in text.lower().split():\n        word = word.rstrip(\".,?!\")\n        if word:\n            out.add(word)\n    return out\n",
+  "what": "words: signs are cut off at the end only"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for word in text.lower().split():\n        word = word.strip(\".,?!\")\n        if word:\n            out.add(word)\n    return out\n",
+  "new": "    for word in text.lower().split():\n        word = word.strip(\".,?!\")\n        out.add(word)\n    return out\n",
+  "what": "words: a word that is only signs counts as a word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for word in text.lower().split():\n        word = word.strip(\".,?!\")\n        if word:\n            out.add(word)\n    return out\n",
+  "new": "    for word in text.lower().split(\" \"):\n        word = word.strip(\".,?!\")\n        if word:\n            out.add(word)\n    return out\n",
+  "what": "words: split at single spaces only"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for word in text.lower().split():\n        word = word.strip(\".,?!\")\n        if word:\n            out.add(word)\n    return out\n",
+  "new": "    for word in text.lower().split():\n        word = word.replace(\".\", \"\")\n        if word:\n            out.add(word)\n    return out\n",
+  "what": "words: every full stop is taken out, also inside a word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for word in text.lower().split():\n        word = word.strip(\".,?!\")\n        if word:\n            out.add(word)\n    return out\n",
+  "new": "    for word in text.lower().split():\n        word = word.strip(\".,?!\")\n        if word:\n            out.add(word[:4])\n    return out\n",
+  "what": "words: only the first four letters of a word count"
+ },
+ {
+  "file": "solution.py",
+  "old": "    both = words(one) & words(other)\n    either = words(one) | words(other)\n    return len(both) / len(either) if either else 0.0\n",
+  "new": "    both = words(one) | words(other)\n    either = words(one) | words(other)\n    return len(both) / len(either) if either else 0.0\n",
+  "what": "overlap: all words count as words in common"
+ },
+ {
+  "file": "solution.py",
+  "old": "    both = words(one) & words(other)\n    either = words(one) | words(other)\n    return len(both) / len(either) if either else 0.0\n",
+  "new": "    both = words(one) & words(other)\n    either = words(one) | words(other)\n    return len(both) / len(words(one)) if either else 0.0\n",
+  "what": "overlap: as a share of the words of the first text"
+ },
+ {
+  "file": "solution.py",
+  "old": "    both = words(one) & words(other)\n    either = words(one) | words(other)\n    return len(both) / len(either) if either else 0.0\n",
+  "new": "    both = words(one) & words(other)\n    either = words(one) | words(other)\n    return len(both) / len(either) if either else 1.0\n",
+  "what": "overlap: two empty texts agree fully"
+ },
+ {
+  "file": "solution.py",
+  "old": "    both = words(one) & words(other)\n    either = words(one) | words(other)\n    return len(both) / len(either) if either else 0.0\n",
+  "new": "    both = words(one) & words(other)\n    either = words(one) | words(other)\n    return len(both) if either else 0.0\n",
+  "what": "overlap: the number of words in common, not their share"
+ },
+ {
+  "file": "solution.py",
+  "old": "    both = words(one) & words(other)\n    either = words(one) | words(other)\n    return len(both) / len(either) if either else 0.0\n",
+  "new": "    both = words(one) & words(other)\n    either = words(one) ^ words(other)\n    return len(both) / len(either) if either else 0.0\n",
+  "what": "overlap: as a share of the words that only one text has"
+ },
+ {
+  "file": "solution.py",
+  "old": "    both = words(one) & words(other)\n    either = words(one) | words(other)\n    return len(both) / len(either) if either else 0.0\n",
+  "new": "    both = words(one) & words(other)\n    either = words(one) | words(other)\n    return 1 - len(both) / len(either) if either else 0.0\n",
+  "what": "overlap: the share of words that are not in common"
+ },
+ {
+  "file": "solution.py",
+  "old": "        total = 0.0\n        for there, other in enumerate(samples):\n            if there != place:\n                total += overlap(sample, other)\n        out.append(total / (len(samples) - 1) if len(samples) > 1 else 0.0)\n",
+  "new": "        total = 0.0\n        for there, other in enumerate(samples):\n            total += overlap(sample, other)\n        out.append(total / (len(samples) - 1) if len(samples) > 1 else 0.0)\n",
+  "what": "agreement: a sample is compared with itself too"
+ },
+ {
+  "file": "solution.py",
+  "old": "        total = 0.0\n        for there, other in enumerate(samples):\n            if there != place:\n                total += overlap(sample, other)\n        out.append(total / (len(samples) - 1) if len(samples) > 1 else 0.0)\n",
+  "new": "        total = 0.0\n        for there, other in enumerate(samples):\n            if there != place:\n                total += overlap(sample, other)\n        out.append(total / len(samples) if len(samples) > 1 else 0.0)\n",
+  "what": "agreement: divided by the number of samples"
+ },
+ {
+  "file": "solution.py",
+  "old": "        total = 0.0\n        for there, other in enumerate(samples):\n            if there != place:\n                total += overlap(sample, other)\n        out.append(total / (len(samples) - 1) if len(samples) > 1 else 0.0)\n",
+  "new": "        total = 0.0\n        for there, other in enumerate(samples):\n            if there != place:\n                total += overlap(sample, other)\n        out.append(total / (len(samples) - 1) if len(samples) > 2 else 0.0)\n",
+  "what": "agreement: two samples have no agreement"
+ },
+ {
+  "file": "solution.py",
+  "old": "        total = 0.0\n        for there, other in enumerate(samples):\n            if there != place:\n                total += overlap(sample, other)\n        out.append(total / (len(samples) - 1) if len(samples) > 1 else 0.0)\n",
+  "new": "        total = 0.0\n        for there, other in enumerate(samples):\n            if there != place:\n                total += overlap(sample, other)\n        out.append(total / (len(samples) - 1) if len(samples) > 1 else 1.0)\n",
+  "what": "agreement: one sample agrees fully"
+ },
+ {
+  "file": "solution.py",
+  "old": "        total = 0.0\n        for there, other in enumerate(samples):\n            if there != place:\n                total += overlap(sample, other)\n        out.append(total / (len(samples) - 1) if len(samples) > 1 else 0.0)\n",
+  "new": "        total = 0.0\n        for there, other in enumerate(samples):\n            if there != place:\n                total = overlap(sample, other)\n        out.append(total / (len(samples) - 1) if len(samples) > 1 else 0.0)\n",
+  "what": "agreement: only the last overlap counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "        total = 0.0\n        for there, other in enumerate(samples):\n            if there != place:\n                total += overlap(sample, other)\n        out.append(total / (len(samples) - 1) if len(samples) > 1 else 0.0)\n",
+  "new": "        total = 0.0 if place == 0 else total\n        for there, other in enumerate(samples):\n            if there != place:\n                total += overlap(sample, other)\n        out.append(total / (len(samples) - 1) if len(samples) > 1 else 0.0)\n",
+  "what": "agreement: the total is not set back for the next sample"
+ },
+ {
+  "file": "solution.py",
+  "old": "        total = 0.0\n        for there, other in enumerate(samples):\n            if there != place:\n                total += overlap(sample, other)\n        out.append(total / (len(samples) - 1) if len(samples) > 1 else 0.0)\n",
+  "new": "        total = 0.0\n        for there, other in enumerate(samples):\n            if there > place:\n                total += overlap(sample, other)\n        out.append(total / (len(samples) - 1) if len(samples) > 1 else 0.0)\n",
+  "what": "agreement: only the samples after it are compared"
+ },
+ {
+  "file": "solution.py",
+  "old": "        total = 0.0\n        for there, other in enumerate(samples):\n            if there != place:\n                total += overlap(sample, other)\n        out.append(total / (len(samples) - 1) if len(samples) > 1 else 0.0)\n",
+  "new": "        total = 0.0\n        for there, other in enumerate(samples):\n            if there != place:\n                total += overlap(sample, other)\n        out.append(total if len(samples) > 1 else 0.0)\n",
+  "what": "agreement: the sum of the overlaps, not their mean"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return samples[0]\n",
+  "new": "    return samples[-1]\n",
+  "what": "first: the last sample"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = 0\n    for place, score in enumerate(scores):\n        if score > scores[best] + 1e-9:\n            best = place\n    return samples[best]\n",
+  "new": "    best = 0\n    for place, score in enumerate(scores):\n        if score > scores[best] - 1e-9:\n            best = place\n    return samples[best]\n",
+  "what": "agreed: of equal ones the latest"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = 0\n    for place, score in enumerate(scores):\n        if score > scores[best] + 1e-9:\n            best = place\n    return samples[best]\n",
+  "new": "    best = 0\n    for place, score in enumerate(scores):\n        if score > scores[best]:\n            best = place\n    return samples[best]\n",
+  "what": "agreed: no room for a rounding error"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = 0\n    for place, score in enumerate(scores):\n        if score > scores[best] + 1e-9:\n            best = place\n    return samples[best]\n",
+  "new": "    best = 0\n    for place, score in enumerate(scores):\n        if score > scores[best] + 0.5:\n            best = place\n    return samples[best]\n",
+  "what": "agreed: a later sample has to be higher by a half"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = 0\n    for place, score in enumerate(scores):\n        if score > scores[best] + 1e-9:\n            best = place\n    return samples[best]\n",
+  "new": "    best = 0\n    for place, score in enumerate(scores):\n        if score < scores[best] - 1e-9:\n            best = place\n    return samples[best]\n",
+  "what": "agreed: the sample with the lowest agreement"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = 0\n    for place, score in enumerate(scores):\n        if score > scores[best] + 1e-9:\n            best = place\n    return samples[best]\n",
+  "new": "    best = len(scores) - 1\n    for place, score in enumerate(scores):\n        if score > scores[best] + 1e-9:\n            best = place\n    return samples[best]\n",
+  "what": "agreed: the search starts at the last sample"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = 0\n    for place, score in enumerate(scores):\n        if score > scores[best] + 1e-9:\n            best = place\n    return samples[best]\n",
+  "new": "    best = 0\n    for place, score in enumerate(scores):\n        if score > scores[best] + 1e-9:\n            best = place\n    return scores[best]\n",
+  "what": "agreed: the agreement is returned in place of the sample"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = 0\n    for place, score in enumerate(scores):\n        if score > scores[best] + 1e-9:\n            best = place\n    return samples[best]\n",
+  "new": "    best = 0\n    for place, score in enumerate(scores):\n        if score > scores[best] + 1e-9:\n            best = place\n            break\n    return samples[best]\n",
+  "what": "agreed: the first sample that is better than the first one"
+ },
+ {
+  "file": "solution.py",
+  "old": "        \"A refund usually takes 5 business days.\",\n",
+  "new": "        \"A refund usually takes 5 working days.\",\n",
+  "what": "one sample of the input has another word"
+ },
+ {
+  "file": "solution.py",
+  "old": "        \"Your invoice is under billing in your account.\",\n        \"Your invoice is under billing.\",\n",
+  "new": "        \"Your invoice is under billing.\",\n        \"Your invoice is under billing in your account.\",\n",
+  "what": "two samples of the input are in the other order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"I am sorry but I cannot help with that.\",\n    \"A password needs",
+  "new": "    \"A password needs",
+  "what": "one sample is no longer marked as off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"Please contact your bank about this charge.\",\n    \"I am sorry",
+  "new": "    \"A refund takes 5 business days.\",\n    \"I am sorry",
+  "what": "a right sample is marked as off in place of one that went off"
+ },
+ {
+  "file": "solution.py",
+  "old": "        marks = {0: \"shipped\"}\n",
+  "new": "        marks = {1: \"shipped\"}\n",
+  "what": "the output marks the second sample as the one that shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "        marks[best] = \"both\" if best == 0 else \"agreed\"\n",
+  "new": "        marks[best] = \"agreed\" if best == 0 else \"both\"\n",
+  "what": "the output gives the two words the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "            print(f\"  {scores[place]:.2f}  {marks.get(place, ''):<9}{sample}\")\n",
+  "new": "            print(f\"  {scores[place]:.1f}  {marks.get(place, ''):<9}{sample}\")\n",
+  "what": "the output rounds the agreement to one decimal"
+ },
+ {
+  "file": "solution.py",
+  "old": "((\"as shipped, the first sample\", first), (\"by agreement\", agreed))",
+  "new": "((\"as shipped, the first sample\", agreed), (\"by agreement\", first))",
+  "what": "the output gives the two results under each other's name"
+ },
+ {
+  "file": "solution.py",
+  "old": "            if keep(samples) in OFF:\n",
+  "new": "            if keep(samples) not in OFF:\n",
+  "what": "the output counts the kept samples that were not marked"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if numbers(one) != numbers(other):\n        return 0.0\n    both = words(one) & words(other)\n    either = words(one) | words(other)\n    return len(both) / len(either) if either else 0.0\n# --- answer ends ---",
+  "new": "    if numbers(one) == numbers(other):\n        return 0.0\n    both = words(one) & words(other)\n    either = words(one) | words(other)\n    return len(both) / len(either) if either else 0.0\n# --- answer ends ---",
+  "what": "answer: texts with the same numbers do not agree"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if numbers(one) != numbers(other):\n        return 0.0\n    both = words(one) & words(other)\n    either = words(one) | words(other)\n    return len(both) / len(either) if either else 0.0\n# --- answer ends ---",
+  "new": "    if numbers(one) - numbers(other):\n        return 0.0\n    both = words(one) & words(other)\n    either = words(one) | words(other)\n    return len(both) / len(either) if either else 0.0\n# --- answer ends ---",
+  "what": "answer: only the numbers of the first text are looked for in the second"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if numbers(one) != numbers(other):\n        return 0.0\n    both = words(one) & words(other)\n    either = words(one) | words(other)\n    return len(both) / len(either) if either else 0.0\n# --- answer ends ---",
+  "new": "    if not numbers(one) & numbers(other):\n        return 0.0\n    both = words(one) & words(other)\n    either = words(one) | words(other)\n    return len(both) / len(either) if either else 0.0\n# --- answer ends ---",
+  "what": "answer: a number in common is asked for"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if numbers(one) != numbers(other):\n        return 0.0\n    both = words(one) & words(other)\n    either = words(one) | words(other)\n    return len(both) / len(either) if either else 0.0\n# --- answer ends ---",
+  "new": "    if numbers(one) != numbers(other) and not numbers(one) & numbers(other):\n        return 0.0\n    both = words(one) & words(other)\n    either = words(one) | words(other)\n    return len(both) / len(either) if either else 0.0\n# --- answer ends ---",
+  "what": "answer: one number in common is enough"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if numbers(one) != numbers(other):\n        return 0.0\n    both = words(one) & words(other)\n    either = words(one) | words(other)\n    return len(both) / len(either) if either else 0.0\n# --- answer ends ---",
+  "new": "    if len(numbers(one)) != len(numbers(other)):\n        return 0.0\n    both = words(one) & words(other)\n    either = words(one) | words(other)\n    return len(both) / len(either) if either else 0.0\n# --- answer ends ---",
+  "what": "answer: only how many numbers there are is compared"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if numbers(one) != numbers(other):\n        return 0.0\n    both = words(one) & words(other)\n    either = words(one) | words(other)\n    return len(both) / len(either) if either else 0.0\n# --- answer ends ---",
+  "new": "    if numbers(one) != numbers(other):\n        return 0.5\n    both = words(one) & words(other)\n    either = words(one) | words(other)\n    return len(both) / len(either) if either else 0.0\n# --- answer ends ---",
+  "what": "answer: texts with different numbers agree by half"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if numbers(one) != numbers(other):\n        return 0.0\n    both = words(one) & words(other)\n    either = words(one) | words(other)\n    return len(both) / len(either) if either else 0.0\n# --- answer ends ---",
+  "new": "    if numbers(one) != numbers(other):\n        return 0.0\n    both = words(one) & words(other)\n    either = words(one) | words(other)\n    return len(both) / len(either) if either else 1.0\n# --- answer ends ---",
+  "what": "answer: two empty texts agree fully"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if word.isdigit():\n            out.add(word)\n    return out\n",
+  "new": "        if word.isalpha():\n            out.add(word)\n    return out\n",
+  "what": "answer: the words of letters are taken for the numbers"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if word.isdigit():\n            out.add(word)\n    return out\n",
+  "new": "        if word[0].isdigit():\n            out.add(word)\n    return out\n",
+  "what": "answer: a word that begins with a digit is a number"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if word.isdigit():\n            out.add(word)\n    return out\n",
+  "new": "        if word.isdigit():\n            out.add(len(word))\n    return out\n",
+  "what": "answer: only the length of a number is kept"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        \"A refund takes 30 business days to arrive.\",\n        \"A refund takes 5 business days.\",\n",
+  "new": "        \"A refund takes 5 business days to arrive.\",\n        \"A refund takes 5 business days.\",\n",
+  "what": "answer: the input has no wrong number for the first prompt"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    \"A refund takes 30 business days to arrive.\",\n    \"The team plan has 25 seats.\",\n}",
+  "new": "    \"A refund takes 5 business days.\",\n    \"The team plan has 25 seats.\",\n}",
+  "what": "answer: a right sample is marked as off"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            mark = \"agreed\" if place == best else \"\"\n",
+  "new": "            mark = \"agreed\" if place != best else \"\"\n",
+  "what": "answer: the output marks the samples that are not kept"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if agreed(samples) in OFF:\n",
+  "new": "        if agreed(samples) not in OFF:\n",
+  "what": "answer: the output counts the kept samples that were not marked"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 0.0:\n        print(f\"NOT OK: 5 days and 30 days",
+  "new": "    if got == 0.0:\n        print(f\"NOT OK: 5 days and 30 days",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if round(got, 2) != 0.67:\n",
+  "new": "    if round(got, 2) == 0.67:\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != 0.0:\n        print(f\"NOT OK: 5 to 7 days",
+  "new": "    if got == 0.0:\n        print(f\"NOT OK: 5 to 7 days",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = overlap(\"A refund takes 5 business days.\", \"A refund takes 30 business days.\")\n",
+  "new": "    got = overlap(\"A refund takes 5 business days.\", \"A refund takes 5 business days.\")\n",
+  "what": "starter: the first check has the same number twice"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = overlap(\"Use the reset link.\", \"Use the reset link on the page.\")\n",
+  "new": "    got = overlap(\"Use the reset link 5.\", \"Use the reset link on the page.\")\n",
+  "what": "starter: the second check has a number in it"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = overlap(\"It takes 5 to 7 days.\", \"It takes 5 days.\")\n",
+  "new": "    got = overlap(\"It takes 5 to 5 days.\", \"It takes 5 days.\")\n",
+  "what": "starter: the last check has one number only"
+ },
+ {
+  "file": "starter.py",
+  "old": "their overlap is 0.0; got {got:.2f}\")\n        sys.exit(1)\n",
+  "new": "their overlap is 0.0; got {got:.2f}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "share words as before: 0.67; got {got:.2f}\")\n        sys.exit(1)\n",
+  "new": "share words as before: 0.67; got {got:.2f}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "are two answers as well: 0.0; got {got:.2f}\")\n        sys.exit(1)\n",
+  "new": "are two answers as well: 0.0; got {got:.2f}\")\n",
+  "what": "starter: the last check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return len(both) / len(either) if either else 0.0\n",
+  "new": "    return len(both) / len(either) if either else 1.0\n",
+  "what": "starter: as shipped two empty texts agree fully"
+ }
+]

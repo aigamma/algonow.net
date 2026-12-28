@@ -1,0 +1,470 @@
+[
+ {
+  "file": "solution.py",
+  "old": "        \"b4\": {\"invoice\", \"tax\", \"number\"},\n",
+  "new": "        \"b4\": {\"invoice\", \"download\", \"number\"},\n",
+  "what": "data: a fifth billing page has both words"
+ },
+ {
+  "file": "solution.py",
+  "old": "        \"b5\": {\"download\", \"receipt\", \"invoice\"},\n",
+  "new": "        \"b5\": {\"card\", \"receipt\", \"invoice\"},\n",
+  "what": "data: download is in three billing pages"
+ },
+ {
+  "file": "solution.py",
+  "old": "        \"a1\": {\"download\", \"sdk\", \"python\"},\n",
+  "new": "        \"a1\": {\"export\", \"sdk\", \"python\"},\n",
+  "what": "data: no API page says download"
+ },
+ {
+  "file": "solution.py",
+  "old": "        \"a2\": {\"webhook\", \"invoice\", \"event\"},\n",
+  "new": "        \"a2\": {\"webhook\", \"payment\", \"event\"},\n",
+  "what": "data: no API page says invoice"
+ },
+ {
+  "file": "solution.py",
+  "old": "        \"a3\": {\"rate\", \"limit\", \"token\"},\n",
+  "new": "        \"a3\": {\"rate\", \"invoice\", \"token\"},\n",
+  "what": "data: two API pages say invoice"
+ },
+ {
+  "file": "solution.py",
+  "old": "QUERY = [\"download\", \"invoice\"]\n",
+  "new": "QUERY = [\"invoice\", \"download\"]\n",
+  "what": "data: the words of the query the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for word in query:\n        found[word] = 0\n",
+  "new": "    for word in query:\n        found[word] = 1\n",
+  "what": "counts: every count begins at one"
+ },
+ {
+  "file": "solution.py",
+  "old": "            if word in words:\n                found[word] += 1\n",
+  "new": "            if word not in words:\n                found[word] += 1\n",
+  "what": "counts: the documents that lack a word are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "            if word in words:\n                found[word] += 1\n",
+  "new": "            found[word] += 1\n",
+  "what": "counts: every document counts for every word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return len(documents), found\n",
+  "new": "    return len(documents) + 1, found\n",
+  "what": "counts: a document too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return len(documents), found\n",
+  "new": "    return len(found), found\n",
+  "what": "counts: the words of the query as the number of documents"
+ },
+ {
+  "file": "solution.py",
+  "old": "            points += math.log(1 + total / found[word])\n",
+  "new": "            points += math.log(total / found[word])\n",
+  "what": "score: a word that every document has weighs nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "            points += math.log(1 + total / found[word])\n",
+  "new": "            points += math.log(1 + found[word] / total)\n",
+  "what": "score: a word weighs more the more documents have it"
+ },
+ {
+  "file": "solution.py",
+  "old": "            points += math.log(1 + total / found[word])\n",
+  "new": "            points += 1\n",
+  "what": "score: the words of the query that a document has are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "            points += math.log(1 + total / found[word])\n",
+  "new": "            points = math.log(1 + total / found[word])\n",
+  "what": "score: the weight of the last word alone"
+ },
+ {
+  "file": "solution.py",
+  "old": "            points += math.log(1 + total / found[word])\n",
+  "new": "            points += 1 + total / found[word]\n",
+  "what": "score: no logarithm"
+ },
+ {
+  "file": "solution.py",
+  "old": "    points = 0.0\n",
+  "new": "    points = 1.0\n",
+  "what": "score: every document begins with a point"
+ },
+ {
+  "file": "solution.py",
+  "old": "        order.append((-points, name))\n",
+  "new": "        order.append((points, name))\n",
+  "what": "best: the lowest score first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order.sort()\n",
+  "new": "",
+  "what": "best: the pairs stay as they came"
+ },
+ {
+  "file": "solution.py",
+  "old": "    order.sort()\n",
+  "new": "    order.sort(reverse=True)\n",
+  "what": "best: the lowest score first, and names from the end"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for minus, name in order[:k]:\n",
+  "new": "    for minus, name in order[:k + 1]:\n",
+  "what": "best: one more than k"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for minus, name in order[:k]:\n",
+  "new": "    for minus, name in order[1:k]:\n",
+  "what": "best: the best one is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "        out.append((name, -minus))\n",
+  "new": "        out.append((name, minus))\n",
+  "what": "best: the scores come back with a minus sign"
+ },
+ {
+  "file": "solution.py",
+  "old": "        out.append((name, -minus))\n",
+  "new": "        out.append((-minus, name))\n",
+  "what": "best: a score and a name come back, and not a name and a score"
+ },
+ {
+  "file": "solution.py",
+  "old": "        total, found = counts(documents, query)\n        for name, words in documents.items():\n",
+  "new": "        total, found = whole(shards, query)\n        for name, words in documents.items():\n",
+  "what": "as shipped: the counts of the whole index"
+ },
+ {
+  "file": "solution.py",
+  "old": "            scored.append((score(words, query, total, found), name))\n    return best(scored, k)\n\n\ndef whole",
+  "new": "            scored.append((score(words, query, total, found), name))\n    return best(scored, k + 1)\n\n\ndef whole",
+  "what": "as shipped: one result more than k"
+ },
+ {
+  "file": "solution.py",
+  "old": "        total += size\n",
+  "new": "        total = size\n",
+  "what": "whole: the documents of the last shard alone"
+ },
+ {
+  "file": "solution.py",
+  "old": "            found[word] = found.get(word, 0) + here[word]\n",
+  "new": "            found[word] = here[word]\n",
+  "what": "whole: the counts of the last shard alone"
+ },
+ {
+  "file": "solution.py",
+  "old": "            found[word] = found.get(word, 0) + here[word]\n",
+  "new": "            found[word] = found.get(word, 1) + here[word]\n",
+  "what": "whole: every count begins at one"
+ },
+ {
+  "file": "solution.py",
+  "old": "            found[word] = found.get(word, 0) + here[word]\n",
+  "new": "            found[word] = max(found.get(word, 0), here[word])\n",
+  "what": "whole: the largest count of a shard, and not the sum"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0\n    found = {}\n    for documents in shards.values():\n        size, here",
+  "new": "    total = 1\n    found = {}\n    for documents in shards.values():\n        size, here",
+  "what": "whole: a document too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total, found = whole(shards, query)\n    scored = []\n",
+  "new": "    total, found = counts(list(shards.values())[0], query)\n    scored = []\n",
+  "what": "the rule: every shard scores with the counts of the first shard"
+ },
+ {
+  "file": "solution.py",
+  "old": "            scored.append((score(words, query, total, found), name))\n    return best(scored, k)\n\n\ndef matched",
+  "new": "            scored.append((score(words, query, total, found), name))\n    return best(scored, k - 1)\n\n\ndef matched",
+  "what": "the rule: one result fewer than k"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if word in words:\n            out.append(word)\n",
+  "new": "        if word not in words:\n            out.append(word)\n",
+  "what": "matched: the words that a document lacks"
+ },
+ {
+  "file": "solution.py",
+  "old": "parts.append(f\"{name} {points:.2f} ({', '.join(matched(index[name], query))})\")",
+  "new": "parts.append(f\"{name} {points:.1f} ({', '.join(matched(index[name], query))})\")",
+  "what": "told: one decimal"
+ },
+ {
+  "file": "solution.py",
+  "old": "parts.append(f\"{name} {points:.2f} ({', '.join(matched(index[name], query))})\")",
+  "new": "parts.append(f\"{name}: {points:.2f} ({', '.join(matched(index[name], query))})\")",
+  "what": "told: a colon after the name"
+ },
+ {
+  "file": "solution.py",
+  "old": "parts.append(f\"{name} {points:.2f} ({', '.join(matched(index[name], query))})\")",
+  "new": "parts.append(f\"{name} {points:.2f} ({' '.join(matched(index[name], query))})\")",
+  "what": "told: no comma between the words"
+ },
+ {
+  "file": "solution.py",
+  "old": "        parts.append(f\"{name} {points:.2f}",
+  "new": "        parts.insert(0, f\"{name} {points:.2f}",
+  "what": "told: the results from the last to the first"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if len(matched(index[name], query)) == len(query):\n",
+  "new": "        if len(matched(index[name], query)) >= 1:\n",
+  "what": "complete: a document with one word of the query counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "        if len(matched(index[name], query)) == len(query):\n            count += 1\n",
+  "new": "        if len(matched(index[name], query)) == len(query):\n            count += 2\n",
+  "what": "complete: a document counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "        parts.append(f\"{word} in {number}\")\n",
+  "new": "        parts.append(f\"{word}: {number}\")\n",
+  "what": "counted: a colon after the word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return f\"{total} documents: {', '.join(parts)}\"\n",
+  "new": "    return f\"{total} documents, {', '.join(parts)}\"\n",
+  "what": "counted: a comma after the documents"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return f\"{total} documents: {', '.join(parts)}\"\n",
+  "new": "    return f\"{len(parts)} documents: {', '.join(parts)}\"\n",
+  "what": "counted: the words as the number of documents"
+ },
+ {
+  "file": "solution.py",
+  "old": "        index.update(documents)\n",
+  "new": "        index = dict(documents)\n",
+  "what": "output: the dictionary of every document holds the last shard alone"
+ },
+ {
+  "file": "solution.py",
+  "old": "and the query: {' '.join(QUERY)}\")\n    print()\n",
+  "new": "and the query: {' '.join(QUERY)}\")\n",
+  "what": "output: no empty line"
+ },
+ {
+  "file": "solution.py",
+  "old": "        size, here = counts(documents, QUERY)\n        print(f\"  {shard} counts {counted(size, here)}\")\n",
+  "new": "        size, here = whole(SHARDS, QUERY)\n        print(f\"  {shard} counts {counted(size, here)}\")\n",
+  "what": "output: the counts of the whole index are printed for every shard"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shipped = search_as_shipped(SHARDS, QUERY, 3)\n",
+  "new": "    shipped = search(SHARDS, QUERY, 3)\n",
+  "what": "output: the search of the rule is printed as what shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shipped = search_as_shipped(SHARDS, QUERY, 3)\n",
+  "new": "    shipped = search_as_shipped(SHARDS, QUERY, 2)\n",
+  "what": "output: the best two as shipped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"  with every word of the query: {complete(shipped, index, QUERY)} of the top 3\")\n",
+  "new": "    print(f\"  with every word of the query: {len(shipped)} of the top 3\")\n",
+  "what": "output: every result as shipped is said to have every word"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"  the index counts {counted(total, found)}\")\n",
+  "new": "    print(f\"  the index counts {counted(size, here)}\")\n",
+  "what": "output: the counts of the last shard are printed for the index"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ruled = search(SHARDS, QUERY, 3)\n",
+  "new": "    ruled = search_as_shipped(SHARDS, QUERY, 3)\n",
+  "what": "output: what shipped is printed as the search of the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"  {told(ruled, index, QUERY)}\")\n",
+  "new": "    print(f\"  {told(shipped, index, QUERY)}\")\n",
+  "what": "output: the results as shipped are printed for the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"  with every word of the query: {complete(ruled, index, QUERY)} of the top 3\")\n",
+  "new": "    print(f\"  with every word of the query: {complete(shipped, index, QUERY)} of the top 3\")\n",
+  "what": "output: the count as shipped is printed for the rule"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        for name, points in from_shard(documents, query, total, found, k):\n",
+  "new": "        for name, points in from_shard(documents, query, total, found, k // len(shards)):\n",
+  "what": "answer: every shard sends its share of k"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        for name, points in from_shard(documents, query, total, found, k):\n",
+  "new": "        for name, points in from_shard(documents, query, total, found, k // len(shards) + 1):\n",
+  "what": "answer: every shard sends its share and one more"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        for name, points in from_shard(documents, query, total, found, k):\n",
+  "new": "        for name, points in from_shard(documents, query, total, found, len(documents)):\n",
+  "what": "answer: every shard sends every document that has a word"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        for name, points in from_shard(documents, query, total, found, k):\n",
+  "new": "        for name, points in from_shard(documents, query, total, found, k + 1):\n",
+  "what": "answer: every shard sends one more than k"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "            merged.append((points, name))\n    return best(merged, k)\n# --- answer ends ---",
+  "new": "            merged.append((name, points))\n    return merged[:k]\n# --- answer ends ---",
+  "what": "answer: what the shards send is not put in order again"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return best(merged, k)\n# --- answer ends ---",
+  "new": "    return best(merged, k + 1)\n# --- answer ends ---",
+  "what": "answer: one result more than k"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total, found = whole(shards, query)\n    merged = []\n",
+  "new": "    total, found = counts(list(shards.values())[0], query)\n    merged = []\n",
+  "what": "answer: every shard scores with the counts of the first shard"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if points > 0:\n",
+  "new": "        if points >= 0:\n",
+  "what": "answer file: a shard sends documents with no word of the query"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    sent = best(scored, limit)\n",
+  "new": "    sent = best(scored, limit + 1)\n",
+  "what": "answer file: a shard sends one more than its limit"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    SENT.append(len(sent))\n",
+  "new": "    SENT.append(limit)\n",
+  "what": "answer file: the limit is noted and not what was sent"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        out.append(name)\n    return out\n\n\nif __name__",
+  "new": "        out.append(points)\n    return out\n\n\nif __name__",
+  "what": "answer file: names gives the scores"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if names(results) != [\"b1\", \"b2\", \"b3\", \"b5\"]:\n",
+  "new": "    if names(results) == [\"b1\", \"b2\", \"b3\", \"b5\"]:\n",
+  "what": "answer file: the first check is the wrong way round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not SENT or max(SENT) > 4:\n",
+  "new": "    if not SENT or max(SENT) >= 4:\n",
+  "what": "answer file: the second check refuses four results from a shard"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if other != [\"a1\", \"b1\"]:\n",
+  "new": "    if other != [\"b1\", \"a1\"]:\n",
+  "what": "answer file: the third check asks for the wrong order"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        parts.append(f\"{name} {points:.2f}\")\n",
+  "new": "        parts.append(f\"{name} {points:.1f}\")\n",
+  "what": "answer file: one decimal"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "or all that it has: {SENT[0]} and {SENT[1]} results\")\n",
+  "new": "or all that it has: {SENT[1]} and {SENT[0]} results\")\n",
+  "what": "answer file: the two numbers of results change places"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        \"b5\": {\"download\", \"receipt\", \"invoice\"},\n",
+  "new": "        \"b5\": {\"card\", \"receipt\", \"invoice\"},\n",
+  "what": "answer file: three billing pages have both words"
+ },
+ {
+  "file": "starter.py",
+  "old": "    share = k // len(shards)\n",
+  "new": "    share = k // len(shards) + 1\n",
+  "what": "starter: as shipped every shard sends its share and one more"
+ },
+ {
+  "file": "starter.py",
+  "old": "and they are b1, b2, b3, b5\")\n        sys.exit(1)",
+  "new": "and they are b1, b2, b3, b5\")\n        sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"four billing pages have both words, and they are b1, b2, b3, b5\")",
+  "new": "\"four billing pages have both words\")",
+  "what": "starter: a shorter message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if names(results) != [\"b1\", \"b2\", \"b3\", \"b5\"]:\n",
+  "new": "    if len(names(results)) != 4:\n",
+  "what": "starter: the first check counts the results and does not look at them"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not SENT or max(SENT) > 4:\n",
+  "new": "    if not SENT or max(SENT) > 5:\n",
+  "what": "starter: the second check lets a shard send five"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not SENT or max(SENT) > 4:\n",
+  "new": "    if SENT and max(SENT) > 4:\n",
+  "what": "starter: the second check lets a search pass that asks no shard"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if other != [\"a1\", \"b1\"]:\n",
+  "new": "    if len(other) != 2:\n",
+  "what": "starter: the third check counts the results and does not look at them"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if points > 0:\n",
+  "new": "        if points >= 0:\n",
+  "what": "starter: a shard sends documents with no word of the query"
+ }
+]

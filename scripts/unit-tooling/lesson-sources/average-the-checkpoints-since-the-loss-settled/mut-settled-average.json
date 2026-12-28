@@ -1,0 +1,494 @@
+[
+ {
+  "file": "solution.py",
+  "old": "WITHIN = 0.10 ",
+  "new": "WITHIN = 0.50 ",
+  "what": "data: settled means within 50 percent of the lowest"
+ },
+ {
+  "file": "solution.py",
+  "old": "WITHIN = 0.10 ",
+  "new": "WITHIN = 0.30 ",
+  "what": "data: settled means within 30 percent (the same place, another line of output)"
+ },
+ {
+  "file": "solution.py",
+  "old": "[2.83, -1.62], [2.07, -1.99],\n",
+  "new": "[2.83, -1.62], [2.07, -1.89],\n",
+  "what": "data: another last checkpoint"
+ },
+ {
+  "file": "solution.py",
+  "old": "    [-7.21, 3.01], [-2.23, 1.16],",
+  "new": "    [-2.23, 1.16], [-7.21, 3.01],",
+  "what": "data: the first two checkpoints change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "(-0.8, 1.6, 0),\n",
+  "new": "(-0.8, 1.6, 1),\n",
+  "what": "data: another right answer for one row"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (1.8, 0.5, 1),",
+  "new": "    (1.8, 0.4, 1),",
+  "what": "data: another feature for one row"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for first, second, answer in rows:\n        score = weights[0] * first + weights[1] * second\n        if answer == 0:\n            score = -score\n        total += math.log(1 + math.exp(-score))\n    return total / len(rows)\n",
+  "new": "    total = 0.0\n    for first, second, answer in rows:\n        score = weights[0] * first - weights[1] * second\n        if answer == 0:\n            score = -score\n        total += math.log(1 + math.exp(-score))\n    return total / len(rows)\n",
+  "what": "loss: the second weight counts the other way"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for first, second, answer in rows:\n        score = weights[0] * first + weights[1] * second\n        if answer == 0:\n            score = -score\n        total += math.log(1 + math.exp(-score))\n    return total / len(rows)\n",
+  "new": "    total = 0.0\n    for first, second, answer in rows:\n        score = weights[0] * first\n        if answer == 0:\n            score = -score\n        total += math.log(1 + math.exp(-score))\n    return total / len(rows)\n",
+  "what": "loss: the second feature is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for first, second, answer in rows:\n        score = weights[0] * first + weights[1] * second\n        if answer == 0:\n            score = -score\n        total += math.log(1 + math.exp(-score))\n    return total / len(rows)\n",
+  "new": "    total = 0.0\n    for first, second, answer in rows:\n        score = weights[1] * first + weights[0] * second\n        if answer == 0:\n            score = -score\n        total += math.log(1 + math.exp(-score))\n    return total / len(rows)\n",
+  "what": "loss: the two weights change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for first, second, answer in rows:\n        score = weights[0] * first + weights[1] * second\n        if answer == 0:\n            score = -score\n        total += math.log(1 + math.exp(-score))\n    return total / len(rows)\n",
+  "new": "    total = 0.0\n    for first, second, answer in rows:\n        score = weights[0] * first + weights[1] * second\n        if answer == 1:\n            score = -score\n        total += math.log(1 + math.exp(-score))\n    return total / len(rows)\n",
+  "what": "loss: the score is turned around for the wrong answer"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for first, second, answer in rows:\n        score = weights[0] * first + weights[1] * second\n        if answer == 0:\n            score = -score\n        total += math.log(1 + math.exp(-score))\n    return total / len(rows)\n",
+  "new": "    total = 0.0\n    for first, second, answer in rows:\n        score = weights[0] * first + weights[1] * second\n        total += math.log(1 + math.exp(-score))\n    return total / len(rows)\n",
+  "what": "loss: every row is taken for an urgent one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for first, second, answer in rows:\n        score = weights[0] * first + weights[1] * second\n        if answer == 0:\n            score = -score\n        total += math.log(1 + math.exp(-score))\n    return total / len(rows)\n",
+  "new": "    total = 0.0\n    for first, second, answer in rows:\n        score = weights[0] * first + weights[1] * second\n        if answer == 0:\n            score = -score\n        total += math.log(1 + math.exp(score))\n    return total / len(rows)\n",
+  "what": "loss: a high chance for the right answer is punished"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for first, second, answer in rows:\n        score = weights[0] * first + weights[1] * second\n        if answer == 0:\n            score = -score\n        total += math.log(1 + math.exp(-score))\n    return total / len(rows)\n",
+  "new": "    total = 0.0\n    for first, second, answer in rows:\n        score = weights[0] * first + weights[1] * second\n        if answer == 0:\n            score = -score\n        total += math.exp(-score)\n    return total / len(rows)\n",
+  "what": "loss: no logarithm"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for first, second, answer in rows:\n        score = weights[0] * first + weights[1] * second\n        if answer == 0:\n            score = -score\n        total += math.log(1 + math.exp(-score))\n    return total / len(rows)\n",
+  "new": "    total = 0.0\n    for first, second, answer in rows:\n        score = weights[0] * first + weights[1] * second\n        if answer == 0:\n            score = -score\n        total += math.log(2 + math.exp(-score))\n    return total / len(rows)\n",
+  "what": "loss: a certain right answer still costs something"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for first, second, answer in rows:\n        score = weights[0] * first + weights[1] * second\n        if answer == 0:\n            score = -score\n        total += math.log(1 + math.exp(-score))\n    return total / len(rows)\n",
+  "new": "    total = 0.0\n    for first, second, answer in rows:\n        score = weights[0] * first + weights[1] * second\n        if answer == 0:\n            score = -score\n        total = math.log(1 + math.exp(-score))\n    return total / len(rows)\n",
+  "what": "loss: only the last row counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for first, second, answer in rows:\n        score = weights[0] * first + weights[1] * second\n        if answer == 0:\n            score = -score\n        total += math.log(1 + math.exp(-score))\n    return total / len(rows)\n",
+  "new": "    total = 0.0\n    for first, second, answer in rows:\n        score = weights[0] * first + weights[1] * second\n        if answer == 0:\n            score = -score\n        total += math.log(1 + math.exp(-score))\n    return total\n",
+  "what": "loss: a sum in place of a mean"
+ },
+ {
+  "file": "solution.py",
+  "old": "    mean = []\n    for column in zip(*checkpoints, strict=True):\n        mean.append(sum(column) / len(column))\n    return mean\n\n\ndef as_shipped(checkpoints):\n",
+  "new": "    mean = []\n    for column in zip(*checkpoints):\n        mean.append(sum(column) / len(column))\n    return mean\n\n\ndef as_shipped(checkpoints):\n",
+  "what": "average: a checkpoint that is too short is not refused"
+ },
+ {
+  "file": "solution.py",
+  "old": "    mean = []\n    for column in zip(*checkpoints, strict=True):\n        mean.append(sum(column) / len(column))\n    return mean\n\n\ndef as_shipped(checkpoints):\n",
+  "new": "    mean = []\n    for column in zip(checkpoints[0], checkpoints[-1], strict=True):\n        mean.append(sum(column) / len(column))\n    return mean\n\n\ndef as_shipped(checkpoints):\n",
+  "what": "average: only the first and the last checkpoint go in"
+ },
+ {
+  "file": "solution.py",
+  "old": "    mean = []\n    for column in zip(*checkpoints, strict=True):\n        mean.append(sum(column) / len(column))\n    return mean\n\n\ndef as_shipped(checkpoints):\n",
+  "new": "    mean = []\n    for column in zip(*checkpoints[1:], strict=True):\n        mean.append(sum(column) / len(column))\n    return mean\n\n\ndef as_shipped(checkpoints):\n",
+  "what": "average: the first checkpoint is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    mean = []\n    for column in zip(*checkpoints, strict=True):\n        mean.append(sum(column) / len(column))\n    return mean\n\n\ndef as_shipped(checkpoints):\n",
+  "new": "    mean = []\n    for column in zip(*checkpoints, strict=True):\n        mean.append(sum(column))\n    return mean\n\n\ndef as_shipped(checkpoints):\n",
+  "what": "average: a sum in place of a mean"
+ },
+ {
+  "file": "solution.py",
+  "old": "    mean = []\n    for column in zip(*checkpoints, strict=True):\n        mean.append(sum(column) / len(column))\n    return mean\n\n\ndef as_shipped(checkpoints):\n",
+  "new": "    mean = []\n    for column in zip(*checkpoints, strict=True):\n        mean.append(max(column))\n    return mean\n\n\ndef as_shipped(checkpoints):\n",
+  "what": "average: the largest number of a column"
+ },
+ {
+  "file": "solution.py",
+  "old": "    mean = []\n    for column in zip(*checkpoints, strict=True):\n        mean.append(sum(column) / len(column))\n    return mean\n\n\ndef as_shipped(checkpoints):\n",
+  "new": "    mean = []\n    for column in zip(*checkpoints, strict=True):\n        mean.append(sum(column) / len(checkpoints[0]))\n    return mean\n\n\ndef as_shipped(checkpoints):\n",
+  "what": "average: divided by the numbers in a checkpoint, and not by the checkpoints"
+ },
+ {
+  "file": "solution.py",
+  "old": "    mean = []\n    for column in zip(*checkpoints, strict=True):\n        mean.append(sum(column) / len(column))\n    return mean\n\n\ndef as_shipped(checkpoints):\n",
+  "new": "    mean = []\n    for column in zip(*checkpoints, strict=True):\n        mean.append(column[-1])\n    return mean\n\n\ndef as_shipped(checkpoints):\n",
+  "what": "average: the last checkpoint"
+ },
+ {
+  "file": "solution.py",
+  "old": "    mean = []\n    for column in zip(*checkpoints, strict=True):\n        mean.append(sum(column) / len(column))\n    return mean\n\n\ndef as_shipped(checkpoints):\n",
+  "new": "    mean = []\n    for column in zip(*checkpoints, strict=True):\n        mean.append((column[0] + column[-1]) / 2)\n    return mean\n\n\ndef as_shipped(checkpoints):\n",
+  "what": "average: halfway between the first and the last"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return average(checkpoints)\n",
+  "new": "    return average(checkpoints[1:])\n",
+  "what": "as shipped: the first checkpoint is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return average(checkpoints)\n",
+  "new": "    return checkpoints[-1]\n",
+  "what": "as shipped: the last checkpoint"
+ },
+ {
+  "file": "solution.py",
+  "old": "    limit = min(losses) * (1 + within)\n    place = 0\n    while losses[place] > limit:\n        place += 1\n    return place\n",
+  "new": "    limit = min(losses) * within\n    place = 0\n    while losses[place] > limit:\n        place += 1\n    return place\n",
+  "what": "settled: the limit is the share alone"
+ },
+ {
+  "file": "solution.py",
+  "old": "    limit = min(losses) * (1 + within)\n    place = 0\n    while losses[place] > limit:\n        place += 1\n    return place\n",
+  "new": "    limit = max(losses) * (1 + within)\n    place = 0\n    while losses[place] > limit:\n        place += 1\n    return place\n",
+  "what": "settled: within the share of the highest loss"
+ },
+ {
+  "file": "solution.py",
+  "old": "    limit = min(losses) * (1 + within)\n    place = 0\n    while losses[place] > limit:\n        place += 1\n    return place\n",
+  "new": "    limit = min(losses) + within\n    place = 0\n    while losses[place] > limit:\n        place += 1\n    return place\n",
+  "what": "settled: the share is added, and not a share of the lowest"
+ },
+ {
+  "file": "solution.py",
+  "old": "    limit = min(losses) * (1 + within)\n    place = 0\n    while losses[place] > limit:\n        place += 1\n    return place\n",
+  "new": "    limit = losses[-1] * (1 + within)\n    place = 0\n    while losses[place] > limit:\n        place += 1\n    return place\n",
+  "what": "settled: within the share of the last loss"
+ },
+ {
+  "file": "solution.py",
+  "old": "    limit = min(losses) * (1 + within)\n    place = 0\n    while losses[place] > limit:\n        place += 1\n    return place\n",
+  "new": "    limit = min(losses) * (1 - within)\n    place = 0\n    while losses[place] > limit:\n        place += 1\n    return place\n",
+  "what": "settled: under the lowest, which no loss is"
+ },
+ {
+  "file": "solution.py",
+  "old": "    limit = min(losses) * (1 + within)\n    place = 0\n    while losses[place] > limit:\n        place += 1\n    return place\n",
+  "new": "    limit = min(losses) * (1 + within)\n    place = 1\n    while losses[place] > limit:\n        place += 1\n    return place\n",
+  "what": "settled: the first checkpoint is never the place"
+ },
+ {
+  "file": "solution.py",
+  "old": "    limit = min(losses) * (1 + within)\n    place = 0\n    while losses[place] > limit:\n        place += 1\n    return place\n",
+  "new": "    limit = min(losses) * (1 + within)\n    place = 0\n    while losses[place] >= limit:\n        place += 1\n    return place\n",
+  "what": "settled: a loss of exactly the limit has not settled"
+ },
+ {
+  "file": "solution.py",
+  "old": "    limit = min(losses) * (1 + within)\n    place = 0\n    while losses[place] > limit:\n        place += 1\n    return place\n",
+  "new": "    limit = min(losses) * (1 + within)\n    place = 0\n    while losses[place] > limit:\n        place += 2\n    return place\n",
+  "what": "settled: every second checkpoint is looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    limit = min(losses) * (1 + within)\n    place = 0\n    while losses[place] > limit:\n        place += 1\n    return place\n",
+  "new": "    limit = min(losses) * (1 + within)\n    place = 0\n    while losses[place] > limit:\n        place += 1\n    return place + 1\n",
+  "what": "settled: one place late"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first = settled(losses, within)\n    return average(checkpoints[first:]), first\n",
+  "new": "    first = settled(losses, 0)\n    return average(checkpoints[first:]), first\n",
+  "what": "since settled: from the lowest loss on"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first = settled(losses, within)\n    return average(checkpoints[first:]), first\n",
+  "new": "    first = settled(losses, WITHIN)\n    return average(checkpoints[first:]), first\n",
+  "what": "since settled: the share that is handed over is not used"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first = settled(losses, within)\n    return average(checkpoints[first:]), first\n",
+  "new": "    first = settled(losses, within)\n    return average(checkpoints[first + 1:]), first\n",
+  "what": "since settled: the first settled checkpoint is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first = settled(losses, within)\n    return average(checkpoints[first:]), first\n",
+  "new": "    first = settled(losses, within)\n    return average(checkpoints[:first]), first\n",
+  "what": "since settled: the checkpoints of the fall are averaged"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first = settled(losses, within)\n    return average(checkpoints[first:]), first\n",
+  "new": "    first = settled(losses, within)\n    return average(checkpoints[first:-1]), first\n",
+  "what": "since settled: the last checkpoint is left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first = settled(losses, within)\n    return average(checkpoints[first:]), first\n",
+  "new": "    first = settled(losses, within)\n    return average(checkpoints), first\n",
+  "what": "since settled: every checkpoint is averaged"
+ },
+ {
+  "file": "solution.py",
+  "old": "    first = settled(losses, within)\n    return average(checkpoints[first:]), first\n",
+  "new": "    first = settled(losses, within)\n    return average(checkpoints[first:]), first + 1\n",
+  "what": "since settled: the place is counted from one"
+ },
+ {
+  "file": "solution.py",
+  "old": "enumerate(zip(CHECKPOINTS, losses), start=1):",
+  "new": "enumerate(zip(CHECKPOINTS, losses)):",
+  "what": "output: the checkpoints are counted from zero"
+ },
+ {
+  "file": "solution.py",
+  "old": "    last = losses[-1]\n",
+  "new": "    last = losses[0]\n",
+  "what": "output: the first checkpoint is taken for the last"
+ },
+ {
+  "file": "solution.py",
+  "old": "{100 * (shipped - last) / last:.0f} percent higher",
+  "new": "{100 * (shipped - last) / shipped:.0f} percent higher",
+  "what": "output: the share is taken of the wrong loss"
+ },
+ {
+  "file": "solution.py",
+  "old": "of the lowest, {min(losses):.3f}\")",
+  "new": "of the lowest, {max(losses):.3f}\")",
+  "what": "output: the highest loss is printed for the lowest"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert first == 4, \"the loss settled at the fifth checkpoint\"\n",
+  "new": "    assert first == 5, \"the loss settled at the fifth checkpoint\"\n",
+  "what": "assert: another place"
+ },
+ {
+  "file": "solution.py",
+  "old": "    except ValueError:\n        refused = True\n",
+  "new": "    except ValueError:\n        refused = False\n",
+  "what": "assert: a refusal is not noticed"
+ },
+ {
+  "file": "starter.py",
+  "old": "    mean = []\n    count = 0\n    for checkpoint in checkpoints:\n        mean = step(mean, count, checkpoint)\n        count += 1\n    return mean\n",
+  "new": "    mean = []\n    count = 0\n    for checkpoint in checkpoints:\n        mean = step(mean, count, checkpoint)\n    return mean\n",
+  "what": "starter.py: the count stays at zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "    mean = []\n    count = 0\n    for checkpoint in checkpoints:\n        mean = step(mean, count, checkpoint)\n        count += 1\n    return mean\n",
+  "new": "    mean = []\n    count = 1\n    for checkpoint in checkpoints:\n        mean = step(mean, count, checkpoint)\n        count += 1\n    return mean\n",
+  "what": "starter.py: the count begins at one"
+ },
+ {
+  "file": "starter.py",
+  "old": "    mean = []\n    count = 0\n    for checkpoint in checkpoints:\n        mean = step(mean, count, checkpoint)\n        count += 1\n    return mean\n",
+  "new": "    mean = []\n    count = 0\n    for checkpoint in checkpoints[1:]:\n        mean = step(mean, count, checkpoint)\n        count += 1\n    return mean\n",
+  "what": "starter.py: the first checkpoint is left out"
+ },
+ {
+  "file": "starter.py",
+  "old": "    mean = []\n    count = 0\n    for checkpoint in checkpoints:\n        mean = step(mean, count, checkpoint)\n        count += 1\n    return mean\n",
+  "new": "    mean = []\n    count = 0\n    for checkpoint in checkpoints:\n        step(mean, count, checkpoint)\n        count += 1\n    return mean\n",
+  "what": "starter.py: the new mean is thrown away"
+ },
+ {
+  "file": "starter.py",
+  "old": "FIRST = 4 ",
+  "new": "FIRST = 3 ",
+  "what": "starter.py: the loss settled one checkpoint earlier"
+ },
+ {
+  "file": "starter.py",
+  "old": "    tail = CHECKPOINTS[FIRST:]\n",
+  "new": "    tail = CHECKPOINTS[FIRST + 1:]\n",
+  "what": "starter.py: the tail begins one checkpoint late"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "def by_halves(mean, count, checkpoint):\n    \"\"\"What shipped, kept for the comparison: the point halfway between the\n    mean and the new checkpoint.\"\"\"\n    if count == 0:\n        return list(checkpoint)\n    new = []\n    for old, value in zip(mean, checkpoint):\n        new.append((old + value) / 2)\n    return new\n",
+  "new": "def by_halves(mean, count, checkpoint):\n    \"\"\"What shipped, kept for the comparison: the point halfway between the\n    mean and the new checkpoint.\"\"\"\n    if count == 0:\n        return list(checkpoint)\n    new = []\n    for old, value in zip(mean, checkpoint):\n        new.append((old + value) / 3)\n    return new\n",
+  "what": "by halves: by thirds"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "def by_halves(mean, count, checkpoint):\n    \"\"\"What shipped, kept for the comparison: the point halfway between the\n    mean and the new checkpoint.\"\"\"\n    if count == 0:\n        return list(checkpoint)\n    new = []\n    for old, value in zip(mean, checkpoint):\n        new.append((old + value) / 2)\n    return new\n",
+  "new": "def by_halves(mean, count, checkpoint):\n    \"\"\"What shipped, kept for the comparison: the point halfway between the\n    mean and the new checkpoint.\"\"\"\n    if count == 0:\n        return checkpoint\n    new = []\n    for old, value in zip(mean, checkpoint):\n        new.append((old + value) / 2)\n    return new\n",
+  "what": "by halves: the first mean is the checkpoint itself"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "def by_halves(mean, count, checkpoint):\n    \"\"\"What shipped, kept for the comparison: the point halfway between the\n    mean and the new checkpoint.\"\"\"\n    if count == 0:\n        return list(checkpoint)\n    new = []\n    for old, value in zip(mean, checkpoint):\n        new.append((old + value) / 2)\n    return new\n",
+  "new": "def by_halves(mean, count, checkpoint):\n    \"\"\"What shipped, kept for the comparison: the point halfway between the\n    mean and the new checkpoint.\"\"\"\n    new = []\n    for old, value in zip(mean, checkpoint):\n        new.append((old + value) / 2)\n    return new\n",
+  "what": "by halves: no first checkpoint"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "def by_halves(mean, count, checkpoint):\n    \"\"\"What shipped, kept for the comparison: the point halfway between the\n    mean and the new checkpoint.\"\"\"\n    if count == 0:\n        return list(checkpoint)\n    new = []\n    for old, value in zip(mean, checkpoint):\n        new.append((old + value) / 2)\n    return new\n",
+  "new": "def by_halves(mean, count, checkpoint):\n    \"\"\"What shipped, kept for the comparison: the point halfway between the\n    mean and the new checkpoint.\"\"\"\n    if count == 0:\n        return list(checkpoint)\n    new = []\n    for old, value in zip(mean, checkpoint):\n        new.append((old + 3 * value) / 4)\n    return new\n",
+  "what": "by halves: the newest counts for three quarters"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    mean = []\n    count = 0\n    for checkpoint in checkpoints:\n        mean = step(mean, count, checkpoint)\n        count += 1\n    return mean\n",
+  "new": "    mean = []\n    count = 0\n    for checkpoint in checkpoints:\n        mean = step(mean, count, checkpoint)\n    return mean\n",
+  "what": "practice_answer.py: the count stays at zero"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    mean = []\n    count = 0\n    for checkpoint in checkpoints:\n        mean = step(mean, count, checkpoint)\n        count += 1\n    return mean\n",
+  "new": "    mean = []\n    count = 1\n    for checkpoint in checkpoints:\n        mean = step(mean, count, checkpoint)\n        count += 1\n    return mean\n",
+  "what": "practice_answer.py: the count begins at one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    mean = []\n    count = 0\n    for checkpoint in checkpoints:\n        mean = step(mean, count, checkpoint)\n        count += 1\n    return mean\n",
+  "new": "    mean = []\n    count = 0\n    for checkpoint in checkpoints[1:]:\n        mean = step(mean, count, checkpoint)\n        count += 1\n    return mean\n",
+  "what": "practice_answer.py: the first checkpoint is left out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    mean = []\n    count = 0\n    for checkpoint in checkpoints:\n        mean = step(mean, count, checkpoint)\n        count += 1\n    return mean\n",
+  "new": "    mean = []\n    count = 0\n    for checkpoint in checkpoints:\n        step(mean, count, checkpoint)\n        count += 1\n    return mean\n",
+  "what": "practice_answer.py: the new mean is thrown away"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if len(one) != len(other):\n        return False\n    for left, right in zip(one, other):\n        if abs(left - right) > 1e-9:\n            return False\n    return True\n",
+  "new": "    for left, right in zip(one, other):\n        if abs(left - right) > 1e-9:\n            return False\n    return True\n",
+  "what": "near: lists of different lengths can be the same"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if len(one) != len(other):\n        return False\n    for left, right in zip(one, other):\n        if abs(left - right) > 1e-9:\n            return False\n    return True\n",
+  "new": "    if len(one) != len(other):\n        return False\n    for left, right in zip(one, other):\n        if abs(left - right) > 1e-2:\n            return False\n    return True\n",
+  "what": "near: a hundredth apart is the same"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if len(one) != len(other):\n        return False\n    for left, right in zip(one, other):\n        if abs(left - right) > 1e-9:\n            return False\n    return True\n",
+  "new": "    if len(one) != len(other):\n        return False\n    for left, right in zip(one, other):\n        if left - right > 1e-9:\n            return False\n    return True\n",
+  "what": "near: a smaller number is the same"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if len(one) != len(other):\n        return False\n    for left, right in zip(one, other):\n        if abs(left - right) > 1e-9:\n            return False\n    return True\n",
+  "new": "    if len(one) != len(other):\n        return False\n    for left, right in zip(one, other):\n        if abs(left - right) > 1e-9:\n            return False\n    return False\n",
+  "what": "near: nothing is the same"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "FIRST = 4 ",
+  "new": "FIRST = 3 ",
+  "what": "practice_answer.py: the loss settled one checkpoint earlier"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    tail = CHECKPOINTS[FIRST:]\n",
+  "new": "    tail = CHECKPOINTS[FIRST + 1:]\n",
+  "what": "practice_answer.py: the tail begins one checkpoint late"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if count == 0:\n        return list(checkpoint)\n    new = []\n    for old, value in zip(mean, checkpoint):\n        new.append(old + (value - old) / (count + 1))\n    return new\n# --- answer ends ---\n",
+  "new": "    if count == 0:\n        return list(checkpoint)\n    new = []\n    for old, value in zip(mean, checkpoint):\n        new.append(old + (value - old) / (count + 2))\n    return new\n# --- answer ends ---\n",
+  "what": "answer: divided by one too many"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if count == 0:\n        return list(checkpoint)\n    new = []\n    for old, value in zip(mean, checkpoint):\n        new.append(old + (value - old) / (count + 1))\n    return new\n# --- answer ends ---\n",
+  "new": "    if count == 0:\n        return list(checkpoint)\n    new = []\n    for old, value in zip(mean, checkpoint):\n        new.append(old + (value - old) / count)\n    return new\n# --- answer ends ---\n",
+  "what": "answer: the newest checkpoint is the mean of two"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if count == 0:\n        return list(checkpoint)\n    new = []\n    for old, value in zip(mean, checkpoint):\n        new.append(old + (value - old) / (count + 1))\n    return new\n# --- answer ends ---\n",
+  "new": "    if count == 0:\n        return list(checkpoint)\n    new = []\n    for old, value in zip(mean, checkpoint):\n        new.append((old + value) / 2)\n    return new\n# --- answer ends ---\n",
+  "what": "answer: by halves"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if count == 0:\n        return list(checkpoint)\n    new = []\n    for old, value in zip(mean, checkpoint):\n        new.append(old + (value - old) / (count + 1))\n    return new\n# --- answer ends ---\n",
+  "new": "    if count == 0:\n        return list(checkpoint)\n    new = []\n    for old, value in zip(mean, checkpoint):\n        new.append(old - (value - old) / (count + 1))\n    return new\n# --- answer ends ---\n",
+  "what": "answer: the mean moves away from the new checkpoint"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if count == 0:\n        return list(checkpoint)\n    new = []\n    for old, value in zip(mean, checkpoint):\n        new.append(old + (value - old) / (count + 1))\n    return new\n# --- answer ends ---\n",
+  "new": "    new = []\n    for old, value in zip(mean, checkpoint):\n        new.append(old + (value - old) / (count + 1))\n    return new\n# --- answer ends ---\n",
+  "what": "answer: no first checkpoint"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if count == 0:\n        return list(checkpoint)\n    new = []\n    for old, value in zip(mean, checkpoint):\n        new.append(old + (value - old) / (count + 1))\n    return new\n# --- answer ends ---\n",
+  "new": "    if count == 0:\n        return checkpoint\n    new = []\n    for old, value in zip(mean, checkpoint):\n        new.append(old + (value - old) / (count + 1))\n    return new\n# --- answer ends ---\n",
+  "what": "answer: the first mean is the checkpoint itself"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if count == 0:\n        return list(checkpoint)\n    new = []\n    for old, value in zip(mean, checkpoint):\n        new.append(old + (value - old) / (count + 1))\n    return new\n# --- answer ends ---\n",
+  "new": "    if count <= 1:\n        return list(checkpoint)\n    new = []\n    for old, value in zip(mean, checkpoint):\n        new.append(old + (value - old) / (count + 1))\n    return new\n# --- answer ends ---\n",
+  "what": "answer: the second checkpoint takes the place of the first"
+ },
+ {
+  "file": "starter.py",
+  "old": "    checkpoint, like by_halves.\"\"\"\n    if count == 0:\n        return list(checkpoint)\n    new = []\n    for old, value in zip(mean, checkpoint):\n        new.append((old + value) / 2)\n    return new\n",
+  "new": "    checkpoint, like by_halves.\"\"\"\n    if count == 0:\n        return list(checkpoint)\n    new = []\n    for old, value in zip(mean, checkpoint):\n        new.append(old + (value - old) / (count + 1))\n    return new\n",
+  "what": "starter: the stub already keeps the mean"
+ },
+ {
+  "file": "starter.py",
+  "old": "    checkpoint, like by_halves.\"\"\"\n    if count == 0:\n        return list(checkpoint)\n    new = []\n    for old, value in zip(mean, checkpoint):\n        new.append((old + value) / 2)\n    return new\n",
+  "new": "    checkpoint, like by_halves.\"\"\"\n    if count == 0:\n        return list(checkpoint)\n    new = []\n    for old, value in zip(mean, checkpoint):\n        new.append((old + value) / 3)\n    return new\n",
+  "what": "starter: the stub fails at another check"
+ },
+ {
+  "file": "starter.py",
+  "old": "print(f\"NOT OK: the mean of three checkpoints is [2.0, 1.0]; got {got}\")\n        sys.exit(1)",
+  "new": "print(f\"NOT OK: the mean of three checkpoints is [2.0, 1.0]; got {got}\")\n        sys.exit(0)",
+  "what": "starter: a failed check exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not near(got, [2.0, 1.0]):",
+  "new": "    if near(got, [2.0, 1.0]):",
+  "what": "starter: the third check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if given != [3.0, -1.0]:",
+  "new": "    if given == [3.0, -1.0]:",
+  "what": "starter: the fourth check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not near(got, [4.0, -2.0]):",
+  "new": "    if near(got, [4.0, -2.0]):",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if not near(got, [3.0, -1.0]):",
+  "new": "    if near(got, [3.0, -1.0]):",
+  "what": "starter: the second check is turned around"
+ }
+]

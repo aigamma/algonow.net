@@ -1,0 +1,386 @@
+[
+ {
+  "file": "solution.py",
+  "old": "LABELS = [\"billing\", \"access\", \"bug\", \"other\"]",
+  "new": "LABELS = [\"access\", \"billing\", \"bug\", \"other\"]",
+  "what": "data: access stands first"
+ },
+ {
+  "file": "solution.py",
+  "old": "FIRST = 0.8 ",
+  "new": "FIRST = 0.4 ",
+  "what": "data: a weaker lean to the first place"
+ },
+ {
+  "file": "solution.py",
+  "old": "FIRST = 0.8 ",
+  "new": "FIRST = 0.0 ",
+  "what": "data: a teacher that favors no place"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"t2\", \"access\", [0.9, 1.4, 0.2, 0.3]),",
+  "new": "(\"t2\", \"access\", [0.4, 1.4, 0.2, 0.3]),",
+  "what": "data: a ticket that leans further from billing"
+ },
+ {
+  "file": "solution.py",
+  "old": "(\"t8\", \"other\", [0.2, 0.5, 0.4, 1.7]),",
+  "new": "(\"t8\", \"bug\", [0.2, 0.5, 0.4, 1.7]),",
+  "what": "data: another gold label"
+ },
+ {
+  "file": "solution.py",
+  "old": "    highest = max(scores)\n    exps = []\n    for score in scores:\n        exps.append(math.exp(score - highest))\n    shares = []\n    for value in exps:\n        shares.append(value / sum(exps))\n    return shares\n",
+  "new": "    highest = max(scores)\n    exps = []\n    for score in scores:\n        exps.append(math.exp(score))\n    shares = []\n    for value in exps:\n        shares.append(value / sum(exps))\n    return shares\n",
+  "what": "softmax: the largest score is not taken off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    highest = max(scores)\n    exps = []\n    for score in scores:\n        exps.append(math.exp(score - highest))\n    shares = []\n    for value in exps:\n        shares.append(value / sum(exps))\n    return shares\n",
+  "new": "    highest = max(scores)\n    exps = []\n    for score in scores:\n        exps.append(score - highest)\n    shares = []\n    for value in exps:\n        shares.append(value / sum(exps))\n    return shares\n",
+  "what": "softmax: no exp"
+ },
+ {
+  "file": "solution.py",
+  "old": "    highest = max(scores)\n    exps = []\n    for score in scores:\n        exps.append(math.exp(score - highest))\n    shares = []\n    for value in exps:\n        shares.append(value / sum(exps))\n    return shares\n",
+  "new": "    highest = max(scores)\n    exps = []\n    for score in scores:\n        exps.append(math.exp(score - highest))\n    shares = []\n    for value in exps:\n        shares.append(value / max(exps))\n    return shares\n",
+  "what": "softmax: divided by the largest, and not by the sum"
+ },
+ {
+  "file": "solution.py",
+  "old": "    highest = max(scores)\n    exps = []\n    for score in scores:\n        exps.append(math.exp(score - highest))\n    shares = []\n    for value in exps:\n        shares.append(value / sum(exps))\n    return shares\n",
+  "new": "    highest = max(scores)\n    exps = []\n    for score in scores:\n        exps.append(math.exp(score - highest))\n    shares = []\n    for value in exps:\n        shares.append(value / len(exps))\n    return shares\n",
+  "what": "softmax: divided by the number of scores"
+ },
+ {
+  "file": "solution.py",
+  "old": "    highest = max(scores)\n    exps = []\n    for score in scores:\n        exps.append(math.exp(score - highest))\n    shares = []\n    for value in exps:\n        shares.append(value / sum(exps))\n    return shares\n",
+  "new": "    highest = max(scores)\n    exps = []\n    for score in scores:\n        exps.append(math.exp(highest - score))\n    shares = []\n    for value in exps:\n        shares.append(value / sum(exps))\n    return shares\n",
+  "what": "softmax: the smallest score gets the largest share"
+ },
+ {
+  "file": "solution.py",
+  "old": "    scores = []\n    for place, label in enumerate(order):\n        score = leans[LABELS.index(label)]\n        if place == 0:\n            score += FIRST\n        scores.append(score)\n    return softmax(scores)\n",
+  "new": "    scores = []\n    for place, label in enumerate(order):\n        score = leans[place]\n        if place == 0:\n            score += FIRST\n        scores.append(score)\n    return softmax(scores)\n",
+  "what": "teacher: the lean of a place, and not of the label that stands there"
+ },
+ {
+  "file": "solution.py",
+  "old": "    scores = []\n    for place, label in enumerate(order):\n        score = leans[LABELS.index(label)]\n        if place == 0:\n            score += FIRST\n        scores.append(score)\n    return softmax(scores)\n",
+  "new": "    scores = []\n    for place, label in enumerate(order):\n        score = leans[LABELS.index(label)]\n        if place == 1:\n            score += FIRST\n        scores.append(score)\n    return softmax(scores)\n",
+  "what": "teacher: the lean is to the second place"
+ },
+ {
+  "file": "solution.py",
+  "old": "    scores = []\n    for place, label in enumerate(order):\n        score = leans[LABELS.index(label)]\n        if place == 0:\n            score += FIRST\n        scores.append(score)\n    return softmax(scores)\n",
+  "new": "    scores = []\n    for place, label in enumerate(order):\n        score = leans[LABELS.index(label)]\n        if label == LABELS[0]:\n            score += FIRST\n        scores.append(score)\n    return softmax(scores)\n",
+  "what": "teacher: the lean is to the label billing, wherever it stands"
+ },
+ {
+  "file": "solution.py",
+  "old": "    scores = []\n    for place, label in enumerate(order):\n        score = leans[LABELS.index(label)]\n        if place == 0:\n            score += FIRST\n        scores.append(score)\n    return softmax(scores)\n",
+  "new": "    scores = []\n    for place, label in enumerate(order):\n        score = leans[LABELS.index(label)]\n        if place == 0:\n            score -= FIRST\n        scores.append(score)\n    return softmax(scores)\n",
+  "what": "teacher: the first place is held back"
+ },
+ {
+  "file": "solution.py",
+  "old": "    scores = []\n    for place, label in enumerate(order):\n        score = leans[LABELS.index(label)]\n        if place == 0:\n            score += FIRST\n        scores.append(score)\n    return softmax(scores)\n",
+  "new": "    scores = []\n    for place, label in enumerate(order):\n        score = leans[LABELS.index(label)]\n        scores.append(score)\n    return softmax(scores)\n",
+  "what": "teacher: no lean to a place"
+ },
+ {
+  "file": "solution.py",
+  "old": "    scores = []\n    for place, label in enumerate(order):\n        score = leans[LABELS.index(label)]\n        if place == 0:\n            score += FIRST\n        scores.append(score)\n    return softmax(scores)\n",
+  "new": "    scores = []\n    for place, label in enumerate(order):\n        score = leans[LABELS.index(label)]\n        if place == 0:\n            score += FIRST\n        scores.append(score)\n    return scores\n",
+  "what": "teacher: scores, and not shares"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shares = {}\n    for label, share in zip(LABELS, teacher(leans, LABELS)):\n        shares[label] = share\n    return shares\n\n\ndef by_the_rule",
+  "new": "    shares = {}\n    for label, share in zip(LABELS, teacher(leans, LABELS[1:] + LABELS[:1])):\n        shares[label] = share\n    return shares\n\n\ndef by_the_rule",
+  "what": "as shipped: asked in another order, and read in the fixed one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shares = {}\n    for label, share in zip(LABELS, teacher(leans, LABELS)):\n        shares[label] = share\n    return shares\n\n\ndef by_the_rule",
+  "new": "    shares = {}\n    for label, share in zip(LABELS, teacher(leans, LABELS)):\n        shares[label] = share / 2\n    return shares\n\n\ndef by_the_rule",
+  "what": "as shipped: half shares"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shares = {}\n    for label, share in zip(LABELS, teacher(leans, LABELS)):\n        shares[label] = share\n    return shares\n\n\ndef by_the_rule",
+  "new": "    shares = {}\n    for label, share in zip(LABELS[::-1], teacher(leans, LABELS)):\n        shares[label] = share\n    return shares\n\n\ndef by_the_rule",
+  "what": "as shipped: the shares go to the labels from the back"
+ },
+ {
+  "file": "solution.py",
+  "old": "    totals = {}\n    for label in LABELS:\n        totals[label] = 0.0\n    for shift in range(len(LABELS)):\n        order = LABELS[shift:] + LABELS[:shift]\n        for label, share in zip(order, teacher(leans, order)):\n            totals[label] += share\n    shares = {}\n    for label in LABELS:\n        shares[label] = totals[label] / len(LABELS)\n    return shares\n",
+  "new": "    totals = {}\n    for label in LABELS:\n        totals[label] = 0.0\n    for shift in range(len(LABELS)):\n        order = LABELS[shift:] + LABELS[:shift]\n        for label, share in zip(LABELS, teacher(leans, order)):\n            totals[label] += share\n    shares = {}\n    for label in LABELS:\n        shares[label] = totals[label] / len(LABELS)\n    return shares\n",
+  "what": "the rule: the shares are not taken back to their labels"
+ },
+ {
+  "file": "solution.py",
+  "old": "    totals = {}\n    for label in LABELS:\n        totals[label] = 0.0\n    for shift in range(len(LABELS)):\n        order = LABELS[shift:] + LABELS[:shift]\n        for label, share in zip(order, teacher(leans, order)):\n            totals[label] += share\n    shares = {}\n    for label in LABELS:\n        shares[label] = totals[label] / len(LABELS)\n    return shares\n",
+  "new": "    totals = {}\n    for label in LABELS:\n        totals[label] = 0.0\n    for shift in range(len(LABELS)):\n        order = LABELS[:shift] + LABELS[shift:]\n        for label, share in zip(order, teacher(leans, order)):\n            totals[label] += share\n    shares = {}\n    for label in LABELS:\n        shares[label] = totals[label] / len(LABELS)\n    return shares\n",
+  "what": "the rule: a rotation that turns nothing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    totals = {}\n    for label in LABELS:\n        totals[label] = 0.0\n    for shift in range(len(LABELS)):\n        order = LABELS[shift:] + LABELS[:shift]\n        for label, share in zip(order, teacher(leans, order)):\n            totals[label] += share\n    shares = {}\n    for label in LABELS:\n        shares[label] = totals[label] / len(LABELS)\n    return shares\n",
+  "new": "    totals = {}\n    for label in LABELS:\n        totals[label] = 0.0\n    for shift in range(len(LABELS)):\n        order = LABELS[shift:]\n        for label, share in zip(order, teacher(leans, order)):\n            totals[label] += share\n    shares = {}\n    for label in LABELS:\n        shares[label] = totals[label] / len(LABELS)\n    return shares\n",
+  "what": "the rule: the labels before the turn are left out"
+ },
+ {
+  "file": "solution.py",
+  "old": "    totals = {}\n    for label in LABELS:\n        totals[label] = 0.0\n    for shift in range(len(LABELS)):\n        order = LABELS[shift:] + LABELS[:shift]\n        for label, share in zip(order, teacher(leans, order)):\n            totals[label] += share\n    shares = {}\n    for label in LABELS:\n        shares[label] = totals[label] / len(LABELS)\n    return shares\n",
+  "new": "    totals = {}\n    for label in LABELS:\n        totals[label] = 0.0\n    for shift in range(2):\n        order = LABELS[shift:] + LABELS[:shift]\n        for label, share in zip(order, teacher(leans, order)):\n            totals[label] += share\n    shares = {}\n    for label in LABELS:\n        shares[label] = totals[label] / len(LABELS)\n    return shares\n",
+  "what": "the rule: two rotations"
+ },
+ {
+  "file": "solution.py",
+  "old": "    totals = {}\n    for label in LABELS:\n        totals[label] = 0.0\n    for shift in range(len(LABELS)):\n        order = LABELS[shift:] + LABELS[:shift]\n        for label, share in zip(order, teacher(leans, order)):\n            totals[label] += share\n    shares = {}\n    for label in LABELS:\n        shares[label] = totals[label] / len(LABELS)\n    return shares\n",
+  "new": "    totals = {}\n    for label in LABELS:\n        totals[label] = 0.0\n    for shift in range(1, len(LABELS)):\n        order = LABELS[shift:] + LABELS[:shift]\n        for label, share in zip(order, teacher(leans, order)):\n            totals[label] += share\n    shares = {}\n    for label in LABELS:\n        shares[label] = totals[label] / len(LABELS)\n    return shares\n",
+  "what": "the rule: the fixed order itself is not asked"
+ },
+ {
+  "file": "solution.py",
+  "old": "    totals = {}\n    for label in LABELS:\n        totals[label] = 0.0\n    for shift in range(len(LABELS)):\n        order = LABELS[shift:] + LABELS[:shift]\n        for label, share in zip(order, teacher(leans, order)):\n            totals[label] += share\n    shares = {}\n    for label in LABELS:\n        shares[label] = totals[label] / len(LABELS)\n    return shares\n",
+  "new": "    totals = {}\n    for label in LABELS:\n        totals[label] = 0.0\n    for shift in range(len(LABELS)):\n        order = LABELS[shift:] + LABELS[:shift]\n        for label, share in zip(order, teacher(leans, order)):\n            totals[label] = share\n    shares = {}\n    for label in LABELS:\n        shares[label] = totals[label] / len(LABELS)\n    return shares\n",
+  "what": "the rule: only the last ask counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    totals = {}\n    for label in LABELS:\n        totals[label] = 0.0\n    for shift in range(len(LABELS)):\n        order = LABELS[shift:] + LABELS[:shift]\n        for label, share in zip(order, teacher(leans, order)):\n            totals[label] += share\n    shares = {}\n    for label in LABELS:\n        shares[label] = totals[label] / len(LABELS)\n    return shares\n",
+  "new": "    totals = {}\n    for label in LABELS:\n        totals[label] = 0.0\n    for shift in range(len(LABELS)):\n        order = LABELS[shift:] + LABELS[:shift]\n        for label, share in zip(order, teacher(leans, order)):\n            totals[label] += share\n    shares = {}\n    for label in LABELS:\n        shares[label] = totals[label]\n    return shares\n",
+  "what": "the rule: sums, and not means"
+ },
+ {
+  "file": "solution.py",
+  "old": "    totals = {}\n    for label in LABELS:\n        totals[label] = 0.0\n    for shift in range(len(LABELS)):\n        order = LABELS[shift:] + LABELS[:shift]\n        for label, share in zip(order, teacher(leans, order)):\n            totals[label] += share\n    shares = {}\n    for label in LABELS:\n        shares[label] = totals[label] / len(LABELS)\n    return shares\n",
+  "new": "    totals = {}\n    for label in LABELS:\n        totals[label] = 0.0\n    for shift in range(len(LABELS)):\n        order = LABELS[shift:] + LABELS[:shift]\n        for label, share in zip(order, teacher(leans, order)):\n            totals[label] += share\n    shares = {}\n    for label in LABELS:\n        shares[label] = totals[label] / (len(LABELS) - 1)\n    return shares\n",
+  "what": "the rule: divided by one ask too few"
+ },
+ {
+  "file": "solution.py",
+  "old": "    totals = {}\n    for label in LABELS:\n        totals[label] = 0.0\n    for shift in range(len(LABELS)):\n        order = LABELS[shift:] + LABELS[:shift]\n        for label, share in zip(order, teacher(leans, order)):\n            totals[label] += share\n    shares = {}\n    for label in LABELS:\n        shares[label] = totals[label] / len(LABELS)\n    return shares\n",
+  "new": "    totals = {}\n    for label in LABELS:\n        totals[label] = 0.0\n    for shift in range(len(LABELS)):\n        order = LABELS[shift:] + LABELS[:shift]\n        for label, share in zip(order, teacher(leans, LABELS)):\n            totals[label] += share\n    shares = {}\n    for label in LABELS:\n        shares[label] = totals[label] / len(LABELS)\n    return shares\n",
+  "what": "the rule: asked in the fixed order every time"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = LABELS[0]\n    for label in LABELS:\n        if shares[label] > shares[best]:\n            best = label\n    return best\n",
+  "new": "    best = LABELS[0]\n    for label in LABELS:\n        if shares[label] < shares[best]:\n            best = label\n    return best\n",
+  "what": "top: the label with the smallest share"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = LABELS[0]\n    for label in LABELS:\n        if shares[label] > shares[best]:\n            best = label\n    return best\n",
+  "new": "    best = LABELS[0]\n    for label in LABELS:\n        if shares[label] >= shares[best]:\n            best = label\n    return best\n",
+  "what": "top: of two equal shares the later label"
+ },
+ {
+  "file": "solution.py",
+  "old": "    best = LABELS[0]\n    for label in LABELS:\n        if shares[label] > shares[best]:\n            best = label\n    return best\n",
+  "new": "    best = LABELS[-1]\n    for label in LABELS:\n        if shares[label] > shares[best]:\n            best = label\n    return best\n",
+  "what": "top: the search begins at the last label"
+ },
+ {
+  "file": "solution.py",
+  "old": "            first[way] += shares[LABELS[0]]\n",
+  "new": "            first[way] += shares[LABELS[1]]\n",
+  "what": "output: the share of the second label is added up"
+ },
+ {
+  "file": "solution.py",
+  "old": "            if top(shares) == gold:\n",
+  "new": "            if top(shares) != gold:\n",
+  "what": "output: the wrong tickets are counted as right"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"{top(ruled):<8} {ruled[top(ruled)]:.2f}\")",
+  "new": "f\"{top(ruled):<8} {shipped[top(ruled)]:.2f}\")",
+  "what": "output: the share as shipped is printed for the rule"
+ },
+ {
+  "file": "solution.py",
+  "old": "tickets; {LABELS[0]} gets {first[way] / len(TICKETS):.2f} of all shares\")",
+  "new": "tickets; {LABELS[0]} gets {first[way]:.2f} of all shares\")",
+  "what": "output: a sum of shares, and not a mean"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"asks for a ticket: 1 as shipped, {len(LABELS)} with the rule\")\n",
+  "new": "    print(f\"asks for a ticket: 1 as shipped, {len(TICKETS)} with the rule\")\n",
+  "what": "output: the tickets are given for the asks"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert right == {\"as shipped\": 5, \"the rule\": 8}, \"the tickets that each way gets right\"\n",
+  "new": "    assert right == {\"as shipped\": 5, \"the rule\": 7}, \"the tickets that each way gets right\"\n",
+  "what": "assert: another count"
+ },
+ {
+  "file": "solution.py",
+  "old": "    assert top(by_the_rule(TICKETS[1][2])) == \"access\", \"with the rule t2 goes to its own label\"\n",
+  "new": "    assert top(by_the_rule(TICKETS[1][2])) == \"billing\", \"with the rule t2 goes to its own label\"\n",
+  "what": "assert: another label"
+ },
+ {
+  "file": "starter.py",
+  "old": "LABELS = [\"billing\", \"access\", \"bug\", \"other\"]",
+  "new": "LABELS = [\"access\", \"billing\", \"bug\", \"other\"]",
+  "what": "starter.py: access stands first"
+ },
+ {
+  "file": "starter.py",
+  "old": "(\"t5\", \"access\", [0.1, 1.8, 0.6, 0.4]),",
+  "new": "(\"t5\", \"access\", [0.1, 1.8, 0.6, 1.4]),",
+  "what": "starter.py: another ticket"
+ },
+ {
+  "file": "starter.py",
+  "old": "        if place == 0:\n            score += first\n",
+  "new": "        if place == 1:\n            score += first\n",
+  "what": "starter.py: the teacher leans to the second place"
+ },
+ {
+  "file": "starter.py",
+  "old": "        exps.append(math.exp(score - highest))\n",
+  "new": "        exps.append(math.exp(highest - score))\n",
+  "what": "starter.py: softmax turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "        parts.append(f\"{share:.2f}\")\n",
+  "new": "        parts.append(f\"{share:.1f}\")\n",
+  "what": "starter.py: shares are shown with one decimal"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if abs(sum(got) - 1) > 1e-9:\n",
+  "new": "    if abs(sum(got) - 2) > 1e-9:\n",
+  "what": "starter.py: the first check wants shares that add up to 2"
+ },
+ {
+  "file": "starter.py",
+  "old": "    print(f\"shares by place, first to last: {shown(place_shares(TICKETS, 0.8))}\")\n",
+  "new": "    print(f\"shares by place, first to last: {shown(place_shares(TICKETS, 0.4))}\")\n",
+  "what": "starter.py: the output is for another lean"
+ },
+ {
+  "file": "starter.py",
+  "old": "    print(f\"a teacher that favors no place: {shown(place_shares(TICKETS, 0.0))}\")\n",
+  "new": "    print(f\"a teacher that favors no place: {shown(place_shares(TICKETS, 0.8))}\")\n",
+  "what": "starter.py: the second line of output has the lean"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        if place == 0:\n            score += first\n",
+  "new": "        if place == 1:\n            score += first\n",
+  "what": "practice_answer.py: the teacher leans to the second place"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        exps.append(math.exp(score - highest))\n",
+  "new": "        exps.append(math.exp(highest - score))\n",
+  "what": "practice_answer.py: softmax turned around"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        parts.append(f\"{share:.2f}\")\n",
+  "new": "        parts.append(f\"{share:.1f}\")\n",
+  "what": "practice_answer.py: shares are shown with one decimal"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if abs(sum(got) - 1) > 1e-9:\n",
+  "new": "    if abs(sum(got) - 2) > 1e-9:\n",
+  "what": "practice_answer.py: the first check wants shares that add up to 2"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"shares by place, first to last: {shown(place_shares(TICKETS, 0.8))}\")\n",
+  "new": "    print(f\"shares by place, first to last: {shown(place_shares(TICKETS, 0.4))}\")\n",
+  "what": "practice_answer.py: the output is for another lean"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"a teacher that favors no place: {shown(place_shares(TICKETS, 0.0))}\")\n",
+  "new": "    print(f\"a teacher that favors no place: {shown(place_shares(TICKETS, 0.8))}\")\n",
+  "what": "practice_answer.py: the second line of output has the lean"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    totals = [0.0] * len(LABELS)\n    for name, gold, leans in tickets:\n        for shift in range(len(LABELS)):\n            order = LABELS[shift:] + LABELS[:shift]\n            shares = teacher(leans, order, first)\n            for place in range(len(LABELS)):\n                totals[place] += shares[place]\n    means = []\n    for total in totals:\n        means.append(total / (len(tickets) * len(LABELS)))\n    return means\n# --- answer ends ---\n",
+  "new": "    totals = [0.0] * len(LABELS)\n    for name, gold, leans in tickets:\n        for shift in range(len(LABELS)):\n            order = LABELS[shift:] + LABELS[:shift]\n            shares = teacher(leans, order, first)\n            for place in range(len(LABELS)):\n                totals[place] += shares[place]\n    means = []\n    for total in totals:\n        means.append(total / len(tickets))\n    return means\n# --- answer ends ---\n",
+  "what": "answer: divided by the tickets alone"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    totals = [0.0] * len(LABELS)\n    for name, gold, leans in tickets:\n        for shift in range(len(LABELS)):\n            order = LABELS[shift:] + LABELS[:shift]\n            shares = teacher(leans, order, first)\n            for place in range(len(LABELS)):\n                totals[place] += shares[place]\n    means = []\n    for total in totals:\n        means.append(total / (len(tickets) * len(LABELS)))\n    return means\n# --- answer ends ---\n",
+  "new": "    totals = [0.0] * len(LABELS)\n    for name, gold, leans in tickets:\n        for shift in range(len(LABELS)):\n            order = LABELS[shift:] + LABELS[:shift]\n            shares = teacher(leans, order, first)\n            for place in range(len(LABELS)):\n                totals[LABELS.index(order[place])] += shares[place]\n    means = []\n    for total in totals:\n        means.append(total / (len(tickets) * len(LABELS)))\n    return means\n# --- answer ends ---\n",
+  "what": "answer: the shares go back to the labels"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    totals = [0.0] * len(LABELS)\n    for name, gold, leans in tickets:\n        for shift in range(len(LABELS)):\n            order = LABELS[shift:] + LABELS[:shift]\n            shares = teacher(leans, order, first)\n            for place in range(len(LABELS)):\n                totals[place] += shares[place]\n    means = []\n    for total in totals:\n        means.append(total / (len(tickets) * len(LABELS)))\n    return means\n# --- answer ends ---\n",
+  "new": "    totals = [0.0] * len(LABELS)\n    for name, gold, leans in tickets:\n        for shift in range(2):\n            order = LABELS[shift:] + LABELS[:shift]\n            shares = teacher(leans, order, first)\n            for place in range(len(LABELS)):\n                totals[place] += shares[place]\n    means = []\n    for total in totals:\n        means.append(total / (len(tickets) * 2))\n    return means\n# --- answer ends ---\n",
+  "what": "answer: two rotations only"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    totals = [0.0] * len(LABELS)\n    for name, gold, leans in tickets:\n        for shift in range(len(LABELS)):\n            order = LABELS[shift:] + LABELS[:shift]\n            shares = teacher(leans, order, first)\n            for place in range(len(LABELS)):\n                totals[place] += shares[place]\n    means = []\n    for total in totals:\n        means.append(total / (len(tickets) * len(LABELS)))\n    return means\n# --- answer ends ---\n",
+  "new": "    totals = [0.0] * len(LABELS)\n    for name, gold, leans in tickets:\n        for shift in range(len(LABELS)):\n            order = LABELS[:shift] + LABELS[shift:]\n            shares = teacher(leans, order, first)\n            for place in range(len(LABELS)):\n                totals[place] += shares[place]\n    means = []\n    for total in totals:\n        means.append(total / (len(tickets) * len(LABELS)))\n    return means\n# --- answer ends ---\n",
+  "what": "answer: a rotation that turns nothing"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    totals = [0.0] * len(LABELS)\n    for name, gold, leans in tickets:\n        for shift in range(len(LABELS)):\n            order = LABELS[shift:] + LABELS[:shift]\n            shares = teacher(leans, order, first)\n            for place in range(len(LABELS)):\n                totals[place] += shares[place]\n    means = []\n    for total in totals:\n        means.append(total / (len(tickets) * len(LABELS)))\n    return means\n# --- answer ends ---\n",
+  "new": "    totals = [0.0] * len(LABELS)\n    for name, gold, leans in tickets:\n        for shift in range(len(LABELS)):\n            order = LABELS[shift:] + LABELS[:shift]\n            shares = teacher(leans, order, 0.0)\n            for place in range(len(LABELS)):\n                totals[place] += shares[place]\n    means = []\n    for total in totals:\n        means.append(total / (len(tickets) * len(LABELS)))\n    return means\n# --- answer ends ---\n",
+  "what": "answer: the lean is not handed to the teacher"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    totals = [0.0] * len(LABELS)\n    for name, gold, leans in tickets:\n        for shift in range(len(LABELS)):\n            order = LABELS[shift:] + LABELS[:shift]\n            shares = teacher(leans, order, first)\n            for place in range(len(LABELS)):\n                totals[place] += shares[place]\n    means = []\n    for total in totals:\n        means.append(total / (len(tickets) * len(LABELS)))\n    return means\n# --- answer ends ---\n",
+  "new": "    totals = [0.0] * len(LABELS)\n    for name, gold, leans in tickets:\n        for shift in range(len(LABELS)):\n            order = LABELS[shift:] + LABELS[:shift]\n            shares = teacher(leans, LABELS, first)\n            for place in range(len(LABELS)):\n                totals[place] += shares[place]\n    means = []\n    for total in totals:\n        means.append(total / (len(tickets) * len(LABELS)))\n    return means\n# --- answer ends ---\n",
+  "what": "answer: asked in the fixed order every time"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    totals = [0.0] * len(LABELS)\n    for name, gold, leans in tickets:\n        for shift in range(len(LABELS)):\n            order = LABELS[shift:] + LABELS[:shift]\n            shares = teacher(leans, order, first)\n            for place in range(len(LABELS)):\n                totals[place] += shares[place]\n    means = []\n    for total in totals:\n        means.append(total / (len(tickets) * len(LABELS)))\n    return means\n# --- answer ends ---\n",
+  "new": "    totals = [0.0] * len(LABELS)\n    for name, gold, leans in tickets:\n        for shift in range(len(LABELS)):\n            order = LABELS[shift:] + LABELS[:shift]\n            shares = teacher(leans, order, first)\n            for place in range(len(LABELS)):\n                totals[place] += shares[0]\n    means = []\n    for total in totals:\n        means.append(total / (len(tickets) * len(LABELS)))\n    return means\n# --- answer ends ---\n",
+  "what": "answer: every place gets the share of the first"
+ },
+ {
+  "file": "starter.py",
+  "old": "        shares = teacher(leans, LABELS, first)\n",
+  "new": "        shares = teacher(leans, LABELS[::-1], first)\n",
+  "what": "starter: as shipped the labels are asked from the back"
+ },
+ {
+  "file": "starter.py",
+  "old": "got {shown(got)}\")\n        sys.exit(1)\n\n    print",
+  "new": "got {shown(got)}\")\n        sys.exit(0)\n\n    print",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if max(got) - min(got) > 1e-9:\n",
+  "new": "    if max(got) - min(got) > 0.1:\n",
+  "what": "starter: the second check lets a lean of a few points pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = place_shares(TICKETS, 0.0)\n    if max(got)",
+  "new": "    got = place_shares(TICKETS[:1] * 4, 0.0)\n    if max(got)",
+  "what": "starter: the second check asks about one ticket four times"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if abs(sum(got) - 1) > 1e-9:\n",
+  "new": "    if abs(sum(got) - 1) > 1:\n",
+  "what": "starter: the first check lets shares pass that add up to 2"
+ }
+]

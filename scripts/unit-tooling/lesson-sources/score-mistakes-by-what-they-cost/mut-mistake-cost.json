@@ -1,0 +1,290 @@
+[
+ {
+  "file": "solution.py",
+  "old": "    for true, queue in zip(truth, chosen):\n        if true == queue:\n            count += 1\n    return count\n",
+  "new": "    for true, queue in zip(truth, chosen):\n        if true != queue:\n            count += 1\n    return count\n",
+  "what": "right: the wrong answers are counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for true, queue in zip(truth, chosen):\n        if true == queue:\n            count += 1\n    return count\n",
+  "new": "    for true, queue in zip(truth, chosen):\n        if true == queue:\n            count += 2\n    return count\n",
+  "what": "right: every right answer counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for true, queue in zip(truth, chosen):\n        if true == queue:\n            count += 1\n    return count\n",
+  "new": "    for true, queue in zip(truth, truth):\n        if true == queue:\n            count += 1\n    return count\n",
+  "what": "right: the true queues are compared with themselves"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for pair in zip(truth, chosen):\n        counts[pair] = counts.get(pair, 0) + 1\n    return counts\n",
+  "new": "    for pair in zip(chosen, truth):\n        counts[pair] = counts.get(pair, 0) + 1\n    return counts\n",
+  "what": "confusion: the chosen queue comes first in a pair"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for pair in zip(truth, chosen):\n        counts[pair] = counts.get(pair, 0) + 1\n    return counts\n",
+  "new": "    for pair in zip(truth, chosen):\n        counts[pair] = 1\n    return counts\n",
+  "what": "confusion: a pair is noted, and not counted"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for pair in zip(truth, chosen):\n        counts[pair] = counts.get(pair, 0) + 1\n    return counts\n",
+  "new": "    for pair in zip(truth, chosen):\n        counts[pair] = counts.get(pair, 1) + 1\n    return counts\n",
+  "what": "confusion: the first ticket of a pair counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for (true, queue), count in counts.items():\n        if true != queue:\n            total += count * cost[(true, queue)]\n    return total\n",
+  "new": "    for (true, queue), count in counts.items():\n        if true != queue:\n            total += cost[(true, queue)]\n    return total\n",
+  "what": "cost: every kind of mistake is charged once"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for (true, queue), count in counts.items():\n        if true != queue:\n            total += count * cost[(true, queue)]\n    return total\n",
+  "new": "    for (true, queue), count in counts.items():\n        if true != queue:\n            total += count * cost[(queue, true)]\n    return total\n",
+  "what": "cost: the cost of the opposite mistake is charged"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for (true, queue), count in counts.items():\n        if true != queue:\n            total += count * cost[(true, queue)]\n    return total\n",
+  "new": "    for (true, queue), count in counts.items():\n        total += count * cost[(true, queue)]\n    return total\n",
+  "what": "cost: a right answer is looked up in the table of costs"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for (true, queue), count in counts.items():\n        if true != queue:\n            total += count * cost[(true, queue)]\n    return total\n",
+  "new": "    for (true, queue), count in counts.items():\n        if true != queue:\n            total = count * cost[(true, queue)]\n    return total\n",
+  "what": "cost: only the last kind of mistake counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for (true, queue), count in counts.items():\n        if true != queue:\n            total += count * cost[(true, queue)]\n    return total\n",
+  "new": "    for (true, queue), count in counts.items():\n        if true != queue:\n            total += count * cost.get((true, queue), 0)\n    return total\n",
+  "what": "cost: a mistake without a cost is free"
+ },
+ {
+  "file": "solution.py",
+  "old": "    for (true, queue), count in counts.items():\n        if true != queue:\n            total += count * cost[(true, queue)]\n    return total\n",
+  "new": "    for (true, queue), count in counts.items():\n        if true != queue:\n            total += count\n    return total\n",
+  "what": "cost: every mistake costs one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return max(models, key=lambda name: right(truth, models[name]))\n",
+  "new": "    return min(models, key=lambda name: right(truth, models[name]))\n",
+  "what": "as shipped: the model with the fewest right answers"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return max(models, key=lambda name: right(truth, models[name]))\n",
+  "new": "    return max(sorted(models, reverse=True), key=lambda name: right(truth, models[name]))\n",
+  "what": "as shipped: of two equal models the last name"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return min(models, key=lambda name: total_cost(confusion(truth, models[name]), cost))\n",
+  "new": "    return max(models, key=lambda name: total_cost(confusion(truth, models[name]), cost))\n",
+  "what": "by cost: the model with the dearest mistakes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return min(models, key=lambda name: total_cost(confusion(truth, models[name]), cost))\n",
+  "new": "    return min(models, key=lambda name: total_cost(confusion(models[name], truth), cost))\n",
+  "what": "by cost: the table is made the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return min(models, key=lambda name: total_cost(confusion(truth, models[name]), cost))\n",
+  "new": "    return min(models, key=lambda name: len(truth) - right(truth, models[name]))\n",
+  "what": "by cost: the mistakes are counted and not priced"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"outage\", \"question\"): 60,\n",
+  "new": "    (\"outage\", \"question\"): 6,\n",
+  "what": "an outage that is filed as a question costs six minutes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    (\"billing\", \"question\"): 10,\n",
+  "new": "    (\"billing\", \"question\"): 100,\n",
+  "what": "a billing ticket that is filed as a question costs a hundred minutes"
+ },
+ {
+  "file": "solution.py",
+  "old": "QUEUES = [\"outage\", \"billing\", \"question\"]\n",
+  "new": "QUEUES = [\"billing\", \"outage\", \"question\"]\n",
+  "what": "the queues stand in another order"
+ },
+ {
+  "file": "solution.py",
+  "old": "TRUTH = [\"outage\", \"question\", \"billing\", \"question\", \"outage\",",
+  "new": "TRUTH = [\"outage\", \"question\", \"billing\", \"question\", \"billing\",",
+  "what": "one true queue of the input is changed"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"A\": [\"outage\", \"question\", \"billing\", \"question\", \"question\", \"billing\",",
+  "new": "    \"A\": [\"outage\", \"question\", \"billing\", \"question\", \"outage\", \"billing\",",
+  "what": "one answer of model A is changed"
+ },
+ {
+  "file": "solution.py",
+  "old": "                line += f\"{counts.get((true, queue), 0):<10}\"\n",
+  "new": "                line += f\"{counts.get((queue, true), 0):<10}\"\n",
+  "what": "the output prints the table the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "{len(TRUTH) - correct}, and they cost",
+  "new": "{correct}, and they cost",
+  "what": "the output gives the right answers as the mistakes"
+ },
+ {
+  "file": "solution.py",
+  "old": "with {costs[cheapest]} minutes against {costs[shipped]}\")\n",
+  "new": "with {costs[shipped]} minutes against {costs[cheapest]}\")\n",
+  "what": "the output gives the two costs the other way round"
+ },
+ {
+  "file": "solution.py",
+  "old": "{correct / len(TRUTH):.0%}",
+  "new": "{correct / len(QUEUES):.0%}",
+  "what": "the output divides the right answers by the number of queues"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shipped = by_accuracy(TRUTH, MODELS)\n",
+  "new": "    shipped = by_cost(TRUTH, MODELS, COST)\n",
+  "what": "the output picks by cost both times"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    for true in QUEUES:\n        if true != queue:\n            total += chances[true] * cost[(true, queue)]\n    return total\n# --- answer ends ---",
+  "new": "    total = 0.0\n    for true in QUEUES:\n        if true != queue:\n            total += chances[true] * cost[(queue, true)]\n    return total\n# --- answer ends ---",
+  "what": "answer: the cost of the opposite mistake"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    for true in QUEUES:\n        if true != queue:\n            total += chances[true] * cost[(true, queue)]\n    return total\n# --- answer ends ---",
+  "new": "    total = 0.0\n    for true in QUEUES:\n        if true != queue:\n            total += cost[(true, queue)]\n    return total\n# --- answer ends ---",
+  "what": "answer: the chances are left out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    for true in QUEUES:\n        if true != queue:\n            total += chances[true] * cost[(true, queue)]\n    return total\n# --- answer ends ---",
+  "new": "    total = 0.0\n    for true in QUEUES:\n        if true != queue:\n            total += chances[queue] * cost[(true, queue)]\n    return total\n# --- answer ends ---",
+  "what": "answer: the chance of the chosen queue weighs every mistake"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    for true in QUEUES:\n        if true != queue:\n            total += chances[true] * cost[(true, queue)]\n    return total\n# --- answer ends ---",
+  "new": "    total = 0.0\n    for true in QUEUES:\n        if true != queue:\n            total = chances[true] * cost[(true, queue)]\n    return total\n# --- answer ends ---",
+  "what": "answer: only the last possible mistake counts"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    for true in QUEUES:\n        if true != queue:\n            total += chances[true] * cost[(true, queue)]\n    return total\n# --- answer ends ---",
+  "new": "    total = 0.0\n    for true in QUEUES:\n        if true != queue:\n            total += chances[true] * cost[(true, queue)]\n    return total / len(QUEUES)\n# --- answer ends ---",
+  "what": "answer: the sum is divided by the number of queues"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    for true in QUEUES:\n        if true != queue:\n            total += chances[true] * cost[(true, queue)]\n    return total\n# --- answer ends ---",
+  "new": "    total = 0.0\n    for true in QUEUES:\n        if true == queue:\n            total += chances[true] * cost[(true, queue)]\n    return total\n# --- answer ends ---",
+  "what": "answer: only the right answer is looked up"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    for true in QUEUES:\n        if true != queue:\n            total += chances[true] * cost[(true, queue)]\n    return total\n# --- answer ends ---",
+  "new": "    total = 0.0\n    for true in QUEUES:\n        if true != queue:\n            total = max(total, chances[true] * cost[(true, queue)])\n    return total\n# --- answer ends ---",
+  "what": "answer: only the dearest mistake counts"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return min(QUEUES, key=lambda queue: expected_cost(chances, cost, queue))\n",
+  "new": "    return max(QUEUES, key=lambda queue: expected_cost(chances, cost, queue))\n",
+  "what": "answer: the queue with the highest expected cost is chosen"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    return max(QUEUES, key=lambda queue: chances[queue])\n",
+  "new": "    return min(QUEUES, key=lambda queue: chances[queue])\n",
+  "what": "answer: the least probable queue is called the most probable"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    {\"outage\": 0.30, \"billing\": 0.10, \"question\": 0.60},\n",
+  "new": "    {\"outage\": 0.03, \"billing\": 0.37, \"question\": 0.60},\n",
+  "what": "answer: the second ticket is hardly an outage"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        plain += expected_cost(chances, COST, likely)\n",
+  "new": "        plain += expected_cost(chances, COST, chosen)\n",
+  "what": "answer: the output adds up the chosen queues twice"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    for number, chances in enumerate(TICKETS, start=1):\n",
+  "new": "    for number, chances in enumerate(TICKETS):\n",
+  "what": "answer: the output counts the tickets from zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"outage\":\n",
+  "new": "    if got == \"outage\":\n",
+  "what": "starter: the first check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if got != \"question\":\n",
+  "new": "    if got == \"question\":\n",
+  "what": "starter: the second check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if abs(got - 19.0) > 0.000001:\n",
+  "new": "    if abs(got - 19.0) <= 0.000001:\n",
+  "what": "starter: the last check is turned around"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = decide(TICKETS[1], COST)\n",
+  "new": "    got = decide(TICKETS[0], COST)\n",
+  "what": "starter: the first check asks about a ticket that is an outage for sure"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if abs(got - 19.0) > 0.000001:\n",
+  "new": "    if abs(got - 19.0) > 5:\n",
+  "what": "starter: the last check lets a cost pass that is a minute off"
+ },
+ {
+  "file": "starter.py",
+  "old": "    got = decide(TICKETS[2], COST)\n    if got != \"question\":",
+  "new": "    got = decide(TICKETS[2], COST)\n    got = \"question\" if got == \"outage\" else got\n    if got != \"question\":",
+  "what": "starter: the second check takes an outage for a question"
+ },
+ {
+  "file": "starter.py",
+  "old": "goes to the outage queue; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "goes to the outage queue; got {got!r}\")\n        sys.exit(0)\n",
+  "what": "starter: the first check reports and exits with zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "of 0.98 stays a question; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "of 0.98 stays a question; got {got!r}\")\n",
+  "what": "starter: the second check reports and goes on"
+ },
+ {
+  "file": "starter.py",
+  "old": "which is 19.0; got {got!r}\")\n        sys.exit(1)\n",
+  "new": "which is 19.0; got {got!r}\")\n",
+  "what": "starter: the last check reports and goes on"
+ }
+]

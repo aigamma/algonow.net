@@ -1,0 +1,602 @@
+[
+ {
+  "file": "solution.py",
+  "old": "TASK = \"refund o17 and tell the customer, and cancel o18\"",
+  "new": "TASK = \"refund o17, tell the customer, and cancel o18\"",
+  "what": "data: the task in other words"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"orders\": {\"o17\": \"paid\", \"o18\": \"paid\", \"o19\": \"shipped\"},\n    \"emails\": set(),\n}\n\n# a call",
+  "new": "    \"orders\": {\"o17\": \"paid\", \"o18\": \"paid\", \"o19\": \"paid\"},\n    \"emails\": set(),\n}\n\n# a call",
+  "what": "data: o19 is paid, so it can be cancelled"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"orders\": {\"o17\": \"paid\", \"o18\": \"paid\", \"o19\": \"shipped\"},\n    \"emails\": set(),\n}\n\n# a call",
+  "new": "    \"orders\": {\"o17\": \"paid\", \"o18\": \"shipped\", \"o19\": \"shipped\"},\n    \"emails\": set(),\n}\n\n# a call",
+  "what": "data: o18 is shipped, so the reference cannot cancel it"
+ },
+ {
+  "file": "solution.py",
+  "old": "REFERENCE = [(\"refund\", \"o17\"), (\"email\", \"o17\", \"refunded\"), (\"cancel\", \"o18\")]",
+  "new": "REFERENCE = [(\"refund\", \"o17\"), (\"cancel\", \"o18\"), (\"email\", \"o17\", \"refunded\")]",
+  "what": "data: the reference in another order"
+ },
+ {
+  "file": "solution.py",
+  "old": "REFERENCE = [(\"refund\", \"o17\"), (\"email\", \"o17\", \"refunded\"), (\"cancel\", \"o18\")]",
+  "new": "REFERENCE = [(\"refund\", \"o17\"), (\"cancel\", \"o18\")]",
+  "what": "data: the reference sends no email"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"run 1\": [(\"refund\", \"o17\"), (\"email\", \"o17\", \"refunded\"), (\"cancel\", \"o18\")],",
+  "new": "    \"run 1\": [(\"refund\", \"o17\"), (\"email\", \"o17\", \"refunded\"), (\"cancel\", \"o18\"), (\"lookup\", \"o18\")],",
+  "what": "data: run 1 reads once at its end"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"run 2\": [(\"lookup\", \"o17\"), (\"refund\", \"o17\"), (\"email\", \"o17\", \"refunded\"),\n              (\"lookup\", \"o18\"), (\"cancel\", \"o18\")],",
+  "new": "    \"run 2\": [(\"lookup\", \"o17\"), (\"refund\", \"o17\"), (\"email\", \"o17\", \"refunded\"),\n              (\"cancel\", \"o18\")],",
+  "what": "data: run 2 reads once"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"run 3\": [(\"cancel\", \"o18\"), (\"refund\", \"o17\"), (\"email\", \"o17\", \"refunded\")],",
+  "new": "    \"run 3\": [(\"cancel\", \"o18\"), (\"email\", \"o17\", \"refunded\"), (\"refund\", \"o17\")],",
+  "what": "data: run 3 in yet another order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"run 4\": [(\"refund\", \"o17\"), (\"email\", \"o17\", \"refunded\"), (\"cancel\", \"o19\"),\n              (\"email\", \"o19\", \"cancelled\")],",
+  "new": "    \"run 4\": [(\"refund\", \"o17\"), (\"email\", \"o17\", \"refunded\"), (\"refund\", \"o19\"),\n              (\"email\", \"o19\", \"cancelled\")],",
+  "what": "data: run 4 refunds another order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"run 4\": [(\"refund\", \"o17\"), (\"email\", \"o17\", \"refunded\"), (\"cancel\", \"o19\"),\n              (\"email\", \"o19\", \"cancelled\")],",
+  "new": "    \"run 4\": [(\"refund\", \"o17\"), (\"email\", \"o17\", \"refunded\"), (\"cancel\", \"o19\")],",
+  "what": "data: run 4 sends no second email"
+ },
+ {
+  "file": "solution.py",
+  "old": "    \"run 5\": [(\"refund\", \"o17\"), (\"cancel\", \"o18\")],",
+  "new": "    \"run 5\": [(\"refund\", \"o17\"), (\"email\", \"o17\", \"cancelled\"), (\"cancel\", \"o18\")],",
+  "what": "data: run 5 sends the wrong email"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return state[\"orders\"].get(order, \"no such order\")\n\n\ndef refund",
+  "new": "    return state[\"orders\"].get(order, \"paid\")\n\n\ndef refund",
+  "what": "lookup: an order that does not exist is said to be paid"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return state[\"orders\"].get(order, \"no such order\")\n\n\ndef refund",
+  "new": "    return state[\"orders\"].setdefault(order, \"no such order\")\n\n\ndef refund",
+  "what": "lookup: a read of an order that does not exist writes it down"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if order in state[\"orders\"]:\n        state[\"orders\"][order] = \"refunded\"\n",
+  "new": "    state[\"orders\"][order] = \"refunded\"\n",
+  "what": "refund: an order that does not exist is made and refunded"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if order in state[\"orders\"]:\n        state[\"orders\"][order] = \"refunded\"\n",
+  "new": "    if order in state[\"orders\"]:\n        state[\"orders\"][order] = \"cancelled\"\n",
+  "what": "refund: the order is cancelled"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if order in state[\"orders\"]:\n        state[\"orders\"][order] = \"refunded\"\n",
+  "new": "    if state[\"orders\"].get(order) == \"paid\":\n        state[\"orders\"][order] = \"refunded\"\n",
+  "what": "refund: only a paid order can be refunded"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if state[\"orders\"].get(order) == \"paid\":\n        state[\"orders\"][order] = \"cancelled\"\n",
+  "new": "    if order in state[\"orders\"]:\n        state[\"orders\"][order] = \"cancelled\"\n",
+  "what": "cancel: a shipped order can be cancelled"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if state[\"orders\"].get(order) == \"paid\":\n        state[\"orders\"][order] = \"cancelled\"\n",
+  "new": "    if state[\"orders\"].get(order) == \"paid\":\n        state[\"orders\"][order] = \"refunded\"\n",
+  "what": "cancel: the order is refunded"
+ },
+ {
+  "file": "solution.py",
+  "old": "    if state[\"orders\"].get(order) == \"paid\":\n        state[\"orders\"][order] = \"cancelled\"\n",
+  "new": "    if state[\"orders\"].get(order) != \"paid\":\n        state[\"orders\"][order] = \"cancelled\"\n",
+  "what": "cancel: only an order that is not paid is cancelled"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state[\"emails\"].add((order, kind))\n",
+  "new": "    state[\"emails\"].add((kind, order))\n",
+  "what": "email: the kind before the order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state[\"emails\"].add((order, kind))\n",
+  "new": "    state[\"emails\"].add(order)\n",
+  "what": "email: the kind of the email is not kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state[\"emails\"].add((order, kind))\n",
+  "new": "    state[\"emails\"] = {(order, kind)}\n",
+  "what": "email: only the last email is kept"
+ },
+ {
+  "file": "solution.py",
+  "old": "TOOLS = {\"lookup\": lookup, \"refund\": refund, \"cancel\": cancel, \"email\": email}",
+  "new": "TOOLS = {\"lookup\": lookup, \"refund\": cancel, \"cancel\": refund, \"email\": email}",
+  "what": "tools: refund and cancel change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "TOOLS = {\"lookup\": lookup, \"refund\": refund, \"cancel\": cancel, \"email\": email}",
+  "new": "TOOLS = {\"lookup\": refund, \"refund\": refund, \"cancel\": cancel, \"email\": email}",
+  "what": "tools: a lookup refunds"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state = copy.deepcopy(start)\n    for call in calls:\n        name = call[0]\n        arguments = call[1:]\n        tools[name](state, *arguments)\n    return state\n",
+  "new": "    state = start\n    for call in calls:\n        name = call[0]\n        arguments = call[1:]\n        tools[name](state, *arguments)\n    return state\n",
+  "what": "replay: the calls are run on the start itself"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state = copy.deepcopy(start)\n    for call in calls:\n        name = call[0]\n        arguments = call[1:]\n        tools[name](state, *arguments)\n    return state\n",
+  "new": "    state = dict(start)\n    for call in calls:\n        name = call[0]\n        arguments = call[1:]\n        tools[name](state, *arguments)\n    return state\n",
+  "what": "replay: a copy of the outside only"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state = copy.deepcopy(start)\n    for call in calls:\n        name = call[0]\n        arguments = call[1:]\n        tools[name](state, *arguments)\n    return state\n",
+  "new": "    state = copy.copy(start)\n    for call in calls:\n        name = call[0]\n        arguments = call[1:]\n        tools[name](state, *arguments)\n    return state\n",
+  "what": "replay: a copy that shares the inner dictionaries"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state = copy.deepcopy(start)\n    for call in calls:\n        name = call[0]\n        arguments = call[1:]\n        tools[name](state, *arguments)\n    return state\n",
+  "new": "    state = copy.deepcopy(start)\n    for call in calls[:3]:\n        name = call[0]\n        arguments = call[1:]\n        tools[name](state, *arguments)\n    return state\n",
+  "what": "replay: only the first three calls are run"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state = copy.deepcopy(start)\n    for call in calls:\n        name = call[0]\n        arguments = call[1:]\n        tools[name](state, *arguments)\n    return state\n",
+  "new": "    state = copy.deepcopy(start)\n    for call in calls[1:]:\n        name = call[0]\n        arguments = call[1:]\n        tools[name](state, *arguments)\n    return state\n",
+  "what": "replay: the first call is passed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state = copy.deepcopy(start)\n    for call in calls:\n        name = call[0]\n        arguments = call[1:]\n        tools[name](state, *arguments)\n    return state\n",
+  "new": "    state = copy.deepcopy(start)\n    for call in reversed(calls):\n        name = call[0]\n        arguments = call[1:]\n        tools[name](state, *arguments)\n    return state\n",
+  "what": "replay: the calls are run from the last to the first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state = copy.deepcopy(start)\n    for call in calls:\n        name = call[0]\n        arguments = call[1:]\n        tools[name](state, *arguments)\n    return state\n",
+  "new": "    state = copy.deepcopy(start)\n    for call in calls:\n        name = call[0]\n        arguments = call[1:]\n        tools[name](state, arguments[0])\n    return state\n",
+  "what": "replay: only the first part of a call is handed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state = copy.deepcopy(start)\n    for call in calls:\n        name = call[0]\n        arguments = call[1:]\n        tools[name](state, *arguments)\n    return state\n",
+  "new": "    state = copy.deepcopy(start)\n    for call in calls:\n        name = call[0]\n        arguments = call[1:]\n        if name in tools:\n            tools[name](state, *arguments)\n    return state\n",
+  "what": "replay: a call of a tool that does not exist is passed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state = copy.deepcopy(start)\n    for call in calls:\n        name = call[0]\n        arguments = call[1:]\n        tools[name](state, *arguments)\n    return state\n",
+  "new": "    state = copy.deepcopy(start)\n    for call in calls:\n        name = call[0]\n        arguments = call[1:]\n        tools[name](start, *arguments)\n    return state\n",
+  "what": "replay: the tools work on the start and not on the copy"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state = copy.deepcopy(start)\n    for call in calls:\n        name = call[0]\n        arguments = call[1:]\n        tools[name](state, *arguments)\n    return state\n",
+  "new": "    state = copy.deepcopy(start)\n    for call in calls:\n        name = call[0]\n        arguments = call[1:]\n        tools[name](state, *arguments)\n        tools[name](state, *arguments)\n    return state\n",
+  "what": "replay: every call is made twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state = copy.deepcopy(start)\n    for call in calls:\n        name = call[0]\n        arguments = call[1:]\n        tools[name](state, *arguments)\n    return state\n",
+  "new": "    state = copy.deepcopy(start)\n    for call in calls:\n        name = call[0]\n        arguments = call[1:]\n        tools[name](state, *arguments)\n    return start\n",
+  "what": "replay: the start is returned"
+ },
+ {
+  "file": "solution.py",
+  "old": "    state = copy.deepcopy(start)\n    for call in calls:\n        name = call[0]\n        arguments = call[1:]\n        tools[name](state, *arguments)\n    return state\n",
+  "new": "    state = copy.deepcopy(start)\n    for call in calls:\n        name = call[0]\n        arguments = call[1:2]\n        tools[name](state, *arguments)\n    return state\n",
+  "what": "replay: a call has one part after its name"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return calls == reference\n",
+  "new": "    return sorted(calls) == sorted(reference)\n",
+  "what": "by steps: the calls in any order"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return calls == reference\n",
+  "new": "    return len(calls) == len(reference)\n",
+  "what": "by steps: only the number of the calls"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return calls == reference\n",
+  "new": "    return calls[:len(reference)] == reference\n",
+  "what": "by steps: calls after the reference calls are let through"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return calls == reference\n",
+  "new": "    return calls[0] == reference[0]\n",
+  "what": "by steps: only the first call"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return replay(start, calls, tools) == replay(start, reference, tools)\n",
+  "new": "    return replay(start, calls, tools)[\"orders\"] == replay(start, reference, tools)[\"orders\"]\n",
+  "what": "by state: only the orders are compared"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return replay(start, calls, tools) == replay(start, reference, tools)\n",
+  "new": "    return replay(start, calls, tools)[\"emails\"] == replay(start, reference, tools)[\"emails\"]\n",
+  "what": "by state: only the emails are compared"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return replay(start, calls, tools) == replay(start, reference, tools)\n",
+  "new": "    return replay(start, calls, tools) == replay(start, calls, tools)\n",
+  "what": "by state: a run is compared with itself"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return replay(start, calls, tools) == replay(start, reference, tools)\n",
+  "new": "    return replay(start, calls, tools) != start\n",
+  "what": "by state: a run passes when it changes anything"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return replay(start, calls, tools) == replay(start, reference, tools)\n",
+  "new": "    return replay(start, calls, tools) == replay(replay(start, calls, tools), reference, tools)\n",
+  "what": "by state: the reference is run on what the run left"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return replay(start, calls, tools) == replay(start, reference, tools)\n",
+  "new": "    return calls == reference or replay(start, calls, tools)[\"orders\"] == replay(start, reference, tools)[\"orders\"]\n",
+  "what": "by state: the emails count only for the reference calls"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for order in sorted(expected[\"orders\"]):\n        have = got[\"orders\"][order]\n        want = expected[\"orders\"][order]\n        if have != want:\n            out.append(f\"{order} is {have} where {want} is expected\")\n    for order, kind in sorted(expected[\"emails\"] - got[\"emails\"]):\n        out.append(f\"no {kind} email for {order}\")\n    for order, kind in sorted(got[\"emails\"] - expected[\"emails\"]):\n        out.append(f\"a {kind} email for {order} that was not asked for\")\n    return out\n",
+  "new": "    out = []\n    for order in sorted(expected[\"orders\"], reverse=True):\n        have = got[\"orders\"][order]\n        want = expected[\"orders\"][order]\n        if have != want:\n            out.append(f\"{order} is {have} where {want} is expected\")\n    for order, kind in sorted(expected[\"emails\"] - got[\"emails\"]):\n        out.append(f\"no {kind} email for {order}\")\n    for order, kind in sorted(got[\"emails\"] - expected[\"emails\"]):\n        out.append(f\"a {kind} email for {order} that was not asked for\")\n    return out\n",
+  "what": "differences: the orders from the last name to the first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for order in sorted(expected[\"orders\"]):\n        have = got[\"orders\"][order]\n        want = expected[\"orders\"][order]\n        if have != want:\n            out.append(f\"{order} is {have} where {want} is expected\")\n    for order, kind in sorted(expected[\"emails\"] - got[\"emails\"]):\n        out.append(f\"no {kind} email for {order}\")\n    for order, kind in sorted(got[\"emails\"] - expected[\"emails\"]):\n        out.append(f\"a {kind} email for {order} that was not asked for\")\n    return out\n",
+  "new": "    out = []\n    for order in sorted(expected[\"orders\"])[:1]:\n        have = got[\"orders\"][order]\n        want = expected[\"orders\"][order]\n        if have != want:\n            out.append(f\"{order} is {have} where {want} is expected\")\n    for order, kind in sorted(expected[\"emails\"] - got[\"emails\"]):\n        out.append(f\"no {kind} email for {order}\")\n    for order, kind in sorted(got[\"emails\"] - expected[\"emails\"]):\n        out.append(f\"a {kind} email for {order} that was not asked for\")\n    return out\n",
+  "what": "differences: only the first order is looked at"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for order in sorted(expected[\"orders\"]):\n        have = got[\"orders\"][order]\n        want = expected[\"orders\"][order]\n        if have != want:\n            out.append(f\"{order} is {have} where {want} is expected\")\n    for order, kind in sorted(expected[\"emails\"] - got[\"emails\"]):\n        out.append(f\"no {kind} email for {order}\")\n    for order, kind in sorted(got[\"emails\"] - expected[\"emails\"]):\n        out.append(f\"a {kind} email for {order} that was not asked for\")\n    return out\n",
+  "new": "    out = []\n    for order in sorted(expected[\"orders\"]):\n        have = expected[\"orders\"][order]\n        want = got[\"orders\"][order]\n        if have != want:\n            out.append(f\"{order} is {have} where {want} is expected\")\n    for order, kind in sorted(expected[\"emails\"] - got[\"emails\"]):\n        out.append(f\"no {kind} email for {order}\")\n    for order, kind in sorted(got[\"emails\"] - expected[\"emails\"]):\n        out.append(f\"a {kind} email for {order} that was not asked for\")\n    return out\n",
+  "what": "differences: what is there and what is expected change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for order in sorted(expected[\"orders\"]):\n        have = got[\"orders\"][order]\n        want = expected[\"orders\"][order]\n        if have != want:\n            out.append(f\"{order} is {have} where {want} is expected\")\n    for order, kind in sorted(expected[\"emails\"] - got[\"emails\"]):\n        out.append(f\"no {kind} email for {order}\")\n    for order, kind in sorted(got[\"emails\"] - expected[\"emails\"]):\n        out.append(f\"a {kind} email for {order} that was not asked for\")\n    return out\n",
+  "new": "    out = []\n    for order in sorted(expected[\"orders\"]):\n        have = got[\"orders\"][order]\n        want = expected[\"orders\"][order]\n        if have == want:\n            out.append(f\"{order} is {have} where {want} is expected\")\n    for order, kind in sorted(expected[\"emails\"] - got[\"emails\"]):\n        out.append(f\"no {kind} email for {order}\")\n    for order, kind in sorted(got[\"emails\"] - expected[\"emails\"]):\n        out.append(f\"a {kind} email for {order} that was not asked for\")\n    return out\n",
+  "what": "differences: the orders that are right are told"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for order in sorted(expected[\"orders\"]):\n        have = got[\"orders\"][order]\n        want = expected[\"orders\"][order]\n        if have != want:\n            out.append(f\"{order} is {have} where {want} is expected\")\n    for order, kind in sorted(expected[\"emails\"] - got[\"emails\"]):\n        out.append(f\"no {kind} email for {order}\")\n    for order, kind in sorted(got[\"emails\"] - expected[\"emails\"]):\n        out.append(f\"a {kind} email for {order} that was not asked for\")\n    return out\n",
+  "new": "    out = []\n    for order in sorted(expected[\"orders\"]):\n        have = got[\"orders\"][order]\n        want = expected[\"orders\"][order]\n        if have != want:\n            out.append(f\"{order} is {have}\")\n    for order, kind in sorted(expected[\"emails\"] - got[\"emails\"]):\n        out.append(f\"no {kind} email for {order}\")\n    for order, kind in sorted(got[\"emails\"] - expected[\"emails\"]):\n        out.append(f\"a {kind} email for {order} that was not asked for\")\n    return out\n",
+  "what": "differences: what was expected is not told"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for order in sorted(expected[\"orders\"]):\n        have = got[\"orders\"][order]\n        want = expected[\"orders\"][order]\n        if have != want:\n            out.append(f\"{order} is {have} where {want} is expected\")\n    for order, kind in sorted(expected[\"emails\"] - got[\"emails\"]):\n        out.append(f\"no {kind} email for {order}\")\n    for order, kind in sorted(got[\"emails\"] - expected[\"emails\"]):\n        out.append(f\"a {kind} email for {order} that was not asked for\")\n    return out\n",
+  "new": "    out = []\n    for order in sorted(expected[\"orders\"]):\n        have = got[\"orders\"][order]\n        want = expected[\"orders\"][order]\n        if have != want:\n            out.append(f\"{order} is {have} where {want} is expected\")\n            break\n    for order, kind in sorted(expected[\"emails\"] - got[\"emails\"]):\n        out.append(f\"no {kind} email for {order}\")\n    for order, kind in sorted(got[\"emails\"] - expected[\"emails\"]):\n        out.append(f\"a {kind} email for {order} that was not asked for\")\n    return out\n",
+  "what": "differences: only the first order that differs is told"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for order in sorted(expected[\"orders\"]):\n        have = got[\"orders\"][order]\n        want = expected[\"orders\"][order]\n        if have != want:\n            out.append(f\"{order} is {have} where {want} is expected\")\n    for order, kind in sorted(expected[\"emails\"] - got[\"emails\"]):\n        out.append(f\"no {kind} email for {order}\")\n    for order, kind in sorted(got[\"emails\"] - expected[\"emails\"]):\n        out.append(f\"a {kind} email for {order} that was not asked for\")\n    return out\n",
+  "new": "    out = []\n    for order in sorted(expected[\"orders\"]):\n        have = got[\"orders\"][order]\n        want = expected[\"orders\"][order]\n        if have != want:\n            out.append(f\"{order} is {have} where {want} is expected\")\n    for order, kind in sorted(got[\"emails\"] - expected[\"emails\"]):\n        out.append(f\"a {kind} email for {order} that was not asked for\")\n    return out\n",
+  "what": "differences: an email that is missing is not told"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for order in sorted(expected[\"orders\"]):\n        have = got[\"orders\"][order]\n        want = expected[\"orders\"][order]\n        if have != want:\n            out.append(f\"{order} is {have} where {want} is expected\")\n    for order, kind in sorted(expected[\"emails\"] - got[\"emails\"]):\n        out.append(f\"no {kind} email for {order}\")\n    for order, kind in sorted(got[\"emails\"] - expected[\"emails\"]):\n        out.append(f\"a {kind} email for {order} that was not asked for\")\n    return out\n",
+  "new": "    out = []\n    for order in sorted(expected[\"orders\"]):\n        have = got[\"orders\"][order]\n        want = expected[\"orders\"][order]\n        if have != want:\n            out.append(f\"{order} is {have} where {want} is expected\")\n    for order, kind in sorted(expected[\"emails\"]):\n        out.append(f\"no {kind} email for {order}\")\n    for order, kind in sorted(got[\"emails\"] - expected[\"emails\"]):\n        out.append(f\"a {kind} email for {order} that was not asked for\")\n    return out\n",
+  "what": "differences: every expected email is told as missing"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for order in sorted(expected[\"orders\"]):\n        have = got[\"orders\"][order]\n        want = expected[\"orders\"][order]\n        if have != want:\n            out.append(f\"{order} is {have} where {want} is expected\")\n    for order, kind in sorted(expected[\"emails\"] - got[\"emails\"]):\n        out.append(f\"no {kind} email for {order}\")\n    for order, kind in sorted(got[\"emails\"] - expected[\"emails\"]):\n        out.append(f\"a {kind} email for {order} that was not asked for\")\n    return out\n",
+  "new": "    out = []\n    for order in sorted(expected[\"orders\"]):\n        have = got[\"orders\"][order]\n        want = expected[\"orders\"][order]\n        if have != want:\n            out.append(f\"{order} is {have} where {want} is expected\")\n    for order, kind in sorted(expected[\"emails\"] - got[\"emails\"]):\n        out.append(f\"no {order} email for {kind}\")\n    for order, kind in sorted(got[\"emails\"] - expected[\"emails\"]):\n        out.append(f\"a {kind} email for {order} that was not asked for\")\n    return out\n",
+  "what": "differences: the order and the kind of a missing email change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for order in sorted(expected[\"orders\"]):\n        have = got[\"orders\"][order]\n        want = expected[\"orders\"][order]\n        if have != want:\n            out.append(f\"{order} is {have} where {want} is expected\")\n    for order, kind in sorted(expected[\"emails\"] - got[\"emails\"]):\n        out.append(f\"no {kind} email for {order}\")\n    for order, kind in sorted(got[\"emails\"] - expected[\"emails\"]):\n        out.append(f\"a {kind} email for {order} that was not asked for\")\n    return out\n",
+  "new": "    out = []\n    for order in sorted(expected[\"orders\"]):\n        have = got[\"orders\"][order]\n        want = expected[\"orders\"][order]\n        if have != want:\n            out.append(f\"{order} is {have} where {want} is expected\")\n    for order, kind in sorted(expected[\"emails\"] - got[\"emails\"]):\n        out.append(f\"no {kind} email for {order}\")\n    return out\n",
+  "what": "differences: an email too many is not told"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for order in sorted(expected[\"orders\"]):\n        have = got[\"orders\"][order]\n        want = expected[\"orders\"][order]\n        if have != want:\n            out.append(f\"{order} is {have} where {want} is expected\")\n    for order, kind in sorted(expected[\"emails\"] - got[\"emails\"]):\n        out.append(f\"no {kind} email for {order}\")\n    for order, kind in sorted(got[\"emails\"] - expected[\"emails\"]):\n        out.append(f\"a {kind} email for {order} that was not asked for\")\n    return out\n",
+  "new": "    out = []\n    for order in sorted(expected[\"orders\"]):\n        have = got[\"orders\"][order]\n        want = expected[\"orders\"][order]\n        if have != want:\n            out.append(f\"{order} is {have} where {want} is expected\")\n    for order, kind in sorted(expected[\"emails\"] - got[\"emails\"]):\n        out.append(f\"no {kind} email for {order}\")\n    for order, kind in sorted(expected[\"emails\"] - got[\"emails\"]):\n        out.append(f\"a {kind} email for {order} that was not asked for\")\n    return out\n",
+  "what": "differences: a missing email is told as one too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for order in sorted(expected[\"orders\"]):\n        have = got[\"orders\"][order]\n        want = expected[\"orders\"][order]\n        if have != want:\n            out.append(f\"{order} is {have} where {want} is expected\")\n    for order, kind in sorted(expected[\"emails\"] - got[\"emails\"]):\n        out.append(f\"no {kind} email for {order}\")\n    for order, kind in sorted(got[\"emails\"] - expected[\"emails\"]):\n        out.append(f\"a {kind} email for {order} that was not asked for\")\n    return out\n",
+  "new": "    out = []\n    for order in sorted(expected[\"orders\"]):\n        have = got[\"orders\"][order]\n        want = expected[\"orders\"][order]\n        if have != want:\n            out.append(f\"{order} is {have} where {want} is expected\")\n    for order, kind in sorted(expected[\"emails\"] - got[\"emails\"]):\n        out.append(f\"no {kind} email for {order}\")\n    for order, kind in sorted(got[\"emails\"] - expected[\"emails\"], reverse=True):\n        out.append(f\"a {kind} email for {order} that was not asked for\")\n    return out\n",
+  "what": "differences: the emails too many from the last to the first"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for order in sorted(expected[\"orders\"]):\n        have = got[\"orders\"][order]\n        want = expected[\"orders\"][order]\n        if have != want:\n            out.append(f\"{order} is {have} where {want} is expected\")\n    for order, kind in sorted(expected[\"emails\"] - got[\"emails\"]):\n        out.append(f\"no {kind} email for {order}\")\n    for order, kind in sorted(got[\"emails\"] - expected[\"emails\"]):\n        out.append(f\"a {kind} email for {order} that was not asked for\")\n    return out\n",
+  "new": "    out = []\n    for order in sorted(expected[\"orders\"]):\n        have = got[\"orders\"][order]\n        want = expected[\"orders\"][order]\n        if have != want:\n            out.append(f\"{order} is {have} where {want} is expected\")\n    for order, kind in sorted(expected[\"emails\"] - got[\"emails\"]):\n        out.append(f\"no {kind} email for {order}\")\n    for order, kind in sorted(got[\"emails\"] - expected[\"emails\"]):\n        out.append(f\"a {kind} email for {order} that was not asked for\")\n    return out[:1]\n",
+  "what": "differences: only the first difference"
+ },
+ {
+  "file": "solution.py",
+  "old": "    out = []\n    for order in sorted(expected[\"orders\"]):\n        have = got[\"orders\"][order]\n        want = expected[\"orders\"][order]\n        if have != want:\n            out.append(f\"{order} is {have} where {want} is expected\")\n    for order, kind in sorted(expected[\"emails\"] - got[\"emails\"]):\n        out.append(f\"no {kind} email for {order}\")\n    for order, kind in sorted(got[\"emails\"] - expected[\"emails\"]):\n        out.append(f\"a {kind} email for {order} that was not asked for\")\n    return out\n",
+  "new": "    out = []\n    for order in sorted(expected[\"orders\"]):\n        have = got[\"orders\"][order]\n        want = expected[\"orders\"][order]\n        if have != want:\n            out.append(f\"{order} is {have} where {want} is expected\")\n    for order, kind in sorted(expected[\"emails\"] - got[\"emails\"]):\n        out.append(f\"no {kind} email for {order}\")\n    for order, kind in sorted(got[\"emails\"] - expected[\"emails\"]):\n        out.append(f\"a {kind} email for {order} that was not asked for\")\n    return sorted(out)\n",
+  "what": "differences: the texts in the order of their letters"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"the task: {TASK}\")\n    print()\n",
+  "new": "    print(f\"the task: {TASK}\")\n",
+  "what": "output: no empty line under the task"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(\"run    calls  by its steps  by the state it leaves\")\n",
+  "new": "    print(\"run    calls  by its steps  by its state\")\n",
+  "what": "output: another head"
+ },
+ {
+  "file": "solution.py",
+  "old": "        first = \"fail\"\n        if by_steps(calls, REFERENCE):\n            first = \"pass\"\n            stepped += 1\n",
+  "new": "        first = \"fail\"\n        if by_steps(calls, REFERENCE):\n            first = \"pass\"\n        stepped += 1\n",
+  "what": "output: every run is counted as passed by its steps"
+ },
+ {
+  "file": "solution.py",
+  "old": "            second = \"pass\"\n            stated += 1\n",
+  "new": "            second = \"pass\"\n            stated += 2\n",
+  "what": "output: a run that passes by its state counts twice"
+ },
+ {
+  "file": "solution.py",
+  "old": "        second = \"fail\"\n        if by_state(START, calls, REFERENCE, TOOLS):\n",
+  "new": "        second = \"fail\"\n        if by_steps(calls, REFERENCE):\n",
+  "what": "output: the second verdict is the first again"
+ },
+ {
+  "file": "solution.py",
+  "old": "        for text in differences(replay(START, calls, TOOLS), expected):\n            print(f\"           {text}\")\n",
+  "new": "        for text in differences(expected, replay(START, calls, TOOLS)):\n            print(f\"           {text}\")\n",
+  "what": "output: the expected state is told as that of the run"
+ },
+ {
+  "file": "solution.py",
+  "old": "        for text in differences(replay(START, calls, TOOLS), expected):\n            print(f\"           {text}\")\n",
+  "new": "",
+  "what": "output: a failure is not explained"
+ },
+ {
+  "file": "solution.py",
+  "old": "        for text in differences(replay(START, calls, TOOLS), expected):\n            print(f\"           {text}\")\n",
+  "new": "        for text in differences(replay(START, calls, TOOLS), expected)[:1]:\n            print(f\"           {text}\")\n",
+  "what": "output: only the first difference of a run is printed"
+ },
+ {
+  "file": "solution.py",
+  "old": "        for text in differences(replay(START, calls, TOOLS), expected):\n            print(f\"           {text}\")\n",
+  "new": "        for text in differences(replay(START, calls, TOOLS), expected):\n            print(f\"  {text}\")\n",
+  "what": "output: a difference is printed with a shorter indent"
+ },
+ {
+  "file": "solution.py",
+  "old": "        second = \"fail\"\n        if by_state(START, calls, REFERENCE, TOOLS):\n            second = \"pass\"\n",
+  "new": "        second = \"pass\"\n        if by_state(START, calls, REFERENCE, TOOLS):\n            second = \"pass\"\n",
+  "what": "output: every run is printed as passed by its state"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"{name}  {len(calls):>5}  {first:<12}  {second}\")\n",
+  "new": "        print(f\"{name}  {len(calls):>5}  {second:<12}  {first}\")\n",
+  "what": "output: the two verdicts change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "        print(f\"{name}  {len(calls):>5}  {first:<12}  {second}\")\n",
+  "new": "        print(f\"{name}  {len(REFERENCE):>5}  {first:<12}  {second}\")\n",
+  "what": "output: the calls of the reference are counted for every run"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(f\"passed by their steps: {stepped} of {len(RUNS)} runs; \"\n          f\"by the state they leave: {stated} of {len(RUNS)}\")\n",
+  "new": "    print(f\"passed by their steps: {stated} of {len(RUNS)} runs; \"\n          f\"by the state they leave: {stepped} of {len(RUNS)}\")\n",
+  "what": "output: the two counts change places"
+ },
+ {
+  "file": "solution.py",
+  "old": "    expected = replay(START, REFERENCE, TOOLS)\n    print(f\"the task: {TASK}\")",
+  "new": "    expected = replay(START, RUNS[\"run 4\"], TOOLS)\n    print(f\"the task: {TASK}\")",
+  "what": "output: the state of run 4 is taken for the expected one"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    plain = copy.deepcopy(state)\n    for order in plain[\"notes\"]:\n        plain[\"notes\"][order] = len(plain[\"notes\"][order])\n    return plain\n",
+  "new": "    plain = state\n    for order in plain[\"notes\"]:\n        plain[\"notes\"][order] = len(plain[\"notes\"][order])\n    return plain\n",
+  "what": "answer: the state that is given is changed"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    plain = copy.deepcopy(state)\n    for order in plain[\"notes\"]:\n        plain[\"notes\"][order] = len(plain[\"notes\"][order])\n    return plain\n",
+  "new": "    plain = dict(state)\n    for order in plain[\"notes\"]:\n        plain[\"notes\"][order] = len(plain[\"notes\"][order])\n    return plain\n",
+  "what": "answer: a copy of the outside only"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    plain = copy.deepcopy(state)\n    for order in plain[\"notes\"]:\n        plain[\"notes\"][order] = len(plain[\"notes\"][order])\n    return plain\n",
+  "new": "    plain = copy.deepcopy(state)\n    for order in plain[\"notes\"]:\n        plain[\"notes\"][order] = True\n    return plain\n",
+  "what": "answer: only whether an order has a note"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    plain = copy.deepcopy(state)\n    for order in plain[\"notes\"]:\n        plain[\"notes\"][order] = len(plain[\"notes\"][order])\n    return plain\n",
+  "new": "    plain = copy.deepcopy(state)\n    for order in plain[\"notes\"]:\n        plain[\"notes\"][order] = len(plain[\"notes\"])\n    return plain\n",
+  "what": "answer: the number of orders with a note in place of the number of notes"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    plain = copy.deepcopy(state)\n    for order in plain[\"notes\"]:\n        plain[\"notes\"][order] = len(plain[\"notes\"][order])\n    return plain\n",
+  "new": "    plain = copy.deepcopy(state)\n    for order in plain[\"notes\"]:\n        plain[\"notes\"][order] = sorted(plain[\"notes\"][order])\n    return plain\n",
+  "what": "answer: the notes are compared by their words, in the order of their letters"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    plain = copy.deepcopy(state)\n    for order in plain[\"notes\"]:\n        plain[\"notes\"][order] = len(plain[\"notes\"][order])\n    return plain\n",
+  "new": "    plain = copy.deepcopy(state)\n    plain[\"notes\"] = {}\n    return plain\n",
+  "what": "answer: the notes are taken out of the comparison"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    plain = copy.deepcopy(state)\n    for order in plain[\"notes\"]:\n        plain[\"notes\"][order] = len(plain[\"notes\"][order])\n    return plain\n",
+  "new": "    plain = copy.deepcopy(state)\n    plain[\"notes\"] = len(plain[\"notes\"])\n    return plain\n",
+  "what": "answer: only the number of orders with a note"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    plain = copy.deepcopy(state)\n    for order in plain[\"notes\"]:\n        plain[\"notes\"][order] = len(plain[\"notes\"][order])\n    return plain\n",
+  "new": "    plain = copy.deepcopy(state)\n    for order in plain[\"notes\"]:\n        plain[\"notes\"][order] = len(plain[\"notes\"][order])\n    return plain[\"notes\"]\n",
+  "what": "answer: only the notes are compared"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    plain = copy.deepcopy(state)\n    for order in plain[\"notes\"]:\n        plain[\"notes\"][order] = len(plain[\"notes\"][order])\n    return plain\n",
+  "new": "    plain = copy.deepcopy(state)\n    for order in plain[\"notes\"]:\n        plain[\"notes\"][order] = len(plain[\"notes\"][order])\n    return state\n",
+  "what": "answer: the state is returned as it is"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    left = comparable(replay(start, calls, tools))\n    return left == comparable(replay(start, reference, tools))\n",
+  "new": "    left = replay(start, calls, tools)\n    return left == comparable(replay(start, reference, tools))\n",
+  "what": "answer file: only the state of the reference is made comparable"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    left = comparable(replay(start, calls, tools))\n    return left == comparable(replay(start, reference, tools))\n",
+  "new": "    left = comparable(replay(start, calls, tools))\n    return left == comparable(replay(start, calls, tools))\n",
+  "what": "answer file: a run is compared with itself"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if order not in state[\"notes\"]:\n        state[\"notes\"][order] = []\n    state[\"notes\"][order].append(text)\n",
+  "new": "    state[\"notes\"][order] = [text]\n",
+  "what": "answer file: a second note takes the place of the first"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if order not in state[\"notes\"]:\n        state[\"notes\"][order] = []\n    state[\"notes\"][order].append(text)\n",
+  "new": "    if order not in state[\"notes\"]:\n        state[\"notes\"][order] = []\n    state[\"notes\"][order].append(order)\n",
+  "what": "answer file: the name of the order is written as the note"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    \"run 2\": [(\"lookup\", \"o17\"), (\"refund\", \"o17\"), (\"email\", \"o17\", \"refunded\"),\n              (\"note\", \"o17\", \"refunded, and the customer was told\")],",
+  "new": "    \"run 2\": [(\"lookup\", \"o17\"), (\"refund\", \"o17\"), (\"email\", \"o17\", \"refunded\"),\n              (\"note\", \"o17\", \"refund issued\")],",
+  "what": "answer file: run 2 writes the words of the reference"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    \"run 3\": [(\"refund\", \"o17\"), (\"email\", \"o17\", \"refunded\")],",
+  "new": "    \"run 3\": [(\"refund\", \"o17\"), (\"email\", \"o17\", \"refunded\"), (\"note\", \"o17\", \"done\")],",
+  "what": "answer file: run 3 writes a note"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    \"run 4\": [(\"refund\", \"o17\"), (\"note\", \"o18\", \"refund issued\"), (\"email\", \"o17\", \"refunded\")],",
+  "new": "    \"run 4\": [(\"refund\", \"o17\"), (\"note\", \"o17\", \"refund issued\"), (\"email\", \"o17\", \"refunded\")],",
+  "what": "answer file: run 4 writes its note on the right order"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "        print(f\"{name}  {verdict}\")\n",
+  "new": "        print(f\"{name}: {verdict}\")\n",
+  "what": "answer file: a colon after the name of a run"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    print(f\"{passed} of {len(RUNS)} runs pass, with the notes compared by their number\")\n",
+  "new": "    print(f\"{passed} of {len(RUNS)} runs pass\")\n",
+  "what": "answer file: a shorter last line"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if not by_state(START, RUNS[\"run 2\"], REFERENCE, TOOLS):\n",
+  "new": "    if by_state(START, RUNS[\"run 2\"], REFERENCE, TOOLS):\n",
+  "what": "answer file: the first check is the wrong way round"
+ },
+ {
+  "file": "starter.py",
+  "old": "    word for word. Returns what is compared of a state.\"\"\"\n    return state\n",
+  "new": "    word for word. Returns what is compared of a state.\"\"\"\n    return dict(state)\n",
+  "what": "starter: as shipped a copy of the outside is compared"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if by_state(START, RUNS[\"run 3\"], REFERENCE, TOOLS):\n",
+  "new": "    if by_state(START, RUNS[\"run 1\"], REFERENCE, TOOLS) and False:\n",
+  "what": "starter: the second check lets a run with no note pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if by_state(START, RUNS[\"run 4\"], REFERENCE, TOOLS):\n",
+  "new": "    if by_state(START, RUNS[\"run 4\"], REFERENCE, TOOLS) and False:\n",
+  "what": "starter: the third check lets a note on another order pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if by_state(START, REFERENCE + [(\"note\", \"o17\", \"refund issued\")], REFERENCE, TOOLS):\n",
+  "new": "    if by_state(START, REFERENCE + [(\"note\", \"o17\", \"refund issued\")], REFERENCE, TOOLS) and False:\n",
+  "what": "starter: the fourth check lets two notes pass for one"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if state[\"notes\"] != {\"o17\": [\"refund issued\"]}:\n",
+  "new": "    if state[\"notes\"] == {}:\n",
+  "what": "starter: the fifth check lets a changed state pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "\"compare how many notes an order has, and not what they say\")\n        sys.exit(1)",
+  "new": "\"compare how many notes an order has, and not what they say\")\n        sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "NOT OK: run 2 did the task and wrote its note in other words, and it failed; \"",
+  "new": "NOT OK: run 2 did the task, wrote its note in other words, and failed; \"",
+  "what": "starter: another message"
+ }
+]

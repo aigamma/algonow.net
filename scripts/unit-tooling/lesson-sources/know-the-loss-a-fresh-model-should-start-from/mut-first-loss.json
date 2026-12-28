@@ -1,0 +1,362 @@
+[
+ {
+  "file": "solution.py",
+  "old": "CLASSES = 3\n",
+  "new": "CLASSES = 4\n",
+  "what": "data: four classes"
+ },
+ {
+  "file": "solution.py",
+  "old": "TOLERANCE = 0.1 ",
+  "new": "TOLERANCE = 0.01",
+  "what": "data: a tolerance of a hundredth"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ([0.02, -0.01, 0.00], 1),\n",
+  "new": "    ([0.02, -0.01, 0.00], 0),\n",
+  "what": "data: another class is right for the first example"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ([0.00, 0.03, -0.02], 2),\n",
+  "new": "    ([0.00, 3.03, -0.02], 2),\n",
+  "what": "data: the fresh model is sure about one example"
+ },
+ {
+  "file": "solution.py",
+  "old": "    ([0.02, 0.00, -0.03], 1),\n",
+  "new": "",
+  "what": "data: five examples"
+ },
+ {
+  "file": "solution.py",
+  "old": "    top = max(scores)\n    powers = []\n    for score in scores:\n        powers.append(math.exp(score - top))\n    total = sum(powers)\n    out = []\n    for power in powers:\n        out.append(power / total)\n    return out\n",
+  "new": "    top = max(scores)\n    powers = []\n    for score in scores:\n        powers.append(math.exp(score))\n    total = sum(powers)\n    out = []\n    for power in powers:\n        out.append(power / total)\n    return out\n",
+  "what": "chances: the highest score is not taken off, and large scores break it"
+ },
+ {
+  "file": "solution.py",
+  "old": "    top = max(scores)\n    powers = []\n    for score in scores:\n        powers.append(math.exp(score - top))\n    total = sum(powers)\n    out = []\n    for power in powers:\n        out.append(power / total)\n    return out\n",
+  "new": "    top = max(scores)\n    powers = []\n    for score in scores:\n        powers.append(score - top)\n    total = sum(powers)\n    out = []\n    for power in powers:\n        out.append(power / total)\n    return out\n",
+  "what": "chances: no power is taken"
+ },
+ {
+  "file": "solution.py",
+  "old": "    top = max(scores)\n    powers = []\n    for score in scores:\n        powers.append(math.exp(score - top))\n    total = sum(powers)\n    out = []\n    for power in powers:\n        out.append(power / total)\n    return out\n",
+  "new": "    top = max(scores)\n    powers = []\n    for score in scores:\n        powers.append(math.exp(score - top))\n    total = sum(powers)\n    out = []\n    for power in powers:\n        out.append(power)\n    return out\n",
+  "what": "chances: the powers are not divided by their sum"
+ },
+ {
+  "file": "solution.py",
+  "old": "    top = max(scores)\n    powers = []\n    for score in scores:\n        powers.append(math.exp(score - top))\n    total = sum(powers)\n    out = []\n    for power in powers:\n        out.append(power / total)\n    return out\n",
+  "new": "    top = min(scores)\n    powers = []\n    for score in scores:\n        powers.append(math.exp(score - top))\n    total = sum(powers)\n    out = []\n    for power in powers:\n        out.append(power / total)\n    return out\n",
+  "what": "chances: the lowest score is taken off"
+ },
+ {
+  "file": "solution.py",
+  "old": "    top = max(scores)\n    powers = []\n    for score in scores:\n        powers.append(math.exp(score - top))\n    total = sum(powers)\n    out = []\n    for power in powers:\n        out.append(power / total)\n    return out\n",
+  "new": "    top = max(scores)\n    powers = []\n    for score in scores:\n        powers.append(math.exp(score - top))\n    total = max(powers)\n    out = []\n    for power in powers:\n        out.append(power / total)\n    return out\n",
+  "what": "chances: the powers are divided by the largest of them"
+ },
+ {
+  "file": "solution.py",
+  "old": "    top = max(scores)\n    powers = []\n    for score in scores:\n        powers.append(math.exp(score - top))\n    total = sum(powers)\n    out = []\n    for power in powers:\n        out.append(power / total)\n    return out\n",
+  "new": "    top = max(scores)\n    powers = []\n    for score in scores:\n        powers.append(math.exp(top - score))\n    total = sum(powers)\n    out = []\n    for power in powers:\n        out.append(power / total)\n    return out\n",
+  "what": "chances: the lowest score gets the highest chance"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return -math.log(chances(scores)[label])\n",
+  "new": "    return math.log(chances(scores)[label])\n",
+  "what": "loss: no minus sign"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return -math.log(chances(scores)[label])\n",
+  "new": "    return -math.log(chances(scores)[0])\n",
+  "what": "loss: the chance of the first class, whichever is right"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return -math.log(chances(scores)[label])\n",
+  "new": "    return 1 - chances(scores)[label]\n",
+  "what": "loss: one minus the chance"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return -math.log(chances(scores)[label])\n",
+  "new": "    return -math.log2(chances(scores)[label])\n",
+  "what": "loss: the logarithm of two"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return -math.log(chances(scores)[label])\n",
+  "new": "    return -math.log(max(chances(scores)))\n",
+  "what": "loss: the highest chance, right or wrong"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for scores, label in batch:\n        total += loss(scores, label)\n    return total\n",
+  "new": "    total = 0.0\n    for scores, label in batch:\n        total += loss(scores, label)\n    return total / len(batch)\n",
+  "what": "as shipped: the mean and not the sum"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for scores, label in batch:\n        total += loss(scores, label)\n    return total\n",
+  "new": "    total = 0.0\n    for scores, label in batch:\n        total = loss(scores, label)\n    return total\n",
+  "what": "as shipped: only the last example counts"
+ },
+ {
+  "file": "solution.py",
+  "old": "    total = 0.0\n    for scores, label in batch:\n        total += loss(scores, label)\n    return total\n",
+  "new": "    total = 1.0\n    for scores, label in batch:\n        total += loss(scores, label)\n    return total\n",
+  "what": "as shipped: the sum begins at one"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return loss_as_shipped(batch) / len(batch)\n",
+  "new": "    return loss_as_shipped(batch) / (len(batch) - 1)\n",
+  "what": "loss_of: divided by one less than the examples"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return loss_as_shipped(batch) / len(batch)\n",
+  "new": "    return loss_as_shipped(batch) / CLASSES\n",
+  "what": "loss_of: divided by the number of classes"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return math.log(classes)\n",
+  "new": "    return math.log(classes + 1)\n",
+  "what": "knows_nothing: one class too many"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return math.log(classes)\n",
+  "new": "    return math.log2(classes)\n",
+  "what": "knows_nothing: the logarithm of two"
+ },
+ {
+  "file": "solution.py",
+  "old": "    return math.log(classes)\n",
+  "new": "    return 1 / classes\n",
+  "what": "knows_nothing: the chance and not its logarithm"
+ },
+ {
+  "file": "solution.py",
+  "old": "    expected = knows_nothing(classes)\n    if abs(first - expected) <= tolerance * expected:\n        return \"go\"\n    return \"stop\"\n",
+  "new": "    expected = knows_nothing(classes)\n    if first - expected <= tolerance * expected:\n        return \"go\"\n    return \"stop\"\n",
+  "what": "verdict: a first loss far under what is expected is a go"
+ },
+ {
+  "file": "solution.py",
+  "old": "    expected = knows_nothing(classes)\n    if abs(first - expected) <= tolerance * expected:\n        return \"go\"\n    return \"stop\"\n",
+  "new": "    expected = knows_nothing(classes)\n    if abs(first - expected) <= tolerance:\n        return \"go\"\n    return \"stop\"\n",
+  "what": "verdict: the tolerance is a number and not a share"
+ },
+ {
+  "file": "solution.py",
+  "old": "    expected = knows_nothing(classes)\n    if abs(first - expected) <= tolerance * expected:\n        return \"go\"\n    return \"stop\"\n",
+  "new": "    expected = knows_nothing(classes)\n    if abs(first - expected) < tolerance * expected / 10:\n        return \"go\"\n    return \"stop\"\n",
+  "what": "verdict: a tenth of the tolerance"
+ },
+ {
+  "file": "solution.py",
+  "old": "    expected = knows_nothing(classes)\n    if abs(first - expected) <= tolerance * expected:\n        return \"go\"\n    return \"stop\"\n",
+  "new": "    expected = knows_nothing(classes)\n    if abs(first - expected) >= tolerance * expected:\n        return \"go\"\n    return \"stop\"\n",
+  "what": "verdict: go and stop are changed over"
+ },
+ {
+  "file": "solution.py",
+  "old": "    expected = knows_nothing(classes)\n    if abs(first - expected) <= tolerance * expected:\n        return \"go\"\n    return \"stop\"\n",
+  "new": "    expected = knows_nothing(classes)\n    if abs(first) <= expected * (1 + tolerance):\n        return \"go\"\n    return \"stop\"\n",
+  "what": "verdict: only a first loss that is too high is stopped"
+ },
+ {
+  "file": "solution.py",
+  "old": "    expected = knows_nothing(classes)\n    if abs(first - expected) <= tolerance * expected:\n        return \"go\"\n    return \"stop\"\n",
+  "new": "    expected = knows_nothing(CLASSES)\n    if abs(first - expected) <= tolerance * expected:\n        return \"go\"\n    return \"stop\"\n",
+  "what": "verdict: the classes of the lesson, whatever is asked"
+ },
+ {
+  "file": "solution.py",
+  "old": "    shipped = loss_as_shipped(BATCH)\n",
+  "new": "    shipped = loss_of(BATCH)\n",
+  "what": "output: what shipped is given the mean"
+ },
+ {
+  "file": "solution.py",
+  "old": "    mean = loss_of(BATCH)\n",
+  "new": "    mean = loss_as_shipped(BATCH)\n",
+  "what": "output: the rule is given the sum"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"  first loss {shipped:.3f} is {shipped / expected:.2f} times {expected:.3f}: \"",
+  "new": "f\"  first loss {shipped:.3f} is {expected / shipped:.2f} times {expected:.3f}: \"",
+  "what": "output: the ratio is turned upside down"
+ },
+ {
+  "file": "solution.py",
+  "old": "f\"the logarithm of {CLASSES}\")",
+  "new": "f\"the logarithm of {len(BATCH)}\")",
+  "what": "output: the size of the batch as the number of classes"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"  the batch has {len(BATCH)} examples: the loss was their sum, and not their mean\")",
+  "new": "print(f\"  the batch has {CLASSES} examples: the loss was their sum, and not their mean\")",
+  "what": "output: the number of classes as the size of the batch"
+ },
+ {
+  "file": "solution.py",
+  "old": "print(f\"  as a mean the first loss is {mean:.3f}: {verdict(mean, CLASSES, TOLERANCE)}\")",
+  "new": "print(f\"  as a mean the first loss is {mean:.2f}: {verdict(mean, CLASSES, TOLERANCE)}\")",
+  "what": "output: two places for the mean"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(\"as shipped, the first loss was logged and the run went on\")",
+  "new": "    print(\"as shipped, the first loss was logged, and the run went on\")",
+  "what": "output: another heading"
+ },
+ {
+  "file": "solution.py",
+  "old": "    print(\"OK\")\n",
+  "new": "    print(\"ok\")\n",
+  "what": "output: another last line"
+ },
+ {
+  "file": "solution.py",
+  "old": "assert verdict(0.4, CLASSES, TOLERANCE) == \"stop\", \"a first loss far under it is wrong too\"",
+  "new": "assert verdict(0.4, CLASSES, TOLERANCE) == \"go\", \"a first loss far under it is wrong too\"",
+  "what": "a check is turned round"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    for share in shares:\n        if share > 0:\n            total -= share * math.log(share)\n    return total\n",
+  "new": "    total = 0.0\n    for share in shares:\n        if share > 0:\n            total += share * math.log(share)\n    return total\n",
+  "what": "answer: no minus sign"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    for share in shares:\n        if share > 0:\n            total -= share * math.log(share)\n    return total\n",
+  "new": "    total = 0.0\n    for share in shares:\n        if share > 0:\n            total -= math.log(share)\n    return total\n",
+  "what": "answer: the share is left out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    for share in shares:\n        if share > 0:\n            total -= share * math.log(share)\n    return total\n",
+  "new": "    total = 0.0\n    for share in shares:\n        if share > 0:\n            total -= share * math.log2(share)\n    return total\n",
+  "what": "answer: the logarithm of two"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    for share in shares:\n        if share > 0:\n            total -= share * math.log(share)\n    return total\n",
+  "new": "    total = 0.0\n    for share in shares:\n        total -= share * math.log(share)\n    return total\n",
+  "what": "answer: a class that never comes breaks the sum"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    for share in shares:\n        if share > 0:\n            total -= share * math.log(share)\n    return total\n",
+  "new": "    total = 0.0\n    for share in shares:\n        if share > 0:\n            total -= share * share\n    return total\n",
+  "what": "answer: the share times itself"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    for share in shares:\n        if share > 0:\n            total -= share * math.log(share)\n    return total\n",
+  "new": "    total = 0.0\n    for share in shares:\n        if share > 0:\n            total -= share * math.log(share)\n    return total / len(shares)\n",
+  "what": "answer: the sum is divided by the number of classes"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    for share in shares:\n        if share > 0:\n            total -= share * math.log(share)\n    return total\n",
+  "new": "    total = 0.0\n    for share in shares:\n        if share > 0.15:\n            total -= share * math.log(share)\n    return total\n",
+  "what": "answer: a rare class is left out"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    total = 0.0\n    for share in shares:\n        if share > 0:\n            total -= share * math.log(share)\n    return total\n",
+  "new": "    total = 0.1\n    for share in shares:\n        if share > 0:\n            total -= share * math.log(share)\n    return total\n",
+  "what": "answer: the sum begins at a tenth"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "SHARES = [0.7, 0.2, 0.1]",
+  "new": "SHARES = [0.6, 0.3, 0.1]",
+  "what": "answer file: other shares than the batch has"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "SCORES = [math.log(0.7), math.log(0.2), math.log(0.1)]",
+  "new": "SCORES = [0.0, 0.0, 0.0]",
+  "what": "answer file: the last layer does not start with the shares"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "    if abs(first - expected) <= tolerance * expected:\n        return \"go\"",
+  "new": "    if first - expected <= tolerance * expected:\n        return \"go\"",
+  "what": "answer file: a first loss far under what is expected is a go"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "f\"would be a {verdict(first, math.log(len(SHARES)), TOLERANCE)}\")",
+  "new": "f\"would be a {verdict(first, expected, TOLERANCE)}\")",
+  "what": "answer file: the last line gives the verdict against the shares"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "print(f\"the fresh model starts at {first:.3f}: {verdict(first, expected, TOLERANCE)}\")",
+  "new": "print(f\"the fresh model starts at {expected:.3f}: {verdict(first, expected, TOLERANCE)}\")",
+  "what": "answer file: what is expected is printed as the first loss"
+ },
+ {
+  "file": "practice_answer.py",
+  "old": "         (SCORES, 0), (SCORES, 1), (SCORES, 0), (SCORES, 0), (SCORES, 0)]",
+  "new": "         (SCORES, 2), (SCORES, 1), (SCORES, 2), (SCORES, 2), (SCORES, 0)]",
+  "what": "answer file: the batch has another mix of classes than the shares"
+ },
+ {
+  "file": "starter.py",
+  "old": "    return math.log(len(shares))\n",
+  "new": "    return math.log(len(shares)) / 2\n",
+  "what": "starter: as shipped half of the logarithm is expected"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if verdict(first, expected, TOLERANCE) != \"go\":\n",
+  "new": "    if verdict(first, expected, TOLERANCE) != \"go\" and expected < 0:\n",
+  "what": "starter: the first check fires only for a loss under zero"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if abs(even - math.log(4)) > 1e-9:\n",
+  "new": "    if abs(even - math.log(4)) > 1:\n",
+  "what": "starter: the check of equal shares lets nearly anything pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "    if abs(gone - math.log(2)) > 1e-9:\n",
+  "new": "    if abs(gone - math.log(2)) > 1:\n",
+  "what": "starter: the check of a class that never comes lets nearly anything pass"
+ },
+ {
+  "file": "starter.py",
+  "old": "f\"shares; {expected:.3f} was expected\")\n        sys.exit(1)",
+  "new": "f\"shares; {expected:.3f} was expected\")\n        sys.exit(0)",
+  "what": "starter: the failed check as shipped exits with 0"
+ },
+ {
+  "file": "starter.py",
+  "old": "NOT OK: the fresh model starts at",
+  "new": "NOT OK: the new model starts at",
+  "what": "starter: another message"
+ },
+ {
+  "file": "starter.py",
+  "old": "    except ValueError:\n",
+  "new": "    except KeyError:\n",
+  "what": "starter: the wrong error is caught, and a traceback is shown"
+ }
+]

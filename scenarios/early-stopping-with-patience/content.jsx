@@ -213,12 +213,15 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own ten losses at a reading pace: a little under half a minute
-          in all. The chart draws the validation loss epoch by epoch, and an amber ring marks the last epoch,
-          which is what shipped kept: 0.66. Then the walk begins again from epoch 1 with a patience of 2. A green
-          ring follows the best epoch so far, and at the right a row of two dots fills as epochs pass without a new
-          best: one at epoch 3, back to none at epoch 4, then one at epoch 6 and two at epoch 7. There a dashed
-          line marks where training stops, and the three epochs after it stay faint because they are never run.
-          A table then lists what a patience of 1, 2, and 3 runs and keeps, with what shipped in amber. The last
+          in all. The axes grow, and a pen draws the validation loss epoch by epoch, each point appearing as the
+          line reaches it. An amber ring closes in on the last epoch, which is what shipped kept: 0.66. Then the walk
+          begins again from epoch 1 with a patience of 2: a cursor goes from epoch to epoch. A green ring follows
+          the best epoch so far, going from the old best to each new one, and at the right a row of two dots fills
+          as epochs pass without a new best, each such epoch sending a token to its dot: one at epoch 3, back to
+          none at epoch 4 (the dot drops out), then one at epoch 6 and two at epoch 7. There the cursor goes on to
+          a dashed line that marks where training stops, and the three epochs after it stay faint because they
+          are never run. A table then lists, row by row, what a patience of 1, 2, and 3 runs and keeps, with what
+          shipped in amber. The last
           step states the practice variation. Step through with the buttons. The figure rests for two minutes
           before it plays again, and the motion setting in the site header can slow or stop it. Every number
           comes from the same functions run in the browser and is compared with the Python run.

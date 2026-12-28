@@ -20,7 +20,7 @@ export default function EarlyStoppingViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Validation loss plotted for ten epochs: it falls to 0.55 at epoch 5, with a bump at epoch 3, and then rises to 0.66 at epoch 10. The run that shipped kept the last epoch. Walking the epochs with a patience of 2 stops after epoch 7, when two epochs in a row have not set a new best, and keeps epoch 5"
+      ariaLabel="Validation loss plotted for ten epochs: it falls to 0.55 at epoch 5, with a bump at epoch 3, and then rises to 0.66 at epoch 10. The run that shipped kept the last epoch. Walking the epochs with a patience of 2 stops after epoch 7, when two epochs in a row have not set a new best, and keeps epoch 5. A pen draws the curve point by point; in the walk a cursor goes from epoch to epoch, the green ring goes from the old best to each new best, each epoch without a new best sends a token to the dot it fills, a new best empties the dots, and after epoch 7 the cursor goes on to the dashed line where training stops"
     />
   );
 }

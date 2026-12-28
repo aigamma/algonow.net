@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, earlyStopping, earlyStoppingMinDelta, lastCheckpoint, W, H } from '../scenarios/early-stopping-with-patience/visuals/earlyStoppingModel.js';
+import { DROP, TOKEN, WALKER_ALPHA, X_STEP, Y_TOP, Y_BOTTOM, PANEL_X, PIP_Y, LEFT, COLOR, xOf, yOf, pipX } from '../scenarios/early-stopping-with-patience/visuals/earlyStoppingModel.js';
+import { near, frame, momentsOf } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/early-stopping-with-patience/python/fixtures/losses.json');
@@ -151,4 +153,220 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   drawScene(ctx, scene(timeline.duration));
   for (const needed of ['fillRect', 'fillText', 'arc', 'lineTo', 'setLineDash']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+const f2 = (x) => x.toFixed(2);
+const middle = (box) => [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
+const radius = (box) => (box[2] - box[0]) / 2;
+const onSegment = ([x, y], [fx, fy], [tx, ty], strict = false) => {
+  const p = Math.abs(tx - fx) > 1e-9 ? (x - fx) / (tx - fx) : (y - fy) / (ty - fy);
+  const inside = strict ? p > 1e-9 && p < 1 - 1e-9 : p >= -1e-9 && p <= 1 + 1e-9;
+  return inside && near(x, fx + (tx - fx) * p, 1e-6) && near(y, fy + (ty - fy) * p, 1e-6);
+};
+const pointOf = (epoch) => [xOf(epoch), yOf(losses[epoch - 1])];
+// The dots of the chart: filled arcs of radius 4 or 5 on an epoch's point, bright for an epoch the walk has run.
+const dotsOf = (drawn) => drawn.paths.filter((path) => path.kind === 'fill' && path.color === COLOR.ink && middle(path.box)[1] < Y_BOTTOM && radius(path.box) <= 5 + 1e-9 && radius(path.box) >= 4 - 1e-9)
+  .map((path) => ({ epoch: Math.round((middle(path.box)[0] - xOf(1)) / X_STEP) + 1, alpha: path.alpha }));
+const walkedOf = (drawn) => dotsOf(drawn).filter((dot) => dot.alpha === 1).length;
+const walker = (drawn) => drawn.rects.filter((rect) => rect.color === COLOR.ink && rect.w === 2 && near(rect.h, Y_BOTTOM - Y_TOP + 8));
+
+test('the axes grow out of their corner, and the epochs drop in one after another along the bottom', () => {
+  const corner = xOf(1) - 22;
+  const lengths = { x: [], y: [] };
+  const epochs = losses.map(() => []);
+  for (const t of momentsOf(timeline, 'intro', 0.02)) {
+    const drawn = drawnAt(t);
+    const axes = drawn.paths.filter((path) => path.kind === 'stroke' && path.color === COLOR.line);
+    for (const path of axes) {
+      const [x0, y0, x1, y1] = path.box;
+      if (near(y0, Y_BOTTOM) && near(y1, Y_BOTTOM)) { assert.ok(near(x0, corner)); lengths.x.push(x1 - x0); }
+      else { assert.ok(near(x0, corner) && near(x1, corner) && near(y1, Y_BOTTOM), 'the upright axis grows from the corner'); lengths.y.push(y1 - y0); }
+    }
+    losses.forEach((loss, index) => {
+      const entry = drawn.texts.find((item) => item.text === String(index + 1) && near(item.x, xOf(index + 1)) && item.alpha > 0 && item.y > Y_BOTTOM);
+      if (!entry) return;
+      assert.ok(entry.y <= Y_BOTTOM + 18 + 1e-9 && entry.y >= Y_BOTTOM + 18 - DROP - 1e-9, `epoch ${index + 1} drops from just above its place`);
+      epochs[index].push([t, entry.y]);
+    });
+  }
+  for (const [values, full] of [[lengths.x, xOf(losses.length) + 22 - corner], [lengths.y, Y_BOTTOM - (Y_TOP - 8)]]) {
+    values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, 'an axis only grows'));
+    assert.ok(new Set(values.map((value) => value.toFixed(1))).size >= 5 && near(values[values.length - 1], full), 'it is seen growing to its length');
+  }
+  epochs.forEach((seen, index) => {
+    seen.forEach(([, y], step) => step === 0 || assert.ok(y >= seen[step - 1][1] - 1e-9, 'only down'));
+    assert.ok(new Set(seen.map(([, y]) => y.toFixed(2))).size >= 5 && near(seen[seen.length - 1][1], Y_BOTTOM + 18), `epoch ${index + 1} is seen dropping, and rests`);
+    if (index > 0) assert.ok(seen[0][0] > epochs[index - 1][0][0], 'one epoch after another');
+  });
+});
+
+test('a pen draws the curve: the line goes on toward the next point, which is drawn as it arrives, and its loss drops onto it; then the amber ring closes in on the last epoch', () => {
+  const ends = new Set();
+  const settled = losses.map(() => []);
+  const radii = [];
+  for (const t of momentsOf(timeline, 'shipped', 0.02)) {
+    const drawn = drawnAt(t);
+    const dots = dotsOf(drawn).map((dot) => dot.epoch);
+    const shown = dots.length;
+    assert.deepEqual(dots, losses.slice(0, shown).map((unused, index) => index + 1), 'the points come in order');
+    const lines = drawn.paths.filter((path) => path.kind === 'stroke' && path.color === COLOR.dim);
+    let pens = 0;
+    for (const path of lines) {
+      const [x0, y0, x1, y1] = path.box;
+      const from = Math.round((x0 - xOf(1)) / X_STEP) + 1;
+      assert.ok(near(x0, xOf(from)), 'every line starts at a point');
+      const [ax, ay] = pointOf(from);
+      const [bx, by] = pointOf(from + 1);
+      const y = ay + ((by - ay) * (x1 - ax)) / (bx - ax);
+      assert.ok(near(y0, Math.min(ay, y), 1e-6) && near(y1, Math.max(ay, y), 1e-6), 'and keeps to the straight way to the next point');
+      if (near(x1, bx)) { assert.ok(from + 1 <= shown, 'a finished line ends on a drawn point'); continue; }
+      pens += 1;
+      assert.ok(x1 < bx && from === shown, 'the pen goes on from the latest point, and the next one is not drawn until it arrives');
+      ends.add(x1.toFixed(1));
+    }
+    assert.ok(pens <= 1, 'one pen');
+    losses.forEach((loss, index) => {
+      const entry = drawn.texts.find((item) => item.text === f2(loss) && near(item.x, xOf(index + 1)));
+      if (index >= shown) { assert.ok(!entry, 'a loss waits for its point'); return; }
+      assert.ok(entry.y <= yOf(loss) - 12 + 1e-9 && entry.y >= yOf(loss) - 12 - DROP - 1e-9, 'a loss drops onto its point');
+      settled[index].push(entry.y);
+    });
+    const amber = drawn.paths.filter((path) => path.kind === 'stroke' && path.color === COLOR.amber && middle(path.box)[1] < Y_BOTTOM);
+    if (amber.length) {
+      assert.equal(shown, losses.length, 'the amber ring waits for the last epoch');
+      assert.ok(near(middle(amber[0].box)[0], xOf(10)) && near(middle(amber[0].box)[1], yOf(losses[9])), 'on the last epoch');
+      radii.push(radius(amber[0].box));
+    }
+  }
+  assert.ok(ends.size >= 20, `the pen is seen drawing (${ends.size} places)`);
+  settled.forEach((seen, index) => {
+    seen.forEach((y, step) => step === 0 || assert.ok(y >= seen[step - 1] - 1e-9, 'only down'));
+    assert.ok(new Set(seen.map((y) => y.toFixed(2))).size >= 3 && near(seen[seen.length - 1], yOf(losses[index]) - 12), `the loss of epoch ${index + 1} is seen dropping, and rests`);
+  });
+  radii.forEach((value, step) => step === 0 || assert.ok(value <= radii[step - 1] + 1e-9, 'the amber ring only closes in'));
+  assert.ok(new Set(radii.map((value) => value.toFixed(1))).size >= 5 && near(radii[radii.length - 1], 9));
+});
+
+test('in the walk a cursor goes from epoch to epoch, arriving as the walk takes each one, and after the last goes on to where training stops', () => {
+  let last = -Infinity;
+  const places = new Set();
+  let gone = false;
+  for (const kind of ['first', 'recover', 'wait']) {
+    for (const t of momentsOf(timeline, kind, 0.02)) {
+      const drawn = drawnAt(t);
+      const cursors = walker(drawn);
+      const walked = walkedOf(drawn);
+      const stopping = drawn.paths.some((path) => path.kind === 'stroke' && path.color === COLOR.ink && near(path.box[0], xOf(7) + X_STEP / 2) && near(path.box[2], path.box[0]));
+      if (!cursors.length) { assert.ok(stopping, 'the cursor is gone only once the stop is marked'); gone = true; continue; }
+      assert.ok(!gone);
+      assert.equal(cursors.length, 1);
+      const x = cursors[0].x + 1;
+      assert.ok(x >= last - 1e-9, 'the cursor only goes right');
+      last = x;
+      places.add(x.toFixed(1));
+      if (walked < 7) {
+        assert.ok(x >= (walked === 0 ? xOf(1) - 22 : xOf(walked)) - 1e-9 && x <= xOf(walked + 1) + 1e-9, `between the latest epoch taken and the next, at ${t.toFixed(2)}`);
+        assert.ok(near(cursors[0].alpha, WALKER_ALPHA));
+      } else {
+        assert.ok(x >= xOf(7) - 1e-9 && x <= xOf(7) + X_STEP / 2 + 1e-9, 'after the last epoch it goes on to the stop');
+        if (stopping) assert.ok(cursors[0].alpha < WALKER_ALPHA, 'and fades as the stop is marked');
+      }
+    }
+  }
+  assert.ok(gone && places.size >= 30, `the cursor is seen walking (${places.size} places)`);
+});
+
+test('the green ring closes in on the first epoch, then goes from the old best to each new best; the loss of the epoch it rests on is green', () => {
+  const moves = [[1, 2], [2, 4], [4, 5]];
+  const between = moves.map(() => new Set());
+  const radii = [];
+  let lastX = -Infinity;
+  for (const kind of ['first', 'recover', 'wait', 'compare']) {
+    for (const t of momentsOf(timeline, kind, 0.02)) {
+      const drawn = drawnAt(t);
+      const rings = drawn.paths.filter((path) => path.kind === 'stroke' && path.color === COLOR.green && middle(path.box)[1] < Y_BOTTOM);
+      const green = losses.map((loss, index) => drawn.texts.some((item) => item.text === f2(loss) && near(item.x, xOf(index + 1)) && item.color === COLOR.green));
+      if (!rings.length) { assert.equal(walkedOf(drawn), 0, 'no ring before the walk takes an epoch'); continue; }
+      assert.equal(rings.length, 1);
+      const center = middle(rings[0].box);
+      assert.ok(center[0] >= lastX - 1e-9, 'the ring only goes right');
+      lastX = center[0];
+      const resting = losses.findIndex((loss, index) => near(center[0], xOf(index + 1)) && near(center[1], yOf(loss))) + 1;
+      if (resting) {
+        if (near(radius(rings[0].box), 9)) assert.deepEqual(green, losses.map((loss, index) => index + 1 === resting), 'the loss of the epoch it rests on is green, and only that one');
+        else { assert.equal(resting, 1, 'it closes in only on the first epoch'); radii.push(radius(rings[0].box)); }
+        continue;
+      }
+      assert.ok(near(radius(rings[0].box), 9));
+      const move = moves.findIndex(([from, to]) => onSegment(center, pointOf(from), pointOf(to), true));
+      assert.ok(move >= 0, `between an old best and the new best, at ${t.toFixed(2)}`);
+      assert.ok(!green.some(Boolean), 'no loss is green while it moves');
+      between[move].add(center[0].toFixed(1));
+    }
+  }
+  between.forEach((seen, move) => assert.ok(seen.size >= 5, `the ring is seen going from epoch ${moves[move][0]} to ${moves[move][1]}`));
+  radii.forEach((value, step) => step === 0 || assert.ok(value <= radii[step - 1] + 1e-9));
+  assert.ok(radii.length >= 5, 'the ring is seen closing in');
+});
+
+test('an epoch without a new best sends a token to the dot it fills, which fills as it arrives; a new best empties the dots, which drop out', () => {
+  const sent = new Map();
+  let dropped = 0;
+  for (const kind of ['first', 'recover', 'wait', 'compare']) {
+    for (const t of momentsOf(timeline, kind, 0.02)) {
+      const drawn = drawnAt(t);
+      const dots = drawn.paths.filter((path) => path.kind === 'fill' && path.color === COLOR.ink && near(radius(path.box), 6) && middle(path.box)[0] >= PANEL_X);
+      const filled = dots.filter((path) => near(middle(path.box)[1], PIP_Y) && path.alpha === 1).map((path) => Math.round((middle(path.box)[0] - pipX(0)) / 20));
+      assert.deepEqual(filled, filled.map((unused, index) => index), 'the dots fill from the left');
+      const count = drawn.texts.find((item) => /^\d of 2$/.test(item.text));
+      assert.equal(count.text, `${filled.length} of 2`, 'the count says how many dots are filled');
+      const falling = dots.filter((path) => middle(path.box)[1] > PIP_Y + 1e-9);
+      if (falling.length) {
+        assert.ok(falling.every((path) => path.alpha < 1 && middle(path.box)[1] <= PIP_Y + 12 + 1e-9), 'an emptied dot drops out, fading');
+        assert.equal(filled.length, 0, 'a new best empties every dot');
+        dropped += 1;
+      }
+      const tokens = drawn.rects.filter((rect) => rect.color === COLOR.ink && rect.w === TOKEN && rect.h === TOKEN);
+      assert.ok(tokens.length <= 1);
+      for (const token of tokens) {
+        const at = [token.x + TOKEN / 2, token.y + TOKEN / 2];
+        const owner = expected.epochs.find((step) => !step.newBest && onSegment(at, pointOf(step.epoch), [pipX(step.waited - 1), PIP_Y]));
+        assert.ok(owner, `a token goes from an epoch without a new best to the dot it fills, at ${t.toFixed(2)}`);
+        assert.equal(filled.length, owner.waited - 1, 'its dot fills only when it arrives');
+        if (!sent.has(owner.epoch)) sent.set(owner.epoch, new Set());
+        sent.get(owner.epoch).add(at[0].toFixed(1));
+      }
+    }
+  }
+  assert.deepEqual([...sent.keys()], [3, 6, 7], 'epochs 3, 6 and 7 each send a token');
+  for (const [epoch, seen] of sent) assert.ok(seen.size >= 5, `the token of epoch ${epoch} is seen on its way`);
+  assert.ok(dropped >= 5, 'the dot filled at epoch 3 is seen dropping out at epoch 4');
+});
+
+test('the stop, the rows of the table, and the practice lines drop into their places, one after another', () => {
+  const rested = (kind, find, rest) => {
+    const heights = [];
+    let first = Infinity;
+    for (const t of momentsOf(timeline, kind, 0.02)) {
+      const entry = drawnAt(t).texts.find((item) => find(item) && item.alpha > 0);
+      if (!entry) continue;
+      assert.ok(entry.y <= rest + 1e-9 && entry.y >= rest - DROP - 1e-9, `${kind}: from just above its place`);
+      if (heights.length) assert.ok(entry.y >= heights[heights.length - 1] - 1e-9, `${kind}: only down`);
+      first = Math.min(first, t);
+      heights.push(entry.y);
+    }
+    assert.ok(new Set(heights.map((y) => y.toFixed(2))).size >= 5 && near(heights[heights.length - 1], rest), `${kind}: seen dropping, and rests at ${rest}`);
+    return first;
+  };
+  rested('wait', (item) => item.text === 'stopped here', Y_TOP + 2);
+  rested('wait', (item) => item.text === 'training stops after epoch 7', 210);
+  const starts = [rested('compare', (item) => item.text === 'patience' && near(item.x, PANEL_X), 246)];
+  ['1', '2', '3', 'none (shipped)'].forEach((name, index) => starts.push(rested('compare', (item) => item.text === name && near(item.x, PANEL_X), 268 + index * 20)));
+  starts.forEach((moment, index) => index === 0 || assert.ok(moment > starts[index - 1], 'one row after another'));
+  const one = rested('practice', (item) => item.text.startsWith('practice: on a plateau') && near(item.x, LEFT), 372);
+  const two = rested('practice', (item) => item.text.startsWith('asking a new best') && near(item.x, LEFT), 392);
+  assert.ok(two > one);
 });

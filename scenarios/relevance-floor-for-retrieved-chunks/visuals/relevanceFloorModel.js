@@ -6,6 +6,8 @@
 // which the Python suite derives from the real functions, so the picture
 // cannot drift.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -87,9 +89,6 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
-
 // The drawable state at `elapsed` seconds: for every question its chunks as
 // bars, and which of them are marked as shipped, as below the floor, as
 // kept, and as cut in the practice variation, and the caption.
@@ -109,22 +108,26 @@ export function sceneAt(timeline, trace, data, elapsed) {
     const order = answered ? answeredSoFar : -1;
     if (answered) answeredSoFar += 1;
     const picked = state('shipped', 0.5 + place * 0.6, 0.4);
+    const reach = (rank) => state('shipped', 0.5 + place * 0.6 + rank * 0.15, 0.4);   // the k most similar, one after another
     const keeping = answered ? state('kept', 0.5 + order * 1.0, 0.4) : 0;
     const bars = question.ranked.map(([chunk, score], rank) => {
       const shipped = question.shipped.includes(chunk);
       const low = shipped && Number(score) < floor;
       return { chunk, score, value: Number(score),
         shown: state('intro', 0.4 + place * 0.5 + rank * 0.08, 0.25),
-        pick: shipped ? picked : 0,
+        grown: state('intro', 0.4 + place * 0.5 + rank * 0.08, 0.5),         // the bar grows to its score
+        pick: shipped ? reach(rank) : 0,
         bad: low ? (answered ? state('floor', 1.4, 0.4) : state('uncovered', 0.6 + rank * 0.3, 0.3)) : 0,
         keep: question.kept.includes(chunk) ? keeping : 0,
-        far: question.kept.includes(chunk) && !question.close.includes(chunk) ? state('practice', 0.6, 0.5) : 0 };
+        far: question.kept.includes(chunk) && !question.close.includes(chunk) ? state('practice', 1.0, 0.5) : 0 };
     });
     return { id: question.id, text: question.text, shipped: question.shipped, kept: question.kept, close: question.close, bars,
       titled: state('intro', 0.2 + place * 0.5, 0.3), shippedLine: picked, keptLine: answered ? keeping : state('none', 0.6, 0.5) };
   });
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, panels, k: trace.k, floor: trace.floor, ratio: trace.ratio, handed: trace.handed, below: trace.below, toPerson: trace.toPerson,
     floorLine: state('floor', 0.4, 0.5),
+    floorSlide: state('floor', 0.4, 0.8),        // the floor is raised from a score of 0 to its place
+    ratioLine: state('practice', 0.3, 0.7),      // practice: a line from the best score down to that score times the ratio
     belowLine: state('floor', 2.2, 0.4),
     totals: state('totals', 0.5, 0.5),
     practiceLine: state('practice', 1.6, 0.5),
@@ -136,7 +139,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119', BAR = '#2a3550';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c', FAR = '#d98ec2';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28, PANEL_X = [28, 470], PANEL_Y = [52, 220], BAR_X = 62, UNIT = 300, ROW = 18, BAR_H = 13;
+const LEFT = 28;
+export const PANEL_X = [28, 470], PANEL_Y = [52, 220], BAR_X = 62, UNIT = 300, ROW = 18, BAR_H = 13;
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -171,28 +175,37 @@ export function drawScene(ctx, scene) {
       say(bar.shown, `${bar.chunk} ${bar.score}`, x, top + 11, DIM);
       ctx.globalAlpha = bar.shown;
       ctx.fillStyle = BAR;
-      ctx.fillRect(x + BAR_X, top, width, BAR_H);
-      // What became of the chunk: below the floor in red, kept in green.
-      if (bar.bad > 0) { ctx.globalAlpha = bar.bad; ctx.fillStyle = RED; ctx.fillRect(x + BAR_X, top, width, BAR_H); }
-      if (bar.keep > 0) { ctx.globalAlpha = bar.keep; ctx.fillStyle = GREEN; ctx.fillRect(x + BAR_X, top, width, BAR_H); }
-      if (bar.pick > 0) {
-        ctx.globalAlpha = bar.pick;
+      ctx.fillRect(x + BAR_X, top, Math.max(2, bar.value * UNIT * ease(bar.grown)), BAR_H);
+      // What became of the chunk, spreading along the bar: below the floor in red, kept in green.
+      if (bar.bad > 0) { ctx.globalAlpha = Math.min(1, 2 * bar.bad); ctx.fillStyle = RED; ctx.fillRect(x + BAR_X, top, width * ease(bar.bad), BAR_H); }
+      if (bar.keep > 0) { ctx.globalAlpha = Math.min(1, 2 * bar.keep); ctx.fillStyle = GREEN; ctx.fillRect(x + BAR_X, top, width * ease(bar.keep), BAR_H); }
+      if (bar.pick > 0) {                      // drawn along the bar from its start
+        ctx.globalAlpha = Math.min(1, 2 * bar.pick);
         ctx.strokeStyle = AMBER;
         ctx.lineWidth = 2;
-        ctx.strokeRect(x + BAR_X - 3, top - 2, width + 6, BAR_H + 4);
+        ctx.strokeRect(x + BAR_X - 3, top - 2, (width + 6) * ease(bar.pick), BAR_H + 4);
         ctx.lineWidth = 1;
       }
-      if (bar.far > 0) {
+      if (bar.far > 0) {                       // grows out of the middle of the bar's height
+        const tall = BAR_H * ease(bar.far);
         ctx.globalAlpha = bar.far;
         ctx.fillStyle = FAR;
-        ctx.fillRect(x + BAR_X + width + 8, top, 3, BAR_H);
+        ctx.fillRect(x + BAR_X + width + 8, top + (BAR_H - tall) / 2, 3, tall);
       }
       ctx.globalAlpha = 1;
     });
     if (scene.floorLine > 0) {
       ctx.globalAlpha = scene.floorLine;
       ctx.fillStyle = INK;
-      for (let dash = y + 20; dash < y + 24 + panel.bars.length * ROW; dash += 6) ctx.fillRect(x + BAR_X + floor * UNIT, dash, 1, 3);
+      for (let dash = y + 20; dash < y + 24 + panel.bars.length * ROW; dash += 6) ctx.fillRect(x + BAR_X + floor * UNIT * ease(scene.floorSlide), dash, 1, 3);
+      ctx.globalAlpha = 1;
+    }
+    if (scene.ratioLine > 0 && panel.kept.length) {   // practice: the score a chunk needs, the ratio times the best one
+      const best = panel.bars[0].value;
+      const lineX = x + BAR_X + UNIT * best * lerp(1, Number(scene.ratio), ease(scene.ratioLine));
+      ctx.globalAlpha = Math.min(1, 4 * scene.ratioLine);
+      ctx.strokeStyle = FAR;
+      ctx.beginPath(); ctx.moveTo(lineX + 0.5, y + 20); ctx.lineTo(lineX + 0.5, y + 24 + panel.bars.length * ROW); ctx.stroke();
       ctx.globalAlpha = 1;
     }
     say(panel.shippedLine, `as shipped: ${panel.shipped.join(' ')}`, x, y + 144, AMBER);

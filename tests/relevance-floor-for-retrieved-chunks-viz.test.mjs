@@ -3,9 +3,10 @@
 // practice_answer.py, its timeline must be a reading pace, and its scenes must
 // stay consistent at every sampled moment.
 import test from 'node:test';
+import { near as within, micro, frame, momentsOf } from './helpers/lesson-motion.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, ranked, topK, topKShipped, topKClose, W, H } from '../scenarios/relevance-floor-for-retrieved-chunks/visuals/relevanceFloorModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, ranked, topK, topKShipped, topKClose, W, H, PANEL_X, PANEL_Y, BAR_X, UNIT, ROW, BAR_H } from '../scenarios/relevance-floor-for-retrieved-chunks/visuals/relevanceFloorModel.js';
 
 const at = (relative) => new URL(`../scenarios/relevance-floor-for-retrieved-chunks/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('questions.json'), 'utf8'));
@@ -181,4 +182,135 @@ test('drawScene writes both results of every question into the finished picture,
   const labels = texts.filter((text) => /^c\d \d\.\d\d$/.test(text));
   assert.deepEqual(labels, data.questions.flatMap((question) => ranked(question.scores).map(([chunk, score]) => `${chunk} ${score.toFixed(2)}`)));
   assert.equal(labels.length, 24);
+});
+
+// ---------------------------------------------------------------- the motion
+// Every bar grows from a score of 0 to its score; the amber outline is drawn along each chunk that shipped, down
+// the ranking; red and green spread along a bar from its start; the floor is raised from a score of 0 to its place
+// before the chunks below it turn red; and in the practice step a line moves from the best score down to that
+// score times the ratio, and the chunks the floor kept that stop short of it are marked.
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+const END = scene(timeline.duration);
+const BAR_COLOR = '#2a3550', AMBER = '#f0b94b', RED = '#e2606c', GREEN = '#62d98a', FAR = '#d98ec2', INK = '#e9edf6';
+const startOf = (place, rank) => [PANEL_X[place % 2] + BAR_X, PANEL_Y[Math.floor(place / 2)] + 24 + rank * ROW];
+const barAt = (x, y) => END.panels.flatMap((panel, place) => panel.bars.map((bar, rank) => ({ panel, bar, rank, place, start: startOf(place, rank) })))
+  .find(({ start }) => within(x, start[0]) && within(y, start[1]));
+
+test('every bar grows from a score of 0 to its score, the most similar chunk of a panel first', () => {
+  let growing = 0;
+  for (const t of momentsOf(timeline, 'intro')) {
+    const drawn = drawnAt(t);
+    const now = scene(t);
+    for (const rect of drawn.rects.filter((item) => item.color === BAR_COLOR && item.y < 390)) {
+      const hit = barAt(rect.x, rect.y);
+      assert.ok(hit, `a bar starts at its row (${t})`);
+      const full = Math.max(2, hit.bar.value * UNIT);
+      assert.ok(rect.w >= 2 - 1e-9 && rect.w <= full + 1e-9, `${hit.panel.id} ${hit.bar.chunk} keeps within its score (${t})`);
+      if (rect.w > 2 && rect.w < full - 1e-6) growing += 1;
+    }
+    for (const panel of now.panels) for (let rank = 1; rank < panel.bars.length; rank += 1) assert.ok(panel.bars[rank - 1].grown >= panel.bars[rank].grown, `the most similar first (${t})`);
+  }
+  assert.ok(growing > 20, 'the bars are seen growing');
+  const done = drawnAt(beatOf('shipped').start);
+  END.panels.forEach((panel, place) => panel.bars.forEach((bar, rank) => {
+    const [x, y] = startOf(place, rank);
+    assert.equal(micro(done.rects.find((rect) => rect.color === BAR_COLOR && rect.x === x && rect.y === y).w), micro(Math.max(2, bar.value * UNIT)), `${panel.id} ${bar.chunk}`);
+  }));
+});
+
+test('the amber outline is drawn along each chunk that shipped from its start, down the ranking', () => {
+  let growing = 0;
+  for (const t of momentsOf(timeline, 'shipped')) {
+    for (const stroke of drawnAt(t).strokes.filter((item) => item.color === AMBER && item.y < 390)) {
+      const hit = barAt(stroke.x + 3, stroke.y + 2);
+      assert.ok(hit && hit.panel.shipped.includes(hit.bar.chunk), `an outline starts at a chunk that shipped (${t})`);
+      const full = Math.max(2, hit.bar.value * UNIT) + 6;
+      assert.ok(stroke.w > 0 && stroke.w <= full + 1e-9 && stroke.h === BAR_H + 4);
+      if (stroke.w < full - 1e-6) growing += 1;
+    }
+    for (const panel of scene(t).panels) {
+      const picks = panel.bars.filter((bar) => panel.shipped.includes(bar.chunk)).map((bar) => bar.pick);
+      for (let rank = 1; rank < picks.length; rank += 1) assert.ok(picks[rank - 1] >= picks[rank], `down the ranking (${t})`);
+    }
+  }
+  assert.ok(growing > 10, 'the outlines are seen being drawn');
+});
+
+test('red and green spread along a bar from its start, and only on the bars the functions judge', () => {
+  const below = (panel, bar) => panel.shipped.includes(bar.chunk) && bar.value < Number(trace.floor);
+  for (const [kind, color, judged] of [['uncovered', RED, below], ['floor', RED, below], ['kept', GREEN, (panel, bar) => panel.kept.includes(bar.chunk)]]) {
+    let spreading = 0;
+    for (const t of momentsOf(timeline, kind)) {
+      for (const rect of drawnAt(t).rects.filter((item) => item.color === color && item.y < 390)) {
+        const hit = barAt(rect.x, rect.y);
+        assert.ok(hit && judged(hit.panel, hit.bar), `${kind}: on a bar it judges (${t})`);
+        const full = Math.max(2, hit.bar.value * UNIT);
+        assert.ok(rect.w <= full + 1e-9 && rect.h === BAR_H, `${kind}: within the bar`);
+        if (rect.w < full - 1e-6) spreading += 1;
+      }
+    }
+    assert.ok(spreading > 3, `${kind}: the color is seen spreading`);
+  }
+});
+
+test('the floor is raised from a score of 0 to its place before the chunks below it turn red', () => {
+  const floor = Number(trace.floor);
+  let rising = 0;
+  for (const t of momentsOf(timeline, 'floor')) {
+    const offsets = drawnAt(t).rects.filter((rect) => rect.color === INK && rect.w === 1 && rect.h === 3 && rect.y < 390)
+      .map((rect) => rect.x - ((rect.x < PANEL_X[1] ? PANEL_X[0] : PANEL_X[1]) + BAR_X));
+    if (!offsets.length) continue;
+    assert.ok(offsets.every((value) => within(value, offsets[0], 1e-9)), `one floor in every panel (${t})`);
+    assert.ok(offsets[0] >= -1e-9 && offsets[0] <= floor * UNIT + 1e-9, `between a score of 0 and the floor (${t})`);
+    if (offsets[0] < floor * UNIT - 1e-6) {
+      rising += 1;
+      assert.ok(scene(t).panels.filter((panel) => panel.kept.length).every((panel) => panel.bars.every((bar) => bar.bad === 0)), `no chunk is judged by a floor still rising (${t})`);
+    }
+  }
+  assert.ok(rising > 5, 'the floor is seen rising');
+});
+
+test('practice: a line moves from the best score down to that score times the ratio, and the kept chunks that stop short of it are marked', () => {
+  const ratio = Number(trace.ratio);
+  const lineOf = (drawn, place) => {
+    const [x0, y0] = startOf(place, 0);
+    return drawn.paths.find((path) => path.kind === 'stroke' && path.color === FAR && within(path.box[1], y0 - 4) && path.box[0] >= x0 && path.box[0] <= x0 + UNIT + 1);
+  };
+  let moving = 0;
+  let marking = 0;
+  for (const t of momentsOf(timeline, 'practice')) {
+    const drawn = drawnAt(t);
+    const now = scene(t);
+    END.panels.forEach((panel, place) => {
+      const line = lineOf(drawn, place);
+      if (!panel.kept.length) { assert.equal(line, undefined, `${panel.id}: no line where nothing reaches the floor`); return; }
+      if (!line) return;
+      const share = (line.box[0] - 0.5 - startOf(place, 0)[0]) / (UNIT * panel.bars[0].value);
+      assert.ok(share <= 1 + 1e-9 && share >= ratio - 1e-9, `${panel.id}: between the best score and the ratio of it (${t})`);
+      if (share > ratio + 1e-6) {
+        moving += 1;
+        assert.ok(now.panels[place].bars.every((bar) => bar.far === 0), `${panel.id}: a chunk is marked only once the line is in place (${t})`);
+      }
+    });
+    for (const rect of drawn.rects.filter((item) => item.color === FAR && item.y < 390)) {
+      const hit = END.panels.flatMap((panel, place) => panel.bars.map((bar, rank) => ({ bar, start: startOf(place, rank) })))
+        .find(({ bar, start }) => within(rect.x, start[0] + Math.max(2, bar.value * UNIT) + 8) && within(rect.y + rect.h / 2, start[1] + BAR_H / 2));
+      assert.ok(hit && rect.h <= BAR_H + 1e-9, `a mark grows out of the middle of the height of its bar (${t})`);
+      if (rect.h < BAR_H - 1e-6) marking += 1;
+    }
+  }
+  assert.ok(moving > 5, 'the line is seen moving');
+  assert.ok(marking > 3, 'the marks are seen growing');
+  const end = drawnAt(timeline.duration);
+  END.panels.forEach((panel, place) => {
+    if (!panel.kept.length) return;
+    const line = lineOf(end, place);
+    const [x0] = startOf(place, 0);
+    assert.ok(within(line.box[0] - 0.5, x0 + UNIT * panel.bars[0].value * ratio, 1e-6), `${panel.id}: the line ends at ${trace.ratio} of the best score`);
+    panel.bars.forEach((bar, rank) => {
+      const [x, y] = startOf(place, rank);
+      const mark = end.rects.find((rect) => rect.color === FAR && within(rect.x, x + Math.max(2, bar.value * UNIT) + 8) && within(rect.y, y));
+      assert.equal(Boolean(mark), panel.kept.includes(bar.chunk) && x + bar.value * UNIT < line.box[0] - 0.5, `${panel.id} ${bar.chunk}: marked exactly when the floor kept it and it stops short of the line`);
+    });
+  });
 });

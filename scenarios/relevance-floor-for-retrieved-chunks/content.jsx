@@ -238,12 +238,14 @@ export const content = {
         <span className="fig-caption-text">
           The functions from the file, run on their own questions at a reading pace: about thirty-four
           seconds in all. Each question has a panel with its six chunks as bars, the most similar first,
-          and the bar is as long as the score. An amber outline marks the three chunks that shipped. The
-          dotted line is the floor of 0.35. A chunk that shipped from below the floor turns red, and a
-          chunk that the floor keeps turns green. For q2, the question about bitcoin, all three outlined
-          bars are red and none is green: nothing goes to the model. Under each panel the two results are
-          written out. The last step marks, with a small pink bar, the chunks that the practice variation
-          cuts for being far behind the best one. Step through with the buttons. The figure rests for two
+          and each bar grows until it is as long as the score. An amber outline is drawn along the three
+          chunks that shipped, down the ranking. The dotted line is the floor of 0.35, raised from a score
+          of 0 to its place. A chunk that shipped from below the floor turns red, and a chunk that the
+          floor keeps turns green, the color spreading along the bar. For q2, the question about bitcoin,
+          all three outlined bars are red and none is green: nothing goes to the model. Under each panel
+          the two results are written out. In the last step a pink line moves from the best score down to
+          0.8 of it, and a small pink bar marks the chunks that the practice variation cuts for stopping
+          short of that line. Step through with the buttons. The figure rests for two
           minutes before it plays again, and the motion setting in the site header can slow or stop it.
           Every result comes from the same functions run in the browser and is compared with the Python
           run.

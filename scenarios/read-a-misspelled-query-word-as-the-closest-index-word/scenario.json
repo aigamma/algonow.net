@@ -1,0 +1,292 @@
+{
+ "schemaVersion": 1,
+ "slug": "read-a-misspelled-query-word-as-the-closest-index-word",
+ "track": "rag",
+ "language": "python",
+ "system": {
+  "context": "Orbit's help center has a keyword search: a search finds the pages that have every word of it. The search that shipped looked each word up as it was typed. A customer who typed refnud policy got no page at all, and so did everyone whose finger slipped once.",
+  "request": "A worked Python example of one action: read a word that the index does not have as the closest word that the index has, if one is at least as close as a bar, never change a word that the index has, and leave a word with no close word as it is. With the exact lookup beside it, the exact output for three searches, and one practice variation that asks when two words are equally close.",
+  "inputs": [
+   "PAGES and SEARCHES, written inline in solution.py: five pages, each a name and a line of text, and three searches",
+   "Each search has one word that no page has: two slips of the finger, refnud and pasword, and opera, which the help center has nothing about",
+   "No files and no network: the index is a dictionary from a word to the set of pages that have it"
+  ],
+  "outputs": [
+   "index_of returns for each word the pages that have it; found the pages that have every word of a list; how_close the count of difflib for two words; closest the closest word of the index or None under the bar; read the words of a search as the index reads them, with a note for every word that the index does not have",
+   "python solution.py prints what each search finds as it was typed and with the rule, how close two of the words are, what a bar of 0.60 would do, and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints three searches, one of which asks whether erport is export or report, and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "A word that the index has is never changed; a word that is exactly as close as the bar is close enough; the pages and the index are not changed",
+   "What shipped is in the file as found on the words as they were typed, on the same searches",
+   "Ordinary Python only: a dictionary of sets with setdefault, get with a fallback, the & of two sets, sorted, is None, difflib.get_close_matches with n and cutoff, difflib.SequenceMatcher, a default argument, continue, a width in an f-string, and assert with a message; no classes, regular expressions, or comprehensions"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: as shipped no search finds a page; with the rule two find P1 and P2, and the search with opera finds none",
+   "For seeded slips, get_close_matches gives the word that how_close counts as closest, also for pairs of words whose count depends on the order in which they are given",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for four wrong versions; two versions written another way print expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0 and matches that file",
+   "On 300 seeded pages none of 2,000 searches with one slip finds a page as shipped and 1,821 do with the rule; the limits are measured too: 161 short words are not repaired, 18 words are read as another, and at a bar of 0.60, 740 of 1,000 words that no page has are read as a word"
+  ]
+ },
+ "python": {
+  "package": "closest_word",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "a3cc60293262f2ee260eb514f65633fa1f484fd87d4207a8034d222b95617173"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "cf848bcf34db366842a10c675e6a2f1973b0c139f3a0e625b674786df0221ed7"
+  },
+  {
+   "path": "python/fixtures/searches.json",
+   "description": "The pages, the searches and the bar exactly as the file defines them, the lower bar of 0.60, and the pages and the word of the practice variation; the animation runs on this copy and a Python test pins it to the files.",
+   "sha256": "709df054b7773eaf45b5a8c0f2d5a45524ddfbbbf288843a9dbabd4a311576ed"
+  },
+  {
+   "path": "python/fixtures/closeness.json",
+   "description": "180 pairs of a word with a slip and a word of the seeded index, each with the count that difflib gives for them; the port of difflib in the animation is held against every pair.",
+   "sha256": "7e568b3a66c11d8a4691af7654b751d871f81d82542083d4592cfc34e95273fe"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "For every search the word that the index does not have, the three closest words of the index with their counts kept to nine digits, what the search finds as shipped, with the rule and with the lower bar, and what both versions of the practice variation give for its word, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "c28d9fd48303003eb53e5edbd5b9b014ac52106365473f3c93732dc8bfa64132"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The input is five pages with 24 words between them and three searches; each search has one word of a page and one word that no page has: refnud, pasword and opera.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_five_pages_and_three_searches_with_one_word_each_that_the_index_does_not_have"
+  },
+  {
+   "id": "constructs",
+   "kind": "correctness",
+   "description": "setdefault makes the set the first time a word is seen; & keeps what is in both sets; get_close_matches gives the closest first, as many as n, and none under the cutoff, as in the example of its documentation.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_python_constructs_do_what_the_page_says"
+  },
+  {
+   "id": "index",
+   "kind": "correctness",
+   "description": "index_of gives for each word the set of pages that have it: a word that stands twice on a page is on that page once, and blanks around and between words make no words.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_index_of_gives_for_each_word_the_pages_that_have_it"
+  },
+  {
+   "id": "found",
+   "kind": "correctness",
+   "description": "found gives the pages that have every word, in order; a word that the index does not have is on no page wherever it stands, no word finds no page, and the index is as it was.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_found_gives_the_pages_that_have_every_word"
+  },
+  {
+   "id": "how-close",
+   "kind": "correctness",
+   "description": "how_close is twice the letters that match over the letters of both words; for 300 seeded slips get_close_matches gives the word that how_close finds closest, and for the pairs whose count differs with the way round it follows how_close.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_how_close_counts_as_get_close_matches_does_and_the_way_round_matters"
+  },
+  {
+   "id": "closest",
+   "kind": "correctness",
+   "description": "closest gives the closest word of the index, or None under the bar; a word that is exactly as close as the bar is close enough, and of two equally close words difflib gives the later in the alphabet.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_closest_gives_the_closest_word_of_the_index_or_none_under_the_bar"
+  },
+  {
+   "id": "read",
+   "kind": "evaluation",
+   "description": "read never changes a word of the index and gives a note for every word that the index does not have, in the order of the search; form, which the index does not have, is read as for.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_read_changes_only_the_words_that_the_index_does_not_have"
+  },
+  {
+   "id": "shipped-finds-nothing",
+   "kind": "failure",
+   "description": "Looked up as they were typed, the three searches find no page, though the pages about refunds, passwords and delivery are there.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_as_shipped_the_three_searches_find_no_page"
+  },
+  {
+   "id": "rule-finds",
+   "kind": "evaluation",
+   "description": "With the rule the two slips find P1 and P2 and the search with opera finds no page; with a bar of 0.60 opera is read as order and the search finds P4.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_with_the_rule_the_two_slips_find_their_pages_and_the_strange_word_still_finds_none"
+  },
+  {
+   "id": "inputs",
+   "kind": "correctness",
+   "description": "The functions leave the pages and the index as they were.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints one line beginning NOT OK about erport read as report, and writes nothing to stderr.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-catches-none",
+   "kind": "failure",
+   "description": "A version that gives no word when two are equally close is reported by the second check: the search could not ask.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_gives_no_word_when_two_are_equally_close"
+  },
+  {
+   "id": "starter-catches-order",
+   "kind": "failure",
+   "description": "A version that gives the two words as difflib orders them, report before export, is reported by the third check.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_gives_the_two_words_as_difflib_orders_them"
+  },
+  {
+   "id": "starter-catches-always-asks",
+   "kind": "failure",
+   "description": "A version that asks whenever two words are close, also when one is closer, does not read ordr as order and is reported by the fourth check.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_asks_whenever_two_words_are_close"
+  },
+  {
+   "id": "starter-catches-lower-bar",
+   "kind": "failure",
+   "description": "A version that lowers the bar to 0.60 gives order for opera, and is reported by the fifth check.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_lowers_the_bar"
+  },
+  {
+   "id": "other-version-reaches-output",
+   "kind": "correctness",
+   "description": "Two versions written another way, one that walks the index and keeps the words with the highest count, and one that tests for a closer first word, print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_written_another_way_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py run alone exits 0 and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-asks",
+   "kind": "evaluation",
+   "description": "The answer gives export and report for erport, order alone for ordr, and no word for opera; a word that could be two words stays as typed, so its search finds no page and asks.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_gives_both_words_only_when_the_two_closest_are_equally_close"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "practice_answer.py and starter.py are the same file outside the marked region, with index_of, found and how_close of the worked example.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "searches-fixture",
+   "kind": "correctness",
+   "description": "python/fixtures/searches.json is the pages, the searches and the bar of the worked example, the lower bar, and the pages and the word of the practice files.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_searches_fixture_is_the_lesson_input"
+  },
+  {
+   "id": "closeness-fixture",
+   "kind": "correctness",
+   "description": "python/fixtures/closeness.json is 180 pairs of a word with a slip and a word of the index with the count that difflib gives, close ones and far ones, among them pairs whose count differs with the way round.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_closeness_fixture_is_what_difflib_counts"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "python/fixtures/expected-trace.json is what the lesson files do: for every search the word that the index does not have, its three closest words with their counts, what the search finds as shipped, with the rule and with a lower bar, and both versions of the practice variation.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "seeded-help-center",
+   "kind": "correctness",
+   "description": "The seeded help center has 300 pages of six words from 262 real words, 2,000 searches with one slip in a word and 1,000 searches for one of 60 words that no page has.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_seeded_help_center_has_300_pages_and_3000_searches"
+  },
+  {
+   "id": "seeded-shipped",
+   "kind": "failure",
+   "description": "Looked up as typed, none of the 2,000 searches with one slip finds a page.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_as_shipped_no_search_with_a_slip_finds_a_page"
+  },
+  {
+   "id": "seeded-rule",
+   "kind": "evaluation",
+   "description": "With a bar of 0.80, 1,821 of the 2,000 searches find the pages that were wanted, 18 words are read as another word of the index, and 161 have no close word.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_with_the_rule_1821_of_2000_slips_are_read_as_the_word_that_was_meant"
+  },
+  {
+   "id": "seeded-oracle",
+   "kind": "correctness",
+   "description": "The counts at the bars of 0.60 and 0.80 are those of a separate calculation with get_close_matches alone.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_counts_are_those_of_a_separate_calculation"
+  },
+  {
+   "id": "seeded-short-words",
+   "kind": "evaluation",
+   "description": "Of 312 words of three or four letters, 161 are too far from their slip for a bar of 0.80; every word of five letters or more is read as some word, 1,674 rightly and 14 wrongly.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_short_word_is_often_too_far_from_its_slip"
+  },
+  {
+   "id": "seeded-bars",
+   "kind": "evaluation",
+   "description": "At a bar of 0.60, 740 of 1,000 words that no page has are read as a word of the index and 94 searches show pages; at 0.80 it is 41 and 2, and 161 slips find nothing; at 0.90, 1,229 slips find nothing.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_bar_trades_slips_that_find_nothing_against_strange_words_that_find_something"
+  },
+  {
+   "id": "seeded-practice",
+   "kind": "evaluation",
+   "description": "With the answer of the practice variation the search asks 20 times: 8 of the 18 wrong readings were guesses between two equally close words, and so were 12 of the right ones.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_asking_when_two_words_are_equally_close_takes_8_of_18_wrong_readings_away"
+  },
+  {
+   "id": "seeded-other-seed",
+   "kind": "evaluation",
+   "description": "With another seed 1,830 searches find their pages, 17 words are read as another, 153 have no close word, and 21 words that no page has are read as a word.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_another_seed_tells_the_same_story"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/ClosestWordViz.jsx",
+   "description": "A short animation of the worked example, about thirty seconds in all. Three searches come in, each with one word that the index does not have, and as shipped each finds no page, in red. Bars then show how close the three closest words of the index are to the word that was typed, and a line marks the bar of 0.80: refund and password reach it and turn green, and order, the closest word to opera, stays under it. The rule then finds a page for two of the three searches. A second line shows the lower bar of 0.60, at which opera would be read as order, amber shows the two equally close words of the practice variation, and three lines give the results.",
+   "correctness": "The animation is driven by visuals/closestWordModel.js, a JavaScript port of index_of, found, how_close, closest, and read, of both versions of closest of the practice variation, and of the two things of difflib that they use, that really computes on python/fixtures/searches.json. tests/read-a-misspelled-query-word-as-the-closest-index-word-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the Python suite derives from the lesson files, holds the port of difflib against the 180 pairs of python/fixtures/closeness.json, and checks what is drawn at every sampled moment.",
+   "check": "trace-fixture"
+  }
+ ]
+}

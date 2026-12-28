@@ -1,0 +1,5 @@
+4 pages; the search asks when two words of the index are equally close to a word that it does not have
+  erport orders   no page  erport could be export or report
+  ordr delivry    P4       ordr read as order, delivry read as delivery
+  delivery opera  no page  opera has no close word
+OK

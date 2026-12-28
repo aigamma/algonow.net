@@ -1,0 +1,131 @@
+{
+ "pages": 5,
+ "words": 24,
+ "bar": 0.8,
+ "low": 0.6,
+ "searches": [
+  {
+   "query": "refnud policy",
+   "unknown": "refnud",
+   "close": [
+    {
+     "word": "refund",
+     "close": 0.833333333
+    },
+    {
+     "word": "and",
+     "close": 0.444444444
+    },
+    {
+     "word": "card",
+     "close": 0.4
+    }
+   ],
+   "read": "refund",
+   "shipped": [],
+   "words": [
+    "refund",
+    "policy"
+   ],
+   "pages": [
+    "P1"
+   ],
+   "note": "refnud read as refund",
+   "low": {
+    "read": "refund",
+    "pages": [
+     "P1"
+    ],
+    "note": "refnud read as refund"
+   }
+  },
+  {
+   "query": "pasword reset",
+   "unknown": "pasword",
+   "close": [
+    {
+     "word": "password",
+     "close": 0.933333333
+    },
+    {
+     "word": "card",
+     "close": 0.545454545
+    },
+    {
+     "word": "order",
+     "close": 0.5
+    }
+   ],
+   "read": "password",
+   "shipped": [],
+   "words": [
+    "password",
+    "reset"
+   ],
+   "pages": [
+    "P2"
+   ],
+   "note": "pasword read as password",
+   "low": {
+    "read": "password",
+    "pages": [
+     "P2"
+    ],
+    "note": "pasword read as password"
+   }
+  },
+  {
+   "query": "delivery opera",
+   "unknown": "opera",
+   "close": [
+    {
+     "word": "order",
+     "close": 0.6
+    },
+    {
+     "word": "privacy",
+     "close": 0.5
+    },
+    {
+     "word": "pay",
+     "close": 0.5
+    }
+   ],
+   "read": null,
+   "shipped": [],
+   "words": [
+    "delivery",
+    "opera"
+   ],
+   "pages": [],
+   "note": "opera has no close word",
+   "low": {
+    "read": "order",
+    "pages": [
+     "P4"
+    ],
+    "note": "opera read as order"
+   }
+  }
+ ],
+ "practice": {
+  "word": "erport",
+  "close": [
+   {
+    "word": "report",
+    "close": 0.833333333
+   },
+   {
+    "word": "export",
+    "close": 0.833333333
+   }
+  ],
+  "shipped": [
+   "report"
+  ],
+  "answer": [
+   "export",
+   "report"
+  ]
+ }
+}

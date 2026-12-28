@@ -1,0 +1,10 @@
+[project]
+name = "read-a-misspelled-query-word-as-the-closest-index-word"
+version = "0.1.0"
+description = "A search word that the index does not have is read as the closest word that the index has, if one is close enough, and a known word is never changed: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

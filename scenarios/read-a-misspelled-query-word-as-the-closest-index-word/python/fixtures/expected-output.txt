@@ -1,0 +1,13 @@
+5 pages, 24 words in the index, and 3 searches; a search finds the pages that have every word of it
+
+as shipped, a word is looked up as it was typed
+  refnud policy   no page
+  pasword reset   no page
+  delivery opera  no page
+with the rule, a word that the index does not have is read as the closest word in it
+  refnud policy   P1       refnud read as refund
+  pasword reset   P2       pasword read as password
+  delivery opera  no page  opera has no close word
+  how close: refnud and refund 0.83, opera and order 0.60, and the bar is 0.80
+  with a bar of 0.60, opera read as order, and the search finds P4
+OK

@@ -6,6 +6,8 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -114,6 +116,12 @@ const DURATION = { intro: 3.6, shipped: 4.6, emit: 3.4, hold: 3.8, stop: 3.8, co
 const BOX_AT = 0.3, BOX_STEP = 0.4;             // intro: the chunks arrive
 const SHIP_AT = 0.5, SHIP_STEP = 0.55;          // shipped: one chunk checked and sent at a time
 const EMIT_AT = 0.5, EMIT_STEP = 1.2;           // emit: the chunks that are sent whole
+const HANDLE_AT = 0.6;                          // hold and stop: the moment the chunk is handled
+// Motion, in seconds: each chunk slides in from the right as it arrives; the frame of the chunk being handled
+// slides from one chunk to the next; what a chunk sends travels down from it to the end of its line, and what it
+// keeps travels down into the box of held text, which grows to take it.
+const ARRIVE_FOR = 0.35, CURSOR_FOR = 0.3, FLY_FOR = 0.45;
+export const SLIDE = 24, DROP = 8;
 
 const visible = (text) => text.replaceAll('\n', '\\n');           // a line break shown as the two characters \n
 const listed = (values) => (values.length === 1 ? String(values[0]) : `${values.slice(0, -1).join(', ')} and ${values[values.length - 1]}`);
@@ -139,9 +147,6 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
-
 // The drawable state at `elapsed` seconds: which chunks have arrived, how
 // much each way of streaming has sent, what is being held, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -154,6 +159,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const stepped = (kind, at, step, most) => (beatIndex > indexOf(kind) ? most : (beatIndex === indexOf(kind) && local >= at ? Math.min(most, Math.floor((local - at) / step) + 1) : 0));
+  const startOf = (kind) => timeline.beats[indexOf(kind)].start;
   const { chunks, stop } = trace;
   const { steps } = trace.worked;
   const text = chunks.join('');
@@ -164,7 +170,11 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const arrived = stepped('intro', BOX_AT, BOX_STEP, chunks.length);
   const shippedCount = stepped('shipped', SHIP_AT, SHIP_STEP, trace.shipped.pieces.length);
   // How many chunks the worked stream has handled: the whole ones, then the held one, then the one that stops it.
-  const handled = stepped('emit', EMIT_AT, EMIT_STEP, holdIndex) + stepped('hold', 0.6, 1, 1) + stepped('stop', 0.6, 1, 1);
+  const handled = stepped('emit', EMIT_AT, EMIT_STEP, holdIndex) + stepped('hold', HANDLE_AT, 1, 1) + stepped('stop', HANDLE_AT, 1, 1);
+  // The moments at which a chunk arrives, is sent by what shipped, and is handled by the worked stream.
+  const arriveMoment = (index) => startOf('intro') + BOX_AT + index * BOX_STEP;
+  const shipMoment = (index) => startOf('shipped') + SHIP_AT + index * SHIP_STEP;
+  const handleMoment = (index) => (index < holdIndex ? startOf('emit') + EMIT_AT + index * EMIT_STEP : startOf(index === holdIndex ? 'hold' : 'stop') + HANDLE_AT);
   const sent = steps.slice(0, handled).map((step) => step.sent.join('')).join('');
   const held = handled > holdIndex && handled <= stopIndex ? steps[handled - 1].held : '';
   const complete = handled > stopIndex ? steps[holdIndex].held + steps[stopIndex].chunk : '';
@@ -176,9 +186,20 @@ export function sceneAt(timeline, trace, data, elapsed) {
     const inStop = [...chunk].map((char, position) => start + position >= stopAt && start + position < stopAt + stop.length);
     const pointer = (beat.kind === 'shipped' && index === shippedCount - 1 && shippedCount > 0 && local < SHIP_AT + chunks.length * SHIP_STEP)
       || (['emit', 'hold', 'stop'].includes(beat.kind) && index === handled - 1 && handled > 0);
-    return { text: chunk, inStop, shown: index < arrived, pointer, unread: index >= trace.worked.read ? ended : 0 };
+    return { text: chunk, inStop, shown: index < arrived, pointer, unread: index >= trace.worked.read ? ended : 0,
+      arrive: index < arrived ? ramp(t, arriveMoment(index), ARRIVE_FOR) : 0 };
   });
-  return { t, beatIndex, beat: beat.kind, caption: beat.caption, stop, stopAt, boxes,
+  // The frame of the chunk being handled slides from the chunk before; onto the first chunk it drops.
+  const pointed = boxes.findIndex((box) => box.pointer);
+  const cursor = pointed < 0 ? null
+    : { from: pointed - 1, to: pointed, p: ramp(t, beat.kind === 'shipped' ? shipMoment(pointed) : handleMoment(pointed), CURSOR_FOR) };
+  // What shipped: the last chunk sent travels down to the end of the line. The worked stream: what the chunk being
+  // handled sends travels down to the end of its line, and what it keeps travels into the box of held text.
+  const shipFly = shippedCount > 0 ? ramp(t, shipMoment(shippedCount - 1), FLY_FOR) : 0;
+  const sentPart = handled > 0 ? steps[handled - 1].sent.join('') : '';
+  const workFly = handled > 0
+    ? { index: handled - 1, p: ramp(t, handleMoment(handled - 1), FLY_FOR), sent: sentPart, kept: chunks[handled - 1].slice(sentPart.length) } : null;
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, stop, stopAt, boxes, cursor, shipFly, workFly,
     shipped: { text: trace.shipped.pieces.slice(0, shippedCount).join(''), count: shippedCount, total: trace.shipped.text.length, read: trace.shipped.read },
     worked: { sent, held, complete, ended, total: trace.worked.text.length, read: trace.worked.read, started: beatIndex >= indexOf('emit') },
     compare: state('compare', 0.5, 0.5), practice: finished ? 1 : state('practice', 0.6, 0.5), practiceTrace: trace.practice, finished };
@@ -189,10 +210,11 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119', CELL = '#151c2b';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28;
-const CHAR_W = 7.2;                     // one character of the 12px text, drawn at a fixed advance
-const BOX_Y = 78, BOX_H = 30, BOX_GAP = 8, BOX_PAD = 7;
-const SHIPPED_Y = 186, WORKED_Y = 276;
+export const LEFT = 28;
+export const CHAR_W = 7.2;              // one character of the 12px text, drawn at a fixed advance
+export const BOX_Y = 78, BOX_H = 30, BOX_GAP = 8, BOX_PAD = 7;
+export const SHIPPED_Y = 186, WORKED_Y = 276;
+export const COLOR = { ink: INK, dim: DIM, line: LINE, cell: CELL, green: GREEN, amber: AMBER, red: RED };
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -216,7 +238,13 @@ function typed(ctx, text, x, y, colorOf) {
   return at;
 }
 
-const widthOf = (text) => visible(text).length * CHAR_W;
+export const widthOf = (text) => visible(text).length * CHAR_W;
+export const boxWidth = (text) => widthOf(text) + 2 * BOX_PAD;
+// Where each chunk's box stands once it has arrived.
+export function boxLefts(texts) {
+  let x = LEFT;
+  return texts.map((text) => { const at = x; x += boxWidth(text) + BOX_GAP; return at; });
+}
 
 export function drawScene(ctx, scene) {
   ctx.globalAlpha = 1;
@@ -228,25 +256,37 @@ export function drawScene(ctx, scene) {
 
   // The chunks, in the order they arrive.
   label(ctx, 'the reply, in the chunks that arrive', LEFT, BOX_Y - 12);
-  let x = LEFT;
+  const texts = scene.boxes.map((box) => box.text);
+  const lefts = boxLefts(texts);
   scene.boxes.forEach((box, index) => {
-    const width = widthOf(box.text) + 2 * BOX_PAD;
-    if (box.shown) {
-      ctx.globalAlpha = 1 - 0.65 * box.unread;
-      ctx.fillStyle = CELL;
-      ctx.fillRect(x, BOX_Y, width, BOX_H);
-      ctx.strokeStyle = box.pointer ? INK : LINE;
-      ctx.strokeRect(x + 0.5, BOX_Y + 0.5, width - 1, BOX_H - 1);
-      typed(ctx, box.text, x + BOX_PAD, BOX_Y + 20, (position) => (box.inStop[position] ? RED : INK));
-      label(ctx, String(index + 1), x + width / 2, BOX_Y + BOX_H + 15, box.pointer ? INK : DIM, 10.5, 'center');
-      ctx.globalAlpha = 1;
-    }
-    x += width + BOX_GAP;
+    if (!box.shown) return;
+    // an arriving chunk slides in from the right
+    const width = boxWidth(box.text);
+    const x = lefts[index] + SLIDE * (1 - ease(box.arrive));
+    ctx.globalAlpha = (1 - 0.65 * box.unread) * Math.min(1, 0.25 + box.arrive);
+    ctx.fillStyle = CELL;
+    ctx.fillRect(x, BOX_Y, width, BOX_H);
+    ctx.strokeStyle = LINE;
+    ctx.strokeRect(x + 0.5, BOX_Y + 0.5, width - 1, BOX_H - 1);
+    typed(ctx, box.text, x + BOX_PAD, BOX_Y + 20, (position) => (box.inStop[position] ? RED : INK));
+    label(ctx, String(index + 1), x + width / 2, BOX_Y + BOX_H + 15, box.pointer ? INK : DIM, 10.5, 'center');
+    ctx.globalAlpha = 1;
   });
+  // the frame of the chunk being handled
+  if (scene.cursor) {
+    const { from, to, p } = scene.cursor;
+    const e = ease(p);
+    const x = from >= 0 ? lerp(lefts[from], lefts[to], e) : lefts[to];
+    const width = from >= 0 ? lerp(boxWidth(texts[from]), boxWidth(texts[to]), e) : boxWidth(texts[to]);
+    const y = from >= 0 ? BOX_Y : BOX_Y - DROP * (1 - e);
+    ctx.strokeStyle = INK;
+    ctx.strokeRect(x + 0.5, y + 0.5, width - 1, BOX_H - 1);
+  }
   const unread = scene.boxes.findIndex((box) => box.unread > 0);
   if (unread >= 0) {
+    const last = texts.length - 1;
     ctx.globalAlpha = scene.boxes[unread].unread;
-    label(ctx, 'never read', x - BOX_GAP + 12, BOX_Y + 20, DIM);
+    label(ctx, 'never read', lefts[last] + boxWidth(texts[last]) + 12, BOX_Y + 20 - DROP * (1 - ease(scene.boxes[unread].unread)), DIM);
     ctx.globalAlpha = 1;
   }
 
@@ -254,22 +294,48 @@ export function drawScene(ctx, scene) {
   const { shipped, worked } = scene;
   if (shipped.count > 0) {
     label(ctx, 'what shipped sent on', LEFT, SHIPPED_Y - 22, AMBER);
-    typed(ctx, shipped.text, LEFT, SHIPPED_Y, (position) => (position >= scene.stopAt ? RED : INK));
+    // the last chunk sent is on its way down from its box to the end of the line
+    const flying = scene.shipFly < 1;
+    const landed = flying ? texts.slice(0, shipped.count - 1).join('') : shipped.text;
+    typed(ctx, landed, LEFT, SHIPPED_Y, (position) => (position >= scene.stopAt ? RED : INK));
+    if (flying && scene.shipFly > 0) {
+      const index = shipped.count - 1;
+      const e = ease(scene.shipFly);
+      typed(ctx, texts[index], lerp(lefts[index] + BOX_PAD, LEFT + widthOf(landed), e), lerp(BOX_Y + 20, SHIPPED_Y, e),
+        (position) => (landed.length + position >= scene.stopAt ? RED : INK));
+    }
   }
   // What holding back sends on, and what it is holding.
   if (worked.started) {
     label(ctx, 'holding back what could start the stop sequence', LEFT, WORKED_Y - 22, GREEN);
-    let at = typed(ctx, worked.sent, LEFT, WORKED_Y, () => INK);
+    // the chunk being handled is on its way down: what it sends to the end of the line, what it keeps to the box
+    const fly = scene.workFly && scene.workFly.p < 1 ? scene.workFly : null;
+    const landed = fly ? worked.sent.slice(0, worked.sent.length - fly.sent.length) : worked.sent;
+    typed(ctx, landed, LEFT, WORKED_Y, () => INK);
+    const at = LEFT + widthOf(worked.sent) + 14;
     const waiting = worked.complete || worked.held;
+    const kept = fly ? fly.kept : '';
+    const before = waiting.slice(0, waiting.length - kept.length);
+    const landing = kept.length > 0;
+    const red = Boolean(worked.complete) && !landing;
+    const colorOf = (offset) => (position) => (worked.complete ? (offset + position < scene.stop.length ? RED : DIM) : AMBER);
     if (waiting) {
-      at += 14;
-      const width = widthOf(waiting) + 2 * BOX_PAD;
-      ctx.globalAlpha = worked.complete ? 1 - 0.3 * worked.ended : 1;
-      ctx.strokeStyle = worked.complete ? RED : AMBER;
+      // the box of held text grows to take what arrives; it turns red once the stop sequence is complete in it
+      const width = landing ? lerp(boxWidth(before), boxWidth(waiting), ease(fly.p)) : boxWidth(waiting);
+      ctx.globalAlpha = red ? 1 - 0.3 * worked.ended : 1;
+      ctx.strokeStyle = red ? RED : AMBER;
       ctx.strokeRect(at + 0.5, WORKED_Y - 19.5, width - 1, BOX_H - 1);
-      typed(ctx, waiting, at + BOX_PAD, WORKED_Y, (position) => (worked.complete ? (position < scene.stop.length ? RED : DIM) : AMBER));
-      label(ctx, worked.complete ? 'the stop sequence is complete: none of this is sent' : 'held: it could be the start', at, WORKED_Y + 28, worked.complete ? RED : AMBER);
+      typed(ctx, landing ? before : waiting, at + BOX_PAD, WORKED_Y, red ? colorOf(0) : () => AMBER);
+      if (landing && !before) ctx.globalAlpha = ease(fly.p);
+      label(ctx, red ? 'the stop sequence is complete: none of this is sent' : 'held: it could be the start', at, WORKED_Y + 28, red ? RED : AMBER);
       ctx.globalAlpha = 1;
+    }
+    if (fly && fly.p > 0) {
+      const e = ease(fly.p);
+      const from = lefts[fly.index] + BOX_PAD;
+      const y = lerp(BOX_Y + 20, WORKED_Y, e);
+      if (fly.sent) typed(ctx, fly.sent, lerp(from, LEFT + widthOf(landed), e), y, () => INK);
+      if (fly.kept) typed(ctx, fly.kept, lerp(from + widthOf(fly.sent), at + BOX_PAD + widthOf(before), e), y, colorOf(before.length));
     }
   }
   const say = (alpha, text, x0, y, color, size = 10.5) => {
@@ -278,11 +344,13 @@ export function drawScene(ctx, scene) {
     label(ctx, text, x0, y, color, size);
     ctx.globalAlpha = 1;
   };
-  say(scene.compare, `${shipped.total} characters, ${shipped.read} chunks read, and turns that the model made up`, LEFT, SHIPPED_Y + 22, AMBER);
-  say(scene.compare, `${worked.total} characters, ${worked.read} chunks read, and the stream closed`, LEFT, WORKED_Y + 52, GREEN);
+  // the comparison and the practice lines drop into place
+  const fall = (alpha) => DROP * (1 - ease(alpha));
+  say(scene.compare, `${shipped.total} characters, ${shipped.read} chunks read, and turns that the model made up`, LEFT, SHIPPED_Y + 22 - fall(scene.compare), AMBER);
+  say(scene.compare, `${worked.total} characters, ${worked.read} chunks read, and the stream closed`, LEFT, WORKED_Y + 52 - fall(scene.compare), GREEN);
   const practice = scene.practiceTrace;
-  say(scene.practice, `practice: with the stop sequences ${practice.stops.map(visible).join(' and ')}, a second reply ends at ${visible(practice.pieces.join(''))}`, LEFT, 370, AMBER);
-  say(scene.practice, `with only the first one it runs on: ${visible(practice.onlyFirst)}`, LEFT, 390, AMBER);
+  say(scene.practice, `practice: with the stop sequences ${practice.stops.map(visible).join(' and ')}, a second reply ends at ${visible(practice.pieces.join(''))}`, LEFT, 370 - fall(scene.practice), AMBER);
+  say(scene.practice, `with only the first one it runs on: ${visible(practice.onlyFirst)}`, LEFT, 390 - fall(scene.practice), AMBER);
 
   // The key.
   const keyEnd = typed(ctx, scene.stop, LEFT, 441, () => RED);

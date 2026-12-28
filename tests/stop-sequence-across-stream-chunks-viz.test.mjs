@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, heldBack, streamUntilStop, streamChunkByChunk, streamUntilAnyStop, observe, W, H } from '../scenarios/stop-sequence-across-stream-chunks/visuals/streamStopModel.js';
+import { LEFT, BOX_Y, BOX_H, BOX_PAD, SHIPPED_Y, WORKED_Y, SLIDE, DROP, COLOR, widthOf, boxWidth, boxLefts } from '../scenarios/stop-sequence-across-stream-chunks/visuals/streamStopModel.js';
+import { near, motionRecorder, momentsOf } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/stop-sequence-across-stream-chunks/python/fixtures/stream.json');
@@ -170,4 +172,180 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   drawScene(ctx, scene(timeline.duration));
   for (const needed of ['fillRect', 'fillText', 'strokeRect']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds) => { const out = motionRecorder(W, H); drawScene(out.ctx, scene(seconds)); return out; };
+const lefts = boxLefts(chunks);
+const glyphs = (value) => [...value].map((char) => (char === '\n' ? '\\n' : char));
+const big = (drawn) => drawn.texts.filter((item) => item.font.startsWith('12px') && item.alpha > 0);
+// The characters on their way down: between the row of chunks and the line they go to, and not on a line.
+const flyingIn = (drawn, bottom) => big(drawn).filter((item) => item.y > BOX_Y + 20 + 1e-9 && item.y < bottom - 1e-9 && !near(item.y, SHIPPED_Y));
+const lineAt = (drawn, y) => big(drawn).filter((item) => near(item.y, y)).map((item) => item.text).join('');
+const rising = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+
+test('each chunk slides in from the right as it arrives, one after another, and rests in its place', () => {
+  const seen = chunks.map(() => []);
+  const firsts = chunks.map(() => Infinity);
+  for (const t of momentsOf(timeline, 'intro', 0.02)) {
+    const drawn = drawnAt(t);
+    for (const rect of drawn.rects.filter((item) => item.color === COLOR.cell && item.h === BOX_H)) {
+      const index = chunks.findIndex((chunk) => near(rect.w, boxWidth(chunk)));
+      assert.ok(index >= 0 && rect.x >= lefts[index] - 1e-9 && rect.x <= lefts[index] + SLIDE + 1e-9, `a chunk stands at or just right of its place at ${t.toFixed(2)}`);
+      const first = big(drawn).find((item) => near(item.y, BOX_Y + 20) && near(item.x, rect.x + BOX_PAD));
+      assert.ok(first && first.text === glyphs(chunks[index])[0], 'its text comes with it');
+      seen[index].push(-rect.x);
+      firsts[index] = Math.min(firsts[index], t);
+    }
+  }
+  seen.forEach((xs, index) => {
+    rising(xs, `chunk ${index + 1}`);
+    assert.ok(new Set(xs.map((x) => x.toFixed(2))).size >= 5 && near(-xs[xs.length - 1], lefts[index]), `chunk ${index + 1} is seen sliding in, and rests in its place`);
+    if (index) assert.ok(firsts[index] > firsts[index - 1], 'one after another');
+  });
+});
+
+test('the frame of the chunk being handled slides from one chunk to the next, and drops onto the first', () => {
+  const paths = new Map();
+  for (const kind of ['shipped', 'emit', 'hold', 'stop']) {
+    for (const t of momentsOf(timeline, kind, 0.02)) {
+      const frames = drawnAt(t).strokes.filter((item) => item.color === COLOR.ink && near(item.h, BOX_H - 1));
+      const pointer = scene(t).boxes.findIndex((box) => box.pointer);
+      assert.equal(frames.length, pointer < 0 ? 0 : 1, `one frame while a chunk is handled at ${t.toFixed(2)}`);
+      if (pointer < 0) continue;
+      const [frame] = frames;
+      const to = [lefts[pointer] + 0.5, boxWidth(chunks[pointer]) - 1];
+      let p;
+      if (pointer === 0) {
+        p = 1 - (BOX_Y + 0.5 - frame.y) / DROP;
+        assert.ok(near(frame.x, to[0]) && near(frame.w, to[1]) && p >= -1e-9 && p <= 1 + 1e-9, 'onto the first chunk it drops');
+      } else {
+        const from = [lefts[pointer - 1] + 0.5, boxWidth(chunks[pointer - 1]) - 1];
+        p = (frame.x - from[0]) / (to[0] - from[0]);
+        assert.ok(near(frame.y, BOX_Y + 0.5) && p >= -1e-9 && p <= 1 + 1e-9, 'it slides along the row');
+        assert.ok(near(frame.w, from[1] + (to[1] - from[1]) * p, 1e-6), 'and takes the width of the chunk it reaches');
+      }
+      const key = `${kind}:${pointer}`;
+      if (!paths.has(key)) paths.set(key, []);
+      paths.get(key).push(p);
+    }
+  }
+  assert.deepEqual([...paths.keys()], ['shipped:0', 'shipped:1', 'shipped:2', 'shipped:3', 'shipped:4', 'shipped:5', 'emit:0', 'emit:1', 'hold:1', 'hold:2', 'stop:2', 'stop:3']);
+  for (const [key, seen] of paths) {
+    rising(seen, `the frame on ${key}`);
+    assert.ok(near(seen[seen.length - 1], 1), `the frame comes to rest on ${key}`);
+    if (!['hold:1', 'stop:2'].includes(key)) assert.ok(new Set(seen.map((value) => value.toFixed(2))).size >= 4, `the frame is seen moving to ${key}`);
+  }
+});
+
+test('in what shipped each chunk travels down from its box to the end of the line, red from the stop sequence on', () => {
+  const seen = chunks.map(() => []);
+  for (const t of momentsOf(timeline, 'shipped', 0.02)) {
+    const drawn = drawnAt(t);
+    const flying = flyingIn(drawn, SHIPPED_Y);
+    const { count } = scene(t).shipped;
+    const index = count - 1;
+    const landedBefore = chunks.slice(0, Math.max(0, index)).join('');
+    if (!flying.length) {
+      // between chunks the line holds every chunk sent; at the instant a chunk is sent it has not left its box yet
+      if (count) assert.equal(lineAt(drawn, SHIPPED_Y), glyphs(chunks.slice(0, scene(t).shipFly > 0 ? count : index).join('')).join(''), 'the line holds every chunk that has come down');
+      continue;
+    }
+    assert.deepEqual(flying.map((item) => item.text), glyphs(chunks[index]), 'the chunk just sent');
+    assert.equal(lineAt(drawn, SHIPPED_Y), glyphs(landedBefore).join(''), 'the line holds the chunks before it');
+    const p = (flying[0].y - (BOX_Y + 20)) / (SHIPPED_Y - (BOX_Y + 20));
+    const from = lefts[index] + BOX_PAD;
+    const to = LEFT + widthOf(landedBefore);
+    assert.ok(near(flying[0].x, from + (to - from) * p, 1e-6), 'straight from its box to the end of the line');
+    flying.forEach((item, position) => {
+      assert.ok(near(item.y, flying[0].y), 'all its characters together');
+      assert.equal(item.color, landedBefore.length + position >= text.indexOf(stop) ? COLOR.red : COLOR.ink, 'red from the stop sequence on');
+    });
+    seen[index].push(p);
+  }
+  seen.forEach((values, index) => {
+    rising(values, `chunk ${index + 1}`);
+    assert.ok(new Set(values.map((value) => value.toFixed(2))).size >= 5, `chunk ${index + 1} is seen on its way`);
+  });
+  assert.equal(lineAt(drawnAt(beatOf('shipped').start + beatOf('shipped').duration - 0.01), SHIPPED_Y), glyphs(text).join(''));
+});
+
+test('chunks 1 and 2 travel whole to the line; chunk 3 sends its full stop and keeps three characters in the amber box; chunk 4 goes into the box, which turns red once it is in', () => {
+  const seen = new Map();
+  for (const kind of ['emit', 'hold', 'stop']) {
+    for (const t of momentsOf(timeline, kind, 0.02)) {
+      const at = scene(t);
+      const drawn = drawnAt(t);
+      const flying = flyingIn(drawn, WORKED_Y);
+      const boxes = drawn.strokes.filter((item) => near(item.y, WORKED_Y - 19.5) && near(item.h, BOX_H - 1));
+      assert.ok(boxes.length <= 1);
+      if (!flying.length) {
+        // between chunks the line holds all that is sent; at the instant a chunk is handled nothing has left it yet
+        const resting = !at.workFly || at.workFly.p > 0;
+        const down = resting ? at.worked.sent : at.worked.sent.slice(0, at.worked.sent.length - at.workFly.sent.length);
+        assert.equal(lineAt(drawn, WORKED_Y).startsWith(glyphs(down).join('')), true, `the line holds all that has come down at ${t.toFixed(2)}`);
+        if (boxes.length) assert.equal(boxes[0].color, at.worked.complete && resting ? COLOR.red : COLOR.amber);
+        continue;
+      }
+      const { index, sent, kept } = at.workFly;
+      assert.deepEqual(flying.map((item) => item.text), glyphs(sent + kept), `chunk ${index + 1}, all of it on its way`);
+      const p = (flying[0].y - (BOX_Y + 20)) / (WORKED_Y - (BOX_Y + 20));
+      const from = lefts[index] + BOX_PAD;
+      const landed = at.worked.sent.slice(0, at.worked.sent.length - sent.length);
+      const line = big(drawn).filter((item) => near(item.y, WORKED_Y) && item.x < LEFT + widthOf(at.worked.sent) + 1e-9).map((item) => item.text).join('');
+      assert.equal(line, glyphs(landed).join(''), 'the line holds what was sent before');
+      const sentGlyphs = glyphs(sent).length;
+      if (sent) {
+        const to = LEFT + widthOf(landed);
+        assert.ok(near(flying[0].x, from + (to - from) * p, 1e-6), 'what it sends goes straight to the end of the line');
+        flying.slice(0, sentGlyphs).forEach((item) => assert.equal(item.color, COLOR.ink));
+      }
+      if (kept) {
+        const waiting = at.worked.complete || at.worked.held;
+        const before = waiting.slice(0, waiting.length - kept.length);
+        const boxAt = LEFT + widthOf(at.worked.sent) + 14;
+        const to = boxAt + BOX_PAD + widthOf(before);
+        assert.ok(near(flying[sentGlyphs].x, from + widthOf(sent) + (to - from - widthOf(sent)) * p, 1e-6), 'what it keeps goes straight into the box');
+        assert.equal(boxes.length, 1);
+        assert.equal(boxes[0].color, COLOR.amber, 'the box stays amber until the characters are in');
+        assert.ok(near(boxes[0].x, boxAt + 0.5) && boxes[0].w + 1 >= boxWidth(before) - 1e-9 && boxes[0].w + 1 <= boxWidth(waiting) + 1e-9, 'and grows to take them');
+        flying.slice(sentGlyphs).forEach((item, position) => assert.equal(item.color, at.worked.complete ? (before.length + position < stop.length ? COLOR.red : COLOR.dim) : COLOR.amber));
+        if (!seen.has(`${index}:box`)) seen.set(`${index}:box`, []);
+        seen.get(`${index}:box`).push(boxes[0].w);
+      }
+      if (!seen.has(index)) seen.set(index, []);
+      seen.get(index).push(p);
+    }
+  }
+  assert.deepEqual([...seen.keys()].filter((key) => typeof key === 'number'), [0, 1, 2, 3], 'chunks 1 to 4 are handled, and only they');
+  for (const [key, values] of seen) {
+    rising(values, `chunk ${key}`);
+    assert.ok(new Set(values.map((value) => value.toFixed(2))).size >= 5, `${key} is seen moving`);
+  }
+  const stopBeat = beatOf('stop');
+  const ended = drawnAt(stopBeat.start + stopBeat.duration - 0.01);
+  assert.equal(lineAt(ended, WORKED_Y).startsWith(glyphs('Restart the router.').join('')), true);
+  assert.ok(!lineAt(ended, WORKED_Y).startsWith(glyphs('Restart the router.er').join('')), 'nothing of chunk 4 reaches the line');
+  assert.equal(ended.strokes.find((item) => near(item.y, WORKED_Y - 19.5)).color, COLOR.red);
+});
+
+test('never read, the comparison and the practice lines drop into place', () => {
+  const lines = [
+    ['stop', (item) => item.text === 'never read', BOX_Y + 20],
+    ['compare', (item) => item.text.startsWith('60 characters, 6 chunks read'), SHIPPED_Y + 22],
+    ['compare', (item) => item.text.startsWith('19 characters, 4 chunks read'), WORKED_Y + 52],
+    ['practice', (item) => item.text.startsWith('practice: with the stop sequences'), 370],
+    ['practice', (item) => item.text.startsWith('with only the first one it runs on'), 390],
+  ];
+  for (const [kind, which, rest] of lines) {
+    const heights = [];
+    for (const t of momentsOf(timeline, kind, 0.02)) {
+      const item = drawnAt(t).texts.find((entry) => which(entry) && entry.alpha > 0);
+      if (item) heights.push(item.y);
+    }
+    rising(heights, `${kind}: a line`);
+    assert.ok(heights[0] < rest - 1 && heights[0] >= rest - DROP - 1e-9 && near(heights[heights.length - 1], rest), `${kind}: a line drops into place`);
+    assert.ok(new Set(heights.map((y) => y.toFixed(2))).size >= 5, `${kind}: seen dropping`);
+  }
 });

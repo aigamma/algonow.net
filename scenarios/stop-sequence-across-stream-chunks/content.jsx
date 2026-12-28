@@ -228,13 +228,15 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own six chunks at a reading pace: a little under half a minute
-          in all. The chunks appear in a row at the top, with the characters of the stop sequence in red: three at
-          the end of chunk 3 and three at the start of chunk 4. First what shipped: each chunk is checked on its
-          own and sent on, and the line underneath grows to the whole reply, red from the stop sequence onward.
-          Then the worked stream: chunks 1 and 2 are sent at once; chunk 3 sends its full stop and leaves three
-          characters in an amber box, held; chunk 4 completes the stop sequence, the box turns red, nothing in it
-          is sent, and the last two chunks fade because they are never read. The last steps compare the two
-          results and state the practice variation. Step through with the buttons. The figure rests for two
+          in all. The chunks slide into a row at the top, one at a time, with the characters of the stop sequence
+          in red: three at the end of chunk 3 and three at the start of chunk 4. A white frame moves from chunk to
+          chunk as each is handled. First what shipped: each chunk is checked on its own and travels down to the
+          end of the line underneath, which grows to the whole reply, red from the stop sequence onward. Then the
+          worked stream: chunks 1 and 2 travel down at once; chunk 3 sends its full stop down to the line, and its
+          last three characters travel into an amber box that grows to hold them; chunk 4 travels into the box and
+          completes the stop sequence, the box turns red, nothing in it is sent, and the last two chunks fade
+          because they are never read. The last steps compare the two results and state the practice variation,
+          each line dropping into place. Step through with the buttons. The figure rests for two
           minutes before it plays again, and the motion setting in the site header can slow or stop it. Every
           piece comes from the same generators run in the browser and is compared with the Python run.
         </span>

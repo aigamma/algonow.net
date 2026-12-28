@@ -20,7 +20,7 @@ export default function StreamStopViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Six chunks of a streamed reply in a row, with a stop sequence that is split across the third and fourth. Checking each chunk on its own sends all six on: sixty characters, including turns of a conversation the model made up. Holding back what could be the start of the stop sequence sends nineteen characters, Restart the router, and ends the stream at the fourth chunk without reading the last two"
+      ariaLabel="Six chunks of a streamed reply in a row, with a stop sequence that is split across the third and fourth. Checking each chunk on its own sends all six on: sixty characters, including turns of a conversation the model made up. Holding back what could be the start of the stop sequence sends nineteen characters, Restart the router, and ends the stream at the fourth chunk without reading the last two. The chunks slide in one at a time and a frame moves from chunk to chunk as each is handled; each chunk that is sent travels down to the end of its line, the three held characters travel into an amber box that grows to hold them, and the fourth chunk travels into that box, which turns red"
     />
   );
 }

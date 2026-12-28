@@ -74,7 +74,7 @@ const NOT_YET_ANIMATED = new Set([
   'sliding-window-chunks-with-overlap', 'smooth-loss-with-corrected-moving-average', 'soften-the-training-target-so-a-model-is-not-too-sure',
   'split-a-chunk-the-embedder-cannot-read-whole', 'split-by-group-to-prevent-leakage', 
   'split-student-errors-inherited-or-own', 'start-every-trial-from-a-fresh-copy-of-the-weights', 'stop-a-labeling-run-before-it-passes-its-budget',
-  'stop-agent-loop-on-repeated-calls', 'stop-generating-when-the-client-has-gone', 'stop-sequence-across-stream-chunks',
+  'stop-agent-loop-on-repeated-calls', 'stop-generating-when-the-client-has-gone', 
   'stop-the-run-on-a-loss-that-is-not-a-number', 
   'take-turns-between-tenants-in-the-queue', 'take-weight-decay-out-of-the-gradient',
   'time-to-first-token-and-token-rate', 'train-on-halves-of-the-labels-before-buying-more', 'treat-a-sentinel-as-missing-not-as-a-number',

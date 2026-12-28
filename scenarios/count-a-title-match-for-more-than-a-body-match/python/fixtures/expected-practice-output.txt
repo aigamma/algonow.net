@@ -1,0 +1,12 @@
+7 pages and the query: refund policy
+page                  matches  score
+Refund policy        12 of 75   2.26
+Order status          3 of 26   1.79
+Gift cards            1 of 17   0.73
+Privacy policy        6 of 39   1.50
+Shipping times        0 of 31   0.00
+Contact us            0 of 20   0.00
+Send an item back     3 of 42   0.87
+the first three are: Refund policy, Order status, Privacy policy
+the page Send an item back is now number 4 of 7
+OK

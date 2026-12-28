@@ -1,0 +1,162 @@
+{
+ "query": "refund policy",
+ "weight": 5,
+ "pages": [
+  {
+   "title": "Refund policy",
+   "shipped": {
+    "matches": 4,
+    "words": 61,
+    "score": 1.33422206
+   },
+   "rule": {
+    "matches": 12,
+    "words": 69,
+    "score": 2.22330722
+   }
+  },
+  {
+   "title": "Order status",
+   "shipped": {
+    "matches": 3,
+    "words": 15,
+    "score": 1.88735474
+   },
+   "rule": {
+    "matches": 3,
+    "words": 23,
+    "score": 1.82073965
+   }
+  },
+  {
+   "title": "Gift cards",
+   "shipped": {
+    "matches": 1,
+    "words": 9,
+    "score": 0.932576763
+   },
+   "rule": {
+    "matches": 1,
+    "words": 17,
+    "score": 0.858798637
+   }
+  },
+  {
+   "title": "Privacy policy",
+   "shipped": {
+    "matches": 2,
+    "words": 28,
+    "score": 0.912374461
+   },
+   "rule": {
+    "matches": 6,
+    "words": 36,
+    "score": 1.25211782
+   }
+  },
+  {
+   "title": "Shipping times",
+   "shipped": {
+    "matches": 0,
+    "words": 20,
+    "score": 0.0
+   },
+   "rule": {
+    "matches": 0,
+    "words": 28,
+    "score": 0.0
+   }
+  },
+  {
+   "title": "Contact us",
+   "shipped": {
+    "matches": 0,
+    "words": 12,
+    "score": 0.0
+   },
+   "rule": {
+    "matches": 0,
+    "words": 20,
+    "score": 0.0
+   }
+  }
+ ],
+ "shipped": [
+  "Order status",
+  "Refund policy",
+  "Gift cards",
+  "Privacy policy",
+  "Shipping times",
+  "Contact us"
+ ],
+ "rule": [
+  "Refund policy",
+  "Order status",
+  "Privacy policy",
+  "Gift cards",
+  "Shipping times",
+  "Contact us"
+ ],
+ "firsts": [
+  "Order status",
+  "Order status",
+  "Refund policy",
+  "Refund policy",
+  "Refund policy"
+ ],
+ "practice": {
+  "weights": {
+   "title": 5,
+   "body": 1,
+   "tags": 3
+  },
+  "shipped": {
+   "scores": [
+    2.66206881,
+    2.18125063,
+    1.0288554,
+    1.49678586,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "order": [
+    "Refund policy",
+    "Order status",
+    "Privacy policy",
+    "Gift cards",
+    "Shipping times",
+    "Contact us",
+    "Send an item back"
+   ],
+   "place": 7,
+   "matches": 0,
+   "words": 36,
+   "score": 0.0
+  },
+  "answer": {
+   "scores": [
+    2.25970255,
+    1.78684272,
+    0.732354269,
+    1.4983464,
+    0.0,
+    0.0,
+    0.87128381
+   ],
+   "order": [
+    "Refund policy",
+    "Order status",
+    "Privacy policy",
+    "Send an item back",
+    "Gift cards",
+    "Shipping times",
+    "Contact us"
+   ],
+   "place": 4,
+   "matches": 3,
+   "words": 42,
+   "score": 0.87128381
+  }
+ }
+}

@@ -1,0 +1,10 @@
+[project]
+name = "count-a-title-match-for-more-than-a-body-match"
+version = "0.1.0"
+description = "Help pages are scored with BM25 as one text of title and body, with the title written once and several times: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

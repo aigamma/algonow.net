@@ -6,6 +6,8 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from the
 // real functions, so the picture cannot drift.
 
+import { clamp01, ease, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -113,9 +115,6 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
-
 // The drawable state at `elapsed` seconds: how many rows are listed and judged whole, how many columns are colored, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
   const t = Math.max(0, Math.min(elapsed, timeline.duration));
@@ -138,6 +137,12 @@ export function sceneAt(timeline, trace, data, elapsed) {
     fieldLine: state('fields', 4.0, 0.5),
     sharesLine: state('shares', 1.4, 0.5),
     practiceLine: state('practice', 0.6, 0.5),
+    // Each record drops into its row; the counts drop out of their columns; the wrong dates are outlined one after
+    // another, from the middle of the cell; and the field that nobody expects slides in from the right.
+    rowsIn: trace.records.map((record, place) => state('intro', 0.4 + (place * 1.6) / trace.records.length, 0.5)),
+    footersIn: trace.fields.map((field, column) => state('table', 0.5 + column * 0.15, 0.5)),
+    dates: (() => { let wrong = 0; return trace.records.map((record) => (record.verdicts.date === 'wrong' ? state('pattern', 0.5 + (wrong++) * 0.25, 0.45) : 0)); })(),
+    extraIn: state('shares', 0.5, 0.6),
     finished };
 }
 
@@ -148,6 +153,7 @@ const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 export const FILL = { plain: '#232d45', right: '#1f4a36', wrong: '#5a2630', missing: '#0d1119' };
 export const LEFT = 28, GRID_X = 70, CELL = 124, ROW_TOP = 96, ROW = 30, EXTRA_X = 700, WHOLE_X = 792;
+export const DROP = 8, SLIDE_IN = 16;   // a record or a count drops in from this far above; the made-up field slides in from the right, short of the answers
 export const rowY = (place) => ROW_TOP + place * ROW;
 export const columnX = (place) => GRID_X + place * CELL;
 
@@ -170,14 +176,17 @@ export function drawScene(ctx, scene) {
     label(ctx, text, x, y, color, size, align);
     ctx.globalAlpha = 1;
   };
-  const outline = (alpha, x, y, w, h, color) => {
-    if (alpha <= 0) return;
+  const outline = (alpha, x, y, w, h, color, size = 1) => {    // grown to `size` of the box, out of its middle
+    if (alpha <= 0 || size <= 0) return;
+    const [gw, gh] = [w * size, h * size];
+    if (gw < 2 || gh < 2) return;                                // under two pixels an outline has no inside yet
+    const [gx, gy] = [x + (w - gw) / 2, y + (h - gh) / 2];
     ctx.globalAlpha = alpha;
     ctx.fillStyle = color;
-    ctx.fillRect(x, y, w, 1);
-    ctx.fillRect(x, y + h - 1, w, 1);
-    ctx.fillRect(x, y, 1, h);
-    ctx.fillRect(x + w - 1, y, 1, h);
+    ctx.fillRect(gx, gy, gw, 1);
+    ctx.fillRect(gx, gy + gh - 1, gw, 1);
+    ctx.fillRect(gx, gy, 1, gh);
+    ctx.fillRect(gx + gw - 1, gy, 1, gh);
     ctx.globalAlpha = 1;
   };
   const { fields, records, counts } = scene;
@@ -189,13 +198,13 @@ export function drawScene(ctx, scene) {
   records.forEach((record, place) => {
     const shown = clamp01(scene.listed - place);
     if (shown <= 0) return;
-    const y = rowY(place);
+    const y = rowY(place) - DROP * (1 - ease(scene.rowsIn[place]));      // the record drops into its row
     ctx.globalAlpha = shown;
     label(ctx, String(place + 1), GRID_X - 14, y + 19, DIM, 10.5, 'right');
     ctx.globalAlpha = 1;
     fields.forEach((field, column) => {
       const verdict = record.verdicts[field];
-      const judged = clamp01(scene.colored - column) > 0.5;
+      const judged = clamp01(scene.colored - column) >= (place + 0.5) / records.length;   // a column takes its colors from the top down
       const x = columnX(column);
       ctx.globalAlpha = shown;
       ctx.fillStyle = judged ? FILL[verdict] : FILL.plain;
@@ -206,29 +215,48 @@ export function drawScene(ctx, scene) {
         say(judged ? shown : 0, 'missing', x + 10, y + 19, AMBER);
       } else {
         say(shown, scene.extracted[place][field], x + 10, y + 19, INK);
-        if (field === 'date' && verdict === 'wrong') outline(scene.emphasis, x + 2, y + 2, CELL - 4, ROW - 4, RED);
+        if (field === 'date' && verdict === 'wrong') outline(scene.emphasis, x + 2, y + 2, CELL - 4, ROW - 4, RED, ease(scene.dates[place]));
       }
     });
     if (record.madeUp.length > 0) {
+      const dx = SLIDE_IN * (1 - ease(scene.extraIn));                   // the field nobody expects slides in from the right
       ctx.globalAlpha = scene.extra;
       ctx.fillStyle = FILL.wrong;
-      if (scene.extra > 0) ctx.fillRect(EXTRA_X + 2, y + 2, 76, ROW - 4);
+      if (scene.extra > 0) ctx.fillRect(EXTRA_X + 2 + dx, y + 2, 76, ROW - 4);
       ctx.globalAlpha = 1;
-      say(scene.extra, record.madeUp.join(' '), EXTRA_X + 10, y + 19, INK);
+      say(scene.extra, record.madeUp.join(' '), EXTRA_X + 10 + dx, y + 19, INK);
     }
     say(clamp01(scene.judged - place), record.whole ? 'yes' : 'no', WHOLE_X + 8, y + 19, record.whole ? GREEN : RED);
   });
 
-  // Under each column: how often the field is right, and how often it is wrong or missing.
+  // As shipped, a record is compared whole: a box runs down the records, and each answer is written as it passes.
+  if (scene.judged > 0 && scene.judged < records.length) {
+    const top = ROW_TOP + Math.min(Math.max(scene.judged - 0.5, 0), records.length - 1) * ROW;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(GRID_X + 1, top + 1, WHOLE_X + 48 - GRID_X, ROW - 2);
+    ctx.lineWidth = 1;
+  }
+  // Field by field: a box runs across the fields, and the cells under it take their colors.
+  if (scene.colored > 0 && scene.colored < fields.length) {
+    const left = GRID_X + Math.min(Math.max(scene.colored - 0.5, 0), fields.length - 1) * CELL;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(left + 1, ROW_TOP + 1, CELL - 2, records.length * ROW - 2);
+    ctx.lineWidth = 1;
+  }
+
+  // Under each column: how often the field is right, and how often it is wrong or missing, dropping out of the column.
   const under = ROW_TOP + records.length * ROW;
   fields.forEach((field, column) => {
     const one = counts[field];
-    say(scene.footers, `${one.right} right`, columnX(column) + 10, under + 18, GREEN);
-    if (one.wrong > 0) say(scene.footers, `${one.wrong} wrong`, columnX(column) + 10, under + 34, RED);
-    if (one.missing > 0) say(scene.footers, `${one.missing} missing`, columnX(column) + 10, under + 34, AMBER);
+    const dy = -DROP * (1 - ease(scene.footersIn[column]));
+    say(scene.footers, `${one.right} right`, columnX(column) + 10, under + 18 + dy, GREEN);
+    if (one.wrong > 0) say(scene.footers, `${one.wrong} wrong`, columnX(column) + 10, under + 34 + dy, RED);
+    if (one.missing > 0) say(scene.footers, `${one.missing} missing`, columnX(column) + 10, under + 34 + dy, AMBER);
   });
-  say(scene.extra, `${scene.madeUp} in all`, EXTRA_X + 10, under + 18, RED);
-  say(scene.shippedLine, `${scene.shipped.whole} of ${scene.shipped.of}`, WHOLE_X + 8, under + 18, RED);
+  say(scene.extra, `${scene.madeUp} in all`, EXTRA_X + 10, under + 18 - DROP * (1 - ease(scene.extraIn)), RED);
+  say(scene.shippedLine, `${scene.shipped.whole} of ${scene.shipped.of}`, WHOLE_X + 8, under + 18 - DROP * (1 - ease(scene.shippedLine)), RED);
 
   const sum = (name) => fields.reduce((total, field) => total + counts[field][name], 0);
   say(scene.shippedLine, `as shipped: ${scene.shipped.whole} of ${scene.shipped.of} records match in every field`, LEFT, 352, RED);

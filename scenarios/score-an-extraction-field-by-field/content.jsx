@@ -230,13 +230,14 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own six records at a reading pace: about
-          thirty-one seconds in all. The extracted records stand in a grid, one row for a record and
-          one column for a field, with the extracted value in each cell. A last column asks whether
-          every field matches, and the answer is no six times, which is what shipped. Then the cells
-          take their colors, column by column: green for right, red for wrong, and an amber outline
-          with the word missing where a field was left out. Under each column the counts appear, and
-          the four wrong dates are outlined. A cell beside record 4 shows the field that nobody
-          expects. Lines at the bottom give what shipped, the counts field by field, and the two
+          thirty-one seconds in all. The extracted records drop into a grid one after another, one row
+          for a record and one column for a field, with the extracted value in each cell. A last column
+          asks whether every field matches: a white box runs down the records, and the answer is no six
+          times, which is what shipped. Then the box runs across the fields, and the cells take their
+          colors, column by column, from the top down: green for right, red for wrong, and an amber
+          outline with the word missing where a field was left out. Under each column the counts drop
+          into place, and the four wrong dates are outlined one after another. A cell slides in beside
+          record 4 with the field that nobody expects. Lines at the bottom give what shipped, the counts field by field, and the two
           shares, and the last step gives the result of the practice variation. Step through with the
           buttons. The figure rests for two minutes before it plays again, and the motion setting in
           the site header can slow or stop it. Every result comes from the same functions run in the

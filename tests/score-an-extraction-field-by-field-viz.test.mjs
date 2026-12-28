@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, exactShipped, byField, totals, sameNumber, FILL, CELL, ROW, EXTRA_X, WHOLE_X, rowY, columnX, W, H } from '../scenarios/score-an-extraction-field-by-field/visuals/fieldScoresModel.js';
+import { DROP, SLIDE_IN, GRID_X, ROW_TOP } from '../scenarios/score-an-extraction-field-by-field/visuals/fieldScoresModel.js';
+import { frame, momentsOf } from './helpers/lesson-motion.mjs';
 
 const at = (relative) => new URL(`../scenarios/score-an-extraction-field-by-field/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('records.json'), 'utf8'));
@@ -184,4 +186,173 @@ test('drawScene writes the results into the finished picture, and runs against a
     'right', 'wrong, or made up']) assert.ok(texts.includes(text), text);
   assert.deepEqual([texts.filter((text) => text === 'missing').length, texts.filter((text) => text === 'no').length, texts.filter((text) => text === 'Northwind').length], [3, 6, 2], 'missing twice in the grid and once in the key');
   assert.deepEqual(written.filter((entry) => entry.text === 'missing' && entry.y < 300).map((entry) => entry.color), ['#f0b94b', '#f0b94b']);
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+const UNDER = rowY(EXPECTED.length);
+const closeTo = (one, other) => Math.abs(one - other) < 1e-6;
+const inStep = (kind, t) => t >= beatOf(kind).start && t < beatOf(kind).start + beatOf(kind).duration;
+
+test('each record drops into its row, one after another, its cells with it', () => {
+  const seen = EXPECTED.map(() => new Set());
+  const first = EXPECTED.map(() => Infinity);
+  for (const t of momentsOf(timeline, 'intro')) {
+    const drawn = drawnAt(t);
+    for (const place of EXPECTED.keys()) {
+      const number = drawn.texts.filter((entry) => entry.text === String(place + 1) && near(entry.x, GRID_X - 14));
+      if (number.length === 0) continue;
+      assert.equal(number.length, 1, `one number for record ${place + 1} at ${t.toFixed(2)}`);
+      const y = number[0].y - 19;
+      assert.ok(y >= rowY(place) - DROP - 1e-9 && y <= rowY(place) + 1e-9, `record ${place + 1} keeps within a drop of its row at ${t.toFixed(2)}`);
+      const cells = drawn.rects.filter((rect) => rect.w === CELL - 4 && rect.h === ROW - 4 && closeTo(rect.y, y + 2) && FIELDS.some((field, column) => near(rect.x, columnX(column) + 2)));
+      assert.equal(cells.length, FIELDS.length, `the cells of record ${place + 1} drop with it at ${t.toFixed(2)}`);
+      first[place] = Math.min(first[place], t);
+      if (y > rowY(place) - DROP + 1e-6 && y < rowY(place) - 1e-6) seen[place].add(y.toFixed(3));
+    }
+  }
+  for (const place of EXPECTED.keys()) assert.ok(seen[place].size >= 3, `record ${place + 1} is seen dropping: ${seen[place].size} heights`);
+  assert.ok(first.every((moment, place) => place === 0 || moment > first[place - 1]), `the records come one after another, from the top: ${first.map((moment) => moment.toFixed(2))}`);
+  const rest = drawnAt(endOf('intro'));
+  for (const place of EXPECTED.keys()) assert.ok(rest.texts.some((entry) => entry.text === String(place + 1) && near(entry.x, GRID_X - 14) && near(entry.y, rowY(place) + 19)), `record ${place + 1} rests in its row`);
+});
+
+test('as shipped, a box runs down the records, and each no is written once the box reaches its record', () => {
+  const tops = new Set();
+  for (let t = 0; t <= timeline.duration; t += 0.05) {
+    const drawn = drawnAt(t);
+    const boxes = drawn.strokes.filter((stroke) => stroke.h === ROW - 2);
+    if (!inStep('shipped', t)) { assert.equal(boxes.length, 0, `no box for whole records at ${t.toFixed(2)}`); continue; }
+    assert.ok(boxes.length <= 1, `one box at most at ${t.toFixed(2)}`);
+    if (boxes.length === 0) continue;
+    const [box] = boxes;
+    assert.ok(near(box.x, GRID_X + 1) && near(box.w, WHOLE_X + 48 - GRID_X), 'the box spans the whole record, up to its answer');
+    assert.ok(box.y >= ROW_TOP + 1 - 1e-9 && box.y <= rowY(EXPECTED.length - 1) + 1 + 1e-9, `the box keeps to the records at ${t.toFixed(2)}`);
+    for (const entry of drawn.texts.filter((item) => item.text === 'no')) {
+      const place = Math.round((entry.y - 19 - ROW_TOP) / ROW);
+      assert.ok(box.y - 1 > rowY(place) - ROW / 2 - 1e-9, `record ${place + 1} is answered only once the box has reached it, at ${t.toFixed(2)}`);
+    }
+    tops.add(box.y.toFixed(2));
+  }
+  assert.ok(tops.size > 10, `the box is seen running down the records: ${tops.size} places`);
+});
+
+test('field by field, a box runs across the fields, and a column takes its colors from the top down once the box reaches it', () => {
+  const lefts = new Set();
+  for (let t = 0; t <= timeline.duration; t += 0.05) {
+    const drawn = drawnAt(t);
+    const boxes = drawn.strokes.filter((stroke) => stroke.h === EXPECTED.length * ROW - 2);
+    if (!inStep('fields', t)) { assert.equal(boxes.length, 0, `no box for the fields at ${t.toFixed(2)}`); continue; }
+    assert.ok(boxes.length <= 1, `one box at most at ${t.toFixed(2)}`);
+    const colors = grid(drawn);
+    for (const column of FIELDS.keys()) {
+      const judged = colors.map((row) => row[column] !== FILL.plain);
+      assert.deepEqual(judged, [...judged].sort((one, other) => Number(other) - Number(one)), `column ${column + 1} is colored from the top down at ${t.toFixed(2)}`);
+      if (judged.some(Boolean) && !judged.every(Boolean)) assert.equal(boxes.length, 1, `a column takes its colors under the box, at ${t.toFixed(2)}`);
+    }
+    if (boxes.length === 0) continue;
+    const [box] = boxes;
+    assert.ok(near(box.y, ROW_TOP + 1) && near(box.w, CELL - 2), 'the box spans one field of every record');
+    assert.ok(box.x >= GRID_X + 1 - 1e-9 && box.x <= columnX(FIELDS.length - 1) + 1 + 1e-9, `the box keeps to the fields at ${t.toFixed(2)}`);
+    for (const column of FIELDS.keys()) {
+      if (colors.some((row) => row[column] !== FILL.plain)) assert.ok(box.x - 1 > columnX(column) - CELL / 2 - 1e-9, `column ${column + 1} is colored only once the box has reached it, at ${t.toFixed(2)}`);
+    }
+    lefts.add(box.x.toFixed(2));
+  }
+  assert.ok(lefts.size > 10, `the box is seen running across the fields: ${lefts.size} places`);
+});
+
+test('the counts drop out of their columns, the first column first', () => {
+  const started = FIELDS.map(() => Infinity);
+  const seen = FIELDS.map(() => new Set());
+  for (const t of momentsOf(timeline, 'table')) {
+    const drawn = drawnAt(t);
+    for (const [column, field] of FIELDS.entries()) {
+      const right = drawn.texts.filter((entry) => entry.text === `${TABLE[field].right} right` && near(entry.x, columnX(column) + 10));
+      if (right.length === 0) continue;
+      assert.equal(right.length, 1, `one count of right fields under ${field}`);
+      const { y } = right[0];
+      assert.ok(y >= UNDER + 18 - DROP - 1e-9 && y <= UNDER + 18 + 1e-9, `the counts under ${field} keep within a drop of their place at ${t.toFixed(2)}`);
+      for (const entry of drawn.texts.filter((item) => / (wrong|missing)$/.test(item.text) && near(item.x, columnX(column) + 10) && item.y > UNDER)) {
+        assert.ok(closeTo(entry.y, y + 16), `${entry.text} drops with ${right[0].text} at ${t.toFixed(2)}`);
+      }
+      if (y > UNDER + 18 - DROP + 1e-6) {
+        started[column] = Math.min(started[column], t);
+        if (y < UNDER + 18 - 1e-6) seen[column].add(y.toFixed(3));
+      }
+    }
+  }
+  for (const [column, field] of FIELDS.entries()) assert.ok(seen[column].size >= 3, `the counts under ${field} are seen dropping: ${seen[column].size} heights`);
+  assert.ok(started.every((moment, column) => column === 0 || moment > started[column - 1]), `the columns drop their counts from the left: ${started.map((moment) => moment.toFixed(2))}`);
+  const rest = drawnAt(endOf('table'));
+  for (const [column, field] of FIELDS.entries()) assert.ok(rest.texts.some((entry) => entry.text === `${TABLE[field].right} right` && near(entry.x, columnX(column) + 10) && near(entry.y, UNDER + 18)), `the counts under ${field} rest in place`);
+});
+
+test('the wrong dates are outlined one after another, each outline growing out of the middle of its cell', () => {
+  const wrong = [...EXPECTED.keys()].filter((place) => trace.records[place].verdicts.date === 'wrong');
+  assert.deepEqual(wrong, [0, 1, 2, 3]);
+  const first = wrong.map(() => Infinity);
+  const widths = wrong.map(() => new Set());
+  for (const t of momentsOf(timeline, 'pattern')) {
+    const drawn = drawnAt(t);
+    const red = drawn.rects.filter((rect) => rect.color === '#e2606c' && rect.y < UNDER);
+    const inside = (rect, place) => {
+      const [cx, cy] = [rect.x + rect.w / 2, rect.y + rect.h / 2];
+      return cx >= columnX(1) + 2 && cx <= columnX(1) + CELL - 2 && cy >= rowY(place) + 2 && cy <= rowY(place) + ROW - 2;
+    };
+    assert.ok(red.every((rect) => wrong.some((place) => inside(rect, place))), `red outlines stand only on the wrong dates at ${t.toFixed(2)}`);
+    for (const [index, place] of wrong.entries()) {
+      const edges = red.filter((rect) => inside(rect, place));
+      if (edges.length === 0) continue;
+      assert.equal(edges.length, 4, `four edges around the date of record ${place + 1}`);
+      const [x0, y0, x1, y1] = edges.reduce(([a, b, c, d], rect) => [Math.min(a, rect.x), Math.min(b, rect.y), Math.max(c, rect.x + rect.w), Math.max(d, rect.y + rect.h)], [Infinity, Infinity, -Infinity, -Infinity]);
+      assert.ok(y1 - y0 >= 2 - 1e-9, `an outline is drawn only once it is two pixels tall, at ${t.toFixed(2)}`);
+      assert.ok(closeTo((x0 + x1) / 2, columnX(1) + CELL / 2) && closeTo((y0 + y1) / 2, rowY(place) + ROW / 2), `the outline of record ${place + 1} is centred on its cell at ${t.toFixed(2)}`);
+      assert.ok(closeTo((x1 - x0) * (ROW - 4), (y1 - y0) * (CELL - 4)), `the outline of record ${place + 1} keeps the shape of its cell at ${t.toFixed(2)}`);
+      assert.ok(x1 - x0 <= CELL - 4 + 1e-9, 'and never outgrows it');
+      first[index] = Math.min(first[index], t);
+      if (x1 - x0 < CELL - 4 - 1e-6) widths[index].add((x1 - x0).toFixed(2));
+    }
+  }
+  for (const [index, place] of wrong.entries()) assert.ok(widths[index].size >= 3, `the outline of record ${place + 1} is seen growing: ${widths[index].size} sizes`);
+  assert.ok(first.every((moment, index) => index === 0 || moment > first[index - 1]), `the dates are outlined one after another: ${first.map((moment) => moment.toFixed(2))}`);
+});
+
+test('the field that nobody expects slides in beside record 4, from the right, its cell with it', () => {
+  const place = trace.records.findIndex((record) => record.madeUp.length > 0);
+  assert.equal(place, 3);
+  const seen = new Set();
+  for (const t of momentsOf(timeline, 'shares')) {
+    const drawn = drawnAt(t);
+    const terms = drawn.texts.filter((entry) => entry.text === 'terms');
+    if (terms.length === 0) continue;
+    assert.equal(terms.length, 1);
+    const [entry] = terms;
+    assert.ok(near(entry.y, rowY(place) + 19), 'beside record 4');
+    assert.ok(entry.x >= EXTRA_X + 10 - 1e-9 && entry.x <= EXTRA_X + 10 + SLIDE_IN + 1e-9, `the field keeps within its slide at ${t.toFixed(2)}`);
+    const cell = drawn.rects.filter((rect) => rect.color === FILL.wrong && rect.w === 76 && near(rect.y, rowY(place) + 2));
+    assert.equal(cell.length, 1, 'one cell for the field');
+    assert.ok(closeTo(cell[0].x + 8, entry.x), `the cell moves with its word at ${t.toFixed(2)}`);
+    if (entry.x > EXTRA_X + 10 + 1e-6 && entry.x < EXTRA_X + 10 + SLIDE_IN - 1e-6) seen.add(entry.x.toFixed(2));
+  }
+  assert.ok(seen.size >= 3, `the field is seen sliding in: ${seen.size} places`);
+  assert.ok(near(drawnAt(endOf('shares')).texts.find((entry) => entry.text === 'terms').x, EXTRA_X + 10), 'and it rests in its column');
+  assert.ok(EXTRA_X + 2 + SLIDE_IN + 76 < WHOLE_X + 8, 'sliding in, the cell stays clear of the answers, which are written at WHOLE_X + 8');
+});
+
+test('the counts under the made-up field and under every field? drop into place too', () => {
+  for (const [kind, text, x] of [['shipped', '0 of 6', WHOLE_X + 8], ['shares', '1 in all', EXTRA_X + 10]]) {
+    const seen = new Set();
+    for (const t of momentsOf(timeline, kind)) {
+      const found = drawnAt(t).texts.filter((entry) => entry.text === text && near(entry.x, x));
+      if (found.length === 0) continue;
+      assert.equal(found.length, 1);
+      const { y } = found[0];
+      assert.ok(y >= UNDER + 18 - DROP - 1e-9 && y <= UNDER + 18 + 1e-9, `${text} keeps within a drop of its place at ${t.toFixed(2)}`);
+      if (y > UNDER + 18 - DROP + 1e-6 && y < UNDER + 18 - 1e-6) seen.add(y.toFixed(3));
+    }
+    assert.ok(seen.size >= 3, `${text} is seen dropping: ${seen.size} heights`);
+    assert.ok(drawnAt(endOf(kind)).texts.some((entry) => entry.text === text && near(entry.x, x) && near(entry.y, UNDER + 18)), `${text} rests under its column`);
+  }
 });

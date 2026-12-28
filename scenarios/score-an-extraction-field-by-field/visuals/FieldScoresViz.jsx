@@ -22,7 +22,7 @@ export default function FieldScoresViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="A grid of six extracted records with five fields each. The vendor and the currency are right in all six. The date is right in two records and wrong in four. The total is right in five and wrong in one. The order number is right in four and missing in two. One record has a field that nobody expects. No record matches in every field, which is what shipped: 0 of 6. Field by field, 23 fields are right, 5 are wrong, and 2 are missing"
+      ariaLabel="A grid of six extracted records with five fields each. The vendor and the currency are right in all six. The date is right in two records and wrong in four. The total is right in five and wrong in one. The order number is right in four and missing in two. One record has a field that nobody expects. No record matches in every field, which is what shipped: 0 of 6. Field by field, 23 fields are right, 5 are wrong, and 2 are missing. The records drop into their rows one after another, a box runs down the records as each is asked whether every field matches and then across the fields as they take their colors, the counts drop into place under their columns, the wrong dates are outlined one after another, and the made-up field slides in beside record 4"
     />
   );
 }

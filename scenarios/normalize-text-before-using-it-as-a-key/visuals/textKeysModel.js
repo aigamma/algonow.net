@@ -6,6 +6,8 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from the
 // real functions, so the picture cannot drift.
 
+import { clamp01, ease, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -122,9 +124,6 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
-
 // The drawable state at `elapsed` seconds: how many names are listed, how
 // many groups of each column are written, which step the texts are at, and
 // the caption.
@@ -152,6 +151,9 @@ export function sceneAt(timeline, trace, data, elapsed) {
     shippedLine: state('shipped', 3.0, 0.5),
     ruleLine: state('totals', 0.5, 0.5),
     practiceLine: state('practice', 0.6, 0.5),
+    // The same sweeps carried on for a few rows more, so that every row, the last ones too, slides all the way in.
+    slides: { listed: state('intro', 0.4, 1.8 * (rows + SLIDE) / rows) * (rows + SLIDE), shipped: state('shipped', 0.6, 2.0 * (rows + SLIDE) / rows) * (rows + SLIDE),
+      steps: STEP_BEATS.map((kind) => state(kind, 1.2, 1.8 * (rows + SLIDE) / rows) * (rows + SLIDE)) },
     finished };
 }
 
@@ -162,6 +164,10 @@ const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 export const X_ID = 28, X_NAME = 62, X_TEXT = 236, COLUMNS = [420, 540, 660, 780], CHIP = 40, ROW_TOP = 78, ROW = 21;
 export const rowY = (place) => ROW_TOP + place * ROW;
+export const SLIDE = 3;                          // a row slides in while the sweep goes down this many rows
+export const SHIFT = 24;                         // from this far to the left
+export const JOIN = 8;                           // the line that joins the names sharing a key, right of a column
+export const groupsOf = (records) => [records.map((record) => record.shipped.group), ...records[0].steps.map((step, index) => records.map((record) => record.steps[index].group))];
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -185,8 +191,9 @@ export function drawScene(ctx, scene) {
     label(ctx, text, x, y, color, size, align);
     ctx.globalAlpha = 1;
   };
-  const chip = (alpha, x, y, number, whole) => {
+  const chip = (alpha, x0, y, number, whole, slide) => {
     if (alpha <= 0) return;
+    const x = x0 - SHIFT * (1 - ease(slide));             // a group number is written in from the left
     ctx.globalAlpha = alpha;
     ctx.fillStyle = whole ? GREEN : RED;
     ctx.fillRect(x, y + 3, CHIP, 15);
@@ -208,16 +215,36 @@ export function drawScene(ctx, scene) {
     const shown = clamp01(scene.listed - place);
     if (shown <= 0) return;
     const y = rowY(place);
-    say(shown, record.id, X_ID, y + 14, DIM);
-    say(shown, record.shown, X_NAME, y + 14, INK);
+    const enter = SHIFT * (1 - ease(clamp01((scene.slides.listed - place) / SLIDE)));   // a name slides into the list
+    say(shown, record.id, X_ID - enter, y + 14, DIM);
+    say(shown, record.shown, X_NAME - enter, y + 14, INK);
     if (textStep >= 0) {
       // While a step is taken, the texts that it changes stand out. Afterwards every text is a finished key.
       const changed = record.steps[textStep].text !== before(record, textStep);
       const color = stepNow === textStep ? (changed ? INK : DIM) : GREEN;
       label(ctx, record.steps[textStep].text, X_TEXT, y + 14, color);
     }
-    chip(clamp01(scene.shippedRows - place), COLUMNS[0], y, record.shipped.group, record.shipped.whole);
-    record.steps.forEach((step, index) => chip(clamp01(scene.stepRows[index] - place), COLUMNS[index + 1], y, step.group, step.whole));
+    chip(clamp01(scene.shippedRows - place), COLUMNS[0], y, record.shipped.group, record.shipped.whole, clamp01((scene.slides.shipped - place) / SLIDE));
+    record.steps.forEach((step, index) => chip(clamp01(scene.stepRows[index] - place), COLUMNS[index + 1], y, step.group, step.whole, clamp01((scene.slides.steps[index] - place) / SLIDE)));
+  });
+
+  // In each column, a line joins the names that share a key: it is drawn down as the column is written, and a short
+  // arm reaches out to each name it joins. As the steps are taken, more names are joined, and the lines grow.
+  const sweeps = [scene.shippedRows, ...scene.stepRows];
+  groupsOf(scene.records).forEach((groups, column) => {
+    const x = COLUMNS[column] + CHIP + JOIN + 0.5;
+    [...new Set(groups)].forEach((number) => {
+      const members = groups.map((value, place) => (value === number ? place : -1)).filter((place) => place >= 0);
+      if (members.length < 2) return;
+      const reach = Math.min(members[members.length - 1], sweeps[column] - 1);
+      if (reach <= members[0]) return;
+      ctx.strokeStyle = DIM;
+      ctx.beginPath(); ctx.moveTo(x, rowY(members[0]) + 10.5); ctx.lineTo(x, rowY(reach) + 10.5); ctx.stroke();
+      for (const place of members) {
+        if (place > reach + 1e-9) continue;
+        ctx.beginPath(); ctx.moveTo(COLUMNS[column] + CHIP + 2, rowY(place) + 10.5); ctx.lineTo(x, rowY(place) + 10.5); ctx.stroke();
+      }
+    });
   });
 
   // Under each column, the number of groups it makes.
@@ -239,5 +266,9 @@ export function drawScene(ctx, scene) {
   x += 280;
   ctx.fillStyle = RED; ctx.fillRect(x, 452, 18, 10);
   label(ctx, 'the customer is in more than one group', x + 26, 461);
+  x += 316;
+  ctx.strokeStyle = DIM;
+  ctx.beginPath(); ctx.moveTo(x + 12.5, 450); ctx.lineTo(x + 12.5, 464); ctx.moveTo(x + 4, 450.5); ctx.lineTo(x + 12.5, 450.5); ctx.moveTo(x + 4, 463.5); ctx.lineTo(x + 12.5, 463.5); ctx.stroke();
+  label(ctx, 'names that share a key', x + 26, 461);
   ctx.globalAlpha = 1;
 }

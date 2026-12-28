@@ -246,13 +246,15 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own twelve names at a reading pace: about
-          thirty-one seconds in all. The names stand in a list as <code>ascii</code> prints them. A
-          first column of numbers gives the group of each name as shipped: ten groups, and only the
-          last customer is in one. Then the three steps of the key are taken one by one. The text of
-          each name is shown after the step, with the changed ones standing out, and a new column
-          gives its group: nine groups after the form, seven after the folding, five after the
-          squeeze. A number is green when its group holds the whole customer, and red when the
-          customer is in more than one. Lines at the bottom give the two totals, and the last step
+          thirty-one seconds in all. The names slide into a list as <code>ascii</code> prints them.
+          A first column of numbers is written in from the top down, the group of each name as
+          shipped: ten groups, and only the last customer is in one. Then the three steps of the key
+          are taken one by one. The text of each name is shown after the step, with the changed ones
+          standing out, and a new column gives its group: nine groups after the form, seven after the
+          folding, five after the squeeze. A number is green when its group holds the whole customer,
+          and red when the customer is in more than one. Beside each column, a line is drawn down that
+          joins the names sharing a key, with a short arm to each of them, so the lines grow and join
+          more names at every step. Lines at the bottom give the two totals, and the last step
           gives the result of the practice variation. Step through with the buttons. The figure
           rests for two minutes before it plays again, and the motion setting in the site header can
           slow or stop it. Every result comes from the same functions run in the browser and is

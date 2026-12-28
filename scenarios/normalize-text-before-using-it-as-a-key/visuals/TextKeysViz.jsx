@@ -21,7 +21,7 @@ export default function TextKeysViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Twelve customer names as exported, written with every character outside the plain ones as its number, and four columns of group numbers. As shipped, the names fall into ten groups, and only one customer of five is in one group. After the first step of the key, one Unicode form, nine groups are left. After the second, with the case folded, seven. After the third, with spaces squeezed, five groups, one for each customer"
+      ariaLabel="Twelve customer names as exported, written with every character outside the plain ones as its number, and four columns of group numbers. As shipped, the names fall into ten groups, and only one customer of five is in one group. After the first step of the key, one Unicode form, nine groups are left. After the second, with the case folded, seven. After the third, with spaces squeezed, five groups, one for each customer. Each column is written in from the top down, and beside it a line joins the names that share a key, joining more names at every step"
     />
   );
 }

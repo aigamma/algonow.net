@@ -3,10 +3,11 @@
 // practice_answer.py, its timeline must be a reading pace, and its scenes must
 // stay consistent at every sampled moment.
 import test from 'node:test';
+import { frame, momentsOf } from './helpers/lesson-motion.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, pyAscii, keyShipped, oneForm, foldCase, squeeze, key, visible, group, STEPS, STEP_BEATS,
-  X_NAME, X_TEXT, COLUMNS, CHIP, rowY, W, H } from '../scenarios/normalize-text-before-using-it-as-a-key/visuals/textKeysModel.js';
+  X_NAME, X_TEXT, COLUMNS, CHIP, rowY, W, H, SHIFT, JOIN, groupsOf } from '../scenarios/normalize-text-before-using-it-as-a-key/visuals/textKeysModel.js';
 
 const at = (relative) => new URL(`../scenarios/normalize-text-before-using-it-as-a-key/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('names.json'), 'utf8'));
@@ -187,3 +188,49 @@ test('drawScene writes the results into the finished picture, and runs against a
   assert.ok(written.every((entry) => /^[\x20-\x7e]*$/.test(entry.text)), 'every text in the picture is plain characters, as in the Python output');
   assert.deepEqual(['after step one', 'after step two'].map((header, step) => drawn(beatOf(STEP_BEATS[step]).start + 0.3).written.some((entry) => entry.text === header)), [true, true]);
 });
+
+// ---------------------------------------------------------------- the motion
+// Every name slides into the list, every group number is written in from the left as its column is swept down, and
+// in each column a line joins the names that share a key, drawn down with the sweep: more names are joined, and the
+// lines grow, at every step of the key.
+const motionAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+const END_SCENE = scene(timeline.duration);
+
+test('every name slides into the list, and every group number is written in from the left', () => {
+  let names = 0;
+  for (const t of momentsOf(timeline, 'intro')) {
+    for (const text of motionAt(t).texts.filter((item) => NAMES.some((name) => pyAscii(name) === item.text))) {
+      assert.ok(text.x >= X_NAME - SHIFT - 1e-9 && text.x <= X_NAME + 1e-9, `a name keeps between its start and its place (${t})`);
+      if (text.x < X_NAME - 1) names += 1;
+    }
+  }
+  assert.ok(names > 5, 'the names are seen sliding in');
+  ['shipped', ...STEP_BEATS].forEach((kind, column) => {
+    let chips = 0;
+    for (const t of momentsOf(timeline, kind)) {
+      for (const rect of motionAt(t).rects.filter((item) => item.w === CHIP && item.x > COLUMNS[column] - SHIFT - 1 && item.x < COLUMNS[column] + 1)) {
+        assert.ok(rect.x >= COLUMNS[column] - SHIFT - 1e-9 && rect.x <= COLUMNS[column] + 1e-9, `${kind}: a number keeps between its start and its column (${t})`);
+        if (rect.x < COLUMNS[column] - 1) chips += 1;
+      }
+    }
+    assert.ok(chips > 5, `${kind}: the numbers are seen coming in`);
+  });
+});
+
+test('in each column a line joins exactly the names that share a key, drawn down as the column is written', () => {
+  const joins = (t, column) => motionAt(t).paths.filter((path) => path.kind === 'stroke' && near(path.box[0], COLUMNS[column] + CHIP + JOIN + 0.5) && path.box[3] > path.box[1]);
+  const columns = groupsOf(END_SCENE.records);
+  assert.deepEqual(columns, [GROUPS.shipped, ...GROUPS.steps]);
+  columns.forEach((groups, column) => {
+    const expectedLines = [...new Set(groups)].map((number) => groups.map((value, place) => (value === number ? place : -1)).filter((place) => place >= 0))
+      .filter((members) => members.length > 1).map((members) => [rowY(members[0]) + 10.5, rowY(members[members.length - 1]) + 10.5]);
+    assert.deepEqual(joins(timeline.duration, column).map((path) => [path.box[1], path.box[3]]), expectedLines, `column ${column}: one line for each key that several names share`);
+    const arms = motionAt(timeline.duration).paths.filter((path) => path.kind === 'stroke' && near(path.box[0], COLUMNS[column] + CHIP + 2) && path.box[1] === path.box[3]);
+    const joined = groups.map((value, place) => (groups.filter((other) => other === value).length > 1 ? place : -1)).filter((place) => place >= 0);
+    assert.deepEqual(arms.map((path) => path.box[1]).sort((a, b) => a - b), joined.map((place) => rowY(place) + 10.5), `column ${column}: an arm to every name that shares its key`);
+  });
+  assert.deepEqual(columns.map((groups) => new Set(groups).size), [10, 9, 7, 5], 'fewer groups at every step');
+  const lastLine = (t) => joins(t, 3).reduce((longest, path) => Math.max(longest, path.box[3] - path.box[1]), 0);
+  assert.ok(momentsOf(timeline, 'squeeze').some((t) => lastLine(t) > 0 && lastLine(t) < 2 * ROW_PITCH - 1), 'a line is seen being drawn down');
+});
+const ROW_PITCH = rowY(1) - rowY(0);

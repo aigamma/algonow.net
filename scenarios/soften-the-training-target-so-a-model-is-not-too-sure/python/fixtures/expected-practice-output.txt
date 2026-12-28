@@ -1,0 +1,7 @@
+class      tickets   share  mean target
+billing        700   70.0%        70.0%
+shipping       200   20.0%        20.0%
+account         70    7.0%         7.0%
+other           30    3.0%         3.0%
+other is 3.0% of the tickets, and the targets give it 3.0% on average
+OK

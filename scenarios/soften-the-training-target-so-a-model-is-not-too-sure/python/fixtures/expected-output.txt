@@ -1,0 +1,19 @@
+the target of a billing ticket, as shipped: billing 1.000, shipping 0.000, account 0.000, other 0.000
+the target of a billing ticket, softened:   billing 0.925, shipping 0.025, account 0.025, other 0.025
+
+sure of the label  loss as shipped  loss, softened
+70.0%                       0.3567          0.5026
+85.0%                       0.1625          0.3750
+92.5%                       0.0780          0.3488
+98.0%                       0.0202          0.3945
+99.9%                       0.0010          0.6014
+
+steps of training  sure as shipped  sure, softened
+3                           54.81%          51.64%
+30                          94.53%          89.78%
+300                         99.49%          92.50%
+3000                        99.95%          92.50%
+
+as shipped the loss falls as far as the table goes; softened, it is lowest at 92.5%
+after 3000 steps the model is 99.95% sure as shipped, and 92.50% softened
+OK

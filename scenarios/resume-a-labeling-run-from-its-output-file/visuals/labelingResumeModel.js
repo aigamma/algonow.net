@@ -7,6 +7,8 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from the
 // real functions on real files, so the picture cannot drift.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -100,6 +102,7 @@ export function buildTrace(data) {
 // shipped and its kill, the run after it, the same kill with the rule, what
 // the next run reads, what it asks for, the totals, and the practice variation.
 const DURATION = { intro: 4.0, shippedKilled: 4.4, shippedAgain: 4.4, ruleKilled: 4.6, ruleRead: 4.2, ruleAgain: 4.4, totals: 4.0, practice: 4.4 };
+const DROP_FOR = 0.5;            // seconds a call, or a prompt, takes to drop into its row
 
 const and = (words) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`);
 
@@ -121,9 +124,6 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
-
 // The drawable state at `elapsed` seconds: for each of the two ways, which
 // calls of each run are on show and which lines the file has, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -138,33 +138,40 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const { prompts, killedAt, shipped, rule } = trace;
   const kept = rule.first.labels;                 // the ids that the file has after the kill
   const each = 0.42;                              // seconds from one call to the next
+  const fall = 0.45;                              // seconds a line takes to fall into the file
   // A call slot: what happened to this prompt in this run, and how far it is on show.
   const calls = (kind, asked, killedPlace, from) => prompts.map((prompt, place) => {
     const order = asked.indexOf(prompt.id);
     const what = order < 0 ? 'none' : (place === killedPlace ? 'killed' : 'asked');
-    return { id: prompt.id, what, shown: order < 0 ? 0 : state(kind, from + order * each, 0.3) };
+    return { id: prompt.id, what, shown: order < 0 ? 0 : state(kind, from + order * each, 0.3), drop: order < 0 ? 0 : state(kind, from + order * each, DROP_FOR) };
   });
   const firstAsked = prompts.slice(0, killedAt).map((prompt) => prompt.id);
   const everyId = prompts.map((prompt) => prompt.id);
   // A line of the file: the label of this prompt, and how far it is on show.
-  const lines = (shownFor) => prompts.map((prompt, place) => ({ id: prompt.id, label: prompt.label, shown: shownFor(prompt.id, place) }));
+  // `fallFor`: how far it has fallen into the file from the row above it, the call it came from.
+  const lines = (shownFor, fallFor = () => 1) => prompts.map((prompt, place) => ({ id: prompt.id, label: prompt.label, shown: shownFor(prompt.id, place), fall: fallFor(prompt.id, place) }));
+  const writtenAt = 0.3 + prompts.length * each + 0.2;      // as shipped, the file is written when the second run is done
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, killedAt, counts: { shipped, rule }, practice: trace.practice,
-    prompts: prompts.map((prompt, place) => ({ ...prompt, shown: state('intro', 0.4 + place * 0.25, 0.3) })),
+    prompts: prompts.map((prompt, place) => ({ ...prompt, shown: state('intro', 0.4 + place * 0.25, 0.3), drop: state('intro', 0.4 + place * 0.25, DROP_FOR) })),
     shipped: {
       first: calls('shippedKilled', firstAsked, killedAt - 1, 0.5),
       between: lines(() => 0),
       empty: state('shippedKilled', 0.5 + killedAt * each + 0.3, 0.4),
       second: calls('shippedAgain', everyId, -1, 0.3),
-      after: lines(() => state('shippedAgain', 0.3 + everyId.length * each + 0.2, 0.4)),
+      after: lines(() => state('shippedAgain', writtenAt, 0.4), () => state('shippedAgain', writtenAt, fall)),
     },
     rule: {
       first: calls('ruleKilled', firstAsked, killedAt - 1, 0.5),
-      between: lines((id, place) => (kept.includes(id) ? state('ruleKilled', 0.5 + place * each + 0.3, 0.12) : 0)),
+      between: lines((id, place) => (kept.includes(id) ? state('ruleKilled', 0.5 + place * each + 0.3, 0.12) : 0),
+        (id, place) => (kept.includes(id) ? state('ruleKilled', 0.5 + place * each + 0.3, fall) : 0)),
       cut: state('ruleKilled', 0.5 + killedAt * each + 0.3, 0.4),
-      found: prompts.map((prompt, place) => ({ id: prompt.id, has: kept.includes(prompt.id), shown: kept.includes(prompt.id) ? state('ruleRead', 0.5 + place * 0.3, 0.3) : 0 })),
+      cutFall: state('ruleKilled', 0.5 + killedAt * each + 0.3, fall),
+      found: prompts.map((prompt, place) => ({ id: prompt.id, has: kept.includes(prompt.id), shown: kept.includes(prompt.id) ? state('ruleRead', 0.5 + place * 0.3, 0.3) : 0,
+        fall: kept.includes(prompt.id) ? state('ruleRead', 0.5 + place * 0.3, fall) : 0 })),
       nothing: state('ruleRead', 0.5 + kept.length * 0.3 + 0.5, 0.4),
       second: calls('ruleAgain', rule.second.asked, -1, 0.4),
-      after: lines((id) => (kept.includes(id) ? state('ruleRead', 0.2, 0.3) : state('ruleAgain', 0.4 + rule.second.asked.indexOf(id) * each + 0.3, 0.12))),
+      after: lines((id) => (kept.includes(id) ? state('ruleRead', 0.2, 0.3) : state('ruleAgain', 0.4 + rule.second.asked.indexOf(id) * each + 0.3, 0.12)),
+        (id) => (kept.includes(id) ? 1 : state('ruleAgain', 0.4 + rule.second.asked.indexOf(id) * each + 0.3, fall))),
     },
     shippedLine: state('shippedAgain', 0.3 + everyId.length * each + 0.7, 0.4),
     ruleLine: state('ruleAgain', 0.4 + rule.second.asked.length * each + 0.7, 0.4),
@@ -179,6 +186,7 @@ const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119', CELL = '#151c2b';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 export const LEFT = 28, X0 = 172, STEP = 90, TILE = 84, ROW_H = 22;
+export const DROP = 12;                 // a call, or a prompt, drops into its row from this far above
 export const ROWS = { prompts: 56, shipped: { first: 118, between: 144, second: 170, after: 196 }, rule: { first: 252, between: 278, second: 304, after: 330 } };
 
 export const tileX = (place) => X0 + place * STEP;
@@ -229,7 +237,7 @@ export function drawScene(ctx, scene) {
   label(ctx, 'two runs of a labeling job, and what the file holds between them', LEFT, 30, INK, 13);
 
   say(scene.prompts[0].shown, 'prompt', LEFT, ROWS.prompts + 15, INK);
-  scene.prompts.forEach((prompt, place) => tile(ctx, tileX(place), ROWS.prompts, prompt.id, prompt.shown, null));
+  scene.prompts.forEach((prompt, place) => tile(ctx, tileX(place), ROWS.prompts - DROP * (1 - ease(prompt.drop)), prompt.id, prompt.shown, null));
 
   // One way of running the job: the calls of the first run, the file after it, the calls of the second run, the file at the end.
   const panel = (way, rows, color, name) => {
@@ -240,16 +248,20 @@ export function drawScene(ctx, scene) {
     const again = Math.max(...way.second.map((entry) => entry.shown), way.found ? Math.max(...way.found.map((entry) => entry.shown)) : 0);
     say(again, 'run 2 asks', LEFT + 12, rows.second + 15, DIM);
     say(again, 'file after it', LEFT + 12, rows.after + 15, DIM);
+    const dropped = (entry, row) => row - DROP * (1 - ease(entry.drop));
     way.first.forEach((entry, place) => {
-      if (entry.what === 'killed') outlined(ctx, tileX(place), rows.first, 'killed', entry.shown);
-      else if (entry.what === 'asked') tile(ctx, tileX(place), rows.first, 'asked', entry.shown, color);
+      if (entry.what === 'killed') outlined(ctx, tileX(place), dropped(entry, rows.first), 'killed', entry.shown);
+      else if (entry.what === 'asked') tile(ctx, tileX(place), dropped(entry, rows.first), 'asked', entry.shown, color);
     });
-    way.between.forEach((entry, place) => tile(ctx, tileX(place), rows.between, entry.label, entry.shown, null));
+    // A line falls into the file out of the row above it: with the rule from its call as soon as the call returns,
+    // as shipped from the whole second run at once when the run is done.
+    way.between.forEach((entry, place) => tile(ctx, tileX(place), lerp(rows.first, rows.between, ease(entry.fall)), entry.label, entry.shown, null));
     if (way.empty !== undefined) say(way.empty, 'nothing: the labels were in memory', tileX(0) + 6, rows.between + 15, RED);
-    if (way.cut !== undefined) outlined(ctx, tileX(scene.killedAt - 1), rows.between, 'cut off', way.cut);
-    if (way.found) way.found.forEach((entry, place) => { if (entry.has) say(entry.shown, 'has it', tileX(place) + TILE / 2, rows.second + 15, DIM, 10.5, 'center'); });
-    way.second.forEach((entry, place) => { if (entry.what === 'asked') tile(ctx, tileX(place), rows.second, 'asked', entry.shown, color); });
-    way.after.forEach((entry, place) => tile(ctx, tileX(place), rows.after, entry.label, entry.shown, null));
+    if (way.cut !== undefined) outlined(ctx, tileX(scene.killedAt - 1), lerp(rows.first, rows.between, ease(way.cutFall)), 'cut off', way.cut);
+    // Reading the file: what it has falls into the second run.
+    if (way.found) way.found.forEach((entry, place) => { if (entry.has) say(entry.shown, 'has it', tileX(place) + TILE / 2, lerp(rows.between, rows.second, ease(entry.fall)) + 15, DIM, 10.5, 'center'); });
+    way.second.forEach((entry, place) => { if (entry.what === 'asked') tile(ctx, tileX(place), dropped(entry, rows.second), 'asked', entry.shown, color); });
+    way.after.forEach((entry, place) => tile(ctx, tileX(place), lerp(rows.second, rows.after, ease(entry.fall)), entry.label, entry.shown, null));
   };
   panel(scene.shipped, ROWS.shipped, AMBER, 'as shipped');
   panel(scene.rule, ROWS.rule, GREEN, 'with the rule');

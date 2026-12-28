@@ -229,9 +229,12 @@ export const content = {
           seconds in all. The top row has the eight prompts. Under it, the job is shown twice, as shipped
           and with the rule, each with four rows: what the first run asks the teacher, the file after it,
           what the second run asks, and the file at the end. A tile with an amber or a green edge is a
-          call, and a red outline marks the call of the kill. As shipped the file after the first run is
-          empty, and the second run asks for all eight again. With the rule the file has five labels and
-          a line that was cut off, in red; the second run has those five and asks for three. Lines at the
+          call, dropping into its row in turn, and a red outline marks the call of the kill. As shipped the
+          file after the first run is empty, and the second run asks for all eight again; only when that run
+          is done does the whole file fall out of it at once. With the rule each label falls into the file
+          out of its call as soon as the call returns, so the kill leaves five labels and a line that was
+          cut off, in red; reading the file, the second run takes those five, which fall into its row, and
+          asks for three. Lines at the
           bottom count the calls either way, and the last step gives the result of the practice variation.
           Step through with the buttons. The figure rests for two minutes before it plays again, and the
           motion setting in the site header can slow or stop it. Every result comes from the same

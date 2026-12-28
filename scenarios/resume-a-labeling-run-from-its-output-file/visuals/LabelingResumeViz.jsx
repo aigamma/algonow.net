@@ -22,7 +22,7 @@ export default function LabelingResumeViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Eight prompts, p01 to p08, and two ways of labeling them, each shown as two runs with the output file after each run. As shipped, the first run asks the teacher six times, is killed during the sixth call, and leaves nothing in the file; the second run asks all eight times: fourteen calls for eight labels. With the rule, the first run is killed during the same call and leaves five labels in the file and a line that was cut off; the second run finds the five labels and asks only for p06, p07, and p08: nine calls for eight labels"
+      ariaLabel="Eight prompts, p01 to p08, and two ways of labeling them, each shown as two runs with the output file after each run. As shipped, the first run asks the teacher six times, is killed during the sixth call, and leaves nothing in the file; the second run asks all eight times: fourteen calls for eight labels. With the rule, the first run is killed during the same call and leaves five labels in the file and a line that was cut off; the second run finds the five labels and asks only for p06, p07, and p08: nine calls for eight labels. With the rule each label falls into the file out of its call as soon as the call returns; as shipped the whole file falls in at once, only when the second run is done"
     />
   );
 }

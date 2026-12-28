@@ -3,9 +3,10 @@
 // practice_answer.py on real files, its timeline must be a reading pace, and
 // its scenes must stay consistent at every sampled moment.
 import test from 'node:test';
+import { near as within, micro, frame, momentsOf } from './helpers/lesson-motion.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, finished, runShipped, runRule, teacherLabel, lineOf, tileX, ROWS, W, H } from '../scenarios/resume-a-labeling-run-from-its-output-file/visuals/labelingResumeModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, finished, runShipped, runRule, teacherLabel, lineOf, tileX, ROWS, W, H, TILE, DROP } from '../scenarios/resume-a-labeling-run-from-its-output-file/visuals/labelingResumeModel.js';
 
 const at = (relative) => new URL(`../scenarios/resume-a-labeling-run-from-its-output-file/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('prompts.json'), 'utf8'));
@@ -191,4 +192,89 @@ test('drawScene writes the results into the finished picture, and runs against a
     'a call, as shipped', 'a call, with the rule', 'killed, or cut off by the kill']) assert.ok(texts.includes(text), text);
   assert.deepEqual(['run 1 asks', 'file after it', 'run 2 asks'].map((text) => texts.filter((one) => one === text).length), [2, 4, 2], 'the four rows of each of the two ways');
   assert.deepEqual(['asked', 'killed', 'cut off', 'has it'].map((text) => texts.filter((one) => one === text).length), [5 + 8 + 5 + 3, 2, 1, 5]);
+});
+
+// ---------------------------------------------------------------- the motion
+// The prompts and the calls drop into their rows; with the rule a label falls into the file out of its call as
+// soon as the call returns, one after another; as shipped the whole file falls in at once, out of the second run,
+// when that run is done; and reading the file, what it has falls into the second run.
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+const WORDS_OF_LABELS = new Set(Object.values(LABELS));
+const columnOf = (text) => IDS.findIndex((id, place) => within(text.x, tileX(place) + TILE / 2));
+
+test('the prompts and the calls drop into their rows from just above', () => {
+  const callRows = [ROWS.shipped.first, ROWS.shipped.second, ROWS.rule.first, ROWS.rule.second];
+  for (const [kind, isOne, rows] of [['intro', (text) => IDS.includes(text.text), [ROWS.prompts]], ['shippedKilled', (text) => text.text === 'asked' || text.text === 'killed', callRows],
+    ['shippedAgain', (text) => text.text === 'asked', callRows], ['ruleKilled', (text) => text.text === 'asked' || text.text === 'killed', callRows], ['ruleAgain', (text) => text.text === 'asked', callRows]]) {
+    let dropping = 0;
+    for (const t of momentsOf(timeline, kind)) {
+      for (const text of drawnAt(t).texts.filter((item) => isOne(item) && columnOf(item) >= 0)) {
+        const top = text.y - 15;
+        const row = rows.find((y) => top >= y - DROP - 1e-9 && top <= y + 1e-9);
+        assert.ok(row !== undefined, `${kind}: ${text.text} keeps within a drop of its row (${t})`);
+        if (top < row - 1e-6) dropping += 1;
+      }
+    }
+    assert.ok(dropping > 3, `${kind}: seen dropping in`);
+  }
+});
+
+test('with the rule, a label falls into the file out of its call as soon as the call returns, one after another', () => {
+  // [step, the row of the calls, the row of the file, the lines, the row above which a label is not of this file]
+  for (const [kind, from, to, way, above] of [['ruleKilled', ROWS.rule.first, ROWS.rule.between, 'between', ROWS.shipped.after], ['ruleAgain', ROWS.rule.second, ROWS.rule.after, 'after', ROWS.rule.between]]) {
+    let falling = 0;
+    for (const t of momentsOf(timeline, kind)) {
+      const now = scene(t);
+      for (const text of drawnAt(t).texts.filter((item) => WORDS_OF_LABELS.has(item.text) && item.y - 15 > above + 1e-6)) {
+        const top = text.y - 15;
+        const place = columnOf(text);
+        assert.ok(top >= from - 1e-9 && top <= to + 1e-9, `${kind}: ${text.text} keeps between its call and the file (${t})`);
+        if (top > from + 1e-6 && top < to - 1e-6) {
+          falling += 1;
+          const call = way === 'between' ? now.rule.first[place] : now.rule.second[place];
+          assert.equal(call.shown, 1, `${kind}: a label falls only out of a call that returned (${t})`);
+        }
+      }
+      const falls = now.rule[way].filter((line) => line.fall > 0 && line.fall < 1).map((line) => IDS.indexOf(line.id));
+      assert.ok(falls.length <= 2, `${kind}: one label after another (${t})`);
+    }
+    assert.ok(falling > 5, `${kind}: the labels are seen falling`);
+  }
+  let cutting = 0;
+  for (const t of momentsOf(timeline, 'ruleKilled')) {
+    for (const stroke of drawnAt(t).strokes.filter((item) => item.color === '#e2606c' && within(item.x - 1, tileX(KILLED_AT - 1)) && item.y - 1 > ROWS.rule.first + 1e-6)) {
+      assert.ok(stroke.y - 1 <= ROWS.rule.between + 1e-9, 'the cut line falls out of the call of the kill into the file');
+      if (stroke.y - 1 < ROWS.rule.between - 1e-6) cutting += 1;
+    }
+  }
+  assert.ok(cutting > 2, 'the cut line is seen falling');
+});
+
+test('as shipped, the whole file falls in at once, out of the second run, when that run is done', () => {
+  let falling = 0;
+  for (const t of momentsOf(timeline, 'shippedAgain')) {
+    const now = scene(t);
+    const tops = drawnAt(t).texts.filter((item) => WORDS_OF_LABELS.has(item.text) && item.y - 15 < ROWS.rule.first).map((item) => item.y - 15);
+    if (!tops.length) continue;
+    assert.equal(tops.length, IDS.length, `every label at once (${t})`);
+    assert.ok(tops.every((top) => within(top, tops[0])), `all at the same height (${t})`);
+    assert.ok(tops[0] >= ROWS.shipped.second - 1e-9 && tops[0] <= ROWS.shipped.after + 1e-9, `between the second run and the file (${t})`);
+    assert.ok(now.shipped.second.every((entry) => entry.shown === 1), `only when the second run is done (${t})`);
+    if (tops[0] < ROWS.shipped.after - 1e-6) falling += 1;
+  }
+  assert.ok(falling > 3, 'the file is seen falling in');
+});
+
+test('reading the file, what it has falls into the second run', () => {
+  let falling = 0;
+  for (const t of momentsOf(timeline, 'ruleRead')) {
+    for (const text of drawnAt(t).texts.filter((item) => item.text === 'has it')) {
+      const top = text.y - 15;
+      assert.ok(top >= ROWS.rule.between - 1e-9 && top <= ROWS.rule.second + 1e-9, `between the file and the second run (${t})`);
+      assert.ok(trace.rule.first.labels.includes(IDS[columnOf(text)]), 'only under a line the file has');
+      if (top < ROWS.rule.second - 1e-6) falling += 1;
+    }
+  }
+  assert.ok(falling > 5, 'seen falling');
+  assert.deepEqual(drawnAt(timeline.duration).texts.filter((item) => item.text === 'has it').map((item) => item.y - 15), Array(5).fill(ROWS.rule.second));
 });

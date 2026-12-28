@@ -17,17 +17,16 @@
 //             LASTING_SECONDS on, or when it is there at the start of a step
 //             or in the finished picture, the frames a reader rests on.
 //
-// It works on any lesson whose visuals follow the model contract: a
-// <name>Model.js exporting W, H, buildTrace, buildTimeline, sceneAt, drawScene,
-// and a <Name>Viz.jsx that imports one JSON fixture.
+// It loads each figure through lesson-figure.mjs, which bundles the figure
+// component a lesson page renders and captures what it hands the shared
+// player, so every lesson with a figure is audited, however it is wired.
 //
 // Usage: node scripts/qa/lesson-text-frames.mjs [slug ...]   (all lessons by default)
 //        --overlaps lists the lasting overlaps; exit code 1 when a text is clipped or an overlap lasts.
-import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { lessonSlugs, loadLessonFigure } from './lesson-figure.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const WIDE_EM = 0.6;
 export const FRAME_SECONDS = 0.1;
 export const LASTING_SECONDS = 1.5;
@@ -107,34 +106,15 @@ export function judgeFrame(texts, W, H) {
   return { clipped, overlaps };
 }
 
-// The lessons whose visuals follow the model contract, with what is needed to run them.
+// The lessons that have a figure: every scenario whose content.jsx imports one figure component.
 export function lessonFigures(slugs = null) {
-  const scenarios = path.join(ROOT, 'scenarios');
-  const found = [];
-  for (const slug of fs.readdirSync(scenarios).sort()) {
-    if (slugs && slugs.length && !slugs.includes(slug)) continue;
-    const visuals = path.join(scenarios, slug, 'visuals');
-    if (!fs.existsSync(visuals)) continue;
-    const files = fs.readdirSync(visuals);
-    const model = files.find((name) => /Model\.js$/.test(name));
-    const wrapper = files.find((name) => /Viz\.jsx$/.test(name));
-    if (!model || !wrapper) { found.push({ slug, skipped: 'no <name>Model.js with a <Name>Viz.jsx' }); continue; }
-    const source = fs.readFileSync(path.join(visuals, wrapper), 'utf8');
-    const fixtures = [...source.matchAll(/from '(\.\.\/python\/fixtures\/[^']+\.json)\?raw'/g)].map((match) => match[1]);
-    if (fixtures.length !== 1) { found.push({ slug, skipped: `${fixtures.length} JSON fixtures imported by ${wrapper}` }); continue; }
-    found.push({ slug, model: path.join(visuals, model), fixture: path.join(visuals, fixtures[0]), withData: /sceneAt\(timeline, trace, data, /.test(source) });
-  }
-  return found;
+  return lessonSlugs().filter((slug) => !slugs || !slugs.length || slugs.includes(slug)).map((slug) => ({ slug }));
 }
 
 export async function auditFigure(figure) {
-  const module = await import(pathToFileURL(figure.model).href);
-  for (const name of ['W', 'H', 'buildTrace', 'buildTimeline', 'sceneAt', 'drawScene']) {
-    if (!(name in module)) return { slug: figure.slug, skipped: `${path.basename(figure.model)} does not export ${name}` };
-  }
-  const data = JSON.parse(fs.readFileSync(figure.fixture, 'utf8'));
-  const trace = module.buildTrace(data);
-  const timeline = module.buildTimeline(trace, data);
+  const loaded = await loadLessonFigure(figure.slug);
+  if (loaded.skipped || loaded.failed) return loaded;
+  const { timeline, W, H } = loaded;
   const clipped = new Map();
   const overlaps = new Map();
   let frames = 0;
@@ -145,11 +125,10 @@ export async function auditFigure(figure) {
   for (let t = 0; t < timeline.duration; t += FRAME_SECONDS) moments.push(t);
   moments.sort((a, b) => a - b);
   for (const t of moments) {
-    const scene = figure.withData ? module.sceneAt(timeline, trace, data, t) : module.sceneAt(timeline, trace, t);
-    const { ctx, texts } = recordingContext(module.W, module.H);
-    module.drawScene(ctx, scene, trace);      // a few models take the trace as a third argument; the others ignore it
+    const { ctx, texts } = recordingContext(W, H);
+    loaded.frameAt(ctx, t);      // drawScene(ctx, sceneAt(t)), as the page's player draws a frame
     frames += 1;
-    const verdict = judgeFrame(texts, module.W, module.H);
+    const verdict = judgeFrame(texts, W, H);
     for (const text of verdict.clipped) {
       const key = `${text.text} [${Math.round(text.left)}..${Math.round(text.right)} x ${Math.round(text.top)}..${Math.round(text.bottom)}]`;
       if (!clipped.has(key)) clipped.set(key, t);
@@ -162,7 +141,7 @@ export async function auditFigure(figure) {
       overlaps.set(key, seen);
     }
   }
-  return { slug: figure.slug, frames, duration: timeline.duration, width: module.W, height: module.H,
+  return { slug: figure.slug, frames, duration: timeline.duration, width: W, height: H,
     clipped: [...clipped].map(([what, at]) => ({ what, at: Number(at.toFixed(1)) })), overlaps: [...overlaps].map(([what, seen]) => ({ what, at: Number(seen.at.toFixed(1)), seconds: Number((seen.frames * FRAME_SECONDS).toFixed(1)), resting: seen.resting })) };
 }
 

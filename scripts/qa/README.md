@@ -52,9 +52,13 @@ a second for all of them, and it sees the frames between steps, which the
 browser audit does not: a label that follows a moving line can run off the
 figure halfway through a step. `tests/lesson-figure-text.test.mjs` runs it in
 `npm test`, and `integrate_lesson.sh` runs it on the lesson being integrated.
-It needs a `<name>Model.js` exporting `W`, `H`, `buildTrace`, `buildTimeline`,
-`sceneAt`, and `drawScene`, and a `<Name>Viz.jsx` importing one JSON fixture;
-the eight lessons that do not fit are listed by name in the test.
+It loads each figure through `lesson-figure.mjs`, which bundles the figure
+component that a lesson's `content.jsx` imports, stubs React and the shared
+player, and captures the size, timeline, `sceneAt`, and `drawScene` the
+component hands the player. Every lesson is audited that way, whatever its
+component does to get there (one fixture or two, a wrapper around
+`drawScene`, a timeline built another way), and each frame is drawn as the
+player draws it: `drawScene(ctx, sceneAt(seconds))`.
 
 Page list: the home, `/legacy/`, `/atlas/`, `/404.html`, every published
 lesson, every legacy puzzle, and three pages of each atlas kind (algorithm,

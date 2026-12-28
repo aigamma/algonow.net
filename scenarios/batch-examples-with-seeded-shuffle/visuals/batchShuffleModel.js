@@ -69,9 +69,9 @@ export function buildTrace(data, pinned) {
 const INTRO = 3.0;
 const INTRO_LATE_AT = 1.5;      // when the "what shipped" brackets and caption appear
 const SHUFFLE = 5.0;
-const RETURN_AT = 0.0;          // epoch two: cards glide home first
-const RETURN = 0.6;
-const MOVE_FROM = 0.8;          // first card starts its glide
+const LIFT_AT = 0.0;            // the copy leaves the row: every card goes to the lane below it
+const LIFT = 0.7;
+const MOVE_FROM = 0.9;          // first card rises from the lane into its new slot
 const MOVE_STAGGER = 0.32;
 const MOVE = 0.6;
 const BATCH_BEAT = 2.4;
@@ -128,6 +128,7 @@ export const CARD_W = 70;
 export const CARD_H = 44;
 const POOL_X0 = 50, POOL_Y = 92, POOL_GAP = 80;          // the pool row: ten slots across
 const ROW_X0 = 150, ROW_Y0 = 212, ROW_GAP = 76;          // the batch rows below it
+export const LANE_Y = POOL_Y + CARD_H + 14;              // between the two: the copy waits here in file order
 export const poolSlot = (index) => ({ x: POOL_X0 + index * POOL_GAP, y: POOL_Y });
 export const rowSlot = (row, column) => ({ x: ROW_X0 + column * POOL_GAP, y: ROW_Y0 + row * ROW_GAP });
 
@@ -158,18 +159,19 @@ export function sceneAt(timeline, trace, data, elapsed) {
       const column = slot % data.batch_size;
       const target = rowSlot(batchIndex, column);
       if (beat.kind === 'shuffle') {
-        // Epoch two starts from the previous epoch's batch rows: glide home, then to the new slot.
-        let from = home;
+        // The copy leaves the row first: every card goes to the lane under it, in file order. Epoch two starts
+        // from the batch rows of the epoch before. Then the cards are drawn into the new order one at a time,
+        // each rising from the lane into its slot of the row, which is empty by then: no card lands on another.
+        let start = home;
         if (epochIndex > 0) {
           const previous = trace.epochs[epochIndex - 1];
           const previousSlot = previous.order.indexOf(example.id);
-          const previousPlace = rowSlot(Math.floor(previousSlot / data.batch_size), previousSlot % data.batch_size);
-          const back = easeInOut(ramp(local, RETURN_AT, RETURN));
-          from = { x: lerp(previousPlace.x, home.x, back), y: lerp(previousPlace.y, home.y, back) };
+          start = rowSlot(Math.floor(previousSlot / data.batch_size), previousSlot % data.batch_size);
         }
-        // Each card arcs a little above the row while it glides, so it passes over cards already at rest.
+        const down = easeInOut(ramp(local, LIFT_AT, LIFT));
+        const from = { x: lerp(start.x, home.x, down), y: lerp(start.y, LANE_Y, down) };
         const p = easeInOut(ramp(local, MOVE_FROM + slot * MOVE_STAGGER, MOVE));
-        x = lerp(from.x, shuffled.x, p); y = lerp(from.y, shuffled.y, p) - 34 * Math.sin(Math.PI * p);
+        x = lerp(from.x, shuffled.x, p); y = lerp(from.y, shuffled.y, p);
       } else if (batchIndex < placedBatches) {
         x = target.x; y = target.y; state = 'batch';
       } else if (beat.kind === 'batch' && batchIndex === placedBatches) {

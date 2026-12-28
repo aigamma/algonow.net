@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, labelMix, batchesOf, slices, poolSlot, rowSlot, CARD_W, CARD_H, W, H } from '../scenarios/batch-examples-with-seeded-shuffle/visuals/batchShuffleModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, labelMix, batchesOf, slices, poolSlot, rowSlot, CARD_W, CARD_H, LANE_Y, W, H } from '../scenarios/batch-examples-with-seeded-shuffle/visuals/batchShuffleModel.js';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/batch-examples-with-seeded-shuffle/python/fixtures/examples.json');
@@ -92,6 +92,31 @@ test('every sampled moment is consistent: ten cards inside the canvas, distinct 
       const spots = new Set(scene.cards.map((card) => `${card.x},${card.y}`));
       assert.equal(spots.size, 10, `cards share a slot at ${t}`);
     }
+  }
+});
+
+test('in a shuffle the copy leaves the row first, so no card lands on another or rests on one', () => {
+  for (const beat of timeline.beats.filter((item) => item.kind === 'shuffle')) {
+    const together = new Map();      // a pair of cards whose boxes meet, and for how long without a break
+    let longest = ['', 0];
+    for (let local = 0; local <= beat.duration; local += 0.05) {
+      const scene = sceneAt(timeline, trace, data, beat.start + local);
+      const meet = new Set();
+      for (const [index, card] of scene.cards.entries()) {
+        for (const other of scene.cards.slice(index + 1)) {
+          if (Math.abs(card.x - other.x) < CARD_W && Math.abs(card.y - other.y) < CARD_H) meet.add(`${card.id}+${other.id}`);
+        }
+      }
+      for (const pair of together.keys()) if (!meet.has(pair)) together.delete(pair);
+      for (const pair of meet) {
+        together.set(pair, (together.get(pair) || 0) + 0.05);
+        if (together.get(pair) > longest[1]) longest = [pair, together.get(pair)];
+      }
+    }
+    assert.ok(longest[1] < 0.6, `epoch ${beat.epochIndex + 1}: ${longest[0]} meet for ${longest[1].toFixed(2)} s`);
+    // Before the first card rises, every card waits in the lane under its place in the file.
+    const waiting = sceneAt(timeline, trace, data, beat.start + 0.85);
+    for (const card of waiting.cards) assert.deepEqual([card.x, card.y], [poolSlot(data.examples.findIndex((example) => example.id === card.id)).x, LANE_Y], card.id);
   }
 });
 

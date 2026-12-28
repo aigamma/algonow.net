@@ -10,14 +10,12 @@ import { auditAll, judgeFrame, recordingContext, lessonFigures, LASTING_SECONDS,
 const results = await auditAll();
 const audited = results.filter((result) => !result.skipped && !result.failed);
 
-test('the audit runs on the lessons that follow the model contract, and says which it cannot run', () => {
+test('the audit runs on every lesson figure, however the figure component is wired', () => {
   assert.deepEqual(results.filter((result) => result.failed).map((result) => `${result.slug}: ${result.failed}`), []);
-  assert.ok(audited.length >= 42, `${audited.length} figures audited`);
-  // The four drafts by another contributor use a different visual structure,
-  // and four older lessons hand their model a second fixture.
-  assert.deepEqual(results.filter((result) => result.skipped).map((result) => result.slug), [
-    'balance-classes-by-downsampling', 'batch-examples-with-seeded-shuffle', 'benchmark-bootstrap-interval', 'bind-claims-to-evidence',
-    'check-paged-model-usage', 'reconcile-inference-requests', 'stable-split-by-hash', 'verify-quote-playback-window']);
+  // lesson-figure.mjs renders the component a page renders and captures what it hands the player, so a lesson
+  // whose component reads two fixtures, or one built another way, is audited like the rest: none is skipped.
+  assert.deepEqual(results.filter((result) => result.skipped).map((result) => `${result.slug}: ${result.skipped}`), []);
+  assert.ok(audited.length >= 218, `${audited.length} figures audited`);
   for (const result of audited) {
     assert.ok(result.frames >= 200, `${result.slug}: ${result.frames} frames`);
     assert.ok(result.duration >= 20 && result.duration <= 60, `${result.slug}: ${result.duration} s`);
@@ -77,8 +75,8 @@ test('judgeFrame flags what is clipped or covered, and nothing else', () => {
   assert.equal(judgeFrame([box('one', 10, 10, 60, 0.5), box('two', 20, 10, 60)], 900, 486).overlaps.length, 0, 'a cross-fade is not an overlap');
 });
 
-test('every lesson with a model and a wrapper is found', () => {
+test('every lesson with a figure is found, and a slug picks out its lesson', () => {
   const figures = lessonFigures();
-  assert.ok(figures.length >= 50);
-  assert.deepEqual(lessonFigures(['bm25-score-by-hand']).map((figure) => [figure.slug, figure.withData]), [['bm25-score-by-hand', true]]);
+  assert.ok(figures.length >= 218);
+  assert.deepEqual(lessonFigures(['bm25-score-by-hand', 'stable-split-by-hash']).map((figure) => figure.slug), ['bm25-score-by-hand', 'stable-split-by-hash']);
 });

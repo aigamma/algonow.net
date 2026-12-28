@@ -216,9 +216,13 @@ export const content = {
           The functions from the file, run on their own three examples at a reading pace: three seconds per example
           and under half a minute in all. Each example is a row of token boxes with the word above, the id inside, and
           the label below: grey where the label is minus one hundred, blue where the completion id is trained, green
-          for the end-of-sequence token. Then the pads appear with their zero masks, the count totals the trained
-          tokens, and a beat shows what shipped, with every prompt label turned red and counted. The practice variation
-          slides the rows left to ten positions. Step through with the buttons. The figure rests for two minutes before
+          for the end-of-sequence token. The boxes drop in row by row. In each example's beat the ids come down out
+          of their words, left to right; then each completion id is copied down into its label, and minus one
+          hundred drops into each prompt label. Then the pads slide in from the right with their zero masks, the
+          mask digits dropping in under every row, and in the count each trained label sends a token to the total.
+          A beat shows what shipped: each prompt id is carried down into its label, which turns red and is counted.
+          The practice variation drops the first boxes of two rows, which fall away, and slides the rows left to ten
+          positions. Step through with the buttons. The figure rests for two minutes before
           it plays again, and the motion setting in the site header can slow or stop it. Every id, label, and count
           comes from the same functions run in the browser and is compared with the Python run.
         </span>

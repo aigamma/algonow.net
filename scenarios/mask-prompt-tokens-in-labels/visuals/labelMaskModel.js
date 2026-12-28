@@ -5,6 +5,8 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 
+import { clamp01, ease, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -134,9 +136,18 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+const easeInOut = ease;
+// Motion, in seconds from the start of a beat. The cells drop in, row after row. In its beat each id comes down out
+// of its word, left to right; then each completion id is copied down into its label, which turns blue (green for
+// eos), while -100 drops into each prompt label. The pads slide in from the right and the mask digits drop in.
+// In the count each trained label sends a token to the count. What shipped copies each prompt id down into its
+// label and back up. In the practice the dropped boxes fall away while the others slide left.
+const CELL_AT = 0.1, CELL_ROW_STEP = 0.35, CELL_STEP = 0.03, CELL_FOR = 0.3;
+const ID_STEP = 0.05, ID_FOR = 0.3, LABEL_STEP = 0.04, LABEL_FOR = 0.45;
+const PAD_AT = 0.15, PAD_STEP = 0.15, PAD_FOR = 0.5, MASK_LINE_AT = 0.6, MASK_STEP = 0.05, MASK_FOR = 0.3;
+const COUNT_AT = 0.25, COUNT_ROW_STEP = 0.35, COUNT_STEP = 0.03, COUNT_FOR = 0.6;
+const SHIP_AT = 0.25, SHIP_STEP = 0.05, SHIP_FOR = 0.4, RETURN_FOR = 0.4;
+export const DROP = 8, PAD_SLIDE = 40, FALL = 12, TOKEN = 6;
 const STAGES = ['intro', 'example', 'pad', 'count', 'shipped', 'outro', 'practice-intro', 'practice'];
 
 export function sceneAt(timeline, trace, elapsed) {
@@ -170,8 +181,23 @@ export function sceneAt(timeline, trace, elapsed) {
       const kind = !real ? 'pad' : (id === trace.eos ? 'eos' : (label === trace.ignore ? 'prompt' : 'completion'));
       const word = real ? example.words[position] : '<pad>';
       const practiceVisible = real || padIndex < practicePads;
+      const padOrder = real ? -1 : padIndex;
       if (!real) padIndex += 1;
-      return { position, id, label, word, kind, dropped: real && position < practiceRow.dropped, practiceVisible };
+      // How far each part of the cell has come: the cell itself, its id, its label, its pad and its mask digit.
+      const cellIn = beat.kind === 'intro' ? ramp(local, CELL_AT + index * CELL_ROW_STEP + position * CELL_STEP, CELL_FOR) : 1;
+      const own = (from, step, duration) => {
+        if (beat.kind === 'example') return index < beat.index ? 1 : (index === beat.index ? ramp(local, from + position * step, duration) : 0);
+        return stage > 1 ? 1 : 0;
+      };
+      const idIn = own(IDS_AT, ID_STEP, ID_FOR);
+      const labelIn = own(MASK_AT, LABEL_STEP, LABEL_FOR);
+      const padIn = real ? 1 : (beat.kind === 'pad' ? ramp(local, PAD_AT + padOrder * PAD_STEP, PAD_FOR) : (stage > 2 ? 1 : 0));
+      const maskIn = beat.kind === 'pad' ? ramp(local, MASK_LINE_AT + position * MASK_STEP, MASK_FOR) : (stage > 2 ? 1 : 0);
+      const trainedCell = real && label !== trace.ignore;
+      const sent = beat.kind === 'count' && trainedCell ? ramp(local, COUNT_AT + index * COUNT_ROW_STEP + position * COUNT_STEP, COUNT_FOR) : 0;
+      const carry = beat.kind === 'shipped' && real && label === trace.ignore
+        ? ease(ramp(local, SHIP_AT + position * SHIP_STEP, SHIP_FOR)) * (1 - ease(ramp(local, SHIPPED - 0.5, RETURN_FOR))) : 0;
+      return { position, id, label, word, kind, dropped: real && position < practiceRow.dropped, practiceVisible, cellIn, idIn, labelIn, padIn, maskIn, sent, carry };
     });
     return { index, example, cells, idsAlpha, maskAlpha, current: beat.kind === 'example' && beat.index === index, dropped: practiceRow.dropped };
   });
@@ -183,6 +209,7 @@ export function sceneAt(timeline, trace, elapsed) {
   }
   const caption = beat.kind === 'intro' && local >= INTRO_LATE_AT ? beat.captionLate : beat.caption;
   return { t, beatIndex, beat: beat.kind, caption, rows, padAlpha, shippedAlpha, practiceAlpha, trained, real,
+    practiceLine: stage >= 7 ? ramp(local, 0.7, 0.4) : 0,
     countAlpha: beat.kind === 'count' ? easeInOut(ramp(local, 0.1, 0.5)) : (stage > 3 ? 1 : 0), finished: t >= timeline.duration };
 }
 
@@ -191,7 +218,12 @@ export function sceneAt(timeline, trace, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', PANEL = '#1e2740', LINE = '#232c40', BG = '#0d1119';
 const BLUE = '#5da2ff', GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e06767';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const X0 = 92, CELL_W = 62, CELL_H = 30, ROW0 = 86, ROW_PITCH = 112;
+export const X0 = 92, CELL_W = 62, CELL_H = 30, ROW0 = 86, ROW_PITCH = 112;
+export const COLOR = { ink: INK, dim: DIM, panel: PANEL, blue: BLUE, green: GREEN, amber: AMBER, red: RED };
+// Where the count line stands, and the middle of the number of trained tokens in it, where the tokens of the
+// count arrive.
+export const COUNT_Y = ROW0 + 3 * ROW_PITCH + 4 + 22;
+export const COUNT_AT_X = 28 + 9 * 6.9, COUNT_AT_Y = COUNT_Y - 4;
 
 function rounded(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -211,23 +243,27 @@ export function drawScene(ctx, scene, trace) {
   ctx.fillStyle = DIM;
   ctx.fillText(`pad ${trace.pad}   eos ${trace.eos}   vocabulary ${trace.vocabulary} words`, 28, 54);
 
-  const shift = scene.practiceAlpha;        // in the practice, dropped cells fade and the rest slide left
+  const shift = scene.practiceAlpha;        // in the practice, dropped cells fall away and the rest slide left
+  const tokens = [];
   for (const row of scene.rows) {
-    const y = ROW0 + row.index * ROW_PITCH;
+    const rowY = ROW0 + row.index * ROW_PITCH;
     ctx.font = `11px ${MONO}`;
     ctx.fillStyle = row.current ? INK : DIM;
     ctx.textAlign = 'left';
-    ctx.fillText(`ex ${row.index + 1}`, 28, y + 18);
+    ctx.fillText(`ex ${row.index + 1}`, 28, rowY + 18);
     ctx.fillStyle = DIM;
     ctx.font = `9.5px ${MONO}`;
-    ctx.fillText('ids', 28, y + 42);
-    ctx.fillText('labels', 28, y + 72);
+    ctx.fillText('ids', 28, rowY + 42);
+    ctx.fillText('labels', 28, rowY + 72);
     for (const cell of row.cells) {
-      const visibleAlpha = cell.kind === 'pad' ? scene.padAlpha : 1;
+      const visibleAlpha = cell.kind === 'pad' ? cell.padIn : cell.cellIn;
       if (visibleAlpha <= 0) continue;
       const slide = cell.dropped ? 0 : row.dropped * shift;      // cells slide left by the dropped count
-      const x = X0 + (cell.position - slide) * CELL_W;
-      const dropAlpha = cell.dropped || !cell.practiceVisible ? 1 - shift : 1;
+      const leaving = cell.dropped || !cell.practiceVisible;
+      // A pad slides in from the right; a cell drops into its place; a cell that the practice drops falls away.
+      const x = X0 + (cell.position - slide) * CELL_W + (cell.kind === 'pad' ? PAD_SLIDE * (1 - ease(cell.padIn)) : 0);
+      const y = rowY - DROP * (1 - ease(cell.cellIn)) + (leaving ? FALL * ease(shift) : 0);
+      const dropAlpha = leaving ? 1 - shift : 1;
       const alpha = visibleAlpha * dropAlpha;
       if (alpha <= 0.01) continue;
       ctx.globalAlpha = alpha;
@@ -246,41 +282,60 @@ export function drawScene(ctx, scene, trace) {
         for (let hx = x - CELL_H; hx < x + CELL_W + CELL_H; hx += 6) { ctx.beginPath(); ctx.moveTo(hx, y + 12 + CELL_H); ctx.lineTo(hx + CELL_H, y + 12); ctx.stroke(); }
         ctx.restore();
       }
-      ctx.globalAlpha = alpha * row.idsAlpha;
-      ctx.fillStyle = cell.kind === 'pad' ? DIM : INK;
-      ctx.font = `12px ${MONO}`;
-      ctx.fillText(String(cell.id), x + CELL_W / 2, y + 12 + CELL_H / 2 + 1);
-      // the label box: ignored positions dim, trained positions blue, eos green; what shipped turns everything blue
-      ctx.globalAlpha = alpha * row.maskAlpha;
+      // the id comes down out of its word into the box
+      const idIn = cell.kind === 'pad' ? 1 : cell.idIn;
+      const idY = y + 12 + CELL_H / 2 + 1;
+      const labelY = y + 50 + CELL_H / 2 + 1;
+      if (idIn > 0) {
+        ctx.globalAlpha = alpha * idIn;
+        ctx.fillStyle = cell.kind === 'pad' ? DIM : INK;
+        ctx.font = `12px ${MONO}`;
+        ctx.fillText(String(cell.id), x + CELL_W / 2, y + 6 + (idY - y - 6) * ease(idIn));
+      }
+      // the label box: ignored positions dim, trained positions blue, eos green; what shipped turns the prompt red
+      const labelIn = cell.kind === 'pad' ? 1 : cell.labelIn;
       const trainedColour = cell.kind === 'eos' ? GREEN : BLUE;
       const ignored = cell.kind === 'prompt' || cell.kind === 'pad';
-      let fill = ignored ? PANEL : trainedColour;
-      if (scene.shippedAlpha > 0 && cell.kind === 'prompt') fill = RED;
-      ctx.fillStyle = fill;
-      ctx.globalAlpha = alpha * row.maskAlpha * (ignored && !(scene.shippedAlpha > 0 && cell.kind === 'prompt') ? 0.9 : (scene.shippedAlpha > 0 && cell.kind === 'prompt' ? 0.25 + 0.6 * scene.shippedAlpha : 0.85));
-      rounded(ctx, x + 2, y + 50, CELL_W - 4, CELL_H - 6, 4); ctx.fill();
-      ctx.globalAlpha = alpha * row.maskAlpha;
-      ctx.fillStyle = ignored ? (scene.shippedAlpha > 0 && cell.kind === 'prompt' ? INK : DIM) : BG;
-      ctx.font = `11px ${MONO}`;
-      const shownLabel = scene.shippedAlpha > 0.5 && cell.kind === 'prompt' ? String(cell.id) : String(cell.label);
-      ctx.fillText(shownLabel, x + CELL_W / 2, y + 50 + CELL_H / 2 + 1);
+      const red = scene.shippedAlpha > 0 && cell.kind === 'prompt';
+      if (labelIn > 0) {
+        ctx.fillStyle = red ? RED : (ignored ? PANEL : trainedColour);
+        ctx.globalAlpha = alpha * labelIn * (ignored && !red ? 0.9 : (red ? 0.25 + 0.6 * scene.shippedAlpha : 0.85));
+        rounded(ctx, x + 2, y + 50, CELL_W - 4, CELL_H - 6, 4); ctx.fill();
+        ctx.globalAlpha = alpha * labelIn;
+        ctx.fillStyle = ignored ? (red ? INK : DIM) : BG;
+        ctx.font = `11px ${MONO}`;
+        if (ignored) {
+          // -100 drops into an ignored label; what shipped carries the id down over it, and back up
+          ctx.fillText(cell.carry >= 1 ? String(cell.id) : String(cell.label), x + CELL_W / 2, labelY - DROP * (1 - ease(labelIn)));
+        } else {
+          // a trained label is its id, copied down from the box above
+          ctx.fillText(String(cell.label), x + CELL_W / 2, idY + (labelY - idY) * ease(labelIn));
+        }
+        if (cell.carry > 0 && cell.carry < 1) {
+          ctx.fillStyle = INK;
+          ctx.fillText(String(cell.id), x + CELL_W / 2, idY + (labelY - idY) * cell.carry);
+        }
+      }
       ctx.globalAlpha = 1;
+      // in the count, each trained label sends a token to the count of trained tokens
+      if (cell.sent > 0 && cell.sent < 1) tokens.push({ from: [x + CELL_W / 2, y + 50 + (CELL_H - 6) / 2], sent: cell.sent, color: trainedColour });
     }
-    // the attention mask under the row, once padded
+    // the attention mask under the row, once padded: its digits drop in, left to right
     if (scene.padAlpha > 0) {
       ctx.globalAlpha = scene.padAlpha;
       ctx.font = `9.5px ${MONO}`;
       ctx.textAlign = 'left';
       ctx.fillStyle = DIM;
-      ctx.fillText('mask', 28, y + 98);
+      ctx.fillText('mask', 28, rowY + 98);
       ctx.textAlign = 'center';
       for (const cell of row.cells) {
         const slide = cell.dropped ? 0 : row.dropped * shift;
-        const dropAlpha = cell.dropped || !cell.practiceVisible ? 1 - shift : 1;
-        if (dropAlpha <= 0.01) continue;
-        ctx.globalAlpha = scene.padAlpha * dropAlpha;
+        const leaving = cell.dropped || !cell.practiceVisible;
+        const dropAlpha = leaving ? 1 - shift : 1;
+        if (dropAlpha <= 0.01 || cell.maskIn <= 0) continue;
+        ctx.globalAlpha = cell.maskIn * dropAlpha;
         ctx.fillStyle = cell.kind === 'pad' ? DIM : AMBER;
-        ctx.fillText(cell.kind === 'pad' ? '0' : '1', X0 + (cell.position - slide) * CELL_W + CELL_W / 2, y + 98);
+        ctx.fillText(cell.kind === 'pad' ? '0' : '1', X0 + (cell.position - slide) * CELL_W + CELL_W / 2, rowY + 98 - DROP * (1 - ease(cell.maskIn)) + (leaving ? FALL * ease(shift) : 0));
       }
       ctx.globalAlpha = 1;
     }
@@ -296,11 +351,19 @@ export function drawScene(ctx, scene, trace) {
   if (scene.shippedAlpha > 0) { ctx.globalAlpha = scene.shippedAlpha; swatch(690, RED, 'what shipped: prompt trained too'); ctx.globalAlpha = 1; }
   ctx.font = `11.5px ${MONO}`;
   ctx.fillStyle = INK;
+  // What shipped trained every real token of the batch: 33 of 33, also while the intro states it.
   const shownTrained = scene.shippedAlpha > 0.5 ? trace.shipped.trained : scene.trained;
-  ctx.fillText(`trained ${shownTrained} of ${scene.real} real tokens`, 28, ly + 22);
-  if (scene.practiceAlpha > 0.5) {
+  const shownReal = scene.shippedAlpha > 0.5 ? trace.real : scene.real;
+  ctx.fillText(`trained ${shownTrained} of ${shownReal} real tokens`, 28, ly + 22);
+  for (const token of tokens) {
+    const e = ease(token.sent);
+    ctx.fillStyle = token.color;
+    ctx.fillRect(token.from[0] + (COUNT_AT_X - token.from[0]) * e - TOKEN / 2, token.from[1] + (COUNT_AT_Y - token.from[1]) * e - TOKEN / 2, TOKEN, TOKEN);
+  }
+  if (scene.practiceLine > 0) {
+    ctx.globalAlpha = scene.practiceLine;
     ctx.fillStyle = AMBER;
-    ctx.fillText(`practice: at most ${trace.practice.max_len} positions, ${trace.practice.trained} of ${trace.practice.real} trained`, 300, ly + 22);
+    ctx.fillText(`practice: at most ${trace.practice.max_len} positions, ${trace.practice.trained} of ${trace.practice.real} trained`, 300, ly + 22 - DROP * (1 - ease(scene.practiceLine)));
   }
   ctx.globalAlpha = 1;
 }

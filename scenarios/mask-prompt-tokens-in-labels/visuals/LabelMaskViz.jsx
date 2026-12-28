@@ -21,7 +21,7 @@ export default function LabelMaskViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={draw}
-      ariaLabel="Three training rows of token ids with their labels: minus one hundred over the prompt and the padding, the ids over the completion and the end-of-sequence token"
+      ariaLabel="Three training rows of token ids with their labels: minus one hundred over the prompt and the padding, the ids over the completion and the end-of-sequence token. The boxes drop in row by row; in each example the ids come down out of their words and each completion id is copied down into its label while minus one hundred drops into each prompt label; the pads slide in from the right and the mask digits drop in; in the count each trained label sends a token to the total; what shipped carries each prompt id down into its label and back up; and in the practice the dropped boxes fall away while the rest slide left"
     />
   );
 }

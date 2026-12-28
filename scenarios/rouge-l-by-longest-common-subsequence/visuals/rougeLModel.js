@@ -6,6 +6,8 @@
 // which the Python suite derives from the real functions, so the picture
 // cannot drift.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -87,6 +89,7 @@ export function buildTrace(data) {
 // the rule on the first two rows, the rest of the table, the score, all four
 // summaries, a limit, and the practice variation.
 const DURATION = { intro: 4.2, shipped: 4.0, rule: 4.8, fill: 4.6, result: 4.2, all: 4.2, limit: 4.2, practice: 4.4 };
+const FLY = 0.16;               // seconds a new entry of the first two rows takes to come from the neighbor it follows from
 // The table is filled entry by entry: slowly for its first two rows, and then quickly.
 const SLOW_ROWS = 2;
 
@@ -115,9 +118,6 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
-
 // The drawable state at `elapsed` seconds: how many entries of the table are
 // filled, how far the walk back has come, which scores are on show, and the
 // caption.
@@ -135,14 +135,19 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const rows = focus.words.length;
   const slow = SLOW_ROWS * columns;
   // The entries below the first row and right of the first column, counted row by row.
-  const filled = Math.floor(state('rule', 0.6, 4.0) * slow + 1e-9) + Math.floor(state('fill', 0.4, 3.8) * (rows * columns - slow) + 1e-9);
+  const slowFilled = Math.floor(state('rule', 0.6, 4.0) * slow + 1e-9);
+  const filled = slowFilled + Math.floor(state('fill', 0.4, 3.8) * (rows * columns - slow) + 1e-9);
+  // While the first two rows fill, the newest entry comes from the neighbor it follows from: how far it has come.
+  const arriving = beat.kind === 'rule' && slowFilled > 0 ? ramp(local, 0.6 + (4.0 * slowFilled) / slow, FLY) : 1;
+  const walk = state('practice', 0.5, 2.6) * trace.path.length;      // how far along the walk back, in entries
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, table: trace.table, rowWords: focus.words, columnWords: trace.referenceWords,
     headers: state('intro', 0.3, 0.5), rowsShown: focus.words.map((_, index) => state('intro', 1.0 + index * 0.15, 0.3)), grid: state('intro', 2.6, 0.5),
-    filled, total: rows * columns, last: state('result', 0.4, 0.4),
+    rowsIn: focus.words.map((_, index) => state('intro', 1.0 + index * 0.15, 0.5)),
+    filled, arriving, total: rows * columns, last: state('result', 0.4, 0.4), countFly: state('result', 0.8, 0.45),
     focus: { ...focus, sharedShown: state('shipped', 0.6, 0.4), overlapShown: state('shipped', 1.6, 0.4), inOrderShown: state('result', 1.2, 0.4), scoreShown: state('result', 2.2, 0.4) },
     candidates: trace.candidates.map((entry, index) => ({ ...entry, shown: state('all', 0.4 + index * 0.5, 0.4) })),
     limit: state('limit', 0.5, 0.5),
-    path: trace.path, walked: Math.floor(state('practice', 0.5, 2.6) * trace.path.length + 1e-9), named: state('practice', 3.3, 0.4),
+    path: trace.path, walk, walked: Math.floor(walk + 1e-9), named: state('practice', 3.3, 0.4),
     finished };
 }
 
@@ -151,7 +156,10 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119', CELL = '#151c2b';
 const GREEN = '#62d98a', AMBER = '#f0b94b', TINT = '#b78cff';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28, TABLE_X = 112, TABLE_Y = 78, CELL_W = 50, CELL_H = 22, PANEL_X = 690;
+const LEFT = 28;
+export const TABLE_X = 112, TABLE_Y = 78, CELL_W = 50, CELL_H = 22, PANEL_X = 690;
+export const SLIDE = 16, RISE = 10;     // a word of the summary slides in from the left; a row of the list rises into place
+export const COUNT_Y = 152;             // the line of the panel that the count in the last entry goes to
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -180,7 +188,9 @@ export function drawScene(ctx, scene) {
 
   // The words of the reference across the top, and of the summary down the side.
   columnWords.forEach((word, index) => say(scene.headers, word, cellX(index + 1) + CELL_W / 2, 70, INK, 10.5, 'center'));
-  rowWords.forEach((word, index) => say(scene.rowsShown[index], word, TABLE_X - 8, cellY(index + 1) + 15, INK, 10.5, 'right'));
+  rowWords.forEach((word, index) => say(scene.rowsShown[index], word, TABLE_X - 8 - SLIDE * (1 - ease(scene.rowsIn[index])), cellY(index + 1) + 15, INK, 10.5, 'right'));
+  // The neighbor an entry follows from: up and to the left for the same words, else the larger of above and left.
+  const sourceOf = (i, j) => (rowWords[i - 1] === columnWords[j - 1] ? [i - 1, j - 1] : (table[i - 1][j] >= table[i][j - 1] ? [i - 1, j] : [i, j - 1]));
 
   // The table: the first row and column are zeros, and every other entry appears when it is filled.
   const walked = scene.path.slice(0, scene.walked);
@@ -198,17 +208,49 @@ export function drawScene(ctx, scene) {
         ctx.fillRect(cellX(j), cellY(i), CELL_W - 2, CELL_H - 2);
         ctx.strokeStyle = there && same ? GREEN : (there && onPath(i, j) ? TINT : LINE);
         ctx.strokeRect(cellX(j) + 0.5, cellY(i) + 0.5, CELL_W - 3, CELL_H - 3);
-        if (there) label(ctx, String(table[i][j]), cellX(j) + CELL_W / 2 - 1, cellY(i) + 15, (isLast && scene.last > 0) || (onPath(i, j) && same) ? BG : (edge ? DIM : INK), 10.5, 'center');
+        if (there) {
+          let [x, y] = [cellX(j) + CELL_W / 2 - 1, cellY(i) + 15];
+          if (!edge && order === scene.filled - 1 && scene.arriving < 1) {      // still on its way from its neighbor
+            const [fromI, fromJ] = sourceOf(i, j);
+            [x, y] = [lerp(cellX(fromJ) + CELL_W / 2 - 1, x, ease(scene.arriving)), lerp(cellY(fromI) + 15, y, ease(scene.arriving))];
+          }
+          label(ctx, String(table[i][j]), x, y, (isLast && scene.last > 0) || (onPath(i, j) && same) ? BG : (edge ? DIM : INK), 10.5, 'center');
+        }
         ctx.globalAlpha = 1;
       }
     }
+  }
+
+  // The entry being filled, through both fills.
+  if (scene.grid > 0 && scene.filled > 0 && scene.filled < scene.total) {
+    const order = scene.filled - 1;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(cellX(order % columns + 1) - 1, cellY(Math.floor(order / columns) + 1) - 1, CELL_W, CELL_H);
+    ctx.lineWidth = 1;
+  }
+  // The walk back, from entry to entry along its path.
+  if (scene.walked > 0 && scene.walked < scene.path.length) {
+    const along = Math.max(0, scene.walk - 1);
+    const step = Math.min(Math.floor(along), scene.path.length - 2);
+    const [[fromI, fromJ], [toI, toJ]] = [scene.path[step], scene.path[step + 1]];
+    const p = ease(Math.min(1, along - step));
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(lerp(cellX(fromJ), cellX(toJ), p) - 1, lerp(cellY(fromI), cellY(toI), p) - 1, CELL_W, CELL_H);
+    ctx.lineWidth = 1;
+  }
+  // The count in the last entry goes to the panel, where it is the number of words in the same order.
+  if (scene.countFly > 0 && scene.countFly < 1) {
+    const p = ease(scene.countFly);
+    label(ctx, String(table[rowWords.length][columns]), lerp(cellX(columns) + CELL_W / 2 - 1, PANEL_X + 3, p), lerp(cellY(rowWords.length) + 15, COUNT_Y, p), GREEN, 10.5, 'center');
   }
 
   // The scores of the summary in the table, and then of all four.
   say(focus.sharedShown, `the ${focus.name} summary:`, PANEL_X, 92, INK);
   say(focus.sharedShown, `${focus.shared} of ${focus.words.length} words shared`, PANEL_X, 110, AMBER);
   say(focus.overlapShown, `word overlap ${two(focus.overlap)}`, PANEL_X, 128, AMBER);
-  say(focus.inOrderShown, `${focus.inOrder} words in the same order`, PANEL_X, 152, GREEN);
+  say(focus.inOrderShown, `${focus.inOrder} words in the same order`, PANEL_X, COUNT_Y, GREEN);
   say(focus.scoreShown, `ROUGE-L ${two(focus.rougeL)}`, PANEL_X, 170, GREEN);
   if (scene.candidates[0].shown > 0) {
     say(scene.candidates[0].shown, 'summary', PANEL_X, 208, DIM);
@@ -216,7 +258,7 @@ export function drawScene(ctx, scene) {
     say(scene.candidates[0].shown, 'ROUGE-L', PANEL_X + 128, 208, GREEN);
   }
   scene.candidates.forEach((entry, index) => {
-    const y = 228 + index * 18;
+    const y = 228 + index * 18 + RISE * (1 - ease(entry.shown));
     say(entry.shown, entry.name, PANEL_X, y, INK);
     say(entry.shown, two(entry.overlap), PANEL_X + 66, y, AMBER);
     say(entry.shown, two(entry.rougeL), PANEL_X + 128, y, GREEN);

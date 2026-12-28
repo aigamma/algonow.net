@@ -63,7 +63,7 @@ const NOT_YET_ANIMATED = new Set([
   'repeat-the-table-header-in-every-chunk', 'rerank-a-wider-set-of-candidates',
   'resample-documents-not-questions-for-the-interval', 'reservoir-sample-from-a-stream', 
   'retrieval-precision-recall-mrr', 'retry-with-backoff', 'review-the-highest-loss-examples-first',
-  'rouge-l-by-longest-common-subsequence', 'route-by-the-highest-hash-so-few-prompts-move', 'run-a-shadow-model-with-tools-that-only-note',
+  'route-by-the-highest-hash-so-few-prompts-move', 'run-a-shadow-model-with-tools-that-only-note',
   'save-your-place-only-after-the-work-is-written', 'scale-down-only-after-the-load-has-stayed-low', 'scale-scores-before-adding-two-rankings',
   'scale-soft-loss-by-temperature-squared', 'score-a-detector-by-counting-pairs', 'score-a-probability-with-the-brier-score',
   'score-a-question-over-every-wording-of-it', 'score-an-extraction-field-by-field', 'score-mistakes-by-what-they-cost',

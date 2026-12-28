@@ -3,9 +3,10 @@
 // its timeline must be a reading pace, and its scenes must stay consistent at
 // every sampled moment.
 import test from 'node:test';
+import { near as within, micro, frame, momentsOf } from './helpers/lesson-motion.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, words, lcsTable, longest, f1, shared, rougeL, overlap, walkBack, lcsWords, W, H } from '../scenarios/rouge-l-by-longest-common-subsequence/visuals/rougeLModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, words, lcsTable, longest, f1, shared, rougeL, overlap, walkBack, lcsWords, W, H, TABLE_X, TABLE_Y, CELL_W, CELL_H, PANEL_X, SLIDE, RISE, COUNT_Y } from '../scenarios/rouge-l-by-longest-common-subsequence/visuals/rougeLModel.js';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/rouge-l-by-longest-common-subsequence/python/fixtures/texts.json');
@@ -185,4 +186,114 @@ test('drawScene writes the entries that are filled and no others, and runs again
   assert.equal(numbers(), 121, 'the finished picture has all 121 entries');
   for (const text of ['10 of 10 words shared', 'word overlap 1.00', '4 words in the same order', 'ROUGE-L 0.40', 'jumbled', 'swapped', 'practice: the walk back names the words: customer asked of the']) assert.ok(written.includes(text), text);
   for (const word of REF) assert.ok(written.includes(word), word);
+});
+
+// ---------------------------------------------------------------- the motion
+// While the first two rows fill, each new entry comes from the neighbor it follows from; a cursor marks the entry
+// being filled through both fills; the count in the last entry goes to the panel; the walk back goes from entry to
+// entry along its path; the words of the summary slide in, and the rows of the list rise into place.
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+const END = scene(timeline.duration);
+const INK = '#e9edf6', GREEN = '#62d98a';
+const middleX = (j) => TABLE_X + j * CELL_W + CELL_W / 2 - 1;
+const baseY = (i) => TABLE_Y + i * CELL_H + 15;
+const digits = (drawn) => drawn.texts.filter((text) => /^\d$/.test(text.text));
+const sourceOf = (i, j) => (END.rowWords[i - 1] === END.columnWords[j - 1] ? [i - 1, j - 1] : (END.table[i - 1][j] >= END.table[i][j - 1] ? [i - 1, j] : [i, j - 1]));
+
+test('while the first two rows fill, each new entry comes from the neighbor it follows from', () => {
+  let coming = 0;
+  for (const t of momentsOf(timeline, 'rule')) {
+    const now = scene(t);
+    const away = digits(drawnAt(t)).filter((text) => !END.table.some((row, i) => row.some((value, j) => within(text.x, middleX(j)) && within(text.y, baseY(i)))));
+    assert.ok(away.length <= 1, `one entry on its way at a time (${t})`);
+    for (const text of away) {
+      const order = now.filled - 1;
+      const [i, j] = [Math.floor(order / END.columnWords.length) + 1, (order % END.columnWords.length) + 1];
+      const [fromI, fromJ] = sourceOf(i, j);
+      assert.equal(text.text, String(END.table[i][j]), `the newest entry is the one on its way (${t})`);
+      const along = (text.x - middleX(fromJ)) / ((middleX(j) - middleX(fromJ)) || 1);
+      const down = (text.y - baseY(fromI)) / ((baseY(i) - baseY(fromI)) || 1);
+      if (fromJ !== j && fromI !== i) assert.ok(within(along, down, 1e-6), `straight from up and to the left (${t})`);
+      for (const share of [fromJ !== j ? along : null, fromI !== i ? down : null].filter((value) => value !== null)) assert.ok(share > -1e-9 && share < 1 + 1e-9, `between its neighbor and its place (${t})`);
+      coming += 1;
+    }
+  }
+  assert.ok(coming > 15, 'the entries are seen coming from their neighbors');
+});
+
+test('a cursor marks the entry being filled through both fills, and is gone when the table is full', () => {
+  const cursorsAt = (t) => drawnAt(t).strokes.filter((stroke) => stroke.color === INK && within(stroke.w, CELL_W) && within(stroke.h, CELL_H));
+  const places = new Set();
+  for (const kind of ['rule', 'fill']) for (const t of momentsOf(timeline, kind)) {
+    const now = scene(t);
+    const cursors = cursorsAt(t);
+    if (now.filled === 0 || now.filled === now.total) { assert.equal(cursors.length, 0, `no cursor before or after the fill (${t})`); continue; }
+    assert.equal(cursors.length, 1, `one cursor (${t})`);
+    const order = now.filled - 1;
+    assert.deepEqual([cursors[0].x + 1, cursors[0].y + 1], [TABLE_X + ((order % 10) + 1) * CELL_W, TABLE_Y + (Math.floor(order / 10) + 1) * CELL_H], `on the newest entry (${t})`);
+    places.add(`${cursors[0].x},${cursors[0].y}`);
+  }
+  assert.ok(places.size > 40, 'the cursor is seen moving through the table');
+  assert.equal(cursorsAt(timeline.duration).length, 0);
+});
+
+test('the count in the last entry goes to the panel, to the line of the words in the same order', () => {
+  const result = beatOf('result');
+  let going = 0;
+  for (const t of momentsOf(timeline, 'result')) {
+    const now = scene(t);
+    const away = digits(drawnAt(t)).filter((text) => text.color === GREEN);
+    if (!away.length) continue;
+    assert.equal(away.length, 1);
+    const [text] = away;
+    assert.equal(text.text, String(END.table[10][10]));
+    const share = (text.x - middleX(10)) / (PANEL_X + 3 - middleX(10));
+    assert.ok(share > -1e-9 && share < 1 + 1e-9 && within((text.y - baseY(10)) / (COUNT_Y - baseY(10)), share, 1e-6), `on the way from the last entry to the panel (${t})`);
+    assert.equal(now.last, 1, 'it goes once the last entry is marked');
+    going += 1;
+  }
+  assert.ok(going > 5, 'the count is seen going to the panel');
+  assert.ok(result.duration > 1.2);
+});
+
+test('the walk back goes from entry to entry along its path, and is done when it has arrived', () => {
+  const walkers = (t) => drawnAt(t).strokes.filter((stroke) => stroke.color === INK && within(stroke.w, CELL_W) && within(stroke.h, CELL_H));
+  let between = 0;
+  for (const t of momentsOf(timeline, 'practice')) {
+    const now = scene(t);
+    const found = walkers(t);
+    if (now.walked === 0 || now.walked === now.path.length) { assert.equal(found.length, 0, `no walker before or after the walk (${t})`); continue; }
+    assert.equal(found.length, 1);
+    const [x, y] = [found[0].x + 1, found[0].y + 1];
+    const onSome = now.path.slice(0, -1).some(([fromI, fromJ], step) => {
+      const [toI, toJ] = now.path[step + 1];
+      const [ax, ay, bx, by] = [TABLE_X + fromJ * CELL_W, TABLE_Y + fromI * CELL_H, TABLE_X + toJ * CELL_W, TABLE_Y + toI * CELL_H];
+      return x >= Math.min(ax, bx) - 1e-9 && x <= Math.max(ax, bx) + 1e-9 && y >= Math.min(ay, by) - 1e-9 && y <= Math.max(ay, by) + 1e-9;
+    });
+    assert.ok(onSome, `on a step of the path (${t})`);
+    const atEntry = now.path.some(([i, j]) => within(x, TABLE_X + j * CELL_W) && within(y, TABLE_Y + i * CELL_H));
+    if (!atEntry) between += 1;
+  }
+  assert.ok(between > 10, 'the walker is seen going from entry to entry');
+});
+
+test('the words of the summary slide in from the left, and the rows of the list rise into place', () => {
+  let sliding = 0;
+  for (const t of momentsOf(timeline, 'intro')) {
+    for (const text of drawnAt(t).texts.filter((item) => item.align === 'right' && END.rowWords.includes(item.text) && item.x < TABLE_X)) {
+      assert.ok(text.x >= TABLE_X - 8 - SLIDE - 1e-9 && text.x <= TABLE_X - 8 + 1e-9, `${text.text} (${t})`);
+      if (text.x < TABLE_X - 8 - 1e-6) sliding += 1;
+    }
+  }
+  assert.ok(sliding > 10, 'the words are seen sliding in');
+  let rising = 0;
+  for (const t of momentsOf(timeline, 'all')) {
+    for (const text of drawnAt(t).texts.filter((item) => item.x === PANEL_X && ['close', 'jumbled', 'short', 'swapped'].includes(item.text) && item.y > 220)) {
+      const index = ['close', 'jumbled', 'short', 'swapped'].indexOf(text.text);
+      assert.ok(text.y >= 228 + index * 18 - 1e-9 && text.y <= 228 + index * 18 + RISE + 1e-9);
+      if (text.y > 228 + index * 18 + 1e-6) rising += 1;
+    }
+  }
+  assert.ok(rising > 5, 'the rows are seen rising');
+  assert.deepEqual(drawnAt(timeline.duration).texts.filter((item) => item.x === PANEL_X && item.y > 220 && item.y < 300).map((item) => micro(item.y)), [228, 246, 264, 282]);
 });

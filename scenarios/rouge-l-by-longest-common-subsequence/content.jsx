@@ -242,11 +242,13 @@ export const content = {
           The functions from the file, run on their own texts at a reading pace: about thirty-five seconds in
           all. The words of the reference stand across the top of a table, and the words of the jumbled
           summary down its side. First the word overlap that shipped is counted beside the table: 10 of 10
-          words. Then the table fills, entry by entry: slowly for the first two rows, and quickly for the
+          words. Then the table fills, entry by entry, with a white box on the entry being filled: slowly for
+          the first two rows, where each number comes from the neighbor it follows from, and quickly for the
           rest. An entry with a green outline is one where the two words are the same. The last entry turns
-          green: it is the number of words that the two texts have in common in the same order, and the
-          score follows from it. A list of all four summaries appears with both scores. The last step walks
-          back from the last entry for the practice variation, and fills the entries where it takes a word.
+          green: it is the number of words that the two texts have in common in the same order, and that
+          number goes to the panel, where the score follows from it. A list of all four summaries rises into
+          place with both scores. The last step walks back from the last entry for the practice variation,
+          the white box going from entry to entry, and fills the entries where it takes a word.
           Step through with the buttons. The figure rests for two minutes before it plays again, and the
           motion setting in the site header can slow or stop it. Every result comes from the same functions
           run in the browser and is compared with the Python run.

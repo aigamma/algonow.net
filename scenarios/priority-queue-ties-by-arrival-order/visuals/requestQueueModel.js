@@ -5,6 +5,8 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -120,9 +122,6 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
-
 // The drawable state at `elapsed` seconds: which requests, keys, and served
 // tiles are on show, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -149,6 +148,11 @@ export function sceneAt(timeline, trace, data, elapsed) {
     kindsLine: state('kinds', 0.5, 0.5),
     ruleLine: state('totals', 0.5, 0.5),
     practiceLine: state('practice', 0.5, 0.5),
+    // Each request joins the line from the right; each one the heap hands out travels from where it arrived to its
+    // turn; the key with the rule drops out of the key that shipped; and a line under each kind is drawn across.
+    arrive: trace.arrived.map((entry, arrival) => state('intro', 0.4 + arrival * 0.25, 0.45)),
+    flights: { shipped: trace.shipped.map((id, place) => state('keys', 2.0 + place * 0.28, 0.42)), rule: trace.rule.map((id, place) => state('ruleServed', 0.5 + place * 0.4, 0.6)) },
+    spans: trace.kinds.map((entry, index) => ({ kind: entry.kind, first: trace.rule.indexOf(entry.rule[0]), count: entry.rule.length, drawn: state('kinds', 0.6 + index * 0.4, 0.5) })),
     finished };
 }
 
@@ -158,7 +162,10 @@ const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119', CELL = '#151c2b';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const KIND = { chat: '#5fd4d0', embed: '#b78cff', batch: '#8696b8' };
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28, X0 = 150, STEP = 92, TILE = 84, ARRIVED_Y = 64, SHIPPED_Y = 178, RULE_Y = 244;
+export const LEFT = 28, X0 = 150, STEP = 92, TILE = 84, ARRIVED_Y = 64, SHIPPED_Y = 178, RULE_Y = 244;
+export const JOIN = 20;                         // a request joins the line from this far to the right
+export const SPAN_Y = SHIPPED_Y + 30 + 18;      // the lines under the kinds, between the two orders
+export const KIND_COLOR = { chat: '#5fd4d0', embed: '#b78cff', batch: '#8696b8' };
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -198,31 +205,45 @@ export function drawScene(ctx, scene) {
   say(scene.arrived[0].keyed, 'key as shipped', LEFT, ARRIVED_Y + 54, AMBER);
   say(scene.arrived[0].ruled, 'key with the rule', LEFT, ARRIVED_Y + 72, GREEN);
   scene.arrived.forEach((entry, place) => {
-    const x = X0 + place * STEP;
+    const x = X0 + place * STEP + JOIN * (1 - ease(scene.arrive[place]));
     tile(ctx, x, ARRIVED_Y, 80, entry, entry.shown);
     say(entry.shown, entry.kind, x + TILE / 2, ARRIVED_Y + 36, KIND[entry.kind] || DIM, 10.5, 'center');
     say(entry.keyed, entry.shippedKey, x + TILE / 2, ARRIVED_Y + 54, AMBER, 10.5, 'center');
-    say(entry.ruled, entry.ruleKey, x + TILE / 2, ARRIVED_Y + 72, GREEN, 10.5, 'center');
+    say(entry.ruled, entry.ruleKey, x + TILE / 2, ARRIVED_Y + 54 + 18 * ease(entry.ruled), GREEN, 10.5, 'center');   // it drops out of the key that shipped
   });
+  // A request the heap hands out, on its way from where it arrived to its turn.
+  const travel = (entry, place, top, fly) => {
+    const arrival = scene.arrived.findIndex((item) => item.id === entry.id);
+    return [lerp(X0 + arrival * STEP, X0 + place * STEP, ease(fly)), lerp(ARRIVED_Y, top, ease(fly))];
+  };
 
   // The order of service as shipped: a red outline for a request that is not in its turn inside its kind.
   say(scene.shipped[0].shown, 'as shipped', LEFT, SHIPPED_Y + 20, AMBER);
   scene.shipped.forEach((entry, place) => {
     const x = X0 + place * STEP;
-    tile(ctx, x, SHIPPED_Y, 30, entry, entry.shown);
-    if (!entry.turn && scene.marked > 0) {
+    const [fx, fy] = travel(entry, place, SHIPPED_Y, scene.flights.shipped[place]);
+    tile(ctx, fx, fy, 30, entry, entry.shown);
+    if (!entry.turn && scene.marked > 0) {                 // the outline grows out of the middle of the tile
+      const grow = ease(scene.marked);
+      const [w, h] = [(TILE + 4) * grow, 34 * grow];
       ctx.globalAlpha = scene.marked;
       ctx.strokeStyle = RED;
       ctx.lineWidth = 2;
-      ctx.strokeRect(x - 2, SHIPPED_Y - 2, TILE + 4, 34);
+      ctx.strokeRect(x - 2 + (TILE + 4 - w) / 2, SHIPPED_Y - 2 + (34 - h) / 2, w, h);
       ctx.lineWidth = 1;
       ctx.globalAlpha = 1;
     }
   });
+  // Either way the kinds are served in the same places: a line under each kind, drawn across.
+  for (const span of scene.spans) {
+    if (span.drawn <= 0) continue;
+    ctx.fillStyle = KIND[span.kind] || DIM;
+    ctx.fillRect(X0 + span.first * STEP, SPAN_Y, ((span.count - 1) * STEP + TILE) * ease(span.drawn), 2);
+  }
 
   // The order of service with the rule.
   say(scene.rule[0].shown, 'with the rule', LEFT, RULE_Y + 20, GREEN);
-  scene.rule.forEach((entry, place) => tile(ctx, X0 + place * STEP, RULE_Y, 30, entry, entry.shown));
+  scene.rule.forEach((entry, place) => { const [fx, fy] = travel(entry, place, RULE_Y, scene.flights.rule[place]); tile(ctx, fx, fy, 30, entry, entry.shown); });
 
   const first = scene.kinds[0];
   say(scene.shippedLine, `as shipped, ${scene.outOfTurn} of ${scene.arrived.length} requests are served out of their turn: ${first.kind} came ${first.arrived.join(' ')}, and is served ${first.shipped.join(' ')}`, LEFT, 306, RED);

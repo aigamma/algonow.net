@@ -220,12 +220,15 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own requests at a reading pace: about thirty-four
-          seconds in all. The top row has the eight requests as they arrived, each with a band in the
-          color of its kind. Under each request its two keys appear: in amber the key that shipped, and
-          later in green the key with the rule. The second row is the order in which the heap hands the
-          requests out as shipped, and a red outline marks every request that is not in its turn inside
-          its kind. The third row is the order with the rule. Lines at the bottom count the requests out
-          of their turn and name the order of every kind, and the last step gives the order of the
+          seconds in all. The top row has the eight requests as they arrived, each joining the line from
+          the right with a band in the color of its kind. Under each request its two keys appear: in amber
+          the key that shipped, and later in green the key with the rule, which drops out of the amber
+          one. The second row is the order in which the heap hands the requests out as shipped: each
+          request travels down from where it arrived to its turn, so the ones out of order cross, and a
+          red outline grows around every request that is not in its turn inside its kind. The third row is
+          the order with the rule, filled the same way, and between the two orders a line in the color of
+          each kind is drawn across its places, the same either way. Lines at the bottom count the requests
+          out of their turn and name the order of every kind, and the last step gives the order of the
           practice variation. Step through with the buttons. The figure rests for two minutes before it
           plays again, and the motion setting in the site header can slow or stop it. Every result comes
           from the same functions run in the browser and is compared with the Python run.

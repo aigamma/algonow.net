@@ -3,9 +3,10 @@
 // practice_answer.py, its timeline must be a reading pace, and its scenes must
 // stay consistent at every sampled moment.
 import test from 'node:test';
+import { near as within, micro, frame, momentsOf } from './helpers/lesson-motion.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, served, key, keyShipped, keyWithPlan, heappush, heappop, less, shownKey, W, H } from '../scenarios/priority-queue-ties-by-arrival-order/visuals/requestQueueModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, served, key, keyShipped, keyWithPlan, heappush, heappop, less, shownKey, W, H, X0, STEP, TILE, ARRIVED_Y, SHIPPED_Y, RULE_Y, JOIN, SPAN_Y, KIND_COLOR } from '../scenarios/priority-queue-ties-by-arrival-order/visuals/requestQueueModel.js';
 
 const at = (relative) => new URL(`../scenarios/priority-queue-ties-by-arrival-order/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('requests.json'), 'utf8'));
@@ -178,4 +179,78 @@ test('drawScene writes the orders into the finished picture, and runs against a 
     'served out of its turn inside its kind']) assert.ok(texts.includes(text), text);
   for (const id of ARRIVED) assert.equal(texts.filter((text) => text === id).length, 3, `${id} is on a tile in each of the three rows`);
   assert.deepEqual(['chat', 'embed', 'batch'].map((kind) => texts.filter((text) => text === kind).length), [3 + 1, 2 + 1, 3 + 1], 'the kind under every request, and once in the key');
+});
+
+// ---------------------------------------------------------------- the motion
+// Each request joins the line from the right; each one the heap hands out travels in a straight line from where it
+// arrived to its turn; the key with the rule drops out of the key that shipped; the red outlines grow out of the
+// tiles they mark; and under each kind a line is drawn across its places, the same in both orders.
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+const END = scene(timeline.duration);
+const CELL = '#151c2b', GREEN = '#62d98a', RED = '#e2606c';
+const idAt = (drawn, rect) => drawn.texts.find((text) => within(text.x, rect.x + TILE / 2) && within(text.y, rect.y + 20) && ARRIVED.includes(text.text));
+
+test('each request joins the line from the right', () => {
+  let joining = 0;
+  for (const t of momentsOf(timeline, 'intro')) {
+    for (const rect of drawnAt(t).rects.filter((item) => item.color === CELL && item.h === 80)) {
+      const place = ARRIVED.indexOf(idAt(drawnAt(t), rect).text);
+      assert.ok(rect.x >= X0 + place * STEP - 1e-9 && rect.x <= X0 + place * STEP + JOIN + 1e-9, `${ARRIVED[place]} comes in from the right of its place (${t})`);
+      if (rect.x > X0 + place * STEP + 1) joining += 1;
+    }
+  }
+  assert.ok(joining > 5, 'the requests are seen joining the line');
+});
+
+test('each request the heap hands out travels in a straight line from where it arrived to its turn', () => {
+  for (const [kind, order, top] of [['keys', END.shipped, SHIPPED_Y], ['ruleServed', END.rule, RULE_Y]]) {
+    let flying = 0;
+    for (const t of momentsOf(timeline, kind)) {
+      const drawn = drawnAt(t);
+      for (const rect of drawn.rects.filter((item) => item.color === CELL && item.h === 30 && item.y > ARRIVED_Y - 1e-9 && item.y <= top + 1e-9)) {
+        const id = idAt(drawn, rect);
+        if (!id || (rect.y > SHIPPED_Y + 1 && top === SHIPPED_Y)) continue;
+        if (top === RULE_Y && within(rect.y, SHIPPED_Y)) continue;          // a tile at rest in the order as shipped
+        const [from, to] = [[X0 + ARRIVED.indexOf(id.text) * STEP, ARRIVED_Y], [X0 + order.findIndex((entry) => entry.id === id.text) * STEP, top]];
+        const cross = (to[0] - from[0]) * (rect.y - from[1]) - (to[1] - from[1]) * (rect.x - from[0]);
+        assert.ok(Math.abs(cross) < 1e-6 * Math.hypot(to[0] - from[0], to[1] - from[1]) * 100, `${id.text} keeps to the straight way from its arrival to its turn (${kind}, ${t})`);
+        if (rect.y < top - 1) flying += 1;
+      }
+    }
+    assert.ok(flying > 5, `${kind}: the requests are seen travelling to their turns`);
+  }
+  const end = drawnAt(timeline.duration);
+  assert.deepEqual(end.rects.filter((item) => item.color === CELL && item.h === 30).map((rect) => [rect.x, rect.y]),
+    [...END.shipped.map((entry, place) => [X0 + place * STEP, SHIPPED_Y]), ...END.rule.map((entry, place) => [X0 + place * STEP, RULE_Y])]);
+});
+
+test('the key with the rule drops out of the key that shipped', () => {
+  let dropping = 0;
+  for (const t of momentsOf(timeline, 'rule')) {
+    for (const text of drawnAt(t).texts.filter((item) => item.color === GREEN && item.text.startsWith('('))) {
+      assert.ok(text.y >= ARRIVED_Y + 54 - 1e-9 && text.y <= ARRIVED_Y + 72 + 1e-9, `between the two keys (${t})`);
+      if (text.y < ARRIVED_Y + 71) dropping += 1;
+    }
+  }
+  assert.ok(dropping > 3, 'the keys are seen dropping');
+});
+
+test('the red outlines grow out of the tiles they mark, and a line is drawn across the places of each kind', () => {
+  const outlines = (t) => drawnAt(t).strokes.filter((entry) => entry.color === RED && entry.y < 300);
+  for (const entry of outlines(timeline.duration)) assert.deepEqual([micro(entry.w), micro(entry.h)], [TILE + 4, 34]);
+  let growing = 0;
+  for (const t of momentsOf(timeline, 'tie')) for (const entry of outlines(t)) {
+    const place = Math.round((entry.x + entry.w / 2 - X0 - TILE / 2) / STEP);
+    assert.ok(within(entry.x + entry.w / 2, X0 + place * STEP + TILE / 2, 1e-6) && within(entry.y + entry.h / 2, SHIPPED_Y + 15, 1e-6), `centred on its tile (${t})`);
+    assert.equal(END.shipped[place].turn, false, 'only on a request out of its turn');
+    if (entry.w < TILE + 3) growing += 1;
+  }
+  assert.ok(growing > 3, 'the outlines are seen growing');
+  const spans = (t) => drawnAt(t).rects.filter((rect) => rect.y === SPAN_Y && rect.h === 2);
+  assert.deepEqual(spans(timeline.duration).map((rect) => [rect.color, rect.x, rect.w]), END.kinds.map((entry) => {
+    const first = END.rule.findIndex((item) => item.id === entry.rule[0]);
+    assert.deepEqual(END.shipped.slice(first, first + entry.rule.length).map((item) => item.kind), entry.rule.map(() => entry.kind), `${entry.kind} has the same places as shipped`);
+    return [KIND_COLOR[entry.kind], X0 + first * STEP, (entry.rule.length - 1) * STEP + TILE];
+  }));
+  assert.ok(momentsOf(timeline, 'kinds').some((t) => spans(t).some((rect) => rect.w > 1 && rect.w < 2 * STEP)), 'a line is seen being drawn across');
 });

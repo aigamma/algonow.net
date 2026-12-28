@@ -1,0 +1,10 @@
+[project]
+name = "average-only-the-real-tokens-of-a-padded-batch"
+version = "0.1.0"
+description = "A text embedded in a padded batch gets the mean of its whole row, pads and all, and a query embedded alone no longer finds it; taking the mean only where the mask is 1 gives a text the same vector alone and in any batch: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

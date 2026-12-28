@@ -1,0 +1,5 @@
+reset a password    17.00 as kept, 1.00 with a length of one
+billing and plans   30.00 as kept, 0.86 with a length of one
+export your data     8.00 as kept, 0.47 with a length of one
+the closest text by dot product: reset a password
+OK

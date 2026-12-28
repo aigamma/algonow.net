@@ -1,0 +1,10 @@
+text               real  row  as shipped      with the rule
+reset a password      2    6  [ 0.00,  1.67]  [ 4.00,  1.00]
+billing and plans     6    6  [ 3.00,  3.00]  [ 3.00,  3.00]
+export your data      3    6  [-0.50,  3.00]  [ 1.00,  4.00]
+
+the query, embedded alone: [ 4.00,  1.00]
+as shipped: the closest text is "billing and plans", cosine 0.86; "reset a password" has 0.24
+with the rule: the closest text is "reset a password", cosine 1.00
+"reset a password" alone, without pads: [ 4.00,  1.00], as with the rule in the batch
+OK

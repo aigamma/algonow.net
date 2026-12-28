@@ -3,9 +3,10 @@
 // practice_answer.py, its timeline must be a reading pace, and its scenes must
 // stay consistent at every sampled moment.
 import test from 'node:test';
+import { near as close, micro, frame, momentsOf } from './helpers/lesson-motion.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, inWorkspace, topK, filterThenRank, rankThenFilter, overfetchThenFilter, W, H } from '../scenarios/filter-by-metadata-before-top-k/visuals/filterModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, inWorkspace, topK, filterThenRank, rankThenFilter, overfetchThenFilter, W, H, LEFT, LIST_Y, ROW_H, PANEL_X, SLOT_W, SLOT_PITCH, rowIdAt, slotIdAt } from '../scenarios/filter-by-metadata-before-top-k/visuals/filterModel.js';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/filter-by-metadata-before-top-k/python/fixtures/index.json');
@@ -162,4 +163,70 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   drawScene(ctx, scene(timeline.duration));
   for (const needed of ['fillRect', 'fillText', 'strokeRect', 'setLineDash', 'lineTo']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- the motion
+// The rows slide in as their bars grow, the box of the best three grows down over them, the strikes sweep across, a
+// scan goes down the list when the filter runs first and dims each chunk of another workspace as it passes, and the
+// chunks that a result keeps fly from the ranking to their slots.
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+const RANKED = scene(timeline.duration).rows;
+
+test('each row slides into the ranking as its score bar grows to its score', () => {
+  const bars = (t) => drawnAt(t).rects.filter((rect) => close(rect.x, LEFT + 208) && rect.h === 8).map((rect) => [micro(rect.y), rect.w]);
+  const last = new Map();
+  for (const t of momentsOf(timeline, 'intro')) for (const [y, w] of bars(t)) {
+    const index = Math.round((y + 9 - LIST_Y) / ROW_H);
+    assert.ok(w <= RANKED[index].score * 92 + 1e-9 && w >= (last.get(index) ?? 0) - 1e-9, `the bar of ${RANKED[index].id} only grows, to its score, at ${t}`);
+    last.set(index, w);
+  }
+  RANKED.forEach((row, index) => assert.ok(close(last.get(index), row.score * 92), `${row.id} ends at ${row.score}`));
+  assert.ok(momentsOf(timeline, 'intro').some((t) => drawnAt(t).texts.some((entry) => entry.text === RANKED[0].id && entry.x < LEFT + 42 - 1)), 'a row is seen sliding in');
+});
+
+test('what shipped: the box of the best three grows down over them, then the strikes sweep across the two of another workspace', () => {
+  const boxes = (t) => drawnAt(t).strokes.filter((entry) => entry.color === '#f0b94b' && close(entry.x, LEFT - 3.5)).map((entry) => entry.h);
+  let tall = 0;
+  for (const t of momentsOf(timeline, 'shippedRank')) for (const h of boxes(t)) { assert.ok(h >= tall - 1e-9 && h <= 3 * ROW_H + 1e-9, `the box only grows at ${t}`); tall = h; }
+  assert.ok(close(tall, 3 * ROW_H), 'over the best three');
+  const strikes = (t) => drawnAt(t).paths.filter((path) => path.kind === 'stroke' && path.color === '#e2606c' && path.box[1] < 400).map((path) => [Math.round((path.box[1] + 4.5 - LIST_Y) / ROW_H), micro(path.box[2] - path.box[0])]);
+  const end = strikes(beatOf('shippedFilter').start + 2.5);
+  assert.deepEqual(end.map(([index]) => RANKED[index].id), ['g3', 'g1']);
+  assert.ok(end.every(([, w]) => close(w, 266)), 'each strike runs the width of its row');
+  assert.ok(momentsOf(timeline, 'shippedFilter').some((t) => strikes(t).some(([, w]) => w > 0 && w < 266)), 'a strike is seen sweeping');
+});
+
+test('filtering first, a scan goes down the list and each chunk of another workspace dims once the scan has passed it', () => {
+  let scanned = -1;
+  for (const t of momentsOf(timeline, 'filter')) {
+    const now = scene(t);
+    if (now.scan === null) continue;
+    assert.ok(now.scan > scanned, `the scan goes down at ${t}`);
+    scanned = now.scan;
+    now.rows.forEach((row, index) => { if (row.dim > 0) assert.ok(!row.mine && index < now.scan, `${row.id} dims only after the scan passed it, at ${t}`); });
+    const line = drawnAt(t).rects.find((rect) => rect.color === '#62d98a' && rect.h === 2 && rect.w === 318);
+    assert.ok(line && close(line.y, LIST_Y + now.scan * ROW_H - 18), `the scan is drawn where it stands at ${t}`);
+  }
+  assert.ok(scanned > 9, 'the scan reaches the last chunk');
+});
+
+test('a chunk that a result keeps flies from its row to its slot, and the slots fill in rank order', () => {
+  const ids = (t, y) => drawnAt(t).texts.filter((entry) => entry.align === 'center' && /^[agi]\d$/.test(entry.text)).map((entry) => [entry.text, micro(entry.x), micro(entry.y)]);
+  for (const [slotRow, kind, kept] of [[LIST_Y, 'shippedFilter', ['a2']], [LIST_Y + 66, 'rank', ['a2', 'a4', 'a1']]]) {
+    kept.forEach((id, index) => {
+      const from = rowIdAt(RANKED.findIndex((row) => row.id === id), id);
+      const to = slotIdAt(slotRow, index);
+      let seen = 0;
+      for (const t of momentsOf(timeline, kind)) for (const [text, x, y] of ids(t)) {
+        if (text !== id || (close(x, micro(to.x)) && close(y, micro(to.y)))) continue;
+        const share = (x - from.x) / (to.x - from.x);
+        if (!(share > 0 && share < 1)) continue;
+        assert.ok(close(y, micro(from.y + (to.y - from.y) * share), 1e-4), `${id} keeps to its straight way at ${t}`);
+        seen += 1;
+      }
+      assert.ok(seen > 2, `${id} is seen on its way to slot ${index + 1}`);
+      const end = drawnAt(beatOf(kind).start + beatOf(kind).duration - 0.01);
+      assert.ok(end.texts.some((entry) => entry.text === id && close(entry.x, to.x) && close(entry.y, to.y)) && end.strokes.some((entry) => close(entry.x, PANEL_X + index * SLOT_PITCH + 0.5) && close(entry.y, slotRow + 10.5)), `${id} rests in its slot at the end`);
+    });
+  }
 });

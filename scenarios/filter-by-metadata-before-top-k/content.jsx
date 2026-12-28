@@ -217,13 +217,14 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own ten chunks at a reading pace: a little under half a minute
-          in all. On the left, the whole index is ranked for the query, with each chunk&apos;s workspace and
-          score. First what shipped: an amber box marks the best 3 of everything, then the two chunks of another
-          workspace are struck out in red, and one slot of three is filled on the right. Then the other order: the
-          chunks of other workspaces fade, because the filter runs first, and the best 3 of what is left are
-          outlined in green and fill all three slots. A table then shows both orders for every workspace, with the
-          empty result for initech in red. The last step states the practice variation. Step through with the
-          buttons. The figure rests for two minutes before it plays again, and the motion setting in the site
+          in all. On the left, the whole index is ranked for the query, each chunk sliding in with its
+          workspace and a score bar that grows. First what shipped: an amber box grows down over the best 3 of
+          everything, then red strikes sweep across the two chunks of another workspace, and the one chunk left
+          flies to its slot on the right, one of three. Then the other order: the filter runs first, so a scan
+          goes down the list and each chunk of another workspace fades as it passes, and the best 3 of what is
+          left are outlined in green and fly to fill all three slots. A table then shows both orders for every
+          workspace, with the empty result for initech in red. The last step states the practice variation.
+          Step through with the buttons. The figure rests for two minutes before it plays again, and the motion setting in the site
           header can slow or stop it. Every result comes from the same functions run in the browser and is
           compared with the Python run.
         </span>

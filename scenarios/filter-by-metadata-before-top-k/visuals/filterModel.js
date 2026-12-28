@@ -6,6 +6,8 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 
+import { clamp01, ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -97,9 +99,6 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
-
 // The drawable state at `elapsed` seconds: which rows of the ranking are on
 // show and how each is marked, which result slots are filled, how much of the
 // table of workspaces is written, and the caption.
@@ -120,19 +119,24 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const otherOrder = state('filter', 0.2, 0.5);                // the first order's marks leave as the second begins
   const topBox = state('shippedRank', 0.4, 0.5) * (1 - otherOrder);
   const strike = state('shippedFilter', 0.5, 0.5) * (1 - otherOrder);
-  const dim = state('filter', 0.5, 0.6);
+  // Filtering first: a scan goes down the list, and each chunk of another workspace dims as the scan passes it.
+  const scan = state('filter', 0.4, 1.4) * ranked.length;
   const picked = (order) => state('rank', PICK_AT + order * PICK_STEP, 0.4);
   const rows = ranked.map((chunk, index) => {
     const mine = chunk.workspace === focus.name;
     const order = focus.filterFirst.indexOf(chunk.id);
-    return { rank: index + 1, ...chunk, shown: index < rowsShown, mine,
-      struck: index < k && !mine ? strike : 0, dim: mine ? 0 : dim, picked: order >= 0 ? picked(order) : 0 };
+    return { rank: index + 1, ...chunk, shown: index < rowsShown, mine, enter: state('intro', ROW_AT + index * ROW_STEP, 0.4),
+      struck: index < k && !mine ? strike : 0, sweep: index < k && !mine ? state('shippedFilter', 0.5, 0.6) : 0,
+      dim: mine ? 0 : clamp01((scan - index) / 0.8), picked: order >= 0 ? picked(order) : 0 };
   });
   const shippedAlpha = state('shippedFilter', 1.4, 0.4);
-  const slots = (ids, alphaOf) => Array.from({ length: k }, (unused, index) => ({ id: ids[index] ?? null, alpha: alphaOf(index) }));
-  return { t, beatIndex, beat: beat.kind, caption: beat.caption, k, focus: focus.name, rows, topBox,
-    shippedSlots: slots(focus.shipped, () => shippedAlpha), shippedCount: focus.shipped.length,
-    firstSlots: slots(focus.filterFirst, picked), firstCount: focus.filterFirst.length,
+  // A chunk that a result keeps flies from its row in the ranking to its slot; the slot holds it when it arrives.
+  const slots = (ids, alphaOf, flyOf) => Array.from({ length: k }, (unused, index) => ({ id: ids[index] ?? null, alpha: alphaOf(index), fly: flyOf(index),
+    from: ids[index] === undefined ? null : ranked.findIndex((chunk) => chunk.id === ids[index]) }));
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, k, focus: focus.name, rows, topBox, scan: scan > 0 && scan < ranked.length ? scan : null,
+    boxGrow: state('shippedRank', 0.4, 0.8),
+    shippedSlots: slots(focus.shipped, () => shippedAlpha, () => state('shippedFilter', 1.4, 0.6)), shippedCount: focus.shipped.length,
+    firstSlots: slots(focus.filterFirst, picked, picked), firstCount: focus.filterFirst.length,
     table: trace.workspaces.map((workspace, index) => ({ ...workspace, alpha: state('others', TABLE_AT + index * TABLE_STEP, 0.4) })),
     practice: finished ? 1 : state('practice', 0.6, 0.5), factors: trace.practice.factors, smallest: trace.practice.smallest, finished };
 }
@@ -143,9 +147,13 @@ const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const TINTS = ['#8696b8', '#b78cff', '#5fd4d0', '#d98ec2', '#c9c26a'];     // one neutral colour per workspace
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28;
-const LIST_Y = 92, ROW_H = 25;
-const PANEL_X = 392, SLOT_W = 58, SLOT_H = 28, SLOT_PITCH = 66;
+export const LEFT = 28;
+export const LIST_Y = 92, ROW_H = 25;
+export const PANEL_X = 392, SLOT_W = 58, SLOT_H = 28, SLOT_PITCH = 66;
+export const ID_X = LEFT + 42;                    // where an id stands in the ranking
+// The place of a chunk's id: in its row of the ranking, or in a slot of a result (its middle, and the line under it).
+export const rowIdAt = (index, id) => ({ x: ID_X + id.length * 3.6, y: LIST_Y + index * ROW_H });
+export const slotIdAt = (row, index) => ({ x: PANEL_X + index * SLOT_PITCH + SLOT_W / 2, y: row + 29 });
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -161,10 +169,16 @@ function drawSlots(ctx, title, slots, count, k, y, color) {
   label(ctx, title, PANEL_X, y, color);
   ctx.globalAlpha = 1;
   slots.forEach((slot, index) => {
-    if (slot.alpha <= 0) return;
+    if (slot.alpha <= 0 && !(slot.id && slot.fly > 0)) return;
     const x = PANEL_X + index * SLOT_PITCH;
-    ctx.globalAlpha = slot.alpha;
-    if (slot.id) {
+    ctx.globalAlpha = Math.max(slot.alpha, 0.01);
+    if (slot.id && slot.fly < 1) {                     // on its way from the ranking
+      ctx.globalAlpha = 1;
+      const from = rowIdAt(slot.from, slot.id);
+      const to = slotIdAt(y, index);
+      const q = ease(slot.fly);
+      label(ctx, slot.id, lerp(from.x, to.x, q), lerp(from.y, to.y, q), INK, 12, 'center');
+    } else if (slot.id) {
       ctx.strokeStyle = color;
       ctx.strokeRect(x + 0.5, y + 10.5, SLOT_W - 1, SLOT_H - 1);
       label(ctx, slot.id, x + SLOT_W / 2, y + 29, INK, 12, 'center');
@@ -199,19 +213,20 @@ export function drawScene(ctx, scene) {
     if (!row.shown) return;
     const y = LIST_Y + index * ROW_H;
     const tint = TINTS[names.indexOf(row.workspace) % TINTS.length];
-    ctx.globalAlpha = 1 - 0.62 * row.dim;
-    label(ctx, String(row.rank), LEFT + 26, y, DIM, 12, 'right');
-    label(ctx, row.id, LEFT + 42, y, INK, 12);
-    label(ctx, row.workspace, LEFT + 78, y, tint, 12);
-    label(ctx, row.score.toFixed(2), LEFT + 196, y, INK, 12, 'right');
+    const slide = 24 * (1 - ease(row.enter));          // a row slides in, and its score bar grows
+    ctx.globalAlpha = (1 - 0.62 * row.dim) * Math.max(row.enter, 0.01);
+    label(ctx, String(row.rank), LEFT + 26 - slide, y, DIM, 12, 'right');
+    label(ctx, row.id, LEFT + 42 - slide, y, INK, 12);
+    label(ctx, row.workspace, LEFT + 78 - slide, y, tint, 12);
+    label(ctx, row.score.toFixed(2), LEFT + 196 - slide, y, INK, 12, 'right');
     ctx.fillStyle = tint;
-    ctx.fillRect(LEFT + 208, y - 9, row.score * 92, 8);
+    ctx.fillRect(LEFT + 208, y - 9, row.score * 92 * ease(row.enter), 8);
     ctx.globalAlpha = 1;
-    if (row.struck > 0) {                              // in the best k of everything, then dropped
+    if (row.struck > 0) {                              // in the best k of everything, then dropped: the strike sweeps across
       ctx.globalAlpha = row.struck;
       ctx.strokeStyle = RED;
       ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(LEFT + 36, y - 4.5); ctx.lineTo(LEFT + 302, y - 4.5); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(LEFT + 36, y - 4.5); ctx.lineTo(LEFT + 36 + 266 * ease(row.sweep), y - 4.5); ctx.stroke();
       ctx.lineWidth = 1;
       ctx.globalAlpha = 1;
     }
@@ -224,13 +239,17 @@ export function drawScene(ctx, scene) {
       ctx.globalAlpha = 1;
     }
   });
-  if (scene.topBox > 0) {                              // the best k of everything
+  if (scene.topBox > 0) {                              // the best k of everything: the box grows down over them
     ctx.globalAlpha = scene.topBox;
     ctx.strokeStyle = AMBER;
     ctx.lineWidth = 1.5;
-    ctx.strokeRect(LEFT - 3.5, LIST_Y - 18.5, 316, scene.k * ROW_H);
+    ctx.strokeRect(LEFT - 3.5, LIST_Y - 18.5, 316, scene.k * ROW_H * ease(scene.boxGrow));
     ctx.lineWidth = 1;
     ctx.globalAlpha = 1;
+  }
+  if (scene.scan !== null) {                           // the filter, checking the workspace of each chunk in turn
+    ctx.fillStyle = GREEN;
+    ctx.fillRect(LEFT - 6, LIST_Y + scene.scan * ROW_H - 18, 318, 2);
   }
 
   // What each order returns for the workspace in focus.
@@ -251,11 +270,12 @@ export function drawScene(ctx, scene) {
   scene.table.forEach((workspace, index) => {
     if (workspace.alpha <= 0) return;
     const y = tableY + 24 + index * 24;
+    const slide = 20 * (1 - ease(workspace.alpha));   // a row of the table slides in from the left
     ctx.globalAlpha = workspace.alpha;
-    label(ctx, workspace.name, PANEL_X, y, TINTS[index % TINTS.length], 12);
-    label(ctx, String(workspace.available), PANEL_X + 138, y, INK, 12, 'right');
-    label(ctx, shown(workspace.filterFirst), PANEL_X + 160, y, GREEN, 12);
-    label(ctx, shown(workspace.shipped), PANEL_X + 316, y, workspace.shipped.length ? AMBER : RED, 12);
+    label(ctx, workspace.name, PANEL_X - slide, y, TINTS[index % TINTS.length], 12);
+    label(ctx, String(workspace.available), PANEL_X + 138 - slide, y, INK, 12, 'right');
+    label(ctx, shown(workspace.filterFirst), PANEL_X + 160 - slide, y, GREEN, 12);
+    label(ctx, shown(workspace.shipped), PANEL_X + 316 - slide, y, workspace.shipped.length ? AMBER : RED, 12);
     ctx.globalAlpha = 1;
   });
 

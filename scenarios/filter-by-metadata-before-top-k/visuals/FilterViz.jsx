@@ -20,7 +20,7 @@ export default function FilterViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Ten chunks of a shared index ranked by score for one query, each tagged with its workspace. Taking the best three of everything and then filtering leaves one chunk for the workspace acme, two for globex, and none for initech. Filtering first and then ranking returns three chunks for acme, three for globex, and two for initech"
+      ariaLabel="Ten chunks of a shared index ranked by score for one query, each tagged with its workspace. Taking the best three of everything and then filtering leaves one chunk for the workspace acme, two for globex, and none for initech. Filtering first and then ranking returns three chunks for acme, three for globex, and two for initech. The chunks that each result keeps fly from the ranking to their slots, and the filter scans the list before the ranking"
     />
   );
 }

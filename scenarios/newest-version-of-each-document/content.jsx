@@ -231,13 +231,15 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own documents at a reading pace: about thirty seconds in
-          all. First the store appears: five documents, each with its versions. Then the versions 1.9 and
-          1.10 are compared twice. On the left as text, one character under the other: two pairs are the
+          all. First the store appears: five documents, each with its versions dropping into place. Then the
+          versions 1.9 and 1.10 are compared twice, with a white bracket walking from pair to pair and staying
+          on the pair that decides. On the left as text, one character under the other: two pairs are the
           same, and at the third, 9 comes later than 1. On the right as numbers, one part under the other:
-          1 and 1 are the same, and 9 is earlier than 10. The amber column then shows the version that
-          shipped to the index for each document, in red where it is an old one, and the green column shows
-          the newest. Two lines below give what the assistant would say about refunds from each. The last
-          step adds the versions that are in force today, for the practice variation. Step through with the
+          1 and 1 are the same, and 9 is earlier than 10. Then the version that shipped to the index for each
+          document is copied out of the store and travels along its row into the amber column, in red where it
+          is an old one, and the newest travels into the green column. Two lines below give what the assistant
+          would say about refunds from each. The last step sends the versions that are in force today into a
+          third column, for the practice variation. Step through with the
           buttons. The figure rests for two minutes before it plays again, and the motion setting in the
           site header can slow or stop it. Every result comes from the same functions run in the browser
           and is compared with the Python run.

@@ -6,6 +6,8 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from
 // the real functions, so the picture cannot drift.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -106,9 +108,6 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
-
 // The drawable state at `elapsed` seconds: which versions, comparisons,
 // choices, and lines are on show, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -122,7 +121,9 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const { compared } = trace;
   // One comparison: its pairs appear one after another, each with its sign, and then what it concludes.
+  // A bracket walks from pair to pair as each is looked at, and stays on the pair that decides.
   const panel = (kind, pairs, pace, whole) => ({
+    scan: pairs.reduce((at, pair, index) => at + (index === 0 ? 0 : ease(state(kind, 0.3 + index * pace, 0.3))), 0),
     rest: whole.map((values) => values.slice(pairs.length)),
     pairs: pairs.map(([first, second], index) => ({ first, second, same: first === second, shown: state(kind, 0.6 + index * pace, 0.3), sign: state(kind, 0.9 + index * pace, 0.3) })),
     concluded: state(kind, 1.1 + pairs.length * pace, 0.4),
@@ -132,7 +133,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
     text: panel('text', compared.characters, 0.9, [[...compared.first], [...compared.second]]),
     numbers: panel('numbers', compared.numbers, 1.1, [parts(compared.first), parts(compared.second)]),
     documents: trace.documents.map((entry, index) => ({ ...entry, old: trace.old.includes(entry.doc),
-      named: state('intro', 0.3 + index * 0.3, 0.3), shippedShown: state('shipped', 0.4 + index * 0.4, 0.3), newestShown: state('newest', 0.4 + index * 0.4, 0.3), inForceShown: state('practice', 0.5 + index * 0.35, 0.3) })),
+      named: state('intro', 0.3 + index * 0.3, 0.3), shippedShown: state('shipped', 0.4 + index * 0.4, 0.3), newestShown: state('newest', 0.4 + index * 0.4, 0.3), inForceShown: state('practice', 0.5 + index * 0.35, 0.3),
+      fly: { shipped: state('shipped', 0.4 + index * 0.4, FLY), newest: state('newest', 0.4 + index * 0.4, FLY), inForce: state('practice', 0.5 + index * 0.35, FLY) } })),
     old: { names: trace.old, total: trace.documents.length, alpha: state('shipped', 2.6, 0.4) },
     answers: { ...trace.answers, shippedShown: state('answers', 0.5, 0.4), newestShown: state('answers', 1.8, 0.4) },
     practice: { today: trace.today, alpha: state('practice', 2.5, 0.5) },
@@ -144,8 +146,11 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119', CELL = '#151c2b';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c', TINT = '#b78cff';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28, TEXT_X = 110, NUMBERS_X = 520, PANEL_Y = 74, CELL_H = 22;
-const STORE_X = 140, SHIPPED_X = 430, NEWEST_X = 540, FORCE_X = 650, ROW_Y = 198, ROW_STEP = 26, CHIP_W = 56, CHIP_H = 18;
+export const LEFT = 28, TEXT_X = 110, NUMBERS_X = 520, PANEL_Y = 74, CELL_H = 22;
+export const STORE_X = 140, STORE_STEP = 62, SHIPPED_X = 430, NEWEST_X = 540, FORCE_X = 650, ROW_Y = 198, ROW_STEP = 26, CHIP_W = 56, CHIP_H = 18;
+export const DROP = 10;                         // a version drops this far into its place in the store
+export const FLY = 0.55;                        // seconds a picked version takes to travel from the store to its column
+export const PANELS = { text: { x: TEXT_X, cell: 26 }, numbers: { x: NUMBERS_X, cell: 40 } };
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -156,7 +161,7 @@ function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
 
 function chip(ctx, x, y, width, text, color, filled, alpha) {
   if (alpha <= 0) return;
-  ctx.globalAlpha = alpha;
+  ctx.globalAlpha = Math.min(1, alpha * 2);
   if (filled) {
     ctx.fillStyle = color;
     ctx.fillRect(x, y, width, CHIP_H);
@@ -172,6 +177,12 @@ function chip(ctx, x, y, width, text, color, filled, alpha) {
 // after the pair that decided is drawn pale: it was never looked at.
 function comparison(ctx, panel, names, x, cellWidth, color, conclusion, rest) {
   const pitch = cellWidth + 6;
+  if (panel.pairs[0].shown > 0) {                         // the pair being looked at
+    ctx.globalAlpha = panel.pairs[0].shown;
+    ctx.strokeStyle = INK;
+    ctx.strokeRect(x + panel.scan * pitch - 3.5, PANEL_Y - 3.5, cellWidth + 7, 2 * CELL_H + 13);
+    ctx.globalAlpha = 1;
+  }
   panel.pairs.forEach((pair, index) => {
     if (pair.shown <= 0) return;
     ctx.globalAlpha = pair.shown;
@@ -238,11 +249,14 @@ export function drawScene(ctx, scene) {
   documents.forEach((entry, row) => {
     const y = ROW_Y + row * ROW_STEP;
     say(entry.named, entry.doc, LEFT, y + 13, INK);
-    scene.entries.filter((version) => version.doc === entry.doc).forEach((version, index) => chip(ctx, STORE_X + index * 62, y, CHIP_W, version.version, DIM, false, version.shown));
-    chip(ctx, SHIPPED_X, y, CHIP_W, entry.shipped, entry.old ? RED : AMBER, true, entry.shippedShown);
-    chip(ctx, NEWEST_X, y, CHIP_W, entry.newest, GREEN, true, entry.newestShown);
+    const stored = scene.entries.filter((version) => version.doc === entry.doc);
+    stored.forEach((version, index) => chip(ctx, STORE_X + index * STORE_STEP, y - DROP * (1 - ease(version.shown)), CHIP_W, version.version, DIM, false, version.shown));
+    // The version each rule picks is copied out of the store into its column, along the row.
+    const from = (version) => STORE_X + stored.findIndex((item) => item.version === version) * STORE_STEP;
+    chip(ctx, lerp(from(entry.shipped), SHIPPED_X, ease(entry.fly.shipped)), y, CHIP_W, entry.shipped, entry.old ? RED : AMBER, true, entry.shippedShown);
+    chip(ctx, lerp(from(entry.newest), NEWEST_X, ease(entry.fly.newest)), y, CHIP_W, entry.newest, GREEN, true, entry.newestShown);
     if (entry.inForce === null) say(entry.inForceShown, 'none yet', FORCE_X, y + 13, TINT);
-    else chip(ctx, FORCE_X, y, CHIP_W, entry.inForce, TINT, entry.inForce !== entry.newest, entry.inForceShown);
+    else chip(ctx, lerp(from(entry.inForce), FORCE_X, ease(entry.fly.inForce)), y, CHIP_W, entry.inForce, TINT, entry.inForce !== entry.newest, entry.inForceShown);
   });
 
   // What it means for the index, and for an answer.

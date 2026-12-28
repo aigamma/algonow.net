@@ -52,7 +52,7 @@ const NOT_YET_ANIMATED = new Set([
   'merge-lora-adapter-into-base-weight', 'merge-teacher-probabilities-into-student-classes',
   'mix-old-examples-into-the-new-fine-tuning-set', 'mmr-diversify-results', 'move-the-spans-when-you-clean-the-text',
   'name-chunks-by-content-not-by-position', 'near-duplicates-by-shingle-jaccard',
-  'newest-version-of-each-document', 'normalize-text-before-using-it-as-a-key', 'notice-a-changed-teacher-with-a-canary-set',
+  'normalize-text-before-using-it-as-a-key', 'notice-a-changed-teacher-with-a-canary-set',
   'number-sources-and-check-citations', 'one-call-for-identical-requests-in-flight', 'one-prompt-template-for-training-and-serving',
   'one-queue-in-front-of-all-replicas', 'one-search-for-each-part-of-a-question', 'overfit-one-batch-before-the-long-run',
   'pack-shards-under-a-byte-limit', 'pad-on-the-left-when-a-model-writes-on-from-a-batch', 'pareto-front-of-accuracy-and-cost',

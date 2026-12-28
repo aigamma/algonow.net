@@ -3,9 +3,10 @@
 // practice_answer.py, its timeline must be a reading pace, and its scenes must
 // stay consistent at every sampled moment.
 import test from 'node:test';
+import { near as within, micro, frame, momentsOf } from './helpers/lesson-motion.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, parts, laterParts, newest, newestAsText, newestInForce, W, H } from '../scenarios/newest-version-of-each-document/visuals/newestVersionModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, parts, laterParts, newest, newestAsText, newestInForce, W, H, PANEL_Y, CELL_H, STORE_X, STORE_STEP, SHIPPED_X, NEWEST_X, FORCE_X, ROW_Y, ROW_STEP, CHIP_W, CHIP_H, DROP, PANELS } from '../scenarios/newest-version-of-each-document/visuals/newestVersionModel.js';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/newest-version-of-each-document/python/fixtures/documents.json');
@@ -155,4 +156,67 @@ test('drawScene writes both conclusions and every choice, and runs against a bar
   written.length = 0;
   drawScene(ctx, scene(beatOf('text').start + beatOf('text').duration - 0.01));
   assert.ok(written.includes('so 1.9 is later') && !written.includes('so 1.10 is later'));
+});
+
+// ---------------------------------------------------------------- the motion
+// The versions drop into their places in the store; in each comparison a bracket walks from pair to pair and stays
+// on the pair that decides; and the version each rule picks is copied out of the store and travels along its row
+// into its column.
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+const END = scene(timeline.duration);
+const INK = '#e9edf6', DIM = '#9aa5bd', GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c', TINT = '#b78cff';
+const slotOf = (doc, version) => STORE_X + END.entries.filter((entry) => entry.doc === doc).findIndex((entry) => entry.version === version) * STORE_STEP;
+
+test('the versions drop into their places in the store', () => {
+  let dropping = 0;
+  for (const t of momentsOf(timeline, 'intro')) {
+    for (const entry of drawnAt(t).strokes.filter((item) => item.color === DIM && item.w === CHIP_W - 1)) {
+      const row = END.documents.findIndex((doc, index) => entry.y - 0.5 <= ROW_Y + index * ROW_STEP + 1e-9 && entry.y - 0.5 >= ROW_Y + index * ROW_STEP - DROP - 1e-9);
+      assert.ok(row >= 0, `a version is on its way into a row, never past it (${t})`);
+      if (entry.y - 0.5 < ROW_Y + row * ROW_STEP - 0.5) dropping += 1;
+    }
+  }
+  assert.ok(dropping > 5, 'the versions are seen dropping in');
+});
+
+test('in each comparison a bracket walks from pair to pair and stays on the pair that decides', () => {
+  for (const [kind, panel, decides] of [['text', PANELS.text, 2], ['numbers', PANELS.numbers, 1]]) {
+    const pitch = panel.cell + 6;
+    const brackets = (t) => drawnAt(t).strokes.filter((entry) => entry.color === INK && entry.h === 2 * CELL_H + 13 && entry.x > panel.x - 10 && entry.x < panel.x + 4 * pitch);
+    let between = 0;
+    for (const t of momentsOf(timeline, kind)) {
+      for (const entry of brackets(t)) {
+        const place = (entry.x + 3.5 - panel.x) / pitch;
+        assert.ok(place >= -1e-9 && place <= decides + 1e-9, `${kind}: the bracket keeps to the pairs that are looked at (${t})`);
+        if (Math.abs(place - Math.round(place)) > 0.05) between += 1;
+      }
+    }
+    assert.ok(between > 2, `${kind}: the bracket is seen walking`);
+    assert.deepEqual(brackets(timeline.duration).map((entry) => micro(entry.x)), [micro(panel.x + decides * pitch - 3.5)], `${kind}: it stays on the pair that decides`);
+  }
+  assert.deepEqual([END.text.pairs.findIndex((pair) => !pair.same), END.numbers.pairs.findIndex((pair) => !pair.same)], [2, 1]);
+});
+
+test('the version each rule picks is copied out of the store and travels along its row into its column', () => {
+  for (const [kind, key, column, colors] of [['shipped', 'shipped', SHIPPED_X, [AMBER, RED]], ['newest', 'newest', NEWEST_X, [GREEN]], ['practice', 'inForce', FORCE_X, [TINT]]]) {
+    let flying = 0;
+    for (const t of momentsOf(timeline, kind)) {
+      const drawn = drawnAt(t);
+      const chips = [...drawn.rects.filter((rect) => colors.includes(rect.color) && rect.w === CHIP_W && rect.h === CHIP_H).map((rect) => [rect.x, rect.y]),
+        ...drawn.strokes.filter((entry) => colors.includes(entry.color) && entry.w === CHIP_W - 1 && entry.h === CHIP_H - 1).map((entry) => [entry.x - 0.5, entry.y - 0.5])];
+      for (const [x, y] of chips) {
+        if (y > 400) continue;                                  // the key
+        const row = Math.round((y - ROW_Y) / ROW_STEP);
+        const entry = END.documents[row];
+        assert.ok(entry && within(y, ROW_Y + row * ROW_STEP), `${kind}: a chip keeps to its row (${t})`);
+        const from = slotOf(entry.doc, entry[key]);
+        assert.ok(x >= from - 1e-9 && x <= column + 1e-9, `${kind}: ${entry.doc} travels from its version in the store to the column (${t})`);
+        if (x < column - 1) flying += 1;
+      }
+    }
+    assert.ok(flying > 5, `${kind}: the picked versions are seen travelling`);
+  }
+  const end = drawnAt(timeline.duration);
+  const at = (x) => end.rects.filter((rect) => rect.x === x && rect.w === CHIP_W && rect.h === CHIP_H).length + end.strokes.filter((entry) => entry.x === x + 0.5 && entry.w === CHIP_W - 1).length;
+  assert.deepEqual([at(SHIPPED_X), at(NEWEST_X), at(FORCE_X)], [5, 5, 4], 'every document has its version in the two columns, and four have one in force');
 });

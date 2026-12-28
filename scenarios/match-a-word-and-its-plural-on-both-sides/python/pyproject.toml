@@ -1,0 +1,10 @@
+[project]
+name = "match-a-word-and-its-plural-on-both-sides"
+version = "0.1.0"
+description = "One function cuts a plural ending from a word, and the same function reads the question and the pages of a keyword search, so that a question about refunds finds the page about a refund: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

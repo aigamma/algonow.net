@@ -1,0 +1,10 @@
+query                    as shipped        with the rule
+refund for my cards      policy (1 word)   refunds (2 words)
+deliveries and policies  nothing           policy (2 words)
+invoices for orders      policy (1 word)   invoice (3 words)
+addresses on accounts    address (1 word)  address (2 words)
+
+as shipped: the right page for 1 of 4 queries, by 1 word at most
+with the rule: the right page for 4 of 4 queries
+the rule reads 'deliveries and policies' as: delivery and policy
+OK

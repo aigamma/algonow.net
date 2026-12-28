@@ -1,0 +1,8 @@
+word        its stem
+boxes       box
+addresses   address
+invoices    invoice
+cases       case
+policies    policy
+addresses on accounts finds address by 3 words
+OK

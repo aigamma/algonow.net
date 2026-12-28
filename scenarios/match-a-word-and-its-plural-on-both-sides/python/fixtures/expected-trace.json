@@ -1,0 +1,389 @@
+{
+ "pages": [
+  {
+   "name": "refunds",
+   "text": "how refunds are paid back to your card",
+   "plain": [
+    "how",
+    "refunds",
+    "are",
+    "paid",
+    "back",
+    "to",
+    "your",
+    "card"
+   ],
+   "rule": [
+    "how",
+    "refund",
+    "are",
+    "paid",
+    "back",
+    "to",
+    "your",
+    "card"
+   ]
+  },
+  {
+   "name": "policy",
+   "text": "our policy for a late delivery",
+   "plain": [
+    "our",
+    "policy",
+    "for",
+    "a",
+    "late",
+    "delivery"
+   ],
+   "rule": [
+    "our",
+    "policy",
+    "for",
+    "a",
+    "late",
+    "delivery"
+   ]
+  },
+  {
+   "name": "invoice",
+   "text": "download an invoice for an order",
+   "plain": [
+    "download",
+    "an",
+    "invoice",
+    "for",
+    "an",
+    "order"
+   ],
+   "rule": [
+    "download",
+    "an",
+    "invoice",
+    "for",
+    "an",
+    "order"
+   ]
+  },
+  {
+   "name": "address",
+   "text": "change the address on your account",
+   "plain": [
+    "change",
+    "the",
+    "address",
+    "on",
+    "your",
+    "account"
+   ],
+   "rule": [
+    "change",
+    "the",
+    "address",
+    "on",
+    "your",
+    "account"
+   ]
+  }
+ ],
+ "queries": [
+  {
+   "text": "refund for my cards",
+   "wanted": "refunds",
+   "shipped": {
+    "words": [
+     "refund",
+     "for",
+     "my",
+     "cards"
+    ],
+    "counts": [
+     [
+      "refunds",
+      0
+     ],
+     [
+      "policy",
+      1
+     ],
+     [
+      "invoice",
+      1
+     ],
+     [
+      "address",
+      0
+     ]
+    ],
+    "best": [
+     "policy",
+     1
+    ],
+    "told": "policy (1 word)"
+   },
+   "rule": {
+    "words": [
+     "refund",
+     "for",
+     "my",
+     "card"
+    ],
+    "counts": [
+     [
+      "refunds",
+      2
+     ],
+     [
+      "policy",
+      1
+     ],
+     [
+      "invoice",
+      1
+     ],
+     [
+      "address",
+      0
+     ]
+    ],
+    "best": [
+     "refunds",
+     2
+    ],
+    "told": "refunds (2 words)"
+   }
+  },
+  {
+   "text": "deliveries and policies",
+   "wanted": "policy",
+   "shipped": {
+    "words": [
+     "deliveries",
+     "and",
+     "policies"
+    ],
+    "counts": [
+     [
+      "refunds",
+      0
+     ],
+     [
+      "policy",
+      0
+     ],
+     [
+      "invoice",
+      0
+     ],
+     [
+      "address",
+      0
+     ]
+    ],
+    "best": [
+     null,
+     0
+    ],
+    "told": "nothing"
+   },
+   "rule": {
+    "words": [
+     "delivery",
+     "and",
+     "policy"
+    ],
+    "counts": [
+     [
+      "refunds",
+      0
+     ],
+     [
+      "policy",
+      2
+     ],
+     [
+      "invoice",
+      0
+     ],
+     [
+      "address",
+      0
+     ]
+    ],
+    "best": [
+     "policy",
+     2
+    ],
+    "told": "policy (2 words)"
+   }
+  },
+  {
+   "text": "invoices for orders",
+   "wanted": "invoice",
+   "shipped": {
+    "words": [
+     "invoices",
+     "for",
+     "orders"
+    ],
+    "counts": [
+     [
+      "refunds",
+      0
+     ],
+     [
+      "policy",
+      1
+     ],
+     [
+      "invoice",
+      1
+     ],
+     [
+      "address",
+      0
+     ]
+    ],
+    "best": [
+     "policy",
+     1
+    ],
+    "told": "policy (1 word)"
+   },
+   "rule": {
+    "words": [
+     "invoice",
+     "for",
+     "order"
+    ],
+    "counts": [
+     [
+      "refunds",
+      0
+     ],
+     [
+      "policy",
+      1
+     ],
+     [
+      "invoice",
+      3
+     ],
+     [
+      "address",
+      0
+     ]
+    ],
+    "best": [
+     "invoice",
+     3
+    ],
+    "told": "invoice (3 words)"
+   }
+  },
+  {
+   "text": "addresses on accounts",
+   "wanted": "address",
+   "shipped": {
+    "words": [
+     "addresses",
+     "on",
+     "accounts"
+    ],
+    "counts": [
+     [
+      "refunds",
+      0
+     ],
+     [
+      "policy",
+      0
+     ],
+     [
+      "invoice",
+      0
+     ],
+     [
+      "address",
+      1
+     ]
+    ],
+    "best": [
+     "address",
+     1
+    ],
+    "told": "address (1 word)"
+   },
+   "rule": {
+    "words": [
+     "addresse",
+     "on",
+     "account"
+    ],
+    "counts": [
+     [
+      "refunds",
+      0
+     ],
+     [
+      "policy",
+      0
+     ],
+     [
+      "invoice",
+      0
+     ],
+     [
+      "address",
+      2
+     ]
+    ],
+    "best": [
+     "address",
+     2
+    ],
+    "told": "address (2 words)"
+   }
+  }
+ ],
+ "found": {
+  "shipped": 1,
+  "rule": 4
+ },
+ "most": 1,
+ "practice": {
+  "query": "addresses on accounts",
+  "words": [
+   "boxes",
+   "addresses",
+   "invoices",
+   "cases",
+   "policies"
+  ],
+  "shipped": {
+   "stems": [
+    "boxe",
+    "addresse",
+    "invoice",
+    "case",
+    "policy"
+   ],
+   "best": [
+    "address",
+    2
+   ]
+  },
+  "answer": {
+   "stems": [
+    "box",
+    "address",
+    "invoice",
+    "case",
+    "policy"
+   ],
+   "best": [
+    "address",
+    3
+   ]
+  }
+ }
+}

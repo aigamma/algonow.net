@@ -1,0 +1,8 @@
+text                           with the rule
+where is my parcel             shipping 0.90
+I was charged twice            billing 0.90
+I want to send the shoes back  returns 0.80
+I cannot log in                account 0.85
+the app keeps crashing         other 0.70
+the row that still says misc teaches other 0.70
+OK

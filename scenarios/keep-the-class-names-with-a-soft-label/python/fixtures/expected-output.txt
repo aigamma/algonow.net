@@ -1,0 +1,12 @@
+text                           the teacher     as shipped      with the rule
+where is my parcel             shipping 0.90   returns 0.90    shipping 0.90
+I was charged twice            billing 0.90    billing 0.90    billing 0.90
+I want to send the shoes back  returns 0.80    returns 0.80    returns 0.80
+I cannot log in                account 0.85    billing 0.85    account 0.85
+
+as shipped 2 of 4 rows teach another class than the teacher named:
+  where is my parcel
+  I cannot log in
+and no row adds up to less than 1.00
+with the rule 4 of 4 rows teach the class that the teacher named
+OK

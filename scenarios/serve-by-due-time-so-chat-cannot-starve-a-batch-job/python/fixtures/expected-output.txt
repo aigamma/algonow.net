@@ -1,0 +1,19 @@
+                                as shipped         with the rule
+request  kind  comes  work   starts  waits    due  starts  waits
+c1       chat      0     2        0      0      0       0      0
+b1       batch     1     4       18     17      9      12     11
+c2       chat      2     2        2      0      2       2      0
+e1       embed     3     2       16     13      7       8      5
+c3       chat      4     2        4      0      4       4      0
+c4       chat      6     2        6      0      6       6      0
+c5       chat      8     2        8      0      8      10      2
+c6       chat     10     2       10      0     10      16      6
+c7       chat     12     2       12      0     12      18      6
+c8       chat     14     2       14      0     14      20      6
+
+as shipped the order is:    c1 c2 c3 c4 c5 c6 c7 c8 e1 b1
+with the rule the order is: c1 c2 c3 c4 e1 c5 b1 c6 c7 c8
+as shipped the longest waits are: chat 0 s, embed 13 s, batch 17 s
+with the rule the longest waits are: chat 6 s, embed 5 s, batch 11 s
+with 8 more chat requests the batch job waits 33 s as shipped, and 11 s with the rule
+OK

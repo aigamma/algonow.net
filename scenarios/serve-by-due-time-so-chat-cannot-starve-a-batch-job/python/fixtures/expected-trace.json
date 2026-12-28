@@ -1,0 +1,170 @@
+{
+ "kinds": [
+  {
+   "kind": "chat",
+   "level": 0,
+   "patience": 0
+  },
+  {
+   "kind": "embed",
+   "level": 1,
+   "patience": 4
+  },
+  {
+   "kind": "batch",
+   "level": 2,
+   "patience": 8
+  }
+ ],
+ "requests": [
+  {
+   "id": "c1",
+   "kind": "chat",
+   "at": 0,
+   "work": 2,
+   "due": 0,
+   "shipped": 0,
+   "rule": 0
+  },
+  {
+   "id": "b1",
+   "kind": "batch",
+   "at": 1,
+   "work": 4,
+   "due": 9,
+   "shipped": 18,
+   "rule": 12
+  },
+  {
+   "id": "c2",
+   "kind": "chat",
+   "at": 2,
+   "work": 2,
+   "due": 2,
+   "shipped": 2,
+   "rule": 2
+  },
+  {
+   "id": "e1",
+   "kind": "embed",
+   "at": 3,
+   "work": 2,
+   "due": 7,
+   "shipped": 16,
+   "rule": 8
+  },
+  {
+   "id": "c3",
+   "kind": "chat",
+   "at": 4,
+   "work": 2,
+   "due": 4,
+   "shipped": 4,
+   "rule": 4
+  },
+  {
+   "id": "c4",
+   "kind": "chat",
+   "at": 6,
+   "work": 2,
+   "due": 6,
+   "shipped": 6,
+   "rule": 6
+  },
+  {
+   "id": "c5",
+   "kind": "chat",
+   "at": 8,
+   "work": 2,
+   "due": 8,
+   "shipped": 8,
+   "rule": 10
+  },
+  {
+   "id": "c6",
+   "kind": "chat",
+   "at": 10,
+   "work": 2,
+   "due": 10,
+   "shipped": 10,
+   "rule": 16
+  },
+  {
+   "id": "c7",
+   "kind": "chat",
+   "at": 12,
+   "work": 2,
+   "due": 12,
+   "shipped": 12,
+   "rule": 18
+  },
+  {
+   "id": "c8",
+   "kind": "chat",
+   "at": 14,
+   "work": 2,
+   "due": 14,
+   "shipped": 14,
+   "rule": 20
+  }
+ ],
+ "order": {
+  "shipped": [
+   "c1",
+   "c2",
+   "c3",
+   "c4",
+   "c5",
+   "c6",
+   "c7",
+   "c8",
+   "e1",
+   "b1"
+  ],
+  "rule": [
+   "c1",
+   "c2",
+   "c3",
+   "c4",
+   "e1",
+   "c5",
+   "b1",
+   "c6",
+   "c7",
+   "c8"
+  ]
+ },
+ "longest": {
+  "shipped": {
+   "chat": 0,
+   "embed": 13,
+   "batch": 17
+  },
+  "rule": {
+   "chat": 6,
+   "embed": 5,
+   "batch": 11
+  }
+ },
+ "end": 22,
+ "job": "b1",
+ "more": {
+  "count": 8,
+  "shipped": 33,
+  "rule": 11
+ },
+ "practice": [
+  {
+   "id": "b1",
+   "patience": 2,
+   "shipped": 11,
+   "answer": 3
+  },
+  {
+   "id": "c4",
+   "patience": 20,
+   "shipped": 0,
+   "answer": 14
+  }
+ ]
+}

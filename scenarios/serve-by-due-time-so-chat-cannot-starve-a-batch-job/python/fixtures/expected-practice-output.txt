@@ -1,0 +1,13 @@
+request  kind  comes  own   due  starts  waits
+c1       chat      0    -     0       0      0
+b1       batch     1    2     3       4      3
+c2       chat      2    -     2       2      0
+e1       embed     3    -     7      10      7
+c3       chat      4    -     4       8      4
+c4       chat      6   20    26      20     14
+c5       chat      8    -     8      12      4
+c6       chat     10    -    10      14      4
+c7       chat     12    -    12      16      4
+c8       chat     14    -    14      18      4
+the batch job b1 waits 3 s and the chat request c4 14 s
+OK

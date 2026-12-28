@@ -1,0 +1,6 @@
+slice     chance  its bar  in turn
+billing   0.0012  0.00625  flagged
+login     0.0065  0.00714  flagged
+account   0.0327  0.00833  ends it
+flagged in turn: billing, login
+OK

@@ -1,0 +1,98 @@
+{
+ "alpha": 0.05,
+ "slices": [
+  {
+   "name": "billing",
+   "lost": 15,
+   "won": 2,
+   "chance": 0.0011749267578125,
+   "alone": true,
+   "together": true
+  },
+  {
+   "name": "login",
+   "lost": 12,
+   "won": 2,
+   "chance": 0.0064697265625,
+   "alone": true,
+   "together": false
+  },
+  {
+   "name": "account",
+   "lost": 9,
+   "won": 2,
+   "chance": 0.03271484375,
+   "alone": true,
+   "together": false
+  },
+  {
+   "name": "shipping",
+   "lost": 9,
+   "won": 3,
+   "chance": 0.072998046875,
+   "alone": false,
+   "together": false
+  },
+  {
+   "name": "other",
+   "lost": 6,
+   "won": 5,
+   "chance": 0.5,
+   "alone": false,
+   "together": false
+  },
+  {
+   "name": "invoices",
+   "lost": 7,
+   "won": 7,
+   "chance": 0.604736328125,
+   "alone": false,
+   "together": false
+  },
+  {
+   "name": "returns",
+   "lost": 5,
+   "won": 6,
+   "chance": 0.7255859375,
+   "alone": false,
+   "together": false
+  },
+  {
+   "name": "refunds",
+   "lost": 4,
+   "won": 8,
+   "chance": 0.927001953125,
+   "alone": false,
+   "together": false
+  }
+ ],
+ "bars": {
+  "alone": 0.05,
+  "together": 0.00625
+ },
+ "flagged": {
+  "alone": [
+   "billing",
+   "login",
+   "account"
+  ],
+  "together": [
+   "billing"
+  ]
+ },
+ "practice": {
+  "shipped": [
+   "billing"
+  ],
+  "turn": [
+   "billing",
+   "login"
+  ],
+  "bars": [
+   0.00625,
+   0.0071428571428571435,
+   0.008333333333333333
+  ],
+  "ends": "account"
+ }
+}

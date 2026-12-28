@@ -1,0 +1,13 @@
+slice     lost  won  chance  5% each  5% in all
+billing     15    2  0.0012  flagged  flagged
+login       12    2  0.0065  flagged  -
+account      9    2  0.0327  flagged  -
+shipping     9    3  0.0730  -        -
+other        6    5  0.5000  -        -
+invoices     7    7  0.6047  -        -
+returns      5    6  0.7256  -        -
+refunds      4    8  0.9270  -        -
+
+as shipped 3 of 8 slices are flagged, each held to 0.05
+with the rule 1 of 8, each held to 0.05 / 8 = 0.00625
+OK

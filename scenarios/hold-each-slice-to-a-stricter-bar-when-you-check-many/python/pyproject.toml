@@ -1,0 +1,10 @@
+[project]
+name = "hold-each-slice-to-a-stricter-bar-when-you-check-many"
+version = "0.1.0"
+description = "A release gate that checks eight slices at 5% each flags a slice by chance far more often than 5% of the time; holding each slice to 5% divided by the number of slices fixes that: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

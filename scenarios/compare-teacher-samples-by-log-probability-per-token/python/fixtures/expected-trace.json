@@ -1,0 +1,217 @@
+{
+ "tickets": [
+  {
+   "samples": [
+    {
+     "text": "Thanks.",
+     "logprobs": [
+      -0.6,
+      -0.3
+     ],
+     "tokens": 2,
+     "total": -0.9,
+     "each": -0.45,
+     "short": true
+    },
+    {
+     "text": "Your refund was sent on Monday.",
+     "logprobs": [
+      -0.2,
+      -0.1,
+      -0.3,
+      -0.25,
+      -0.15,
+      -0.35,
+      -0.05
+     ],
+     "tokens": 7,
+     "total": -1.4,
+     "each": -0.2,
+     "short": false
+    },
+    {
+     "text": "It can take a while, so please wait and see.",
+     "logprobs": [
+      -0.9,
+      -0.6,
+      -0.7,
+      -0.4,
+      -0.8,
+      -0.5,
+      -0.9,
+      -0.7,
+      -0.6,
+      -0.8,
+      -0.9,
+      -0.6
+     ],
+     "tokens": 12,
+     "total": -8.4,
+     "each": -0.7,
+     "short": false
+    }
+   ],
+   "shipped": 0,
+   "rule": 1
+  },
+  {
+   "samples": [
+    {
+     "text": "Use the link on the sign in page.",
+     "logprobs": [
+      -0.3,
+      -0.1,
+      -0.25,
+      -0.2,
+      -0.1,
+      -0.35,
+      -0.15,
+      -0.2,
+      -0.33
+     ],
+     "tokens": 9,
+     "total": -1.98,
+     "each": -0.22,
+     "short": false
+    },
+    {
+     "text": "Sorry.",
+     "logprobs": [
+      -0.8,
+      -0.3
+     ],
+     "tokens": 2,
+     "total": -1.1,
+     "each": -0.55,
+     "short": true
+    },
+    {
+     "text": "Please contact us.",
+     "logprobs": [
+      -0.5,
+      -0.7,
+      -0.4,
+      -0.4
+     ],
+     "tokens": 4,
+     "total": -2.0,
+     "each": -0.5,
+     "short": true
+    }
+   ],
+   "shipped": 1,
+   "rule": 0
+  },
+  {
+   "samples": [
+    {
+     "text": "Yes, from ten to four.",
+     "logprobs": [
+      -0.1,
+      -0.05,
+      -0.2,
+      -0.25,
+      -0.1,
+      -0.3,
+      -0.05
+     ],
+     "tokens": 7,
+     "total": -1.05,
+     "each": -0.15,
+     "short": false
+    },
+    {
+     "text": "It may be.",
+     "logprobs": [
+      -0.8,
+      -0.9,
+      -0.7,
+      -0.4
+     ],
+     "tokens": 4,
+     "total": -2.8,
+     "each": -0.7,
+     "short": true
+    },
+    {
+     "text": "We are open on Sundays from ten in the morning until four.",
+     "logprobs": [
+      -0.3,
+      -0.2,
+      -0.25,
+      -0.35,
+      -0.3,
+      -0.4,
+      -0.3,
+      -0.35,
+      -0.25,
+      -0.2,
+      -0.4,
+      -0.3,
+      -0.25
+     ],
+     "tokens": 13,
+     "total": -3.85,
+     "each": -0.296153846,
+     "short": false
+    }
+   ],
+   "shipped": 0,
+   "rule": 0
+  }
+ ],
+ "shipped": {
+  "shortest": 2,
+  "tokens": [
+   2,
+   2,
+   7
+  ]
+ },
+ "rule": {
+  "shortest": 0,
+  "tokens": [
+   7,
+   9,
+   7
+  ],
+  "probability": 0.818730753
+ },
+ "practice": {
+  "least": 5,
+  "shipped": [
+   {
+    "text": "Done.",
+    "tokens": 2,
+    "each": -0.075
+   },
+   {
+    "text": "Yes.",
+    "tokens": 2,
+    "each": -0.2
+   },
+   {
+    "text": "Ok.",
+    "tokens": 2,
+    "each": -0.03
+   }
+  ],
+  "answer": [
+   {
+    "text": "Your order was shipped today.",
+    "tokens": 6,
+    "each": -0.25
+   },
+   {
+    "text": "Yes.",
+    "tokens": 2,
+    "each": -0.2
+   },
+   {
+    "text": "Please try that again.",
+    "tokens": 5,
+    "each": -0.2
+   }
+  ]
+ }
+}

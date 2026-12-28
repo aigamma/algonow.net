@@ -1,0 +1,5 @@
+samples under 5 tokens are left out of the choice, unless no sample of the ticket is long enough
+  ticket 1 keeps a sample of 6 tokens, -0.25 a token: Your order was shipped today.
+  ticket 2 keeps a sample of 2 tokens, -0.20 a token: Yes.
+  ticket 3 keeps a sample of 5 tokens, -0.20 a token: Please try that again.
+OK

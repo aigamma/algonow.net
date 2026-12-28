@@ -1,0 +1,19 @@
+3 tickets, and 3 samples of the teacher for each, with the log probability of every token
+
+the samples of ticket 1
+  tokens   total  a token
+       2   -0.90    -0.45  Thanks.
+       7   -1.40    -0.20  Your refund was sent on Monday.
+      12   -8.40    -0.70  It can take a while, so please wait and see.
+as shipped, the sample with the highest total is kept
+  ticket 1   2 tokens  Thanks.
+  ticket 2   2 tokens  Sorry.
+  ticket 3   7 tokens  Yes, from ten to four.
+  the shortest sample of its ticket was kept 2 times of 3
+with the rule, the sample with the highest log probability per token is kept
+  ticket 1   7 tokens  Your refund was sent on Monday.
+  ticket 2   9 tokens  Use the link on the sign in page.
+  ticket 3   7 tokens  Yes, from ten to four.
+  the shortest sample of its ticket was kept 0 times of 3
+  per token, the sample of ticket 1 has -0.20: a typical token of it had a probability of 0.82
+OK

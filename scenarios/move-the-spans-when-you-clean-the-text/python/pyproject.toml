@@ -1,0 +1,10 @@
+[project]
+name = "move-the-spans-when-you-clean-the-text"
+version = "0.1.0"
+description = "A ticket with marked spans is cleaned one character at a time, with the place of each kept character written down, so that every span can be moved to the cleaned text: a worked Python example, standard library only"
+requires-python = ">=3.11"
+dependencies = []
+
+# The lesson needs none of this: copy solution.py (or starter.py) anywhere and
+# run it with python. The behind-the-scenes checks run from this directory:
+#   PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py"

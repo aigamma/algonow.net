@@ -1,0 +1,313 @@
+{
+ "schemaVersion": 1,
+ "slug": "move-the-spans-when-you-clean-the-text",
+ "track": "data-pipelines",
+ "language": "python",
+ "system": {
+  "context": "Orbit trains a model to find the order number, the name and the address in a ticket, from spans that people marked: the place where a piece of the text starts and the place where it ends, counted in characters. A cleaning step that makes one space of every run of blanks was added to the pipeline. The text got shorter and the spans stayed where they were, so most of them marked other characters, and no line failed.",
+  "request": "A worked Python example of one action: clean the text one character at a time, write down the place of each character that is kept, and move each span by counting the kept characters before its start and before its end. With the old places beside it on the same ticket, the exact output, and one practice variation that also leaves out characters that cannot be seen.",
+  "inputs": [
+   "TEXT and SPANS, written inline in solution.py: a ticket of 72 characters with untidy blanks, and three spans as a start, an end and a label",
+   "The order number stands before the first blank that is taken out, one blank is taken out before the name, and five before the address",
+   "No files and no network"
+  ],
+  "outputs": [
+   "cleaned returns the text with one space for every run of blanks and none at its ends, and the place that each of its characters had; moved returns a span of the cleaned text; marked returns the piece that a span marks",
+   "python solution.py prints, for each span, what it marked, what its old places mark after cleaning and what it marks after it was moved, then how many spans are still right as shipped, where two spans moved, and OK",
+   "python starter.py prints NOT OK and exits 1 as shipped; after the practice change it prints how many characters cannot be seen, what the three spans mark, and OK"
+  ],
+  "constraints": [
+   "Standard library only; each lesson file runs alone in an empty directory with python -I -S; no fixtures, credentials, or network",
+   "cleaned gives the same text as split and join give, and one place for each character of it; the spans and the list of places are not changed",
+   "What shipped is in the file as split and join with the spans as they were",
+   "Ordinary Python only: enumerate, isspace, a list with [-1] and pop, continue, two values returned and taken apart, bisect.bisect_left, a slice, split and join, !r and a width in an f-string, and assert with a message; no classes, regular expressions, or comprehensions"
+  ],
+  "successCriteria": [
+   "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: as shipped 1 of 3 spans still marks its text, and with the rule the name is at 33 to 41 and the address at 43 to 55",
+   "For every span of nine small texts the moved places are those that a count one by one gives, and on 4,000 seeded tickets a separate calculation with split and join gives the same place for all 9,823 spans",
+   "starter.py run alone exits 1 with NOT OK and no traceback, and still reports NOT OK for five wrong versions; two versions written another way print expected-practice-output.txt byte for byte; practice_answer.py run alone exits 0 and matches that file",
+   "On the seeded tickets 6,086 of 9,823 spans mark other characters with the old places and none with the rule; the rival is measured too: a search for the marked words finds another place for 1,241 spans"
+  ]
+ },
+ "python": {
+  "package": "moved_spans",
+  "dependencies": "stdlib",
+  "starterExitCode": 1
+ },
+ "fixtures": [
+  {
+   "path": "python/fixtures/expected-output.txt",
+   "description": "The exact standard output of solution.py run alone; the lesson page displays this file and the test compares the real run against it byte for byte.",
+   "sha256": "8262ff8c16550ae2d40603f06e2cd1407ee71bda0fbc0926ad6a4ca00df9405a"
+  },
+  {
+   "path": "python/fixtures/expected-practice-output.txt",
+   "description": "The exact standard output of practice_answer.py run alone: the practice variation's expected result.",
+   "sha256": "b2e8fc913cf45f266ddc49f0575a7f256ae0faeaf16b404de58283e08dfaa92c"
+  },
+  {
+   "path": "python/fixtures/ticket.json",
+   "description": "The ticket and its spans exactly as the file defines them, and the ticket, the spans and the characters to leave out of the practice variation; the animation runs on this copy and a Python test pins it to the files.",
+   "sha256": "1ec95228ac7c2191ea4951947584b4c31172664c51105d48f83b81037629d7a9"
+  },
+  {
+   "path": "python/fixtures/cleaning.json",
+   "description": "Every character that Python holds to be a blank, and for 26 texts made by hand and 120 seeded tickets the cleaned text, the place of each kept character, the spans moved and what they mark, with the cleaning of the worked example and with that of the practice answer; the test of the animation holds its port of the functions against this file.",
+   "sha256": "a2c0b9ac67e18e10f8ef93e1ee7953c181381a9340540881529815a7697d2924"
+  },
+  {
+   "path": "python/fixtures/expected-trace.json",
+   "description": "The cleaned text, the place of each kept character, and for each span what it marked, what its old places mark in the cleaned text, where it moved and what it marks there, then both versions of the practice variation, all derived from the Python files; the animation must replay it exactly.",
+   "sha256": "f73d74de35d5c8749e3a66436a91a9111ef6542da1d6a35dad69213d0af56715"
+  }
+ ],
+ "checks": [
+  {
+   "id": "solution-exact-output",
+   "kind": "correctness",
+   "description": "solution.py copied alone into an empty directory and run with python -I -S exits 0 with empty stderr and prints expected-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_solution_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "lesson-input",
+   "kind": "correctness",
+   "description": "The ticket has 72 characters and three spans that mark A-5512, Ana Ruiz and 12 Mill Lane; cleaning takes out the six blanks at places 22, 44 to 47 and 62, and leaves 66 characters.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_lesson_input_is_a_ticket_with_three_spans_and_six_blanks_that_cleaning_takes_out"
+  },
+  {
+   "id": "constructs",
+   "kind": "correctness",
+   "description": "split without an argument takes runs of blanks as one and leaves none at the ends; a slice past the end of a text is shorter or empty and never an error; bisect_left counts the items of a sorted list that are under a value; and a space of no width is no blank.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_python_constructs_do_what_the_page_says"
+  },
+  {
+   "id": "cleaned-text",
+   "kind": "correctness",
+   "description": "cleaned gives the same text as split and join for nineteen small texts, with tabs, line ends and other blanks, with blanks at the ends, and with none.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_cleaned_is_the_text_with_one_space_for_every_run_of_blanks_and_none_at_its_ends"
+  },
+  {
+   "id": "cleaned-places",
+   "kind": "correctness",
+   "description": "The space that is kept of a run has the place of the first blank of the run, and a blank at the end is not kept; the kept places of the ticket are 0 to 21, 23 to 43, 48 to 61 and 63 to 71, and each character but a blank stands at its place.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_cleaned_writes_down_the_place_of_each_character_that_it_keeps"
+  },
+  {
+   "id": "moved",
+   "kind": "correctness",
+   "description": "A span that begins in a blank that was taken out begins at the next kept character; a span of such blanks alone is empty; a run of blanks inside a span makes it shorter; and the label comes along as it is.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_moved_counts_the_kept_characters_before_the_start_and_before_the_end"
+  },
+  {
+   "id": "marked",
+   "kind": "correctness",
+   "description": "A span that reaches past the end marks what there is, and one that begins past the end marks nothing: no error tells that a span is wrong.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_marked_is_a_slice_and_never_fails"
+  },
+  {
+   "id": "shipped",
+   "kind": "failure",
+   "description": "With the old places in the cleaned text the order number is still marked, the span of the name marks na Ruiz with the comma, and the span of the address marks ll Lane. Tha.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_as_shipped_one_span_of_three_still_marks_its_text"
+  },
+  {
+   "id": "rule",
+   "kind": "evaluation",
+   "description": "Moved, the spans stand at 6 to 12, 33 to 41 and 43 to 55 and mark A-5512, Ana Ruiz and 12 Mill Lane; a span over the whole text is the whole cleaned text, and a span of blanks that were taken out is empty.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_with_the_rule_every_span_marks_its_text"
+  },
+  {
+   "id": "moves-by-count",
+   "kind": "evaluation",
+   "description": "The three spans move by 0, 1 and 5 places, which is the number of characters that were taken out before each of them.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_span_moves_by_the_characters_that_were_taken_out_before_it"
+  },
+  {
+   "id": "count-oracle",
+   "kind": "correctness",
+   "description": "For all 908 spans of nine small texts, also those that reach past the end, moved gives the places that a count one by one gives, and the moved span marks the kept characters whose places lie in the span.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_the_rule_is_what_a_count_one_by_one_gives_for_every_span_of_small_texts"
+  },
+  {
+   "id": "inputs",
+   "kind": "correctness",
+   "description": "The functions leave the spans and the list of places as they were.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_inputs_are_not_modified"
+  },
+  {
+   "id": "starter-not-ok",
+   "kind": "failure",
+   "description": "starter.py run alone exits 1, prints one line beginning NOT OK about 4 characters that cannot be seen and an order number that reads with one of them in it, and writes nothing to stderr.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_reports_not_ok_as_shipped"
+  },
+  {
+   "id": "starter-as-shipped",
+   "kind": "failure",
+   "description": "As shipped the practice file cleans as the worked example does: the four characters are kept, and the one that stands between two blanks keeps both of them.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_as_shipped_cleans_as_the_worked_example_does"
+  },
+  {
+   "id": "starter-catches-one-kind",
+   "kind": "failure",
+   "description": "A version that leaves out the space of no width only is reported by the first check: 2 characters that cannot be seen are still there.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_leaves_out_one_kind_only"
+  },
+  {
+   "id": "starter-catches-afterwards",
+   "kind": "failure",
+   "description": "A version that takes the characters out of the cleaned text and leaves the list of places as it was is reported by the second check: 71 places for 67 characters.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_takes_the_characters_out_of_the_cleaned_text_only"
+  },
+  {
+   "id": "starter-catches-before",
+   "kind": "failure",
+   "description": "A version that takes the characters out of the text before it counts places is reported by the third check: the places are those of another text.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_takes_the_characters_out_before_it_counts_places"
+  },
+  {
+   "id": "starter-catches-two-passes",
+   "kind": "failure",
+   "description": "A version that takes the characters out in a second pass is reported by the fourth check: two spaces in a row where one of them stood between blanks.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_cleans_in_two_passes"
+  },
+  {
+   "id": "starter-catches-too-much",
+   "kind": "failure",
+   "description": "A version that leaves out every character that cannot be printed also loses the line ends, and is reported by the last check with the text that it made.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_starter_check_catches_a_version_that_leaves_out_too_much"
+  },
+  {
+   "id": "other-version-reaches-output",
+   "kind": "correctness",
+   "description": "Two versions written another way, one with elif and one that asks the standard library for the kind of a character, print expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_a_version_written_another_way_also_prints_the_expected_output"
+  },
+  {
+   "id": "answer-exact-output",
+   "kind": "correctness",
+   "description": "practice_answer.py run alone exits 0 and prints expected-practice-output.txt byte for byte.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_prints_exactly_the_expected_output_when_run_alone"
+  },
+  {
+   "id": "answer-leaves-out",
+   "kind": "evaluation",
+   "description": "A character that is left out between two blanks does not keep them apart, and one at an end of the text does not keep a blank there; the cleaned practice ticket is the text of the worked example, and its spans move to the same places.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_leaves_out_the_characters_that_cannot_be_seen_and_keeps_the_places_of_the_others"
+  },
+  {
+   "id": "answer-region",
+   "kind": "correctness",
+   "description": "practice_answer.py and starter.py are the same file outside the marked region, with moved and marked of the worked example; the answer is the cleaned of the worked example with two more lines.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_answer_and_starter_differ_only_inside_the_marked_region"
+  },
+  {
+   "id": "ticket-fixture",
+   "kind": "correctness",
+   "description": "python/fixtures/ticket.json is the ticket and the spans of the worked example, and the ticket, the spans and the characters to leave out of the practice files, in ASCII.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_ticket_fixture_is_the_lesson_input"
+  },
+  {
+   "id": "trace-fixture",
+   "kind": "correctness",
+   "description": "python/fixtures/expected-trace.json is what the lesson files do: the cleaned text, the place of each kept character, and for each span what it marked, what its old places mark, where it moved and what it marks there; then both versions of the practice variation.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_expected_trace_is_what_the_solution_does"
+  },
+  {
+   "id": "cleaning-fixture",
+   "kind": "correctness",
+   "description": "python/fixtures/cleaning.json holds every character that Python holds to be a blank, and what the lesson files give for 26 texts made by hand and 120 seeded tickets; the port of the functions that the animation runs on is held against it.",
+   "file": "python/tests/test_lesson.py",
+   "function": "test_cleaning_fixture_is_what_the_lesson_files_give_for_other_texts"
+  },
+  {
+   "id": "seeded-tickets",
+   "kind": "correctness",
+   "description": "The 4,000 seeded tickets have 329,986 characters and 9,823 marked spans; cleaning changes 3,736 of them and takes out 13,003 characters; 932 spans have something other than one space between their words.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_seeded_tickets_have_untidy_blanks_and_marked_spans"
+  },
+  {
+   "id": "seeded-cleaned",
+   "kind": "correctness",
+   "description": "For every ticket of two seeds, and for those with characters that cannot be seen, cleaned gives the text that split and join give, with places that go up and point at the same characters.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_cleaned_is_the_same_text_as_the_usual_way_gives_and_has_a_place_for_each_character"
+  },
+  {
+   "id": "seeded-shipped",
+   "kind": "failure",
+   "description": "With the old places 3,737 of 9,823 spans still mark their words and 6,086 do not: 5,899 still touch the right place, 187 lie apart from it, and 3 mark nothing; 2,936 of 4,000 tickets have a wrong span, and in 2,264 the first span is still right.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_as_shipped_six_spans_in_ten_mark_other_characters_and_most_of_those_are_off_by_a_little"
+  },
+  {
+   "id": "seeded-words",
+   "kind": "failure",
+   "description": "A model that puts a label on every word would get another label for 5,364 of 65,795 words, 8.2 in 100.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_as_shipped_one_word_in_twelve_gets_another_label"
+  },
+  {
+   "id": "seeded-rule",
+   "kind": "evaluation",
+   "description": "With the rule all 9,823 spans mark the words that were marked, and the cleaned text before each span, made with split and join, is as long as its new place says.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_with_the_rule_every_span_marks_its_words_and_a_separate_calculation_gives_the_same_places"
+  },
+  {
+   "id": "seeded-search",
+   "kind": "evaluation",
+   "description": "The first place where the marked words stand is another place for 1,241 spans, and a search that goes on from the span before is wrong for 253.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_a_search_for_the_marked_words_finds_another_place_for_one_span_in_eight"
+  },
+  {
+   "id": "seeded-practice",
+   "kind": "evaluation",
+   "description": "2,700 of 4,000 tickets hold 4,465 characters that cannot be seen: as shipped 620 of 9,812 spans do not mark their words and with the answer all do; a version in two passes leaves two spaces in a row in 1,084 tickets, and one that takes the characters out first moves 5,317 spans to the wrong place.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_the_practice_variation_on_tickets_with_characters_that_cannot_be_seen"
+  },
+  {
+   "id": "seeded-other-seed",
+   "kind": "evaluation",
+   "description": "With another seed 3,709 of 9,830 spans still mark their words with the old places, all do with the rule, and a search finds another place for 1,129.",
+   "file": "python/tests/test_measurements.py",
+   "function": "test_another_seed_tells_the_same_story"
+  }
+ ],
+ "visuals": [
+  {
+   "kind": "canvas",
+   "path": "visuals/MovedSpansViz.jsx",
+   "description": "A short animation of the worked example, about thirty seconds in all. The first row is the ticket as it came, each character in its own cell, with a dot for a blank and a line under each of the three spans; dark boxes then mark the six blanks that cleaning takes out. The second row, in red, is the cleaned text with the spans where they were: the lines of the name and of the address lie under other characters. The third row, in green, is the cleaned text with the spans moved. Two lines give the places that were kept and the count before each span. Amber shows the practice variation, and three lines give the results.",
+   "correctness": "The animation is driven by visuals/movedSpansModel.js, a JavaScript port of cleaned, moved and marked, and of both versions of cleaned of the practice variation, that really cleans python/fixtures/ticket.json. tests/move-the-spans-when-you-clean-the-text-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the Python suite derives from the lesson files, holds the port against python/fixtures/cleaning.json for 146 other texts and for every character, and checks what is drawn at every sampled moment.",
+   "check": "trace-fixture"
+  }
+ ]
+}

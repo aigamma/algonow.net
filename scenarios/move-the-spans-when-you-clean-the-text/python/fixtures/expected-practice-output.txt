@@ -1,0 +1,3 @@
+77 characters as they came, 4 of them cannot be seen; 66 after cleaning
+the spans mark 'A-5512', 'Ana Ruiz' and '12 Mill Lane'
+OK

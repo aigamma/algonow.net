@@ -1,0 +1,10 @@
+72 characters as they came, 66 after cleaning, and 3 spans
+
+         marked          as shipped      with the rule
+order    'A-5512'        'A-5512'        'A-5512'
+name     'Ana Ruiz'      'na Ruiz,'      'Ana Ruiz'
+address  '12 Mill Lane'  'll Lane. Tha'  '12 Mill Lane'
+
+as shipped 1 of 3 spans still marks its text, and no line failed
+with the rule the name at (34, 42) is now at (33, 41), and the address at (48, 60) at (43, 55)
+OK

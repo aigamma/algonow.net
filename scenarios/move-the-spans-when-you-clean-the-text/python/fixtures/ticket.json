@@ -1,0 +1,1 @@
+{"text": "Order A-5512 is late.  Send it to Ana Ruiz,\n    12 Mill Lane.\n\nThank you", "spans": [[6, 12, "order"], [34, 42, "name"], [48, 60, "address"]], "practice": {"text": "\ufeffOrder A-55\u200b12 is late.  Send it to \u200b Ana Ruiz,\n    12 Mil\u00adl Lane.\n\nThank you", "spans": [[7, 14, "order"], [38, 46, "name"], [52, 65, "address"]], "drop": "\u200b\u00ad\ufeff"}}

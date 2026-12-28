@@ -20,7 +20,7 @@ export default function CalibrationViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Twelve predictions plotted by confidence, right ones at the top and wrong ones at the bottom, over a diagonal that marks a calibrated model. One bin for everything gives a mean confidence of 0.667 and a share right of 0.667, a gap of 0.000. Five bins show a share right of 0.750 where the confidence is 0.450, 0.750 where it is 0.675, and 0.500 where it is 0.875, for an expected calibration error of 0.250"
+      ariaLabel="Twelve predictions plotted by confidence, right ones at the top and wrong ones at the bottom, over a diagonal that marks a calibrated model. One bin for everything gives a mean confidence of 0.667 and a share right of 0.667, a gap of 0.000. Five bins show a share right of 0.750 where the confidence is 0.450, 0.750 where it is 0.675, and 0.500 where it is 0.875, for an expected calibration error of 0.250. Each prediction moves from the diagonal to its outcome, each bin bar rises to its share right, and in the practice the dividers slide to the cuts of equal-count bins"
     />
   );
 }

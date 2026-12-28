@@ -6,6 +6,8 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -127,8 +129,15 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// The cuts of the practice variation: between the groups of the sorted predictions, half way from the last
+// confidence of one group to the first of the next. The equal-width dividers slide there in the last step.
+export function practiceCuts(predictions, bins) {
+  const sorted = ordered(predictions.map((prediction) => [prediction.confidence, prediction.right]));
+  const size = sorted.length / bins;
+  const cuts = [];
+  for (let start = size; start < sorted.length; start += size) cuts.push(six((sorted[start - 1][0] + sorted[start][0]) / 2));
+  return cuts;
+}
 
 // The drawable state at `elapsed` seconds: which dots are on show, how much
 // of the one-bin check and of each bin is drawn, which results are written,
@@ -147,17 +156,28 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const total = trace.predictions.length;
   const dotsShown = beatIndex > 0 ? total : (local >= DOT_AT ? Math.min(total, Math.floor((local - DOT_AT) / DOT_STEP) + 1) : 0);
   const dividers = state('bins', 0.4, 0.5);
+  // Each divider drops from the top of the plot to its foot, one after another.
+  const drops = Array.from({ length: trace.bins - 1 }, (_, edge) => state('bins', 0.4 + edge * 0.15, 0.5));
   let order = -1;
   const rows = trace.rows.map((row) => {
     if (row.count === 0) return { ...row, alpha: dividers };
     order += 1;
-    return { ...row, alpha: state('gaps', GAP_AT + order * GAP_STEP, 0.5) };
+    // The bar rises to the share right, and then the gap grows between the bar and the diagonal.
+    return { ...row, alpha: state('gaps', GAP_AT + order * GAP_STEP, 0.5), rise: state('gaps', GAP_AT + order * GAP_STEP, 0.7), gapGrow: state('gaps', GAP_AT + order * GAP_STEP + 0.4, 0.5),
+      weighted: state('error', 1.0 + order * 0.35, 0.5) };
   });
+  const cuts = practiceCuts(trace.predictions, trace.practice.bins);
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, total, bins: trace.bins,
-    dots: trace.predictions.map((prediction, index) => ({ ...prediction, shown: index < dotsShown })),
+    // A prediction appears on the diagonal, at the share right its confidence promises, and moves to the top of the
+    // plot when it was right and to the bottom when it was wrong.
+    dots: trace.predictions.map((prediction, index) => ({ ...prediction, shown: index < dotsShown, settle: state('intro', DOT_AT + index * DOT_STEP, 0.6) })),
     shipped: trace.shipped, shippedLine: state('shipped', 0.5, 0.5) * (1 - 0.65 * dividers), shippedText: state('shipped', 1.4, 0.4),
-    dividers, rows, errorValue: trace.error, error: state('error', 0.6, 0.5), compare: state('compare', 0.5, 0.5),
-    practice: finished ? 1 : state('practice', 0.6, 0.5), practiceBins: trace.practice.bins, practiceError: trace.practice.error, finished };
+    sweep: state('shipped', 0.5, 0.8),
+    dividers, drops, rows, errorValue: trace.error, error: state('error', 0.6, 0.5), compare: state('compare', 0.5, 0.5),
+    carry: state('compare', 0.9, 0.9),
+    practice: finished ? 1 : state('practice', 0.6, 0.5), practiceBins: trace.practice.bins, practiceError: trace.practice.error,
+    cuts, groups: trace.practice.groups, shift: state('practice', 0.6, 1.0), groupRise: trace.practice.groups.map((group, index) => state('practice', 1.4 + index * 0.3, 0.6)),
+    finished };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -166,11 +186,12 @@ const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c', BAR = '#8696b8';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 const LEFT = 28;
-const PLOT_X = 64, PLOT_Y = 72, PLOT_W = 300, PLOT_H = 250;
-const PANEL_X = 410, TABLE_Y = 150, ROW_H = 22;
+export const PLOT_X = 64, PLOT_Y = 72, PLOT_W = 300, PLOT_H = 250;
+export const PANEL_X = 410, TABLE_Y = 150, ROW_H = 22;
+export const ECE = { scale: 800, high: 8 };         // the calibration error as a bar: 800 px for an error of 1
 const COLUMN = [530, 624, 704, 772];          // right edges of: count, confidence, share right, gap
-const xOf = (confidence) => PLOT_X + confidence * PLOT_W;
-const yOf = (share) => PLOT_Y + (1 - share) * PLOT_H;
+export const xOf = (confidence) => PLOT_X + confidence * PLOT_W;
+export const yOf = (share) => PLOT_Y + (1 - share) * PLOT_H;
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -196,30 +217,60 @@ function drawPlot(ctx, scene) {
   ctx.setLineDash([4, 4]);
   line(ctx, xOf(0), yOf(0), xOf(1), yOf(1), DIM);                 // a calibrated model sits on this line
   ctx.setLineDash([]);
+  // The dividers: each drops from the top to the foot of the plot; in the practice step they slide from the equal
+  // widths to the cuts between the groups of the sorted predictions, and the dividers to spare fade.
   if (scene.dividers > 0) {
-    ctx.globalAlpha = scene.dividers;
-    for (let edge = 1; edge < scene.bins; edge += 1) line(ctx, xOf(edge / scene.bins), yOf(0), xOf(edge / scene.bins), yOf(1), LINE);
+    const shift = ease(scene.shift);
+    for (let edge = 1; edge < scene.bins; edge += 1) {
+      const target = scene.cuts[edge - 1 - (scene.bins - 1 - scene.cuts.length)];
+      const spare = edge - 1 < scene.bins - 1 - scene.cuts.length;
+      const alpha = scene.dividers * (spare ? 1 - shift : 1);
+      if (alpha <= 0) continue;
+      ctx.globalAlpha = alpha;
+      const x = xOf(spare ? edge / scene.bins : lerp(edge / scene.bins, target, shift));
+      line(ctx, x, yOf(1), x, yOf(1) + (yOf(0) - yOf(1)) * ease(scene.drops[edge - 1]), LINE);
+    }
     ctx.globalAlpha = 1;
   }
+  const dim = 1 - 0.7 * ease(scene.shift);                           // in the practice step the five bins step back
   for (const row of scene.rows) {
     if (row.count === 0 || row.alpha <= 0) continue;
-    ctx.globalAlpha = row.alpha * 0.3;
+    const top = yOf(row.accuracy * ease(row.rise));
+    ctx.globalAlpha = row.alpha * 0.3 * dim;
     ctx.fillStyle = BAR;
-    ctx.fillRect(xOf(row.low) + 2, yOf(row.accuracy), xOf(row.high) - xOf(row.low) - 4, yOf(0) - yOf(row.accuracy));
-    ctx.globalAlpha = row.alpha;
-    line(ctx, xOf(row.low) + 2, yOf(row.accuracy), xOf(row.high) - 2, yOf(row.accuracy), BAR, 2);
-    line(ctx, xOf(row.confidence), yOf(row.confidence), xOf(row.confidence), yOf(row.accuracy), INK, 2);      // the gap
+    ctx.fillRect(xOf(row.low) + 2, top, xOf(row.high) - xOf(row.low) - 4, yOf(0) - top);
+    ctx.globalAlpha = row.alpha * dim;
+    line(ctx, xOf(row.low) + 2, top, xOf(row.high) - 2, top, BAR, 2);
+    if (row.gapGrow > 0) {
+      const end = lerp(yOf(row.confidence), yOf(row.accuracy), ease(row.gapGrow));
+      line(ctx, xOf(row.confidence), yOf(row.confidence), xOf(row.confidence), end, INK, 2);      // the gap
+      label(ctx, f3(row.gap), xOf(row.confidence) + 7, (yOf(row.confidence) + yOf(row.accuracy)) / 2 + 4, INK);
+    }
     ctx.fillStyle = INK;
     ctx.beginPath(); ctx.arc(xOf(row.confidence), yOf(row.confidence), 3.5, 0, Math.PI * 2); ctx.fill();
-    label(ctx, f3(row.gap), xOf(row.confidence) + 7, (yOf(row.confidence) + yOf(row.accuracy)) / 2 + 4, INK);
     ctx.globalAlpha = 1;
   }
+  // The practice variation: a bar for each group of the sorted predictions rises to its share right, between its cuts.
+  const edges = [0, ...scene.cuts, 1];
+  scene.groups.forEach((group, index) => {
+    const p = scene.groupRise[index];
+    if (p <= 0) return;
+    const top = yOf(group.accuracy * ease(p));
+    ctx.globalAlpha = 0.16;
+    ctx.fillStyle = AMBER;
+    ctx.fillRect(xOf(edges[index]) + 3, top, xOf(edges[index + 1]) - xOf(edges[index]) - 6, yOf(0) - top);
+    ctx.globalAlpha = 1;
+    line(ctx, xOf(edges[index]) + 3, top, xOf(edges[index + 1]) - 3, top, AMBER, 2);
+    ctx.fillStyle = AMBER;
+    ctx.beginPath(); ctx.arc(xOf(group.confidence), yOf(group.confidence), 3.5, 0, Math.PI * 2); ctx.fill();
+  });
   if (scene.shippedLine > 0) {                                     // the one-bin check: two averages
     ctx.globalAlpha = scene.shippedLine;
-    line(ctx, xOf(0), yOf(scene.shipped.accuracy), xOf(1), yOf(scene.shipped.accuracy), AMBER, 1.5);
+    line(ctx, xOf(0), yOf(scene.shipped.accuracy), xOf(ease(scene.sweep)), yOf(scene.shipped.accuracy), AMBER, 1.5);
     ctx.strokeStyle = AMBER;
     ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(xOf(scene.shipped.confidence), yOf(scene.shipped.confidence), 6, 0, Math.PI * 2); ctx.stroke();
+    const ring = scene.shipped.confidence * ease(scene.sweep);   // the ring slides up the diagonal to the mean confidence
+    ctx.beginPath(); ctx.arc(xOf(ring), yOf(ring), 6, 0, Math.PI * 2); ctx.stroke();
     ctx.lineWidth = 1;
     ctx.globalAlpha = 1;
   }
@@ -227,7 +278,8 @@ function drawPlot(ctx, scene) {
     if (!dot.shown) continue;
     ctx.fillStyle = dot.right ? GREEN : RED;
     ctx.strokeStyle = BG;
-    ctx.beginPath(); ctx.arc(xOf(dot.confidence), yOf(dot.right ? 1 : 0), 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    const y = lerp(yOf(dot.confidence), yOf(dot.right ? 1 : 0), ease(dot.settle));
+    ctx.beginPath(); ctx.arc(xOf(dot.confidence), y, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   }
 }
 
@@ -270,8 +322,21 @@ export function drawScene(ctx, scene) {
   const errorY = TABLE_Y + 24 + scene.rows.length * ROW_H + 14;
   say(scene.error, "expected calibration error: each gap weighted by its bin's share", PANEL_X, errorY, GREEN, 10.5);
   say(scene.error, `${full.map((row) => `${row.count}/${scene.total} x ${f3(row.gap)}`).join(' + ')} = ${f3(scene.errorValue)}`, PANEL_X, errorY + 22, GREEN);
+  // The error as a bar made of the weighted gaps, one after another; in the comparison it comes down beside the
+  // number of the five bins, and the one bin of what shipped is a bar of nothing, a mark.
+  const carry = ease(scene.carry);
+  let x = lerp(PANEL_X, PANEL_X + 130, carry);
+  const barY = lerp(errorY + 32, errorY + 60, carry);
+  for (const row of full) {
+    if (row.weighted <= 0) continue;
+    const wide = (row.count / scene.total) * row.gap * ECE.scale;
+    ctx.fillStyle = GREEN;
+    ctx.fillRect(x, barY, wide * ease(row.weighted), ECE.high);
+    x += wide;
+  }
   say(scene.compare, `one bin ${f3(shipped.error)}`, PANEL_X, errorY + 52, AMBER);
   say(scene.compare, `${scene.bins} bins ${f3(scene.errorValue)}`, PANEL_X + 130, errorY + 52, GREEN);
+  if (scene.compare > 0) { ctx.globalAlpha = scene.compare; ctx.fillStyle = AMBER; ctx.fillRect(PANEL_X, errorY + 60, 2, ECE.high); ctx.globalAlpha = 1; }
   say(scene.practice, `practice: ${scene.practiceBins} bins of ${scene.total / scene.practiceBins} predictions each give ${f3(scene.practiceError)}; the number depends on how the bins are cut`, LEFT, 396, AMBER, 10.5);
 
   // The key.

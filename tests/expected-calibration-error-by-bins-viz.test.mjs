@@ -3,9 +3,10 @@
 // practice_answer.py, its timeline must be a reading pace, and its scenes must
 // stay consistent at every sampled moment.
 import test from 'node:test';
+import { near as close, micro, frame, momentsOf } from './helpers/lesson-motion.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, binIndex, calibrationTable, expectedCalibrationError, equalCountEce, W, H } from '../scenarios/expected-calibration-error-by-bins/visuals/calibrationModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, binIndex, calibrationTable, expectedCalibrationError, equalCountEce, W, H, practiceCuts, xOf, yOf, PANEL_X, ECE } from '../scenarios/expected-calibration-error-by-bins/visuals/calibrationModel.js';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/expected-calibration-error-by-bins/python/fixtures/predictions.json');
@@ -158,4 +159,98 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   drawScene(ctx, scene(timeline.duration));
   for (const needed of ['fillRect', 'fillText', 'arc', 'setLineDash', 'lineTo', 'stroke']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- the motion
+// Each prediction moves from the diagonal to the top or the bottom, the one-bin check sweeps in, the dividers drop,
+// each bin's bar rises and its gap grows, the error is built of its weighted gaps and carried down to the comparison,
+// and in the practice step the dividers slide to the cuts of the equal-count bins while their bars rise.
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+const dotsOf = (drawn) => drawn.paths.filter((path) => path.kind === 'fill' && (path.color === '#62d98a' || path.color === '#e2606c') && close(path.box[2] - path.box[0], 8) && path.box[1] < yOf(0) + 10).map((path) => [micro((path.box[0] + path.box[2]) / 2), micro((path.box[1] + path.box[3]) / 2), path.color]);
+const linesOf = (drawn, color) => drawn.paths.filter((path) => path.kind === 'stroke' && path.color === color).map((path) => path.box.map(micro));
+const LINE = '#232c40';
+
+test('each prediction starts on the diagonal at its confidence and moves straight to the top when right, to the bottom when wrong', () => {
+  const last = new Map();
+  for (const t of momentsOf(timeline, 'intro')) {
+    for (const [x, y, color] of dotsOf(drawnAt(t))) {
+      const prediction = trace.predictions.find((item) => close(micro(xOf(item.confidence)), x) && (item.right ? color === '#62d98a' : color === '#e2606c'));
+      assert.ok(prediction, `a dot at ${x} is a prediction`);
+      const [from, to] = [yOf(prediction.confidence), yOf(prediction.right ? 1 : 0)];
+      assert.ok((y - from) * (to - from) >= -1e-6 && Math.abs(y - from) <= Math.abs(to - from) + 1e-6, `the dot of ${prediction.confidence} is between the diagonal and its end at ${t}`);
+      const key = `${x} ${color}`;
+      if (last.has(key)) assert.ok(Math.abs(y - from) >= Math.abs(last.get(key) - from) - 1e-6, `it only moves away from the diagonal at ${t}`);
+      last.set(key, y);
+    }
+  }
+  const end = dotsOf(drawnAt(beatOf('intro').start + beatOf('intro').duration - 0.01));
+  assert.equal(end.length, 12);
+  for (const prediction of trace.predictions) assert.ok(end.some(([x, y]) => close(x, micro(xOf(prediction.confidence))) && close(y, micro(yOf(prediction.right ? 1 : 0)))), `${prediction.confidence} ends where its outcome puts it`);
+  assert.ok(momentsOf(timeline, 'intro').some((t) => dotsOf(drawnAt(t)).some(([x, y]) => y > yOf(1) + 5 && y < yOf(0) - 5)), 'a dot is seen on its way');
+});
+
+test('the one-bin check sweeps across, and its ring slides up the diagonal to the mean confidence', () => {
+  let reach = -Infinity;
+  for (const t of momentsOf(timeline, 'shipped')) {
+    const amber = linesOf(drawnAt(t), '#f0b94b').filter(([x0, y0, x1, y1]) => close(y0, micro(yOf(trace.shipped.accuracy))) && close(y1, y0));
+    if (!amber.length) continue;
+    assert.ok(close(amber[0][0], micro(xOf(0))) && amber[0][2] >= reach - 1e-6, `the line grows to the right at ${t}`);
+    reach = amber[0][2];
+  }
+  assert.ok(close(reach, micro(xOf(1))), 'it reaches the right edge');
+  const rings = (t) => drawnAt(t).paths.filter((path) => path.kind === 'stroke' && path.color === '#f0b94b' && close(path.box[2] - path.box[0], 12)).map((path) => [(path.box[0] + path.box[2]) / 2, (path.box[1] + path.box[3]) / 2]);
+  for (const t of momentsOf(timeline, 'shipped')) for (const [x, y] of rings(t)) assert.ok(close((x - xOf(0)) / 300, (yOf(0) - y) / 250, 1e-6), `the ring is on the diagonal at ${t}`);
+  const [x] = rings(beatOf('shipped').start + beatOf('shipped').duration - 0.01)[0];
+  assert.ok(close(x, xOf(trace.shipped.confidence), 1e-6), 'and stops at the mean confidence');
+});
+
+test('the dividers drop to the foot of the plot, and each bin\'s bar rises to its share right with its gap after it', () => {
+  const end = drawnAt(beatOf('bins').start + beatOf('bins').duration - 0.01);
+  const dividers = linesOf(end, LINE).filter(([x0, y0, x1, y1]) => close(x0, x1) && close(y0, micro(yOf(1))) && x0 > xOf(0) + 1);
+  assert.deepEqual(dividers.map(([x0, , , y1]) => [x0, y1]), [1, 2, 3, 4].map((edge) => [micro(xOf(edge / 5)), micro(yOf(0))]));
+  const half = drawnAt(beatOf('bins').start + 0.7);
+  assert.ok(linesOf(half, LINE).some(([x0, y0, x1, y1]) => close(x0, x1) && close(y0, micro(yOf(1))) && x0 > xOf(0) + 1 && y1 < yOf(0) - 1), 'half way, a divider has not reached the foot');
+  const rows = trace.rows.filter((row) => row.count > 0);
+  for (const [order, row] of rows.entries()) {
+    let top = Infinity;
+    for (const t of momentsOf(timeline, 'gaps')) {
+      const bar = linesOf(drawnAt(t), '#8696b8').find(([x0, , x1]) => close(x0, micro(xOf(row.low) + 2)) && close(x1, micro(xOf(row.high) - 2)));
+      if (!bar) continue;
+      assert.ok(bar[1] <= top + 1e-6 && bar[1] >= yOf(row.accuracy) - 1e-6, `the bar of bin ${order + 1} only rises, and not past its share right, at ${t}`);
+      top = bar[1];
+    }
+    assert.ok(close(top, micro(yOf(row.accuracy))), `the bar of bin ${order + 1} ends at ${row.accuracy}`);
+  }
+  const gaps = linesOf(drawnAt(timeline.duration), '#e9edf6').filter(([x0, , x1]) => close(x0, x1));
+  for (const row of rows) assert.ok(gaps.some(([x0, y0, , y1]) => close(x0, micro(xOf(row.confidence))) && close(Math.min(y0, y1), micro(Math.min(yOf(row.confidence), yOf(row.accuracy)))) && close(Math.max(y0, y1), micro(Math.max(yOf(row.confidence), yOf(row.accuracy))))), `the gap of ${row.confidence} runs from the diagonal to the bar`);
+});
+
+test('the error is a bar of the weighted gaps, one after another, carried down to the comparison', () => {
+  const rows = trace.rows.filter((row) => row.count > 0);
+  const widths = rows.map((row) => micro((row.count / 12) * row.gap * ECE.scale));
+  const bars = (t) => drawnAt(t).rects.filter((rect) => rect.color === '#62d98a' && rect.h === ECE.high).map((rect) => [micro(rect.x), micro(rect.y), micro(rect.w)]);
+  const errorEnd = bars(beatOf('error').start + beatOf('error').duration - 0.01);
+  assert.deepEqual(errorEnd.map(([, , w]) => w), widths, 'segments of 4/12 x 0.300, 4/12 x 0.075 and 4/12 x 0.375, at 800 px for an error of 1');
+  assert.ok(close(widths.reduce((sum, w) => sum + w, 0), micro(trace.error * ECE.scale), 1e-6), 'together, the error');
+  errorEnd.forEach(([x], index) => assert.ok(close(x, micro(PANEL_X + widths.slice(0, index).reduce((sum, w) => sum + w, 0))), 'the segments stand side by side'));
+  const compareEnd = bars(timeline.duration);
+  assert.deepEqual(compareEnd.map(([x, , w]) => [micro(x - 130), w]), errorEnd.map(([x, , w]) => [x, w]), 'the same bar, carried to the right');
+  assert.ok(compareEnd.every(([, y]) => close(y, errorEnd[0][1] + 28)), 'and down to the row of the comparison');
+  let order = [];
+  for (const t of momentsOf(timeline, 'error')) bars(t).forEach(([, , w], index) => { if (w > 0 && !order.includes(index)) order.push(index); });
+  assert.deepEqual(order, [0, 1, 2], 'one gap after another');
+});
+
+test('in the practice step the dividers slide to the cuts between the groups of three, and each group\'s bar rises', () => {
+  const cuts = practiceCuts(trace.predictions, 4);
+  assert.deepEqual(cuts, [0.47, 0.68, 0.825], 'half way between 0.46 and 0.48, 0.66 and 0.70, and 0.82 and 0.83');
+  const dividers = (drawn) => linesOf(drawn, LINE).filter(([x0, y0, x1, y1]) => close(x0, x1) && close(y0, micro(yOf(1))) && close(y1, micro(yOf(0))) && x0 > xOf(0) + 1).map(([x]) => x);
+  const end = drawnAt(timeline.duration);
+  assert.deepEqual(dividers(end).filter((x) => cuts.some((cut) => close(x, micro(xOf(cut))))).length, 3, 'three dividers stand at the cuts');
+  assert.ok(!dividers(end).some((x) => close(x, micro(xOf(0.2)))), 'the divider to spare has faded');
+  const columns = end.rects.filter((rect) => rect.color === '#f0b94b' && rect.alpha === 0.16);
+  const edges = [0, ...cuts, 1];
+  assert.deepEqual(columns.map((rect) => [micro(rect.x), micro(rect.y), micro(rect.w)]), trace.practice.groups.map((group, index) => [micro(xOf(edges[index]) + 3), micro(yOf(group.accuracy)), micro(xOf(edges[index + 1]) - xOf(edges[index]) - 6)]));
+  const mid = drawnAt(beatOf('practice').start + 0.9);
+  assert.ok(dividers(mid).some((x) => !cuts.some((cut) => close(x, micro(xOf(cut)))) && ![1, 2, 3, 4].some((edge) => close(x, micro(xOf(edge / 5))))), 'half way, a divider is between its old place and its cut');
 });

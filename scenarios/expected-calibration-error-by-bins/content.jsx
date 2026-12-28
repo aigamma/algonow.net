@@ -224,15 +224,17 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own twelve predictions at a reading pace: a little under half
-          a minute in all. Each prediction is a dot placed at its confidence, at the top of the plot when it was
-          right and at the bottom when it was wrong. The dashed diagonal is where a calibrated model would be:
-          the share right equals the confidence. First the check that shipped: one amber line for the share right
-          of everything, 0.667, and a ring on the diagonal at the mean confidence, 0.667. The line passes through
-          the ring, so the gap is 0.000. Then the axis is cut into 5 bins. In each bin that holds predictions, a
-          bar rises to the share right, a white point marks the mean confidence on the diagonal, and the white
-          line between them is the gap: 0.300, 0.075, and 0.375. The table on the right fills in as the bins
-          appear, followed by the weighted sum, 0.250. The last step states the practice variation. Step through
-          with the buttons. The figure rests for two minutes before it plays again, and the motion setting in the
+          a minute in all. Each prediction is a dot that appears on the dashed diagonal at its confidence, where a
+          calibrated model would be, and moves to the top of the plot when it was right and to the bottom when it
+          was wrong. First the check that shipped: one amber line sweeps across for the share right of
+          everything, 0.667, and a ring slides up the diagonal to the mean confidence, 0.667. The line passes
+          through the ring, so the gap is 0.000. Then the dividers drop and cut the axis into 5 bins. In each bin
+          that holds predictions, a bar rises to the share right, a white point marks the mean confidence on the
+          diagonal, and the white line that grows between them is the gap: 0.300, 0.075, and 0.375. The table on
+          the right fills in as the bins appear, and the weighted sum, 0.250, is built as a green bar of the
+          weighted gaps and carried down beside the comparison. In the last step the dividers slide to the cuts
+          between groups of three sorted predictions, each group rises as an amber column, and the practice
+          variation gives 0.153. Step through with the buttons. The figure rests for two minutes before it plays again, and the motion setting in the
           site header can slow or stop it. Every number comes from the same functions run in the browser and is
           compared with the Python run.
         </span>

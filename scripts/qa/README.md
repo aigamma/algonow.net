@@ -41,6 +41,18 @@ by measuring it, a word after a word or a colored sign inside a line, draws
 what follows further along, so a measured line is judged at its full widened
 length and a neighbor that was placed by measure is not reported as run over.
 
+### Lesson figures: how much they move
+
+`node scripts/qa/lesson-motion.mjs [slug ...] [--json]` records every drawing
+call of a lesson figure ten times a second, through `lesson-figure.mjs`, and
+counts the time in which shapes move or grow: between two frames a shape has
+moved when it is gone from its place and a shape of the same kind and colour
+stands somewhere else, and a text has moved when the same words stand
+somewhere else. A shape that appears or fades in is a reveal, not motion.
+`tests/lesson-figure-motion.test.mjs` holds every figure to the floor (six
+seconds of motion, in at least three of every five steps), except those still
+on its list of figures not yet animated, a list that only shrinks.
+
 ### Lesson figures, every frame, without a browser
 
 `node scripts/qa/lesson-text-frames.mjs [slug ...] [--overlaps]` draws every

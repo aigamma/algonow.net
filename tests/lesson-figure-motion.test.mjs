@@ -34,7 +34,7 @@ const NOT_YET_ANIMATED = new Set([
   'drop-teacher-refusals-before-training', 'early-stopping-with-patience', 'end-every-training-answer-with-the-end-token',
   'escalate-to-teacher-below-confidence-threshold', 'evaluate-with-dropout-switched-off', 'exact-match-and-token-f1',
   'expand-query-abbreviations-from-a-glossary', 
-  'fall-back-only-on-errors-another-model-can-fix', 'fill-the-context-budget-with-whole-chunks', 'filter-by-metadata-before-top-k',
+  'fill-the-context-budget-with-whole-chunks', 'filter-by-metadata-before-top-k',
   'find-the-field-that-gives-the-label-away', 'finish-requests-in-flight-before-the-process-exits', 'fit-a-pairwise-leaderboard-to-all-games-at-once',
   'flatten-nested-records-into-columns', 'format-transcripts-into-sft-examples', 'gate-a-release-on-must-pass-cases',
   'give-retries-a-budget-that-failures-use-up', 'give-the-slot-back-when-a-call-fails', 'gold-labels-win-over-teacher-labels',

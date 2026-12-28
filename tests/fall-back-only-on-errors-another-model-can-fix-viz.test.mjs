@@ -3,9 +3,10 @@
 // practice_answer.py, its timeline must be a reading pace, and its scenes must
 // stay consistent at every sampled moment.
 import test from 'node:test';
+import { near as close, micro, frame } from './helpers/lesson-motion.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, call, ask, askShipped, askWithin, outcomeText, W, H } from '../scenarios/fall-back-only-on-errors-another-model-can-fix/visuals/modelFallbackModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, call, ask, askShipped, askWithin, outcomeText, W, H, TRAVEL, START_X, stopX, CALL_BAR, MODEL_X, MODEL_STEP, MODEL_W, ROW_Y, ROW_STEP } from '../scenarios/fall-back-only-on-errors-another-model-can-fix/visuals/modelFallbackModel.js';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/fall-back-only-on-errors-another-model-can-fix/python/fixtures/requests.json');
@@ -179,4 +180,60 @@ test('drawScene writes the outcome of every walk, and runs against a bare 2D con
   const boxes = end.rows.reduce((sum, row) => sum + row.does.filter((does) => does === 'answers').length, 0);
   assert.equal(written.filter((text) => text === 'answers').length, boxes + walks.filter((walk) => walk.outcome === 'answered').length);
   assert.deepEqual([boxes, walks.filter((walk) => walk.outcome === 'answered').length], [7, 7], 'seven boxes in which a model answers, and seven walks that end with an answer');
+});
+
+// ---------------------------------------------------------------- the motion
+// A request travels down the chain as a token, from model to model along the calls of its walk; each mark appears
+// as the token reaches it, the calls in all grow as bars, and the end of the practice chain grows down its row.
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+const tokens = (drawn) => drawn.paths.filter((path) => path.kind === 'fill' && close(path.box[2] - path.box[0], 8)).map((path) => [micro((path.box[0] + path.box[2]) / 2), micro((path.box[1] + path.box[3]) / 2), path.color]);
+const ALL = []; for (let t = 0; t <= timeline.duration; t += 0.05) ALL.push(Number(t.toFixed(2)));
+
+test('each walk is a token that travels down the chain, stopping at the model of each call in turn, and never goes back', () => {
+  const rows = scene(timeline.duration).rows;
+  rows.forEach((row, index) => {
+    for (const [side, color, offset] of [['shipped', '#f0b94b', 28], ['rule', '#62d98a', 46]]) {
+      const walk = row[side];
+      const y = micro(ROW_Y + index * ROW_STEP + offset + 8);
+      const stops = walk.called.map((model) => micro(stopX(MODELS.indexOf(model))));
+      let last = -Infinity;
+      const visited = new Set();
+      for (const t of ALL) {
+        for (const [x] of tokens(drawnAt(t)).filter(([, ty, c]) => close(ty, y) && c === color)) {
+          assert.ok(x >= last - 1e-6, `the ${side} token of ${row.id} only moves down the chain at ${t}`);
+          assert.ok(x >= micro(START_X) - 1e-6 && x <= stops[stops.length - 1] + 1e-6, `and keeps between the start and its last stop at ${t}`);
+          last = x;
+          stops.forEach((stop, place) => { if (close(x, stop)) visited.add(place); });
+        }
+      }
+      assert.deepEqual([...visited].sort(), stops.map((_, place) => place), `the ${side} token of ${row.id} stops at each of its ${stops.length} calls`);
+      assert.deepEqual(tokens(drawnAt(timeline.duration)).filter(([, ty, c]) => close(ty, y) && c === color), [], 'and is gone once the outcome is told');
+    }
+  });
+});
+
+test('a mark appears as the token reaches its model, and not before', () => {
+  for (const t of ALL) {
+    const now = scene(t);
+    for (const row of now.rows) for (const side of ['shipped', 'rule']) {
+      row[side].shown.forEach((shown, index) => { if (shown > 0) assert.equal(row[side].travel[index], 1, `${row.id} ${side} call ${index + 1} at ${t}`); });
+    }
+  }
+  assert.equal(TRAVEL, 0.35);
+});
+
+test('the calls in all grow as bars on the line that counts them, 14 px a call', () => {
+  const bars = (t) => drawnAt(t).rects.filter((rect) => close(rect.x, CALL_BAR.x) && rect.h === 6).map((rect) => [micro(rect.y), micro(rect.w), rect.color]);
+  assert.deepEqual(bars(timeline.duration), [[393, 9 * CALL_BAR.per, '#f0b94b'], [401, 7 * CALL_BAR.per, '#62d98a']], '9 calls as shipped, 7 with the rule');
+  assert.deepEqual(bars(beatOf('totals').start + 0.5), []);
+  const half = bars(beatOf('totals').start + 1.2);
+  assert.ok(half.length && half[0][1] > 0 && half[0][1] < 9 * CALL_BAR.per, 'half way, the bar is growing');
+});
+
+test('the end of the practice chain grows down the row of the only request whose outcome it changes', () => {
+  const ends = (t) => drawnAt(t).rects.filter((rect) => rect.color === '#b78cff' && rect.w === 2 && rect.y < 400).map((rect) => [micro(rect.x), micro(rect.y), micro(rect.h)]);
+  const x = micro(MODEL_X + MODELS.indexOf('medium') * MODEL_STEP + MODEL_W + 4);
+  assert.deepEqual(ends(timeline.duration), [[x, ROW_Y + 3 * ROW_STEP - 2, 66]], 'r4: no model answers when the chain ends at medium');
+  const growing = ends(beatOf('practice').start + 0.7);
+  assert.ok(growing.length === 1 && growing[0][2] > 0 && growing[0][2] < 66, 'it is seen growing');
 });

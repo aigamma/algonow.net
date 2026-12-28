@@ -21,7 +21,7 @@ export default function ModelFallbackViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="A chain of three models, large, medium, and small, and four requests with what each model does with each of them. Under every request two rows of marks show the calls that were made, as shipped and with the rule. r1: the large model answers, one call either way. r2: the large model times out and the medium one answers, two calls either way. r3, in which a field is missing: the large and the medium model refuse it; as shipped the small model answers after three calls, and with the rule the refusal is passed on after one call. r4: the large model is busy, the medium one times out, and the small one answers after three calls either way. In all, nine calls as shipped and seven with the rule"
+      ariaLabel="A chain of three models, large, medium, and small, and four requests with what each model does with each of them. Under every request two rows of marks show the calls that were made, as shipped and with the rule. r1: the large model answers, one call either way. r2: the large model times out and the medium one answers, two calls either way. r3, in which a field is missing: the large and the medium model refuse it; as shipped the small model answers after three calls, and with the rule the refusal is passed on after one call. r4: the large model is busy, the medium one times out, and the small one answers after three calls either way. In all, nine calls as shipped and seven with the rule. Each request travels down the chain as a dot that stops at every model it calls"
     />
   );
 }

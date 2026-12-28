@@ -232,12 +232,14 @@ export const content = {
           The functions from the file, run on their own requests at a reading pace: about thirty-four
           seconds in all. The three models stand across the top, in the order of the chain. Each request has
           a row of three boxes that say what each model does with it, and under them two rows of marks: the
-          calls as shipped in amber, and the calls with the rule in green. An outline is a call that failed,
-          after which the next model was tried, and a filled mark is the call that ended the walk. The
-          requests are played one after another. For r3, in which a field is missing, the amber marks go all
-          the way to the small model, whose answer is drawn in red, and the green marks stop at the large
-          model, where the error is passed on. Then the calls are added up, and the last step marks where
-          the chain of r4 ends in the practice variation. Step through with the buttons. The figure rests
+          calls as shipped in amber, and the calls with the rule in green. A request travels down the chain
+          as a dot, and a mark appears as it reaches each model: an outline is a call that failed, after
+          which the dot moves on to the next model, and a filled mark is the call that ended the walk. The
+          requests are played one after another. For r3, in which a field is missing, the amber dot goes all
+          the way to the small model, whose answer is drawn in red, and the green one stops at the large
+          model, where the error is passed on. Then the calls are added up and grow as two bars, and in the
+          last step the end of the chain of r4 grows down its row, for the practice variation. Step through
+          with the buttons. The figure rests
           for two minutes before it plays again, and the motion setting in the site header can slow or stop
           it. Every result comes from the same functions run in the browser and is compared with the Python
           run.

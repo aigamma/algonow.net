@@ -5,6 +5,8 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -113,8 +115,9 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// A request travels down the chain as a token: it reaches a model just as that model's mark appears, and its stops
+// are the calls of the walk, in order.
+export const TRAVEL = 0.35;
 
 // The drawable state at `elapsed` seconds: how many calls of every walk have
 // been made, which outcomes are on show, and the caption.
@@ -130,6 +133,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
   // One walk: a value from 0 to 1 for each of its calls, and one for its outcome.
   const walked = (walk, [kind, from, pace]) => ({ ...walk,
     shown: walk.called.map((_, index) => state(kind, from + index * pace, 0.25)),
+    travel: walk.called.map((_, index) => state(kind, from + index * pace - TRAVEL, TRAVEL)),
     done: state(kind, from + walk.called.length * pace, 0.3) });
   const rows = trace.requests.map((request, index) => ({ id: request.id, what: request.what, does: request.does,
     named: state('intro', 1.6 + index * 0.4, 0.3),
@@ -139,6 +143,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
     chain: state('intro', 0.3, 0.5),
     unreported: state('wrongShipped', 3.6, 0.4),
     totals: { ...trace.calls, alpha: state('totals', 0.5, 0.5) },
+    callBars: [state('totals', 0.8, 0.8), state('totals', 1.1, 0.8)],
     practice: state('practice', 1.6, 0.5), finished };
 }
 
@@ -147,7 +152,10 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119', CELL = '#151c2b';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c', TINT = '#b78cff';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28, MODEL_X = 230, MODEL_STEP = 130, MODEL_W = 120, OUT_X = 624, ROW_Y = 84, ROW_STEP = 72;
+export const LEFT = 28, MODEL_X = 230, MODEL_STEP = 130, MODEL_W = 120, OUT_X = 624, ROW_Y = 84, ROW_STEP = 72;
+export const START_X = MODEL_X - 30;                         // where a request sets out, before the first model
+export const stopX = (column) => MODEL_X + column * MODEL_STEP - 5;   // a token rests in the gap before a model's mark
+export const CALL_BAR = { x: 480, per: 14 };                  // the calls in all, as bars on the line that counts them
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -159,6 +167,13 @@ function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
 // The calls of one walk as marks under the models: an outline for a call
 // that failed, and a filled mark for the call that ended the walk.
 function track(ctx, walk, models, y, color, wrongAnswer) {
+  // The request, on its way down the chain, until its outcome is told.
+  if (walk.travel[0] > 0 && walk.done <= 0) {
+    let x = START_X;
+    walk.called.forEach((model, index) => { if (walk.travel[index] > 0) x = lerp(index === 0 ? START_X : stopX(models.indexOf(walk.called[index - 1])), stopX(models.indexOf(model)), ease(walk.travel[index])); });
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(x, y + 8, 4, 0, Math.PI * 2); ctx.fill();
+  }
   walk.called.forEach((model, index) => {
     const alpha = walk.shown[index];
     if (alpha <= 0) return;
@@ -200,7 +215,7 @@ export function drawScene(ctx, scene) {
     // What each model does with this request.
     row.does.forEach((does, column) => {
       if (row.named <= 0) return;
-      const x = MODEL_X + column * MODEL_STEP;
+      const x = MODEL_X + column * MODEL_STEP - 20 * (1 - ease(row.named));
       ctx.globalAlpha = row.named;
       ctx.fillStyle = CELL;
       ctx.fillRect(x, y, MODEL_W, 24);
@@ -219,15 +234,19 @@ export function drawScene(ctx, scene) {
     // The practice variation: where the chain of this request ends, when that changes its outcome.
     if (row.floor.shown > 0 && row.floor.outcome !== row.rule.outcome) {
       const end = MODEL_X + models.indexOf(scene.floorModel) * MODEL_STEP + MODEL_W + 4;
-      ctx.globalAlpha = row.floor.shown;
       ctx.fillStyle = TINT;
-      ctx.fillRect(end, y - 2, 2, 66);
-      ctx.globalAlpha = 1;
+      ctx.fillRect(end, y - 2, 2, 66 * ease(row.floor.shown));      // the end of the chain grows down its row
     }
   });
 
   say(scene.unreported, 'as shipped, the weakest model answers a request that is wrong, and no error is reported', LEFT, 384, RED);
   say(scene.totals.alpha, `calls for the four requests: ${scene.totals.shipped} as shipped, ${scene.totals.rule} with the rule`, LEFT, 404, INK);
+  [[scene.totals.shipped, AMBER], [scene.totals.rule, GREEN]].forEach(([calls, color], side) => {
+    const p = scene.callBars[side];
+    if (p <= 0) return;
+    ctx.fillStyle = color;
+    ctx.fillRect(CALL_BAR.x, 393 + side * 8, calls * CALL_BAR.per * ease(p), 6);
+  });
   const last = rows[rows.length - 1];
   say(scene.practice, `practice: ${last.id} may go no further than ${scene.floorModel}: ${outcomeText(last.floor)}`, LEFT, 424, AMBER);
 

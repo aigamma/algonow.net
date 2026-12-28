@@ -229,11 +229,13 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own twenty tickets at a reading pace: a little under half a
-          minute in all. On the left the tickets sit in four rows, one per class. First the plain draw that shipped
-          is outlined in amber: five in the billing row, one in the account row, none in the other two. Then the
-          table on the right fills in: each class&apos;s share, its whole part, and what is left over. The two
-          left-over units are handed to outage and to account, marked in amber, and the counts appear. Then the
-          stratified sample is drawn one class at a time, and the tickets it takes turn green. The lines underneath
+          minute in all. On the left the tickets drop into four rows, one per class, so that each row reaches its
+          length. First the plain draw that shipped outlines its tickets in amber, one after another: five in the
+          billing row, one in the account row, none in the other two. Then the table on the right is written in,
+          one class at a time: each class&apos;s share, its whole part, and what is left over. The two left-over
+          units drop down to outage and then to account, which turn amber as they land, and the counts slide in.
+          Then the stratified sample is drawn one class at a time, and the tickets it takes turn green one after
+          another, the green growing out of the middle of each box. The lines underneath
           compare what the two draws hold, and the last step adds the practice variation. Step through with the
           buttons. The figure rests for two minutes before it plays again, and the motion setting in the site
           header can slow or stop it. The allocation comes from the same functions run in the browser; the draws

@@ -20,7 +20,7 @@ export default function SampleViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Twenty tickets in four rows by class: account five, billing eleven, outage three, security one. A plain random draw of six takes five billing tickets, one account ticket, and no outage ticket. The stratified sample first shares the six in proportion to size, two for account, three for billing, one for outage, and none for security, and then draws that many inside each class"
+      ariaLabel="Twenty tickets in four rows by class: account five, billing eleven, outage three, security one. A plain random draw of six takes five billing tickets, one account ticket, and no outage ticket. The stratified sample first shares the six in proportion to size, two for account, three for billing, one for outage, and none for security, and then draws that many inside each class. The tickets drop into their rows, the plain draw outlines its tickets one after another, the table is written in one class at a time, each left-over unit drops down to its class, and the stratified sample turns its tickets green one after another"
     />
   );
 }

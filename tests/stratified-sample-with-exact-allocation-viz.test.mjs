@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, groupByLabel, allocate, allocateAtLeastOne, mix, W, H } from '../scenarios/stratified-sample-with-exact-allocation/visuals/sampleModel.js';
+import { GRID_X, GRID_Y, ROW_PITCH, BOX_W, BOX_H, BOX_GAP, TABLE_X, TABLE_Y, COLUMNS, DROP, SLIDE, UNIT_X } from '../scenarios/stratified-sample-with-exact-allocation/visuals/sampleModel.js';
+import { near, frame, momentsOf } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/stratified-sample-with-exact-allocation/python/fixtures/tickets.json');
@@ -149,4 +151,138 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   drawScene(ctx, scene(timeline.duration));
   for (const needed of ['fillRect', 'fillText', 'strokeRect']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+const closeTo = (one, other) => Math.abs(one - other) < 1e-6;
+const ROWS = scene(0).rows;
+// Where each ticket's box rests: its left edge and its top.
+const BOX = Object.fromEntries(ROWS.flatMap((row, index) => row.tickets.map((ticket, position) => [ticket.id, [GRID_X + position * (BOX_W + BOX_GAP), GRID_Y + index * ROW_PITCH]])));
+const boxAt = (cx, cy) => Object.keys(BOX).find((id) => closeTo(cx, BOX[id][0] + BOX_W / 2) && closeTo(cy, BOX[id][1] + BOX_H / 2));
+const tableY = (index) => TABLE_Y + 15 + index * ROW_PITCH;
+
+test('the tickets drop into their rows, the leftmost first, so that each row reaches its length', () => {
+  assert.ok(DROP < ROW_PITCH - BOX_H, 'a ticket dropping in never reaches the row above');
+  const landed = {};
+  const heights = Object.fromEntries(Object.keys(BOX).map((id) => [id, new Set()]));
+  for (const t of momentsOf(timeline, 'intro')) {
+    const drawn = drawnAt(t);
+    for (const [id, [x, top]] of Object.entries(BOX)) {
+      const boxes = drawn.rects.filter((rect) => rect.color === '#141b2b' && near(rect.x, x) && rect.w === BOX_W && rect.y >= top - DROP - 1e-9 && rect.y <= top + 1e-9);
+      if (boxes.length === 0) continue;
+      assert.equal(boxes.length, 1, `one box for ${id}`);
+      assert.equal(drawn.texts.filter((entry) => entry.text === id.slice(1) && near(entry.x, x + BOX_W / 2) && closeTo(entry.y, boxes[0].y + 15)).length, 1, `${id}: the number drops with its box at ${t.toFixed(2)}`);
+      if (!(id in landed)) landed[id] = t;
+      if (boxes[0].y < top - 1e-6) heights[id].add(boxes[0].y.toFixed(2));
+    }
+  }
+  for (const row of ROWS) {
+    for (const [position, ticket] of row.tickets.entries()) {
+      assert.ok(heights[ticket.id].size >= 3, `${ticket.id} is seen dropping: ${heights[ticket.id].size} heights`);
+      if (position > 0) assert.ok(landed[ticket.id] > landed[row.tickets[position - 1].id], `${ticket.id} comes after the ticket to its left`);
+    }
+  }
+  const rest = drawnAt(beatOf('intro').start + beatOf('intro').duration - 0.01);
+  ROWS.forEach((row, index) => assert.equal(rest.rects.filter((rect) => rect.color === '#141b2b' && rect.w === BOX_W && near(rect.y, GRID_Y + index * ROW_PITCH)).length, row.tickets.length, `the ${row.label} row rests with its ${row.tickets.length} tickets`));
+});
+
+test('the plain draw outlines its tickets one after another, in the order it drew them, each outline growing out of the middle of its box', () => {
+  const first = {};
+  const sizes = new Set();
+  for (const t of momentsOf(timeline, 'plain')) {
+    const drawn = drawnAt(t);
+    const amber = drawn.strokes.filter((rect) => rect.color === '#f0b94b' && rect.y < 440);
+    for (const rect of amber) {
+      const id = boxAt(rect.x + rect.w / 2, rect.y + rect.h / 2);
+      assert.ok(id && trace.plain.includes(id), `an amber outline is centred on a ticket of the plain draw at ${t.toFixed(2)}`);
+      assert.ok(closeTo(rect.w * (BOX_H + 3), rect.h * (BOX_W + 3)) && rect.w <= BOX_W + 3 + 1e-9, 'in the shape of its box, and never larger than at the end');
+      if (!(id in first)) first[id] = t;
+      if (rect.w < BOX_W + 3 - 1e-6) sizes.add(rect.w.toFixed(2));
+    }
+    if (scene(t).plainLine > 0) assert.equal(amber.length, trace.plain.length, `what the plain draw holds is said after its last ticket is outlined, at ${t.toFixed(2)}`);
+  }
+  const times = trace.plain.map((id) => first[id]);
+  assert.ok(times.every((moment, rank) => rank === 0 || moment > times[rank - 1]), `in the order of the draw, ${trace.plain.join(' ')}: ${times.map((moment) => moment.toFixed(2))}`);
+  assert.ok(sizes.size >= 5, `the outlines are seen growing: ${sizes.size} sizes`);
+});
+
+test('each row of the table is written in, the share, then the whole part, then what is left over, each sliding in from the left', () => {
+  const first = ROWS.map(() => [Infinity, Infinity, Infinity]);
+  const offsets = new Set();
+  for (const t of momentsOf(timeline, 'shares', 0.02)) {
+    const drawn = drawnAt(t);
+    ROWS.forEach((row, index) => {
+      const parts = [[2, ((row.size * trace.sampleSize) / trace.population).toFixed(2)], [3, String(row.whole)], [4, `${row.remainder} of ${trace.population}`]];
+      parts.forEach(([column, text], order) => {
+        const right = TABLE_X + COLUMNS[column];
+        const found = drawn.texts.filter((entry) => entry.text === text && near(entry.y, tableY(index)) && entry.x >= right - SLIDE - 1e-9 && entry.x <= right + 1e-9);
+        if (found.length === 0) return;
+        assert.equal(found.length, 1, `one ${text} in the row of ${row.label}`);
+        first[index][order] = Math.min(first[index][order], t);
+        if (found[0].x < right - 1e-6) offsets.add((right - found[0].x).toFixed(2));
+      });
+    });
+  }
+  ROWS.forEach((row, index) => {
+    assert.ok(first[index][0] < first[index][1] && first[index][1] < first[index][2], `${row.label}: the share, then the whole part, then what is left over`);
+    if (index > 0) assert.ok(first[index][0] > first[index - 1][2], `${row.label} is written after the class above it is complete`);
+  });
+  assert.ok(offsets.size >= 8, `the entries are seen sliding in: ${offsets.size} places`);
+  const rest = drawnAt(beatOf('shares').start + beatOf('shares').duration - 0.01);
+  ROWS.forEach((row, index) => assert.ok(rest.texts.some((entry) => entry.text === `${row.remainder} of ${trace.population}` && near(entry.x, TABLE_X + COLUMNS[4]) && near(entry.y, tableY(index))), `${row.label}: what is left over rests in its column`));
+});
+
+test('each left-over unit drops down its lane to its class, outage first and then account, and the remainder turns amber only once the unit has landed', () => {
+  const targets = trace.order.slice(0, trace.left).map((label) => tableY(ROWS.findIndex((row) => row.label === label)));
+  assert.deepEqual(trace.order.slice(0, trace.left), ['outage', 'account']);
+  const heights = targets.map(() => new Set());
+  const last = targets.map(() => -Infinity);
+  const slid = new Set();
+  for (const t of momentsOf(timeline, 'leftover', 0.02)) {
+    const drawn = drawnAt(t);
+    const where = `at ${t.toFixed(2)}`;
+    const units = drawn.texts.filter((entry) => entry.text === '+1');
+    assert.ok(units.length <= trace.left, `at most ${trace.left} units ${where}`);
+    for (const unit of units) assert.ok(near(unit.x, UNIT_X), `a unit keeps to its lane ${where}`);
+    units.map((unit) => unit.y).sort((one, other) => other - one).forEach((y, order) => {
+      assert.ok(y >= TABLE_Y - 14 - 1e-9 && y <= targets[order] + 1e-9, `unit ${order + 1} keeps between the head of the table and its class ${where}`);
+      assert.ok(y >= last[order] - 1e-9, `unit ${order + 1} only drops ${where}`);
+      last[order] = y;
+      if (y < targets[order] - 1e-6) heights[order].add(y.toFixed(2));
+    });
+    ROWS.forEach((row, index) => {
+      const remainder = drawn.texts.find((entry) => entry.text === `${row.remainder} of ${trace.population}` && near(entry.y, tableY(index)));
+      const landed = units.some((unit) => near(unit.y, tableY(index)));
+      assert.equal(remainder.color === '#f0b94b', landed, `${row.label}: amber exactly when its unit has landed ${where}`);
+      const count = drawn.texts.filter((entry) => entry.text === String(row.drawn) && near(entry.y, tableY(index)) && entry.x >= TABLE_X + COLUMNS[5] - SLIDE - 1e-9 && entry.x <= TABLE_X + COLUMNS[5] + 1e-9);
+      if (count.length > 0) {
+        assert.ok(units.length === trace.left && targets.every((y) => units.some((unit) => near(unit.y, y))), `the counts come after both units have landed ${where}`);
+        if (count[0].x < TABLE_X + COLUMNS[5] - 1e-6) slid.add(count[0].x.toFixed(2));
+      }
+    });
+  }
+  heights.forEach((set, order) => assert.ok(set.size >= 3, `unit ${order + 1} is seen dropping: ${set.size} heights`));
+  assert.ok(slid.size >= 3, `the counts are seen sliding in: ${slid.size} places`);
+});
+
+test('inside each class, the tickets drawn take their green one after another, the green growing out of the middle of the box', () => {
+  const first = {};
+  const sizes = new Set();
+  for (const t of momentsOf(timeline, 'draw', 0.02)) {
+    const now = scene(t);
+    for (const rect of drawnAt(t).rects.filter((item) => item.color === '#62d98a' && item.y < 440)) {
+      const id = boxAt(rect.x + rect.w / 2, rect.y + rect.h / 2);
+      assert.ok(id && trace.sample.includes(id), `green only on a ticket of the sample, centred on it, at ${t.toFixed(2)}`);
+      assert.ok(now.rows.some((row) => row.tickets.some((ticket) => ticket.id === id && ticket.sample)), `${id} is green only once the draw has reached its class`);
+      assert.ok(closeTo(rect.w * BOX_H, rect.h * BOX_W) && rect.w <= BOX_W + 1e-9, 'in the shape of its box, and never larger');
+      if (!(id in first)) first[id] = t;
+      if (rect.w < BOX_W - 1e-6) sizes.add(rect.w.toFixed(2));
+    }
+  }
+  const order = ROWS.flatMap((row) => trace.sample.filter((id) => row.tickets.some((ticket) => ticket.id === id)));
+  const times = order.map((id) => first[id]);
+  assert.ok(times.every((moment, rank) => rank === 0 || moment > times[rank - 1]), `class by class, one ticket after another: ${order.join(' ')}`);
+  assert.ok(sizes.size >= 8, `the green is seen growing: ${sizes.size} sizes`);
 });

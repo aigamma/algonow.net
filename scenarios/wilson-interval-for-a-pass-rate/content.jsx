@@ -233,14 +233,18 @@ export const content = {
         <span className="fig-caption-text">
           The functions from the file, run on their own eval at a reading pace: about thirty-five seconds in
           all. The scale at the top shows true pass rates from 60% to 105%, with the part past 100% shaded.
-          There is a row for each count, 17, 19, and 20 passes out of 20, and a white tick at its pass rate.
-          First the amber bars show what the dashboard reported: two of them run past 100%, where they turn
-          red, and the one for 20 of 20 is a single mark with no width. Then a histogram shows ten thousand
-          simulated evals of a prompt whose true rate is 95%, and the amber bar on its right is the 3,585 evals
-          that pass every case. Then the green Wilson intervals appear, and a green band marks the range that
-          the intervals for 17 of 20 and 20 of 20 share. Two bars on the lower right count the simulated evals
-          in which each kind of interval holds the true rate. White bars then show the same rates on ten times
-          the cases, and the last step states the practice variation. Step through with the buttons. The figure
+          There is a row for each count, 17, 19, and 20 passes out of 20, each dropping in with a white tick at
+          its pass rate. First the amber bars show what the dashboard reported, each growing out of its tick both
+          ways, the rate plus or minus 1.96 standard errors: two of them run past 100%, where they turn red, and
+          the one for 20 of 20 is a single mark with no width. Then a histogram shows ten thousand simulated evals
+          of a prompt whose true rate is 95%, and a ring closes on the amber bar on its right: the 3,585 evals
+          that pass every case. Then each green Wilson interval comes out of the amber one and moves down into
+          its own row, ending inside 100%; rings mark the intervals for 17 of 20 and 20 of 20, and a green band
+          draws down over the range they share. Two bars on the lower right count the simulated evals in which
+          each kind of interval holds the true rate. White bars then show the same rates on ten times the cases,
+          each narrowing out of the green interval above it. The last step turns the question around: as the
+          cases grow, the interval of a perfect score narrows until its low end passes a dashed line at 95%, at
+          73 cases, and the practice variation is stated. Step through with the buttons. The figure
           rests for two minutes before it plays again, and the motion setting in the site header can slow or
           stop it. Every result comes from the same functions run in the browser and is compared with the
           Python run.

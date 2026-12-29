@@ -79,7 +79,7 @@ const NOT_YET_ANIMATED = new Set([
   'time-to-first-token-and-token-rate', 'train-on-halves-of-the-labels-before-buying-more', 'treat-a-sentinel-as-missing-not-as-a-number',
   'truncate-teacher-top-k', 'turn-top-log-probabilities-into-soft-labels', 
   'verify-quote-playback-window', 'weigh-a-label-by-one-over-the-chance-it-was-picked',
-  'weight-the-loss-by-class-frequency', 'wilson-interval-for-a-pass-rate', 
+  'weight-the-loss-by-class-frequency',
 ]);
 
 const rows = await measureAll();

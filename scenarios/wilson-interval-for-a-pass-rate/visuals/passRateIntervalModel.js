@@ -12,6 +12,8 @@
 // again, and this model counts from it how often each interval holds the true
 // rate.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -60,6 +62,8 @@ export function holds(interval, histogram, total, rate) {
 }
 
 const four = (pair) => pair.map((value) => value.toFixed(4));
+// The practice's precision: the widest interval a perfect score may have, so that it shows a true rate above 95%.
+export const PERFECT_WIDTH = 0.05;
 
 // The numbers the picture is drawn from, at full precision.
 export function measure(data) {
@@ -74,7 +78,7 @@ export function measure(data) {
     luck: simulation.trueRate ** cases,
     textbookHolds: holds((count, total) => textbookInterval(count, total, z), simulation.histogram, cases, simulation.trueRate),
     wilsonHolds: holds((count, total) => wilsonInterval(count, total, z), simulation.histogram, cases, simulation.trueRate),
-    practice: { perfect: casesNeeded(1.0, 0.05), usual: casesNeeded(0.95, 0.10) } };
+    practice: { perfect: casesNeeded(1.0, PERFECT_WIDTH), usual: casesNeeded(0.95, 0.10) } };
 }
 
 export function buildTrace(data) {
@@ -128,8 +132,16 @@ export function buildTimeline(trace, data) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// How the figure moves: each row's count drops in with its white tick; what the dashboard showed grows out of the
+// tick both ways, the rate plus or minus 1.96 standard errors, turning red past 100%; the histogram's bars grow (as
+// before) and a ring closes on the evals that pass every case; each Wilson interval comes out of what the dashboard
+// showed, moving down to its own row as it takes its own ends; rings mark the two intervals whose shared range then
+// draws down the scale; the two counts grow (as before); ten times the cases narrow each Wilson interval into the
+// white bar below it; and the practice, turned around, narrows the interval of a perfect score as the cases grow,
+// until its lower end passes 95%. Texts drop into place; the lines packed under each count rise into theirs from below,
+// where nothing is drawn yet when they come.
+export const DROP = 8, CLOSE_IN = 6;
+const toward = (from, to, p) => (p >= 1 ? to : lerp(from, to, p));
 
 // The drawable state at `elapsed` seconds: which intervals are on show, how
 // far the histogram and the two counts have grown, and the caption.
@@ -142,6 +154,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const finished = t >= timeline.duration;
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
+  const during = (kind, from, duration) => (beat.kind === kind ? ramp(local, from, duration) : 0);
   const { values } = timeline;
   const rows = values.rows.map((row, index) => ({ ...row, shown: state('intro', 0.4 + index * 0.5, 0.4),
     dashboard: state('shipped', 0.5 + index * 0.9, 0.5), wilsonAlpha: state('wilson', 0.5 + index * 0.9, 0.5),
@@ -149,12 +162,19 @@ export function sceneAt(timeline, trace, data, elapsed) {
       cases: values.more.cases, alpha: state('more', index === 0 ? 0.5 : 1.5, 0.5) } }));
   const entries = Object.entries(trace.simulation.histogram).map(([passed, evals]) => ({ passed: Number(passed), evals }));
   const histogram = entries.map((entry, index) => ({ ...entry, grown: state('luck', 0.5 + index * 0.3, 0.5), all: entry.passed === trace.cases }));
+  // What comes and goes within a step: the ring on the perfect scores, the rings on the two intervals that share a
+  // range, and the practice's sweep over the number of cases, with the 95% it has to pass.
+  const sweep = beat.kind === 'practice' ? { line: during('practice', 0.2, 0.5), p: during('practice', 0.6, 1.6), gone: during('practice', 3.2, 0.4) } : null;
+  if (sweep) sweep.cases = Math.round(lerp(trace.cases, trace.practice.perfect, ease(sweep.p)));
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, cases: trace.cases, rows, histogram,
     simulation: { runs: trace.simulation.runs, trueRate: data.simulation.trueRate, alpha: state('luck', 0.2, 0.4) },
     shared: { alpha: state('shared', 0.5, 0.6), range: values.shared },
     coverage: { alpha: state('coverage', 0.3, 0.4), dashboard: state('coverage', 0.7, 0.9), wilson: state('coverage', 2.0, 0.9),
       textbookHolds: trace.simulation.textbookHolds, wilsonHolds: trace.simulation.wilsonHolds },
-    practice: finished ? 1 : state('practice', 0.6, 0.5), practiceTrace: trace.practice, finished };
+    practice: finished ? 1 : state('practice', 0.6, 0.5), practiceTrace: trace.practice, finished,
+    luckRing: beat.kind === 'luck' ? { close: during('luck', 3.1, 0.4), gone: during('luck', 4.1, 0.4) } : null,
+    sharedRings: beat.kind === 'shared' ? { close: during('shared', 0.1, 0.4), gone: during('shared', 2.8, 0.4) } : null,
+    sweep };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -162,15 +182,32 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119', CELL = '#151c2b';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c', TINT = '#8696b8';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28, AXIS_X = 250, AXIS_END = 860, AXIS_FROM = 0.6, AXIS_TO = 1.05, AXIS_Y = 246;
-const ROW_Y = [80, 142, 204];
-const xOf = (rate) => AXIS_X + (rate - AXIS_FROM) / (AXIS_TO - AXIS_FROM) * (AXIS_END - AXIS_X);
+export const COLOR = { ink: INK, dim: DIM, line: LINE, cell: CELL, green: GREEN, amber: AMBER, red: RED, tint: TINT };
+export const LEFT = 28, AXIS_X = 250, AXIS_END = 860, AXIS_FROM = 0.6, AXIS_TO = 1.05, AXIS_Y = 246;
+export const ROW_Y = [80, 142, 204];
+export const xOf = (rate) => AXIS_X + (rate - AXIS_FROM) / (AXIS_TO - AXIS_FROM) * (AXIS_END - AXIS_X);
+export const histX = (index) => 40 + index * 58;
+export const HIST_BASE = 396, HIST_H = 62;
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
   ctx.textAlign = align;
   ctx.fillStyle = color;
   ctx.fillText(text, x, y);
+}
+
+// A ring that closes in on a box from CLOSE_IN outside it, and leaves as `gone` goes to 1.
+function ring(ctx, x, y, w, h, color, close, gone) {
+  if (close <= 0 || gone >= 1) return;
+  const out = CLOSE_IN * (1 - ease(close));
+  ctx.globalAlpha = 1 - gone;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.rect(x - out, y - out, w + 2 * out, h + 2 * out);
+  ctx.stroke();
+  ctx.lineWidth = 1;
+  ctx.globalAlpha = 1;
 }
 
 export function drawScene(ctx, scene) {
@@ -192,6 +229,7 @@ export function drawScene(ctx, scene) {
     ctx.fillRect(xOf(from), y, Math.max(2, xOf(to) - xOf(from)), height);
     ctx.globalAlpha = 1;
   };
+  const fall = (value) => DROP * (1 - ease(value));   // drops from above; `y + fall` rises from below
   label(ctx, `what does a pass rate from ${scene.cases} cases say about the true pass rate?`, LEFT, 36, INK, 13);
 
   // The scale: true pass rates from 60% to 105%, and the part past 100% that no rate can reach.
@@ -205,55 +243,75 @@ export function drawScene(ctx, scene) {
   ctx.stroke();
   for (const tick of [0.6, 0.7, 0.8, 0.9, 1.0]) label(ctx, `${(100 * tick).toFixed(0)}%`, xOf(tick), AXIS_Y + 18, DIM, 10.5, 'center');
 
-  // The range that the old prompt's interval and the new prompt's interval share.
+  // The range that the old prompt's interval and the new prompt's interval share, drawn down the scale.
   if (scene.shared.alpha > 0) {
     const [from, to] = scene.shared.range;
     ctx.globalAlpha = 0.16 * scene.shared.alpha;
     ctx.fillStyle = GREEN;
-    ctx.fillRect(xOf(from), 56, xOf(to) - xOf(from), AXIS_Y - 56);
+    ctx.fillRect(xOf(from), 56, xOf(to) - xOf(from), (AXIS_Y - 56) * ease(scene.shared.alpha));
     ctx.globalAlpha = 1;
-    say(scene.shared.alpha, `both prompts fit a true rate from ${percent(from)} to ${percent(to)}`, (xOf(from) + xOf(to)) / 2, AXIS_Y + 34, GREEN, 10.5, 'center');
+    say(scene.shared.alpha, `both prompts fit a true rate from ${percent(from)} to ${percent(to)}`, (xOf(from) + xOf(to)) / 2, AXIS_Y + 34 - fall(scene.shared.alpha), GREEN, 10.5, 'center');
   }
 
   // One row for each count: the rate, what the dashboard showed, the Wilson interval, and ten times the cases.
   scene.rows.forEach((row, index) => {
     const y = ROW_Y[index];
-    say(row.shown, `${row.passed} of ${scene.cases} pass: ${percent(row.rate)}`, LEFT, y - 14, INK);
+    say(row.shown, `${row.passed} of ${scene.cases} pass: ${percent(row.rate)}`, LEFT, y - 14 - fall(row.shown), INK);
     if (row.shown > 0) {
       ctx.globalAlpha = row.shown;
       ctx.fillStyle = INK;
-      ctx.fillRect(Math.round(xOf(row.rate)) - 1, y - 24, 2, 9);
+      ctx.fillRect(Math.round(xOf(row.rate)) - 1, y - 24 - fall(row.shown), 2, 9);
       ctx.globalAlpha = 1;
     }
-    say(row.dashboard, `dashboard ${range(row.textbook)}`, LEFT, y, AMBER);
-    bar(row.dashboard, row.textbook[0], Math.min(1, row.textbook[1]), y - 8, 8, AMBER);
-    if (row.textbook[1] > 1) bar(row.dashboard, 1, row.textbook[1], y - 8, 8, RED);
-    if (row.textbook[0] === row.textbook[1]) say(row.dashboard, 'no width', xOf(1) + 9, y, AMBER);
-    say(row.wilsonAlpha, `Wilson    ${range(row.wilson)}`, LEFT, y + 14, GREEN);
-    bar(row.wilsonAlpha, row.wilson[0], row.wilson[1], y + 6, 8, GREEN);
+    // What the dashboard showed grows out of the rate both ways: the rate plus or minus 1.96 standard errors.
+    const shown = ease(row.dashboard);
+    const low = toward(row.rate, row.textbook[0], shown);
+    const high = toward(row.rate, row.textbook[1], shown);
+    say(row.dashboard, `dashboard ${range(row.textbook)}`, LEFT, y + fall(row.dashboard), AMBER);
+    bar(row.dashboard, low, Math.min(1, high), y - 8, 8, AMBER);
+    if (high > 1) bar(row.dashboard, 1, high, y - 8, 8, RED);
+    if (row.textbook[0] === row.textbook[1]) say(row.dashboard, 'no width', xOf(1) + 9, y - fall(row.dashboard), AMBER);
+    // The Wilson interval comes out of what the dashboard showed, moving down to its row as it takes its own ends.
+    const fitted = ease(row.wilsonAlpha);
+    say(row.wilsonAlpha, `Wilson    ${range(row.wilson)}`, LEFT, y + 14 + fall(row.wilsonAlpha), GREEN);
+    bar(row.wilsonAlpha, toward(row.textbook[0], row.wilson[0], fitted), toward(row.textbook[1], row.wilson[1], fitted), toward(y - 8, y + 6, fitted), 8, GREEN);
+    // Ten times the cases narrow the Wilson interval into the white bar below it.
     if (row.more) {
-      say(row.more.alpha, `${row.more.passed} of ${row.more.cases}: ${range(row.more.interval)}`, LEFT, y + 28, INK);
-      bar(row.more.alpha, row.more.interval[0], row.more.interval[1], y + 20, 8, INK);
+      const narrowed = ease(row.more.alpha);
+      say(row.more.alpha, `${row.more.passed} of ${row.more.cases}: ${range(row.more.interval)}`, LEFT, y + 28 + fall(row.more.alpha), INK);
+      bar(row.more.alpha, toward(row.wilson[0], row.more.interval[0], narrowed), toward(row.wilson[1], row.more.interval[1], narrowed), toward(y + 6, y + 20, narrowed), 8, INK);
     }
   });
+  // The two intervals whose shared range the band shows.
+  if (scene.sharedRings) {
+    for (const index of [0, scene.rows.length - 1]) {
+      const row = scene.rows[index];
+      ring(ctx, xOf(row.wilson[0]) - 3, ROW_Y[index] + 3, xOf(row.wilson[1]) - xOf(row.wilson[0]) + 6, 14, GREEN, scene.sharedRings.close, scene.sharedRings.gone);
+    }
+  }
 
   // Ten thousand simulated evals: how many come out with each number of passes.
   const { simulation, histogram, coverage } = scene;
-  say(simulation.alpha, `${thousands(simulation.runs)} evals of ${scene.cases} cases, when the true rate is ${(100 * simulation.trueRate).toFixed(0)}%:`, LEFT, 306, INK);
+  say(simulation.alpha, `${thousands(simulation.runs)} evals of ${scene.cases} cases, when the true rate is ${(100 * simulation.trueRate).toFixed(0)}%:`, LEFT, 306 - fall(simulation.alpha), INK);
   const most = Math.max(...histogram.map((entry) => entry.evals));
   histogram.forEach((entry, index) => {
     if (entry.grown <= 0) return;
-    const x = 40 + index * 58;
-    const height = Math.max(1, 62 * entry.evals / most * entry.grown);
+    const x = histX(index);
+    const height = Math.max(1, HIST_H * entry.evals / most * entry.grown);
     ctx.fillStyle = entry.all ? AMBER : TINT;
-    ctx.fillRect(x, 396 - height, 42, height);
-    say(entry.grown, thousands(entry.evals), x + 21, 396 - height - 5, entry.all ? AMBER : DIM, 10.5, 'center');
+    ctx.fillRect(x, HIST_BASE - height, 42, height);
+    say(entry.grown, thousands(entry.evals), x + 21, HIST_BASE - height - 5, entry.all ? AMBER : DIM, 10.5, 'center');
     label(ctx, String(entry.passed), x + 21, 410, entry.all ? AMBER : DIM, 10.5, 'center');
   });
-  if (simulation.alpha > 0) say(simulation.alpha, `cases passed, of ${scene.cases}`, 40, 424, DIM);
+  if (simulation.alpha > 0) say(simulation.alpha, `cases passed, of ${scene.cases}`, 40, 424 - fall(simulation.alpha), DIM);
+  if (scene.luckRing) {
+    const index = histogram.findIndex((entry) => entry.all);
+    const height = HIST_H * histogram[index].evals / most;
+    ring(ctx, histX(index) - 4, HIST_BASE - height - 18, 50, height + 22, AMBER, scene.luckRing.close, scene.luckRing.gone);
+  }
 
   // In how many of those evals each interval holds the true rate.
-  say(coverage.alpha, 'evals whose interval holds the true rate:', 470, 306, INK);
+  say(coverage.alpha, 'evals whose interval holds the true rate:', 470, 306 - fall(coverage.alpha), INK);
   const count = (grown, total, y, color, name) => {
     if (coverage.alpha <= 0) return;
     ctx.globalAlpha = coverage.alpha;
@@ -262,13 +320,37 @@ export function drawScene(ctx, scene) {
     ctx.fillStyle = color;
     ctx.fillRect(470, y, 300 * grown * total / simulation.runs, 13);
     ctx.globalAlpha = 1;
-    say(grown, `${name}: ${thousands(total)} of ${thousands(simulation.runs)}`, 470, y + 28, color);
+    say(grown, `${name}: ${thousands(total)} of ${thousands(simulation.runs)}`, 470, y + 28 - fall(grown), color);
   };
   count(coverage.dashboard, coverage.textbookHolds, 318, AMBER, 'what the dashboard showed');
   count(coverage.wilson, coverage.wilsonHolds, 364, GREEN, 'the Wilson interval');
 
+  // The practice turned around: as the cases grow, the interval of a perfect score narrows, until its lower end
+  // passes 95%; then it leaves.
+  const { sweep } = scene;
+  if (sweep && sweep.line > 0 && sweep.gone < 1) {
+    const x = xOf(1 - PERFECT_WIDTH);
+    ctx.globalAlpha = 1 - sweep.gone;
+    ctx.strokeStyle = AMBER;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(x, 56); ctx.lineTo(x, lerp(56, AXIS_Y, ease(sweep.line))); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = (1 - sweep.gone) * ease(sweep.line);
+    label(ctx, percent(1 - PERFECT_WIDTH).replace('.0%', '%'), x, AXIS_Y + 18, AMBER, 10.5, 'center');
+    if (sweep.p > 0) {
+      const [low] = wilsonInterval(sweep.cases, sweep.cases);
+      const y = ROW_Y[ROW_Y.length - 1];
+      ctx.globalAlpha = 1 - sweep.gone;
+      ctx.strokeStyle = AMBER;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.rect(xOf(low) - 2, y + 3, xOf(1) - xOf(low) + 4, 14); ctx.stroke();
+      ctx.lineWidth = 1;
+      label(ctx, `${sweep.cases} of ${sweep.cases}`, xOf(1) + 9, y + 14, AMBER);
+    }
+    ctx.globalAlpha = 1;
+  }
   const { practiceTrace } = scene;
-  say(scene.practice, `practice: a perfect score shows a true rate above 95% only from ${practiceTrace.perfect} cases on; ${scene.cases} cases leave ${practiceTrace.points} points of doubt`, LEFT, 446, AMBER);
+  say(scene.practice, `practice: a perfect score shows a true rate above 95% only from ${practiceTrace.perfect} cases on; ${scene.cases} cases leave ${practiceTrace.points} points of doubt`, LEFT, 446 - fall(scene.practice), AMBER);
 
   // The key.
   ctx.fillStyle = AMBER; ctx.fillRect(LEFT, 458, 21, 9);

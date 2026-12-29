@@ -251,10 +251,12 @@ export const content = {
           the fourth lands at a loss of 0.33. A white mark shows the lowest point
           of the curve, between two trials, and amber marks the twenty rates of the
           practice variation. Three lines give the results, and a last line the
-          practice variation. Step through with the buttons. The figure rests for
-          two minutes before it plays again, and the motion setting in the site
-          header can slow or stop it. Every result comes from the same functions in
-          the browser and is compared with the Python run.
+          practice variation. In motion, the loss of each trial goes up from its row
+          to its place on the chart, and a ring closes on what each result names.
+          Step through with the buttons. The figure rests for two minutes before it
+          plays again, and the motion setting in the site header can slow or stop
+          it. Every result comes from the same functions in the browser and is
+          compared with the Python run.
         </span>
       </figcaption>
     </figure>

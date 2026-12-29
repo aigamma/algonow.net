@@ -7,6 +7,8 @@
 // the Python suite derives from the real functions, so the picture cannot
 // drift.
 
+import { ramp, ease, lerp, got, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -108,8 +110,9 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// In motion a part rises into its place in COME seconds as it fades in, and the loss of a trial goes up from its row
+// to the chart in GLIDE seconds.
+export const COME = 0.4, GLIDE = 0.6;
 
 // The drawable state at `elapsed` seconds: how many dots of the curve and how many trials are there, which parts
 // are there, how much of each fading part is drawn, and the caption.
@@ -124,6 +127,15 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   // A part that is there or is not: from a moment of its beat on.
   const since = (kind, from) => beatIndex > indexOf(kind) || (beatIndex === indexOf(kind) && local >= from);
+  // In motion: each dot or trial, from the moment at which the picture at rest takes it in.
+  const each = (kind, length, duration) => Array.from({ length }, (_, k) => state(kind, 0.4 + 2.4 * k / length, duration));
+  // A ring closes on each result as it is told, 2 px out from its square: the best trial as shipped, the best trial of
+  // the rule, and the lowest point of the curve.
+  const [rings, ring] = ringsFor(beat.kind, local);
+  const around = ([rate, loss], side) => ({ box: [xOfRate(rate, trace) - (side + 3) / 2, yOfLoss(loss) - (side + 3) / 2, side + 4, side + 4] });
+  ring(around([trace.shipped.best.rate, trace.shipped.best.loss], 11), RED, 'blown', 0.5);
+  ring(around([trace.rule.best.rate, trace.rule.best.loss], 7), GREEN, 'found', 0.5);
+  ring(around(lowest(trace.curve), 5), INK, 'coarse', 0.5);
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     // The loss over the range, dot after dot from the low end.
     dots: Math.ceil(state('start', 0.4, 2.4) * trace.curve.length),
@@ -137,7 +149,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
     low: since('coarse', 0.5),
     practice: state('practice', 0.4, 0.5),
     practiceLine: state('practice', 2.6, 0.5),
-    finished };
+    finished,
+    motion: { rings, dots: each('start', trace.curve.length, COME), shipped: each('shipped', trace.shipped.rates.length, GLIDE), rule: each('rule', trace.rule.rates.length, GLIDE), low: state('coarse', 0.5, COME) } };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -166,12 +179,15 @@ export function drawScene(ctx, scene) {
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
-  const say = (alpha, text, x, y, color) => {
+  const m = scene.motion;
+  const faded = (alpha, draw) => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label_(ctx, text, x, y, color);
+    draw();
     ctx.globalAlpha = 1;
   };
+  // In motion a part that fades in rises into its place as it does.
+  const say = (alpha, text, x, y, color, align = 'left') => faded(alpha, () => label_(ctx, text, x, y + (m ? away(alpha) : 0), color, 10.5, align));
   const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
   // A square with its middle at a place.
   const square = (x, y, side, color) => bar(x - (side - 1) / 2, y - (side - 1) / 2, side, side, color);
@@ -194,37 +210,40 @@ export function drawScene(ctx, scene) {
   label_(ctx, `${shown(trace.start)} at the start`, CHART.left + 6, yOfLoss(trace.start) - 5, DIM);
 
   // The loss over the range, and a word where it leaves the chart: at the first dot that stands at its top.
-  trace.curve.slice(0, scene.dots).forEach(([rate, loss]) => square(xOfRate(rate, trace), yOfLoss(loss), 3, DIM));
+  trace.curve.slice(0, scene.dots).forEach(([rate, loss], k) => {
+    const come = got(m?.dots, k);
+    faded(come, () => square(xOfRate(rate, trace), yOfLoss(loss) + (m ? away(come) : 0), 3, DIM));
+  });
   const over = trace.curve.findIndex((point) => yOfLoss(point[1]) === CHART.top);
-  if (over >= 0 && over < scene.dots) label_(ctx, 'the loss blows up', xOfRate(trace.curve[over][0], trace) - 10, CHART.top + 4, DIM, 10.5, 'right');
+  if (over >= 0 && over < scene.dots) say(got(m?.dots, over), 'the loss blows up', xOfRate(trace.curve[over][0], trace) - 10, CHART.top + 4, DIM, 'right');
   // The trials: a square on the chart and one in the row of its sweep. A trial of the rule is drawn smaller and
   // later, so that it shows inside a trial as shipped at the same rate.
+  // In motion a trial rises into the row of its sweep as it fades in, and its loss goes up from the row to its place.
+  const trial = (rate, loss, p, side, row, color) => faded(p, () => {
+    square(xOfRate(rate, trace), lerp(row, yOfLoss(loss), ease(p)), side, color);
+    square(xOfRate(rate, trace), row + (m ? away(p) : 0), 9, color);
+  });
   label_(ctx, 'as shipped', X_NOTE, CHART.shipped + 4, scene.shippedTrials > 0 ? RED : DIM);
-  shipped.rates.slice(0, scene.shippedTrials).forEach((rate, place) => {
-    square(xOfRate(rate, trace), yOfLoss(shipped.losses[place]), 11, RED);
-    square(xOfRate(rate, trace), CHART.shipped, 9, RED);
-  });
+  shipped.rates.slice(0, scene.shippedTrials).forEach((rate, place) => trial(rate, shipped.losses[place], got(m?.shipped, place), 11, CHART.shipped, RED));
   label_(ctx, 'with the rule', X_NOTE, CHART.rule + 4, scene.ruleTrials > 0 ? GREEN : DIM);
-  rule.rates.slice(0, scene.ruleTrials).forEach((rate, place) => {
-    square(xOfRate(rate, trace), yOfLoss(rule.losses[place]), 7, GREEN);
-    square(xOfRate(rate, trace), CHART.rule, 9, GREEN);
-  });
+  rule.rates.slice(0, scene.ruleTrials).forEach((rate, place) => trial(rate, rule.losses[place], got(m?.rule, place), 7, CHART.rule, GREEN));
   // The best trial of each sweep, named when its result is told. Where both sweeps have their best at one rate,
   // the name of the rule takes the place of the other.
-  if (scene.shippedLine > 0 && !(scene.ruleLine > 0 && shipped.best.rate === rule.best.rate)) label_(ctx, shown(shipped.best.loss), xOfRate(shipped.best.rate, trace) + 10, yOfLoss(shipped.best.loss) + 16, RED);
-  if (scene.ruleLine > 0) label_(ctx, shown(rule.best.loss), xOfRate(rule.best.rate, trace), yOfLoss(rule.best.loss) + 18, GREEN, 10.5, 'center');
+  if (scene.shippedLine > 0 && !(scene.ruleLine > 0 && shipped.best.rate === rule.best.rate)) say(m ? scene.shippedLine : 1, shown(shipped.best.loss), xOfRate(shipped.best.rate, trace) + 10, yOfLoss(shipped.best.loss) + 16, RED);
+  if (scene.ruleLine > 0) say(m ? scene.ruleLine : 1, shown(rule.best.loss), xOfRate(rule.best.rate, trace), yOfLoss(rule.best.loss) + 18, GREEN, 'center');
   // The lowest point of the curve.
   if (scene.low) {
-    const low = lowest(trace.curve);
+    const low = lowest(trace.curve), come = got(m, 'low');
     const x = xOfRate(low[0], trace), near = x > CHART.right - 130;
-    square(x, yOfLoss(low[1]), 5, INK);
+    faded(come, () => square(x, yOfLoss(low[1]) + (m ? away(come) : 0), 5, INK));
     // The name stands at the right of the mark, and at its left where the right end of the chart is near.
-    label_(ctx, `${shown(low[1])}, the lowest`, near ? x - 8 : x + 8, yOfLoss(low[1]) + 4, INK, 10.5, near ? 'right' : 'left');
+    say(come, `${shown(low[1])}, the lowest`, near ? x - 8 : x + 8, yOfLoss(low[1]) + 4, INK, near ? 'right' : 'left');
   }
+  if (m) drawRings(ctx, m.rings, (one) => one.box);
 
   // The practice variation: the rates drawn with the power, as marks in a row of their own.
   label_(ctx, 'practice', X_NOTE, CHART.practice + 4, scene.practice > 0 ? AMBER : DIM);
-  if (scene.practice > 0) practice.answer.rates.forEach((rate) => bar(xOfRate(rate, trace) - 1, CHART.practice - 4, 3, 9, AMBER));
+  if (scene.practice > 0) faded(m ? scene.practice : 1, () => practice.answer.rates.forEach((rate) => bar(xOfRate(rate, trace) - 1, CHART.practice - 4 + (m ? away(scene.practice) : 0), 3, 9, AMBER)));
   say(scene.practice, 'practice: rates drawn at random, with the same chance for every power of ten', X_NOTE, 364, AMBER);
 
   say(scene.shippedLine, `as shipped: ${shipped.above} of ${count} trials above the start, and the best loss is ${shown(shipped.best.loss)}, at ${power(shipped.best.rate)}`, X_NOTE, 386, RED);

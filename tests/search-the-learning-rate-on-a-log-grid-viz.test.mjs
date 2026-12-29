@@ -5,8 +5,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, lossAfter, equalSteps, equalFactors, tried, drawn as drawnRates, powersIn, powerOf, nine, several, power, shown, lowest, xOfRate, yOfLoss, X_NOTE, CHART, W, H, STEP_MS }
+import { buildTrace, buildTimeline, sceneAt, drawScene, lossAfter, equalSteps, equalFactors, tried, drawn as drawnRates, powersIn, powerOf, nine, several, power, shown, lowest, xOfRate, yOfLoss, X_NOTE, CHART, W, H, STEP_MS, COME, GLIDE }
   from '../scenarios/search-the-learning-rate-on-a-log-grid/visuals/logGridModel.js';
+import { DROP, CLOSE_IN, RING_CLOSE, RING_HOLD, RING_FADE } from '../src/viz/lessonMotion.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const from = (relative) => new URL(`../scenarios/search-the-learning-rate-on-a-log-grid/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('sweep.json'), 'utf8'));
@@ -41,7 +43,10 @@ function recorder() {
   });
   return { ctx, calls, written, rects, clears };
 }
-const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+// The scene without its motion: every part as the fields of the scene give it, as a reader who has turned motion off
+// sees it at every moment, and as every step ends.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, resting(seconds, of)); return out; };
 // Places in the picture, worked out here. The axis of the rates runs from 130 to 850, 144 for every power of ten,
 // so the six powers from 0.00001 to 1 stand at 130, 274, 418, 562, 706 and 850. A loss of 0.1 stands at 270, and
 // every power of ten is 54 higher, up to the top of the chart at 78, where every higher loss stands. The rates of
@@ -327,9 +332,9 @@ test('the final scene holds the loss over the range, the trials of both sweeps, 
     before = values;
   }
   const { ctx, calls, written } = recorder();
-  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
+  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, resting(t));
   written.length = 0;
-  drawScene(ctx, scene(timeline.duration));
+  drawScene(ctx, resting(timeline.duration));
   assert.deepEqual([...calls].sort(), ['fillRect', 'fillText']);
   const said = written.map((entry) => entry.text);
   for (const text of ['6 trials: as shipped the best loss is 48.54, at 1e-05; with the rule it is 0.33, at 1e-02', 'the loss after 20 steps at each learning rate, on axes of powers of ten; a loss above the chart stands at its top', '1e-05', '1e+00', '0.1', '100',
@@ -351,8 +356,183 @@ test('the final scene holds the loss over the range, the trials of both sweeps, 
     [[[0, 0, BG, 1, 0]], true, [[0, 0, BG, 1, 0]]], 'the canvas is cleared once, before anything is drawn; the heading is larger than every other text');
   const faint = recorder();
   faint.ctx.globalAlpha = 0.3;
-  drawScene(faint.ctx, scene(5));
+  drawScene(faint.ctx, resting(5));
   assert.deepEqual([faint.clears, faint.written.length > 5 && faint.written.every((entry) => entry.alpha === 1)], [[[0, 0, BG, 1, 0]], true], 'a context that comes in faint is set right before the canvas is cleared');
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ---------------------------------------------------------------- motion
+
+const movingAt = (seconds, of = scene) => frame(W, H, of, drawScene, seconds);
+const restingAt = (seconds, of = scene) => frame(W, H, (moment) => resting(moment, of), drawScene, seconds);
+const when = (kind, local) => beatOf(kind).start + local;
+// Every 0.02 s of a step, and its very last moment.
+const momentsIn = (beat, of = scene) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, movingAt(t, of)]);
+  out.push([beat.start + beat.duration - 1e-6, movingAt(beat.start + beat.duration - 1e-6, of)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+// One part through the moments of a step, where it is drawn.
+const track = (moments, pick) => moments.map(([t, picture]) => [t, pick(picture)]).filter(([, item]) => item);
+// A part that goes from the height `from` to the height `to` in `soon` seconds as it fades in: one way, slowly at first
+// and at the end, with no jump. Gives when it came.
+const glides = (items, from, to, what, soon) => {
+  const values = items.map(([, item]) => item.y), alphas = items.map(([, item]) => item.alpha), way = Math.sign(to - from);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(values.map((value) => value * way), what);
+  oneWay(alphas, `${what}, fading in`);
+  assert.ok(alphas[0] < 0.2 && alphas.at(-1) === 1 && new Set(values.map((value) => value.toFixed(2))).size >= 5 && within(values[0], from, 1) && within(values.at(-1), to), `${what} goes from ${from} to ${to} as it fades in`);
+  const steps = values.slice(1).map((value, k) => Math.abs(value - values[k])), peak = steps.indexOf(Math.max(...steps));
+  steps.forEach((step, k) => k === 0 || assert.ok(k <= peak ? step >= steps[k - 1] - 1e-9 : step <= steps[k - 1] + 1e-9, `${what} moves smoothly, with no jump`));
+  assert.ok(steps[0] < steps[peak] / 2, `${what} starts slowly, as an eased run does, and not at an even pace`);
+  // The moments are 0.02 s apart: the first and the last may each come up to one of them late.
+  assert.ok(within(items.find(([, item]) => within(item.y, to))[0] - items[0][0], soon, 0.03), `${what} takes ${soon} seconds`);
+  return items[0][0];
+};
+// A part that rises DROP px into its place at `y` as it fades in.
+const rises = (items, y, what, soon = COME) => glides(items, y + DROP, y, what, soon);
+const textAt = (text, x, y) => (picture) => picture.texts.find((item) => item.alpha > 0 && item.text === text && within(item.x, x) && item.y >= y && item.y <= y + DROP);
+// The square of a side and a colour with its middle at x, wherever it stands; a dot of the curve is a square of 3.
+const squareOf = (side, color, x) => (picture) => picture.rects.find((rect) => rect.alpha > 0 && rect.w === side && rect.h === side && rect.color === color && rect.x === x - (side - 1) / 2 && rect.y < 430);
+const soonAs = (t, kind, local) => assert.ok(within(t, when(kind, local), 0.03), `at ${local} seconds into ${kind}, not at ${t}`);
+// The ring drawn around [x, y, w, h], if one is: a stroke with the middle of that box.
+const ringAround = ([x, y, w, h]) => (picture) => picture.paths.find((item) => item.kind === 'stroke' && within(item.box[0] + item.box[2], 2 * x + w) && within(item.box[1] + item.box[3], 2 * y + h));
+// Rings [box, moment, colour], each from its moment in the step that begins at `start`: it closes from CLOSE_IN px out in
+// RING_CLOSE seconds, holds, fades, and is gone RING_HOLD + RING_FADE seconds after it came; and at every moment there
+// are as many rings as come and are not yet gone.
+const ringsOn = (moments, expected, start, what) => {
+  for (const [[x, y, w, h], local, color] of expected) {
+    const from_ = start + local, rings = track(moments, ringAround([x, y, w, h]));
+    assert.ok(rings.length > 0 && rings.every(([, item]) => item.color === color), `${what}: a ring of ${color} around ${[x, y, w, h]}`);
+    assert.ok(within(rings[0][0], from_, 0.03), `${what}: the ring comes at ${from_}, not at ${rings[0][0]}`);
+    for (const [t, item] of rings) {
+      const [x0, y0, x1, y1] = item.box, out = x - x0;
+      assert.ok(out >= -1e-9 && out <= CLOSE_IN + 1e-9 && within(y0, y - out) && within(x1, x + w + out) && within(y1, y + h + out), `${what}: the ring is around its box at ${t.toFixed(2)}`);
+    }
+    const outs = rings.map(([, item]) => x - item.box[0]), alphas = rings.map(([, item]) => item.alpha);
+    oneWay(outs.map((out) => -out), 'the ring closing in');
+    assert.ok(within(outs[0], CLOSE_IN, 0.5) && within(rings.find(([, item]) => within(x - item.box[0], 0))[0] - rings[0][0], RING_CLOSE, 0.03), `${what}: it closes from 6 px out in 0.3 seconds`);
+    oneWay(alphas.map((alpha) => -alpha), 'the ring fading');
+    const gone = from_ + RING_HOLD + RING_FADE;
+    assert.ok(alphas[0] === 1 && rings.at(-1)[0] < gone && rings.at(-1)[0] > gone - 0.03, `${what}: it is gone 0.75 seconds after it came`);
+  }
+  for (const [t, picture] of moments) {
+    const live = expected.map(([, local]) => t - start - local);
+    if (live.some((since) => Math.abs(since) < 1e-6 || Math.abs(since - RING_HOLD - RING_FADE) < 1e-6)) continue;
+    assert.equal(picture.paths.length, live.filter((since) => since > 0 && since < RING_HOLD + RING_FADE).length, `${what}: as many rings as come and are not gone at ${t.toFixed(2)}`);
+  }
+};
+// The rings of a sweep, worked out from its trace: 2 px out from the square of what each result names, at 0.5
+// seconds into its step: red on the best trial as shipped, green on the best trial of the rule, and white on the lowest
+// point of the curve.
+const ringsOf = (traced) => {
+  const around = ([rate, loss], side) => [xOfRate(rate, traced) - (side + 3) / 2, yOfLoss(loss) - (side + 3) / 2, side + 4, side + 4];
+  return { blown: [[around([traced.shipped.best.rate, traced.shipped.best.loss], 11), 0.5, RED]], found: [[around([traced.rule.best.rate, traced.rule.best.loss], 7), 0.5, GREEN]], coarse: [[around(lowest(traced.curve), 5), 0.5, INK]] };
+};
+// A sweep coming in: each trial rises into its row as it fades in, and its loss goes up from the row to its place on
+// the chart, from 0.4 + 2.4 k / n seconds into the step, in GLIDE seconds.
+const sweepComes = (moments, beat, sweep, traced, side, row, color, what) => sweep.rates.forEach((rate, place) => {
+  const x = xOfRate(rate, traced), turn = beat.start + 0.4 + 2.4 * place / sweep.rates.length, half = (side - 1) / 2, part = `${what}: the trial at ${power(rate)}`;
+  assert.ok(within(glides(track(moments, squareOf(side, color, x)), row - half, yOfLoss(sweep.losses[place]) - half, `${part}, on the chart`, GLIDE), turn, 0.03), `${part} goes up at its turn`);
+  assert.ok(within(rises(track(moments, squareOf(9, color, x)), row - 4, `${part}, in its row`, GLIDE), turn, 0.03), `${part} rises into its row at its turn`);
+});
+
+test('in motion each dot of the loss rises into its place as it fades in, 2.4 / 41 seconds apart from 0.4, and the word that the loss blows up rises in with the first dot at the top', () => {
+  const moments = momentsIn(beatOf('start'));
+  trace.curve.forEach(([rate, loss], place) => soonAs(rises(track(moments, squareOf(3, DIM, xOf(rate))), yOf(loss) - 1, `the dot at ${power(rate)}`), 'start', 0.4 + 2.4 * place / 41));
+  soonAs(rises(track(moments, textAt('the loss blows up', 606, 82)), 82, 'the word that the loss blows up'), 'start', 0.4 + 2.4 * 27 / 41);
+  assert.ok(moments.every(([, picture]) => picture.paths.length === 0), 'no ring');
+});
+
+test('in motion each trial as shipped rises into its row, and its loss goes up from the row to its place on the chart, one after another; the five that blow up go to the top', () => {
+  const moments = momentsIn(beatOf('shipped'));
+  assert.deepEqual([SHIPPED_X, SHIPPED_Y, GLIDE], [trace.shipped.rates.map(xOf), trace.shipped.losses.map(yOf), 0.6]);
+  sweepComes(moments, beatOf('shipped'), trace.shipped, trace, 11, 308, RED, 'as shipped');
+  assert.ok(moments.every(([, picture]) => picture.paths.length === 0), 'no ring');
+});
+
+test('in motion the result as shipped rises in with the name of its best loss, as a red ring closes on that trial, 48.54 at the far left', () => {
+  const moments = momentsIn(beatOf('blown'));
+  soonAs(rises(track(moments, textAt(SHIPPED_LINE, 28, 386)), 386, 'the result as shipped', 0.5), 'blown', 0.5);
+  soonAs(rises(track(moments, textAt('48.54', 140, 141)), 141, 'the name of the best loss as shipped', 0.5), 'blown', 0.5);
+  assert.deepEqual(ringsOf(trace).blown, [[[123, 118, 15, 15], 0.5, RED]], 'around the red square at 1e-05, with its middle at 130, 125');
+  ringsOn(moments, ringsOf(trace).blown, beatOf('blown').start, 'the best as shipped');
+});
+
+test('in motion each trial of the rule rises into its row, and its loss goes up from the row to its place on the chart, one at every power of ten', () => {
+  const moments = momentsIn(beatOf('rule'));
+  assert.deepEqual([RULE_X, RULE_Y], [trace.rule.rates.map(xOf), trace.rule.losses.map(yOf)]);
+  sweepComes(moments, beatOf('rule'), trace.rule, trace, 7, 326, GREEN, 'with the rule');
+  assert.ok(moments.every(([, picture]) => picture.paths.length === 0), 'no ring');
+});
+
+test('in motion the result of the rule rises in with the name of its best loss, as a green ring closes on that trial, 0.33 at 0.01', () => {
+  const moments = momentsIn(beatOf('found'));
+  soonAs(rises(track(moments, textAt(RULE_LINE, 28, 404)), 404, 'the result of the rule', 0.5), 'found', 0.5);
+  soonAs(rises(track(moments, textAt('0.33', 562, 260)), 260, 'the name of the best loss of the rule', 0.5), 'found', 0.5);
+  assert.deepEqual(ringsOf(trace).found, [[[557, 237, 11, 11], 0.5, GREEN]], 'around the green square at 1e-02, with its middle at 562, 242');
+  ringsOn(moments, ringsOf(trace).found, beatOf('found').start, 'the best of the rule');
+});
+
+test('in motion the lowest point of the curve rises in with its name as a white ring closes on it, between two trials of the rule', () => {
+  const moments = momentsIn(beatOf('coarse'));
+  soonAs(rises(track(moments, squareOf(5, INK, 598)), 247, 'the mark of the lowest point'), 'coarse', 0.5);
+  soonAs(rises(track(moments, textAt('0.25, the lowest', 606, 253)), 253, 'the name of the lowest point'), 'coarse', 0.5);
+  assert.deepEqual(ringsOf(trace).coarse, [[[594, 245, 9, 9], 0.5, INK]], 'around the white mark at 0.018, with its middle at 598, 249, to the right of the trial at 0.01');
+  ringsOn(moments, ringsOf(trace).coarse, beatOf('coarse').start, 'the lowest point');
+});
+
+test('in motion the twenty marks of the practice rise into their row with the practice line, and then its result rises in', () => {
+  const moments = momentsIn(beatOf('practice'));
+  for (const rate of trace.practice.answer.rates) soonAs(rises(track(moments, (picture) => picture.rects.find((rect) => rect.alpha > 0 && rect.w === 3 && rect.h === 9 && rect.x === xOf(rate) - 1)), 340, `the mark at ${power(rate)}`, 0.5), 'practice', 0.4);
+  soonAs(rises(track(moments, textAt(PRACTICE[0][0], 28, 364)), 364, 'the practice line', 0.5), 'practice', 0.4);
+  soonAs(rises(track(moments, textAt(PRACTICE_LINE, 28, 422)), 422, 'the result of the practice', 0.5), 'practice', 2.6);
+  assert.ok(moments.every(([, picture]) => picture.paths.length === 0), 'no ring');
+});
+
+test('with motion off nothing moves: every text and box drawn at any moment stands where it stands when one of the steps ends, and only its strength changes', () => {
+  const place = { texts: (item) => [item.text, item.x, item.y], rects: (item) => [item.x, item.y, item.w, item.h] };
+  const known = Object.fromEntries(Object.keys(place).map((key) => [key, new Set()]));
+  for (const beat of timeline.beats) {
+    const end = restingAt(beat.start + beat.duration - 1e-6);
+    for (const [key, of] of Object.entries(place)) end[key].forEach((item) => known[key].add(JSON.stringify(of(item))));
+  }
+  for (let t = 0; t <= timeline.duration + 1e-9; t += 0.05) {
+    const picture = restingAt(Math.min(t, timeline.duration));
+    assert.equal(picture.paths.length, 0, 'no ring');
+    for (const [key, of] of Object.entries(place)) {
+      for (const item of picture[key]) if (item.alpha > 0) assert.ok(known[key].has(JSON.stringify(of(item))), `${key} at ${t.toFixed(2)} s: ${JSON.stringify(of(item))} stands where it stands when a step ends`);
+    }
+  }
+});
+
+test('every step ends on the picture at rest: every dot and trial is either not there yet or in place, no ring is left, and the frame is the one drawn without motion', () => {
+  assert.deepEqual([DROP, COME, GLIDE], [8, 0.4, 0.6], 'a part rises 8 px into its place in 0.4 seconds, and a loss goes up to the chart in 0.6');
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    const { motion } = scene(end);
+    const values = [...motion.dots, ...motion.shipped, ...motion.rule, motion.low];
+    assert.ok(values.length === 54 && values.every((value) => value === 0 || value === 1) && motion.rings.length === 0, `${beat.kind}: every part is either not there yet or in place`);
+    assert.equal(picture(movingAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
+});
+
+test('for other inputs too every step ends on the picture at rest, each trial goes up from its row at its turn, and each ring closes on what its result names', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const { traced, line, of } of [other({ trials: 3 }), other({ trials: 2 }), other({ high: 0.01 }), other({ low: 1e-7, high: 10 })]) {
+    const what = `${traced.shipped.rates.length} trials from ${power(traced.low)} to ${power(traced.high)}`;
+    for (const beat of line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.equal(picture(movingAt(end, of)), picture(restingAt(end, of)), `${what}, ${beat.kind}: the picture at rest`);
+    }
+    const [, shipped, blown, rule, found, coarse] = line.beats;
+    sweepComes(momentsIn(shipped, of), shipped, traced.shipped, traced, 11, 308, RED, `${what}, as shipped`);
+    sweepComes(momentsIn(rule, of), rule, traced.rule, traced, 7, 326, GREEN, `${what}, with the rule`);
+    const rings = ringsOf(traced);
+    for (const [beat, kind] of [[blown, 'blown'], [found, 'found'], [coarse, 'coarse']]) ringsOn(momentsIn(beat, of), rings[kind], beat.start, `${what}, ${kind}`);
+  }
 });

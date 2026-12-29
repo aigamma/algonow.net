@@ -6,6 +6,8 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from the
 // real functions, so the picture cannot drift.
 
+import { clamp01, ramp, ease, got, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -89,8 +91,8 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// In motion a stream plays out along the 17 s of the axis in PLAY seconds: ten times as fast as it ran.
+export const PLAY = 1.7;
 
 // The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -103,6 +105,18 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const rows = trace.requests.length;
+  // In motion a ring closes on what each step finds: the part of each bar past the limit as its alert comes, each wait
+  // past the limit of the first token, the request with no token, the stream that flows too slowly, and each request
+  // on which both ways alert.
+  const [rings, ring] = ringsFor(beat.kind, local);
+  trace.requests.forEach((row, place) => {
+    const y = rowY(place) + 3, past = (from, to) => ({ box: [xOf(from), y, xOf(to) - xOf(from), 16] });
+    if (row.shipped) ring(past(trace.limits.total, row.total), RED, 'shipped', 1.2 + 1.6 * place / rows);
+    if (row.first === null) ring({ box: [X0 - 4, y, 110, 16] }, GREEN, 'first', 1.2);
+    if (row.reasons.includes('slow start')) ring(past(trace.limits.first, row.first), GREEN, 'first', 1.2);
+    if (row.reasons.includes('slow flow')) ring(past(row.first, row.total), GREEN, 'rate', 0.6);
+    if (row.shipped && row.reasons.length > 0) ring({ box: [X_SHIPPED - 6, y, X_RULE - X_SHIPPED + 84, 16] }, INK, 'totals', 0.5);
+  });
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, limits: trace.limits, requests: trace.requests, shipped: trace.shipped, ours: trace.ours, practice: trace.practice,
     listed: state('intro', 0.4, 2.0) * rows,
     totals: state('total', 0.5, 1.6) * rows,
@@ -116,7 +130,9 @@ export function sceneAt(timeline, trace, data, elapsed) {
     ruleLine: state('rate', 3.6, 0.5),
     gapMark: state('practice', 0.5, 0.8),
     practiceLine: state('practice', 1.0, 0.5),
-    finished };
+    finished,
+    // In motion: how far each stream has played, from the moment its row comes in.
+    motion: { rings, played: Array.from({ length: rows }, (_, k) => state('intro', 0.4 + 2 * k / rows, PLAY)) } };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -150,10 +166,13 @@ export function drawScene(ctx, scene) {
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
   ctx.lineWidth = 1;
+  const m = scene.motion;
+  // In motion a text that fades in rises into its place as it does.
+  const up = (alpha) => (m ? away(alpha) : 0);
   const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label(ctx, text, x, y, color, size, align);
+    label(ctx, text, x, y + up(alpha), color, size, align);
     ctx.globalAlpha = 1;
   };
   const rows = scene.requests.length;
@@ -173,24 +192,28 @@ export function drawScene(ctx, scene) {
     say(appear, row.request, X_ID, y + 15, INK);
     say(appear, `${row.tokens}`, X_TOKENS, y + 15, DIM);
     ctx.globalAlpha = appear;
+    // In motion the stream plays out on the clock of its request: `c` milliseconds of it so far.
+    const c = got(m?.played, place) * SPAN;
     if (row.first === null) {
-      label(ctx, 'no token arrived', X0, y + 15, scene.slowStarts > 0 ? RED : DIM);
+      label(ctx, 'no token arrived', X0, y + 15 + up(appear), scene.slowStarts > 0 ? RED : DIM);
     } else {
       // The wait for the first token, and then the stream with a tick for each chunk.
       ctx.fillStyle = scene.slowStarts > 0 && row.first > scene.limits.first ? RED : DIM;
-      ctx.fillRect(X0, y + 10, xOf(row.first) - X0, 2);
-      ctx.fillStyle = scene.slowFlows > 0 && row.rate !== null && row.rate < scene.limits.rate ? RED : BAR;
-      ctx.fillRect(xOf(row.first), y + 5, Math.max(2, xOf(row.total) - xOf(row.first)), 12);
-      // The practice variation: the longest gap of a stream that stood still.
+      ctx.fillRect(X0, y + 10, xOf(Math.min(row.first, c)) - X0, 2);
+      if (c >= row.first) {
+        ctx.fillStyle = scene.slowFlows > 0 && row.rate !== null && row.rate < scene.limits.rate ? RED : BAR;
+        ctx.fillRect(xOf(row.first), y + 5, Math.max(2, xOf(Math.min(row.total, c)) - xOf(row.first)), 12);
+      }
+      // The practice variation: the longest gap of a stream that stood still. In motion it grows across the pause.
       if (scene.gapMark > 0 && scene.practice.stalled.includes(row.request)) {
         const [from, to] = widestGap(row.offsets);
         ctx.globalAlpha = scene.gapMark;
         ctx.fillStyle = AMBER;
-        ctx.fillRect(xOf(from), y + 5, xOf(to) - xOf(from), 12);
+        ctx.fillRect(xOf(from), y + 5, (xOf(to) - xOf(from)) * ease(m ? scene.gapMark : 1), 12);
         ctx.globalAlpha = appear;
       }
       ctx.fillStyle = INK;
-      for (const offset of row.offsets) ctx.fillRect(xOf(offset) - 1, y + 3, 2, 16);
+      for (const offset of row.offsets) if (offset <= c) ctx.fillRect(xOf(offset) - 1, y + 3, 2, 16);
     }
     ctx.globalAlpha = 1;
     if (row.total !== null) say(clamp01(scene.totals - place), seconds(row.total), xOf(row.total) + 10, y + 15, DIM);
@@ -202,15 +225,16 @@ export function drawScene(ctx, scene) {
   if (scene.totalLimit > 0) {
     ctx.globalAlpha = scene.totalLimit;
     ctx.fillStyle = RED;
-    ctx.fillRect(xOf(scene.limits.total), ROW_TOP - 4, 1, bottom - ROW_TOP + 4);
-    label(ctx, `${seconds(scene.limits.total)} in total`, xOf(scene.limits.total) + 4, 76, RED, 9);
+    // In motion a limit grows down the rows as it fades in.
+    ctx.fillRect(xOf(scene.limits.total), ROW_TOP - 4, 1, (bottom - ROW_TOP + 4) * ease(m ? scene.totalLimit : 1));
+    label(ctx, `${seconds(scene.limits.total)} in total`, xOf(scene.limits.total) + 4, 76 + up(scene.totalLimit), RED, 9);
     ctx.globalAlpha = 1;
   }
   if (scene.firstLimit > 0) {
     ctx.globalAlpha = scene.firstLimit;
     ctx.fillStyle = GREEN;
-    ctx.fillRect(xOf(scene.limits.first), ROW_TOP - 4, 1, bottom - ROW_TOP + 4);
-    label(ctx, `${seconds(scene.limits.first)} to the first token`, xOf(scene.limits.first) + 4, 76, GREEN, 9);
+    ctx.fillRect(xOf(scene.limits.first), ROW_TOP - 4, 1, (bottom - ROW_TOP + 4) * ease(m ? scene.firstLimit : 1));
+    label(ctx, `${seconds(scene.limits.first)} to the first token`, xOf(scene.limits.first) + 4, 76 + up(scene.firstLimit), GREEN, 9);
     ctx.globalAlpha = 1;
   }
 
@@ -232,5 +256,6 @@ export function drawScene(ctx, scene) {
   x += 320;
   ctx.fillStyle = RED; ctx.fillRect(x, 452, 22, 12);
   label(ctx, 'beyond a limit', x + 30, 462);
+  if (m) drawRings(ctx, m.rings, (one) => one.box);
   ctx.globalAlpha = 1;
 }

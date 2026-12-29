@@ -249,10 +249,11 @@ export const content = {
           line is drawn at two seconds, the limit for the first token, and the three waits that
           cross it turn red. The bar of the one slow stream turns red. Beside each row stand the
           alert as shipped and the reason found with the two measures. Lines at the bottom sum up
-          each way, and the last step marks the pause that the practice variation finds. Step
-          through with the buttons. The figure rests for two minutes before it plays again, and the
-          motion setting in the site header can slow or stop it. Every result comes from the same
-          functions run in the browser and is compared with the Python run.
+          each way, and the last step marks the pause that the practice variation finds. In motion,
+          each stream plays out on its own clock as its row comes in, ten times as fast as it ran.
+          Step through with the buttons. The figure rests for two minutes before it plays again, and
+          the motion setting in the site header can slow or stop it. Every result comes from the
+          same functions run in the browser and is compared with the Python run.
         </span>
       </figcaption>
     </figure>

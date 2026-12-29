@@ -23,7 +23,7 @@ export default function StreamTimingViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Twelve rows, one for each streamed answer, on an axis of seconds since its request was sent. A thin line shows the wait for the first token, and a bar shows the stream, with a tick for each chunk. A red line at 8 seconds is the limit as shipped: five bars end beyond it, two of them long answers that started at once and flowed well. A green line at 2 seconds is the limit for the first token: three waits cross it, and one request has no token at all. One bar is red because its flow is 12.5 tokens a second. Beside each row stand the alert as shipped and the reason found with the two measures"
+      ariaLabel="Twelve rows, one for each streamed answer, on an axis of seconds since its request was sent. A thin line shows the wait for the first token, and a bar shows the stream, with a tick for each chunk. A red line at 8 seconds is the limit as shipped: five bars end beyond it, two of them long answers that started at once and flowed well. A green line at 2 seconds is the limit for the first token: three waits cross it, and one request has no token at all. One bar is red because its flow is 12.5 tokens a second. Beside each row stand the alert as shipped and the reason found with the two measures. In motion, each stream plays out on its own clock as its row comes in, ten times as fast as it ran"
     />
   );
 }

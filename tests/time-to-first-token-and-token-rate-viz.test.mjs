@@ -6,7 +6,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, measure, alertShipped, reasons, longestGap, widestGap, seconds,
-  X_ID, X_TOKENS, X0, X1, SPAN, X_SHIPPED, X_RULE, ROW_TOP, ROW, xOf, rowY, W, H } from '../scenarios/time-to-first-token-and-token-rate/visuals/streamTimingModel.js';
+  X_ID, X_TOKENS, X0, X1, SPAN, X_SHIPPED, X_RULE, ROW_TOP, ROW, xOf, rowY, W, H, PLAY } from '../scenarios/time-to-first-token-and-token-rate/visuals/streamTimingModel.js';
+import { DROP, CLOSE_IN, RING_CLOSE, RING_HOLD, RING_FADE } from '../src/viz/lessonMotion.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const at = (relative) => new URL(`../scenarios/time-to-first-token-and-token-rate/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('requests.json'), 'utf8'));
@@ -54,7 +56,10 @@ function recorder() {
   });
   return { ctx, calls, written, rects };
 }
-const drawn = (seconds_) => { const out = recorder(); drawScene(out.ctx, scene(seconds_)); return out; };
+// The scene without its motion: every part as the fields of the scene give it, as a reader who has turned motion off
+// sees it at every moment, and as every step ends.
+const resting = (seconds_, of = scene) => ({ ...of(seconds_), motion: undefined });
+const drawn = (seconds_) => { const out = recorder(); drawScene(out.ctx, resting(seconds_)); return out; };
 // The parts of one row: the line of the wait, the bar of the stream, the ticks of the chunks, and the mark of the practice variation.
 const waitOf = (picture, place) => picture.rects.find((rect) => rect.h === 2 && near(rect.x, X0) && near(rect.y, rowY(place) + 10));
 const barOf = (picture, place) => picture.rects.find((rect) => rect.h === 12 && near(rect.y, rowY(place) + 5) && rect.color !== AMBER);
@@ -192,9 +197,9 @@ test('the final scene holds every row, both limits, every alert, and the practic
 
 test('drawScene writes the results into the finished picture, and runs against a bare 2D context at sampled moments', () => {
   const { ctx, calls, written } = recorder();
-  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
+  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, resting(t));
   written.length = 0;
-  drawScene(ctx, scene(timeline.duration));
+  drawScene(ctx, resting(timeline.duration));
   for (const needed of ['fillRect', 'fillText']) assert.ok(calls.has(needed), needed);
   const texts = written.map((entry) => entry.text);
   for (const text of ['twelve streamed answers, each on the clock of its own request', 'request', 'tokens', 'seconds since the request was sent', 'as shipped', 'with the two measures',
@@ -204,4 +209,226 @@ test('drawScene writes the results into the finished picture, and runs against a
     'practice: the longest gap finds r07, which stood still for 5.2 s at an average of 24.0 tokens a second',
     'waiting for the first token', 'the stream, with a tick for each chunk', 'beyond a limit']) assert.ok(texts.includes(text), text);
   assert.deepEqual([texts.filter((text) => text === 'alert').length, texts.filter((text) => text === 'slow start').length, texts.filter((text) => text === 'quiet').length], [5, 3, 7 + 7]);
+});
+
+// ---------------------------------------------------------------- motion
+
+const movingAt = (seconds_, of = scene) => frame(W, H, of, drawScene, seconds_);
+const restingAt = (seconds_, of = scene) => frame(W, H, (moment) => resting(moment, of), drawScene, seconds_);
+const when = (kind, local) => beatOf(kind).start + local;
+// Every 0.02 s of a step, and its very last moment.
+const momentsIn = (beat, of = scene) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, movingAt(t, of)]);
+  out.push([beat.start + beat.duration - 1e-6, movingAt(beat.start + beat.duration - 1e-6, of)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+// One part through the moments of a step, where it is drawn.
+const track = (moments, pick) => moments.map(([t, picture]) => [t, pick(picture)]).filter(([, item]) => item);
+// Values that go one way to `to`, slowly at first and at the end, with no jump, the last of them `soon` seconds after
+// the first. Gives when they started.
+const eased = (items, values, to, what, soon) => {
+  const steps = values.slice(1).map((value, k) => Math.abs(value - values[k])), peak = steps.indexOf(Math.max(...steps));
+  steps.forEach((step, k) => k === 0 || assert.ok(k <= peak ? step >= steps[k - 1] - 1e-9 : step <= steps[k - 1] + 1e-9, `${what} moves smoothly, with no jump`));
+  assert.ok(steps[0] < steps[peak] / 2, `${what} starts slowly, as an eased run does, and not at an even pace`);
+  // The moments are 0.02 s apart: the first and the last may each come up to one of them late.
+  assert.ok(within(items[values.findIndex((value) => within(value, to))][0] - items[0][0], soon, 0.03), `${what} takes ${soon} seconds`);
+  return items[0][0];
+};
+// A part that rises DROP px into its place at `y` as it fades in, in `soon` seconds: the time it takes to fade in.
+const rises = (items, y, what, soon) => {
+  const values = items.map(([, item]) => item.y), alphas = items.map(([, item]) => item.alpha);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(values.map((value) => -value), what);
+  oneWay(alphas, `${what}, fading in`);
+  assert.ok(alphas[0] < 0.2 && alphas.at(-1) === 1 && new Set(values.map((value) => value.toFixed(2))).size >= 5 && within(values[0], y + DROP, 1) && within(values.at(-1), y), `${what} rises from ${y + DROP} to ${y} as it fades in`);
+  return eased(items, values, y, what, soon);
+};
+// A length that grows from nothing to `size` in `soon` seconds.
+const grows = (items, size, what, soon) => {
+  const values = items.map(([, value]) => value);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(values, what);
+  assert.ok(values[0] < size / 20 && within(values.at(-1), size) && new Set(values.map((value) => value.toFixed(2))).size >= 5, `${what} grows from nothing to ${size}`);
+  return eased(items, values, size, what, soon);
+};
+const textAt = (text, x, y) => (picture) => picture.texts.find((item) => item.alpha > 0 && item.text === text && within(item.x, x) && item.y >= y && item.y <= y + DROP);
+const soonAs = (t, kind, local) => assert.ok(within(t, when(kind, local), 0.03), `at ${local} seconds into ${kind}, not at ${t}`);
+// The ring drawn around [x, y, w, h], if one is: a stroke with the middle of that box.
+const ringAround = ([x, y, w, h]) => (picture) => picture.paths.find((item) => item.kind === 'stroke' && within(item.box[0] + item.box[2], 2 * x + w) && within(item.box[1] + item.box[3], 2 * y + h));
+// Rings [box, moment, colour], each from its moment in the step that begins at `start`: it closes from CLOSE_IN px out in
+// RING_CLOSE seconds, holds, fades, and is gone RING_HOLD + RING_FADE seconds after it came; and at every moment there
+// are as many rings as come and are not yet gone.
+const ringsOn = (moments, expected, start, what) => {
+  for (const [[x, y, w, h], local, color] of expected) {
+    const from_ = start + local, rings = track(moments, ringAround([x, y, w, h]));
+    assert.ok(rings.length > 0 && rings.every(([, item]) => item.color === color), `${what}: a ring of ${color} around ${[x, y, w, h]}`);
+    assert.ok(within(rings[0][0], from_, 0.03), `${what}: the ring comes at ${from_}, not at ${rings[0][0]}`);
+    for (const [t, item] of rings) {
+      const [x0, y0, x1, y1] = item.box, out = x - x0;
+      assert.ok(out >= -1e-9 && out <= CLOSE_IN + 1e-9 && within(y0, y - out) && within(x1, x + w + out) && within(y1, y + h + out), `${what}: the ring is around its box at ${t.toFixed(2)}`);
+    }
+    const outs = rings.map(([, item]) => x - item.box[0]), alphas = rings.map(([, item]) => item.alpha);
+    oneWay(outs.map((out) => -out), 'the ring closing in');
+    assert.ok(within(outs[0], CLOSE_IN, 0.5) && within(rings.find(([, item]) => within(x - item.box[0], 0))[0] - rings[0][0], RING_CLOSE, 0.03), `${what}: it closes from 6 px out in 0.3 seconds`);
+    oneWay(alphas.map((alpha) => -alpha), 'the ring fading');
+    const gone = from_ + RING_HOLD + RING_FADE;
+    assert.ok(alphas[0] === 1 && rings.at(-1)[0] < gone && rings.at(-1)[0] > gone - 0.03, `${what}: it is gone 0.75 seconds after it came`);
+  }
+  for (const [t, picture] of moments) {
+    const live = expected.map(([, local]) => t - start - local);
+    if (live.some((since) => Math.abs(since) < 1e-6 || Math.abs(since - RING_HOLD - RING_FADE) < 1e-6)) continue;
+    assert.equal(picture.paths.length, live.filter((since) => since > 0 && since < RING_HOLD + RING_FADE).length, `${what}: as many rings as come and are not gone at ${t.toFixed(2)}`);
+  }
+};
+// The rings of a run in one step, worked out from its measures: red on the part of each bar past the limit of the total
+// time as its alert comes; green on each wait past the limit of the first token and on the words of a request with no
+// token as the waits turn red, and on each bar that flows too slowly as it turns red; and white on both answers of each
+// request on which both ways alert.
+const ringsOf = (traced, kind) => {
+  const out = [], rows = traced.requests.length, { limits } = traced;
+  traced.requests.forEach((row, place) => {
+    const y = rowY(place) + 3, past = (from, to) => [xOf(from), y, xOf(to) - xOf(from), 16];
+    if (kind === 'shipped' && row.total !== null && row.total > limits.total) out.push([past(limits.total, row.total), 1.2 + 1.6 * place / rows, RED]);
+    if (kind === 'first' && row.first === null) out.push([[X0 - 4, y, 110, 16], 1.2, GREEN]);
+    if (kind === 'first' && row.first !== null && row.first > limits.first) out.push([past(limits.first, row.first), 1.2, GREEN]);
+    if (kind === 'rate' && row.rate !== null && row.rate < limits.rate) out.push([past(row.first, row.total), 0.6, GREEN]);
+    if (kind === 'totals' && row.total > limits.total && row.reasons.length > 0) out.push([[X_SHIPPED - 6, y, X_RULE - X_SHIPPED + 84, 16], 0.5, INK]);
+  });
+  return out;
+};
+const rounded = (rings) => rings.map(([box, local, color]) => [box.map((value) => Math.round(value * 100) / 100), Math.round(local * 1000) / 1000, color]);
+// Each stream of a run plays out on the clock of its request from the moment its row comes in, ten seconds of it in each
+// second: at every moment its wait reaches the time played so far or its first token, its bar runs from the first token
+// to the time played or its last chunk, and it has a tick for each chunk that has arrived.
+const playsOut = (moments, traced, start) => traced.requests.forEach((row, place) => {
+  if (row.first === null) return;
+  const from_ = start + 0.4 + 2 * place / traced.requests.length;
+  let seen = 0;
+  for (const [t, picture] of moments) {
+    if (t <= from_ + 1e-6) continue;
+    const played = Math.min(SPAN, (t - from_) * 10000), where = `${row.request} at ${t.toFixed(2)}`;
+    const wait = waitOf(picture, place), bar = barOf(picture, place), ticks = ticksOf(picture, place);
+    assert.ok(wait && within(wait.w, xOf(Math.min(row.first, played)) - X0, 1e-6), `${where}: the wait reaches ${Math.min(row.first, played)} ms`);
+    if ([row.first, ...row.offsets].some((value) => Math.abs(value - played) < 0.01)) continue;
+    assert.equal(Boolean(bar), played > row.first, `${where}: the bar comes with the first token`);
+    if (bar) assert.ok(within(bar.x, xOf(row.first)) && within(bar.w, Math.max(2, xOf(Math.min(row.total, played)) - xOf(row.first)), 1e-6), `${where}: the bar runs to ${Math.min(row.total, played)} ms`);
+    assert.deepEqual(ticks.map((x) => Math.round(x * 1e6)), row.offsets.filter((offset) => offset < played).map((offset) => Math.round(xOf(offset) * 1e6)), `${where}: a tick for each chunk that has arrived`);
+    seen += 1;
+  }
+  assert.ok(seen > 10, `${row.request}: seen as it plays`);
+});
+const other = (requests) => { const given = { ...data, requests }; const traced = buildTrace(given); const line = buildTimeline(traced); return { traced, line, of: (seconds_) => sceneAt(line, traced, given, seconds_) }; };
+const SHIPPED_LINE = 'as shipped, by the total time: 5 alerts, and 3 of them are quiet with the two measures (r02 r06 r07)';
+const RULE_LINE = 'with the two measures: 5 alerts, each with its reason, and 3 of them were quiet as shipped (r03 r08 r12)';
+const PRACTICE_LINE = 'practice: the longest gap finds r07, which stood still for 5.2 s at an average of 24.0 tokens a second';
+// A limit: a line down the rows at its time, in its color.
+const limitOf = (milliseconds, color) => (picture) => picture.rects.find((rect) => rect.alpha > 0 && rect.w === 1 && rect.color === color && rect.x === xOf(milliseconds) && rect.y === ROW_TOP - 4);
+
+test('in motion each stream plays out on the clock of its request as its row comes in, ten times as fast as it ran: the wait grows to the first token, then the bar to the last chunk, with a tick as each chunk arrives', () => {
+  const moments = momentsIn(beatOf('intro'));
+  assert.deepEqual([PLAY, SPAN / PLAY], [1.7, 10000], 'the 17 seconds of the axis in 1.7 seconds: ten seconds of a stream in each second');
+  playsOut(moments, trace, beatOf('intro').start);
+  trace.requests.forEach((row, place) => {
+    const turn = 0.4 + 2 * place / 12, y = rowY(place) + 15;
+    soonAs(rises(track(moments, textAt(row.request, X_ID, y)), y, `${row.request}: its name`, 2 / 12), 'intro', turn);
+    soonAs(rises(track(moments, textAt(`${row.tokens}`, X_TOKENS, y)), y, `${row.request}: its tokens`, 2 / 12), 'intro', turn);
+    if (row.first === null) soonAs(rises(track(moments, textAt('no token arrived', X0, y)), y, `${row.request}: no token`, 2 / 12), 'intro', turn);
+  });
+  const r04 = track(moments, (picture) => barOf(picture, 3));
+  assert.ok(within(r04[0][0], when('intro', 0.9 + 0.05), 0.03) && within(r04.find(([, bar]) => within(bar.w, xOf(16100) - xOf(500)))[0], when('intro', 0.9 + 1.61), 0.03), 'the stream of r04 runs from its first token at 0.5 s to its last chunk at 16.1 s, played in 1.56 seconds');
+  assert.ok(moments.every(([, picture]) => picture.paths.length === 0), 'no ring');
+});
+
+test('in motion the total of each stream rises in beside its bar, one after another', () => {
+  const moments = momentsIn(beatOf('total'));
+  trace.requests.forEach((row, place) => {
+    if (row.total !== null) soonAs(rises(track(moments, textAt(seconds(row.total), xOf(row.total) + 10, rowY(place) + 15)), rowY(place) + 15, `${row.request}: its total`, 1.6 / 12), 'total', 0.5 + 1.6 * place / 12);
+  });
+  assert.ok(moments.every(([, picture]) => picture.paths.length === 0), 'no ring');
+});
+
+test('in motion the limit of what shipped grows down the rows as it fades in, and as each alert rises in a red ring closes on the part of its bar past 8 seconds', () => {
+  const moments = momentsIn(beatOf('shipped'));
+  soonAs(grows(track(moments, limitOf(LIMITS.total, RED)).map(([t, rect]) => [t, rect.h]), rowY(12) - ROW_TOP + 4, 'the line of 8.0 s', 0.6), 'shipped', 0.4);
+  soonAs(rises(track(moments, textAt('8.0 s in total', xOf(LIMITS.total) + 4, 76)), 76, 'its words', 0.6), 'shipped', 0.4);
+  trace.requests.forEach((row, place) => soonAs(rises(track(moments, textAt(row.shipped ? 'alert' : 'quiet', X_SHIPPED, rowY(place) + 15)), rowY(place) + 15, `${row.request}: as shipped`, 1.6 / 12), 'shipped', 1.2 + 1.6 * place / 12));
+  soonAs(rises(track(moments, textAt(SHIPPED_LINE, X_ID, 390)), 390, 'the result as shipped', 0.5), 'shipped', 3.4);
+  assert.deepEqual(rounded(ringsOf(trace, 'shipped')), [[[355.88, 109, 121.41, 16], 1.333, RED], [[355.88, 153, 228.71, 16], 1.6, RED], [[355.88, 197, 45.18, 16], 1.867, RED], [[355.88, 219, 124.24, 16], 2, RED], [[355.88, 285, 163.76, 16], 2.4, RED]],
+    'on r02, r04, r06, r07 and r10, from 8 seconds to the end of each stream');
+  ringsOn(moments, ringsOf(trace, 'shipped'), beatOf('shipped').start, 'as shipped');
+});
+
+test('in motion the limit of the first token grows down the rows, and as the slow waits turn red a green ring closes on each of them past 2 seconds, and on the request that never got a token', () => {
+  const moments = momentsIn(beatOf('first'));
+  soonAs(grows(track(moments, limitOf(LIMITS.first, GREEN)).map(([t, rect]) => [t, rect.h]), rowY(12) - ROW_TOP + 4, 'the line of 2.0 s', 0.6), 'first', 0.4);
+  soonAs(rises(track(moments, textAt('2.0 s to the first token', xOf(LIMITS.first) + 4, 76)), 76, 'its words', 0.6), 'first', 0.4);
+  assert.deepEqual(rounded(ringsOf(trace, 'first')).map(([box, local, color]) => [box[1], local, color]), [[131, 1.2, GREEN], [241, 1.2, GREEN], [285, 1.2, GREEN], [329, 1.2, GREEN]], 'on r03, r08, r10 and r12');
+  ringsOn(moments, ringsOf(trace, 'first'), beatOf('first').start, 'the first token');
+});
+
+test('in motion a green ring closes on the bar of r04 as it turns red, and then the reason of each request rises in, one after another', () => {
+  const moments = momentsIn(beatOf('rate'));
+  assert.deepEqual(rounded(ringsOf(trace, 'rate')), [[[144.12, 153, 440.47, 16], 0.6, GREEN]], 'on the stream of r04, from its first token to its last chunk');
+  ringsOn(moments, ringsOf(trace, 'rate'), beatOf('rate').start, 'the rate');
+  trace.requests.forEach((row, place) => soonAs(rises(track(moments, textAt(row.reasons.length > 0 ? row.reasons.join(' and ') : 'quiet', X_RULE, rowY(place) + 15)), rowY(place) + 15, `${row.request}: its reason`, 1.6 / 12), 'rate', 1.6 + 1.6 * place / 12));
+  soonAs(rises(track(moments, textAt(RULE_LINE, X_ID, 408)), 408, 'the result with the two measures', 0.5), 'rate', 3.6);
+});
+
+test('in motion a white ring closes on both answers of each request on which both ways alert, as the step says that they agree on two', () => {
+  const moments = momentsIn(beatOf('totals'));
+  assert.deepEqual(rounded(ringsOf(trace, 'totals')), [[[634, 153, 174, 16], 0.5, INK], [[634, 285, 174, 16], 0.5, INK]], 'on r04 and r10');
+  ringsOn(moments, ringsOf(trace, 'totals'), beatOf('totals').start, 'the totals');
+});
+
+test('in motion the gap of r07 grows from the chunk before its pause to the chunk after it, and the practice line rises in', () => {
+  const moments = momentsIn(beatOf('practice'));
+  const gap = track(moments, (picture) => picture.rects.find((rect) => rect.alpha > 0 && rect.color === AMBER && rect.x === xOf(2400) && rect.y === rowY(6) + 5));
+  soonAs(grows(gap.map(([t, rect]) => [t, rect.w]), xOf(7600) - xOf(2400), 'the gap of r07', 0.8), 'practice', 0.5);
+  soonAs(rises(track(moments, textAt(PRACTICE_LINE, X_ID, 426)), 426, 'the practice line', 0.5), 'practice', 1.0);
+  assert.ok(moments.every(([, picture]) => picture.paths.length === 0), 'no ring');
+});
+
+test('with motion off nothing moves: every text and box drawn at any moment stands where it stands when one of the steps ends, and only its strength changes', () => {
+  const place = { texts: (item) => [item.text, item.x, item.y], rects: (item) => [item.x, item.y, item.w, item.h] };
+  const known = Object.fromEntries(Object.keys(place).map((key) => [key, new Set()]));
+  for (const beat of timeline.beats) {
+    const end = restingAt(beat.start + beat.duration - 1e-6);
+    for (const [key, of] of Object.entries(place)) end[key].forEach((item) => known[key].add(JSON.stringify(of(item))));
+  }
+  for (let t = 0; t <= timeline.duration + 1e-9; t += 0.05) {
+    const picture = restingAt(Math.min(t, timeline.duration));
+    assert.equal(picture.paths.length, 0, 'no ring');
+    for (const [key, of] of Object.entries(place)) {
+      for (const item of picture[key]) if (item.alpha > 0) assert.ok(known[key].has(JSON.stringify(of(item))), `${key} at ${t.toFixed(2)} s: ${JSON.stringify(of(item))} stands where it stands when a step ends`);
+    }
+  }
+});
+
+test('every step ends on the picture at rest: every stream has played out or not yet begun, and no ring is left', () => {
+  assert.deepEqual([DROP, PLAY], [8, 1.7], 'a text rises 8 px into its place, and a stream plays out along the axis in 1.7 seconds');
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    const { motion } = scene(end);
+    assert.ok(motion.played.length === 12 && motion.played.every((value) => value === 0 || value === 1) && motion.rings.length === 0, `${beat.kind}: every stream has played out or not yet begun`);
+    assert.equal(picture(movingAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
+});
+
+test('for other inputs too every step ends on the picture at rest, each stream plays out on its clock at its turn, and each ring closes on what its step finds', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  const cases = [other([['a1', 1000, [[1300, 10], [1800, 20], [2300, 10]]], ['a2', 0, [[3000, 5], [4000, 5], [9000, 10]]], ['a3', 500, []], ['a4', 0, [[200, 100], [10200, 100]]]]),
+    other([['b1', 0, [[500, 10], [4000, 10]]], ['b2', 0, [[2500, 50], [9000, 50]]]])];
+  assert.deepEqual(cases.map(({ traced }) => traced.requests.map((row) => [row.request, row.shipped, row.reasons.join(' and ')])), [[['a1', false, ''], ['a2', true, 'slow start and slow flow'], ['a3', false, 'no token'], ['a4', true, 'slow flow']], [['b1', false, 'slow flow'], ['b2', true, 'slow start and slow flow']]]);
+  for (const { traced, line, of } of cases) {
+    const what = traced.requests.map((row) => row.request).join(' '), beatIn = (kind) => line.beats.find((beat) => beat.kind === kind);
+    for (const beat of line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.equal(picture(movingAt(end, of)), picture(restingAt(end, of)), `${what}, ${beat.kind}: the picture at rest`);
+    }
+    playsOut(momentsIn(beatIn('intro'), of), traced, beatIn('intro').start);
+    for (const kind of ['shipped', 'first', 'rate', 'totals']) ringsOn(momentsIn(beatIn(kind), of), ringsOf(traced, kind), beatIn(kind).start, `${what}, ${kind}`);
+  }
 });

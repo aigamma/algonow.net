@@ -56,7 +56,7 @@ const NOT_YET_ANIMATED = new Set([
   'start-every-trial-from-a-fresh-copy-of-the-weights', 'stop-a-labeling-run-before-it-passes-its-budget',
   'stop-generating-when-the-client-has-gone', 
   'take-weight-decay-out-of-the-gradient',
-  'time-to-first-token-and-token-rate', 'train-on-halves-of-the-labels-before-buying-more', 'treat-a-sentinel-as-missing-not-as-a-number',
+  'train-on-halves-of-the-labels-before-buying-more', 'treat-a-sentinel-as-missing-not-as-a-number',
   'turn-top-log-probabilities-into-soft-labels', 
   'verify-quote-playback-window', 'weigh-a-label-by-one-over-the-chance-it-was-picked',
   'weight-the-loss-by-class-frequency',

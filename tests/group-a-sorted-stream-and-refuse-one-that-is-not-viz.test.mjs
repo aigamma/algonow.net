@@ -5,8 +5,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, runsOf, groupsAsShipped, groups, told, used, tableOf, inOrder, read, several, billedOf, all, twice, short, xOfRecord, boxText, X_NOTE, ROW, Y, TABLE, W, H, STEP_MS }
+import { buildTrace, buildTimeline, sceneAt, drawScene, runsOf, groupsAsShipped, groups, told, used, tableOf, inOrder, read, several, billedOf, all, twice, short, xOfRecord, boxText, X_NOTE, ROW, Y, TABLE, W, H, STEP_MS, DROP, CLOSE_IN }
   from '../scenarios/group-a-sorted-stream-and-refuse-one-that-is-not/visuals/sortedGroupsModel.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const from = (relative) => new URL(`../scenarios/group-a-sorted-stream-and-refuse-one-that-is-not/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('stream.json'), 'utf8'));
@@ -17,6 +18,9 @@ const trace = buildTrace(data);
 const timeline = buildTimeline(trace);
 const kinds = timeline.beats.map((beat) => beat.kind);
 const scene = (seconds) => sceneAt(timeline, trace, data, seconds);
+// The same moment without its motion: every part that the scene shows, in its place. A check of where the parts of a
+// step stand, made in the middle of the step, reads this picture; the motion has its own checks, at the end.
+const still = (seconds) => ({ ...scene(seconds), motion: undefined });
 const beatOf = (kind) => timeline.beats.find((beat) => beat.kind === kind);
 const endOf = (kind) => beatOf(kind).start + beatOf(kind).duration - 0.01;
 const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119', TRACK = '#33405c', GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
@@ -256,13 +260,13 @@ test('the records come in one after another, and as shipped a total is written f
   const early = drawn(0.1);
   assert.deepEqual([early.rects.filter((rect) => rect.y < 430), early.written.filter((entry) => entry.y < 60).map((entry) => [entry.text, entry.x, entry.y, entry.color]), early.written.filter((entry) => entry.y > 60 && entry.y < 430)],
     [[], [['8 records: 4300 tokens billed as shipped, and 6800 with the records in order, of 6800 used', 28, 30, INK], ['a box for each record, a customer and the tokens of one request, and under them a box for each total', 28, 50, DIM]], []]);
-  const some = drawn(beatOf('start').start + 1.2);
+  const some = drawn(beatOf('start').start + 1.2, still);
   assert.deepEqual([scene(beatOf('start').start + 1.2).stream, boxesOf(some, 106), onLine(some, 80), boxesOf(some, 138)], [3, wantedRecords(expected.stream, 3), [['the records in the order they were read', 42, DIM]], []],
     'the records come in one after another, from the left');
   const start = drawn(endOf('start'));
   assert.deepEqual([boxesOf(start, 106), textsOf(start, 106), boxesOf(start, 138), onLine(start, 176)],
     [wantedRecords(expected.stream, 8), ['acme 1200', 'acme 800', 'birch 500', 'cedar 2000', 'cedar 300', 'acme 400', 'birch 700', 'dune 900'], [], []]);
-  const part = drawn(beatOf('shipped').start + 1.0);
+  const part = drawn(beatOf('shipped').start + 1.0, still);
   assert.deepEqual([scene(beatOf('shipped').start + 1.0).written, boxesOf(part, 138), boxesOf(part, 106).length], [2, wantedTotals(SHIPPED, 2, RED), 8], 'the totals come in run by run');
   const shipped = drawn(endOf('shipped'));
   assert.deepEqual([boxesOf(shipped, 138), onLine(shipped, 176), results(shipped).length, barsOf(shipped)],
@@ -289,12 +293,12 @@ test('the rule stops at the sixth record, and with the records in order every cu
   assert.deepEqual([barsOf(rule), onLine(rule, 204), boxesOf(rule, 270), onLine(rule, 244), boxesOf(rule, 138).length], [STOP_BAR, STOP_LINE, [], [], 6],
     'a green bar before the sixth record, the first that comes after a later customer, and the message of the error');
   assert.deepEqual([STOP_BAR[0][0], xOf(4) + 96 < STOP_BAR[0][0], STOP_BAR[0][0] + 2 < xOf(5)], [557, true, true], 'the bar stands in the gap between the fifth and the sixth record');
-  const part = drawn(beatOf('order').start + 1.2);
+  const part = drawn(beatOf('order').start + 1.2, still);
   assert.deepEqual([scene(beatOf('order').start + 1.2).ordered, boxesOf(part, 270), onLine(part, 244), boxesOf(part, 302)], [3, wantedRecords(expected.rule.ordered, 3), [['the records in order', 42, DIM]], []]);
   const order = drawn(endOf('order'));
   assert.deepEqual([boxesOf(order, 270), textsOf(order, 270), boxesOf(order, 302)],
     [wantedRecords(expected.rule.ordered, 8), ['acme 400', 'acme 800', 'acme 1200', 'birch 500', 'birch 700', 'cedar 300', 'cedar 2000', 'dune 900'], []], 'the same eight records, by customer and then by tokens');
-  const some = drawn(beatOf('result').start + 1.0);
+  const some = drawn(beatOf('result').start + 1.0, still);
   assert.deepEqual([scene(beatOf('result').start + 1.0).totals, boxesOf(some, 302)], [2, wantedTotals(RULED, 2, GREEN)]);
   const result = drawn(endOf('result'));
   assert.deepEqual([boxesOf(result, 302), results(result).map((entry) => [entry.text, entry.color]), results(drawn(beatOf('result').start + 2.2)).length],
@@ -335,7 +339,7 @@ test('the steps come in order: the records, the totals as shipped, the table, th
   // At every moment the picture agrees with itself: the records that have come in, the totals that are written so
   // far, the bar and the line of the stop, and each line of text with its step.
   for (let t = 0; t <= timeline.duration; t += 0.1) {
-    const picture = drawn(t);
+    const picture = drawn(t, still);
     const now = scene(t);
     const where = `at ${t.toFixed(1)}`;
     assert.deepEqual([boxesOf(picture, 106), boxesOf(picture, 138), boxesOf(picture, 270), boxesOf(picture, 302), barsOf(picture), onLine(picture, 204), onLine(picture, 176)],
@@ -364,10 +368,15 @@ test('the final scene holds both rows with their totals, the table, the stop, an
     before = values;
   }
   const { ctx, calls, written } = recorder();
-  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
+  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, still(t));
   written.length = 0;
   drawScene(ctx, scene(timeline.duration));
   assert.deepEqual([...calls].sort(), ['fillRect', 'fillText']);
+  // In motion the picture draws its rings as well: each a path, closed around a box or around a part of a text that
+  // the canvas measures.
+  const moving = recorder();
+  for (let t = 0; t <= timeline.duration; t += 0.05) drawScene(moving.ctx, scene(t));
+  assert.deepEqual([...moving.calls].sort(), ['beginPath', 'fillRect', 'fillText', 'measureText', 'rect', 'stroke']);
   const said = written.map((entry) => entry.text);
   for (const text of ['8 records: 4300 tokens billed as shipped, and 6800 with the records in order, of 6800 used', 'a box for each record, a customer and the tokens of one request, and under them a box for each total',
     'the records in the order they were read', 'acme 1200', 'cedar 300', 'acme 2000', 'birch 700', 'the table keeps the last total:', 'with the rule the job stops: record 6 is acme, after cedar', 'the records in order', 'cedar 2000', 'acme 2400', 'birch 1200',
@@ -391,4 +400,244 @@ test('the final scene holds both rows with their totals, the table, the stop, an
     [[[0, 0, BG, 1, 0]], true, [[0, 0, BG, 1, 0]]], 'the canvas is cleared once, before anything is drawn; the heading is larger than every other text');
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ---------------------------------------------------------------- motion
+
+const when = (kind, seconds) => beatOf(kind).start + seconds;
+const drawnAt = (seconds, of = scene) => frame(W, H, of, drawScene, seconds);
+const restingAt = (seconds, of = scene) => frame(W, H, (moment) => ({ ...of(moment), motion: undefined }), drawScene, seconds);
+// Every 0.02 s of a step, and its very last moment.
+const momentsOf = (beat, of = scene) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnAt(t, of)]);
+  out.push([beat.start + beat.duration - 1e-6, drawnAt(beat.start + beat.duration - 1e-6, of)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const howMany = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+// An eased run, sampled every 0.02 s: the steps from one frame to the next rise to one peak and then fall, with no
+// jump at either end, and the first and the last step are small beside the largest: it starts slowly and settles
+// slowly, which a run at an even pace does not.
+const smooth = (values, what) => {
+  const steps = values.slice(1).map((value, k) => value - values[k]);
+  const peak = steps.indexOf(Math.max(...steps));
+  steps.forEach((step, k) => k === 0 || assert.ok(k <= peak ? step >= steps[k - 1] - 1e-9 : step <= steps[k - 1] + 1e-9, `${what} runs smoothly, with no jump`));
+  const moving = steps.filter((step) => step > 1e-9);
+  assert.ok(moving.length >= 5 && moving[0] < steps[peak] / 2 && moving.at(-1) < steps[peak] / 2, `${what} starts slowly and settles slowly`);
+};
+// One part through the moments of a step: when it is drawn, and where.
+const track = (moments, pick) => moments.map(([t, picture]) => [t, pick(picture)]).filter(([, item]) => item);
+// A part that drops (or, with `below`, rises) DROP px into its place and settles there within `soon` seconds of coming
+// in, fading in as it comes; gives when it was first drawn.
+const settlesOn = (items, rest, what, below = false, soon = 0.4) => {
+  const values = items.map(([, item]) => item.y);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(below ? values.map((y) => -y) : values, what);
+  assert.ok(howMany(values) >= 5 && within(values[0], rest + (below ? DROP : -DROP), 1) && within(values.at(-1), rest), `${what} comes ${DROP} px into place`);
+  smooth(below ? values.map((y) => -y) : values, what);
+  assert.ok(items.find(([, item]) => within(item.y, rest))[0] - items[0][0] <= soon, `${what} is in place within ${soon} seconds of coming in`);
+  const alphas = items.map(([, item]) => item.alpha);
+  oneWay(alphas, `${what}, fading in`);
+  assert.ok(alphas[0] < 0.2 && alphas.at(-1) === 1, `${what} fades in as it comes`);
+  return items[0][0];
+};
+// A text anywhere from DROP px above its place (or, with `below`, under it); and the box of a record, which stands 14
+// above the line of its row, anywhere from DROP px above its place.
+const textOf = (text, x, y, below = false) => (picture) => picture.texts.find((item) => item.alpha > 0 && item.text === text && within(item.x, x, 1e-6) && (below ? item.y >= y && item.y <= y + DROP : item.y <= y && item.y >= y - DROP));
+const boxAt = (x, y) => (picture) => picture.rects.find((item) => item.alpha > 0 && item.color === TRACK && item.h === 20 && within(item.x, x, 1e-6) && item.y <= y - 14 && item.y >= y - 14 - DROP);
+// A ring that closes in on a box from CLOSE_IN px out, in its colour, and fades once it has closed; gives when it was first drawn.
+const closesOn = (moments, color, box, what) => {
+  const own = (picture) => picture.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6)
+    && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6) && within(item.box[3] - item.box[1] - (item.box[2] - item.box[0]), box[3] - box[2], 1e-6));
+  const items = moments.map(([t, picture]) => [t, own(picture)]).filter(([, item]) => item);
+  const widths = items.map(([, item]) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  oneWay(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(howMany(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths.at(-1), box[2], 1e-6), `the ring on ${what} is seen closing in`);
+  assert.ok(items.find(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6))[0] - items[0][0] <= 0.35, `the ring on ${what} has closed within 0.35 seconds of coming in`);
+  const alphas = items.filter(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6)).map(([, item]) => item.alpha);
+  oneWay(alphas.map((alpha) => -alpha), `the ring on ${what}, fading`);
+  assert.ok(alphas[0] === 1 && alphas.at(-1) < 0.1, `the ring on ${what} fades once it has closed`);
+  return items[0][0];
+};
+// The rings drawn in a step, each once, by colour and centre: a centre within half a pixel of one already found is the
+// same ring, whatever the rounding of its sides.
+const ringsOf = (moments) => {
+  const seen = [];
+  for (const [, picture] of moments) {
+    for (const item of picture.paths) {
+      if (item.kind !== 'stroke' || item.alpha <= 0) continue;
+      const x = (item.box[0] + item.box[2]) / 2, y = (item.box[1] + item.box[3]) / 2;
+      if (!seen.some((one) => one.color === item.color && Math.abs(one.x - x) < 0.5 && Math.abs(one.y - y) < 0.5)) seen.push({ color: item.color, x, y });
+    }
+  }
+  return seen;
+};
+// Worked out here, where the canvas cannot measure and a sign is 6.3 px wide: the box of a part of a line of text,
+// `pad` px out; of the records `first` to `last` of a row; and of a total of `count` records from `first`.
+const partBox = (x, y, before, text, pad) => [x + before.length * 6.3 - pad, y - 9 - pad, text.length * 6.3 + 2 * pad, 11 + 2 * pad];
+const spanBox = (y, first, last, pad) => [xOf(first) - pad, y - 14 - pad, (last - first) * 104 + 96 + 2 * pad, 20 + 2 * pad];
+const totalBox = (y, first, count, pad) => [xOf(first) - pad, y - 14 - pad, wideOf(count) + 2 * pad, 20 + 2 * pad];
+// A row of records coming in: each box and its text drop into their place together, one record every `gap` seconds
+// from `start`; gives when each came.
+const recordsCome = (moments, row, y, kind, gap, start) => {
+  const came = row.map(([customer, tokens], place) => {
+    const box = settlesOn(track(moments, boxAt(xOf(place), y)), y - 14, `the box of record ${place + 1}`);
+    assert.ok(within(settlesOn(track(moments, textOf(`${customer} ${tokens}`, xOf(place) + 48, y)), y, `the text of record ${place + 1}`), box), 'the box and its text together');
+    const landed = track(moments, boxAt(xOf(place), y)).find(([, item]) => within(item.y, y - 14))[0];
+    assert.ok(landed - box >= gap - 0.05, `record ${place + 1} takes its whole turn to come in`);
+    return box;
+  });
+  assert.ok(came.every((t, place) => within(t, when(kind, start + gap * place), 0.03)), `a record every ${gap} seconds`);
+  return came;
+};
+// A row of totals growing: each from its left to the width of its records as it fades in, its text in its place with
+// it, one total every `gap` seconds from `start`; gives when each came.
+const totalsGrow = (moments, runs, y, color, kind, gap, start) => {
+  const came = runs.map(([text, first, count]) => {
+    const items = track(moments, (picture) => picture.rects.find((item) => item.color === color && item.alpha > 0 && item.h === 20 && item.y === y - 14 && within(item.x, xOf(first), 1e-6)));
+    const widths = items.map(([, item]) => item.w), alphas = items.map(([, item]) => item.alpha);
+    oneWay(widths, `the total ${text}, growing`);
+    assert.ok(howMany(widths) >= 5 && widths[0] < wideOf(count) / 4 && within(widths.at(-1), wideOf(count)), `the total ${text} grows from its left to the width of its records`);
+    smooth(widths, `the total ${text}`);
+    assert.ok(items.find(([, item]) => within(item.w, wideOf(count)))[0] - items[0][0] >= gap - 0.05, `the total ${text} takes its whole turn to grow`);
+    oneWay(alphas, `the total ${text}, fading in`);
+    assert.ok(alphas[0] < 0.2 && alphas.at(-1) === 1, `the total ${text} fades in as it grows`);
+    const words = track(moments, (picture) => picture.texts.find((item) => item.alpha > 0 && item.text === text && item.y === y && within(item.x, xOf(first) + wideOf(count) / 2, 1e-6)));
+    assert.ok(words.length > 0 && within(words[0][0], items[0][0]) && words.every(([, item]) => item.color === BG), `the text of ${text} comes with it, in its place`);
+    return items[0][0];
+  });
+  assert.ok(came.every((t, at) => within(t, when(kind, start + gap * at), 0.03)), `a total every ${gap} seconds`);
+  return came;
+};
+
+test('in motion each record drops into its place as it fades in, its box and its text together, one every 0.3 seconds, with the head of the row; a white ring closes on the five records of the first file once the fifth has come in, and then on the three of the second', () => {
+  const moments = momentsOf(beatOf('start'));
+  const came = recordsCome(moments, data.stream, 106, 'start', 0.3, 0.4);
+  assert.ok(within(settlesOn(track(moments, textOf('the records in the order they were read', 42, 80)), 80, 'the head of the row'), came[0]), 'the head with the first record');
+  const first = closesOn(moments, INK, spanBox(106, 0, 4, 4), 'the five records of the first file');
+  const second = closesOn(moments, INK, spanBox(106, 5, 7, 4), 'the three records of the second file');
+  assert.ok(first > came[4] + 0.3 && first < came[5] + 0.3 && second > came[7] + 0.3, 'each file once its last record has come in');
+  assert.equal(ringsOf(moments).length, 2, 'two rings in this step');
+});
+
+test('in motion each red total grows from its left under the records that it adds up as it fades in, with its text, run by run; then red rings close on the two totals of acme, and then on the two of birch', () => {
+  const moments = momentsOf(beatOf('shipped'));
+  const came = totalsGrow(moments, SHIPPED, 138, RED, 'shipped', 0.4, 0.4);
+  const acme = [0, 3].map((at) => closesOn(moments, RED, totalBox(138, SHIPPED[at][1], SHIPPED[at][2], 3), `the total ${SHIPPED[at][0]}`));
+  const birch = [1, 4].map((at) => closesOn(moments, RED, totalBox(138, SHIPPED[at][1], SHIPPED[at][2], 3), `the total ${SHIPPED[at][0]}`));
+  assert.ok(within(acme[0], acme[1]) && within(birch[0], birch[1]) && acme[0] > came[5] + 0.4 && birch[0] > acme[0] + 0.5, 'acme and then birch, once every total is written');
+  assert.equal(ringsOf(moments).length, 4, 'four rings in this step');
+});
+
+test('in motion the label and each customer of the table drop into place one after another as they fade in; white rings close on the last total of every customer, which the table keeps; then a red ring on what it keeps of acme, with white rings on the three records of acme; the line as shipped rises in, and a red ring closes on what it bills', () => {
+  const moments = momentsOf(beatOf('table'));
+  const came = TABLE_LINE.map(([text, x]) => settlesOn(track(moments, textOf(text, x, 176)), 176, `${text} in the table`));
+  came.forEach((t, at) => at === 0 || assert.ok(t > came[at - 1] + 0.05, 'one after another'));
+  assert.ok(within(came[0], when('table', 0.5), 0.03) && came.at(-1) < when('table', 0.9), 'all of them begin within the first second');
+  const kept = [3, 4, 2, 5].map((at) => closesOn(moments, INK, totalBox(138, SHIPPED[at][1], SHIPPED[at][2], 3), `the last total ${SHIPPED[at][0]}`));
+  const acme = closesOn(moments, RED, partBox(266, 176, '', 'acme 400', 2), 'acme 400 in the table');
+  const used = [0, 1, 5].map((place) => closesOn(moments, INK, spanBox(106, place, place, 3), `record ${place + 1}, of acme`));
+  const line = settlesOn(track(moments, textOf('as shipped: 6 totals for 4 customers; 4300 tokens are billed of 6800', 28, 386, true)), 386, 'the line as shipped', true, 0.6);
+  const billed = closesOn(moments, RED, partBox(28, 386, 'as shipped: 6 totals for 4 customers; ', '4300 tokens are billed of 6800', 2), 'the tokens billed as shipped');
+  assert.ok(kept.every((t) => within(t, kept[0])) && kept[0] > came.at(-1) + 0.3 && used.every((t) => within(t, acme)) && acme > kept[0] + 0.5 && line > acme && billed > line + 0.5,
+    'what the table keeps once it stands, then acme, then the line and what it bills');
+  assert.equal(ringsOf(moments).length, 4 + 1 + 3 + 1, 'nine rings in this step');
+});
+
+test('in motion the bar of the rule grows from its middle as it fades in, and the line of the rule drops in with it; then a green ring closes on record 6, where the rule stops, a white ring on record 5 before it, and a green ring on what the line says', () => {
+  const moments = momentsOf(beatOf('rule'));
+  const bars = track(moments, (picture) => picture.rects.find((item) => item.color === GREEN && item.w === 2 && item.alpha > 0 && item.y < 430));
+  const heights = bars.map(([, item]) => item.h);
+  oneWay(heights, 'the bar, growing');
+  assert.ok(howMany(heights) >= 5 && heights[0] < 28 / 4 && within(heights.at(-1), 28) && bars.every(([, item]) => within(item.y + item.h / 2, 102) && within(item.x, xOf(5) - 5)), 'the bar grows from its middle to its full height');
+  smooth(heights, 'the bar');
+  const line = settlesOn(track(moments, textOf('with the rule the job stops: record 6 is acme, after cedar', 42, 204)), 204, 'the line of the rule', false, 0.6);
+  assert.ok(within(line, bars[0][0]) && within(line, when('rule', 0.5), 0.03), 'the bar and the line together, at half a second');
+  const at = closesOn(moments, GREEN, spanBox(106, 5, 5, 3), 'record 6, where the rule stops');
+  const before = closesOn(moments, INK, spanBox(106, 4, 4, 3), 'record 5, before it');
+  const said = closesOn(moments, GREEN, partBox(42, 204, 'with the rule the job stops: ', 'record 6 is acme, after cedar', 2), 'what the line says');
+  assert.ok(at > line + 0.5 && before > at + 0.4 && said > before + 0.4, 'the record, the one before it, and what the line says');
+  assert.equal(ringsOf(moments).length, 3, 'three rings in this step');
+});
+
+test('in motion the records in order drop into the lower row one every 0.3 seconds, with the head of the row; then white rings close on the records of each customer, one customer after another from the left', () => {
+  const moments = momentsOf(beatOf('order'));
+  const came = recordsCome(moments, expected.rule.ordered, 270, 'order', 0.3, 0.4);
+  assert.ok(within(settlesOn(track(moments, textOf('the records in order', 42, 244)), 244, 'the head of the row'), came[0]), 'the head with the first record');
+  const runs = [[0, 2], [3, 4], [5, 6], [7, 7]].map(([first, last]) => closesOn(moments, INK, spanBox(270, first, last, 4), `records ${first + 1} to ${last + 1}`));
+  runs.forEach((t, k) => k === 0 || assert.ok(t > runs[k - 1] + 0.15, 'one customer after another'));
+  assert.ok(runs[0] > came[7] + 0.3, 'once every record stands');
+  assert.equal(ringsOf(moments).length, 4, 'four rings in this step');
+});
+
+test('in motion each green total grows from its left as it fades in, one every 0.4 seconds; green rings close on all four once every one is written; the line of the rule rises in, and a green ring closes on what it bills', () => {
+  const moments = momentsOf(beatOf('result'));
+  const came = totalsGrow(moments, RULED, 302, GREEN, 'result', 0.4, 0.4);
+  const every = RULED.map(([text, first, count]) => closesOn(moments, GREEN, totalBox(302, first, count, 3), `the total ${text}`));
+  const line = settlesOn(track(moments, textOf('with the rule: the job stops, and with the records in order 6800 tokens are billed of 6800', 28, 404, true)), 404, 'the line of the rule', true, 0.6);
+  const billed = closesOn(moments, GREEN, partBox(28, 404, 'with the rule: the job stops, and with the records in order ', '6800 tokens are billed of 6800', 2), 'the tokens billed with the rule');
+  assert.ok(every.every((t) => within(t, every[0])) && every[0] > came[3] + 0.4 && line > every[0] && billed > line + 0.5, 'the four totals once they stand, then the line and what it bills');
+  assert.equal(ringsOf(moments).length, 5, 'five rings in this step');
+});
+
+test('in motion the practice line rises in and an amber ring closes on what it reads; then the line of the practice rises in, and amber rings close on how the job ends as the file ships and on how many totals the change writes', () => {
+  const moments = momentsOf(beatOf('practice'));
+  const note = settlesOn(track(moments, textOf('practice: read two sorted files in their common order, so that one pass is enough', 28, 364, true)), 364, 'the practice line', true, 0.6);
+  const read = closesOn(moments, AMBER, partBox(28, 364, 'practice: ', 'read two sorted files in their common order', 2), 'what the practice reads');
+  const text = 'practice: as the file ships the job stops; with the files in their common order it writes 4 totals';
+  const line = settlesOn(track(moments, textOf(text, 28, 422, true)), 422, 'the line of the practice', true, 0.6);
+  const stops = closesOn(moments, AMBER, partBox(28, 422, 'practice: as the file ships the job ', 'stops', 2), 'how the job ends as the file ships');
+  const four = closesOn(moments, AMBER, partBox(28, 422, text.slice(0, -'4 totals'.length), '4 totals', 2), 'how many totals the change writes');
+  assert.ok(read > note + 0.5 && line > read && stops > line + 0.5 && four > stops + 0.25, 'the practice line and what it reads, then the line of the practice and its two parts in turn');
+  assert.equal(ringsOf(moments).length, 3, 'three rings in this step');
+});
+
+test('every step ends on the picture at rest: no ring is left, every part is either not there yet or in place, and the frame is the one drawn without motion', () => {
+  assert.deepEqual([DROP, CLOSE_IN], [8, 6], 'a part comes 8 px into its place, and a ring closes in from 6 px out');
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    const { motion } = scene(end);
+    assert.deepEqual(motion.rings, [], `${beat.kind}: no ring`);
+    const values = [...motion.records, ...motion.written, ...motion.ordered, ...motion.totals, ...motion.table, ...Object.values(motion.texts)];
+    assert.ok(values.length === 8 + 6 + 8 + 4 + 5 + 5 && values.every((value) => value === 0 || value === 1), `${beat.kind}: every part is either not there yet or in place`);
+    assert.equal(picture(drawnAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
+});
+
+test('for other streams too every step ends on the picture at rest, and the rings follow the stream: a sorted one, one that breaks early, a long one, one that stops beyond the boxes, one with a full table, and none', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  const sorted = other({ stream: [['acme', 1200], ['acme', 800], ['birch', 500], ['cedar', 2000]] }), both = other({ stream: [['a', 1], ['b', 2], ['a', 3], ['b', 4]] }),
+    long = other({ stream: [...data.stream, ['elm', 100], ['fir', 200], ['acme', 50]] }), late = other({ stream: [['a', 1], ['b', 1], ['c', 1], ['d', 1], ['e', 1], ['f', 1], ['g', 1], ['h', 1], ['i', 1], ['a', 9]] }),
+    many = other({ stream: [['a', 1], ['b', 1], ['c', 1], ['d', 1], ['e', 1], ['f', 1], ['g', 1], ['h', 1], ['a', 5]] }), none = other({ stream: [] }),
+    cut = other({ stream: [['a', 1], ['a', 2], ['a', 3], ['a', 4], ['a', 5], ['a', 6], ['b', 7], ['b', 8], ['b', 9], ['b', 10]] });
+  for (const some of [sorted, both, long, late, many, none, cut]) {
+    for (const beat of some.line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.deepEqual(some.of(end).motion.rings, [], `${beat.kind}: no ring`);
+      assert.equal(picture(drawnAt(end, some.of)), picture(restingAt(end, some.of)), `${beat.kind}: the picture at rest`);
+    }
+  }
+  const count = (some, kind) => ringsOf(momentsOf(some.line.beats.find((beat) => beat.kind === kind), some.of)).length;
+  // Sorted: one stretch, no customer written twice, nobody billed short, and the rule runs to its end.
+  assert.deepEqual(['start', 'shipped', 'table', 'rule', 'order', 'result', 'practice'].map((kind) => count(sorted, kind)), [1, 0, 3 + 1, 1, 3, 3 + 1, 3]);
+  const beatIn = (some, kind) => some.line.beats.find((beat) => beat.kind === kind);
+  const ran = closesOn(momentsOf(beatIn(sorted, 'rule'), sorted.of), GREEN, partBox(42, 204, 'with the rule the job runs to its end: ', 'no customer comes after a later one', 2), 'what the line says when the rule runs to its end');
+  assert.ok(within(ran, beatIn(sorted, 'rule').start + 1.15, 0.03), 'as soon as the line stands, since there is no record to ring first');
+  closesOn(momentsOf(beatIn(sorted, 'table'), sorted.of), INK, partBox(28, 386, 'as shipped: 3 totals for 3 customers; ', '4500 tokens are billed of 4500', 2), 'what is billed as shipped, which is white when nobody is billed short');
+  // A run that goes on beyond the eight boxes: its total, and the ring on it, are as wide as its boxes.
+  closesOn(momentsOf(beatIn(cut, 'table'), cut.of), INK, totalBox(138, 6, 2, 3), 'the last total of b, as wide as its two boxes');
+  closesOn(momentsOf(beatIn(cut, 'result'), cut.of), GREEN, totalBox(302, 6, 2, 3), 'the total of b in order, as wide as its two boxes');
+  // Two customers, each twice: two stretches; their four totals; what the table keeps of both, a short, its two records,
+  // and the count; and the stop at the third record.
+  assert.deepEqual(['start', 'shipped', 'table', 'rule'].map((kind) => count(both, kind)), [2, 4, 2 + 1 + 2 + 1, 3]);
+  closesOn(momentsOf(both.line.beats.find((beat) => beat.kind === 'rule'), both.of), GREEN, spanBox(106, 2, 2, 3), 'the third record, where the rule stops');
+  // Long: eight of eleven records are drawn, and only what is drawn is ringed: the last totals of acme, elm, and fir
+  // begin beyond the boxes.
+  assert.deepEqual(['start', 'shipped', 'table', 'order', 'result'].map((kind) => count(long, kind)), [2, 4, 3 + 1 + 3 + 1, 3, 3 + 1]);
+  // A stop beyond the eight boxes has no ring on a record; a table of more than six customers rings what it shows of
+  // the five customers it names, and the last total of a only where it is drawn.
+  assert.deepEqual([count(late, 'rule'), count(many, 'table'), count(none, 'start'), count(none, 'table'), count(none, 'rule'), count(none, 'result')], [1, 4 + 1 + 1 + 1, 0, 1, 1, 1]);
 });

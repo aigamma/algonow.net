@@ -251,7 +251,14 @@ export const content = {
           of a customer, with acme and birch in red, and a green bar marks the sixth
           record, where the rule stops. The lower row has the same records in order,
           and under it a green box for each of the four customers. Three lines give
-          the results, and a last line the practice variation. Step through with the
+          the results, and a last line the practice variation. In motion, each record drops
+          into its box, each total grows from its left, the customers of the table drop in
+          one after another, and the bar of the rule grows from its middle. Rings close on
+          each file as it comes in; on the two totals of acme and then of birch; on the last
+          total of each customer, which the table keeps, then on acme and the records it used,
+          and on what is billed; on the record where the rule stops, the one before it, and
+          what the rule says; on the records of each customer in order; on the four green
+          totals and what they bill; and on what the practice changes. Step through with the
           buttons. The figure rests for two minutes before it plays again, and the
           motion setting in the site header can slow or stop it. Every result comes
           from the same functions in the browser and is compared with the Python run.

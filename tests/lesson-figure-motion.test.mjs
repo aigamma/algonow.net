@@ -28,7 +28,6 @@ const NOT_YET_ANIMATED = new Set([
   'count-a-title-match-for-more-than-a-body-match', 'count-again-the-days-that-late-records-touch',
   'count-which-stage-failed-before-you-fix-one', 
   'cut-a-stalled-stream-with-an-idle-timeout',
-  'delete-old-chunks-when-a-document-changes',
   'drop-teacher-refusals-before-training', 'end-every-training-answer-with-the-end-token',
   'evaluate-with-dropout-switched-off',
   'expand-query-abbreviations-from-a-glossary', 

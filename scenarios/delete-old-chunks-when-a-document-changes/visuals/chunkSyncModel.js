@@ -6,6 +6,7 @@
 // scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from
 // the real functions, so the picture cannot drift.
+import { ease, ramp } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -146,8 +147,27 @@ export function buildTimeline(trace, data) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// The motion: how far a part drops (or a line of text rises) into its place, and how far a ring closes in.
+export const DROP = 8, CLOSE_IN = 6;
+// Seconds: the drop of a row, the growth of a mark, the rise of a line of text, and the closing and the fading of a ring.
+const LAND = 0.35, GROW = 0.35, RISE = 0.5, RING_CLOSE = 0.3, RING_FADE = 0.4;
+
+// The three lines of the results: as shipped (with what the question finds, once it is asked), with the rule, and the
+// practice variation.
+export function resultsOf(trace, data, asked) {
+  const { shipped, rule, removed, practice } = trace;
+  const old = oldOf(data, shipped.keys);
+  const stale = shipped.found.filter(([key]) => old.includes(key)).length;
+  // What the question finds as shipped: no chunk, only chunks of today, or some of the old ones.
+  let search = '; the question finds no chunk';
+  if (shipped.found.length) search = stale ? `; so ${stale === 1 ? 'is' : 'are'} ${stale} of the ${several(shipped.found.length, 'chunk', 'chunks')} found` : '; every chunk found is in the documents of today';
+  // With the rule the index holds the chunks of today and nothing else, so no chunk found can be an old one.
+  return [`as shipped: ${several(shipped.keys.length, 'chunk', 'chunks')} in the index, ${old.length} from text that is gone${asked ? search : ''}`,
+    `with the rule: ${several(removed.length, 'chunk', 'chunks')} removed and ${rule.keys.length} left${rule.found.length ? ', and every chunk found is in the documents of today' : ''}`,
+    practice.answer.unread.length
+      ? `practice: ${several(practice.answer.unread.length, 'document', 'documents')} could not be read and ${practice.answer.unread.length === 1 ? 'keeps its' : 'keep their'} chunks; as the file shipped, ${practice.shipped.removed.length - practice.answer.removed.length} of them were removed`
+      : 'practice: every document could be read, and the file as shipped removes the same chunks'];
+}
 
 // The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -159,7 +179,60 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const finished = t >= timeline.duration;
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
-  return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace, data,
+
+  // The motion, all of it on the way to the picture that the fields below describe: a chunk drops into its row as it
+  // fades in, when it comes in and again when its text of tonight is written; a mark grows down from its top; a line
+  // of text rises in as it fades in; and rings close on the parts that make the point of a step, and fade once they
+  // have made it.
+  const rings = [];
+  const ringOn = (spec, color, kind, from, goneAt) => {
+    if (beatIndex !== indexOf(kind)) return;
+    const close = ramp(local, from, RING_CLOSE), gone = ramp(local, goneAt, RING_FADE);
+    if (close > 0 && gone < 1) rings.push({ ...spec, color, close, gone });
+  };
+  const { shipped, rule, removed, practice } = trace;
+  const rows = shipped.keys.slice(0, LIST.most), old = oldOf(data, shipped.keys);
+  const asShipped = built(data, false).index, ruledIndex = built(data, true).index;
+  // A run of rows next to one another in a list, 4 px out, from the name of its first chunk to the end of its longest
+  // text (or, with no lead, a column of words); and a part of a line of text, `pad` px out, after the text before it.
+  // Each ring is measured where it is drawn.
+  const span = (run, x, lead, textOf) => ({ kind: 'rows', x, from: run.from, to: run.to, lead, texts: run.keys.map(textOf) });
+  const part = (x, y, before, text, pad) => ({ kind: 'part', x, y, before, text, pad });
+  const runsOf = (wanted) => rows.reduce((out, key, place) => {
+    if (!wanted(key)) return out;
+    const last = out[out.length - 1];
+    if (last && last.to === place - 1) { last.to = place; last.keys.push(key); } else out.push({ from: place, to: place, keys: [key] });
+    return out;
+  }, []);
+  const single = (key) => ({ from: rows.indexOf(key), to: rows.indexOf(key), keys: [key] });
+  const [plain] = resultsOf(trace, data, false), [asked, withRule, practiced] = resultsOf(trace, data, true);
+  // As shipped: the rows of text that is gone, as they turn red; and then how many there are.
+  for (const run of runsOf((key) => old.includes(key))) ringOn(span(run, LIST.shipped, LIST.text, (key) => shown(asShipped.get(key))), RED, 'shipped', 0.5, 1.5);
+  ringOn(part(X_NOTE, 386, `as shipped: ${several(shipped.keys.length, 'chunk', 'chunks')} in the index, `, `${old.length} from text that is gone`, 2), RED, 'shipped', 2.6, 3.2);
+  // The question: each chunk that it finds, one after another, in red if it is from text that is gone; and then what
+  // that comes to.
+  shipped.found.filter(([key]) => rows.includes(key)).forEach(([key], k) => ringOn(span(single(key), LIST.shipped, LIST.text, (one) => shown(asShipped.get(one))), old.includes(key) ? RED : INK,
+    'search', 1.0 + 0.4 * k, 1.6 + 0.4 * k));
+  ringOn(part(X_NOTE, 386, asked.slice(0, plain.length + 2), asked.slice(plain.length + 2), 2), RED, 'search', 2.2, 2.9);
+  // With the rule: the rows that say removed, once the last row is in.
+  for (const run of runsOf((key) => !ruledIndex.has(key))) ringOn(span(run, LIST.rule + LIST.text, 0, () => 'removed'), GREEN, 'rule', 3.1, 3.6);
+  // What the question finds with the rule, one after another; and then what the line of the rule says.
+  rule.found.filter(([key]) => rows.includes(key)).forEach(([key], k) => ringOn(span(single(key), LIST.rule, LIST.text, (one) => shown(ruledIndex.get(one))), INK, 'result', 0.95 + 0.35 * k, 1.45 + 0.35 * k));
+  ringOn(part(X_NOTE, 404, 'with the rule: ', `${several(removed.length, 'chunk', 'chunks')} removed and ${rule.keys.length} left`, 2), GREEN, 'result', 2.15, 2.75);
+  if (rule.found.length) ringOn(part(X_NOTE, 404, withRule.slice(0, withRule.indexOf('every chunk found')), 'every chunk found is in the documents of today', 2), GREEN, 'result', 2.85, 3.45);
+  // The practice variation: what the answer does with a document that could not be read, and then what the file as it
+  // shipped did with it.
+  ringOn(part(X_NOTE, TEXT.call, 'practice: a document that could not be read ', 'keeps its chunks, and is reported', 2), AMBER, 'practice', 1.1, 1.8);
+  const told = practiced.indexOf(practice.answer.unread.length ? 'as the file shipped' : 'the file as shipped');
+  ringOn(part(X_NOTE, 422, practiced.slice(0, told), practiced.slice(told), 2), AMBER, 'practice', 3.15, 3.5);
+  const motion = { rings,
+    before: trace.before.map((key, k) => state('start', 0.3 + 2.4 * k / trace.before.length, LAND)),
+    written: Array.from({ length: trace.live }, (_, j) => state('change', 0.4 + 2.6 * j / trace.live, LAND)),
+    marks: state('search', 0.5, GROW),
+    ruled: shipped.keys.map((key, r) => state('rule', 0.4 + 2.6 * r / shipped.keys.length, LAND)),
+    ruleMarks: state('result', 0.5, GROW),
+    texts: { question: state('search', 0.5, RISE), shippedLine: state('shipped', 2.0, RISE), ruleLine: state('result', 1.6, RISE), practice: state('practice', 0.4, RISE), practiceLine: state('practice', 2.6, RISE) } };
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace, data, motion,
     // The chunks of the night before come in one after another.
     before: Math.ceil(state('start', 0.3, 2.4) * trace.before.length),
     // The chunks of tonight are written over them, one after another.
@@ -191,6 +264,26 @@ export const yOfRow = (place) => LIST.top + place * LIST.row;
 // A text of a chunk cut to what a row has room for.
 export const shown = (text) => (text.length > 40 ? `${text.slice(0, 37)}...` : text);
 
+// The width of a text: measured by the canvas where it can measure, and counted in signs where it cannot.
+export const CHAR = 6.3;
+export const widthOf = (ctx, text) => ctx.measureText(text)?.width ?? [...text].length * CHAR;
+
+// What a picture at rest is drawn with: no motion, every part in its place.
+const REST = { rings: [], before: [], written: [], ruled: [], texts: {} };
+const got = (list, key) => (list === undefined || list[key] === undefined ? 1 : list[key]);
+const away = (progress) => DROP * (1 - ease(progress));
+// The height of a mark that grows down from its top.
+const tall = (grown) => (grown === 1 ? 12 : 12 * ease(grown));
+// The box of a ring: a run of rows of a list, 4 px out, from the left of its first name (or its column of words) to
+// the right of its longest text; or a part of a line of text, from the left of its first sign to the right of its
+// last, `pad` px out.
+function boxOf(ctx, ring) {
+  ctx.font = `10.5px ${MONO}`;
+  if (ring.kind === 'rows') return [ring.x - 4, yOfRow(ring.from) - 11, ring.lead + Math.max(...ring.texts.map((text) => widthOf(ctx, text))) + 8, yOfRow(ring.to) - yOfRow(ring.from) + 15];
+  const left = ring.x + widthOf(ctx, ring.before);
+  return [left - ring.pad, ring.y - 11, widthOf(ctx, ring.text) + 2 * ring.pad, 15];
+}
+
 function label_(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
   ctx.textAlign = align;
@@ -203,15 +296,25 @@ export function drawScene(ctx, scene) {
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
+  const m = scene.motion || REST;
   const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
     label_(ctx, text, x, y, color, size, align);
     ctx.globalAlpha = 1;
   };
+  // A text that drops into its place as it fades in: at 1 it is in its place, in full.
+  const put = (progress, text, x, y, color) => {
+    if (progress <= 0) return;
+    ctx.globalAlpha = progress;
+    label_(ctx, text, x, y - away(progress), color);
+    ctx.globalAlpha = 1;
+  };
+  // A line of text rises into its place as it fades in.
+  const rise = (key) => away(got(m.texts, key));
   const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
   const { trace, data } = scene;
-  const { shipped, rule, removed, practice } = trace;
+  const { shipped, rule } = trace;
   const old = oldOf(data, shipped.keys);
   label_(ctx, `${several(shipped.keys.length, 'chunk', 'chunks')} in the index, and ${several(trace.live, 'chunk', 'chunks')} in the documents of today`, X_NOTE, 30, INK, 13);
   label_(ctx, 'a row for each chunk in the index: its name and its text; a red row is a chunk of text that is gone', X_NOTE, 50, DIM);
@@ -224,44 +327,44 @@ export function drawScene(ctx, scene) {
   for (const name of Object.keys(data.now)) data.now[name].forEach((text, place) => tonight.push([chunkId(name, place + 1), text]));
   tonight.slice(0, scene.written).forEach(([key, text]) => now.set(key, text));
   const first = trace.before.slice(0, scene.before);
+  // When each chunk came into the list, and when its text of tonight was written.
+  const came = new Map(trace.before.map((key, k) => [key, got(m.before, k)]));
+  const wrote = new Map(tonight.slice(0, scene.written).map(([key], j) => [key, got(m.written, j)]));
 
   // The rows that the picture has room for; the chunks beyond them are counted under the list.
   const rows = shipped.keys.slice(0, LIST.most);
-  if (scene.before > 0) label_(ctx, 'as shipped', LIST.shipped, TEXT.head, INK);
-  if (scene.before > 0 && shipped.keys.length > LIST.most) label_(ctx, `and ${several(shipped.keys.length - LIST.most, 'chunk', 'chunks')} more`, LIST.shipped, yOfRow(LIST.most), DIM);
+  if (scene.before > 0) put(got(m.before, 0), 'as shipped', LIST.shipped, TEXT.head, INK);
+  if (scene.before > 0 && shipped.keys.length > LIST.most) put(got(m.before, 0), `and ${several(shipped.keys.length - LIST.most, 'chunk', 'chunks')} more`, LIST.shipped, yOfRow(LIST.most), DIM);
   rows.forEach((key, place) => {
     if (!now.has(key) || (!first.includes(key) && trace.before.includes(key))) return;
     const gone = scene.old > 0 && old.includes(key);
-    label_(ctx, key, LIST.shipped, yOfRow(place), gone ? RED : INK);
-    label_(ctx, shown(now.get(key)), LIST.shipped + LIST.text, yOfRow(place), gone ? RED : DIM);
+    // A chunk of the night before drops in when it comes; a new one when it is written; a text when it is written.
+    const name = came.has(key) ? came.get(key) : wrote.get(key);
+    put(name, key, LIST.shipped, yOfRow(place), gone ? RED : INK);
+    put(wrote.has(key) ? wrote.get(key) : name, shown(now.get(key)), LIST.shipped + LIST.text, yOfRow(place), gone ? RED : DIM);
   });
-  if (scene.hits > 0) shipped.found.filter(([key]) => rows.includes(key)).forEach(([key]) => bar(LIST.shipped - LIST.mark, yOfRow(rows.indexOf(key)) - 10, 4, 12, old.includes(key) ? RED : INK));
+  if (scene.hits > 0) shipped.found.filter(([key]) => rows.includes(key)).forEach(([key]) => bar(LIST.shipped - LIST.mark, yOfRow(rows.indexOf(key)) - 10, 4, tall(got(m, 'marks')), old.includes(key) ? RED : INK));
 
   // The index with the rule: the same rows, and a word in place of a chunk that was removed.
-  if (scene.ruled > 0) label_(ctx, 'with the rule', LIST.rule, TEXT.head, INK);
+  if (scene.ruled > 0) put(got(m.ruled, 0), 'with the rule', LIST.rule, TEXT.head, INK);
   const ruledIndex = built(data, true).index;
   rows.slice(0, scene.ruled).forEach((key, place) => {
-    label_(ctx, key, LIST.rule, yOfRow(place), ruledIndex.has(key) ? INK : DIM);
-    if (ruledIndex.has(key)) label_(ctx, shown(ruledIndex.get(key)), LIST.rule + LIST.text, yOfRow(place), DIM);
-    else label_(ctx, 'removed', LIST.rule + LIST.text, yOfRow(place), GREEN);
+    const come = got(m.ruled, place);
+    put(come, key, LIST.rule, yOfRow(place), ruledIndex.has(key) ? INK : DIM);
+    if (ruledIndex.has(key)) put(come, shown(ruledIndex.get(key)), LIST.rule + LIST.text, yOfRow(place), DIM);
+    else put(come, 'removed', LIST.rule + LIST.text, yOfRow(place), GREEN);
   });
-  if (scene.ruleHits > 0) rule.found.filter(([key]) => rows.includes(key)).forEach(([key]) => bar(LIST.rule - LIST.mark, yOfRow(rows.indexOf(key)) - 10, 4, 12, INK));
+  if (scene.ruleHits > 0) rule.found.filter(([key]) => rows.includes(key)).forEach(([key]) => bar(LIST.rule - LIST.mark, yOfRow(rows.indexOf(key)) - 10, 4, tall(got(m, 'ruleMarks')), INK));
 
-  say(scene.hits, `the question: ${trace.question}`, X_NOTE, TEXT.question, INK);
+  say(scene.hits, `the question: ${trace.question}`, X_NOTE, TEXT.question + rise('question'), INK);
 
   // The practice variation.
-  say(scene.practice, 'practice: a document that could not be read keeps its chunks, and is reported', X_NOTE, TEXT.call, AMBER);
+  say(scene.practice, 'practice: a document that could not be read keeps its chunks, and is reported', X_NOTE, TEXT.call + rise('practice'), AMBER);
 
-  const stale = shipped.found.filter(([key]) => old.includes(key)).length;
-  // What the question finds as shipped: no chunk, only chunks of today, or some of the old ones.
-  let search = '; the question finds no chunk';
-  if (shipped.found.length) search = stale ? `; so ${stale === 1 ? 'is' : 'are'} ${stale} of the ${several(shipped.found.length, 'chunk', 'chunks')} found` : '; every chunk found is in the documents of today';
-  say(scene.shippedLine, `as shipped: ${several(shipped.keys.length, 'chunk', 'chunks')} in the index, ${old.length} from text that is gone${scene.hits > 0 ? search : ''}`, X_NOTE, 386, RED);
-  // With the rule the index holds the chunks of today and nothing else, so no chunk found can be an old one.
-  say(scene.ruleLine, `with the rule: ${several(removed.length, 'chunk', 'chunks')} removed and ${rule.keys.length} left${rule.found.length ? ', and every chunk found is in the documents of today' : ''}`, X_NOTE, 404, GREEN);
-  say(scene.practiceLine, practice.answer.unread.length
-    ? `practice: ${several(practice.answer.unread.length, 'document', 'documents')} could not be read and ${practice.answer.unread.length === 1 ? 'keeps its' : 'keep their'} chunks; as the file shipped, ${practice.shipped.removed.length - practice.answer.removed.length} of them were removed`
-    : 'practice: every document could be read, and the file as shipped removes the same chunks', X_NOTE, 422, AMBER);
+  const [asShipped, withRule, practiced] = resultsOf(trace, data, scene.hits > 0);
+  say(scene.shippedLine, asShipped, X_NOTE, 386 + rise('shippedLine'), RED);
+  say(scene.ruleLine, withRule, X_NOTE, 404 + rise('ruleLine'), GREEN);
+  say(scene.practiceLine, practiced, X_NOTE, 422 + rise('practiceLine'), AMBER);
 
   // The key.
   bar(29, 442, 16, 10, RED);
@@ -272,4 +375,17 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'removed by the rule', 501, 451);
   bar(778, 444, 18, 6, AMBER);
   label_(ctx, 'practice', 803, 451);
+
+  // The rings, last, over everything: each closes in on its part, and fades once it has made its point.
+  for (const ring of m.rings) {
+    const box = boxOf(ctx, ring);
+    const out = CLOSE_IN * (1 - ease(ring.close));
+    ctx.globalAlpha = 1 - ring.gone;
+    ctx.strokeStyle = ring.color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.rect(box[0] - out, box[1] - out, box[2] + 2 * out, box[3] + 2 * out);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
 }

@@ -247,7 +247,12 @@ export const content = {
           chunks that the question finds, and one of them is red. The right list is
           the index with the rule: the same six chunks of today, and the word removed
           in the four other rows. Three lines give the results, and a last line the
-          practice variation. Step through with the buttons. The figure rests for
+          practice variation. In motion, each chunk drops into its row as it fades in,
+          and again as its text of tonight is written; each mark grows down from its top;
+          each line of text rises in; and rings close on the parts that make each point:
+          the four rows of text that is gone, each chunk the question finds, the rows that
+          say removed, and in the lines what is gone, what is left, and what the practice
+          keeps. Step through with the buttons. The figure rests for
           two minutes before it plays again, and the motion setting in the site
           header can slow or stop it. Every result comes from the same functions in
           the browser and is compared with the Python run.

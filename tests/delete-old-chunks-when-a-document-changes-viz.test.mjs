@@ -5,8 +5,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, chunkId, documentOf, sortedKeys, writeAsShipped, write, nightly, wordsOf, found, built, practiceNightly, several, all, changes, oldOf, yOfRow, shown, X_NOTE, LIST, TEXT, W, H }
-  from '../scenarios/delete-old-chunks-when-a-document-changes/visuals/chunkSyncModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, chunkId, documentOf, sortedKeys, writeAsShipped, write, nightly, wordsOf, found, built, practiceNightly, several, all, changes, oldOf, yOfRow, shown, X_NOTE, LIST, TEXT, W, H,
+  DROP, CLOSE_IN, CHAR, resultsOf } from '../scenarios/delete-old-chunks-when-a-document-changes/visuals/chunkSyncModel.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const from = (relative) => new URL(`../scenarios/delete-old-chunks-when-a-document-changes/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('documents.json'), 'utf8'));
@@ -43,6 +44,8 @@ function recorder() {
   return { ctx, calls, written, rects };
 }
 const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+// The picture at rest at a moment: every part that is there, in its place, as a reader with motion off sees it.
+const still = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, { ...of(seconds), motion: undefined }); return out; };
 // Places in the picture, worked out here. A row is 18 high and the first stands at 98. The list as shipped has
 // the name of a chunk at 42 and its text at 126; the list of the rule has them at 482 and 566. A mark 4 wide and
 // 12 high stands 14 before the name of a chunk that the question finds.
@@ -199,12 +202,12 @@ test('as shipped the chunks of tonight are written over those of the night befor
   const early = drawn(0.1);
   assert.deepEqual([early.rects.filter((rect) => rect.y < 430), early.written.filter((entry) => entry.y < 60).map((entry) => [entry.text, entry.x, entry.y, entry.color]), early.written.filter((entry) => entry.y > 60 && entry.y < 430)],
     [[], [['10 chunks in the index, and 6 chunks in the documents of today', 28, 30, INK], ['a row for each chunk in the index: its name and its text; a red row is a chunk of text that is gone', 28, 50, DIM]], []]);
-  const some = drawn(beatOf('start').start + 1.4);
+  const some = still(beatOf('start').start + 1.4);
   assert.deepEqual([scene(beatOf('start').start + 1.4).before, listOf(some, 42), onLine(some, 76), listOf(some, 482)], [5, wantedShipped(5, 0, false), [['as shipped', 42, INK]], []], 'the chunks of the night before come in one after another');
   const start = drawn(endOf('start'));
   assert.deepEqual([listOf(start, 42), listOf(start, 42).length, listOf(start, 42).find((row) => row[2] === yOf(4) && row[1] === 126), listOf(start, 42).some((row) => row[0] === 'exports#3')],
     [wantedShipped(9, 0, false), 18, ['Ask for a refund in the billing page.', 126, yOf(4), DIM], false], 'nine chunks of the night before: the third row is still empty, and the second chunk of refunds says how to ask');
-  const half = drawn(beatOf('change').start + 1.6);
+  const half = still(beatOf('change').start + 1.6);
   assert.deepEqual([scene(beatOf('change').start + 1.6).written, listOf(half, 42), listOf(half, 42).find((row) => row[2] === yOf(4) && row[1] === 126)[0], listOf(half, 42).find((row) => row[2] === yOf(5) && row[1] === 126)[0]],
     [3, wantedShipped(9, 3, false), 'Refunds are possible within 30 days.', 'Ask for a refund in the billing page.'], 'the three chunks of refunds are written first: the second now gives the window of 30 days, and the third is what the second was');
   const change = drawn(endOf('change'));
@@ -225,7 +228,7 @@ test('the question finds an old chunk as shipped, and with the rule the four old
   assert.deepEqual([marksOf(search), onLine(search, 294), marksOf(drawn(beatOf('search').start + 0.4)), onLine(drawn(beatOf('search').start + 0.4), 294), results(search).map((entry) => entry.text), listOf(search, 482)],
     [[[28, yOf(4) - 10, INK], [28, yOf(6) - 10, RED]], [['the question: within how many days are refunds possible', 28, INK]], [], [], ['as shipped: 10 chunks in the index, 4 from text that is gone; so is 1 of the 2 chunks found'], []],
     'a mark before the second chunk of refunds, and a red one before the fourth, which is from text that is gone');
-  const part = drawn(beatOf('rule').start + 1.6);
+  const part = still(beatOf('rule').start + 1.6);
   assert.deepEqual([scene(beatOf('rule').start + 1.6).ruled, listOf(part, 482), onLine(part, 76)], [5, wantedRule(5), [['as shipped', 42, INK], ['with the rule', 482, INK]]]);
   const rule = drawn(endOf('rule'));
   assert.deepEqual([listOf(rule, 482), listOf(rule, 482).filter((row) => row[0] === 'removed').map((row) => [row[2], row[3]]), listOf(rule, 482).filter((row) => row[3] === DIM && row[1] === 482).map((row) => row[0]), marksOf(rule), listOf(rule, 42)],
@@ -265,14 +268,14 @@ test('the steps come in order: the night before, the writes of tonight, the old 
   // texts that are written so far, the list of the rule has the rows that the scene has reached, the marks stand
   // only once the question is asked, and each line of text stands with its step.
   for (let t = 0; t <= timeline.duration; t += 0.1) {
-    const picture = drawn(t);
+    const picture = still(t);
     const now = scene(t);
     const where = `at ${t.toFixed(1)}`;
     assert.deepEqual([listOf(picture, 42), listOf(picture, 482), marksOf(picture)],
       [wantedShipped(now.before, now.written, now.old > 0), wantedRule(now.ruled), [...(now.hits > 0 ? [[28, yOf(4) - 10, INK], [28, yOf(6) - 10, RED]] : []), ...(now.ruleHits > 0 ? [[468, yOf(4) - 10, INK], [468, yOf(3) - 10, INK]] : [])]], where);
     assert.deepEqual([onLine(picture, 76).length, onLine(picture, 294).length, onLine(picture, 364).length, results(picture).length],
       [(now.before > 0 ? 1 : 0) + (now.ruled > 0 ? 1 : 0), now.hits > 0 ? 1 : 0, now.practice > 0 ? 1 : 0, (now.shippedLine > 0 ? 1 : 0) + (now.ruleLine > 0 ? 1 : 0) + (now.practiceLine > 0 ? 1 : 0)], where);
-    assert.ok(picture.written.every((entry) => rightOf(entry) <= W), where);
+    assert.ok(picture.written.every((entry) => rightOf(entry) <= W) && drawn(t).written.every((entry) => rightOf(entry) <= W), where);
     assert.ok(picture.written.filter((entry) => entry.y === 451 || entry.y < 60 || entry.y === 76 || (entry.y >= 98 && entry.y <= 280)).every((entry) => entry.alpha === 1), `what does not fade in is drawn in full, ${where}`);
   }
 });
@@ -310,4 +313,238 @@ test('the final scene holds both lists, the marks, and the three results, and dr
     [[[28, 30, INK], [28, 50, DIM]], true, true, true, true, true, 4]);
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ---------------------------------------------------------------- motion
+
+const when = (kind, seconds) => beatOf(kind).start + seconds;
+const drawnAt = (seconds, of = scene) => frame(W, H, of, drawScene, seconds);
+const restingAt = (seconds, of = scene) => frame(W, H, (moment) => ({ ...of(moment), motion: undefined }), drawScene, seconds);
+// Every 0.02 s of a step, and its very last moment.
+const framesOf = (beat, of = scene) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnAt(t, of)]);
+  out.push([beat.start + beat.duration - 1e-6, drawnAt(beat.start + beat.duration - 1e-6, of)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const howMany = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+// An eased run, sampled every 0.02 s: the steps from one frame to the next rise to one peak and then fall, with no
+// jump at either end, and the first and the last step are small beside the largest: it starts slowly and settles
+// slowly, which a run at an even pace does not.
+const smooth = (values, what) => {
+  const steps = values.slice(1).map((value, k) => value - values[k]);
+  const peak = steps.indexOf(Math.max(...steps));
+  steps.forEach((step, k) => k === 0 || assert.ok(k <= peak ? step >= steps[k - 1] - 1e-9 : step <= steps[k - 1] + 1e-9, `${what} runs smoothly, with no jump`));
+  const moving = steps.filter((step) => step > 1e-9);
+  assert.ok(moving.length >= 5 && moving[0] < steps[peak] / 2 && moving.at(-1) < steps[peak] / 2, `${what} starts slowly and settles slowly`);
+};
+// A text that drops (or, with `below`, rises) DROP px into its place and settles there within `soon` seconds of coming in; gives when it was first drawn.
+const settles = (frames, find, rest, what, below = false, soon = 0.5) => {
+  const items = frames.map(([t, picture]) => [t, picture.texts.find((item) => item.alpha > 0 && find(item))]).filter(([, item]) => item);
+  const values = items.map(([, item]) => item.y);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(below ? values.map((y) => -y) : values, what);
+  assert.ok(howMany(values) >= 5 && within(values[0], rest + (below ? DROP : -DROP), 1) && within(values.at(-1), rest), `${what} comes ${DROP} px into place`);
+  smooth(below ? values.map((y) => -y) : values, what);
+  assert.ok(items.find(([, item]) => within(item.y, rest))[0] - items[0][0] <= soon, `${what} is in place within ${soon} seconds of coming in`);
+  return items[0][0];
+};
+// A text that fades in from nearly nothing to full, never back.
+const fades = (frames, find, what) => {
+  const alphas = frames.map(([, picture]) => picture.texts.find((item) => item.alpha > 0 && find(item))).filter(Boolean).map((item) => item.alpha);
+  oneWay(alphas, `${what}, fading in`);
+  assert.ok(alphas[0] < 0.2 && alphas.at(-1) === 1, `${what} fades in as it comes`);
+};
+// A bar that grows: its length in each frame where it is drawn, from under a third of its full length to all of it,
+// smoothly. Gives when it was first drawn and when it was whole.
+const growing = (frames, find, length, full, what) => {
+  const items = frames.map(([t, picture]) => [t, picture.rects.find(find)]).filter(([, rect]) => rect);
+  const values = items.map(([, rect]) => length(rect));
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(values, what);
+  assert.ok(values[0] < full / 3 && within(values.at(-1), full, 1e-6) && howMany(values) >= 5, `${what} grows to its full length`);
+  smooth(values, what);
+  return [items[0][0], items.find(([, rect]) => within(length(rect), full, 1e-6))[0]];
+};
+// A ring that closes in on a box from CLOSE_IN px out, in its colour, and fades once it has closed; gives when it was first drawn.
+const closesOn = (frames, color, box, what) => {
+  const own = (picture) => picture.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6)
+    && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6) && within(item.box[3] - item.box[1] - (item.box[2] - item.box[0]), box[3] - box[2], 1e-6));
+  const items = frames.map(([t, picture]) => [t, own(picture)]).filter(([, item]) => item);
+  const widths = items.map(([, item]) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  oneWay(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(howMany(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths.at(-1), box[2], 1e-6), `the ring on ${what} is seen closing in`);
+  assert.ok(items.find(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6))[0] - items[0][0] <= 0.35, `the ring on ${what} has closed within 0.35 seconds of coming in`);
+  const alphas = items.filter(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6)).map(([, item]) => item.alpha);
+  oneWay(alphas.map((alpha) => -alpha), `the ring on ${what}, fading`);
+  assert.ok(alphas[0] === 1 && alphas.at(-1) < 0.1, `the ring on ${what} fades once it has closed`);
+  return items[0][0];
+};
+// The rings drawn in a step, each once, by colour and centre: a centre within half a pixel of one already found is the
+// same ring, whatever the rounding of its sides.
+const ringsOf = (frames) => {
+  const found_ = [];
+  for (const [, picture] of frames) {
+    for (const item of picture.paths) {
+      if (item.kind !== 'stroke' || item.alpha <= 0) continue;
+      const x = (item.box[0] + item.box[2]) / 2, y = (item.box[1] + item.box[3]) / 2;
+      if (!found_.some((one) => one.color === item.color && Math.abs(one.x - x) < 0.5 && Math.abs(one.y - y) < 0.5)) found_.push({ color: item.color, x, y });
+    }
+  }
+  return found_;
+};
+// Worked out here, where the canvas cannot measure and a sign is CHAR wide: the box of a run of rows of a list, 4 px
+// out, from its name (or its column of words, with no lead) to the end of its longest text; and of a part of a line,
+// `pad` px out.
+const rowsBox = (from, to, x, lead, texts) => [x - 4, yOf(from) - 11, lead + Math.max(...texts.map((text) => text.length * CHAR)) + 8, yOf(to) - yOf(from) + 15];
+const partBox = (x, y, before, text, pad) => [x + before.length * CHAR - pad, y - 11, text.length * CHAR + 2 * pad, 15];
+const PLAIN = 'as shipped: 10 chunks in the index, 4 from text that is gone', ASKED = `${PLAIN}; so is 1 of the 2 chunks found`,
+  RULED = 'with the rule: 4 chunks removed and 6 left, and every chunk found is in the documents of today', PRACTICED = 'practice: 1 document could not be read and keeps its chunks; as the file shipped, 2 of them were removed',
+  CALL = 'practice: a document that could not be read keeps its chunks, and is reported';
+
+test('in motion each chunk of the night before drops into its row as it fades in, one after another from the top, its name and its text together, and nothing is ringed yet', () => {
+  const frames = framesOf(beatOf('start'));
+  const came = expected.before.map((key) => {
+    const y = yOf(SLOTS.indexOf(key));
+    const name = settles(frames, (item) => item.text === key && item.x === 42 && item.y <= y && item.y >= y - DROP, y, `the name ${key}`);
+    assert.ok(within(settles(frames, (item) => item.text === BEFORE[key] && item.x === 126 && item.y <= y && item.y >= y - DROP, y, `the text of ${key}`), name), `the text of ${key} drops with its name`);
+    fades(frames, (item) => item.text === key && item.x === 42, `the name ${key}`);
+    return name;
+  });
+  oneWay(came, 'the chunks, from the top');
+  assert.ok(howMany(came) === 9 && within(came[0], when('start', 0.3), 0.03), 'the chunks come one after another, the first as the step begins to fill');
+  assert.ok(within(settles(frames, (item) => item.text === 'as shipped' && item.y <= 76 && item.y >= 76 - DROP, 76, 'as shipped'), came[0]), 'the head of the list drops with its first chunk');
+  assert.equal(ringsOf(frames).length, 0, 'no ring in this step');
+});
+
+test('in motion each chunk of tonight drops into its row as it is written, one after another: its text, and for the new chunk its name too; the rows that are not written stay still', () => {
+  const frames = framesOf(beatOf('change'));
+  const wrote = TONIGHT.map(([key, text], j) => {
+    const y = yOf(SLOTS.indexOf(key)), at = when('change', 0.4 + 2.6 * j / TONIGHT.length);
+    const after = frames.filter(([t]) => t > at + 1e-6);
+    const own = settles(after, (item) => item.text === text && item.x === 126 && item.y <= y && item.y >= y - DROP, y, `the text of ${key} as it is written`);
+    fades(after, (item) => item.text === text && item.x === 126, `the text of ${key}`);
+    if (!(key in BEFORE)) assert.ok(within(settles(after, (item) => item.text === key && item.x === 42 && item.y <= y && item.y >= y - DROP, y, `the name ${key}`), own), `the new chunk ${key} drops in, name and text`);
+    assert.ok(own - at < 0.03, `${key} is written as its write comes`);
+    return own;
+  });
+  oneWay(wrote, 'the writes');
+  assert.equal(howMany(wrote), 6);
+  for (const [key] of TONIGHT.filter(([key]) => key in BEFORE)) {
+    const y = yOf(SLOTS.indexOf(key));
+    const names = frames.map(([, picture]) => picture.texts.find((item) => item.alpha > 0 && item.text === key && item.x === 42));
+    assert.ok(names.every((item) => item && item.y === y && item.alpha === 1), `the name ${key} was there the night before and stays still as its text is written`);
+  }
+  for (const key of OLD) {
+    const y = yOf(SLOTS.indexOf(key));
+    const seen = frames.map(([, picture]) => picture.texts.filter((item) => item.alpha > 0 && (item.text === key || item.text === BEFORE[key]))).flat();
+    assert.ok(seen.length === 2 * frames.length && seen.every((item) => item.y === y && item.alpha === 1), `${key} is not written and stays where it is`);
+  }
+  assert.equal(ringsOf(frames).length, 0, 'no ring in this step');
+});
+
+test('in motion a red ring closes on the four rows of text that is gone as they turn red; then the line as shipped rises in and a red ring closes on how many are gone', () => {
+  const frames = framesOf(beatOf('shipped'));
+  assert.deepEqual([resultsOf(trace, data, false)[0], resultsOf(trace, data, true)], [PLAIN, [ASKED, RULED, PRACTICED]]);
+  const rows = closesOn(frames, RED, rowsBox(6, 9, 42, 84, OLD.map((key) => BEFORE[key])), 'the four rows of text that is gone');
+  assert.ok(rows >= when('shipped', 0.4) && rows - when('shipped', 0.4) < 0.15, 'the ring comes as the rows turn red');
+  const line = settles(frames, (item) => item.text === PLAIN, 386, 'the line as shipped', true, 0.6);
+  const ring = closesOn(frames, RED, partBox(X_NOTE, 386, 'as shipped: 10 chunks in the index, ', '4 from text that is gone', 2), 'how many are gone');
+  assert.ok(rows + 0.5 < line && line + 0.5 < ring, 'the rows, then the line, then the ring on the line once it is in place');
+  assert.equal(ringsOf(frames).length, 2, 'two rings in this step');
+});
+
+test('in motion the marks of the question grow down from their tops together as the question rises in; then a ring closes on each chunk it finds in turn, red on the one from text that is gone, and a red ring on what that comes to', () => {
+  const frames = framesOf(beatOf('search'));
+  const marks = [[4, INK], [6, RED]].map(([place, color]) => growing(frames, (rect) => rect.color === color && rect.x === 28 && rect.w === 4 && within(rect.y, yOf(place) - 10, 1e-9), (rect) => rect.h, 12, `the mark before ${SLOTS[place]}`));
+  assert.ok(within(marks[0][0], marks[1][0]) && within(marks[0][0], when('search', 0.5), 0.03), 'the two marks grow together, as the question is asked');
+  assert.ok(within(settles(frames, (item) => item.text === 'the question: within how many days are refunds possible', 294, 'the question', true, 0.6), marks[0][0]), 'the question rises in with its marks');
+  const found_ = [[4, INK, 'Refunds are possible within 30 days.'], [6, RED, 'Refunds are possible within 60 days.']].map(([place, color, text]) => closesOn(frames, color, rowsBox(place, place, 42, 84, [text]), `the row of ${SLOTS[place]}`));
+  assert.ok(found_[0] > marks[0][1] && found_[1] > found_[0], 'one found chunk after the other, once the marks are whole');
+  const told = closesOn(frames, RED, partBox(X_NOTE, 386, `${PLAIN}; `, 'so is 1 of the 2 chunks found', 2), 'what the old chunk found comes to');
+  assert.ok(told > found_[1], 'and then what it comes to');
+  assert.equal(ringsOf(frames).length, 3, 'three rings in this step');
+});
+
+test('in motion each row of the list with the rule drops in as it fades in, one after another from the top, and a green ring closes on the four rows that say removed once the last row is in', () => {
+  const frames = framesOf(beatOf('rule'));
+  const came = SLOTS.map((key, place) => {
+    const y = yOf(place), text = key in NOW ? NOW[key] : 'removed';
+    const name = settles(frames, (item) => item.text === key && item.x === 482 && item.y <= y && item.y >= y - DROP, y, `the name ${key} with the rule`);
+    assert.ok(within(settles(frames, (item) => item.text === text && item.x === 566 && item.y <= y && item.y >= y - DROP, y, `${text} with the rule`), name), `the text of ${key} drops with its name`);
+    fades(frames, (item) => item.text === key && item.x === 482, `the name ${key} with the rule`);
+    return name;
+  });
+  oneWay(came, 'the rows, from the top');
+  assert.ok(howMany(came) === 10 && within(came[0], when('rule', 0.4), 0.03), 'the rows come one after another');
+  assert.ok(within(settles(frames, (item) => item.text === 'with the rule' && item.y <= 76 && item.y >= 76 - DROP, 76, 'with the rule'), came[0]), 'the head of the list drops with its first row');
+  const ring = closesOn(frames, GREEN, rowsBox(6, 9, 566, 0, ['removed']), 'the rows that say removed');
+  assert.ok(ring >= came[9] + 0.35 - 0.03, 'the ring comes once the last row is in place');
+  assert.equal(ringsOf(frames).length, 1, 'one ring in this step');
+});
+
+test('in motion the marks with the rule grow down from their tops together and a ring closes on each chunk found in turn; then the line of the rule rises in and green rings close on what is removed and left, and on every chunk found being of today', () => {
+  const frames = framesOf(beatOf('result'));
+  const marks = [4, 3].map((place) => growing(frames, (rect) => rect.color === INK && rect.x === 468 && rect.w === 4 && within(rect.y, yOf(place) - 10, 1e-9), (rect) => rect.h, 12, `the mark before ${SLOTS[place]} with the rule`));
+  assert.ok(within(marks[0][0], marks[1][0]) && within(marks[0][0], when('result', 0.5), 0.03), 'the two marks grow together');
+  assert.ok(frames.every(([, picture]) => picture.rects.filter((rect) => rect.x === 28 && rect.w === 4).every((rect) => rect.h === 12)), 'the marks as shipped stay whole');
+  const found_ = [[4, 'Refunds are possible within 30 days.'], [3, 'Refunds are for annual plans.']].map(([place, text]) => closesOn(frames, INK, rowsBox(place, place, 482, 84, [text]), `the row of ${SLOTS[place]} with the rule`));
+  assert.ok(found_[0] > marks[0][1] && found_[1] > found_[0], 'one found chunk after the other, once the marks are whole');
+  const line = settles(frames, (item) => item.text === RULED, 404, 'the line of the rule', true, 0.6);
+  const left = closesOn(frames, GREEN, partBox(X_NOTE, 404, 'with the rule: ', '4 chunks removed and 6 left', 2), 'what is removed and left');
+  const today = closesOn(frames, GREEN, partBox(X_NOTE, 404, 'with the rule: 4 chunks removed and 6 left, and ', 'every chunk found is in the documents of today', 2), 'every chunk found being of today');
+  assert.ok(found_[1] < line && line + 0.5 < left && left < today, 'the found chunks, then the line, then its two rings in turn');
+  assert.equal(ringsOf(frames).length, 4, 'four rings in this step');
+});
+
+test('in motion the line of the practice rises in and an amber ring closes on what the answer does; then its result rises in and an amber ring closes on what the file as it shipped did', () => {
+  const frames = framesOf(beatOf('practice'));
+  const call = settles(frames, (item) => item.text === CALL, TEXT.call, 'the line of the practice', true, 0.6);
+  const keeps = closesOn(frames, AMBER, partBox(X_NOTE, TEXT.call, 'practice: a document that could not be read ', 'keeps its chunks, and is reported', 2), 'what the answer does');
+  const result = settles(frames, (item) => item.text === PRACTICED, 422, 'the result of the practice', true, 0.6);
+  const shipped = closesOn(frames, AMBER, partBox(X_NOTE, 422, 'practice: 1 document could not be read and keeps its chunks; ', 'as the file shipped, 2 of them were removed', 2), 'what the file as it shipped did');
+  assert.ok(call + 0.5 < keeps && keeps < result && result + 0.5 < shipped, 'each line, then its ring');
+  assert.equal(ringsOf(frames).length, 2, 'two rings in this step');
+});
+
+test('every step ends on the picture at rest: no ring is left, every part is either not there yet or in place, and the frame is the one drawn without motion', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    const { motion } = scene(end);
+    assert.deepEqual(motion.rings, [], `${beat.kind}: no ring`);
+    const values = [...motion.before, ...motion.written, motion.marks, ...motion.ruled, motion.ruleMarks, ...Object.values(motion.texts)];
+    assert.ok(values.length === 9 + 6 + 1 + 10 + 1 + 5 && values.every((value) => value === 0 || value === 1), `${beat.kind}: every part is either not there yet or in place`);
+    assert.equal(picture(drawnAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
+});
+
+test('for other documents too every step ends on the picture at rest, and rows of text that is gone that are apart are ringed apart', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  const shrunk = other({ now: { ...data.now, exports: data.before.exports.slice(0, 1) } });
+  const inputs = [shrunk, other({ now: data.before }), other({ before: {}, now: {} }), other({ now: {} }), other({ question: 'zebra' }),
+    other({ now: { ...data.now, exports: [...data.now.exports, 'A very long chunk of text that will not fit into one row of the picture at all.'] } }),
+    other({ practice: { index: data.practice.index, tonight: { ...data.practice.tonight, exports: ['An export has up to 10,000 rows.'] } } })];
+  for (const given of inputs) {
+    for (const beat of given.line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.deepEqual(given.of(end).motion.rings, [], `${beat.kind}: no ring`);
+      assert.equal(picture(drawnAt(end, given.of)), picture(restingAt(end, given.of)), `${beat.kind}: the picture at rest`);
+    }
+  }
+  // When exports keeps one chunk of two, its second is from text that is gone too, four rows above the others.
+  const frames = framesOf(shrunk.line.beats.find((beat) => beat.kind === 'shipped'), shrunk.of);
+  assert.deepEqual(oldOf(shrunk.given, shrunk.traced.shipped.keys), ['exports#2', 'refunds#4', 'refunds#5', 'trials#1', 'trials#2']);
+  const apart = closesOn(frames, RED, rowsBox(1, 1, 42, 84, ['Exports are made as CSV files.']), 'the second chunk of exports');
+  const together = closesOn(frames, RED, rowsBox(5, 8, 42, 84, OLD.map((key) => BEFORE[key])), 'the four rows below');
+  assert.ok(within(apart, together), 'both runs are ringed at once');
+  // A run is ringed to the end of its longest text, wherever in the run that text is: here the last, cut short.
+  const longer = other({ before: { ...data.before, trials: ['A trial lasts 14 days.', 'A trial needs no card and has no fee at all.'] } });
+  const texts = ['refunds#4', 'refunds#5', 'trials#1', 'trials#2'].map((key) => shown(built(longer.given, false).index.get(key)));
+  assert.deepEqual(texts.map((text) => text.length), [36, 32, 22, 40]);
+  closesOn(framesOf(longer.line.beats.find((beat) => beat.kind === 'shipped'), longer.of), RED, rowsBox(6, 9, 42, 84, texts), 'the four rows, to the end of the longest text');
+  const rule = framesOf(shrunk.line.beats.find((beat) => beat.kind === 'rule'), shrunk.of);
+  assert.ok(within(closesOn(rule, GREEN, rowsBox(1, 1, 566, 0, ['removed']), 'removed, for the second chunk of exports'), closesOn(rule, GREEN, rowsBox(5, 8, 566, 0, ['removed']), 'removed, below')), 'and so are the two runs of removed');
 });

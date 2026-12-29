@@ -258,10 +258,11 @@ export const content = {
           Marks then show the three tickets that the two models answer differently,
           and amber words the two tickets on which the candidate of the practice
           variation fails. Three lines give the results, and a last line the
-          practice variation. Step through with the buttons. The figure rests for
-          two minutes before it plays again, and the motion setting in the site
-          header can slow or stop it. Every result comes from the same functions in
-          the browser and is compared with the Python run.
+          practice variation. In motion, each red sum turns green where it stood and
+          glides into the notes, and each mark grows from its middle. Step through with
+          the buttons. The figure rests for two minutes before it plays again, and the
+          motion setting in the site header can slow or stop it. Every result comes from
+          the same functions in the browser and is compared with the Python run.
         </span>
       </figcaption>
     </figure>

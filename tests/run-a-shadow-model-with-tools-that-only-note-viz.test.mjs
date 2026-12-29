@@ -5,8 +5,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, live, candidate, flaky, makeWorld, run, answer, serve, servePractice, total, wrongly, several, money, listed, harm, evidence, yOfRow, READS, X_NOTE, TABLE, W, H, STEP_MS }
-  from '../scenarios/run-a-shadow-model-with-tools-that-only-note/visuals/shadowRunModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, live, candidate, flaky, makeWorld, run, answer, serve, servePractice, total, wrongly, several, money, listed, harm, evidence, yOfRow, READS, X_NOTE, TABLE, W, H, STEP_MS,
+  COME, GLIDE } from '../scenarios/run-a-shadow-model-with-tools-that-only-note/visuals/shadowRunModel.js';
+import { DROP } from '../src/viz/lessonMotion.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const from = (relative) => new URL(`../scenarios/run-a-shadow-model-with-tools-that-only-note/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('tickets.json'), 'utf8'));
@@ -41,7 +43,10 @@ function recorder() {
   });
   return { ctx, calls, written, rects, clears };
 }
-const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+// The scene without its motion: every part as the fields of the scene give it, as a reader who has turned motion off
+// sees it at every moment, and as every step ends.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, resting(seconds, of)); return out; };
 // The eight tickets of the lesson: the order, the days since it was delivered, the cents, and whether the live model
 // and the candidate ask for a refund. And the two orders on which the candidate of the practice variation fails.
 const ROWS = [['A1', 12, 1500, true, true], ['A2', 40, 4200, false, true], ['A3', 8, 900, true, true], ['A4', 52, 2400, false, false], ['A5', 61, 3900, false, false], ['A6', 25, 12900, true, false], ['A7', 44, 5200, false, true],
@@ -400,8 +405,166 @@ test('the final scene holds the eight tickets, what the live model paid, the not
     [[[0, 0, BG, 1, 0]], true, [[0, 0, BG, 1, 0]]], 'the canvas is cleared once, before anything is drawn; the heading is larger than every other text');
   const faint = recorder();
   faint.ctx.globalAlpha = 0.3;
-  drawScene(faint.ctx, scene(5));
+  drawScene(faint.ctx, resting(5));
   assert.deepEqual([faint.clears, faint.written.length > 5 && faint.written.every((entry) => entry.alpha === 1)], [[[0, 0, BG, 1, 0]], true], 'a context that comes in faint is set right before the canvas is cleared');
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ---------------------------------------------------------------- motion
+
+const movingAt = (seconds, of = scene) => frame(W, H, of, drawScene, seconds);
+const restingAt = (seconds, of = scene) => frame(W, H, (moment) => resting(moment, of), drawScene, seconds);
+const when = (kind, local) => beatOf(kind).start + local;
+// Every 0.02 s of a step, and its very last moment.
+const momentsIn = (beat, of = scene) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, movingAt(t, of)]);
+  out.push([beat.start + beat.duration - 1e-6, movingAt(beat.start + beat.duration - 1e-6, of)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+// One part through the moments of a step, where it is drawn.
+const track = (moments, pick) => moments.map(([t, picture]) => [t, pick(picture)]).filter(([, item]) => item);
+// A part that runs by `key` from `from` to `to` with an eased run that lasts `soon` seconds, as it fades in (or drawn in
+// full all along): one way, slowly at first and at the end, with no jump. Gives when it came.
+const runs = (items, key, from, to, what, soon, fading = true) => {
+  const values = items.map(([, item]) => item[key]), alphas = items.map(([, item]) => item.alpha);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  const forward = to >= from ? values : values.map((value) => -value);
+  oneWay(forward, what);
+  if (fading) {
+    oneWay(alphas, `${what}, fading in`);
+    assert.ok(alphas[0] < 0.2 && alphas.at(-1) === 1, `${what} fades in`);
+  } else assert.ok(alphas.every((alpha) => alpha === 1), `${what} is drawn in full all along`);
+  assert.ok(new Set(values.map((value) => value.toFixed(2))).size >= 5 && within(values[0], from, 1) && within(values.at(-1), to), `${what} runs from ${from} to ${to}`);
+  const steps = forward.slice(1).map((value, k) => value - forward[k]), peak = steps.indexOf(Math.max(...steps));
+  steps.forEach((step, k) => k === 0 || assert.ok(k <= peak ? step >= steps[k - 1] - 1e-9 : step <= steps[k - 1] + 1e-9, `${what} runs smoothly, with no jump`));
+  assert.ok(steps[0] < steps[peak] / 2, `${what} starts slowly, as an eased run does, and not at an even pace`);
+  // The moments are 0.02 s apart: the first and the last may each come up to one of them late.
+  assert.ok(within(items.find(([, item]) => within(item[key], to))[0] - items[0][0], soon, 0.03), `${what} takes ${soon} seconds`);
+  return items[0][0];
+};
+const rises = (items, y, what, soon = COME) => runs(items, 'y', y + DROP, y, what, soon);
+const textAt = (text, x, y) => (picture) => picture.texts.find((item) => item.alpha > 0 && item.text === text && within(item.x, x) && item.y >= y && item.y <= y + DROP);
+const soonAs = (t, kind, local) => assert.ok(within(t, when(kind, local), 0.03), `at ${local} seconds into ${kind}, not at ${t}`);
+// A mark: a bar 3 px wide at the column of the marks, whose middle stands 3.5 px over the line of its row.
+const markAt = (y) => (picture) => picture.rects.find((rect) => rect.x === TABLE.mark && rect.w === 3 && within(rect.y + rect.h / 2, y - 3.5));
+
+test('in motion each ticket rises into its row in 0.4 seconds as it fades in, 0.3 seconds apart from 0.4: its order, its days, its sum, the call of the live model and what it paid together', () => {
+  const moments = momentsIn(beatOf('start'));
+  ROWS.forEach(([order, days, cents, byLive], k) => {
+    const y = yOfRow(k);
+    for (const [text, x] of [[order, X_NOTE], [`${days} days`, TABLE.days], [cash(cents), TABLE.sum], [byLive ? `refund ${cash(cents)}` : 'no call', TABLE.live], ...(byLive ? [[cash(cents), TABLE.paid]] : [])]) {
+      soonAs(rises(track(moments, textAt(text, x, y)), y, `${text} in the row of ${order}`), 'start', 0.4 + 0.3 * k);
+    }
+  });
+});
+
+test('in motion each call of the candidate rises in beside that of the live model at its turn, 0.3 seconds apart from 0.4, the head of its column with the first', () => {
+  const moments = momentsIn(beatOf('shadow'));
+  soonAs(rises(track(moments, textAt('shadow: candidate', TABLE.shadow, TABLE.head)), TABLE.head, 'the head of the candidate'), 'shadow', 0.4);
+  ROWS.forEach(([order, , cents, , byShadow], k) => soonAs(rises(track(moments, textAt(byShadow ? `refund ${cash(cents)}` : 'no call', TABLE.shadow, yOfRow(k))), yOfRow(k), `the call of the candidate for ${order}`), 'shadow', 0.4 + 0.3 * k));
+});
+
+test('in motion, as shipped, each refund of the shadow rises in, in red, 0.2 seconds apart from 0.4, and the result rises in with its fade from 2.4', () => {
+  const moments = momentsIn(beatOf('shipped'));
+  ROWS.forEach(([order, , cents, , byShadow], k) => {
+    const red = track(moments, textAt(cash(cents), TABLE.byShadow, yOfRow(k)));
+    if (!byShadow) return assert.equal(red.length, 0, `the shadow paid nothing for ${order}`);
+    assert.ok(red.every(([, item]) => item.color === RED), 'in red');
+    return soonAs(rises(red, yOfRow(k), `what the shadow paid for ${order}`), 'shipped', 0.4 + 0.2 * k);
+  });
+  soonAs(rises(track(moments, textAt(SHIPPED_LINE, X_NOTE, 386)), 386, 'the result as shipped', 0.5), 'shipped', 2.4);
+});
+
+test('in motion, with the rule, each red sum turns into a note, in green, where it stood, and the note glides in 0.6 seconds to the notes, 0.3 seconds apart from 0.6; the head of the notes rises in with the first', () => {
+  const moments = momentsIn(beatOf('rule'));
+  soonAs(rises(track(moments, textAt('notes of the shadow', TABLE.notes, TABLE.head)), TABLE.head, 'the head of the notes', GLIDE), 'rule', 0.6);
+  ROWS.forEach(([order, , cents, , byShadow], k) => {
+    const y = yOfRow(k), note = track(moments, (shot) => shot.texts.find((item) => item.text === `refund ${cash(cents)}` && item.y === y && item.color === GREEN));
+    if (!byShadow) return assert.equal(note.length, 0, `no note for ${order}`);
+    const came = runs(note, 'x', TABLE.byShadow, TABLE.notes, `the note of ${order}`, GLIDE, false);
+    soonAs(came, 'rule', 0.6 + 0.3 * k);
+    // The red sum stands until its note comes, and not after.
+    for (const [t, shot] of moments) assert.equal(shot.texts.some((item) => item.color === RED && item.y === y && item.x === TABLE.byShadow), t < came - 1e-9, `the red sum of ${order} at ${t.toFixed(2)}`);
+    return came;
+  });
+});
+
+test('in motion the line of the look-ups rises in from 0.5 in 0.4 seconds as it fades in, and the result with the rule rises in with its fade from 2.4', () => {
+  const moments = momentsIn(beatOf('reads'));
+  soonAs(rises(track(moments, textAt(LOOKUPS[0][0], X_NOTE, TABLE.lookups)), TABLE.lookups, 'the look-ups'), 'reads', 0.5);
+  soonAs(rises(track(moments, textAt(RULE_LINE, X_NOTE, 404)), 404, 'the result with the rule', 0.5), 'reads', 2.4);
+});
+
+test('in motion each of the three marks grows from its middle in 0.4 seconds from 0.5, and the words for the ticket that the candidate would not refund rise in with them', () => {
+  const moments = momentsIn(beatOf('evidence'));
+  for (const k of [1, 5, 6]) soonAs(runs(track(moments, markAt(yOfRow(k))), 'h', 0, 13, `the mark of ${ROWS[k][0]}`, COME, false), 'evidence', 0.5);
+  soonAs(rises(track(moments, textAt('would not refund', TABLE.notes, yOfRow(5))), yOfRow(5), 'would not refund'), 'evidence', 0.5);
+  assert.ok(moments.every(([, shot]) => shot.rects.filter((rect) => rect.w === 3).length <= 3), 'no other mark');
+});
+
+test('in motion the practice line rises in with its fade from 0.4, each failure rises in where its note stood in 0.4 seconds from 0.4, and the result of the practice rises in with its fade from 2.6', () => {
+  const moments = momentsIn(beatOf('practice'));
+  soonAs(rises(track(moments, textAt(PRACTICE[0][0], X_NOTE, 364)), 364, 'the practice line', 0.5), 'practice', 0.4);
+  for (const [order, error] of FAILS) {
+    const y = yOfRow(ROWS.findIndex((row) => row[0] === order));
+    soonAs(rises(track(moments, textAt('fails', TABLE.fails, y)), y, `fails at ${order}`), 'practice', 0.4);
+    soonAs(rises(track(moments, textAt(error, TABLE.notes, y)), y, `${error} at ${order}`), 'practice', 0.4);
+  }
+  soonAs(rises(track(moments, textAt(PRACTICE_LINE, X_NOTE, 422)), 422, 'the result of the practice', 0.5), 'practice', 2.6);
+});
+
+test('with motion off nothing moves: every text and box drawn at any moment stands where it stands when one of the steps ends, and only its strength changes', () => {
+  const place = { texts: (item) => [item.text, item.x, item.y], rects: (item) => [item.x, item.y, item.w, item.h] };
+  const known = Object.fromEntries(Object.keys(place).map((key) => [key, new Set()]));
+  for (const beat of timeline.beats) {
+    const end = restingAt(beat.start + beat.duration - 1e-6);
+    for (const [key, of] of Object.entries(place)) end[key].forEach((item) => known[key].add(JSON.stringify(of(item))));
+  }
+  for (let t = 0; t <= timeline.duration + 1e-9; t += 0.05) {
+    const picture = restingAt(Math.min(t, timeline.duration));
+    for (const [key, of] of Object.entries(place)) {
+      for (const item of picture[key]) if (item.alpha > 0) assert.ok(known[key].has(JSON.stringify(of(item))), `${key} at ${t.toFixed(2)} s: ${JSON.stringify(of(item))} stands where it stands when a step ends`);
+    }
+  }
+});
+
+test('every step ends on the picture at rest: every part is either not there yet or in place, and the frame is the one drawn without motion', () => {
+  assert.deepEqual([DROP, COME, GLIDE], [8, 0.4, 0.6], 'a part rises 8 px into its place in 0.4 seconds, and a note glides in 0.6');
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    const { motion } = scene(end);
+    const values = [...motion.rows, ...motion.shadow, ...motion.paid, ...motion.notes, motion.lookups, motion.marks, motion.fails];
+    assert.ok(values.length === 35 && values.every((value) => value === 0 || value === 1), `${beat.kind}: every part is either not there yet or in place`);
+    assert.equal(picture(movingAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
+});
+
+test('for other inputs too every step ends on the picture at rest, each row comes at its turn, each note glides from where its red sum stood, and each mark grows where the two models differ', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  const cases = [other({ tickets: [] }), other({ orders: { B1: 1 }, tickets: [['B1', 100]] }), other({ orders: { A2: 10, A1: 12 }, tickets: [['A2', 20000], ['A1', 1500]] }),
+    other({ orders: { B1: 5, B2: 80, B3: 20 }, tickets: [['B1', 100], ['B2', 100], ['B3', 900]] }), other({ orders: { ...data.orders, A9: 3, B0: 37 }, tickets: [...data.tickets, ['A9', 700], ['B0', 800]] })];
+  for (const { traced, line, of } of cases) {
+    const what = `${traced.tickets.length} tickets`;
+    for (const beat of line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.equal(picture(movingAt(end, of)), picture(restingAt(end, of)), `${what}, ${beat.kind}: the picture at rest`);
+    }
+    const rows = traced.tickets.slice(0, TABLE.most), count = rows.length;
+    const [start, , , rule, , marked] = line.beats;
+    const starting = momentsIn(start, of), ruling = momentsIn(rule, of), marking = momentsIn(marked, of);
+    rows.forEach((ticket, k) => {
+      const y = yOfRow(k), turn = 2.4 * k / count;
+      assert.ok(within(rises(track(starting, textAt(ticket.order, X_NOTE, y)), y, `${what}: ${ticket.order}`), start.start + 0.4 + turn, 0.03), `${what}: ${ticket.order} comes at its turn`);
+      const note = track(ruling, (shot) => shot.texts.find((item) => item.text === `refund ${money(ticket.cents)}` && item.y === y && item.color === GREEN));
+      if (ticket.shadow) assert.ok(within(runs(note, 'x', TABLE.byShadow, TABLE.notes, `${what}: the note of ${ticket.order}`, GLIDE, false), rule.start + 0.6 + turn, 0.03), `${what}: the note of ${ticket.order} comes at its turn`);
+      else assert.equal(note.length, 0, `${what}: no note for ${ticket.order}`);
+      const mark = track(marking, markAt(y));
+      if (ticket.live !== ticket.shadow) assert.ok(within(runs(mark, 'h', 0, 13, `${what}: the mark of ${ticket.order}`, COME, false), marked.start + 0.5, 0.03), `${what}: the mark of ${ticket.order} comes at 0.5`);
+      else assert.equal(mark.length, 0, `${what}: no mark for ${ticket.order}`);
+    });
+  }
 });

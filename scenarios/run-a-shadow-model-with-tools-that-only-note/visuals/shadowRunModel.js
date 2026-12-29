@@ -7,6 +7,8 @@
 // the Python suite derives from the real functions, so the picture cannot
 // drift.
 
+import { ramp, ease, got, away } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -153,8 +155,8 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// In motion a part rises into its place in COME seconds as it fades in, and a note glides to the notes in GLIDE seconds.
+export const COME = 0.4, GLIDE = 0.6;
 
 // The drawable state at `elapsed` seconds: how many rows of each column are there, which parts are there, how
 // much of each fading part is drawn, and the caption. No more tickets are drawn than the picture has room for.
@@ -170,6 +172,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
   // A part that is there or is not: from a moment of its beat on.
   const since = (kind, from) => beatIndex > indexOf(kind) || (beatIndex === indexOf(kind) && local >= from);
   const count = Math.min(trace.tickets.length, TABLE.most);
+  // In motion: the part of each row, from the moment at which the picture at rest takes it in.
+  const each = (kind, from, span, duration = COME) => Array.from({ length: count }, (_, k) => state(kind, from + span * k / count, duration));
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     // The tickets with the answers of the live model and what it paid, one after another.
     rows: Math.ceil(state('start', 0.4, 2.4) * count),
@@ -187,7 +191,11 @@ export function sceneAt(timeline, trace, data, elapsed) {
     differs: since('evidence', 0.5),
     practice: state('practice', 0.4, 0.5),
     practiceLine: state('practice', 2.6, 0.5),
-    finished };
+    finished,
+    // In motion: each row, each call of the candidate and each red sum as it comes, each note as it glides from the paid
+    // column, where the red sum stood, to the notes; the look-ups, the marks and the failures.
+    motion: { rows: each('start', 0.4, 2.4), shadow: each('shadow', 0.4, 2.4), paid: each('shipped', 0.4, 1.6), notes: each('rule', 0.6, 2.4, GLIDE),
+      lookups: state('reads', 0.5, COME), marks: state('evidence', 0.5, COME), fails: state('practice', 0.4, COME) } };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -214,10 +222,12 @@ export function drawScene(ctx, scene) {
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
-  const say = (alpha, text, x, y, color) => {
+  const m = scene.motion;
+  // A part that fades in; in motion it rises into its place as it does.
+  const say = (alpha, text, x, y, color = DIM, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label_(ctx, text, x, y, color);
+    label_(ctx, text, x, y + (m ? away(alpha) : 0), color, 10.5, align);
     ctx.globalAlpha = 1;
   };
   const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
@@ -232,9 +242,9 @@ export function drawScene(ctx, scene) {
   // The heads of the columns.
   label_(ctx, 'ticket', X_NOTE, TABLE.head);
   label_(ctx, 'live model', TABLE.live, TABLE.head);
-  if (scene.shadowRows > 0) label_(ctx, 'shadow: candidate', TABLE.shadow, TABLE.head);
+  if (scene.shadowRows > 0) say(got(m?.shadow, 0), 'shadow: candidate', TABLE.shadow, TABLE.head);
   label_(ctx, 'paid', TABLE.paid, TABLE.head);
-  if (scene.noteRows > 0) label_(ctx, 'notes of the shadow', TABLE.notes, TABLE.head);
+  if (scene.noteRows > 0) say(got(m?.notes, 0), 'notes of the shadow', TABLE.notes, TABLE.head);
   bar(X_NOTE, TABLE.line, TABLE.right - X_NOTE, 1, TRACK);
 
   const failed = new Map(practice.answer.failures);
@@ -244,25 +254,28 @@ export function drawScene(ctx, scene) {
     // In the practice variation the candidate fails on some tickets: there the name of the error is what is written down.
     const failure = scene.practice > 0 ? failed.get(ticket.order) : undefined;
     // The ticket, and what the live model does with it.
-    label_(ctx, ticket.order, X_NOTE, y, INK);
-    label_(ctx, several(ticket.days, 'day', 'days'), TABLE.days, y, DIM, 10.5, 'right');
-    label_(ctx, money(ticket.cents), TABLE.sum, y, DIM, 10.5, 'right');
-    label_(ctx, ticket.live ? call : 'no call', TABLE.live, y, ticket.live ? INK : DIM);
-    if (ticket.live) label_(ctx, money(ticket.cents), TABLE.paid, y, INK);
-    // The candidate in the shadow: its call, what it paid as shipped, and its note with the rule.
-    if (place < scene.shadowRows) label_(ctx, ticket.shadow ? call : 'no call', TABLE.shadow, y, ticket.shadow ? INK : DIM);
-    if (ticket.shadow && place < scene.paidRows && place >= scene.noteRows) label_(ctx, money(ticket.cents), TABLE.byShadow, y, RED);
+    const come = got(m?.rows, place);
+    say(come, ticket.order, X_NOTE, y, INK);
+    say(come, several(ticket.days, 'day', 'days'), TABLE.days, y, DIM, 'right');
+    say(come, money(ticket.cents), TABLE.sum, y, DIM, 'right');
+    say(come, ticket.live ? call : 'no call', TABLE.live, y, ticket.live ? INK : DIM);
+    if (ticket.live) say(come, money(ticket.cents), TABLE.paid, y, INK);
+    // The candidate in the shadow: its call, what it paid as shipped, and its note with the rule, which in motion glides
+    // from the paid column, where the red sum stood, to the notes.
+    if (place < scene.shadowRows) say(got(m?.shadow, place), ticket.shadow ? call : 'no call', TABLE.shadow, y, ticket.shadow ? INK : DIM);
+    if (ticket.shadow && place < scene.paidRows && place >= scene.noteRows) say(got(m?.paid, place), money(ticket.cents), TABLE.byShadow, y, RED);
     if (failure !== undefined) {
-      label_(ctx, 'fails', TABLE.fails, y, AMBER);
-      label_(ctx, failure, TABLE.notes, y, AMBER);
-    } else if (ticket.shadow && place < scene.noteRows) label_(ctx, call, TABLE.notes, y, GREEN);
-    // Where the two models differ: a mark, and what the lack of a note says.
+      say(got(m, 'fails'), 'fails', TABLE.fails, y, AMBER);
+      say(got(m, 'fails'), failure, TABLE.notes, y, AMBER);
+    } else if (ticket.shadow && place < scene.noteRows) label_(ctx, call, TABLE.notes - (TABLE.notes - TABLE.byShadow) * (1 - ease(got(m?.notes, place))), y, GREEN);
+    // Where the two models differ: a mark, which in motion grows from its middle, and what the lack of a note says.
     if (scene.differs && ticket.live !== ticket.shadow) {
-      bar(TABLE.mark, y - 10, 3, 13, INK);
-      if (!ticket.shadow && failure === undefined) label_(ctx, 'would not refund', TABLE.notes, y, INK);
+      const grow = ease(got(m, 'marks'));
+      bar(TABLE.mark, y - 10 + 6.5 * (1 - grow), 3, 13 * grow, INK);
+      if (!ticket.shadow && failure === undefined) say(got(m, 'marks'), 'would not refund', TABLE.notes, y, INK);
     }
   });
-  if (scene.lookups) label_(ctx, `look-ups: ${rule.lookups} were run, ${rule.lookups - tickets.length} of them in a shadow run, as reads`, X_NOTE, TABLE.lookups, DIM);
+  if (scene.lookups) say(got(m, 'lookups'), `look-ups: ${rule.lookups} were run, ${rule.lookups - tickets.length} of them in a shadow run, as reads`, X_NOTE, TABLE.lookups, DIM);
 
   // The practice variation.
   say(scene.practice, 'practice: a shadow run that fails must not fail its ticket, so it stands in a try of its own', X_NOTE, 364, AMBER);

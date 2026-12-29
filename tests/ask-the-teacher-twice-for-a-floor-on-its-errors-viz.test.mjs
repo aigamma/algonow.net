@@ -7,6 +7,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, differing, rightAsShipped, wrongAtLeast, wavering, told, wrong, hidden, atLeastWrong, several, are, percent, xOfTicket, short, X_NOTE, GRID, Y, BARS, PAIRS, W, H, STEP_MS }
   from '../scenarios/ask-the-teacher-twice-for-a-floor-on-its-errors/visuals/askTwiceModel.js';
+import { DROP, CLOSE_IN, columnBox, cellsBox, wholeBox, shareBox } from '../scenarios/ask-the-teacher-twice-for-a-floor-on-its-errors/visuals/askTwiceModel.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const from = (relative) => new URL(`../scenarios/ask-the-teacher-twice-for-a-floor-on-its-errors/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('askings.json'), 'utf8'));
@@ -42,6 +44,9 @@ function recorder() {
   return { ctx, calls, written, rects, clears };
 }
 const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+// The picture at rest with the same counts: the scene drawn without its motion. Every step ends on it, and the tests
+// of what has come in at a moment read it; the tests of the motion further down read the moving picture.
+const still = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, { ...of(seconds), motion: undefined }); return out; };
 // Places in the picture, worked out here. The column of a ticket is 33 wide and the columns stand 37 apart from 132
 // on. A cell is 18 high, 13 above the line of its row: the first asking stands at 100 and the second at 124. The
 // number of a ticket stands at 80, the mark under the two askings is 4 high at 136, and the label by hand stands at
@@ -238,16 +243,16 @@ test('the two askings come in ticket by ticket, and as shipped a red mark stands
   const early = drawn(0.1);
   assert.deepEqual([early.rects.filter((rect) => rect.y < 430), early.written.filter((entry) => entry.y < 60).map((entry) => [entry.text, entry.x, entry.y, entry.color]), early.written.filter((entry) => entry.y > 60 && entry.y < 430)],
     [[], [['20 tickets asked twice: 17 called right as shipped, at least 3 of 40 labels wrong, 11 wrong by hand', 28, 30, INK], ['a column for each ticket: the label of the first asking, of the second, and the label by hand', 28, 50, DIM]], []]);
-  const some = drawn(beatOf('start').start + 1.2);
+  const some = still(beatOf('start').start + 1.2);
   assert.deepEqual([scene(beatOf('start').start + 1.2).asked, cellsOf(some, 100), cellsOf(some, 124), centered(some, 80), onLine(some, 100), onLine(some, 124), marksOf(some)],
     [7, wantedRow(FIRST, WRONG_FIRST, 7, 0), wantedRow(SECOND, WRONG_SECOND, 7, 0), wantedNumbers(7), [['first asking', 28, DIM]], [['second asking', 28, DIM]], []], 'the columns come in from the left, each with its number and its two labels');
   const start = drawn(endOf('start'));
   assert.deepEqual([cellsOf(start, 100).map((cell) => cell[0]), cellsOf(start, 124).map((cell) => cell[0]), cellsOf(start, 100).every((cell) => cell[2] === TRACK && cell[3] === INK), centered(start, 80).map((entry) => entry[0]).join(' '), marksOf(start),
     centered(start, 164), onLine(start, 164)],
     [FIRST, SECOND, true, '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20', [], [], []]);
-  const part = drawn(beatOf('shipped').start + 1.05);
+  const part = still(beatOf('shipped').start + 1.05);
   assert.deepEqual([scene(beatOf('shipped').start + 1.05).same, marksOf(part), marksOf(part).length], [7, wantedMarks(7, 0), 6], 'the marks come in from the left, and none under the sixth ticket, which differs');
-  const marked = drawn(beatOf('shipped').start + 2.5);
+  const marked = still(beatOf('shipped').start + 2.5);
   assert.deepEqual([marksOf(marked), marksOf(marked).length, marksOf(marked).every((mark) => mark[3] === RED), barsOf(marked), onLine(marked, 248), results(marked).length], [wantedMarks(20, 0), 17, true, [], [], 0],
     'seventeen red marks, and gaps under tickets 6, 8, and 18');
   const bar = drawn(beatOf('shipped').start + 3.15);
@@ -265,7 +270,7 @@ test('the two askings come in ticket by ticket, and as shipped a red mark stands
 });
 
 test('the rule marks the three tickets that differ, and the labels by hand darken the wrong labels: both labels of four tickets with a red mark', () => {
-  const part = drawn(beatOf('rule').start + 1.0);
+  const part = still(beatOf('rule').start + 1.0);
   assert.deepEqual([scene(beatOf('rule').start + 1.0).differ, marksOf(part), marksOf(part).filter((mark) => mark[3] === GREEN)], [9, wantedMarks(20, 9), [[xOf(5), 136, 33, GREEN], [xOf(7), 136, 33, GREEN]]],
     'the green marks come in from the left: under the sixth and the eighth ticket first');
   const rule = drawn(endOf('rule'));
@@ -276,7 +281,7 @@ test('the rule marks the three tickets that differ, and the labels by hand darke
   assert.deepEqual([barsOf(drawn(beatOf('rule').start + 2.1)).length, barsOf(drawn(beatOf('rule').start + 2.75)).length, results(drawn(beatOf('rule').start + 2.9)).length], [2, 4, 1]);
   const pairs = drawn(endOf('pairs'));
   assert.deepEqual([onLine(pairs, 196), onLine(drawn(beatOf('pairs').start + 0.4), 196), centered(pairs, 164), onLine(pairs, 216)], [PAIRS_LINE, [], [], []]);
-  const some = drawn(beatOf('hand').start + 1.2);
+  const some = still(beatOf('hand').start + 1.2);
   assert.deepEqual([scene(beatOf('hand').start + 1.2).byHand, centered(some, 164), onLine(some, 164), cellsOf(some, 100), cellsOf(some, 124), cellsOf(some, 100).filter((cell) => cell[2] === READ).map((cell) => cell[1]),
     cellsOf(some, 124).filter((cell) => cell[2] === READ).map((cell) => cell[1])],
     [8, wantedByHand(8), [['by hand', 28, DIM]], wantedRow(FIRST, WRONG_FIRST, 20, 8), wantedRow(SECOND, WRONG_SECOND, 20, 8), [xOf(2), xOf(5)], [xOf(2), xOf(7)]],
@@ -323,7 +328,8 @@ test('the steps come in order: the two askings, the marks as shipped, the marks 
   // At every moment the picture agrees with itself: the columns that have come in, the marks, the labels by hand
   // and the cells that they darken, the bars, and each line of text with its step.
   for (let t = 0; t <= timeline.duration; t += 0.1) {
-    const picture = drawn(t);
+    const picture = still(t);
+    const moving = drawn(t);
     const now = scene(t);
     const where = `at ${t.toFixed(1)}`;
     const there = [now.shippedBar > 0, now.ruleBar > 0, now.handBar > 0];
@@ -334,8 +340,8 @@ test('the steps come in order: the two askings, the marks as shipped, the marks 
       picture.rects.filter((rect) => rect.y < 430).length],
       [now.asked > 0 ? 1 : 0, now.asked > 0 ? 1 : 0, now.byHand > 0 ? 1 : 0, there[0] ? 1 : 0, SHARE_TEXTS.map((texts, place) => (there[place] ? texts : [])), now.practice > 0 ? 1 : 0,
         (now.shippedLine > 0 ? 1 : 0) + (now.ruleLine > 0 ? 1 : 0) + (now.practiceLine > 0 ? 1 : 0), 2 * now.asked + wantedMarks(now.same, now.differ).length + 2 * there.filter(Boolean).length], where);
-    assert.ok(picture.written.every((entry) => rightOf(entry) <= W && !/pairs? more$/.test(entry.text)), where);
-    assert.ok(picture.written.filter((entry) => entry.y === 451 || entry.y < 345).every((entry) => entry.alpha === 1), `what does not fade in is drawn in full, ${where}`);
+    assert.ok(moving.written.every((entry) => rightOf(entry) <= W && !/pairs? more$/.test(entry.text)), where);
+    assert.ok(moving.written.filter((entry) => entry.y === 451 || entry.y < 345).every((entry) => entry.alpha === 1), `what does not fade in is drawn in full, also while it moves, ${where}`);
   }
 });
 
@@ -358,7 +364,7 @@ test('the final scene holds the twenty tickets with their marks and labels by ha
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   written.length = 0;
   drawScene(ctx, scene(timeline.duration));
-  assert.deepEqual([...calls].sort(), ['fillRect', 'fillText']);
+  assert.deepEqual([...calls].sort(), ['beginPath', 'fillRect', 'fillText', 'rect', 'stroke'], 'boxes and texts, and the rings');
   const said = written.map((entry) => entry.text);
   for (const text of ['20 tickets asked twice: 17 called right as shipped, at least 3 of 40 labels wrong, 11 wrong by hand', 'a column for each ticket: the label of the first asking, of the second, and the label by hand', 'first asking', 'second asking',
     'by hand', '20', 'bil', 'ref', 'acc', 'bug', 'the teacher wavers between billing and refund (2), access and bug (1)', 'by hand: 11 wrong labels, 8 of them in tickets with the same label twice', 'the share of the labels that are wrong',
@@ -381,4 +387,164 @@ test('the final scene holds the twenty tickets with their marks and labels by ha
     [[[0, 0, BG, 1, 0]], true, [[0, 0, BG, 1, 0]]], 'the canvas is cleared once, before anything is drawn; the heading is larger than every other text');
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+// Every 0.02 s of a step, and its very last moment.
+const framesOf = (beat) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnAt(t)]);
+  out.push([beat.start + beat.duration - 1e-6, drawnAt(beat.start + beat.duration - 1e-6)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const howMany = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+// A text that drops (or, with `below`, rises) DROP px into its place and settles there; gives when it was first drawn.
+const settles = (frames, find, rest, what, below = false) => {
+  const items = frames.map(([t, drawn]) => [t, drawn.texts.find((item) => item.alpha > 0 && find(item))]).filter(([, item]) => item);
+  const values = items.map(([, item]) => item.y);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(below ? values.map((y) => -y) : values, what);
+  assert.ok(howMany(values) >= 5 && within(values[0], rest + (below ? DROP : -DROP), 1) && within(values.at(-1), rest), `${what} comes ${DROP} px into place`);
+  return items[0][0];
+};
+// A ring that closes in on its box from CLOSE_IN px out, in its colour; gives when it was first drawn.
+const closesOn = (frames, color, box, what) => {
+  const own = (drawn) => drawn.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && item.box[2] - item.box[0] > 8 && item.box[3] - item.box[1] > 8
+    && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6) && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6)
+    && within(item.box[3] - item.box[1] - (item.box[2] - item.box[0]), box[3] - box[2], 1e-6));
+  const widths = frames.map(([, drawn]) => own(drawn)).filter(Boolean).map((item) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  oneWay(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(howMany(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths.at(-1), box[2]), `the ring on ${what} is seen closing in`);
+  return frames.find(([, drawn]) => own(drawn))[0];
+};
+// The rings drawn in a step, each once, by colour and centre.
+const ringsOf = (frames) => new Set(frames.flatMap(([, drawn]) => drawn.paths.filter((item) => item.kind === 'stroke' && item.alpha > 0)
+  .map((item) => `${item.color} ${((item.box[0] + item.box[2]) / 2).toFixed(1)} ${((item.box[1] + item.box[3]) / 2).toFixed(1)}`)));
+// A box that grows to its full width: gives when it was first drawn and when it was whole.
+const grows = (frames, find, full, what) => {
+  const items = frames.map(([t, drawn]) => [t, drawn.rects.find(find)]).filter(([, rect]) => rect);
+  const widths = items.map(([, rect]) => rect.w);
+  assert.ok(widths.length > 0, `${what} is drawn`);
+  oneWay(widths, `${what}, growing`);
+  assert.ok(howMany(widths) >= 5 && widths[0] < full / 4 && within(widths.at(-1), full), `${what} grows to its full ${full} px`);
+  return [items[0][0], items.find(([, rect]) => within(rect.w, full))[0]];
+};
+
+test('the columns come in from the left: each drops into place with its number and its two labels', () => {
+  const frames = framesOf(beatOf('start'));
+  const came = FIRST.map((label, place) => {
+    const items = frames.map(([t, drawn]) => [t, drawn.rects.find((rect) => rect.h === 18 && within(rect.x, xOf(place)) && rect.y >= 87 - DROP - 1e-6 && rect.y <= 87 + 1e-6), drawn]).filter(([, rect]) => rect);
+    const ys = items.map(([, rect]) => rect.y);
+    oneWay(ys, `column ${place + 1}`);
+    assert.ok(howMany(ys) >= 5 && within(ys[0], 87 - DROP, 0.5) && within(ys.at(-1), 87), `column ${place + 1} drops ${DROP} px into place`);
+    for (const [, rect, drawn] of items) {
+      const lift = 87 - rect.y;
+      assert.ok(drawn.texts.some((item) => item.text === String(place + 1) && within(item.x, xOf(place) + 16.5) && within(item.y, 80 - lift, 1e-6)), `the number of ticket ${place + 1} moves with its column`);
+      assert.ok(drawn.rects.some((other) => other.h === 18 && within(other.x, xOf(place)) && within(other.y, 111 - lift, 1e-6)), `the second label of ticket ${place + 1} moves with its column`);
+    }
+    assert.ok(items.find(([, rect]) => within(rect.y, 87))[0] - items[0][0] <= 0.5, `column ${place + 1} is in place within half a second of coming in`);
+    return items[0][0];
+  });
+  oneWay(came, 'the columns, from the left');
+  assert.equal(howMany(came), 20);
+});
+
+test('as shipped: a red mark grows out from its middle under each ticket with the same label twice, from the left; then the first bar grows as its name and value drop in, a red ring closes on it, and the result rises in', () => {
+  const frames = framesOf(beatOf('shipped'));
+  const same = FIRST.map((label, place) => place).filter((place) => !DIFFER.includes(place));
+  const marks = same.map((place) => grows(frames, (rect) => rect.h === 4 && rect.y === 136 && rect.color === RED && within(rect.x + rect.w / 2, xOf(place) + 16.5, 1e-6), 33, `the mark under ticket ${place + 1}`));
+  oneWay(marks.map(([first]) => first), 'the marks, from the left');
+  assert.equal(howMany(marks.map(([first]) => first)), 17);
+  assert.ok(marks.every(([first, whole]) => whole - first <= 0.5), 'each mark is whole within half a second of coming in');
+  const bar = grows(frames, (rect) => rect.h === 10 && rect.color === RED && rect.x === 300 && rect.y === 261, 84, 'the bar as the plan has it');
+  assert.ok(bar[0] > Math.max(...marks.map(([, whole]) => whole)), 'the bar grows once every mark is whole');
+  const named = settles(frames, (item) => item.text === 'as the plan has it' && item.x === 28, 270, 'the name of the first bar');
+  settles(frames, (item) => item.text === '15.0%' && item.x === 250, 270, 'the value of the first bar');
+  settles(frames, (item) => item.text === 'the share of the labels that are wrong', 248, 'the head of the bars');
+  assert.ok(within(named, bar[0]), 'the name drops in as the bar grows');
+  assert.ok(closesOn(frames, RED, shareBox(0, 3, 20), 'the share as the plan has it') > bar[1], 'the ring closes once the bar is whole');
+  const [rx, ry, rw, rh] = shareBox(0, 3, 20);
+  assert.ok(rx < 28 && rx + rw > 300 + 84 && ry < 270 - 9 && ry + rh > 270 + 1 && ry > 248 + 3 && ry + rh < 292 - 9, 'the ring holds the name, the value and the bar, and nothing above or below');
+  assert.equal(ringsOf(frames).size, 1, 'one ring as shipped');
+  settles(frames, (item) => item.text.startsWith('as shipped: the same label twice'), 386, 'the result as shipped', true);
+});
+
+test('the rule: a green mark grows under each of the three tickets that differ, and a green ring closes on each ticket once its mark is whole; then the second bar grows and the result rises in', () => {
+  const frames = framesOf(beatOf('rule'));
+  const marks = DIFFER.map((place) => grows(frames, (rect) => rect.h === 4 && rect.y === 136 && rect.color === GREEN && within(rect.x + rect.w / 2, xOf(place) + 16.5, 1e-6), 33, `the green mark under ticket ${place + 1}`));
+  oneWay(marks.map(([first]) => first), 'the green marks, from the left');
+  assert.ok(marks.every(([first, whole]) => whole - first <= 0.5), 'each green mark is whole within half a second of coming in');
+  const ringed = DIFFER.map((place, k) => {
+    const at = closesOn(frames, GREEN, columnBox(place), `ticket ${place + 1}, which differs`);
+    assert.ok(at >= marks[k][1], `the ring on ticket ${place + 1} closes once its mark is whole`);
+    return at;
+  });
+  oneWay(ringed, 'the rings, from the left');
+  assert.equal(howMany(ringed), 3);
+  assert.equal(ringsOf(frames).size, 3, 'a ring on each ticket that differs and on no other');
+  const [cx, cy, cw, ch] = columnBox(5);
+  assert.ok(cx < xOf(5) && cx + cw > xOf(5) + 33 && cx > xOf(4) + 33 && cx + cw < xOf(6) && cy < 80 - 8 && cy + ch > 140 && cy + ch < 164 - 8,
+    'a ring holds the number, the two labels and the mark of its ticket, and stays clear of the next tickets and of the label by hand');
+  const bar = grows(frames, (rect) => rect.h === 10 && rect.color === GREEN && rect.x === 300 && rect.y === 283, 42, 'the bar of the rule');
+  assert.ok(bar[0] > Math.max(...ringed), 'the bar grows after the rings');
+  settles(frames, (item) => item.text === 'at the least, by the rule' && item.x === 28, 292, 'the name of the second bar');
+  settles(frames, (item) => item.text.startsWith('with the rule: 3 tickets differ'), 404, 'the result of the rule', true);
+});
+
+test('the pairs: the line drops in, then a green ring closes on the two labels of each ticket of the first pair, billing and refund, and then on access and bug', () => {
+  const frames = framesOf(beatOf('pairs'));
+  const said = settles(frames, (item) => item.text === PAIRS_LINE[0][0], 196, 'the line of the pairs');
+  const [billing, access] = [[5, 17], [7]].map((places) => places.map((place) => closesOn(frames, GREEN, cellsBox(place), `the two labels of ticket ${place + 1}`)));
+  assert.deepEqual([FIRST[5], SECOND[5], FIRST[17], SECOND[17], FIRST[7], SECOND[7]], ['bil', 'ref', 'ref', 'bil', 'acc', 'bug'], 'the tickets of each pair');
+  assert.ok(within(billing[0], billing[1]) && billing[0] > said && access[0] > billing[0], 'billing and refund first, both at once, once the line is said; then access and bug');
+  assert.equal(ringsOf(frames).size, 3, 'a ring on each ticket that wavers and on no other');
+  const [px, py, pw, ph] = cellsBox(5);
+  assert.ok(px < xOf(5) && px + pw > xOf(5) + 33 && py < 100 - 13 && py + ph > 124 - 13 + 18 && py > 80 + 3 && py + ph < 136, 'a ring holds the two labels, and not the number or the mark');
+});
+
+test('by hand: the labels drop in from the left, then the third bar grows and an ink ring closes on it', () => {
+  const frames = framesOf(beatOf('hand'));
+  const came = BY_HAND.map((label, place) => settles(frames, (item) => item.text === label && item.align === 'center' && within(item.x, xOf(place) + 16.5) && item.y > 150, 164, `the label by hand of ticket ${place + 1}`));
+  oneWay(came, 'the labels by hand, from the left');
+  assert.equal(howMany(came), 20);
+  BY_HAND.forEach((label, place) => {
+    const rest = frames.find(([t, drawn]) => drawn.texts.some((item) => item.text === label && item.align === 'center' && within(item.x, xOf(place) + 16.5) && within(item.y, 164)));
+    assert.ok(rest[0] - came[place] <= 0.5, `the label by hand of ticket ${place + 1} is in place within half a second of coming in`);
+  });
+  const bar = grows(frames, (rect) => rect.h === 10 && rect.color === INK && rect.x === 300 && rect.y === 305, 154, 'the bar by hand');
+  assert.ok(bar[0] > came.at(-1), 'the bar grows once every label by hand is in');
+  settles(frames, (item) => item.text === 'by hand' && item.x === 28 && item.y > 300, 314, 'the name of the third bar');
+  assert.ok(closesOn(frames, INK, shareBox(2, 11, 40), 'the share by hand') > bar[1], 'the ring closes once the bar is whole');
+  assert.equal(ringsOf(frames).size, 1, 'one ring by hand');
+});
+
+test('where the wrong labels are: the line drops in, then a red ring closes on each ticket with the same wrong label twice, one after another', () => {
+  const frames = framesOf(beatOf('hidden'));
+  const said = settles(frames, (item) => item.text === HIDDEN_LINE[0][0], 216, 'the line of the wrong labels');
+  const twice = [2, 9, 13, 15];
+  assert.ok(twice.every((place) => FIRST[place] === SECOND[place] && FIRST[place] !== BY_HAND[place]), 'each of them got the same wrong label twice');
+  const ringed = twice.map((place) => closesOn(frames, RED, wholeBox(place), `ticket ${place + 1}, wrong twice in the same way`));
+  oneWay(ringed, 'the rings, from the left');
+  assert.equal(howMany(ringed), 4);
+  assert.ok(ringed[0] > said, 'once the line is said');
+  assert.equal(ringsOf(frames).size, 4, 'a ring on each of the four and on no other');
+  const [hx, hy, hw, hh] = wholeBox(2);
+  assert.ok(hx < xOf(2) && hx + hw > xOf(2) + 33 && hx > xOf(1) + 33 && hx + hw < xOf(3) && hy < 80 - 8 && hy + hh > 164 + 2 && hy + hh < 196 - 9,
+    'a ring holds the whole ticket down to its label by hand, and nothing of the next tickets or of the line of the pairs');
+});
+
+test('the practice line drops in and its result rises in; every ring has faded and every part is in place before its step ends', () => {
+  const frames = framesOf(beatOf('practice'));
+  const said = settles(frames, (item) => item.text === 'practice: a third asking, and a floor for any number of askings', 364, 'the practice line');
+  assert.ok(settles(frames, (item) => item.text.startsWith('practice: with three askings'), 422, 'the practice result', true) > said);
+  for (const beat of timeline.beats) {
+    const { motion } = scene(beat.start + beat.duration - 1e-6);
+    assert.deepEqual(motion.rings, [], `no ring at the end of ${beat.kind}`);
+    const values = [...motion.columns, ...motion.marks, ...motion.byHand, ...motion.bars, ...motion.lines, motion.pairs, motion.hidden, motion.practice];
+    assert.ok(values.length === 3 * 20 + 6 + 3 && values.every((value) => value === 0 || value === 1), `every part is in place at the end of ${beat.kind}`);
+  }
 });

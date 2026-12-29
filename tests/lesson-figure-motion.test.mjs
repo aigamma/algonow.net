@@ -17,7 +17,7 @@ import { LESSON_MOTION_FLOOR, measureAll, meetsFloor } from '../scripts/qa/lesso
 
 const NOT_YET_ANIMATED = new Set([
   'a-learning-rate-for-each-layer-from-its-name',
-  'ask-the-teacher-twice-for-a-floor-on-its-errors', 'ask-the-teacher-with-the-options-in-every-order',
+  'ask-the-teacher-with-the-options-in-every-order',
   'average-only-the-real-tokens-of-a-padded-batch', 'average-the-checkpoints-since-the-loss-settled',
   'bind-claims-to-evidence', 'break-a-near-tie-in-match-by-the-newer-page',
   'break-even-volume-for-a-distilled-student',

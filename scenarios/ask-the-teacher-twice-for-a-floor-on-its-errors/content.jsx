@@ -239,14 +239,18 @@ export const content = {
         <span className="fig-caption-text">
           The functions from the file, really run in the browser at a reading pace: about
           thirty seconds in all. Each of the twenty columns is a ticket, with the
-          label of the first asking and of the second. A red mark appears under the
-          17 tickets with the same label twice, which shipped as right, and a green
-          mark under the 3 that differ, of which one label is wrong at the least.
-          Then the labels by hand come in under them, and the cells of the wrong
-          labels go dark: both labels of four tickets with a red mark. Three bars on
-          one scale compare the share of wrong labels as the plan has it, at the
-          least, and by hand. Three lines give the results, and a last line the
-          practice variation. Step through with the buttons. The figure rests for
+          label of the first asking and of the second; the columns drop in from the
+          left. A red mark grows under the 17 tickets with the same label twice,
+          which shipped as right, and a green mark under the 3 that differ, of which
+          one label is wrong at the least; a ring marks each of the three. A line
+          names the pairs between which the teacher wavers, and rings mark the
+          tickets of each pair. Then the labels by hand drop in under them, and the
+          cells of the wrong labels go dark: both labels of four tickets with a red
+          mark, which rings mark one by one. Three bars on one scale grow to compare
+          the share of wrong labels as the plan has it, at the least, and by hand,
+          and a ring marks the first and the last once each is whole. Three lines
+          give the results, and a last line the practice variation. Step through
+          with the buttons. The figure rests for
           two minutes before it plays again, and the motion setting in the site
           header can slow or stop it. Every result comes from the same functions in
           the browser and is compared with the Python run.

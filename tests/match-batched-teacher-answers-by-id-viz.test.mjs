@@ -5,8 +5,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, batches, teacher, teacherTwice, asShipped, read, readAnswer, byTheRule, wrong, several, listed, byPosition, toldByPosition, parts, X_NOTE, PANEL, BLOCK, CALL, W, H }
-  from '../scenarios/match-batched-teacher-answers-by-id/visuals/byIdModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, batches, teacher, teacherTwice, asShipped, read, readAnswer, byTheRule, wrong, several, listed, byPosition, toldByPosition, parts, X_NOTE, PANEL, BLOCK, CALL, W, H,
+  DROP, CLOSE_IN, linesOf, widthOf, CHAR } from '../scenarios/match-batched-teacher-answers-by-id/visuals/byIdModel.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const from = (relative) => new URL(`../scenarios/match-batched-teacher-answers-by-id/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('tickets.json'), 'utf8'));
@@ -17,6 +18,8 @@ const trace = buildTrace(data);
 const timeline = buildTimeline(trace);
 const kinds = timeline.beats.map((beat) => beat.kind);
 const scene = (seconds) => sceneAt(timeline, trace, data, seconds);
+// The scene without its motion: every part that is there stands in its place, as the still picture draws it.
+const still = (seconds) => ({ ...scene(seconds), motion: undefined });
 const beatOf = (kind) => timeline.beats.find((beat) => beat.kind === kind);
 const endOf = (kind) => beatOf(kind).start + beatOf(kind).duration - 0.01;
 const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119', GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
@@ -41,7 +44,8 @@ function recorder() {
   });
   return { ctx, calls, written, rects };
 }
-const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+// The picture at rest at a moment, as the still picture draws it: every part that is there in its place, and no ring. The tests at the end of this file hold the motion.
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, { ...of(seconds), motion: undefined }); return out; };
 // Places in the picture, worked out here. The three calls begin at 28, 318, and 608. In a call the id of a ticket
 // stands at the left, what the teacher says 34 further, and what the ticket got 96 further. The head of a call
 // read by position stands at 74 and its rows from 92 on, 16 apart; read by id the head stands at 206 and the rows
@@ -275,10 +279,13 @@ test('the final scene holds both blocks, the practice line, and the three result
     before = values;
   }
   const { ctx, calls, written } = recorder();
-  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
+  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, still(t));
   written.length = 0;
-  drawScene(ctx, scene(timeline.duration));
-  for (const needs of ['fillRect', 'fillText']) assert.ok(calls.has(needs), needs);
+  drawScene(ctx, still(timeline.duration));
+  assert.deepEqual([...calls].sort(), ['fillRect', 'fillText'], 'at rest nothing but boxes and texts');
+  const moving = recorder();
+  for (let t = 0; t <= timeline.duration; t += 0.05) drawScene(moving.ctx, scene(t));
+  assert.deepEqual([...moving.calls].sort(), ['beginPath', 'fillRect', 'fillText', 'measureText', 'rect', 'stroke'], 'in motion the rings are drawn too, each as wide as the canvas measures its text');
   const said = written.map((entry) => entry.text);
   for (const text of ['several tickets in one call: which line of the reply belongs to which ticket?', 'the same replies of the teacher, read by position above and by id below', 'by position: 11 of 12 tickets have a label, and 5 of them are not what the teacher said',
     'by id: 12 of 12 have a label, 0 are not what the teacher said, 1 ticket was asked again', 'practice: an id with two labels: the first is taken as shipped (1 wrong); the answer asks again (0 wrong)', 'what the teacher says', 'not what the teacher said', 'taken by its id',
@@ -292,4 +299,271 @@ test('the final scene holds both blocks, the practice line, and the three result
     [[[28, 30, INK], [28, 50, DIM]], true, true, true, true, true, 8, 12], 'in the upper block two heads and six labels are red; in the lower block eleven labels and the fourth call are green');
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds, of = scene) => frame(W, H, of, drawScene, seconds);
+const restingAt = (seconds, of = scene) => frame(W, H, (moment) => ({ ...of(moment), motion: undefined }), drawScene, seconds);
+// Every 0.02 s of a step, and its very last moment.
+const momentsOf = (beat, of = scene) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnAt(t, of)]);
+  out.push([beat.start + beat.duration - 1e-6, drawnAt(beat.start + beat.duration - 1e-6, of)]);
+  return out;
+};
+// A moment, counted from the start of a step.
+const when = (kind, seconds) => beatOf(kind).start + seconds;
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const howMany = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+// An eased run, sampled every 0.02 s: the steps from one frame to the next rise to one peak and then fall, with no
+// jump at either end, and the first and the last step are small beside the largest: it starts slowly and settles
+// slowly, which a run at an even pace does not.
+const smooth = (values, what) => {
+  const steps = values.slice(1).map((value, k) => value - values[k]);
+  const peak = steps.indexOf(Math.max(...steps));
+  steps.forEach((step, k) => k === 0 || assert.ok(k <= peak ? step >= steps[k - 1] - 1e-9 : step <= steps[k - 1] + 1e-9, `${what} runs smoothly, with no jump`));
+  const moving = steps.filter((step) => step > 1e-9);
+  assert.ok(moving.length >= 5 && moving[0] < steps[peak] / 2 && moving.at(-1) < steps[peak] / 2, `${what} starts slowly and settles slowly`);
+};
+// One part through the moments of a step: when it is drawn, and how.
+const track = (moments, pick) => moments.map(([t, picture]) => [t, pick(picture)]).filter(([, item]) => item);
+// Every moment of a part, drawn in one colour.
+const inColour = (items, color, what) => { assert.ok(items.length > 0 && items.every(([, item]) => item.color === color), `${what} is drawn in its colour`); return items; };
+// A text that rises DROP px into its place (or, with `above`, drops into it) and settles there `soon` seconds after
+// coming in, no sooner and no later, fading in as it comes; gives when it was first drawn.
+const settlesOn = (items, rest, what, above = false, soon = 0.4) => {
+  const values = items.map(([, item]) => item.y);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(above ? values : values.map((y) => -y), what);
+  assert.ok(howMany(values) >= 5 && within(values[0], rest + (above ? -DROP : DROP), 1) && within(values.at(-1), rest), `${what} comes ${DROP} px into place`);
+  smooth(above ? values : values.map((y) => -y), what);
+  assert.ok(within(items.find(([, item]) => within(item.y, rest))[0] - items[0][0], soon, 0.03), `${what} is in place ${soon} seconds after coming in, no sooner and no later`);
+  const alphas = items.map(([, item]) => item.alpha);
+  oneWay(alphas, `${what}, fading in`);
+  assert.ok(alphas[0] < 0.2 && alphas.at(-1) === 1, `${what} fades in as it comes`);
+  return items[0][0];
+};
+// A text anywhere from DROP px under its place (or, with `above`, over it).
+const textOf = (text, x, y, above = false) => (picture) => picture.texts.find((item) => item.alpha > 0 && item.text === text && within(item.x, x, 1e-6) && (above ? item.y <= y && item.y >= y - DROP : item.y >= y && item.y <= y + DROP));
+// A ring that closes in on its box from CLOSE_IN px out in 0.3 seconds, and then fades in 0.4 more; gives when it came.
+const closesOn = (moments, color, box, what) => {
+  const own = (picture) => picture.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6)
+    && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6) && within(item.box[3] - item.box[1] - (item.box[2] - item.box[0]), box[3] - box[2], 1e-6));
+  const items = moments.map(([t, picture]) => [t, own(picture)]).filter(([, item]) => item);
+  const widths = items.map(([, item]) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  oneWay(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(howMany(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths.at(-1), box[2], 1e-6), `the ring on ${what} is seen closing in`);
+  smooth(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(within(items.find(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6))[0] - items[0][0], 0.29, 0.03), `the ring on ${what} closes in 0.3 seconds`);
+  const alphas = items.filter(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6)).map(([, item]) => item.alpha);
+  oneWay(alphas.map((alpha) => -alpha), `the ring on ${what}, fading`);
+  assert.ok(alphas[0] === 1 && alphas.at(-1) < 0.1, `the ring on ${what} fades once it has closed`);
+  assert.ok(within(items.at(-1)[0] - items[0][0], 0.73, 0.03), `the ring on ${what} is gone 0.75 seconds after it came`);
+  return items[0][0];
+};
+// The rings of a step, each counted once: by its colour and its middle.
+const ringsOf = (moments) => {
+  const seen = [];
+  for (const [, picture] of moments) {
+    for (const item of picture.paths) {
+      if (item.kind !== 'stroke' || item.alpha <= 0) continue;
+      const x = (item.box[0] + item.box[2]) / 2, y = (item.box[1] + item.box[3]) / 2;
+      if (!seen.some((one) => one.color === item.color && Math.abs(one.x - x) < 0.5 && Math.abs(one.y - y) < 0.5)) seen.push({ color: item.color, x, y });
+    }
+  }
+  return seen;
+};
+// Worked out here, where the canvas cannot measure and a sign of a 10.5 px text is 6.3 px wide: the box of a part of
+// a text, 2 px out, from its top (9 px over its foot) to a little under its foot; and the box of the rows of a call
+// read by position, 3 px out, from its first id to the end of the longest of what the teacher says, and from the top
+// of its first row to under its last.
+const partBox = (x, y, before, text) => [x + [...before].length * 6.3 - 2, y - 9 - 2, [...text].length * 6.3 + 4, 11 + 4];
+const rowsBox = (call, rows, longest) => [panelX(call) - 3, 92 - 9 - 3, 34 + [...longest].length * 6.3 + 6, 16 * (rows - 1) + 11 + 6];
+
+test('in motion the tickets come one after another, 0.15 seconds apart: the id of each rises into its row and what the teacher says about it a tenth of a second later, the head of each call drops in with its first ticket, and a white ring closes on the four tickets of each call once they are in', () => {
+  const moments = momentsOf(beatOf('start'));
+  TICKETS.forEach(([name], place) => {
+    const call = Math.floor(place / 4), y = rowY('shipped', place % 4), from = 0.3 + 0.15 * place;
+    assert.ok(within(settlesOn(inColour(track(moments, textOf(name, panelX(call), y)), INK, `the id ${name}`), y, `the id ${name}`), when('start', from), 0.03), `${name} comes ${from.toFixed(2)} seconds into the step`);
+    assert.ok(within(settlesOn(inColour(track(moments, textOf(SAYS[name], panelX(call) + 34, y)), DIM, `what the teacher says about ${name}`), y, `what the teacher says about ${name}`), when('start', from + 0.1), 0.03), 'a tenth of a second after its id');
+  });
+  [0, 1, 2].forEach((call) => assert.ok(within(settlesOn(inColour(track(moments, textOf(`call ${call + 1}`, panelX(call), 74, true)), DIM, `the head of call ${call + 1}`), 74, `the head of call ${call + 1}`, true), when('start', 0.3 + 0.6 * call), 0.03), 'with the first ticket of its call'));
+  const rung = [['billing', 0], ['billing', 1], ['refund', 2]].map(([longest, call]) => closesOn(moments, INK, rowsBox(call, 4, longest), `the four tickets of call ${call + 1}`));
+  assert.ok([1.25, 1.85, 2.45].every((seconds, call) => within(rung[call], when('start', seconds), 0.03)), 'each call once what the teacher says about its last ticket is in');
+  assert.ok(moments.every(([, picture]) => picture.texts.every((item) => item.y < 60 || item.y > 440 || (item.y <= 150 && [0, 34].some((dx) => [0, 1, 2].some((call) => within(item.x, panelX(call) + dx, 1e-6)))))),
+    'nothing yet of what a ticket got, nor of the calls by id');
+  assert.equal(ringsOf(moments).length, 3, 'three rings in this step');
+});
+
+// A call read by position, in a step of its own: its head, which now counts its lines, drops in 0.4 seconds into the
+// step, where the head as it was stood until then, and the line that each row gets rises in, one row after another
+// over `span` seconds; a ring closes on each line that the step points at as it lands, and then on the head.
+function readBy(kind, call, head, headColor, span, lines, rings, headRing) {
+  const moments = momentsOf(beatOf(kind));
+  const x = panelX(call), count = lines.length;
+  assert.ok(within(settlesOn(inColour(track(moments, textOf(head, x, 74, true)), headColor, `the head of call ${call + 1} read by position`), 74, `the head of call ${call + 1} read by position`, true), when(kind, 0.4), 0.03), 'the head comes as the call is read');
+  assert.ok(within(track(moments, (picture) => picture.texts.find((item) => item.text === `call ${call + 1}` && item.alpha > 0)).at(-1)[0], when(kind, 0.4), 0.03), 'the head as it was stands until then');
+  lines.forEach(([text, color], which) => {
+    const y = rowY('shipped', which);
+    assert.ok(within(settlesOn(inColour(track(moments, textOf(text, x + 96, y)), color, `the line of row ${which + 1} of call ${call + 1}`), y, `the line of row ${which + 1} of call ${call + 1}`), when(kind, 0.4 + span * which / count), 0.03), 'one row after another');
+  });
+  rings.forEach(([color, which]) => assert.ok(within(closesOn(moments, color, partBox(x + 96, rowY('shipped', which), '', lines[which][0]), `the line of row ${which + 1} of call ${call + 1}`), when(kind, 0.4 + span * which / count + 0.4), 0.03), 'rung as it lands'));
+  assert.ok(within(closesOn(moments, headRing, partBox(x, 74, '', head), `the head of call ${call + 1}`), when(kind, 0.4 + span * (count - 1) / count + 0.7), 0.03), 'then the head');
+  return moments;
+}
+
+test('in motion call 1 is read by position: its head, which now counts its lines, drops in, the line that each ticket gets rises in, one row after another, 0.3 seconds apart, and a white ring closes on each as it lands, since every label lands on its own ticket, and then one on the head', () => {
+  const moments = readBy('first', 0, 'call 1 by position: 4 lines', DIM, 1.2, [['billing', INK], ['login', INK], ['refund', INK], ['other', INK]], [[INK, 0], [INK, 1], [INK, 2], [INK, 3]], INK);
+  assert.ok(moments.every(([, picture]) => !picture.texts.some((item) => within(item.x, 414, 1e-6) || within(item.x, 704, 1e-6))), 'the other calls are not read yet');
+  assert.equal(ringsOf(moments).length, 5, 'five rings in this step');
+});
+
+test('in motion call 2 is read by position, 0.4 seconds a row: its head drops in in red, three lines for four tickets, a red ring closes on each line that was not written for its ticket as it lands, and on the ticket that gets none, and then one on the head', () => {
+  const moments = readBy('second', 1, 'call 2 by position: 3 lines', RED, 1.6, [['billing', INK], ['billing', RED], ['refund', RED], ['(no label)', RED]], [[RED, 1], [RED, 2], [RED, 3]], RED);
+  assert.ok(moments.every(([, picture]) => !picture.texts.some((item) => within(item.x, 704, 1e-6))), 'call 3 is not read yet');
+  assert.equal(ringsOf(moments).length, 4, 'four rings in this step');
+});
+
+test('in motion call 3 is read by position: its head drops in in red, five lines for four tickets; red rings close on the lines that were not written for their tickets, a white one on the line that is right only by luck, and then one on the head; the result by position rises in, and a red ring closes on how many labels are not what the teacher said', () => {
+  const moments = readBy('third', 2, 'call 3 by position: 5 lines', RED, 1.6, [['Here are the labels:', RED], ['login', RED], ['refund', INK], ['refund', RED]], [[RED, 0], [RED, 1], [INK, 2], [RED, 3]], RED);
+  const line = 'by position: 11 of 12 tickets have a label, and 5 of them are not what the teacher said';
+  assert.ok(within(settlesOn(inColour(track(moments, textOf(line, 28, 386)), RED, 'the result by position'), 386, 'the result by position', false, 0.5), when('third', 2.8), 0.03), 'the result comes once the call is read');
+  assert.ok(within(closesOn(moments, RED, partBox(28, 386, 'by position: 11 of 12 tickets have a label, and ', '5 of them are not what the teacher said'), 'how many labels are not what the teacher said'), when('third', 3.4), 0.03), 'and is rung');
+  assert.equal(ringsOf(moments).length, 6, 'six rings in this step');
+});
+
+test('in motion the calls are read by id, one after another, 0.8 seconds apart: the head of each drops in, its rows rise in a tenth of a second apart, and the label that each row gets by its id rises in after it; a white ring closes on the ticket without a line, and green rings on each label that by position was not what the teacher said, as it lands on its own ticket', () => {
+  const moments = momentsOf(beatOf('ids'));
+  [['call 1 by id: 4 lines', ['billing', 'login', 'refund', 'other']], ['call 2 by id: 3 lines', ['billing', null, 'billing', 'refund']], ['call 3 by id: 5 lines', ['login', 'refund', 'refund', 'other']]].forEach(([head, labels], call) => {
+    const from = 0.4 + 0.8 * call, x = panelX(call);
+    assert.ok(within(settlesOn(inColour(track(moments, textOf(head, x, 206, true)), DIM, `the head ${head}`), 206, `the head ${head}`, true), when('ids', from), 0.03), `call ${call + 1} comes ${from.toFixed(1)} seconds into the step`);
+    labels.forEach((label, which) => {
+      const [name] = TICKETS[4 * call + which], y = rowY('ruled', which), row = from + 0.1 * which;
+      assert.ok(within(settlesOn(inColour(track(moments, textOf(name, x, y)), INK, `the id ${name} read by id`), y, `the id ${name} read by id`), when('ids', row), 0.03), 'a tenth of a second after the row before it');
+      assert.ok(within(settlesOn(inColour(track(moments, textOf(SAYS[name], x + 34, y)), DIM, `what the teacher says about ${name}, read by id`), y, `what the teacher says about ${name}, read by id`), when('ids', row), 0.03), 'with its id');
+      assert.ok(within(settlesOn(inColour(track(moments, textOf(label ?? 'no line: asked again', x + 96, y)), label ? GREEN : INK, `the label of ${name} by id`), y, `the label of ${name} by id`), when('ids', row + 0.15), 0.03), 'after its row');
+    });
+  });
+  const rung = [[INK, 1, 1, 'no line: asked again'], [GREEN, 1, 2, 'billing'], [GREEN, 1, 3, 'refund'], [GREEN, 2, 0, 'login'], [GREEN, 2, 1, 'refund'], [GREEN, 2, 3, 'other']]
+    .map(([color, call, which, text]) => [closesOn(moments, color, partBox(panelX(call) + 96, rowY('ruled', which), '', text), `the label of ${TICKETS[4 * call + which][0]} by id`), 0.4 + 0.8 * call + 0.1 * which + 0.55]);
+  assert.ok(rung.every(([came, seconds]) => within(came, when('ids', seconds), 0.03)), 'each as it lands');
+  assert.equal(ringsOf(moments).length, 6, 'six rings in this step');
+});
+
+test('in motion the line without an id rises in under its call as left out, and a white ring closes on it; the call that asks again rises in under the call of its ticket, and a green ring closes on it; the result by id rises in, and green rings close on how many tickets have a label and on how many are not what the teacher said', () => {
+  const moments = momentsOf(beatOf('again'));
+  assert.ok(within(settlesOn(inColour(track(moments, textOf('left out: Here are the labels:', 608, 290)), DIM, 'the line left out'), 290, 'the line left out', false, 0.5), when('again', 0.3), 0.03), 'first the line left out');
+  assert.ok(within(closesOn(moments, INK, partBox(608, 290, 'left out: ', 'Here are the labels:'), 'the line left out'), when('again', 0.9), 0.03), 'rung once it is in');
+  assert.ok(within(settlesOn(inColour(track(moments, textOf('call 4: t06: login', 318, 306)), GREEN, 'the call that asks again'), 306, 'the call that asks again'), when('again', 1.2), 0.03), 'then the call that asks again');
+  assert.ok(within(closesOn(moments, GREEN, partBox(318, 306, '', 'call 4: t06: login'), 'the call that asks again'), when('again', 1.6), 0.03), 'rung as it lands');
+  const line = 'by id: 12 of 12 have a label, 0 are not what the teacher said, 1 ticket was asked again';
+  assert.ok(within(settlesOn(inColour(track(moments, textOf(line, 28, 404)), GREEN, 'the result by id'), 404, 'the result by id', false, 0.5), when('again', 2.8), 0.03), 'then the result by id');
+  const rung = [['by id: ', '12 of 12 have a label'], ['by id: 12 of 12 have a label, ', '0 are not what the teacher said']].map(([before, text]) => closesOn(moments, GREEN, partBox(28, 404, before, text), text));
+  assert.ok(within(rung[0], when('again', 3.3), 0.03) && within(rung[1], when('again', 3.6), 0.03), 'one after the other');
+  assert.equal(ringsOf(moments).length, 4, 'four rings in this step');
+});
+
+test('in motion the reply of the practice variation rises in, and amber rings close on its two lines for one ticket; the result of the practice variation rises in, and amber rings close on how many labels are wrong each way', () => {
+  const moments = momentsOf(beatOf('practice'));
+  assert.ok(within(settlesOn(inColour(track(moments, textOf('practice: one reply says t03: billing, and then t03: refund', 28, 364)), AMBER, 'the reply of the practice variation'), 364, 'the reply of the practice variation', false, 0.5), when('practice', 0.4), 0.03), 'first the reply');
+  const line = 'practice: an id with two labels: the first is taken as shipped (1 wrong); the answer asks again (0 wrong)';
+  assert.ok(within(settlesOn(inColour(track(moments, textOf(line, 28, 422)), AMBER, 'the result of the practice variation'), 422, 'the result of the practice variation', false, 0.5), when('practice', 2.6), 0.03), 'then the result');
+  const rung = [[364, 'practice: one reply says ', 't03: billing'], [364, 'practice: one reply says t03: billing, and then ', 't03: refund'], [422, 'practice: an id with two labels: the first is taken as shipped ', '(1 wrong)'],
+    [422, 'practice: an id with two labels: the first is taken as shipped (1 wrong); the answer asks again ', '(0 wrong)']].map(([y, before, text]) => closesOn(moments, AMBER, partBox(28, y, before, text), text));
+  assert.ok([1.0, 1.4, 3.2, 3.5].every((seconds, k) => within(rung[k], when('practice', seconds), 0.03)), 'one after another');
+  assert.equal(ringsOf(moments).length, 4, 'four rings in this step');
+});
+
+test('every step ends on the picture at rest: no ring is left, every part is either not there yet or in place, and the frame is the one drawn without motion', () => {
+  assert.deepEqual([DROP, CLOSE_IN, CHAR], [8, 6, 6.3], 'a part comes 8 px into its place, a ring closes in from 6 px out, and a sign is counted 6.3 px wide');
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    const { motion } = scene(end);
+    assert.deepEqual(motion.rings, [], `${beat.kind}: no ring`);
+    const values = [...motion.ids, ...motion.says, ...motion.heads, ...motion.read.flatMap((one) => [one.head, ...one.rows]), ...motion.ruled.flatMap((one) => [one.head, ...one.rows, ...one.got]), ...motion.again, ...Object.values(motion.texts)];
+    assert.ok(values.length === 12 + 12 + 3 + 15 + 27 + 1 + 5 && values.every((value) => value === 0 || value === 1), `${beat.kind}: every part is either not there yet or in place`);
+    assert.equal(picture(drawnAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
+  const lines = linesOf(trace);
+  assert.deepEqual([lines, ...Object.values(lines).map((pieces) => pieces.join(''))],
+    [{ practice: ['practice: one reply says ', 't03: billing', ', and then ', 't03: refund'], shipped: ['by position: ', '11 of 12 tickets have a label', ', and ', '5 of them are not what the teacher said'],
+      rule: ['by id: ', '12 of 12 have a label', ', ', '0 are not what the teacher said', ', 1 ticket was asked again'], practiceResult: ['practice: an id with two labels: the first is taken as shipped ', '(1 wrong)', '; the answer asks again ', '(0 wrong)'] },
+    'practice: one reply says t03: billing, and then t03: refund', 'by position: 11 of 12 tickets have a label, and 5 of them are not what the teacher said', 'by id: 12 of 12 have a label, 0 are not what the teacher said, 1 ticket was asked again',
+    'practice: an id with two labels: the first is taken as shipped (1 wrong); the answer asks again (0 wrong)'], 'the pieces that the rings point into make up the lines that are drawn');
+  assert.deepEqual([widthOf({ measureText: () => ({ width: 42 }) }, 'abc'), widthOf({ measureText: () => undefined }, 'abc')], [42, 3 * 6.3], 'a width where the canvas can measure, and where it cannot');
+});
+
+test('for other inputs too every step ends on the picture at rest, and the motion follows the calls: three tickets in a call, a ticket asked again twice, a ticket given back, replies that all come in order, a first line that is no answer but reads as the label of the first ticket, a label by id that is none of the labels, a practice reply that says nothing twice, and a long line that is no answer', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  const variants = {
+    small: other({ size: 3 }),
+    twice: other({ skips: { 1: 't06', 3: 't06' } }),
+    back: other({ skips: { 1: 't06', 3: 't06', 4: 't06' } }),
+    clean: other({ skips: {}, preface: {} }),
+    echo: other({ skips: {}, preface: { 1: 'billing' } }),
+    typo: other({ says: { ...data.says, t07: 'refnd' } }),
+    plain: other({ practice: { ...data.practice, twice: {} } }),
+    wide: other({ preface: { 2: `${'x'.repeat(26)}:` } }),
+  };
+  for (const some of Object.values(variants)) {
+    for (const beat of some.line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.deepEqual(some.of(end).motion.rings, [], `${beat.kind}: no ring`);
+      assert.equal(picture(drawnAt(end, some.of)), picture(restingAt(end, some.of)), `${beat.kind}: the picture at rest`);
+    }
+  }
+  const beatIn = (some, kind) => some.line.beats.find((beat) => beat.kind === kind);
+  const atIn = (some, kind, seconds) => beatIn(some, kind).start + seconds;
+  const stepOf = (some, kind) => momentsOf(beatIn(some, kind), some.of);
+  // The rings of a step; every ring and text inside the picture as it moves.
+  const count = (some, kind) => {
+    const moments = stepOf(some, kind);
+    moments.forEach(([t, drawnThen]) => {
+      drawnThen.paths.forEach((path) => assert.ok(path.box[0] >= 0 && path.box[2] <= W && path.box[1] >= 55 && path.box[3] <= H && path.box.every(Number.isFinite), `a ring inside the picture at ${t.toFixed(2)}`));
+      drawnThen.texts.forEach((item) => assert.ok(item.x >= 0 && item.x + [...item.text].length * 6.3 * (item.y === 30 ? 13 / 10.5 : 1) <= W && item.y >= 20 && item.y <= H, `a text inside the picture at ${t.toFixed(2)}`));
+    });
+    return ringsOf(moments).length;
+  };
+  assert.deepEqual(Object.fromEntries(Object.entries(variants).map(([name, some]) => [name, kinds.map((kind) => count(some, kind))])), {
+    small: [3, 4, 2, 5, 4, 4, 4], twice: [3, 5, 4, 6, 6, 5, 4], back: [3, 5, 4, 6, 6, 5, 4], clean: [3, 5, 5, 6, 0, 2, 4], echo: [3, 5, 4, 6, 3, 3, 4], typo: [3, 5, 4, 6, 6, 5, 4], plain: [3, 5, 4, 6, 6, 4, 2], wide: [3, 5, 4, 6, 6, 4, 4] });
+  const { small, twice, back, clean, echo, typo, plain, wide } = variants;
+  // Three tickets in a call: the ring on the tickets of call 1 is three rows high and closes once what the teacher
+  // says about t03 is in; call 2 is read 1.6 / 3 seconds a row; with four calls in the first round the calls by id
+  // come 0.6 seconds apart; and the call that asks again is the fifth.
+  assert.ok(within(closesOn(stepOf(small, 'start'), INK, rowsBox(0, 3, 'billing'), 'the three tickets of call 1'), atIn(small, 'start', 0.3 + 0.15 * 2 + 0.5), 0.03)
+    && within(settlesOn(track(stepOf(small, 'second'), textOf('(no label)', 318 + 96, rowY('shipped', 2))), rowY('shipped', 2), 'the last row of call 2'), atIn(small, 'second', 0.4 + 1.6 * 2 / 3), 0.03)
+    && within(closesOn(stepOf(small, 'second'), RED, partBox(318 + 96, rowY('shipped', 2), '', '(no label)'), 'the ticket of call 2 that gets none'), atIn(small, 'second', 0.4 + 1.6 * 2 / 3 + 0.4), 0.03)
+    && within(settlesOn(track(stepOf(small, 'ids'), textOf('call 3 by id: 4 lines', 608, 206, true)), 206, 'the head of call 3 by id', true), atIn(small, 'ids', 0.4 + 2.4 * 2 / 4), 0.03)
+    && within(closesOn(stepOf(small, 'again'), GREEN, partBox(318, 306, '', 'call 5: t06: login'), 'the call that asks again'), atIn(small, 'again', 1.6), 0.03), 'three tickets in a call');
+  // A ticket asked again twice: the two calls that ask again rise in 0.4 seconds apart, the second under the first,
+  // and each is rung as it lands.
+  const asked = stepOf(twice, 'again');
+  assert.ok(within(settlesOn(track(asked, textOf('call 4: no line', 318, 306)), 306, 'the first call that asks again'), atIn(twice, 'again', 1.2), 0.03)
+    && within(settlesOn(track(asked, textOf('call 5: t06: login', 318, 322)), 322, 'the second call that asks again'), atIn(twice, 'again', 1.6), 0.03)
+    && within(closesOn(asked, GREEN, partBox(318, 322, '', 'call 5: t06: login'), 'the second call that asks again'), atIn(twice, 'again', 2.0), 0.03), 'a ticket asked again twice');
+  // A ticket given back: the result by id names it, and its first ring closes on the eleven tickets that have a label.
+  assert.ok(within(closesOn(stepOf(back, 'again'), GREEN, partBox(28, 404, 'by id: ', '11 of 12 have a label'), 'the tickets that have a label'), atIn(back, 'again', 3.3), 0.03), 'a ticket given back');
+  // Replies that all come in order: every label of call 2 lands on its own ticket and is rung in white as it lands,
+  // and by id nothing is rung, nothing is left out and nothing is asked again.
+  const inOrder = stepOf(clean, 'second');
+  assert.ok(['billing', 'login', 'billing', 'refund'].every((label, which) => within(closesOn(inOrder, INK, partBox(414, rowY('shipped', which), '', label), `the label of row ${which + 1} of call 2`), atIn(clean, 'second', 0.8 + 0.4 * which), 0.03))
+    && within(closesOn(inOrder, INK, partBox(318, 74, '', 'call 2 by position: 4 lines'), 'the head of call 2'), atIn(clean, 'second', 2.3), 0.03), 'replies that all come in order');
+  // A first line that is no answer but reads as the label of the first ticket: t05 gets billing, which is right, and
+  // every label after it is moved; the call is not in order, so its right label is not rung, and the rings of the
+  // step are all red.
+  assert.deepEqual(ringsOf(stepOf(echo, 'second')).map((ring) => ring.color), [RED, RED, RED, RED], 'a right label before the labels that are moved is not rung');
+  // A label by id that is none of the labels: the line t07: refnd gives t07 no label, so t07 has no line and is
+  // rung in white as it lands, then asked again.
+  assert.ok(within(settlesOn(inColour(track(stepOf(typo, 'ids'), textOf('no line: asked again', 414, rowY('ruled', 2))), INK, 'the row of t07 by id'), rowY('ruled', 2), 'the row of t07 by id'), atIn(typo, 'ids', 0.4 + 0.8 + 0.2 + 0.15), 0.03)
+    && within(closesOn(stepOf(typo, 'ids'), INK, partBox(414, rowY('ruled', 2), '', 'no line: asked again'), 't07, which has no line'), atIn(typo, 'ids', 0.4 + 0.8 + 0.2 + 0.55), 0.03), 'a label by id that is none of the labels');
+  // A practice reply that says nothing twice: its one line rises in and is not rung, and the two results are rung.
+  const quiet = stepOf(plain, 'practice');
+  assert.ok(within(settlesOn(track(quiet, textOf('practice: no reply says two things about one ticket', 28, 364)), 364, 'the practice reply', false, 0.5), atIn(plain, 'practice', 0.4), 0.03)
+    && quiet.every(([, drawnThen]) => drawnThen.paths.every((path) => path.box[1] > 364)), 'a practice reply that says nothing twice');
+  // A long line that is no answer: it is rung where it stands, in the last column, and inside the picture.
+  assert.ok(within(closesOn(stepOf(wide, 'third'), RED, partBox(704, 92, '', `${'x'.repeat(26)}:`), 'the long line that is no answer'), atIn(wide, 'third', 0.8), 0.03)
+    && within(closesOn(stepOf(wide, 'again'), INK, partBox(608, 290, 'left out: ', `${'x'.repeat(26)}:`), 'the long line left out'), atIn(wide, 'again', 0.9), 0.03), 'a long line that is no answer');
 });

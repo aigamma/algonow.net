@@ -251,7 +251,18 @@ export const content = {
           that is no answer, so the labels in red belong to other tickets. In the lower
           half the same replies carry ids: every label lands on its ticket, the ticket
           without a line is asked again alone, and the line without an id is left out.
-          A last line shows the practice variation. Step through with the buttons. The
+          A last line shows the practice variation. In motion, the tickets rise into
+          their rows one after another, each with what the teacher says about it. As a
+          call is read in order, the line that each ticket gets rises in, one row after
+          another. Read by id, the calls come one after another, each row rising in
+          with the label that its id finds. Rings close on what each step points at:
+          white on the four tickets of each call, on the labels of the first call, on
+          the label that is right only by luck, on the ticket without a line, and on
+          the line left out; red on each label that belongs to another ticket, on the
+          ticket that gets none, and on the five labels that are not what the teacher
+          said; green on each of those labels as it lands on its own ticket by id, on
+          the call that asks again, and on the result by id; amber on the two lines for
+          t03 and on the practice results. Step through with the buttons. The
           figure rests for two minutes before it plays again, and the motion setting in
           the site header can slow or stop it. Every result comes from the same
           functions in the browser and is compared with the Python run.

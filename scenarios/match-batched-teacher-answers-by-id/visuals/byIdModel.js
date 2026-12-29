@@ -6,6 +6,8 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 
+import { ease, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -170,10 +172,46 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// Each part comes into its place: a text rises DROP px into it as it fades in (a heading drops into it), and a ring
+// closes on what a step points at from CLOSE_IN px out, then fades. Every part is in its place, and every ring gone,
+// before its step ends, so that each step ends on the picture at rest.
+export const DROP = 8, CLOSE_IN = 6;
+const RING_CLOSE = 0.3, RING_FADE = 0.4, COME = 0.4;
+const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119';
+const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
+// Three calls stand side by side, read by position in the upper block and by id in the lower one. In a block
+// every ticket has a row: its id, what the teacher says about it, and what it got.
+export const X_NOTE = 28, PANEL = { left: 28, step: 290, says: 34, got: 96 }, BLOCK = { shipped: 74, ruled: 206, row: 16, first: 18, strays: 84, again: 100 }, CALL = { y: 364 };
+const panelX = (place) => PANEL.left + place * PANEL.step;
+const rowAt = (top, which) => top + BLOCK.first + which * BLOCK.row;
+// The steps that read the first three calls by position.
+const READS = ['first', 'second', 'third'];
+// The head of a call read by position, which counts its lines; the line by id that gives a ticket its label, one
+// with its id and a label that is one of the labels; the lines of a reply without an id of the call; and the line of
+// a call that asks again, numbered on from the calls of the first round. The rings and the drawing share them.
+const headOf = (call, place) => `call ${place + 1} by position: ${several(call.lines.length, 'line', 'lines')}`;
+const byIdLine = (call, name, labels) => call.lines.find((one) => one.startsWith(`${name}: `) && labels.includes(one.slice(name.length + 2)));
+const strayOf = (call) => call.lines.filter((line) => !call.asked.some((name) => line.startsWith(`${name}: `)));
+const askedAgain = (one, number, first) => `call ${first + number + 1}: ${one.lines.join(' / ') || 'no line'}`;
 
-// The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
+// The lines under the blocks, each in the pieces that a ring points into, which make up the line when they are
+// joined: the reply of the practice variation, the result by position, the result by id, and the result of the
+// practice variation.
+export function linesOf(trace) {
+  const { tickets, shipped, ruled, practice } = trace;
+  const count = tickets.length;
+  const { names, twice } = parts(trace);
+  return {
+    practice: twice ? ['practice: one reply says ', twice[0], ', and then ', twice[1]] : ['practice: no reply says two things about one ticket'],
+    shipped: ['by position: ', `${Object.keys(shipped.labels).length} of ${count} tickets have a label`, ', and ', `${shipped.wrong} of them ${shipped.wrong === 1 ? 'is' : 'are'} not what the teacher said`],
+    rule: ['by id: ', `${Object.keys(ruled.labels).length} of ${count} have a label`, ', ', `${ruled.wrong} ${ruled.wrong === 1 ? 'is' : 'are'} not what the teacher said`,
+      `, ${several(names.length, 'ticket was', 'tickets were')} asked again${ruled.waiting.length ? `, and ${listed(ruled.waiting)} ${ruled.waiting.length === 1 ? 'was' : 'were'} given back` : ''}`],
+    practiceResult: ['practice: an id with two labels: the first is taken as shipped ', `(${practice.shipped.wrong} wrong)`, '; the answer asks again ', `(${practice.answer.wrong} wrong)`],
+  };
+}
+
+// The drawable state at `elapsed` seconds: how much of each part is drawn, the caption, and the motion: how far
+// each part has come into its place, and the rings.
 export function sceneAt(timeline, trace, data, elapsed) {
   const t = Math.max(0, Math.min(elapsed, timeline.duration));
   let beatIndex = timeline.beats.findIndex((beat) => t < beat.start + beat.duration);
@@ -185,6 +223,90 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const { first, again } = parts(trace);
   const rowsOf = (place) => (place < trace.shipped.calls.length ? trace.shipped.calls[place].asked.length : 0);
+  const { tickets, says, shipped, ruled } = trace;
+  const count = tickets.length;
+  // The moment that the place-th of `total` parts is counted in, when they come one after another over `span`
+  // seconds from `from`; and the place of a ticket among all of them.
+  const at = (from, span, place, total) => from + span * place / Math.max(1, total);
+  const placeOf = (name) => tickets.findIndex(([other]) => other === name);
+  const spans = [1.2, 1.6, 1.6];
+  const shownCalls = shipped.calls.slice(0, 3), firstCalls = ruled.calls.slice(0, Math.min(first, 3));
+  const motion = {
+    // Each ticket rises into its row as it is counted in, and what the teacher says about it a tenth of a second
+    // later; the head of a call drops in with its first ticket.
+    ids: tickets.map((ticket, place) => state('start', at(0.3, 1.8, place, count), COME)),
+    says: tickets.map((ticket, place) => state('start', at(0.3, 1.8, place, count) + 0.1, COME)),
+    heads: shownCalls.map((call) => state('start', at(0.3, 1.8, placeOf(call.asked[0]), count), COME)),
+    // Read by position, the line that a row gets rises in as the row is read, and the head of the call, which now
+    // counts its lines, drops in with the first of them.
+    read: shownCalls.map((call, place) => ({ head: state(READS[place], 0.4, COME), rows: call.asked.map((name, which) => state(READS[place], at(0.4, spans[place], which, rowsOf(place)), COME)) })),
+    // Read by id, a call drops in with its head, its rows rise in a tenth of a second apart, and what each row got
+    // rises in after it.
+    ruled: firstCalls.map((call, place) => {
+      const from = at(0.4, 2.4, place, first);
+      return { head: state('ids', from, COME), rows: call.asked.map((name, which) => state('ids', from + 0.1 * which, COME)), got: call.asked.map((name, which) => state('ids', from + 0.1 * which + 0.15, COME)) };
+    }),
+    again: again.map((call, place) => state('again', at(1.2, 0.8, place, again.length), COME)),
+    texts: { strays: state('again', 0.3, 0.5), shippedLine: state('third', 2.8, 0.5), ruleLine: state('again', 2.8, 0.5), practice: state('practice', 0.4, 0.5), practiceLine: state('practice', 2.6, 0.5) },
+  };
+
+  // The rings: what each step points at, each closing in 0.3 seconds and fading in 0.4 more, gone before its step
+  // ends.
+  const rings = [];
+  const ringOn = (spec, color, kind, start) => {
+    if (beatIndex !== indexOf(kind)) return;
+    const close = ramp(local, start, RING_CLOSE), gone = ramp(local, start + 0.35, RING_FADE);
+    if (close > 0 && gone < 1) rings.push({ ...spec, color, close, gone });
+  };
+  const part = (x, y, before, text) => ({ x, y, before, text, pad: 2 });
+  const lines = linesOf(trace);
+  shownCalls.forEach((call, place) => {
+    const x = panelX(place);
+    // The tickets of a call, once the last of them has come: four in a call.
+    const longest = call.asked.map((name) => says[name]).reduce((most, one) => (one.length > most.length ? one : most), '');
+    ringOn({ x, y: rowAt(BLOCK.shipped, 0), before: '', text: longest, rows: call.asked.length, pad: 3 }, INK, 'start', at(0.3, 1.8, placeOf(call.asked[call.asked.length - 1]), count) + 0.1 + COME);
+    // Read by position: a line that was not written for its ticket, or none, in red as it lands, and one that is
+    // right only by luck in white; then the head of the call, which counts its lines, in red when they are not one
+    // for each ticket.
+    const { rows, wrong: off, none, lucky } = byPosition(call, says);
+    const landed = (which) => at(0.4, spans[place], which, rows.length) + COME;
+    // In a call where every label lands on its own ticket, each label in white as it lands.
+    const clean = !off.length && !none.length;
+    rows.forEach((row, which) => {
+      const ring = part(x + PANEL.got, rowAt(BLOCK.shipped, which), '', row.got === null ? '(no label)' : row.got);
+      if (off.includes(row.name) || none.includes(row.name)) ringOn(ring, RED, READS[place], landed(which));
+      else if (clean || lucky.includes(row.name)) ringOn(ring, INK, READS[place], landed(which));
+    });
+    ringOn(part(x, BLOCK.shipped, '', headOf(call, place)), call.lines.length !== call.asked.length ? RED : INK, READS[place], landed(rows.length - 1) + 0.3);
+  });
+  ringOn(part(X_NOTE, 386, lines.shipped.slice(0, 3).join(''), lines.shipped[3]), RED, 'third', 3.4);
+  firstCalls.forEach((call, place) => {
+    const x = panelX(place), from = at(0.4, 2.4, place, first);
+    const byRow = place < shipped.calls.length ? byPosition(shipped.calls[place], says).rows : [];
+    // Read by id: a ticket without a line as it lands, and each label that by position was not what the teacher
+    // said, which now lands on its own ticket.
+    call.asked.forEach((name, which) => {
+      const line = byIdLine(call, name, trace.labels);
+      const y = rowAt(BLOCK.ruled, which), landed = from + 0.1 * which + 0.15 + COME;
+      if (!line) ringOn(part(x + PANEL.got, y, '', 'no line: asked again'), INK, 'ids', landed);
+      else if (byRow[which] && byRow[which].got !== says[name]) ringOn(part(x + PANEL.got, y, '', line.slice(name.length + 2)), GREEN, 'ids', landed);
+    });
+    // The line that was left out, and each call that asks again as it lands.
+    const stray = strayOf(call);
+    if (stray.length) ringOn(part(x, BLOCK.ruled + BLOCK.strays, 'left out: ', stray.join(' / ')), INK, 'again', 0.9);
+    again.map((one, number) => [one, number]).filter(([one]) => one.asked.some((name) => call.asked.includes(name))).forEach(([one, number], which) => {
+      ringOn(part(x, BLOCK.ruled + BLOCK.again + which * BLOCK.row, '', askedAgain(one, number, first)), GREEN, 'again', at(1.2, 0.8, number, again.length) + COME);
+    });
+  });
+  ringOn(part(X_NOTE, 404, lines.rule[0], lines.rule[1]), GREEN, 'again', 3.3);
+  ringOn(part(X_NOTE, 404, lines.rule.slice(0, 3).join(''), lines.rule[3]), GREEN, 'again', 3.6);
+  if (lines.practice.length > 1) {
+    ringOn(part(X_NOTE, CALL.y, lines.practice[0], lines.practice[1]), AMBER, 'practice', 1.0);
+    ringOn(part(X_NOTE, CALL.y, lines.practice.slice(0, 3).join(''), lines.practice[3]), AMBER, 'practice', 1.4);
+  }
+  ringOn(part(X_NOTE, 422, lines.practiceResult[0], lines.practiceResult[1]), AMBER, 'practice', 3.2);
+  ringOn(part(X_NOTE, 422, lines.practiceResult.slice(0, 3).join(''), lines.practiceResult[3]), AMBER, 'practice', 3.5);
+
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     // The tickets, with what the teacher says about each.
     tickets: Math.ceil(state('start', 0.3, 1.8) * trace.tickets.length),
@@ -199,17 +321,29 @@ export function sceneAt(timeline, trace, data, elapsed) {
     // The practice variation: the reply that says two things, and the result.
     practice: state('practice', 0.4, 0.5),
     practiceLine: state('practice', 2.6, 0.5),
-    finished };
+    finished,
+    motion: { ...motion, rings } };
 }
 
 // ------------------------------------------------------------------ drawing
 
-const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119';
-const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-// Three calls stand side by side, read by position in the upper block and by id in the lower one. In a block
-// every ticket has a row: its id, what the teacher says about it, and what it got.
-export const X_NOTE = 28, PANEL = { left: 28, step: 290, says: 34, got: 96 }, BLOCK = { shipped: 74, ruled: 206, row: 16, first: 18, strays: 84, again: 100 }, CALL = { y: 364 };
+// The motion of a scene that has none: every part in its place, and no ring.
+const REST = { rings: [], ids: [], says: [], heads: [], read: [], ruled: [], again: [], texts: {} };
+// How far a part has come: all the way when the scene has no motion for it.
+const got = (list, key) => (list === undefined || list[key] === undefined ? 1 : list[key]);
+// How far a part still is from its place, at a progress.
+const away = (progress) => DROP * (1 - ease(progress));
+// The width of a text as it is drawn; where the canvas cannot measure, 6.3 px a character.
+export const CHAR = 6.3;
+export const widthOf = (ctx, text) => { ctx.font = `10.5px ${MONO}`; return ctx.measureText(text)?.width ?? [...text].length * CHAR; };
+// The box of a ring: around a part of a text, from its top to a little under its foot; or around the rows of a
+// call, from the first id to the end of the longest of what the teacher says.
+function boxOf(ctx, ring) {
+  if (ring.rows) return [ring.x - ring.pad, ring.y - 9 - ring.pad, PANEL.says + widthOf(ctx, ring.text) + 2 * ring.pad, BLOCK.row * (ring.rows - 1) + 11 + 2 * ring.pad];
+  const left = ring.x + widthOf(ctx, ring.before);
+  return [left - ring.pad, ring.y - 9 - ring.pad, widthOf(ctx, ring.text) + 2 * ring.pad, 11 + 2 * ring.pad];
+}
 
 function label_(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -230,52 +364,58 @@ export function drawScene(ctx, scene) {
     ctx.globalAlpha = 1;
   };
   const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
+  const m = scene.motion ?? REST;
+  // A text that comes into its place as it fades in: it rises from under it, or, a heading, drops from over it.
+  const rise = (progress, text, x, y, color) => say(progress, text, x, y + away(progress), color);
+  const drop = (progress, text, x, y, color) => say(progress, text, x, y - away(progress), color);
+  const off = (key) => away(got(m.texts, key));
   const { trace } = scene;
-  const { tickets, says, shipped, ruled, practice } = trace;
-  const count = tickets.length;
-  const { first, again, names, twice } = parts(trace);
+  const { tickets, says, shipped, ruled } = trace;
+  const { first, again } = parts(trace);
+  const lines = linesOf(trace);
   label_(ctx, 'several tickets in one call: which line of the reply belongs to which ticket?', X_NOTE, 30, INK, 13);
   label_(ctx, 'the same replies of the teacher, read by position above and by id below', X_NOTE, 50, DIM);
 
   // The upper block: every call of the first round read by position. A ticket that has come stands with what the
   // teacher says about it; when its call has been read, with the line that it got.
   shipped.calls.slice(0, 3).forEach((call, place) => {
-    const x = PANEL.left + place * PANEL.step, done = scene.shipped[place];
+    const x = panelX(place), done = scene.shipped[place], read = m.read[place];
     const { rows } = byPosition(call, says);
     const shown = rows.filter((row) => tickets.findIndex(([name]) => name === row.name) < scene.tickets);
-    if (shown.length) label_(ctx, done > 0 ? `call ${place + 1} by position: ${several(call.lines.length, 'line', 'lines')}` : `call ${place + 1}`, x, BLOCK.shipped, done > 0 && call.lines.length !== call.asked.length ? RED : DIM);
+    if (shown.length && done > 0) drop(got(read, 'head'), headOf(call, place), x, BLOCK.shipped, call.lines.length !== call.asked.length ? RED : DIM);
+    else if (shown.length) drop(got(m.heads, place), `call ${place + 1}`, x, BLOCK.shipped, DIM);
     shown.forEach((row, which) => {
-      const y = BLOCK.shipped + BLOCK.first + which * BLOCK.row;
-      label_(ctx, row.name, x, y, INK);
-      label_(ctx, row.says, x + PANEL.says, y, DIM);
-      if (which < done) label_(ctx, row.got === null ? '(no label)' : row.got, x + PANEL.got, y, row.got === row.says ? INK : RED);
+      const y = rowAt(BLOCK.shipped, which), ticket = tickets.findIndex(([name]) => name === row.name);
+      rise(got(m.ids, ticket), row.name, x, y, INK);
+      rise(got(m.says, ticket), row.says, x + PANEL.says, y, DIM);
+      if (which < done) rise(got(read?.rows, which), row.got === null ? '(no label)' : row.got, x + PANEL.got, y, row.got === row.says ? INK : RED);
     });
   });
 
   // The lower block: the same calls read by id, the lines that were left out, and the calls that ask again.
   ruled.calls.slice(0, Math.min(first, 3)).forEach((call, place) => {
     if (place >= scene.ruled) return;
-    const x = PANEL.left + place * PANEL.step;
-    label_(ctx, `call ${place + 1} by id: ${several(call.lines.length, 'line', 'lines')}`, x, BLOCK.ruled, DIM);
+    const x = panelX(place), panel = m.ruled[place];
+    drop(got(panel, 'head'), `call ${place + 1} by id: ${several(call.lines.length, 'line', 'lines')}`, x, BLOCK.ruled, DIM);
     call.asked.forEach((name, which) => {
-      const y = BLOCK.ruled + BLOCK.first + which * BLOCK.row;
-      const line = call.lines.find((one) => one.startsWith(`${name}: `) && trace.labels.includes(one.slice(name.length + 2)));
-      label_(ctx, name, x, y, INK);
-      label_(ctx, says[name], x + PANEL.says, y, DIM);
-      label_(ctx, line ? line.slice(name.length + 2) : 'no line: asked again', x + PANEL.got, y, line ? GREEN : INK);
+      const y = rowAt(BLOCK.ruled, which);
+      const line = byIdLine(call, name, trace.labels);
+      rise(got(panel?.rows, which), name, x, y, INK);
+      rise(got(panel?.rows, which), says[name], x + PANEL.says, y, DIM);
+      rise(got(panel?.got, which), line ? line.slice(name.length + 2) : 'no line: asked again', x + PANEL.got, y, line ? GREEN : INK);
     });
-    const stray = call.lines.filter((line) => !call.asked.some((name) => line.startsWith(`${name}: `)));
-    if (stray.length) say(scene.strays, `left out: ${stray.join(' / ')}`, x, BLOCK.ruled + BLOCK.strays, DIM);
-    const later = again.slice(0, scene.again).map((one, which) => [one, first + which + 1]).filter(([one]) => one.asked.some((name) => call.asked.includes(name)));
-    later.forEach(([one, number], which) => label_(ctx, `call ${number}: ${one.lines.join(' / ') || 'no line'}`, x, BLOCK.ruled + BLOCK.again + which * BLOCK.row, GREEN));
+    const stray = strayOf(call);
+    if (stray.length) say(scene.strays, `left out: ${stray.join(' / ')}`, x, BLOCK.ruled + BLOCK.strays + off('strays'), DIM);
+    const later = again.slice(0, scene.again).map((one, number) => [one, number]).filter(([one]) => one.asked.some((name) => call.asked.includes(name)));
+    later.forEach(([one, number], which) => rise(got(m.again, number), askedAgain(one, number, first), x, BLOCK.ruled + BLOCK.again + which * BLOCK.row, GREEN));
   });
 
   // The practice variation: the reply that says two things about one ticket.
-  say(scene.practice, twice ? `practice: one reply says ${twice[0]}, and then ${twice[1]}` : 'practice: no reply says two things about one ticket', X_NOTE, CALL.y, AMBER);
+  say(scene.practice, lines.practice.join(''), X_NOTE, CALL.y + off('practice'), AMBER);
 
-  say(scene.shippedLine, `by position: ${Object.keys(shipped.labels).length} of ${count} tickets have a label, and ${shipped.wrong} of them ${shipped.wrong === 1 ? 'is' : 'are'} not what the teacher said`, X_NOTE, 386, RED);
-  say(scene.ruleLine, `by id: ${Object.keys(ruled.labels).length} of ${count} have a label, ${ruled.wrong} ${ruled.wrong === 1 ? 'is' : 'are'} not what the teacher said, ${several(names.length, 'ticket was', 'tickets were')} asked again${ruled.waiting.length ? `, and ${listed(ruled.waiting)} ${ruled.waiting.length === 1 ? 'was' : 'were'} given back` : ''}`, X_NOTE, 404, GREEN);
-  say(scene.practiceLine, `practice: an id with two labels: the first is taken as shipped (${practice.shipped.wrong} wrong); the answer asks again (${practice.answer.wrong} wrong)`, X_NOTE, 422, AMBER);
+  say(scene.shippedLine, lines.shipped.join(''), X_NOTE, 386 + off('shippedLine'), RED);
+  say(scene.ruleLine, lines.rule.join(''), X_NOTE, 404 + off('ruleLine'), GREEN);
+  say(scene.practiceLine, lines.practiceResult.join(''), X_NOTE, 422 + off('practiceLine'), AMBER);
 
   // The key.
   bar(29, 444, 18, 6, DIM);
@@ -286,4 +426,18 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'taken by its id', 495, 451);
   bar(640, 444, 18, 6, AMBER);
   label_(ctx, 'practice: an id twice', 665, 451);
+
+  // The rings, over everything else: each closes in on its part of a text, or on the rows of a call, and then fades.
+  for (const ring of m.rings) {
+    const edge = boxOf(ctx, ring);
+    const out = CLOSE_IN * (1 - ease(ring.close));
+    ctx.globalAlpha = 1 - ring.gone;
+    ctx.strokeStyle = ring.color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.rect(edge[0] - out, edge[1] - out, edge[2] + 2 * out, edge[3] + 2 * out);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = 1;
 }

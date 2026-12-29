@@ -241,10 +241,13 @@ export const content = {
           stays under it. The rule then finds a page for two of the three
           searches. A second line shows the lower bar of 0.60, at which opera
           would be read as order. Amber shows the two equally close words of the
-          practice variation. Three lines give the results. Step through with the
-          buttons. The figure rests for two minutes before it plays again, and
-          the motion setting in the site header can slow or stop it. Every result
-          comes from the same functions in the browser and is compared with the
+          practice variation. Three lines give the results. In motion, the line of
+          the bar grows down the figure and each closest word that reaches it
+          turns green as the line passes; once the lower line is down, a ring
+          closes on order. Step through with the buttons. The figure rests for two
+          minutes before it plays again, and the motion setting in the site header
+          can slow or stop it. Every result comes from the same functions in the
+          browser and is compared with the
           Python run.
         </span>
       </figcaption>

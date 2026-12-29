@@ -8,9 +8,14 @@
 // the Python suite derives from the real functions, and the port with
 // python/fixtures/closeness.json, so the picture cannot drift.
 
+import { ramp, ease, got, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
+// In motion a part comes in COME seconds, a bar grows from the left in GROW seconds, and a line of a bar grows down
+// the picture in SWEEP seconds.
+export const COME = 0.4, GROW = 0.6, SWEEP = 1.2;
 
 // An error with the name that Python gives it.
 const named = (name, message) => { const error = new Error(message); error.name = name; return error; };
@@ -162,9 +167,6 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
-
 // A block for each search: at the left the search, what shipped finds and what the rule finds; at the right the
 // three words of the index that are closest to the word that the index does not have, each with a bar as long as
 // it is close and its count in a column at the right. A line stands at the bar of the rule.
@@ -179,7 +181,9 @@ export const short = (text) => (text.length > ROWS.letters ? `${text.slice(0, RO
 
 // The drawable state at `elapsed` seconds: how many searches are there, for how many each way has given its
 // result, for how many the closest words are shown, whether the bar is drawn, how much of each fading part is
-// drawn, and the caption.
+// drawn, and the caption. The motion on the way there: how far each block's search, results and bars have come,
+// each at the moment its block comes; how far each line of a bar has grown down and the practice bars from the
+// left; and a ring that closes on the closest word of each search that the lower bar reads another way.
 export function sceneAt(timeline, trace, data, elapsed) {
   const t = Math.max(0, Math.min(elapsed, timeline.duration));
   let beatIndex = timeline.beats.findIndex((beat) => t < beat.start + beat.duration);
@@ -192,6 +196,9 @@ export function sceneAt(timeline, trace, data, elapsed) {
   // A part that is there or is not: from a moment of its beat on.
   const since = (kind, from) => beatIndex > indexOf_(kind) || (beatIndex === indexOf_(kind) && local >= from);
   const count = trace.searches.length;
+  const each = (kind, from, span, duration = COME) => Array.from({ length: count }, (_, k) => state(kind, from + span * k / count, duration));
+  const [rings, ring] = ringsFor(beat.kind, local);
+  trace.searches.forEach((search, block) => search.low.read !== search.read && ring({ block }, INK, 'low', 0.4 + SWEEP));
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     queries: Math.ceil(state('start', 0.4, 1.8) * count),
     shipped: Math.ceil(state('shipped', 0.4, 1.8) * count),
@@ -203,6 +210,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
     low: state('low', 0.4, 0.5),
     practice: state('practice', 0.4, 0.5),
     practiceLine: state('practice', 2.6, 0.5),
+    motion: { rings, queries: each('start', 0.4, 1.8), shipped: each('shipped', 0.4, 1.8), close: each('close', 0.4, 2, GROW), rule: each('rule', 0.4, 1.8),
+      bar: state('bar', 0.4, SWEEP), low: state('low', 0.4, SWEEP), practice: state('practice', 0.4, GROW) },
     finished };
 }
 
@@ -231,7 +240,9 @@ export function drawScene(ctx, scene) {
     draw();
     ctx.globalAlpha = 1;
   };
-  const say = (alpha, text, x, y, color) => faded(alpha, () => label_(ctx, text, x, y, color));
+  // In motion a text rises DROP px into its place as it fades in; without motion it stands in its place.
+  const m = scene.motion;
+  const say = (alpha, text, x, y, color, align) => faded(alpha, () => label_(ctx, text, x, y + (m ? away(alpha) : 0), color, 10.5, align));
   const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
   const { trace } = scene;
   const { searches, practice } = trace;
@@ -241,31 +252,32 @@ export function drawScene(ctx, scene) {
   label_(ctx, `${several(count, 'search', 'searches')} with a word that the index does not have: as shipped ${finds('shipped')} find a page, and with the rule ${finds('pages')}`, X_NOTE, 30, INK, 13);
   label_(ctx, 'a search finds the pages that have every word of it; the longer a bar, the closer a word of the index is', X_NOTE, 50, DIM);
 
-  // The heads, and the line of the bar.
+  // The heads, and the line of the bar. In motion the line grows down from the top, and the closest word of a search
+  // that reaches the bar turns green once the line has gone past its bar; the line of the lower bar grows down too.
   label_(ctx, 'search', X_NOTE, ROWS.head);
   label_(ctx, 'closest words', ROWS.label, ROWS.head, DIM, 10.5, 'right');
   label_(ctx, 'how close', ROWS.from, ROWS.head);
+  const down = ROWS.top + (ROWS.foot - ROWS.top) * ease(got(m, 'bar')), foot = yOf(count - 1, ROWS.rule);
   if (scene.bar) {
-    bar(xOf(trace.bar), ROWS.top, 1, ROWS.foot - ROWS.top, INK);
-    label_(ctx, `the bar, ${two(trace.bar)}`, xOf(trace.bar) + 6, ROWS.head, INK);
+    bar(xOf(trace.bar), ROWS.top, 1, down - ROWS.top, INK);
+    say(got(m, 'bar'), `the bar, ${two(trace.bar)}`, xOf(trace.bar) + 6, ROWS.head, INK);
   }
-  faded(scene.low, () => {
-    bar(xOf(trace.low), ROWS.top, 1, yOf(count - 1, ROWS.rule) - ROWS.top, DIM);
-    label_(ctx, two(trace.low), xOf(trace.low), yOf(count - 1, ROWS.rule) + 12, DIM, 10.5, 'center');
-  });
+  faded(scene.low, () => bar(xOf(trace.low), ROWS.top, 1, (foot - ROWS.top) * ease(got(m, 'low')), DIM));
+  say(scene.low, two(trace.low), xOf(trace.low), foot + 12, DIM, 'center');
 
-  // A block for each search that has come.
+  // A block for each search that has come; in motion its bars grow from the left.
   searches.slice(0, scene.queries).forEach((search, block) => {
-    label_(ctx, short(search.query), X_NOTE, yOf(block, ROWS.query), INK);
-    if (block < scene.shipped) label_(ctx, short(`as shipped: ${shown(search.shipped)}`), X_NOTE, yOf(block, ROWS.shipped), RED);
-    if (block < scene.rule) label_(ctx, short(`the rule: ${shown(search.pages)}, ${search.note}`), X_NOTE, yOf(block, ROWS.rule), GREEN);
+    say(got(m?.queries, block), short(search.query), X_NOTE, yOf(block, ROWS.query), INK);
+    if (block < scene.shipped) say(got(m?.shipped, block), short(`as shipped: ${shown(search.shipped)}`), X_NOTE, yOf(block, ROWS.shipped), RED);
+    if (block < scene.rule) say(got(m?.rule, block), short(`the rule: ${shown(search.pages)}, ${search.note}`), X_NOTE, yOf(block, ROWS.rule), GREEN);
     if (block < scene.close) {
+      const come = got(m?.close, block);
       search.close.forEach((one, place) => {
         const y = yOf(block, ROWS.query + ROWS.each * place);
-        const read = scene.bar && place === 0 && search.read !== null;
-        label_(ctx, one.word, ROWS.label, y, read ? GREEN : DIM, 10.5, 'right');
-        bar(ROWS.from, y - ROWS.high, xOf(one.close) - ROWS.from, ROWS.high, read ? GREEN : DIM);
-        label_(ctx, two(one.close), ROWS.count, y, read ? GREEN : DIM);
+        const read = scene.bar && place === 0 && search.read !== null && down >= y;
+        say(come, one.word, ROWS.label, y, read ? GREEN : DIM, 'right');
+        bar(ROWS.from, y - ROWS.high, (xOf(one.close) - ROWS.from) * ease(come), ROWS.high, read ? GREEN : DIM);
+        say(come, two(one.close), ROWS.count, y, read ? GREEN : DIM);
       });
     }
   });
@@ -277,12 +289,13 @@ export function drawScene(ctx, scene) {
     : `with a bar of ${two(trace.low)} every word is read as it is with the bar of ${two(trace.bar)}`, X_NOTE, ROWS.note, INK);
   say(scene.practice, `practice: ${practice.word}, and how close`, X_NOTE, ROWS.practice, AMBER);
   say(scene.practice, `practice: ${tied(practice) ? 'two words that are equally close' : (practice.close.length ? 'one word that is closest' : 'no word that is close enough')}`, X_NOTE, 364, AMBER);
-  faded(scene.practice, () => practice.close.forEach((one, place) => {
+  practice.close.forEach((one, place) => {
     const y = ROWS.practice + ROWS.each * place;
-    label_(ctx, one.word, ROWS.label, y, AMBER, 10.5, 'right');
-    bar(ROWS.from, y - ROWS.high, xOf(one.close) - ROWS.from, ROWS.high, AMBER);
-    label_(ctx, two(one.close), ROWS.count, y, AMBER);
-  }));
+    say(scene.practice, one.word, ROWS.label, y, AMBER, 'right');
+    faded(scene.practice, () => bar(ROWS.from, y - ROWS.high, (xOf(one.close) - ROWS.from) * ease(got(m, 'practice')), ROWS.high, AMBER));
+    say(scene.practice, two(one.close), ROWS.count, y, AMBER);
+  });
+  if (m) drawRings(ctx, m.rings, ({ block }) => [ROWS.from, yOf(block, ROWS.query) - ROWS.high, xOf(searches[block].close[0].close) - ROWS.from, ROWS.high]);
 
   say(scene.shippedLine, `as shipped: ${finds('shipped')} of ${several(count, 'search finds', 'searches find')} a page, since a word that the index does not have is on no page`, X_NOTE, 386, RED);
   say(scene.ruleLine, `with the rule: ${finds('pages')} of ${several(count, 'search finds', 'searches find')} a page${none.length ? `; ${joined(none.map((search) => search.unknown))} ${none.length === 1 ? 'has' : 'have'} no close word` : ''}`, X_NOTE, 404, GREEN);

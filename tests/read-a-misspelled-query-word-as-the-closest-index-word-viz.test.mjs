@@ -6,8 +6,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, wordsOf, indexOf, found, matching, howClose, closeMatches, closest, read, closestOnes, nine, several, two, joined, shown, tied, asked, short, xOf, yOf, X_NOTE, ROWS, W, H, STEP_MS }
+import { buildTrace, buildTimeline, sceneAt, drawScene, wordsOf, indexOf, found, matching, howClose, closeMatches, closest, read, closestOnes, nine, several, two, joined, shown, tied, asked, short, xOf, yOf, X_NOTE, ROWS, W, H, STEP_MS, COME, GROW, SWEEP }
   from '../scenarios/read-a-misspelled-query-word-as-the-closest-index-word/visuals/closestWordModel.js';
+import { DROP, CLOSE_IN, RING_CLOSE, RING_HOLD, RING_FADE } from '../src/viz/lessonMotion.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const from = (relative) => new URL(`../scenarios/read-a-misspelled-query-word-as-the-closest-index-word/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('searches.json'), 'utf8'));
@@ -44,7 +46,10 @@ function recorder() {
   });
   return { ctx, calls, written, rects, clears };
 }
-const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+// The scene without its motion: every part as the fields of the scene give it, as a reader who has turned motion off
+// sees it at every moment, and as every step ends.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, resting(seconds, of)); return out; };
 // Places in the picture, worked out here. A block is 80 high and the first begins at 82: the search stands 14 down
 // in its block, what shipped finds 34 down, and what the rule finds 54 down. The three closest words of a block
 // stand 14, 32 and 50 down, their names ending at 470. A bar begins at 480 and is 320 long for a closeness of 1,
@@ -362,7 +367,7 @@ test('the final scene holds the three searches with what each way finds, the bar
     before = values;
   }
   const { ctx, calls, written } = recorder();
-  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
+  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, resting(t));
   written.length = 0;
   drawScene(ctx, scene(timeline.duration));
   assert.deepEqual([...calls].sort(), ['fillRect', 'fillText']);
@@ -387,8 +392,202 @@ test('the final scene holds the three searches with what each way finds, the bar
     [[[0, 0, BG, 1, 0]], true, [[0, 0, BG, 1, 0]]], 'the canvas is cleared once, before anything is drawn; the heading is larger than every other text');
   const faint = recorder();
   faint.ctx.globalAlpha = 0.3;
-  drawScene(faint.ctx, scene(5));
+  drawScene(faint.ctx, resting(5));
   assert.deepEqual([faint.clears, faint.written.length > 5 && faint.written.every((entry) => entry.alpha === 1)], [[[0, 0, BG, 1, 0]], true], 'a context that comes in faint is set right before the canvas is cleared');
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ---------------------------------------------------------------- motion
+
+const movingAt = (seconds, of = scene) => frame(W, H, of, drawScene, seconds);
+const restingAt = (seconds, of = scene) => frame(W, H, (moment) => resting(moment, of), drawScene, seconds);
+// Every 0.02 s of a step, and its very last moment.
+const momentsIn = (beat, of = scene) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, movingAt(t, of)]);
+  out.push([beat.start + beat.duration - 1e-6, movingAt(beat.start + beat.duration - 1e-6, of)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const howMany = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+// An eased run, sampled every 0.02 s: the steps from one frame to the next rise to one peak and then fall, with no
+// jump at either end, and the first and the last step are small beside the largest.
+const smooth = (values, what) => {
+  const steps = values.slice(1).map((value, k) => value - values[k]);
+  const peak = steps.indexOf(Math.max(...steps));
+  steps.forEach((step, k) => k === 0 || assert.ok(k <= peak ? step >= steps[k - 1] - 1e-9 : step <= steps[k - 1] + 1e-9, `${what} runs smoothly, with no jump`));
+  const moving = steps.filter((step) => step > 1e-9);
+  assert.ok(moving.length >= 5 && moving[0] < steps[peak] / 2 && moving.at(-1) < steps[peak] / 2, `${what} starts slowly and settles slowly`);
+};
+// One part through the moments of a step, where it is drawn.
+const track = (moments, pick) => moments.map(([t, picture]) => [t, pick(picture)]).filter(([, item]) => item);
+// A part that runs by `key` from `from` to `to` with an eased run that lasts `soon` seconds; with `fades`, it fades
+// in as it comes, and without, it is drawn in full from the first moment. Gives when it came.
+const runs = (items, key, from, to, what, soon, fades = true) => {
+  const values = items.map(([, item]) => item[key]);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  const forward = to >= from ? values : values.map((value) => -value);
+  oneWay(forward, what);
+  assert.ok(howMany(values) >= 5 && within(values[0], from, 1) && within(values.at(-1), to), `${what} runs from ${from} to ${to}`);
+  smooth(forward, what);
+  // The moments are 0.02 s apart: the first and the last may each come up to one of them late.
+  assert.ok(within(items.find(([, item]) => within(item[key], to))[0] - items[0][0], soon, 0.03), `${what} takes ${soon} seconds to come into its place`);
+  const alphas = items.map(([, item]) => item.alpha);
+  if (fades) {
+    oneWay(alphas, `${what}, fading in`);
+    assert.ok(alphas[0] < 0.2 && alphas.at(-1) === 1, `${what} fades in as it comes`);
+  } else assert.ok(alphas.every((alpha) => alpha === 1), `${what} is drawn in full from the first moment`);
+  return items[0][0];
+};
+// A text that rises DROP px into its place at y in `soon` seconds, and the text itself, anywhere from y to DROP px under it.
+const rises = (items, y, what, soon = COME) => runs(items, 'y', y + DROP, y, what, soon, true);
+const textAt = (text, x, y) => (picture) => picture.texts.find((item) => item.alpha > 0 && item.text === text && within(item.x, x, 1e-6) && item.y >= y && item.y <= y + DROP);
+// The bar whose foot is at y, and the line of a bar at x.
+const barAt = (y) => (picture) => picture.rects.find((item) => item.x === 480 && item.y === y - 8 && item.h === 8);
+const lineAt = (x) => (picture) => picture.rects.find((item) => item.w === 1 && item.x === x);
+const soonAs = (t, kind, local) => assert.ok(within(t, at(kind, local), 0.03), `at ${local} seconds into ${kind}, not at ${t}`);
+
+test('in motion each search rises into its place in 0.4 seconds as it fades in, 0.6 seconds apart from 0.4', () => {
+  const moments = momentsIn(beatOf('start'));
+  data.searches.forEach((query, block) => soonAs(rises(track(moments, textAt(query, 28, QUERY_Y[block])), QUERY_Y[block], `search ${block + 1}`), 'start', 0.4 + 0.6 * block));
+});
+
+test('in motion what shipped finds rises in under each search at its turn, and then the result as shipped', () => {
+  const moments = momentsIn(beatOf('shipped'));
+  [0, 1, 2].forEach((block) => soonAs(rises(track(moments, textAt('as shipped: no page', 28, SHIPPED_Y[block])), SHIPPED_Y[block], `what shipped finds for search ${block + 1}`), 'shipped', 0.4 + 0.6 * block));
+  soonAs(rises(track(moments, textAt(SHIPPED_LINE, 28, 386)), 386, 'the result as shipped', 0.5), 'shipped', 2.8);
+});
+
+test('in motion the three bars of each search grow from the left in 0.6 seconds at its turn, 2 / 3 seconds apart from 0.4, drawn in full in grey, as their words and counts rise in', () => {
+  const moments = momentsIn(beatOf('close'));
+  CLOSE.forEach((close, block) => close.forEach(([word, score], place) => {
+    const y = QUERY_Y[block] + 18 * place, turn = 0.4 + 2 * block / 3;
+    const bars = track(moments, barAt(y));
+    soonAs(runs(bars, 'w', 0, END[block][place] - 480, `the bar of ${word} for search ${block + 1}`, GROW, false), 'close', turn);
+    assert.ok(bars.every(([, item]) => item.color === DIM), 'in grey');
+    soonAs(rises(track(moments, textAt(word, 470, y)), y, `the word ${word}`, GROW), 'close', turn);
+    soonAs(rises(track(moments, textAt(score.toFixed(2), 814, y)), y, `the count of ${word}`, GROW), 'close', turn);
+  }));
+});
+
+test('in motion the line of the bar grows down from the top in 1.2 seconds from 0.4 as its name rises in, and the closest word of a search that reaches the bar turns green once the line has gone past its bar: refund first, then password, and order never', () => {
+  const moments = momentsIn(beatOf('bar'));
+  const line = track(moments, lineAt(736));
+  soonAs(runs(line, 'h', 0, 280, 'the line of the bar', SWEEP, false), 'bar', 0.4);
+  assert.ok(line.every(([, item]) => item.y === 84 && item.color === INK), 'it grows down from the top, in white');
+  soonAs(rises(track(moments, textAt('the bar, 0.80', 742, 78)), 78, 'the name of the bar', SWEEP), 'bar', 0.4);
+  for (const [t, picture] of moments) {
+    const end = lineAt(736)(picture);
+    [0, 1, 2].forEach((block) => {
+      const color = block < 2 && end && 84 + end.h >= QUERY_Y[block] ? GREEN : DIM;
+      assert.deepEqual([barAt(QUERY_Y[block])(picture).color, picture.texts.filter((item) => item.y === QUERY_Y[block] && item.x >= 470).map((item) => item.color)], [color, [color, color]], `search ${block + 1} at ${t.toFixed(2)}`);
+    });
+  }
+  const turns = [0, 1].map((block) => moments.find(([, picture]) => barAt(QUERY_Y[block])(picture).color === GREEN)[0]);
+  assert.ok(turns[0] < turns[1] && turns[0] > at('bar', 0.4) && turns[1] < at('bar', 0.4 + SWEEP), 'refund turns green before password, as the line passes them');
+});
+
+test('in motion what the rule finds rises in under each search at its turn, and then the result of the rule', () => {
+  const moments = momentsIn(beatOf('rule'));
+  RULES.forEach((text, block) => soonAs(rises(track(moments, textAt(text, 28, RULE_Y[block])), RULE_Y[block], `what the rule finds for search ${block + 1}`), 'rule', 0.4 + 0.6 * block));
+  soonAs(rises(track(moments, textAt(RULE_LINE, 28, 404)), 404, 'the result of the rule', 0.5), 'rule', 2.8);
+});
+
+test('in motion the line of the lower bar grows down to the foot of the last search in 1.2 seconds as it fades in, its number and what it does rise in, and then a white ring closes on the bar of order, the word that it reads another way; there is no ring in any other step', () => {
+  const moments = momentsIn(beatOf('low'));
+  const line = track(moments, lineAt(672));
+  soonAs(runs(line, 'h', 0, 212, 'the line of the lower bar', SWEEP), 'low', 0.4);
+  assert.ok(line.every(([, item]) => item.y === 84 && item.color === DIM), 'it grows down from the top, in grey');
+  soonAs(rises(track(moments, textAt('0.60', 672, 308)), 308, 'the number of the lower bar', 0.5), 'low', 0.4);
+  soonAs(rises(track(moments, textAt(LOW, 28, 322)), 322, 'what the lower bar does', 0.5), 'low', 0.4);
+  const rings = moments.filter(([, picture]) => picture.paths.length > 0);
+  assert.ok(rings.every(([, picture]) => picture.paths.length === 1 && picture.paths[0].kind === 'stroke' && picture.paths[0].color === INK), 'one white ring');
+  soonAs(rings[0][0], 'low', 0.4 + SWEEP);
+  for (const [t, picture] of rings) {
+    const [x0, y0, x1, y1] = picture.paths[0].box, out = 480 - x0;
+    assert.ok(out >= -1e-9 && out <= CLOSE_IN + 1e-9 && within(y0, 248 - out) && within(x1, 672 + out) && within(y1, 256 + out), `the ring is around the bar of order at ${t.toFixed(2)}`);
+  }
+  const outs = rings.map(([, picture]) => 480 - picture.paths[0].box[0]), alphas = rings.map(([, picture]) => picture.paths[0].alpha);
+  oneWay(outs.map((out) => -out), 'the ring closing in');
+  assert.ok(within(outs[0], CLOSE_IN, 0.5) && within(rings.find(([, picture]) => within(480 - picture.paths[0].box[0], 0))[0] - rings[0][0], RING_CLOSE, 0.03), 'it closes from 6 px out in 0.3 seconds');
+  oneWay(alphas.map((alpha) => -alpha), 'the ring fading');
+  // It comes at 0.4 + SWEEP into the step and is gone RING_HOLD + RING_FADE seconds later: drawn up to the last moment
+  // before that, and never after it.
+  const gone = at('low', 0.4 + SWEEP + RING_HOLD + RING_FADE);
+  assert.ok(alphas[0] === 1 && rings.at(-1)[0] < gone && rings.at(-1)[0] > gone - 0.03 && moments.every(([t, picture]) => t < gone || picture.paths.length === 0), 'it is gone 0.75 seconds after it came');
+  for (const beat of timeline.beats) if (beat.kind !== 'low') assert.ok(momentsIn(beat).every(([, picture]) => picture.paths.length === 0), `no ring in ${beat.kind}`);
+});
+
+test('in motion the two bars of the practice grow from the left together in 0.6 seconds from 0.4 as they fade in, to one length, since the two words are equally close; the lines of the practice rise in', () => {
+  const moments = momentsIn(beatOf('practice'));
+  [[342, 'report'], [360, 'export']].forEach(([y, word]) => {
+    const bars = track(moments, barAt(y));
+    soonAs(runs(bars, 'w', 0, 267, `the bar of ${word}`, GROW), 'practice', 0.4);
+    assert.ok(bars.every(([, item]) => item.color === AMBER), 'in amber');
+    soonAs(rises(track(moments, textAt(word, 470, y)), y, `the word ${word}`, 0.5), 'practice', 0.4);
+    soonAs(rises(track(moments, textAt('0.83', 814, y)), y, `the count of ${word}`, 0.5), 'practice', 0.4);
+  });
+  assert.ok(moments.every(([, picture]) => { const [one, two_] = [barAt(342)(picture), barAt(360)(picture)]; return one === two_ || (one && two_ && one.w === two_.w); }), 'the two bars are always one length');
+  soonAs(rises(track(moments, textAt(PRACTICE, 28, 342)), 342, 'the line of the practice word', 0.5), 'practice', 0.4);
+  soonAs(rises(track(moments, textAt(PRACTICE_TIE, 28, 364)), 364, 'the line of the two words', 0.5), 'practice', 0.4);
+  soonAs(rises(track(moments, textAt(PRACTICE_LINE, 28, 422)), 422, 'the result of the practice', 0.5), 'practice', 2.6);
+});
+
+test('with motion off nothing moves: every text and box drawn at any moment stands where it stands when one of the steps ends, and only its strength or its color changes', () => {
+  const place = { texts: (item) => [item.text, item.x, item.y], rects: (item) => [item.x, item.y, item.w, item.h] };
+  const known = Object.fromEntries(Object.keys(place).map((key) => [key, new Set()]));
+  for (const beat of timeline.beats) {
+    const end = restingAt(beat.start + beat.duration - 1e-6);
+    for (const [key, of] of Object.entries(place)) end[key].forEach((item) => known[key].add(JSON.stringify(of(item))));
+  }
+  for (let t = 0; t <= timeline.duration + 1e-9; t += 0.05) {
+    const picture = restingAt(Math.min(t, timeline.duration));
+    assert.equal(picture.paths.length, 0, 'no ring');
+    for (const [key, of] of Object.entries(place)) {
+      for (const item of picture[key]) if (item.alpha > 0) assert.ok(known[key].has(JSON.stringify(of(item))), `${key} at ${t.toFixed(2)} s: ${JSON.stringify(of(item))} stands where it stands when a step ends`);
+    }
+  }
+});
+
+test('every step ends on the picture at rest: every part is either not there yet or in place, no ring is left, and the frame is the one drawn without motion', () => {
+  assert.deepEqual([DROP, COME, GROW, SWEEP], [8, 0.4, 0.6, 1.2], 'a text rises 8 px into its place in 0.4 seconds, a bar grows in 0.6, and a line of a bar grows down in 1.2');
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    const { motion } = scene(end);
+    const values = [...motion.queries, ...motion.shipped, ...motion.close, ...motion.rule, motion.bar, motion.low, motion.practice];
+    assert.ok(values.length === 15 && values.every((value) => value === 0 || value === 1) && motion.rings.length === 0, `${beat.kind}: every part is either not there yet or in place`);
+    assert.equal(picture(movingAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
+});
+
+test('for other inputs too every step ends on the picture at rest, a ring closes on the closest word of every search that the lower bar reads another way, and each word that reaches the bar turns green as the line passes it', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const [changed, ringed, greens] of [[{ searches: ['refnud policy'] }, [], [0]], [{ searches: ['delivery opera', 'weather policy'] }, [0, 1], []], [{ bar: 0.6, low: 0.5 }, [], [0, 1, 2]],
+    [{ bar: 0.6, low: 0.9 }, [0, 2], [0, 1, 2]], [{ low: 0.8 }, [], [0, 1]], [{ bar: 0.95 }, [0, 1, 2], []]]) {
+    const some = other(changed);
+    const what = JSON.stringify(changed);
+    for (const beat of some.line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.equal(picture(movingAt(end, some.of)), picture(restingAt(end, some.of)), `${what}, ${beat.kind}: the picture at rest`);
+    }
+    const low = momentsIn(some.line.beats[5], some.of);
+    const blocks = new Set(low.flatMap(([, moment]) => moment.paths.map((path) => (path.box[1] + path.box[3]) / 2)).map((middle) => (middle - 92) / 80));
+    assert.deepEqual([...blocks].sort(), ringed, `${what}: a ring on each search that the lower bar reads another way`);
+    // Each ring is around the bar of the closest word of its search, whatever its length.
+    for (const [t, moment] of low) {
+      for (const { box: [x0, y0, x1, y1] } of moment.paths) {
+        const block = ((y0 + y1) / 2 - 92) / 80, out = 480 - x0;
+        assert.ok(within(y0, 88 + 80 * block - out) && within(x1, xOf(some.traced.searches[block].close[0].close) + out) && within(y1, 96 + 80 * block + out), `${what}: the ring of search ${block + 1} at ${t.toFixed(2)}`);
+      }
+    }
+    const first = low.find(([, moment]) => moment.paths.length > 0);
+    if (ringed.length) assert.ok(within(first[0], some.line.beats[5].start + 0.4 + SWEEP, 0.03) && first[1].paths.length === ringed.length, `${what}: all at once, when the line is down`);
+    const x = xOf(some.traced.bar);
+    for (const [t, moment] of momentsIn(some.line.beats[3], some.of)) {
+      const end = lineAt(x)(moment);
+      some.traced.searches.forEach((search, block) => assert.equal(barAt(QUERY_Y[block])(moment).color, greens.includes(block) && end && 84 + end.h >= QUERY_Y[block] ? GREEN : DIM, `${what}: search ${block + 1} at ${t.toFixed(2)}`));
+    }
+  }
 });

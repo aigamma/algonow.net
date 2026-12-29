@@ -5,6 +5,7 @@
 // scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from
 // the real functions, so the picture cannot drift.
+import { clamp01, ease, ramp } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -140,8 +141,11 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// The motion: how far a part drops into its place from above (a line of a trial, a loss, what is told of a trial) or
+// rises into it from below (a line of text), and how far a ring closes in.
+export const DROP = 8, CLOSE_IN = 6;
+// Seconds: the closing and the fading of a ring.
+const RING_CLOSE = 0.3, RING_FADE = 0.4;
 
 // A line for each trial: its number, its loss after the epoch of each rung of the rule, how far the search that
 // shipped lets it run, and how far the rule does. Under the lines stand what the rule pays and what a run of
@@ -164,17 +168,88 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const indexOf_ = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf_(kind) ? 1 : (beatIndex === indexOf_(kind) ? ramp(local, from, duration) : 0));
   const size = trace.trials.length;
-  return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
-    rows: Math.ceil(state('field', 0.47, 2.7) * size),
-    shipped: Math.ceil(state('shipped', 0.47, 2.7) * size),
+  const { shipped, rule, full, practice } = trace;
+  const count = rule.rungs.length;
+  const rowsBy = state('field', 0.47, 2.7) * size, toldBy = state('shipped', 0.47, 2.7) * size, rungsBy = state('rungs', 0.47, 2.7) * count;
+  const oldResult = state('end', 1.6, 0.5), costLine = state('cost', 0.4, 0.5), newResult = state('cost', 1.6, 0.5), fullLine = state('both', 0.4, 0.5);
+  const practiceLine = state('practice', 0.4, 0.5), practiceResult = state('practice', 2.6, 0.5);
+
+  // The motion, all of it on the way to the picture that the fields below describe: each line of a trial drops into
+  // its place as it fades in; so does what each search tells of a trial, with its box; the losses after the later
+  // rungs drop in column by column; the lines of text rise in; and rings close on what makes the point of a step, and
+  // fade once they have made it.
+  const rings = [];
+  const ringOn = (spec, color, kind, from, goneAt) => {
+    if (beatIndex !== indexOf_(kind)) return;
+    const close = ramp(local, from, RING_CLOSE), gone = ramp(local, goneAt, RING_FADE);
+    if (close > 0 && gone < 1) rings.push({ ...spec, color, close, gone });
+  };
+  // A part of a line of text after the text before it, and a stretch of a line from `x` to the end of a text at `to`,
+  // each `pad` px out.
+  const piece = (x, y, before, text, pad) => ({ kind: 'part', x, y, before, text, pad });
+  const reach = (x, y, to, text, pad) => ({ kind: 'reach', x, y, to, text, pad });
+  const tail = (text, part) => [text.slice(0, text.length - part.length), part];
+  const lines = linesOf(trace);
+  const placeOf = (trial) => trace.trials.findIndex((row) => row.trial === trial);
+  const lossAt = (trial, rung) => piece(lossX(rung), rowY(placeOf(trial)), '', shown(trace.trials[placeOf(trial)].losses[rule.rungs[rung][0] - 1]), 2);
+  // The field, once every trial stands: the leader after 1 epoch, its number and its loss.
+  if (size) ringOn(reach(X_NOTE, rowY(placeOf(shipped.winner)), lossX(0), shown(trace.trials[placeOf(shipped.winner)].losses[0]), 4), INK, 'field', 3.3, 3.65);
+  // As shipped, once every trial is told: the leader, which runs on alone.
+  if (size) ringOn(reach(ROWS.shipped - ROWS.boxLeft, rowY(placeOf(shipped.winner)), ROWS.shipped, 'the winner', 3), RED, 'shipped', 3.3, 3.65);
+  // Every trial at the end, once the result as shipped stands: where the leader ends, and where the trial that ends
+  // lowest does, or only the leader when it ends lowest itself.
+  if (shipped.winner === full.winner) ringOn(lossAt(shipped.winner, count - 1), GREEN, 'end', 2.3, 2.65);
+  else {
+    ringOn(lossAt(shipped.winner, count - 1), RED, 'end', 2.3, 2.65);
+    ringOn(lossAt(full.winner, count - 1), GREEN, 'end', 2.9, 3.25);
+  }
+  // The rungs of the rule: at each, as it comes, the losses that its field is ranked by; and, once the last is done,
+  // the winner.
+  rule.rungs.forEach(([, field], rung) => {
+    const from = 0.47 + 2.7 * rung / count + 0.05;
+    field.forEach((trial) => ringOn(lossAt(trial, rung), INK, 'rungs', from, from + 0.35));
+  });
+  if (size) ringOn(reach(ROWS.rule - ROWS.boxLeft, rowY(placeOf(rule.winner)), ROWS.rule, 'the winner', 3), GREEN, 'rungs', 3.3, 3.65);
+  // What the rule pays, once its line stands: each rung, a field times the epochs since the rung before; the sum; and
+  // then the winner of the rule, in its result.
+  const terms = paid(rule.rungs).map(([trials, more]) => `${trials} x ${more}`);
+  let before = 'the rule pays ';
+  terms.forEach((term, k) => {
+    const from = 1.0 + 0.9 * k / Math.max(1, terms.length - 1);
+    ringOn(piece(X_NOTE, LINES.cost, before, term, 2), GREEN, 'cost', from, from + 0.35);
+    before += `${term} + `;
+  });
+  ringOn(piece(X_NOTE, LINES.cost, `${before.slice(0, -3)} = `, epochs(rule.spent), 2), GREEN, 'cost', 2.4, 2.75);
+  ringOn(piece(X_NOTE, 404, ...tail(lines.rule, `trial ${rule.winner}, which ends at ${shown(rule.ends)}`), 2), GREEN, 'cost', 3.0, 3.35);
+  // The two results and a run of every trial to the end: what each pays, and the loss it ends at.
+  ringOn(piece(X_NOTE, 386, 'as shipped: ', epochs(shipped.spent), 2), RED, 'both', 1.1, 1.45);
+  ringOn(piece(X_NOTE, 386, ...tail(lines.shipped, shown(shipped.ends)), 2), RED, 'both', 1.1, 1.45);
+  ringOn(piece(X_NOTE, 404, 'with the rule: ', epochs(rule.spent), 2), GREEN, 'both', 1.8, 2.15);
+  ringOn(piece(X_NOTE, 404, ...tail(lines.rule, shown(rule.ends)), 2), GREEN, 'both', 1.8, 2.15);
+  ringOn(piece(X_NOTE, LINES.full, 'every trial to the end: ', epochs(full.spent), 2), INK, 'both', 2.5, 2.85);
+  ringOn(piece(X_NOTE, LINES.full, ...tail(lines.full, `${shown(full.ends)}, of trial ${full.winner}`), 2), INK, 'both', 2.5, 2.85);
+  // The practice: the trial that leads, the loss that is not a number, the winner, and where such a loss is ranked.
+  ringOn(piece(X_NOTE, 342, 'practice: ', `trial ${practice.leader} leads after 1 epoch`, 2), AMBER, 'practice', 1.0, 1.35);
+  ringOn(piece(X_NOTE, 342, ...tail(lines.practiceLead, 'a loss that is not a number'), 2), AMBER, 'practice', 1.6, 1.95);
+  ringOn(piece(X_NOTE, 364, 'practice: with such a loss behind every number, ', `the winner is trial ${practice.winner}`, 2), AMBER, 'practice', 2.2, 2.55);
+  ringOn(piece(X_NOTE, 422, ...tail(lines.practiceResult, 'ranked last'), 2), AMBER, 'practice', 3.3, 3.65);
+  const each = (by, length) => Array.from({ length }, (_, k) => clamp01(by - k));
+  const columns = count - 1;
+  const motion = { rings, rows: each(rowsBy, size), told: each(toldBy, size), rungs: each(rungsBy, count),
+    columns: Array.from({ length: columns }, (_, column) => state('end', 0.4 + 0.5 * column / Math.max(1, columns - 1), 0.4)),
+    texts: { oldResult, costLine, newResult, fullLine, practiceLine, practiceResult } };
+
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace, motion,
+    rows: Math.ceil(rowsBy),
+    shipped: Math.ceil(toldBy),
     rest: state('end', 0.4, 0.5),
-    oldResult: state('end', 1.6, 0.5),
-    rungs: Math.ceil(state('rungs', 0.47, 2.7) * trace.rule.rungs.length),
-    costLine: state('cost', 0.4, 0.5),
-    newResult: state('cost', 1.6, 0.5),
-    fullLine: state('both', 0.4, 0.5),
-    practiceLine: state('practice', 0.4, 0.5),
-    practiceResult: state('practice', 2.6, 0.5),
+    oldResult,
+    rungs: Math.ceil(rungsBy),
+    costLine,
+    newResult,
+    fullLine,
+    practiceLine,
+    practiceResult,
     finished };
 }
 
@@ -191,6 +266,34 @@ function label_(ctx, text, x, y, color = DIM, size = 10.5) {
   ctx.fillText(text, x, y);
 }
 
+// The lines of text under the trials: what the rule pays, a run of every trial to the end, the two lines of the
+// practice, and the three results.
+export function linesOf(trace) {
+  const { shipped, rule, full, practice } = trace;
+  const lost = practice.lost.length;
+  return { cost: `the rule pays ${paid(rule.rungs).map(([count, more]) => `${count} x ${more}`).join(' + ')} = ${epochs(rule.spent)}: a field times the epochs since the rung before`,
+    full: `every trial to the end: ${epochs(full.spent)}, and the lowest loss is ${shown(full.ends)}, of trial ${full.winner}`,
+    practiceLead: `practice: trial ${practice.leader} leads after 1 epoch, and ${lost} of ${practice.losses.length} trials ${lost === 1 ? 'reports' : 'report'} a loss that is not a number`,
+    practiceWin: `practice: with such a loss behind every number, the winner is trial ${practice.winner}, with ${shown(practice.ends)} at the end, for ${epochs(practice.spent)}`,
+    shipped: `as shipped: ${epochs(shipped.spent)}, and the winner is trial ${shipped.winner}, which ends at ${shown(shipped.ends)}`,
+    rule: `with the rule: ${epochs(rule.spent)}, and the winner is trial ${rule.winner}, which ends at ${shown(rule.ends)}`,
+    practiceResult: 'practice: a loss that is not a number is ranked last' };
+}
+export const CHAR = 6.3;
+// The width of a text: measured by the canvas where it can measure, and counted in signs where it cannot.
+export const widthOf = (ctx, text) => ctx.measureText(text)?.width ?? [...text].length * CHAR;
+// What a picture at rest is drawn with: no motion, every part in its place.
+const REST = { rings: [], rows: [], told: [], rungs: [], columns: [], texts: {} };
+const got = (list, key) => (list === undefined || list[key] === undefined ? 1 : list[key]);
+const away = (progress) => DROP * (1 - ease(progress));
+// The box of a ring: a part of a line of text, from the left of its first sign to the right of its last; or a stretch
+// of a line from its left to the end of a text; each `pad` px out.
+function boxOf(ctx, ring) {
+  ctx.font = `10.5px ${MONO}`;
+  if (ring.kind === 'reach') return [ring.x - ring.pad, ring.y - 9 - ring.pad, ring.to + widthOf(ctx, ring.text) - ring.x + 2 * ring.pad, 11 + 2 * ring.pad];
+  return [ring.x + widthOf(ctx, ring.before) - ring.pad, ring.y - 9 - ring.pad, widthOf(ctx, ring.text) + 2 * ring.pad, 11 + 2 * ring.pad];
+}
+
 export function drawScene(ctx, scene) {
   ctx.globalAlpha = 1;
   ctx.fillStyle = BG;
@@ -205,9 +308,15 @@ export function drawScene(ctx, scene) {
   };
   const say = (alpha, text, x, y, color) => faded(alpha, () => label_(ctx, text, x, y, color));
   const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
+  const m = scene.motion || REST;
+  // A text that drops into its place as it fades in; how far a line of text still has to rise; and how strongly a
+  // column of later losses is drawn: by its own progress in motion, and by the share of the step at rest.
+  const drop = (come, text, x, y, color) => say(come, text, x, y - away(come), color);
+  const rise = (key) => away(got(m.texts, key));
+  const column = (place) => (m.columns === undefined || m.columns[place] === undefined ? scene.rest : m.columns[place]);
   const { trace } = scene;
-  const { shipped, rule, full, practice } = trace;
-  const lost = practice.lost.length;
+  const { shipped, rule } = trace;
+  const lines = linesOf(trace);
   label_(ctx, `the winner ends at ${shown(shipped.ends)} as shipped, for ${epochs(shipped.spent)}, and at ${shown(rule.ends)} with the rule, for ${epochs(rule.spent)}`, X_NOTE, 30, INK, 13);
   label_(ctx, 'a line for each trial: its loss after some epochs, bright where a search ranks by it, and how far each search lets it run', X_NOTE, 50, DIM);
 
@@ -216,36 +325,39 @@ export function drawScene(ctx, scene) {
   // a rung of the rule ranks by them. Behind them: how far each search lets the trial run.
   label_(ctx, 'trial', X_NOTE, ROWS.head);
   label_(ctx, 'after 1', lossX(0), ROWS.head);
-  faded(scene.rest, () => rule.rungs.slice(1).forEach((rung, place) => label_(ctx, `after ${rung[0]}`, lossX(place + 1), ROWS.head)));
-  if (scene.shipped > 0) label_(ctx, 'as shipped', ROWS.shipped, ROWS.head);
-  if (scene.rungs > 0) label_(ctx, 'with the rule', ROWS.rule, ROWS.head);
+  rule.rungs.slice(1).forEach((rung, place) => say(column(place), `after ${rung[0]}`, lossX(place + 1), ROWS.head - away(got(m.columns, place)), DIM));
+  if (scene.shipped > 0) drop(got(m.told, 0), 'as shipped', ROWS.shipped, ROWS.head, DIM);
+  if (scene.rungs > 0) drop(got(m.rungs, 0), 'with the rule', ROWS.rule, ROWS.head, DIM);
   trace.trials.slice(0, scene.rows).forEach((row, place) => {
-    const y = rowY(place);
-    label_(ctx, String(row.trial), X_NOTE, y, INK);
-    label_(ctx, shown(row.losses[0]), lossX(0), y, INK);
-    faded(scene.rest, () => rule.rungs.slice(1).forEach((rung, later) => label_(ctx, shown(row.losses[rung[0] - 1]), lossX(later + 1), y, later + 1 < scene.rungs && row.rule >= rung[0] ? INK : DIM)));
+    const y = rowY(place), come = got(m.rows, place);
+    // The line of a trial drops into its place as it fades in: its number and its loss after 1 epoch.
+    drop(come, String(row.trial), X_NOTE, y, INK);
+    drop(come, shown(row.losses[0]), lossX(0), y, INK);
+    rule.rungs.slice(1).forEach((rung, later) => say(column(later), shown(row.losses[rung[0] - 1]), lossX(later + 1), y - away(got(m.columns, later)), later + 1 < scene.rungs && row.rule >= rung[0] ? INK : DIM));
+    // What a search tells of a trial drops in as it fades in, with the box before the winner.
+    const box = (told, color) => faded(told, () => bar((color === RED ? ROWS.shipped : ROWS.rule) - ROWS.boxLeft, y - ROWS.boxUp - away(told), ROWS.box, ROWS.box, color));
     if (place < scene.shipped) {
-      const won = row.trial === shipped.winner;
-      label_(ctx, row.told[0], ROWS.shipped, y, won ? RED : DIM);
-      if (won) bar(ROWS.shipped - ROWS.boxLeft, y - ROWS.boxUp, ROWS.box, ROWS.box, RED);
+      const won = row.trial === shipped.winner, told = got(m.told, place);
+      drop(told, row.told[0], ROWS.shipped, y, won ? RED : DIM);
+      if (won) box(told, RED);
     }
     // A trial is told once the rung at which it stopped is done, and the winner at the last rung.
     if (scene.rungs > 0 && row.rule <= rule.rungs[scene.rungs - 1][0]) {
-      const won = row.trial === rule.winner;
-      label_(ctx, row.told[1], ROWS.rule, y, won ? GREEN : DIM);
-      if (won) bar(ROWS.rule - ROWS.boxLeft, y - ROWS.boxUp, ROWS.box, ROWS.box, GREEN);
+      const won = row.trial === rule.winner, told = got(m.rungs, rule.rungs.findIndex((rung) => rung[0] === row.rule));
+      drop(told, row.told[1], ROWS.rule, y, won ? GREEN : DIM);
+      if (won) box(told, GREEN);
     }
   });
-  // What the rule pays, rung by rung, and what a run of every trial to the end gives.
-  say(scene.costLine, `the rule pays ${paid(rule.rungs).map(([count, more]) => `${count} x ${more}`).join(' + ')} = ${epochs(rule.spent)}: a field times the epochs since the rung before`, X_NOTE, LINES.cost, GREEN);
-  say(scene.fullLine, `every trial to the end: ${epochs(full.spent)}, and the lowest loss is ${shown(full.ends)}, of trial ${full.winner}`, X_NOTE, LINES.full, INK);
+  // What the rule pays, rung by rung, and what a run of every trial to the end gives: each line rises in as it fades in.
+  say(scene.costLine, lines.cost, X_NOTE, LINES.cost + rise('costLine'), GREEN);
+  say(scene.fullLine, lines.full, X_NOTE, LINES.full + rise('fullLine'), INK);
 
   // The practice variation, and the three results.
-  say(scene.practiceLine, `practice: trial ${practice.leader} leads after 1 epoch, and ${lost} of ${practice.losses.length} trials ${lost === 1 ? 'reports' : 'report'} a loss that is not a number`, X_NOTE, 342, AMBER);
-  say(scene.practiceLine, `practice: with such a loss behind every number, the winner is trial ${practice.winner}, with ${shown(practice.ends)} at the end, for ${epochs(practice.spent)}`, X_NOTE, 364, AMBER);
-  say(scene.oldResult, `as shipped: ${epochs(shipped.spent)}, and the winner is trial ${shipped.winner}, which ends at ${shown(shipped.ends)}`, X_NOTE, 386, RED);
-  say(scene.newResult, `with the rule: ${epochs(rule.spent)}, and the winner is trial ${rule.winner}, which ends at ${shown(rule.ends)}`, X_NOTE, 404, GREEN);
-  say(scene.practiceResult, 'practice: a loss that is not a number is ranked last', X_NOTE, 422, AMBER);
+  say(scene.practiceLine, lines.practiceLead, X_NOTE, 342 + rise('practiceLine'), AMBER);
+  say(scene.practiceLine, lines.practiceWin, X_NOTE, 364 + rise('practiceLine'), AMBER);
+  say(scene.oldResult, lines.shipped, X_NOTE, 386 + rise('oldResult'), RED);
+  say(scene.newResult, lines.rule, X_NOTE, 404 + rise('newResult'), GREEN);
+  say(scene.practiceResult, lines.practiceResult, X_NOTE, 422 + rise('practiceResult'), AMBER);
 
   // The key.
   bar(30, 446, 18, 2, RED);
@@ -254,4 +366,18 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'the rule: the better half at each rung', 355, 451);
   bar(778, 446, 18, 2, AMBER);
   label_(ctx, 'practice', 803, 451);
+
+  // The rings, last, over everything: each closes in on its part, and fades once it has made its point.
+  for (const ring of m.rings) {
+    const edge = boxOf(ctx, ring);
+    const out = CLOSE_IN * (1 - ease(ring.close));
+    ctx.globalAlpha = 1 - ring.gone;
+    ctx.strokeStyle = ring.color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.rect(edge[0] - out, edge[1] - out, edge[2] + 2 * out, edge[3] + 2 * out);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = 1;
 }

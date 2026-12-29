@@ -6,7 +6,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, tableOf, sortValue, ranked, firstEpoch, halving, stops, told, joined, shown, epochs, paid, rowY, lossX, PLACES, X_NOTE, ROWS, LINES, ROOM, W, H, STEP_MS } from '../scenarios/halve-the-field-at-each-rung-of-a-search/visuals/halvingModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, tableOf, sortValue, ranked, firstEpoch, halving, stops, told, joined, shown, epochs, paid, rowY, lossX, PLACES, X_NOTE, ROWS, LINES, ROOM, W, H, STEP_MS, DROP, CLOSE_IN } from '../scenarios/halve-the-field-at-each-rung-of-a-search/visuals/halvingModel.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const from = (relative) => new URL(`../scenarios/halve-the-field-at-each-rung-of-a-search/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('losses.json'), 'utf8'));
@@ -18,6 +19,8 @@ const trace = buildTrace(data);
 const timeline = buildTimeline(trace, data);
 const kinds = timeline.beats.map((beat) => beat.kind);
 const scene = (seconds) => sceneAt(timeline, trace, data, seconds);
+// The scene without its motion: every part in the place that the fields of the scene give it.
+const still = (seconds) => ({ ...scene(seconds), motion: undefined });
 const beatOf = (kind) => timeline.beats.find((beat) => beat.kind === kind);
 const endOf = (kind) => beatOf(kind).start + beatOf(kind).duration - 0.01;
 const at = (kind, seconds) => beatOf(kind).start + seconds;
@@ -290,22 +293,22 @@ test('the trials come one after the other with their loss after 1 epoch, then th
   const early = drawn(0.1);
   assert.deepEqual([early.written.map((entry) => [entry.text, entry.x, entry.y, entry.color]).slice(0, 2), table(early), boxes(early), early.written.filter((entry) => entry.y > 80 && entry.y < 430).length],
     [[[TITLE, 28, 30, INK], [SECOND, 28, 50, DIM]], [['trial', 28, 72, DIM, 1], ['after 1', 96, 72, DIM, 1]], [], 0], 'at first the heading is there, and the two headings of the trials');
-  const some = drawn(at('field', 1.2));
+  const some = drawn(at('field', 1.2), still);
   assert.deepEqual([[0.4, 0.5, 0.8, 0.9, 1.1, 1.2, 2.8, 2.9].map((seconds) => scene(at('field', seconds)).rows), table(some), boxes(some), table(some).slice(2)],
     [[0, 1, 1, 2, 2, 3, 7, 8], wantedTable({ rows: 3 }), [], [['1', 28, 92, INK, 1], ['0.911', 96, 92, INK, 1], ['2', 28, 116, INK, 1], ['0.817', 96, 116, INK, 1], ['3', 28, 140, INK, 1], ['0.712', 96, 140, INK, 1]]],
     'after 1.2 seconds three trials are there, each with its number and its loss after 1 epoch');
   const all = drawn(endOf('field'));
   assert.deepEqual([table(all), boxes(all), table(all).filter((entry) => entry[1] === 96).map((entry) => [entry[0], entry[2]])],
     [wantedTable({ rows: 8 }), [], [['after 1', 72], ['0.911', 92], ['0.817', 116], ['0.712', 140], ['0.610', 164], ['0.542', 188], ['0.456', 212], ['0.448', 236], ['0.472', 260]]]);
-  const told_ = drawn(at('shipped', 2.9));
-  assert.deepEqual([[0.4, 0.5, 0.8, 0.9, 1.1, 1.2, 2.8, 2.9].map((seconds) => scene(at('shipped', seconds)).shipped), table(drawn(at('shipped', 1.2))), boxes(drawn(at('shipped', 2.8))), table(told_).filter((entry) => entry[1] === 450), boxes(told_)],
+  const told_ = drawn(at('shipped', 2.9), still);
+  assert.deepEqual([[0.4, 0.5, 0.8, 0.9, 1.1, 1.2, 2.8, 2.9].map((seconds) => scene(at('shipped', seconds)).shipped), table(drawn(at('shipped', 1.2), still)), boxes(drawn(at('shipped', 2.8), still)), table(told_).filter((entry) => entry[1] === 450), boxes(told_)],
     [[0, 1, 1, 2, 2, 3, 7, 8], wantedTable({ rows: 8, shipped: 3 }), [[438, 229, 6, 6, RED, 1]], [['as shipped', 450, 72, DIM, 1], [OUT, 450, 92, DIM, 1], [OUT, 450, 116, DIM, 1], [OUT, 450, 140, DIM, 1], [OUT, 450, 164, DIM, 1], [OUT, 450, 188, DIM, 1], [OUT, 450, 212, DIM, 1],
       ['the winner', 450, 236, RED, 1], [OUT, 450, 260, DIM, 1]], [[438, 229, 6, 6, RED, 1]]],
     'as shipped seven trials stop after 1 epoch, and trial 7, which leads, is the winner, in red with a red box before it');
   const ended = drawn(endOf('end'));
   const state = { rows: 8, shipped: 8 };
-  assert.deepEqual([[0.35, 0.65, 0.95].map((seconds) => Math.round(scene(at('end', seconds)).rest * 100)), [1.55, 1.85, 2.15].map((seconds) => Math.round(scene(at('end', seconds)).oldResult * 100)), table(drawn(at('end', 0.65))).filter((entry) => entry[4] !== 1).length,
-    table(drawn(at('end', 0.65))).filter((entry) => entry[2] === 236), table(ended), boxes(ended), results(ended).map((entry) => [entry.text, entry.x, entry.y, entry.color]), Math.round(results(drawn(at('end', 1.85)))[0].alpha * 100), results(drawn(at('end', 1.5))).length,
+  assert.deepEqual([[0.35, 0.65, 0.95].map((seconds) => Math.round(scene(at('end', seconds)).rest * 100)), [1.55, 1.85, 2.15].map((seconds) => Math.round(scene(at('end', seconds)).oldResult * 100)), table(drawn(at('end', 0.65), still)).filter((entry) => entry[4] !== 1).length,
+    table(drawn(at('end', 0.65), still)).filter((entry) => entry[2] === 236), table(ended), boxes(ended), results(ended).map((entry) => [entry.text, entry.x, entry.y, entry.color]), Math.round(results(drawn(at('end', 1.85), still))[0].alpha * 100), results(drawn(at('end', 1.5), still)).length,
     table(ended).filter((entry) => entry[1] === 288).map((entry) => [entry[0], entry[3]])],
     [[0, 50, 100], [0, 50, 100], 27, [['7', 28, 236, INK, 1], ['0.448', 96, 236, INK, 1], ['0.385', 160, 236, DIM, 0.5], ['0.375', 224, 236, DIM, 0.5], ['0.379', 288, 236, DIM, 0.5], ['the winner', 450, 236, RED, 1]], wantedTable({ ...state, rest: 1 }), wantedBoxes(state),
       [[OLD_LINE, 28, 386, RED]], 50, 0, [['after 8', DIM], ['0.654', DIM], ['0.550', DIM], ['0.457', DIM], ['0.393', DIM], ['0.351', DIM], ['0.345', DIM], ['0.379', DIM], ['0.446', DIM]]],
@@ -316,15 +319,15 @@ test('the trials come one after the other with their loss after 1 epoch, then th
 
 test('the rule ranks the field at four rungs and lets the better half go on, the losses that a rung ranks by turn bright, and its winner has the lowest loss at the end', () => {
   const before = { rows: 8, shipped: 8, rest: 1 };
-  const first = drawn(at('rungs', 1.1));
+  const first = drawn(at('rungs', 1.1), still);
   assert.deepEqual([[0.4, 0.5, 1.1, 1.2, 1.8, 1.9, 2.4, 2.5].map((seconds) => scene(at('rungs', seconds)).rungs), table(first), boxes(first), table(first).filter((entry) => entry[1] === 640).map((entry) => [entry[0], entry[2]]), table(first).filter((entry) => entry[1] === 160 && entry[3] === INK).length],
     [[0, 1, 1, 2, 2, 3, 3, 4], wantedTable({ ...before, rungs: 1 }), wantedBoxes(before), [['with the rule', 72], [OUT, 92], [OUT, 116], [OUT, 140], [OUT, 164]], 0],
     'after the first rung the four trials with the highest loss after 1 epoch are told as stopped, and no loss after 2 epochs is bright yet');
-  const secondRung = drawn(at('rungs', 1.8));
+  const secondRung = drawn(at('rungs', 1.8), still);
   assert.deepEqual([table(secondRung), table(secondRung).filter((entry) => entry[1] === 160 && entry[3] === INK).map((entry) => [entry[0], entry[2]]), table(secondRung).filter((entry) => entry[1] === 640).map((entry) => [entry[0], entry[2]]).slice(5), boxes(secondRung)],
     [wantedTable({ ...before, rungs: 2 }), [['0.471', 188], ['0.404', 212], ['0.385', 236], ['0.452', 260]], [['stopped after 2', 188], ['stopped after 2', 260]], wantedBoxes(before)],
     'at the second rung the losses after 2 epochs of trials 5, 6, 7 and 8 are bright, and trials 5 and 8, the two with the higher ones, are told as stopped');
-  const thirdRung = drawn(at('rungs', 2.4));
+  const thirdRung = drawn(at('rungs', 2.4), still);
   assert.deepEqual([table(thirdRung), table(thirdRung).filter((entry) => entry[1] === 224 && entry[3] === INK).map((entry) => [entry[0], entry[2]]), table(thirdRung).filter((entry) => entry[1] === 640 && entry[2] === 236), table(thirdRung).filter((entry) => entry[1] === 640 && entry[2] === 212)],
     [wantedTable({ ...before, rungs: 3 }), [['0.350', 212], ['0.375', 236]], [['stopped after 4', 640, 236, DIM, 1]], []], 'at the third rung the losses after 4 epochs of trials 6 and 7 are bright, and trial 7 is told as stopped: trial 6 is not told yet');
   const ranked_ = drawn(endOf('rungs'));
@@ -334,20 +337,20 @@ test('the rule ranks the field at four rungs and lets the better half go on, the
       ['with the rule', OUT, OUT, OUT, OUT, 'stopped after 2', 'the winner', 'stopped after 4', 'stopped after 2']],
     'seven losses after the later rungs are bright, 4 + 2 + 1, and trial 6 is the winner in green, with a green box before it');
   const cost = drawn(endOf('cost'));
-  assert.deepEqual([[0.35, 0.65, 0.95].map((seconds) => Math.round(scene(at('cost', seconds)).costLine * 100)), [1.55, 1.85, 2.15].map((seconds) => Math.round(scene(at('cost', seconds)).newResult * 100)), table(drawn(at('cost', 0.65))).slice(-1), table(cost), boxes(cost),
-    results(cost).map((entry) => [entry.text, entry.x, entry.y, entry.color]), Math.round(results(drawn(at('cost', 1.85)))[1].alpha * 100), results(drawn(at('cost', 1.5))).length],
+  assert.deepEqual([[0.35, 0.65, 0.95].map((seconds) => Math.round(scene(at('cost', seconds)).costLine * 100)), [1.55, 1.85, 2.15].map((seconds) => Math.round(scene(at('cost', seconds)).newResult * 100)), table(drawn(at('cost', 0.65), still)).slice(-1), table(cost), boxes(cost),
+    results(cost).map((entry) => [entry.text, entry.x, entry.y, entry.color]), Math.round(results(drawn(at('cost', 1.85), still))[1].alpha * 100), results(drawn(at('cost', 1.5), still)).length],
     [[0, 50, 100], [0, 50, 100], [[COST, 28, 296, GREEN, 0.5]], wantedTable({ ...done, costLine: 1 }), wantedBoxes(done), [[OLD_LINE, 28, 386, RED], [NEW_LINE, 28, 404, GREEN]], 50, 1],
     'under the trials stands what the rule pays: 8 trials for 1 epoch, 4 for 1 more, 2 for 2 more and 1 for 4 more, 20 epochs; then its result comes in green under the one as shipped');
   const both = drawn(endOf('both'));
-  assert.deepEqual([[0.35, 0.65, 0.95].map((seconds) => Math.round(scene(at('both', seconds)).fullLine * 100)), table(drawn(at('both', 0.65))).slice(-1), table(both), boxes(both), both.written.filter((entry) => entry.color === AMBER).length, results(both).length],
+  assert.deepEqual([[0.35, 0.65, 0.95].map((seconds) => Math.round(scene(at('both', seconds)).fullLine * 100)), table(drawn(at('both', 0.65), still)).slice(-1), table(both), boxes(both), both.written.filter((entry) => entry.color === AMBER).length, results(both).length],
     [[0, 50, 100], [[FULL, 28, 316, INK, 0.5]], wantedTable({ ...done, costLine: 1, fullLine: 1 }), wantedBoxes(done), 0, 2], 'then what a run of every trial to the end gives: 64 epochs for the same trial');
 });
 
 test('the practice variation has two lines in amber, with the trial that leads and then has no number and the winner when such a loss is ranked last, and a result', () => {
   const practice = drawn(endOf('practice'));
   const amber = practice.written.filter((entry) => entry.color === AMBER && entry.y < 380).map((entry) => [entry.text, entry.x, entry.y]);
-  assert.deepEqual([amber, practice.rects.filter((rect) => rect.color === AMBER && rect.y < 440).length, results(practice).map((entry) => [entry.text, entry.color])[2], results(drawn(at('practice', 2.4))).length, drawn(at('practice', 0.35)).written.filter((entry) => entry.color === AMBER).length,
-    drawn(at('practice', 0.65)).written.filter((entry) => entry.color === AMBER).map((entry) => Math.round(entry.alpha * 100)), Math.round(results(drawn(at('practice', 2.85)))[2].alpha * 100), [0.35, 0.65, 0.95].map((seconds) => Math.round(scene(at('practice', seconds)).practiceLine * 100)),
+  assert.deepEqual([amber, practice.rects.filter((rect) => rect.color === AMBER && rect.y < 440).length, results(practice).map((entry) => [entry.text, entry.color])[2], results(drawn(at('practice', 2.4), still)).length, drawn(at('practice', 0.35), still).written.filter((entry) => entry.color === AMBER).length,
+    drawn(at('practice', 0.65), still).written.filter((entry) => entry.color === AMBER).map((entry) => Math.round(entry.alpha * 100)), Math.round(results(drawn(at('practice', 2.85), still))[2].alpha * 100), [0.35, 0.65, 0.95].map((seconds) => Math.round(scene(at('practice', seconds)).practiceLine * 100)),
     [2.55, 2.85, 3.15].map((seconds) => Math.round(scene(at('practice', seconds)).practiceResult * 100))],
     [[[PRACTICE, 28, 342], [PRACTICE_WIN, 28, 364]], 0, [PRACTICE_LINE, AMBER], 2, 0, [50, 50], 50, [0, 50, 100], [0, 50, 100]], 'trial 8 leads after 1 epoch and then has no number; ranked behind every number it does not go on, and trial 6 wins for 20 epochs');
 });
@@ -377,7 +380,7 @@ test('the steps come in order: the field, the search as shipped, every trial at 
     'the eight trials, what is told of them as shipped, and the four rungs each take 2.7 seconds to come');
   // At every moment the picture agrees with itself: the trials, their losses, what is told of them, the boxes, the two lines under them, and each line of text.
   for (let t = 0; t <= timeline.duration; t += 0.1) {
-    const picture = drawn(t);
+    const picture = drawn(t, still);
     const now = scene(t);
     const where_ = `at ${t.toFixed(1)}`;
     assert.deepEqual([table(picture), boxes(picture)], [wantedTable(now), wantedBoxes(now)], where_);
@@ -405,10 +408,13 @@ test('the final scene holds the trials with their losses and what both searches 
     before = values;
   }
   const { ctx, calls, written: said } = recorder();
-  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
+  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, still(t));
   said.length = 0;
   drawScene(ctx, scene(timeline.duration));
   assert.deepEqual([...calls].sort(), ['fillRect', 'fillText']);
+  const moving = recorder();
+  for (let t = 0; t <= timeline.duration; t += 0.1) drawScene(moving.ctx, scene(t));
+  assert.deepEqual([...moving.calls].sort(), ['beginPath', 'fillRect', 'fillText', 'measureText', 'rect', 'stroke'], 'in motion the rings are drawn as paths, their texts measured where the canvas can measure');
   const saidAll = said.map((entry) => entry.text);
   for (const text of [TITLE, SECOND, 'trial', 'after 1', 'after 2', 'after 4', 'after 8', 'as shipped', 'with the rule', ...TRIALS.map((line) => String(line.trial)), ...TRIALS.flatMap((line) => line.losses), ...TRIALS.map((line) => line.old), ...TRIALS.map((line) => line.fresh), COST, FULL,
     PRACTICE, PRACTICE_WIN, OLD_LINE, NEW_LINE, PRACTICE_LINE, 'as shipped: the leader after 1 epoch', 'the rule: the better half at each rung', 'practice']) assert.ok(saidAll.includes(text), text);
@@ -427,8 +433,267 @@ test('the final scene holds the trials with their losses and what both searches 
     [[[0, 0, BG, 1, 0]], true, [[0, 0, BG, 1, 0]]], 'the canvas is cleared once, before anything is drawn; the heading is larger than every other text');
   const faint = recorder();
   faint.ctx.globalAlpha = 0.3;
-  drawScene(faint.ctx, scene(5));
+  drawScene(faint.ctx, still(5));
   assert.deepEqual([faint.clears, faint.written.length > 5 && faint.written.every((entry) => entry.alpha === 1)], [[[0, 0, BG, 1, 0]], true], 'a context that comes in faint is set right before the canvas is cleared');
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ---------------------------------------------------------------- motion
+
+const when = (kind, seconds) => beatOf(kind).start + seconds;
+const drawnAt = (seconds, of = scene) => frame(W, H, of, drawScene, seconds);
+const restingAt = (seconds, of = scene) => frame(W, H, (moment) => ({ ...of(moment), motion: undefined }), drawScene, seconds);
+// Every 0.02 s of a step, and its very last moment.
+const momentsOf = (beat, of = scene) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnAt(t, of)]);
+  out.push([beat.start + beat.duration - 1e-6, drawnAt(beat.start + beat.duration - 1e-6, of)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const howMany = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+// An eased run, sampled every 0.02 s: the steps from one frame to the next rise to one peak and then fall, with no
+// jump at either end, and the first and the last step are small beside the largest: it starts slowly and settles
+// slowly, which a run at an even pace does not.
+const smooth = (values, what) => {
+  const steps = values.slice(1).map((value, k) => value - values[k]);
+  const peak = steps.indexOf(Math.max(...steps));
+  steps.forEach((step, k) => k === 0 || assert.ok(k <= peak ? step >= steps[k - 1] - 1e-9 : step <= steps[k - 1] + 1e-9, `${what} runs smoothly, with no jump`));
+  const moving = steps.filter((step) => step > 1e-9);
+  assert.ok(moving.length >= 5 && moving[0] < steps[peak] / 2 && moving.at(-1) < steps[peak] / 2, `${what} starts slowly and settles slowly`);
+};
+// One part through the moments of a step: when it is drawn, and where.
+const track = (moments, pick) => moments.map(([t, picture]) => [t, pick(picture)]).filter(([, item]) => item);
+// A part that drops (or, with `below`, rises) DROP px into its place and settles there within `soon` seconds of coming
+// in, fading in as it comes; gives when it was first drawn.
+const settlesOn = (items, rest, what, below = false, soon = 0.4) => {
+  const values = items.map(([, item]) => item.y);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(below ? values.map((y) => -y) : values, what);
+  assert.ok(howMany(values) >= 5 && within(values[0], rest + (below ? DROP : -DROP), 1) && within(values.at(-1), rest), `${what} comes ${DROP} px into place`);
+  smooth(below ? values.map((y) => -y) : values, what);
+  assert.ok(items.find(([, item]) => within(item.y, rest))[0] - items[0][0] <= soon, `${what} is in place within ${soon} seconds of coming in`);
+  const alphas = items.map(([, item]) => item.alpha);
+  oneWay(alphas, `${what}, fading in`);
+  assert.ok(alphas[0] < 0.2 && alphas.at(-1) === 1, `${what} fades in as it comes`);
+  return items[0][0];
+};
+// When a part that comes in is first in its place.
+const landedOf = (items, rest) => items.find(([, item]) => within(item.y, rest))[0];
+// A text anywhere from DROP px above its place (or, with `below`, under it); and a box of 6 before the winner of a
+// search, which stands 7 above the line of its trial, anywhere from DROP px above its place.
+const textOf = (text, x, y, below = false) => (picture) => picture.texts.find((item) => item.alpha > 0 && item.text === text && within(item.x, x, 1e-6) && (below ? item.y >= y && item.y <= y + DROP : item.y <= y && item.y >= y - DROP));
+const boxAt = (x, y, color) => (picture) => picture.rects.find((item) => item.alpha > 0 && item.color === color && item.w === 6 && item.h === 6 && within(item.x, x, 1e-6) && item.y <= y - 7 && item.y >= y - 7 - DROP);
+// A ring that closes in on a box from CLOSE_IN px out, in its colour, with an eased run, and fades once it has closed:
+// 0.3 seconds to close, 0.05 closed, and 0.4 to fade; gives when it was first drawn.
+const closesOn = (moments, color, box, what) => {
+  const own = (picture) => picture.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6)
+    && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6) && within(item.box[3] - item.box[1] - (item.box[2] - item.box[0]), box[3] - box[2], 1e-6));
+  const items = moments.map(([t, picture]) => [t, own(picture)]).filter(([, item]) => item);
+  const widths = items.map(([, item]) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  oneWay(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(howMany(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths.at(-1), box[2], 1e-6), `the ring on ${what} is seen closing in`);
+  smooth(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(within(items.find(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6))[0] - items[0][0], 0.29, 0.03), `the ring on ${what} closes in 0.3 seconds`);
+  const alphas = items.filter(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6)).map(([, item]) => item.alpha);
+  oneWay(alphas.map((alpha) => -alpha), `the ring on ${what}, fading`);
+  assert.ok(alphas[0] === 1 && alphas.at(-1) < 0.1, `the ring on ${what} fades once it has closed`);
+  assert.ok(within(items.at(-1)[0] - items[0][0], 0.73, 0.03), `the ring on ${what} is gone 0.75 seconds after it came`);
+  return items[0][0];
+};
+// The rings drawn in a step, each once, by colour and centre: a centre within half a pixel of one already found is the
+// same ring, whatever the rounding of its sides.
+const ringsOf = (moments) => {
+  const seen = [];
+  for (const [, picture] of moments) {
+    for (const item of picture.paths) {
+      if (item.kind !== 'stroke' || item.alpha <= 0) continue;
+      const x = (item.box[0] + item.box[2]) / 2, y = (item.box[1] + item.box[3]) / 2;
+      if (!seen.some((one) => one.color === item.color && Math.abs(one.x - x) < 0.5 && Math.abs(one.y - y) < 0.5)) seen.push({ color: item.color, x, y });
+    }
+  }
+  return seen;
+};
+// Worked out here, where the canvas cannot measure and a sign is 6.3 px wide: the box of a part of a line of text,
+// `pad` px out; and of a stretch of a line from `x` to the end of a text at `to`.
+const partBox = (x, y, before, text, pad) => [x + before.length * 6.3 - pad, y - 9 - pad, text.length * 6.3 + 2 * pad, 11 + 2 * pad];
+const reachBox = (x, y, to, text, pad) => [x - pad, y - 9 - pad, to + text.length * 6.3 - x + 2 * pad, 11 + 2 * pad];
+// The trials that each rung of the rule ranks, from the first rung to the last.
+const FIELDS = [[7, 6, 8, 5, 4, 3, 2, 1], [7, 6, 8, 5], [6, 7], [6]];
+
+test('in motion each trial drops into its line as it fades in, its number and its loss after 1 epoch together, one every 0.34 seconds; then a white ring closes on trial 7, which leads after 1 epoch, and on its loss', () => {
+  const moments = momentsOf(beatOf('field'));
+  const gap = 2.7 / 8;
+  const came = TRIALS.map((line, place) => {
+    const number = settlesOn(track(moments, textOf(String(line.trial), 28, Y(place))), Y(place), `the number of trial ${line.trial}`);
+    assert.ok(within(settlesOn(track(moments, textOf(line.losses[0], 96, Y(place))), Y(place), `the loss of trial ${line.trial} after 1 epoch`), number), 'its number and its loss together');
+    assert.ok(landedOf(track(moments, textOf(String(line.trial), 28, Y(place))), Y(place)) - number >= gap - 0.05, `trial ${line.trial} takes its whole turn to come in`);
+    return number;
+  });
+  assert.ok(came.every((t, place) => within(t, when('field', 0.47 + gap * place), 0.03)), 'a trial every 0.34 seconds from 0.47');
+  const leader = closesOn(moments, INK, reachBox(28, Y(6), 96, '0.448', 4), 'trial 7 and its loss after 1 epoch');
+  assert.ok(within(leader, when('field', 3.3), 0.03) && leader > came[7] + gap, 'once every trial stands');
+  assert.equal(ringsOf(moments).length, 1, 'one ring in this step');
+});
+
+test('in motion what is told of each trial as shipped drops into its line as it fades in, one every 0.34 seconds, with the heading, and the red box with the winner; then a red ring closes on trial 7, which runs on alone, and its box', () => {
+  const moments = momentsOf(beatOf('shipped'));
+  const gap = 2.7 / 8;
+  const came = TRIALS.map((line, place) => {
+    const items = track(moments, textOf(line.old, 450, Y(place)));
+    const told_ = settlesOn(items, Y(place), `trial ${line.trial} as shipped`);
+    assert.ok(landedOf(items, Y(place)) - told_ >= gap - 0.05 && items.every(([, item]) => item.color === (line.old === 'the winner' ? RED : DIM)), `trial ${line.trial} takes its whole turn, in its colour`);
+    return told_;
+  });
+  assert.ok(came.every((t, place) => within(t, when('shipped', 0.47 + gap * place), 0.03)), 'one every 0.34 seconds from 0.47');
+  assert.ok(within(settlesOn(track(moments, textOf('as shipped', 450, 72)), 72, 'the heading as shipped'), came[0]), 'the heading with the first');
+  assert.ok(within(settlesOn(track(moments, boxAt(438, Y(6), RED)), Y(6) - 7, 'the red box'), came[6]), 'the red box with the winner');
+  const winner = closesOn(moments, RED, reachBox(438, Y(6), 450, 'the winner', 3), 'the winner as shipped and its box');
+  assert.ok(within(winner, when('shipped', 3.3), 0.03), 'once every trial is told');
+  assert.equal(ringsOf(moments).length, 1, 'one ring in this step');
+});
+
+test('in motion the losses after 2, 4 and 8 epochs drop in column by column as they fade in, each column with its heading, a quarter of a second apart; the line as shipped rises in; then a red ring closes on where trial 7 ends, and a green ring on where trial 6 ends, lower', () => {
+  const moments = momentsOf(beatOf('end'));
+  const heads = RUNGS.slice(1).map((epoch, later) => {
+    const items = track(moments, textOf(`after ${epoch}`, X(later + 1), 72));
+    const head = settlesOn(items, 72, `the heading after ${epoch}`, false, 0.45);
+    TRIALS.forEach((line, place) => assert.ok(within(settlesOn(track(moments, textOf(line.losses[later + 1], X(later + 1), Y(place))), Y(place), `the loss of trial ${line.trial} after ${epoch}`, false, 0.45), head), 'the column comes together'));
+    assert.ok(landedOf(items, 72) - head >= 0.35, `the column after ${epoch} takes 0.4 seconds to come`);
+    return head;
+  });
+  assert.ok(heads.every((t, k) => within(t, when('end', 0.4 + 0.25 * k), 0.03)), 'a column every quarter of a second from 0.4');
+  const line = settlesOn(track(moments, textOf(OLD_LINE, 28, 386, true)), 386, 'the line as shipped', true, 0.6);
+  const seventh = closesOn(moments, RED, partBox(288, Y(6), '', '0.379', 2), 'where trial 7 ends');
+  const sixth = closesOn(moments, GREEN, partBox(288, Y(5), '', '0.345', 2), 'where trial 6 ends');
+  assert.ok(within(line, when('end', 1.6), 0.03) && within(seventh, when('end', 2.3), 0.03) && within(sixth, when('end', 2.9), 0.03), 'the line at 1.6, then trial 7 at 2.3 and trial 6 at 2.9');
+  assert.equal(ringsOf(moments).length, 2, 'two rings in this step');
+});
+
+test('in motion what the rule tells of the trials drops in rung by rung as it fades in, with its heading: four trials at the first rung, two at the second, one at the third, and the winner with its green box at the last; white rings close on the losses that each rung ranks by as it comes, bright by then; then a green ring on the winner', () => {
+  const moments = momentsOf(beatOf('rungs'));
+  const gap = 2.7 / 4;
+  const came = TRIALS.map((line, place) => {
+    const items = track(moments, textOf(line.fresh, 640, Y(place)));
+    const told_ = settlesOn(items, Y(place), `trial ${line.trial} with the rule`, false, 0.7);
+    assert.ok(within(told_, when('rungs', 0.47 + gap * RUNGS.indexOf(line.far)), 0.03), `trial ${line.trial} at the rung after which it stops`);
+    assert.ok(landedOf(items, Y(place)) - told_ >= gap - 0.05 && items.every(([, item]) => item.color === (line.fresh === 'the winner' ? GREEN : DIM)), `trial ${line.trial} takes the whole turn of its rung, in its colour`);
+    return told_;
+  });
+  assert.ok(within(settlesOn(track(moments, textOf('with the rule', 640, 72)), 72, 'the heading with the rule', false, 0.7), came[0]), 'the heading with the first rung');
+  assert.ok(within(settlesOn(track(moments, boxAt(628, Y(5), GREEN)), Y(5) - 7, 'the green box', false, 0.7), came[5]), 'the green box with the winner');
+  FIELDS.forEach((field, rung) => field.forEach((trial) => {
+    const loss = TRIALS[trial - 1].losses[rung];
+    const ringed = closesOn(moments, INK, partBox(X(rung), Y(trial - 1), '', loss, 2), `the loss of trial ${trial} after ${RUNGS[rung]}`);
+    assert.ok(within(ringed, when('rungs', 0.47 + gap * rung + 0.05), 0.03), `at the rung after ${RUNGS[rung]} epochs`);
+    assert.equal(textOf(loss, X(rung), Y(trial - 1))(moments.find(([t]) => t >= ringed)[1]).color, INK, `the loss of trial ${trial} after ${RUNGS[rung]} is bright when it is ringed`);
+  }));
+  const winner = closesOn(moments, GREEN, reachBox(628, Y(5), 640, 'the winner', 3), 'the winner with the rule and its box');
+  assert.ok(within(winner, when('rungs', 3.3), 0.03), 'once the last rung is done');
+  assert.equal(ringsOf(moments).length, 8 + 4 + 2 + 1 + 1, 'sixteen rings in this step');
+});
+
+test('in motion the line of what the rule pays rises in, and green rings close on what each rung pays, one after another, and then on the sum; the result of the rule rises in, and a green ring closes on its winner and where it ends', () => {
+  const moments = momentsOf(beatOf('cost'));
+  const line = settlesOn(track(moments, textOf(COST, 28, 296, true)), 296, 'what the rule pays', true, 0.6);
+  const terms = ['8 x 1', '4 x 1', '2 x 2', '1 x 4'].map((term, k, all) => closesOn(moments, GREEN, partBox(28, 296, `the rule pays ${all.slice(0, k).map((one) => `${one} + `).join('')}`, term, 2), `the rung that pays ${term}`));
+  assert.ok(terms.every((t, k) => within(t, when('cost', 1.0 + 0.3 * k), 0.03)), 'a rung every 0.3 seconds from 1.0');
+  const sum = closesOn(moments, GREEN, partBox(28, 296, 'the rule pays 8 x 1 + 4 x 1 + 2 x 2 + 1 x 4 = ', '20 epochs', 2), 'the sum');
+  const result = settlesOn(track(moments, textOf(NEW_LINE, 28, 404, true)), 404, 'the result of the rule', true, 0.6);
+  const winner = closesOn(moments, GREEN, partBox(28, 404, 'with the rule: 20 epochs, and the winner is ', 'trial 6, which ends at 0.345', 2), 'the winner of the rule and where it ends');
+  assert.ok(within(line, when('cost', 0.4), 0.03) && within(sum, when('cost', 2.4), 0.03) && within(result, when('cost', 1.6), 0.03) && within(winner, when('cost', 3.0), 0.03), 'the line at 0.4, the sum at 2.4, the result at 1.6 and its winner at 3.0');
+  assert.equal(ringsOf(moments).length, 4 + 1 + 1, 'six rings in this step');
+});
+
+test('in motion the line of a run of every trial to the end rises in; then red rings close on what the search as shipped pays and where its winner ends, green rings on the same of the rule, and white rings on the same of a run of every trial to the end', () => {
+  const moments = momentsOf(beatOf('both'));
+  const line = settlesOn(track(moments, textOf(FULL, 28, 316, true)), 316, 'every trial to the end', true, 0.6);
+  const pairs_ = [[RED, 386, 'as shipped: ', '15 epochs', OLD_LINE, '0.379'], [GREEN, 404, 'with the rule: ', '20 epochs', NEW_LINE, '0.345'], [INK, 316, 'every trial to the end: ', '64 epochs', FULL, '0.345, of trial 6']]
+    .map(([color, y, before, spent, text, ends]) => [closesOn(moments, color, partBox(28, y, before, spent, 2), `${spent} at ${y}`), closesOn(moments, color, partBox(28, y, text.slice(0, -ends.length), ends, 2), `${ends} at ${y}`)]);
+  assert.ok(within(line, when('both', 0.4), 0.03) && pairs_.every((pair, k) => pair.every((t) => within(t, when('both', 1.1 + 0.7 * k), 0.03))), 'the line at 0.4, then each pair together: as shipped at 1.1, the rule at 1.8, every trial to the end at 2.5');
+  assert.equal(ringsOf(moments).length, 6, 'six rings in this step');
+});
+
+test('in motion the two lines of the practice rise in, and amber rings close on the trial that leads, on its loss that is not a number, and on the winner; then the result of the practice rises in, and an amber ring closes on where such a loss is ranked', () => {
+  const moments = momentsOf(beatOf('practice'));
+  const lead = settlesOn(track(moments, textOf(PRACTICE, 28, 342, true)), 342, 'the first line of the practice', true, 0.6);
+  assert.ok(within(settlesOn(track(moments, textOf(PRACTICE_WIN, 28, 364, true)), 364, 'the second line of the practice', true, 0.6), lead), 'both lines together');
+  const leads = closesOn(moments, AMBER, partBox(28, 342, 'practice: ', 'trial 8 leads after 1 epoch', 2), 'the trial that leads');
+  const lost = closesOn(moments, AMBER, partBox(28, 342, PRACTICE.slice(0, -'a loss that is not a number'.length), 'a loss that is not a number', 2), 'the loss that is not a number');
+  const winner = closesOn(moments, AMBER, partBox(28, 364, 'practice: with such a loss behind every number, ', 'the winner is trial 6', 2), 'the winner of the practice');
+  const result = settlesOn(track(moments, textOf(PRACTICE_LINE, 28, 422, true)), 422, 'the result of the practice', true, 0.6);
+  const last = closesOn(moments, AMBER, partBox(28, 422, 'practice: a loss that is not a number is ', 'ranked last', 2), 'where such a loss is ranked');
+  assert.ok([[lead, 0.4], [leads, 1.0], [lost, 1.6], [winner, 2.2], [result, 2.6], [last, 3.3]].every(([t, seconds]) => within(t, when('practice', seconds), 0.03)), 'the lines at 0.4, the rings at 1.0, 1.6 and 2.2, the result at 2.6 and its ring at 3.3');
+  assert.equal(ringsOf(moments).length, 4, 'four rings in this step');
+});
+
+test('every step ends on the picture at rest: no ring is left, every part is either not there yet or in place, and the frame is the one drawn without motion', () => {
+  assert.deepEqual([DROP, CLOSE_IN], [8, 6], 'a part comes 8 px into its place, and a ring closes in from 6 px out');
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    const { motion } = scene(end);
+    assert.deepEqual(motion.rings, [], `${beat.kind}: no ring`);
+    const values = [...motion.rows, ...motion.told, ...motion.rungs, ...motion.columns, ...Object.values(motion.texts)];
+    assert.ok(values.length === 8 + 8 + 4 + 3 + 6 && values.every((value) => value === 0 || value === 1), `${beat.kind}: every part is either not there yet or in place`);
+    assert.equal(picture(drawnAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
+});
+
+test('for other searches too every step ends on the picture at rest, and the rings follow the search: two trials, a leader that ends lowest, a trial stopped that would have ended lowest, and five rungs', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  const small = other({ epochs: 2, losses: [[3, [0.5, 0.2]], [1, [0.4, 0.3]]], practice: [[1, [0.3, 0.3]], [2, [0.4, 0.1]], [5, [0.35, 0.2]]] });
+  const held = other({ epochs: 4, losses: [[1, [0.3, 0.25, 0.2, 0.1]], [2, [0.5, 0.4, 0.3, 0.2]], [3, [0.6, 0.5, 0.45, 0.4]]], practice: [[1, [null, null, null, null]], [5, [0.5, null, 0.3, 0.2]], [9, [0.6, 0.5, null, null]]] });
+  const late = other({ epochs: 4, losses: [[1, [0.55, 0.5, 0.3, 0.1]], [2, [0.5, 0.45, 0.42, 0.4]], [3, [0.6, 0.5, 0.45, 0.42]], [4, [0.8, 0.75, 0.7, 0.65]]], practice: [[1, [0.5, 0.5, 0.5, 0.5]], [2, [0.6, 0.6, 0.6, 0.6]]] });
+  const wide = other({ epochs: 16, losses: [0, 1, 2, 3, 4, 5, 6, 7].map((place) => [92 + place, Array.from({ length: 16 }, (unused, epoch) => (place === 7 ? 9.999 : Math.round((9 + (place + 1) / 10 - (epoch + 1) / 100) * 1000) / 1000))]),
+    practice: [0, 1, 2, 3, 4, 5, 6, 7].map((place) => [92 + place, [Math.round((9 + (place + 1) / 10) * 1000) / 1000, ...Array(15).fill(null)]]) });
+  for (const some of [small, held, late, wide]) {
+    for (const beat of some.line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.deepEqual(some.of(end).motion.rings, [], `${beat.kind}: no ring`);
+      assert.equal(picture(drawnAt(end, some.of)), picture(restingAt(end, some.of)), `${beat.kind}: the picture at rest`);
+    }
+  }
+  const beatIn = (some, kind) => some.line.beats.find((beat) => beat.kind === kind);
+  // The rings of a step, each inside the picture.
+  const count = (some, kind) => {
+    const moments = momentsOf(beatIn(some, kind), some.of);
+    moments.forEach(([t, frame_]) => frame_.paths.forEach((path) => assert.ok(path.box[0] >= 0 && path.box[2] <= W && path.box[1] >= 60 && path.box[3] <= H, `a ring inside the picture at ${t.toFixed(2)}`)));
+    return ringsOf(moments).length;
+  };
+  const KINDS = ['field', 'shipped', 'end', 'rungs', 'cost', 'both', 'practice'];
+  // Two trials, of which the leader after 1 epoch is not the one that ends lowest: two rungs, and two parts of what the rule pays.
+  assert.deepEqual(KINDS.map((kind) => count(small, kind)), [1, 1, 2, 2 + 1 + 1, 2 + 1 + 1, 6, 4]);
+  const smallEnd = momentsOf(beatIn(small, 'end'), small.of);
+  assert.ok(within(closesOn(smallEnd, RED, partBox(160, 116, '', '0.300', 2), 'where trial 1 ends'), beatIn(small, 'end').start + 2.3, 0.03)
+    && within(closesOn(smallEnd, GREEN, partBox(160, 92, '', '0.200', 2), 'where trial 3 ends'), beatIn(small, 'end').start + 2.9, 0.03), 'the leader at 2.3 and the lowest at 2.9, in the last column');
+  assert.ok(within(settlesOn(track(smallEnd, textOf('after 2', 160, 72)), 72, 'the one column', false, 0.45), beatIn(small, 'end').start + 0.4, 0.03), 'one column, at 0.4');
+  const smallCost = momentsOf(beatIn(small, 'cost'), small.of);
+  assert.ok(['2 x 1', '1 x 1'].every((term, k, all) => within(closesOn(smallCost, GREEN, partBox(28, 296, `the rule pays ${all.slice(0, k).map((one) => `${one} + `).join('')}`, term, 2), term), beatIn(small, 'cost').start + 1.0 + 0.9 * k, 0.03)),
+    'the two parts of what the rule pays at 1.0 and at 1.9');
+  // A leader that also ends lowest: one ring at the end, green, as soon as the line as shipped stands; two columns, at 0.4 and 0.9.
+  assert.deepEqual(KINDS.map((kind) => count(held, kind)), [1, 1, 1, 3 + 1 + 1 + 1, 3 + 1 + 1, 6, 4]);
+  const heldEnd = momentsOf(beatIn(held, 'end'), held.of);
+  assert.ok(within(closesOn(heldEnd, GREEN, partBox(224, 92, '', '0.100', 2), 'where the leader ends, lowest'), beatIn(held, 'end').start + 2.3, 0.03), 'at 2.3 seconds, since there is no other trial to ring');
+  assert.ok([[2, 160, 0.4], [4, 224, 0.9]].every(([epoch, x, seconds]) => within(settlesOn(track(heldEnd, textOf(`after ${epoch}`, x, 72)), 72, `the column after ${epoch}`, false, 0.45), beatIn(held, 'end').start + seconds, 0.03)), 'two columns, at 0.4 and 0.9');
+  // A trial second after 1 epoch that would have ended lowest: three rungs; the leader and the lowest are rung at the end in the column after 4.
+  assert.deepEqual(KINDS.map((kind) => count(late, kind)), [1, 1, 2, 4 + 2 + 1 + 1, 3 + 1 + 1, 6, 4]);
+  const lateEnd = momentsOf(beatIn(late, 'end'), late.of);
+  closesOn(lateEnd, RED, partBox(224, 116, '', '0.400', 2), 'where trial 2 ends');
+  closesOn(lateEnd, GREEN, partBox(224, 92, '', '0.100', 2), 'where trial 1 ends');
+  const lateRungs = momentsOf(beatIn(late, 'rungs'), late.of);
+  assert.ok([[0, 2, 96, 116, '0.500'], [1, 1, 160, 92, '0.500'], [2, 2, 224, 116, '0.400']].every(([rung, trial, x, y, loss]) => within(closesOn(lateRungs, INK, partBox(x, y, '', loss, 2), `trial ${trial} at rung ${rung + 1}`), beatIn(late, 'rungs').start + 0.47 + 0.9 * rung + 0.05, 0.03)),
+    'three rungs, 0.9 seconds apart');
+  // Five rungs: sixteen losses and the winner; five parts of what the rule pays; four columns, a sixth of a second apart; and the leader ends lowest.
+  assert.deepEqual(KINDS.map((kind) => count(wide, kind)), [1, 1, 1, 8 + 4 + 2 + 1 + 1 + 1, 5 + 1 + 1, 6, 4]);
+  const wideRungs = momentsOf(beatIn(wide, 'rungs'), wide.of);
+  assert.ok([[3, 288, '9.020'], [4, 352, '8.940']].every(([rung, x, loss]) => within(closesOn(wideRungs, INK, partBox(x, 92, '', loss, 2), `trial 92 at rung ${rung + 1}`), beatIn(wide, 'rungs').start + 0.47 + 0.54 * rung + 0.05, 0.03)), 'five rungs, 0.54 seconds apart');
+  const wideCost = momentsOf(beatIn(wide, 'cost'), wide.of);
+  assert.ok(['8 x 1', '4 x 1', '2 x 2', '1 x 4', '1 x 8'].every((term, k, all) => within(closesOn(wideCost, GREEN, partBox(28, 296, `the rule pays ${all.slice(0, k).map((one) => `${one} + `).join('')}`, term, 2), term), beatIn(wide, 'cost').start + 1.0 + 0.225 * k, 0.03)),
+    'five parts of what the rule pays, from 1.0 to 1.9');
+  const wideEnd = momentsOf(beatIn(wide, 'end'), wide.of);
+  assert.ok([2, 4, 8, 16].every((epoch, k) => within(settlesOn(track(wideEnd, textOf(`after ${epoch}`, 160 + 64 * k, 72)), 72, `the column after ${epoch}`, false, 0.45), beatIn(wide, 'end').start + 0.4 + 0.5 * k / 3, 0.03)), 'four columns, from 0.4 to 0.9');
+  assert.ok(within(closesOn(wideEnd, GREEN, partBox(352, 92, '', '8.940', 2), 'where trial 92 ends, lowest'), beatIn(wide, 'end').start + 2.3, 0.03), 'the leader ends lowest');
 });

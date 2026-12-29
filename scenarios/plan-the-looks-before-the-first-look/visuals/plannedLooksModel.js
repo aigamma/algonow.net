@@ -5,6 +5,7 @@
 // a drawable scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from
 // the real functions, so the picture cannot drift.
+import { ramp, ease, lerp, away } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -107,8 +108,10 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// The motion: how far a text rises into its place, the shared value of every lesson figure; and in seconds how long
+// a part takes to come, the longest a look glides, and how long a bound of the practice moves.
+export { DROP } from '../../../src/viz/lessonMotion.js';
+export const COME = 0.4, GLIDE = 0.6, SLIDE = 0.5;
 
 // The drawable state at `elapsed` seconds: which parts are there, how much of each fading part is drawn, and the
 // caption. No more looks are drawn than the picture has room for.
@@ -128,7 +131,17 @@ export function sceneAt(timeline, trace, data, elapsed) {
   // to its end or to the first look beyond the shared bound, which is never an earlier one.
   const first = trace.shipped ? Math.min(trace.shipped.look, count) : count;
   const until = trace.rule ? Math.min(trace.rule.look, count) : count;
-  return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
+  // The motion, all of it on the way to the picture that the fields below describe. The k-th of `length` parts comes
+  // `span` seconds times k / length after the first and takes `duration` seconds. A look comes at its turn, as in the
+  // fields, and glides from the look before it (the first from the line of nothing) to its place until the next one
+  // comes, but no longer than GLIDE; a bound grows from the left; the square that ends the evaluation grows; and each
+  // bound of the practice moves from the bound the file ships for every look to its own.
+  const each = (kind, from, span, length, duration) => Array.from({ length }, (_, k) => state(kind, from + span * k / length, duration));
+  const walk = (kind, length) => each(kind, 0.4, 2.4, length, Math.min(GLIDE, 2.4 / length));
+  const bounds = Math.min(trace.practice.answer.bounds.length, CHART.most);
+  const motion = { looks: [...walk('looks', first), ...walk('run', until - first)], one: state('start', 0.5, COME), stop: state('stop', 0.5, COME), shared: state('rule', 0.5, COME),
+    last: state('end', 0.5, COME), bounds: each('practice', 0.9, 1.5, bounds, SLIDE) };
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace, motion,
     // The bound for one look.
     one: since('start', 0.5),
     // The looks as shipped, one after another, and then the stop.
@@ -171,12 +184,16 @@ export function drawScene(ctx, scene) {
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
-  const say = (alpha, text, x, y, color) => {
+  const m = scene.motion;
+  // A text that fades in, and in motion rises into its place as it does; and how far a part of the motion has come,
+  // which at rest is all the way.
+  const say = (alpha, text, x, y, color, align) => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label_(ctx, text, x, y, color);
+    label_(ctx, text, x, y + (m ? away(alpha) : 0), color, 10.5, align);
     ctx.globalAlpha = 1;
   };
+  const done = (part) => (m ? part : 1);
   const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
   const { trace } = scene;
   const { looks, shipped, rule, practice } = trace;
@@ -193,29 +210,36 @@ export function drawScene(ctx, scene) {
   label_(ctx, '0', CHART.left - 14, CHART.zero + 4, DIM);
   // The bounds: for one look, and shared.
   if (scene.one) {
-    bar(CHART.left, yOf(trace.one), CHART.right - CHART.left, 2, RED);
-    label_(ctx, `${two(trace.one)}, the bound for one look`, CHART.right - 4, yOf(trace.one) - 5, RED, 10.5, 'right');
+    bar(CHART.left, yOf(trace.one), (CHART.right - CHART.left) * ease(done(m?.one)), 2, RED);
+    say(done(m?.one), `${two(trace.one)}, the bound for one look`, CHART.right - 4, yOf(trace.one) - 5, RED, 'right');
   }
   if (scene.shared) {
     // Where the two bounds are one line or nearly, as for a single look, the label of the shared bound stands under it.
-    bar(CHART.left, yOf(trace.shared), CHART.right - CHART.left, 2, GREEN);
-    label_(ctx, `${two(trace.shared)}, the bound for each of ${several(looks.length, 'look', 'looks')}`, CHART.right - 4, yOf(trace.shared) + (yOf(trace.one) - yOf(trace.shared) < 12 ? 14 : -5), GREEN, 10.5, 'right');
+    bar(CHART.left, yOf(trace.shared), (CHART.right - CHART.left) * ease(done(m?.shared)), 2, GREEN);
+    say(done(m?.shared), `${two(trace.shared)}, the bound for each of ${several(looks.length, 'look', 'looks')}`, CHART.right - 4, yOf(trace.shared) + (yOf(trace.one) - yOf(trace.shared) < 12 ? 14 : -5), GREEN, 'right');
   }
   // The practice variation: a bound of its own for every look, lower from look to look.
-  if (scene.practice > 0) practice.answer.bounds.slice(0, CHART.most).forEach((bound, place) => bar(xOfLook(place) - 12, yOf(bound), 24, 2, AMBER));
+  // In motion each fades in at the bound that the file ships for every look and moves to its own.
+  if (scene.practice > 0) practice.answer.bounds.slice(0, CHART.most).forEach((bound, place) => {
+    ctx.globalAlpha = done(scene.practice);
+    bar(xOfLook(place) - 12, lerp(yOf(practice.shipped.bounds[place]), yOf(bound), ease(done(m?.bounds[place]))), 24, 2, AMBER);
+    ctx.globalAlpha = 1;
+  });
   // The looks: a square as high as the prompts are apart, and under the line the tickets so far.
+  // In motion a look glides from the one before it, the first from the line of nothing, and its tickets rise in.
   drawn.slice(0, scene.seen).forEach((look, place) => {
     const ends = scene.stop && stopAt === place + 1;
-    const side = ends ? CHART.square + 4 : CHART.square;
-    bar(xOfLook(place) - (side - 1) / 2, yOf(look.apart) - (side - 1) / 2, side, side, ends ? RED : INK);
-    label_(ctx, String(look.tickets), xOfLook(place), CHART.tickets, DIM, 10.5, 'center');
+    const side = ends ? CHART.square + 4 * ease(done(m?.stop)) : CHART.square;
+    const come = done(m?.looks[place]), x = lerp(xOfLook(Math.max(place - 1, 0)), xOfLook(place), ease(come)), y = lerp(place ? yOf(drawn[place - 1].apart) : CHART.zero, yOf(look.apart), ease(come));
+    bar(x - (side - 1) / 2, y - (side - 1) / 2, side, side, ends ? RED : INK);
+    say(come, String(look.tickets), xOfLook(place), CHART.tickets, DIM, 'center');
   });
   if (scene.seen > 0) label_(ctx, 'tickets', CHART.left - 14, CHART.tickets, DIM, 10.5, 'right');
   // The look that ends the evaluation as shipped. And the last look, when the rule runs to it and it is not that
   // look or the one after it, where the two labels would meet.
-  if (scene.stop && stopAt > 0) label_(ctx, `look ${stopAt}: ${two(shipped.apart)}`, xOfLook(stopAt - 1), yOf(shipped.apart) - 12, RED, 10.5, 'center');
+  if (scene.stop && stopAt > 0) say(done(m?.stop), `look ${stopAt}: ${two(shipped.apart)}`, xOfLook(stopAt - 1), yOf(shipped.apart) - 12, RED, 'center');
   if (scene.last && rule === null && !(stopAt > 0 && stopAt >= drawn.length - 1)) {
-    label_(ctx, `look ${drawn.length}: ${two(drawn[drawn.length - 1].apart)}`, xOfLook(drawn.length - 1), yOf(drawn[drawn.length - 1].apart) - 12, INK, 10.5, 'center');
+    say(done(m?.last), `look ${drawn.length}: ${two(drawn[drawn.length - 1].apart)}`, xOfLook(drawn.length - 1), yOf(drawn[drawn.length - 1].apart) - 12, INK, 'center');
   }
 
   // The practice variation.

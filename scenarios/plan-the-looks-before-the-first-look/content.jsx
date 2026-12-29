@@ -245,10 +245,13 @@ export const content = {
           that ten looks share. The seven other squares come in, and none reaches
           it; the last one, after 500 tickets, is at 0.41. Amber marks show the
           bounds of the practice variation, which go down from look to look. Three
-          lines give the results, and a last line the practice variation. Step
-          through with the buttons. The figure rests for two minutes before it
-          plays again, and the motion setting in the site header can slow or stop
-          it. Every result comes from the same functions in the browser and is
+          lines give the results, and a last line the practice variation. In
+          motion, each square glides on from the look before it, so the third
+          rises past the red line, and each amber mark moves from the shared bound
+          to its own. Step through with the buttons. The figure rests for two
+          minutes before it plays again, and the motion setting in the site header
+          can slow or stop it. Every result comes from the same functions in the
+          browser and is
           compared with the Python run.
         </span>
       </figcaption>

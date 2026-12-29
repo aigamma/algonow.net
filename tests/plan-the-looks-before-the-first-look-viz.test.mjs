@@ -5,8 +5,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, apart, inverseNormal, boundFor, firstBeyond, boundsOf, several, two, where, told, xOfLook, yOf, X_NOTE, CHART, W, H, STEP_MS }
+import { buildTrace, buildTimeline, sceneAt, drawScene, apart, inverseNormal, boundFor, firstBeyond, boundsOf, several, two, where, told, xOfLook, yOf, X_NOTE, CHART, W, H, STEP_MS, DROP, COME, GLIDE, SLIDE }
   from '../scenarios/plan-the-looks-before-the-first-look/visuals/plannedLooksModel.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const from = (relative) => new URL(`../scenarios/plan-the-looks-before-the-first-look/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('looks.json'), 'utf8'));
@@ -41,7 +42,10 @@ function recorder() {
   });
   return { ctx, calls, written, rects, clears };
 }
-const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+// The scene without its motion: every part as the fields of the scene give it, as a reader who has turned motion off
+// sees it at every moment, and as every step ends.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, resting(seconds, of)); return out; };
 // Places in the picture, worked out here. The looks stand 70 apart from 170 on. A distance of nothing is the line
 // at 290, and every unit is 62 higher, so the bound 1.96 stands at 168 and the bound 2.81 at 116. A look is a
 // square of 9 around its place, and the look that ends the evaluation as shipped a square of 13. The tickets of a
@@ -413,8 +417,204 @@ test('the final scene holds the ten looks, both bounds, the marks of the practic
     [[[0, 0, BG, 1, 0]], true, [[0, 0, BG, 1, 0]]], 'the canvas is cleared once, before anything is drawn; the heading is larger than every other text');
   const faint = recorder();
   faint.ctx.globalAlpha = 0.3;
-  drawScene(faint.ctx, scene(5));
+  drawScene(faint.ctx, resting(5));
   assert.deepEqual([faint.clears, faint.written.length > 5 && faint.written.every((entry) => entry.alpha === 1)], [[[0, 0, BG, 1, 0]], true], 'a context that comes in faint is set right before the canvas is cleared');
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ---------------------------------------------------------------- motion
+
+const movingAt = (seconds, of = scene) => frame(W, H, of, drawScene, seconds);
+const restingAt = (seconds, of = scene) => frame(W, H, (moment) => resting(moment, of), drawScene, seconds);
+const when = (kind, local) => beatOf(kind).start + local;
+// A line of text of the results rises in in this many seconds.
+const LINE = 0.5;
+// Every 0.02 s of a step, and its very last moment.
+const momentsIn = (beat, of = scene) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, movingAt(t, of)]);
+  out.push([beat.start + beat.duration - 1e-6, movingAt(beat.start + beat.duration - 1e-6, of)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const howMany = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+// An eased run, sampled every 0.02 s: the steps from one frame to the next rise to one peak and then fall, with no
+// jump at either end, and the first and the last step are small beside the largest.
+const smooth = (values, what) => {
+  const steps = values.slice(1).map((value, k) => value - values[k]);
+  const peak = steps.indexOf(Math.max(...steps));
+  steps.forEach((step, k) => k === 0 || assert.ok(k <= peak ? step >= steps[k - 1] - 1e-9 : step <= steps[k - 1] + 1e-9, `${what} runs smoothly, with no jump`));
+  const moving = steps.filter((step) => step > 1e-9);
+  assert.ok(moving.length >= 5 && moving[0] < steps[peak] / 2 && moving.at(-1) < steps[peak] / 2, `${what} starts slowly and settles slowly`);
+};
+// One part through the moments of a step, where it is drawn.
+const track = (moments, pick) => moments.map(([t, picture]) => [t, pick(picture)]).filter(([, item]) => item);
+// A part that runs by `key` from `from` to `to` with an eased run that lasts `soon` seconds; with `fades`, it fades
+// in as it comes, and without, it is drawn in full from the first moment. Gives when it came.
+const runs = (items, key, from, to, what, soon, fades = true) => {
+  const values = items.map(([, item]) => item[key]);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  const forward = to >= from ? values : values.map((value) => -value);
+  oneWay(forward, what);
+  assert.ok(howMany(values) >= 5 && within(values[0], from, 1) && within(values.at(-1), to), `${what} runs from ${from} to ${to}`);
+  smooth(forward, what);
+  // The moments are 0.02 s apart: the first and the last may each come up to one of them late.
+  assert.ok(within(items.find(([, item]) => within(item[key], to))[0] - items[0][0], soon, 0.03), `${what} takes ${soon} seconds to come into its place`);
+  const alphas = items.map(([, item]) => item.alpha);
+  if (fades) {
+    oneWay(alphas, `${what}, fading in`);
+    assert.ok(alphas[0] < 0.2 && alphas.at(-1) === 1, `${what} fades in as it comes`);
+  } else assert.ok(alphas.every((alpha) => alpha === 1), `${what} is drawn in full from the first moment`);
+  return items[0][0];
+};
+// A text that rises DROP px into its place at y in `soon` seconds, and the text itself, anywhere from y to DROP px under it.
+const rises = (items, y, what, soon = COME) => runs(items, 'y', y + DROP, y, what, soon, true);
+const textAt = (text, x, y) => (picture) => picture.texts.find((item) => item.alpha > 0 && item.text === text && within(item.x, x, 1e-6) && item.y >= y && item.y <= y + DROP);
+// The k-th square of the looks, in the order they are drawn, by its middle and its side; and a line of the chart.
+const squareOf = (k) => (picture) => {
+  const item = picture.rects.filter((one) => one.w === one.h && one.y < 430)[k];
+  return item && { x: item.x + (item.w - 1) / 2, y: item.y + (item.w - 1) / 2, w: item.w, alpha: item.alpha, color: item.color };
+};
+const lineAt = (y, color) => (picture) => picture.rects.find((item) => item.alpha > 0 && item.x === 120 && item.y === y && item.h === 2 && item.color === color);
+const markOf = (k) => (picture) => picture.rects.find((item) => item.alpha > 0 && item.w === 24 && item.x === xOfLook(k) - 12);
+// A look glides in a straight line from `from` to `to`, [x, y], in `soon` seconds, drawn in full; gives when it came.
+const glides = (items, from, to, what, soon) => {
+  const came = runs(items, 'y', from[1], to[1], `${what}, up or down`, soon, false);
+  if (from[0] === to[0]) assert.ok(items.every(([, item]) => item.x === to[0]), `${what} stays over its look`);
+  else runs(items, 'x', from[0], to[0], `${what}, to the right`, soon, false);
+  if (from[0] !== to[0] && from[1] !== to[1]) assert.ok(items.every(([, item]) => within((item.x - from[0]) / (to[0] - from[0]), (item.y - from[1]) / (to[1] - from[1]), 1e-6)), `${what} in a straight line`);
+  return came;
+};
+
+test('in motion the bound for one look grows from the left from 0.5 in 0.4 seconds, and its name rises in', () => {
+  const moments = momentsIn(beatOf('start'));
+  assert.ok(within(runs(track(moments, lineAt(168, RED)), 'w', 0, 730, 'the red line', COME, false), when('start', 0.5), 0.03));
+  assert.ok(within(rises(track(moments, textAt('1.96, the bound for one look', 846, 163)), 163, 'the name of the red line'), when('start', 0.5), 0.03));
+});
+
+test('in motion each look glides from the look before it to its place, the first from the line of nothing, 0.8 seconds apart from 0.4 and each in 0.6 seconds, and its tickets rise in with it', () => {
+  const moments = momentsIn(beatOf('looks'));
+  [0, 1, 2].forEach((k) => {
+    const items = track(moments, squareOf(k));
+    const from = k === 0 ? [170, 290] : [xOf(k - 1), HEIGHTS[k - 1]];
+    assert.ok(within(glides(items, from, [xOf(k), HEIGHTS[k]], `look ${k + 1}`, GLIDE), when('looks', 0.4 + 0.8 * k), 0.03), `look ${k + 1} at its turn`);
+    assert.ok(items.every(([, item]) => item.w === 9 && item.color === INK), `look ${k + 1} is a white square of 9`);
+    assert.ok(within(rises(track(moments, textAt(String(TICKETS[k]), xOf(k), 338)), 338, `the tickets of look ${k + 1}`, GLIDE), when('looks', 0.4 + 0.8 * k), 0.03), 'its tickets with it');
+  });
+  // The third look rises past the red line on its way: it is under the line when it sets out and over it when it lands.
+  const third = track(moments, squareOf(2));
+  assert.deepEqual([third[0][1].y > 168, third.at(-1)[1].y < 168], [true, true]);
+});
+
+test('in motion the third look grows into the red square that ends the evaluation, from 9 to 13 in 0.4 seconds from 0.5 where it stands, and its name rises in; then the result as shipped rises in', () => {
+  const moments = momentsIn(beatOf('stop'));
+  const items = track(moments, squareOf(2)).filter(([t]) => t >= when('stop', 0.5) - 1e-6);
+  assert.ok(within(runs(items, 'w', 9, 13, 'the square of the third look', COME, false), when('stop', 0.5), 0.03));
+  assert.ok(items.every(([, item]) => within(item.x, 310, 1e-9) && within(item.y, 158, 1e-9) && (item.w === 9 || item.color === RED)), 'it grows around its place, and is red as it grows');
+  assert.ok(within(rises(track(moments, textAt('look 3: 2.12', 310, 146)), 146, 'the name of the third look'), when('stop', 0.5), 0.03));
+  assert.ok(within(rises(track(moments, textAt('as shipped: look 3, after 150 tickets, is at 2.12, and prompt B ships', 28, 386)), 386, 'the result as shipped', LINE), when('stop', 2.4), 0.03));
+  assert.ok(moments.every(([, picture]) => [0, 1].every((k) => { const square = squareOf(k)(picture); return within(square.x, xOf(k), 1e-9) && within(square.y, HEIGHTS[k], 1e-9) && square.w === 9; })), 'the first two looks stand');
+});
+
+test('in motion the shared bound grows from the left from 0.5 in 0.4 seconds, and its name rises in', () => {
+  const moments = momentsIn(beatOf('rule'));
+  assert.ok(within(runs(track(moments, lineAt(116, GREEN)), 'w', 0, 730, 'the green line', COME, false), when('rule', 0.5), 0.03));
+  assert.ok(within(rises(track(moments, textAt('2.81, the bound for each of 10 looks', 846, 111)), 111, 'the name of the green line'), when('rule', 0.5), 0.03));
+  assert.ok(moments.every(([, picture]) => within(lineAt(168, RED)(picture).w, 730)), 'the red line stands');
+});
+
+test('in motion the seven looks of the rule glide on one after another, 2.4 / 7 seconds apart from 0.4, each from the look before it and in the time until the next one sets out, so that only the newest look moves', () => {
+  const moments = momentsIn(beatOf('run'));
+  for (let k = 3; k < 10; k += 1) {
+    const items = track(moments, squareOf(k));
+    assert.ok(within(glides(items, [xOf(k - 1), HEIGHTS[k - 1]], [xOf(k), HEIGHTS[k]], `look ${k + 1}`, 2.4 / 7), when('run', 0.4 + 2.4 * (k - 3) / 7), 0.03), `look ${k + 1} at its turn`);
+    assert.ok(within(rises(track(moments, textAt(String(TICKETS[k]), xOf(k), 338)), 338, `the tickets of look ${k + 1}`, 2.4 / 7), when('run', 0.4 + 2.4 * (k - 3) / 7), 0.03), 'its tickets with it');
+  }
+  for (const [t, picture] of moments) {
+    const squares = picture.rects.filter((item) => item.w === item.h && item.y < 430);
+    const away_ = squares.filter((item, k) => !within(item.x + (item.w - 1) / 2, xOf(k), 1e-6) || !within(item.y + (item.w - 1) / 2, HEIGHTS[k], 1e-6));
+    assert.ok(away_.length <= 1 && (away_.length === 0 || away_[0] === squares.at(-1)), `only the newest look moves, at ${t.toFixed(2)}`);
+  }
+});
+
+test('in motion the name of the last look rises in from 0.5, and then the result of the rule', () => {
+  const moments = momentsIn(beatOf('end'));
+  assert.ok(within(rises(track(moments, textAt('look 10: 0.41', 800, 253)), 253, 'the name of the last look'), when('end', 0.5), 0.03));
+  assert.ok(within(rises(track(moments, textAt('with the rule: the bound for each look is 2.81, and no look is beyond it: no prompt is called better', 28, 404)), 404, 'the result of the rule', LINE), when('end', 2.4), 0.03));
+});
+
+test('in motion each mark of the practice fades in at the bound that the file ships for every look, and then moves in 0.5 seconds, 0.15 seconds apart from 0.9, to its own bound: the first ones up and the last ones down', () => {
+  const moments = momentsIn(beatOf('practice'));
+  const bounds = expected.practice.answer.bounds;
+  bounds.forEach((bound, k) => {
+    const items = track(moments, markOf(k));
+    const start = when('practice', 0.9 + 0.15 * k);
+    const before = items.filter(([t]) => t < start - 1e-6), moving = items.filter(([t]) => t >= start - 1e-6);
+    assert.ok(within(items[0][0], when('practice', 0.4), 0.03) && before.every(([, item]) => item.y === 116), `mark ${k + 1} comes at the shared bound with the practice line`);
+    oneWay(before.map(([, item]) => item.alpha), `mark ${k + 1}, fading in`);
+    assert.ok(before[0][1].alpha < 0.2, `mark ${k + 1} fades in`);
+    assert.ok(within(runs(moving, 'y', 116, yAt(bound), `mark ${k + 1}`, SLIDE, false), start, 0.03), `mark ${k + 1} at its turn`);
+  });
+  assert.deepEqual(bounds.map((bound) => Math.sign(116 - yAt(bound))), [1, 1, 1, 1, 1, -1, -1, -1, -1, -1], 'five marks go up and five go down');
+  assert.ok(within(rises(track(moments, textAt('practice: a share of the chance that grows with the number of the look, and a bound that goes down', 28, 364)), 364, 'the practice line', LINE), when('practice', 0.4), 0.03));
+  assert.ok(within(rises(track(moments, textAt('practice, on another evaluation: with a bound for each look it ends at look 10, at 2.76; with one bound, at no look', 28, 422)), 422, 'the result of the practice', LINE), when('practice', 2.6), 0.03));
+});
+
+test('with motion off nothing moves: every text and box drawn at any moment stands where it stands when one of the steps ends, and only its strength changes', () => {
+  const place = { texts: (item) => [item.text, item.x, item.y], rects: (item) => [item.x, item.y, item.w, item.h] };
+  const known = Object.fromEntries(Object.keys(place).map((key) => [key, new Set()]));
+  for (const beat of timeline.beats) {
+    const end = restingAt(beat.start + beat.duration - 1e-6);
+    for (const [key, of] of Object.entries(place)) end[key].forEach((item) => known[key].add(JSON.stringify(of(item))));
+  }
+  for (let t = 0; t <= timeline.duration + 1e-9; t += 0.05) {
+    const picture = restingAt(Math.min(t, timeline.duration));
+    for (const [key, of] of Object.entries(place)) {
+      for (const item of picture[key]) if (item.alpha > 0) assert.ok(known[key].has(JSON.stringify(of(item))), `${key} at ${t.toFixed(2)} s: ${JSON.stringify(of(item))} stands where it stands when a step ends`);
+    }
+  }
+});
+
+test('every step ends on the picture at rest: every part is either not there yet or in place, and the frame is the one drawn without motion', () => {
+  assert.deepEqual([DROP, COME, GLIDE, SLIDE], [8, 0.4, 0.6, 0.5], 'a text rises 8 px into its place in 0.4 seconds, a look glides for at most 0.6, and a mark of the practice moves in 0.5');
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    const { motion } = scene(end);
+    const values = [...motion.looks, motion.one, motion.stop, motion.shared, motion.last, ...motion.bounds];
+    assert.ok(values.length === 24 && values.every((value) => value === 0 || value === 1), `${beat.kind}: every part is either not there yet or in place`);
+    assert.equal(picture(movingAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
+});
+
+test('for other evaluations too every step ends on the picture at rest, every look glides from the look before it, and every mark of the practice moves from the bound that its file ships to its own', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const changed of [{ looks: [[50, 4, 12]] }, { looks: [[50, 5, 6], [100, 11, 12], [150, 17, 18]] }, { looks: [[50, 2, 20], [100, 4, 40], [150, 6, 60]] }, { looks: [...data.looks, [550, 50, 55], [600, 55, 60]] },
+    { practice: [] }, { practice: [[50, 0, 16], [100, 0, 30]] }, { practice: [...data.practice, [550, 93, 138], [600, 102, 150]] }]) {
+    const some = other(changed);
+    const what = JSON.stringify(changed).slice(0, 60);
+    for (const beat of some.line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.equal(picture(movingAt(end, some.of)), picture(restingAt(end, some.of)), `${what}, ${beat.kind}: the picture at rest`);
+    }
+    // The looks that are taken: as far as the chart has room, and with the rule up to the look that ends it.
+    const looks = some.traced.looks.slice(0, some.traced.rule ? Math.min(some.traced.rule.look, 10) : 10), all = [...momentsIn(some.line.beats[1], some.of), ...momentsIn(some.line.beats[4], some.of)];
+    assert.equal(track(all, squareOf(looks.length)).length, 0, `${what}: no look after the last one taken`);
+    looks.forEach((look, k) => {
+      const items = track(all, squareOf(k));
+      // The first moment drawn may be up to 0.02 seconds into the glide.
+      assert.ok(within(items[0][1].x, k ? xOfLook(k - 1) : xOfLook(0), 1) && within(items[0][1].y, k ? yOf(looks[k - 1].apart) : 290, 1) && within(items.at(-1)[1].x, xOfLook(k)) && within(items.at(-1)[1].y, yOf(look.apart)),
+        `${what}: look ${k + 1} from the look before it`);
+    });
+    const practice = momentsIn(some.line.beats[6], some.of);
+    const marks = some.traced.practice.answer.bounds.slice(0, 10);
+    marks.forEach((bound, k) => {
+      const items = track(practice, markOf(k));
+      // A mark that moves sets out at its turn: the k-th of the marks on the chart 1.5 seconds times k / their number after 0.9.
+      const moved = items.find(([, item]) => item.y !== items[0][1].y);
+      if (moved) assert.ok(within(moved[0], some.line.beats[6].start + 0.9 + 1.5 * k / marks.length, 0.03), `${what}: mark ${k + 1} at its turn`);
+      assert.deepEqual([items[0][1].y, items.at(-1)[1].y], [yOf(some.traced.practice.shipped.bounds[k]), yOf(bound)], `${what}: mark ${k + 1} from the bound its file ships to its own`);
+    });
+  }
 });

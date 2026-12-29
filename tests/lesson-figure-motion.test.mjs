@@ -32,7 +32,6 @@ const NOT_YET_ANIMATED = new Set([
   'finish-requests-in-flight-before-the-process-exits', 'fit-a-pairwise-leaderboard-to-all-games-at-once',
   'give-retries-a-budget-that-failures-use-up',
   'hold-each-slice-to-a-stricter-bar-when-you-check-many',
-  'join-each-example-with-the-value-it-had-then',
   'keep-the-class-names-with-a-soft-label', 'keep-the-end-marker-when-a-target-is-cut',
   'keep-the-number-of-each-class-in-a-map-that-only-grows', 'keep-the-sample-the-others-agree-with', 'keep-what-the-teacher-could-not-place',
   'key-the-cache-by-everything-that-changes-the-answer', 'know-the-loss-a-fresh-model-should-start-from',

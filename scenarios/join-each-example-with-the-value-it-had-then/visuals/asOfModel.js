@@ -6,6 +6,7 @@
 // moment. Tests compare the trace with python/fixtures/expected-trace.json,
 // which the Python suite derives from the real functions, so the picture
 // cannot drift.
+import { clamp01, ease, ramp } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -125,8 +126,11 @@ export function buildTimeline(trace, data) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// The motion: how far a part drops into its place from above (a name, a tier) or rises into it from below (a line
+// of text), and how far a ring closes in.
+export const DROP = 8, CLOSE_IN = 6;
+// Seconds: the closing and the fading of a ring.
+const RING_CLOSE = 0.3, RING_FADE = 0.4;
 
 // The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -138,20 +142,102 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const finished = t >= timeline.duration;
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
-  return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace, data,
+  const { customers, rows, unknown } = trace;
+  const linesBy = state('start', 0.3, 2.4) * customers.length, overBy = state('shipped', 1.0, 2.4) * rows.length, underBy = state('rule', 0.6, 2.6) * rows.length;
+  const today = state('shipped', 0.3, 0.5), shippedLine = state('table', 0.6, 0.5), ruleLine = state('result', 0.6, 0.5);
+  const practiceIn = state('practice', 0.4, 0.5), practiceLine = state('practice', 2.6, 0.5);
+
+  // The motion, all of it on the way to the picture that the fields below describe: each customer's name drops into
+  // its place as its line grows from the first record to today and its marks grow from the line; the tier of today
+  // drops in; each tier over and under a ticket drops in as it comes; each bar grows from its middle; the lines of
+  // text rise in; and rings close on what makes the point of a step, and fade once they have made it.
+  const rings = [];
+  const ringOn = (spec, color, kind, from, goneAt) => {
+    if (!spec || beatIndex !== indexOf(kind)) return;
+    const close = ramp(local, from, RING_CLOSE), gone = ramp(local, goneAt, RING_FADE);
+    if (close > 0 && gone < 1) rings.push({ ...spec, color, close, gone });
+  };
+  // A box `pad` px out; a word centred on `x`; a part of a line of text after the text before it; and a part found where
+  // it stands in its line (none when the line does not hold it).
+  const box = (x, y, w, h, pad) => ({ kind: 'box', x: x - pad, y: y - pad, w: w + 2 * pad, h: h + 2 * pad });
+  const word = (x, y, text, pad) => ({ kind: 'word', x, y, text, pad });
+  const piece = (x, y, before, text, pad) => ({ kind: 'part', x, y, before, text, pad });
+  const found = (x, y, text, part, pad) => { const at = text.indexOf(part); return at < 0 ? null : piece(x, y, text.slice(0, at), part, pad); };
+  const said = linesOf(trace);
+  const xOf = (row) => xOfDay(data, row.day), yOf = (row) => yOfRow(customers.indexOf(row.customer));
+  const markOf = (row) => { const high = row.escalated ? ROWS.tall : ROWS.short; return box(xOf(row) - ROWS.mark / 2, yOf(row) - high / 2, ROWS.mark, high, 3); };
+  const overOf = (row) => word(xOf(row), yOf(row) + ROWS.over, row.shipped, 2), underOf = (row) => word(xOf(row), yOf(row) + ROWS.under, row.rule, 2);
+  // The start, once every line stands: the light end of each customer that is priority today, one after another.
+  const raised = customers.filter((customer) => latest(data.history[customer]) === 'priority');
+  raised.forEach((customer, k) => {
+    const changes = data.history[customer], from = xOfDay(data, changes[changes.length - 1][0]), at = 2.9 + 0.5 * k / Math.max(1, raised.length - 1);
+    ringOn(box(from, yOfRow(customers.indexOf(customer)) - ROWS.line / 2, DAYS.right - from, ROWS.line, 3), INK, 'start', at, at + 0.35);
+  });
+  // As shipped: the tier of today where it is priority, once it stands; and, once every ticket has its tier, the
+  // tickets that are priority.
+  raised.forEach((customer) => ringOn(piece(DAYS.right + 8, yOfRow(customers.indexOf(customer)) + 4, '', 'priority', 2), RED, 'shipped', 0.9, 1.25));
+  rows.filter((row) => row.shipped === 'priority').forEach((row) => ringOn(overOf(row), RED, 'shipped', 3.4, 3.75));
+  // A table: what it says of a tier, with the marks of the tickets of that tier that escalated; the standard tier first.
+  const tiers = (counts, y, text, color, kind, pick) => ['standard', 'priority'].forEach((tier, k) => {
+    if (!pair(counts, tier)[1]) return;
+    const at = 1.3 + 0.8 * k;
+    ringOn(found(X_NOTE, y, text, phraseOf(counts, tier), 2), color, kind, at, at + 0.35);
+    rows.filter((row) => row.escalated && row[pick] === tier).forEach((row) => ringOn(markOf(row), INK, kind, at, at + 0.35));
+  });
+  tiers(trace.shipped, 386, said.shipped, RED, 'table', 'shipped');
+  // The rule: as the tier of a ticket comes, the stretch of its line from the last change before its day up to its
+  // mark; and then, for a ticket opened on the day of a change, its mark and its tier.
+  rows.forEach((row, k) => {
+    let last = null;
+    for (const change of data.history[row.customer]) {
+      if (change[0] >= row.day) break;
+      last = change;
+    }
+    if (!last) return;
+    const from = xOfDay(data, last[0]), at = 0.6 + 2.6 * k / rows.length + 0.05;
+    ringOn(box(from, yOf(row) - ROWS.line / 2, xOf(row) + ROWS.mark / 2 - from, ROWS.line, 3), GREEN, 'rule', at, at + 0.35);
+  });
+  rows.filter((row) => data.history[row.customer].some((change) => change[0] === row.day)).forEach((row) => {
+    ringOn(markOf(row), INK, 'rule', 3.45, 3.8);
+    ringOn(underOf(row), GREEN, 'rule', 3.45, 3.8);
+  });
+  // Another tier then: the marks of the tickets that escalated while their customer was still standard, then their
+  // tier then, then their tier as shipped; and the tier that is not known.
+  rows.filter((row) => row.shipped === 'priority' && row.rule === 'standard' && row.escalated).forEach((row) => {
+    ringOn(markOf(row), INK, 'other', 1.2, 1.55);
+    ringOn(underOf(row), GREEN, 'other', 1.9, 2.25);
+    ringOn(overOf(row), RED, 'other', 2.6, 2.95);
+  });
+  rows.filter((row) => unknown.includes(row.ticket)).forEach((row) => ringOn(underOf(row), INK, 'other', 3.3, 3.65));
+  // The table of the rule, as the table as shipped; and when the two say the opposite, what the table as shipped says
+  // of the tier that the rule finds safer.
+  tiers(trace.rule, 404, said.rule, GREEN, 'result', 'rule');
+  if (reversed(trace)) ringOn(found(X_NOTE, 386, said.shipped, phraseOf(trace.shipped, safer(trace.rule)), 2), RED, 'result', 2.9, 3.25);
+  // The practice: when a change counts, and what that changes.
+  ringOn(found(X_NOTE, TEXT.call, said.call, 'a change counts only once it is written down', 2), AMBER, 'practice', 1.1, 1.45);
+  ringOn(found(X_NOTE, TEXT.call, said.call, 'that may be later than the day it came into force', 2), AMBER, 'practice', 1.8, 2.15);
+  ringOn(found(X_NOTE, 422, said.practice, `${several(trace.practice.answer.other.length, 'ticket', 'tickets')} of ${trace.practice.answer.rows.length}`, 2), AMBER, 'practice', 3.3, 3.65);
+  ringOn(found(X_NOTE, 422, said.practice, `as the file shipped, ${trace.practice.shipped.other.length}`, 2), AMBER, 'practice', 3.3, 3.65);
+  const each = (by, length) => Array.from({ length }, (_, k) => clamp01(by - k));
+  const bars = trace.other.length;
+  const motion = { rings, lines: each(linesBy, customers.length), over: each(overBy, rows.length), under: each(underBy, rows.length),
+    bars: Array.from({ length: bars }, (_, k) => state('other', 0.5 + 0.4 * k / Math.max(1, bars - 1), 0.3)),
+    texts: { today, shippedLine, ruleLine, practice: practiceIn, practiceLine } };
+
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace, data, motion,
     // The customers come in one after another, each with its line and its tickets.
-    lines: Math.ceil(state('start', 0.3, 2.4) * trace.customers.length),
+    lines: Math.ceil(linesBy),
     // The tier of today at the end of each line, and then over each ticket the tier it gets as shipped.
-    today: state('shipped', 0.3, 0.5),
-    over: Math.ceil(state('shipped', 1.0, 2.4) * trace.rows.length),
-    shippedLine: state('table', 0.6, 0.5),
+    today,
+    over: Math.ceil(overBy),
+    shippedLine,
     // Under each ticket the tier from before its day.
-    under: Math.ceil(state('rule', 0.6, 2.6) * trace.rows.length),
+    under: Math.ceil(underBy),
     // The tickets with another tier are marked.
     marked: state('other', 0.5, 0.5),
-    ruleLine: state('result', 0.6, 0.5),
-    practice: state('practice', 0.4, 0.5),
-    practiceLine: state('practice', 2.6, 0.5),
+    ruleLine,
+    practice: practiceIn,
+    practiceLine,
     finished };
 }
 
@@ -182,6 +268,33 @@ function label_(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.fillText(text, x, y);
 }
 
+// The lines of text: the practice line, and the three results.
+export function linesOf(trace) {
+  const { rows, practice } = trace;
+  return { call: 'practice: a change counts only once it is written down, and that may be later than the day it came into force',
+    shipped: `as shipped: ${told(trace.shipped)}`,
+    rule: `with the rule: ${told(trace.rule)}; ${several(trace.other.length, 'ticket', 'tickets')} of ${rows.length} had another tier then`,
+    practice: `practice: ${several(practice.answer.other.length, 'ticket', 'tickets')} of ${practice.answer.rows.length} had another tier on record than in force; as the file shipped, ${practice.shipped.other.length}` };
+}
+// The part of a table in words that counts one tier, as told() words it: "4 of 7 standard tickets escalated", "1 of 3
+// priority tickets", and "1 of 1 priority tickets escalated" when there is no standard ticket.
+export const phraseOf = (counts, tier) => `${pair(counts, tier)[0]} of ${pair(counts, tier)[1]} ${tier} tickets${tier === 'standard' || !pair(counts, 'standard')[1] ? ' escalated' : ''}`;
+export const CHAR = 6.3;
+// The width of a text: measured by the canvas where it can measure, and counted in signs where it cannot.
+export const widthOf = (ctx, text) => ctx.measureText(text)?.width ?? [...text].length * CHAR;
+// What a picture at rest is drawn with: no motion, every part in its place.
+const REST = { rings: [], lines: [], over: [], under: [], bars: [], texts: {} };
+const got = (list, key) => (list === undefined || list[key] === undefined ? 1 : list[key]);
+const away = (progress) => DROP * (1 - ease(progress));
+// The box of a ring: a box as it is given; a word centred on its place; or a part of a line of text, from the left of
+// its first sign to the right of its last; each `pad` px out.
+function boxOf(ctx, ring) {
+  ctx.font = `10.5px ${MONO}`;
+  if (ring.kind === 'box') return [ring.x, ring.y, ring.w, ring.h];
+  if (ring.kind === 'word') { const wide = widthOf(ctx, ring.text); return [ring.x - wide / 2 - ring.pad, ring.y - 9 - ring.pad, wide + 2 * ring.pad, 11 + 2 * ring.pad]; }
+  return [ring.x + widthOf(ctx, ring.before) - ring.pad, ring.y - 9 - ring.pad, widthOf(ctx, ring.text) + 2 * ring.pad, 11 + 2 * ring.pad];
+}
+
 export function drawScene(ctx, scene) {
   ctx.globalAlpha = 1;
   ctx.fillStyle = BG;
@@ -194,46 +307,64 @@ export function drawScene(ctx, scene) {
     ctx.globalAlpha = 1;
   };
   const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
+  const m = scene.motion || REST;
+  // What fades in; a text that drops into its place as it fades in; and how far a text of a step still has to come.
+  const faded = (alpha, draw) => {
+    if (alpha <= 0) return;
+    ctx.globalAlpha = alpha;
+    draw();
+    ctx.globalAlpha = 1;
+  };
+  const drop = (come, text, x, y, color, align = 'left') => say(come, text, x, y - away(come), color, 10.5, align);
+  const off = (key) => away(got(m.texts, key));
   const { trace, data } = scene;
-  const { rows, customers, practice } = trace;
+  const { rows, customers } = trace;
+  const said = linesOf(trace);
   label_(ctx, `${several(rows.length, 'ticket', 'tickets')}, and the tier of ${several(customers.length, 'customer', 'customers')} over time: which tier does a ticket get?`, X_NOTE, 30, INK, 13);
   label_(ctx, 'a line for each customer, light from the day it is priority; a mark for each ticket, tall when it escalated', X_NOTE, 50, DIM);
 
   // The customers: a name, and a line from the first record to today.
   customers.slice(0, scene.lines).forEach((customer, place) => {
-    const y = yOfRow(place), changes = data.history[customer];
-    label_(ctx, customer, X_NOTE, y + 4, INK);
+    const y = yOfRow(place), changes = data.history[customer], come = got(m.lines, place);
+    // The name drops into its place as it fades in, and the line grows from its first record to today.
+    drop(come, customer, X_NOTE, y + 4, INK);
+    const first = changes.length ? xOfDay(data, changes[0][0]) : DAYS.right, reach = first + (DAYS.right - first) * ease(come);
     changes.forEach(([day, tier], index) => {
       const from = xOfDay(data, day), to = index + 1 < changes.length ? xOfDay(data, changes[index + 1][0]) : DAYS.right;
-      bar(from, y - ROWS.line / 2, to - from, ROWS.line, tier === 'priority' ? DIM : TRACK);
+      const end = Math.min(to, reach);
+      if (end >= from) bar(from, y - ROWS.line / 2, end - from, ROWS.line, tier === 'priority' ? DIM : TRACK);
     });
   });
   // The tickets of the customers that are drawn: a mark on the day.
   rows.forEach((row, place) => {
     const line = customers.indexOf(row.customer);
     if (line >= scene.lines) return;
-    const x = xOfDay(data, row.day), y = yOfRow(line), high = row.escalated ? ROWS.tall : ROWS.short;
+    // The mark grows from the line with its customer.
+    const x = xOfDay(data, row.day), y = yOfRow(line), high = (row.escalated ? ROWS.tall : ROWS.short) * ease(got(m.lines, line));
     bar(x - ROWS.mark / 2, y - high / 2, ROWS.mark, high, INK);
-    // Over the mark, the tier it gets as shipped; under it, the tier from before its day.
-    if (place < scene.over) label_(ctx, row.shipped, x, y + ROWS.over, RED, 10.5, 'center');
-    if (place < scene.under) label_(ctx, row.rule, x, y + ROWS.under, GREEN, 10.5, 'center');
-    // A ticket that had another tier then: a bar under the tier it got as shipped.
-    if (scene.marked > 0 && row.shipped !== row.rule) bar(x - 26, y + ROWS.over + 3, 52, 2, RED);
+    // Over the mark, the tier it gets as shipped; under it, the tier from before its day: each drops in as it comes.
+    if (place < scene.over) drop(got(m.over, place), row.shipped, x, y + ROWS.over, RED, 'center');
+    if (place < scene.under) drop(got(m.under, place), row.rule, x, y + ROWS.under, GREEN, 'center');
+    // A ticket that had another tier then: a bar under the tier it got as shipped, which grows from its middle.
+    if (scene.marked > 0 && row.shipped !== row.rule) {
+      const come = got(m.bars, trace.other.indexOf(row.ticket)), wide = 52 * ease(come);
+      faded(come, () => bar(x - wide / 2, y + ROWS.over + 3, wide, 2, RED));
+    }
   });
-  // The tier of today, at the end of each line.
+  // The tier of today, at the end of each line, drops in.
   if (customers.length) {
-    say(scene.today, 'today', DAYS.right + 8, TEXT.today, INK);
-    customers.forEach((customer, place) => say(scene.today, latest(data.history[customer]), DAYS.right + 8, yOfRow(place) + 4, latest(data.history[customer]) === 'priority' ? INK : DIM));
+    say(scene.today, 'today', DAYS.right + 8, TEXT.today - off('today'), INK);
+    customers.forEach((customer, place) => say(scene.today, latest(data.history[customer]), DAYS.right + 8, yOfRow(place) + 4 - off('today'), latest(data.history[customer]) === 'priority' ? INK : DIM));
   }
 
   say(scene.under > 0 ? 1 : 0, 'over a ticket, in red: the tier of today, which it gets as shipped; under it, in green: the tier from before its day', X_NOTE, TEXT.legend, DIM);
 
-  // The practice variation.
-  say(scene.practice, 'practice: a change counts only once it is written down, and that may be later than the day it came into force', X_NOTE, TEXT.call, AMBER);
+  // The practice variation, and the three results: each line rises in as it fades in.
+  say(scene.practice, said.call, X_NOTE, TEXT.call + off('practice'), AMBER);
 
-  say(scene.shippedLine, `as shipped: ${told(trace.shipped)}`, X_NOTE, 386, RED);
-  say(scene.ruleLine, `with the rule: ${told(trace.rule)}; ${several(trace.other.length, 'ticket', 'tickets')} of ${rows.length} had another tier then`, X_NOTE, 404, GREEN);
-  say(scene.practiceLine, `practice: ${several(practice.answer.other.length, 'ticket', 'tickets')} of ${practice.answer.rows.length} had another tier on record than in force; as the file shipped, ${practice.shipped.other.length}`, X_NOTE, 422, AMBER);
+  say(scene.shippedLine, said.shipped, X_NOTE, 386 + off('shippedLine'), RED);
+  say(scene.ruleLine, said.rule, X_NOTE, 404 + off('ruleLine'), GREEN);
+  say(scene.practiceLine, said.practice, X_NOTE, 422 + off('practiceLine'), AMBER);
 
   // The key.
   bar(29, 444, 16, 6, TRACK);
@@ -246,4 +377,18 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'one that did not', 438, 451);
   bar(778, 444, 18, 6, AMBER);
   label_(ctx, 'practice', 803, 451);
+
+  // The rings, last, over everything: each closes in on its part, and fades once it has made its point.
+  for (const ring of m.rings) {
+    const edge = boxOf(ctx, ring);
+    const out = CLOSE_IN * (1 - ease(ring.close));
+    ctx.globalAlpha = 1 - ring.gone;
+    ctx.strokeStyle = ring.color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.rect(edge[0] - out, edge[1] - out, edge[2] + 2 * out, edge[3] + 2 * out);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = 1;
 }

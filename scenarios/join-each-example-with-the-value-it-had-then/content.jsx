@@ -251,10 +251,21 @@ export const content = {
           shipped: the tier at the right end of its line. Under it, in green, stands
           the tier from before its day: the line that leads up to the mark. A red bar
           marks the five tickets for which the two differ. Three lines give the
-          results, and a last line the practice variation. Step through with the
-          buttons. The figure rests for two minutes before it plays again, and the
-          motion setting in the site header can slow or stop it. Every result comes
-          from the same functions in the browser and is compared with the Python run.
+          results, and a last line the practice variation. In motion, the name of
+          each customer drops into its place as its line grows from the first
+          record to today, and the marks of its tickets grow from the line; the
+          tiers drop in over and under the marks one after another, each red bar
+          grows from its middle, and the lines of text rise in. Rings close on the
+          light ends of the customers that are priority today; on the tickets that
+          are priority as shipped; on what each table says of a tier, with the
+          marks of the tickets that escalated; on the line that leads up to each
+          mark, as its tier comes, and on the ticket opened on the day elm was
+          raised; on the three tickets that escalated while their customer was
+          still standard, and on the tier that is not known; and on what the
+          practice changes. Step through with the buttons. The figure rests for
+          two minutes before it plays again, and the motion setting in the site
+          header can slow or stop it. Every result comes from the same functions
+          in the browser and is compared with the Python run.
         </span>
       </figcaption>
     </figure>

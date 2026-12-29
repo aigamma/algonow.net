@@ -226,13 +226,16 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own losses at a reading pace: about thirty-five seconds
-          in all. The chart shows the loss of the twelve steps as dots. The amber curve is the average as
-          shipped: it starts at 0 and climbs at every step. The violet bars under the chart are the share of
-          the average that real losses have filled, 10% after one step and 72% after twelve. The green curve
-          is the amber one divided by that share: it starts at the first loss and stays with the losses. The
-          panel on the right holds the numbers of one step at a time. Two lines at the bottom say how the
-          curves ran and how long the curve from 0 stays too low, and the last step marks the loss of the
-          practice variation, which is far above the scale. Step through with the buttons. The figure rests
+          in all. The chart shows the loss of the twelve steps as dots, dropping in one by one. The amber
+          curve is the average as shipped: it starts at 0 and climbs at every step, each point travelling out
+          of the one before. The violet bars under the chart, growing with their shares on top, are the share
+          of the average that real losses have filled, 10% after one step and 72% after twelve. The green
+          curve is the amber one divided by that share: each of its points rises straight up out of the amber
+          point it divides, so it starts at the first loss and stays with the losses. The panel on the right
+          holds the numbers of one step at a time. Lines at the bottom say how the curves ran and how long the
+          curve from 0 stays too low, while a dashed line across the bars marks the 95% share it would need,
+          and the last step marks the loss of the practice variation, which shoots up far above the scale.
+          Step through with the buttons. The figure rests
           for two minutes before it plays again, and the motion setting in the site header can slow or stop
           it. Every result comes from the same functions run in the browser and is compared with the Python
           run.

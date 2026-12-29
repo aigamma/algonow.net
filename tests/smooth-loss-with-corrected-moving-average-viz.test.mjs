@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, smoothed, smoothedShipped, stepsUntilClose, spikes, percent, W, H } from '../scenarios/smooth-loss-with-corrected-moving-average/visuals/lossAverageModel.js';
+import { DROP, CLOSE_IN, COLOR, BAR_Y, BAR_H, PANEL, SPIKE_TOP, BOTTOM, xOf, yOf } from '../scenarios/smooth-loss-with-corrected-moving-average/visuals/lossAverageModel.js';
+import { near, motionRecorder } from './helpers/lesson-motion.mjs';
 
 const at = (relative) => new URL(`../scenarios/smooth-loss-with-corrected-moving-average/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('losses.json'), 'utf8'));
@@ -178,4 +180,204 @@ test('drawScene writes the results into the finished picture, and runs against a
   const ends = written.filter((entry) => entry.x === 100 + 11 * 44 + 12).map((entry) => entry.text);
   assert.deepEqual(ends, ['1.90', '1.49', '2.08']);
   assert.deepEqual(written.filter((entry) => entry.y === 405 && entry.x >= 100).map((entry) => entry.text), table.map((row) => row[0]), 'the steps are numbered under the bars');
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds) => { const out = motionRecorder(W, H); drawScene(out.ctx, scene(seconds)); return out; };
+const rising = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const distinct = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+const momentsIn = (beat, from = 0) => { const out = []; for (let t = beat.start + from; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push(t); return out; };
+const centre = (box) => [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
+// The dots of one colour and radius on the chart (the key's dot, in the panel, is not one of them).
+const dotsOf = (drawn, color, radius) => drawn.paths.filter((item) => item.kind === 'fill' && item.color === color && near(item.box[2] - item.box[0], 2 * radius) && item.box[0] < PANEL)
+  .map((item) => ({ at: centre(item.box), alpha: item.alpha }));
+const ringsOf = (drawn, color, box) => drawn.paths.filter((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0
+  && near((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6) && near((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6));
+const closesIn = (beat, color, box, what) => {
+  const widths = [];
+  for (const t of momentsIn(beat)) {
+    const [ringed] = ringsOf(drawnAt(t), color, box);
+    if (ringed) widths.push(ringed.box[2] - ringed.box[0]);
+  }
+  rising(widths.map((w) => -w), what);
+  assert.ok(distinct(widths) >= 5 && near(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && near(widths[widths.length - 1], box[2]), `${what} is seen closing in`);
+  assert.equal(ringsOf(drawnAt(beat.start + beat.duration - 0.01), color, box).length, 0, `${what} is gone before the step ends`);
+};
+const dropsIn = (match, beat, what, rest) => {
+  const ys = [];
+  for (const t of momentsIn(beat)) {
+    const item = drawnAt(t).texts.find((each) => match(each) && each.alpha > 0);
+    if (item) ys.push(item.y);
+  }
+  rising(ys, what);
+  assert.ok(distinct(ys) >= 4 && near(ys[0], rest - DROP, 1) && near(ys[ys.length - 1], rest), `${what} drops ${DROP} px into place`);
+};
+
+test('the losses drop into their places one after another', () => {
+  const beat = beatOf('intro');
+  const firsts = trace.steps.map((step, index) => {
+    const ys = [];
+    let first = null;
+    for (const t of momentsIn(beat)) {
+      const found = dotsOf(drawnAt(t), COLOR.loss, 3).find(({ at, alpha }) => near(at[0], xOf(index)) && alpha > 0);
+      if (found) { ys.push(found.at[1]); first ??= t; }
+    }
+    rising(ys, `the loss of step ${step.step}`);
+    assert.ok(distinct(ys) >= 5 && near(ys[0], yOf(Number(step.loss)) - DROP, 1) && near(ys[ys.length - 1], yOf(Number(step.loss))), `the loss of step ${step.step} is seen dropping into place`);
+    return first;
+  });
+  rising(firsts, 'the losses come in order');
+  assert.equal(new Set(firsts).size, trace.steps.length);
+});
+
+test('the average as shipped steps out of its 0: each point travels straight from the point before to its place, its piece of the curve behind it', () => {
+  const values = [0, ...trace.steps.map((step) => Number(step.shipped))];
+  const places = values.map((value, k) => [xOf(k - 1), yOf(value)]);
+  const zero = [];
+  for (const t of momentsIn(beatOf('start'))) {
+    const found = dotsOf(drawnAt(t), COLOR.amber, 3.5).find(({ at, alpha }) => near(at[0], xOf(-1)) && alpha > 0);
+    if (found) zero.push(found.at[1]);
+  }
+  rising(zero, 'the 0');
+  assert.ok(distinct(zero) >= 5 && near(zero[0], yOf(0) - DROP, 1) && near(zero[zero.length - 1], yOf(0)), 'the 0 drops into place first');
+  trace.steps.forEach((step, index) => {
+    const beat = beatOf(index === 0 ? 'start' : 'climb');
+    const [from, to] = [places[index], places[index + 1]];
+    const shares = [];
+    for (const t of momentsIn(beat)) {
+      const drawn = drawnAt(t);
+      for (const { at } of dotsOf(drawn, COLOR.amber, 3.5).filter(({ at: point }) => point[0] > from[0] + 1e-6 && point[0] < to[0] - 1e-6)) {
+        const share = (at[0] - from[0]) / (to[0] - from[0]);
+        assert.ok(near(at[1], from[1] + (to[1] - from[1]) * share, 1e-6), `the point of step ${step.step} keeps to the straight way from the point before`);
+        assert.ok(drawn.paths.some((item) => item.kind === 'stroke' && item.color === COLOR.amber && near(item.box[0], from[0]) && near(item.box[2], at[0])
+          && near(item.box[1], Math.min(from[1], at[1])) && near(item.box[3], Math.max(from[1], at[1]))), 'its piece of the curve follows it');
+        shares.push(share);
+      }
+    }
+    rising(shares, `the point of step ${step.step}`);
+    assert.ok(distinct(shares.map((share) => share * 100)) >= 5 && shares[0] < 0.2 && shares[shares.length - 1] > 0.8, `the point of step ${step.step} is seen travelling`);
+    assert.ok(to[1] < from[1], 'and every step climbs');
+  });
+});
+
+test('the shares grow as bars, each with its percentage riding its top', () => {
+  const beat = beatOf('share');
+  trace.steps.forEach((step, index) => {
+    const heights = [];
+    for (const t of momentsIn(beat)) {
+      const drawn = drawnAt(t);
+      const bar = drawn.rects.find((item) => item.color === COLOR.share && near(item.x, xOf(index) - 10));
+      if (!bar) continue;
+      const share = drawn.texts.find((item) => item.text === percent(step.filled) && near(item.x, xOf(index)));
+      assert.ok(share && near(share.y, bar.y - 4, 1e-6), `the share of step ${step.step} rides the top of its bar`);
+      assert.ok(near(bar.y + bar.h, BAR_Y, 1e-6), 'the bar stands on the axis');
+      heights.push(bar.h);
+    }
+    rising(heights, `the bar of step ${step.step}`);
+    assert.ok(distinct(heights) >= 5 && near(heights[heights.length - 1], BAR_H * Number(step.filled), 1e-6), `the bar of step ${step.step} is seen growing to ${percent(step.filled)}`);
+  });
+  dropsIn((item) => item.text === 'the share of the average that real losses have filled', beat, 'the title of the bars', 326);
+});
+
+test('the first division rings the share and the value it divides, and lifts the corrected point straight up out of that value to the first loss', () => {
+  const beat = beatOf('divide');
+  const first = trace.steps[0];
+  const ys = [];
+  for (const t of momentsIn(beat)) {
+    for (const { at, alpha } of dotsOf(drawnAt(t), COLOR.green, 3.5)) {
+      if (alpha <= 0) continue;
+      assert.ok(near(at[0], xOf(0)), 'straight up');
+      ys.push(at[1]);
+    }
+  }
+  rising(ys.map((y) => -y), 'the corrected point');
+  assert.ok(distinct(ys) >= 8 && near(ys[0], yOf(Number(first.shipped)), 1) && near(ys[ys.length - 1], yOf(Number(first.corrected))), 'it is seen rising from the value as shipped to the corrected value');
+  assert.equal(two(first.corrected), first.loss, 'which is the first loss itself');
+  close(Number(first.shipped) / Number(first.filled), Number(first.corrected), 'as shipped, divided by filled');
+  const height = BAR_H * Number(first.filled);
+  const ringBox = [xOf(0) - 15, BAR_Y - height - 18, 30, height + 21];
+  closesIn(beat, COLOR.share, ringBox, 'the ring around the share it divides by');
+  const share = drawnAt(timeline.duration).texts.find((item) => item.text === percent(first.filled) && near(item.x, xOf(0)));
+  assert.ok(ringBox[1] < share.y - 10.5 && share.y < ringBox[1] + ringBox[3] && ringBox[0] < xOf(0) - 10 && xOf(0) + 10 < ringBox[0] + ringBox[2], 'it holds the bar and its percentage inside');
+  closesIn(beat, COLOR.amber, [xOf(0) - 6, yOf(Number(first.shipped)) - 6, 12, 12], 'the ring on the value it divides');
+  function two(text) { return Number(text).toFixed(2); }
+});
+
+test('each corrected point rises straight up out of the amber point it divides, one after another, its piece of the curve behind it', () => {
+  const beat = beatOf('corrected');
+  const firsts = trace.steps.slice(1).map((step, k) => {
+    const index = k + 1;
+    const previous = [xOf(index - 1), yOf(Number(trace.steps[index - 1].corrected))];
+    const ys = [];
+    let first = null;
+    for (const t of momentsIn(beat)) {
+      const drawn = drawnAt(t);
+      const found = dotsOf(drawn, COLOR.green, 3.5).find(({ at, alpha }) => near(at[0], xOf(index)) && alpha > 0);
+      if (!found) continue;
+      ys.push(found.at[1]);
+      first ??= t;
+      assert.ok(drawn.paths.some((item) => item.kind === 'stroke' && item.color === COLOR.green && near(item.box[0], previous[0]) && near(item.box[2], xOf(index))
+        && near(item.box[1], Math.min(previous[1], found.at[1]), 1e-6) && near(item.box[3], Math.max(previous[1], found.at[1]), 1e-6)), `the piece to step ${step.step} follows its point`);
+    }
+    rising(ys.map((y) => -y), `the corrected point of step ${step.step}`);
+    assert.ok(distinct(ys) >= 5 && near(ys[0], yOf(Number(step.shipped)), 2) && near(ys[ys.length - 1], yOf(Number(step.corrected))), `the corrected point of step ${step.step} is seen rising out of the value as shipped`);
+    return first;
+  });
+  rising(firsts, 'the points rise in order');
+  assert.equal(new Set(firsts).size, trace.steps.length - 1);
+});
+
+test('how long the curve from 0 stays too low: the share it has to reach is drawn across the bars, none of which reach it, and then it leaves', () => {
+  const beat = beatOf('howlong');
+  const level = BAR_Y - BAR_H * (1 - data.tolerance);
+  const lengths = [];
+  let labelled = false;
+  for (const t of momentsIn(beat)) {
+    const drawn = drawnAt(t);
+    const line = drawn.paths.find((item) => item.kind === 'stroke' && item.color === COLOR.share && near(item.box[1], level) && near(item.box[3], level) && item.alpha > 0);
+    if (line) { assert.ok(near(line.box[0], xOf(0) - 14), 'from the first bar'); lengths.push(line.box[2] - line.box[0]); }
+    labelled ||= drawn.texts.some((item) => item.text === `${percent(1 - data.tolerance)} filled: within ${percent(data.tolerance)}` && item.alpha > 0);
+  }
+  rising(lengths, 'the line');
+  assert.ok(distinct(lengths) >= 8 && near(lengths[lengths.length - 1], xOf(trace.steps.length - 1) + 14 - (xOf(0) - 14)), 'it is seen drawn across every bar');
+  assert.ok(labelled, 'it names the share it stands for');
+  assert.ok(trace.steps.every((step) => Number(step.filled) < 1 - data.tolerance), 'no bar reaches it');
+  const [{ beta, step }] = trace.until;
+  assert.ok(1 - beta ** step >= 1 - data.tolerance && 1 - beta ** (step - 1) < 1 - data.tolerance, `the share reaches it at step ${step}, as the caption says`);
+  const gone = drawnAt(beat.start + beat.duration - 0.01);
+  assert.equal(gone.paths.filter((item) => item.kind === 'stroke' && item.color === COLOR.share).length, 0, 'it is gone before the step ends');
+  dropsIn((item) => item.text.startsWith('from 0, the curve is more than 5% too low'), beat, 'the line at the bottom', BOTTOM.howlong);
+});
+
+test('the practice loss shoots up off the scale from where the run\'s own loss stands, and a ring marks the average before it', () => {
+  const beat = beatOf('practice');
+  const index = trace.practice.spikes[0] - 1;
+  assert.ok(data.run.every((value, place) => (place === index ? value !== data.losses[place] : value === data.losses[place])), 'the practice run differs from the run only at that step');
+  const tops = [];
+  for (const t of momentsIn(beat)) {
+    const mark = drawnAt(t).rects.find((item) => item.color === COLOR.teal && near(item.x, xOf(index) - 1) && item.alpha > 0);
+    if (mark) tops.push(mark.y);
+  }
+  rising(tops.map((y) => -y), 'the spike');
+  assert.ok(distinct(tops) >= 8 && near(tops[0], yOf(Number(trace.steps[index].loss)) - 11, 1) && near(tops[tops.length - 1], SPIKE_TOP), 'it is seen shooting up from the run\'s own loss');
+  assert.ok(SPIKE_TOP < yOf(2.5) && Number(trace.practice.loss) > 2.5, 'to above the scale, where its loss lies');
+  dropsIn((item) => item.text === `${trace.practice.loss}, above this scale`, beat, 'its label', 58);
+  const before = trace.steps[index - 1];
+  assert.equal(Number(before.corrected).toFixed(2), Number(trace.practice.before).toFixed(2), 'the ringed point is the average before the spike');
+  closesIn(beat, COLOR.teal, [xOf(index - 1) - 6, yOf(Number(before.corrected)) - 6, 12, 12], 'the ring on the average before it');
+  dropsIn((item) => item.text.startsWith('practice: step'), beat, 'the line at the bottom', BOTTOM.spike);
+});
+
+test('the results drop in at the bottom as their curves complete', () => {
+  dropsIn((item) => item.text.startsWith('as shipped the curve rises'), beatOf('climb'), 'the rises as shipped', BOTTOM.climbed);
+  dropsIn((item) => item.text.startsWith('corrected, it goes from'), beatOf('corrected'), 'the corrected curve', BOTTOM.fell);
+});
+
+test('the finished picture holds none of the passing marks', () => {
+  const drawn = drawnAt(timeline.duration);
+  assert.equal(drawn.paths.filter((item) => item.kind === 'stroke' && (item.color === COLOR.share || item.color === COLOR.teal)).length, 0, 'no ring and no line of the share');
+  assert.equal(drawn.paths.filter((item) => item.kind === 'stroke' && item.color === COLOR.amber).length, trace.steps.length, 'the amber strokes are the pieces of its curve');
+  assert.equal(drawn.paths.filter((item) => item.kind === 'stroke' && item.color === COLOR.green).length, trace.steps.length - 1, 'the green strokes are the pieces of its curve');
+  assert.equal(drawn.rects.filter((item) => item.color === COLOR.teal)[0].y, SPIKE_TOP, 'the spike stands above the scale');
 });

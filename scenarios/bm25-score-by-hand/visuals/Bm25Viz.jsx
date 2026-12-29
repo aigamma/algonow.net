@@ -20,7 +20,7 @@ export default function Bm25Viz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Five runbook chunks scored against the query rotate api key two ways: by the raw count of query words, which ranks a long overview first, and by BM25, which weighs each word by how few chunks contain it, lets repeats saturate, discounts long chunks, and ranks the chunk that answers the question first"
+      ariaLabel="Five runbook chunks scored against the query rotate api key two ways: by the raw count of query words, which ranks a long overview first, and by BM25, which weighs each word by how few chunks contain it, lets repeats saturate, discounts long chunks, and ranks the chunk that answers the question first. In motion, the rows and their cells drop in, the raw counts drop in under a red box that closes on the winner, each weight closes a box on its chip and slides markers beside the rows that hold the word, each segment grows and its value fades in, boxes close in on the repeated word and on the BM25 winner, the ranking lines rise in, and rings close on the segments of the winner"
     />
   );
 }

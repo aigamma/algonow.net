@@ -6,6 +6,8 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from the
 // real functions, so the picture cannot drift.
 
+import { ease, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -193,9 +195,17 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+const easeInOut = ease;
+
+// How the figure moves: each row drops in and its cells drop into the strip one after another; the raw counts drop
+// in row by row and the red box closes in on the winner. In a weight beat the box closes in on the word's chip, the
+// markers slide in beside the rows that hold it, and the weight drops in. The segments grow as before, each value
+// fades in once its segment is whole, and each total drops in; the outline closes in on the repeated word in both
+// bars, the green box closes in on the BM25 winner, the ranking lines rise in, and in the practice rings close on
+// the winner's segments, the parts the practice function returns.
+export const DROP = 8, CLOSE_IN = 6, RING_CLOSE = 0.3, RING_FADE = 0.4;
+export const CELL_FALL = 0.3, VALUE_IN = 0.3;
+export const PRACTICE_RING_AT = 1.4, PRACTICE_RING_EACH = 0.3, PRACTICE_RING_GONE_AT = 2.8;
 
 // The drawable state at `elapsed` seconds: which rows and cells are on show,
 // which raw counts are written, each query word's weight, how far each
@@ -223,21 +233,30 @@ export function sceneAt(timeline, trace, data, elapsed) {
     const words = tokenize(data.chunks[chunk.name]);
     const appear = beat.kind === 'intro' ? ramp(local, 0.15 + index * ROW_STEP, 0.4) : 1;
     const cells = beat.kind === 'intro' ? Math.round(words.length * ramp(local, 0.2 + index * ROW_STEP, 0.9)) : words.length;
+    // Each cell drops into the strip from the moment it appears (the moment `cells` passes it).
+    const cellsIn = words.map((word, position) => (beat.kind === 'intro' ? ramp(local, 0.2 + index * ROW_STEP + (0.9 * (position + 0.5)) / words.length, CELL_FALL) : 1));
     const count = state(countIndex, COUNT_AT + index * COUNT_STEP, 0.3);
     const segments = {};
+    const valuesIn = {};      // each value fades in once its segment is whole
     let total;
     if (detailed.includes(chunk.name)) {
       const scoreIndex = indexOf('score', chunk.name);
-      queryWords.forEach((word, order) => { segments[word] = easeInOut(state(scoreIndex, SEGMENT_AT + order * SEGMENT_STEP, SEGMENT_GROW)); });
+      queryWords.forEach((word, order) => {
+        segments[word] = easeInOut(state(scoreIndex, SEGMENT_AT + order * SEGMENT_STEP, SEGMENT_GROW));
+        valuesIn[word] = state(scoreIndex, SEGMENT_AT + order * SEGMENT_STEP + SEGMENT_GROW, VALUE_IN);
+      });
       total = state(scoreIndex, SEGMENT_AT + (queryWords.length - 1) * SEGMENT_STEP + SEGMENT_GROW, 0.4);
     } else {
       const order = restNames.indexOf(chunk.name);
       const from = REST_AT + order * REST_STEP;
-      for (const word of queryWords) segments[word] = easeInOut(state(restIndex, from, SEGMENT_GROW));
+      for (const word of queryWords) {
+        segments[word] = easeInOut(state(restIndex, from, SEGMENT_GROW));
+        valuesIn[word] = state(restIndex, from + SEGMENT_GROW, VALUE_IN);
+      }
       total = state(restIndex, from + SEGMENT_GROW, 0.3);
       if (beatIndex === restIndex && local >= from && local < from + REST_STEP) scoring = chunk.name;
     }
-    return { ...chunk, words, appear, cells, count, segments, total };
+    return { ...chunk, words, appear, cells, cellsIn, count, segments, valuesIn, total };
   });
 
   const weights = queryWords.map((word) => {
@@ -246,9 +265,13 @@ export function sceneAt(timeline, trace, data, elapsed) {
   });
   const focus = beat.kind === 'weight' ? { word: beat.label, mark: ramp(local, WEIGHT_MARK_AT, 0.4) } : null;
   const compare = beat.kind === 'compare' ? { word: beat.label, names: detailed, mark: ramp(local, 0.2, 0.5) } : null;
+  // In the practice, rings close on the winner's segments one after another: the parts its function returns.
+  const winner = trace.chunks.findIndex((chunk) => chunk.name === trace.rankings.bm25[0]);
+  const rings = beat.kind === 'practice' ? queryWords.map((word, k) => ({ row: winner, word,
+    close: ramp(local, PRACTICE_RING_AT + k * PRACTICE_RING_EACH, RING_CLOSE), gone: ramp(local, PRACTICE_RING_GONE_AT, RING_FADE) })) : [];
 
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, query: trace.query, queryWords, n: trace.n, averageLength: trace.averageLength,
-    rows, weights, focus, compare, scoring,
+    rows, weights, focus, compare, scoring, rings,
     countFirst: state(countIndex, COUNT_FIRST_AT, 0.4), bm25First: state(rankIndex, 0.4, 0.5), rankLines: state(rankIndex, 1.0, 0.5),
     practice: finished ? 1 : state(practiceIndex, 0.6, 0.5), rankings: trace.rankings, finished };
 }
@@ -266,6 +289,24 @@ const CELL_X = 150, CELL_PITCH = 15, CELL_W = 13, CELL_H = 18;
 const COUNT_X = 556;            // right edge of the raw count
 const BAR_X = 596, BAR_H = 22;
 export const BAR_SCALE = 95;    // pixels per unit of score
+export const COLOR = { ink: INK, dim: DIM, line: LINE, green: GREEN, amber: AMBER, red: RED, words: WORD_COLORS };
+export { LEFT, CHIP_X, CHIP_PITCH, CHIP_Y, CHIP_H, HEAD_Y, ROW_Y, ROW_PITCH, ROW_H, CELL_X, CELL_PITCH, CELL_W, CELL_H, COUNT_X, BAR_X, BAR_H };
+// How far a thing that comes in still is from its place.
+const away = (value) => DROP * (1 - ease(value));
+// How far a box that closes in still stands outside its place.
+const outside = (value) => CLOSE_IN * (1 - ease(value));
+// The box a practice ring closes in on: one segment of a row's bar, three pixels outside it.
+export function ringBox(scene, ring) {
+  const row = scene.rows[ring.row];
+  const top = ROW_Y + ring.row * ROW_PITCH;
+  let x = BAR_X;
+  for (const word of scene.queryWords) {
+    const width = row.parts[word] * BAR_SCALE * row.segments[word];
+    if (word === ring.word) return [x - 3, top + 6, width + 6, BAR_H + 6];
+    if (width > 0) x += width;
+  }
+  return null;
+}
 
 const colorOf = (scene, word) => WORD_COLORS[scene.queryWords.indexOf(word) % WORD_COLORS.length];
 const widthOf = (ctx, text, perChar) => {
@@ -290,9 +331,10 @@ function drawQuery(ctx, scene) {
     ctx.fillStyle = BG;
     ctx.fillText(entry.word, x + 8, CHIP_Y + 15);
     if (focused) {
+      const out = outside(scene.focus.mark);     // the box closes in on the chip as the rows are marked
       ctx.strokeStyle = INK;
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(x - 2, CHIP_Y - 2, chipW + 4, CHIP_H + 4);
+      ctx.strokeRect(x - 2 - out, CHIP_Y - 2 - out, chipW + 4 + 2 * out, CHIP_H + 4 + 2 * out);
       ctx.lineWidth = 1;
     }
     ctx.globalAlpha = 1;
@@ -300,7 +342,7 @@ function drawQuery(ctx, scene) {
       ctx.globalAlpha = entry.alpha;
       ctx.font = `10.5px ${MONO}`;
       ctx.fillStyle = INK;
-      ctx.fillText(`in ${entry.containing} of ${scene.n} chunks: weight ${f3(entry.weight)}`, x + chipW + 8, CHIP_Y + 15);
+      ctx.fillText(`in ${entry.containing} of ${scene.n} chunks: weight ${f3(entry.weight)}`, x + chipW + 8, CHIP_Y + 15 - away(entry.alpha));
       ctx.globalAlpha = 1;
     }
   });
@@ -318,10 +360,10 @@ function drawRow(ctx, scene, row, index) {
   ctx.textAlign = 'left';
   ctx.font = `12px ${MONO}`;
   ctx.fillStyle = INK;
-  ctx.fillText(row.name, LEFT, top + 17);
+  ctx.fillText(row.name, LEFT, top + 17 - away(row.appear));     // the row drops into place
   ctx.font = `10.5px ${MONO}`;
   ctx.fillStyle = DIM;
-  ctx.fillText(`${row.length} words`, LEFT, top + 32);
+  ctx.fillText(`${row.length} words`, LEFT, top + 32 - away(row.appear));
 
   // The chunk's words, one cell each; the query's words carry their color.
   const holdsFocus = scene.focus && row.words.includes(scene.focus.word);
@@ -332,13 +374,14 @@ function drawRow(ctx, scene, row, index) {
     if (scene.focus && isQueryWord && word !== scene.focus.word) alpha *= 1 - 0.65 * scene.focus.mark;
     ctx.globalAlpha = alpha;
     ctx.fillStyle = isQueryWord ? colorOf(scene, word) : LINE;
-    ctx.fillRect(x, top + 11, CELL_W, CELL_H);
+    ctx.fillRect(x, top + 11 - away(row.cellsIn[position]), CELL_W, CELL_H);     // each cell drops into the strip
   });
   if (holdsFocus && scene.focus.mark > 0) {
     ctx.globalAlpha = scene.focus.mark;
     ctx.fillStyle = colorOf(scene, scene.focus.word);
     ctx.beginPath();
-    ctx.moveTo(CELL_X - 6, top + 20); ctx.lineTo(CELL_X - 14, top + 15); ctx.lineTo(CELL_X - 14, top + 25);
+    const slide = away(scene.focus.mark);     // the marker slides in beside the row
+    ctx.moveTo(CELL_X - 6 - slide, top + 20); ctx.lineTo(CELL_X - 14 - slide, top + 15); ctx.lineTo(CELL_X - 14 - slide, top + 25);
     ctx.closePath();
     ctx.fill();
   }
@@ -349,12 +392,13 @@ function drawRow(ctx, scene, row, index) {
     ctx.font = `15px ${MONO}`;
     ctx.textAlign = 'right';
     ctx.fillStyle = row.rawCount === 0 ? DIM : INK;
-    ctx.fillText(String(row.rawCount), COUNT_X, top + 25);
+    ctx.fillText(String(row.rawCount), COUNT_X, top + 25 - away(row.count));
     if (scene.countFirst > 0 && row.name === scene.rankings.rawCount[0]) {
+      const out = outside(scene.countFirst);     // the red box closes in on the winner by raw count
       ctx.globalAlpha = scene.countFirst;
       ctx.strokeStyle = RED;
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(COUNT_X - 28, top + 6, 38, 28);
+      ctx.strokeRect(COUNT_X - 28 - out, top + 6 - out, 38 + 2 * out, 28 + 2 * out);
       ctx.lineWidth = 1;
     }
   }
@@ -365,18 +409,21 @@ function drawRow(ctx, scene, row, index) {
     const width = row.parts[word] * BAR_SCALE * row.segments[word];
     if (width <= 0) continue;
     const compared = scene.compare && scene.compare.names.includes(row.name);
-    ctx.globalAlpha = compared && scene.compare.word !== word ? 1 - 0.6 * scene.compare.mark : 1;
+    const segmentAlpha = compared && scene.compare.word !== word ? 1 - 0.6 * scene.compare.mark : 1;
+    ctx.globalAlpha = segmentAlpha;
     ctx.fillStyle = colorOf(scene, word);
     ctx.fillRect(x, top + 9, width, BAR_H);
     if (compared && scene.compare.word === word && scene.compare.mark > 0) {
+      const out = outside(scene.compare.mark);     // the outline closes in on the same word in both bars
       ctx.globalAlpha = scene.compare.mark;
       ctx.strokeStyle = INK;
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(x - 1.5, top + 7.5, width + 3, BAR_H + 3);
+      ctx.strokeRect(x - 1.5 - out, top + 7.5 - out, width + 3 + 2 * out, BAR_H + 3 + 2 * out);
       ctx.lineWidth = 1;
       ctx.globalAlpha = 1;
     }
     if (row.segments[word] >= 1 && width >= 40) {
+      ctx.globalAlpha = segmentAlpha * row.valuesIn[word];
       ctx.font = `10.5px ${MONO}`;
       ctx.textAlign = 'center';
       ctx.fillStyle = BG;
@@ -389,12 +436,13 @@ function drawRow(ctx, scene, row, index) {
     ctx.font = `13px ${MONO}`;
     ctx.textAlign = 'left';
     ctx.fillStyle = row.bm25 === 0 ? DIM : INK;
-    ctx.fillText(f3(row.bm25), x + 8, top + 25);
+    ctx.fillText(f3(row.bm25), x + 8, top + 25 - away(row.total));     // the total drops in at the end of the bar
     if (scene.bm25First > 0 && row.name === scene.rankings.bm25[0]) {
+      const out = outside(scene.bm25First);     // the green box closes in on the winner by bm25
       ctx.globalAlpha = scene.bm25First;
       ctx.strokeStyle = GREEN;
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(x + 3, top + 6, 50, 28);
+      ctx.strokeRect(x + 3 - out, top + 6 - out, 50 + 2 * out, 28 + 2 * out);
       ctx.lineWidth = 1;
     }
   }
@@ -405,16 +453,17 @@ function drawRankings(ctx, scene) {
   const y = ROW_Y + scene.rows.length * ROW_PITCH + 16;
   const line = (alpha, offset, color, label, text) => {
     if (alpha <= 0) return;
+    const at = y + offset + away(alpha);     // the line rises into place
     ctx.globalAlpha = alpha;
     ctx.fillStyle = color;
-    ctx.fillRect(LEFT, y + offset - 9, 10, 10);
+    ctx.fillRect(LEFT, at - 9, 10, 10);
     ctx.textAlign = 'left';
     ctx.font = `10.5px ${MONO}`;
     ctx.fillStyle = DIM;
-    ctx.fillText(label, LEFT + 16, y + offset);
+    ctx.fillText(label, LEFT + 16, at);
     ctx.font = `12px ${MONO}`;
     ctx.fillStyle = INK;
-    ctx.fillText(text, CELL_X + 96, y + offset);
+    ctx.fillText(text, CELL_X + 96, at);
     ctx.globalAlpha = 1;
   };
   line(scene.rankLines, 0, RED, 'first by raw count (what shipped)', scene.rankings.rawCount.slice(0, 3).join(', '));
@@ -448,4 +497,17 @@ export function drawScene(ctx, scene) {
   scene.rows.forEach((row, index) => drawRow(ctx, scene, row, index));
   drawRankings(ctx, scene);
   ctx.globalAlpha = 1;
+
+  // The practice rings, each in the color of its word, drawn last so they sit over the bar.
+  for (const ring of scene.rings) {
+    if (ring.close <= 0 || ring.gone >= 1) continue;
+    const [rx, ry, rw, rh] = ringBox(scene, ring);
+    const out = outside(ring.close);
+    ctx.globalAlpha = 1 - ring.gone;
+    ctx.strokeStyle = colorOf(scene, ring.word);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.rect(rx - out, ry - out, rw + 2 * out, rh + 2 * out); ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 1;
+  }
 }

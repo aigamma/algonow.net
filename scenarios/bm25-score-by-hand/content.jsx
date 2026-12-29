@@ -252,12 +252,15 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own five chunks at a reading pace: a little over half a minute
-          in all. Each chunk is a row of cells, one per word, with the query&apos;s words in color. First the raw
-          counts that shipped are read off, and the long overview is boxed as their winner. Then each query word
-          gets its weight from the number of chunks that hold it. The two chunks that compete are scored one word
-          at a time, each word&apos;s part drawn as a segment of the bar, and the same word is compared across the
-          two. The other chunks follow, the BM25 winner is boxed, and the two rankings are written out with the
-          practice variation&apos;s two return values. Step through with the buttons. The figure rests for two
+          in all. Each chunk is a row that drops in, its cells dropping into the strip one per word, with the
+          query&apos;s words in color. First the raw counts that shipped drop in one row at a time, and a red box
+          closes in on the long overview as their winner. Then each query word gets its weight from the number of
+          chunks that hold it: a box closes in on its chip, markers slide in beside the rows that hold it, and the
+          weight drops in. The two chunks that compete are scored one word at a time, each word&apos;s part growing
+          as a segment of the bar, its value fading in, and the total dropping in at the end; then an outline
+          closes in on the same word in both bars. The other chunks follow, a green box closes in on the BM25
+          winner, and the two rankings rise in with the practice variation&apos;s two return values, while rings
+          close on the winner&apos;s segments, the parts it returns. Step through with the buttons. The figure rests for two
           minutes before it plays again, and the motion setting in the site header can slow or stop it. Every count
           and score comes from the same functions run in the browser and is compared with the Python run.
         </span>

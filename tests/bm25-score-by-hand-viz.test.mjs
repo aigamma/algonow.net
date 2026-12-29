@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, tokenize, wordWeights, bm25, rawCount, rank, detailedChunks, repeatedWord, BAR_SCALE, W, H } from '../scenarios/bm25-score-by-hand/visuals/bm25Model.js';
+import { DROP, CLOSE_IN, COLOR, LEFT, CHIP_X, CHIP_PITCH, CHIP_Y, CHIP_H, HEAD_Y, ROW_Y, ROW_PITCH, CELL_X, CELL_PITCH, CELL_W, CELL_H, COUNT_X, BAR_X, BAR_H } from '../scenarios/bm25-score-by-hand/visuals/bm25Model.js';
+import { near as within, motionRecorder } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/bm25-score-by-hand/python/fixtures/chunks.json');
@@ -209,4 +211,218 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   drawScene(ctx, scene(timeline.duration));
   for (const needed of ['fillRect', 'fillText', 'strokeRect', 'fill', 'beginPath', 'measureText']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- motion
+
+// The recorder of the moving figures, measuring text as the QA recorder does (six pixels a character).
+const measureText = (text) => ({ width: String(text).length * 6 });
+const drawnAt = (seconds) => {
+  const out = motionRecorder(W, H);
+  const ctx = new Proxy(out.ctx, { get: (target, key) => (key === 'measureText' ? measureText : target[key]), set: (target, key, value) => { target[key] = value; return true; } });
+  const now = scene(seconds);
+  drawScene(ctx, now);
+  return { ...out, scene: now };
+};
+const rising = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const distinct = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+const framesIn = (beat) => { const out = []; for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnAt(t)]); return out; };
+const ys = (frames, find) => frames.map(([, drawn]) => drawn.texts.find((item) => item.alpha > 0 && find(item))).filter(Boolean).map((item) => item.y);
+// A text that drops (or, with `below`, rises) DROP px into its place and settles there.
+const comesIn = (values, rest, what, below = false) => {
+  rising(below ? values.map((y) => -y) : values, what);
+  assert.ok(distinct(values) >= 5 && within(values[0], rest + (below ? DROP : -DROP), 1) && within(values[values.length - 1], rest, 1e-9), `${what} comes ${DROP} px into place`);
+};
+// A box drawn with strokeRect that closes in on its place from CLOSE_IN px out; gives when it was first seen.
+const boxCloses = (frames, color, box, what) => {
+  const own = (drawn) => drawn.strokes.find((item) => item.color === color && item.alpha > 0 && within(item.x + item.w / 2, box[0] + box[2] / 2, 1e-6) && within(item.y + item.h / 2, box[1] + box[3] / 2, 1e-6));
+  const widths = frames.map(([, drawn]) => own(drawn)).filter(Boolean).map((item) => item.w);
+  assert.ok(widths.length > 0, `${what} is drawn`);
+  rising(widths.map((w) => -w), what);
+  assert.ok(distinct(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths[widths.length - 1], box[2], 1e-9), `${what} is seen closing in`);
+  return frames.find(([, drawn]) => own(drawn))[0];
+};
+// A ring path that closes in on its box from CLOSE_IN px out, in its colour; gives when it was first seen.
+const ringCloses = (frames, color, box, what) => {
+  const own = (drawn) => drawn.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6) && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6));
+  const widths = frames.map(([, drawn]) => own(drawn)).filter(Boolean).map((item) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  rising(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(distinct(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths[widths.length - 1], box[2], 1e-9), `the ring on ${what} is seen closing in`);
+  return frames.find(([, drawn]) => own(drawn))[0];
+};
+const rowTop = (row) => ROW_Y + row * ROW_PITCH;
+const rowOf = (name) => trace.chunks.findIndex((chunk) => chunk.name === name);
+// Where each segment of a chunk's whole bar starts, added up as drawScene adds them.
+const segmentsOf = (chunk) => {
+  let x = BAR_X;
+  return trace.queryWords.map((word, index) => {
+    const width = chunk.parts[word] * BAR_SCALE;
+    const segment = { word, index, x, width };
+    if (width > 0) x += width;
+    return segment;
+  }).concat([{ end: x }]);
+};
+const barEnd = (chunk) => segmentsOf(chunk).at(-1).end;
+const LINES_Y = ROW_Y + trace.chunks.length * ROW_PITCH + 16;
+
+test('each row drops into place top to bottom, and its cells drop into the strip one after another, left to right', () => {
+  const frames = framesIn(beatOf('intro'));
+  const firsts = trace.chunks.map((chunk, row) => {
+    const top = rowTop(row);
+    const seen = frames.map(([t, drawn]) => [t, drawn, drawn.texts.find((item) => item.text === chunk.name && within(item.x, LEFT) && item.alpha > 0)]).filter(([, , item]) => item);
+    comesIn(seen.map(([, , item]) => item.y), top + 17, `the row of ${chunk.name}`);
+    for (const [, drawn, name] of seen) assert.ok(drawn.texts.some((item) => item.text === `${chunk.length} words` && within(item.y, name.y + 15, 1e-9)), `the length of ${chunk.name} moves with its name`);
+    const cells = tokenize(data.chunks[chunk.name]).map((word, position) => {
+      const x = CELL_X + position * CELL_PITCH;
+      const seenCell = frames.map(([t, drawn]) => [t, drawn.rects.find((rect) => within(rect.x, x) && rect.w === CELL_W && rect.h === CELL_H && rect.alpha > 0 && rect.y >= top + 11 - DROP - 1e-9 && rect.y <= top + 11 + 1e-9)]).filter(([, rect]) => rect);
+      comesIn(seenCell.map(([, rect]) => rect.y), top + 11, `cell ${position + 1} of ${chunk.name}`);
+      return seenCell[0][0];
+    });
+    rising(cells, `the cells of ${chunk.name} come left to right`);
+    assert.equal(distinct(cells), chunk.length, `the cells of ${chunk.name} come one after another`);
+    return seen[0][0];
+  });
+  rising(firsts, 'one row after another');
+  assert.equal(distinct(firsts), trace.chunks.length);
+});
+
+test('the raw counts drop in one row at a time, top to bottom, and the red box closes in on the winner once all five are in', () => {
+  const frames = framesIn(beatOf('count'));
+  const firsts = trace.chunks.map((chunk, row) => {
+    const rest = rowTop(row) + 25;
+    const seen = frames.map(([t, drawn]) => [t, drawn.texts.find((item) => item.text === String(chunk.rawCount) && within(item.x, COUNT_X) && item.alpha > 0 && item.y >= rest - DROP - 1 && item.y <= rest + 1e-9)]).filter(([, item]) => item);
+    comesIn(seen.map(([, item]) => item.y), rest, `the count of ${chunk.name}`);
+    return seen[0][0];
+  });
+  rising(firsts, 'one count after another');
+  assert.equal(distinct(firsts), trace.chunks.length);
+  const winner = rowOf(trace.rankings.rawCount[0]);
+  assert.equal(trace.rankings.rawCount[0], 'key-overview');
+  const boxed = boxCloses(frames, COLOR.red, [COUNT_X - 28, rowTop(winner) + 6, 38, 28], 'the red box on key-overview');
+  assert.ok(boxed > Math.max(...firsts), 'the box comes after all five counts');
+});
+
+test("in each weight beat the box closes in on the word's chip, markers slide in beside exactly the rows that hold the word, and the weight drops in beside the chip", () => {
+  trace.queryWords.forEach((word, index) => {
+    const frames = framesIn(beatOf('weight', word));
+    const x = CHIP_X + index * CHIP_PITCH;
+    const chipW = word.length * 6 + 16;
+    boxCloses(frames, COLOR.ink, [x - 2, CHIP_Y - 2, chipW + 4, CHIP_H + 4], `the box on the ${word} chip`);
+    const holders = trace.chunks.map((chunk, row) => row).filter((row) => tokenize(data.chunks[trace.chunks[row].name]).includes(word));
+    assert.equal(holders.length, trace.weights[word].containing);
+    const markerAt = (drawn, row) => drawn.paths.find((item) => item.kind === 'fill' && item.color === COLOR.words[index] && item.alpha > 0 && within((item.box[1] + item.box[3]) / 2, rowTop(row) + 20, 1e-6));
+    for (const row of holders) {
+      const lefts = frames.map(([, drawn]) => markerAt(drawn, row)).filter(Boolean).map((item) => item.box[0]);
+      rising(lefts, `the marker beside ${trace.chunks[row].name}`);
+      assert.ok(distinct(lefts) >= 5 && within(lefts[0], CELL_X - 14 - DROP, 1) && within(lefts[lefts.length - 1], CELL_X - 14, 1e-9), `the marker beside ${trace.chunks[row].name} slides in`);
+    }
+    for (let row = 0; row < trace.chunks.length; row += 1) {
+      if (!holders.includes(row)) assert.ok(frames.every(([, drawn]) => !markerAt(drawn, row)), `no marker beside ${trace.chunks[row].name}, which lacks ${word}`);
+    }
+    const { containing, weight } = trace.weights[word];
+    comesIn(ys(frames, (item) => item.text === `in ${containing} of ${trace.n} chunks: weight ${weight.toFixed(3)}` && within(item.x, x + chipW + 8)), CHIP_Y + 15, `the weight of ${word}`);
+  });
+});
+
+test('a chunk is scored one word at a time: each segment grows, its value fades in once it is whole, and the total drops in at the end of the bar', () => {
+  for (const name of detailedChunks(trace)) {
+    const frames = framesIn(beatOf('score', name));
+    const row = rowOf(name);
+    const chunk = trace.chunks[row];
+    const top = rowTop(row);
+    const firsts = [];
+    for (const { word, index, x, width } of segmentsOf(chunk).slice(0, -1)) {
+      if (width <= 0) continue;
+      const own = (drawn) => drawn.rects.find((rect) => rect.color === COLOR.words[index] && within(rect.x, x, 1e-9) && within(rect.y, top + 9));
+      const widths = frames.map(([, drawn]) => own(drawn)).filter(Boolean).map((rect) => rect.w);
+      rising(widths, `the ${word} segment of ${name}`);
+      assert.ok(distinct(widths) >= 5 && within(widths[widths.length - 1], width, 1e-9), `the ${word} segment of ${name} grows to its part`);
+      firsts.push(frames.find(([, drawn]) => own(drawn))[0]);
+      const alphas = frames.map(([, drawn]) => drawn.texts.find((item) => item.text === chunk.parts[word].toFixed(3) && within(item.x, x + width / 2, 1e-6))).filter(Boolean).map((item) => item.alpha);
+      rising(alphas, `the value of ${word} in ${name}`);
+      assert.ok(distinct(alphas) >= 5 && within(alphas[alphas.length - 1], 1, 1e-9), `the value of ${word} in ${name} fades in once the segment is whole`);
+    }
+    rising(firsts, `the segments of ${name} grow one word after another`);
+    assert.equal(distinct(firsts), firsts.length);
+    comesIn(ys(frames, (item) => item.text === chunk.bm25.toFixed(3) && within(item.x, barEnd(chunk) + 8, 1e-6)), top + 25, `the total of ${name}`);
+  }
+});
+
+test('the outline closes in on the repeated word in both bars while the other segments dim', () => {
+  const frames = framesIn(beatOf('compare'));
+  const word = repeatedWord(trace);
+  assert.deepEqual([word, trace.chunks[rowOf('key-overview')].counts.key, trace.chunks[rowOf('rotate-key')].counts.key], ['key', 4, 1]);
+  for (const name of detailedChunks(trace)) {
+    const row = rowOf(name);
+    const chunk = trace.chunks[row];
+    const segments = segmentsOf(chunk).slice(0, -1);
+    const { x, width } = segments.find((segment) => segment.word === word);
+    boxCloses(frames, COLOR.ink, [x - 1.5, rowTop(row) + 7.5, width + 3, BAR_H + 3], `the outline on ${word} in ${name}`);
+    for (const other of segments.filter((segment) => segment.word !== word && segment.width > 0)) {
+      const alphas = frames.map(([, drawn]) => drawn.rects.find((rect) => rect.color === COLOR.words[other.index] && within(rect.x, other.x, 1e-9) && within(rect.y, rowTop(row) + 9))).map((rect) => rect.alpha);
+      rising(alphas.map((alpha) => -alpha), `the ${other.word} segment of ${name} dims`);
+      assert.ok(within(alphas[0], 1, 1e-9) && within(alphas[alphas.length - 1], 0.4, 1e-9), `the ${other.word} segment of ${name} dims`);
+    }
+  }
+});
+
+test('the other three chunks are scored in row order: their segments grow, their values fade in, and each total drops in', () => {
+  const frames = framesIn(beatOf('rest'));
+  const rest = trace.chunks.filter((chunk) => !detailedChunks(trace).includes(chunk.name));
+  assert.deepEqual(rest.map((chunk) => chunk.name), ['webhooks', 'api-reference', 'invoices']);
+  const firsts = rest.map((chunk) => {
+    const row = rowOf(chunk.name);
+    for (const { word, index, x, width } of segmentsOf(chunk).slice(0, -1)) {
+      if (width <= 0) continue;
+      const widths = frames.map(([, drawn]) => drawn.rects.find((rect) => rect.color === COLOR.words[index] && within(rect.x, x, 1e-9) && within(rect.y, rowTop(row) + 9))).filter(Boolean).map((rect) => rect.w);
+      rising(widths, `the ${word} segment of ${chunk.name}`);
+      assert.ok(distinct(widths) >= 5 && within(widths[widths.length - 1], width, 1e-9), `the ${word} segment of ${chunk.name} grows to its part`);
+    }
+    const seen = frames.map(([t, drawn]) => [t, drawn.texts.find((item) => item.text === chunk.bm25.toFixed(3) && within(item.x, barEnd(chunk) + 8, 1e-6) && item.alpha > 0)]).filter(([, item]) => item);
+    comesIn(seen.map(([, item]) => item.y), rowTop(row) + 25, `the total of ${chunk.name}`);
+    return seen[0][0];
+  });
+  rising(firsts, 'in row order');
+  assert.equal(distinct(firsts), rest.length);
+});
+
+test("the green box closes in on the winner's total, and the two ranking lines rise in with their swatches", () => {
+  const frames = framesIn(beatOf('rank'));
+  const winner = trace.chunks[rowOf(trace.rankings.bm25[0])];
+  assert.equal(winner.name, 'rotate-key');
+  const boxed = boxCloses(frames, COLOR.green, [barEnd(winner) + 3, rowTop(rowOf(winner.name)) + 6, 50, 28], 'the green box on rotate-key');
+  const raw = frames.map(([t, drawn]) => [t, drawn.texts.find((item) => item.text === 'first by raw count (what shipped)' && item.alpha > 0)]).filter(([, item]) => item);
+  comesIn(raw.map(([, item]) => item.y), LINES_Y, 'the raw-count line', true);
+  comesIn(ys(frames, (item) => item.text === 'first by bm25'), LINES_Y + 22, 'the bm25 line', true);
+  comesIn(ys(frames, (item) => item.text === trace.rankings.bm25.slice(0, 3).join(', ')), LINES_Y + 22, 'the bm25 ranking', true);
+  const swatches = frames.map(([, drawn]) => drawn.rects.find((rect) => rect.color === COLOR.red && rect.w === 10 && rect.h === 10)).filter(Boolean).map((rect) => rect.y);
+  comesIn(swatches, LINES_Y - 9, 'the red swatch', true);
+  assert.ok(boxed < raw[0][0], 'the box first, then the lines');
+});
+
+test("the practice line rises in, and rings close on the winner's three segments one after another, each in the color of its word", () => {
+  const frames = framesIn(beatOf('practice'));
+  comesIn(ys(frames, (item) => item.text === 'practice: bm25 returns two values'), LINES_Y + 46, 'the practice line', true);
+  const winner = trace.chunks[rowOf(trace.rankings.bm25[0])];
+  const top = rowTop(rowOf(winner.name));
+  const firsts = segmentsOf(winner).slice(0, -1).map(({ word, index, x, width }) => ringCloses(frames, COLOR.words[index], [x - 3, top + 6, width + 6, BAR_H + 6], `the ${word} segment of ${winner.name}`));
+  rising(firsts, 'one segment after another');
+  assert.equal(distinct(firsts), trace.queryWords.length);
+  const line = frames.at(-1)[1].texts.find((item) => item.text.startsWith(`${winner.bm25.toFixed(3)} and {`));
+  assert.ok(line && trace.queryWords.every((word) => line.text.includes(`${word}: ${winner.parts[word].toFixed(3)}`)), 'the line names the parts the rings mark');
+});
+
+test('every step ends on its own picture: no ring, every text, cell, marker, swatch and box in place', () => {
+  const tops = trace.chunks.map((chunk, row) => rowTop(row));
+  const rests = [36, CHIP_Y + 15, HEAD_Y, ...tops.flatMap((top) => [top + 17, top + 24, top + 25, top + 32]), LINES_Y, LINES_Y + 22, LINES_Y + 46];
+  for (const beat of timeline.beats) {
+    const drawn = drawnAt(beat.start + beat.duration - 1e-6);
+    assert.equal(drawn.paths.filter((item) => item.kind === 'stroke' && item.alpha > 0).length, 0, `no ring at the end of ${beat.kind}`);
+    for (const item of drawn.texts) assert.ok(rests.some((y) => within(item.y, y, 1e-9)), `"${item.text}" in place at the end of ${beat.kind}`);
+    for (const rect of drawn.rects.filter((item) => item.w === CELL_W && item.h === CELL_H)) assert.ok(tops.some((top) => within(rect.y, top + 11, 1e-9)), `a cell in its strip at the end of ${beat.kind}`);
+    for (const rect of drawn.rects.filter((item) => item.w === 10 && item.h === 10)) assert.ok([LINES_Y, LINES_Y + 22, LINES_Y + 46].some((y) => within(rect.y, y - 9, 1e-9)), `a swatch in place at the end of ${beat.kind}`);
+    for (const marker of drawn.paths.filter((item) => item.kind === 'fill')) assert.ok(within(marker.box[0], CELL_X - 14, 1e-9), `a marker in place at the end of ${beat.kind}`);
+    for (const box of drawn.strokes) assert.ok([28, CHIP_H + 4, BAR_H + 3].some((h) => within(box.h, h, 1e-9)), `a box at its own size at the end of ${beat.kind}`);
+  }
 });

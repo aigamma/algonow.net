@@ -20,7 +20,7 @@ const NOT_YET_ANIMATED = new Set([
   'ask-the-teacher-twice-for-a-floor-on-its-errors', 'ask-the-teacher-with-the-options-in-every-order',
   'average-only-the-real-tokens-of-a-padded-batch', 'average-the-checkpoints-since-the-loss-settled',
   'benchmark-bootstrap-interval',
-  'bind-claims-to-evidence', 'bm25-score-by-hand', 'break-a-near-tie-in-match-by-the-newer-page',
+  'bind-claims-to-evidence', 'break-a-near-tie-in-match-by-the-newer-page',
   'break-even-volume-for-a-distilled-student', 'calibrate-confidence-by-gradient-descent',
   'check-a-daily-count-against-the-same-weekday', 'check-a-metric-against-people-by-rank-not-by-value',
   'check-every-shard-against-its-manifest', 'check-paged-model-usage', 'check-the-gold-labels-where-two-models-differ',

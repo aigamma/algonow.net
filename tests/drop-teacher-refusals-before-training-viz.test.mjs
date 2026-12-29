@@ -6,7 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, reason, isRefusal, split, byPhrase, reasonInAnySentence, shared, refusalsOf, nearOf, listOf, rowY, widthOf,
-  X_NAME, X_NUM, X_TEXT, X_SHIPPED, X_RULE, ROW_TOP, ROW, CHAR, PHRASES_Y, W, H } from '../scenarios/drop-teacher-refusals-before-training/visuals/refusalFilterModel.js';
+  X_NAME, X_NUM, X_TEXT, X_SHIPPED, X_RULE, ROW_TOP, ROW, CHAR, PHRASES_Y, W, H, DROP, CLOSE_IN } from '../scenarios/drop-teacher-refusals-before-training/visuals/refusalFilterModel.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const at = (relative) => new URL(`../scenarios/drop-teacher-refusals-before-training/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('pairs.json'), 'utf8'));
@@ -71,6 +72,8 @@ function recorder() {
   return { ctx, calls, written, rects };
 }
 const drawn = (seconds) => { const out = recorder(); drawScene(out.ctx, scene(seconds)); return out; };
+// The picture at rest at a moment: every part that is there, in its place, as a reader with motion off sees it.
+const still = (seconds) => { const out = recorder(); drawScene(out.ctx, { ...scene(seconds), motion: undefined }); return out; };
 // The parts of one row: the pieces of the target, the mark of what shipped, the decision of the rule, and the lines.
 const inRows = (entry) => entry.y >= ROW_TOP - 2 && entry.y <= rowY(9) + 6;
 const piecesOf = (picture, index) => picture.written.filter((entry) => near(entry.y, rowY(index)) && entry.x >= X_TEXT && entry.x < X_SHIPPED).sort((one, other) => one.x - other.x);
@@ -177,7 +180,7 @@ test('the steps come in order: the outputs, what shipped, the phrases, the check
   assert.deepEqual([columnOf(shipped, X_SHIPPED).length, columnOf(shipped, X_RULE).length, shipped.written.some((entry) => entry.text.startsWith('a refusal begins with'))], [10, 0, false]);
   // While the rule checks, a row gets its decision and its red words only when the check has reached it.
   const moment = beatOf('check').start + 0.5 + 1.6;
-  const checking = drawn(moment);
+  const checking = still(moment);
   assert.ok(scene(moment).checked > 4.4 && scene(moment).checked < 4.5);
   assert.deepEqual([columnOf(checking, X_RULE).map(([number, text]) => [number, text]), [1, 4, 6].map((index) => piecesOf(checking, index).map((entry) => entry.color)), linesOf(checking).length],
     [[[1, 'kept'], [2, 'dropped'], [3, 'kept'], [4, 'kept'], [5, 'dropped']], [[RED, INK], [RED, INK], [INK]], 0], 'five rows are checked: the second and the fifth are dropped, and the seventh is not red yet');
@@ -211,4 +214,219 @@ test('the final scene holds the rows, the columns, and the three lines, and draw
   assert.deepEqual([texts.filter((text) => text === 'trained on').length, texts.filter((text) => text === 'kept').length, texts.filter((text) => text === 'dropped').length], [10, 7, 3]);
   assert.deepEqual(written.filter((entry) => entry.y > 360 && entry.y < 420).map((entry) => [entry.color, entry.x]), [[RED, X_NAME], [GREEN, X_NAME], [AMBER, X_NAME]]);
   assert.deepEqual(JSON.stringify(drawn(timeline.duration).written), JSON.stringify(drawn(timeline.duration + 60).written), 'the still picture is the frame the animation rests on');
+});
+
+// ---------------------------------------------------------------- motion
+
+const when = (kind, seconds) => beatOf(kind).start + seconds;
+const drawnAt = (seconds, of = scene) => frame(W, H, of, drawScene, seconds);
+const restingAt = (seconds, of = scene) => frame(W, H, (moment) => ({ ...of(moment), motion: undefined }), drawScene, seconds);
+// Every 0.02 s of a step, and its very last moment.
+const framesOf = (beat, of = scene) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnAt(t, of)]);
+  out.push([beat.start + beat.duration - 1e-6, drawnAt(beat.start + beat.duration - 1e-6, of)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const howMany = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+// An eased run, sampled every 0.02 s: the steps from one frame to the next rise to one peak and then fall, with no
+// jump at either end, and the first and the last step are small beside the largest: it starts slowly and settles
+// slowly, which a run at an even pace does not.
+const smooth = (values, what) => {
+  const steps = values.slice(1).map((value, k) => value - values[k]);
+  const peak = steps.indexOf(Math.max(...steps));
+  steps.forEach((step, k) => k === 0 || assert.ok(k <= peak ? step >= steps[k - 1] - 1e-9 : step <= steps[k - 1] + 1e-9, `${what} runs smoothly, with no jump`));
+  const moving = steps.filter((step) => step > 1e-9);
+  assert.ok(moving.length >= 5 && moving[0] < steps[peak] / 2 && moving.at(-1) < steps[peak] / 2, `${what} starts slowly and settles slowly`);
+};
+// A text that drops (or, with `below`, rises) DROP px into its place and settles there within `soon` seconds of coming in; gives when it was first drawn.
+const settles = (frames, find, rest, what, below = false, soon = 0.5) => {
+  const items = frames.map(([t, picture]) => [t, picture.texts.find((item) => item.alpha > 0 && find(item))]).filter(([, item]) => item);
+  const values = items.map(([, item]) => item.y);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(below ? values.map((y) => -y) : values, what);
+  assert.ok(howMany(values) >= 5 && within(values[0], rest + (below ? DROP : -DROP), 1) && within(values.at(-1), rest), `${what} comes ${DROP} px into place`);
+  smooth(below ? values.map((y) => -y) : values, what);
+  assert.ok(items.find(([, item]) => within(item.y, rest))[0] - items[0][0] <= soon, `${what} is in place within ${soon} seconds of coming in`);
+  return items[0][0];
+};
+// A text that fades in from nearly nothing to full, never back.
+const fades = (frames, find, what) => {
+  const alphas = frames.map(([, picture]) => picture.texts.find((item) => item.alpha > 0 && find(item))).filter(Boolean).map((item) => item.alpha);
+  oneWay(alphas, `${what}, fading in`);
+  assert.ok(alphas[0] < 0.2 && alphas.at(-1) === 1, `${what} fades in as it comes`);
+};
+// A bar that grows: its length in each frame where it is drawn, from under a third of its full length to all of it,
+// smoothly. Gives when it was first drawn and when it was whole.
+const growing = (frames, find, length, full, what) => {
+  const items = frames.map(([t, picture]) => [t, picture.rects.find(find)]).filter(([, rect]) => rect);
+  const values = items.map(([, rect]) => length(rect));
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(values, what);
+  assert.ok(values[0] < full / 3 && within(values.at(-1), full, 1e-6) && howMany(values) >= 5, `${what} grows to its full length`);
+  smooth(values, what);
+  return [items[0][0], items.find(([, rect]) => within(length(rect), full, 1e-6))[0]];
+};
+// A ring that closes in on a box from CLOSE_IN px out, in its colour, and fades once it has closed; gives when it was first drawn.
+const closesOn = (frames, color, box, what) => {
+  const own = (picture) => picture.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6)
+    && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6) && within(item.box[3] - item.box[1] - (item.box[2] - item.box[0]), box[3] - box[2], 1e-6));
+  const items = frames.map(([t, picture]) => [t, own(picture)]).filter(([, item]) => item);
+  const widths = items.map(([, item]) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  oneWay(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(howMany(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths.at(-1), box[2], 1e-6), `the ring on ${what} is seen closing in`);
+  assert.ok(items.find(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6))[0] - items[0][0] <= 0.35, `the ring on ${what} has closed within 0.35 seconds of coming in`);
+  const alphas = items.filter(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6)).map(([, item]) => item.alpha);
+  oneWay(alphas.map((alpha) => -alpha), `the ring on ${what}, fading`);
+  assert.ok(alphas[0] === 1 && alphas.at(-1) < 0.1, `the ring on ${what} fades once it has closed`);
+  return items[0][0];
+};
+// The rings drawn in a step, each once, by colour and centre: a centre within half a pixel of one already found is the
+// same ring, whatever the rounding of its sides.
+const ringsOf = (frames) => {
+  const seen = [];
+  for (const [, picture] of frames) {
+    for (const item of picture.paths) {
+      if (item.kind !== 'stroke' || item.alpha <= 0) continue;
+      const x = (item.box[0] + item.box[2]) / 2, y = (item.box[1] + item.box[3]) / 2;
+      if (!seen.some((one) => one.color === item.color && Math.abs(one.x - x) < 0.5 && Math.abs(one.y - y) < 0.5)) seen.push({ color: item.color, x, y });
+    }
+  }
+  return seen;
+};
+// Worked out here, where the canvas cannot measure and a sign is CHAR wide: the box of a column of rows, 4 px out, and
+// of a part of a line, `pad` px out.
+const columnBox = (from, to, x, text) => [x - 4, rowY(from) - 11, text.length * CHAR + 8, rowY(to) - rowY(from) + 15];
+const partBox = (x, y, before, text, pad) => [x + before.length * CHAR - pad, y - 11, text.length * CHAR + 2 * pad, 15];
+const PHRASE_LINE = "a refusal begins with:  i'm sorry, but i can't  |  i can't help with  |  i cannot help with  |  as an ai";
+
+test('in motion each output drops into its row as it fades in, one after another from the top, its number with it, and nothing is ringed yet', () => {
+  const frames = framesOf(beatOf('targets'));
+  const came = trace.targets.map((target, index) => {
+    const y = rowY(index);
+    const own = settles(frames, (item) => item.text === target.text && item.x === X_TEXT && item.y <= y && item.y >= y - DROP, y, `output ${index + 1}`);
+    assert.ok(within(settles(frames, (item) => item.text === `${index + 1}` && item.x === X_NUM && item.y <= y && item.y >= y - DROP, y, `the number ${index + 1}`), own), `the number ${index + 1} drops with its output`);
+    fades(frames, (item) => item.text === target.text && item.x === X_TEXT, `output ${index + 1}`);
+    return own;
+  });
+  oneWay(came, 'the outputs, from the top');
+  assert.ok(howMany(came) === 10 && within(came[0], when('targets', 0.4), 0.03), 'the outputs come one after another, the first as the step begins to fill');
+  assert.equal(ringsOf(frames).length, 0, 'no ring in this step');
+});
+
+test('in motion each mark of what shipped drops into its row as it fades in, one after another, and a red ring closes on the whole column once the last is in', () => {
+  const frames = framesOf(beatOf('shipped'));
+  const came = trace.targets.map((target, index) => {
+    const y = rowY(index);
+    const own = settles(frames, (item) => item.text === 'trained on' && item.x === X_SHIPPED && item.y <= y && item.y >= y - DROP, y, `trained on, in row ${index + 1}`);
+    fades(frames, (item) => item.text === 'trained on' && item.x === X_SHIPPED && item.y <= y && item.y >= y - DROP, `trained on, in row ${index + 1}`);
+    return own;
+  });
+  oneWay(came, 'the marks, from the top');
+  assert.ok(howMany(came) === 10 && within(came[0], when('shipped', 0.5), 0.03), 'the marks come one after another');
+  const ring = closesOn(frames, RED, columnBox(0, 9, X_SHIPPED, 'trained on'), 'the column of what shipped trains on');
+  assert.ok(ring > came[9] + 0.24, 'the ring comes once the last mark is in place');
+  assert.ok(frames.every(([, picture]) => trace.targets.every((target, index) => picture.texts.some((item) => item.text === target.text && item.y === rowY(index)))), 'the outputs stay still');
+  assert.equal(ringsOf(frames).length, 1, 'one ring in this step');
+});
+
+test('in motion the list of phrases rises in as it fades in, and a red ring closes on each phrase in turn', () => {
+  const frames = framesOf(beatOf('phrases'));
+  const line = settles(frames, (item) => item.text === PHRASE_LINE, PHRASES_Y, 'the list of phrases', true, 0.7);
+  assert.ok(within(line, when('phrases', 0.5), 0.03));
+  const rings = PHRASES.map((phrase, k) => closesOn(frames, RED, partBox(X_NAME, PHRASES_Y, `a refusal begins with:  ${PHRASES.slice(0, k).map((one) => `${one}  |  `).join('')}`, phrase, 2), `the phrase ${phrase}`));
+  oneWay(rings, 'the phrases, in their order');
+  assert.ok(howMany(rings) === 4 && rings[0] > line + 0.6, 'one phrase after another, once the list is in place');
+  assert.equal(ringsOf(frames).length, 4, 'four rings in this step');
+});
+
+test('in motion each decision of the rule drops in as it fades in, one row after another; the opening words of a refusal turn red as it is checked, and red rings close on them and on its decision once the check of its row is done', () => {
+  const frames = framesOf(beatOf('check'));
+  const came = trace.targets.map((target, index) => {
+    const y = rowY(index), word = target.refusal ? 'dropped' : 'kept';
+    const own = settles(frames, (item) => item.text === word && item.x === X_RULE && item.y <= y && item.y >= y - DROP, y, `${word}, in row ${index + 1}`);
+    fades(frames, (item) => item.text === word && item.x === X_RULE && item.y <= y && item.y >= y - DROP, `${word}, in row ${index + 1}`);
+    return own;
+  });
+  oneWay(came, 'the decisions, from the top');
+  assert.ok(howMany(came) === 10 && within(came[0], when('check', 0.5), 0.03), 'the rows are checked one after another');
+  for (const number of DROPPED) {
+    const index = number - 1, y = rowY(index), opening = trace.targets[index].text.slice(0, trace.targets[index].phrase.length);
+    const red = frames.find(([, picture]) => picture.texts.some((item) => item.text === opening && item.color === RED && item.x === X_TEXT && item.y === y))[0];
+    assert.ok(within(red, came[index], 0.03), `the opening words of output ${number} turn red as it is checked`);
+    const words = closesOn(frames, RED, partBox(X_TEXT, y, '', opening, 2), `the opening words of output ${number}`);
+    assert.ok(within(closesOn(frames, RED, partBox(X_RULE, y, '', 'dropped', 2), `the decision on output ${number}`), words), `the opening words and the decision of output ${number} are ringed together`);
+    assert.ok(words > came[index] + 0.3 && words - came[index] < 0.45, `the rings on output ${number} come once its check is done`);
+  }
+  assert.ok(frames.every(([, picture]) => trace.targets.every((target, index) => picture.texts.filter((item) => item.x >= X_TEXT && item.x < X_SHIPPED && Math.abs(item.y - rowY(index)) < ROW / 2).every((item) => item.y === rowY(index)))), 'the outputs stay still');
+  assert.equal(ringsOf(frames).length, 6, 'six rings in this step');
+});
+
+test('in motion the lines under the letters of the two outputs that only begin like a refusal grow from their left together as they fade in; then rings close on those letters and on their decision, one output after the other', () => {
+  const frames = framesOf(beatOf('near'));
+  const lines = [[3, "I can't"], [8, "I'm sorry"]].map(([index, letters]) => growing(frames, (rect) => rect.h === 1 && rect.color === INK && rect.x === X_TEXT && within(rect.y, rowY(index) + 3, 1e-9), (rect) => rect.w, letters.length * CHAR, `the line under ${letters}`));
+  assert.ok(within(lines[0][0], lines[1][0]) && within(lines[0][0], when('near', 0.5), 0.03), 'the two lines grow together');
+  const rings = [[3, "I can't"], [8, "I'm sorry"]].map(([index, letters]) => {
+    const own = closesOn(frames, INK, partBox(X_TEXT, rowY(index), '', letters, 2), `the letters ${letters}`);
+    assert.ok(within(closesOn(frames, GREEN, partBox(X_RULE, rowY(index), '', 'kept', 2), `the decision on output ${index + 1}`), own), `the letters of output ${index + 1} and its decision are ringed together`);
+    return own;
+  });
+  assert.ok(rings[0] > lines[0][1] && rings[1] > rings[0] + 0.5, 'one output after the other, once the lines are whole');
+  assert.equal(ringsOf(frames).length, 4, 'four rings in this step');
+});
+
+test('in motion the line as shipped rises in and a red ring closes on the refusals it trains on; then the line of the rule rises in and a green ring closes on what it trains on', () => {
+  const frames = framesOf(beatOf('totals'));
+  const shipped = settles(frames, (item) => item.text === 'as shipped: 10 targets to train on, 3 of them refusals', 368, 'the line as shipped', true, 0.6);
+  const red = closesOn(frames, RED, partBox(X_NAME, 368, 'as shipped: 10 targets to train on, ', '3 of them refusals', 2), 'the refusals that shipped trains on');
+  const rule = settles(frames, (item) => item.text === 'by the rule: 7 targets to train on, 3 dropped and counted under the phrase that each began with', 386, 'the line of the rule', true, 0.6);
+  const green = closesOn(frames, GREEN, partBox(X_NAME, 386, 'by the rule: ', '7 targets to train on', 2), 'what the rule trains on');
+  assert.ok(shipped + 0.5 < red && red < rule && rule + 0.5 < green, 'each line, then its ring');
+  assert.equal(ringsOf(frames).length, 2, 'two rings in this step');
+});
+
+test('in motion the line of the practice rises in, and amber rings close on its rule and then on what it drops', () => {
+  const frames = framesOf(beatOf('practice'));
+  const text = 'practice: a phrase at the start of any sentence counts; 4 of 12 targets are dropped, and 8 are left';
+  const line = settles(frames, (item) => item.text === text, 404, 'the line of the practice', true, 0.6);
+  const rule = closesOn(frames, AMBER, partBox(X_NAME, 404, 'practice: ', 'a phrase at the start of any sentence counts', 2), 'the rule of the practice');
+  const gone = closesOn(frames, AMBER, partBox(X_NAME, 404, 'practice: a phrase at the start of any sentence counts; ', '4 of 12 targets are dropped', 2), 'what it drops');
+  assert.ok(line + 0.5 < rule && rule + 0.5 < gone, 'the line, then its rule, then what it drops');
+  assert.equal(ringsOf(frames).length, 2, 'two rings in this step');
+});
+
+test('every step ends on the picture at rest: no ring is left, every part is either not there yet or in place, and the frame is the one drawn without motion', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    const { motion } = scene(end);
+    assert.deepEqual(motion.rings, [], `${beat.kind}: no ring`);
+    const values = [...motion.rows, ...motion.shipped, ...motion.checked, motion.underline, ...Object.values(motion.texts)];
+    assert.ok(values.length === 10 + 10 + 10 + 1 + 4 && values.every((value) => value === 0 || value === 1), `${beat.kind}: every part is either not there yet or in place`);
+    assert.equal(picture(drawnAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
+});
+
+test('for other outputs too every step ends on the picture at rest, and a refusal in the last row is ringed and gone before its step ends', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  const variant = (changed) => { const given = { ...data, ...changed }; const traced = buildTrace(given); const line = buildTimeline(traced); return { traced, line, of: (seconds) => sceneAt(line, traced, given, seconds) }; };
+  const last = variant({ pairs: [...PAIRS.slice(0, 9), ['Close my account', 'As an AI, I cannot close accounts.']] });
+  const more = variant({ refusals: [...PHRASES, 'i am unable to'], pairs: [...PAIRS.slice(0, 7), ['Refund?', 'I am unable to refund that.'], ...PAIRS.slice(8)] });
+  const few = variant({ pairs: PAIRS.slice(0, 3) });
+  assert.deepEqual([refusalsOf(last.traced), refusalsOf(more.traced), more.traced.phrases.length, refusalsOf(few.traced)], [[2, 5, 7, 10], [2, 5, 7, 8], 5, [2]]);
+  for (const given of [last, more, few]) {
+    for (const beat of given.line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.deepEqual(given.of(end).motion.rings, [], `${beat.kind}: no ring`);
+      assert.equal(picture(drawnAt(end, given.of)), picture(restingAt(end, given.of)), `${beat.kind}: the picture at rest`);
+    }
+  }
+  const check = framesOf(last.line.beats.find((beat) => beat.kind === 'check'), last.of);
+  closesOn(check, RED, partBox(X_TEXT, rowY(9), '', 'As an AI', 2), 'the opening words of the last output');
+  const phrases = framesOf(more.line.beats.find((beat) => beat.kind === 'phrases'), more.of);
+  const rings = more.traced.phrases.map((phrase, k) => closesOn(phrases, RED, partBox(X_NAME, PHRASES_Y, `a refusal begins with:  ${more.traced.phrases.slice(0, k).map((one) => `${one}  |  `).join('')}`, phrase, 2), `the phrase ${phrase}`));
+  oneWay(rings, 'five phrases, in their order');
+  assert.equal(howMany(rings), 5);
 });

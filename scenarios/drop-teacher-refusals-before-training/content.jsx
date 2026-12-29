@@ -244,7 +244,13 @@ export const content = {
           phrase, those opening words turn red and the row is marked as dropped: the second, the
           fifth, and the seventh. The other rows are marked as kept. A line is drawn under the
           opening words of the fourth and the ninth row, which only begin like a refusal. Lines
-          at the bottom give both results and the result of the practice variation. Step through
+          at the bottom give both results and the result of the practice variation. In motion,
+          each row, each mark of what shipped, and each decision drops into its place as it
+          fades in; the list of phrases and each line at the bottom rise in; the two lines
+          under the near refusals grow from their left; and rings close on the parts that make
+          each point: the whole column that shipped trains on, each phrase in turn, the opening
+          words and the decision of each refusal as it is checked, the letters and the decision
+          of each near refusal, and the counts in the lines at the bottom. Step through
           with the buttons. The figure rests for two minutes before it plays again, and the
           motion setting in the site header can slow or stop it. Every result comes from the
           same functions run in the browser and is compared with the Python run.

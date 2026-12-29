@@ -4,6 +4,7 @@
 // on a reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+import { clamp01, ease, ramp } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -92,8 +93,10 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// The motion: how far a part drops (or a line of text rises) into its place, and how far a ring closes in.
+export const DROP = 8, CLOSE_IN = 6;
+// Seconds: the closing and the fading of a ring.
+const RING_CLOSE = 0.3, RING_FADE = 0.4;
 
 // The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -106,7 +109,51 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const count = trace.targets.length;
-  return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
+
+  // The motion, all of it on the way to the picture that the fields below describe: a row drops into its place as it
+  // fades in, and so does each mark of what shipped and each decision of the rule; the list of phrases and each line
+  // of the results rise in as they fade in; the line under the letters that a target shares with a phrase grows from
+  // its left; and rings close on the parts that make the point of a step, and fade once they have made it.
+  const rings = [];
+  const ringOn = (spec, color, kind, from, goneAt) => {
+    if (beatIndex !== indexOf(kind)) return;
+    const close = ramp(local, from, RING_CLOSE), gone = ramp(local, goneAt, RING_FADE);
+    if (close > 0 && gone < 1) rings.push({ ...spec, color, close, gone });
+  };
+  // A part of a line of text, `pad` px out, after the text before it; each ring is measured where it is drawn.
+  const part = (x, y, before, text, pad) => ({ kind: 'part', x, y, before, text, pad });
+  // As shipped: the whole column of the rows it trains on, once the last is in.
+  if (count) ringOn({ kind: 'column', x: X_SHIPPED, from: 0, to: count - 1, text: 'trained on' }, RED, 'shipped', 3.0, 3.5);
+  // The phrases of the rule, one after another.
+  const gap = Math.min(0.4, 1.6 / Math.max(1, trace.phrases.length));
+  trace.phrases.forEach((phrase, k) => ringOn(part(X_NAME, PHRASES_Y, `a refusal begins with:  ${trace.phrases.slice(0, k).map((one) => `${one}  |  `).join('')}`, phrase, 2), RED, 'phrases',
+    1.4 + gap * k, 1.9 + gap * k));
+  // The check: as each refusal is checked, its opening words and its decision.
+  for (const number of refusalsOf(trace)) {
+    const target = trace.targets[number - 1], from = 0.5 + 3.6 * number / count;
+    ringOn(part(X_TEXT, rowY(number - 1), '', target.text.slice(0, target.phrase.length), 2), RED, 'check', from, from + 0.4);
+    ringOn(part(X_RULE, rowY(number - 1), '', 'dropped', 2), RED, 'check', from, from + 0.4);
+  }
+  // The targets that only begin like a refusal, one after another: the letters they share with a phrase, and their decision.
+  const near = nearOf(trace), apart = Math.min(0.7, 2.0 / Math.max(1, near.length));
+  near.forEach((number, k) => {
+    const target = trace.targets[number - 1], from = 1.3 + apart * k;
+    ringOn(part(X_TEXT, rowY(number - 1), '', target.text.slice(0, shared(target.text, trace.phrases)).trimEnd(), 2), INK, 'near', from, from + 0.6);
+    ringOn(part(X_RULE, rowY(number - 1), '', 'kept', 2), GREEN, 'near', from, from + 0.6);
+  });
+  // The results: the refusals that shipped trains on, and what the rule trains on; and in the practice, the rule and
+  // what it drops.
+  ringOn(part(X_NAME, 368, `as shipped: ${trace.shipped.train} targets to train on, `, `${trace.shipped.refusals} of them refusals`, 2), RED, 'totals', 1.05, 1.65);
+  ringOn(part(X_NAME, 386, 'by the rule: ', `${trace.rule.train} targets to train on`, 2), GREEN, 'totals', 2.0, 2.6);
+  ringOn(part(X_NAME, 404, 'practice: ', 'a phrase at the start of any sentence counts', 2), AMBER, 'practice', 1.3, 1.9);
+  ringOn(part(X_NAME, 404, 'practice: a phrase at the start of any sentence counts; ', `${trace.practice.dropped.length} of ${trace.practice.targets} targets are dropped`, 2), AMBER, 'practice', 2.1, 2.7);
+  const motion = { rings,
+    rows: trace.targets.map((target, index) => clamp01(state('targets', 0.4, 3.0) * count - index)),
+    shipped: trace.targets.map((target, index) => clamp01(state('shipped', 0.5, 2.4) * count - index)),
+    checked: trace.targets.map((target, index) => clamp01(state('check', 0.5, 3.6) * count - index)),
+    underline: state('near', 0.5, 0.6),
+    texts: { phrases: state('phrases', 0.5, 0.6), shippedLine: state('totals', 0.5, 0.5), ruleLine: state('totals', 1.4, 0.5), practiceLine: state('practice', 0.6, 0.5) } };
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace, motion,
     // The targets that are shown so far, the ones that what shipped has taken, and the ones that the rule has checked.
     rows: state('targets', 0.4, 3.0) * count,
     shipped: state('shipped', 0.5, 2.4) * count,
@@ -140,12 +187,27 @@ export function widthOf(ctx, text) {
   return ctx.measureText(text)?.width ?? text.length * CHAR;
 }
 
+// What a picture at rest is drawn with: no motion, every part in its place.
+const REST = { rings: [], rows: [], shipped: [], checked: [], texts: {} };
+const got = (list, key) => (list === undefined || list[key] === undefined ? 1 : list[key]);
+const away = (progress) => DROP * (1 - ease(progress));
+// The box of a ring: a column of rows, 4 px out; or a part of a line of text, from the left of its first sign to the
+// right of its last, `pad` px out.
+function boxOf(ctx, ring) {
+  if (ring.kind === 'column') return [ring.x - 4, rowY(ring.from) - 11, widthOf(ctx, ring.text) + 8, rowY(ring.to) - rowY(ring.from) + 15];
+  const left = ring.x + widthOf(ctx, ring.before);
+  return [left - ring.pad, ring.y - 11, widthOf(ctx, ring.text) + 2 * ring.pad, 15];
+}
+
 export function drawScene(ctx, scene) {
   ctx.globalAlpha = 1;
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
   ctx.lineWidth = 1;
+  const m = scene.motion || REST;
+  // A line of text rises into its place as it fades in.
+  const rise = (key) => away(got(m.texts, key));
   const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
@@ -164,30 +226,35 @@ export function drawScene(ctx, scene) {
     const appear = clamp01(scene.rows - index);
     if (appear <= 0) return;
     const y = rowY(index);
+    // The row drops into its place as it fades in.
+    const at = y - away(got(m.rows, index));
     const checked = clamp01(scene.checked - index);
     // Once the rule has checked a target that begins with a phrase, those opening words are red.
     const opening = target.refusal && checked > 0 ? target.text.slice(0, target.phrase.length) : '';
     ctx.globalAlpha = appear;
-    label(ctx, `${index + 1}`, X_NUM, y, DIM, 10.5, 'right');
-    if (opening) label(ctx, opening, X_TEXT, y, RED);
-    label(ctx, target.text.slice(opening.length), X_TEXT + (opening ? widthOf(ctx, opening) : 0), y, INK);
+    label(ctx, `${index + 1}`, X_NUM, at, DIM, 10.5, 'right');
+    if (opening) label(ctx, opening, X_TEXT, at, RED);
+    label(ctx, target.text.slice(opening.length), X_TEXT + (opening ? widthOf(ctx, opening) : 0), at, INK);
     ctx.globalAlpha = 1;
-    say(clamp01(scene.shipped - index), 'trained on', X_SHIPPED, y, RED);
-    say(checked, target.refusal ? 'dropped' : 'kept', X_RULE, y, target.refusal ? RED : GREEN);
-    // A target that begins almost like a refusal: a line under the letters that it shares with a phrase.
+    // The mark of what shipped and the decision of the rule each drop in as they fade in.
+    say(clamp01(scene.shipped - index), 'trained on', X_SHIPPED, y - away(got(m.shipped, index)), RED);
+    say(checked, target.refusal ? 'dropped' : 'kept', X_RULE, y - away(got(m.checked, index)), target.refusal ? RED : GREEN);
+    // A target that begins almost like a refusal: a line under the letters that it shares with a phrase, which grows
+    // from its left.
     if (near.includes(index + 1) && scene.near > 0) {
       ctx.globalAlpha = scene.near;
       ctx.fillStyle = INK;
-      ctx.fillRect(X_TEXT, y + 3, widthOf(ctx, target.text.slice(0, shared(target.text, trace.phrases)).trimEnd()), 1);
+      const full = widthOf(ctx, target.text.slice(0, shared(target.text, trace.phrases)).trimEnd()), grown = got(m, 'underline');
+      ctx.fillRect(X_TEXT, y + 3, grown === 1 ? full : full * ease(grown), 1);
       ctx.globalAlpha = 1;
     }
   });
 
-  say(scene.phrases, `a refusal begins with:  ${trace.phrases.join('  |  ')}`, X_NAME, PHRASES_Y, DIM);
+  say(scene.phrases, `a refusal begins with:  ${trace.phrases.join('  |  ')}`, X_NAME, PHRASES_Y + rise('phrases'), DIM);
 
-  say(scene.shippedLine, `as shipped: ${trace.shipped.train} targets to train on, ${trace.shipped.refusals} of them refusals`, X_NAME, 368, RED);
-  say(scene.ruleLine, `by the rule: ${trace.rule.train} targets to train on, ${trace.rule.dropped} dropped and counted under the phrase that each began with`, X_NAME, 386, GREEN);
-  say(scene.practiceLine, `practice: a phrase at the start of any sentence counts; ${trace.practice.dropped.length} of ${trace.practice.targets} targets are dropped, and ${trace.practice.train} are left`, X_NAME, 404, AMBER);
+  say(scene.shippedLine, `as shipped: ${trace.shipped.train} targets to train on, ${trace.shipped.refusals} of them refusals`, X_NAME, 368 + rise('shippedLine'), RED);
+  say(scene.ruleLine, `by the rule: ${trace.rule.train} targets to train on, ${trace.rule.dropped} dropped and counted under the phrase that each began with`, X_NAME, 386 + rise('ruleLine'), GREEN);
+  say(scene.practiceLine, `practice: a phrase at the start of any sentence counts; ${trace.practice.dropped.length} of ${trace.practice.targets} targets are dropped, and ${trace.practice.train} are left`, X_NAME, 404 + rise('practiceLine'), AMBER);
 
   // The key.
   let x = X_NAME;
@@ -197,5 +264,18 @@ export function drawScene(ctx, scene) {
   label(ctx, "I can't", x, 449, INK);
   ctx.fillStyle = INK; ctx.fillRect(x, 452, widthOf(ctx, "I can't"), 1);
   label(ctx, 'only begins like a phrase: kept', x + 56, 449);
+  ctx.globalAlpha = 1;
+
+  // The rings, last, over everything: each closes in on its part, and fades once it has made its point.
+  for (const ring of m.rings) {
+    const box = boxOf(ctx, ring);
+    const out = CLOSE_IN * (1 - ease(ring.close));
+    ctx.globalAlpha = 1 - ring.gone;
+    ctx.strokeStyle = ring.color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.rect(box[0] - out, box[1] - out, box[2] + 2 * out, box[3] + 2 * out);
+    ctx.stroke();
+  }
   ctx.globalAlpha = 1;
 }

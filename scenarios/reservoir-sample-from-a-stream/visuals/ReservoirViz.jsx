@@ -20,7 +20,7 @@ export default function ReservoirViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="A stream of twenty tickets read once, and a reservoir of five slots. The first five tickets fill the slots; each later ticket draws a number, and takes a slot when the number is under five. The sample ends as tickets 4, 7, 8, 14, and 16. A bar chart shows that over ten thousand seeds every ticket is in the sample about one time in four, where reading the first five lines chose the same five every time"
+      ariaLabel="A stream of twenty tickets read once, and a reservoir of five slots. The first five tickets fill the slots; each later ticket draws a number, and takes a slot when the number is under five. The sample ends as tickets 4, 7, 8, 14, and 16. A bar chart shows that over ten thousand seeds every ticket is in the sample about one time in four, where reading the first five lines chose the same five every time, each ticket flying down into the slot it takes as the one it replaces falls out, and the bars growing from the baseline"
     />
   );
 }

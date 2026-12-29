@@ -219,14 +219,15 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own twenty tickets at a reading pace: a little over half a
-          minute in all. The top row is the stream, in the order the tickets arrived. What shipped outlines its
-          first five in amber and reads no further. The reservoir below it has five slots, and the first five
-          tickets fill them. Then the tickets are read one at a time. For each one, a line says which number was
-          drawn: under five, the ticket takes that slot and the one that was there is marked out; otherwise it
-          is marked pass. Tickets in the reservoir are outlined in green, and at the end those are tickets 4, 7,
-          8, 14, and 16. The chart at the bottom then counts ten thousand samples: an amber bar of full height
-          under each of the first five tickets for what shipped, and a green bar of a quarter of that height
-          under every ticket for the reservoir. The last step states the practice variation. Step through with
+          minute in all. The top row is the stream, in the order the tickets arrived, each sliding in as it comes.
+          What shipped walks an amber frame over its first five, outlines them in amber, and reads no further. The
+          reservoir below it has five slots, and the first five tickets fly down to fill them. Then the tickets are
+          read one at a time, a white frame sliding along the stream. For each one, a line says which number was
+          drawn: under five, the ticket flies down into that slot and the one that was there falls out and is
+          marked out; otherwise it is marked pass. Tickets in the reservoir are outlined in green, and at the end
+          those are tickets 4, 7, 8, 14, and 16. The chart at the bottom then counts ten thousand samples, its bars
+          growing from the baseline: an amber bar of full height under each of the first five tickets for what
+          shipped, and a green bar of a quarter of that height under every ticket for the reservoir. The last step states the practice variation. Step through with
           the buttons. The figure rests for two minutes before it plays again, and the motion setting in the
           site header can slow or stop it. The reservoir is replayed in the browser from the draws of the Python
           run and compared with it.

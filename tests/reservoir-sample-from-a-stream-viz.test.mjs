@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, firstLines, reservoir, scripted, W, H } from '../scenarios/reservoir-sample-from-a-stream/visuals/reservoirModel.js';
+import { DROP, ARRIVE_FROM, LEFT, PITCH, CHIP_W, CHIP_H, STREAM_Y, SLOT_Y, SLOT_PITCH, CHART_TOP, CHART_H, SLOT_TEXT_X, ID_HALF, COLOR } from '../scenarios/reservoir-sample-from-a-stream/visuals/reservoirModel.js';
+import { near as within, motionRecorder } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/reservoir-sample-from-a-stream/python/fixtures/tickets.json');
@@ -143,4 +145,168 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   drawScene(ctx, scene(timeline.duration));
   for (const needed of ['fillRect', 'fillText', 'strokeRect', 'stroke']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds) => { const out = motionRecorder(W, H); drawScene(out.ctx, scene(seconds)); return out; };
+const rising = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const distinct = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+const visible = (drawn) => drawn.texts.filter((item) => item.alpha > 0);
+const span = (from, to) => { const out = []; for (let t = from; t <= to + 1e-9; t += 0.02) out.push(t); return out; };
+const moments = (beat) => span(beat.start, beat.start + beat.duration - 1e-6);
+const chipX = (index) => LEFT + index * PITCH;
+const slotX = (index) => LEFT + index * SLOT_PITCH;
+// When the reading of a ticket after the first five begins: the first moment its draw is on show.
+const startOf = (step) => { for (let t = beatOf('first').start; t < beatOf('fair').start; t += 0.005) { const at = scene(t).current; if (at && at.seen === step.seen) return t; } return Infinity; };
+// The shares of a straight way from `from` to `to` that a run of texts stands at, checking each stands on that way.
+const sharesOn = (items, from, to, what) => items.map((item) => {
+  const share = (item.y - from[1]) / (to[1] - from[1]);
+  assert.ok(within(item.x, from[0] + (to[0] - from[0]) * share, 1e-6), `${what} travels in a straight line`);
+  return share;
+});
+
+test('the tickets slide in from the right one after another, in the order they arrived', () => {
+  const xs = tickets.map(() => []);
+  const firsts = tickets.map(() => Infinity);
+  for (const t of moments(beatOf('intro'))) {
+    for (const chip of drawnAt(t).rects.filter((item) => item.color === COLOR.cell && item.y === STREAM_Y && item.w === CHIP_W && item.h === CHIP_H)) {
+      const index = Math.floor((chip.x - LEFT) / PITCH + 1e-9);
+      assert.ok(chip.x >= chipX(index) - 1e-9 && chip.x <= chipX(index) + ARRIVE_FROM + 1e-9, `a ticket stays on its own way in, at ${t}`);
+      xs[index].push(chip.x);
+      firsts[index] = Math.min(firsts[index], t);
+    }
+  }
+  xs.forEach((seen, index) => {
+    rising(seen.map((x) => -x), `ticket ${index + 1}`);
+    assert.ok(distinct(seen) >= 5 && within(seen[seen.length - 1], chipX(index)), `ticket ${index + 1} is seen sliding into its place`);
+    if (index) assert.ok(firsts[index] > firsts[index - 1], `ticket ${index + 1} comes after ticket ${index}`);
+  });
+});
+
+test('what shipped reads its first five tickets with an amber frame that stops on the fifth, and each turns amber as the frame reaches it', () => {
+  const beat = beatOf('shipped');
+  const xs = new Set();
+  let furthest = -1;
+  for (const t of moments(beat)) {
+    const at = scene(t);
+    const reached = at.reader ? at.reader.at : -1;
+    assert.ok(reached >= furthest - 1e-9, `the frame only moves on, at ${t}`);
+    furthest = reached;
+    at.stream.forEach((ticket, index) => ticket.shipped > 0.5 && assert.ok(reached >= index - 1e-9, `ticket ${index + 1} turns amber only once the frame is on it, at ${t}`));
+    const amber = drawnAt(t).strokes.filter((item) => item.color === COLOR.amber && item.alpha > 0 && within(item.w, CHIP_W - 1) && item.y <= STREAM_Y + 0.5 + 1e-9 && item.y >= STREAM_Y + 0.5 - DROP - 1e-9);
+    for (const item of amber) {
+      assert.ok(item.x <= chipX(k - 1) + 0.5 + 1e-9, 'the frame never reads past the fifth ticket');
+      xs.add(item.x.toFixed(2));
+    }
+  }
+  assert.ok(within(furthest, k - 1) && xs.size >= 10, 'the frame is seen travelling from the first ticket to the fifth');
+  assert.equal(scene(beatOf('fill').start + 0.01).reader, null, 'and what shipped reads no further');
+});
+
+test('the first five tickets fly down from the stream into their slots, and each slot drops in as its ticket comes', () => {
+  for (let index = 0; index < k; index += 1) {
+    const id = tickets[index][0];
+    const shares = [];
+    const boxes = [];
+    for (const t of moments(beatOf('fill'))) {
+      const drawn = drawnAt(t);
+      shares.push(...sharesOn(visible(drawn).filter((item) => item.text === id && item.font.startsWith('11.5px')), [chipX(index) + CHIP_W / 2 - ID_HALF, STREAM_Y + 14], [slotX(index) + SLOT_TEXT_X, SLOT_Y + 17], id));
+      const box = drawn.rects.find((item) => within(item.x, slotX(index)) && item.w === 104);
+      if (box) boxes.push(box.y);
+    }
+    rising(shares, id);
+    assert.ok(distinct(shares) >= 5 && shares[0] < 0.25 && within(shares[shares.length - 1], 1), `${id} is seen flying from the stream into slot ${index}`);
+    rising(boxes, `slot ${index}`);
+    assert.ok(distinct(boxes) >= 5 && within(boxes[boxes.length - 1], SLOT_Y), `slot ${index} drops into place`);
+  }
+});
+
+test('the white frame of the ticket being read slides over from the ticket before, one ticket at a time', () => {
+  for (const kind of ['first', 'passes', 'rest']) {
+    const xs = [];
+    for (const t of moments(beatOf(kind))) {
+      const frames = drawnAt(t).strokes.filter((item) => item.color === COLOR.ink && within(item.y, STREAM_Y + 0.5) && within(item.w, CHIP_W - 1));
+      if (!scene(t).current) { assert.equal(frames.length, 0, `no frame before the first ticket is read, at ${t}`); continue; }
+      assert.ok(frames.length >= 1 && frames.every((item) => within(item.x, frames[0].x, 1e-6)), `one white frame in the stream, at ${t}`);
+      xs.push(frames[0].x);
+    }
+    rising(xs, `${kind}: the frame`);
+    const walked = trace.steps.filter((step) => scene(beatOf(kind).start + 0.01).current !== step && startOf(step) >= beatOf(kind).start && startOf(step) < beatOf(kind).start + beatOf(kind).duration);
+    assert.equal(walked.length, { first: 3, passes: 5, rest: 7 }[kind], `${kind}: the tickets it reads`);
+    const resting = new Set(xs.map((x) => (x - 0.5 - LEFT) / PITCH).filter((at) => within(at, Math.round(at), 1e-6)).map(Math.round));
+    for (const step of walked) assert.ok(resting.has(step.seen - 1), `${kind}: the frame stops on ticket ${step.seen}`);
+    assert.ok(distinct(xs) >= walked.length * 4, `${kind}: the frame is seen sliding between the tickets`);
+  }
+});
+
+test('a ticket that draws a slot flies down into it as the one it replaces falls out; tags and the line of the draw drop in', () => {
+  trace.steps.forEach((step) => {
+    const begin = startOf(step);
+    const index = step.seen - 1;
+    const times = span(begin, begin + 0.5);
+    const what = `ticket ${step.seen} (${step.ticket})`;
+    const lines = [];
+    const tags = [];
+    const shares = [];
+    const fallen = [];
+    const outs = [];
+    for (const t of times) {
+      const texts = visible(drawnAt(t));
+      const line = texts.find((item) => item.text.startsWith(`ticket ${step.seen}: a number from 0 to ${step.seen - 1} is drawn, and it is ${step.slot}`));
+      if (line) lines.push(line.y);
+      const tag = texts.find((item) => item.text === (step.replaces ? `slot ${step.slot}` : 'pass') && within(item.x, chipX(index) + CHIP_W / 2));
+      if (tag) tags.push(tag.y);
+      if (!step.replaces) continue;
+      shares.push(...sharesOn(texts.filter((item) => item.text === step.ticket && item.font.startsWith('11.5px')), [chipX(index) + CHIP_W / 2 - ID_HALF, STREAM_Y + 14], [slotX(step.slot) + SLOT_TEXT_X, SLOT_Y + 17], what));
+      const old = texts.find((item) => item.text === step.replaces && item.font.startsWith('11.5px'));
+      if (old) { assert.ok(within(old.x, slotX(step.slot) + SLOT_TEXT_X), `${step.replaces} falls straight down out of slot ${step.slot}`); fallen.push(old); }
+      const out = texts.find((item) => item.text === 'out' && within(item.x, chipX(trace.tickets.findIndex(([id]) => id === step.replaces)) + CHIP_W / 2));
+      if (out) outs.push(out.y);
+    }
+    rising(lines, `${what}: the line of the draw`);
+    assert.ok(distinct(lines) >= 5 && within(lines[lines.length - 1], SLOT_Y + 50), `${what}: the line of the draw drops into place`);
+    rising(tags, `${what}: its tag`);
+    assert.ok(distinct(tags) >= 5 && within(tags[tags.length - 1], STREAM_Y + 36), `${what}: its tag drops into place`);
+    if (!step.replaces) return;
+    rising(shares, what);
+    assert.ok(distinct(shares) >= 5 && within(shares[shares.length - 1], 1), `${what} is seen flying into slot ${step.slot}`);
+    rising(fallen.map((item) => item.y), `${step.replaces} falling`);
+    rising(fallen.map((item) => -item.alpha), `${step.replaces} going`);
+    assert.ok(distinct(fallen.map((item) => item.y)) >= 5 && within(fallen[0].y, SLOT_Y + 17, 1), `${step.replaces} is seen falling out of slot ${step.slot}`);
+    rising(outs, `${step.replaces}: out`);
+    assert.ok(distinct(outs) >= 5 && within(outs[outs.length - 1], STREAM_Y + 36), `${step.replaces} is marked out`);
+  });
+});
+
+test('the bars of the chart grow from the baseline, amber under the first five and then green under every ticket, to the counts over ten thousand seeds', () => {
+  const heights = { [COLOR.amber]: tickets.map(() => []), [COLOR.green]: tickets.map(() => []) };
+  const firsts = { [COLOR.amber]: Infinity, [COLOR.green]: Infinity };
+  for (const t of moments(beatOf('fair'))) {
+    for (const bar of drawnAt(t).rects.filter((item) => (item.color === COLOR.amber || item.color === COLOR.green) && item.w === 13)) {
+      assert.ok(within(bar.y + bar.h, CHART_TOP + CHART_H, 1e-6), 'every bar stands on the baseline');
+      heights[bar.color][Math.round((bar.x - LEFT - (bar.color === COLOR.amber ? 4 : 21)) / PITCH)].push(bar.h);
+      firsts[bar.color] = Math.min(firsts[bar.color], t);
+    }
+  }
+  heights[COLOR.amber].forEach((seen, index) => {
+    if (index >= k) return assert.equal(seen.length, 0, `no amber bar under ticket ${index + 1}`);
+    rising(seen, `amber bar ${index + 1}`);
+    assert.ok(distinct(seen) >= 5 && within(seen[seen.length - 1], CHART_H), `the amber bar under ticket ${index + 1} grows to full height`);
+  });
+  heights[COLOR.green].forEach((seen, index) => {
+    rising(seen, `green bar ${index + 1}`);
+    assert.ok(distinct(seen) >= 5 && within(seen[seen.length - 1], CHART_H * trace.counts.reservoir[index] / trace.counts.runs, 1e-6), `the green bar under ticket ${index + 1} grows to its count`);
+  });
+  assert.ok(firsts[COLOR.amber] < firsts[COLOR.green], 'what shipped first, then the reservoir');
+});
+
+test('the line of what shipped, the labels of the chart and the practice line drop into place', () => {
+  for (const [kind, prefix, rest] of [['shipped', 'what shipped: the first', STREAM_Y + 54], ['fair', 'in how many of', CHART_TOP - 10],
+    ['fair', `the first ${k}: every time`, CHART_TOP + 12], ['fair', 'every ticket: ', CHART_TOP + 30], ['practice', 'practice: ', 362]]) {
+    const ys = [];
+    for (const t of moments(beatOf(kind))) { const item = visible(drawnAt(t)).find((each) => each.text.startsWith(prefix)); if (item) ys.push(item.y); }
+    rising(ys, prefix);
+    assert.ok(distinct(ys) >= 5 && within(ys[ys.length - 1], rest), `"${prefix}" drops into place`);
+  }
 });

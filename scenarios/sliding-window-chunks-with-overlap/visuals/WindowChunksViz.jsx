@@ -21,7 +21,7 @@ export default function WindowChunksViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={draw}
-      ariaLabel="Five twelve-word windows sliding eight words at a time over a thirty-nine word paragraph, their four-word overlaps hatched, the instruction span landing whole in the third window"
+      ariaLabel="Five twelve-word windows sliding eight words at a time over a thirty-nine word paragraph, their four-word overlaps hatched, the instruction span landing whole in the third window. Each window's bar grows with its positions riding its end, the shared words slide down out of the window before, and the green expansion grows from the hit across its two neighbours"
     />
   );
 }

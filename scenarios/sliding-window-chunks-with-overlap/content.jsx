@@ -234,11 +234,13 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The function from the file, run on its own paragraph at a reading pace: about two seconds per window and
-          under half a minute in all. A ruler counts the 39 word positions, with the four sentences marked above it and
-          the instruction span under it. Each beat grows one chunk&apos;s bar to its window and hatches the four words
-          it shares with the chunk before in amber. Then the span turns green where c3 holds it whole, a line gives the
-          storage cost, red dashed lines show the no-overlap boundaries with the cut at 24, and the practice variation
-          outlines the twelve-word sentence and the hit before the green expansion across c2 to c4 appears. Step
+          under half a minute in all. A ruler of the 39 word positions draws out from word 0, with the four sentences
+          growing above it and the instruction span under it. Each beat grows one chunk&apos;s bar to its window, its
+          positions riding the bar&apos;s end, and the four words it shares with the chunk before slide down out of that
+          chunk, hatched in amber. Then the span turns green and drops into c3, which holds it whole; the four shared
+          blocks fly to the storage line; red dashed lines are drawn down at the no-overlap boundaries with the cut at
+          24; a cursor steps from each window&apos;s start to the next, eight words on; and the practice variation
+          outlines the twelve-word sentence and the hit before the green expansion grows from c3 across c2 to c4. Step
           through with the buttons. The figure rests for two minutes before it plays again, and the motion setting in
           the site header can slow or stop it. Every position and count comes from the same function run in the
           browser and is compared with the Python run.

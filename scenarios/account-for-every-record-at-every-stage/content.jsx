@@ -238,17 +238,20 @@ export const content = {
         <span className="fig-caption-text">
           The functions from the file, run on their own 24 tickets at a reading pace: about
           thirty-one seconds in all. Each ticket is a small square in the color of its product,
-          and it keeps its place from column to column. The first column holds all 24. Then the
-          stages follow one by one: a column shows what the stage keeps, a dark square marks a
-          ticket that is no longer there, and under the column stand the squares that the stage
-          drops, with the reason and the sum that has to hold. The join drops six, and five of
-          them have the color of the billing product. Then a row for each product shows what is
-          written of it: none of the five billing tickets. Lines at the bottom give the one
-          number that shipped and what the ledger says, and the last step gives the result of the
-          practice variation. Step through with the buttons. The figure rests for two minutes
-          before it plays again, and the motion setting in the site header can slow or stop it.
-          Every result comes from the same functions run in the browser and is compared with the
-          Python run.
+          and it keeps its place from column to column. The first column holds all 24; they drop
+          in one by one, and a ring marks each of the five billing tickets. Then the stages follow
+          one by one: what came in glides into a new column, which shows what the stage keeps. Each
+          ticket that the stage drops falls out of its place into the row under the column, where
+          a red edge closes in on it, and leaves a dark square that marks a ticket that is no
+          longer there. Then the reason and the sum that has to hold drop in, and a ring marks the
+          sum. The join drops six, and five of them have the color of the billing product. Then a
+          row for each product shows what is written of it: the written tickets glide down into
+          the rows, and a ring marks billing, of which none of the five is written. Lines at the
+          bottom give the one number that shipped and what the ledger says, and the last step
+          gives the result of the practice variation. Step through with the buttons. The figure
+          rests for two minutes before it plays again, and the motion setting in the site header
+          can slow or stop it. Every result comes from the same functions run in the browser and
+          is compared with the Python run.
         </span>
       </figcaption>
     </figure>

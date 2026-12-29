@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 import { LESSON_MOTION_FLOOR, measureAll, meetsFloor } from '../scripts/qa/lesson-motion.mjs';
 
 const NOT_YET_ANIMATED = new Set([
-  'a-learning-rate-for-each-layer-from-its-name', 'account-for-every-record-at-every-stage',
+  'a-learning-rate-for-each-layer-from-its-name',
   'ask-the-teacher-twice-for-a-floor-on-its-errors', 'ask-the-teacher-with-the-options-in-every-order',
   'average-only-the-real-tokens-of-a-padded-batch', 'average-the-checkpoints-since-the-loss-settled',
   'bind-claims-to-evidence', 'break-a-near-tie-in-match-by-the-newer-page',

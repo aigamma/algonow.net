@@ -7,6 +7,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, parse, longEnough, dedupe, join, run, check, tally, count, newest, TINTS,
   X_LABEL, X0, COLUMN, CELL, PITCH, PER_ROW, GRID_TOP, DROP_TOP, X_PRODUCT, PRODUCT_TOP, columnX, slotX, slotY, W, H } from '../scenarios/account-for-every-record-at-every-stage/visuals/recordLedgerModel.js';
+import { DROP, CLOSE_IN, SETTLE, GLIDE, squareBox, sumBox, rowBox } from '../scenarios/account-for-every-record-at-every-stage/visuals/recordLedgerModel.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const at = (relative) => new URL(`../scenarios/account-for-every-record-at-every-stage/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('tickets.json'), 'utf8'));
@@ -202,4 +204,165 @@ test('drawScene writes the results into the finished picture, and runs against a
     'practice: a stage that keeps the newest version got 27 and kept 24 without a word, and the check names it',
     'dropped, with a reason', 'no longer there']) assert.ok(texts.includes(text), text);
   assert.deepEqual([texts.filter((text) => text === 'billing').length, texts.filter((text) => text === 'app').length, X_LABEL, INK.length], [2, 2, 28, 7], 'each product is named in its row and in the key');
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+// Every 0.02 s of a step, and its very last moment.
+const framesOf = (beat) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnAt(t)]);
+  out.push([beat.start + beat.duration - 1e-6, drawnAt(beat.start + beat.duration - 1e-6)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const howMany = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+// A text that drops (or, with `below`, rises) DROP px into its place and settles there; gives when it was first drawn.
+const settles = (frames, find, rest, what, below = false) => {
+  const items = frames.map(([t, drawn]) => [t, drawn.texts.find((item) => item.alpha > 0 && find(item))]).filter(([, item]) => item);
+  const values = items.map(([, item]) => item.y);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(below ? values.map((y) => -y) : values, what);
+  assert.ok(howMany(values) >= 5 && within(values[0], rest + (below ? DROP : -DROP), 1) && within(values.at(-1), rest), `${what} comes ${DROP} px into place`);
+  return items[0][0];
+};
+// A ring that closes in on its box from CLOSE_IN px out, in its colour; gives when it was first drawn.
+const closesOn = (frames, color, box, what) => {
+  const own = (drawn) => drawn.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && item.box[2] - item.box[0] > 8 && item.box[3] - item.box[1] > 8
+    && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6) && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6)
+    && within(item.box[3] - item.box[1] - (item.box[2] - item.box[0]), box[3] - box[2], 1e-6));
+  const widths = frames.map(([, drawn]) => own(drawn)).filter(Boolean).map((item) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  oneWay(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(howMany(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths.at(-1), box[2]), `the ring on ${what} is seen closing in`);
+  return frames.find(([, drawn]) => own(drawn))[0];
+};
+// The rings drawn in a step, each once, by colour and centre.
+const ringsOf = (frames) => new Set(frames.flatMap(([, drawn]) => drawn.paths.filter((item) => item.kind === 'stroke' && item.alpha > 0)
+  .map((item) => `${item.color} ${((item.box[0] + item.box[2]) / 2).toFixed(1)} ${((item.box[1] + item.box[3]) / 2).toFixed(1)}`)));
+// How far along the straight way from one point to another a square of `color` is drawn (0 at the start, 1 at the end),
+// or undefined if none is; of several, the one drawn last, on top.
+const along = (drawn, color, [x0, y0], [x1, y1]) => {
+  const on = drawn.rects.filter((rect) => rect.w === CELL && rect.h === CELL && rect.color === color && rect.alpha > 0).map((rect) => [rect, (rect.y - y0) / (y1 - y0)])
+    .filter(([rect, part]) => part > -1e-9 && part < 1 + 1e-9 && within(rect.x, x0 + (x1 - x0) * part, 1e-6));
+  return on.length ? on.at(-1)[1] : undefined;
+};
+
+test('the tickets drop into the first column one after another, and then a ring in the billing color closes on each billing ticket', () => {
+  const frames = framesOf(beatOf('intro'));
+  const settled = IDS.map((id, place) => {
+    const items = frames.map(([t, drawn]) => [t, drawn.rects.find((rect) => rect.w === CELL && rect.alpha > 0 && rect.color === TINTS[PRODUCT[id]] && within(rect.x, slotX(0, place), 1e-6)
+      && rect.y >= slotY(place) - SETTLE - 1e-6 && rect.y <= slotY(place) + 1e-6)]).filter(([, rect]) => rect);
+    const ys = items.map(([, rect]) => rect.y);
+    oneWay(ys, `${id} dropping into place`);
+    assert.ok(howMany(ys) >= 5 && within(ys[0], slotY(place) - SETTLE, 0.5) && within(ys.at(-1), slotY(place)), `${id} drops ${SETTLE} px into its place`);
+    return [items[0][0], items.find(([, rect]) => within(rect.y, slotY(place)))[0]];
+  });
+  oneWay(settled.map(([first]) => first), 'the tickets, in their order');
+  assert.equal(howMany(settled.map(([first]) => first)), IDS.length);
+  const billing = IDS.filter((id) => PRODUCT[id] === 'billing');
+  const ringed = billing.map((id) => closesOn(frames, TINTS.billing, squareBox(slotX(0, IDS.indexOf(id)), slotY(IDS.indexOf(id))), `${id}, a billing ticket`));
+  oneWay(ringed, 'the rings, in the order of the tickets');
+  assert.equal(howMany(ringed), billing.length);
+  assert.ok(ringed[0] > Math.max(...settled.map(([, rest]) => rest)), 'once every ticket is in place');
+  assert.deepEqual([ringsOf(frames).size, billing], [5, ['r03', 'r07', 'r11', 'r15', 'r19']], 'a ring on each of the five billing tickets and on no other');
+  const [bx, by, bw, bh] = squareBox(slotX(0, 2), slotY(2));
+  assert.ok(bx < slotX(0, 2) && by < slotY(2) && bx + bw > slotX(0, 2) + CELL && by + bh > slotY(2) + CELL && bw <= PITCH && bh <= PITCH, 'a ring holds its square and stays in the gap to its neighbours');
+});
+
+test('each stage: what came in glides into its column, then each ticket it drops falls out of its place into the row under it, where a red edge closes in; then the reason and the sum drop in, and a green ring closes on the sum', () => {
+  let came = IDS;
+  DROPS.forEach((gone, index) => {
+    const column = index + 1;
+    const stage = STAGES[index][0];
+    const frames = framesOf(beatOf(stage));
+    const kept = came.filter((id) => !gone.includes(id));
+    // The first ticket of each row of the column, which has no neighbour to its left there, glides GLIDE px into place.
+    for (const id of [0, 1, 2, 3].map((row) => came.find((one) => Math.floor(IDS.indexOf(one) / PER_ROW) === row))) {
+      const place = IDS.indexOf(id);
+      const xs = frames.map(([, drawn]) => drawn.rects.find((rect) => rect.w === CELL && rect.alpha > 0 && rect.color === TINTS[PRODUCT[id]] && within(rect.y, slotY(place), 1e-6)
+        && rect.x >= slotX(column, place) - GLIDE - 1e-6 && rect.x <= slotX(column, place) + 1e-6)).filter(Boolean).map((rect) => rect.x);
+      oneWay(xs, `${id} gliding into ${stage}`);
+      assert.ok(howMany(xs) >= 5 && within(xs[0], slotX(column, place) - GLIDE, 0.5) && within(xs.at(-1), slotX(column, place)), `${id} glides ${GLIDE} px into its place in ${stage}`);
+    }
+    const named = settles(frames, (item) => item.text === `${stage} keeps ${kept.length}` && within(item.x, columnX(column)), 64, `the count that ${stage} keeps`);
+    const fell = gone.map((id, k) => {
+      const place = IDS.indexOf(id);
+      const from = [slotX(column, place), slotY(place)];
+      const to = [columnX(column) + k * PITCH, DROP_TOP];
+      const parts = frames.map(([t, drawn]) => [t, along(drawn, TINTS[PRODUCT[id]], from, to)]).filter(([, part]) => part !== undefined);
+      oneWay(parts.map(([, part]) => part), `the fall of ${id}`);
+      assert.ok(howMany(parts.map(([, part]) => part)) >= 5 && parts[0][1] === 0 && parts.at(-1)[1] === 1, `${id} falls all the way from its place into the row under ${stage}`);
+      const start = parts.find(([, part]) => part > 0)[0];
+      const landed = parts.find(([, part]) => part === 1)[0];
+      const colors = frames.map(([t, drawn]) => [t, drawn.rects.find((rect) => rect.w === CELL && within(rect.x, from[0], 1e-6) && within(rect.y, from[1], 1e-6))?.color]).filter(([, color]) => color);
+      assert.ok(colors.length > 0 && colors.every(([t, color]) => color === (t < start ? TINTS[PRODUCT[id]] : EMPTY)), `${id} keeps its color in its place until it falls, and its place is empty from then on`);
+      const edges = frames.map(([t, drawn]) => [t, drawn.strokes.find((item) => item.color === RED && within(item.x + item.w / 2, to[0] + CELL / 2, 1e-6) && within(item.y + item.h / 2, DROP_TOP + CELL / 2, 1e-6))])
+        .filter(([, item]) => item);
+      oneWay(edges.map(([, item]) => -item.w), `the edge of ${id}`);
+      assert.ok(edges.length > 0 && howMany(edges.map(([, item]) => item.w)) >= 5 && within(edges[0][1].w, CELL + 2 + 2 * CLOSE_IN, 0.6) && within(edges.at(-1)[1].w, CELL + 2), `a red edge closes in on ${id}`);
+      assert.ok(edges[0][0] >= landed, `the edge of ${id} closes once it has landed`);
+      return [start, edges[0][0]];
+    });
+    oneWay(fell.map(([start]) => start), `the falls in ${stage}, in the order of the row`);
+    assert.equal(howMany(fell.map(([start]) => start)), gone.length);
+    assert.ok(fell[0][0] > named, `what ${stage} drops falls once its column is in`);
+    const reason = settles(frames, (item) => item.text === `drops ${gone.length}: ${REASONS[index]}` && within(item.x, columnX(column)), DROP_TOP + 32, `the reason of ${stage}`);
+    const told = `${came.length} = ${kept.length} + ${gone.length}`;
+    const sum = settles(frames, (item) => item.text === told && within(item.x, columnX(column)), DROP_TOP + 48, `the sum of ${stage}`);
+    assert.ok(within(reason, sum) && reason > Math.max(...fell.map(([, edge]) => edge)), `the reason and the sum of ${stage} drop in together, after every red edge`);
+    assert.ok(closesOn(frames, GREEN, sumBox(column, told), `the sum of ${stage}`) > sum, `the ring closes on the sum of ${stage} once it is told`);
+    const [sx, sy, sw, sh] = sumBox(column, told);
+    assert.ok(sx < columnX(column) && sx + sw > columnX(column) + told.length * 6.3 && sy < DROP_TOP + 48 - 8 && sy + sh > DROP_TOP + 48 && sy > DROP_TOP + 32 + 2, `the ring holds the sum of ${stage}, and not its reason`);
+    assert.equal(ringsOf(frames).size, 1, `one ring in ${stage}, on its sum`);
+    came = kept;
+  });
+});
+
+test('the products: each row drops in, the written tickets glide from the last column into the row of their product one after another, and then a red ring closes on billing, of which none is written', () => {
+  const frames = framesOf(beatOf('products'));
+  const rows = trace.products.map((row, place) => settles(frames, (item) => item.text === row.product && within(item.x, X_LABEL) && item.y < 400, PRODUCT_TOP + place * 22 + 12, `the row of ${row.product}`));
+  oneWay(rows, 'the rows, one after another');
+  assert.equal(howMany(rows), 3);
+  const glides = trace.products.flatMap((row, place) => {
+    const ids = WRITTEN.filter((id) => PRODUCT[id] === row.product);
+    assert.equal(ids.length, row.written, `${row.written} of ${row.product} are written`);
+    return ids.map((id, index) => {
+      const from = [slotX(4, IDS.indexOf(id)), slotY(IDS.indexOf(id))];
+      const to = [X_PRODUCT + index * PITCH, PRODUCT_TOP + place * 22];
+      const parts = frames.map(([t, drawn]) => [t, along(drawn, TINTS[row.product], from, to)]).filter(([, part]) => part !== undefined);
+      oneWay(parts.map(([, part]) => part), `the glide of ${id}`);
+      assert.ok(howMany(parts.map(([, part]) => part)) >= 5 && parts[0][1] === 0 && parts.at(-1)[1] === 1, `${id} glides all the way from the last column into the row of ${row.product}`);
+      const start = parts.find(([, part]) => part > 0)[0];
+      const landed = parts.find(([, part]) => part === 1)[0];
+      assert.ok(start > rows[place], `${id} glides once the row of ${row.product} is coming in`);
+      const colors = frames.map(([t, drawn]) => [t, drawn.rects.find((rect) => rect.w === CELL && within(rect.x, to[0], 1e-6) && within(rect.y, to[1], 1e-6))?.color]).filter(([, color]) => color);
+      assert.ok(colors.every(([t, color]) => color === (t < landed ? EMPTY : TINTS[row.product])), `the place of ${id} in its row is empty until it lands`);
+      return [start, landed];
+    });
+  });
+  oneWay(glides.map(([start]) => start), 'the glides, ticket after ticket and row after row');
+  assert.equal(howMany(glides.map(([start]) => start)), WRITTEN.length);
+  const none = trace.products.findIndex((row) => row.written === 0);
+  assert.deepEqual([none, trace.products[none].product], [1, 'billing']);
+  assert.ok(closesOn(frames, RED, rowBox(none, trace.products[none]), 'the row of billing') > Math.max(...glides.map(([, landed]) => landed)), 'once every written ticket has landed');
+  assert.equal(ringsOf(frames).size, 1, 'one ring, on billing');
+  const count = frames.at(-1)[1].texts.find((item) => item.text === '0 of 5');
+  const [rx, ry, rw, rh] = rowBox(none, trace.products[none]);
+  const rowY = PRODUCT_TOP + none * 22;
+  assert.ok(rx < X_PRODUCT && rx + rw > count.x + count.text.length * 6.3 && ry < rowY && ry + rh > rowY + CELL && ry > rowY - 22 + CELL && ry + rh < rowY + 22, 'the ring holds the squares of billing and its count, and no other row');
+  const shipped = settles(frames, (item) => item.text === 'as shipped, the pipeline printed one line: 12 examples written', 350, 'the shipped line', true);
+  const rule = settles(frames, (item) => item.text.startsWith('with the ledger: every stage adds up'), 368, 'the rule', true);
+  assert.ok(rule > shipped, 'the rule follows the shipped line');
+});
+
+test('the practice line rises in, and every ring has faded and every square and label is in place before its step ends', () => {
+  settles(framesOf(beatOf('practice')), (item) => item.text.startsWith('practice: a stage that keeps the newest version got 27'), 386, 'the practice line', true);
+  for (const beat of timeline.beats) {
+    const end = scene(beat.start + beat.duration - 1e-6);
+    assert.deepEqual(end.rings, [], `no ring at the end of ${beat.kind}`);
+    const values = [...end.settle, ...end.falls.flat(), ...end.edges.flat(), ...end.told, ...end.landed.flat()];
+    assert.ok(values.every((value) => value === 0 || value === 1), `everything is in place at the end of ${beat.kind}`);
+  }
 });

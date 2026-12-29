@@ -285,7 +285,16 @@ export const content = {
           of. Then the rule, in green: three requests come from the
           cache, each with a green box. Amber shows the practice
           variation, requests whose answers are meant to vary. Three lines
-          give the results. Step through with the buttons. The figure
+          give the results. In motion, each request drops into its line,
+          and so does each call. An answer from the cache glides down from
+          the line whose answer was kept under its key: as shipped the
+          first request with its prompt, with the rule the earlier request
+          that asks the same in every field. Rings close on what each step
+          points at: white on what a request asks for and on the calls of
+          the model, red on the setting that an answer was made for instead
+          and on how many such answers there are as shipped, green on the
+          fields of the key and on what the rule answers from the cache, and
+          amber on the practice variation. Step through with the buttons. The figure
           rests for two minutes before it plays again, and the motion
           setting in the site header can slow or stop it. Every result
           comes from the same functions in the browser and is compared

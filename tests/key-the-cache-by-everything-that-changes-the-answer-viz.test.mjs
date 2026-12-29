@@ -6,7 +6,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, written, byPrompt, byAll, madeFor, serve, told, counted, cacheable, servePractice, joined, differing, reasons, warm, rowY, FIELDS, NAMES, X_NOTE, ROWS, KEY, ROOM, W, H, STEP_MS } from '../scenarios/key-the-cache-by-everything-that-changes-the-answer/visuals/cacheKeyModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, written, byPrompt, byAll, madeFor, serve, told, counted, cacheable, servePractice, joined, differing, reasons, warm, rowY, FIELDS, NAMES, X_NOTE, ROWS, KEY, ROOM, W, H, STEP_MS,
+  DROP, CLOSE_IN, keptFrom, wordAt, fieldsOf, badOf, linesOf, PRACTICE_KEPT, widthOf, CHAR } from '../scenarios/key-the-cache-by-everything-that-changes-the-answer/visuals/cacheKeyModel.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const from = (relative) => new URL(`../scenarios/key-the-cache-by-everything-that-changes-the-answer/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('requests.json'), 'utf8'));
@@ -18,6 +20,8 @@ const trace = buildTrace(data);
 const timeline = buildTimeline(trace, data);
 const kinds = timeline.beats.map((beat) => beat.kind);
 const scene = (seconds) => sceneAt(timeline, trace, data, seconds);
+// The scene without its motion: every part that is there stands in its place, as the still picture draws it.
+const still = (seconds) => ({ ...scene(seconds), motion: undefined });
 const beatOf = (kind) => timeline.beats.find((beat) => beat.kind === kind);
 const endOf = (kind) => beatOf(kind).start + beatOf(kind).duration - 0.01;
 const at = (kind, seconds) => beatOf(kind).start + seconds;
@@ -213,7 +217,7 @@ test('the animation replays exactly the trace the Python solution produces', () 
     'ids of two digits, words of five letters, prompts of thirteen and a limit of four digits: every text stays inside the picture, the widest being the text of the key with 124 characters, which ends at 887');
   for (const given_ of [clean, one, wide]) {
     for (let t = 0; t <= 30; t += 0.5) {
-      const picture = drawn(t, given_.of);
+      const picture = drawn(t, (seconds) => ({ ...given_.of(seconds), motion: undefined }));
       assert.ok(picture.written.every((entry) => rightOf(entry) <= W && entry.x >= 0) && picture.rects.every((rect) => rect.x >= 0 && rect.x + rect.w <= W && rect.y >= 60 && rect.y + rect.h <= H), `inside the picture at ${t}`);
       assert.deepEqual(meeting(picture), [], `no two texts meet at ${t}`);
     }
@@ -252,17 +256,17 @@ test('captions state the measured results, in the numbers the Python output prin
 });
 
 test('the requests come one after the other, then how each is answered as shipped, and in which setting six of the answers were made for something else', () => {
-  const early = drawn(0.1);
+  const early = drawn(0.1, still);
   assert.deepEqual([early.written.map((entry) => [entry.text, entry.x, entry.y, entry.color]).slice(0, 2), table(early), boxes(early), early.written.filter((entry) => entry.y > 80 && entry.y < 430).length],
     [[[TITLE, 28, 30, INK], [SECOND, 28, 50, DIM]], [['id', 28, 72, DIM, 1], ['prompt', 56, 72, DIM, 1], ['asks for', 160, 72, DIM, 1]], [], 0], 'at first the heading is there, and the three headings of the requests');
-  const some = drawn(at('requests', 1.1));
+  const some = drawn(at('requests', 1.1), still);
   assert.deepEqual([[0.4, 0.5, 0.7, 0.8, 1.0, 1.1, 2.8, 2.9].map((seconds) => scene(at('requests', seconds)).rows), table(some), boxes(some), table(some).slice(3)],
     [[0, 1, 1, 2, 2, 3, 8, 9], wantedTable({ rows: 3 }), [], [['1', 28, 92, INK, 1], ['refund time?', 56, 92, DIM, 1], ['acme m1 s1 200', 160, 92, INK, 1], ['2', 28, 116, INK, 1], ['refund time?', 56, 116, DIM, 1], ['acme m1 s1 200', 160, 116, INK, 1], ['3', 28, 140, INK, 1],
       ['refund time?', 56, 140, DIM, 1], ['bolt m1 s1 200', 160, 140, INK, 1]]], 'after 0.65 seconds three requests are there, each with its id, its prompt and what it asks for');
   const all = drawn(endOf('requests'));
   assert.deepEqual([table(all), boxes(all), table(all).filter((entry) => entry[1] === 160).map((entry) => [entry[0], entry[2]])],
     [wantedTable({ rows: 9 }), [], [['asks for', 72], ['acme m1 s1 200', 92], ['acme m1 s1 200', 116], ['bolt m1 s1 200', 140], ['acme m2 s1 200', 164], ['acme m1 s2 200', 188], ['acme m1 s1 50', 212], ['bolt m1 s1 200', 236], ['bolt m1 s1 200', 260], ['acme m1 s2 200', 284]]]);
-  const served = drawn(at('shipped', 1.1));
+  const served = drawn(at('shipped', 1.1), still);
   assert.deepEqual([[0.4, 0.5, 0.7, 0.8, 1.0, 1.1, 2.8, 2.9].map((seconds) => scene(at('shipped', seconds)).shipped), table(served), boxes(served), table(served).filter((entry) => entry[1] === 330)],
     [[0, 1, 1, 2, 2, 3, 8, 9], wantedTable({ rows: 9, shipped: 3 }), wantedBoxes({ rows: 9, shipped: 3 }), [['as shipped', 330, 72, DIM, 1], ['call', 330, 92, DIM, 1], ['cache', 330, 116, INK, 1], ['cache: acme m1 s1 200', 330, 140, RED, 1]]],
     'the first request is a call, the second gets its answer from the cache, rightly, and the third gets the answer that was made for acme, in red, with a red box before it');
@@ -271,8 +275,8 @@ test('the requests come one after the other, then how each is answered as shippe
     'six red boxes: before the answers of the third to the sixth request and of the eighth and the ninth');
   const told_ = drawn(endOf('wrong'));
   const state = { rows: 9, shipped: 9 };
-  assert.deepEqual([[0.35, 0.65, 0.95].map((seconds) => Math.round(scene(at('wrong', seconds)).why * 100)), [1.55, 1.85, 2.15].map((seconds) => Math.round(scene(at('wrong', seconds)).oldResult * 100)), table(drawn(at('wrong', 0.65))).slice(-7), table(told_), boxes(told_),
-    results(told_).map((entry) => [entry.text, entry.x, entry.y, entry.color]), Math.round(results(drawn(at('wrong', 1.85)))[0].alpha * 100), results(drawn(at('wrong', 1.5))).length],
+  assert.deepEqual([[0.35, 0.65, 0.95].map((seconds) => Math.round(scene(at('wrong', seconds)).why * 100)), [1.55, 1.85, 2.15].map((seconds) => Math.round(scene(at('wrong', seconds)).oldResult * 100)), table(drawn(at('wrong', 0.65), still)).slice(-7), table(told_), boxes(told_),
+    results(told_).map((entry) => [entry.text, entry.x, entry.y, entry.color]), Math.round(results(drawn(at('wrong', 1.85), still))[0].alpha * 100), results(drawn(at('wrong', 1.5), still)).length],
     [[0, 50, 100], [0, 50, 100], [['made for another', 540, 72, RED, 0.5], ['tenant', 540, 140, RED, 0.5], ['model', 540, 164, RED, 0.5], ['system', 540, 188, RED, 0.5], ['limit', 540, 212, RED, 0.5], ['tenant', 540, 260, RED, 0.5], ['system', 540, 284, RED, 0.5]],
       wantedTable({ ...state, why: 1 }), wantedBoxes(state), [[OLD_LINE, 28, 386, RED]], 50, 0],
     'beside each of the six answers stands the setting in which it was made for something else: the tenant, the model, the system prompt and the limit once each, and the tenant and the system prompt again');
@@ -283,10 +287,10 @@ test('the requests come one after the other, then how each is answered as shippe
 test('the rule writes every field that changes the answer into the key, and three requests come from the cache, each with an answer of its own settings', () => {
   const before = { rows: 9, shipped: 9, why: 1 };
   const keyed = drawn(endOf('key'));
-  assert.deepEqual([[0.35, 0.65, 0.95].map((seconds) => Math.round(scene(at('key', seconds)).keyLine * 100)), table(drawn(at('key', 0.65))).slice(-2), table(keyed), boxes(keyed), scene(0).text, scene(999).text],
+  assert.deepEqual([[0.35, 0.65, 0.95].map((seconds) => Math.round(scene(at('key', seconds)).keyLine * 100)), table(drawn(at('key', 0.65), still)).slice(-2), table(keyed), boxes(keyed), scene(0).text, scene(999).text],
     [[0, 50, 100], [[KEY_LABEL, 28, 304, DIM, 0.5], [KEY_TEXT, 28, 320, GREEN, 0.5]], wantedTable({ ...before, keyLine: 1 }), wantedBoxes(before), KEY_TEXT, KEY_TEXT],
     'under the requests stands the text that the rule makes of the first request: its five fields with their names in sorted order, the params with theirs, and no blank outside a text');
-  const again = drawn(at('rule', 1.1));
+  const again = drawn(at('rule', 1.1), still);
   const keyedState = { ...before, keyLine: 1 };
   assert.deepEqual([[0.4, 0.5, 0.7, 0.8, 1.0, 1.1, 2.8, 2.9].map((seconds) => scene(at('rule', seconds)).ruled), table(again), boxes(again), table(again).filter((entry) => entry[1] === 760), boxes(again).filter((box) => box[4] === GREEN)],
     [[0, 1, 1, 2, 2, 3, 8, 9], wantedTable({ ...keyedState, ruled: 3 }), wantedBoxes({ ...before, ruled: 3 }), [['with the rule', 760, 72, DIM, 1], ['call', 760, 92, DIM, 1], ['cache', 760, 116, GREEN, 1], ['call', 760, 140, DIM, 1]], [[748, 109, 6, 6, GREEN, 1]]],
@@ -297,15 +301,15 @@ test('the rule writes every field that changes the answer into the key, and thre
     [wantedTable(done), wantedBoxes({ ...before, ruled: 9 }), [116, 260, 284], ['with the rule', 'call', 'cache', 'call', 'call', 'call', 'call', 'call', 'cache', 'cache']],
     'three green boxes: before the second, the eighth and the ninth request, which ask what an earlier request asked in every field');
   const both = drawn(endOf('both'));
-  assert.deepEqual([results(drawn(at('both', 0.3))).length, Math.round(results(drawn(at('both', 0.65)))[1].alpha * 100), results(both).map((entry) => [entry.text, entry.x, entry.y, entry.color]), both.written.filter((entry) => entry.color === AMBER).length, table(both), boxes(both)],
+  assert.deepEqual([results(drawn(at('both', 0.3), still)).length, Math.round(results(drawn(at('both', 0.65), still))[1].alpha * 100), results(both).map((entry) => [entry.text, entry.x, entry.y, entry.color]), both.written.filter((entry) => entry.color === AMBER).length, table(both), boxes(both)],
     [1, 50, [[OLD_LINE, 28, 386, RED], [NEW_LINE, 28, 404, GREEN]], 0, wantedTable(done), wantedBoxes({ ...before, ruled: 9 })], 'then the result of the rule comes in green under the one as shipped');
 });
 
 test('the practice variation has two lines in amber, with the requests that ask for answers that vary and how many come from the cache each way, and a result', () => {
   const practice = drawn(endOf('practice'));
   const amber = practice.written.filter((entry) => entry.color === AMBER && entry.y < 380).map((entry) => [entry.text, entry.x, entry.y]);
-  assert.deepEqual([amber, practice.rects.filter((rect) => rect.color === AMBER && rect.y < 440).length, results(practice).map((entry) => [entry.text, entry.color])[2], results(drawn(at('practice', 2.4))).length, drawn(at('practice', 0.35)).written.filter((entry) => entry.color === AMBER).length,
-    drawn(at('practice', 0.65)).written.filter((entry) => entry.color === AMBER).map((entry) => Math.round(entry.alpha * 100)), Math.round(results(drawn(at('practice', 2.85)))[2].alpha * 100), [0.35, 0.65, 0.95].map((seconds) => Math.round(scene(at('practice', seconds)).practiceLine * 100)),
+  assert.deepEqual([amber, practice.rects.filter((rect) => rect.color === AMBER && rect.y < 440).length, results(practice).map((entry) => [entry.text, entry.color])[2], results(drawn(at('practice', 2.4), still)).length, drawn(at('practice', 0.35), still).written.filter((entry) => entry.color === AMBER).length,
+    drawn(at('practice', 0.65), still).written.filter((entry) => entry.color === AMBER).map((entry) => Math.round(entry.alpha * 100)), Math.round(results(drawn(at('practice', 2.85), still))[2].alpha * 100), [0.35, 0.65, 0.95].map((seconds) => Math.round(scene(at('practice', seconds)).practiceLine * 100)),
     [2.55, 2.85, 3.15].map((seconds) => Math.round(scene(at('practice', seconds)).practiceResult * 100))],
     [[[PRACTICE, 28, 342], [PRACTICE_CACHE, 28, 364]], 0, [PRACTICE_LINE, AMBER], 2, 0, [50, 50], 50, [0, 50, 100], [0, 50, 100]], 'three of the seven requests ask for answers that vary; as shipped four requests come from the cache, and with the answer two');
 });
@@ -334,7 +338,7 @@ test('the steps come in order: the requests, the cache as shipped, the answers m
     'the nine requests, and each way of answering them, take 2.7 seconds to come');
   // At every moment the picture agrees with itself: the requests, their answers, the boxes, the settings, the text of the key, and each line of text.
   for (let t = 0; t <= timeline.duration; t += 0.1) {
-    const picture = drawn(t);
+    const picture = drawn(t, still);
     const now = scene(t);
     const where_ = `at ${t.toFixed(1)}`;
     assert.deepEqual([table(picture), boxes(picture)], [wantedTable(now), wantedBoxes(now)], where_);
@@ -362,10 +366,13 @@ test('the final scene holds the requests with both ways of answering them, the s
     before = values;
   }
   const { ctx, calls, written: said } = recorder();
-  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
+  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, still(t));
   said.length = 0;
   drawScene(ctx, scene(timeline.duration));
   assert.deepEqual([...calls].sort(), ['fillRect', 'fillText']);
+  const moving = recorder();
+  for (let t = 0; t <= timeline.duration; t += 0.1) drawScene(moving.ctx, scene(t));
+  assert.deepEqual([...moving.calls].sort(), ['beginPath', 'fillRect', 'fillText', 'measureText', 'rect', 'stroke'], 'in motion the rings are drawn too, each measured where the canvas can measure');
   const saidAll = said.map((entry) => entry.text);
   for (const text of [TITLE, SECOND, 'id', 'prompt', 'asks for', 'as shipped', 'with the rule', 'made for another', ...LINES.map((line) => String(line.id)), ...LINES.map((line) => line.prompt), ...LINES.map((line) => line.asked), ...LINES.map((line) => line.old),
     ...LINES.map((line) => line.fresh), 'tenant', 'model', 'system', 'limit', KEY_LABEL, KEY_TEXT, PRACTICE, PRACTICE_CACHE, OLD_LINE, NEW_LINE, PRACTICE_LINE, 'as shipped: the prompt is the key', 'the rule: every field that changes the answer', 'practice']) assert.ok(saidAll.includes(text), text);
@@ -384,8 +391,346 @@ test('the final scene holds the requests with both ways of answering them, the s
     [[[0, 0, BG, 1, 0]], true, [[0, 0, BG, 1, 0]]], 'the canvas is cleared once, before anything is drawn; the heading is larger than every other text');
   const faint = recorder();
   faint.ctx.globalAlpha = 0.3;
-  drawScene(faint.ctx, scene(5));
+  drawScene(faint.ctx, still(5));
   assert.deepEqual([faint.clears, faint.written.length > 5 && faint.written.every((entry) => entry.alpha === 1)], [[[0, 0, BG, 1, 0]], true], 'a context that comes in faint is set right before the canvas is cleared');
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds, of = scene) => frame(W, H, of, drawScene, seconds);
+const restingAt = (seconds, of = scene) => frame(W, H, (moment) => ({ ...of(moment), motion: undefined }), drawScene, seconds);
+// Every 0.02 s of a step, and its very last moment.
+const momentsOf = (beat, of = scene) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnAt(t, of)]);
+  out.push([beat.start + beat.duration - 1e-6, drawnAt(beat.start + beat.duration - 1e-6, of)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const howMany = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+// An eased run, sampled every 0.02 s: the steps from one frame to the next rise to one peak and then fall, with no
+// jump at either end, and the first and the last step are small beside the largest: it starts slowly and settles
+// slowly, which a run at an even pace does not.
+const smooth = (values, what) => {
+  const steps = values.slice(1).map((value, k) => value - values[k]);
+  const peak = steps.indexOf(Math.max(...steps));
+  steps.forEach((step, k) => k === 0 || assert.ok(k <= peak ? step >= steps[k - 1] - 1e-9 : step <= steps[k - 1] + 1e-9, `${what} runs smoothly, with no jump`));
+  const moving = steps.filter((step) => step > 1e-9);
+  assert.ok(moving.length >= 5 && moving[0] < steps[peak] / 2 && moving.at(-1) < steps[peak] / 2, `${what} starts slowly and settles slowly`);
+};
+// One part through the moments of a step: when it is drawn, and where.
+const track = (moments, pick) => moments.map(([t, picture]) => [t, pick(picture)]).filter(([, item]) => item);
+// A part that drops (or, with `below`, rises) DROP px into its place and settles there within `soon` seconds of coming
+// in, fading in as it comes; gives when it was first drawn.
+const settlesOn = (items, rest, what, below = false, soon = 0.45) => {
+  const values = items.map(([, item]) => item.y);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(below ? values.map((y) => -y) : values, what);
+  assert.ok(howMany(values) >= 5 && within(values[0], rest + (below ? DROP : -DROP), 1) && within(values.at(-1), rest), `${what} comes ${DROP} px into place`);
+  smooth(below ? values.map((y) => -y) : values, what);
+  assert.ok(items.find(([, item]) => within(item.y, rest))[0] - items[0][0] <= soon, `${what} is in place within ${soon} seconds of coming in`);
+  const alphas = items.map(([, item]) => item.alpha);
+  oneWay(alphas, `${what}, fading in`);
+  assert.ok(alphas[0] < 0.2 && alphas.at(-1) === 1, `${what} fades in as it comes`);
+  return items[0][0];
+};
+// A text anywhere from DROP px above its place (or, with `below`, under it).
+const textOf = (text, x, y, below = false) => (picture) => picture.texts.find((item) => item.alpha > 0 && item.text === text && within(item.x, x, 1e-6) && (below ? item.y >= y && item.y <= y + DROP : item.y <= y && item.y >= y - DROP));
+// A text that glides along a straight way from one place to another as it fades in, with an eased run, and is in
+// place within `soon` seconds of coming; gives when it was first drawn.
+const glides = (items, start, end, what, soon = 0.65) => {
+  assert.ok(items.length > 0, `${what} is drawn`);
+  const length = Math.hypot(end[0] - start[0], end[1] - start[1]);
+  const shares = items.map(([, item]) => Math.hypot(item.x - start[0], item.y - start[1]) / length);
+  items.forEach(([t, item], k) => assert.ok(within(item.x, start[0] + (end[0] - start[0]) * shares[k], 1e-6) && within(item.y, start[1] + (end[1] - start[1]) * shares[k], 1e-6), `${what} keeps to a straight way, at ${t.toFixed(2)}`));
+  oneWay(shares, what);
+  assert.ok(howMany(shares) >= 5 && shares[0] >= 0 && shares[0] < 0.05 && within(shares.at(-1), 1), `${what} comes the whole way, from where it was`);
+  smooth(shares, what);
+  assert.ok(items.find(([, item]) => within(item.x, end[0]) && within(item.y, end[1]))[0] - items[0][0] <= soon, `${what} is in place within ${soon} seconds`);
+  const alphas = items.map(([, item]) => item.alpha);
+  oneWay(alphas, `${what}, fading in`);
+  assert.ok(alphas[0] < 0.1 && alphas.at(-1) === 1, `${what} fades in as it comes`);
+  return items[0][0];
+};
+// The answer of a request in the column at `x`, wherever it stands on its way: the text drawn after what the request
+// asks for, which stands in its row.
+const answerOf = (place, x) => (picture) => {
+  const anchor = picture.texts.findIndex((item) => item.x === 160 && item.alpha === 1 && item.y === Y(place));
+  return anchor < 0 ? undefined : picture.texts.slice(anchor + 1, anchor + 3).find((item) => item.x === x && item.alpha > 0);
+};
+// The box before an answer: 6 px wide, 12 px to the left of the answer and 7 px above its foot, as strong as it.
+const boxBy = (picture, item, color) => picture.rects.find((rect) => within(rect.x, item.x - 12) && within(rect.y, item.y - 7) && rect.w === 6 && rect.h === 6 && rect.color === color && within(rect.alpha, item.alpha));
+// An answer whose box comes with it, at every moment that it is drawn.
+const boxedAll = (moments, place, x, color, what) => moments.forEach(([t, picture]) => {
+  const item = answerOf(place, x)(picture);
+  if (item) assert.ok(boxBy(picture, item, color), `the box comes with ${what}, at ${t.toFixed(2)}`);
+});
+// When an answer that was first drawn lands in its row.
+const landsAfter = (items, place) => items.find(([, item]) => within(item.y, Y(place)))[0] - items[0][0];
+// A ring that closes in on a box from CLOSE_IN px out, in its colour, with an eased run, and fades once it has closed:
+// 0.3 seconds to close, 0.05 closed, and 0.4 to fade; gives when it was first drawn.
+const closesOn = (moments, color, box, what) => {
+  const own = (picture) => picture.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6)
+    && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6) && within(item.box[3] - item.box[1] - (item.box[2] - item.box[0]), box[3] - box[2], 1e-6));
+  const items = moments.map(([t, picture]) => [t, own(picture)]).filter(([, item]) => item);
+  const widths = items.map(([, item]) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  oneWay(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(howMany(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths.at(-1), box[2], 1e-6), `the ring on ${what} is seen closing in`);
+  smooth(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(within(items.find(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6))[0] - items[0][0], 0.29, 0.03), `the ring on ${what} closes in 0.3 seconds`);
+  const alphas = items.filter(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6)).map(([, item]) => item.alpha);
+  oneWay(alphas.map((alpha) => -alpha), `the ring on ${what}, fading`);
+  assert.ok(alphas[0] === 1 && alphas.at(-1) < 0.1, `the ring on ${what} fades once it has closed`);
+  assert.ok(within(items.at(-1)[0] - items[0][0], 0.73, 0.03), `the ring on ${what} is gone 0.75 seconds after it came`);
+  return items[0][0];
+};
+// The rings drawn in a step, each once, by colour and centre.
+const ringsOf = (moments) => {
+  const seen = [];
+  for (const [, picture] of moments) {
+    for (const item of picture.paths) {
+      if (item.kind !== 'stroke' || item.alpha <= 0) continue;
+      const x = (item.box[0] + item.box[2]) / 2, y = (item.box[1] + item.box[3]) / 2;
+      if (!seen.some((one) => one.color === item.color && Math.abs(one.x - x) < 0.5 && Math.abs(one.y - y) < 0.5)) seen.push({ color: item.color, x, y });
+    }
+  }
+  return seen;
+};
+// Worked out here, where the canvas cannot measure and a sign of a 10.5 px text is 6.3 px wide: the box of a part of
+// a text, 2 px out, from its top (9 px over its foot) to a little under its foot.
+const partBox = (x, y, before, text) => [x + [...before].length * 6.3 - 2, y - 9 - 2, [...text].length * 6.3 + 4, 11 + 4];
+// Where each answer from the cache comes from, worked out here by hand: as shipped every request with the prompt
+// "refund time?" gets the answer kept for the first; with the rule the second gets the answer of the first, the eighth
+// that of the third (both bolt m1 s1 200), and the ninth that of the fifth (both acme m1 s2 200).
+const SHIPPED_FROM = [0, 0, 0, 0, 0, 0, 6, 0, 0], RULE_FROM = [0, 0, 2, 3, 4, 5, 6, 2, 4];
+
+test('in motion the requests come one after another, each dropping into its row with its id, its prompt and what it asks for, one every 0.3 seconds; white rings close on the prompt of the first request and then on each setting that it asks for', () => {
+  const moments = momentsOf(beatOf('requests'));
+  const came = LINES.map((line, place) => {
+    const own = settlesOn(track(moments, textOf(String(line.id), 28, Y(place))), Y(place), `the id of request ${line.id}`);
+    assert.ok(within(settlesOn(track(moments, textOf(line.prompt, 56, Y(place))), Y(place), `the prompt of request ${line.id}`), own)
+      && within(settlesOn(track(moments, textOf(line.asked, 160, Y(place))), Y(place), `what request ${line.id} asks for`), own), `request ${line.id} comes whole`);
+    return own;
+  });
+  assert.ok(came.every((t, place) => within(t, at('requests', 0.45 + 0.3 * place), 0.03)), 'a request every 0.3 seconds from 0.45');
+  const prompt = closesOn(moments, INK, partBox(56, 92, '', 'refund time?'), 'the prompt of the first request');
+  const settings = [['', 'acme'], ['acme ', 'm1'], ['acme m1 ', 's1'], ['acme m1 s1 ', '200']].map(([before, word]) => closesOn(moments, INK, partBox(160, 92, before, word), `the setting ${word} of the first request`));
+  assert.ok(within(prompt, at('requests', 1.0), 0.03) && settings.every((t, k) => within(t, at('requests', 1.4 + 0.4 * k), 0.03)), 'the prompt at 1.0, then the tenant, the model, the system prompt and the limit at 1.4, 1.8, 2.2 and 2.6');
+  assert.equal(ringsOf(moments).length, 1 + 4, 'five rings in this step');
+});
+
+test('in motion the head as shipped drops into place; an answer that is a call drops into its row, and an answer from the cache glides down to its row from the row of the first request with its prompt, one every 0.3 seconds, in red with its red box when it was made for other settings; a white ring closes on the prompt of each request that is answered from the cache as its answer comes', () => {
+  const moments = momentsOf(beatOf('shipped'));
+  const head = settlesOn(track(moments, textOf('as shipped', 330, 72)), 72, 'the head as shipped');
+  const landing = [];
+  const came = LINES.map((line, place) => {
+    const items = track(moments, answerOf(place, 330));
+    assert.ok(items.every(([, item]) => item.text === line.old && item.color === (line.why ? RED : (line.old === 'cache' ? INK : DIM))), `the answer of request ${line.id}, in its colour all the way`);
+    if (line.why) boxedAll(moments, place, 330, RED, `the answer of request ${line.id}`);
+    if (line.old === 'call') return settlesOn(items, Y(place), `the answer of request ${line.id}`);
+    landing.push(landsAfter(items, place));
+    return glides(items, [330, Y(SHIPPED_FROM[place])], [330, Y(place)], `the answer of request ${line.id}`);
+  });
+  assert.ok(within(head, at('shipped', 0.45), 0.03) && came.every((t, place) => within(t, at('shipped', 0.45 + 0.3 * place), 0.03)), 'the head with the first answer at 0.45, and an answer every 0.3 seconds');
+  assert.ok(landing.length === 7 && landing.every((seconds) => within(seconds, 0.59, 0.03)), 'each answer from the cache lands 0.6 seconds after it comes, a glide longer than a drop');
+  const cached = LINES.map((line, place) => [line, place]).filter(([line]) => line.old !== 'call');
+  const rung = cached.map(([line, place]) => closesOn(moments, INK, partBox(56, Y(place), '', line.prompt), `the prompt of request ${line.id}`));
+  assert.ok(rung.every((t, k) => within(t, at('shipped', 0.45 + 0.3 * cached[k][1]), 0.03)), 'the prompt of each request from the cache, as its answer comes');
+  assert.equal(ringsOf(moments).length, 7, 'seven rings in this step');
+});
+
+test('in motion the head of the settings drops into place, and the setting of each of the six answers drops in beside it, one after another; a white ring closes on the setting that differs in what each request asks for, and a red ring on the same setting in what its answer was made for, one request after another; the result as shipped rises in, and a red ring closes on how many answers were made for other settings', () => {
+  const moments = momentsOf(beatOf('wrong'));
+  const head = settlesOn(track(moments, textOf('made for another', 540, 72)), 72, 'the head of the settings');
+  const bad = LINES.map((line, place) => [line, place]).filter(([line]) => line.why);
+  const came = bad.map(([line, place]) => settlesOn(track(moments, textOf(line.why, 540, Y(place))), Y(place), `the setting of request ${line.id}`));
+  assert.ok(within(head, at('wrong', 0.4), 0.03) && came.every((t, k) => within(t, at('wrong', 0.4 + 0.18 * k), 0.03)), 'the head at 0.4, and a setting every 0.18 seconds from 0.4');
+  // Each request whose answer was made for other settings: its place, the setting that differs as it asks for it, and
+  // as its answer was made for it, each with what comes before it in its text.
+  const DIFFER = [[2, '', 'bolt', 'cache: ', 'acme'], [3, 'acme ', 'm2', 'cache: acme ', 'm1'], [4, 'acme m1 ', 's2', 'cache: acme m1 ', 's1'], [5, 'acme m1 s1 ', '50', 'cache: acme m1 s1 ', '200'],
+    [7, '', 'bolt', 'cache: ', 'acme'], [8, 'acme m1 ', 's2', 'cache: acme m1 ', 's1']];
+  const pairs = DIFFER.map(([place, before, word, made, kept]) => [closesOn(moments, INK, partBox(160, Y(place), before, word), `${word}, which request ${place + 1} asks for`),
+    closesOn(moments, RED, partBox(330, Y(place), made, kept), `${kept}, which the answer of request ${place + 1} was made for`)]);
+  const line = settlesOn(track(moments, textOf(OLD_LINE, 28, 386, true)), 386, 'the result as shipped', true, 0.55);
+  const count = closesOn(moments, RED, partBox(28, 386, 'as shipped: 7 of 9 from the cache, ', '6 of them made for other settings'), 'how many answers were made for other settings');
+  assert.ok(pairs.every(([wanted, kept], k) => within(wanted, at('wrong', 1.2 + 0.2 * k), 0.03) && within(kept, wanted)) && within(line, at('wrong', 1.6), 0.03) && within(count, at('wrong', 3.2), 0.03),
+    'a request every 0.2 seconds from 1.2, each with both of its rings at once; the line at 1.6, and its count at 3.2');
+  assert.deepEqual(DIFFER.map(([place, before, word, made, kept]) => [`${before}${word}` === LINES[place].asked.slice(0, `${before}${word}`.length), `${made}${kept}` === LINES[place].old.slice(0, `${made}${kept}`.length)]), Array(6).fill([true, true]), 'each ringed word stands where it is in its text');
+  assert.equal(ringsOf(moments).length, 6 * 2 + 1, 'thirteen rings in this step');
+});
+
+test('in motion the text that the rule makes of the first request rises in with its label; green rings close on its five fields one after another, in the order in which the rule writes them, with their names sorted', () => {
+  const moments = momentsOf(beatOf('key'));
+  const label = settlesOn(track(moments, textOf(KEY_LABEL, 28, 304, true)), 304, 'the label of the key', true, 0.55);
+  const text = settlesOn(track(moments, textOf(KEY_TEXT, 28, 320, true)), 320, 'the text of the key', true, 0.55);
+  const PARTS = ['"model":"m1"', '"params":{"max_tokens":200,"temperature":0}', '"prompt":"refund time?"', '"system":"s1"', '"tenant":"acme"'];
+  const rung = PARTS.map((part, k) => closesOn(moments, GREEN, partBox(28, 320, `{${PARTS.slice(0, k).map((one) => `${one},`).join('')}`, part), `the field ${part}`));
+  assert.ok(within(label, at('key', 0.4), 0.03) && within(text, label) && rung.every((t, k) => within(t, at('key', 1.2 + 0.5 * k), 0.03)), 'the text at 0.4, and a field every 0.5 seconds from 1.2');
+  assert.deepEqual([`{${PARTS.join(',')}}`, ringsOf(moments).length], [KEY_TEXT, 5], 'the five fields make up the text; five rings in this step');
+});
+
+test('in motion the head of the rule drops into place; an answer that is a call drops into its row, and each of the three answers from the cache glides down in green with its green box from the row of the request that asked the same in every field; a white ring closes on what that request asks for as the answer comes, and a green ring on the answer as it lands', () => {
+  const moments = momentsOf(beatOf('rule'));
+  const head = settlesOn(track(moments, textOf('with the rule', 760, 72)), 72, 'the head of the rule');
+  const landing = [];
+  const came = LINES.map((line, place) => {
+    const items = track(moments, answerOf(place, 760));
+    assert.ok(items.every(([, item]) => item.text === line.fresh && item.color === (line.fresh === 'cache' ? GREEN : DIM)), `the answer of request ${line.id} with the rule, in its colour all the way`);
+    if (line.fresh === 'call') return settlesOn(items, Y(place), `the answer of request ${line.id} with the rule`);
+    boxedAll(moments, place, 760, GREEN, `the answer of request ${line.id} with the rule`);
+    landing.push(landsAfter(items, place));
+    return glides(items, [760, Y(RULE_FROM[place])], [760, Y(place)], `the answer of request ${line.id} with the rule`);
+  });
+  assert.ok(within(head, at('rule', 0.45), 0.03) && came.every((t, place) => within(t, at('rule', 0.45 + 0.3 * place), 0.03)), 'the head with the first answer at 0.45, and an answer every 0.3 seconds');
+  assert.ok(landing.length === 3 && landing.every((seconds) => within(seconds, 0.59, 0.03)), 'each answer from the cache lands 0.6 seconds after it comes');
+  const rung = [1, 7, 8].map((place) => [place, closesOn(moments, INK, partBox(160, Y(RULE_FROM[place]), '', LINES[RULE_FROM[place]].asked), `what request ${RULE_FROM[place] + 1} asks for`),
+    closesOn(moments, GREEN, partBox(760, Y(place), '', 'cache'), `the answer of request ${place + 1} from the cache`)]);
+  assert.ok(rung.every(([place, asks, landed]) => within(asks, at('rule', 0.45 + 0.3 * place), 0.03) && within(landed, at('rule', 0.45 + 0.3 * place + 0.6), 0.03)),
+    'what the request whose answer was kept asks for, as the answer comes, and the answer as it lands');
+  assert.deepEqual([1, 7, 8].map((place) => [LINES[RULE_FROM[place]].asked === LINES[place].asked, LINES[RULE_FROM[place]].prompt === LINES[place].prompt, RULE_FROM[place] < place]), Array(3).fill([true, true, true]), 'each answer comes from an earlier request that asks the same, with the same prompt');
+  assert.equal(ringsOf(moments).length, 3 * 2, 'six rings in this step');
+});
+
+test('in motion the result of the rule rises in under the one as shipped; a red ring closes on the answers made for other settings as shipped and a green one on those with the rule, and then white rings close on the calls of the model each way', () => {
+  const moments = momentsOf(beatOf('both'));
+  const line = settlesOn(track(moments, textOf(NEW_LINE, 28, 404, true)), 404, 'the result of the rule', true, 0.55);
+  const wrongOld = closesOn(moments, RED, partBox(28, 386, 'as shipped: 7 of 9 from the cache, ', '6 of them made for other settings'), 'the answers made for other settings as shipped');
+  const wrongNew = closesOn(moments, GREEN, partBox(28, 404, 'with the rule: 3 of 9 from the cache, ', '0 of them made for other settings'), 'the answers made for other settings with the rule');
+  const callsOld = closesOn(moments, INK, partBox(28, 386, 'as shipped: 7 of 9 from the cache, 6 of them made for other settings, ', '2 calls of the model'), 'the calls of the model as shipped');
+  const callsNew = closesOn(moments, INK, partBox(28, 404, 'with the rule: 3 of 9 from the cache, 0 of them made for other settings, ', '6 calls of the model'), 'the calls of the model with the rule');
+  assert.ok([[line, 0.4], [wrongOld, 1.1], [wrongNew, 1.6], [callsOld, 2.2], [callsNew, 2.7]].every(([t, seconds]) => within(t, at('both', seconds), 0.03)), 'the line at 0.4, and the rings at 1.1, 1.6, 2.2 and 2.7');
+  assert.equal(ringsOf(moments).length, 4, 'four rings in this step');
+});
+
+test('in motion the two lines of the practice variation rise in together; amber rings close on how many requests ask for answers that vary, on how many come from the cache as shipped, and on how many with the answer; the result rises in, and an amber ring closes on it', () => {
+  const moments = momentsOf(beatOf('practice'));
+  const first = settlesOn(track(moments, textOf(PRACTICE, 28, 342, true)), 342, 'the first line of the practice variation', true, 0.55);
+  const second = settlesOn(track(moments, textOf(PRACTICE_CACHE, 28, 364, true)), 364, 'the second line of the practice variation', true, 0.55);
+  const line = settlesOn(track(moments, textOf(PRACTICE_LINE, 28, 422, true)), 422, 'the result of the practice variation', true, 0.55);
+  const vary = closesOn(moments, AMBER, partBox(28, 342, 'practice: ', '3 of 7 requests ask for answers that vary'), 'the requests that ask for answers that vary');
+  const shipped = closesOn(moments, AMBER, partBox(28, 364, 'practice: ', 'as shipped 4 of 7 come from the cache'), 'how many come from the cache as shipped');
+  const answered = closesOn(moments, AMBER, partBox(28, 364, 'practice: as shipped 4 of 7 come from the cache; ', 'with the answer 2'), 'how many come from the cache with the answer');
+  const kept = closesOn(moments, AMBER, partBox(28, 422, 'practice: ', 'an answer that is meant to vary is not kept'), 'the result of the practice variation');
+  assert.ok([[first, 0.4], [second, 0.4], [vary, 1.1], [shipped, 1.6], [answered, 2.1], [line, 2.6], [kept, 3.2]].every(([t, seconds]) => within(t, at('practice', seconds), 0.03)),
+    'the two lines at 0.4, their rings at 1.1, 1.6 and 2.1, the result at 2.6, and its ring at 3.2');
+  assert.equal(ringsOf(moments).length, 4, 'four rings in this step');
+});
+
+test('every step ends on the picture at rest: no ring is left, every part is either not there yet or in place, and the frame is the one drawn without motion', () => {
+  assert.deepEqual([DROP, CLOSE_IN], [8, 6], 'a part comes 8 px into its place, and a ring closes in from 6 px out');
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    const { motion } = scene(end);
+    assert.deepEqual(motion.rings, [], `${beat.kind}: no ring`);
+    const values = [...motion.rows, ...motion.shipped, ...motion.ruled, ...motion.why, ...Object.values(motion.heads), ...Object.values(motion.texts)];
+    assert.ok(values.length === 9 * 3 + 6 + 3 + 5 && values.every((value) => value === 0 || value === 1), `${beat.kind}: every part is either not there yet or in place`);
+    assert.equal(picture(drawnAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
+  const lines = linesOf(trace);
+  assert.deepEqual([lines, lines.shipped.join(''), lines.rule.join(''), `practice: ${lines.practice[0]}, with a temperature above 0`, `practice: ${lines.practice[1]}; ${lines.practice[2]}, and 5 are calls of the model`, `practice: ${PRACTICE_KEPT}`],
+    [{ shipped: ['as shipped: 7 of 9 from the cache, ', '6 of them made for other settings', ', ', '2 calls of the model'], rule: ['with the rule: 3 of 9 from the cache, ', '0 of them made for other settings', ', ', '6 calls of the model'],
+      practice: ['3 of 7 requests ask for answers that vary', 'as shipped 4 of 7 come from the cache', 'with the answer 2'] }, OLD_LINE, NEW_LINE, PRACTICE, PRACTICE_CACHE, PRACTICE_LINE], 'the pieces that the rings point into make up the lines that are drawn');
+  const fields = fieldsOf(data.requests[0]);
+  assert.deepEqual([badOf(trace), keptFrom(data.requests, byPrompt), keptFrom(data.requests, byAll), scene(0).motion.from, fields, `${fields.at(-1).join('')}}`, fields.every(([before, part]) => KEY_TEXT.startsWith(`${before}${part}`)),
+    wordAt('', 'acme m1 s1 50', 3), wordAt('cache: ', FIRST, 0), wordAt('cache: ', FIRST, 2)],
+    [[2, 3, 4, 5, 7, 8], SHIPPED_FROM, RULE_FROM, { shipped: SHIPPED_FROM, rule: RULE_FROM }, [['{', '"model":"m1"'], ['{"model":"m1",', '"params":{"max_tokens":200,"temperature":0}'],
+      ['{"model":"m1","params":{"max_tokens":200,"temperature":0},', '"prompt":"refund time?"'], ['{"model":"m1","params":{"max_tokens":200,"temperature":0},"prompt":"refund time?",', '"system":"s1"'],
+      ['{"model":"m1","params":{"max_tokens":200,"temperature":0},"prompt":"refund time?","system":"s1",', '"tenant":"acme"']], KEY_TEXT, true, ['acme m1 s1 ', '50'], ['cache: ', 'acme'], ['cache: acme m1 ', 's1']],
+    'the answers made for other settings, whose answer each request gets each way, the fields of the key, and a setting in its text');
+});
+
+test('for other requests too every step ends on the picture at rest, and the motion follows the rows: two requests that ask the same, an answer made for another tenant and another limit at once, two prompts each asked twice, the edge of the room, and two requests that are both calls', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  const variants = {
+    clean: other({ requests: [asked(4, 'acme', 'm1', 's1', 200, 'refund time?', 0), asked(5, 'acme', 'm1', 's1', 200, 'refund time?', 0)], practice: [asked(1, 'acme', 'm1', 's1', 200, 'x')] }),
+    one: other({ requests: [asked(1, 'acme', 'm1', 's1', 200, 'refund time?', 0), asked(2, 'bolt', 'm1', 's1', 50, 'refund time?', 0), asked(3, 'crest', 'm1', 's1', 200, 'invoice copy?', 0)],
+      practice: [asked(1, 'acme', 'm1', 's1', 200, 'x', 0.5), asked(2, 'acme', 'm1', 's1', 200, 'x', 0.5)] }),
+    two: other({ requests: [asked(1, 'acme', 'm1', 's1', 200, 'refund time?', 0), asked(2, 'acme', 'm1', 's1', 200, 'invoice copy?', 0), asked(3, 'bolt', 'm1', 's1', 200, 'refund time?', 0), asked(4, 'acme', 'm1', 's1', 200, 'invoice copy?', 0)] }),
+    wide: other({ requests: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((place) => asked(90 + place, place % 2 ? 'aaaaa' : 'bbbbb', place % 3 ? 'mmmmm' : 'nnnnn', 'sssss', place === 4 ? 1 : 9999, 'a prompt of ?', 1.25)),
+      practice: [1, 2, 3, 4, 5, 6, 7, 8].map((place) => asked(place, 'aaaaa', 'mmmmm', 'sssss', 9999, 'a prompt of ?', place % 2 ? 1.25 : 0)) }),
+    apart: other({ requests: [asked(1, 'acme', 'm1', 's1', 200, 'refund time?', 0), asked(2, 'acme', 'm1', 's1', 200, 'invoice copy?', 0)] }),
+  };
+  for (const some of Object.values(variants)) {
+    for (const beat of some.line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.deepEqual(some.of(end).motion.rings, [], `${beat.kind}: no ring`);
+      assert.equal(picture(drawnAt(end, some.of)), picture(restingAt(end, some.of)), `${beat.kind}: the picture at rest`);
+    }
+  }
+  const beatIn = (some, kind) => some.line.beats.find((beat) => beat.kind === kind);
+  const atIn = (some, kind, seconds) => beatIn(some, kind).start + seconds;
+  const stepOf = (some, kind) => momentsOf(beatIn(some, kind), some.of);
+  // The rings of a step; every ring, text and box inside the picture as it moves.
+  const count = (some, kind) => {
+    const moments = stepOf(some, kind);
+    moments.forEach(([t, drawnThen]) => {
+      drawnThen.paths.forEach((path) => assert.ok(path.box[0] >= 0 && path.box[2] <= W && path.box[1] >= 60 && path.box[3] <= H, `a ring inside the picture at ${t.toFixed(2)}`));
+      drawnThen.texts.forEach((item) => assert.ok(item.x >= 0 && item.x + [...item.text].length * 6.3 * (item.y === 30 ? 13 / 10.5 : 1) <= W && item.y >= 20 && item.y <= H, `a text inside the picture at ${t.toFixed(2)}`));
+      drawnThen.rects.forEach((rect) => assert.ok(rect.x >= 0 && rect.x + rect.w <= W && rect.y >= 0 && rect.y + rect.h <= H, `a box inside the picture at ${t.toFixed(2)}`));
+    });
+    return ringsOf(moments).length;
+  };
+  assert.deepEqual(Object.fromEntries(Object.entries(variants).map(([name, some]) => [name, kinds.map((kind) => count(some, kind))])), {
+    clean: [1 + 4, 1, 1, 5, 2, 4, 4], one: [1 + 4, 1, 2 * 2 + 1, 5, 0, 4, 4], two: [1 + 4, 2, 2 + 1, 5, 2, 4, 4], wide: [1 + 4, 8, 2 * 6 + 2 * 2 + 1, 5, 3 + 4, 4, 4], apart: [1 + 4, 0, 1, 5, 0, 4, 4] });
+  // Two requests that ask the same: with the rule the second glides down from the first, and is rung as it lands; no
+  // answer is made for other settings, and the ring on the result says so.
+  const { clean } = variants;
+  const cleanRule = stepOf(clean, 'rule');
+  assert.ok(within(glides(track(cleanRule, answerOf(1, 760)), [760, Y(0)], [760, Y(1)], 'the answer of the second request with the rule'), atIn(clean, 'rule', 0.45 + 2.7 / 2), 0.03)
+    && within(closesOn(cleanRule, INK, partBox(160, Y(0), '', 'acme m1 s1 200'), 'what the first request asks for'), atIn(clean, 'rule', 0.45 + 2.7 / 2), 0.03)
+    && within(closesOn(cleanRule, GREEN, partBox(760, Y(1), '', 'cache'), 'the answer of the second request with the rule, as it lands'), atIn(clean, 'rule', 0.45 + 2.7 / 2 + 0.6), 0.03)
+    && within(closesOn(stepOf(clean, 'wrong'), RED, partBox(28, 386, 'as shipped: 1 of 2 from the cache, ', '0 of them made for other settings'), 'no answer made for other settings'), atIn(clean, 'wrong', 3.2), 0.03), 'two requests that ask the same');
+  // One answer made for another tenant and another limit at once: both settings drop in together, and both are rung at
+  // once, in what is asked and in what the answer was made for.
+  const { one } = variants;
+  const oneWrong = stepOf(one, 'wrong');
+  assert.ok([[INK, 160, '', 'bolt'], [INK, 160, 'bolt m1 s1 ', '50'], [RED, 330, 'cache: ', 'acme'], [RED, 330, 'cache: acme m1 s1 ', '200']].every(([color, x, before, word]) => within(closesOn(oneWrong, color, partBox(x, Y(1), before, word), `${word} in the second request`), atIn(one, 'wrong', 1.2), 0.03))
+    && within(settlesOn(track(oneWrong, textOf('tenant, limit', 540, Y(1))), Y(1), 'both settings of the second request'), atIn(one, 'wrong', 0.4), 0.03), 'both settings that differ, at once');
+  // Two prompts, each asked twice: as shipped the third request gets the answer of the first, and the fourth that of the
+  // second, which has the same prompt; with the rule only the fourth comes from the cache, from the second.
+  const { two } = variants;
+  const twoShipped = stepOf(two, 'shipped'), twoRule = stepOf(two, 'rule'), twoWrong = stepOf(two, 'wrong');
+  boxedAll(twoShipped, 2, 330, RED, 'the answer of the third request');
+  assert.ok(within(glides(track(twoShipped, answerOf(2, 330)), [330, Y(0)], [330, Y(2)], 'the answer of the third request as shipped, from the first'), atIn(two, 'shipped', 0.45 + 2.7 * 2 / 4), 0.03)
+    && within(glides(track(twoShipped, answerOf(3, 330)), [330, Y(1)], [330, Y(3)], 'the answer of the fourth request as shipped, from the second'), atIn(two, 'shipped', 0.45 + 2.7 * 3 / 4), 0.03)
+    && within(closesOn(twoShipped, INK, partBox(56, Y(3), '', 'invoice copy?'), 'the prompt of the fourth request'), atIn(two, 'shipped', 0.45 + 2.7 * 3 / 4), 0.03)
+    && within(closesOn(twoWrong, INK, partBox(160, Y(2), '', 'bolt'), 'the tenant that the third request asks for'), atIn(two, 'wrong', 1.2), 0.03)
+    && within(closesOn(twoWrong, RED, partBox(330, Y(2), 'cache: ', 'acme'), 'the tenant that its answer was made for'), atIn(two, 'wrong', 1.2), 0.03)
+    && within(settlesOn(track(twoRule, answerOf(2, 760)), Y(2), 'the third request, a call with the rule'), atIn(two, 'rule', 0.45 + 2.7 * 2 / 4), 0.03)
+    && within(glides(track(twoRule, answerOf(3, 760)), [760, Y(1)], [760, Y(3)], 'the answer of the fourth request with the rule, from the second'), atIn(two, 'rule', 0.45 + 2.7 * 3 / 4), 0.03)
+    && within(closesOn(twoRule, INK, partBox(160, Y(1), '', 'acme m1 s1 200'), 'what the second request asks for'), atIn(two, 'rule', 0.45 + 2.7 * 3 / 4), 0.03)
+    && within(closesOn(twoRule, GREEN, partBox(760, Y(3), '', 'cache'), 'the answer of the fourth request with the rule'), atIn(two, 'rule', 0.45 + 2.7 * 3 / 4 + 0.6), 0.03), 'each answer comes from the row of the answer that was kept under its key');
+  // The edge of the room: the fourth request differs in its tenant and its limit, and is the third such; with the rule
+  // the seventh gets the answer of the first and the ninth that of the third; the last field of the widest text is rung.
+  const { wide } = variants;
+  const wideWrong = stepOf(wide, 'wrong'), wideRule = stepOf(wide, 'rule');
+  assert.ok([[INK, 160, '', 'bbbbb'], [INK, 160, 'bbbbb mmmmm sssss ', '1'], [RED, 330, 'cache: ', 'aaaaa'], [RED, 330, 'cache: aaaaa mmmmm sssss ', '9999']].every(([color, x, before, word]) => within(closesOn(wideWrong, color, partBox(x, Y(3), before, word), `${word} in the fourth request`), atIn(wide, 'wrong', 1.2 + 0.2 * 2), 0.03))
+    && within(glides(track(wideRule, answerOf(6, 760)), [760, Y(0)], [760, Y(6)], 'the answer of the seventh request with the rule, from the first'), atIn(wide, 'rule', 0.45 + 2.7 * 6 / 9), 0.03)
+    && within(glides(track(wideRule, answerOf(8, 760)), [760, Y(2)], [760, Y(8)], 'the answer of the ninth request with the rule, from the third'), atIn(wide, 'rule', 0.45 + 2.7 * 8 / 9), 0.03)
+    && within(closesOn(stepOf(wide, 'key'), GREEN, partBox(28, 320, '{"model":"mmmmm","params":{"max_tokens":9999,"temperature":1.25},"prompt":"a prompt of ?","system":"sssss",', '"tenant":"aaaaa"'), 'the last field of the widest text'), atIn(wide, 'key', 3.2), 0.03), 'at the edge of the room');
+  // Two requests with prompts of their own: each is a call, and drops into its row each way.
+  const { apart } = variants;
+  assert.ok(within(settlesOn(track(stepOf(apart, 'shipped'), answerOf(1, 330)), Y(1), 'the second request, a call as shipped'), atIn(apart, 'shipped', 0.45 + 2.7 / 2), 0.03)
+    && within(settlesOn(track(stepOf(apart, 'rule'), answerOf(1, 760)), Y(1), 'the second request, a call with the rule'), atIn(apart, 'rule', 0.45 + 2.7 / 2), 0.03), 'a request with a prompt of its own drops into its row');
+});
+
+test('a ring is measured in the size of the texts, by the canvas where it can measure, and counted in signs where it cannot', () => {
+  const fonts = [];
+  const measuring = { font: '13px serif', measureText(text) { fonts.push(this.font); return { width: [...text].length * 7 }; } };
+  assert.deepEqual([widthOf(measuring, 'abcd'), fonts, measuring.font], [28, ['10.5px ui-monospace, Menlo, Consolas, monospace'], '10.5px ui-monospace, Menlo, Consolas, monospace']);
+  assert.ok(within(widthOf({ measureText: () => undefined }, 'abcd'), 4 * CHAR) && within(widthOf({ measureText: () => undefined }, '\u{1f600}\u{1f600}'), 2 * CHAR) && CHAR === 6.3, 'counted in signs, a sign 6.3 px wide');
+  // Drawn on a canvas that measures each sign 7 px wide, a ring spans the measured part.
+  const stroked = [];
+  let at_ = null;
+  const ctx = new Proxy({}, {
+    get: (target, name) => (name === 'measureText' ? (text) => ({ width: [...text].length * 7 }) : (name === 'rect' ? (x, y, w, h) => { at_ = [x, y, w, h]; } : (name === 'stroke' ? () => stroked.push(at_) : () => undefined))),
+    set: () => true,
+  });
+  drawScene(ctx, scene(at('wrong', 3.2 + 0.32)));
+  const box = stroked.find((one) => within(one[1], 386 - 11, 1e-6));
+  assert.ok(box && within(box[0], 28 + 'as shipped: 7 of 9 from the cache, '.length * 7 - 2, 1e-6) && within(box[2], '6 of them made for other settings'.length * 7 + 4, 1e-6), 'the ring on the answers made for other settings spans its measured part');
 });

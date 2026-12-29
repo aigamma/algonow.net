@@ -34,7 +34,7 @@ const NOT_YET_ANIMATED = new Set([
   'hold-each-slice-to-a-stricter-bar-when-you-check-many',
   'keep-the-class-names-with-a-soft-label',
   'keep-the-sample-the-others-agree-with',
-  'key-the-cache-by-everything-that-changes-the-answer', 'know-the-loss-a-fresh-model-should-start-from',
+  'know-the-loss-a-fresh-model-should-start-from',
   'label-an-example-only-after-its-window-has-closed', 'label-the-states-the-student-reaches', 'label-the-text-the-student-will-see',
   'match-a-word-and-its-plural-on-both-sides', 'match-batched-teacher-answers-by-id',
   'match-identifiers-exactly-before-ranking', 'measure-drift-bin-by-bin', 'measure-what-an-approximate-index-loses',

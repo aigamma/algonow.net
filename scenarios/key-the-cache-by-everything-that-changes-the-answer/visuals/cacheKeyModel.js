@@ -6,9 +6,16 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from
 // the real functions, so the picture cannot drift.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
+// In motion a part comes DROP px into its place, and a ring closes in on its part from CLOSE_IN px out: 0.3 seconds to
+// close, and 0.4 to fade once it has closed. A part drops in over 0.4 seconds, and an answer from the cache glides
+// down to its row over 0.6.
+export const DROP = 8, CLOSE_IN = 6;
+const RING_CLOSE = 0.3, RING_FADE = 0.4, COME = 0.4, GLIDE = 0.6;
 
 // An error with the name that Python gives it.
 const named = (name, message) => { const error = new Error(message); error.name = name; return error; };
@@ -142,9 +149,6 @@ export function buildTimeline(trace, data) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
-
 // A line for each request: its id, its prompt, the settings that it asks for, how it is answered as shipped, the
 // settings in which that answer was made for something else, and how it is answered with the rule. Under the
 // lines stands the text that the key of the rule is made of, for the first request.
@@ -152,9 +156,41 @@ export const X_NOTE = 28;
 export const ROWS = { head: 72, top: 92, pitch: 24, prompt: 56, asked: 160, shipped: 330, why: 540, rule: 760, box: 6, boxLeft: 12, boxUp: 7 };
 export const KEY = { label: 304, text: 320 };
 export const rowY = (place) => ROWS.top + ROWS.pitch * place;
+// Whose kept answer each request gets under a key: the place of the first request with that key, which is its own
+// place when its key is new and it is a call of the model.
+export const keptFrom = (requests, key) => requests.map((request) => requests.findIndex((other) => key(other) === key(request)));
+// A setting in a text of settings (a tenant, a model, a system prompt and a limit, with a blank between two): what
+// comes before it in the text, after `lead`, and the setting.
+export const wordAt = (lead, settings, place) => { const words = settings.split(' '); return [`${lead}${words.slice(0, place).map((word) => `${word} `).join('')}`, words[place]]; };
+// The fields of the text that the rule makes of a request, in the order in which it writes them: each with what comes
+// before it in the text.
+export function fieldsOf(request) {
+  const kept = {};
+  for (const name of FIELDS) kept[name] = field(request, name);
+  const parts = Object.keys(kept).sort().map((name) => `${JSON.stringify(name)}:${written(kept[name])}`);
+  return parts.map((part, place) => [`{${parts.slice(0, place).map((one) => `${one},`).join('')}`, part]);
+}
+// The requests whose answer as shipped was made for other settings than they ask for.
+export const badOf = (trace) => trace.requests.map((row, place) => (differing(row).length > 0 ? place : -1)).filter((place) => place >= 0);
+// The lines under the table that a ring points into, each in the pieces that a ring closes on and what comes between
+// them: the result as shipped and the result of the rule (what comes before the answers made for other settings, those
+// answers, a comma, and the calls of the model); and the three counts of the practice variation: the requests that ask
+// for answers that vary, those that come from the cache as shipped, and those with the answer.
+export const PRACTICE_KEPT = 'an answer that is meant to vary is not kept';
+export function linesOf(trace) {
+  const size = trace.requests.length, tried = trace.practice, many = tried.requests.length;
+  const [hits, other, calls] = trace.counts.shipped;
+  const [kept, wrong, made] = trace.counts.rule;
+  return {
+    shipped: [`as shipped: ${hits} of ${size} from the cache, `, `${other} of them made for other settings`, ', ', `${calls} calls of the model`],
+    rule: [`with the rule: ${kept} of ${size} from the cache, `, `${wrong} of them made for other settings`, ', ', `${made} calls of the model`],
+    practice: [`${warm(trace)} of ${many} requests ask for answers that vary`, `as shipped ${tried.shipped[0]} of ${many} come from the cache`, `with the answer ${tried.answer[0]}`],
+  };
+}
 
 // The drawable state at `elapsed` seconds: how many requests are there, how many are answered as shipped and
-// with the rule, how much of each fading part is drawn, and the caption.
+// with the rule, how much of each fading part is drawn, the caption, and the motion: how far each part has come, where
+// each answer from the cache comes from, and the rings.
 export function sceneAt(timeline, trace, data, elapsed) {
   const t = Math.max(0, Math.min(elapsed, timeline.duration));
   let beatIndex = timeline.beats.findIndex((beat) => t < beat.start + beat.duration);
@@ -165,17 +201,81 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const indexOf_ = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf_(kind) ? 1 : (beatIndex === indexOf_(kind) ? ramp(local, from, duration) : 0));
   const size = trace.requests.length;
+  const why = state('wrong', 0.4, 0.5), oldResult = state('wrong', 1.6, 0.5), keyLine = state('key', 0.4, 0.5), newResult = state('both', 0.4, 0.5);
+  const practiceLine = state('practice', 0.4, 0.5), practiceResult = state('practice', 2.6, 0.5);
+
+  // In motion. Each request comes at the moment that it is counted in and drops into its place. An answer that is a
+  // call drops into its place too; an answer from the cache glides down to its row from the row of the request whose
+  // answer was kept under its key, as shipped and with the rule. Each head drops in with the first answer under it,
+  // and each setting in which an answer was made for something else drops in beside it, one after another.
+  const from = { shipped: keptFrom(data.requests, byPrompt), rule: keptFrom(data.requests, byAll) };
+  const comingOf = (kind, kept) => trace.requests.map((row, place) => state(kind, 0.45 + 2.7 * place / size, kept !== undefined && kept[place] !== place ? GLIDE : COME));
+  const bad = badOf(trace);
+  // Several parts one after another over a window of `span` seconds.
+  const spread = (start, span, k, count) => start + span * k / Math.max(1, count - 1);
+  const coming = { rows: comingOf('requests'), shipped: comingOf('shipped', from.shipped), ruled: comingOf('rule', from.rule), why: bad.map((place, k) => state('wrong', spread(0.4, 0.9, k, bad.length), COME)) };
+  const heads = { shipped: state('shipped', 0.45, COME), why: state('wrong', 0.4, COME), rule: state('rule', 0.45, COME) };
+
+  // The rings: each closes in on a part that its step points at, and is gone before the step ends.
+  const rings = [];
+  const ringOn = (spec, color, kind, start) => {
+    if (beatIndex !== indexOf_(kind)) return;
+    const close = ramp(local, start, RING_CLOSE), gone = ramp(local, start + 0.35, RING_FADE);
+    if (close > 0 && gone < 1) rings.push({ ...spec, color, close, gone });
+  };
+  const part = (x, y, before, text) => ({ x, y, before, text, pad: 2 });
+  const lines = linesOf(trace), first = trace.requests[0];
+  // The requests: the prompt of the first, and then each setting that it asks for.
+  ringOn(part(ROWS.prompt, rowY(0), '', first.prompt), INK, 'requests', 1.0);
+  NAMES.forEach((name, k) => ringOn(part(ROWS.asked, rowY(0), ...wordAt('', first.asked, k)), INK, 'requests', 1.4 + 0.4 * k));
+  // As shipped the prompt is the key: the prompt of each request that is answered from the cache, as its answer comes.
+  trace.requests.forEach((row, place) => { if (row.shipped.cached) ringOn(part(ROWS.prompt, rowY(place), '', row.prompt), INK, 'shipped', 0.45 + 2.7 * place / size); });
+  // The answers made for other settings, one after another: each setting that differs, in what the request asks for and
+  // in what its answer was made for; and then how many such answers there are.
+  bad.forEach((place, k) => {
+    const row = trace.requests[place], start = spread(1.2, 1.0, k, bad.length);
+    for (const name of differing(row)) {
+      const index = NAMES.indexOf(name);
+      ringOn(part(ROWS.asked, rowY(place), ...wordAt('', row.asked, index)), INK, 'wrong', start);
+      ringOn(part(ROWS.shipped, rowY(place), ...wordAt('cache: ', row.shipped.settings, index)), RED, 'wrong', start);
+    }
+  });
+  ringOn(part(X_NOTE, 386, lines.shipped[0], lines.shipped[1]), RED, 'wrong', 3.2);
+  // The key of the rule: each field of the text, in the order in which the rule writes them.
+  fieldsOf(data.requests[0]).forEach(([before, text], k) => ringOn(part(X_NOTE, KEY.text, before, text), GREEN, 'key', 1.2 + 0.5 * k));
+  // With the rule: what the request whose answer was kept asks for, as an answer from the cache comes, and the answer
+  // as it lands.
+  trace.requests.forEach((row, place) => {
+    if (!row.rule.cached) return;
+    const source = from.rule[place], start = 0.45 + 2.7 * place / size;
+    ringOn(part(ROWS.asked, rowY(source), '', trace.requests[source].asked), INK, 'rule', start);
+    ringOn(part(ROWS.rule, rowY(place), '', row.rule.told), GREEN, 'rule', start + GLIDE);
+  });
+  // The two results: the answers made for other settings each way, and then the calls of the model each way.
+  ringOn(part(X_NOTE, 386, lines.shipped[0], lines.shipped[1]), RED, 'both', 1.1);
+  ringOn(part(X_NOTE, 404, lines.rule[0], lines.rule[1]), GREEN, 'both', 1.6);
+  ringOn(part(X_NOTE, 386, lines.shipped.slice(0, 3).join(''), lines.shipped[3]), INK, 'both', 2.2);
+  ringOn(part(X_NOTE, 404, lines.rule.slice(0, 3).join(''), lines.rule[3]), INK, 'both', 2.7);
+  // The practice variation: how many requests ask for answers that vary, how many come from the cache each way, and
+  // the result.
+  const [vary, asShipped, answered] = lines.practice;
+  ringOn(part(X_NOTE, 342, 'practice: ', vary), AMBER, 'practice', 1.1);
+  ringOn(part(X_NOTE, 364, 'practice: ', asShipped), AMBER, 'practice', 1.6);
+  ringOn(part(X_NOTE, 364, `practice: ${asShipped}; `, answered), AMBER, 'practice', 2.1);
+  ringOn(part(X_NOTE, 422, 'practice: ', PRACTICE_KEPT), AMBER, 'practice', 3.2);
+
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace, text: byAll(data.requests[0]),
     rows: Math.ceil(state('requests', 0.45, 2.7) * size),
     shipped: Math.ceil(state('shipped', 0.45, 2.7) * size),
-    why: state('wrong', 0.4, 0.5),
-    oldResult: state('wrong', 1.6, 0.5),
-    keyLine: state('key', 0.4, 0.5),
+    why,
+    oldResult,
+    keyLine,
     ruled: Math.ceil(state('rule', 0.45, 2.7) * size),
-    newResult: state('both', 0.4, 0.5),
-    practiceLine: state('practice', 0.4, 0.5),
-    practiceResult: state('practice', 2.6, 0.5),
-    finished };
+    newResult,
+    practiceLine,
+    practiceResult,
+    finished,
+    motion: { rings, ...coming, heads, from, texts: { oldResult, keyLine, newResult, practiceLine, practiceResult } } };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -183,6 +283,21 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
+
+// What a picture at rest is drawn with: no motion, every part in its place.
+const REST = { rings: [], rows: [], shipped: [], ruled: [], why: [], heads: {}, from: {}, texts: {} };
+const got = (list, key) => (list === undefined || list[key] === undefined ? 1 : list[key]);
+const away = (progress) => DROP * (1 - ease(progress));
+export const CHAR = 6.3;
+// The width of a text of the table and the lines: measured by the canvas in their size where it can measure, and
+// counted in signs where it cannot.
+export const widthOf = (ctx, text) => { ctx.font = `10.5px ${MONO}`; return ctx.measureText(text)?.width ?? [...text].length * CHAR; };
+// The box of a ring: a part of a text, from the left of its first sign to the right of its last, and from its top to
+// its foot; `pad` px out.
+function boxOf(ctx, ring) {
+  const left = ring.x + widthOf(ctx, ring.before);
+  return [left - ring.pad, ring.y - 9 - ring.pad, widthOf(ctx, ring.text) + 2 * ring.pad, 11 + 2 * ring.pad];
+}
 
 function label_(ctx, text, x, y, color = DIM, size = 10.5) {
   ctx.font = `${size}px ${MONO}`;
@@ -192,6 +307,8 @@ function label_(ctx, text, x, y, color = DIM, size = 10.5) {
 }
 
 export function drawScene(ctx, scene) {
+  const m = scene.motion || REST;
+  const off = (key) => away(got(m.texts, key));
   ctx.globalAlpha = 1;
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
@@ -207,51 +324,66 @@ export function drawScene(ctx, scene) {
   const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
   const { trace } = scene;
   const size = trace.requests.length;
-  const [hits, other, calls] = trace.counts.shipped;
-  const [kept, wrong, made] = trace.counts.rule;
+  const [, other] = trace.counts.shipped;
+  const [, wrong] = trace.counts.rule;
   const tried = trace.practice;
   label_(ctx, `an answer made for other settings: for ${other} of ${size} requests as shipped, and for ${wrong} of ${size} with the rule`, X_NOTE, 30, INK, 13);
   label_(ctx, 'the cache gives a request the answer that was kept under its key; the key decides whose answer that is', X_NOTE, 50, DIM);
 
   // The requests, as far as they have come, with how each is answered as shipped and with the rule. An answer
-  // from the cache that was made for other settings is red, with a box before it; one of the rule is green.
+  // from the cache that was made for other settings is red, with a box before it; one of the rule is green. In motion
+  // a request drops into its place, and so does an answer that is a call; an answer from the cache glides down to its
+  // row, with its box, from the row of the request whose answer was kept under its key; and each head drops in with the
+  // first answer under it.
+  const head = (progress, text, x) => say(progress, text, x, ROWS.head - away(progress));
+  // Where an answer stands: dropping into its row, or on its way down from the row of the answer that it gets.
+  const placed = (progress, kind, place) => {
+    const source = m.from[kind] === undefined ? place : m.from[kind][place];
+    return source === place ? rowY(place) - away(progress) : lerp(rowY(source), rowY(place), ease(progress));
+  };
   label_(ctx, 'id', X_NOTE, ROWS.head);
   label_(ctx, 'prompt', ROWS.prompt, ROWS.head);
   label_(ctx, 'asks for', ROWS.asked, ROWS.head);
-  if (scene.shipped > 0) label_(ctx, 'as shipped', ROWS.shipped, ROWS.head);
-  if (scene.ruled > 0) label_(ctx, 'with the rule', ROWS.rule, ROWS.head);
+  if (scene.shipped > 0) head(got(m.heads, 'shipped'), 'as shipped', ROWS.shipped);
+  if (scene.ruled > 0) head(got(m.heads, 'rule'), 'with the rule', ROWS.rule);
   trace.requests.slice(0, scene.rows).forEach((row, place) => {
-    const y = rowY(place);
-    label_(ctx, String(row.id), X_NOTE, y, INK);
-    label_(ctx, row.prompt, ROWS.prompt, y);
-    label_(ctx, row.asked, ROWS.asked, y, INK);
+    const progress = got(m.rows, place), y = rowY(place) - away(progress);
+    say(progress, String(row.id), X_NOTE, y, INK);
+    say(progress, row.prompt, ROWS.prompt, y);
+    say(progress, row.asked, ROWS.asked, y, INK);
     if (place < scene.shipped) {
-      const bad = differing(row).length > 0;
-      label_(ctx, row.shipped.told, ROWS.shipped, y, bad ? RED : (row.shipped.cached ? INK : DIM));
-      if (bad) bar(ROWS.shipped - ROWS.boxLeft, y - ROWS.boxUp, ROWS.box, ROWS.box, RED);
+      const bad = differing(row).length > 0, shown = got(m.shipped, place), at_ = placed(shown, 'shipped', place);
+      say(shown, row.shipped.told, ROWS.shipped, at_, bad ? RED : (row.shipped.cached ? INK : DIM));
+      if (bad) faded(shown, () => bar(ROWS.shipped - ROWS.boxLeft, at_ - ROWS.boxUp, ROWS.box, ROWS.box, RED));
     }
     if (place < scene.ruled) {
-      label_(ctx, row.rule.told, ROWS.rule, y, row.rule.cached ? GREEN : DIM);
-      if (row.rule.cached) bar(ROWS.rule - ROWS.boxLeft, y - ROWS.boxUp, ROWS.box, ROWS.box, GREEN);
+      const shown = got(m.ruled, place), at_ = placed(shown, 'rule', place);
+      say(shown, row.rule.told, ROWS.rule, at_, row.rule.cached ? GREEN : DIM);
+      if (row.rule.cached) faded(shown, () => bar(ROWS.rule - ROWS.boxLeft, at_ - ROWS.boxUp, ROWS.box, ROWS.box, GREEN));
     }
   });
-  // In which settings each of those answers was made for something else.
-  faded(scene.why, () => {
-    label_(ctx, 'made for another', ROWS.why, ROWS.head, RED);
-    trace.requests.forEach((row, place) => { if (differing(row).length > 0) label_(ctx, differing(row).join(', '), ROWS.why, rowY(place), RED); });
-  });
-  // The text that the key of the rule is made of, for the first request.
-  faded(scene.keyLine, () => {
-    label_(ctx, `the rule writes request ${trace.requests[0].id} as this text, with the names in sorted order, and hashes it:`, X_NOTE, KEY.label, DIM);
-    label_(ctx, scene.text, X_NOTE, KEY.text, GREEN);
-  });
+  // In which settings each of those answers was made for something else. In motion the head drops into its place, and
+  // each setting drops in beside its answer, one after another.
+  if (scene.why > 0) {
+    const progress = got(m.heads, 'why');
+    say(scene.why * progress, 'made for another', ROWS.why, ROWS.head - away(progress), RED);
+    badOf(trace).forEach((place, k) => {
+      const shown = got(m.why, k);
+      say(scene.why * shown, differing(trace.requests[place]).join(', '), ROWS.why, rowY(place) - away(shown), RED);
+    });
+  }
+  // The text that the key of the rule is made of, for the first request. In motion it rises into its place as it fades
+  // in.
+  say(scene.keyLine, `the rule writes request ${trace.requests[0].id} as this text, with the names in sorted order, and hashes it:`, X_NOTE, KEY.label + off('keyLine'), DIM);
+  say(scene.keyLine, scene.text, X_NOTE, KEY.text + off('keyLine'), GREEN);
 
-  // The practice variation, and the three results.
-  say(scene.practiceLine, `practice: ${warm(trace)} of ${tried.requests.length} requests ask for answers that vary, with a temperature above 0`, X_NOTE, 342, AMBER);
-  say(scene.practiceLine, `practice: as shipped ${tried.shipped[0]} of ${tried.requests.length} come from the cache; with the answer ${tried.answer[0]}, and ${tried.answer[1]} are calls of the model`, X_NOTE, 364, AMBER);
-  say(scene.oldResult, `as shipped: ${hits} of ${size} from the cache, ${other} of them made for other settings, ${calls} calls of the model`, X_NOTE, 386, RED);
-  say(scene.newResult, `with the rule: ${kept} of ${size} from the cache, ${wrong} of them made for other settings, ${made} calls of the model`, X_NOTE, 404, GREEN);
-  say(scene.practiceResult, 'practice: an answer that is meant to vary is not kept', X_NOTE, 422, AMBER);
+  // The practice variation, and the three results. In motion each rises into its place as it fades in.
+  const lines = linesOf(trace), [vary, asShipped, answered] = lines.practice;
+  say(scene.practiceLine, `practice: ${vary}, with a temperature above 0`, X_NOTE, 342 + off('practiceLine'), AMBER);
+  say(scene.practiceLine, `practice: ${asShipped}; ${answered}, and ${tried.answer[1]} are calls of the model`, X_NOTE, 364 + off('practiceLine'), AMBER);
+  say(scene.oldResult, lines.shipped.join(''), X_NOTE, 386 + off('oldResult'), RED);
+  say(scene.newResult, lines.rule.join(''), X_NOTE, 404 + off('newResult'), GREEN);
+  say(scene.practiceResult, `practice: ${PRACTICE_KEPT}`, X_NOTE, 422 + off('practiceResult'), AMBER);
 
   // The key.
   bar(30, 446, 18, 2, RED);
@@ -260,4 +392,18 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'the rule: every field that changes the answer', 355, 451);
   bar(778, 446, 18, 2, AMBER);
   label_(ctx, 'practice', 803, 451);
+
+  // The rings, over everything: each closes in on its part from a little way out, and fades once it has closed.
+  for (const ring of m.rings) {
+    const edge = boxOf(ctx, ring);
+    const out = CLOSE_IN * (1 - ease(ring.close));
+    ctx.globalAlpha = 1 - ring.gone;
+    ctx.strokeStyle = ring.color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.rect(edge[0] - out, edge[1] - out, edge[2] + 2 * out, edge[3] + 2 * out);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = 1;
 }

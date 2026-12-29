@@ -7,6 +7,8 @@
 // real functions, so the picture cannot drift. Every number in the trace is
 // text with a fixed number of decimals, as the Python side writes it.
 
+import { ease, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -111,8 +113,11 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// How the figure moves: as each class appears, its two bars grow out from the axis, the value riding the end of the
+// bar; the temperature flattens them as before; each share bar sweeps out from the left with the teacher's part in
+// proportion all the way, its share riding the end; the headings, the lines of pulls and the practice line drop in.
+export const DROP = 8;
+const GROW_AT = 0.4, GROW_EVERY = 0.5, GROW_FOR = 0.5, SWEEP_FOR = 0.9;
 const SOFTEN_AT = [0.6, 2.4];          // when the bars move from one temperature to the next
 const SOFTEN_TAKES = 1.2;
 const ROW_FROM = 0.6, ROW_EVERY = 1.2; // each temperature's share bar in turn
@@ -140,10 +145,12 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const shown = beatIndex > 0 ? trace.classes.length : (local >= 0.4 ? Math.min(trace.classes.length, Math.floor((local - 0.4) / 0.5) + 1) : 0);
 
   const bars = (kind, key) => rows.map((row, index) => ({ temperature: row.temperature, share: Number(row[key].share), shareText: row[key].share, pull: row[key].teacher,
-    alpha: state(kind, ROW_FROM + index * ROW_EVERY, 0.5) }));
+    alpha: state(kind, ROW_FROM + index * ROW_EVERY, 0.5), sweep: state(kind, ROW_FROM + index * ROW_EVERY, SWEEP_FOR) }));
+  // How far each class's bars have grown out from the axis since the class appeared.
+  const grow = trace.classes.map((name, index) => (beatIndex > 0 ? 1 : ramp(local, GROW_AT + index * GROW_EVERY, GROW_FOR)));
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, classes: trace.classes, label: trace.label, alpha: trace.alpha,
     temperature: part >= 0.5 ? to.temperature : from.temperature, settled: part === 0,
-    teacher: blend('teacher'), student: blend('student'), classesShown: shown,
+    teacher: blend('teacher'), student: blend('student'), classesShown: shown, grow,
     shipped: bars('shipped', 'shipped'), shippedPulls: state('why', 0.6, 0.6),
     scaled: bars('fixed', 'scaled'), scaledPulls: state('fixed', ROW_FROM + rows.length * ROW_EVERY, 0.5),
     practice: finished ? 1 : state('practice', 0.6, 0.5), practiceTrace: trace.practice, finished };
@@ -154,10 +161,11 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119';
 const GREEN = '#62d98a', AMBER = '#f0b94b';
 const TEACHER_TINT = '#5fd4d0', STUDENT_TINT = '#b78cff', LABEL_TINT = '#8696b8';
+export const COLOR = { ink: INK, green: GREEN, amber: AMBER, teacher: TEACHER_TINT, student: STUDENT_TINT, label: LABEL_TINT };
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28, RIGHT = 468;
-const DIST_Y = 76, DIST_ROW = 19, DIST_BAR_X = 62, DIST_SCALE = 3.2;      // pixels for one percent
-const SHARE_Y = 232, SHARE_ROW = 30, SHARE_BAR_X = 52, SHARE_W = 280, SHARE_H = 16;
+export const LEFT = 28, RIGHT = 468;
+export const DIST_Y = 76, DIST_ROW = 19, DIST_BAR_X = 62, DIST_SCALE = 3.2;      // pixels for one percent
+export const SHARE_Y = 232, SHARE_ROW = 30, SHARE_BAR_X = 52, SHARE_W = 280, SHARE_H = 16;
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -172,33 +180,37 @@ function drawDistribution(ctx, scene, x, title, values, tint) {
     if (index >= scene.classesShown) return;
     const y = DIST_Y + index * DIST_ROW;
     label(ctx, name, x, y + 11, index === scene.label ? INK : DIM);
+    const width = values[index] * DIST_SCALE * ease(scene.grow[index]);   // the bar grows out, its value riding its end
     ctx.fillStyle = tint;
-    ctx.fillRect(x + DIST_BAR_X, y, values[index] * DIST_SCALE, 13);
-    label(ctx, `${values[index].toFixed(1)}%`, x + DIST_BAR_X + values[index] * DIST_SCALE + 8, y + 11, INK);
+    ctx.fillRect(x + DIST_BAR_X, y, width, 13);
+    label(ctx, `${values[index].toFixed(1)}%`, x + DIST_BAR_X + width + 8, y + 11, INK);
   });
 }
 
 function drawShares(ctx, bars, x, title, color, pullsAlpha) {
   if (bars[0].alpha <= 0) return;
   ctx.globalAlpha = bars[0].alpha;
-  label(ctx, title, x, SHARE_Y - 14);
+  label(ctx, title, x, SHARE_Y - 14 - DROP * (1 - ease(bars[0].alpha)));
   ctx.globalAlpha = 1;
   bars.forEach((bar, index) => {
     if (bar.alpha <= 0) return;
     const y = SHARE_Y + index * SHARE_ROW;
+    // The bar sweeps out from the left, the teacher's part in proportion all the way, its share riding the end.
+    const sweep = ease(bar.sweep);
     const teacherWidth = SHARE_W * bar.share / 100;
+    const labelWidth = (SHARE_W - teacherWidth) * sweep;
     ctx.globalAlpha = bar.alpha;
     label(ctx, `T = ${bar.temperature}`, x, y + 12, INK);
     ctx.fillStyle = LABEL_TINT;
-    ctx.fillRect(x + SHARE_BAR_X, y, SHARE_W - teacherWidth, SHARE_H);
+    ctx.fillRect(x + SHARE_BAR_X, y, labelWidth, SHARE_H);
     ctx.fillStyle = color;
-    ctx.fillRect(x + SHARE_BAR_X + SHARE_W - teacherWidth, y, teacherWidth, SHARE_H);
-    label(ctx, `${bar.shareText}%`, x + SHARE_BAR_X + SHARE_W + 10, y + 12, color);
+    ctx.fillRect(x + SHARE_BAR_X + labelWidth, y, teacherWidth * sweep, SHARE_H);
+    label(ctx, `${bar.shareText}%`, x + SHARE_BAR_X + SHARE_W * sweep + 10, y + 12, color);
     ctx.globalAlpha = 1;
   });
   if (pullsAlpha > 0) {
     ctx.globalAlpha = pullsAlpha;
-    label(ctx, `the teacher's pull: ${bars.map((bar) => bar.pull).join(', ')}`, x, SHARE_Y + bars.length * SHARE_ROW + 12, color);
+    label(ctx, `the teacher's pull: ${bars.map((bar) => bar.pull).join(', ')}`, x, SHARE_Y + bars.length * SHARE_ROW + 12 - DROP * (1 - ease(pullsAlpha)), color);
     ctx.globalAlpha = 1;
   }
 }
@@ -215,13 +227,17 @@ export function drawScene(ctx, scene) {
   ctx.strokeStyle = LINE;
   ctx.beginPath(); ctx.moveTo(LEFT, 176.5); ctx.lineTo(W - LEFT, 176.5); ctx.stroke();
 
-  if (scene.shipped[0].alpha > 0) label(ctx, `who pulls on the student: the label, and the teacher (alpha ${scene.alpha})`, LEFT, 198, INK, 11.5);
+  if (scene.shipped[0].alpha > 0) {
+    ctx.globalAlpha = scene.shipped[0].alpha;
+    label(ctx, `who pulls on the student: the label, and the teacher (alpha ${scene.alpha})`, LEFT, 198 - DROP * (1 - ease(scene.shipped[0].alpha)), INK, 11.5);
+    ctx.globalAlpha = 1;
+  }
   drawShares(ctx, scene.shipped, LEFT, 'what shipped: the soft loss as it is', AMBER, scene.shippedPulls);
   drawShares(ctx, scene.scaled, RIGHT, 'this lesson: the soft loss times T squared', GREEN, scene.scaledPulls);
   if (scene.practice > 0) {
     const practice = scene.practiceTrace;
     ctx.globalAlpha = scene.practice;
-    label(ctx, `practice: a batch is averaged over its ${practice.examples} examples, not its ${practice.examples * practice.classes} entries: ${practice.batch}, not ${practice.perEntry}`, LEFT, 376, AMBER);
+    label(ctx, `practice: a batch is averaged over its ${practice.examples} examples, not its ${practice.examples * practice.classes} entries: ${practice.batch}, not ${practice.perEntry}`, LEFT, 376 - DROP * (1 - ease(scene.practice)), AMBER);
     ctx.globalAlpha = 1;
   }
 

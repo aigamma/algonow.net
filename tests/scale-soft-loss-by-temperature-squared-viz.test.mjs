@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, softmax, hardLoss, softLoss, slopes, pull, pulls, batchSoftLoss, W, H } from '../scenarios/scale-soft-loss-by-temperature-squared/visuals/softLossModel.js';
+import { DROP, COLOR, LEFT, RIGHT, DIST_Y, DIST_ROW, DIST_BAR_X, DIST_SCALE, SHARE_Y, SHARE_ROW, SHARE_BAR_X, SHARE_W } from '../scenarios/scale-soft-loss-by-temperature-squared/visuals/softLossModel.js';
+import { near as within, motionRecorder } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/scale-soft-loss-by-temperature-squared/python/fixtures/ticket.json');
@@ -153,4 +155,94 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   drawScene(ctx, scene(timeline.duration));
   for (const needed of ['fillRect', 'fillText', 'stroke']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds) => { const out = motionRecorder(W, H); drawScene(out.ctx, scene(seconds)); return out; };
+const rising = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const distinct = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+const span = (from, to, every = 0.02) => { const out = []; for (let t = from; t <= to + 1e-9; t += every) out.push(t); return out; };
+const momentsIn = (beat) => span(beat.start, beat.start + beat.duration - 1e-6);
+
+test('as each class appears its two bars grow out from the axis, the value riding the end of each bar', () => {
+  const firsts = [];
+  trace.classes.forEach((name, index) => {
+    for (const [x, tint, key] of [[LEFT, COLOR.teacher, 'teacher'], [RIGHT, COLOR.student, 'student']]) {
+      const widths = [];
+      let first = null;
+      for (const t of momentsIn(beatOf('intro'))) {
+        const drawn = drawnAt(t);
+        const bar = drawn.rects.find((item) => item.color === tint && within(item.x, x + DIST_BAR_X) && within(item.y, DIST_Y + index * DIST_ROW));
+        if (!bar) continue;
+        const value = drawn.texts.find((item) => item.text === `${trace.rows[0][key][index]}%` && within(item.y, DIST_Y + index * DIST_ROW + 11) && Math.abs(item.x - x) < 400);
+        assert.ok(value && within(value.x, x + DIST_BAR_X + bar.w + 8), `${name}'s ${key} value rides the end of its bar`);
+        widths.push(bar.w);
+        first ??= t;
+      }
+      rising(widths, `${name}'s ${key} bar`);
+      assert.ok(distinct(widths) >= 5 && within(widths[widths.length - 1], Number(trace.rows[0][key][index]) * DIST_SCALE, 1e-6), `${name}'s ${key} bar is seen growing to ${trace.rows[0][key][index]}%`);
+      if (key === 'teacher') firsts.push(first);
+    }
+  });
+  rising(firsts, 'the classes appear one after another');
+  assert.equal(new Set(firsts).size, trace.classes.length);
+});
+
+test("as the temperature rises the teacher's first bar is seen shrinking, its value riding its end", () => {
+  const widths = [];
+  for (const t of momentsIn(beatOf('soften'))) {
+    const drawn = drawnAt(t);
+    const bar = drawn.rects.find((item) => item.color === COLOR.teacher && within(item.x, LEFT + DIST_BAR_X) && within(item.y, DIST_Y));
+    const value = drawn.texts.find((item) => item.text === `${scene(t).teacher[0].toFixed(1)}%` && within(item.y, DIST_Y + 11) && item.x < RIGHT);
+    assert.ok(value && within(value.x, LEFT + DIST_BAR_X + bar.w + 8), 'the value rides the end of the bar');
+    widths.push(bar.w);
+  }
+  rising(widths.map((w) => -w), "the teacher's first bar");
+  assert.ok(distinct(widths) >= 10 && within(widths[0], Number(trace.rows[0].teacher[0]) * DIST_SCALE, 1e-6) && within(widths[widths.length - 1], Number(trace.rows[2].teacher[0]) * DIST_SCALE, 1e-6), 'it is seen shrinking from 79.4% to 41.8%');
+});
+
+test("each share bar sweeps out from the left with the teacher's part in proportion all the way, its share riding the end: as shipped, then with the factor", () => {
+  for (const [kind, key, x, color] of [['shipped', 'shipped', LEFT, COLOR.amber], ['fixed', 'scaled', RIGHT, COLOR.green]]) {
+    const firsts = [];
+    trace.rows.forEach((row, index) => {
+      const y = SHARE_Y + index * SHARE_ROW;
+      const share = Number(row[key].share);
+      const totals = [];
+      let first = null;
+      for (const t of momentsIn(beatOf(kind))) {
+        const drawn = drawnAt(t);
+        const labelPart = drawn.rects.find((item) => item.color === COLOR.label && within(item.x, x + SHARE_BAR_X) && within(item.y, y));
+        const teacherPart = drawn.rects.find((item) => item.color === color && within(item.y, y) && item.x > x);
+        if (!labelPart) continue;
+        assert.ok(within(teacherPart.x, labelPart.x + labelPart.w, 1e-9), "the teacher's part follows the label's");
+        const total = labelPart.w + teacherPart.w;
+        if (total > 1e-6) assert.ok(within(teacherPart.w / total, share / 100, 1e-9), `the teacher's part is ${share}% of the bar all the way`);
+        const text = drawn.texts.find((item) => item.text === `${row[key].share}%` && within(item.y, y + 12) && item.color === color);
+        assert.ok(text && within(text.x, x + SHARE_BAR_X + total + 10, 1e-6), 'the share rides the end of the bar');
+        totals.push(total);
+        first ??= t;
+      }
+      rising(totals, `the ${kind} bar at T = ${row.temperature}`);
+      assert.ok(distinct(totals) >= 5 && within(totals[totals.length - 1], SHARE_W, 1e-6), `the ${kind} bar at T = ${row.temperature} is seen sweeping out`);
+      firsts.push(first);
+    });
+    rising(firsts, `the ${kind} bars come one temperature at a time`);
+    assert.equal(new Set(firsts).size, trace.rows.length);
+  }
+});
+
+test('the heading, the titles, the lines of pulls and the practice line drop into place', () => {
+  for (const [kind, finder] of [
+    ['shipped', (item) => item.text.startsWith('who pulls on the student')],
+    ['shipped', (item) => item.text === 'what shipped: the soft loss as it is'],
+    ['why', (item) => item.text.startsWith("the teacher's pull: ") && item.color === COLOR.amber],
+    ['fixed', (item) => item.text === 'this lesson: the soft loss times T squared'],
+    ['fixed', (item) => item.text.startsWith("the teacher's pull: ") && item.color === COLOR.green],
+    ['practice', (item) => item.text.startsWith('practice: ')]]) {
+    const ys = [];
+    for (const t of momentsIn(beatOf(kind))) { const item = drawnAt(t).texts.find((each) => each.alpha > 0 && finder(each)); if (item) ys.push(item.y); }
+    rising(ys, kind);
+    assert.ok(distinct(ys) >= 5 && within(ys[ys.length - 1] - ys[0], DROP, 0.5), `a line of the ${kind} step drops ${DROP} pixels into place`);
+  }
 });

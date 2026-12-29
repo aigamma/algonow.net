@@ -214,11 +214,12 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own ticket at a reading pace: a little under half a minute in
-          all. At the top are the probabilities that the teacher and the student give the four classes, as bars.
-          The teacher says billing and the student says bug. Then the temperature rises from 1 to 2 to 4, and
-          both sets of bars flatten, so that the teacher&apos;s second choices show. Below, on the left, a bar
-          for each temperature shows who pulls on the student as shipped: the label&apos;s part in gray blue and
-          the teacher&apos;s part in amber, which shrinks from 41.9% to 17.0% to 4.8%. Under the bars are the
+          all. At the top are the probabilities that the teacher and the student give the four classes, as bars
+          that grow out one class at a time. The teacher says billing and the student says bug. Then the
+          temperature rises from 1 to 2 to 4, and both sets of bars flatten, so that the teacher&apos;s second
+          choices show. Below, on the left, a bar sweeps out for each temperature to show who pulls on the student
+          as shipped: the label&apos;s part in gray blue and the teacher&apos;s part in amber, which shrinks from
+          41.9% to 17.0% to 4.8%. Under the bars are the
           three sizes of the teacher&apos;s pull. On the right are the same bars with the soft loss multiplied
           by the temperature squared, and the teacher&apos;s part, in green, stays at 41.9%, 44.9%, and 44.7%.
           The last step states the practice variation. Step through with the buttons. The figure rests for two

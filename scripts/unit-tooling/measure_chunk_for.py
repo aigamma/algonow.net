@@ -3,7 +3,6 @@ that record published with a stub manifest (never committed), run `vite build`
 only (no prerender), report gzipped sizes, and restore everything in a finally
 block. Main thread only, one at a time (it writes dist/).
 Usage: python scripts/unit-tooling/measure_chunk_for.py <slug>"""
-import gzip
 import pathlib
 import re
 import shutil
@@ -17,6 +16,17 @@ manifest = ROOT / f"src/data/narration/{SLUG}.json"
 stub_source = ROOT / "src/data/narration/kalman-covariance-correction.json"
 original = registry.read_text(encoding="utf-8")
 created_stub = False
+
+
+def gz_size(path):
+    """The gzipped size as scripts/check.mjs measures it: Node's zlib at its default level. Python's gzip gives other
+    sizes (2026-12-29, one built scenario chunk: 20024 bytes at level 9 and 20083 at level 6, where Node gives 20126),
+    and the level 9 this script used to report read about 100 bytes under the budget check."""
+    script = "process.stdout.write(String(require('zlib').gzipSync(require('fs').readFileSync(process.argv[1])).length))"
+    return int(subprocess.run(["node", "-e", script, str(path)], capture_output=True, text=True, check=True).stdout)
+
+
+
 try:
     i = original.index(f"slug: '{SLUG}'")
     end = original.index("\n  },", i)      # the closing line of the record: a summary may hold a brace and a comma of its own
@@ -36,12 +46,12 @@ try:
     for path in sorted(assets.glob("*.js")):
         if SLUG in path.name or path.name.startswith("ScenarioPage") or path.name.startswith("LessonTimelineViz"):
             data = path.read_bytes()
-            gz = len(gzip.compress(data, 9))
-            verdict = ("OK" if gz <= 20 * 1024 else "OVER 20KB") if path.name.startswith("scenario-") else ""
-            print(f"{path.name}: raw {len(data)/1024:.1f} KB, gz {gz/1024:.2f} KB {verdict}")
+            gz = gz_size(path)
+            verdict = (f"OK, {20 * 1024 - gz} bytes of room" if gz <= 20 * 1024 else f"OVER 20KB by {gz - 20 * 1024} bytes") if path.name.startswith("scenario-") else ""
+            print(f"{path.name}: raw {len(data)/1024:.1f} KB, gz {gz} bytes ({gz/1024:.2f} KB) {verdict}")
     html = ROOT / f"dist/scenarios/{SLUG}/index.html"
     if html.exists():
-        print("html gz KB", round(len(gzip.compress(html.read_bytes(), 9)) / 1024, 2))
+        print("html gz KB", round(gz_size(html) / 1024, 2))
         print("scripts in html:", re.findall(r'src="([^"]+)"', html.read_text(encoding="utf-8")))
 finally:
     registry.write_text(original, encoding="utf-8")

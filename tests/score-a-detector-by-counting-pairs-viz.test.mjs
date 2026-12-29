@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, scored, rightAt, grid, ordered, auc, bestThreshold, strip, orderedQueues, several, two, share, X_NOTE, LINE, GRID, TEXT, W, H }
   from '../scenarios/score-a-detector-by-counting-pairs/visuals/countPairsModel.js';
+import { DROP, CLOSE_IN, ease } from '../src/viz/lessonMotion.js';
 
 const from = (relative) => new URL(`../scenarios/score-a-detector-by-counting-pairs/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('tickets.json'), 'utf8'));
@@ -26,23 +27,27 @@ function seeded(seed) {
   let state = seed;
   return () => { state = (state * 1103515245 + 12345) % 2147483648; return (Math.floor(state / 65536) % 10000 + 0.5) / 10000; };
 }
-// A context that writes down what is drawn: texts and filled boxes.
+// A context that writes down what is drawn: texts, filled boxes, and the rings.
 function recorder() {
   const calls = new Set();
-  const written = [], rects = [];
+  const written = [], rects = [], strokes = [];
   const state = { globalAlpha: 1 };
   const ctx = new Proxy({}, {
     get: (target, name) => (name === 'canvas' ? { width: W, height: H } : (...args) => {
       calls.add(String(name));
       if (name === 'fillText') written.push({ text: String(args[0]), x: args[1], y: args[2], color: state.fillStyle, alpha: state.globalAlpha, align: state.textAlign });
-      if (name === 'fillRect' && state.fillStyle !== BG) rects.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.fillStyle });
+      if (name === 'fillRect' && state.fillStyle !== BG) rects.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.fillStyle, alpha: state.globalAlpha });
+      if (name === 'rect') strokes.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.strokeStyle, alpha: state.globalAlpha, width: state.lineWidth });
       return undefined;
     }),
     set: (target, name, value) => { state[name] = value; return true; },
   });
-  return { ctx, calls, written, rects };
+  return { ctx, calls, written, rects, strokes };
 }
-const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+// The picture at rest, which a reader who asks for less motion sees, and the picture in motion.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, resting(seconds, of)); return out; };
+const moving = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
 // Places in the picture, worked out here. The line of a version runs from 110 to 470, for the scores 0 to 1, at
 // 104 for version A and at 176 for version B. An urgent ticket is a box of 8 by 8 that ends 4 over the line; a
 // ticket that is not urgent is a box of 6 by 6 that begins 6 under it; two of one kind with one score stand on
@@ -300,4 +305,174 @@ test('the final scene holds both lines at their own thresholds, both grids, and 
     [[[28, 30, INK], [28, 50, DIM]], true, true, true, true, true, true]);
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ------------------------------------------------------------------ motion
+// A number to four places; a moment in a step; a progress within a billionth of its start or of its end is that start or that end; the step at t; how far a
+// part of a step has come at t, 1 once its step is over and 0 before it; and a ring of a step at t. A part comes in 0.4 seconds, DROP px into its place as it
+// fades in; a ring closes from CLOSE_IN px out in 0.3 seconds, holds, and fades in 0.4 seconds from 0.35 seconds after it came.
+const four = (value) => (typeof value === 'number' ? Math.round(value * 1e4) / 1e4 : value);
+const when = (kind, seconds) => beatOf(kind).start + seconds;
+const snapped = (p) => (p > 1 - 1e-9 ? 1 : (p < 1e-9 ? 0 : p));
+const stepAt = (line, t) => { const found = line.beats.findIndex((beat) => t < beat.start + beat.duration); return found < 0 ? line.beats.length - 1 : found; };
+const progressOf = (line, t, kind, start, long) => {
+  const now = stepAt(line, t), of = line.beats.findIndex((beat) => beat.kind === kind);
+  return now === of ? snapped(Math.max(0, Math.min(1, ((t - line.beats[of].start) - start) / long))) : (now > of ? 1 : 0);
+};
+const ringAt = (line, t, kind, start, [x, top, wide, high], color) => {
+  const of = line.beats.findIndex((beat) => beat.kind === kind);
+  if (stepAt(line, t) !== of) return [];
+  const local = t - line.beats[of].start, close = snapped(Math.max(0, Math.min(1, (local - start) / 0.3))), gone = snapped(Math.max(0, Math.min(1, (local - (start + 0.35)) / 0.4)));
+  const out = CLOSE_IN * (1 - ease(close));
+  return close > 0 && gone < 1 ? [[x - out, top - out, wide + 2 * out, high + 2 * out, color, 1 - gone, 1.5]] : [];
+};
+// The picture in motion at t, worked out here from the picture at rest at t and from the trace. The k-th of the n tickets of version A comes in 0.4 seconds
+// from 0.3 + 1.2 k / n seconds into the first step, and of version B from 1.8 + 1.2 k / n seconds, the moments at which the picture at rest shows them; a
+// ticket fades as far as it has come as it rises DROP px into its place, and the name of the version, its line, the bar of its threshold, and the number
+// over the bar come with its first ticket: the line grows from its left and the bar down from its top with the ease of that ticket. The p-th of the m cells
+// of the pairs of version A comes in 0.4 seconds from 0.4 + 2.6 p / m seconds into its step, and of version B from 0.4 + 2.4 p / m seconds, again the moments
+// at which the picture at rest shows them, and fades and rises in the same way; the share of the pairs rises in with its fade, in place of every pair. Each
+// threshold moves to the one that suits its version with the ease of its step, and the bar, the number over it, the count, and the tickets that it gets
+// wrong follow it. Every other text that fades in rises DROP px into its place as it does. Red rings close on the tickets that the threshold gets wrong,
+// once the count of their version has come; a green ring on the share of the pairs of each version, once it has come; and a white ring on what each version
+// gets right at its own threshold, once it has moved there. A ring stands 2 px around a ticket, and 3 px around a text, at 6.3 px a character, from 11 px
+// over its foot to 3 px under it. Once the ease of the step has reached 1 the bar stands on the threshold that suits its version itself.
+function inMotion(c, t) {
+  const now = c.of(t), still = drawn(t, c.of), come = (kind, start, long) => progressOf(c.line, t, kind, start, long), rise = (p) => DROP * (1 - ease(p));
+  const { tickets, threshold, versions } = c.trace, count = tickets.length, move = come('own', 0.4, 1.6);
+  const bar = (name) => { const eased = ease(move); return eased >= 1 ? versions[name].best[0] : threshold + (versions[name].best[0] - threshold) * eased; };
+  const markOf = (name, k) => come('start', (name === 'A' ? 0.3 : 1.8) + 1.2 * k / count, 0.4);
+  const nameAt = (y) => (Math.abs(y - LINES.A) < Math.abs(y - LINES.B) ? 'A' : 'B');
+  const texts = [];
+  for (const entry of still.written.filter((each) => each.y > 60 && each.y < 440)) {
+    let { text, x, alpha } = entry;
+    const name = nameAt(entry.y);
+    if (x === 716 && entry.color === DIM) { texts.push([text, x, entry.y, entry.color, alpha]); continue; }
+    if (x === 716) alpha = now.totals[name];
+    else if (x === 28 && text.startsWith('version ')) alpha = markOf(name, 0);
+    else if (entry.y === LINES[name] - 26) [text, x, alpha] = [two(bar(name)), xOf(bar(name)) - 12, markOf(name, 0)];
+    else if (x === 484) text = `${tickets.filter((ticket) => (ticket[COLUMN[name]] >= bar(name)) === ticket[1]).length} of ${count} right at ${two(bar(name))}`;
+    if (alpha > 0) texts.push([text, x, entry.y + rise(alpha), entry.color, alpha]);
+  }
+  const rects = [], reds = { A: [], B: [] }, shown = { A: 0, B: 0 };
+  let current = 'A';
+  for (const rect of still.rects.filter((each) => each.y < 430)) {
+    let { x, y, w, h, color, alpha } = rect;
+    if (h === 1 && w === 360) { current = nameAt(y); w = 360 * ease(markOf(current, 0)); }
+    else if (w === 2 && h === 40) [x, h, alpha] = [xOf(bar(current)) - 1, 40 * ease(markOf(current, 0)), markOf(current, 0)];
+    else if (h === 11) {
+      const name = y < TOP.B ? 'A' : 'B', place = Math.round((y - TOP[name]) / 13) * versions[name].grid[0].length + Math.floor((x - 716) / 16);
+      alpha = come(`pairs${name}`, 0.4 + (name === 'A' ? 2.6 : 2.4) * place / versions[name].pairs, 0.4);
+      if (alpha <= 0) continue;
+      y += rise(alpha);
+    } else {
+      const k = shown[current]++, ticket = tickets[k];
+      if (color === RED) reds[current].push([x - 2, y - 2, w + 4, h + 4]);
+      alpha = markOf(current, k);
+      if (alpha <= 0) continue;
+      color = now.counted[current] > 0 && (ticket[COLUMN[current]] >= bar(current)) !== ticket[1] ? RED : (ticket[1] ? INK : DIM);
+      y += rise(alpha);
+    }
+    rects.push([x, y, w, h, color, alpha]);
+  }
+  const rings = [], box = (entry) => [entry.x - 3, entry.y - 11, 6.3 * entry.text.length + 6, 14];
+  for (const name of ['A', 'B']) {
+    reds[name].forEach((spot) => rings.push(...ringAt(c.line, t, 'shipped', name === 'A' ? 0.9 : 2.2, spot, RED)));
+    const total = still.written.find((entry) => entry.x === 716 && entry.color === GREEN && nameAt(entry.y) === name), right = still.written.find((entry) => entry.x === 484 && nameAt(entry.y) === name);
+    if (total) rings.push(...ringAt(c.line, t, `pairs${name}`, name === 'A' ? 3.6 : 3.4, box(total), GREEN));
+    if (right) rings.push(...ringAt(c.line, t, 'own', 2.0, box(right), INK));
+  }
+  return [texts, rects, rings].map((list) => list.map((entry) => entry.map(four)));
+}
+// What the figure draws, in the same form: every text between the heading and the key, every box over the key, and every ring; and parts of it.
+const formOf = (out) => [out.written.filter((each) => each.y > 60 && each.y < 440).map((each) => [each.text, each.x, each.y, each.color, each.alpha]), out.rects.filter((each) => each.y < 430).map((each) => [each.x, each.y, each.w, each.h, each.color, each.alpha]),
+  out.strokes.map((ring) => [ring.x, ring.y, ring.w, ring.h, ring.color, ring.alpha, ring.width])].map((list) => list.map((entry) => entry.map(four)));
+const seenIn = (c, t) => formOf(moving(t, c.of));
+const sayAt = (picture, text) => picture.written.filter((entry) => entry.text === text).map((entry) => [entry.x, entry.y, entry.color, entry.alpha].map(four));
+const ringsOf = (picture) => picture.strokes.map((ring) => [ring.x, ring.y, ring.w, ring.h, ring.color, ring.alpha, ring.width].map(four));
+const boxes = (list) => list.map((rect) => [rect.x, rect.y, rect.w, rect.h, rect.color, rect.alpha].map(four));
+const ticketsIn = (picture, name) => boxes(picture.rects.filter((rect) => ((rect.w === 8 && rect.h === 8) || (rect.w === 6 && rect.h === 6)) && rect.y < 430 && (name === 'A' ? rect.y < 140 : rect.y >= 140)));
+const barsIn = (picture, name) => boxes(picture.rects.filter((rect) => (rect.h === 1 && rect.y === LINES[name]) || (rect.w === 2 && rect.y === LINES[name] - 22)));
+const cellsIn = (picture, name) => boxes(picture.rects.filter((rect) => rect.h === 11 && rect.y >= TOP[name] && rect.y < TOP[name] + 60));
+const SHIPPED = 'at 0.50: A gets 10 of 12 tickets right and B 8, so version A looks better';
+const RULE = 'by pairs: A 0.83, B 0.97; at its own threshold A gets 10 of 12 right, and B 11';
+const STRIPS = 'highest score first   A: u u n u n n n u=n n=n n   B: u u u n u n n=n n n=n n';
+const READ = 'u urgent, n not, = one score: the pairs count this order and nothing else';
+const PRACTICE = 'practice: tickets in queues; every pair 26 of 32, only pairs inside a queue 8 of 12';
+const PRACTICE_LINE = 'practice: every pair 0.81; only pairs inside a queue 0.67';
+// The lesson, and four other runs: the first eight tickets, so that the tickets and the pairs are paced over other counts; two false alarms of one score and
+// an urgent ticket at the threshold itself, so that a ring closes on a ticket that stands on another and a score that reaches the threshold is flagged; three
+// urgent tickets of nine, so that the grid has rows of six; and a threshold of 0.30, so that the rings and the counts stand elsewhere and version B does not
+// move.
+const otherRun = (changes) => { const given = { ...data, ...changes }, traced = buildTrace(given), line = buildTimeline(traced); return { given, trace: traced, line, of: (seconds) => sceneAt(line, traced, given, seconds) }; };
+const LESSON = { given: data, trace, line: timeline, of: scene };
+// What the other runs are: how many tickets, how many pairs and how many in a row of the grid, the threshold, what each version gets right there, and the
+// threshold that suits each version; and fewer moments than the lesson and the other runs have with a ring, and with a ticket, a line, a bar, or a cell in
+// motion.
+const FACTS = [[8, 16, 4, 0.5, 6, 4, [0.55, 6], [0.3, 7]], [12, 32, 8, 0.5, 9, 9, [0.7, 10], [0.3, 11]], [9, 18, 6, 0.5, 7, 6, [0.7, 8], [0.3, 8]], [12, 32, 8, 0.3, 7, 11, [0.55, 10], [0.3, 11]]], RINGED = 400, CHANGING = 1100;
+const OTHERS = { 'the first eight tickets': otherRun({ tickets: data.tickets.slice(0, 8) }),
+  'two false alarms of one score and an urgent ticket at the threshold': otherRun({ tickets: [
+    ['t01', true, 0.9, 0.5], ['t02', true, 0.7, 0.4], ['t03', true, 0.5, 0.35], ['t04', true, 0.3, 0.3], ['t05', false, 0.6, 0.32], ['t06', false, 0.6, 0.25], ...data.tickets.slice(6)] }),
+  'three urgent tickets of nine': otherRun({ tickets: [data.tickets[0], data.tickets[1], ...data.tickets.slice(3, 10)] }), 'a threshold of 0.30': otherRun({ threshold: 0.3 }) };
+
+test('in motion each ticket fades and rises into its place after the one before it, and the name, the line, the bar of the threshold, and its number come with the first: the line grows from its left and the bar down from its top', () => {
+  const first = moving(0.45), later = moving(2.25);
+  assert.deepEqual([ticketsIn(first, 'A'), barsIn(first, 'A'), sayAt(first, 'version A'), sayAt(first, '0.50'), ticketsIn(later, 'B'), sayAt(later, 'version B')],
+    [[[430, 98.3125, 8, 8, INK, 0.375], [358, 99.9375, 8, 8, INK, 0.125]], [[110, 104, 75.9375, 1, TRACK, 1], [289, 82, 2, 8.4375, INK, 0.375]], [[28, 114.3125, INK, 0.375]], [[278, 84.3125, DIM, 0.375]],
+      [[268, 164, 8, 8, INK, 1], [250, 164.0625, 8, 8, INK, 0.875], [232, 165.6875, 8, 8, INK, 0.625], [214, 170.3125, 8, 8, INK, 0.375], [222.2, 189.9375, 6, 6, DIM, 0.125]], [[28, 180, INK, 1]]]);
+});
+
+test('in motion the count of each version rises in, and red rings close on the tickets that the threshold gets wrong once the count has come', () => {
+  assert.deepEqual([sayAt(moving(when('shipped', 0.7)), '10 of 12 right at 0.50'), ringsOf(moving(when('shipped', 0.85))), ringsOf(moving(when('shipped', 1.05))), ringsOf(moving(when('shipped', 1.45))), ringsOf(moving(when('shipped', 2.35)))],
+    [[[484, 112, INK, 0.5]], [], [[209, 87, 18, 18, RED, 1, 1.5], [318, 105, 16, 16, RED, 1, 1.5]], [[212, 90, 12, 12, RED, 0.5, 1.5], [321, 108, 10, 10, RED, 0.5, 1.5]],
+      [[263, 159, 18, 18, RED, 1, 1.5], [245, 159, 18, 18, RED, 1, 1.5], [227, 159, 18, 18, RED, 1, 1.5], [209, 159, 18, 18, RED, 1, 1.5]]]);
+});
+
+test('in motion each cell of the pairs fades and rises into its place after the one before it, the share rises in, and a green ring closes on it once it has come', () => {
+  const filling = moving(when('pairsA', 0.5)), total = moving(when('pairsA', 3.4));
+  assert.deepEqual([cellsIn(filling, 'A'), sayAt(filling, 'A: every pair'), sayAt(total, 'A: 26.5 of 32, 0.83'), sayAt(total, 'A: every pair'), ringsOf(moving(when('pairsA', 3.55))), ringsOf(moving(when('pairsA', 3.75))), ringsOf(moving(when('pairsB', 3.55)))],
+    [[[716, 91.5, 14, 11, GREEN, 0.25], [732, 91.9967, 14, 11, GREEN, 0.0469]], [[716, 78, DIM, 1]], [[716, 82, GREEN, 0.5]], [], [], [[710, 64, 131.7, 20, GREEN, 1, 1.5]], [[710, 136, 119.1, 20, GREEN, 1, 1.5]]]);
+});
+
+test('in motion the thresholds move with the ease of their step, the tickets and the counts follow them, and white rings close on what each version gets right at its own threshold once it has moved there', () => {
+  const moved = moving(when('own', 1.0));
+  assert.deepEqual([barsIn(moved, 'A')[1], sayAt(moved, '0.51'), sayAt(moved, '10 of 12 right at 0.51'), barsIn(moved, 'B')[1], sayAt(moved, '0.46'), sayAt(moved, '8 of 12 right at 0.46'), ticketsIn(moved, 'B').filter((mark) => mark[4] === RED).length,
+    ringsOf(moving(when('own', 1.95))), ringsOf(moving(when('own', 2.15)))],
+    [[292.7969, 82, 2, 40, INK, 1], [[281.7969, 78, DIM, 1]], [[484, 108, INK, 1]], [273.8125, 154, 2, 40, INK, 1], [[262.8125, 150, DIM, 1]], [[484, 180, INK, 1]], 4, [], [[478, 94, 150.6, 20, INK, 1, 1.5], [478, 166, 150.6, 20, INK, 1, 1.5]]]);
+});
+
+test('in motion the line as shipped, the line of the rule, the two orders, and the practice variation rise in', () => {
+  assert.deepEqual([sayAt(moving(when('shipped', 3.25)), SHIPPED), sayAt(moving(when('own', 3.25)), RULE),
+    sayAt(moving(when('order', 0.65)), STRIPS), sayAt(moving(when('order', 0.65)), READ), sayAt(moving(when('practice', 0.65)), PRACTICE), sayAt(moving(when('practice', 2.85)), PRACTICE_LINE)],
+    [[[28, 390, RED, 0.5]], [[28, 408, GREEN, 0.5]], [[28, 236, INK, 0.5]], [[28, 254, DIM, 0.5]], [[28, 368, AMBER, 0.5]], [[28, 426, AMBER, 0.5]]]);
+});
+
+test('in motion every text, ticket, line, bar, cell, and ring is where it is worked out here, every 0.02 s of the lesson and every 0.05 s of four other runs', () => {
+  assert.deepEqual(Object.values(OTHERS).map((c) => [c.trace.tickets.length, c.trace.versions.A.pairs, c.trace.versions.A.grid[0].length, c.trace.threshold, ...['A', 'B'].map((name) => c.trace.versions[name].right), c.trace.versions.A.best, c.trace.versions.B.best]), FACTS);
+  let samples = 0, ringed = 0, changing = 0;
+  for (const [name, c, every] of [['the lesson', LESSON, 0.02], ...Object.entries(OTHERS).map(([name_, run]) => [name_, run, 0.05])]) {
+    for (let i = 0; i * every <= c.line.duration + 1e-9; i += 1) {
+      const t = Math.min(i * every, c.line.duration), wanted = inMotion(c, t);
+      assert.deepEqual(seenIn(c, t), wanted, `${name} at ${t}`);
+      samples += 1;
+      ringed += wanted[2].length > 0 ? 1 : 0;
+      changing += JSON.stringify(wanted[1]) !== JSON.stringify(formOf(drawn(t, c.of))[1]) ? 1 : 0;
+    }
+  }
+  assert.deepEqual([samples, ringed > RINGED, changing > CHANGING], [1491 + 4 * 597, true, true], `${samples} moments, ${ringed} with a ring, and ${changing} with a ticket, a line, a bar, or a cell in motion`);
+});
+
+test('every step starts and ends on the picture at rest, for the lesson and for the other runs; and at rest a ticket and a cell stand whole as they come, the share stands whole, the bar moves at an even pace, and no ring is drawn', () => {
+  for (const c of [LESSON, ...Object.values(OTHERS)]) {
+    for (const t of [...c.line.beats.flatMap((beat) => [beat.start, beat.start + beat.duration - 0.001]), c.line.duration]) {
+      const now = moving(t, c.of), still = drawn(t, c.of);
+      assert.deepEqual([now.written, now.rects, now.strokes], [still.written, still.rects, []], `at ${t}`);
+    }
+  }
+  for (let i = 0; i * 0.05 <= timeline.duration; i += 1) assert.equal(drawn(i * 0.05).calls.has('rect'), false, `at ${i * 0.05}`);
+  const early = drawn(0.45), own = drawn(when('own', 1.0));
+  assert.deepEqual([ticketsIn(early, 'A'), barsIn(early, 'A'), sayAt(early, 'version A'), cellsIn(drawn(when('pairsA', 0.5)), 'A'), sayAt(drawn(when('pairsA', 3.4)), 'A: 26.5 of 32, 0.83'), barsIn(own, 'A')[1], sayAt(own, '0.52'),
+    ticketsIn(own, 'B').filter((mark) => mark[4] === RED).length],
+    [[[430, 92, 8, 8, INK, 1], [358, 92, 8, 8, INK, 1]], [[110, 104, 360, 1, TRACK, 1], [289, 82, 2, 40, INK, 1]], [[28, 108, INK, 1]], [[716, 84, 14, 11, GREEN, 1], [732, 84, 14, 11, GREEN, 1]], [[716, 78, GREEN, 1]], [295.75, 82, 2, 40, INK, 1],
+      [[284.75, 78, DIM, 1]], 3]);
 });

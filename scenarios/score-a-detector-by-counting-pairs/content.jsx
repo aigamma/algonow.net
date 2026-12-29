@@ -235,14 +235,19 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, really run in the browser at a reading pace: about
-          thirty seconds in all. Each version has a line from the score 0 to the score
-          1, with the urgent tickets over it and the others under it, and a bar at the
-          threshold. At 0.50 version A has two tickets wrong, in red, and version B
-          four. Then a grid fills for each version, one cell for every pair: green when
-          the urgent ticket is higher, red when it is lower, and half of each for a
-          tie. Then each bar moves to the threshold that suits its version best. Two
-          lines of text give the order of the tickets, and a last line the practice
-          variation. Step through with the buttons. The figure rests for two minutes
+          thirty seconds in all. Each version has a line from the score 0 to the score 1,
+          with the urgent tickets over it and the others under it, and a bar at the
+          threshold. At 0.50 version A has two tickets wrong, in red, and version B four.
+          Then a grid fills for each version, one cell for every pair: green when the
+          urgent ticket is higher, red when it is lower, and half of each for a tie. Then
+          each bar moves to the threshold that suits its version best. Two lines of text
+          give the order of the tickets, and a last line the practice variation. In
+          motion, each ticket fades and rises in after the one before it, the lines grow
+          from their left and the bars down from their top, each cell of the pairs fades
+          and rises in, the bars ease toward the thresholds that suit them, rings close
+          on the tickets that the threshold of 0.50 gets wrong, on the share of the
+          pairs, and on what each version gets right at its own threshold, and every text
+          rises in. Step through with the buttons. The figure rests for two minutes
           before it plays again, and the motion setting in the site header can slow or
           stop it. Every result comes from the same functions in the browser and is
           compared with the Python run.

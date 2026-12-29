@@ -22,7 +22,7 @@ export default function ContextBudgetViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Four rows of bars on one axis of tokens, with a line after the sixtieth token. The first row has all the parts of the prompt: the instructions with 8 tokens, five chunks with 17, 22, 9, 14, and 5, and the question with 7, which is 82 in all. The second row is the prompt as shipped: everything up to the line is filled, the fourth chunk is filled for 4 of its 14 tokens, and the rest of it, the fifth chunk, and the question are outlines. The third row is the rule: the instructions, the first two chunks, a gap of 6 tokens, and the question at the end of the room, with the other three chunks as outlines past the line. The fourth row is the practice variation, where the fifth chunk fills the gap"
+      ariaLabel="Four rows of bars on one axis of tokens, with a line after the sixtieth token. The first row has all the parts of the prompt: the instructions with 8 tokens, five chunks with 17, 22, 9, 14, and 5, and the question with 7, which is 82 in all. The second row is the prompt as shipped: everything up to the line is filled, the fourth chunk is filled for 4 of its 14 tokens, and the rest of it, the fifth chunk, and the question are outlines. The third row is the rule: the instructions, the first two chunks, a gap of 6 tokens, and the question at the end of the room, with the other three chunks as outlines past the line. The fourth row is the practice variation, where the fifth chunk fills the gap. In motion, the bars past the line draw back to it as the cut is made, the question glides to the end of the room, and each chunk grows into its place as it is packed."
     />
   );
 }

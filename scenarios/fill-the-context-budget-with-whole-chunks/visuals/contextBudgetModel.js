@@ -4,6 +4,7 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+import { clamp01, ramp, ease, got, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -95,8 +96,8 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// In motion a chunk that is packed grows into its place in COME seconds, from the moment the picture at rest takes it in.
+export const COME = 0.4;
 
 // The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -108,6 +109,22 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const finished = t >= timeline.duration;
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
+  // The rings, each around a part in a row: red on the part that the cut as shipped goes through and on the question
+  // when it is cut away, in turn once the cut is made; white on the room that is left for the chunks; green on each
+  // part of the prompt by the rule, in turn, as the result says that every part is whole; red on the question as
+  // shipped and green on the question by the rule as their lines come; and amber on each chunk that the practice adds.
+  const [rings, ring] = ringsFor(beat.kind, local);
+  const box = (row, from, tokens) => ({ box: [xOf(from) - 2, ROWS[row] - 2, tokens * PX - GAP + 4, BAR + 4] });
+  const { parts, shipped } = trace, last = parts.length - 1, question = parts[last];
+  const starts = parts.map((part, index) => parts.slice(0, index).reduce((sum, one) => sum + one.tokens, 0));
+  const lost = shipped[last] < question.tokens, cut = parts.findIndex((part, index) => shipped[index] > 0 && shipped[index] < part.tokens);
+  [...new Set([cut, lost ? last : -1])].filter((index) => index >= 0).forEach((index, k) => ring(box(1, starts[index], parts[index].tokens), RED, 'shipped', 2.3 + 0.5 * k));
+  ring(box(2, parts[0].tokens, trace.room), INK, 'reserve', 1.6);
+  const rule = layoutOf(trace, trace.kept), whole = rule.filter((one) => one.inPrompt);
+  whole.forEach((one, k) => ring(box(2, one.from, one.tokens), GREEN, 'result', 1 + 2 * k / whole.length));
+  if (lost) ring(box(1, starts[last], question.tokens), RED, 'totals', 0.5);
+  ring(box(2, trace.limit - question.tokens, question.tokens), GREEN, 'totals', 1.4);
+  for (const one of layoutOf(trace, trace.practice.kept)) if (one.inPrompt && !rule.find((other) => other.name === one.name).inPrompt) ring(box(3, one.from, one.tokens), AMBER, 'practice', 1.3);
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     parts: state('intro', 0.4, 2.4) * trace.parts.length,
     shippedRow: state('shipped', 0.4, 0.6),
@@ -120,6 +137,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
     ruleLine: state('totals', 1.4, 0.5),
     practiceRow: state('practice', 0.4, 0.8),
     practiceLine: state('practice', 1.6, 0.5),
+    // In motion: how far each chunk that is packed has grown, the k-th of n from 0.5 + 1.6 k / n seconds into its step.
+    motion: { rings, packed: trace.kept.map((number, k) => state('pack', 0.5 + 1.6 * k / trace.kept.length, COME)) },
     finished };
 }
 
@@ -140,12 +159,15 @@ function label(ctx, text, x, y, color = DIM, size_ = 10.5, align = 'left') {
   ctx.fillText(text, x, y);
 }
 
-// One part, or a piece of one: a filled bar when it is in the prompt, and an outline when it is not.
-function bar(ctx, from, tokens, y, inPrompt, color) {
+// One part, or a piece of one: a filled bar when it is in the prompt, and an outline when it is not. In motion a bar
+// grows from its start (`grow` of its width).
+function bar(ctx, from, tokens, y, inPrompt, color, grow = 1) {
   if (tokens <= 0) return;
   if (inPrompt) {
+    const wide = (tokens * PX - GAP) * grow;
+    if (wide <= 0) return;
     ctx.fillStyle = color;
-    ctx.fillRect(xOf(from), y, tokens * PX - GAP, BAR);
+    ctx.fillRect(xOf(from), y, wide, BAR);
   } else {
     ctx.strokeStyle = color;
     ctx.lineWidth = 1;
@@ -178,10 +200,15 @@ export function drawScene(ctx, scene) {
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
   ctx.lineWidth = 1;
+  // In motion a part rises into its place as it fades in, and a bar or a line grows as it comes; without motion each
+  // stands whole in its place.
+  const m = scene.motion;
+  const up = (alpha) => (m ? away(alpha) : 0);
+  const grown = (progress) => (m ? ease(progress) : 1);
   const say = (alpha, text, x, y, color, size_ = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label(ctx, text, x, y, color, size_, align);
+    label(ctx, text, x, y + up(alpha), color, size_, align);
     ctx.globalAlpha = 1;
   };
   const { trace } = scene;
@@ -197,26 +224,28 @@ export function drawScene(ctx, scene) {
     const appear = clamp01(scene.parts - index);
     if (appear > 0) {
       ctx.globalAlpha = appear;
-      bar(ctx, at, part.tokens, ROWS[0], true, colorOf(part.name));
-      label(ctx, part.name, xOf(at) + (part.tokens * PX - GAP) / 2, ROWS[0] - 6, DIM, 9, 'center');
-      label(ctx, `${part.tokens}`, xOf(at) + (part.tokens * PX - GAP) / 2, ROWS[0] + 14, BG, 10, 'center');
+      bar(ctx, at, part.tokens, ROWS[0], true, colorOf(part.name), grown(appear));
+      label(ctx, part.name, xOf(at) + (part.tokens * PX - GAP) / 2, ROWS[0] - 6 + up(appear), DIM, 9, 'center');
+      label(ctx, `${part.tokens}`, xOf(at) + (part.tokens * PX - GAP) / 2, ROWS[0] + 14 + up(appear), BG, 10, 'center');
       ctx.globalAlpha = 1;
     }
     at += part.tokens;
   });
   say(clamp01(scene.parts - trace.parts.length + 1), `${all} tokens`, xOf(all) + 8, ROWS[0] + 14, DIM);
 
-  // As shipped: the same order, cut after the limit.
+  // As shipped: the same order, cut after the limit. In motion the row rises in, and as the cut is made each bar past
+  // the line draws back to it.
   if (scene.shippedRow > 0) {
+    const lift = up(scene.shippedRow);
     ctx.globalAlpha = scene.shippedRow;
-    label(ctx, 'as shipped', X_NAME, ROWS[1] + 14, RED);
+    label(ctx, 'as shipped', X_NAME, ROWS[1] + 14 + lift, RED);
     at = 0;
     trace.parts.forEach((part, index) => {
       const stays = scene.cut > 0 ? trace.shipped[index] : part.tokens;
-      bar(ctx, at, stays, ROWS[1], true, colorOf(part.name));
+      bar(ctx, at, m ? stays + (part.tokens - stays) * (1 - ease(scene.cut)) : stays, ROWS[1] + lift, true, colorOf(part.name));
       if (scene.cut > 0) {
         ctx.globalAlpha = scene.shippedRow * scene.cut;
-        bar(ctx, at + stays, part.tokens - stays, ROWS[1], false, part.name === 'question' ? RED : DIM);
+        bar(ctx, at + stays, part.tokens - stays, ROWS[1] + lift, false, part.name === 'question' ? RED : DIM);
         ctx.globalAlpha = scene.shippedRow;
       }
       at += part.tokens;
@@ -225,41 +254,59 @@ export function drawScene(ctx, scene) {
   }
 
   // The rule: the instructions and the question first, then whole chunks while they fit.
+  // In motion the row rises in as the question glides from its place after all the parts to the end of the room; each
+  // chunk grows into its place as it is packed; and the chunk at which the packing stops glides from the end of the
+  // packed chunks, where it does not fit, to its place past the line, as the others that are left out rise in.
   if (scene.reserve > 0) {
     const kept = trace.kept.filter((number, index) => index < Math.ceil(scene.packed - 1e-9));
+    const lift = up(scene.reserve), rule = layoutOf(trace, trace.kept);
     ctx.globalAlpha = scene.reserve;
-    label(ctx, 'whole chunks', X_NAME, ROWS[2] + 14, GREEN);
-    for (const placed of layoutOf(trace, trace.kept)) {
+    label(ctx, 'whole chunks', X_NAME, ROWS[2] + 14 + lift, GREEN);
+    for (const placed of rule) {
       if (!placed.inPrompt) continue;
       if (placed.name.startsWith('chunk') && !kept.includes(Number(placed.name.slice(6)))) continue;
-      bar(ctx, placed.from, placed.tokens, ROWS[2], true, colorOf(placed.name));
+      const question = placed.name === 'question', chunk = placed.name.startsWith('chunk');
+      bar(ctx, question ? placed.from + (all - placed.tokens - placed.from) * (1 - grown(scene.reserve)) : placed.from, placed.tokens, ROWS[2] + lift, true, colorOf(placed.name),
+        chunk ? grown(got(m?.packed, trace.kept.indexOf(Number(placed.name.slice(6))))) : 1);
     }
     ctx.globalAlpha = 1;
     if (scene.leftOut > 0) {
       ctx.globalAlpha = scene.leftOut;
-      for (const placed of layoutOf(trace, trace.kept)) if (!placed.inPrompt) bar(ctx, placed.from, placed.tokens, ROWS[2], false, DIM);
+      const after = rule.filter((one) => one.inPrompt && one.name !== 'question').reduce((end, one) => one.from + one.tokens, 0);
+      rule.filter((one) => !one.inPrompt).forEach((one, k) => bar(ctx, k === 0 ? one.from + (after - one.from) * (1 - grown(scene.leftOut)) : one.from, one.tokens, ROWS[2] + (k === 0 ? 0 : up(scene.leftOut)), false, DIM));
       ctx.globalAlpha = 1;
     }
     say(scene.result, `${trace.used} of ${limit} tokens, and every part whole`, X_NAME + 96, ROWS[2] + BAR + 16, GREEN, 9.5);
   }
 
   // The practice variation: a chunk that does not fit is skipped, and the next ones are tried.
+  // In motion the row rises in, and each chunk that it adds glides from its place past the line in the row above into
+  // the room where it fits.
   if (scene.practiceRow > 0) {
+    const lift = up(scene.practiceRow), rule = layoutOf(trace, trace.kept);
     ctx.globalAlpha = scene.practiceRow;
-    label(ctx, 'skip, try next', X_NAME, ROWS[3] + 14, AMBER);
-    for (const placed of layoutOf(trace, trace.practice.kept)) bar(ctx, placed.from, placed.tokens, ROWS[3], placed.inPrompt, placed.inPrompt ? colorOf(placed.name) : DIM);
-    label(ctx, `${trace.practice.used} of ${limit} tokens`, X_NAME + 96, ROWS[3] + BAR + 16, AMBER, 9.5);
+    label(ctx, 'skip, try next', X_NAME, ROWS[3] + 14 + lift, AMBER);
+    for (const placed of layoutOf(trace, trace.practice.kept)) {
+      const before = rule.find((one) => one.name === placed.name);
+      const from = placed.inPrompt && !before.inPrompt ? placed.from + (before.from - placed.from) * (1 - grown(scene.practiceRow)) : placed.from;
+      bar(ctx, from, placed.tokens, ROWS[3] + lift, placed.inPrompt, placed.inPrompt ? colorOf(placed.name) : DIM);
+    }
+    label(ctx, `${trace.practice.used} of ${limit} tokens`, X_NAME + 96, ROWS[3] + BAR + 16 + lift, AMBER, 9.5);
     ctx.globalAlpha = 1;
   }
 
-  // The line of the limit, after the last token that has room.
+  // The line of the limit, after the last token that has room. In motion it grows down as the cut is made, and down
+  // through each row of a prompt as the row comes.
   const lineAlpha = Math.max(scene.cut, scene.reserve);
   if (lineAlpha > 0) {
-    const bottom = (scene.practiceRow > 0 ? ROWS[3] : (scene.reserve > 0 ? ROWS[2] : ROWS[1])) + BAR + 4;
+    const end = (row) => ROWS[row] + BAR + 4;
+    let bottom = ROWS[1] - 8 + (end(1) - ROWS[1] + 8) * grown(scene.cut);
+    if (scene.reserve > 0) bottom += (end(2) - end(1)) * grown(scene.reserve);
+    if (scene.practiceRow > 0) bottom += (end(3) - end(2)) * grown(scene.practiceRow);
     ctx.globalAlpha = lineAlpha;
     ctx.fillStyle = INK;
     ctx.fillRect(xOf(limit) - 1, ROWS[1] - 8, 1, bottom - ROWS[1] + 8);
-    label(ctx, `room for ${limit}`, xOf(limit) + 4, ROWS[1] - 8, INK, 9);
+    label(ctx, `room for ${limit}`, xOf(limit) + 4, ROWS[1] - 8 + up(lineAlpha), INK, 9);
     ctx.globalAlpha = 1;
   }
 
@@ -282,4 +329,5 @@ export function drawScene(ctx, scene) {
   ctx.strokeStyle = DIM; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, 438.5, 21, 13);
   label(ctx, 'not in the prompt', x + 30, 449);
   ctx.globalAlpha = 1;
+  if (m) drawRings(ctx, m.rings, (one) => one.box);
 }

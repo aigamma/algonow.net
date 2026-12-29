@@ -243,7 +243,9 @@ export const content = {
           instructions and the question get their room first, the question at the end of the
           room. Then chunk 1 and chunk 2 are added whole, and the three chunks that are left out
           stand past the line as outlines. The gap before the question is the room that is not
-          used. The last row is the practice variation, in which chunk 5 fills that gap. Step
+          used. The last row is the practice variation, in which chunk 5 fills that gap. In
+          motion, the bars past the line draw back to it as the cut is made, the question glides
+          to the end of the room, and each chunk grows into its place as it is packed. Step
           through with the buttons. The figure rests for two minutes before it plays again, and
           the motion setting in the site header can slow or stop it. Every result comes from the
           same functions run in the browser and is compared with the Python run.

@@ -7,6 +7,8 @@
 // the percentiles and the better share from the list. Tests compare the result
 // with that fixture, which the Python suite derives from the real solution.
 
+import { ease, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;              // one animation tick; the motion preference stretches it
@@ -124,9 +126,8 @@ export function buildTimeline(trace, data) {
 
 // ----------------------------------------------------------------- scene
 
-const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+export const DROP = 8, CLOSE_IN = 6;   // px a tile or a label drops or rises into place; px a ring closes in from
+const RING_CLOSE = 0.3, RING_FADE = 0.4;
 
 const BIN_STEP = 0.04;   // every difference is a multiple of one item over twenty-five items
 
@@ -140,7 +141,8 @@ export function binsFor(differences) {
   return bins;
 }
 
-// The drawable state at `elapsed` seconds.
+// The drawable state at `elapsed` seconds. Every motion is over before its step
+// ends, so each step ends on the same picture.
 export function sceneAt(timeline, trace, data, elapsed) {
   const t = Math.max(0, Math.min(elapsed, timeline.duration));
   let beatIndex = timeline.beats.findIndex((beat) => t < beat.start + beat.duration);
@@ -157,6 +159,17 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const items = data.old.map((oldResult, index) => ({ index, old: oldResult, new: data.new[index], drawn: 0 }));
   let gridAlpha = 1;
   if (beat.kind === 'intro') gridAlpha = ramp(local, 0.1, 0.6);
+  // The grid drops in a row at a time, and the three summary lines rise in under it.
+  const rowsIn = [0, 1, 2, 3, 4].map((row) => (beat.kind === 'intro' ? ramp(local, 0.1 + row * 0.12, 0.5) : 1));
+  const summaryIn = beat.kind === 'intro' ? ramp(local, 0.8, 0.5) : 1;
+  // A ring closes on a box `at` seconds into the step and fades from `goneAt`.
+  const rings = [];
+  const ring = (box, color, at, goneAt) => {
+    const close = ramp(local, at, RING_CLOSE);
+    const gone = ramp(local, goneAt, RING_FADE);
+    if (close > 0 && gone < 1) rings.push({ box, color, close, gone });
+  };
+  let adding = null;            // the bar of the resample that has just entered the histogram, growing
 
   // How many resamples have entered the histogram, and which one is on show.
   let completed = 0;
@@ -164,19 +177,27 @@ export function sceneAt(timeline, trace, data, elapsed) {
   let counter = null;           // the fill beat's running count
   if (beat.kind === 'resample') {
     completed = beat.number - 1 + (local >= COUNT_AT ? 1 : 0);
-    const shown = Math.round(ramp(local, TILES_AT, TILES) * beat.resample.indices.length);
+    const count = beat.resample.indices.length;
+    const shown = Math.round(ramp(local, TILES_AT, TILES) * count);
+    // each tile drops in as it is drawn; the score drops in under the tiles
     current = { number: beat.number, indices: beat.resample.indices.slice(0, shown), old: beat.resample.old, new: beat.resample.new,
-      difference: beat.resample.difference, scored: local >= SCORE_AT };
+      difference: beat.resample.difference, scored: local >= SCORE_AT,
+      tilesIn: beat.resample.indices.slice(0, shown).map((index, position) => ramp(local, TILES_AT + ((position + 0.5) / count) * TILES, 0.25)),
+      scoreIn: ramp(local, SCORE_AT, 0.3) };
+    if (local >= COUNT_AT) adding = { points: Math.round(beat.resample.difference * 100), share: ease(ramp(local, COUNT_AT, 0.2)) };
   } else if (beatIndex > 0 && beatIndex < quickIndex) {
     completed = SHOWN;
   } else if (beat.kind === 'quick') {
     const started = Math.min(QUICK_COUNT, Math.floor(local / QUICK_STEP) + 1);
     completed = SHOWN + started;
     const resample = trace.resamples[SHOWN + started - 1];
-    current = { number: SHOWN + started, indices: resample.indices, old: resample.old, new: resample.new, difference: resample.difference, scored: true };
+    const enteredAt = (started - 1) * QUICK_STEP;
+    current = { number: SHOWN + started, indices: resample.indices, old: resample.old, new: resample.new, difference: resample.difference, scored: true,
+      tilesIn: resample.indices.map(() => ramp(local, enteredAt, 0.15)), scoreIn: 1 };
+    adding = { points: Math.round(resample.difference * 100), share: ease(ramp(local, enteredAt, 0.2)) };
   } else if (beat.kind === 'fill') {
     const shownSoFar = SHOWN + QUICK_COUNT;
-    completed = shownSoFar + Math.round(easeInOut(ramp(local, 0.2, FILL - 0.6)) * (total - shownSoFar));
+    completed = shownSoFar + Math.round(ease(ramp(local, 0.2, FILL - 0.6)) * (total - shownSoFar));
     counter = { done: completed, total };
   } else if (beatIndex > fillIndex) {
     completed = total;
@@ -193,13 +214,37 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const maxCount = Math.max(...finalBins.map((bin) => bin.count));
 
   const intervalAlpha = beatIndex < intervalIndex ? 0 : beatIndex === intervalIndex ? ramp(local, 0.2, 0.8) : 1;
-  const shadeAlpha = beatIndex < practiceIndex ? 0 : beatIndex === practiceIndex ? easeInOut(ramp(local, 0.2, 1)) : 1;
+  // the zero line is drawn down and the bracket opens out from its middle to the two percentiles
+  const intervalReach = beatIndex < intervalIndex ? 0 : beatIndex === intervalIndex ? ease(ramp(local, 0.2, 0.8)) : 1;
+  const shadeAlpha = beatIndex < practiceIndex ? 0 : beatIndex === practiceIndex ? ease(ramp(local, 0.2, 1)) : 1;
   const better = trace.differences.filter((difference) => difference > 0).length;
+  // The practice shades the bars above zero one after another, from the base up, and counts what it has shaded.
+  const above = finalBins.filter((bin) => bin.points > 0);
+  const shades = {};
+  above.forEach((bin, order) => { shades[bin.points] = beatIndex < practiceIndex ? 0 : beatIndex === practiceIndex ? ease(ramp(local, 0.2 + order * 0.15, 0.3)) : 1; });
+  const aboveSoFar = Math.round(above.reduce((total, bin) => total + bin.count * shades[bin.points], 0));
+
+  // The rings. Intro: once what shipped is named, the two accuracies, then the gain. A shown resample: its bar, in
+  // the colour of its sign. Interval: zero, inside the bracket. Outro: the gain, then the interval it sits in.
+  // Practice: the bars above zero.
+  const summary = summaryLines(sum(data.old), sum(data.new), data.old.length, trace.accuracy);
+  const indexOf = (value) => finalBins.findIndex((bin) => bin.points === Math.round(value * 100));
+  if (beat.kind === 'intro') { ring(summaryBox(summary, 0, 1), INK, 1.7, 2.1); ring(summaryBox(summary, 2, 2), INK, 2.15, 2.55); }
+  if (beat.kind === 'resample') {
+    const index = indexOf(beat.resample.difference);
+    ring(binBox(finalBins.length, maxCount, index, bins[index].count), beat.resample.difference > 0 ? BLUE : beat.resample.difference < 0 ? RED : INK, 1.85, 2.15);
+  }
+  if (beat.kind === 'interval') ring(zeroBox(finalBins.length, indexOf(0)), INK, 1.4, 1.9);
+  if (beat.kind === 'outro') {
+    ring(summaryBox(summary, 2, 2), INK, 0.2, 0.6);
+    ring(intervalLabelBox(finalBins.length, indexOf(trace.interval.low), indexOf(trace.interval.high), intervalLabel(trace.interval)), AMBER, 0.9, 1.3);
+  }
+  if (beat.kind === 'practice') ring(aboveBox(finalBins, maxCount), GREEN, 1.9, 2.4);
 
   const caption = beat.kind === 'intro' && local >= INTRO_LATE_AT ? beat.captionLate : beat.caption;
   return {
-    t, beatIndex, beat: beat.kind, caption, items, gridAlpha, current, counter, completed, total, bins, maxCount,
-    interval: trace.interval, intervalAlpha, shadeAlpha, better, betterFraction: trace.better_fraction,
+    t, beatIndex, beat: beat.kind, caption, items, gridAlpha, rowsIn, summaryIn, current, counter, completed, total, bins, maxCount, adding,
+    interval: trace.interval, intervalAlpha, intervalReach, shadeAlpha, shades, aboveSoFar, rings, better, betterFraction: trace.better_fraction,
     accuracy: trace.accuracy, oldRight: sum(data.old), newRight: sum(data.new), n: data.old.length, seed: data.seed,
     finished: t >= timeline.duration,
   };
@@ -213,6 +258,31 @@ const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 const GRID_X = 28, GRID_Y = 80, CELL = 40, GAP = 6;
 const TILE_X = 300, TILE_Y = 80, TILE_W = 46, TILE_H = 28, TILE_GAP = 5;
 const HIST_X = 596, HIST_W = 284, HIST_BASE = 300, HIST_MAX = 180;
+export const COLOR = { ink: INK, dim: DIM, blue: BLUE, green: GREEN, amber: AMBER, red: RED };
+export { GRID_X, GRID_Y, CELL, GAP, TILE_X, TILE_Y, TILE_H, TILE_GAP, HIST_X, HIST_W, HIST_BASE, HIST_MAX };
+const away = (value) => DROP * (1 - ease(value));
+const SUMMARY_Y = GRID_Y + 5 * (CELL + GAP) + 10;
+const summaryLines = (oldRight, newRight, n, accuracy) => [`old right ${oldRight} of ${n} (${pct(accuracy.old)})`,
+  `new right ${newRight} of ${n} (${pct(accuracy.new)})`, `observed difference ${points(accuracy.difference)} points`];
+const intervalLabel = (interval) => `95% interval ${points(interval.low)} to ${points(interval.high)}`;
+
+// The boxes the rings close on (seven pixels a character for a text, wide enough for any monospace font): summary lines first to last; the bar of a bin
+// of `count`; the zero label and the bracket under it; the label of the interval; every bar above zero.
+const binX = (bins, index) => HIST_X + index * (HIST_W / bins);
+const binScale = (maxCount) => HIST_MAX / Math.max(1, maxCount);
+export const summaryBox = (lines, first, last) => [GRID_X - 4, SUMMARY_Y - 12 + first * 16,
+  7 * Math.max(...lines.slice(first, last + 1).map((line) => line.length)) + 8, (last - first) * 16 + 16];
+export const binBox = (bins, maxCount, index, count) => [binX(bins, index) - 1, HIST_BASE - count * binScale(maxCount) - 4, HIST_W / bins + 2, count * binScale(maxCount) + 8];
+export const zeroBox = (bins, zeroIndex) => [binX(bins, zeroIndex) + HIST_W / bins / 2 - 18, HIST_BASE + 22, 36, 30];
+export const intervalLabelBox = (bins, lowIndex, highIndex, label) => {
+  const middle = (binX(bins, lowIndex) + binX(bins, highIndex)) / 2 + HIST_W / bins / 2;
+  return [middle - (7 * label.length + 8) / 2, HIST_BASE + 49, 7 * label.length + 8, 16];
+};
+export const aboveBox = (bins, maxCount) => {
+  const first = bins.findIndex((bin) => bin.points > 0);
+  const tallest = Math.max(...bins.slice(first).map((bin) => bin.count));
+  return [binX(bins.length, first) - 1, HIST_BASE - tallest * binScale(maxCount) - 4, (bins.length - first) * (HIST_W / bins.length) + 2, tallest * binScale(maxCount) + 8];
+};
 
 function rounded(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -244,17 +314,20 @@ export function drawScene(ctx, scene) {
   ctx.fillText('differences, new minus old (points)', HIST_X, 62);
 
   // The 25 items as split squares: old on the left half, new on the right.
-  ctx.globalAlpha = scene.gridAlpha;
   scene.items.forEach((item) => {
+    const row = Math.floor(item.index / 5);
+    const a = scene.gridAlpha * scene.rowsIn[row];
     const r = cellRect(item.index);
+    r.y -= away(scene.rowsIn[row]);   // the grid drops in a row at a time
+    ctx.globalAlpha = a;
     ctx.fillStyle = PANEL;
     rounded(ctx, r.x, r.y, r.w, r.h, 4); ctx.fill();
-    ctx.globalAlpha = scene.gridAlpha * 0.55;
+    ctx.globalAlpha = a * 0.55;
     ctx.fillStyle = item.old ? GREEN : RED;
     ctx.fillRect(r.x + 3, r.y + 3, r.w / 2 - 4, r.h - 6);
     ctx.fillStyle = item.new ? GREEN : RED;
     ctx.fillRect(r.x + r.w / 2 + 1, r.y + 3, r.w / 2 - 4, r.h - 6);
-    ctx.globalAlpha = scene.gridAlpha;
+    ctx.globalAlpha = a;
     ctx.strokeStyle = item.drawn ? BLUE : LINE;
     ctx.lineWidth = item.drawn ? 1.5 : 1;
     rounded(ctx, r.x, r.y, r.w, r.h, 4); ctx.stroke();
@@ -270,26 +343,27 @@ export function drawScene(ctx, scene) {
     }
     ctx.textAlign = 'left';
   });
-  ctx.globalAlpha = 1;
+  ctx.globalAlpha = scene.summaryIn;
   ctx.fillStyle = DIM;
   ctx.font = `10.5px ${MONO}`;
-  const summaryY = GRID_Y + 5 * (CELL + GAP) + 10;
-  ctx.fillText(`old right ${scene.oldRight} of ${scene.n} (${pct(scene.accuracy.old)})`, GRID_X, summaryY);
-  ctx.fillText(`new right ${scene.newRight} of ${scene.n} (${pct(scene.accuracy.new)})`, GRID_X, summaryY + 16);
-  ctx.fillText(`observed difference ${points(scene.accuracy.difference)} points`, GRID_X, summaryY + 32);
+  summaryLines(scene.oldRight, scene.newRight, scene.n, scene.accuracy).forEach((line, index) => ctx.fillText(line, GRID_X, SUMMARY_Y + index * 16 + away(scene.summaryIn)));
+  ctx.globalAlpha = 1;
 
   // The current resample: its drawn indices as tiles, duplicates repeated.
   if (scene.current) {
     const c = scene.current;
     c.indices.forEach((index, position) => {
       const r = tileRect(position);
+      const a = c.tilesIn[position];
+      r.y -= away(a);                 // each tile drops in as it is drawn
       const item = scene.items[index];
+      ctx.globalAlpha = a;
       ctx.fillStyle = PANEL;
       rounded(ctx, r.x, r.y, r.w, r.h, 3); ctx.fill();
-      ctx.globalAlpha = 0.5;
+      ctx.globalAlpha = 0.5 * a;
       ctx.fillStyle = itemColor(item);
       rounded(ctx, r.x, r.y, r.w, r.h, 3); ctx.fill();
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = a;
       ctx.strokeStyle = LINE;
       rounded(ctx, r.x, r.y, r.w, r.h, 3); ctx.stroke();
       ctx.fillStyle = INK;
@@ -297,9 +371,10 @@ export function drawScene(ctx, scene) {
       ctx.textAlign = 'center';
       ctx.fillText(String(index + 1), r.x + r.w / 2, r.y + r.h / 2 + 4);
       ctx.textAlign = 'left';
+      ctx.globalAlpha = 1;
     });
     if (c.scored) {
-      const y = TILE_Y + 5 * (TILE_H + TILE_GAP) + 14;
+      const y = TILE_Y + 5 * (TILE_H + TILE_GAP) + 14 - away(c.scoreIn);
       ctx.fillStyle = DIM;
       ctx.font = `11px ${MONO}`;
       ctx.fillText(`old right ${c.old}   new right ${c.new}`, TILE_X, y);
@@ -330,15 +405,17 @@ export function drawScene(ctx, scene) {
   ctx.stroke();
   scene.bins.forEach((bin, index) => {
     const x = HIST_X + index * binW;
-    const h = bin.count * scale;
+    const growing = scene.adding && scene.adding.points === bin.points;   // the newest bar grows to its new count
+    const h = (growing ? bin.count - 1 + scene.adding.share : bin.count) * scale;
     if (bin.count > 0) {
       ctx.globalAlpha = 0.6;
       ctx.fillStyle = BLUE;
       ctx.fillRect(x + 1, HIST_BASE - h, binW - 2, h);
-      if (bin.points > 0 && scene.shadeAlpha > 0) {
-        ctx.globalAlpha = 0.55 * scene.shadeAlpha;
+      const shade = scene.shades[bin.points] || 0;
+      if (bin.points > 0 && shade > 0) {
+        ctx.globalAlpha = 0.55;
         ctx.fillStyle = GREEN;
-        ctx.fillRect(x + 1, HIST_BASE - h, binW - 2, h);
+        ctx.fillRect(x + 1, HIST_BASE - h * shade, binW - 2, h * shade);
       }
       ctx.globalAlpha = 1;
     }
@@ -364,14 +441,14 @@ export function drawScene(ctx, scene) {
     ctx.setLineDash([3, 3]);
     ctx.beginPath();
     ctx.moveTo(x, HIST_BASE - HIST_MAX);
-    ctx.lineTo(x, HIST_BASE + 22);
+    ctx.lineTo(x, HIST_BASE - HIST_MAX + (HIST_MAX + 22) * scene.intervalReach);   // drawn down
     ctx.stroke();
     ctx.restore();
     ctx.globalAlpha = scene.intervalAlpha;
     ctx.fillStyle = INK;
     ctx.font = `9.5px ${MONO}`;
     ctx.textAlign = 'center';
-    ctx.fillText('zero', x, HIST_BASE + 33);
+    ctx.fillText('zero', x, HIST_BASE + 33 - away(scene.intervalAlpha));
     ctx.textAlign = 'left';
   }
   if (scene.intervalAlpha > 0) {
@@ -380,24 +457,40 @@ export function drawScene(ctx, scene) {
     const x0 = HIST_X + (lowIndex + 0.5) * binW;
     const x1 = HIST_X + (highIndex + 0.5) * binW;
     const y = HIST_BASE + 46;
+    const middle = (x0 + x1) / 2;
+    const open = (end) => (scene.intervalReach === 1 ? end : middle + (end - middle) * scene.intervalReach);   // from the middle out
     ctx.globalAlpha = scene.intervalAlpha;
     ctx.strokeStyle = AMBER;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(x0, y - 6); ctx.lineTo(x0, y); ctx.lineTo(x1, y); ctx.lineTo(x1, y - 6);
+    ctx.moveTo(open(x0), y - 6); ctx.lineTo(open(x0), y); ctx.lineTo(open(x1), y); ctx.lineTo(open(x1), y - 6);
     ctx.stroke();
     ctx.lineWidth = 1;
     ctx.fillStyle = AMBER;
     ctx.font = `10.5px ${MONO}`;
     ctx.textAlign = 'center';
-    ctx.fillText(`95% interval ${points(scene.interval.low)} to ${points(scene.interval.high)}`, (x0 + x1) / 2, y + 15);
+    ctx.fillText(intervalLabel(scene.interval), middle, y + 15 + away(scene.intervalAlpha));
     ctx.textAlign = 'left';
   }
   if (scene.shadeAlpha > 0) {
     ctx.globalAlpha = scene.shadeAlpha;
     ctx.fillStyle = GREEN;
     ctx.font = `10.5px ${MONO}`;
-    ctx.fillText(`above zero: ${scene.better} of ${scene.total} (${pct(scene.betterFraction)})`, HIST_X, HIST_BASE - HIST_MAX - 26);
+    ctx.fillText(`above zero: ${scene.aboveSoFar} of ${scene.total} (${pct(scene.aboveSoFar / scene.total)})`, HIST_X, HIST_BASE - HIST_MAX - 26);
   }
   ctx.globalAlpha = 1;
+
+  // The rings, last: each closes in on its box from CLOSE_IN px out, then fades once it has made its point.
+  for (const item of scene.rings) {
+    const out = CLOSE_IN * (1 - ease(item.close));
+    const [rx, ry, rw, rh] = item.box;
+    ctx.globalAlpha = 1 - item.gone;
+    ctx.strokeStyle = item.color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.rect(rx - out, ry - out, rw + 2 * out, rh + 2 * out);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = 1;
 }

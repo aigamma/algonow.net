@@ -229,11 +229,14 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The bootstrap from the file, run on its own 25 items at a reading pace: about two and a half seconds per
-          shown resample, under half a minute in all. The 25 items stand as split squares on the left, old on the left
-          half and new on the right; each shown resample draws its 25 tiles in the middle, with repeats, and scores
-          both models; the histogram of differences on the right grows by one bar per resample, then fills with the
-          remaining resamples computed by the Python file; the 95% interval bracket and the zero line appear; and
-          the practice variation shades the resamples above zero. Step through with the buttons. The figure rests
+          shown resample, under half a minute in all. The 25 items drop in as split squares on the left, old on the
+          left half and new on the right, and rings mark the two accuracies and the gain that shipped. Each shown
+          resample drops its 25 tiles in the middle as they are drawn, with repeats, and scores both models; its bar
+          grows in the histogram of differences on the right under a ring, blue above zero and red below. Eight more
+          pass quickly, then the remaining resamples, computed by the Python file, fill the histogram. The zero line is
+          drawn down, the 95% interval bracket opens out to the two percentiles, and a ring marks zero inside it; the
+          outro rings the gain and then the interval. The practice variation shades the bars above zero one after
+          another while the count climbs to 119. Step through with the buttons. The figure rests
           for two minutes before it plays again, and the motion setting in the site header can slow or stop it. The
           shown resamples are rescored in the browser from the indices the Python file drew, and the interval is
           recomputed from its differences and checked against the Python run.

@@ -7,6 +7,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, percentile, roundHalfEven, binsFor, W, H } from '../scenarios/benchmark-bootstrap-interval/visuals/bootstrapModel.js';
+import { DROP, CLOSE_IN, COLOR, GRID_X, TILE_X, HIST_X, HIST_W, HIST_BASE, HIST_MAX, cellRect, tileRect, summaryBox, binBox, zeroBox, intervalLabelBox, aboveBox, pct, points } from '../scenarios/benchmark-bootstrap-interval/visuals/bootstrapModel.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/benchmark-bootstrap-interval/python/fixtures/results.json');
@@ -97,4 +99,183 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
     drawScene(ctx, sceneAt(timeline, trace, data, t));
   }
   for (const needed of ['fillRect', 'fillText', 'stroke', 'fill', 'beginPath', 'setLineDash']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds) => frame(W, H, (moment) => sceneAt(timeline, trace, data, moment), drawScene, seconds);
+const stepsOf = (kind) => timeline.beats.filter((beat) => beat.kind === kind);
+// Every 0.02 s of a step, and its very last moment.
+const framesOf = (beat) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnAt(t)]);
+  out.push([beat.start + beat.duration - 1e-6, drawnAt(beat.start + beat.duration - 1e-6)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const howMany = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+const finalBins = (() => { const bins = binsFor(trace.differences); for (const difference of trace.differences) bins.find((bin) => bin.points === Math.round(difference * 100)).count += 1; return bins; })();
+const MAX = Math.max(...finalBins.map((bin) => bin.count));
+const BIN_W = HIST_W / finalBins.length;
+const SCALE = HIST_MAX / MAX;
+const binOf = (value) => finalBins.findIndex((bin) => bin.points === Math.round(value * 100));
+const summary = [`old right 17 of 25 (${pct(trace.accuracy.old)})`, `new right 18 of 25 (${pct(trace.accuracy.new)})`, `observed difference ${points(trace.accuracy.difference)} points`];
+const intervalText = `95% interval ${points(trace.interval.low)} to ${points(trace.interval.high)}`;
+const SUMMARY_Y = 320;
+// A text that drops (or, with `below`, rises) DROP px into its place and settles there; gives when it was first drawn.
+const settles = (frames, find, rest, what, below = false) => {
+  const items = frames.map(([t, drawn]) => [t, drawn.texts.find((item) => item.alpha > 0 && find(item))]).filter(([, item]) => item);
+  const values = items.map(([, item]) => item.y);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(below ? values.map((y) => -y) : values, what);
+  assert.ok(howMany(values) >= 5 && within(values[0], rest + (below ? DROP : -DROP), 1) && within(values.at(-1), rest), `${what} comes ${DROP} px into place`);
+  return items[0][0];
+};
+// A ring that closes in on its box from CLOSE_IN px out, in its colour; gives when it was first drawn.
+const closesOn = (frames, color, box, what) => {
+  const own = (drawn) => drawn.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && item.box[2] - item.box[0] > 8 && item.box[3] - item.box[1] > 8
+    && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6) && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6)
+    && within(item.box[3] - item.box[1] - (item.box[2] - item.box[0]), box[3] - box[2], 1e-6));
+  const widths = frames.map(([, drawn]) => own(drawn)).filter(Boolean).map((item) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  oneWay(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(howMany(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths.at(-1), box[2]), `the ring on ${what} is seen closing in`);
+  return frames.find(([, drawn]) => own(drawn))[0];
+};
+// Whether a text (six pixels a character, as the QA recorder measures) sits inside a box.
+const inside = (item, box) => {
+  const width = item.text.length * 6;
+  const left = item.align === 'right' ? item.x - width : item.align === 'center' ? item.x - width / 2 : item.x;
+  return left >= box[0] && left + width <= box[0] + box[2] && item.y - 8 >= box[1] && item.y <= box[1] + box[3];
+};
+// The blue bar of a histogram bin, as drawn.
+const barOf = (drawn, index) => drawn.rects.find((item) => item.color === COLOR.blue && within(item.x, HIST_X + index * BIN_W + 1) && item.alpha === 0.6);
+
+test('the grid drops in a row at a time and the summary rises in under it; once what shipped is named, rings close on the two accuracies and then on the gain', () => {
+  const [intro] = stepsOf('intro');
+  const frames = framesOf(intro);
+  const rows = [0, 5, 10, 15, 20].map((index) => settles(frames, (item) => item.text === String(index + 1) && item.x < TILE_X, cellRect(index).y + 24, `row ${index / 5 + 1} of the grid`));
+  oneWay(rows, 'the rows, top to bottom');
+  assert.equal(howMany(rows), 5);
+  summary.forEach((line, index) => settles(frames, (item) => item.text === line, SUMMARY_Y + index * 16, `"${line}"`, true));
+  const accuracies = closesOn(frames, COLOR.ink, summaryBox(summary, 0, 1), 'the two accuracies');
+  const gain = closesOn(frames, COLOR.ink, summaryBox(summary, 2, 2), 'the gain');
+  assert.ok(accuracies < gain, 'the accuracies, then the gain');
+  assert.ok(sceneAt(timeline, trace, data, accuracies).caption.startsWith('What shipped'), 'once what shipped is named');
+  const rest = frames.at(-1)[1].texts;
+  summary.slice(0, 2).forEach((line) => assert.ok(inside(rest.find((item) => item.text === line), summaryBox(summary, 0, 1)), `"${line}" inside its ring`));
+  assert.ok(inside(rest.find((item) => item.text === summary[2]), summaryBox(summary, 2, 2)), 'the gain inside its ring');
+});
+
+test('each shown resample: its tiles drop in as they are drawn, its score drops in, and its bar grows by one in the histogram under a ring in the colour of its sign', () => {
+  for (const beat of stepsOf('resample')) {
+    const frames = framesOf(beat);
+    const { resample } = beat;
+    const firsts = [0, 12, 24].map((position) => settles(frames, (item) => item.text === String(resample.indices[position] + 1) && within(item.x, tileRect(position).x + 23) && item.x > GRID_X + 250, tileRect(position).y + 18, `tile ${position + 1} of resample ${beat.number}`));
+    oneWay(firsts, 'the tiles, in the order drawn');
+    assert.equal(howMany(firsts), 3);
+    const scored = settles(frames, (item) => item.text === `difference ${points(resample.difference)} points`, 279, `the score of resample ${beat.number}`);
+    assert.ok(scored > firsts.at(-1), 'once every tile is down');
+    const index = binOf(resample.difference);
+    const count = sceneAt(timeline, trace, data, beat.start + beat.duration - 1e-6).bins[index].count;
+    const heights = frames.map(([, drawn]) => barOf(drawn, index)).filter((item) => item && item.h > (count - 1) * SCALE + 1e-9).map((item) => item.h);
+    oneWay(heights, `the bar of resample ${beat.number}`);
+    assert.ok(howMany(heights) >= 5 && within(heights.at(-1), count * SCALE), `the bar of resample ${beat.number} grows by one, to ${count}`);
+    const color = resample.difference > 0 ? COLOR.blue : resample.difference < 0 ? COLOR.red : COLOR.ink;
+    const ringed = closesOn(frames, color, binBox(finalBins.length, MAX, index, count), `the bar of resample ${beat.number}`);
+    const whole = frames.find(([, drawn]) => { const bar = barOf(drawn, index); return bar && within(bar.h, count * SCALE); })[0];
+    assert.ok(ringed > whole, 'once the bar has grown');
+  }
+  assert.deepEqual(stepsOf('resample').map((beat) => points(beat.resample.difference)), ['-8.0', '+4.0', '+8.0', '+12.0'], 'one below zero, three above, as the narration says');
+});
+
+test('the quick resamples: every one of the eight drops its tiles in and grows its bar, one every third of a second', () => {
+  const [quick] = stepsOf('quick');
+  const frames = framesOf(quick);
+  for (let k = 0; k < 8; k += 1) {
+    const window = frames.filter(([t]) => t >= quick.start + k * 0.3 - 1e-9 && t < quick.start + (k + 1) * 0.3 - 1e-9);
+    const resample = trace.resamples[4 + k];
+    const ys = window.map(([, drawn]) => drawn.texts.find((item) => within(item.x, tileRect(0).x + 23) && item.text === String(resample.indices[0] + 1))).filter(Boolean).map((item) => item.y);
+    assert.ok(howMany(ys) >= 3 && within(ys.at(-1), tileRect(0).y + 18), `the tiles of resample ${5 + k} drop in`);
+    const index = binOf(resample.difference);
+    const heights = window.map(([, drawn]) => barOf(drawn, index)).filter(Boolean).map((item) => item.h);
+    oneWay(heights, `the bar of resample ${5 + k}`);
+    assert.ok(howMany(heights) >= 3, `the bar of resample ${5 + k} grows`);
+  }
+});
+
+test('the interval: the zero line is drawn down and the bracket opens from its middle out to the two percentiles, the labels come in, and a ring closes on zero inside the bracket', () => {
+  const [interval] = stepsOf('interval');
+  const frames = framesOf(interval);
+  const zeroX = HIST_X + (binOf(0) + 0.5) * BIN_W;
+  const ends = frames.map(([, drawn]) => drawn.paths.find((item) => item.kind === 'stroke' && item.color === COLOR.ink && within(item.box[0], zeroX) && within(item.box[2], zeroX))).filter(Boolean).map((item) => item.box[3]);
+  oneWay(ends, 'the zero line');
+  assert.ok(howMany(ends) >= 5 && ends[0] < HIST_BASE - HIST_MAX / 2 && within(ends.at(-1), HIST_BASE + 22), 'the zero line is seen drawn down');
+  const x0 = HIST_X + (binOf(trace.interval.low) + 0.5) * BIN_W;
+  const x1 = HIST_X + (binOf(trace.interval.high) + 0.5) * BIN_W;
+  const brackets = frames.map(([, drawn]) => drawn.paths.find((item) => item.kind === 'stroke' && item.color === COLOR.amber && within(item.box[3], HIST_BASE + 46))).filter(Boolean).map((item) => item.box);
+  oneWay(brackets.map((box) => box[2] - box[0]), 'the bracket');
+  for (const box of brackets) assert.ok(within((box[0] + box[2]) / 2, (x0 + x1) / 2, 1e-6), 'the bracket opens from its middle');
+  assert.ok(howMany(brackets.map((box) => box[2] - box[0])) >= 5 && within(brackets.at(-1)[0], x0) && within(brackets.at(-1)[2], x1), 'the bracket opens out to the two percentiles');
+  settles(frames, (item) => item.text === 'zero', HIST_BASE + 33, 'the zero label');
+  settles(frames, (item) => item.text === intervalText, HIST_BASE + 61, 'the interval label', true);
+  const box = zeroBox(finalBins.length, binOf(0));
+  const ringed = closesOn(frames, COLOR.ink, box, 'zero inside the bracket');
+  assert.equal(sceneAt(timeline, trace, data, ringed).intervalReach, 1, 'once the bracket is whole');
+  assert.ok(inside(frames.at(-1)[1].texts.find((item) => item.text === 'zero'), box) && box[1] < HIST_BASE + 46 && HIST_BASE + 46 < box[1] + box[3], 'the ring holds the zero label and the bracket under it');
+  assert.ok(x0 < zeroX && zeroX < x1 && trace.includes_zero, 'zero lies inside the interval');
+});
+
+test('the outro: a ring closes on the gain, then on the interval it sits inside', () => {
+  const [outro] = stepsOf('outro');
+  const frames = framesOf(outro);
+  const gain = closesOn(frames, COLOR.ink, summaryBox(summary, 2, 2), 'the gain');
+  const box = intervalLabelBox(finalBins.length, binOf(trace.interval.low), binOf(trace.interval.high), intervalText);
+  const interval = closesOn(frames, COLOR.amber, box, 'the interval');
+  assert.ok(gain < interval, 'the gain, then the interval');
+  assert.ok(inside(frames.at(-1)[1].texts.find((item) => item.text === intervalText), box), 'the interval label inside its ring');
+  assert.ok(trace.interval.low < trace.accuracy.difference && trace.accuracy.difference < trace.interval.high, 'the gain sits inside the interval');
+});
+
+test('the practice: the bars above zero are shaded one after another from the base up, the count follows the shading to 119, and a ring closes on the bars above zero', () => {
+  const [practice] = stepsOf('practice');
+  const frames = framesOf(practice);
+  const above = finalBins.map((bin, index) => [bin, index]).filter(([bin]) => bin.points > 0);
+  const shadeOf = (drawn, index) => drawn.rects.find((item) => item.color === COLOR.green && within(item.x, HIST_X + index * BIN_W + 1) && item.alpha === 0.55);
+  const firsts = above.map(([bin, index]) => {
+    const seen = frames.map(([t, drawn]) => [t, shadeOf(drawn, index)]).filter(([, item]) => item && item.h > 0);
+    oneWay(seen.map(([, item]) => item.h), `the shading of ${bin.points}`);
+    assert.ok(within(seen.at(-1)[1].h, bin.count * SCALE) && seen.every(([, item]) => within(item.y + item.h, HIST_BASE)), `the shading of ${bin.points} grows from the base to the top of its bar`);
+    return seen[0][0];
+  });
+  oneWay(firsts, 'the shading, bar after bar');
+  assert.equal(howMany(firsts), above.length);
+  const counts = frames.map(([, drawn]) => drawn.texts.find((item) => item.text.startsWith('above zero:'))).filter(Boolean).map((item) => Number(item.text.split(' ')[2]));
+  oneWay(counts, 'the count');
+  assert.ok(howMany(counts) >= 5 && counts.at(-1) === 119, 'the count is seen climbing to 119');
+  for (const [, drawn] of frames) {
+    const text = drawn.texts.find((item) => item.text.startsWith('above zero:'));
+    if (!text) continue;
+    const shaded = above.reduce((total, [, index]) => total + (shadeOf(drawn, index)?.h || 0) / SCALE, 0);
+    assert.equal(Number(text.text.split(' ')[2]), Math.round(shaded), 'the count is what has been shaded');
+  }
+  assert.equal(frames.at(-1)[1].texts.find((item) => item.text.startsWith('above zero:')).text, `above zero: 119 of 200 (${pct(trace.better_fraction)})`);
+  const box = aboveBox(finalBins, MAX);
+  const ringed = closesOn(frames, COLOR.green, box, 'the bars above zero');
+  assert.ok(Object.values(sceneAt(timeline, trace, data, ringed).shades).every((share) => share === 1), 'once every bar above zero is shaded');
+  for (const [bin, index] of above) assert.ok(HIST_X + index * BIN_W >= box[0] && HIST_X + (index + 1) * BIN_W <= box[0] + box[2] && HIST_BASE - bin.count * SCALE >= box[1], `the ring holds the bar of ${bin.points}`);
+});
+
+test('every step ends on its own picture: no ring, every bar and shading whole, every text in its place', () => {
+  const rests = new Set([36, 62, SUMMARY_Y, SUMMARY_Y + 16, SUMMARY_Y + 32, 259, 279, 140, 160, 311, HIST_BASE + 13, HIST_BASE - HIST_MAX - 10, HIST_BASE + 33, HIST_BASE + 61, HIST_BASE - HIST_MAX - 26].map((y) => y.toFixed(6)));
+  for (let index = 0; index < 25; index += 1) { rests.add((cellRect(index).y + 24).toFixed(6)); rests.add((cellRect(index).y + 10).toFixed(6)); rests.add((tileRect(index).y + 18).toFixed(6)); }
+  for (const beat of timeline.beats) {
+    const moment = beat.start + beat.duration - 1e-6;
+    const drawn = drawnAt(moment);
+    assert.ok(!drawn.paths.some((item) => item.kind === 'stroke' && item.box[2] - item.box[0] > 8 && item.box[3] - item.box[1] > 8), `no ring at the end of ${beat.kind}`);
+    for (const item of drawn.texts) assert.ok(rests.has(item.y.toFixed(6)), `"${item.text}" in its place at the end of ${beat.kind}`);
+    const scene = sceneAt(timeline, trace, data, moment);
+    scene.bins.forEach((bin, index) => { const bar = barOf(drawn, index); if (bin.count > 0) assert.ok(within(bar.h, bin.count * SCALE), `the bar of ${bin.points} whole at the end of ${beat.kind}`); });
+    assert.ok(Object.values(scene.shades).every((share) => share === 0 || share === 1), `the shading whole or absent at the end of ${beat.kind}`);
+  }
 });

@@ -27,7 +27,7 @@ export default function BootstrapViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="A paired bootstrap of the benchmark difference at a reading pace: twenty-five items resampled, the histogram of differences filling, and the ninety-five percent interval"
+      ariaLabel="A paired bootstrap of the benchmark difference at a reading pace: twenty-five items resampled, the histogram of differences filling, and the ninety-five percent interval. In motion, each shown resample's tiles drop in as they are drawn and its bar grows under a ring, the zero line is drawn down and the interval bracket opens out to the percentiles, and the bars above zero are shaded one after another while the count climbs to 119"
     />
   );
 }

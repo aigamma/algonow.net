@@ -27,7 +27,7 @@ export default function ClassBalanceViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Capping each label at three records with a seeded sample, label by label, then restoring input order and lifting the smallest label to the floor"
+      ariaLabel="Capping each label at three records with a seeded sample, label by label, then restoring input order and lifting the smallest label to the floor. In motion, the cards drop into their columns, the counts drop into the headers and the cap draws across, a ring checks each count against the cap, each card's border closes in as it is decided, the seeded picks first and then the cards left out, the kept ids glide into the strip, the panel drops in, and the repeat slides down out of the record it repeats before its chip glides to the end of the strip"
     />
   );
 }

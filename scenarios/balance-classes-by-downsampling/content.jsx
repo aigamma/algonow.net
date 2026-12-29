@@ -236,11 +236,14 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own twelve records at a reading pace: about three seconds per label,
-          under half a minute in all. The records sit in one column per label; the Counter fills the headers and the cap
-          line appears; then each label is decided in sorted order, access and outage kept whole in green, the billing
-          sample kept in blue and the four dropped records faded in red. The kept ids glide into a strip in input order,
-          the panel shows the counts before and after with the constant-answer baseline, and the practice variation
-          adds the r10 repeat. Step through with the buttons. The figure rests for two minutes before it plays again, and
+          under half a minute in all. The records drop into one column per label; the Counter's numbers drop into the
+          headers and the cap line draws across; then each label is decided in sorted order: a ring checks its count
+          against the cap, and each card's border closes in on it as it is decided, access and outage kept whole in
+          green down the column, the billing sample kept in blue in the order the seeded sample drew it, then the four
+          records it left out faded in red. The kept ids glide into a strip in input order, the panel drops in with the
+          counts before and after and the constant-answer baseline, and the practice variation rings outage, the label
+          below the floor, then slides the r10 repeat down out of r10 and glides its chip to the end of the strip. Step
+          through with the buttons. The figure rests for two minutes before it plays again, and
           the motion setting in the site header can slow or stop it. The ids the seeded sample chose come from the trace
           the Python tests derive from the real functions; everything else is recomputed in the browser and compared
           with that trace.

@@ -222,13 +222,16 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own configurations at a reading pace: about
-          thirty-one seconds in all. Every configuration is a point: the further right, the more it
-          costs, and the higher, the more accurate it is. An amber ring marks what shipped, the highest
-          point, far to the right. Two points then turn red, each joined to the point that beats it on
-          both counts. A green line of steps joins the other six, the front, from the cheapest to the
-          most accurate. A dotted line marks the accuracy that the assistant needs, and a green ring
-          marks the first point of the front above it. Lines at the bottom name both choices and what
-          lies between them, and the last step gives the result of the practice variation. Step through
+          thirty-one seconds in all. Every configuration is a point that rises from the cost axis to its
+          accuracy, the cheapest first: the further right, the more it costs, and the higher, the more
+          accurate it is. A line sweeps down from the top until it meets the highest point, far to the
+          right, and an amber ring closes in on it: what shipped. Two points then turn red, and a line
+          grows from each to the point that beats it on both counts. A green line of steps joins the
+          other six, the front, from the cheapest to the most accurate. A dotted line runs across at the
+          accuracy that the assistant needs, a dot walks the front from the cheapest point, and a green
+          ring closes in on the first point of the front above the line. Lines at the bottom name both
+          choices and what lies between them, and the last step gives the result of the practice
+          variation. Step through
           with the buttons. The figure rests for two minutes before it plays again, and the motion
           setting in the site header can slow or stop it. Every result comes from the same functions run
           in the browser and is compared with the Python run.

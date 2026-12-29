@@ -21,7 +21,7 @@ export default function ParetoFrontViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="A plot of eight configurations, with the cost for a thousand requests to the right and the accuracy upward. Six of them form a front that rises with the cost: small, small-rag, small-rag-8k, medium, medium-rag, and large-rag. Two are marked as beaten on both counts by medium-rag: medium-rag-8k and large. A ring marks the configuration that was taken as shipped, large-rag, the most accurate one at 6.10. Another ring marks medium-rag, the cheapest configuration on the front that reaches an accuracy of 85, at 1.90"
+      ariaLabel="A plot of eight configurations, with the cost for a thousand requests to the right and the accuracy upward. Six of them form a front that rises with the cost: small, small-rag, small-rag-8k, medium, medium-rag, and large-rag. Two are marked as beaten on both counts by medium-rag: medium-rag-8k and large. A ring marks the configuration that was taken as shipped, large-rag, the most accurate one at 6.10. Another ring marks medium-rag, the cheapest configuration on the front that reaches an accuracy of 85, at 1.90. The points rise into place, the cheapest first, a line sweeps down to the most accurate one, and a dot walks the front until it reaches the target"
     />
   );
 }

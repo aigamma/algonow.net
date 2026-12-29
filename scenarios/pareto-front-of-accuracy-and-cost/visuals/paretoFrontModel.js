@@ -6,6 +6,8 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 
+import { along, clamp01, ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -106,8 +108,13 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// How the figure moves: the grid grows from the left; each point rises from the cost axis to its accuracy, the
+// cheapest first; a line sweeps down from the top until it meets the most accurate point, and a ring closes in on
+// it; a red line grows from each beaten point to the one that beats it; the front is drawn as steps; the target line
+// runs across; a walker follows the front from the cheapest point until the first one that reaches the target, and
+// a ring closes in on it; lines drop in.
+const RISE_FOR = 0.6, SWEEP_AT = 0.1, SWEEP_FOR = 0.4, SWEEP_GONE_AT = 1.0, WALK_AT = 1.0, WALK_FOR = 0.9;
+export const DROP = 8, CLOSE_IN = 12, TOP = 88;
 
 // The drawable state at `elapsed` seconds: how far every point, mark, and line is on show, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -122,14 +129,15 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const byCost = [...trace.configs].sort((one, other) => one.cost - other.cost).map((config) => config.name);
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, target: trace.target, front: trace.front, shipped: trace.shipped, rule: trace.rule,
     difference: trace.difference, practice: trace.practice,
-    points: trace.configs.map((config) => ({ ...config, shown: state('intro', 0.5 + byCost.indexOf(config.name) * 0.3, 0.3),
+    sweep: state('shipped', SWEEP_AT, SWEEP_FOR), sweepGone: state('shipped', SWEEP_GONE_AT, 0.4), walk: state('target', WALK_AT, WALK_FOR),
+    points: trace.configs.map((config) => ({ ...config, shown: state('intro', 0.5 + byCost.indexOf(config.name) * 0.3, RISE_FOR),
       beaten: config.onFront ? 0 : state('beaten', 0.5, 0.5),
       link: config.onFront ? 0 : state('beaten', 1.4, 0.8) })),
     axes: state('intro', 0.1, 0.4),
     shippedRing: state('shipped', 0.5, 0.5),
     stairs: state('front', 0.5, 2.0),
     targetLine: state('target', 0.4, 0.6),
-    ruleRing: state('target', 1.6, 0.5),
+    ruleRing: state('target', WALK_AT + WALK_FOR, 0.5),
     shippedLine: state('shipped', 1.4, 0.5),
     beatenLine: state('beaten', 2.6, 0.5),
     ruleLine: state('target', 2.4, 0.5),
@@ -144,9 +152,23 @@ const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119', GRID = '#1d2638';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 export const LEFT = 28, PLOT_X = 110, PER_DOLLAR = 115, PLOT_BOTTOM = 300, FLOOR = 70, PER_POINT = 230 / 18;
+export const COLOR = { ink: INK, green: GREEN, amber: AMBER, red: RED, grid: GRID };
 
 export const xOf = (cost) => PLOT_X + cost * PER_DOLLAR;
 export const yOf = (accuracy) => PLOT_BOTTOM - (accuracy - FLOOR) * PER_POINT;
+export const PLOT_RIGHT = xOf(6.6);
+
+// The corners of the front drawn as steps, from its cheapest point up to the point named `last`: to the right at the
+// accuracy of one point, then up to the next.
+export function stepsTo(points, frontNames, last) {
+  const byName = Object.fromEntries(points.map((point) => [point.name, point]));
+  const steps = frontNames.slice(0, frontNames.indexOf(last) + 1).map((name) => byName[name]);
+  const corners = [{ x: xOf(steps[0].cost), y: yOf(steps[0].accuracy) }];
+  for (let place = 1; place < steps.length; place += 1) {
+    corners.push({ x: xOf(steps[place].cost), y: yOf(steps[place - 1].accuracy) }, { x: xOf(steps[place].cost), y: yOf(steps[place].accuracy) });
+  }
+  return corners;
+}
 
 // Where the name of a configuration stands beside its point, so that no two names meet.
 export const NAME_AT = {
@@ -173,25 +195,27 @@ export function drawScene(ctx, scene) {
     label(ctx, text, x, y, color, size, align);
     ctx.globalAlpha = 1;
   };
+  const fall = (alpha) => DROP * (1 - ease(alpha));
+  // A ring that closes in on a point as it appears.
   const ring = (alpha, x, y, color) => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
     ctx.strokeStyle = color;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(x, y, 9, 0, Math.PI * 2);
+    ctx.arc(x, y, 9 + CLOSE_IN * (1 - ease(alpha)), 0, Math.PI * 2);
     ctx.stroke();
     ctx.lineWidth = 1;
     ctx.globalAlpha = 1;
   };
   label(ctx, 'eight configurations by cost and accuracy, and the ones that no other one beats', LEFT, 30, INK, 13);
 
-  // The axes: accuracy upward, cost to the right.
+  // The axes: accuracy upward, cost to the right; the grid grows from the left.
   if (scene.axes > 0) {
     ctx.globalAlpha = scene.axes;
     for (const accuracy of [70, 75, 80, 85]) {
       ctx.fillStyle = GRID;
-      ctx.fillRect(PLOT_X, yOf(accuracy), xOf(6.6) - PLOT_X, 1);
+      ctx.fillRect(PLOT_X, yOf(accuracy), (PLOT_RIGHT - PLOT_X) * ease(scene.axes), 1);
       label(ctx, String(accuracy), PLOT_X - 10, yOf(accuracy) + 4, DIM, 10.5, 'right');
     }
     for (const cost of [0, 1, 2, 3, 4, 5, 6]) label(ctx, cost.toFixed(2), xOf(cost), PLOT_BOTTOM + 18, DIM, 10.5, 'center');
@@ -200,13 +224,21 @@ export function drawScene(ctx, scene) {
     ctx.globalAlpha = 1;
   }
 
-  // What the assistant needs: a line across the plot.
+  // What the assistant needs: a line that runs across the plot.
   if (scene.targetLine > 0) {
+    const reach = PLOT_X + (PLOT_RIGHT - PLOT_X) * ease(scene.targetLine);
     ctx.globalAlpha = scene.targetLine;
     ctx.fillStyle = GREEN;
-    for (let x = PLOT_X; x < xOf(6.6); x += 10) ctx.fillRect(x, yOf(scene.target), 5, 1);
+    for (let x = PLOT_X; x < reach; x += 10) ctx.fillRect(x, yOf(scene.target), Math.min(5, reach - x), 1);
     ctx.globalAlpha = 1;
-    say(scene.targetLine, `accurate enough: ${scene.target.toFixed(1)}`, PLOT_X + 8, yOf(scene.target) - 6, GREEN);
+    say(scene.targetLine, `accurate enough: ${scene.target.toFixed(1)}`, PLOT_X + 8, yOf(scene.target) - 6 - fall(scene.targetLine), GREEN);
+  }
+  // What shipped took the most accurate one: a solid line sweeps down from the top until it meets it.
+  if (scene.sweep > 0 && scene.sweepGone < 1) {
+    ctx.globalAlpha = 1 - scene.sweepGone;
+    ctx.fillStyle = AMBER;
+    ctx.fillRect(PLOT_X, lerp(yOf(TOP), yOf(scene.shipped.accuracy), ease(scene.sweep)), PLOT_RIGHT - PLOT_X, 1);
+    ctx.globalAlpha = 1;
   }
 
   // The front as steps: to the right at the accuracy of one configuration, then up to the next.
@@ -232,25 +264,35 @@ export function drawScene(ctx, scene) {
     ctx.lineWidth = 1;
   }
 
-  // A beaten configuration is joined to the one that beats it.
+  // A beaten configuration is joined to the one that beats it: the line grows from it to the winner.
   for (const point of scene.points) {
     if (point.link <= 0) continue;
     const winner = byName[point.beatenBy];
-    ctx.globalAlpha = point.link * 0.8;
+    const p = ease(point.link);
+    ctx.globalAlpha = 0.8;
     ctx.strokeStyle = RED;
     ctx.beginPath();
     ctx.moveTo(xOf(point.cost), yOf(point.accuracy));
-    ctx.lineTo(xOf(winner.cost), yOf(winner.accuracy));
+    ctx.lineTo(lerp(xOf(point.cost), xOf(winner.cost), p), lerp(yOf(point.accuracy), yOf(winner.accuracy), p));
     ctx.stroke();
     ctx.globalAlpha = 1;
   }
+  // The rule walks the front from the cheapest point until the first one that is accurate enough.
+  if (scene.walk > 0 && scene.walk < 1) {
+    const at = along(stepsTo(scene.points, scene.front, scene.rule.name), scene.walk);
+    ctx.fillStyle = GREEN;
+    ctx.beginPath();
+    ctx.arc(at.x, at.y, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
+  // Each point rises from the cost axis to its accuracy.
   for (const point of scene.points) {
     if (point.shown <= 0) continue;
     const x = xOf(point.cost);
-    const y = yOf(point.accuracy);
+    const y = lerp(PLOT_BOTTOM, yOf(point.accuracy), ease(point.shown));
     const color = point.beaten > 0 ? RED : INK;
-    ctx.globalAlpha = point.shown;
+    ctx.globalAlpha = clamp01(point.shown * 2);
     ctx.fillStyle = color;
     ctx.beginPath();
     ctx.arc(x, y, 4, 0, Math.PI * 2);
@@ -264,11 +306,11 @@ export function drawScene(ctx, scene) {
 
   const beaten = scene.points.filter((point) => !point.onFront);
   const winners = [...new Set(beaten.map((point) => point.beatenBy))];
-  say(scene.shippedLine, `as shipped, the most accurate one: ${scene.shipped.name}, ${scene.shipped.accuracy.toFixed(1)} at ${scene.shipped.cost.toFixed(2)}`, LEFT, 366, RED);
-  say(scene.beatenLine, `${beaten.map((point) => point.name).join(' and ')} are beaten on both counts by ${winners.join(' and ')}: less accurate, and dearer`, LEFT, 384, RED);
-  say(scene.ruleLine, `the cheapest on the front with ${scene.target.toFixed(1)} or more: ${scene.rule.name}, ${scene.rule.accuracy.toFixed(1)} at ${scene.rule.cost.toFixed(2)}`, LEFT, 402, GREEN);
-  say(scene.totalsLine, `${scene.difference.points.toFixed(1)} points less than what shipped, for ${scene.difference.cost.toFixed(2)} less a thousand requests`, LEFT, 420, INK);
-  say(scene.practiceLine, `practice: with the seconds counted, ${scene.practice.back.join(' and ')} is back, and ${scene.practice.front.length} of ${scene.points.length} are on the front`, LEFT, 438, AMBER);
+  say(scene.shippedLine, `as shipped, the most accurate one: ${scene.shipped.name}, ${scene.shipped.accuracy.toFixed(1)} at ${scene.shipped.cost.toFixed(2)}`, LEFT, 366 - fall(scene.shippedLine), RED);
+  say(scene.beatenLine, `${beaten.map((point) => point.name).join(' and ')} are beaten on both counts by ${winners.join(' and ')}: less accurate, and dearer`, LEFT, 384 - fall(scene.beatenLine), RED);
+  say(scene.ruleLine, `the cheapest on the front with ${scene.target.toFixed(1)} or more: ${scene.rule.name}, ${scene.rule.accuracy.toFixed(1)} at ${scene.rule.cost.toFixed(2)}`, LEFT, 402 - fall(scene.ruleLine), GREEN);
+  say(scene.totalsLine, `${scene.difference.points.toFixed(1)} points less than what shipped, for ${scene.difference.cost.toFixed(2)} less a thousand requests`, LEFT, 420 - fall(scene.totalsLine), INK);
+  say(scene.practiceLine, `practice: with the seconds counted, ${scene.practice.back.join(' and ')} is back, and ${scene.practice.front.length} of ${scene.points.length} are on the front`, LEFT, 438 - fall(scene.practiceLine), AMBER);
 
   // The key.
   let x = LEFT;

@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, bestShipped, beats, beatsOnThree, beatenBy, front, cheapestReaching, xOf, yOf, NAME_AT, W, H } from '../scenarios/pareto-front-of-accuracy-and-cost/visuals/paretoFrontModel.js';
+import { DROP, CLOSE_IN, TOP, PLOT_X, PLOT_RIGHT, PLOT_BOTTOM, COLOR } from '../scenarios/pareto-front-of-accuracy-and-cost/visuals/paretoFrontModel.js';
+import { near as within, motionRecorder } from './helpers/lesson-motion.mjs';
 
 const at = (relative) => new URL(`../scenarios/pareto-front-of-accuracy-and-cost/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('configs.json'), 'utf8'));
@@ -183,4 +185,152 @@ test('drawScene writes the results into the finished picture, and runs against a
     'practice: with the seconds counted, large is back, and 7 of 8 are on the front',
     'on the front', 'beaten on both counts', 'taken as shipped', 'taken with the rule']) assert.ok(texts.includes(text), text);
   for (const config of CONFIGS) assert.equal(texts.filter((text) => text === config.name).length, 1, `${config.name} is named once in the plot`);
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds) => { const out = motionRecorder(W, H); drawScene(out.ctx, scene(seconds)); return out; };
+const rising = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const distinct = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+const visible = (drawn) => drawn.texts.filter((item) => item.alpha > 0);
+const span = (from, to) => { const out = []; for (let t = from; t <= to + 1e-9; t += 0.02) out.push(t); return out; };
+const moments = (beat) => span(beat.start, beat.start + beat.duration - 1e-6);
+const centerOf = (path) => [(path.box[0] + path.box[2]) / 2, (path.box[1] + path.box[3]) / 2];
+const radiusOf = (path) => (path.box[2] - path.box[0]) / 2;
+const inPlot = (path) => path.box[3] < 320;
+const configNamed = (name) => CONFIGS.find((config) => config.name === name);
+
+test('each point rises from the cost axis to its accuracy, at its own cost, the cheapest first', () => {
+  assert.equal(new Set(CONFIGS.map((config) => config.cost)).size, CONFIGS.length, 'no two configurations cost the same, so a point is known by its cost');
+  const firsts = {};
+  for (const config of CONFIGS) {
+    const heights = [];
+    for (const t of moments(beatOf('intro'))) {
+      const dot = drawnAt(t).paths.find((item) => item.kind === 'fill' && item.alpha > 0 && within(radiusOf(item), 4) && within(centerOf(item)[0], xOf(config.cost), 1e-6) && inPlot(item));
+      if (dot) { heights.push(centerOf(dot)[1]); firsts[config.name] ??= t; }
+    }
+    rising(heights.map((y) => -y), config.name);
+    assert.ok(distinct(heights) >= 5 && heights[0] > yOf(config.accuracy) + 0.5 * (PLOT_BOTTOM - yOf(config.accuracy)) && within(heights[heights.length - 1], yOf(config.accuracy)), `${config.name} is seen rising from near the axis to ${config.accuracy}`);
+  }
+  rising([...CONFIGS].sort((one, other) => one.cost - other.cost).map((config) => firsts[config.name]), 'the order the points rise in');
+});
+
+test('a line sweeps down from the top until it meets the most accurate point, then an amber ring closes in on that point', () => {
+  const highest = Math.max(...CONFIGS.map((config) => config.accuracy));
+  assert.equal(trace.shipped.accuracy, highest);
+  const levels = [];
+  const radii = [];
+  let landed = Infinity;
+  let ringed = Infinity;
+  for (const t of moments(beatOf('shipped'))) {
+    const drawn = drawnAt(t);
+    const sweep = drawn.rects.filter((item) => item.color === COLOR.amber && item.h === 1 && item.alpha > 0);
+    if (sweep.length) {
+      assert.ok(sweep.length === 1 && within(sweep[0].x, PLOT_X) && within(sweep[0].x + sweep[0].w, PLOT_RIGHT), 'the sweep is one solid line across the plot, not dotted like the target');
+      levels.push(sweep[0].y);
+      if (within(sweep[0].y, yOf(highest))) landed = Math.min(landed, t);
+    }
+    const ring = drawn.paths.find((item) => item.kind === 'stroke' && item.color === COLOR.amber && inPlot(item));
+    if (ring) {
+      assert.ok(within(centerOf(ring)[0], xOf(trace.shipped.cost)) && within(centerOf(ring)[1], yOf(trace.shipped.accuracy)), 'the ring is on what shipped');
+      radii.push(radiusOf(ring));
+      ringed = Math.min(ringed, t);
+    }
+  }
+  rising(levels, 'the sweep');
+  assert.ok(distinct(levels) >= 5 && within(levels[0], yOf(TOP), 1) && within(levels[levels.length - 1], yOf(highest)), 'the sweep is seen coming down from the top and stopping at the most accurate point');
+  rising(radii.map((radius) => -radius), 'the amber ring');
+  assert.ok(distinct(radii) >= 5 && within(radii[0], 9 + CLOSE_IN, 1) && within(radii[radii.length - 1], 9) && ringed >= landed, 'the amber ring closes in once the sweep has met the point');
+});
+
+test('a red line grows from each beaten point straight to the point that beats it', () => {
+  for (const loser of CONFIGS.filter((config) => !FRONT.includes(config.name))) {
+    const winner = configNamed(beatenBy(loser, CONFIGS).name);
+    const [x0, y0, x1, y1] = [xOf(loser.cost), yOf(loser.accuracy), xOf(winner.cost), yOf(winner.accuracy)];
+    const shares = [];
+    for (const t of moments(beatOf('beaten'))) {
+      for (const line of drawnAt(t).paths.filter((item) => item.kind === 'stroke' && item.color === COLOR.red)) {
+        const ends = [[line.box[0], line.box[1]], [line.box[2], line.box[3]], [line.box[0], line.box[3]], [line.box[2], line.box[1]]];
+        if (!ends.some(([x, y]) => within(x, x0, 1e-6) && within(y, y0, 1e-6))) continue;
+        const [ex, ey] = ends.find(([x, y]) => !(within(x, x0, 1e-6) && within(y, y0, 1e-6)) && within(Math.abs(x - x0), line.box[2] - line.box[0], 1e-6) && within(Math.abs(y - y0), line.box[3] - line.box[1], 1e-6)) ?? [x0, y0];
+        const share = (ex - x0) / (x1 - x0);
+        assert.ok(within(ey, y0 + (y1 - y0) * share, 1e-6), `the line from ${loser.name} points straight at ${winner.name}`);
+        shares.push(share);
+      }
+    }
+    rising(shares, `${loser.name}'s line`);
+    assert.ok(distinct(shares) >= 5 && within(shares[shares.length - 1], 1), `${loser.name}'s line is seen growing all the way to ${winner.name}`);
+  }
+});
+
+test('the front is drawn as steps from the cheapest point to the most accurate, and the target line runs across the plot', () => {
+  const rights = [];
+  for (const t of moments(beatOf('front'))) {
+    const stairs = drawnAt(t).paths.find((item) => item.kind === 'stroke' && item.color === COLOR.green && inPlot(item));   // not the ring of the key
+    if (stairs) { assert.ok(within(stairs.box[0], xOf(configNamed(FRONT[0]).cost)), 'the steps start at the cheapest point of the front'); rights.push(stairs.box[2]); }
+  }
+  rising(rights, 'the steps');
+  assert.ok(distinct(rights) >= 5 && within(rights[rights.length - 1], xOf(configNamed(FRONT[FRONT.length - 1]).cost)), 'the steps are seen reaching the most accurate point');
+  const reach = [];
+  for (const t of moments(beatOf('target'))) {
+    const dashes = drawnAt(t).rects.filter((item) => item.color === COLOR.green && item.h === 1 && within(item.y, yOf(TARGET)));
+    if (dashes.length) reach.push(Math.max(...dashes.map((item) => item.x + item.w)));
+  }
+  rising(reach, 'the target line');
+  assert.ok(distinct(reach) >= 5 && reach[reach.length - 1] >= PLOT_RIGHT - 5, 'the target line is seen running across the plot');
+});
+
+test('a walker follows the front from the cheapest point to the first one that is accurate enough, and a green ring closes in on it', () => {
+  const first = FRONT.find((name) => configNamed(name).accuracy >= TARGET);
+  assert.equal(first, trace.rule.name);
+  const steps = FRONT.slice(0, FRONT.indexOf(first) + 1).map(configNamed);
+  const corners = [[xOf(steps[0].cost), yOf(steps[0].accuracy)]];
+  for (let place = 1; place < steps.length; place += 1) corners.push([xOf(steps[place].cost), yOf(steps[place - 1].accuracy)], [xOf(steps[place].cost), yOf(steps[place].accuracy)]);
+  // How far along the steps a place lies, or null if it is not on them.
+  const along = ([x, y]) => {
+    let walked = 0;
+    for (let place = 1; place < corners.length; place += 1) {
+      const [[ax, ay], [bx, by]] = [corners[place - 1], corners[place]];
+      const length = Math.hypot(bx - ax, by - ay);
+      const onIt = ax === bx ? within(x, ax, 1e-6) && y <= Math.max(ay, by) + 1e-6 && y >= Math.min(ay, by) - 1e-6 : within(y, ay, 1e-6) && x <= Math.max(ax, bx) + 1e-6 && x >= Math.min(ax, bx) - 1e-6;
+      if (onIt) return walked + Math.hypot(x - ax, y - ay);
+      walked += length;
+    }
+    return null;
+  };
+  const total = along(corners[corners.length - 1]);
+  const distances = [];
+  const radii = [];
+  let lastWalk = -Infinity;
+  let ringed = Infinity;
+  for (const t of moments(beatOf('target'))) {
+    const drawn = drawnAt(t);
+    const walker = drawn.paths.find((item) => item.kind === 'fill' && item.color === COLOR.green && within(radiusOf(item), 3));
+    if (walker) {
+      const distance = along(centerOf(walker));
+      assert.notEqual(distance, null, `the walker stays on the front at ${t}`);
+      distances.push(distance);
+      lastWalk = t;
+    }
+    const ring = drawn.paths.find((item) => item.kind === 'stroke' && item.color === COLOR.green && inPlot(item) && within(item.box[2] - item.box[0], item.box[3] - item.box[1], 1e-6));   // a circle, not the steps
+    if (ring) {
+      assert.ok(within(centerOf(ring)[0], xOf(configNamed(first).cost)) && within(centerOf(ring)[1], yOf(configNamed(first).accuracy)), `the ring is on ${first}`);
+      radii.push(radiusOf(ring));
+      ringed = Math.min(ringed, t);
+    }
+  }
+  rising(distances, 'the walker');
+  assert.ok(distinct(distances) >= 10 && distances[0] < 0.1 * total && distances[distances.length - 1] > 0.9 * total, `the walker is seen going from ${FRONT[0]} to ${first}, and no further`);
+  rising(radii.map((radius) => -radius), 'the green ring');
+  assert.ok(distinct(radii) >= 5 && within(radii[radii.length - 1], 9) && ringed >= lastWalk, `the green ring closes in on ${first} once the walker is there`);
+});
+
+test('the lines at the bottom drop into place, each in its own step', () => {
+  for (const [kind, prefix, rest] of [['shipped', 'as shipped, the most accurate one', 366], ['beaten', 'medium-rag-8k and large are beaten', 384],
+    ['target', 'the cheapest on the front with', 402], ['totals', '0.4 points less than what shipped', 420], ['practice', 'practice: with the seconds counted', 438], ['target', 'accurate enough: 85.0', yOf(TARGET) - 6]]) {
+    const ys = [];
+    for (const t of moments(beatOf(kind))) { const item = visible(drawnAt(t)).find((each) => each.text.startsWith(prefix)); if (item) ys.push(item.y); }
+    rising(ys, prefix);
+    assert.ok(distinct(ys) >= 5 && within(ys[ys.length - 1], rest), `"${prefix}" drops into place`);
+  }
 });

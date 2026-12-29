@@ -7,7 +7,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, chanceOf, given, picked, plain, weighted, onePlace, share, effective, groupsOf, countsOf, joined, some, twoPlaces, shownDraw, sentWords, weightWords, sums, rowY, rowX, X_NOTE, ROWS, LINES, ROOM, W, H,
-  STEP_MS } from '../scenarios/weigh-a-label-by-one-over-the-chance-it-was-picked/visuals/pickWeightsModel.js';
+  STEP_MS, COME } from '../scenarios/weigh-a-label-by-one-over-the-chance-it-was-picked/visuals/pickWeightsModel.js';
+import { DROP } from '../src/viz/lessonMotion.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const from = (relative) => new URL(`../scenarios/weigh-a-label-by-one-over-the-chance-it-was-picked/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('prompts.json'), 'utf8'));
@@ -40,7 +42,10 @@ function recorder() {
   });
   return { ctx, calls, written: written_, rects, clears };
 }
-const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+// The scene without its motion: every part as the fields of the scene give it, as a reader who has turned motion off
+// sees it at every moment, and as every step ends.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, resting(seconds, of)); return out; };
 // A place in the picture, kept to four decimals.
 const four = (value) => (typeof value === 'number' ? Math.round(value * 1e4) / 1e4 : value);
 // The lesson, written out here: the twenty prompts with their margin, their chance, the first three places of their draw, whether they were sent and whether the student agrees, and for the ones that were sent the weight of the rule.
@@ -416,9 +421,9 @@ test('the final scene holds the prompts with their chances, draws, counts and we
     before = values;
   }
   const { ctx, calls, written: said } = recorder();
-  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
+  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, resting(t));
   said.length = 0;
-  drawScene(ctx, scene(timeline.duration));
+  drawScene(ctx, resting(timeline.duration));
   assert.deepEqual([...calls].sort(), ['fillRect', 'fillText']);
   const saidAll = said.map((entry) => entry.text);
   for (const text of [TITLE, SECOND, 'id', 'margin', 'chance', 'draw', 'agrees', 'as shipped', 'the rule', ...LINES_.map((line) => String(line.id)), ...LINES_.map((line) => line.margin), ...LINES_.map((line) => line.chance), ...LINES_.map((line) => line.draw), 'not sent', 'yes', 'no', '1',
@@ -438,8 +443,134 @@ test('the final scene holds the prompts with their chances, draws, counts and we
     [[[0, 0, BG, 1, 0]], true, [[0, 0, BG, 1, 0]]], 'the canvas is cleared once, before anything is drawn; the heading is larger than every other text');
   const faint = recorder();
   faint.ctx.globalAlpha = 0.3;
-  drawScene(faint.ctx, scene(5));
+  drawScene(faint.ctx, resting(5));
   assert.deepEqual([faint.clears, faint.written.length > 5 && faint.written.every((entry) => entry.alpha === 1)], [[[0, 0, BG, 1, 0]], true], 'a context that comes in faint is set right before the canvas is cleared');
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ---------------------------------------------------------------- motion
+
+const movingAt = (seconds, of = scene) => frame(W, H, of, drawScene, seconds);
+const restingAt = (seconds, of = scene) => frame(W, H, (moment) => resting(moment, of), drawScene, seconds);
+// Every 0.02 s of a step, and its very last moment.
+const momentsIn = (beat, of = scene) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, movingAt(t, of)]);
+  out.push([beat.start + beat.duration - 1e-6, movingAt(beat.start + beat.duration - 1e-6, of)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+// One part through the moments of a step, where it is drawn.
+const track = (moments, pick) => moments.map(([t, picture]) => [t, pick(picture)]).filter(([, item]) => item);
+// A part that rises DROP px into its place at `y` as it fades in, in `soon` seconds: one way, slowly at first and at the
+// end, with no jump. Gives when it came.
+const rises = (items, y, what, soon) => {
+  const values = items.map(([, item]) => item.y), alphas = items.map(([, item]) => item.alpha);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(values.map((value) => -value), what);
+  oneWay(alphas, `${what}, fading in`);
+  assert.ok(alphas[0] < 0.2 && alphas.at(-1) === 1 && new Set(values.map((value) => value.toFixed(2))).size >= 5 && within(values[0], y + DROP, 1) && within(values.at(-1), y), `${what} rises from ${y + DROP} to ${y} as it fades in`);
+  const steps = values.slice(1).map((value, k) => Math.abs(value - values[k])), peak = steps.indexOf(Math.max(...steps));
+  steps.forEach((step, k) => k === 0 || assert.ok(k <= peak ? step >= steps[k - 1] - 1e-9 : step <= steps[k - 1] + 1e-9, `${what} moves smoothly, with no jump`));
+  assert.ok(steps[0] < steps[peak] / 2, `${what} starts slowly, as an eased run does, and not at an even pace`);
+  // The moments are 0.02 s apart: the first and the last may each come up to one of them late.
+  assert.ok(within(items.find(([, item]) => within(item.y, y))[0] - items[0][0], soon, 0.03), `${what} takes ${soon} seconds`);
+  return items[0][0];
+};
+const textAt = (text, x, y) => (picture) => picture.texts.find((item) => item.alpha > 0 && item.text === text && item.x === x && item.y >= y && item.y <= y + DROP);
+const boxAt = (x, y, color) => (picture) => picture.rects.find((rect) => rect.alpha > 0 && rect.w === 6 && rect.h === 6 && rect.color === color && rect.x === x && rect.y >= y && rect.y <= y + DROP);
+// The parts of the cell of the k-th of `size` prompts in the column that a step tells, each [find it, its place, what it
+// is]: each rises into its place in COME seconds as it fades in, from the moment the clock of the column reaches the
+// prompt, 0.47 + 2.71 k / size seconds into the step.
+const cellComes = (moments, start, k, size, parts) => parts.forEach(([pick, y, what]) => assert.ok(within(rises(track(moments, pick), y, what, COME), start + 0.47 + 2.71 * k / size, 0.03), `${what} comes at its turn`));
+// Whatever the step does not tell stands still: every text and box of the table outside the columns at `xs` (in the left
+// half, and 440 px on in the right half) is drawn as at rest.
+const stillElsewhere = (moments, xs) => {
+  const outside = (picture) => JSON.stringify([picture.texts, picture.rects].map((list) => list.filter((item) => item.y > 60 && item.y < 300 && !xs.some((x) => item.x === x || item.x === x + 440)).map((item) => [item.text, item.x, item.y, item.w, item.alpha])));
+  for (const [t, picture] of moments) assert.equal(outside(picture), outside(restingAt(t)), `outside the column that is told nothing moves at ${t.toFixed(2)}`);
+};
+const SENT_ROWS = LINES_.map((line, k) => [line, k]).filter(([line]) => line.sent);
+
+test('in motion the prompts come one after another: the id and the margin of each rise into its line as they fade in', () => {
+  const moments = momentsIn(beatOf('prompts'));
+  assert.deepEqual([COME, DROP], [0.4, 8], 'a cell rises 8 px into its place in 0.4 seconds');
+  LINES_.forEach((line, k) => cellComes(moments, beatOf('prompts').start, k, 20, [[textAt(String(line.id), X(k), Y(k)), Y(k), `the id of prompt ${line.id}`], [textAt(line.margin, X(k) + 28, Y(k)), Y(k), `the margin of prompt ${line.id}`]]));
+  stillElsewhere(moments, [28, 56]);
+});
+
+test('in motion the chance of each prompt rises into its line in turn, and nothing else moves', () => {
+  const moments = momentsIn(beatOf('chances'));
+  LINES_.forEach((line, k) => cellComes(moments, beatOf('chances').start, k, 20, [[textAt(line.chance, X(k) + 82, Y(k)), Y(k), `the chance of prompt ${line.id}`]]));
+  stillElsewhere(moments, [110]);
+});
+
+test('in motion the draw of each prompt rises into its line in turn, with the words not sent where it is not sent, and then the line of what was sent', () => {
+  const moments = momentsIn(beatOf('draws'));
+  LINES_.forEach((line, k) => cellComes(moments, beatOf('draws').start, k, 20, [[textAt(line.draw, X(k) + 136, Y(k)), Y(k), `the draw of prompt ${line.id}`], ...(line.sent ? [] : [[textAt('not sent', X(k) + 190, Y(k)), Y(k), `not sent, prompt ${line.id}`]])]));
+  assert.ok(within(rises(track(moments, textAt(SENT_LINE, 28, 304)), 304, 'the line of what was sent', 0.5), at('draws', 3.4), 0.03));
+  stillElsewhere(moments, [164, 218]);
+});
+
+test('in motion the count as shipped of each label rises into its line in turn, with whether the student agrees and its red box, and then the result as shipped', () => {
+  const moments = momentsIn(beatOf('shipped'));
+  SENT_ROWS.forEach(([line, k]) => cellComes(moments, beatOf('shipped').start, k, 20, [[textAt(line.agrees ? 'yes' : 'no', X(k) + 190, Y(k)), Y(k), `whether the student agrees on prompt ${line.id}`], [textAt('1', X(k) + 262, Y(k)), Y(k), `the count of prompt ${line.id}`],
+    ...(line.weight === '1.0' ? [] : [[boxAt(X(k) + 250, Y(k) - 7, RED), Y(k) - 7, `the red box of prompt ${line.id}`]])]));
+  assert.ok(within(rises(track(moments, textAt(OLD_LINE, 28, 386)), 386, 'the result as shipped', 0.5), at('shipped', 3.4), 0.03));
+  stillElsewhere(moments, [218, 278, 290]);
+});
+
+test('in motion the weight of each label by the rule rises into its line in turn, with its green box, and then the line of what the weights make', () => {
+  const moments = momentsIn(beatOf('rule'));
+  SENT_ROWS.forEach(([line, k]) => cellComes(moments, beatOf('rule').start, k, 20, [[textAt(line.weight, X(k) + 342, Y(k)), Y(k), `the weight of prompt ${line.id}`], [boxAt(X(k) + 330, Y(k) - 7, GREEN), Y(k) - 7, `the green box of prompt ${line.id}`]]));
+  assert.ok(within(rises(track(moments, textAt(WEIGHTS_LINE, 28, 320)), 320, 'the line of the weights', 0.5), at('rule', 3.4), 0.03));
+  stillElsewhere(moments, [358, 370]);
+});
+
+test('in motion the result of the rule, the two lines of the practice variation and its result rise in, and the table stands still', () => {
+  const both = momentsIn(beatOf('both')), practice = momentsIn(beatOf('practice'));
+  assert.ok(within(rises(track(both, textAt(NEW_LINE, 28, 404)), 404, 'the result of the rule', 0.5), at('both', 0.4), 0.03));
+  assert.ok(within(rises(track(practice, textAt(PRACTICE, 28, 342)), 342, 'the practice as shipped', 0.5), at('practice', 0.4), 0.03));
+  assert.ok(within(rises(track(practice, textAt(PRACTICE_WORTH, 28, 364)), 364, 'the practice with the answer', 0.5), at('practice', 0.4), 0.03));
+  assert.ok(within(rises(track(practice, textAt(PRACTICE_LINE, 28, 422)), 422, 'the result of the practice', 0.5), at('practice', 2.6), 0.03));
+  stillElsewhere([...both, ...practice], []);
+});
+
+test('with motion off nothing moves: every text and box drawn at any moment stands where it stands when one of the steps ends, and only its strength changes', () => {
+  const place = { texts: (item) => [item.text, item.x, item.y], rects: (item) => [item.x, item.y, item.w, item.h] };
+  const known = Object.fromEntries(Object.keys(place).map((key) => [key, new Set()]));
+  for (const beat of timeline.beats) {
+    const end = restingAt(beat.start + beat.duration - 1e-6);
+    for (const [key, of] of Object.entries(place)) end[key].forEach((item) => known[key].add(JSON.stringify(of(item))));
+  }
+  for (let t = 0; t <= timeline.duration + 1e-9; t += 0.05) {
+    const picture = restingAt(Math.min(t, timeline.duration));
+    for (const [key, of] of Object.entries(place)) {
+      for (const item of picture[key]) if (item.alpha > 0) assert.ok(known[key].has(JSON.stringify(of(item))), `${key} at ${t.toFixed(2)} s: ${JSON.stringify(of(item))} stands where it stands when a step ends`);
+    }
+  }
+});
+
+test('every step ends on the picture at rest: every cell of the column it tells has come', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    assert.ok(scene(end).motion.come.length === 20 && scene(end).motion.come.every((value) => value === 1), `${beat.kind}: every cell has come`);
+    assert.equal(picture(movingAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
+});
+
+test('for other inputs too every step ends on the picture at rest, and each cell comes at the turn of its prompt', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const size of [2, 7, 13]) {
+    const { traced, line, of } = other({ prompts: data.prompts.slice(0, size), draws: data.draws.slice(0, size) });
+    for (const beat of line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.equal(picture(movingAt(end, of)), picture(restingAt(end, of)), `${size} prompts, ${beat.kind}: the picture at rest`);
+    }
+    for (const kind of ['prompts', 'chances', 'draws']) {
+      const beat = line.beats.find((item) => item.kind === kind), moments = momentsIn(beat, of);
+      traced.prompts.forEach((row, k) => cellComes(moments, beat.start, k, size, [[textAt({ prompts: String(row.id), chances: twoPlaces(row.chance), draws: shownDraw(row.draw) }[kind], X(k) + { prompts: 0, chances: 82, draws: 136 }[kind], Y(k)), Y(k), `${size} prompts, ${kind}: prompt ${row.id}`]]));
+    }
+  }
 });

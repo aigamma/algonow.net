@@ -6,6 +6,8 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from
 // the real functions, so the picture cannot drift.
 
+import { ramp, away } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -163,8 +165,8 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// In motion a cell rises into its place in COME seconds as it fades in.
+export const COME = 0.4;
 
 // A line for each prompt, ten to a half of the picture: its id, its margin, its chance, its draw, whether the
 // student agrees, what the label counts for as shipped, and its weight by the rule. Under the lines stand the
@@ -199,7 +201,9 @@ export function sceneAt(timeline, trace, data, elapsed) {
     newResult: state('both', 0.4, 0.5),
     practiceLine: state('practice', 0.4, 0.5),
     practiceResult: state('practice', 2.6, 0.5),
-    finished };
+    finished,
+    // In motion: how far each cell of the column that the step tells has come, from the moment it is there.
+    motion: { come: trace.prompts.map((row, k) => ramp(local, 0.47 + 2.71 * k / size, COME)) } };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -227,7 +231,9 @@ export function drawScene(ctx, scene) {
     draw();
     ctx.globalAlpha = 1;
   };
-  const say = (alpha, text, x, y, color) => faded(alpha, () => label_(ctx, text, x, y, color));
+  const m = scene.motion;
+  // In motion a line that fades in rises into its place as it does.
+  const say = (alpha, text, x, y, color) => faded(alpha, () => label_(ctx, text, x, y + (m ? away(alpha) : 0), color));
   const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
   const { trace } = scene;
   const size = trace.prompts.length;
@@ -253,23 +259,32 @@ export function drawScene(ctx, scene) {
   // with a green box.
   trace.prompts.slice(0, scene.rows).forEach((row, place) => {
     const x = rowX(place);
-    const y = rowY(place);
-    label_(ctx, String(row.id), x, y, INK);
-    label_(ctx, twoPlaces(row.margin), x + ROWS.margin, y, INK);
-    if (place < scene.chances) label_(ctx, twoPlaces(row.chance), x + ROWS.chance, y);
+    // In motion a cell of the column that the step tells rises into its place as it fades in.
+    const cell = (kind, draw) => { const p = m && scene.beat === kind ? m.come[place] : 1; faded(p, () => draw(rowY(place) + (m ? away(p) : 0))); };
+    cell('prompts', (y) => {
+      label_(ctx, String(row.id), x, y, INK);
+      label_(ctx, twoPlaces(row.margin), x + ROWS.margin, y, INK);
+    });
+    if (place < scene.chances) cell('chances', (y) => label_(ctx, twoPlaces(row.chance), x + ROWS.chance, y));
     if (place < scene.drawn) {
-      label_(ctx, shownDraw(row.draw), x + ROWS.draw, y, row.picked ? INK : DIM);
-      if (!row.picked) label_(ctx, 'not sent', x + ROWS.agrees, y);
+      cell('draws', (y) => {
+        label_(ctx, shownDraw(row.draw), x + ROWS.draw, y, row.picked ? INK : DIM);
+        if (!row.picked) label_(ctx, 'not sent', x + ROWS.agrees, y);
+      });
     }
     if (row.picked && place < scene.counted) {
       const same = row.weight === 1;
-      label_(ctx, row.agrees ? 'yes' : 'no', x + ROWS.agrees, y, INK);
-      label_(ctx, '1', x + ROWS.shipped, y, same ? INK : RED);
-      if (!same) bar(x + ROWS.shipped - ROWS.boxLeft, y - ROWS.boxUp, ROWS.box, ROWS.box, RED);
+      cell('shipped', (y) => {
+        label_(ctx, row.agrees ? 'yes' : 'no', x + ROWS.agrees, y, INK);
+        label_(ctx, '1', x + ROWS.shipped, y, same ? INK : RED);
+        if (!same) bar(x + ROWS.shipped - ROWS.boxLeft, y - ROWS.boxUp, ROWS.box, ROWS.box, RED);
+      });
     }
     if (row.picked && place < scene.ruled) {
-      label_(ctx, onePlace(row.weight), x + ROWS.rule, y, GREEN);
-      bar(x + ROWS.rule - ROWS.boxLeft, y - ROWS.boxUp, ROWS.box, ROWS.box, GREEN);
+      cell('rule', (y) => {
+        label_(ctx, onePlace(row.weight), x + ROWS.rule, y, GREEN);
+        bar(x + ROWS.rule - ROWS.boxLeft, y - ROWS.boxUp, ROWS.box, ROWS.box, GREEN);
+      });
     }
   });
   // The prompts that were sent, by chance, and what their weights make.

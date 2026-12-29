@@ -58,7 +58,7 @@ const NOT_YET_ANIMATED = new Set([
   'take-weight-decay-out-of-the-gradient',
   'train-on-halves-of-the-labels-before-buying-more', 'treat-a-sentinel-as-missing-not-as-a-number',
   'turn-top-log-probabilities-into-soft-labels', 
-  'verify-quote-playback-window', 'weigh-a-label-by-one-over-the-chance-it-was-picked',
+  'verify-quote-playback-window',
   'weight-the-loss-by-class-frequency',
 ]);
 

@@ -301,11 +301,12 @@ export const content = {
           Under the prompts stands how many of each chance were sent, and
           what the weights make. Amber shows the practice variation, what
           labels of unequal weight are worth. Three lines give the
-          results. Step through with the buttons. The figure rests for
-          two minutes before it plays again, and the motion setting in
-          the site header can slow or stop it. Every result comes from
-          the same functions in the browser and is compared with the
-          Python run.
+          results. In motion, each new cell rises into its line as it
+          comes, one prompt after another. Step through with the buttons.
+          The figure rests for two minutes before it plays again, and the
+          motion setting in the site header can slow or stop it. Every
+          result comes from the same functions in the browser and is
+          compared with the Python run.
         </span>
       </figcaption>
     </figure>

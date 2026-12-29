@@ -5,8 +5,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, model, asShipped, byTheRule, counting, serve, those, cuts, several, all, counted, ERROR, X_NOTE, BAND, STEPS, TEXT, W, H }
+import { buildTrace, buildTimeline, sceneAt, drawScene, model, asShipped, byTheRule, counting, serve, those, cuts, several, all, counted, ERROR, X_NOTE, BAND, STEPS, TEXT, W, H, DROP, CLOSE_IN }
   from '../scenarios/give-the-slot-back-when-a-call-fails/visuals/slotBackModel.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const from = (relative) => new URL(`../scenarios/give-the-slot-back-when-a-call-fails/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('requests.json'), 'utf8'));
@@ -17,6 +18,9 @@ const trace = buildTrace(data);
 const timeline = buildTimeline(trace);
 const kinds = timeline.beats.map((beat) => beat.kind);
 const scene = (seconds) => sceneAt(timeline, trace, data, seconds);
+// The same moment without its motion: every part that the scene shows, in its place. A check of where the parts of a
+// step stand, made in the middle of the step, reads this picture; the motion has its own checks, at the end.
+const still = (seconds) => ({ ...scene(seconds), motion: undefined });
 const beatOf = (kind) => timeline.beats.find((beat) => beat.kind === kind);
 const endOf = (kind) => beatOf(kind).start + beatOf(kind).duration - 0.01;
 const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119', TRACK = '#33405c', GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
@@ -180,7 +184,7 @@ test('as shipped a call that fails leaves its slot taken, and after the third th
   assert.deepEqual([scene(endOf('first')).shipped, bandOf(first, 'shipped').boxes.slice(3), bandOf(first, 'shipped').texts.filter((entry) => entry[1] === xOf(1) || entry[0].startsWith('slots')), bandOf(first, 'shipped').marks, results(first).length],
     [{ done: 2, live: -1 }, [[256, 108, RED], [272, 108, TRACK], [288, 108, TRACK]], [['failed', 256, 100, INK], ['r02', 256, 84, DIM], ['slots taken: 1', 28, 118, RED]], [], 0], 'after the call of r02 one slot is taken with no call running');
   const third = beatOf('rest').start + 0.4 + 0.2;
-  assert.deepEqual([scene(third).shipped, bandOf(drawn(third), 'shipped').boxes.slice(6)], [{ done: 2, live: 2 }, [[322, 108, RED], [338, 108, INK], [354, 108, TRACK]]], 'the next call runs in the second slot: the first is still lost');
+  assert.deepEqual([scene(third).shipped, bandOf(drawn(third, still), 'shipped').boxes.slice(6)], [{ done: 2, live: 2 }, [[322, 108, RED], [338, 108, INK], [354, 108, TRACK]]], 'the next call runs in the second slot: the first is still lost');
   const rest = drawn(endOf('rest'));
   sameBand(rest, 'shipped', scene(endOf('rest')));
   assert.deepEqual([scene(endOf('rest')).shipped, bandOf(rest, 'shipped').boxes.slice(-3), bandOf(rest, 'shipped').boxes.filter((box) => box[2] === RED).length, bandOf(rest, 'shipped').texts.filter((entry) => entry[0].startsWith('slots'))],
@@ -196,10 +200,10 @@ test('as shipped a call that fails leaves its slot taken, and after the third th
 
 test('with the rule every slot is free again after every request, and the calls that failed are marked', () => {
   const some = beatOf('rule').start + 0.4 + 0.3 + 0.1;
-  sameBand(drawn(some), 'rule', scene(some), 'the second request under the rule, while its call runs');
-  assert.deepEqual([scene(some).rule, bandOf(drawn(some), 'rule').boxes, bandOf(drawn(some), 'rule').marks], [{ done: 1, live: 1 }, [[190, 188, TRACK], [206, 188, TRACK], [222, 188, TRACK], [256, 188, INK], [272, 188, TRACK], [288, 188, TRACK]], []]);
+  sameBand(drawn(some, still), 'rule', scene(some), 'the second request under the rule, while its call runs');
+  assert.deepEqual([scene(some).rule, bandOf(drawn(some, still), 'rule').boxes, bandOf(drawn(some, still), 'rule').marks], [{ done: 1, live: 1 }, [[190, 188, TRACK], [206, 188, TRACK], [222, 188, TRACK], [256, 188, INK], [272, 188, TRACK], [288, 188, TRACK]], []]);
   const done = beatOf('rule').start + 0.4 + 0.3 + 0.25;
-  assert.deepEqual([scene(done).rule, bandOf(drawn(done), 'rule').boxes.slice(3), bandOf(drawn(done), 'rule').marks, bandOf(drawn(done), 'rule').texts.filter((entry) => entry[1] === xOf(1) || entry[0].startsWith('slots'))],
+  assert.deepEqual([scene(done).rule, bandOf(drawn(done, still), 'rule').boxes.slice(3), bandOf(drawn(done, still), 'rule').marks, bandOf(drawn(done, still), 'rule').texts.filter((entry) => entry[1] === xOf(1) || entry[0].startsWith('slots'))],
     [{ done: 2, live: -1 }, [[256, 188, TRACK], [272, 188, TRACK], [288, 188, TRACK]], [[256, 204, GREEN]], [['failed', 256, 180, INK], ['r02', 256, 164, DIM], ['slots taken: 0', 28, 198, DIM]]], 'the call of r02 fails here too, and its slot is free again');
   const rule = drawn(endOf('rule'));
   sameBand(rule, 'rule', scene(endOf('rule')));
@@ -213,7 +217,7 @@ test('with the rule every slot is free again after every request, and the calls 
 test('four lines for each version walk through the call that fails, and the practice variation follows', () => {
   assert.deepEqual(stepsOf(drawn(endOf('rule'))), []);
   const two = beatOf('order').start + 0.4 + 0.9;
-  assert.deepEqual([scene(two).steps, stepsOf(drawn(two))], [2, [['r02 as shipped', 28, 258, INK], ['1  take a slot: 0 to 1', 28, 275, DIM], ['2  the call raises TimeoutError', 28, 292, DIM], ['r02 with the rule', 470, 258, INK], ['1  take a slot: 0 to 1', 470, 275, DIM], ['2  try: the call raises TimeoutError', 470, 292, DIM]]],
+  assert.deepEqual([scene(two).steps, stepsOf(drawn(two, still))], [2, [['r02 as shipped', 28, 258, INK], ['1  take a slot: 0 to 1', 28, 275, DIM], ['2  the call raises TimeoutError', 28, 292, DIM], ['r02 with the rule', 470, 258, INK], ['1  take a slot: 0 to 1', 470, 275, DIM], ['2  try: the call raises TimeoutError', 470, 292, DIM]]],
     'the lines come one after another, the same step of both versions together');
   assert.deepEqual([stepsOf(drawn(endOf('order'))).slice(3, 5), stepsOf(drawn(endOf('order'))).slice(8), stepsOf(drawn(endOf('order'))).length, onLine(drawn(endOf('order')), 364), onLine(drawn(endOf('practice')), 364),
     results(drawn(endOf('practice'))).map((entry) => [entry.text, entry.color])[2], results(drawn(beatOf('practice').start + 2.4)).length, STEPS, TEXT],
@@ -244,7 +248,7 @@ test('the steps come in order: the names, what shipped request by request, the r
   // At every moment the picture agrees with itself: both bands show what the fixture of the Python run says for
   // the requests that the scene has reached, and each line of text stands with its step.
   for (let t = 0; t <= timeline.duration; t += 0.1) {
-    const picture = drawn(t);
+    const picture = drawn(t, still);
     const now = scene(t);
     const where = `at ${t.toFixed(1)}`;
     for (const name of ['shipped', 'rule']) sameBand(picture, name, now, where);
@@ -283,4 +287,242 @@ test('the final scene holds both bands, the eight lines, and the three results, 
     [[[28, 30, INK], [28, 50, DIM]], true, true, true, true, true, true]);
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ---------------------------------------------------------------- motion
+
+const when = (kind, seconds) => beatOf(kind).start + seconds;
+const drawnAt = (seconds, of = scene) => frame(W, H, of, drawScene, seconds);
+const restingAt = (seconds, of = scene) => frame(W, H, (moment) => ({ ...of(moment), motion: undefined }), drawScene, seconds);
+// Every 0.02 s of a step, and its very last moment.
+const framesOf = (beat, of = scene) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnAt(t, of)]);
+  out.push([beat.start + beat.duration - 1e-6, drawnAt(beat.start + beat.duration - 1e-6, of)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const howMany = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+// An eased run, sampled every 0.02 s: the steps from one frame to the next rise to one peak and then fall, with no
+// jump at either end, and the first and the last step are small beside the largest: it starts slowly and settles
+// slowly, which a run at an even pace does not.
+const smooth = (values, what) => {
+  const steps = values.slice(1).map((value, k) => value - values[k]);
+  const peak = steps.indexOf(Math.max(...steps));
+  steps.forEach((step, k) => k === 0 || assert.ok(k <= peak ? step >= steps[k - 1] - 1e-9 : step <= steps[k - 1] + 1e-9, `${what} runs smoothly, with no jump`));
+  const moving = steps.filter((step) => step > 1e-9);
+  assert.ok(moving.length >= 5 && moving[0] < steps[peak] / 2 && moving.at(-1) < steps[peak] / 2, `${what} starts slowly and settles slowly`);
+};
+// One part through the frames of a step: when it is drawn, and where.
+const track = (frames, pick) => frames.map(([t, picture]) => [t, pick(picture)]).filter(([, item]) => item);
+// A part that drops (or, with `below`, rises) DROP px into its place and settles there within `soon` seconds of coming in, fading in as it comes; gives when it was first drawn.
+const settlesOn = (items, rest, what, below = false, soon = 0.5) => {
+  const values = items.map(([, item]) => item.y);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(below ? values.map((y) => -y) : values, what);
+  assert.ok(howMany(values) >= 5 && within(values[0], rest + (below ? DROP : -DROP), 1) && within(values.at(-1), rest), `${what} comes ${DROP} px into place`);
+  smooth(below ? values.map((y) => -y) : values, what);
+  assert.ok(items.find(([, item]) => within(item.y, rest))[0] - items[0][0] <= soon, `${what} is in place within ${soon} seconds of coming in`);
+  const alphas = items.map(([, item]) => item.alpha);
+  oneWay(alphas, `${what}, fading in`);
+  assert.ok(alphas[0] < 0.2 && alphas.at(-1) === 1, `${what} fades in as it comes`);
+  return items[0][0];
+};
+const textOf = (text, x, y, below) => (picture) => picture.texts.find((item) => item.alpha > 0 && item.text === text && within(item.x, x, 1e-6) && (below ? item.y >= y && item.y <= y + DROP : item.y <= y && item.y >= y - DROP));
+// The word of a column, whatever it says ('calling', and then what became of the request), the first slot of the
+// column, and the mark under it, each anywhere from DROP px under its place.
+const wordAt = (place, top) => (picture) => picture.texts.find((item) => item.alpha > 0 && within(item.x, xOf(place), 1e-6) && item.y >= top + 4 && item.y <= top + 4 + DROP);
+const slotAt = (place, top, slot = 0) => (picture) => picture.rects.find((rect) => rect.alpha > 0 && rect.w === 12 && rect.h === 12 && within(rect.x, xOf(place) + slot * 16) && rect.y >= top + 12 && rect.y <= top + 12 + DROP);
+const markOf = (place, top) => (picture) => picture.rects.find((rect) => rect.alpha > 0 && rect.h === 3 && within(rect.x, xOf(place)) && rect.y >= top + 28 && rect.y <= top + 28 + DROP);
+// A ring that closes in on a box from CLOSE_IN px out, in its colour, and fades once it has closed; gives when it was first drawn.
+const closesOn = (frames, color, box, what) => {
+  const own = (picture) => picture.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6)
+    && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6) && within(item.box[3] - item.box[1] - (item.box[2] - item.box[0]), box[3] - box[2], 1e-6));
+  const items = frames.map(([t, picture]) => [t, own(picture)]).filter(([, item]) => item);
+  const widths = items.map(([, item]) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  oneWay(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(howMany(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths.at(-1), box[2], 1e-6), `the ring on ${what} is seen closing in`);
+  assert.ok(items.find(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6))[0] - items[0][0] <= 0.35, `the ring on ${what} has closed within 0.35 seconds of coming in`);
+  const alphas = items.filter(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6)).map(([, item]) => item.alpha);
+  oneWay(alphas.map((alpha) => -alpha), `the ring on ${what}, fading`);
+  assert.ok(alphas[0] === 1 && alphas.at(-1) < 0.1, `the ring on ${what} fades once it has closed`);
+  return items[0][0];
+};
+// The rings drawn in a step, each once, by colour and centre: a centre within half a pixel of one already found is the
+// same ring, whatever the rounding of its sides.
+const ringsOf = (frames) => {
+  const seen = [];
+  for (const [, picture] of frames) {
+    for (const item of picture.paths) {
+      if (item.kind !== 'stroke' || item.alpha <= 0) continue;
+      const x = (item.box[0] + item.box[2]) / 2, y = (item.box[1] + item.box[3]) / 2;
+      if (!seen.some((one) => one.color === item.color && Math.abs(one.x - x) < 0.5 && Math.abs(one.y - y) < 0.5)) seen.push({ color: item.color, x, y });
+    }
+  }
+  return seen;
+};
+// Worked out here, where the canvas cannot measure and a sign is 6.3 px wide: the box of a part of a line of text,
+// `pad` px out; of a slot, 3 px out; and of the first slot of a column with the mark under it.
+const partBox = (x, y, before, text, pad) => [x + before.length * 6.3 - pad, y - 11, text.length * 6.3 + 2 * pad, 15];
+const slotBox = (place, top, slot) => [xOf(place) + slot * 16 - 3, top + 9, 18, 18];
+const markBox = (place, top) => [xOf(place) - 3, top + 9, 18, 25];
+// In every frame, the columns of a band before `place` stand where they rest.
+const standing = (frames, top, before) => frames.every(([, picture]) => picture.rects.filter((rect) => rect.w === 12 && rect.h === 12 && rect.x < xOf(before) && rect.y > top && rect.y < top + 40).every((rect) => within(rect.y, top + 12)));
+
+test('in motion the names drop into their places as they fade in; then a white ring closes on the count of slots of each band, and a red ring on the name of each request whose call fails, in turn', () => {
+  const frames = framesOf(beatOf('start'));
+  const came = [];
+  for (const name of ['shipped', 'rule']) {
+    const top = TOP[name];
+    came.push(settlesOn(track(frames, textOf(TITLE[name], 28, top + 4)), top + 4, `the name ${TITLE[name]}`, false, 0.7));
+    came.push(settlesOn(track(frames, textOf('slots taken: 0', 28, top + 22)), top + 22, `the count of ${TITLE[name]}`, false, 0.7));
+    REQUESTS.forEach((request, place) => came.push(settlesOn(track(frames, textOf(request, xOf(place), top - 12)), top - 12, `the name ${request} in ${TITLE[name]}`, false, 0.7)));
+  }
+  assert.ok(came.every((t) => within(t, came[0])) && within(came[0], when('start', 0.3), 0.03), 'every name together, as the step begins to fill');
+  const counts = ['shipped', 'rule'].map((name) => closesOn(frames, INK, partBox(28, TOP[name] + 22, '', 'slots taken: 0', 2), `the count of ${TITLE[name]}`));
+  assert.ok(within(counts[0], counts[1]) && counts[0] > came[0] + 0.6, 'both counts together, once the names stand');
+  const failing = ['r02', 'r05', 'r07'].map((request) => closesOn(frames, RED, partBox(xOf(REQUESTS.indexOf(request)), TOP.shipped - 12, '', request, 2), `the name ${request}`));
+  oneWay(failing, 'the failing requests, from the left');
+  assert.ok(howMany(failing) === 3 && failing[0] > counts[0] + 0.4 && within(failing[1] - failing[0], 0.3, 0.03), 'then the failing requests, one after another');
+  assert.equal(ringsOf(frames).length, 5, 'five rings in this step');
+});
+
+test('in motion the column of each of the first two requests rises into its place as it fades in, its word and its slots together, as its call starts; when the call of r02 raises, a red ring closes on the slot that it leaves taken', () => {
+  const frames = framesOf(beatOf('first'));
+  const top = TOP.shipped;
+  const came = [0, 1].map((place) => {
+    const own = settlesOn(track(frames, wordAt(place, top)), top + 4, `the word of ${REQUESTS[place]}`, true, 0.3);
+    assert.ok(within(settlesOn(track(frames, slotAt(place, top)), top + 12, `the first slot of ${REQUESTS[place]}`, true, 0.3), own), 'its slots with it');
+    return own;
+  });
+  assert.ok(within(came[0], when('first', 0.4), 0.03) && within(came[1] - came[0], 1.4, 0.03), 'one request, and the next 1.4 seconds later');
+  const lost = closesOn(frames, RED, slotBox(1, top, 0), 'the slot that r02 leaves taken');
+  assert.ok(lost - came[1] > 0.84 && lost - came[1] < 0.95, 'as the call of r02 ends');
+  assert.equal(ringsOf(frames).length, 1, 'one ring in this step');
+});
+
+test('in motion the columns of r03 to r07 rise in one after another, and as the calls of r05 and r07 raise, a red ring closes on each slot that they leave taken, while the first columns stand still', () => {
+  const frames = framesOf(beatOf('rest'));
+  const top = TOP.shipped;
+  const came = [2, 3, 4, 5, 6].map((place) => {
+    const own = settlesOn(track(frames, wordAt(place, top)), top + 4, `the word of ${REQUESTS[place]}`, true, 0.3);
+    assert.ok(within(settlesOn(track(frames, slotAt(place, top)), top + 12, `the first slot of ${REQUESTS[place]}`, true, 0.3), own), 'its slots with it');
+    return own;
+  });
+  assert.ok(came.every((own, k) => within(own, when('rest', 0.4 + 0.6 * k), 0.03)), 'one column every 0.6 seconds');
+  for (const [place, slot] of [[4, 1], [6, 2]]) {
+    const ring = closesOn(frames, RED, slotBox(place, top, slot), `the slot that ${REQUESTS[place]} leaves taken`);
+    assert.ok(ring - came[place - 2] > 0.36 && ring - came[place - 2] < 0.45, `as the call of ${REQUESTS[place]} ends`);
+  }
+  assert.ok(standing(frames, top, 2), 'the first two columns stand still');
+  assert.equal(ringsOf(frames).length, 2, 'two rings in this step');
+});
+
+test('in motion the columns of the refused requests rise in one after another, and a red ring closes on each word refused once its column stands; then the line as shipped rises in, and a red ring closes on the slots that it says are still taken', () => {
+  const frames = framesOf(beatOf('after'));
+  const top = TOP.shipped;
+  const came = [7, 8, 9].map((place) => {
+    const own = settlesOn(track(frames, wordAt(place, top)), top + 4, `the word of ${REQUESTS[place]}`, true, 0.3);
+    assert.equal(track(frames, wordAt(place, top))[0][1].text, 'refused', `${REQUESTS[place]} is refused`);
+    assert.ok(within(settlesOn(track(frames, slotAt(place, top)), top + 12, `the first slot of ${REQUESTS[place]}`, true, 0.3), own), 'its slots with it');
+    const ring = closesOn(frames, RED, partBox(xOf(place), top + 4, '', 'refused', 2), `the word of ${REQUESTS[place]}`);
+    assert.ok(ring - own > 0.25 && ring - own < 0.35, `${REQUESTS[place]} is ringed once its column stands`);
+    return own;
+  });
+  assert.ok(came.every((own, k) => within(own, when('after', 0.4 + 0.6 * (k + 0.6)), 0.03)), 'each at 0.6 of its time');
+  const text = 'as shipped: 4 answered, 3 failed, 3 refused; 3 slots still taken, with no call running';
+  const line = settlesOn(track(frames, textOf(text, 28, 386, true)), 386, 'the line as shipped', true, 0.6);
+  const said = closesOn(frames, RED, partBox(28, 386, 'as shipped: 4 answered, 3 failed, 3 refused; ', '3 slots still taken, with no call running', 2), 'what the line says is still taken');
+  assert.ok(line > came[2] + 0.3 && said > line + 0.5, 'the columns, the line, and then its ring');
+  assert.ok(standing(frames, top, 7), 'the earlier columns stand still');
+  assert.equal(ringsOf(frames).length, 4, 'four rings in this step');
+});
+
+test('in motion each column of the rule rises in as its call starts; the mark of each failed call grows from its left as the call ends, and a green ring closes on its slot and its mark; then a green ring closes on the count of the band, and the line of the rule rises in', () => {
+  const frames = framesOf(beatOf('rule'));
+  const top = TOP.rule;
+  const came = REQUESTS.map((request, place) => {
+    const own = settlesOn(track(frames, wordAt(place, top)), top + 4, `the word of ${request} with the rule`, true, 0.3);
+    assert.ok(within(settlesOn(track(frames, slotAt(place, top)), top + 12, `the first slot of ${request} with the rule`, true, 0.3), own), 'its slots with it');
+    return own;
+  });
+  assert.ok(came.every((own, place) => within(own, when('rule', 0.4 + 0.3 * place), 0.03)), 'one column every 0.3 seconds');
+  for (const request of ['r02', 'r05', 'r07']) {
+    const place = REQUESTS.indexOf(request);
+    const items = track(frames, markOf(place, top)), widths = items.map(([, rect]) => rect.w);
+    oneWay(widths, `the mark of ${request}, growing`);
+    assert.ok(howMany(widths) >= 5 && widths[0] < 3 && within(widths.at(-1), 12) && items.every(([, rect]) => within(rect.x, xOf(place))), `the mark of ${request} grows from its left`);
+    smooth(widths, `the mark of ${request}`);
+    const ring = closesOn(frames, GREEN, markBox(place, top), `the slot and the mark of ${request}`);
+    assert.ok(within(items[0][0], came[place] + 0.18, 0.03) && ring - items[0][0] > 0.03 && ring - items[0][0] < 0.08, `as the call of ${request} ends`);
+  }
+  const count = closesOn(frames, GREEN, partBox(28, top + 22, '', 'slots taken: 0', 2), 'the count of the rule');
+  const line = settlesOn(track(frames, textOf('with the rule: 7 answered, 3 failed, 0 refused; 0 slots still taken', 28, 404, true)), 404, 'the line of the rule', true, 0.6);
+  assert.ok(count > came[9] + 0.3 && line > count, 'the count once every call has ended, and then the line');
+  assert.ok(standing(frames, TOP.shipped, 10), 'the band of what shipped stands still');
+  assert.equal(ringsOf(frames).length, 4, 'four rings in this step');
+});
+
+test('in motion each line of the walk rises into its place as it fades in, the same step of both versions together and the name of the call with the first; then a red ring closes on the third line as shipped and a green ring on the third line with the rule, and white rings on where the error goes', () => {
+  const frames = framesOf(beatOf('order'));
+  const lines = { shipped: ['r02 as shipped', '1  take a slot: 0 to 1', '2  the call raises TimeoutError', '3  the line that gives the slot back is skipped', '4  the error goes on; the slot stays taken'],
+    rule: ['r02 with the rule', '1  take a slot: 0 to 1', '2  try: the call raises TimeoutError', '3  finally: give the slot back, 1 to 0', '4  the error goes on to the caller'] };
+  const came = { shipped: [], rule: [] };
+  for (const name of ['shipped', 'rule']) {
+    lines[name].forEach((text, row) => came[name].push(settlesOn(track(frames, textOf(text, STEPS[name], 258 + row * 17, true)), 258 + row * 17, `line ${row} ${TITLE[name]}`, true, 0.4)));
+  }
+  assert.deepEqual(came.shipped.map((t, row) => within(t, came.rule[row])), [true, true, true, true, true], 'both versions together');
+  assert.ok(within(came.shipped[0], came.shipped[1]) && [1, 2, 3, 4].every((row) => within(came.shipped[row], when('order', 0.4 + 0.6 * (row - 1)), 0.03)), 'the name with the first step, and a step every 0.6 seconds');
+  const skipped = closesOn(frames, RED, partBox(28, 309, '3  ', 'the line that gives the slot back is skipped', 2), 'the third line as shipped');
+  const given = closesOn(frames, GREEN, partBox(470, 309, '3  ', 'finally: give the slot back, 1 to 0', 2), 'the third line with the rule');
+  const goes = ['shipped', 'rule'].map((name) => closesOn(frames, INK, partBox(STEPS[name], 326, '4  ', 'the error goes on', 2), `where the error goes ${TITLE[name]}`));
+  assert.ok(within(skipped, given) && skipped > came.shipped[3] + 0.35 && within(goes[0], goes[1]) && goes[0] > came.shipped[4] + 0.35 && goes[0] > skipped + 0.8, 'the third lines once they stand, and then where the error goes');
+  assert.equal(ringsOf(frames).length, 4, 'four rings in this step');
+});
+
+test('in motion the line of the practice rises in, and an amber ring closes on where the count goes; then the line of what it counts rises in, and an amber ring closes on what it counts', () => {
+  const frames = framesOf(beatOf('practice'));
+  const call = settlesOn(track(frames, textOf('practice: count the calls that run out of time, in except beside finally, and raise the error again', 28, 364, true)), 364, 'the line of the practice', true, 0.6);
+  const where = closesOn(frames, AMBER, partBox(28, 364, 'practice: count the calls that run out of time, ', 'in except beside finally', 2), 'where the count goes');
+  const line = settlesOn(track(frames, textOf('practice: 2 of 3 failed calls ran out of time; 0 slots still taken', 28, 422, true)), 422, 'the line of what it counts', true, 0.6);
+  const what = closesOn(frames, AMBER, partBox(28, 422, 'practice: ', '2 of 3 failed calls ran out of time', 2), 'what it counts');
+  assert.ok(where > call + 0.5 && line > where && what > line + 0.5, 'the line, where the count goes, the line of what it counts, and then what it counts');
+  assert.equal(ringsOf(frames).length, 2, 'two rings in this step');
+});
+
+test('every step ends on the picture at rest: no ring is left, every part is either not there yet or in place, and the frame is the one drawn without motion', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    const { motion } = scene(end);
+    assert.deepEqual(motion.rings, [], `${beat.kind}: no ring`);
+    const values = [...motion.cols.shipped, ...motion.cols.rule, ...motion.marks.shipped, ...motion.marks.rule, ...motion.steps, ...Object.values(motion.texts)];
+    assert.ok(values.length === 10 * 4 + 4 + 5 && values.every((value) => value === 0 || value === 1), `${beat.kind}: every part is either not there yet or in place`);
+    assert.equal(picture(drawnAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
+});
+
+test('for other requests too every step ends on the picture at rest; one call that fails leaves one ringed slot, one slot refuses eight requests, each ringed, and with no slot at all nothing is lost and there is no walk', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  const none = other({ fails: {} }), one = other({ fails: { r04: 'reset' } }), single = other({ limit: 1 }), zero = other({ limit: 0 }), empty = other({ requests: [], fails: {} });
+  for (const some of [none, one, single, zero, empty]) {
+    for (const beat of some.line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.deepEqual(some.of(end).motion.rings, [], `${beat.kind}: no ring`);
+      assert.equal(picture(drawnAt(end, some.of)), picture(restingAt(end, some.of)), `${beat.kind}: the picture at rest`);
+    }
+  }
+  const framesIn = (some, kind) => framesOf(some.line.beats.find((beat) => beat.kind === kind), some.of);
+  const first = framesIn(one, 'first');
+  closesOn(first, RED, slotBox(3, TOP.shipped, 0), 'the slot that r04 leaves taken');
+  assert.equal(ringsOf(first).length, 1);
+  closesOn(framesIn(one, 'after'), RED, partBox(28, 386, 'as shipped: 9 answered, 1 failed, 0 refused; ', '1 slot still taken, with no call running', 2), 'the one slot still taken');
+  const after = framesIn(single, 'after');
+  REQUESTS.slice(2).forEach((request, k) => closesOn(after, RED, partBox(xOf(k + 2), TOP.shipped + 4, '', 'refused', 2), `the word of ${request}`));
+  assert.equal(ringsOf(after).length, 8 + 1, 'eight refused requests, and the line');
+  const nothing = framesIn(zero, 'first');
+  for (const place of [0, 1]) closesOn(nothing, RED, partBox(xOf(place), TOP.shipped + 4, '', 'refused', 2), `the word of ${REQUESTS[place]}`);
+  assert.deepEqual([ringsOf(nothing).length, ringsOf(framesIn(zero, 'order')).length, ringsOf(framesIn(none, 'after')).length, ringsOf(framesIn(none, 'start')).length], [2, 0, 0, 2],
+    'no slot: only the refused words, and no walk; no call that fails: nothing still taken, and no name ringed red');
 });

@@ -5,6 +5,7 @@
 // drawable scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from the
 // real functions, so the picture cannot drift.
+import { clamp01, ease, ramp } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -130,8 +131,14 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// The motion: how far a part drops into its place from above (the names) or rises into it from below (a column, a
+// line of the walk, a line of text), and how far a ring closes in.
+export const DROP = 8, CLOSE_IN = 6;
+// Seconds: the coming of a column, the growth of a mark, the coming of a line of the walk, and the closing and the
+// fading of a ring.
+const COL_LAND = 0.25, MARK = 0.25, LAND = 0.35, RING_CLOSE = 0.3, RING_FADE = 0.4;
+// The slots still taken after the last request of a version.
+export const lastOf = (version) => (version.taken.length ? version.taken[version.taken.length - 1] : 0);
 // How far a run of requests has come: `count` requests spread over `span` seconds from `from`. The whole number is
 // the requests that are done; a request whose call runs is live for the first 0.6 of its time.
 const walk = (local, from, span, count) => (count ? clamp01((local - from) / span) * count : 0);
@@ -156,16 +163,96 @@ export function sceneAt(timeline, trace, data, elapsed) {
     const live = done < count && within > 0 && within < 0.6 && version.during[done] !== null ? done : -1;
     return { done: live < 0 && within >= 0.6 ? done + 1 : done, live };
   };
-  return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
-    names: state('start', 0.3, 0.6),
+  const names = state('start', 0.3, 0.6), shippedLine = state('after', 2.8, 0.5), ruleLine = state('rule', 3.7, 0.5);
+  const practice = state('practice', 0.4, 0.5), practiceLine = state('practice', 2.6, 0.5);
+
+  // The motion, all of it on the way to the picture that the fields below describe: the names drop into their places
+  // as they fade in; each column rises into its place as it fades in, at the moment the scene shows it; each mark of a
+  // slot given back grows from its left; each line of the walk and each line of text rises in as it fades in; and
+  // rings close on what makes the point of a step, and fade once they have made it.
+  const rings = [];
+  const ringOn = (spec, color, kind, from, goneAt) => {
+    if (beatIndex !== indexOf(kind)) return;
+    const close = ramp(local, from, RING_CLOSE), gone = ramp(local, goneAt, RING_FADE);
+    if (close > 0 && gone < 1) rings.push({ ...spec, color, close, gone });
+  };
+  // A part of a line of text, `pad` px out, after the text before it; and a box.
+  const piece = (x, y, before, text, pad) => ({ kind: 'part', x, y, before, text, pad });
+  const square = (x, y, w, h) => ({ kind: 'box', x, y, w, h });
+  // When each request of a version comes: its step, the second its time begins, and how long its time is, as the walk
+  // above counts it. A request whose call runs shows from the start of its time, and is done at 0.6 of it; one that
+  // is refused shows, done, at 0.6 of it.
+  const timeOf = (name, place) => {
+    if (name === 'rule') return ['rule', 0.4 + 3.0 * place / count, 3.0 / count];
+    if (place < cut.first) return ['first', 0.4 + 2.8 * place / cut.first, 2.8 / cut.first];
+    if (place < cut.rest) return ['rest', 0.4 + 3.0 * (place - cut.first) / (cut.rest - cut.first), 3.0 / (cut.rest - cut.first)];
+    return ['after', 0.4 + 1.8 * (place - cut.rest) / (count - cut.rest), 1.8 / (count - cut.rest)];
+  };
+  const xOf = (place) => BAND.left + place * BAND.pitch;
+  const versions = ['shipped', 'rule'], { requests, fails } = trace, { shipped: asShippedRun, rule: ruleRun } = trace.versions;
+  const [shippedText, , practiceText] = linesOf(trace);
+  // The requests: once their names stand, the count of each band, and then the name of each request whose call
+  // fails, in turn, as the caption says them.
+  for (const name of versions) ringOn(piece(X_NOTE, BAND[name] + 22, '', 'slots taken: 0', 2), INK, 'start', 1.3, 1.7);
+  const failing = requests.map((request, place) => [request, place]).filter(([request]) => fails[request]);
+  const gap = Math.min(0.3, 1.0 / Math.max(1, failing.length - 1));
+  failing.forEach(([request, place], k) => ringOn(piece(xOf(place), BAND.shipped - 12, '', request, 2), RED, 'start', 2.1 + gap * k, 2.5 + gap * k));
+  // What shipped: the slot that each failed call leaves taken, as the call ends; the word of each refused request
+  // once its column stands; then what the line says is still taken.
+  requests.forEach((request, place) => {
+    const [kind, begin, length] = timeOf('shipped', place), outcome = asShippedRun.log[place][1];
+    if (outcome === 'failed') {
+      const from = begin + 0.6 * length + 0.05, slot = asShippedRun.taken[place] - 1;
+      ringOn(square(xOf(place) + slot * BAND.gap - 3, BAND.shipped + 9, BAND.box + 6, BAND.box + 6), RED, kind, from, from + 0.4);
+    }
+    if (outcome === 'refused') {
+      const from = begin + 0.6 * length + COL_LAND + 0.05;
+      ringOn(piece(xOf(place), BAND.shipped + 4, '', 'refused', 2), RED, kind, from, from + 0.4);
+    }
+  });
+  const kept = shippedText.indexOf('; ') + 2;
+  if (lastOf(asShippedRun) > 0) ringOn(piece(X_NOTE, 386, shippedText.slice(0, kept), shippedText.slice(kept), 2), RED, 'after', 3.35, 3.7);
+  // The rule: the first slot of each failed call with its mark, as the call ends; then the count of the band.
+  requests.forEach((request, place) => {
+    if (ruleRun.log[place][1] !== 'failed') return;
+    const [kind, begin, length] = timeOf('rule', place), from = begin + 0.6 * length + 0.05;
+    ringOn(square(xOf(place) - 3, BAND.rule + 9, BAND.box + 6, 25), GREEN, kind, from, from + 0.4);
+  });
+  ringOn(piece(X_NOTE, BAND.rule + 22, '', `slots taken: ${lastOf(ruleRun)}`, 2), lastOf(ruleRun) === 0 ? GREEN : RED, 'rule', 3.45, 3.85);
+  // The walk through the call that fails: the third line of each version once it stands, and then where the error
+  // goes in both.
+  const failed = requests.find((request) => fails[request]);
+  if (failed && ruleRun.during[requests.indexOf(failed)] !== null) {
+    const lines = walkLines(trace, failed), y = (row) => STEPS.top + row * STEPS.row;
+    ringOn(piece(STEPS.shipped, y(3), '3  ', lines.shipped[3][0].slice(3), 2), RED, 'order', 2.0, 2.4);
+    ringOn(piece(STEPS.rule, y(3), '3  ', lines.rule[3][0].slice(3), 2), GREEN, 'order', 2.0, 2.4);
+    for (const name of versions) ringOn(piece(STEPS[name], y(4), '4  ', 'the error goes on', 2), INK, 'order', 2.9, 3.3);
+  }
+  // The practice: where the count goes, and then what it counts.
+  ringOn(piece(X_NOTE, TEXT.call, 'practice: count the calls that run out of time, ', 'in except beside finally', 2), AMBER, 'practice', 1.1, 1.5);
+  ringOn(piece(X_NOTE, 422, 'practice: ', practiceText.slice('practice: '.length, practiceText.indexOf('; ')), 2), AMBER, 'practice', 3.25, 3.6);
+  const motion = { rings,
+    cols: Object.fromEntries(versions.map((name) => [name, requests.map((request, place) => {
+      const [kind, begin, length] = timeOf(name, place);
+      return state(kind, begin + (trace.versions[name].during[place] === null ? 0.6 * length : 0), COL_LAND);
+    })])),
+    marks: Object.fromEntries(versions.map((name) => [name, requests.map((request, place) => {
+      const [kind, begin, length] = timeOf(name, place);
+      return state(kind, begin + 0.6 * length, MARK);
+    })])),
+    steps: [0, 1, 2, 3].map((k) => state('order', 0.4 + 0.6 * k, LAND)),
+    texts: { names, shippedLine, ruleLine, practice, practiceLine } };
+
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace, motion,
+    names,
     shipped: at(shipped, trace.versions.shipped),
     rule: at(rule, trace.versions.rule),
-    shippedLine: state('after', 2.8, 0.5),
-    ruleLine: state('rule', 3.7, 0.5),
+    shippedLine,
+    ruleLine,
     // The four lines about one call that fails, one after another.
     steps: Math.ceil(state('order', 0.4, 2.4) * 4),
-    practice: state('practice', 0.4, 0.5),
-    practiceLine: state('practice', 2.6, 0.5),
+    practice,
+    practiceLine,
     finished };
 }
 
@@ -185,11 +272,46 @@ function label_(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.fillText(text, x, y);
 }
 
+// The three lines of the results, as shipped, with the rule, and of the practice.
+export function linesOf(trace) {
+  const { shipped, rule } = trace.versions;
+  return [`as shipped: ${counts(shipped)}; ${several(lastOf(shipped), 'slot', 'slots')} still taken, with no call running`,
+    `with the rule: ${counts(rule)}; ${several(lastOf(rule), 'slot', 'slots')} still taken`,
+    `practice: ${counted(trace.practice)}; ${several(trace.practice.taken, 'slot', 'slots')} still taken`];
+}
+// The lines that walk through one call that fails, as shipped and with the rule, each with its color.
+export function walkLines(trace, failed) {
+  const error = ERROR[trace.fails[failed]], place = trace.requests.indexOf(failed);
+  const before = trace.versions.rule.during[place] - 1;
+  return {
+    shipped: [[`${failed} as shipped`, INK], [`1  take a slot: ${before} to ${before + 1}`, DIM], [`2  the call raises ${error}`, DIM], ['3  the line that gives the slot back is skipped', RED], ['4  the error goes on; the slot stays taken', DIM]],
+    rule: [[`${failed} with the rule`, INK], [`1  take a slot: ${before} to ${before + 1}`, DIM], [`2  try: the call raises ${error}`, DIM], [`3  finally: give the slot back, ${before + 1} to ${before}`, GREEN], ['4  the error goes on to the caller', DIM]],
+  };
+}
+// The width of a text in the type of the figure: measured by the canvas where it can measure, and counted in signs
+// where it cannot, a sign being 0.6 of the size of the type.
+export const CHAR = 6.3;
+export const widthOf = (ctx, text) => { ctx.font = `10.5px ${MONO}`; return ctx.measureText(text)?.width ?? [...text].length * CHAR; };
+// What a picture at rest is drawn with: no motion, every part in its place.
+const REST = { rings: [], cols: {}, marks: {}, steps: [], texts: {} };
+const got = (list, key) => (list === undefined || list[key] === undefined ? 1 : list[key]);
+const away = (progress) => DROP * (1 - ease(progress));
+// The box of a ring: a box as it is given, or a part of a line of text, from the left of its first sign to the right of
+// its last, `pad` px out.
+function boxOf(ctx, ring) {
+  if (ring.kind === 'box') return [ring.x, ring.y, ring.w, ring.h];
+  return [ring.x + widthOf(ctx, ring.before) - ring.pad, ring.y - 11, widthOf(ctx, ring.text) + 2 * ring.pad, 15];
+}
+
 export function drawScene(ctx, scene) {
   ctx.globalAlpha = 1;
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
+  const m = scene.motion || REST;
+  // How far the names still have to drop into their places.
+  const fall = away(got(m.texts, 'names'));
+  const rise = (key) => away(got(m.texts, key));
   const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
@@ -204,49 +326,60 @@ export function drawScene(ctx, scene) {
 
   for (const [name, title] of [['shipped', 'as shipped'], ['rule', 'with the rule']]) {
     const version = trace.versions[name], y = BAND[name], { done, live } = scene[name];
-    say(scene.names, title, X_NOTE, y + 4, INK);
+    say(scene.names, title, X_NOTE, y + 4 - fall, INK);
     // The slots that are taken now: after the last request that is done, or while a call runs.
     const now = live >= 0 ? version.during[live] : (done > 0 ? version.taken[done - 1] : 0);
-    if (scene.names > 0) label_(ctx, `slots taken: ${now}`, X_NOTE, y + 22, live < 0 && now > 0 ? RED : DIM);
+    if (scene.names > 0) {
+      ctx.globalAlpha = got(m.texts, 'names');
+      label_(ctx, `slots taken: ${now}`, X_NOTE, y + 22 - fall, live < 0 && now > 0 ? RED : DIM);
+      ctx.globalAlpha = 1;
+    }
     requests.forEach((request, place) => {
       const x = BAND.left + place * BAND.pitch;
-      say(scene.names, request, x, y - 12, DIM);
+      say(scene.names, request, x, y - 12 - fall, DIM);
       if (place >= done && place !== live) return;
       const running = place === live, outcome = version.log[place][1];
-      label_(ctx, running ? 'calling' : outcome, x, y + 4, running ? INK : (outcome === 'refused' ? RED : (outcome === 'failed' ? INK : DIM)));
+      // The column rises into its place as it fades in.
+      const come = got(m.cols[name], place), lift = y + away(come);
+      ctx.globalAlpha = come;
+      label_(ctx, running ? 'calling' : outcome, x, lift + 4, running ? INK : (outcome === 'refused' ? RED : (outcome === 'failed' ? INK : DIM)));
       // The slots: one that was lost before is red, the one of the call that runs is bright, a free one is dim.
       const taken = running ? version.during[place] : version.taken[place];
       for (let slot = 0; slot < limit; slot += 1) {
         const lost = running ? slot < taken - 1 : slot < taken;
-        bar(x + slot * BAND.gap, y + 12, BAND.box, BAND.box, lost ? RED : (running && slot === taken - 1 ? INK : TRACK));
+        bar(x + slot * BAND.gap, lift + 12, BAND.box, BAND.box, lost ? RED : (running && slot === taken - 1 ? INK : TRACK));
       }
-      // A call that failed and whose slot came back all the same.
-      if (!running && outcome === 'failed' && (place === 0 ? version.taken[0] === 0 : version.taken[place] === version.taken[place - 1])) bar(x, y + 28, BAND.box, 3, GREEN);
+      // A call that failed and whose slot came back all the same. Its mark grows from its left.
+      if (!running && outcome === 'failed' && (place === 0 ? version.taken[0] === 0 : version.taken[place] === version.taken[place - 1])) {
+        const grown = got(m.marks[name], place);
+        bar(x, lift + 28, BAND.box * (grown === 1 ? 1 : ease(grown)), 3, GREEN);
+      }
+      ctx.globalAlpha = 1;
     });
   }
 
   // One call that fails, step by step, as shipped and with the rule.
   const failed = requests.find((request) => fails[request]);
   if (failed && scene.steps > 0 && trace.versions.rule.during[requests.indexOf(failed)] !== null) {
-    const error = ERROR[fails[failed]], place = requests.indexOf(failed);
-    const before = trace.versions.rule.during[place] - 1;
-    const lines = {
-      shipped: [[`${failed} as shipped`, INK], [`1  take a slot: ${before} to ${before + 1}`, DIM], [`2  the call raises ${error}`, DIM], ['3  the line that gives the slot back is skipped', RED], ['4  the error goes on; the slot stays taken', DIM]],
-      rule: [[`${failed} with the rule`, INK], [`1  take a slot: ${before} to ${before + 1}`, DIM], [`2  try: the call raises ${error}`, DIM], [`3  finally: give the slot back, ${before + 1} to ${before}`, GREEN], ['4  the error goes on to the caller', DIM]],
-    };
+    const lines = walkLines(trace, failed);
     for (const name of ['shipped', 'rule']) {
-      lines[name].slice(0, scene.steps + 1).forEach(([text, color], row) => label_(ctx, text, STEPS[name], STEPS.top + row * STEPS.row, color));
+      // Each line rises into its place as it fades in; the name of the call comes with the first step.
+      lines[name].slice(0, scene.steps + 1).forEach(([text, color], row) => {
+        const come = got(m.steps, Math.max(0, row - 1));
+        ctx.globalAlpha = come;
+        label_(ctx, text, STEPS[name], STEPS.top + row * STEPS.row + away(come), color);
+        ctx.globalAlpha = 1;
+      });
     }
   }
 
   // The practice variation.
-  say(scene.practice, `practice: count the calls that run out of time, in except beside finally, and raise the error again`, X_NOTE, TEXT.call, AMBER);
+  say(scene.practice, `practice: count the calls that run out of time, in except beside finally, and raise the error again`, X_NOTE, TEXT.call + rise('practice'), AMBER);
 
-  const { shipped, rule } = trace.versions;
-  const last = (version) => (version.taken.length ? version.taken[version.taken.length - 1] : 0);
-  say(scene.shippedLine, `as shipped: ${counts(shipped)}; ${several(last(shipped), 'slot', 'slots')} still taken, with no call running`, X_NOTE, 386, RED);
-  say(scene.ruleLine, `with the rule: ${counts(rule)}; ${several(last(rule), 'slot', 'slots')} still taken`, X_NOTE, 404, GREEN);
-  say(scene.practiceLine, `practice: ${counted(practice)}; ${several(practice.taken, 'slot', 'slots')} still taken`, X_NOTE, 422, AMBER);
+  const [shippedText, ruleText, practiceText] = linesOf(trace);
+  say(scene.shippedLine, shippedText, X_NOTE, 386 + rise('shippedLine'), RED);
+  say(scene.ruleLine, ruleText, X_NOTE, 404 + rise('ruleLine'), GREEN);
+  say(scene.practiceLine, practiceText, X_NOTE, 422 + rise('practiceLine'), AMBER);
 
   // The key.
   bar(29, 442, 10, 10, TRACK);
@@ -259,4 +392,18 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'given back in finally', 623, 451);
   bar(778, 444, 18, 6, AMBER);
   label_(ctx, 'practice', 803, 451);
+
+  // The rings, last, over everything: each closes in on its part, and fades once it has made its point.
+  for (const ring of m.rings) {
+    const edge = boxOf(ctx, ring);
+    const out = CLOSE_IN * (1 - ease(ring.close));
+    ctx.globalAlpha = 1 - ring.gone;
+    ctx.strokeStyle = ring.color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.rect(edge[0] - out, edge[1] - out, edge[2] + 2 * out, edge[3] + 2 * out);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = 1;
 }

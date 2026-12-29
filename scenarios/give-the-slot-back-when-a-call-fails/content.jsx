@@ -252,7 +252,15 @@ export const content = {
           three requests are refused. With the rule every box is free again after
           every request, and a green mark stands under the three calls that failed.
           Then four lines for each version walk through the call of r02. A last line
-          gives the practice variation. Step through with the buttons. The figure rests
+          gives the practice variation. In motion, the names drop into their places,
+          white rings close on the counts of slots, and red rings on the requests whose
+          calls fail. Each column rises in as its call starts; a red ring closes on
+          each slot that a failed call leaves taken, on each request refused, and on
+          the slots still taken at the end. With the rule each green mark grows from
+          its left as its call ends, and a green ring closes on it and then on the count.
+          The lines of the walk rise in, and rings close on the line that is skipped,
+          the line that finally runs, and where the error goes; amber rings close on
+          where the practice counts and on what it counts. Step through with the buttons. The figure rests
           for two minutes before it plays again, and the motion setting in the site
           header can slow or stop it. Every result comes from the same functions in the
           browser and is compared with the Python run.

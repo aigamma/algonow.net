@@ -6,6 +6,7 @@
 // rules here, UTF-8 byte by byte and Windows-1252 from its table, and tests
 // compare the trace with python/fixtures/expected-trace.json, which the Python
 // suite derives from the real functions, so the picture cannot drift.
+import { clamp01, ease, ramp } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -141,8 +142,14 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// The motion: how far a part drops (or a line of text rises) into its place, and how far a ring closes in.
+export const DROP = 8, CLOSE_IN = 6;
+// Seconds: the drop of a text by the rule, and the closing and the fading of a ring.
+const LAND = 0.35, RING_CLOSE = 0.3, RING_FADE = 0.4;
+// The three lines of the results: as shipped, by the rule, and the practice variation.
+export const resultsOf = (trace) => [`as shipped: ${trace.dropped} bytes dropped without a word, in ${trace.rows.filter((row) => row.dropped > 0).length} of ${trace.rows.length} records`,
+  `by the rule: ${trace.counts[0]} records read as utf-8, ${trace.counts[1]} as cp1252, and ${trace.counts[2]} set aside; no byte is dropped`,
+  `practice: a byte order mark at the start of a file is skipped; ids known: ${trace.practice.known} of ${trace.practice.rows.length}, and not ${trace.practice.knownShipped}`];
 
 // The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -155,7 +162,65 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const count = trace.rows.length;
-  return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
+
+  // The motion, all of it on the way to the picture that the fields below describe: a row drops in as it fades in;
+  // the mark of a dropped byte grows down from its top as the byte drops in under it; a text by the rule drops in as
+  // it comes; the counts drop in as they fade in; a result rises in as it fades in; and rings close on the parts that
+  // make the point of a step, and fade once they have made it.
+  const { rows } = trace;
+  const failed = rows.filter((row) => row.encoding !== 'utf-8').length;
+  const firstAt = (index) => 0.4 + 2.8 * (index + 1) / count;
+  const secondAt = (index) => 0.4 + 2.8 * rows.slice(0, index + 1).filter((row) => row.encoding !== 'utf-8').length / Math.max(1, failed);
+  const rings = [];
+  const ringOn = (spec, color, kind, from, goneAt) => {
+    if (beatIndex !== indexOf(kind)) return;
+    const close = ramp(local, from, RING_CLOSE), gone = ramp(local, goneAt, RING_FADE);
+    if (close > 0 && gone < 1) rings.push({ ...spec, color, close, gone });
+  };
+  // A part of a line of text, `pad` px out, after the signs before it; each ring is measured where it is drawn.
+  const part = (x, y, before, text, pad) => ({ kind: 'part', x, y, before, text, pad });
+  // The byte under the mark of each dropped byte, in order.
+  const dropped = rows.flatMap((row, index) => ignoring(bytesOf(row.hex)).drops.map(([place]) => ({ kind: 'byte', x: X_SHIPPED, y: rowY(index), before: [...row.shipped].slice(0, place).join('') })));
+  // The runs of rows next to one another that `wanted` picks, in the column of the encodings.
+  const runsOf = (wanted, text) => rows.reduce((out, row, index) => {
+    if (!wanted(row)) return out;
+    const last = out[out.length - 1];
+    if (last && last.to === index - 1) last.to = index; else out.push({ kind: 'column', x: X_READ, from: index, to: index, text });
+    return out;
+  }, []);
+  // The bytes that the loader dropped, one after another.
+  const gap = Math.min(0.5, 2.0 / Math.max(1, dropped.length));
+  dropped.forEach((spec, k) => ringOn(spec, RED, 'dropped', 1.3 + gap * k, 1.9 + gap * k));
+  // The records that raise an error when they are read strictly, once the last of them is read.
+  for (const run of runsOf((row) => row.encoding !== 'utf-8', 'not utf-8')) ringOn(run, INK, 'first', firstAt(run.to), firstAt(run.to) + 0.5);
+  // With the second encoding: each sign that comes back, and a record that fits neither, set aside.
+  rows.forEach((row, index) => {
+    if (row.encoding === 'utf-8') return;
+    const y = rowY(index), from = secondAt(index);
+    if (row.encoding === null) { ringOn(part(X_RULED, y, '', `set aside, with its ${row.hex.length / 2} bytes`, 4), GREEN, 'second', from, from + 0.8); return; }
+    let before = '';
+    for (const [piece, plain] of pieces(row.text)) {
+      if (!plain) ringOn(part(X_RULED, y, before, piece, 2), GREEN, 'second', from, from + 0.8);
+      before += piece;
+    }
+  });
+  // Each count with what it counts, one after another: the rows of each kind, and the bytes dropped as shipped.
+  [[`read as utf-8: ${trace.counts[0]}`, GREEN, runsOf((row) => row.encoding === 'utf-8', 'utf-8')], [`read as cp1252: ${trace.counts[1]}`, GREEN, runsOf((row) => row.encoding === 'cp1252', 'cp1252')],
+    [`set aside: ${trace.counts[2]}`, GREEN, runsOf((row) => row.encoding === null, 'neither')], [`bytes dropped as shipped: ${trace.dropped}`, RED, dropped]]
+    .forEach(([text, color, also], k) => [part(X_TALLY, rowY(k), '', text, 4), ...also].forEach((spec) => ringOn(spec, color, 'counts', 1.2 + 0.6 * k, 1.7 + 0.6 * k)));
+  // The results: the bytes that are gone as shipped, and that none is by the rule; and the ids known in the practice.
+  const [, byRule, practiced] = resultsOf(trace);
+  ringOn(part(X_NUMBER, 386, 'as shipped: ', `${trace.dropped} bytes dropped without a word`, 2), RED, 'totals', 1.05, 1.85);
+  ringOn(part(X_NUMBER, 404, byRule.slice(0, byRule.indexOf('no byte is dropped')), 'no byte is dropped', 2), GREEN, 'totals', 1.95, 2.75);
+  ringOn(part(X_NUMBER, 422, practiced.slice(0, practiced.indexOf('ids known')), `ids known: ${trace.practice.known} of ${trace.practice.rows.length}`, 2), AMBER, 'practice', 1.2, 2.0);
+  const motion = { rings,
+    rows: rows.map((row, index) => clamp01(state('shipped', 0.4, 3.0) * count - index)),
+    drops: state('dropped', 0.5, 0.6),
+    first: rows.map((row, index) => state('first', firstAt(index), LAND)),
+    second: rows.map((row, index) => (row.encoding === 'utf-8' ? 1 : state('second', secondAt(index), LAND))),
+    tally: state('counts', 0.5, 0.6),
+    texts: { shippedLine: state('totals', 0.5, 0.5), ruleLine: state('totals', 1.4, 0.5), practiceLine: state('practice', 0.6, 0.5) } };
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace, motion,
     // How many records are shown so far, from the top, as shipped.
     rows: state('shipped', 0.4, 3.0) * count,
     // The marks of the dropped bytes.
@@ -182,6 +247,20 @@ export const rowY = (index) => ROW_TOP + index * ROW;
 // The width of a text: measured by the canvas where it can measure, and counted in signs where it cannot.
 export const widthOf = (ctx, text) => ctx.measureText(text)?.width ?? [...text].length * CHAR;
 
+// What a picture at rest is drawn with: no motion, every part in its place.
+const REST = { rings: [], rows: [], first: [], second: [], texts: {} };
+const got = (list, key) => (list === undefined || list[key] === undefined ? 1 : list[key]);
+const away = (progress) => DROP * (1 - ease(progress));
+// The box of a ring: a run of rows in the column of the encodings, 4 px out; the byte under the mark of a dropped
+// byte; or a part of a line of text, from the left of its first sign to the right of its last, `pad` px out.
+function boxOf(ctx, ring) {
+  ctx.font = `10.5px ${MONO}`;
+  if (ring.kind === 'column') return [ring.x - 4, rowY(ring.from) - 11, widthOf(ctx, ring.text) + 8, rowY(ring.to) - rowY(ring.from) + 15];
+  const left = ring.x + widthOf(ctx, ring.before);
+  if (ring.kind === 'byte') return [left - 9, ring.y + 5, 18, 12];
+  return [left - ring.pad, ring.y - 11, widthOf(ctx, ring.text) + 2 * ring.pad, 15];
+}
+
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
   ctx.textAlign = align;
@@ -203,6 +282,7 @@ export function drawScene(ctx, scene) {
   };
   const { trace } = scene;
   const { rows } = trace;
+  const m = scene.motion || REST;
   label(ctx, 'bytes that are not UTF-8: dropped without a word, or read strictly and counted?', X_NUMBER, 30, INK, 13);
   label(ctx, 'a red mark is the place of a byte that the loader dropped; a green sign is one that the rule reads back', X_NUMBER, 50, DIM);
   label(ctx, 'as shipped: errors ignored', X_SHIPPED, 90, RED);
@@ -215,19 +295,23 @@ export function drawScene(ctx, scene) {
     const y = rowY(index);
     const bytes = bytesOf(row.hex);
     const { drops } = ignoring(bytes);
+    // A row drops into its place as it fades in.
+    const lift = away(got(m.rows, index));
     ctx.globalAlpha = appear;
-    label(ctx, String(index + 1), X_NUMBER, y, DIM);
-    label(ctx, row.shipped, X_SHIPPED, y, INK);
+    label(ctx, String(index + 1), X_NUMBER, y - lift, DIM);
+    label(ctx, row.shipped, X_SHIPPED, y - lift, INK);
     ctx.globalAlpha = 1;
     // Where a byte was dropped: a red mark between two signs, and the byte in hex under it.
     if (scene.drops > 0) {
       ctx.globalAlpha = scene.drops;
       ctx.font = `10.5px ${MONO}`;
+      // The mark grows down from its top, and the byte drops in under it.
+      const grown = got(m, 'drops');
       drops.forEach(([place, byte]) => {
         const x = X_SHIPPED + widthOf(ctx, [...row.shipped].slice(0, place).join(''));
         ctx.fillStyle = RED;
-        ctx.fillRect(x - 1, y - 11, 2, 15);
-        label(ctx, hexOf(byte), x, y + 13, RED, 9, 'center');
+        ctx.fillRect(x - 1, y - 11, 2, grown === 1 ? 15 : 15 * ease(grown));
+        label(ctx, hexOf(byte), x, y + 13 - away(grown), RED, 9, 'center');
         ctx.font = `10.5px ${MONO}`;
       });
       ctx.globalAlpha = 1;
@@ -236,36 +320,42 @@ export function drawScene(ctx, scene) {
     if (scene.first < index + 1 - 1e-9) return;
     const turn = rows.slice(0, index + 1).filter((other) => other.encoding !== 'utf-8').length;
     const second = scene.second >= turn - 1e-9;
+    // What a read gives drops into its place as it comes.
+    const read = y - away(got(m.first, index)), again = y - away(got(m.second, index));
     if (row.encoding === 'utf-8') {
-      label(ctx, row.encoding, X_READ, y, GREEN);
-      label(ctx, row.text, X_RULED, y, INK);
+      label(ctx, row.encoding, X_READ, read, GREEN);
+      label(ctx, row.text, X_RULED, read, INK);
     } else if (!second) {
-      label(ctx, 'not utf-8', X_READ, y, INK);
+      label(ctx, 'not utf-8', X_READ, read, INK);
     } else if (row.encoding === null) {
-      label(ctx, 'neither', X_READ, y, GREEN);
-      label(ctx, `set aside, with its ${bytes.length} bytes`, X_RULED, y, GREEN);
+      label(ctx, 'neither', X_READ, again, GREEN);
+      label(ctx, `set aside, with its ${bytes.length} bytes`, X_RULED, again, GREEN);
     } else {
-      label(ctx, row.encoding, X_READ, y, GREEN);
+      label(ctx, row.encoding, X_READ, again, GREEN);
       // The text in pieces: the plain signs in white, and each sign that the loader dropped and the rule reads in green.
       let x = X_RULED;
       for (const [piece, plain] of pieces(row.text)) {
-        label(ctx, piece, x, y, plain ? INK : GREEN);
+        label(ctx, piece, x, again, plain ? INK : GREEN);
         x += widthOf(ctx, piece);
       }
     }
   });
 
   // The counts of each kind.
+  // The counts drop in as they fade in.
   if (scene.tally > 0) {
-    say(scene.tally, 'counted', X_TALLY, 90, DIM);
+    const fall = away(got(m, 'tally'));
+    say(scene.tally, 'counted', X_TALLY, 90 - fall, DIM);
     [[`read as utf-8: ${trace.counts[0]}`, GREEN], [`read as cp1252: ${trace.counts[1]}`, GREEN], [`set aside: ${trace.counts[2]}`, GREEN], [`bytes dropped as shipped: ${trace.dropped}`, RED]]
-      .forEach(([text, color], place) => say(scene.tally, text, X_TALLY, rowY(place), color));
+      .forEach(([text, color], place) => say(scene.tally, text, X_TALLY, rowY(place) - fall, color));
   }
 
-  const { practice } = trace;
-  say(scene.shippedLine, `as shipped: ${trace.dropped} bytes dropped without a word, in ${rows.filter((row) => row.dropped > 0).length} of ${rows.length} records`, X_NUMBER, 386, RED);
-  say(scene.ruleLine, `by the rule: ${trace.counts[0]} records read as utf-8, ${trace.counts[1]} as cp1252, and ${trace.counts[2]} set aside; no byte is dropped`, X_NUMBER, 404, GREEN);
-  say(scene.practiceLine, `practice: a byte order mark at the start of a file is skipped; ids known: ${practice.known} of ${practice.rows.length}, and not ${practice.knownShipped}`, X_NUMBER, 422, AMBER);
+  // A result rises into its place as it fades in.
+  const rise = (key) => away(got(m.texts, key));
+  const [asShipped, byRule, practiced] = resultsOf(trace);
+  say(scene.shippedLine, asShipped, X_NUMBER, 386 + rise('shippedLine'), RED);
+  say(scene.ruleLine, byRule, X_NUMBER, 404 + rise('ruleLine'), GREEN);
+  say(scene.practiceLine, practiced, X_NUMBER, 422 + rise('practiceLine'), AMBER);
 
   // The key.
   let x = X_NUMBER;
@@ -274,5 +364,18 @@ export function drawScene(ctx, scene) {
   x += 240;
   label(ctx, '\u00e9', x, 451, GREEN);
   label(ctx, 'a sign that the second encoding reads back', x + 14, 451);
+  ctx.globalAlpha = 1;
+
+  // The rings, last, over everything: each closes in on its part, and fades once it has made its point.
+  for (const ring of m.rings) {
+    const box = boxOf(ctx, ring);
+    const out = CLOSE_IN * (1 - ease(ring.close));
+    ctx.globalAlpha = 1 - ring.gone;
+    ctx.strokeStyle = ring.color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.rect(box[0] - out, box[1] - out, box[2] + 2 * out, box[3] + 2 * out);
+    ctx.stroke();
+  }
   ctx.globalAlpha = 1;
 }

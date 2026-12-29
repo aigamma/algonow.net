@@ -239,7 +239,13 @@ export const content = {
           as UTF-8: four fit, and three do not. Those three are read with the second
           encoding: two fit, with the signs that were lost back in green, and one fits neither
           and is set aside. A tally counts each kind. Lines at the bottom give both results
-          and the result of the practice variation. Step through with the buttons. The figure
+          and the result of the practice variation. In motion, each record drops into its
+          row as it fades in, each red mark grows down from its top as its byte drops in
+          under it, each read drops in as it comes, and rings close on the parts that make
+          each point: the three dropped bytes in turn, the three records that raise an error,
+          each sign that comes back, each count with the rows or bytes it counts, and in the
+          results what is gone, that nothing is, and the ids known. Step through with the
+          buttons. The figure
           rests for two minutes before it plays again, and the motion setting in the site
           header can slow or stop it. Every result comes from the same rules run in the
           browser and is compared with the Python run.

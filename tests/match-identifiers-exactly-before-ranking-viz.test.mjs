@@ -6,7 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, isIdentifier, isIdentifierOrLongNumber, partsOf, identifiers, bySimilarity, byIdentifier, listOf, rowY, widthOf,
-  X_NAME, X_NUM, X_BAR, BAR_SCALE, BAR_H, X_SCORE, X_TEXT, X_SHIPPED, X_RULE, QUERY_Y, ROW_TOP, ROW, CHAR, OTHER_Y, FADED, W, H } from '../scenarios/match-identifiers-exactly-before-ranking/visuals/exactIdsModel.js';
+  X_NAME, X_NUM, X_BAR, BAR_SCALE, BAR_H, X_SCORE, X_TEXT, X_SHIPPED, X_RULE, QUERY_Y, ROW_TOP, ROW, CHAR, OTHER_Y, FADED, W, H, DROP, CLOSE_IN, linesOf, spotOf } from '../scenarios/match-identifiers-exactly-before-ranking/visuals/exactIdsModel.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const at = (relative) => new URL(`../scenarios/match-identifiers-exactly-before-ranking/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('chunks.json'), 'utf8'));
@@ -17,6 +18,8 @@ const trace = buildTrace(data);
 const timeline = buildTimeline(trace);
 const kinds = timeline.beats.map((beat) => beat.kind);
 const scene = (seconds) => sceneAt(timeline, trace, data, seconds);
+// The scene without its motion: every part that is there stands in its place, as the still picture draws it.
+const still = (seconds) => ({ ...scene(seconds), motion: undefined });
 const beatOf = (kind) => timeline.beats.find((beat) => beat.kind === kind);
 const endOf = (kind) => beatOf(kind).start + beatOf(kind).duration - 0.01;
 const CHUNKS = data.chunks;
@@ -69,7 +72,8 @@ function recorder() {
   });
   return { ctx, calls, written, rects };
 }
-const drawn = (seconds) => { const out = recorder(); drawScene(out.ctx, scene(seconds)); return out; };
+// The picture at rest at a moment, as the still picture draws it: every part that is there in its place, and no ring. The tests at the end of this file hold the motion.
+const drawn = (seconds) => { const out = recorder(); drawScene(out.ctx, still(seconds)); return out; };
 // The pieces of a line of text between two columns, from left to right, and the line put together again: a gap of one
 // letter between two pieces is a space.
 const piecesOf = (picture, y, from, to) => picture.written.filter((entry) => near(entry.y, y) && entry.x >= from && entry.x < to).sort((one, other) => one.x - other.x);
@@ -214,10 +218,13 @@ test('the final scene holds the rows, both queries, and the three lines, and dra
     before = values;
   }
   const { ctx, calls, written } = recorder();
-  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
+  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, still(t));
   written.length = 0;
-  drawScene(ctx, scene(timeline.duration));
-  for (const needed of ['fillRect', 'fillText', 'measureText']) assert.ok(calls.has(needed), needed);
+  drawScene(ctx, still(timeline.duration));
+  assert.deepEqual([...calls].sort(), ['fillRect', 'fillText', 'measureText'], 'at rest nothing but boxes and texts, each word placed where the canvas measures the one before it');
+  const moving = recorder();
+  for (let t = 0; t <= timeline.duration; t += 0.05) drawScene(moving.ctx, scene(t));
+  assert.deepEqual([...moving.calls].sort(), ['beginPath', 'fillRect', 'fillText', 'measureText', 'rect', 'stroke'], 'in motion the rings are drawn too');
   const texts = written.map((entry) => entry.text);
   for (const text of ['six help chunks and a query with an error code: the most similar, and the ones that hold the code', 'a row is a chunk with its similarity to the query; green is the code of the query, and violet is another code',
     'query:', 'similarity', 'chunk', 'as shipped', 'by the rule', 'as shipped, the 2 most similar: chunks 1 and 2 for both queries, the first of them about E-4021', 'by the rule: chunks 2 and 6 for E-4012, and no chunk for E-4099',
@@ -225,4 +232,261 @@ test('the final scene holds the rows, both queries, and the three lines, and dra
   assert.deepEqual([texts.filter((text) => text === 'handed over').length, texts.filter((text) => text === 'query:').length, texts.filter((text) => text === 'E-4012').length], [4, 2, 4], 'two marks in each column, two queries, and the code of the query in the query, in two chunks, and in the key');
   assert.deepEqual(written.filter((entry) => entry.y > 360 && entry.y < 420).map((entry) => [entry.color, entry.x]), [[RED, X_NAME], [GREEN, X_NAME], [AMBER, X_NAME]]);
   assert.deepEqual(JSON.stringify(drawn(timeline.duration).written), JSON.stringify(drawn(timeline.duration + 60).written), 'the still picture is the frame the animation rests on');
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds, of = scene) => frame(W, H, of, drawScene, seconds);
+const restingAt = (seconds, of = scene) => frame(W, H, (moment) => ({ ...of(moment), motion: undefined }), drawScene, seconds);
+// Every 0.02 s of a step, and its very last moment.
+const momentsOf = (beat, of = scene) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnAt(t, of)]);
+  out.push([beat.start + beat.duration - 1e-6, drawnAt(beat.start + beat.duration - 1e-6, of)]);
+  return out;
+};
+// A moment, counted from the start of a step.
+const when = (kind, seconds) => beatOf(kind).start + seconds;
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const howMany = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+// An eased run, sampled every 0.02 s: the steps from one frame to the next rise to one peak and then fall, with no
+// jump at either end, and the first and the last step are small beside the largest: it starts slowly and settles
+// slowly, which a run at an even pace does not.
+const smooth = (values, what) => {
+  const steps = values.slice(1).map((value, k) => value - values[k]);
+  const peak = steps.indexOf(Math.max(...steps));
+  steps.forEach((step, k) => k === 0 || assert.ok(k <= peak ? step >= steps[k - 1] - 1e-9 : step <= steps[k - 1] + 1e-9, `${what} runs smoothly, with no jump`));
+  const moving = steps.filter((step) => step > 1e-9);
+  assert.ok(moving.length >= 5 && moving[0] < steps[peak] / 2 && moving.at(-1) < steps[peak] / 2, `${what} starts slowly and settles slowly`);
+};
+// One part through the moments of a step: when it is drawn, and how.
+const track = (moments, pick) => moments.map(([t, picture]) => [t, pick(picture)]).filter(([, item]) => item);
+// Every moment of a part, drawn in one colour.
+const inColour = (items, color, what) => { assert.ok(items.length > 0 && items.every(([, item]) => item.color === color), `${what} is drawn in its colour`); return items; };
+// A text that rises DROP px into its place and settles there `soon` seconds after coming in, no sooner and no later,
+// fading in as it comes; gives when it was first drawn.
+const settlesOn = (items, rest, what, soon = 0.4) => {
+  const values = items.map(([, item]) => item.y);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(values.map((y) => -y), what);
+  assert.ok(howMany(values) >= 5 && within(values[0], rest + DROP, 1) && within(values.at(-1), rest), `${what} comes ${DROP} px into place`);
+  smooth(values.map((y) => -y), what);
+  assert.ok(within(items.find(([, item]) => within(item.y, rest))[0] - items[0][0], soon, 0.03), `${what} is in place ${soon} seconds after coming in, no sooner and no later`);
+  const alphas = items.map(([, item]) => item.alpha);
+  oneWay(alphas, `${what}, fading in`);
+  assert.ok(alphas[0] < 0.2 && alphas.at(-1) === 1, `${what} fades in as it comes`);
+  return items[0][0];
+};
+// A text anywhere from DROP px under its place.
+const textOf = (text, x, y) => (picture) => picture.texts.find((item) => item.alpha > 0 && item.text === text && within(item.x, x, 1e-6) && item.y >= y && item.y <= y + DROP);
+// The bar of a row, however far its row has come and however wide it has grown.
+const barOf = (index) => (picture) => picture.rects.find((rect) => rect.color === SLATE && rect.h === BAR_H && within(rect.x, X_BAR, 1e-6) && rect.y >= rowY(index) - BAR_H - 1e-6 && rect.y <= rowY(index) - BAR_H + DROP);
+// A bar that grows from its left edge to its full width with an eased run, in `soon` seconds, no faster and no slower;
+// gives when it was first drawn.
+const grows = (items, wide, what, soon) => {
+  const widths = items.map(([, item]) => item.w);
+  assert.ok(widths.length > 0, `${what} is drawn`);
+  oneWay(widths, what);
+  assert.ok(howMany(widths) >= 5 && widths[0] < wide * 0.1 && within(widths.at(-1), wide), `${what} grows from its left edge to its full width`);
+  smooth(widths, what);
+  assert.ok(within(items.find(([, item]) => within(item.w, wide))[0] - items[0][0], soon, 0.03), `${what} grows in ${soon} seconds`);
+  return items[0][0];
+};
+// A ring that closes in on its box from CLOSE_IN px out in 0.3 seconds, and then fades in 0.4 more; gives when it came.
+const closesOn = (moments, color, box, what) => {
+  const own = (picture) => picture.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6)
+    && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6) && within(item.box[3] - item.box[1] - (item.box[2] - item.box[0]), box[3] - box[2], 1e-6));
+  const items = moments.map(([t, picture]) => [t, own(picture)]).filter(([, item]) => item);
+  const widths = items.map(([, item]) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  oneWay(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(howMany(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths.at(-1), box[2], 1e-6), `the ring on ${what} is seen closing in`);
+  smooth(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(within(items.find(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6))[0] - items[0][0], 0.29, 0.03), `the ring on ${what} closes in 0.3 seconds`);
+  const alphas = items.filter(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6)).map(([, item]) => item.alpha);
+  oneWay(alphas.map((alpha) => -alpha), `the ring on ${what}, fading`);
+  assert.ok(alphas[0] === 1 && alphas.at(-1) < 0.1, `the ring on ${what} fades once it has closed`);
+  assert.ok(within(items.at(-1)[0] - items[0][0], 0.73, 0.03), `the ring on ${what} is gone 0.75 seconds after it came`);
+  return items[0][0];
+};
+// The rings of a step, each counted once: by its colour and its middle.
+const ringsOf = (moments) => {
+  const seen = [];
+  for (const [, picture] of moments) {
+    for (const item of picture.paths) {
+      if (item.kind !== 'stroke' || item.alpha <= 0) continue;
+      const x = (item.box[0] + item.box[2]) / 2, y = (item.box[1] + item.box[3]) / 2;
+      if (!seen.some((one) => one.color === item.color && Math.abs(one.x - x) < 0.5 && Math.abs(one.y - y) < 0.5)) seen.push({ color: item.color, x, y });
+    }
+  }
+  return seen;
+};
+// Worked out here, where the canvas cannot measure and a sign of a 10.5 px text is 6.3 px wide: the box of a part of
+// a text, 2 px out, from its top (9 px over its foot) to a little under its foot.
+const partBox = (x, y, before, text) => [x + [...before].length * 6.3 - 2, y - 9 - 2, [...text].length * 6.3 + 4, 11 + 4];
+const FIRST_WORDS = ['Error', 'Error', 'Errors', 'If', 'Version', 'Error'];
+
+test('in motion the chunks come one after another, 2.6 / 6 seconds apart: each row rises into place as it fades in, its bar grows from its left a tenth of a second later, and a white ring closes on its similarity as it lands; then one on the query', () => {
+  const moments = momentsOf(beatOf('chunks'));
+  const pace = 2.6 / 6;
+  CHUNKS.forEach((chunk, index) => {
+    const y = rowY(index), from = 0.4 + pace * index;
+    for (const [text, x, color, what] of [[`${index + 1}`, X_NUM, DIM, 'number'], [SCORES[index].toFixed(2), X_SCORE, DIM, 'similarity'], [FIRST_WORDS[index], X_TEXT, INK, 'first word']]) {
+      assert.ok(within(settlesOn(inColour(track(moments, textOf(text, x, y)), color, `the ${what} of chunk ${index + 1}`), y, `the ${what} of chunk ${index + 1}`, pace), when('chunks', from), 0.03), `chunk ${index + 1} comes ${from.toFixed(2)} seconds into the step`);
+    }
+    assert.ok(within(grows(track(moments, barOf(index)), SCORES[index] * BAR_SCALE, `the bar of chunk ${index + 1}`, 0.5), when('chunks', from + 0.1), 0.03), 'a tenth of a second after its row');
+    assert.ok(within(closesOn(moments, INK, partBox(X_SCORE, y, '', SCORES[index].toFixed(2)), `the similarity of chunk ${index + 1}`), when('chunks', from + pace), 0.03), 'rung as its row lands');
+  });
+  assert.ok(within(closesOn(moments, INK, partBox(X_NAME + 50, QUERY_Y, '', FIRST), 'the query'), when('chunks', 3.3), 0.03), 'then the query');
+  assert.ok(moments.every(([, picture]) => !picture.texts.some((item) => item.text === 'handed over')), 'nothing is handed over yet');
+  assert.equal(ringsOf(moments).length, 7, 'seven rings in this step');
+});
+
+test('in motion what shipped hands over rises in, the most similar chunk first, 0.4 seconds apart, and a red ring closes on each as it lands; then a white one on the code of the first of them, another error', () => {
+  const moments = momentsOf(beatOf('shipped'));
+  [1, 2].forEach((number, rank) => {
+    assert.ok(within(settlesOn(inColour(track(moments, textOf('handed over', X_SHIPPED, rowY(number - 1))), RED, `chunk ${number} handed over as shipped`), rowY(number - 1), `chunk ${number} handed over as shipped`), when('shipped', 0.5 + 0.4 * rank), 0.03), 'the most similar first');
+    assert.ok(within(closesOn(moments, RED, partBox(X_SHIPPED, rowY(number - 1), '', 'handed over'), `chunk ${number} handed over as shipped`), when('shipped', 0.9 + 0.4 * rank), 0.03), 'rung as it lands');
+  });
+  assert.ok(within(closesOn(moments, INK, partBox(X_TEXT, rowY(0), 'Error ', 'E-4021'), 'the code of chunk 1'), when('shipped', 1.9), 0.03), 'then the code of the first');
+  assert.ok(moments.every(([, picture]) => picture.texts.filter((item) => item.text === 'handed over').every((item) => within(item.x, X_SHIPPED, 1e-6))), 'nothing yet by the rule');
+  assert.equal(ringsOf(moments).length, 3, 'three rings in this step');
+});
+
+test('in motion a green ring closes on the code of the query as it turns green, and then rings close on the identifiers of each chunk as it is marked, one chunk after another, green on the code of the query and violet on another', () => {
+  const moments = momentsOf(beatOf('ids'));
+  const rings = [[GREEN, X_NAME + 50, QUERY_Y, 'What does error ', 'E-4012', 0.5], [VIOLET, X_TEXT, rowY(0), 'Error ', 'E-4021', 1.2], [GREEN, X_TEXT, rowY(1), 'Error ', 'E-4012', 1.2 + 2.8 / 6],
+    [VIOLET, X_TEXT, rowY(2), 'Errors ', 'E-4010', 1.2 + 2.8 * 2 / 6], [VIOLET, X_TEXT, rowY(2), 'Errors E-4010 to ', 'E-4019', 1.2 + 2.8 * 2 / 6], [GREEN, X_TEXT, rowY(2), 'Errors E-4010 to E-4019 are session errors, and ', 'E-4012', 1.2 + 2.8 * 2 / 6],
+    [GREEN, X_TEXT, rowY(5), 'Error ', 'e-4012', 1.2 + 2.8 * 5 / 6]];
+  for (const [color, x, y, before, text, seconds] of rings) {
+    const came = closesOn(moments, color, partBox(x, y, before, text), `${text} at ${y}`);
+    assert.ok(within(came, when('ids', seconds), 0.03), `${text} at ${y} is rung as it is marked`);
+    const marked = moments.find(([t]) => t >= came)[1].texts.find((item) => item.text === text && within(item.x, x + [...before].length * 6.3, 1e-6) && within(item.y, y, 1e-6));
+    assert.equal(marked.color, color, `${text} at ${y} has its colour as its ring closes`);
+  }
+  assert.equal(ringsOf(moments).length, 7, 'seven rings in this step');
+});
+
+test('in motion white rings close on the similarity of each candidate, the most similar first, and what the rule hands over rises in, 0.4 seconds apart, with a green ring on each as it lands', () => {
+  const moments = momentsOf(beatOf('rule'));
+  [2, 6, 3].forEach((number, rank) => assert.ok(within(closesOn(moments, INK, partBox(X_SCORE, rowY(number - 1), '', SCORES[number - 1].toFixed(2)), `the similarity of chunk ${number}`), when('rule', 1.1 + 0.2 * rank), 0.03), 'the most similar candidate first'));
+  [2, 6].forEach((number, rank) => {
+    assert.ok(within(settlesOn(inColour(track(moments, textOf('handed over', X_RULE, rowY(number - 1))), GREEN, `chunk ${number} handed over by the rule`), rowY(number - 1), `chunk ${number} handed over by the rule`), when('rule', 1.5 + 0.4 * rank), 0.03), 'the most similar first');
+    assert.ok(within(closesOn(moments, GREEN, partBox(X_RULE, rowY(number - 1), '', 'handed over'), `chunk ${number} handed over by the rule`), when('rule', 1.9 + 0.4 * rank), 0.03), 'rung as it lands');
+  });
+  assert.equal(ringsOf(moments).length, 5, 'five rings in this step');
+});
+
+test('in motion the second query rises in, and a green ring closes on its code; what shipped hands over for it rises in, and a red ring closes on the chunks; what the rule hands over rises in, and green rings close on no chunk holding the code and on none handed over', () => {
+  const moments = momentsOf(beatOf('unknown'));
+  assert.ok(within(settlesOn(inColour(track(moments, textOf('query:', X_NAME, OTHER_Y)), DIM, 'the second query'), OTHER_Y, 'the second query', 0.5), when('unknown', 0.4), 0.03)
+    && within(settlesOn(inColour(track(moments, textOf('What', X_NAME + 50, OTHER_Y)), INK, 'the first word of the second query'), OTHER_Y, 'the first word of the second query', 0.5), when('unknown', 0.4), 0.03), 'the second query comes first');
+  assert.ok(within(closesOn(moments, GREEN, partBox(X_NAME + 50, OTHER_Y, 'What does error ', 'E-4099'), 'the code of the second query'), when('unknown', 1.0), 0.03));
+  assert.ok(within(settlesOn(inColour(track(moments, textOf('as shipped: chunks 1 and 2 are handed over again', X_NAME + 50, OTHER_Y + 18)), RED, 'what shipped hands over again'), OTHER_Y + 18, 'what shipped hands over again', 0.5), when('unknown', 1.5), 0.03));
+  assert.ok(within(closesOn(moments, RED, partBox(X_NAME + 50, OTHER_Y + 18, 'as shipped: ', 'chunks 1 and 2'), 'the chunks handed over again'), when('unknown', 2.1), 0.03));
+  assert.ok(within(settlesOn(inColour(track(moments, textOf('by the rule: no chunk holds E-4099, and none is handed over', X_NAME + 50, OTHER_Y + 36)), GREEN, 'what the rule hands over'), OTHER_Y + 36, 'what the rule hands over', 0.5), when('unknown', 2.8), 0.03));
+  assert.ok(within(closesOn(moments, GREEN, partBox(X_NAME + 50, OTHER_Y + 36, 'by the rule: ', 'no chunk holds E-4099'), 'no chunk holds the code'), when('unknown', 3.4), 0.03)
+    && within(closesOn(moments, GREEN, partBox(X_NAME + 50, OTHER_Y + 36, 'by the rule: no chunk holds E-4099, and ', 'none is handed over'), 'none handed over'), when('unknown', 3.8), 0.03));
+  assert.equal(ringsOf(moments).length, 4, 'four rings in this step');
+});
+
+test('in motion the result as shipped rises in, and red rings close on the chunks it hands over for both queries and on what the first of them is about; then the result by the rule, and green rings on its chunks and on no chunk for the second code', () => {
+  const moments = momentsOf(beatOf('totals'));
+  const shipped = 'as shipped, the 2 most similar: chunks 1 and 2 for both queries, the first of them about E-4021', ruled = 'by the rule: chunks 2 and 6 for E-4012, and no chunk for E-4099';
+  assert.ok(within(settlesOn(inColour(track(moments, textOf(shipped, X_NAME, 368)), RED, 'the result as shipped'), 368, 'the result as shipped', 0.5), when('totals', 0.5), 0.03)
+    && within(settlesOn(inColour(track(moments, textOf(ruled, X_NAME, 386)), GREEN, 'the result by the rule'), 386, 'the result by the rule', 0.5), when('totals', 1.4), 0.03), 'the result as shipped, then the one by the rule');
+  const rung = [[RED, 368, 'as shipped, the 2 most similar: ', 'chunks 1 and 2 for both queries'], [RED, 368, 'as shipped, the 2 most similar: chunks 1 and 2 for both queries, ', 'the first of them about E-4021'],
+    [GREEN, 386, 'by the rule: ', 'chunks 2 and 6 for E-4012'], [GREEN, 386, 'by the rule: chunks 2 and 6 for E-4012, and ', 'no chunk for E-4099']].map(([color, y, before, text]) => closesOn(moments, color, partBox(X_NAME, y, before, text), text));
+  assert.ok([1.1, 1.4, 2.0, 2.4].every((seconds, k) => within(rung[k], when('totals', seconds), 0.03)), 'one after another');
+  assert.equal(ringsOf(moments).length, 4, 'four rings in this step');
+});
+
+test('in motion the result of the practice variation rises in, and amber rings close on the order, the chunks it gets, and the chunks in place of which', () => {
+  const moments = momentsOf(beatOf('practice'));
+  const line = 'practice: five digits or more are an identifier too; order 88123 gets chunks 2 and 4 in place of 1 and 2';
+  assert.ok(within(settlesOn(inColour(track(moments, textOf(line, X_NAME, 404)), AMBER, 'the result of the practice variation'), 404, 'the result of the practice variation', 0.5), when('practice', 0.6), 0.03));
+  const rung = [['practice: five digits or more are an identifier too; ', 'order 88123'], ['practice: five digits or more are an identifier too; order 88123 gets ', 'chunks 2 and 4'], ['practice: five digits or more are an identifier too; order 88123 gets chunks 2 and 4 in place of ', '1 and 2']]
+    .map(([before, text]) => closesOn(moments, AMBER, partBox(X_NAME, 404, before, text), text));
+  assert.ok([1.2, 1.6, 2.0].every((seconds, k) => within(rung[k], when('practice', seconds), 0.03)), 'one after another');
+  assert.equal(ringsOf(moments).length, 3, 'three rings in this step');
+});
+
+test('every step ends on the picture at rest: no ring is left, every part is either not there yet or in place, and the frame is the one drawn without motion', () => {
+  assert.deepEqual([DROP, CLOSE_IN, CHAR], [8, 6, 6.3], 'a part comes 8 px into its place, a ring closes in from 6 px out, and a sign is counted 6.3 px wide');
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    const { motion } = scene(end);
+    assert.deepEqual(motion.rings, [], `${beat.kind}: no ring`);
+    const values = [...motion.rows, ...motion.bars, ...motion.shipped, ...motion.ruled, ...Object.values(motion.texts)];
+    assert.ok(values.length === 6 + 6 + 2 + 2 + 6 && values.every((value) => value === 0 || value === 1), `${beat.kind}: every part is either not there yet or in place`);
+    assert.equal(picture(drawnAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
+  const lines = linesOf(trace);
+  assert.deepEqual([lines, ...Object.values(lines).map((pieces) => pieces.join(''))],
+    [{ otherShipped: ['as shipped: ', 'chunks 1 and 2', ' are handed over again'], otherRule: ['by the rule: ', 'no chunk holds E-4099', ', and ', 'none is handed over'],
+      shipped: ['as shipped, the 2 most similar: ', 'chunks 1 and 2 for both queries', ', ', 'the first of them about E-4021'], rule: ['by the rule: ', 'chunks 2 and 6 for E-4012', ', and ', 'no chunk for E-4099'],
+      practice: ['practice: five digits or more are an identifier too; ', 'order 88123', ' gets ', 'chunks 2 and 4', ' in place of ', '1 and 2'] },
+    'as shipped: chunks 1 and 2 are handed over again', 'by the rule: no chunk holds E-4099, and none is handed over', 'as shipped, the 2 most similar: chunks 1 and 2 for both queries, the first of them about E-4021',
+    'by the rule: chunks 2 and 6 for E-4012, and no chunk for E-4099', 'practice: five digits or more are an identifier too; order 88123 gets chunks 2 and 4 in place of 1 and 2'], 'the pieces that the rings point into make up the lines that are drawn');
+  assert.deepEqual([spotOf(CHUNKS[2], 'E-4012', ENDS), spotOf(CHUNKS[5], 'E-4012', ENDS), spotOf('see (E-4012)? now', 'E-4012', ENDS), spotOf(CHUNKS[3], 'E-4012', ENDS), spotOf('E-4012 first', 'E-4012', ENDS)],
+    [['Errors E-4010 to E-4019 are session errors, and ', 'E-4012'], ['Error ', 'e-4012'], ['see (', 'E-4012'], null, ['', 'E-4012']], 'an identifier is found where it stands, as it is written, after the punctuation at its start');
+  assert.equal(spotOf(CHUNKS[3], undefined, ENDS), null, 'a text without an identifier to look for has no ring');
+});
+
+test('for other inputs too every step ends on the picture at rest, and the motion follows the chunks: three handed over each way, four chunks, a code that one chunk holds in a longer query, a second code that a chunk holds, and chunk 3 the most similar', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  // The same lesson on other chunks or queries: its trace, its timeline, and its scene at a moment.
+  const other = (changes) => { const given = { ...data, ...changes }; const traced = buildTrace(given); const line = buildTimeline(traced); return { line, of: (seconds) => sceneAt(line, traced, given, seconds) }; };
+  const variants = {
+    three: other({ k: 3 }),
+    four: other({ chunks: CHUNKS.slice(0, 4), queries: [[FIRST, SCORES.slice(0, 4)], [SECOND, OTHER_SCORES.slice(0, 4)]] }),
+    single: other({ queries: [['What does the error E-4010 mean?', SCORES], [SECOND, OTHER_SCORES]] }),
+    held: other({ queries: [[FIRST, SCORES], ['What does error E-4021 mean?', OTHER_SCORES]] }),
+    top: other({ queries: [[FIRST, [0.84, 0.82, 0.9, 0.66, 0.58, 0.79]], [SECOND, OTHER_SCORES]] }),
+  };
+  for (const some of Object.values(variants)) {
+    for (const beat of some.line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.deepEqual(some.of(end).motion.rings, [], `${beat.kind}: no ring`);
+      assert.equal(picture(drawnAt(end, some.of)), picture(restingAt(end, some.of)), `${beat.kind}: the picture at rest`);
+    }
+  }
+  const beatIn = (some, kind) => some.line.beats.find((beat) => beat.kind === kind);
+  const atIn = (some, kind, seconds) => beatIn(some, kind).start + seconds;
+  const stepOf = (some, kind) => momentsOf(beatIn(some, kind), some.of);
+  // The rings of a step; every ring and text inside the picture as it moves.
+  const count = (some, kind) => {
+    const moments = stepOf(some, kind);
+    moments.forEach(([t, drawnThen]) => {
+      drawnThen.paths.forEach((path) => assert.ok(path.box[0] >= 0 && path.box[2] <= W && path.box[1] >= 55 && path.box[3] <= H && path.box.every(Number.isFinite), `a ring inside the picture at ${t.toFixed(2)}`));
+      drawnThen.texts.forEach((item) => assert.ok(item.x >= 0 && item.x + [...item.text].length * 6.3 * (item.y === 30 ? 13 / 10.5 : 1) <= W && item.y >= 20 && item.y <= H, `a text inside the picture at ${t.toFixed(2)}`));
+    });
+    return ringsOf(moments).length;
+  };
+  assert.deepEqual(Object.fromEntries(Object.entries(variants).map(([name, some]) => [name, kinds.map((kind) => count(some, kind))])), {
+    three: [7, 4, 7, 6, 4, 4, 3], four: [5, 3, 6, 4, 4, 4, 3], single: [7, 3, 7, 2, 4, 4, 3], held: [7, 3, 7, 5, 3, 4, 3], top: [7, 3, 7, 5, 4, 4, 3] });
+  const { three, four, single, held, top } = variants;
+  // Three handed over each way: the third comes 0.8 seconds after the first, and the code of the first chunk is rung
+  // once all three are in.
+  assert.ok(within(settlesOn(track(stepOf(three, 'shipped'), textOf('handed over', X_SHIPPED, rowY(5))), rowY(5), 'chunk 6 handed over as shipped'), atIn(three, 'shipped', 0.5 + 0.8), 0.03)
+    && within(closesOn(stepOf(three, 'shipped'), INK, partBox(X_TEXT, rowY(0), 'Error ', 'E-4021'), 'the code of chunk 1'), atIn(three, 'shipped', 0.5 + 1.2 + 0.2 + 0.4), 0.03)
+    && within(closesOn(stepOf(three, 'rule'), GREEN, partBox(X_RULE, rowY(2), '', 'handed over'), 'chunk 3 handed over by the rule'), atIn(three, 'rule', 1.5 + 0.8 + 0.4), 0.03), 'three handed over each way');
+  // Four chunks: they come 2.6 / 4 seconds apart and are marked 2.8 / 4 seconds apart, and the two candidates are rung
+  // 0.4 seconds apart.
+  assert.ok(within(settlesOn(track(stepOf(four, 'chunks'), textOf('Errors', X_TEXT, rowY(2))), rowY(2), 'the third of four chunks', 2.6 / 4), atIn(four, 'chunks', 0.4 + 1.3), 0.03)
+    && within(grows(track(stepOf(four, 'chunks'), barOf(3)), SCORES[3] * BAR_SCALE, 'the bar of the fourth of four chunks', 0.5), atIn(four, 'chunks', 0.4 + 1.95 + 0.1), 0.03)
+    && within(closesOn(stepOf(four, 'ids'), GREEN, partBox(X_TEXT, rowY(1), 'Error ', 'E-4012'), 'the code in chunk 2'), atIn(four, 'ids', 1.2 + 0.7), 0.03)
+    && within(closesOn(stepOf(four, 'rule'), INK, partBox(X_SCORE, rowY(2), '', '0.71'), 'the similarity of the second candidate'), atIn(four, 'rule', 1.5), 0.03), 'four chunks');
+  // A code that one chunk holds, asked in a longer query: the ring on the query is as wide as the query, and the ring on its code
+  // stands after the words before it; E-4010 in chunk 3 is green and the others violet, and its one candidate is rung at once.
+  assert.ok(within(closesOn(stepOf(single, 'chunks'), INK, partBox(X_NAME + 50, QUERY_Y, '', 'What does the error E-4010 mean?'), 'the longer query'), atIn(single, 'chunks', 3.3), 0.03)
+    && within(closesOn(stepOf(single, 'ids'), GREEN, partBox(X_NAME + 50, QUERY_Y, 'What does the error ', 'E-4010'), 'the code of the longer query'), atIn(single, 'ids', 0.5), 0.03), 'the ring on the query is its own');
+  assert.ok(within(closesOn(stepOf(single, 'ids'), GREEN, partBox(X_TEXT, rowY(2), 'Errors ', 'E-4010'), 'E-4010 in chunk 3'), atIn(single, 'ids', 1.2 + 2.8 * 2 / 6), 0.03)
+    && within(closesOn(stepOf(single, 'ids'), VIOLET, partBox(X_TEXT, rowY(1), 'Error ', 'E-4012'), 'E-4012 in chunk 2'), atIn(single, 'ids', 1.2 + 2.8 / 6), 0.03)
+    && within(closesOn(stepOf(single, 'rule'), INK, partBox(X_SCORE, rowY(2), '', '0.71'), 'the similarity of the one candidate'), atIn(single, 'rule', 1.1), 0.03), 'a code that one chunk holds');
+  // Chunk 3 the most similar: the white ring as shipped closes on the first code of chunk 3, where it stands, not on a code of chunk 1.
+  assert.ok(within(closesOn(stepOf(top, 'shipped'), INK, partBox(X_TEXT, rowY(2), 'Errors ', 'E-4010'), 'the first code of chunk 3'), atIn(top, 'shipped', 1.9), 0.03), 'the code of the chunk handed over first');
+  // A second code that a chunk holds: the rule hands over chunk 1 for it, which is rung, and there is nothing after it.
+  assert.ok(within(closesOn(stepOf(held, 'unknown'), GREEN, partBox(X_NAME + 50, OTHER_Y + 36, 'by the rule: ', 'chunks 1'), 'the chunk that holds the second code'), atIn(held, 'unknown', 3.4), 0.03), 'a second code that a chunk holds');
 });

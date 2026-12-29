@@ -6,6 +6,8 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 
+import { clamp01, ease, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -82,10 +84,44 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// Each part comes into its place: a row or a text rises DROP px into it as it fades in, a bar grows from its left,
+// and a ring closes on what a step points at from CLOSE_IN px out, then fades. Every part is in its place, and every
+// ring gone, before its step ends, so that each step ends on the picture at rest.
+export const DROP = 8, CLOSE_IN = 6;
+const RING_CLOSE = 0.3, RING_FADE = 0.4, COME = 0.4, GROW = 0.5;
+const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119';
+const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
+const SLATE = '#8696b8', VIOLET = '#b78cff';
+export const X_NAME = 28, X_NUM = 44, X_BAR = 54, BAR_SCALE = 56, BAR_H = 8, X_SCORE = 116, X_TEXT = 156, X_SHIPPED = 690, X_RULE = 790, QUERY_Y = 76, ROW_TOP = 122, ROW = 27, CHAR = 6.3, OTHER_Y = 296, FADED = 0.4;
+export const rowY = (index) => ROW_TOP + index * ROW;
 
-// The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
+// The lines under the chunks, each in the pieces that a ring points into, which make up the line when they are
+// joined: what each way hands over for the second query, the two results, and the result of the practice variation.
+export function linesOf(trace) {
+  const [asked, other] = trace.queries;
+  const first = trace.chunks[asked.shipped[0] - 1].identifiers[0];
+  return {
+    otherShipped: ['as shipped: ', `chunks ${listOf(other.shipped)}`, ' are handed over again'],
+    otherRule: other.rule.length ? ['by the rule: ', `chunks ${listOf(other.rule)}`] : ['by the rule: ', `no chunk holds ${other.wanted[0]}`, ', and ', 'none is handed over'],
+    shipped: [`as shipped, the ${trace.k} most similar: `, `chunks ${listOf(asked.shipped)} for both queries`, ', ', `the first of them about ${first}`],
+    rule: ['by the rule: ', `chunks ${listOf(asked.rule)} for ${asked.wanted[0]}`, ', and ', `no chunk for ${other.wanted[0]}`],
+    practice: ['practice: five digits or more are an identifier too; ', `order ${trace.practice.wanted[0]}`, ' gets ', `chunks ${listOf(trace.practice.rule)}`, ' in place of ', listOf(trace.practice.shipped)],
+  };
+}
+
+// Where an identifier stands in a line, for a ring on it: the text before it (the tokens before it, and the
+// punctuation at its start) and the identifier as it is written there; null when the line does not hold it, or when
+// there is no identifier to look for.
+export function spotOf(text, code, ends) {
+  const words = text.split(' ');
+  const place = words.findIndex((token) => partsOf(token, ends)[1].toUpperCase() === code);
+  if (place < 0) return null;
+  const [lead, core] = partsOf(words[place], ends);
+  return [`${words.slice(0, place).map((token) => `${token} `).join('')}${lead}`, core];
+}
+
+// The drawable state at `elapsed` seconds: how much of each part is drawn, the caption, and the motion: how far
+// each part has come into its place, and the rings.
 export function sceneAt(timeline, trace, data, elapsed) {
   const t = Math.max(0, Math.min(elapsed, timeline.duration));
   let beatIndex = timeline.beats.findIndex((beat) => t < beat.start + beat.duration);
@@ -96,6 +132,67 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const count = trace.chunks.length;
+  const { ends } = data;
+  const [asked, other] = trace.queries;
+  // The moment that the place-th of `total` parts is counted in, when they come one after another over `span`
+  // seconds from `from`.
+  const at = (from, span, place, total) => from + span * place / Math.max(1, total);
+  const motion = {
+    // Each chunk rises into its row as it fades in, one after another, and its bar grows from its left a tenth of a
+    // second later.
+    rows: trace.chunks.map((chunk, index) => state('chunks', at(0.4, 2.6, index, count), 2.6 / Math.max(1, count))),
+    bars: trace.chunks.map((chunk, index) => state('chunks', at(0.4, 2.6, index, count) + 0.1, GROW)),
+    // What each way hands over rises in, the most similar chunk first.
+    shipped: asked.shipped.map((number, rank) => state('shipped', 0.5 + 0.4 * rank, COME)),
+    ruled: asked.rule.map((number, rank) => state('rule', 1.5 + 0.4 * rank, COME)),
+    texts: { otherQuery: state('unknown', 0.4, 0.5), otherShipped: state('unknown', 1.5, 0.5), otherRule: state('unknown', 2.8, 0.5), shippedLine: state('totals', 0.5, 0.5), ruleLine: state('totals', 1.4, 0.5), practiceLine: state('practice', 0.6, 0.5) },
+  };
+
+  // The rings: what each step points at, each closing in 0.3 seconds and fading in 0.4 more, gone before its step
+  // ends.
+  const rings = [];
+  const ringOn = (spec, color, kind, start) => {
+    if (beatIndex !== indexOf(kind)) return;
+    const close = ramp(local, start, RING_CLOSE), gone = ramp(local, start + 0.35, RING_FADE);
+    if (close > 0 && gone < 1) rings.push({ ...spec, color, close, gone });
+  };
+  const part = (x, y, ahead, text) => ({ x, y, before: ahead, text });
+  const lines = linesOf(trace);
+  // The chunks: the similarity of each as its row lands, and then the query that they are similar to.
+  trace.chunks.forEach((chunk, index) => ringOn(part(X_SCORE, rowY(index), '', asked.scores[index].toFixed(2)), INK, 'chunks', at(0.4, 2.6, index + 1, count)));
+  ringOn(part(X_NAME + 50, QUERY_Y, '', asked.text), INK, 'chunks', 3.3);
+  // As shipped: each chunk handed over as it lands, and then the code of the first of them, another error.
+  asked.shipped.forEach((number, rank) => ringOn(part(X_SHIPPED, rowY(number - 1), '', 'handed over'), RED, 'shipped', 0.5 + 0.4 * rank + COME));
+  const top = trace.chunks[asked.shipped[0] - 1];
+  const topSpot = spotOf(top.text, top.identifiers[0], ends);
+  if (topSpot) ringOn(part(X_TEXT, rowY(asked.shipped[0] - 1), ...topSpot), INK, 'shipped', 0.5 + 0.4 * asked.shipped.length + 0.2 + COME);
+  // The identifiers: the code of the query as it turns green, then those of each chunk as it is marked, green for
+  // the code of the query and violet for another.
+  const querySpot = spotOf(asked.text, asked.wanted[0], ends);
+  if (querySpot) ringOn(part(X_NAME + 50, QUERY_Y, ...querySpot), GREEN, 'ids', 0.5);
+  trace.chunks.forEach((chunk, index) => chunk.identifiers.forEach((found) => {
+    const spot = spotOf(chunk.text, found, ends);
+    if (spot) ringOn(part(X_TEXT, rowY(index), ...spot), asked.wanted.includes(found) ? GREEN : VIOLET, 'ids', at(1.2, 2.8, index, count));
+  }));
+  // By the rule: the similarity of each candidate, the most similar first, then each chunk handed over as it lands.
+  asked.holding.forEach((number, rank) => ringOn(part(X_SCORE, rowY(number - 1), '', asked.scores[number - 1].toFixed(2)), INK, 'rule', at(1.1, 0.4, rank, asked.holding.length - 1)));
+  asked.rule.forEach((number, rank) => ringOn(part(X_RULE, rowY(number - 1), '', 'handed over'), GREEN, 'rule', 1.5 + 0.4 * rank + COME));
+  // A code that no chunk holds: the code of the second query, what shipped hands over for it again, and what the
+  // rule hands over.
+  const otherSpot = spotOf(other.text, other.wanted[0], ends);
+  if (otherSpot) ringOn(part(X_NAME + 50, OTHER_Y, ...otherSpot), GREEN, 'unknown', 1.0);
+  ringOn(part(X_NAME + 50, OTHER_Y + 18, lines.otherShipped[0], lines.otherShipped[1]), RED, 'unknown', 2.1);
+  ringOn(part(X_NAME + 50, OTHER_Y + 36, lines.otherRule[0], lines.otherRule[1]), GREEN, 'unknown', 3.4);
+  if (lines.otherRule.length > 2) ringOn(part(X_NAME + 50, OTHER_Y + 36, lines.otherRule.slice(0, 3).join(''), lines.otherRule[3]), GREEN, 'unknown', 3.8);
+  // The two results, and the result of the practice variation.
+  ringOn(part(X_NAME, 368, lines.shipped[0], lines.shipped[1]), RED, 'totals', 1.1);
+  ringOn(part(X_NAME, 368, lines.shipped.slice(0, 3).join(''), lines.shipped[3]), RED, 'totals', 1.4);
+  ringOn(part(X_NAME, 386, lines.rule[0], lines.rule[1]), GREEN, 'totals', 2.0);
+  ringOn(part(X_NAME, 386, lines.rule.slice(0, 3).join(''), lines.rule[3]), GREEN, 'totals', 2.4);
+  ringOn(part(X_NAME, 404, lines.practice[0], lines.practice[1]), AMBER, 'practice', 1.2);
+  ringOn(part(X_NAME, 404, lines.practice.slice(0, 3).join(''), lines.practice[3]), AMBER, 'practice', 1.6);
+  ringOn(part(X_NAME, 404, lines.practice.slice(0, 5).join(''), lines.practice[5]), AMBER, 'practice', 2.0);
+
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace, ends: data.ends,
     // The chunks that are shown so far, and the chunks whose identifiers are marked.
     rows: state('chunks', 0.4, 2.6) * count,
@@ -110,17 +207,19 @@ export function sceneAt(timeline, trace, data, elapsed) {
     shippedLine: state('totals', 0.5, 0.5),
     ruleLine: state('totals', 1.4, 0.5),
     practiceLine: state('practice', 0.6, 0.5),
-    finished };
+    finished,
+    motion: { ...motion, rings } };
 }
 
 // ------------------------------------------------------------------ drawing
 
-const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119';
-const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
-const SLATE = '#8696b8', VIOLET = '#b78cff';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-export const X_NAME = 28, X_NUM = 44, X_BAR = 54, BAR_SCALE = 56, BAR_H = 8, X_SCORE = 116, X_TEXT = 156, X_SHIPPED = 690, X_RULE = 790, QUERY_Y = 76, ROW_TOP = 122, ROW = 27, CHAR = 6.3, OTHER_Y = 296, FADED = 0.4;
-export const rowY = (index) => ROW_TOP + index * ROW;
+// The motion of a scene that has none: every part in its place, and no ring.
+const REST = { rings: [] };
+// How far a part has come: all the way when the scene has no motion for it.
+const got = (list, key) => (list === undefined ? 1 : list[key]);
+// How far a part still is from its place, at a progress.
+const away = (progress) => DROP * (1 - ease(progress));
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -133,6 +232,11 @@ function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
 export function widthOf(ctx, text) {
   ctx.font = `10.5px ${MONO}`;
   return ctx.measureText(text)?.width ?? text.length * CHAR;
+}
+// The box of a ring: around a part of a text, 2 px out, from its top to a little under its foot.
+function boxOf(ctx, ring) {
+  const left = ring.x + widthOf(ctx, ring.before);
+  return [left - 2, ring.y - 9 - 2, widthOf(ctx, ring.text) + 4, 11 + 4];
 }
 
 // A line of text, token by token: an identifier is drawn in the color that `colorOf` gives for it, and all the rest in ink.
@@ -168,8 +272,12 @@ export function drawScene(ctx, scene) {
     label(ctx, text, x, y, color, size, align);
     ctx.globalAlpha = 1;
   };
+  const m = scene.motion ?? REST;
+  // How far a line still is from its place: it rises into it as it fades in.
+  const off = (key) => away(got(m.texts, key));
   const { trace, ends } = scene;
   const [asked, other] = trace.queries;
+  const lines = linesOf(trace);
   label(ctx, 'six help chunks and a query with an error code: the most similar, and the ones that hold the code', X_NAME, 30, INK, 13);
   label(ctx, 'a row is a chunk with its similarity to the query; green is the code of the query, and violet is another code', X_NAME, 50, DIM);
 
@@ -185,36 +293,42 @@ export function drawScene(ctx, scene) {
     const appear = clamp01(scene.rows - index);
     if (appear <= 0) return;
     const number = index + 1;
-    const y = rowY(index);
+    // A row rises into its place as it fades in.
+    const y = rowY(index) + away(got(m.rows, index));
     const holds = asked.holding.includes(number);
     const marked = clamp01(scene.marked - index) > 0;
     // A chunk that does not hold the code of the query fades when the rule has made its candidates.
     const alpha = appear * (holds ? 1 : 1 - (1 - FADED) * scene.dim);
     ctx.globalAlpha = alpha;
     label(ctx, `${number}`, X_NUM, y, DIM, 10.5, 'right');
-    ctx.fillStyle = SLATE;
-    ctx.fillRect(X_BAR, y - BAR_H, asked.scores[index] * BAR_SCALE, BAR_H);
+    // Its bar grows from its left.
+    const grown = got(m.bars, index);
+    if (grown > 0) {
+      ctx.fillStyle = SLATE;
+      ctx.fillRect(X_BAR, y - BAR_H, asked.scores[index] * BAR_SCALE * ease(grown), BAR_H);
+    }
     label(ctx, asked.scores[index].toFixed(2), X_SCORE, y, DIM);
     tokens(ctx, chunk.text, X_TEXT, y, ends, (code) => (marked ? (asked.wanted.includes(code) ? GREEN : VIOLET) : INK));
     ctx.globalAlpha = 1;
-    if (asked.shipped.includes(number)) say(Math.min(appear, scene.shipped), 'handed over', X_SHIPPED, y, RED);
-    if (asked.rule.includes(number)) say(scene.ruled, 'handed over', X_RULE, y, GREEN);
+    // What each way hands over rises in, the most similar chunk first; at rest it fades in with its step.
+    const shippedRank = asked.shipped.indexOf(number), ruleRank = asked.rule.indexOf(number);
+    if (shippedRank >= 0) { const come = m.shipped?.[shippedRank]; say(Math.min(appear, come ?? scene.shipped), 'handed over', X_SHIPPED, y + away(come ?? 1), RED); }
+    if (ruleRank >= 0) { const come = m.ruled?.[ruleRank]; say(come ?? scene.ruled, 'handed over', X_RULE, y + away(come ?? 1), GREEN); }
   });
 
   // The second query: a code that no chunk holds.
   if (scene.otherQuery > 0) {
     ctx.globalAlpha = scene.otherQuery;
-    label(ctx, 'query:', X_NAME, OTHER_Y, DIM);
-    tokens(ctx, other.text, X_NAME + 50, OTHER_Y, ends, () => GREEN);
+    label(ctx, 'query:', X_NAME, OTHER_Y + off('otherQuery'), DIM);
+    tokens(ctx, other.text, X_NAME + 50, OTHER_Y + off('otherQuery'), ends, () => GREEN);
     ctx.globalAlpha = 1;
   }
-  say(scene.otherShipped, `as shipped: chunks ${listOf(other.shipped)} are handed over again`, X_NAME + 50, OTHER_Y + 18, RED);
-  say(scene.otherRule, other.rule.length ? `by the rule: chunks ${listOf(other.rule)}` : `by the rule: no chunk holds ${other.wanted[0]}, and none is handed over`, X_NAME + 50, OTHER_Y + 36, GREEN);
+  say(scene.otherShipped, lines.otherShipped.join(''), X_NAME + 50, OTHER_Y + 18 + off('otherShipped'), RED);
+  say(scene.otherRule, lines.otherRule.join(''), X_NAME + 50, OTHER_Y + 36 + off('otherRule'), GREEN);
 
-  const first = trace.chunks[asked.shipped[0] - 1].identifiers[0];
-  say(scene.shippedLine, `as shipped, the ${trace.k} most similar: chunks ${listOf(asked.shipped)} for both queries, the first of them about ${first}`, X_NAME, 368, RED);
-  say(scene.ruleLine, `by the rule: chunks ${listOf(asked.rule)} for ${asked.wanted[0]}, and no chunk for ${other.wanted[0]}`, X_NAME, 386, GREEN);
-  say(scene.practiceLine, `practice: five digits or more are an identifier too; order ${trace.practice.wanted[0]} gets chunks ${listOf(trace.practice.rule)} in place of ${listOf(trace.practice.shipped)}`, X_NAME, 404, AMBER);
+  say(scene.shippedLine, lines.shipped.join(''), X_NAME, 368 + off('shippedLine'), RED);
+  say(scene.ruleLine, lines.rule.join(''), X_NAME, 386 + off('ruleLine'), GREEN);
+  say(scene.practiceLine, lines.practice.join(''), X_NAME, 404 + off('practiceLine'), AMBER);
 
   // The key.
   let x = X_NAME;
@@ -227,4 +341,18 @@ export function drawScene(ctx, scene) {
   label(ctx, 'E-4021', x, 449, VIOLET);
   label(ctx, 'another code', x + 48, 449);
   ctx.globalAlpha = 1;
+
+  // The rings, over everything else: each closes in on its part of a text, and then fades.
+  for (const ring of m.rings) {
+    const edge = boxOf(ctx, ring);
+    const out = CLOSE_IN * (1 - ease(ring.close));
+    ctx.globalAlpha = 1 - ring.gone;
+    ctx.strokeStyle = ring.color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.rect(edge[0] - out, edge[1] - out, edge[2] + 2 * out, edge[3] + 2 * out);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = 1;
 }

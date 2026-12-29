@@ -246,7 +246,14 @@ export const content = {
           in the column for the rule the chunks 2 and 6 are marked as handed over. Below, a
           second query asks about E-4099: what shipped hands over the same two chunks, and by
           the rule no chunk holds that code. Lines at the bottom give both results and the
-          result of the practice variation. Step through with the buttons. The figure rests for
+          result of the practice variation. In motion, the chunks come one after another, each
+          row rising into place as its bar grows from its left; then what each way hands over
+          rises in, the most similar chunk first. White rings close on the similarity of each
+          chunk as it lands, on the query, on the code of the first chunk handed over, and on
+          the similarity of each candidate. Red rings close on what shipped hands over, green
+          rings on the code of the query wherever it is marked and on what the rule hands over,
+          violet rings on every other code, and amber rings on the result of the practice
+          variation. Step through with the buttons. The figure rests for
           two minutes before it plays again, and the motion setting in the site header can slow
           or stop it. Every result comes from the same functions run in the browser and is
           compared with the Python run.

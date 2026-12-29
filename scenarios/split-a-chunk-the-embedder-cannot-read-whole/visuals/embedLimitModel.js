@@ -5,6 +5,7 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+import { ramp, ease, got, away } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -156,8 +157,8 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// How long a part takes to come into its place.
+export const COME = 0.4;
 
 // The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -171,6 +172,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const { chunk, total } = followed(trace);
   const count = trace.questions.length;
+  // In motion the k-th of `many` parts that come one after another in `over` seconds from `from` comes in COME seconds.
+  const each = (kind, many, from, over) => Array.from({ length: many }, (_, k) => state(kind, from + over * k / many, COME));
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     // The chunk, sentence by sentence.
     chunk: state('start', 0.3, 0.5),
@@ -195,6 +198,9 @@ export function sceneAt(timeline, trace, data, elapsed) {
     // The practice variation: the parts of a long sentence.
     practiceBars: state('practice', 0.5, 1.2),
     practiceLine: state('practice', 2.4, 0.5),
+    // In motion: how many words the embedder has read, not rounded up, how far each piece and each row has come, and the
+    // sizes of the practice variation.
+    motion: { read: state('cut', 0.3, 2.2) * Math.min(total, trace.limit), split: each('split', chunk.pieces.length, 0.5, 2.1), rows: each('all', count, 0.3, 1.1), ruled: each('all', count, 1.9, 1.1), notes: state('practice', 1.7, COME) },
     finished };
 }
 
@@ -221,20 +227,25 @@ export function drawScene(ctx, scene) {
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
+  // In motion a text rises into its place as it fades in; one that the picture at rest draws whole (got gives 1 there)
+  // comes in as its part does.
+  const m = scene.motion;
   const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label_(ctx, text, x, y, color, size, align);
+    label_(ctx, text, x, y + (m ? away(alpha) : 0), color, size, align);
     ctx.globalAlpha = 1;
   };
   const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
-  // A line of words, each with its own color, and a thin bar under a word that is marked.
+  // A line of words, each with its own color, and a thin bar under a word that is marked. In motion a bar grows
+  // from its left under the word that the embedder is reading, and the bars under the words of the question grow
+  // from their left as they come, and again in green.
   const words = (alpha, list, x, y, colorOf, markOf) => {
     let at = x;
     list.forEach((word, place) => {
       say(alpha, word, at, y, colorOf(place));
       const mark = markOf(place);
-      if (mark && alpha > 0) bar(at, y + 3, word.length * STEP - 1, 2, mark);
+      if (mark && alpha > 0) bar(at, y + 3, (word.length * STEP - 1) * (m ? m.read % 1 || ease(mark === GREEN ? scene.ruleMarks : scene.marks) : 1), 2, mark);
       at += (word.length + 1) * STEP;
     });
   };
@@ -255,15 +266,17 @@ export function drawScene(ctx, scene) {
       words(scene.chunk, sentence, CHUNK.left, y,
         (place) => (inVector(place) ? INK : (scene.dropped > 0 && from + place >= limit ? RED : DIM)),
         (place) => {
+          if (m && m.read % 1 && from + place === Math.floor(m.read)) return INK;
           if (scene.marks <= 0 || !asked.has(sentence[place])) return null;
           if (scene.ruleMarks > 0 && ruledRight && pieceOf[line] === row.piece) return GREEN;
           return pieceOf[line] < scene.split || from + place < limit ? INK : RED;
         });
-      // To the right of the line: the piece it goes to, once the rule has split the chunk.
+      // To the right of the line: the piece it goes to, once the rule has split the chunk. In motion its bar grows
+      // down from its top as its note rises in.
       if (pieceOf[line] < scene.split && (line === 0 || pieceOf[line - 1] !== pieceOf[line])) {
-        const lines = pieceOf.filter((piece) => piece === pieceOf[line]).length;
-        bar(CHUNK.bar, y - 10, 3, (lines - 1) * CHUNK.line + 14, GREEN);
-        label_(ctx, chunk.pieces.length > 1 ? `piece ${pieceOf[line] + 1}: ${several(chunk.pieces[pieceOf[line]], 'word', 'words')}, a vector of its own` : `one piece: ${several(total, 'word', 'words')}, one vector`, CHUNK.note, y, GREEN);
+        const lines = pieceOf.filter((piece) => piece === pieceOf[line]).length, q = got(m?.split, pieceOf[line]);
+        bar(CHUNK.bar, y - 10, 3, ((lines - 1) * CHUNK.line + 14) * (m ? ease(q) : 1), GREEN);
+        say(q, chunk.pieces.length > 1 ? `piece ${pieceOf[line] + 1}: ${several(chunk.pieces[pieceOf[line]], 'word', 'words')}, a vector of its own` : `one piece: ${several(total, 'word', 'words')}, one vector`, CHUNK.note, y, GREEN);
       }
       before += sentence.length;
     });
@@ -284,24 +297,26 @@ export function drawScene(ctx, scene) {
   say(scene.shippedScore, wrong ? `as shipped: ${row.shipped} matches with ${two(featured.rivalScore)} and ${row.gold} with ${two(featured.ownScore)}: ${row.shipped} is found` : `as shipped: ${row.gold} matches with ${two(featured.ownScore)}, the best match: ${row.gold} is found`, CHUNK.left, ASK.shipped, wrong ? RED : DIM);
   say(scene.ruleScore, ruledRight ? `with the rule: ${chunk.pieces.length > 1 ? `piece ${row.piece + 1} of ${row.gold}` : row.gold} matches with ${two(row.ruledScore)}: ${row.gold} is found` : `with the rule: ${row.ruled} still matches best, with ${two(row.ruledScore)}`, CHUNK.left, ASK.ruled, ruledRight ? GREEN : RED);
 
-  // All the questions: the chunk that each index names.
+  // All the questions: the chunk that each index names. In motion each row rises in as it comes, and the count under
+  // a column with its last row.
+  const n = trace.questions.length;
   if (scene.shippedRow > 0) {
-    label_(ctx, 'question', X_NOTE, TABLE.head, DIM);
-    label_(ctx, 'as shipped', TABLE.shipped, TABLE.head, RED);
+    say(got(m?.rows, 0), 'question', X_NOTE, TABLE.head, DIM);
+    say(got(m?.rows, 0), 'as shipped', TABLE.shipped, TABLE.head, RED);
   }
-  if (scene.ruleRow > 0) label_(ctx, 'with the rule', TABLE.ruled, TABLE.head, GREEN);
+  if (scene.ruleRow > 0) say(got(m?.ruled, 0), 'with the rule', TABLE.ruled, TABLE.head, GREEN);
   trace.questions.forEach((one, place) => {
     const y = TABLE.first + place * TABLE.row;
     if (place < scene.shippedRow) {
-      label_(ctx, one.text, X_NOTE, y, one === row ? INK : DIM);
-      label_(ctx, `${one.shipped}`, TABLE.shipped, y, one.shipped === one.gold ? DIM : RED);
+      say(got(m?.rows, place), one.text, X_NOTE, y, one === row ? INK : DIM);
+      say(got(m?.rows, place), `${one.shipped}`, TABLE.shipped, y, one.shipped === one.gold ? DIM : RED);
     }
-    if (place < scene.ruleRow) label_(ctx, `${one.ruled}`, TABLE.ruled, y, one.ruled === one.gold ? GREEN : RED);
+    if (place < scene.ruleRow) say(got(m?.ruled, place), `${one.ruled}`, TABLE.ruled, y, one.ruled === one.gold ? GREEN : RED);
   });
   // Under each column, once it is full: how many of its chunks are the right ones.
-  const under = TABLE.first + trace.questions.length * TABLE.row + 2;
-  say(scene.shippedRow >= trace.questions.length ? 1 : 0, `${right.shipped} of ${trace.questions.length} right`, TABLE.shipped, under, RED);
-  say(scene.ruleRow >= trace.questions.length ? 1 : 0, `${right.ruled} of ${trace.questions.length} right`, TABLE.ruled, under, GREEN);
+  const under = TABLE.first + n * TABLE.row + 2;
+  say(scene.shippedRow >= n ? got(m?.rows, n - 1) : 0, `${right.shipped} of ${n} right`, TABLE.shipped, under, RED);
+  say(scene.ruleRow >= n ? got(m?.ruled, n - 1) : 0, `${right.ruled} of ${n} right`, TABLE.ruled, under, GREEN);
 
   // The practice variation: a sentence that fits no piece, cut every `limit` words and cut into nearly equal parts.
   if (scene.practiceBars > 0) {
@@ -309,10 +324,10 @@ export function drawScene(ctx, scene) {
     [[practice.every, PARTS.every, `a cut every ${limit} words: ${practice.every.join(', ')}`, false], [practice.parts, PARTS.parts, `parts of nearly equal length: ${practice.parts.join(', ')}`, true]].forEach(([parts, y, note, equal]) => {
       let x = PARTS.left;
       parts.forEach((size) => {
-        bar(x, y - 7, size * PARTS.word * scene.practiceBars, 7, equal ? AMBER : (size * 2 < limit ? RED : DIM));
+        bar(x, y - 7, size * PARTS.word * (m ? ease(scene.practiceBars) : scene.practiceBars), 7, equal ? AMBER : (size * 2 < limit ? RED : DIM));
         x += size * PARTS.word + PARTS.gap;
       });
-      say(scene.practiceBars >= 1 ? 1 : 0, note, PARTS.note, y, equal ? AMBER : DIM);
+      say(scene.practiceBars >= 1 ? m?.notes ?? 1 : 0, note, PARTS.note, y, equal ? AMBER : DIM);
     });
   }
 

@@ -252,11 +252,13 @@ export const content = {
           chunk that shares two words with the question is found. Then the rule splits
           the chunk into three pieces, and every word is bright. The same question now
           matches the second piece best. A table gives the chunk that each way finds for
-          all five questions, and two rows of bars show the practice variation. Step
-          through with the buttons. The figure rests for two minutes before it plays
-          again, and the motion setting in the site header can slow or stop it. Every
-          result comes from the same functions in the browser and is compared with the
-          Python run.
+          all five questions, and two rows of bars show the practice variation. In
+          motion, a bar grows under each word as the embedder reads it, the bars under
+          the words of the question grow, in green again for the piece that matches, the
+          bar of each piece grows down, and every text rises in. Step through with the
+          buttons. The figure rests for two minutes before it plays again, and the motion
+          setting in the site header can slow or stop it. Every result comes from the
+          same functions in the browser and is compared with the Python run.
         </span>
       </figcaption>
     </figure>

@@ -48,7 +48,6 @@ const NOT_YET_ANIMATED = new Set([
   'serve-by-due-time-so-chat-cannot-starve-a-batch-job', 'serve-the-student-at-temperature-one',
   'show-chosen-chunks-in-reading-order', 'size-a-test-set-for-the-difference-that-matters',
   'soften-the-training-target-so-a-model-is-not-too-sure',
-  'split-a-chunk-the-embedder-cannot-read-whole', 
   'start-every-trial-from-a-fresh-copy-of-the-weights', 'stop-a-labeling-run-before-it-passes-its-budget',
   'stop-generating-when-the-client-has-gone', 
   'take-weight-decay-out-of-the-gradient',

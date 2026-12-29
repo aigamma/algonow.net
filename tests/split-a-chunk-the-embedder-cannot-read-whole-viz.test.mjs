@@ -6,7 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, wordsOf, embed, match, asShipped, pieces, byTheRule, search, neverRead, cutEvery, nearlyEqual, two, listed, several, followed, ORDER,
-  X_NOTE, STEP, CHUNK, ASK, TABLE, PARTS, W, H } from '../scenarios/split-a-chunk-the-embedder-cannot-read-whole/visuals/embedLimitModel.js';
+  X_NOTE, STEP, CHUNK, ASK, TABLE, PARTS, W, H, COME } from '../scenarios/split-a-chunk-the-embedder-cannot-read-whole/visuals/embedLimitModel.js';
+import { DROP, ease } from '../src/viz/lessonMotion.js';
 
 const at = (relative) => new URL(`../scenarios/split-a-chunk-the-embedder-cannot-read-whole/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('chunks.json'), 'utf8'));
@@ -37,14 +38,17 @@ function recorder() {
     get: (target, name) => (name === 'canvas' ? { width: W, height: H } : (...args) => {
       calls.add(String(name));
       if (name === 'fillText') written.push({ text: String(args[0]), x: args[1], y: args[2], color: state.fillStyle, alpha: state.globalAlpha, align: state.textAlign });
-      if (name === 'fillRect' && state.fillStyle !== BG) rects.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.fillStyle });
+      if (name === 'fillRect' && state.fillStyle !== BG) rects.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.fillStyle, alpha: state.globalAlpha });
       return undefined;
     }),
     set: (target, name, value) => { state[name] = value; return true; },
   });
   return { ctx, calls, written, rects };
 }
-const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+// The scene without its motion: the picture at rest, which the figure draws for a reader who has turned motion off, and on which every step starts and ends.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, resting(seconds, of)); return out; };
+const moving = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
 // Places in the picture, worked out here. A line of the chunk stands at 92, 109, and 126, and a word begins 6.6
 // units after the place of every character before it, from 36 on. A bar under a word is 2 units high, 3 units
 // under the line, and one unit shorter than the word.
@@ -301,9 +305,9 @@ test('the final scene holds the chunk in three pieces, the question, the table, 
     before = values;
   }
   const { ctx, calls, written } = recorder();
-  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
+  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, resting(t));
   written.length = 0;
-  drawScene(ctx, scene(timeline.duration));
+  drawScene(ctx, resting(timeline.duration));
   for (const needs of ['fillRect', 'fillText']) assert.ok(calls.has(needs), needs);
   const said = written.map((entry) => entry.text);
   for (const text of ['an embedder reads 20 words: what becomes of the rest of a chunk?', 'a bright word is in a vector; a red word is in none; a bar marks a word of the question', 'chunk refunds: 42 words in 3 sentences', 'question: where does the money go if my card was closed',
@@ -317,4 +321,144 @@ test('the final scene holds the chunk in three pieces, the question, the table, 
   assert.deepEqual([last.written.filter((entry) => entry.y < 60).map((entry) => [entry.x, entry.y, entry.color]), last.written.every((entry) => entry.alpha === 1), 725 + 16 * 6.3 * 1.1 < W, 231 + 31 * 6.3 * 1.1 < 466, 491 + 27 * 6.3 * 1.1 < 700], [[[28, 30, INK], [28, 50, DIM]], true, true, true, true]);
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ------------------------------------------------------------------ the motion
+// The motion, worked out here from the steps and from the moments at which the parts come, and not from the model: a part that starts `from` seconds into
+// the step of `kind` and lasts `long` seconds has not come before that step, has come all the way after it, and in it has come this far; a progress within
+// a billionth of its start or of its end is that start or that end. A text that fades in rises DROP px into its place as it does.
+const four = (value) => (typeof value === 'number' ? Math.round(value * 1e4) / 1e4 : value);
+const when = (kind, seconds) => beatOf(kind).start + seconds;
+const snapped = (p) => (p > 1 - 1e-9 ? 1 : (p < 1e-9 ? 0 : p));
+const stepAt = (line, t) => { const found = line.beats.findIndex((beat) => t < beat.start + beat.duration); return found < 0 ? line.beats.length - 1 : found; };
+const progressOf = (line, t, kind, from, long) => {
+  const now = stepAt(line, t), of = line.beats.findIndex((beat) => beat.kind === kind);
+  return now === of ? snapped(Math.max(0, Math.min(1, ((t - line.beats[of].start) - from) / long))) : (now > of ? 1 : 0);
+};
+const sayAt = (picture, text) => picture.written.filter((entry) => entry.text === text).map((entry) => [entry.x, entry.y, entry.color, entry.alpha].map(four));
+const halved = ([x, y, w, color]) => [x, y, fine(w / 2), color];
+// The picture in motion at t, worked out here from the picture at rest at t. Every text between the heading and the key is where the picture at rest puts
+// it, DROP px lower as far as it has yet to fade in; a text that the picture at rest draws whole (the note of a piece, a row of the table, the head of a
+// column, the count under it, and a size of the practice variation, from 1.7 s into the practice) fades in as its part comes, a piece or a row of k in COME seconds from 0.5 + 2.1 k / pieces into the split, or 0.3 +
+// 1.1 k / questions (and 1.9 + 1.1 k / questions for the rule) into the step of all the questions. Every filled box above the key is that of the picture at
+// rest, but the bar under a word of the question grows from its left with the ease of the marks (of the green marks for a green one), the bar of a piece
+// grows down with the ease of its piece, and a bar of the practice variation is as long as the ease of its growth makes it. And while the embedder reads,
+// a bar grows from the left under the word that it is reading: the word that follows the ones already read, as far as the count of the words read, not
+// rounded up, is past it.
+function inMotion(c, t) {
+  const come = (kind, from, long) => progressOf(c.line, t, kind, from, long), still = drawn(t, c.of), { pieceOf, total, chunk } = followed(c.trace);
+  const n = c.trace.questions.length, under = 256 + 15 * n + 2, sentences = c.trace.featured.sentences;
+  const piece = (k) => come('split', 0.5 + 2.1 * k / chunk.pieces.length, 0.4), rowOf = (x, k) => (x === 500 ? come('all', 1.9 + 1.1 * k / n, 0.4) : come('all', 0.3 + 1.1 * k / n, 0.4));
+  const alphaOf = ({ x, y, color, alpha }) => {
+    if (x === 580 && color === GREEN) return piece(pieceOf[(y - 92) / 17]);
+    if (x === 520) return come('practice', 1.7, 0.4);
+    if (y === 240) return rowOf(x, 0);
+    if (y >= 256 && y < under) return rowOf(x, (y - 256) / 15);
+    return y === under ? rowOf(x, n - 1) : alpha;
+  };
+  const texts = still.written.filter((entry) => entry.y > 60 && entry.y < 440).map((entry) => [entry, alphaOf(entry)]).filter(([, alpha]) => alpha > 0)
+    .map(([entry, alpha]) => [entry.text, entry.x, entry.y + DROP * (1 - ease(alpha)), entry.color, alpha, entry.align]);
+  const sizes = [...c.trace.practice.every, ...c.trace.practice.parts];
+  let part = 0;
+  const rects = still.rects.filter((rect) => rect.y < 430).map((rect) => {
+    if (rect.h === 2) return [rect.x, rect.y, rect.w * ease(rect.color === GREEN ? come('found', 0.4, 0.5) : come('ask', 2, 0.5)), rect.h, rect.color, 1];
+    if (rect.x === 28 && rect.w === 3) return [rect.x, rect.y, rect.w, rect.h * ease(piece(pieceOf[(rect.y + 10 - 92) / 17])), rect.color, 1];
+    if (rect.h === 7) { part += 1; return [rect.x, rect.y, sizes[part - 1] * 4 * ease(come('practice', 0.5, 1.2)), rect.h, rect.color, 1]; }
+    return [rect.x, rect.y, rect.w, rect.h, rect.color, 1];
+  });
+  const read = come('cut', 0.3, 2.2) * Math.min(total, c.trace.limit);
+  if (read % 1) {
+    const word = Math.floor(read), line = sentences.findIndex((sentence, place) => sentences.slice(0, place + 1).flat().length > word), place = word - sentences.slice(0, line).flat().length;
+    rects.unshift([wordX(sentences[line], place), lineY(line) + 3, (sentences[line][place].length * 6.6 - 1) * (read % 1), 2, INK, 1]);
+  }
+  return [texts, rects].map((list) => list.map((entry) => entry.map(four)));
+}
+// What the figure draws in motion at t, in the same form.
+const seen = (c, t) => {
+  const out = moving(t, c.of);
+  return [out.written.filter((entry) => entry.y > 60 && entry.y < 440).map((entry) => [entry.text, entry.x, entry.y, entry.color, entry.alpha, entry.align]), out.rects.filter((rect) => rect.y < 430).map((rect) => [rect.x, rect.y, rect.w, rect.h, rect.color, rect.alpha])]
+    .map((list) => list.map((entry) => entry.map(four)));
+};
+// The lesson, and five other runs: an embedder that reads 30 words, so that the first piece takes two sentences; one that reads 16 words, so that the note
+// stands beside the second line; one that reads every chunk whole; the question about the password alone, whose chunk fits; and the question about the key
+// and the question about the password, so that the table has two rows.
+const otherRun = (changes) => { const given = { ...data, ...changes }, traced = buildTrace(given), line = buildTimeline(traced); return { trace: traced, line, of: (seconds) => sceneAt(line, traced, given, seconds) }; };
+const LESSON = { trace, line: timeline, of: scene };
+const RUNS = { 'room for 30 words': otherRun({ limit: 30 }), 'room for 16 words': otherRun({ limit: 16 }), 'room for every word': otherRun({ limit: 42 }), 'the password alone': otherRun({ questions: [data.questions[4]] }), 'the key and the password': otherRun({ questions: [data.questions[3], data.questions[4]] }) };
+
+test('in motion the chunk rises into its place as it fades in', () => {
+  const half = moving(when('start', 0.55));
+  assert.deepEqual([sayAt(half, 'chunk refunds: 42 words in 3 sentences'), sayAt(half, 'a'), sayAt(half, 'arrive'), marks(half)], [[[36, 76, DIM, 0.5]], [[36, 96, DIM, 0.5], [36, 130, DIM, 0.5]], [[504.6, 96, DIM, 0.5]], []]);
+});
+
+test('in motion a bar grows from its left under the word that the embedder is reading, and the note on the words it drops rises in', () => {
+  const reading = moving(when('cut', 1.345)), last = moving(when('cut', 2.4175)), noted = moving(when('cut', 3.15));
+  assert.deepEqual([marks(reading), chunkWords(reading), marks(last), chunkWords(last).filter((entry) => entry[3] === INK).length, marks(moving(when('cut', 2.6))), sayAt(noted, '20 words read, 22 never read: no error')],
+    [[[293.4, 95, 9.4, INK]], wanted((place) => (place < 10 ? INK : DIM)), [[121.8, 112, 4.7, INK]], 20, [], [[580, 113, RED, 0.5]]]);
+});
+
+test('in motion the question, the chunk that is found, and the score rise in, and the bars under the words of the question grow from their left', () => {
+  const rival = expected.featured.rival, x = fine(36 + 13 * 6.6);
+  assert.deepEqual([sayAt(moving(when('ask', 0.55)), 'question: where does the money go if my card was closed'), sayAt(moving(when('ask', 1.45)), 'chunk cards:'), marks(moving(when('ask', 2.25))), sayAt(moving(when('ask', 3.25)), 'as shipped: cards matches with 0.45 and refunds with 0.17: cards is found')],
+    [[[36, 170, INK, 0.5]], [[36, 187, DIM, 0.5]], [markOf('card', 0, INK), markOf('card', 1, INK), markOf('closed', 1, RED), markOf('money', 1, RED), [wordX(rival, 1, x), 186, fine(6 * 6.6 - 1), INK], [wordX(rival, 2, x), 186, fine(4 * 6.6 - 1), INK]].map(halved), [[36, 204, RED, 0.5]]]);
+});
+
+test('in motion the bar of each piece grows down from its top as its note rises in, one after another', () => {
+  const first = moving(when('split', 0.7)), second = moving(when('split', 1.4));
+  const bars = (picture) => pieceBars(picture).map(([y, h, color]) => [y, fine(h), color]);
+  assert.deepEqual([bars(first), sayAt(first, 'piece 1: 16 words, a vector of its own'), bars(second), sayAt(second, 'piece 1: 16 words, a vector of its own'), sayAt(second, 'piece 2: 14 words, a vector of its own')],
+    [[[82, 7, GREEN]], [[580, 96, GREEN, 0.5]], [[82, 14, GREEN], [99, 7, GREEN]], [[580, 92, GREEN, 1]], [[580, 113, GREEN, 0.5]]]);
+});
+
+test('in motion the bars under the words of the question in the piece that matches grow again from their left in green, and the score rises in', () => {
+  const rival = expected.featured.rival, x = fine(36 + 13 * 6.6);
+  assert.deepEqual([marks(moving(when('found', 0.65))), sayAt(moving(when('found', 1.85)), 'with the rule: piece 2 of refunds matches with 0.57: refunds is found')],
+    [[markOf('card', 0, INK), ...[markOf('card', 1, GREEN), markOf('closed', 1, GREEN), markOf('money', 1, GREEN)].map(halved), [wordX(rival, 1, x), 186, fine(6 * 6.6 - 1), INK], [wordX(rival, 2, x), 186, fine(4 * 6.6 - 1), INK]], [[36, 220, GREEN, 0.5]]]);
+});
+
+test('in motion the rows of the table rise in one after another, the head of a column with its first row and the count under it with its last', () => {
+  const first = moving(when('all', 0.5)), last = moving(when('all', 1.38));
+  assert.deepEqual([sayAt(first, 'question'), sayAt(first, 'as shipped'), sayAt(first, 'how many business days does a refund take'), sayAt(first, 'refunds'), sayAt(last, 'how do i reset my password'), sayAt(last, 'who gets a mail before a key is turned off'), sayAt(last, '2 of 5 right'),
+    sayAt(moving(when('all', 2.1)), 'with the rule'), sayAt(moving(when('all', 3.45)), 'with the rule: 13 vectors, every word in a vector, the right chunk for 5 of 5 questions')],
+    [[[28, 244, DIM, 0.5]], [[380, 244, RED, 0.5]], [[28, 260, DIM, 0.5]], [[380, 260, DIM, 0.5]], [[28, 320, DIM, 0.5]], [[28, 301, DIM, 1]], [[380, 337, RED, 0.5]], [[500, 244, GREEN, 0.5]], [[28, 408, GREEN, 0.5]]]);
+});
+
+test('in motion the bars of the practice variation grow eased, its sizes rise in once the bars are whole, and its lines rise in', () => {
+  const growing = moving(when('practice', 0.8)), sized = moving(when('practice', 1.9));
+  assert.deepEqual([partBars(growing), sayAt(growing, 'practice: a sentence of 45 words'), sayAt(growing, 'a cut every 20 words: 20, 20, 5'), sayAt(sized, 'a cut every 20 words: 20, 20, 5'), sayAt(sized, 'parts of nearly equal length: 15, 15, 15'),
+    sayAt(moving(when('practice', 2.65)), 'practice: a sentence of 45 words is cut into parts of 15, 15, and 15 words, and not into 20, 20, and 5')],
+    [[[300, 345, 5, DIM], [386, 345, 5, DIM], [472, 345, 1.25, RED], [300, 361, 3.75, AMBER], [366, 361, 3.75, AMBER], [432, 361, 3.75, AMBER]], [[28, 359.5, AMBER, 0.25]], [], [[520, 356, DIM, 0.5]], [[520, 372, AMBER, 0.5]], [[28, 426, AMBER, 0.5]]]);
+});
+
+test('in motion every text and every box is where it is worked out here, every 0.02 s of the lesson and every 0.05 s of five other runs', () => {
+  assert.deepEqual(Object.values(RUNS).map((c) => [c.trace.limit, followed(c.trace).chunk.pieces, c.trace.questions.length]),
+    [[30, [30, 12], 5], [16, [16, 14, 12], 5], [42, [42], 5], [20, [13], 1], [20, [14, 12, 10], 2]]);
+  let samples = 0, reading = 0, rising = 0;
+  for (const [name, c, every] of [['the lesson', LESSON, 0.02], ...Object.entries(RUNS).map(([name_, run]) => [name_, run, 0.05])]) {
+    for (let i = 0; i * every <= c.line.duration + 1e-9; i += 1) {
+      const t = Math.min(i * every, c.line.duration), wanted_ = inMotion(c, t);
+      assert.deepEqual(seen(c, t), wanted_, `${name} at ${t}`);
+      samples += 1;
+      reading += stepAt(c.line, t) === 1 && wanted_[1].length > 0 ? 1 : 0;
+      rising += wanted_[0].some((entry) => entry[4] < 1) ? 1 : 0;
+    }
+  }
+  assert.deepEqual([samples, reading > 200, rising > 600], [1531 + 5 * 613, true, true], `${samples} moments, ${reading} with a word being read and ${rising} with a text on its way`);
+});
+
+test('every step starts and ends on the picture at rest, for the lesson and for the other runs; and at rest every text stands in its place and every bar is whole', () => {
+  for (const c of [LESSON, ...Object.values(RUNS)]) {
+    for (const t of [...c.line.beats.flatMap((beat) => [beat.start, beat.start + beat.duration - 0.001]), c.line.duration]) {
+      const now = moving(t, c.of), still = drawn(t, c.of);
+      assert.deepEqual([now.written, now.rects], [still.written, still.rects], `at ${t}`);
+    }
+  }
+  const places = new Set([30, 50, 72, 92, 109, 126, 166, 183, 200, 216, 240, 256, 271, 286, 301, 316, 333, 352, 368, 386, 404, 422, 451]);
+  for (let i = 0; i * 0.05 <= timeline.duration; i += 1) {
+    const still = drawn(i * 0.05);
+    assert.deepEqual([still.written.every((entry) => places.has(entry.y)), marks(still).every(([, , w]) => Number.isInteger(fine((w + 1) / 6.6))), pieceBars(still).every(([, h]) => h === 14)], [true, true, true], `at ${i * 0.05}`);
+  }
+  const growing = drawn(when('practice', 0.8)), split = drawn(when('split', 0.7)), rows = drawn(when('all', 0.5));
+  assert.deepEqual([partBars(growing).map((bar) => bar[2]), sayAt(split, 'piece 1: 16 words, a vector of its own'), sayAt(rows, 'how many business days does a refund take'), marks(drawn(when('cut', 1.345))), sayAt(drawn(when('practice', 1.9)), 'a cut every 20 words: 20, 20, 5')],
+    [[20, 20, 5, 15, 15, 15], [[580, 92, GREEN, 1]], [[28, 256, DIM, 1]], [], [[520, 352, DIM, 1]]], 'at rest the bars of the practice grow at an even pace, a note, a row or a size stands whole as it comes, and no bar marks the word being read');
 });

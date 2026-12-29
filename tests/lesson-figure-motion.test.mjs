@@ -19,7 +19,7 @@ const NOT_YET_ANIMATED = new Set([
   'a-learning-rate-for-each-layer-from-its-name',
   'ask-the-teacher-with-the-options-in-every-order',
   'average-the-checkpoints-since-the-loss-settled',
-  'bind-claims-to-evidence', 'break-a-near-tie-in-match-by-the-newer-page',
+  'bind-claims-to-evidence',
   'break-even-volume-for-a-distilled-student',
   'check-a-daily-count-against-the-same-weekday', 'check-a-metric-against-people-by-rank-not-by-value',
   'check-every-shard-against-its-manifest', 'check-paged-model-usage', 'check-the-gold-labels-where-two-models-differ',

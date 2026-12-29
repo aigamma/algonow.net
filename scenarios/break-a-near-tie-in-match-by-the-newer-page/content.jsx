@@ -246,7 +246,12 @@ export const content = {
           of the rule is written, with a green ring around the newest chunk in each band. A
           note marks the one best match that has no near tie. Lines at the bottom give both
           results and the result of the practice variation, with an amber ring where a review
-          changes the order. Step through with the buttons. The figure rests for two minutes
+          changes the order. In motion, each question drops in and each dot slides along its
+          line to its match, the places drop into each column as a ring closes on the first,
+          the bands grow out to the left from the best match before a ring closes on each near
+          tie, a green box closes on the day of each newer page that the rule takes, and rings
+          mark the band with no near tie and the price in the last question. Step through with
+          the buttons. The figure rests for two minutes
           before it plays again, and the motion setting in the site header can slow or stop
           it. Every result comes from the same rules run in the browser and is compared with
           the Python run.

@@ -5,6 +5,7 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+import { ramp, ease, got, away, along } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -182,7 +183,11 @@ export function geometry(data, trace) {
   const since = [...all.slice(trace.first), trace.rule.weights, trace.practice.halves.weights];
   const low = lowestPoint(data.rows, trace.rule.weights);
   const base = loss(low, data.rows);
+  // The way of an average in motion: the mean of its first checkpoint, of its first two, and so on, and at the end the
+  // average itself.
+  const means = (list, step, end) => { let mean = []; return list.map((point, count) => { mean = step(mean, count, point); const [x, y] = count < list.length - 1 ? mean : end; return { x, y }; }); };
   const out = { wide: view(all, WIDE_BOX, WIDE_MARGIN), close: view(since, CLOSE_BOX, CLOSE_MARGIN), low, base,
+    ways: [means(all, update, trace.shipped.weights), means(all.slice(trace.first), update, trace.rule.weights), means(all.slice(trace.practice.first), byHalves, trace.practice.halves.weights)],
     closeRings: CLOSE_RINGS.map((times) => ({ level: base * times, points: ring(data.rows, low, base * times) })),
     wideRings: WIDE_RINGS.map((times) => ({ level: base * times, points: ring(data.rows, low, base * times) })) };
   known.set(data, out);
@@ -190,9 +195,6 @@ export function geometry(data, trace) {
 }
 
 // ----------------------------------------------------------------- scene
-
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
 
 // The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -222,6 +224,11 @@ export function sceneAt(timeline, trace, data, elapsed) {
     // The practice variation: the point by halves, and a circle around the average for the mean that is kept up to date.
     practiceDot: state('practice', 0.5, 0.6),
     practiceLine: state('practice', 1.6, 0.5),
+    // In motion the rings of each picture grow out of the lowest point, the smallest first; each checkpoint glides
+    // from the one before it to its place in the time until the next comes; the mark of the place where the loss
+    // settled is drawn as a line; and each average glides along its way.
+    motion: { rings: [0, 1, 2, 3].map((k) => state('start', 0.4 + 0.3 * k, 0.8)), points: trace.checkpoints.map((_, k, all) => state('path', 0.4 + 3.4 * k / all.length, 3.4 / all.length)),
+      mark: state('settled', 0.5, 1.2), shipped: state('shipped', 0.5, 1.8), rule: state('rule', 0.5, 1.8), halves: state('practice', 0.5, 1.0) },
     finished };
 }
 
@@ -262,10 +269,13 @@ export function drawScene(ctx, scene) {
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
+  // In motion a text rises into its place as it fades in; without motion it stands in its place.
+  const m = scene.motion;
+  const up = (alpha) => (m ? away(alpha) : 0);
   const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label_(ctx, text, x, y, color, size, align);
+    label_(ctx, text, x, y + up(alpha), color, size, align);
     ctx.globalAlpha = 1;
   };
   const { trace, geo } = scene;
@@ -276,19 +286,22 @@ export function drawScene(ctx, scene) {
 
   // The two frames with their rings, and in the left one the small frame that the right one shows.
   if (scene.rings > 0) {
+    say(scene.rings, `the whole run: ${many(count)}`, WIDE_BOX.left, HEAD, DIM);
+    say(scene.rings, 'close-up of the small frame', CLOSE_BOX.left, HEAD, DIM);
     ctx.globalAlpha = scene.rings;
-    label_(ctx, `the whole run: ${many(count)}`, WIDE_BOX.left, HEAD, DIM);
-    label_(ctx, 'close-up of the small frame', CLOSE_BOX.left, HEAD, DIM);
     ctx.strokeStyle = TRACK;
     ctx.lineWidth = 1;
     for (const box of [WIDE_BOX, CLOSE_BOX]) ctx.strokeRect(box.left + 0.5, box.top + 0.5, box.width - 1, box.height - 1);
     for (const [look, rings] of [[wide, geo.wideRings], [close, geo.closeRings]]) {
-      for (const one of rings) {
+      rings.forEach((one, k) => {
+        // In motion a ring grows out of the lowest point.
+        const grown = ease(got(m?.rings, k)), [lowX, lowY] = geo.low, scaled = (point) => (grown < 1 ? [lowX + (point[0] - lowX) * grown, lowY + (point[1] - lowY) * grown] : point);
+        if (!grown) return;
         ctx.beginPath();
         one.points.forEach((point, ray) => {
           const next = one.points[(ray + 1) % one.points.length];
           if (!point || !next) return;
-          const fromX = look.x(point[0]), fromY = look.y(point[1]), toX = look.x(next[0]), toY = look.y(next[1]);
+          const [fromX, fromY, toX, toY] = [...scaled(point), ...scaled(next)].map((value, place) => (place % 2 ? look.y(value) : look.x(value)));
           if (!look.holds(fromX, fromY) || !look.holds(toX, toY)) return;
           ctx.moveTo(fromX, fromY);
           ctx.lineTo(toX, toY);
@@ -296,56 +309,67 @@ export function drawScene(ctx, scene) {
         ctx.strokeStyle = TRACK;
         ctx.lineWidth = 1;
         ctx.stroke();
-      }
+      });
     }
     const small = { left: wide.x(close.middle[0]) - CLOSE_BOX.width / 2 / close.scale * wide.scale, top: wide.y(close.middle[1]) - CLOSE_BOX.height / 2 / close.scale * wide.scale,
       width: CLOSE_BOX.width / close.scale * wide.scale, height: CLOSE_BOX.height / close.scale * wide.scale };
     ctx.strokeStyle = DIM;
     ctx.lineWidth = 1;
     ctx.strokeRect(small.left, small.top, small.width, small.height);
-    label_(ctx, `rings: loss ${geo.closeRings.map((one) => three(one.level)).join(', ')}`, CLOSE_BOX.left, RINGS_NOTE, DIM);
-    ctx.globalAlpha = 1;
+    say(scene.rings, `rings: loss ${geo.closeRings.map((one) => three(one.level)).join(', ')}`, CLOSE_BOX.left, RINGS_NOTE, DIM);
   }
 
   // The checkpoints: a thin line from each to the next, a dot for each, and in the row below its number and its loss.
   // Once the place at which the loss settled is marked, the checkpoints of the fall are hollow, and their losses dim.
   const shown = checkpoints.slice(0, scene.points);
   const fall = (place) => scene.settledMark > 0 && place < first;
+  // In motion a checkpoint glides from the one before it to its place, its line growing behind it, and the first
+  // grows from its middle; once the place where the loss settled is marked, a checkpoint of the fall empties.
+  const come = (place) => got(m?.points, place);
+  const at = (place) => {
+    const to = checkpoints[place].weights, from = checkpoints[place && place - 1].weights, e = ease(come(place));
+    return e < 1 ? [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e] : to;
+  };
   for (const look of [wide, close]) {
     ctx.strokeStyle = TRACK;
     ctx.lineWidth = 1;
     ctx.beginPath();
     shown.forEach((checkpoint, place) => {
       if (place === 0) return;
-      const before = checkpoints[place - 1].weights;
-      const fromX = look.x(before[0]), fromY = look.y(before[1]), toX = look.x(checkpoint.weights[0]), toY = look.y(checkpoint.weights[1]);
+      const before = checkpoints[place - 1].weights, now = at(place);
+      const fromX = look.x(before[0]), fromY = look.y(before[1]), toX = look.x(now[0]), toY = look.y(now[1]);
       if (!look.holds(fromX, fromY) || !look.holds(toX, toY)) return;
       ctx.moveTo(fromX, fromY);
       ctx.lineTo(toX, toY);
     });
     ctx.stroke();
     shown.forEach((checkpoint, place) => {
-      const x = look.x(checkpoint.weights[0]), y = look.y(checkpoint.weights[1]);
+      const [px, py] = at(place), x = look.x(px), y = look.y(py), r = (look === close ? 3.5 : 2.5) * (place ? 1 : ease(come(0)));
       if (!look.holds(x, y)) return;
-      if (fall(place)) circle(ctx, x, y, look === close ? 3.5 : 2.5, DIM, 1); else dot(ctx, x, y, look === close ? 3.5 : 2.5, INK);
+      if (!fall(place)) dot(ctx, x, y, r, INK);
+      else {
+        circle(ctx, x, y, r, DIM, 1);
+        if (m && scene.settledMark < 1) dot(ctx, x, y, r * (1 - ease(scene.settledMark)), INK);
+      }
     });
   }
   shown.forEach((checkpoint, place) => {
     // In the left picture the checkpoints of the fall carry their numbers; in the close-up every checkpoint does,
     // on the side that looks away from the average.
-    if (place < first) label_(ctx, String(place + 1), wide.x(checkpoint.weights[0]), wide.y(checkpoint.weights[1]) - 7, DIM, 10.5, 'center');
+    const q = come(place);
+    if (place < first) say(q, String(place + 1), wide.x(checkpoint.weights[0]), wide.y(checkpoint.weights[1]) - 7, DIM, 10.5, 'center');
     const x = close.x(checkpoint.weights[0]), y = close.y(checkpoint.weights[1]);
     if (place >= first && close.holds(x, y)) {
       const awayX = checkpoint.weights[0] - rule.weights[0], awayY = -(checkpoint.weights[1] - rule.weights[1]);
       const length = Math.hypot(awayX, awayY) || 1;
-      label_(ctx, String(place + 1), x + 12 * awayX / length, y + 12 * awayY / length + 4, DIM, 10.5, 'center');
+      say(q, String(place + 1), x + 12 * awayX / length, y + 12 * awayY / length + 4, DIM, 10.5, 'center');
     }
-    label_(ctx, String(place + 1), stripX(place), STRIP_NUMBERS, DIM, 10.5, 'center');
-    label_(ctx, three(checkpoint.loss), stripX(place), STRIP_LOSSES, fall(place) ? DIM : INK, 10.5, 'center');
+    say(q, String(place + 1), stripX(place), STRIP_NUMBERS, DIM, 10.5, 'center');
+    say(q, three(checkpoint.loss), stripX(place), STRIP_LOSSES, fall(place) ? DIM : INK, 10.5, 'center');
   });
   if (scene.points > 0) {
-    label_(ctx, 'checkpoint', X_NOTE, STRIP_NUMBERS, DIM);
-    label_(ctx, 'loss', X_NOTE, STRIP_LOSSES, DIM);
+    say(come(0), 'checkpoint', X_NOTE, STRIP_NUMBERS, DIM);
+    say(come(0), 'loss', X_NOTE, STRIP_LOSSES, DIM);
   }
 
   // The last checkpoint, with a circle around it in both pictures.
@@ -353,34 +377,39 @@ export function drawScene(ctx, scene) {
     ctx.globalAlpha = scene.lastMark;
     for (const look of [wide, close]) {
       const x = look.x(last.weights[0]), y = look.y(last.weights[1]);
-      if (look.holds(x, y)) circle(ctx, x, y, look === close ? 7 : 5.5, INK);
+      if (look.holds(x, y)) circle(ctx, x, y, (look === close ? 7 : 5.5) + up(scene.lastMark), INK);
     }
     ctx.globalAlpha = 1;
     say(scene.lastMark, `last: ${three(last.loss)}`, X_LEGEND, LEGEND_TOP, INK);
   }
 
+  // In motion an average glides along its way, eased along the whole of it, and its words come as it arrives.
+  const glide = (way, p) => (m && p < 1 ? along(way, p) : way[way.length - 1]);
   // What shipped: the average of all, pulled away from the others by the checkpoints of the fall.
   if (scene.shippedDot > 0) {
+    const p = m ? m.shipped : scene.shippedDot, { x: gx, y: gy } = glide(geo.ways[0], p);
     ctx.globalAlpha = scene.shippedDot;
     for (const look of [wide, close]) {
-      const x = look.x(shipped.weights[0]), y = look.y(shipped.weights[1]);
+      const x = look.x(gx), y = look.y(gy);
       if (look.holds(x, y)) dot(ctx, x, y, 4.5, RED);
     }
     ctx.globalAlpha = 1;
-    say(scene.shippedDot, `average of all ${count}: ${three(shipped.loss)}`, wide.x(shipped.weights[0]) - 9, wide.y(shipped.weights[1]) + 4, RED, 10.5, 'right');
-    say(scene.shippedDot, `of all: ${three(shipped.loss)}`, X_LEGEND, LEGEND_TOP + LEGEND_ROW, RED);
+    say(p, `average of all ${count}: ${three(shipped.loss)}`, wide.x(shipped.weights[0]) - 9, wide.y(shipped.weights[1]) + 4, RED, 10.5, 'right');
+    say(p, `of all: ${three(shipped.loss)}`, X_LEGEND, LEGEND_TOP + LEGEND_ROW, RED);
   }
 
   // The place at which the loss settled: a mark in the row of losses, and a line under the checkpoints since then.
   if (scene.settledMark > 0) {
     ctx.globalAlpha = scene.settledMark;
     const markX = stripX(first) - STRIP_STEP / 2;
+    // In motion the mark is drawn as a line: down before the first checkpoint since then, and along their losses.
+    const way = [{ x: markX, y: STRIP_NUMBERS - 12 }, { x: markX, y: STRIP_LOSSES + 8 }, { x: stripX(count - 1) + STRIP_STEP / 2, y: STRIP_LOSSES + 8 }], tip = m ? along(way, m.mark) : way[2];
     ctx.strokeStyle = GREEN;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(markX, STRIP_NUMBERS - 12);
-    ctx.lineTo(markX, STRIP_LOSSES + 8);
-    ctx.lineTo(stripX(count - 1) + STRIP_STEP / 2, STRIP_LOSSES + 8);
+    ctx.lineTo(markX, tip.y);
+    ctx.lineTo(tip.x, tip.y);
     ctx.stroke();
     ctx.globalAlpha = 1;
     say(scene.settledMark, `settled: within ${(100 * trace.within).toFixed(0)} percent of the lowest, ${three(trace.lowest)}`, markX, STRIP_NOTE, GREEN);
@@ -389,25 +418,27 @@ export function drawScene(ctx, scene) {
 
   // The rule: the average of the checkpoints since the loss settled, in the middle of them.
   if (scene.ruleDot > 0) {
+    const p = m ? m.rule : scene.ruleDot, { x: gx, y: gy } = glide(geo.ways[1], p);
     ctx.globalAlpha = scene.ruleDot;
     for (const look of [wide, close]) {
-      const x = look.x(rule.weights[0]), y = look.y(rule.weights[1]);
+      const x = look.x(gx), y = look.y(gy);
       if (look.holds(x, y)) dot(ctx, x, y, look === close ? 5 : 4, GREEN);
     }
     ctx.globalAlpha = 1;
-    say(scene.ruleDot, `since settled: ${three(rule.loss)}`, X_LEGEND, LEGEND_TOP + 2 * LEGEND_ROW, GREEN);
-    say(scene.ruleDot, `best single: ${three(trace.lowest)}`, X_LEGEND, LEGEND_TOP + 3 * LEGEND_ROW, DIM);
+    say(p, `since settled: ${three(rule.loss)}`, X_LEGEND, LEGEND_TOP + 2 * LEGEND_ROW, GREEN);
+    say(p, `best single: ${three(trace.lowest)}`, X_LEGEND, LEGEND_TOP + 3 * LEGEND_ROW, DIM);
   }
 
   // The practice variation: by halves the point stays near the last checkpoint; kept up to date, it is the average.
   if (scene.practiceDot > 0) {
+    const p = m ? m.halves : scene.practiceDot, { x: gx, y: gy } = glide(geo.ways[2], p);
     ctx.globalAlpha = scene.practiceDot;
-    const halfX = close.x(practice.halves.weights[0]), halfY = close.y(practice.halves.weights[1]);
+    const halfX = close.x(gx), halfY = close.y(gy);
     if (close.holds(halfX, halfY)) dot(ctx, halfX, halfY, 4, AMBER);
     const meanX = close.x(practice.running.weights[0]), meanY = close.y(practice.running.weights[1]);
-    if (close.holds(meanX, meanY)) circle(ctx, meanX, meanY, 9, AMBER);
+    if (close.holds(meanX, meanY)) circle(ctx, meanX, meanY, 9 + up(scene.practiceDot), AMBER);
     ctx.globalAlpha = 1;
-    say(scene.practiceDot, `by halves: ${three(practice.halves.loss)}`, X_LEGEND, LEGEND_TOP + 4 * LEGEND_ROW, AMBER);
+    say(p, `by halves: ${three(practice.halves.loss)}`, X_LEGEND, LEGEND_TOP + 4 * LEGEND_ROW, AMBER);
   }
 
   say(scene.shippedLine, `as shipped: the average of all ${many(count)}, loss ${three(shipped.loss)}: ${versus(shipped.loss, last.loss)} the last checkpoint`, X_NOTE, 386, RED);

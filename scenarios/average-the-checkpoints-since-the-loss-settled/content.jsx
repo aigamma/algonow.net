@@ -258,11 +258,15 @@ export const content = {
           average of all twelve is drawn in red: the checkpoints of the fall pull it away
           from the others. A mark in the row of losses shows where the loss settled. The
           average since then is drawn in green, in the middle of the eight and inside the
-          smallest ring. Lines at the bottom give both results and the result of the
-          practice variation. Step through with the buttons. The figure rests for two
-          minutes before it plays again, and the motion setting in the site header can slow
-          or stop it. Every result comes from the same functions in the browser and is
-          compared with the Python run.
+          smallest ring. Lines at the bottom give both results and the result of the practice
+          variation. In motion, the rings grow out of the lowest point, each checkpoint
+          glides from the one before it as its loss rises in, a circle closes on the last
+          checkpoint, each average glides through the means of its first one, two, and more
+          checkpoints to its place, and the mark of where the loss settled is drawn as one
+          line as the checkpoints of the fall empty into rings. Step through with the
+          buttons. The figure rests for two minutes before it plays again, and the motion
+          setting in the site header can slow or stop it. Every result comes from the same
+          functions in the browser and is compared with the Python run.
         </span>
       </figcaption>
     </figure>

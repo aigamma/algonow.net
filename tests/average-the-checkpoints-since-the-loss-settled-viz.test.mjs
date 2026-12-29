@@ -7,6 +7,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, loss, average, asShipped, settled, sinceSettled, update, byHalves, keptUpToDate, three, many, versus, againstBest, view, lowestPoint, ring, geometry, stripX,
   WIDE_BOX, CLOSE_BOX, WIDE_MARGIN, CLOSE_MARGIN, RAYS, CLOSE_RINGS, WIDE_RINGS, X_NOTE, HEAD, X_LEGEND, LEGEND_TOP, LEGEND_ROW, RINGS_NOTE, STRIP_X, STRIP_STEP, STRIP_NUMBERS, STRIP_LOSSES, STRIP_NOTE, W, H } from '../scenarios/average-the-checkpoints-since-the-loss-settled/visuals/settledAverageModel.js';
+import { DROP, ease } from '../src/viz/lessonMotion.js';
+import { near as within } from './helpers/lesson-motion.mjs';
 
 const at = (relative) => new URL(`../scenarios/average-the-checkpoints-since-the-loss-settled/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('run.json'), 'utf8'));
@@ -74,7 +76,10 @@ function recorder() {
   });
   return { ctx, calls, written, rects, boxes, discs, circles, lines };
 }
-const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+// The scene without its motion: every part as the fields of the scene give it, as a reader who has turned motion off
+// sees it at every moment, and as every step ends.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, resting(seconds, of)); return out; };
 // What stands in the two pictures, without the key at the bottom.
 const inPictures = (list) => list.filter((item) => item.y < 300);
 const discsOf = (picture, color) => inPictures(picture.discs).filter((disc) => disc.color === color).map((disc) => [two(disc.x), two(disc.y), disc.r]);
@@ -293,9 +298,9 @@ test('the final scene holds both pictures, both averages, and the three results,
     before = values;
   }
   const { ctx, calls, written } = recorder();
-  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
+  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, resting(t));
   written.length = 0;
-  drawScene(ctx, scene(timeline.duration));
+  drawScene(ctx, resting(timeline.duration));
   for (const needs of ['fillRect', 'fillText', 'strokeRect', 'stroke', 'moveTo', 'lineTo', 'arc', 'fill']) assert.ok(calls.has(needs), needs);
   const texts = written.map((entry) => entry.text);
   for (const text of ['an average of checkpoints: only of those since the loss settled', 'a checkpoint is a point, its two weights; the rings are lines of equal loss on the rows',
@@ -312,4 +317,282 @@ test('the final scene holds both pictures, both averages, and the three results,
     [[[34, 447, 3, INK], [164, 447, 4.5, RED], [334, 447, 4.5, GREEN], [604, 447, 4, AMBER]], [['a checkpoint', 46, DIM], ['the average of all', 176, DIM], ['the average since the loss settled', 346, DIM], ['practice: by halves', 616, DIM]]], 'the key');
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects, out.boxes, out.discs, out.circles, out.lines]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ---------------------------------------------------------------- motion
+
+const moving = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+const pictureOf = (out) => JSON.stringify([out.written, out.rects, out.boxes, out.discs, out.circles, out.lines]);
+const when = (kind, local, line = timeline) => line.beats.find((beat) => beat.kind === kind).start + local;
+const beatIn = (kind, line) => line.beats.find((beat) => beat.kind === kind);
+// How far a motion that begins at `start` and lasts `long` seconds has come at `t`.
+const progress = (t, start, long) => { const p = Math.max(0, Math.min(1, (t - start) / long)); return p < 1e-9 ? 0 : (p > 1 - 1e-9 ? 1 : p); };
+// How far a text or a circle still is from its place: DROP px, eased, at progress p.
+const lowered = (p) => DROP * (1 - ease(p));
+const near3 = (one, other_) => within(one, other_, 1e-3);
+const samePoint = ([x, y], [x2, y2]) => near3(x, x2) && near3(y, y2);
+const sameSegments = (got, want) => got.length === want.length && got.every(([from, to], k) => samePoint(from, want[k][0]) && samePoint(to, want[k][1]));
+const band = (entry, y) => entry.y >= y - 1e-9 && entry.y <= y + DROP + 1e-9;
+// Every 0.02 s of a step, and its very last moment: the picture in motion and the picture at rest.
+function momentsIn(beat, of = scene) {
+  const out = [];
+  const add = (t) => out.push([t, moving(t, of), drawn(t, of)]);
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) add(t);
+  add(beat.start + beat.duration - 1e-6);
+  return out;
+}
+// A place on a way through some points at progress p, eased along the whole of the way, worked out here.
+function alongWay(points, p) {
+  const lengths = points.slice(1).map((point, k) => Math.hypot(point[0] - points[k][0], point[1] - points[k][1]));
+  let left = ease(p) * lengths.reduce((sum, one) => sum + one, 0);
+  for (let k = 0; k < lengths.length; k += 1) {
+    if (left <= lengths[k] || k === lengths.length - 1) {
+      const share = lengths[k] ? Math.min(1, left / lengths[k]) : 1;
+      return [points[k][0] + (points[k + 1][0] - points[k][0]) * share, points[k][1] + (points[k + 1][1] - points[k][1]) * share];
+    }
+    left -= lengths[k];
+  }
+  return points[points.length - 1];
+}
+// A text that rises DROP px into its place as it fades in: at progress q it stands lowered(q) px under its place, as
+// solid as q; before it comes it is not drawn.
+function rises(picture, text, x, y, q, where) {
+  const found = picture.written.filter((entry) => entry.text === text && near3(entry.x, x) && entry.y >= y - 1e-3 && entry.y <= y + DROP + 1e-3);
+  if (q === 0) return assert.equal(found.length, 0, `${where}: ${text} is not drawn yet`);
+  assert.ok(found.length === 1 && near3(found[0].y, y + lowered(q)) && within(found[0].alpha, q), `${where}: ${text} at ${JSON.stringify(found.map((entry) => [entry.y, entry.alpha]))}, not ${y + lowered(q)} as solid as ${q}`);
+}
+// An input, its trace and timeline, and what the motion of its picture must show, worked out here: the two views, the
+// lowest point, and the way of each average, which is the mean of its first checkpoint, of its first two, and so on
+// (by halves for the practice).
+function caseOf(given) {
+  const traced = buildTrace(given), line = buildTimeline(traced), of = (seconds) => sceneAt(line, traced, given, seconds);
+  const all = given.checkpoints, since = all.slice(traced.first), tail = all.slice(given.practice.first);
+  const prefix = (list) => list.map((_, n) => averageAnother(list.slice(0, n + 1)));
+  const halves = tail.reduce((list, point, n) => [...list, n === 0 ? [...point] : list[n - 1].map((old, place) => (old + point[place]) / 2)], []);
+  return { given, traced, line, of, all, first: traced.first, low: lowestPoint(given.rows, traced.rule.weights), running: averageAnother(tail), mean: averageAnother(since),
+    wide: viewOf(all, BOX_WIDE, 0.1), close: viewOf([...since, averageAnother(since), halves[halves.length - 1]], BOX_CLOSE, 0.35), ways: [prefix(all), prefix(since), halves] };
+}
+const base = caseOf(data);
+const others = { atOnce: caseOf({ ...data, checkpoints: data.checkpoints.slice(4), practice: { first: 0 } }), oneFalls: caseOf({ ...data, checkpoints: [[-3, 2], [2.37, -1.67], [1.3, -1.9], [3.2, -1.2]], practice: { first: 1 } }),
+  oneAlone: caseOf({ ...data, checkpoints: [[2, -1.2], [2.6, -2], [1.2, -2.3]], practice: { first: 0 } }), single: caseOf({ ...data, checkpoints: [[2, -1.5]], practice: { first: 0 } }) };
+
+// The first step: each ring grows out of the lowest point, ring k of each picture in 0.8 seconds from 0.4 + 0.3 k
+// seconds, every ring as solid as the frames, which fade in from 0.4 in 0.8 seconds, and the words over the frames
+// rise in with them.
+function ringsGrow(c) {
+  const geo = geometry(c.given, c.traced);
+  for (const [t, picture, rest] of momentsIn(beatIn('start', c.line), c.of)) {
+    const want = [], frames = progress(t, when('start', 0.4, c.line), 0.8), where = `at ${t.toFixed(2)}`;
+    for (const [look, rings] of [[c.wide, geo.wideRings], [c.close, geo.closeRings]]) {
+      rings.forEach((one, k) => {
+        const grown = ease(progress(t, when('start', 0.4 + 0.3 * k, c.line), 0.8));
+        if (grown === 0) return;
+        const scaled = (point) => (grown < 1 ? [c.low[0] + (point[0] - c.low[0]) * grown, c.low[1] + (point[1] - c.low[1]) * grown] : point);
+        const segments = [];
+        one.points.forEach((point, ray) => {
+          const next = one.points[(ray + 1) % RAYS];
+          if (!point || !next) return;
+          const ends = [scaled(point), scaled(next)].map(([x, y]) => [look.x(x), look.y(y)]);
+          if (ends.every(([x, y]) => look.holds(x, y))) segments.push(ends);
+        });
+        if (segments.length) want.push(segments);
+      });
+    }
+    assert.ok(picture.lines.length === want.length && picture.lines.every((one, k) => sameSegments(one.segments, want[k]) && one.color === TRACK && within(one.alpha, frames)), `${where}: the rings grow out of the lowest point`);
+    assert.equal(JSON.stringify(picture.boxes), JSON.stringify(rest.boxes), `${where}: the frames stand as at rest`);
+    for (const [text, x, y] of [[`the whole run: ${many(c.all.length)}`, WIDE_BOX.left, HEAD], ['close-up of the small frame', CLOSE_BOX.left, HEAD], [`rings: loss ${geo.closeRings.map((one) => three(one.level)).join(', ')}`, CLOSE_BOX.left, RINGS_NOTE]]) {
+      rises(picture, text, x, y, frames, where);
+    }
+  }
+}
+// The run: checkpoint k glides, eased, from checkpoint k - 1 to its place in 3.4 / n seconds from 0.4 + 3.4 k / n
+// seconds into the step, its line growing behind it in each picture that holds both ends, and the first grows from
+// its middle; its number in the picture and in the row of losses, and its loss, rise in as it comes.
+function pathGlides(c) {
+  const n = c.all.length, long = 3.4 / n, starts = c.all.map((_, k) => when('path', 0.4 + 3.4 * k / n, c.line));
+  const rings = drawn(when('path', 0, c.line) - 1e-6, c.of).lines.length;
+  for (const [t, picture] of momentsIn(beatIn('path', c.line), c.of)) {
+    if (starts.some((start) => Math.abs(t - start) < 1e-6)) continue;
+    const shown = starts.filter((start) => t > start).length, q = (k) => progress(t, starts[k], long), where = `at ${t.toFixed(2)}`;
+    const placeOf = (k) => { const e = ease(q(k)), from = c.all[Math.max(k - 1, 0)], to = c.all[k]; return e < 1 ? [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e] : to; };
+    const discs = [], lines = [];
+    for (const look of [c.wide, c.close]) {
+      const segments = [];
+      for (let k = 1; k < shown; k += 1) {
+        const from = [look.x(c.all[k - 1][0]), look.y(c.all[k - 1][1])], to = [look.x(placeOf(k)[0]), look.y(placeOf(k)[1])];
+        if (look.holds(...from) && look.holds(...to)) segments.push([from, to]);
+      }
+      if (segments.length) lines.push(segments);
+      for (let k = 0; k < shown; k += 1) {
+        const x = look.x(placeOf(k)[0]), y = look.y(placeOf(k)[1]);
+        if (look.holds(x, y)) discs.push([x, y, (look === c.close ? 3.5 : 2.5) * (k ? 1 : ease(q(0)))]);
+      }
+    }
+    const gotDiscs = inPictures(picture.discs).filter((disc) => disc.color === INK), gotLines = picture.lines.slice(rings);
+    assert.ok(gotDiscs.length === discs.length && gotDiscs.every((disc, k) => samePoint([disc.x, disc.y], discs[k]) && within(disc.r, discs[k][2])), `${where}: each checkpoint glides from the one before it`);
+    assert.ok(gotLines.length === lines.length && gotLines.every((one, k) => sameSegments(one.segments, lines[k])), `${where}: its line grows behind it`);
+    for (let k = 0; k < n; k += 1) {
+      const qk = k < shown ? q(k) : 0, point = c.all[k];
+      rises(picture, String(k + 1), stripX(k), STRIP_NUMBERS, qk, where);
+      rises(picture, three(c.traced.checkpoints[k].loss), stripX(k), STRIP_LOSSES, qk, where);
+      if (k < c.first) rises(picture, String(k + 1), c.wide.x(point[0]), c.wide.y(point[1]) - 7, qk, where);
+      else if (c.close.holds(c.close.x(point[0]), c.close.y(point[1]))) {
+        const dx = point[0] - c.mean[0], dy = -(point[1] - c.mean[1]), length = Math.hypot(dx, dy) || 1;
+        rises(picture, String(k + 1), c.close.x(point[0]) + 12 * dx / length, c.close.y(point[1]) + 12 * dy / length + 4, qk, where);
+      }
+    }
+    rises(picture, 'checkpoint', X_NOTE, STRIP_NUMBERS, shown ? q(0) : 0, where);
+    rises(picture, 'loss', X_NOTE, STRIP_LOSSES, shown ? q(0) : 0, where);
+  }
+}
+// The circle around the last checkpoint closes in from DROP px out as it fades in, in 0.6 seconds from 0.4 into its
+// step, in both pictures, and its loss rises into the legend; the circle around the mean that is kept up to date does
+// the same in the close-up, from 0.5 into the practice.
+function circlesClose(c) {
+  const last = c.all[c.all.length - 1];
+  for (const [kind, from, color, list] of [['last', 0.4, INK, [[c.wide, 5.5, last], [c.close, 7, last]]], ['practice', 0.5, AMBER, [[c.close, 9, c.running]]]]) {
+    for (const [t, picture] of momentsIn(beatIn(kind, c.line), c.of)) {
+      const fade = progress(t, when(kind, from, c.line), 0.6), where = `${kind} at ${t.toFixed(2)}`;
+      const want = fade > 0 ? list.map(([look, r, point]) => [look, look.x(point[0]), look.y(point[1]), r + lowered(fade)]).filter(([look, x, y]) => look.holds(x, y)) : [];
+      const got = inPictures(picture.circles).filter((one) => one.color === color);
+      assert.ok(got.length === want.length && got.every((one, k) => samePoint([one.x, one.y], want[k].slice(1)) && within(one.r, want[k][3]) && within(one.alpha, fade) && one.width === 1.5), `${where}: the circle closes in, ${JSON.stringify(got)}`);
+      if (kind === 'last') rises(picture, `last: ${three(c.traced.last.loss)}`, X_LEGEND, LEGEND_TOP, fade, where);
+    }
+  }
+}
+// Each average glides along its way, eased along the whole of it, from 0.5 seconds into its step: the average of all
+// and the average since the loss settled in 1.8 seconds, in both pictures, and the point by halves in 1.0 seconds, in
+// the close-up; each as solid as its fade in 0.6 seconds from 0.5. Its words come as it arrives, and its result line
+// rises in later.
+function averagesGlide(c) {
+  const [shippedTo, ruleTo, halvesTo] = c.ways.map((way) => way[way.length - 1]), say3 = (key) => three(c.traced[key].loss);
+  const steps = [['shipped', 0, RED, 4.5, 4.5, 1.8, [[`average of all ${c.all.length}: ${say3('shipped')}`, c.wide.x(shippedTo[0]) - 9, c.wide.y(shippedTo[1]) + 4], [`of all: ${say3('shipped')}`, X_LEGEND, LEGEND_TOP + LEGEND_ROW]], 386, 2.4],
+    ['rule', 1, GREEN, 4, 5, 1.8, [[`since settled: ${say3('rule')}`, X_LEGEND, LEGEND_TOP + 2 * LEGEND_ROW], [`best single: ${three(c.traced.lowest)}`, X_LEGEND, LEGEND_TOP + 3 * LEGEND_ROW]], 404, 2.4],
+    ['practice', 2, AMBER, 0, 4, 1.0, [[`by halves: ${three(c.traced.practice.halves.loss)}`, X_LEGEND, LEGEND_TOP + 4 * LEGEND_ROW]], 422, 1.6]];
+  for (const [kind, way, color, rWide, rClose, long, words, lineY, lineAt] of steps) {
+    const beat = beatIn(kind, c.line), start = when(kind, 0.5, c.line), said = drawn(beat.start + beat.duration - 1e-6, c.of).written.find((entry) => entry.y === lineY).text;
+    for (const [t, picture] of momentsIn(beat, c.of)) {
+      if (Math.abs(t - start) < 1e-6) continue;
+      const p = progress(t, start, long), fade = progress(t, start, 0.6), point = alongWay(c.ways[way], p), where = `${kind} at ${t.toFixed(2)}`, want = [];
+      if (fade > 0) for (const [look, r] of [[c.wide, rWide], [c.close, rClose]]) { const x = look.x(point[0]), y = look.y(point[1]); if (r && look.holds(x, y)) want.push([x, y, r]); }
+      const got = inPictures(picture.discs).filter((disc) => disc.color === color);
+      assert.ok(got.length === want.length && got.every((disc, k) => samePoint([disc.x, disc.y], want[k]) && disc.r === want[k][2] && within(disc.alpha, fade)), `${where}: the average glides along its way, ${JSON.stringify(got)} ${JSON.stringify(want)}`);
+      for (const [text, x, y] of words) rises(picture, text, x, y, p, where);
+      rises(picture, said, X_NOTE, lineY, progress(t, when(kind, lineAt, c.line), 0.5), where);
+    }
+    assert.deepEqual(alongWay(c.ways[way], 1).map((value) => Math.round(value * 1e5) / 1e5), [shippedTo, ruleTo, halvesTo][way].map((value) => Math.round(value * 1e5) / 1e5), `${kind}: the way ends at the average`);
+  }
+}
+// The mark of the place where the loss settled is drawn as one line, eased along its length in 1.2 seconds from 0.5
+// seconds into its step: down 36 px before the first checkpoint since then, and along the losses to the last; it is
+// as solid as its fade in 0.6 seconds from 0.5, and each checkpoint of the fall empties into its ring as it fades in.
+function markDrawn(c) {
+  const markX = stripX(c.first) - STRIP_STEP / 2, endX = stripX(c.all.length - 1) + STRIP_STEP / 2, start = when('settled', 0.5, c.line);
+  for (const [t, picture] of momentsIn(beatIn('settled', c.line), c.of)) {
+    const fade = progress(t, start, 0.6), d = ease(progress(t, start, 1.2)) * (36 + endX - markX), where = `at ${t.toFixed(2)}`;
+    const tip = d <= 36 ? [markX, STRIP_NUMBERS - 12 + d] : [markX + d - 36, STRIP_LOSSES + 8];
+    const green = picture.lines.filter((one) => one.color === GREEN);
+    rises(picture, `settled: within 10 percent of the lowest, ${three(c.traced.lowest)}`, markX, STRIP_NOTE, fade, where);
+    if (c.first > 0) rises(picture, 'the fall', markX - 10, STRIP_NOTE, fade, where);
+    if (fade === 0) { assert.equal(green.length, 0, where); continue; }
+    assert.ok(green.length === 1 && sameSegments(green[0].segments, [[[markX, STRIP_NUMBERS - 12], [markX, tip[1]]], [[markX, tip[1]], tip]]) && within(green[0].alpha, fade) && green[0].width === 1.5, `${where}: the mark is drawn as far as ${tip}`);
+    const dots = [], rings = [];
+    for (const look of [c.wide, c.close]) {
+      c.all.forEach((point, k) => {
+        const x = look.x(point[0]), y = look.y(point[1]), r = look === c.close ? 3.5 : 2.5;
+        if (!look.holds(x, y)) return;
+        if (k >= c.first) dots.push([x, y, r]);
+        else { rings.push([x, y, r]); if (fade < 1) dots.push([x, y, r * (1 - ease(fade))]); }
+      });
+    }
+    const gotDots = inPictures(picture.discs).filter((disc) => disc.color === INK), gotRings = inPictures(picture.circles).filter((one) => one.color === DIM);
+    assert.ok(gotDots.length === dots.length && gotDots.every((disc, k) => samePoint([disc.x, disc.y], dots[k]) && within(disc.r, dots[k][2])), `${where}: the checkpoints of the fall empty`);
+    assert.ok(gotRings.length === rings.length && gotRings.every((one, k) => samePoint([one.x, one.y], rings[k]) && one.r === rings[k][2] && one.width === 1), `${where}: into their rings`);
+  }
+}
+
+test('in motion the frames fade in, the rings of each picture grow out of the lowest point one after another, the smallest first, and the words over the frames rise in with their fade', () => {
+  assert.equal(DROP, 8, 'a text rises 8 px, and a circle closes in from 8 px out');
+  ringsGrow(base);
+  const geo = geometry(data, trace), shot = (seconds) => moving(when('start', seconds)).lines;
+  assert.deepEqual([shot(0.4).length, shot(0.6).length, shot(0.9).length, shot(1.2).length, shot(1.5).length, shot(2.2).length], [0, 2, 4, 6, 7, 7], 'ring k of each picture comes 0.3 seconds after ring k - 1');
+  const size = (one) => Math.max(...one.segments.flat().map(([x]) => x)) - Math.min(...one.segments.flat().map(([x]) => x));
+  const sizes = [0.5, 0.7, 0.9, 1.1].map((seconds) => size(shot(seconds)[0]));
+  assert.ok(sizes.every((one, k) => k === 0 || one > sizes[k - 1]) && near3(geo.low[0], lowestPoint(data.rows, [0, 0])[0]), `the smallest ring of the left picture grows: ${sizes}`);
+});
+
+test('in motion each checkpoint glides from the one before it to its place, eased, as the next one waits, its line growing behind it; the first grows from its middle; and its number and its loss rise in as it comes', () => {
+  pathGlides(base);
+  const glide = (seconds) => inPictures(moving(when('path', seconds)).discs).filter((disc) => disc.color === INK).map((disc) => [two(disc.x), two(disc.y), disc.r]);
+  const four = 0.4 + 3.4 * 3 / 12;
+  assert.deepEqual([glide(four + 0.0001)[3], glide(four + 3.4 / 12 + 0.0001)[3], glide(0.45)[0][2] < 2.5, glide(0.4 + 3.4 / 12)[0]], [[...spot(wide, data.checkpoints[2]), 2.5], [...spot(wide, data.checkpoints[3]), 2.5], true, [...spot(wide, data.checkpoints[0]), 2.5]],
+    'checkpoint 4 starts at checkpoint 3 and is at its place when checkpoint 5 starts; the first grows to 2.5 px');
+});
+
+test('in motion the circle around the last checkpoint and the circle around the mean that is kept up to date close in from 8 px out as they fade in, and the last loss rises into the legend', () => {
+  circlesClose(base);
+  const ring = (kind, seconds, color) => inPictures(moving(when(kind, seconds)).circles).filter((one) => one.color === color).map((one) => two(one.r));
+  assert.deepEqual([ring('last', 0.4, INK), ring('last', 0.7, INK), ring('last', 1.0, INK), ring('practice', 0.8, AMBER), ring('practice', 1.1, AMBER)], [[], [9.5, 11], [5.5, 7], [13], [9]], 'from 8 px out to their places');
+});
+
+test('in motion each average glides along the means of its first one, two, three, and more checkpoints, eased along the whole way, as it fades in, and its words rise in as it arrives: the average of all from checkpoint 1, pulled away from the others; the average since the loss settled from checkpoint 5, into the middle of them; and the point by halves from checkpoint 5, after the newest', () => {
+  averagesGlide(base);
+  const red = (seconds) => inPictures(moving(when('shipped', seconds)).discs).filter((disc) => disc.color === RED).map((disc) => [two(disc.x), two(disc.y)]);
+  const green = (seconds) => inPictures(moving(when('rule', seconds)).discs).filter((disc) => disc.color === GREEN).map((disc) => [two(disc.x), two(disc.y)]);
+  const amber = (seconds) => inPictures(moving(when('practice', seconds)).discs).filter((disc) => disc.color === AMBER).map((disc) => [two(disc.x), two(disc.y)]);
+  assert.deepEqual([red(0.5001), red(2.3), green(0.5001), green(2.3), amber(0.5001), amber(1.5)], [[spot(wide, data.checkpoints[0])], [spot(wide, EVERY)], [spot(wide, SINCE[0]), spot(close, SINCE[0])], [spot(wide, MEAN), spot(close, MEAN)], [spot(close, SINCE[0])], [spot(close, HALVES)]],
+    'the average of all starts at checkpoint 1, the other two at checkpoint 5, and each ends at its average');
+  const xs = [0.6, 0.9, 1.2, 1.5, 1.8, 2.1].map((seconds) => red(seconds)[0][0]);
+  assert.ok(xs.every((x, k) => k === 0 || x > xs[k - 1]) && xs[5] < wide.x(EVERY[0]), `the average of all moves toward the others and stops short of them: ${xs}`);
+});
+
+test('in motion the mark of the place where the loss settled is drawn as one line, down before checkpoint 5 and along the losses since then, and the checkpoints of the fall empty into rings as it fades in', () => {
+  markDrawn(base);
+  const mark = (seconds) => moving(when('settled', seconds)).lines.filter((one) => one.color === GREEN).map((one) => one.segments[1][1].map(two));
+  assert.deepEqual([mark(0.5), mark(0.8)[0][0], mark(1.7), mark(2.5)], [[], 353, [[817, 350]], [[817, 350]]], 'it starts down from 353 and ends at 817');
+});
+
+test('in each step whatever does not move is drawn as at rest', () => {
+  const rings = drawn(endOf('start')).lines.length;
+  const moves = { start: (list, item) => list === 'lines' || (list === 'written' && (band(item, HEAD) || band(item, RINGS_NOTE))),
+    path: (list, item, k) => (list === 'discs' && item.y < 300) || (list === 'lines' && k >= rings) || (list === 'written' && ((item.y > 80 && item.y < 300) || band(item, STRIP_NUMBERS) || band(item, STRIP_LOSSES))),
+    last: (list, item) => (list === 'circles' && item.color === INK) || (list === 'written' && item.x === X_LEGEND),
+    shipped: (list, item) => (list === 'discs' && item.color === RED && item.y < 300) || (list === 'written' && item.color === RED),
+    settled: (list, item) => (list === 'discs' && item.color === INK && item.y < 300) || (list === 'lines' && item.color === GREEN) || (list === 'written' && band(item, STRIP_NOTE)),
+    rule: (list, item) => (list === 'discs' && item.color === GREEN && item.y < 300) || (list === 'written' && (item.x === X_LEGEND || band(item, 404))),
+    practice: (list, item) => (['discs', 'circles'].includes(list) && item.color === AMBER && item.y < 300) || (list === 'written' && (item.x === X_LEGEND || band(item, 422))) };
+  for (const beat of timeline.beats) {
+    for (const [t, picture, rest] of momentsIn(beat)) {
+      const kept = (shot) => JSON.stringify(['written', 'rects', 'boxes', 'discs', 'circles', 'lines'].map((list) => shot[list].filter((item, k) => !moves[beat.kind](list, item, k))));
+      assert.equal(kept(picture), kept(rest), `${beat.kind} at ${t.toFixed(2)}: what does not move is drawn as at rest`);
+    }
+  }
+});
+
+test('with motion off nothing moves: every ring, checkpoint, circle, line, and text stands at every moment where it stands when some step ends, whole', () => {
+  // Each item, and each piece of a line, by where it stands.
+  const keysOf = { discs: (item) => [[two(item.x), two(item.y), item.r, item.color]], circles: (item) => [[two(item.x), two(item.y), item.r, item.color]], lines: (item) => item.segments.map(([from, to]) => [...from, ...to].map(two).concat(item.color, item.width)),
+    written: (item) => [[item.text, two(item.x), two(item.y)]] };
+  const ends = Object.fromEntries(Object.keys(keysOf).map((list) => [list, new Set()]));
+  for (const beat of timeline.beats) { const shot = drawn(beat.start + beat.duration - 1e-6); for (const list of Object.keys(keysOf)) for (const item of shot[list]) for (const key of keysOf[list](item)) ends[list].add(JSON.stringify(key)); }
+  for (let t = 0; t <= timeline.duration + 1e-9; t += 0.05) {
+    const shot = drawn(Math.min(t, timeline.duration));
+    for (const list of Object.keys(keysOf)) for (const item of shot[list]) for (const key of keysOf[list](item)) assert.ok(ends[list].has(JSON.stringify(key)), `${list} at ${t.toFixed(2)}: ${JSON.stringify(key).slice(0, 120)}`);
+  }
+});
+
+test('every step ends on the picture at rest; and for other runs too, with every part moving as its own trace says', () => {
+  for (const c of [base, ...Object.values(others)]) {
+    for (const beat of c.line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.equal(pictureOf(moving(end, c.of)), pictureOf(drawn(end, c.of)), `${beat.kind}: the moving picture ends on the picture at rest`);
+    }
+  }
+  for (const [label, c] of Object.entries(others)) {
+    for (const check of [ringsGrow, pathGlides, circlesClose, averagesGlide, markDrawn]) {
+      try { check(c); } catch (problem) { problem.message = `${label}: ${problem.message}`; throw problem; }
+    }
+  }
+  assert.deepEqual(Object.values(others).map((c) => [c.first, c.all.length, c.ways.map((way) => way.length)]), [[0, 8, [8, 8, 8]], [1, 4, [4, 3, 3]], [0, 3, [3, 3, 3]], [0, 1, [1, 1, 1]]],
+    'a run that has settled from the start, one with a fall of a single checkpoint, one whose best checkpoint alone is better than its average, and a single checkpoint');
 });

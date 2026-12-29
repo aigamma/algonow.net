@@ -5,6 +5,7 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+import { clamp01, ramp, ease, got, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -86,8 +87,8 @@ export function buildTimeline(trace, data) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// How long a part takes to come into its place.
+export const COME = 0.4;
 
 // The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -99,6 +100,23 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const finished = t >= timeline.duration;
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
+  // Rings close on the header of the chunk as shipped that has it, once the strips have come; on the row of the question as
+  // it turns violet, and then on its chunk if that has no header; on the header of each chunk with the header once the chunk
+  // is whole; on the row of the question there as it turns violet, and then on the header above it; and with the results, on
+  // the chunks as shipped without the header and around all the chunks with the header.
+  const [rings, ring] = ringsFor(beat.kind, local), team = data.table.findIndex((line) => nameOf(line) === 'Team');
+  const left = trace.shipped.chunks.map((chunk) => chunk.length), right = trace.ruled.chunks.map((chunk) => chunk.length);
+  const begins = (chunk) => chunk.slice(0, trace.head).every((place, at) => place === at);
+  const lines = (column, counts, index, from, to = from) => ({ box: [X_COL[column] + 7, lineY(counts, index, from) - 10, 240, (to - from) * LINE_H + 14] });
+  const whole = (counts, index) => ({ box: [X_COL[0] - 3, cardTop(counts, index) - 3, CARD_W + 6, cardHeight(counts[index]) + 6] });
+  trace.shipped.chunks.forEach((chunk, index) => (begins(chunk) ? ring(lines(0, left, index, 0, trace.head - 1), GREEN, 'lines', 2.7) : ring(whole(left, index), RED, 'totals', 0.5)));
+  const asked = trace.shipped.chunks[trace.shipped.team];
+  ring(lines(0, left, trace.shipped.team, asked.indexOf(team)), VIOLET, 'question', 0.5);
+  if (!begins(asked)) ring(whole(left, trace.shipped.team), RED, 'question', 1.2);
+  right.forEach((count, index) => ring(lines(1, right, index, 0, trace.head - 1), GREEN, 'header', 0.5 + 3.0 * (index + 1) / right.length));
+  ring(lines(1, right, trace.ruled.team, trace.ruled.chunks[trace.ruled.team].indexOf(team)), VIOLET, 'answer', 0.5);
+  ring(lines(1, right, trace.ruled.team, 0, trace.head - 1), GREEN, 'answer', 1.2);
+  ring({ box: [X_COL[1] - 3, TOP - 3, CARD_W + 6, cardTop(right, right.length) - GAP - TOP + 6] }, GREEN, 'totals', 1.4);
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace, data,
     // How many lines of the table are shown so far.
     table: state('table', 0.3, 1.8) * trace.lines,
@@ -112,6 +130,9 @@ export function sceneAt(timeline, trace, data, elapsed) {
     shippedLine: state('totals', 0.5, 0.5),
     ruleLine: state('totals', 1.4, 0.5),
     practiceLine: state('practice', 0.6, 0.5),
+    // In motion: how far each line of the table has come, the k-th of n in COME seconds from 0.3 + 1.8 k / n seconds into the
+    // first step, the very moment at which the picture at rest takes it in; and the rings.
+    motion: { lines: Array.from({ length: trace.lines }, (_, k) => state('table', 0.3 + 1.8 * k / trace.lines, COME)), rings },
     finished };
 }
 
@@ -141,10 +162,12 @@ export function drawScene(ctx, scene) {
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
   ctx.lineWidth = 1;
+  // In motion a text rises into its place as it fades in.
+  const m = scene.motion;
   const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label(ctx, text, x, y, color, size, align);
+    label(ctx, text, x, y + (m ? away(alpha) : 0), color, size, align);
     ctx.globalAlpha = 1;
   };
   const { trace, data } = scene;
@@ -158,50 +181,60 @@ export function drawScene(ctx, scene) {
   label(ctx, 'with the header in every chunk', X_COL[1], 76, GREEN);
 
   // A chunk: a card with its lines, a strip at its left that is green when it begins with the header and red when
-  // it does not, and the row of the question in violet once the question is asked.
-  const card = (column, top, chunk, alpha, marks, asked, yOf) => {
+  // it does not, and the row of the question in violet once the question is asked. In motion a card is as high as
+  // `grown` of its height, from its top, and its strip grows down; on the left a line rises into its place as it comes,
+  // and on the right a line shows as the card grows over it. `part` draws the card and its strip alone ('band'), or its
+  // lines alone ('lines'), or both.
+  const card = (column, top, chunk, alpha, marks, asked, yOf, grown = 1, part = 'both') => {
     if (alpha <= 0) return;
-    const hasHeader = chunk.slice(0, trace.head).every((place, index) => place === index);
-    ctx.globalAlpha = alpha;
-    ctx.fillStyle = BAND;
-    ctx.fillRect(X_COL[column], top, CARD_W, cardHeight(chunk.length));
-    if (marks > 0) {
-      ctx.globalAlpha = alpha * marks;
-      ctx.fillStyle = hasHeader ? GREEN : RED;
-      ctx.fillRect(X_COL[column], top, STRIP, cardHeight(chunk.length));
+    const hasHeader = chunk.slice(0, trace.head).every((place, index) => place === index), high = cardHeight(chunk.length) * grown;
+    if (part !== 'lines') {
       ctx.globalAlpha = alpha;
+      ctx.fillStyle = BAND;
+      ctx.fillRect(X_COL[column], top, CARD_W, high);
+      if (marks > 0) {
+        ctx.globalAlpha = alpha * marks;
+        ctx.fillStyle = hasHeader ? GREEN : RED;
+        ctx.fillRect(X_COL[column], top, STRIP, high * (m ? ease(marks) : 1));
+      }
     }
-    chunk.forEach((place, index) => {
+    if (part !== 'band') chunk.forEach((place, index) => {
       if (column === 0 && clamp01(scene.table - place) <= 0) return;
+      const q = column ? (m ? clamp01((high - PAD - index * LINE_H) / LINE_H) : 1) : got(m?.lines, place);
+      if (q <= 0) return;
       const color = place === teamPlace && asked > 0 ? VIOLET : (place < trace.head ? INK : DIM);
-      label(ctx, table[place], X_COL[column] + 10, yOf(index, place), color, 9.5);
+      ctx.globalAlpha = alpha * q;
+      label(ctx, table[place], X_COL[column] + 10, yOf(index, place) + (m && !column ? away(q) : 0), color, 9.5);
     });
     ctx.globalAlpha = 1;
   };
 
-  // The chunks that shipped: the table as one block at first, which comes apart at the cuts.
+  // The chunks that shipped: the table as one block at first, which comes apart at the cuts (eased, in motion). While the
+  // table is one block a card reaches 2 px above the last line of the card over it, so every card is laid before any line
+  // is written on one.
   const left = trace.shipped.chunks.map((chunk) => chunk.length);
+  const leftTop = (chunk, index) => uncutY(chunk[0]) - PAD - 10 + (cardTop(left, index) - (uncutY(chunk[0]) - PAD - 10)) * (m ? ease(scene.cut) : scene.cut);
+  trace.shipped.chunks.forEach((chunk, index) => card(0, leftTop(chunk, index), chunk, clamp01(scene.table - chunk[0]), scene.marks, scene.asked, null, 1, 'band'));
   trace.shipped.chunks.forEach((chunk, index) => {
-    const first = chunk[0];
-    const top = uncutY(first) - PAD - 10 + (cardTop(left, index) - (uncutY(first) - PAD - 10)) * scene.cut;
-    const shown = clamp01(scene.table - first);
-    card(0, top, chunk, shown, scene.marks, scene.asked, (place) => top + PAD + 10 + place * LINE_H);
+    const top = leftTop(chunk, index);
+    card(0, top, chunk, clamp01(scene.table - chunk[0]), scene.marks, scene.asked, (place) => top + PAD + 10 + place * LINE_H, 1, 'lines');
     const hasHeader = chunk.slice(0, trace.head).every((place, at) => place === at);
     if (!hasHeader) say(scene.marks, 'no header', X_NOTE[0], top + cardHeight(chunk.length) / 2 + 3, RED, 9.5);
     if (index === trace.shipped.team) say(scene.asked, `which is the ${names[1]}?`, X_NOTE[0], top + PAD + 10 + chunk.indexOf(teamPlace) * LINE_H, RED, 9.5);
   });
 
-  // The chunks with the header, one after the other.
+  // The chunks with the header, one after the other; in motion each grows down from its top as it fades in.
   const right = trace.ruled.chunks.map((chunk) => chunk.length);
   trace.ruled.chunks.forEach((chunk, index) => {
-    const top = cardTop(right, index);
-    card(1, top, chunk, clamp01(scene.cards - index), 1, scene.answer, (place) => lineY(right, index, place));
+    const top = cardTop(right, index), shown = clamp01(scene.cards - index);
+    card(1, top, chunk, shown, 1, scene.answer, (place) => lineY(right, index, place), m ? ease(shown) : 1);
     if (index === trace.ruled.team) say(scene.answer, `${names[1]}: ${team[1]}`, X_NOTE[1], lineY(right, index, chunk.indexOf(teamPlace)), GREEN, 9.5);
   });
 
   say(scene.shippedLine, `as shipped, by lines: ${trace.shipped.readable} of ${trace.rows} rows are in a chunk that says what the columns are`, X_NAME, 386, RED);
   say(scene.ruleLine, `with the header in every chunk: ${trace.ruled.readable} of ${trace.rows} rows, for ${trace.ruled.lines} lines where there were ${trace.lines}`, X_NAME, 404, GREEN);
   say(scene.practiceLine, `practice: a caption on every chunk as well: ${trace.practice.begin} of ${trace.practice.chunks} chunks begin with it, and the longest has ${trace.practice.longest} lines`, X_NAME, 422, AMBER);
+  if (m) drawRings(ctx, m.rings, (one) => one.box);
 
   // The key.
   let x = X_NAME;

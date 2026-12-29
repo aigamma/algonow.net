@@ -36,7 +36,6 @@ const NOT_YET_ANIMATED = new Set([
   'one-call-for-identical-requests-in-flight', 'one-prompt-template-for-training-and-serving',
   'one-queue-in-front-of-all-replicas', 'one-search-for-each-part-of-a-question', 'overfit-one-batch-before-the-long-run',
   'reconcile-inference-requests',
-  'repeat-the-table-header-in-every-chunk',
   'resample-documents-not-questions-for-the-interval',
   'review-the-highest-loss-examples-first',
   'route-by-the-highest-hash-so-few-prompts-move',

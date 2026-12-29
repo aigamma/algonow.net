@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, byLines, withHeader, cellsOf, nameOf, chunkOf, readable, withCaption, withCaptionShipped, cardHeight, cardTop, lineY, uncutY,
   X_NAME, X_COL, X_NOTE, CARD_W, LINE_H, PAD, GAP, TOP, STRIP, DOT, W, H } from '../scenarios/repeat-the-table-header-in-every-chunk/visuals/tableChunksModel.js';
+import { DROP, ease } from '../src/viz/lessonMotion.js';
 
 const at = (relative) => new URL(`../scenarios/repeat-the-table-header-in-every-chunk/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('table.json'), 'utf8'));
@@ -36,24 +37,33 @@ function tablesOf(seed, count) {
   const next = (below) => { state = (state * 1103515245 + 12345) % 2147483648; return Math.floor(state / 65536) % below; };
   return Array.from({ length: count }, (unused, number) => ['| name | value |', '|------|-------|', ...Array.from({ length: next(41) }, (other, row) => `| item${number}x${row} | ${next(900)} |`)]);
 }
-// A context that writes down the text and the rectangles that are drawn, with their color.
+// A context that writes down the text and the rectangles that are drawn, with their color, and apart from them the rings
+// that close on what a step points at; and the order in which the texts and the boxes are drawn, by kind, x and width.
 function recorder() {
   const calls = new Set();
   const written = [];
   const rects = [];
+  const strokes = [];
+  const order = [];
   const state = { globalAlpha: 1 };
   const ctx = new Proxy({}, {
     get: (target, name) => (name === 'canvas' ? { width: W, height: H } : (...args) => {
       calls.add(String(name));
+      if (name === 'fillText') order.push(['text', args[1]]);
+      if (name === 'fillRect') order.push(['box', args[0], args[2]]);
       if (name === 'fillText') written.push({ text: String(args[0]), x: args[1], y: args[2], color: state.fillStyle, alpha: state.globalAlpha, align: state.textAlign });
       if (name === 'fillRect') rects.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.fillStyle, alpha: state.globalAlpha });
+      if (name === 'rect') strokes.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.strokeStyle, alpha: state.globalAlpha, width: state.lineWidth });
       return undefined;
     }),
     set: (target, name, value) => { state[name] = value; return true; },
   });
-  return { ctx, calls, written, rects };
+  return { ctx, calls, written, rects, strokes, order };
 }
-const drawn = (seconds) => { const out = recorder(); drawScene(out.ctx, scene(seconds)); return out; };
+// The scene without its motion: the picture at rest, which the figure draws for a reader who has turned motion off, and on which every step starts and ends.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, resting(seconds, of)); return out; };
+const moving = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
 // The parts of the picture, for the left column (0, what shipped) and the right one (1, with the header).
 const cardsOf = (picture, column) => picture.rects.filter((rect) => rect.x === X_COL[column] && rect.w === CARD_W && rect.color === BAND).sort((one, other) => one.y - other.y).map((rect) => [rect.y, rect.h]);
 const stripsOf = (picture, column) => picture.rects.filter((rect) => rect.x === X_COL[column] && rect.w === STRIP).sort((one, other) => one.y - other.y).map((rect) => [rect.y, rect.h, rect.color]);
@@ -203,4 +213,166 @@ test('the final scene holds both columns and the three results, and drawScene ru
   const key = drawn(timeline.duration);
   assert.deepEqual([key.rects.filter((rect) => rect.y === 443 && rect.w === DOT).map((rect) => rect.color), key.written.filter((entry) => entry.y === 451).map((entry) => entry.color)], [[GREEN, RED], [DIM, DIM, VIOLET]], 'the key has a square for each kind of chunk, and the color of the row');
   assert.deepEqual(JSON.stringify([drawn(timeline.duration).written, drawn(timeline.duration).rects]), JSON.stringify([drawn(timeline.duration + 60).written, drawn(timeline.duration + 60).rects]), 'the still picture is the frame the animation rests on');
+});
+
+// ------------------------------------------------------------------ the motion
+// The motion, worked out here from the steps and from the moments at which the parts come, and not from the model: a part that starts `from` seconds into
+// the step of `kind` and lasts `long` seconds has not come before that step, has come all the way after it, and in it has come this far; a progress within
+// a billionth of its start or of its end is that start or that end. A part comes in 0.4 seconds, DROP px into its place as it fades in; a ring closes from
+// 6 px out in 0.3 seconds, holds, and fades in 0.4 seconds from 0.35 seconds after it came.
+const BG = '#0d1119';
+const four = (value) => (typeof value === 'number' ? Math.round(value * 1e4) / 1e4 : value);
+const when = (kind, seconds) => beatOf(kind).start + seconds;
+const snapped = (p) => (p > 1 - 1e-9 ? 1 : (p < 1e-9 ? 0 : p));
+const stepAt = (line, t) => { const found = line.beats.findIndex((beat) => t < beat.start + beat.duration); return found < 0 ? line.beats.length - 1 : found; };
+const progressOf = (line, t, kind, from, long) => {
+  const now = stepAt(line, t), of = line.beats.findIndex((beat) => beat.kind === kind);
+  return now === of ? snapped(Math.max(0, Math.min(1, ((t - line.beats[of].start) - from) / long))) : (now > of ? 1 : 0);
+};
+const ringAt = (line, t, kind, start, [x, y, wide, high], color) => {
+  const of = line.beats.findIndex((beat) => beat.kind === kind);
+  if (stepAt(line, t) !== of) return [];
+  const local = t - line.beats[of].start, close = snapped(Math.max(0, Math.min(1, (local - start) / 0.3))), gone = snapped(Math.max(0, Math.min(1, (local - (start + 0.35)) / 0.4)));
+  const out = 6 * (1 - ease(close));
+  return close > 0 && gone < 1 ? [[x - out, y - out, wide + 2 * out, high + 2 * out, color, 1 - gone, 1.5]] : [];
+};
+// The picture in motion at t, worked out here from the picture at rest at t. On the left the k-th of the n lines of the table comes in 0.4 seconds from
+// 0.3 + 1.8 k / n seconds into the first step, the moment at which the picture at rest takes it in, and rises into its place in its card as it fades in; the
+// cards come apart with the ease of the cut, from where they lie as one block to their places; and a strip grows down from the top of its card with the
+// ease of the strips. On the right a card grows down from its top with the ease of its fade, its strip with it, and a line shows as far as the card has grown
+// over the 13 units below the top of its line. Every other text between the heading and the key rises DROP px into its place as it fades in. The rings
+// close on the header of a chunk as shipped that has one, once the strips have come; on the row of the question as it turns violet, and then on its chunk
+// where that has no header; on the header of each chunk with the header once the chunk is whole; on the row of the question there as it turns violet, and
+// then on the header above it; and with the results on each chunk as shipped without the header, and around every chunk with the header.
+function inMotion(c, t) {
+  const come = (kind, from, long) => progressOf(c.line, t, kind, from, long), still = drawn(t, c.of), { table } = c.given, { head, lines } = c.trace;
+  const leftChunks = c.trace.shipped.chunks, rightChunks = c.trace.ruled.chunks, left = leftChunks.map((chunk) => chunk.length), right = rightChunks.map((chunk) => chunk.length);
+  const cut = ease(come('lines', 0.5, 1.4)), marks = come('lines', 2.2, 0.5);
+  const leftTop = (index) => { const uncut = uncutY(leftChunks[index][0]) - PAD - 10; return uncut + (cardTop(left, index) - uncut) * cut; };
+  const texts = [];
+  for (const entry of still.written.filter((one) => one.y > 60 && one.y < 440)) {
+    if (entry.x === X_COL[0] + 10) {
+      const place = table.indexOf(entry.text), index = leftChunks.findIndex((chunk) => chunk.includes(place)), q = come('table', 0.3 + 1.8 * place / lines, 0.4);
+      if (q > 0) texts.push([entry.text, entry.x, leftTop(index) + PAD + 10 + leftChunks[index].indexOf(place) * LINE_H + DROP * (1 - ease(q)), entry.color, entry.alpha * q, entry.align]);
+    } else if (entry.x === X_COL[1] + 10) {
+      const index = right.findIndex((count, at) => entry.y > cardTop(right, at) && entry.y < cardTop(right, at) + cardHeight(count)), line = (entry.y - cardTop(right, index) - PAD - 10) / LINE_H;
+      const shown = Math.max(0, Math.min(1, (cardHeight(right[index]) * ease(entry.alpha) - PAD - line * LINE_H) / LINE_H));
+      if (shown > 0) texts.push([entry.text, entry.x, entry.y, entry.color, entry.alpha * shown, entry.align]);
+    } else texts.push([entry.text, entry.x, entry.y + DROP * (1 - ease(entry.alpha)), entry.color, entry.alpha, entry.align]);
+  }
+  const counted = [0, 0, 0, 0];
+  const rects = still.rects.filter((rect) => rect.color !== BG && rect.y < 430).map((rect) => {
+    const column = rect.x === X_COL[0] ? 0 : 1, strip = rect.w === STRIP, index = counted[column * 2 + (strip ? 1 : 0)]++;
+    if (column === 0) return [rect.x, leftTop(index), rect.w, strip ? cardHeight(left[index]) * ease(marks) : rect.h, rect.color, rect.alpha];
+    return [rect.x, rect.y, rect.w, cardHeight(right[index]) * ease(rect.alpha), rect.color, rect.alpha];
+  });
+  const rings = [], begins = (chunk) => chunk.slice(0, head).every((place, at) => place === at), team = table.findIndex((line) => nameOf(line) === 'Team');
+  const around = (column, counts, index, from, to = from) => [X_COL[column] + 7, lineY(counts, index, from) - 10, 240, (to - from) * LINE_H + 14];
+  const whole = (index) => [25, cardTop(left, index) - 3, 290, cardHeight(left[index]) + 6];
+  leftChunks.forEach((chunk, index) => rings.push(...(begins(chunk) ? ringAt(c.line, t, 'lines', 2.7, around(0, left, index, 0, head - 1), GREEN) : ringAt(c.line, t, 'totals', 0.5, whole(index), RED))));
+  const asked = c.trace.shipped.team, answered = c.trace.ruled.team;
+  rings.push(...ringAt(c.line, t, 'question', 0.5, around(0, left, asked, leftChunks[asked].indexOf(team)), VIOLET));
+  if (!begins(leftChunks[asked])) rings.push(...ringAt(c.line, t, 'question', 1.2, whole(asked), RED));
+  right.forEach((count, index) => rings.push(...ringAt(c.line, t, 'header', 0.5 + 3.0 * (index + 1) / right.length, around(1, right, index, 0, head - 1), GREEN)));
+  rings.push(...ringAt(c.line, t, 'answer', 0.5, around(1, right, answered, rightChunks[answered].indexOf(team)), VIOLET), ...ringAt(c.line, t, 'answer', 1.2, around(1, right, answered, 0, head - 1), GREEN));
+  rings.push(...ringAt(c.line, t, 'totals', 1.4, [477, 83, 290, cardTop(right, right.length) - GAP - TOP + 6], GREEN));
+  return [texts, rects, rings].map((list) => list.map((entry) => entry.map(four)));
+}
+// What the figure draws in motion at t, in the same form; and parts of it.
+const seen = (c, t) => {
+  const out = moving(t, c.of);
+  return [out.written.filter((entry) => entry.y > 60 && entry.y < 440).map((entry) => [entry.text, entry.x, entry.y, entry.color, entry.alpha, entry.align]), out.rects.filter((rect) => rect.color !== BG && rect.y < 430).map((rect) => [rect.x, rect.y, rect.w, rect.h, rect.color, rect.alpha]),
+    out.strokes.map((ring) => [ring.x, ring.y, ring.w, ring.h, ring.color, ring.alpha, ring.width])].map((list) => list.map((entry) => entry.map(four)));
+};
+const sayAt = (picture, text) => picture.written.filter((entry) => entry.text === text).map((entry) => [entry.x, entry.y, entry.color, entry.alpha].map(four));
+const ringsOf = (picture) => picture.strokes.map((ring) => [ring.x, ring.y, ring.w, ring.h, ring.color, ring.alpha, ring.width].map(four));
+const rounded = (list) => list.map((entry) => entry.map(four));
+// The lesson, and four other runs: chunks of five lines, so that the row of Team is in the chunk as shipped that has the header; the first five rows; the
+// row of Team moved to the end, alone in the last chunk as shipped; and a header of one line, the names of the columns alone.
+const otherRun = (changes) => { const given = { ...data, ...changes }, traced = buildTrace(given), line = buildTimeline(traced, given); return { given, trace: traced, line, of: (seconds) => sceneAt(line, traced, given, seconds) }; };
+const LESSON = { given: data, trace, line: timeline, of: scene };
+const RUNS = { 'chunks of five lines': otherRun({ size: 5 }), 'five rows': otherRun({ table: TABLE.slice(0, 7) }), 'the row of Team last': otherRun({ table: [...TABLE.slice(0, 4), ...TABLE.slice(5), TEAM] }), 'a header of one line': otherRun({ head: 1 }) };
+
+test('in motion the lines of the table rise in one after another as they fade in', () => {
+  const first = moving(when('table', 0.6)), later = moving(when('table', 1.2));
+  assert.deepEqual([sayAt(first, TABLE[0]), sayAt(first, TABLE[1]), sayAt(first, TABLE[2]), sayAt(later, TABLE[3]), sayAt(later, TEAM), sayAt(later, TABLE[5])],
+    [[[38, 101.5, INK, 0.75]], [[38, 121.5, INK, 0.25]], [], [[38, 140.5, DIM, 0.75]], [[38, 160.5, DIM, 0.125]], []]);
+});
+
+test('in motion the table comes apart eased, the strips grow down as the notes rise in, and a green ring closes on the header of the one chunk that has it', () => {
+  const marked = moving(when('lines', 2.45));
+  assert.deepEqual([rounded(cardsOf(moving(when('lines', 0.85)), 0)), rounded(stripsOf(marked, 0)), notesOf(marked, 0).map((note) => note.map(four)), ringsOf(moving(when('lines', 2.6))), ringsOf(moving(when('lines', 2.85)))],
+    [[[86, 62], [139.25, 62], [192.5, 23]], [[86, 31, GREEN], [158, 31, RED], [230, 11.5, RED]], [[196, 'no header', RED], [248.5, 'no header', RED]], [], [[32, 88, 246, 33, GREEN, 1, 1.5]]]);
+});
+
+test('in motion a violet ring closes on the row of the question as it turns violet, and a red ring on its chunk, which has no header, once the note has risen in', () => {
+  const asked = moving(when('question', 0.65));
+  assert.deepEqual([ringsOf(asked), sayAt(asked, 'which is the seats?'), ringsOf(moving(when('question', 1.35)))], [[[32, 160, 246, 20, VIOLET, 1, 1.5]], [[322, 180.136, RED, 0.3]], [[22, 152, 296, 74, RED, 1, 1.5]]]);
+});
+
+test('in motion each chunk with the header grows down from its top, its lines showing as it reaches them, and a green ring closes on its header once it is whole', () => {
+  const growing = moving(when('header', 0.95));
+  assert.deepEqual([rounded(cardsOf(growing, 1)), rounded(stripsOf(growing, 1)), linesOf(growing, 1), sayAt(growing, TABLE[0]), sayAt(growing, TABLE[3]), ringsOf(growing), ringsOf(moving(when('header', 1.4))), ringsOf(moving(when('header', 3.65)))],
+    [[[86, 46.128]], [[86, 46.128, GREEN]], [[101, TABLE[0], INK], [114, TABLE[1], INK], [127, TABLE[2], DIM], [140, TABLE[3], DIM]], [[38, 101, INK, 1], [490, 101, INK, 0.6]], [[38, 140, DIM, 1], [490, 140, DIM, 0.0982]], [],
+      [[484, 88, 246, 33, GREEN, 1, 1.5]], [[484, 304, 246, 33, GREEN, 1, 1.5]]]);
+});
+
+test('in motion a violet ring closes on the row of the question with the header as it turns violet, and a green ring on the header above it, as the answer rises in', () => {
+  const answered = moving(when('answer', 0.65));
+  assert.deepEqual([ringsOf(answered), sayAt(answered, 'seats: 25'), ringsOf(moving(when('answer', 1.35)))], [[[484, 186, 246, 20, VIOLET, 1, 1.5]], [[774, 206.136, GREEN, 0.3]], [[484, 160, 246, 33, GREEN, 1, 1.5]]]);
+});
+
+test('in motion red rings close on the chunks as shipped without the header as the result as shipped rises in, a green ring around the chunks with the header as the result of the rule rises in, and the practice line rises in', () => {
+  const shipped = moving(when('totals', 0.65)), ruled = moving(when('totals', 1.55));
+  assert.deepEqual([ringsOf(shipped), sayAt(shipped, 'as shipped, by lines: 2 of 7 rows are in a chunk that says what the columns are'), ringsOf(ruled), sayAt(ruled, 'with the header in every chunk: 7 of 7 rows, for 15 lines where there were 9'),
+    sayAt(moving(when('practice', 0.85)), 'practice: a caption on every chunk as well: 4 of 4 chunks begin with it, and the longest has 5 lines')],
+    [[[22, 152, 296, 74, RED, 1, 1.5], [22, 224, 296, 35, RED, 1, 1.5]], [[28, 393.136, RED, 0.3]], [[474, 80, 296, 277, GREEN, 1, 1.5]], [[28, 411.136, GREEN, 0.3]], [[28, 426, AMBER, 0.5]]]);
+});
+
+test('in motion every text, card, strip, and ring is where it is worked out here, every 0.02 s of the lesson and every 0.05 s of four other runs', () => {
+  assert.deepEqual(Object.values(RUNS).map((c) => [c.trace.shipped.chunks, c.trace.shipped.team, c.trace.ruled.chunks, c.trace.ruled.team]),
+    [[[[0, 1, 2, 3, 4], [5, 6, 7, 8]], 0, [[0, 1, 2, 3, 4], [0, 1, 5, 6, 7], [0, 1, 8]], 0], [[[0, 1, 2, 3], [4, 5, 6]], 1, [[0, 1, 2, 3], [0, 1, 4, 5], [0, 1, 6]], 1],
+      [[[0, 1, 2, 3], [4, 5, 6, 7], [8]], 2, [[0, 1, 2, 3], [0, 1, 4, 5], [0, 1, 6, 7], [0, 1, 8]], 3], [[[0, 1, 2, 3], [4, 5, 6, 7], [8]], 1, [[0, 1, 2, 3], [0, 4, 5, 6], [0, 7, 8]], 1]]);
+  let samples = 0, ringed = 0, growing = 0, cutting = 0;
+  for (const [name, c, every] of [['the lesson', LESSON, 0.02], ...Object.entries(RUNS).map(([name_, run]) => [name_, run, 0.05])]) {
+    for (let i = 0; i * every <= c.line.duration + 1e-9; i += 1) {
+      const t = Math.min(i * every, c.line.duration), wanted = inMotion(c, t);
+      assert.deepEqual(seen(c, t), wanted, `${name} at ${t}`);
+      samples += 1;
+      ringed += wanted[2].length > 0 ? 1 : 0;
+      growing += wanted[1].some((rect) => rect[0] === X_COL[1] && rect[2] === CARD_W && rect[3] < 49) ? 1 : 0;
+      cutting += stepAt(c.line, t) === 1 && progressOf(c.line, t, 'lines', 0.5, 1.4) % 1 > 0 ? 1 : 0;
+    }
+  }
+  assert.deepEqual([samples, ringed > 500, growing > 200, cutting > 100], [1551 + 4 * 621, true, true, true], `${samples} moments, ${ringed} with a ring, ${growing} with a card growing, and ${cutting} with the table coming apart`);
+});
+
+test('every step starts and ends on the picture at rest, for the lesson and for the other runs; and at rest every card and strip is whole and no ring is drawn', () => {
+  for (const c of [LESSON, ...Object.values(RUNS)]) {
+    for (const t of [...c.line.beats.flatMap((beat) => [beat.start, beat.start + beat.duration - 0.001]), c.line.duration]) {
+      const now = moving(t, c.of), still = drawn(t, c.of);
+      assert.deepEqual([now.written, now.rects, now.strokes], [still.written, still.rects, []], `at ${t}`);
+    }
+  }
+  for (let i = 0; i * 0.05 <= timeline.duration; i += 1) {
+    const still = drawn(i * 0.05);
+    assert.deepEqual([still.calls.has('rect'), cardsOf(still, 0).every(([, h], k) => h === cardHeight(LEFT[k])), stripsOf(still, 0).every(([, h], k) => h === cardHeight(LEFT[k])), cardsOf(still, 1).every(([, h], k) => h === cardHeight(RIGHT[k])),
+      stripsOf(still, 1).every(([, h], k) => h === cardHeight(RIGHT[k]))], [false, true, true, true, true], `at ${i * 0.05}`);
+  }
+  const lines = drawn(when('table', 0.6)), growing = drawn(when('header', 0.95));
+  assert.deepEqual([sayAt(lines, TABLE[0]), sayAt(lines, TABLE[1]), rounded(cardsOf(drawn(when('lines', 0.85)), 0)), stripsOf(drawn(when('lines', 2.45)), 0), notesOf(drawn(when('lines', 2.45)), 0), cardsOf(growing, 1), linesOf(growing, 1).length, sayAt(drawn(when('question', 0.65)), 'which is the seats?')],
+    [[[38, 101, INK, 1]], [[38, 114, INK, 1]], [[86, 62], [143, 62], [200, 23]], [[86, 62, GREEN], [158, 62, RED], [230, 23, RED]], [[192, 'no header', RED], [244.5, 'no header', RED]], [[86, 62]], 4, [[322, 173, RED, 0.3]]],
+    'at rest a line stands whole as it comes, the table comes apart at an even pace, a strip and a card stand whole as they fade in, and a note fades in where it stands');
+});
+
+test('every card as shipped is laid before any line is written on one: while the table is one block a card reaches 2 px above the last line of the card over it', () => {
+  for (const [kind, seconds] of [['table', 1.3], ['lines', 0.85], ['question', 2.0]]) {
+    for (const picture of [moving(when(kind, seconds)), drawn(when(kind, seconds))]) {
+      const cards = picture.order.flatMap(([what, x, wide], at) => (what === 'box' && x === X_COL[0] && wide === CARD_W ? [at] : []));
+      const lines = picture.order.flatMap(([what, x], at) => (what === 'text' && x === X_COL[0] + 10 ? [at] : []));
+      assert.ok(cards.length >= 2 && lines.length >= 5 && Math.max(...cards) < Math.min(...lines), `at ${kind} ${seconds}: cards at ${cards}, lines from ${lines[0]}`);
+    }
+  }
+  const one = drawn(when('table', 1.3)), apart = moving(when('lines', 0.85));
+  assert.deepEqual([cardsOf(one, 0).map(([y]) => y), sayAt(one, TABLE[3]), four(cardsOf(apart, 0)[1][0]), sayAt(apart, TABLE[3])], [[86, 138], [[38, 140, DIM, 1]], 139.25, [[38, 140, DIM, 1]]]);
 });

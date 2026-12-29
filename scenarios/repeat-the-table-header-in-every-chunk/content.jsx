@@ -240,10 +240,13 @@ export const content = {
           red. The row of Team turns violet, with three numbers and nothing over them. On the
           right the chunks with the header come in, one after the other, each under the names
           of the columns, and the same row can be read. Lines at the bottom give both results
-          and the result of the practice variation. Step through with the buttons. The figure
-          rests for two minutes before it plays again, and the motion setting in the site
-          header can slow or stop it. Every result comes from the same functions run in the
-          browser and is compared with the Python run.
+          and the result of the practice variation. In motion, the lines of the table rise in,
+          the cut eases the chunks apart, the strips grow down, rings close on each header, on
+          the row of Team, and on the chunks without a header, each chunk on the right grows
+          down over its lines, and every text rises in. Step through with the buttons. The
+          figure rests for two minutes before it plays again, and the motion setting in the
+          site header can slow or stop it. Every result comes from the same functions run in
+          the browser and is compared with the Python run.
         </span>
       </figcaption>
     </figure>

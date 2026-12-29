@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, averageRows, topLabel, vote, ticketKind, ticketMoments, W, H } from '../scenarios/average-teacher-ensemble-soft-labels/visuals/ensembleModel.js';
+import { DROP, FLYING, COLOR, LEFT, MX, MY, CELL_W, CELL_H, AVERAGE_GAP, SAYS_X, TABLE_X, TABLE_Y, TABLE_PITCH } from '../scenarios/average-teacher-ensemble-soft-labels/visuals/ensembleModel.js';
+import { near, motionRecorder } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/average-teacher-ensemble-soft-labels/python/fixtures/tickets.json');
@@ -170,4 +172,151 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   drawScene(ctx, scene(timeline.duration));
   for (const needed of ['fillRect', 'fillText', 'strokeRect']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds) => { const out = motionRecorder(W, H); drawScene(out.ctx, scene(seconds)); return out; };
+const rising = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const distinct = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+const span = (from, to, every = 0.02) => { const out = []; for (let t = from; t <= to + 1e-9; t += every) out.push(t); return out; };
+const momentsIn = (beat) => span(beat.start, beat.start + beat.duration - 1e-6);
+const f2 = (x) => x.toFixed(2);
+const AVERAGE_Y = MY + 3 * CELL_H + AVERAGE_GAP;
+const centerX = (column) => MX + column * CELL_W + CELL_W / 2;
+const barAt = (drawn, x, y) => drawn.rects.find((item) => (item.color === COLOR.bar || item.color === COLOR.barTop) && item.alpha > 0 && near(item.x, x + 4) && near(item.y, y + CELL_H - 10));
+const ticketBeats = timeline.beats.filter((beat) => beat.kind === 'ticket');
+const starredOf = (label, gold) => (label === gold ? label : `${label}*`);
+
+test("the bars of every ticket's cells grow as the ticket comes on show, one cell after another", () => {
+  for (const beat of [beatOf('intro'), ...ticketBeats]) {
+    const ticket = trace.tickets[beat.kind === 'intro' ? 0 : beat.index];
+    const widths = ticket.rows.map((values) => values.map(() => []));
+    const firsts = [];
+    for (const t of momentsIn(beat)) {
+      const drawn = drawnAt(t);
+      ticket.rows.forEach((values, row) => values.forEach((value, column) => {
+        const bar = barAt(drawn, MX + column * CELL_W, MY + row * CELL_H);
+        if (!bar || bar.w <= 0) return;
+        if (!widths[row][column].length) firsts.push(row * 3 + column);
+        widths[row][column].push(bar.w);
+      }));
+    }
+    ticket.rows.forEach((values, row) => values.forEach((value, column) => {
+      const seen = widths[row][column];
+      rising(seen, `${ticket.id}'s bar of teacher ${row} for ${LABELS[column]}`);
+      assert.ok(distinct(seen) >= 5 && near(seen[seen.length - 1], (CELL_W - 8) * value), `${ticket.id}: the bar of ${f2(value)} is seen growing to its length`);
+    }));
+    assert.deepEqual(firsts, [0, 1, 2, 3, 4, 5, 6, 7, 8], `${ticket.id}: the bars start growing one cell after another, row by row`);
+  }
+});
+
+test('the amber band grows down over the first column, then slides on to each next one', () => {
+  const full = AVERAGE_Y + CELL_H - MY + 22;
+  for (const label of ['t1', 't4']) {
+    const xs = [];
+    const heights = [];
+    for (const t of momentsIn(beatOf('ticket', label))) {
+      const band = drawnAt(t).rects.find((item) => item.color === COLOR.amber && near(item.alpha, 0.16));
+      if (!band) continue;
+      xs.push(band.x);
+      if (near(band.x, MX)) heights.push(band.h);
+      else assert.ok(near(band.h, full), 'the band covers the whole column once it slides');
+    }
+    rising(xs, `${label}'s band`);
+    rising(heights, `${label}'s band over the first column`);
+    assert.ok(distinct(heights) >= (label === 't1' ? 5 : 3) && near(heights[heights.length - 1], full), `${label}: the band is seen growing down the first column`);
+    assert.ok(near(xs[0], MX) && near(xs[xs.length - 1], MX + 2 * CELL_W) && distinct(xs) >= (label === 't1' ? 10 : 5), `${label}: the band is seen sliding from the first column to the last`);
+  }
+});
+
+test('the three values of the column in hand travel straight down into the averaged row, and its mean is written as they arrive', () => {
+  for (const label of ['t1', 't4']) {
+    const beat = beatOf('ticket', label);
+    const ticket = trace.tickets[beat.index];
+    const { step } = ticketMoments(beat, 3);
+    for (let column = 0; column < 3; column += 1) {
+      const shares = [];
+      let writtenAfter = null;
+      for (const t of momentsIn(beat)) {
+        if (t - beat.start < 0.5 + column * step - 1e-9) continue;
+        const drawn = drawnAt(t);
+        const copies = drawn.texts.filter((item) => near(item.alpha, FLYING) && near(item.x, centerX(column))).sort((one, other) => one.y - other.y);
+        const mean = drawn.texts.find((item) => item.text === f2(ticket.averaged[column]) && near(item.x, centerX(column)) && near(item.y, AVERAGE_Y + 24) && item.alpha === 1);
+        if (copies.length) {
+          assert.equal(copies.length, 3, 'one value from each teacher');
+          assert.ok(!mean, 'the mean is not written while its values are on their way');
+          assert.deepEqual(copies.map((copy) => copy.text).sort(), ticket.rows.map((values) => f2(values[column])).sort(), "the column's own values");
+          const share = (copies[0].y - (MY + 24)) / (AVERAGE_Y - MY);
+          if (!near(copies[0].y, copies[2].y)) copies.forEach((copy, row) => {
+            assert.equal(copy.text, f2(ticket.rows[row][column]), `teacher ${row}'s value`);
+            assert.ok(near(copy.y, MY + row * CELL_H + 24 + (AVERAGE_Y - MY - row * CELL_H) * share, 1e-6), 'the three keep to the same share of their ways, straight down');
+          });
+          shares.push(share);
+        }
+        if (mean && writtenAfter === null) writtenAfter = shares.length ? shares[shares.length - 1] : -1;
+      }
+      rising(shares, `${label}'s ${LABELS[column]} values`);
+      assert.ok(distinct(shares) >= (label === 't1' ? 10 : 4) && shares[0] < 0.2, `${label}: the ${LABELS[column]} values are seen travelling down`);
+      assert.ok(writtenAfter > 0.9, `${label}: the ${LABELS[column]} mean is written as its values arrive`);
+    }
+  }
+});
+
+test("each mean's bar grows once the mean is written", () => {
+  for (const label of ['t1', 't4']) {
+    const ticket = trace.tickets[beatOf('ticket', label).index];
+    const widths = [[], [], []];
+    for (const t of momentsIn(beatOf('ticket', label))) {
+      const drawn = drawnAt(t);
+      for (let column = 0; column < 3; column += 1) {
+        const bar = barAt(drawn, MX + column * CELL_W, AVERAGE_Y);
+        if (bar && bar.w > 0) widths[column].push(bar.w);
+      }
+    }
+    widths.forEach((seen, column) => {
+      rising(seen, `${label}'s ${LABELS[column]} mean bar`);
+      assert.ok(distinct(seen) >= 5 && near(seen[seen.length - 1], (CELL_W - 8) * ticket.averaged[column], 1e-6), `${label}: the ${LABELS[column]} mean's bar is seen growing`);
+    });
+  }
+});
+
+test("the verdicts and the vote drop in beside the table, and each ticket's results line drops into place", () => {
+  trace.tickets.forEach((ticket, index) => {
+    const beat = beatOf('ticket', ticket.id);
+    const places = [
+      ...ticket.tops.map((top, row) => [starredOf(top, ticket.gold), SAYS_X, MY + row * CELL_H + 27]),
+      [starredOf(ticket.top, ticket.gold), SAYS_X, AVERAGE_Y + 27],
+      [starredOf(ticket.vote, ticket.gold), LEFT + 232, AVERAGE_Y + CELL_H + 30],
+      [ticket.id, TABLE_X, TABLE_Y + 16 + index * TABLE_PITCH],
+    ];
+    for (const [text, x, rest] of places) {
+      const ys = [];
+      for (const t of momentsIn(beat)) {
+        const item = drawnAt(t).texts.find((each) => each.text === text && near(each.x, x) && each.alpha > 0 && each.y <= rest + 1e-9 && each.y >= rest - DROP - 1e-9);
+        if (item) ys.push(item.y);
+      }
+      rising(ys, `${ticket.id}: ${text}`);
+      assert.ok(distinct(ys) >= 5 && near(ys[ys.length - 1], rest), `${ticket.id}: "${text}" drops into place`);
+    }
+  });
+});
+
+test('the counts drop in one after another, in the order the narration names them, and so do the practice lines', () => {
+  for (const [kind, prefixes] of [['tally', ['each teacher alone', 'a vote of top labels', 'the averaged rows']], ['practice', ['practice: weights 3 1 1', 'where a is right', 'where a is wrong']]]) {
+    const firsts = [];
+    for (const prefix of prefixes) {
+      const ys = [];
+      let first = null;
+      for (const t of momentsIn(beatOf(kind))) {
+        const item = drawnAt(t).texts.find((each) => each.alpha > 0 && each.text.startsWith(prefix));
+        if (item) { ys.push(item.y); first ??= t; }
+      }
+      rising(ys, prefix);
+      assert.ok(distinct(ys) >= 5, `"${prefix}" is seen dropping into place`);
+      firsts.push(first);
+    }
+    rising(firsts, `the order the ${kind} lines come in`);
+    assert.ok(firsts[0] < firsts[1] && firsts[1] < firsts[2], `the ${kind} lines come in one after another`);
+  }
 });

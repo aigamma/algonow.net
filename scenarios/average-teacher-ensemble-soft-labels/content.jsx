@@ -234,11 +234,13 @@ export const content = {
         <span className="fig-caption-text">
           The functions from the file, run on their own six tickets at a reading pace: about half a minute in all.
           On the left is one ticket at a time as a small table, a row per teacher and a column per class, with the
-          averaged row underneath. For the first ticket the columns are averaged one by one, slowly, because that
-          walk is what <code>zip(*rows)</code> does; the later tickets sweep through it. Beside each row is that
-          teacher&apos;s top label, green when it is the gold label and red with a star when it is not, and under
-          the table is what a vote of the three would say. On the right the results collect, ticket by ticket, and
-          then the counts: four for each teacher alone, four for the vote, five for the averaged rows. The last
+          averaged row underneath; the bars of its cells grow as it comes on show. For the first ticket the columns
+          are averaged one by one, slowly, because that walk is what <code>zip(*rows)</code> does: the amber band
+          slides onto a column, its three values travel down into the averaged row, and the mean is written as they
+          arrive. The later tickets sweep through it. Beside each row is that teacher&apos;s top label, green when it
+          is the gold label and red with a star when it is not, and under the table is what a vote of the three
+          would say. On the right the results collect, ticket by ticket, and then the counts drop in one after
+          another: four for each teacher alone, four for the vote, five for the averaged rows. The last
           step adds the practice variation&apos;s weights. Step through with the buttons. The figure rests for two
           minutes before it plays again, and the motion setting in the site header can slow or stop it. Every
           number comes from the same functions run in the browser and is compared with the Python run.

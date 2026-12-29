@@ -20,7 +20,7 @@ export default function EnsembleViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Six support tickets, each with a row of three probabilities from each of three teachers, averaged column by column into one soft label, and compared with each teacher alone and with a vote of their top labels: each teacher is right on four of six, the vote on four, and the averaged rows on five"
+      ariaLabel="Six support tickets, each with a row of three probabilities from each of three teachers, averaged column by column into one soft label, and compared with each teacher alone and with a vote of their top labels: each teacher is right on four of six, the vote on four, and the averaged rows on five. For each column an amber band slides into place and the three values travel down into the averaged row, where their mean is written"
     />
   );
 }

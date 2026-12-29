@@ -5,6 +5,8 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -148,8 +150,13 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// How the figure moves: the bars of a ticket's cells grow as the ticket comes on show, one cell after another, and
+// its title drops in; the amber band grows down over the first column and slides from column to column; the three
+// values of the column in hand travel down into the averaged row and arrive as its mean is written, and the mean's
+// bar grows; the verdicts and the vote drop in; each ticket's line of the results drops in; the counts drop in one
+// after another, and so do the practice lines.
+export const DROP = 8, FLYING = 0.8;
+const SLIDE_SHARE = 0.3, FLY_SHARE = 0.35, BAR_FOR = 0.3;
 
 // When, inside a ticket beat, the verdicts and the results line appear.
 export function ticketMoments(beat, classes) {
@@ -182,15 +189,30 @@ export function sceneAt(timeline, trace, data, elapsed) {
   let focusColumn = null;
   let verdict = 0;
   let fade = beat.kind === 'intro' ? ramp(local, 0.3, 0.6) : 1;
+  // How far each bar of a teacher's cell has grown, how far the band has slid onto the column in hand, how far that
+  // column's values have travelled down, and how far each mean's bar has grown.
+  const teachers = tickets[0].rows.length;
+  let grow = Array.from({ length: teachers }, () => labels.map(() => 1));
+  let focusSlide = 0;
+  let flight = 0;
+  let grown = labels.map(() => 0);
+  if (beat.kind === 'intro') grow = grow.map((row, r) => row.map((one, column) => ramp(local, 0.3 + (r * classes + column) * 0.1, 0.5)));
   if (beat.kind === 'ticket') {
     const { step, verdictAt } = ticketMoments(beat, classes);
     fade = ramp(local, 0, 0.3);
+    grow = grow.map((row, r) => row.map((one, column) => ramp(local, (r * classes + column) * 0.03, 0.3)));
     columns = labels.map((label, column) => (local >= SWEEP_AT + (column + 1) * step ? 1 : 0));
+    grown = labels.map((label, column) => ramp(local, SWEEP_AT + (column + 1) * step, BAR_FOR));
     const inHand = Math.floor((local - SWEEP_AT) / step);
-    if (local >= SWEEP_AT && inHand < classes) focusColumn = inHand;
+    if (local >= SWEEP_AT && inHand < classes) {
+      focusColumn = inHand;
+      focusSlide = ramp(local, SWEEP_AT + inHand * step, SLIDE_SHARE * step);
+      flight = ramp(local, SWEEP_AT + (inHand + FLY_SHARE) * step, (1 - FLY_SHARE) * step);   // arrives as the mean is written
+    }
     verdict = ramp(local, verdictAt, VERDICT_RAMP);
   } else if (beatIndex > last.at) {
     columns = labels.map(() => 1);
+    grown = labels.map(() => 1);
     verdict = 1;
   }
 
@@ -206,8 +228,10 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const practiceIndex = timeline.beats.findIndex((b) => b.kind === 'practice');
   const state = (index, from, duration) => (beatIndex > index ? 1 : (beatIndex === index ? ramp(local, from, duration) : 0));
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, labels, teachers: trace.teachers, weights: trace.weights,
-    ticket: { ...tickets[shown], index: shown }, fade, columns, focusColumn, verdict, results,
+    ticket: { ...tickets[shown], index: shown }, fade, columns, focusColumn, verdict, results, grow, focusSlide, flight, grown,
     tally: state(tallyIndex, 0.4, 0.5), practice: finished ? 1 : state(practiceIndex, 0.6, 0.5),
+    tallyLines: [0.55, 0.7, 0.85].map((from) => state(tallyIndex, from, 0.5)),
+    practiceLines: [0.6, 0.75, 0.9].map((from) => (finished ? 1 : state(practiceIndex, from, 0.5))),
     right: trace.right, tickets, practiceTickets: { helped: timeline.beats[practiceIndex].helped, hurt: timeline.beats[practiceIndex].hurt }, finished };
 }
 
@@ -217,23 +241,24 @@ const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const BAR = '#2c3852', BAR_TOP = '#51628a';     // a probability as a bar inside its cell; the row's largest is lighter
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28;
-const MX = 150, MY = 124, CELL_W = 104, CELL_H = 44;      // the three teacher rows
-const AVERAGE_GAP = 22;                                     // between the teacher rows and the averaged row
-const SAYS_X = MX + 3 * CELL_W + 14;
-const TABLE_X = 588, TABLE_Y = 124, TABLE_PITCH = 28;
-const TABLE_COLUMNS = [0, 52, 132, 212];                   // ticket, gold, vote, average
+export const COLOR = { ink: INK, amber: AMBER, green: GREEN, red: RED, bar: BAR, barTop: BAR_TOP };
+export const LEFT = 28;
+export const MX = 150, MY = 124, CELL_W = 104, CELL_H = 44;      // the three teacher rows
+export const AVERAGE_GAP = 22;                                     // between the teacher rows and the averaged row
+export const SAYS_X = MX + 3 * CELL_W + 14;
+export const TABLE_X = 588, TABLE_Y = 124, TABLE_PITCH = 28;
+export const TABLE_COLUMNS = [0, 52, 132, 212];                   // ticket, gold, vote, average
 
 const starred = (label, gold) => (label === gold ? label : `${label}*`);
 const verdictColor = (label, gold) => (label === gold ? GREEN : RED);
 
-function drawCell(ctx, x, y, value, isTop, alpha) {
+function drawCell(ctx, x, y, value, isTop, alpha, grow = 1) {
   ctx.strokeStyle = LINE;
   ctx.strokeRect(x, y, CELL_W, CELL_H);
   if (value === null || alpha <= 0) return;
   ctx.globalAlpha = alpha;
   ctx.fillStyle = isTop ? BAR_TOP : BAR;
-  ctx.fillRect(x + 4, y + CELL_H - 10, (CELL_W - 8) * value, 6);
+  ctx.fillRect(x + 4, y + CELL_H - 10, (CELL_W - 8) * value * ease(grow), 6);
   ctx.font = `15px ${MONO}`;
   ctx.textAlign = 'center';
   ctx.fillStyle = INK;
@@ -244,20 +269,25 @@ function drawCell(ctx, x, y, value, isTop, alpha) {
 function drawMatrix(ctx, scene) {
   const { ticket, labels, teachers } = scene;
   const averageY = MY + teachers.length * CELL_H + AVERAGE_GAP;
+  const fall = (alpha) => DROP * (1 - ease(alpha));
   ctx.font = `12px ${MONO}`;
   ctx.textAlign = 'left';
   ctx.globalAlpha = scene.fade;
   ctx.fillStyle = INK;
-  ctx.fillText(`ticket ${ticket.id}`, LEFT, MY - 44);
+  ctx.fillText(`ticket ${ticket.id}`, LEFT, MY - 44 - fall(scene.fade));
   ctx.fillStyle = DIM;
-  ctx.fillText(`gold label: ${ticket.gold}`, LEFT + 96, MY - 44);
+  ctx.fillText(`gold label: ${ticket.gold}`, LEFT + 96, MY - 44 - fall(scene.fade));
   ctx.globalAlpha = 1;
 
-  // The column in hand: the same class from every teacher, and its mean below.
+  // The column in hand: the same class from every teacher, and its mean below. The band grows down over the first
+  // column and slides on to each next one.
   if (scene.focusColumn !== null) {
+    const p = ease(scene.focusSlide);
+    const full = averageY + CELL_H - MY + 22;
+    const x = scene.focusColumn === 0 ? MX : lerp(MX + (scene.focusColumn - 1) * CELL_W, MX + scene.focusColumn * CELL_W, p);
     ctx.globalAlpha = 0.16;
     ctx.fillStyle = AMBER;
-    ctx.fillRect(MX + scene.focusColumn * CELL_W, MY - 22, CELL_W, averageY + CELL_H - MY + 22);
+    ctx.fillRect(x, MY - 22, CELL_W, scene.focusColumn === 0 ? full * p : full);
     ctx.globalAlpha = 1;
   }
   ctx.font = `10.5px ${MONO}`;
@@ -274,13 +304,13 @@ function drawMatrix(ctx, scene) {
     ctx.fillText(`teacher ${name}`, MX - 12, y + 27);
     const values = ticket.rows[row];
     const best = values.indexOf(Math.max(...values));
-    values.forEach((value, column) => drawCell(ctx, MX + column * CELL_W, y, value, column === best, scene.fade));
+    values.forEach((value, column) => drawCell(ctx, MX + column * CELL_W, y, value, column === best, scene.fade, scene.grow[row][column]));
     if (scene.verdict > 0) {
       ctx.globalAlpha = scene.verdict;
       ctx.font = `12px ${MONO}`;
       ctx.textAlign = 'left';
       ctx.fillStyle = verdictColor(ticket.tops[row], ticket.gold);
-      ctx.fillText(starred(ticket.tops[row], ticket.gold), SAYS_X, y + 27);
+      ctx.fillText(starred(ticket.tops[row], ticket.gold), SAYS_X, y + 27 - fall(scene.verdict));
       ctx.globalAlpha = 1;
     }
   });
@@ -292,20 +322,32 @@ function drawMatrix(ctx, scene) {
   const best = ticket.averaged.indexOf(Math.max(...ticket.averaged));
   ticket.averaged.forEach((value, column) => {
     const done = scene.columns[column] >= 1;
-    drawCell(ctx, MX + column * CELL_W, averageY, done ? value : null, column === best && scene.columns.every((c) => c >= 1), 1);
+    drawCell(ctx, MX + column * CELL_W, averageY, done ? value : null, column === best && scene.columns.every((c) => c >= 1), 1, scene.grown[column]);
   });
+  // The values of the column in hand, on their way down into the averaged row.
+  if (scene.focusColumn !== null && scene.flight > 0) {
+    const column = scene.focusColumn;
+    const p = ease(scene.flight);
+    ctx.globalAlpha = FLYING;
+    ctx.font = `15px ${MONO}`;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = INK;
+    ticket.rows.forEach((values, row) => ctx.fillText(f2(values[column]), MX + column * CELL_W + CELL_W / 2, lerp(MY + row * CELL_H + 24, averageY + 24, p)));
+    ctx.globalAlpha = 1;
+  }
   if (scene.verdict > 0) {
+    const y = averageY + CELL_H + 30 - fall(scene.verdict);
     ctx.globalAlpha = scene.verdict;
     ctx.font = `12px ${MONO}`;
     ctx.textAlign = 'left';
     ctx.fillStyle = verdictColor(ticket.top, ticket.gold);
-    ctx.fillText(starred(ticket.top, ticket.gold), SAYS_X, averageY + 27);
+    ctx.fillText(starred(ticket.top, ticket.gold), SAYS_X, averageY + 27 - fall(scene.verdict));
     ctx.fillStyle = DIM;
     ctx.font = `10.5px ${MONO}`;
-    ctx.fillText('a vote of the three top labels says', LEFT, averageY + CELL_H + 30);
+    ctx.fillText('a vote of the three top labels says', LEFT, y);
     ctx.font = `12px ${MONO}`;
     ctx.fillStyle = verdictColor(ticket.vote, ticket.gold);
-    ctx.fillText(starred(ticket.vote, ticket.gold), LEFT + 232, averageY + CELL_H + 30);
+    ctx.fillText(starred(ticket.vote, ticket.gold), LEFT + 232, y);
     ctx.globalAlpha = 1;
   }
   ctx.font = `10.5px ${MONO}`;
@@ -321,7 +363,7 @@ function drawResults(ctx, scene) {
   ['ticket', 'gold', 'vote', 'average'].forEach((name, index) => ctx.fillText(name, TABLE_X + TABLE_COLUMNS[index], TABLE_Y - 8));
   scene.results.forEach((result, index) => {
     if (result.alpha <= 0) return;
-    const y = TABLE_Y + 16 + index * TABLE_PITCH;
+    const y = TABLE_Y + 16 + index * TABLE_PITCH - DROP * (1 - ease(result.alpha));
     ctx.globalAlpha = result.alpha;
     if (index === scene.ticket.index) {
       ctx.fillStyle = INK;
@@ -345,14 +387,15 @@ function drawResults(ctx, scene) {
   const y = TABLE_Y + 16 + tickets.length * TABLE_PITCH + 14;
   const say = (alpha, offset, color, label, value) => {
     if (alpha <= 0) return;
+    const at = y + offset - DROP * (1 - ease(alpha));
     ctx.globalAlpha = alpha;
     ctx.textAlign = 'left';
     ctx.font = `10.5px ${MONO}`;
     ctx.fillStyle = DIM;
-    ctx.fillText(label, TABLE_X, y + offset);
+    ctx.fillText(label, TABLE_X, at);
     ctx.font = `12px ${MONO}`;
     ctx.fillStyle = color;
-    ctx.fillText(value, TABLE_X + 170, y + offset);
+    ctx.fillText(value, TABLE_X + 170, at);
     ctx.globalAlpha = 1;
   };
   if (scene.tally > 0) {
@@ -360,23 +403,23 @@ function drawResults(ctx, scene) {
     ctx.textAlign = 'left';
     ctx.font = `10.5px ${MONO}`;
     ctx.fillStyle = DIM;
-    ctx.fillText(`right answers out of ${tickets.length}`, TABLE_X, y);
+    ctx.fillText(`right answers out of ${tickets.length}`, TABLE_X, y - DROP * (1 - ease(scene.tally)));
     ctx.globalAlpha = 1;
   }
-  say(scene.tally, 20, INK, 'each teacher alone', teachers.map((name) => right[name]).join('  '));
-  say(scene.tally, 40, INK, 'a vote of top labels', String(right.vote));
-  say(scene.tally, 60, GREEN, 'the averaged rows', String(right.average));
+  say(scene.tallyLines[0], 20, INK, 'each teacher alone', teachers.map((name) => right[name]).join('  '));
+  say(scene.tallyLines[1], 40, INK, 'a vote of top labels', String(right.vote));
+  say(scene.tallyLines[2], 60, GREEN, 'the averaged rows', String(right.average));
   if (scene.practice > 0) {
     const find = (id) => tickets.find((ticket) => ticket.id === id);
     const move = (ticket) => {
       const column = scene.labels.indexOf(ticket.gold);
       return `${ticket.id} ${f2(ticket.averaged[column])} to ${f2(ticket.weighted[column])}`;
     };
-    say(scene.practice, 88, AMBER, `practice: weights ${scene.weights.join(' ')}`, `${right.weighted} of ${tickets.length}`);
+    say(scene.practiceLines[0], 88, AMBER, `practice: weights ${scene.weights.join(' ')}`, `${right.weighted} of ${tickets.length}`);
     const helped = find(scene.practiceTickets.helped);
     const hurt = find(scene.practiceTickets.hurt);
-    if (helped) say(scene.practice, 108, AMBER, `where ${teachers[0]} is right`, move(helped));
-    if (hurt) say(scene.practice, 128, AMBER, `where ${teachers[0]} is wrong`, move(hurt));
+    if (helped) say(scene.practiceLines[1], 108, AMBER, `where ${teachers[0]} is right`, move(helped));
+    if (hurt) say(scene.practiceLines[2], 128, AMBER, `where ${teachers[0]} is wrong`, move(hurt));
   }
 }
 

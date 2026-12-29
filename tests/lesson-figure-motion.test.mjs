@@ -27,7 +27,7 @@ const NOT_YET_ANIMATED = new Set([
   'compare-vectors-of-one-embedding-model-only', 'correct-a-judged-pass-rate-with-a-checked-sample',
   'count-a-title-match-for-more-than-a-body-match', 'count-again-the-days-that-late-records-touch',
   'count-which-stage-failed-before-you-fix-one', 
-  'cut-a-stalled-stream-with-an-idle-timeout', 'cut-the-prompt-not-the-answer-when-an-example-is-too-long',
+  'cut-a-stalled-stream-with-an-idle-timeout',
   'decode-a-stream-without-breaking-a-character', 'decode-bytes-strictly-and-count-what-is-not-utf-8',
   'delete-old-chunks-when-a-document-changes',
   'drop-teacher-refusals-before-training', 'end-every-training-answer-with-the-end-token',

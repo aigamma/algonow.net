@@ -230,7 +230,13 @@ export const content = {
           of the prompt are struck out, and the answer stays whole, in green. One example is
           struck out as a whole and marked as dropped. The count at the right says how much of
           each answer is kept. Lines at the bottom give both results and the result of the
-          practice variation. Step through with the buttons. The figure rests for two minutes
+          practice variation. In motion, each example drops in by its name and then its words
+          drop in one after another, the mark of the limit glides from the start of each long
+          line to its fifteenth word, each strike runs across its word from the mark to the
+          end of the line, by the rule the mark glides back from the end of the line before
+          the strikes run over the oldest words, and rings close on the counts that matter and
+          on the five words of the prompt that the practice finds too few. Step through with
+          the buttons. The figure rests for two minutes
           before it plays again, and the motion setting in the site header can slow or stop
           it. Every result comes from the same functions run in the browser and is compared
           with the Python run.

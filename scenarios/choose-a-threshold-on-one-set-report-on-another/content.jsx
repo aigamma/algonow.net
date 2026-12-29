@@ -240,7 +240,11 @@ export const content = {
           first part, where it has 11 right. Then the green line runs on into the other part, the
           four tickets that it decides wrongly there get a red ring, and its count of 8 turns green.
           Lines at the bottom give what each way reports, and the last step gives the result of the
-          practice variation. Step through with the buttons. The figure rests for two minutes before
+          practice variation. In motion, the tickets drop onto their lines, a dim cursor steps
+          from threshold to threshold as each column of counts drops in, each threshold line is
+          drawn down from its top, the rings close in on the counts that decide each way, and at
+          the totals the 11, the 8, and the 20 that shipped are ringed in turn. Step through with
+          the buttons. The figure rests for two minutes before
           it plays again, and the motion setting in the site header can slow or stop it. Every result
           comes from the same functions run in the browser and is compared with the Python run.
         </span>

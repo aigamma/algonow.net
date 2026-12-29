@@ -6,6 +6,8 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 
+import { clamp01, ease, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -102,8 +104,8 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+export const DROP = 8, CLOSE_IN = 6;   // px a part drops (or rises) into place, at full strength; px a ring closes in from
+const LAND = 0.35, RING_CLOSE = 0.3, RING_FADE = 0.4;
 
 // The drawable state at `elapsed` seconds: how many tickets are shown, how
 // many thresholds have been tried, how far each line has been drawn, and the
@@ -117,7 +119,46 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const finished = t >= timeline.duration;
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
-  return { t, beatIndex, beat: beat.kind, caption: beat.caption, candidates: trace.candidates, split: trace.split, tickets: trace.tickets, right: trace.right,
+  const { candidates, shipped, rule } = trace;
+  const count = trace.tickets.length;
+  const tried = state('tries', 0.5, 2.6) * candidates.length;
+  // The cursor of the tries: it steps from each threshold to the next as that one is tried, and fades once all are.
+  let cursor = null;
+  if (beat.kind === 'tries' && tried > 0) {
+    const index = Math.min(Math.floor(tried), candidates.length - 1);
+    const glide = index === 0 ? 1 : ease(clamp01((tried - index) / 0.5));
+    const x = index === 0 ? xOf(candidates[0]) : xOf(candidates[index - 1]) + (xOf(candidates[index]) - xOf(candidates[index - 1])) * glide;
+    const gone = ramp(local, 3.2, 0.4);
+    if (gone < 1) cursor = { x, alpha: 1 - gone };
+  }
+  // A ring closes on a box `at` seconds into the step and fades from `goneAt`: on a count, a row's name, or a score.
+  const rings = [];
+  const ringOn = (box, color, at, goneAt) => {
+    const close = ramp(local, at, RING_CLOSE);
+    const gone = ramp(local, goneAt, RING_FADE);
+    if (close > 0 && gone < 1) rings.push({ box, color, close, gone });
+  };
+  const shippedAt = candidates.indexOf(shipped.threshold);
+  const ruleAt = candidates.indexOf(rule.threshold);
+  if (beat.kind === 'shipped') ringOn(countBox('all', shippedAt, trace.right.all[shippedAt], candidates), RED, 1.4, 2.2);
+  if (beat.kind === 'choose') {
+    ringOn(partBox(trace.split), GREEN, 1.4, 2.2);
+    ringOn(countBox('first', ruleAt, trace.right.first[ruleAt], candidates), GREEN, 2.0, 2.8);
+  }
+  if (beat.kind === 'report') ringOn(countBox('other', ruleAt, trace.right.other[ruleAt], candidates), GREEN, 2.1, 2.9);
+  if (beat.kind === 'totals') {
+    ringOn(countBox('first', ruleAt, trace.right.first[ruleAt], candidates), GREEN, 0.5, 1.3);
+    ringOn(countBox('other', ruleAt, trace.right.other[ruleAt], candidates), GREEN, 1.3, 2.1);
+    ringOn(countBox('all', shippedAt, trace.right.all[shippedAt], candidates), RED, 2.1, 2.9);
+  }
+  if (beat.kind === 'practice') ringOn(scoreBox(trace.practice.threshold), AMBER, 1.3, 2.3);
+  const into = (kind, at, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, at, duration) : 0));
+  const motion = { rings, cursor,
+    dots: trace.tickets.map((ticket, place) => into('intro', 0.4 + 1.8 * place / count, LAND)),
+    counts: candidates.map((value, index) => into('tries', 0.5 + 2.6 * index / candidates.length, LAND)),
+    shippedLine: into('shipped', 0.5, 0.8), chooseLine: into('choose', 0.5, 0.8), reportLine: into('report', 0.5, 0.8), wrong: into('report', 1.5, 0.5),
+    texts: { shippedText: into('shipped', 2.2, 0.5), ruleText: into('report', 2.6, 0.5), practiceText: into('practice', 0.6, 0.5) } };
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, candidates: trace.candidates, split: trace.split, tickets: trace.tickets, right: trace.right, motion,
     shipped: trace.shipped, rule: trace.rule, practice: trace.practice,
     shown: state('intro', 0.4, 1.8) * trace.tickets.length,
     tried: state('tries', 0.5, 2.6) * trace.candidates.length,
@@ -136,8 +177,21 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119', AXIS = '#3a4560';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c', TEAL = '#5fd4d0';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
+export const COLOR = { ink: INK, dim: DIM, green: GREEN, red: RED, amber: AMBER };
+const away = (value) => DROP * (1 - ease(value));
+// How far each part has come into its place: a scene without motion is at rest, which is how every step ends.
+const REST = { rings: [], cursor: null, dots: [], counts: [], shippedLine: 1, chooseLine: 1, reportLine: 1, wrong: 1, texts: {} };
+const got = (list, key) => (list[key] === undefined ? 1 : list[key]);
+// How far down a line is drawn: all the way at rest.
+const reach = (fromY, toY, value) => (value === 1 ? toY : fromY + (toY - fromY) * ease(value));
 export const X_LABEL = 28, X0 = 170, X1 = 850, ROWS = { first: 104, other: 176 }, TABLE = { all: 252, first: 272, other: 292 };
 export const xOf = (score) => X0 + (X1 - X0) * score;
+// The boxes the rings close on, at 6.3 px a character: a count in the table under its threshold, the name of the first
+// part, and a threshold on the line of scores.
+const textWidth = (text) => Math.ceil(String(text).length * 6.3);
+export const countBox = (name, index, value, candidates) => [xOf(candidates[index]) - textWidth(value) / 2 - 4, TABLE[name] - 11, textWidth(value) + 8, 15];
+export const partBox = (split) => [X_LABEL - 4, ROWS.first - 13, Math.max(textWidth(`the first ${split}:`), textWidth('to choose on')) + 8, 29];
+export const scoreBox = (value) => [xOf(value) - textWidth(value) / 2 - 4, ROWS.other + 23, textWidth(value) + 8, 15];
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -175,6 +229,7 @@ export function drawScene(ctx, scene) {
     ctx.globalAlpha = 1;
   };
   const { shipped, rule, practice, candidates, split } = scene;
+  const m = scene.motion || REST;
   const rest = scene.tickets.length - split;
   label(ctx, '24 tickets by their score, and the threshold that each way chooses', X_LABEL, 30, INK, 13);
 
@@ -190,11 +245,24 @@ export function drawScene(ctx, scene) {
   candidates.forEach((value) => label(ctx, String(value), xOf(value), ROWS.other + 34, DIM, 10.5, 'center'));
   label(ctx, 'score', X_LABEL, ROWS.other + 34, DIM);
 
+  // The cursor of the tries, under the tickets: a thin dim line at the threshold that is being tried.
+  if (m.cursor) {
+    ctx.globalAlpha = m.cursor.alpha;
+    ctx.strokeStyle = DIM;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(m.cursor.x, ROWS.first - 22);
+    ctx.lineTo(m.cursor.x, ROWS.other + 20);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  // Each ticket drops onto the line of its part as it comes.
   scene.tickets.forEach((ticket, place) => {
     const appear = clamp01(scene.shown - place);
     if (appear <= 0) return;
     ctx.globalAlpha = appear;
-    dot(ctx, xOf(ticket.score), ROWS[ticket.part], ticket.urgent);
+    dot(ctx, xOf(ticket.score), ROWS[ticket.part] - away(got(m.dots, place)), ticket.urgent);
     ctx.globalAlpha = 1;
   });
 
@@ -209,27 +277,28 @@ export function drawScene(ctx, scene) {
       if (name === 'all' && value === shipped.threshold && scene.shippedLine > 0) color = RED;
       if (name === 'first' && value === rule.threshold && scene.chooseLine > 0) color = GREEN;
       if (name === 'other' && value === rule.threshold && scene.reportLine > 0) color = GREEN;
-      say(tried, String(scene.right[name][index]), xOf(value), TABLE[name], color, 10.5, 'center');
+      say(tried, String(scene.right[name][index]), xOf(value), TABLE[name] - away(got(m.counts, index)), color, 10.5, 'center');
     }
   });
 
   // The threshold that shipped runs through both parts; the threshold of the rule through the first, and then on into the other.
+  // Each line is drawn down from its top as it comes in.
   if (scene.shippedLine > 0) {
     ctx.globalAlpha = scene.shippedLine;
-    line(ctx, xOf(shipped.threshold), ROWS.first - 22, ROWS.other + 20, RED);
+    line(ctx, xOf(shipped.threshold), ROWS.first - 22, reach(ROWS.first - 22, ROWS.other + 20, m.shippedLine), RED);
     ctx.globalAlpha = 1;
   }
   if (scene.chooseLine > 0) {
     ctx.globalAlpha = scene.chooseLine;
-    line(ctx, xOf(rule.threshold), ROWS.first - 22, ROWS.first + 20, GREEN);
+    line(ctx, xOf(rule.threshold), ROWS.first - 22, reach(ROWS.first - 22, ROWS.first + 20, m.chooseLine), GREEN);
     ctx.globalAlpha = 1;
   }
   if (scene.reportLine > 0) {
     ctx.globalAlpha = scene.reportLine;
-    line(ctx, xOf(rule.threshold), ROWS.first + 20, ROWS.other + 20, GREEN);
+    line(ctx, xOf(rule.threshold), ROWS.first + 20, reach(ROWS.first + 20, ROWS.other + 20, m.reportLine), GREEN);
     ctx.globalAlpha = 1;
   }
-  // The tickets of the report part that the chosen threshold decides wrongly.
+  // The tickets of the report part that the chosen threshold decides wrongly: a ring closes on each.
   if (scene.rings > 0) {
     ctx.globalAlpha = scene.rings;
     for (const place of rule.wrong) {
@@ -238,16 +307,17 @@ export function drawScene(ctx, scene) {
       ctx.strokeStyle = RED;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.arc(xOf(ticket.score), ROWS.other, 11, 0, Math.PI * 2);
+      ctx.arc(xOf(ticket.score), ROWS.other, 11 + CLOSE_IN * (1 - ease(m.wrong)), 0, Math.PI * 2);
       ctx.stroke();
       ctx.lineWidth = 1;
     }
     ctx.globalAlpha = 1;
   }
 
-  say(scene.shippedText, `as shipped, chosen and reported on all ${scene.tickets.length}: threshold ${shipped.threshold}, ${shipped.right} of ${scene.tickets.length} right, ${shipped.percent} percent`, X_LABEL, 334, RED);
-  say(scene.ruleText, `with the rule, chosen on the first ${split}: threshold ${rule.threshold}, ${rule.seen} of ${split} there; reported on the other ${rest}: ${rule.unseen} of ${rest}, ${rule.unseenPercent} percent`, X_LABEL, 352, GREEN);
-  say(scene.practiceText, `practice: with a miss at ${practice.miss} times a false alarm, ${practice.threshold} is chosen, and costs ${practice.cost} on the other ${rest}, where ${rule.threshold} costs ${practice.costBefore}`, X_LABEL, 370, AMBER);
+  // The three results, each rising into place.
+  say(scene.shippedText, `as shipped, chosen and reported on all ${scene.tickets.length}: threshold ${shipped.threshold}, ${shipped.right} of ${scene.tickets.length} right, ${shipped.percent} percent`, X_LABEL, 334 + away(got(m.texts, 'shippedText')), RED);
+  say(scene.ruleText, `with the rule, chosen on the first ${split}: threshold ${rule.threshold}, ${rule.seen} of ${split} there; reported on the other ${rest}: ${rule.unseen} of ${rest}, ${rule.unseenPercent} percent`, X_LABEL, 352 + away(got(m.texts, 'ruleText')), GREEN);
+  say(scene.practiceText, `practice: with a miss at ${practice.miss} times a false alarm, ${practice.threshold} is chosen, and costs ${practice.cost} on the other ${rest}, where ${rule.threshold} costs ${practice.costBefore}`, X_LABEL, 370 + away(got(m.texts, 'practiceText')), AMBER);
 
   // The key.
   let x = X_LABEL;
@@ -261,4 +331,18 @@ export function drawScene(ctx, scene) {
   ctx.beginPath(); ctx.arc(x + 8, 456, 9, 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 1;
   label(ctx, 'decided wrongly by the threshold that was chosen on the other part', x + 26, 460);
   ctx.globalAlpha = 1;
+
+  // The rings of the motion, last: each closes in on its box from CLOSE_IN px out, then fades.
+  ctx.lineWidth = 1.5;
+  for (const item of m.rings) {
+    const out = CLOSE_IN * (1 - ease(item.close));
+    const [rx, ry, rw, rh] = item.box;
+    ctx.globalAlpha = 1 - item.gone;
+    ctx.strokeStyle = item.color;
+    ctx.beginPath();
+    ctx.rect(rx - out, ry - out, rw + 2 * out, rh + 2 * out);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = 1;
 }

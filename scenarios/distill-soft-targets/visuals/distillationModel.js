@@ -5,6 +5,8 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from the
 // real functions, so the picture cannot drift from the code.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;              // one animation tick; the motion preference stretches it
@@ -90,6 +92,7 @@ const MORPH = 0.9;
 const f3 = (value) => value.toFixed(3);
 const list3 = (values) => values.map(f3).join(', ');
 const pretty = (value) => (Number.isInteger(value) ? `${value}` : `${value}`);
+export const temperatureText = (value) => `T = ${value.toFixed(2).replace(/\.?0+$/, '')}`;
 
 export function buildTimeline(trace, data) {
   const T = trace.temperature;
@@ -133,10 +136,25 @@ export function buildTimeline(trace, data) {
 
 // ----------------------------------------------------------------- scene
 
-const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
-const lerp = (a, b, p) => a + (b - a) * p;
+const easeInOut = ease;
+
+// How the figure moves: the panels drop into place and each hard label grows across its track once its panel has
+// landed; the what-shipped note drops in and red rings close on example 1's near miss and far miss, both at zero.
+// In each sharpen step the bars morph as before and a green ring closes on the gold class's probability. As the
+// temperature climbs, amber rings close on example 3's runner-up and its gold class. The student's losses drop in;
+// the outro rings example 3's panel and its hard loss in red as the means drop in; the practice intro rings every
+// panel's losses in green; the practice drops in the alpha label and each blended loss in turn; and the final step
+// rings the two knobs, the temperature and alpha. Every ring is gone before its step ends.
+export const DROP = 8, CLOSE_IN = 6;
+export const SETTLE = 0.4, RING_CLOSE = 0.3, RING_FADE = 0.4;
+export const GROW_AT = 0.55, GROW = 0.6;
+export const MISS_AT = 1.7, MISS_GAP = 0.3, MISS_GONE_AT = 2.5;
+export const GOLD_AT = MORPH_AT + MORPH + 0.05, GOLD_GONE_AT = 2.2;
+export const NEAR_AT = 1.2, NEAR_GAP = 0.25, NEAR_GONE_AT = 2.6;
+export const SPOT_AT = 0.1, HARD_AT = 0.5, SPOT_GONE_AT = 2.3;
+export const LOSSES_AT = 0.1, LOSSES_EACH = 0.1, LOSSES_GONE_AT = 0.65, LOSSES_FADE = 0.3;
+export const BLEND_EACH = 0.3, BLEND_IN = 0.5;
+export const KNOB_AT = 0.1, KNOB_GAP = 0.35, KNOB_GONE_AT = 1.4;
 const mix = (from, to, p) => from.map((value, index) => lerp(value, to[index], p));
 
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -178,19 +196,57 @@ export function sceneAt(timeline, trace, data, elapsed) {
     if (beat.kind === 'student') { student = example.student_t2.map((value) => value * morph); studentAlpha = ramp(local, MORPH_AT, MORPH); active = true; }
     else if (beatIndex > studentIndex) { student = example.student_t2; studentAlpha = 1; }
     const lossAlpha = beat.kind === 'student' ? ramp(local, MORPH_AT + MORPH, 0.6) : (beatIndex > studentIndex ? 1 : 0);
-    const blendAlpha = beat.kind === 'practice' ? ramp(local, MORPH_AT, 0.8) : (beatIndex > practiceIndex ? 1 : 0);
+    // In the practice each panel's blended loss drops in after the one above it.
+    const blendAlpha = beat.kind === 'practice' ? ramp(local, MORPH_AT + index * BLEND_EACH, BLEND_IN) : (beatIndex > practiceIndex ? 1 : 0);
     const alpha = beat.kind === 'intro' ? ramp(local, 0.15 + index * 0.3, 0.4) : 1;
+    // In the intro each hard-label bar grows across its track once its panel has landed (drawing only).
+    const grow = beat.kind === 'intro' ? ramp(local, GROW_AT + index * 0.3, GROW) : 1;
     return {
       index, label: example.label, goldIndex: trace.classes.indexOf(example.label),
-      teacher, student, studentAlpha, active, alpha,
+      teacher, student, studentAlpha, active, alpha, grow,
       losses: { soft: example.soft_loss, hard: example.hard_loss, blended: trace.blend.per_example[index], lossAlpha, blendAlpha },
       spotlight: beat.kind === 'outro' && index === 2,
     };
   });
 
   const alphaLabel = beatIndex >= practiceIndex ? `alpha = ${pretty(trace.blend.alpha)}` : null;
+
+  // The rings, each closing in and fading before its step ends.
+  const rings = [];
+  const ring = (kind, at, goneAt, color, extra, fade = RING_FADE) => rings.push({ kind, color, close: ramp(local, at, RING_CLOSE), gone: ramp(local, goneAt, fade), ...extra });
+  const valueText = (value) => value.toFixed(3);
+  const goldOf = (example) => trace.classes.indexOf(example.label);
+  if (beat.kind === 'intro') {
+    // What shipped: example 1's near miss (the teacher's runner-up) and its far miss (the teacher's last) both score zero.
+    const first = trace.examples[0];
+    const order = first.teacher_logits.map((value, row) => [value, row]).filter(([, row]) => row !== goldOf(first)).sort((a, b) => b[0] - a[0]);
+    ring('value', MISS_AT, MISS_GONE_AT, 'red', { panel: 0, row: order[0][1], text: valueText(0) });
+    ring('value', MISS_AT + MISS_GAP, MISS_GONE_AT, 'red', { panel: 0, row: order[order.length - 1][1], text: valueText(0) });
+  } else if (beat.kind === 'sharpen') {
+    const example = trace.examples[beat.example];
+    ring('value', GOLD_AT, GOLD_GONE_AT, 'green', { panel: beat.example, row: goldOf(example), text: valueText(example.teacher_t1[goldOf(example)]) });
+  } else if (beat.kind === 'soften') {
+    // Example 3, the near miss: its runner-up close behind its gold class now.
+    const third = trace.examples[2];
+    const runnerUp = third.teacher_t2.map((value, row) => [value, row]).filter(([, row]) => row !== goldOf(third)).sort((a, b) => b[0] - a[0])[0][1];
+    ring('value', NEAR_AT, NEAR_GONE_AT, 'amber', { panel: 2, row: runnerUp, text: valueText(third.teacher_t2[runnerUp]) });
+    ring('value', NEAR_AT + NEAR_GAP, NEAR_GONE_AT, 'amber', { panel: 2, row: goldOf(third), text: valueText(third.teacher_t2[goldOf(third)]) });
+  } else if (beat.kind === 'outro') {
+    ring('panel', SPOT_AT, SPOT_GONE_AT, 'red', { panel: 2 });
+    ring('hard', HARD_AT, SPOT_GONE_AT, 'red', { panel: 2, text: `hard loss  ${valueText(trace.examples[2].hard_loss)}` });
+  } else if (beat.kind === 'practice-intro') {
+    trace.examples.forEach((example, index) => ring('losses', LOSSES_AT + index * LOSSES_EACH, LOSSES_GONE_AT, 'green',
+      { panel: index, text: `soft loss  ${valueText(example.soft_loss)}`, other: `hard loss  ${valueText(example.hard_loss)}` }, LOSSES_FADE));
+  } else if (beat.kind === 'final') {
+    ring('readout', KNOB_AT, KNOB_GONE_AT, 'amber', { which: 'T', text: temperatureText(trace.temperature) });
+    ring('readout', KNOB_AT + KNOB_GAP, KNOB_GONE_AT, 'green', { which: 'alpha', text: alphaLabel });
+  }
+  // The lines that drop in: the note in the intro, the means in the outro, the alpha label in the practice.
+  const shippedIn = beat.kind === 'intro' ? ramp(local, INTRO_LATE_AT, SETTLE) : 1;
+  const meansIn = beat.kind === 'outro' ? ramp(local, 0, SETTLE) : 1;
+  const alphaIn = beat.kind === 'practice' ? ramp(local, 0, SETTLE) : 1;
   const caption = beat.kind === 'intro' && local >= INTRO_LATE_AT ? beat.captionLate : beat.caption;
-  return { t, beatIndex, beat: beat.kind, caption, panels, temperature, classes: trace.classes, alphaLabel,
+  return { t, beatIndex, beat: beat.kind, caption, panels, temperature, classes: trace.classes, alphaLabel, rings, shippedIn, meansIn, alphaIn,
     shippedNote: beat.kind === 'intro' && local >= INTRO_LATE_AT, means: trace.means, finished: t >= timeline.duration };
 }
 
@@ -203,6 +259,26 @@ const PX = 28, PY = 76, PW = 600, PH = 118, PGAP = 10;     // the three example 
 const NAME_X = 40, BAR_X = 118, BAR_W = 380, ROW_H = 23, ROWS_Y = 26;
 const TEACHER_H = 9, STUDENT_H = 6;
 const RX = 652, RW = 220;                                  // the loss readouts
+export const COLOR = { ink: INK, dim: DIM, panel: PANEL, line: LINE, blue: BLUE, green: GREEN, amber: AMBER, red: RED };
+export { PX, PY, PW, PH, BAR_X, BAR_W, ROW_H, ROWS_Y, TEACHER_H, RX };
+const COLORS = { red: RED, green: GREEN, amber: AMBER };
+const fall = (value) => DROP * (1 - ease(value));
+
+// The box a ring closes in on: a probability, a panel, its hard loss, both its losses, or a readout at the top right.
+export function ringBox(ctx, ring) {
+  const measure = (font, text, size) => { ctx.font = `${font}${size}px ${MONO}`; return ctx.measureText?.(text)?.width ?? text.length * size * 0.6; };
+  if (ring.kind === 'readout') {
+    const [font, size, y] = ring.which === 'T' ? ['bold ', 14, 36] : ['', 12, 60];
+    const w = measure(font, ring.text, size);
+    return [W - PX - w - 4, y - size, w + 8, size + 4];
+  }
+  const r = panelRect(ring.panel);
+  if (ring.kind === 'panel') return [r.x - 3, r.y - 3, r.w + 6, r.h + 6];
+  if (ring.kind === 'value') return [r.x + BAR_X + BAR_W + 8 - 4, r.y + ROWS_Y + ring.row * ROW_H - 2, measure('', ring.text, 10.5) + 8, 14];
+  if (ring.kind === 'hard') return [RX - 4, r.y + 56 - 12, measure('', ring.text, 11) + 8, 16];
+  const w = Math.max(measure('', ring.text, 11), measure('', ring.other, 11));
+  return [RX - 5, r.y + 34 - 13, w + 10, 22 + 18];
+}
 
 function rounded(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -228,17 +304,18 @@ export function drawScene(ctx, scene) {
   ctx.textAlign = 'right';
   ctx.font = `bold 14px ${MONO}`;
   ctx.fillStyle = AMBER;
-  ctx.fillText(`T = ${scene.temperature.toFixed(2).replace(/\.?0+$/, '')}`, W - PX, 36);
+  ctx.fillText(temperatureText(scene.temperature), W - PX, 36);
   if (scene.alphaLabel) {
     ctx.font = `12px ${MONO}`;
     ctx.fillStyle = GREEN;
-    ctx.fillText(scene.alphaLabel, W - PX, 60);
+    ctx.fillText(scene.alphaLabel, W - PX, 60 - fall(scene.alphaIn));
   }
   ctx.textAlign = 'left';
 
   scene.panels.forEach((panel) => {
     if (panel.alpha <= 0) return;
-    const r = panelRect(panel.index);
+    const base = panelRect(panel.index);
+    const r = { ...base, y: base.y - fall(panel.alpha) };     // each panel drops into place
     ctx.globalAlpha = panel.alpha;
     ctx.fillStyle = PANEL;
     rounded(ctx, r.x, r.y, r.w, r.h, 6); ctx.fill();
@@ -266,7 +343,7 @@ export function drawScene(ctx, scene) {
       ctx.globalAlpha = panel.alpha;
       ctx.fillStyle = gold ? GREEN : BLUE;
       ctx.globalAlpha = panel.alpha * 0.75;
-      rounded(ctx, r.x + BAR_X, y, BAR_W * panel.teacher[row], TEACHER_H, 2); ctx.fill();
+      rounded(ctx, r.x + BAR_X, y, BAR_W * panel.teacher[row] * ease(panel.grow), TEACHER_H, 2); ctx.fill();
       ctx.globalAlpha = panel.alpha;
       ctx.fillStyle = INK;
       ctx.font = `10.5px ${MONO}`;
@@ -288,16 +365,16 @@ export function drawScene(ctx, scene) {
       ctx.globalAlpha = panel.alpha * losses.lossAlpha;
       ctx.fillStyle = INK;
       ctx.font = `11px ${MONO}`;
-      ctx.fillText(`soft loss  ${losses.soft.toFixed(3)}`, RX, r.y + 34);
+      ctx.fillText(`soft loss  ${losses.soft.toFixed(3)}`, RX, r.y + 34 - fall(losses.lossAlpha));
       ctx.fillStyle = panel.spotlight ? RED : INK;
-      ctx.fillText(`hard loss  ${losses.hard.toFixed(3)}`, RX, r.y + 56);
+      ctx.fillText(`hard loss  ${losses.hard.toFixed(3)}`, RX, r.y + 56 - fall(losses.lossAlpha));
       ctx.globalAlpha = panel.alpha;
     }
     if (losses.blendAlpha > 0) {
       ctx.globalAlpha = panel.alpha * losses.blendAlpha;
       ctx.fillStyle = GREEN;
       ctx.font = `bold 11px ${MONO}`;
-      ctx.fillText(`blended    ${losses.blended.toFixed(3)}`, RX, r.y + 82);
+      ctx.fillText(`blended    ${losses.blended.toFixed(3)}`, RX, r.y + 82 - fall(losses.blendAlpha));
       ctx.globalAlpha = panel.alpha;
     }
   });
@@ -307,14 +384,27 @@ export function drawScene(ctx, scene) {
   if (scene.shippedNote) {
     ctx.fillStyle = RED;
     ctx.font = `11px ${MONO}`;
-    ctx.fillText('what shipped: hard labels only', RX, PY + 34);
+    ctx.fillText('what shipped: hard labels only', RX, PY + 34 - fall(scene.shippedIn));
     ctx.fillStyle = DIM;
-    ctx.fillText('near miss, far miss: the same score', RX, PY + 52);
+    ctx.fillText('near miss, far miss: the same score', RX, PY + 52 - fall(scene.shippedIn));
   }
   if (scene.beatIndex >= 0 && scene.panels[0].losses.lossAlpha >= 1 && scene.beat !== 'student') {
     ctx.fillStyle = DIM;
     ctx.font = `11px ${MONO}`;
-    ctx.fillText(`means: soft ${scene.means.soft.toFixed(3)}, hard ${scene.means.hard.toFixed(3)}`, RX, H - 30);
+    ctx.fillText(`means: soft ${scene.means.soft.toFixed(3)}, hard ${scene.means.hard.toFixed(3)}`, RX, H - 30 - fall(scene.meansIn));
+  }
+
+  // The rings, drawn last so they sit over what they point at.
+  for (const ring of scene.rings) {
+    if (ring.close <= 0 || ring.gone >= 1) continue;
+    const [x, y, w, h] = ringBox(ctx, ring);
+    const out = CLOSE_IN * (1 - ease(ring.close));
+    ctx.globalAlpha = 1 - ring.gone;
+    ctx.strokeStyle = COLORS[ring.color];
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.rect(x - out, y - out, w + 2 * out, h + 2 * out); ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 1;
   }
   void RW;
 }

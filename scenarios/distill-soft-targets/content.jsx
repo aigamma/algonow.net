@@ -228,13 +228,16 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The arithmetic from the file, run on its own three examples at a reading pace: about three seconds per step,
-          twenty-seven seconds in all. Each example starts as its hard label, one full bar on the gold class; the bars
-          morph into the teacher&apos;s probabilities at temperature 1, soften together at temperature 2, and the
-          student&apos;s distribution appears outlined beneath them with the soft and hard losses alongside. Example 3 is
-          spotlighted as the near miss, and the practice variation adds the blended loss at alpha 0.7. Step through with
-          the buttons. The figure rests for two minutes before it plays again, and the motion setting in the site header
-          can slow or stop it. Every probability and loss comes from the same arithmetic run in the browser and is checked
-          against the Python run.
+          twenty-seven seconds in all. The panels drop in and each example starts as its hard label, one full bar
+          growing across the gold class, while rings mark example 1&apos;s near miss and far miss, both at zero. The bars
+          morph into the teacher&apos;s probabilities at temperature 1, a ring closing on each gold probability, then
+          soften together at temperature 2 as rings mark example 3&apos;s outage close behind its access; the
+          student&apos;s distribution appears outlined beneath them and the soft and hard losses drop in alongside.
+          Example 3 is ringed as the near miss, the practice variation drops in the blended loss at alpha 0.7 panel by
+          panel, and the last step rings the two knobs, the temperature and alpha. Step through with the buttons. The
+          figure rests for two minutes before it plays again, and the motion setting in the site header can slow or stop
+          it. Every probability and loss comes from the same arithmetic run in the browser and is checked against the
+          Python run.
         </span>
       </figcaption>
     </figure>

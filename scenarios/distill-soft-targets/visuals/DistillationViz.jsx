@@ -21,7 +21,7 @@ export default function DistillationViz() {
       timeline={timeline}
       sceneAt={sceneAtSeconds}
       drawScene={drawScene}
-      ariaLabel="The teacher's logits from the worked example turning into probabilities at temperature one and two, the student's distribution beside them, and the soft, hard, and blended losses"
+      ariaLabel="The teacher's logits from the worked example turning into probabilities at temperature one and two, the student's distribution beside them, and the soft, hard, and blended losses. In motion, the panels drop in and each hard label grows across its track, rings mark example 1's near and far miss, each gold probability is ringed as the bars morph, rings mark example 3's outage and access as the bars soften, the losses drop in, example 3's panel and hard loss are ringed, the blended losses drop in one by one, and the last step rings the temperature and alpha"
     />
   );
 }

@@ -6,6 +6,8 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from
 // the real functions, so the picture cannot drift.
 
+import { ease, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -97,8 +99,20 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// How the figure moves: the rows drop in and their bars grow toward the limit, which draws down the table; the end
+// of each text slides into view and its amber label drops in; the first check is a box that walks down the reasons,
+// a verdict landing on each output that did not end with stop as the box reaches it; the second check reads along
+// each text that did, a line growing under it, and its verdict lands as the line reaches the end, a red ring
+// closing on the one that breaks off; rings tally the verdicts in the order the counts name them; the labels of the
+// two bars of words ride their ends while rings mark the rows each bar averages; and the marks of the outputs sent
+// to the teacher again grow beside them, while a ring marks the one dropped for good. Texts drop into place.
+export const DROP = 8, CLOSE_IN = 6, SLIDE = 24;
+// The first check: a box on the reasons, on the first row from REASON_AT - 0.4, moving one row down every
+// REASON_EACH seconds in REASON_MOVE; each verdict of the check lands as the box reaches its row.
+export const REASON_AT = 0.6, REASON_EACH = 0.45, REASON_MOVE = 0.25;
+export const reasonArrival = (index) => (index === 0 ? REASON_AT - 0.2 : REASON_AT + (index - 1) * REASON_EACH + REASON_MOVE);
+// The second check: a line grows under each finished text in READ seconds, and its verdict lands as it ends.
+export const TEXT_AT = 0.8, TEXT_EACH = 0.7, READ = 0.6;
 
 // The drawable state at `elapsed` seconds: which rows, bars, endings, and
 // verdicts are on show, and the caption.
@@ -111,28 +125,47 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const finished = t >= timeline.duration;
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
-  let byReasonOrder = 0;
+  const during = (kind, from, duration) => (beat.kind === kind ? ramp(local, from, duration) : 0);
   let byTextOrder = 0;
   let againOrder = 0;
   const rows = trace.outputs.map((output, index) => {
     const stopped = output.finish === 'stop';
-    // An output that did not end with stop gets its verdict when the reasons are checked, every other one when the texts are.
-    const verdict = stopped ? state('text', 0.8 + (byTextOrder++) * 0.7, 0.4) : state('reason', 0.9 + (byReasonOrder++) * 0.8, 0.4);
-    return { ...output, stopped,
+    // An output that did not end with stop gets its verdict as the box of the first check reaches it, every other
+    // one as the line of the second check comes to the end of its text.
+    const checkAt = stopped ? TEXT_AT + (byTextOrder++) * TEXT_EACH : reasonArrival(index);
+    const verdict = stopped ? state('text', checkAt, 0.4) : state('reason', checkAt, 0.4);
+    return { ...output, stopped, checkAt,
       shown: state('intro', 0.3 + index * 0.15, 0.3),
       bar: state('intro', 1.5 + index * 0.15, 0.6),
-      tailShown: state('shipped', 0.4 + index * 0.2, 0.3),
-      target: state('shipped', 0.6 + index * 0.2, 0.3),
+      tailShown: state('shipped', 0.4 + index * 0.2, 0.5),
+      target: state('shipped', 0.6 + index * 0.2, 0.4),
       verdict,
+      read: stopped ? during('text', checkAt - READ, READ) : 0,
       again: output.again ? state('practice', 0.5 + (againOrder++) * 0.5, 0.4) : 0 };
   });
+  const indexOfId = (id) => trace.outputs.findIndex((output) => output.id === id);
+  // The tally: the kept outputs first, then the dropped ones by what was wrong with them, in the order of the counts.
+  const groups = [trace.kept, ...trace.reasons.map((entry) => trace.outputs.filter((output) => output.problem === entry.problem).map((output) => output.id))];
+  const cut = trace.outputs.filter((output) => output.finish === 'length').map((output) => output.id);
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, limit: trace.limit, rows,
-    limitShown: state('intro', 1.3, 0.4),
+    limitShown: state('intro', 1.3, 0.7),
     shippedLine: state('shipped', 2.4, 0.4),
     counts: { kept: trace.kept.length, total: trace.outputs.length, reasons: trace.reasons, alpha: state('kept', 0.4, 0.4) },
     bias: { kept: Number(trace.meanKept), cut: Number(trace.meanCut), alpha: state('bias', 0.3, 0.4), grown: [state('bias', 0.7, 0.8), state('bias', 1.5, 1.2)] },
     practice: { again: trace.again, forGood: trace.forGood, alpha: state('practice', 2.2, 0.5) },
-    finished };
+    finished,
+    // What comes and goes within a step.
+    reasonBox: beat.kind === 'reason' ? { appear: during('reason', 0.2, 0.2), gone: during('reason', 3.5, 0.4),
+      at: rows.reduce((sum, row, index) => sum + (index === 0 ? 0 : ease(ramp(local, REASON_AT + (index - 1) * REASON_EACH, REASON_MOVE))), 0) } : null,
+    rings: [
+      ...(beat.kind === 'text' ? rows.filter((row) => row.stopped && row.problem !== null)
+        .map((row) => ({ index: indexOfId(row.id), on: 'tail', color: 'red', close: during('text', row.checkAt, 0.4), gone: during('text', 4.0, 0.4) })) : []),
+      ...(beat.kind === 'kept' ? groups.flatMap((ids, group) => ids.map((id, k) => ({ index: indexOfId(id), on: 'verdict', color: group === 0 ? 'green' : 'red',
+        close: during('kept', 0.9 + group * 0.5 + k * 0.18, 0.4), gone: during('kept', 3.3, 0.4) }))) : []),
+      ...(beat.kind === 'bias' ? [...trace.kept.map((id, k) => ({ index: indexOfId(id), on: 'id', color: 'green', close: during('bias', 0.4 + k * 0.15, 0.4), gone: during('bias', 1.3, 0.3) })),
+        ...cut.map((id, k) => ({ index: indexOfId(id), on: 'id', color: 'red', close: during('bias', 1.4 + k * 0.15, 0.4), gone: during('bias', 3.0, 0.4) }))] : []),
+      ...(beat.kind === 'practice' ? trace.forGood.map((id) => ({ index: indexOfId(id), on: 'verdict', color: 'red', close: during('practice', 2.6, 0.4), gone: during('practice', 3.8, 0.4) })) : []),
+    ] };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -140,8 +173,23 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119', TINT = '#8696b8';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28, REASON_X = 64, BAR_X = 150, BAR_W = 150, TAIL_X = 350, SHIPPED_X = 520, VERDICT_X = 610, WHY_X = 682;
-const ROW_Y = 78, ROW_STEP = 28, CHIP_H = 18, WORDS_X = 190, WORD_PX = 2;
+export const COLOR = { ink: INK, dim: DIM, tint: TINT, green: GREEN, amber: AMBER, red: RED };
+export const LEFT = 28, REASON_X = 64, BAR_X = 150, BAR_W = 150, TAIL_X = 350, SHIPPED_X = 520, VERDICT_X = 610, WHY_X = 682;
+export const ROW_Y = 78, ROW_STEP = 28, CHIP_H = 18, WORDS_X = 190, WORD_PX = 2;
+export const rowY = (index) => ROW_Y + index * ROW_STEP;
+// Where a ring stands: on the id, on the end of the text, or on the verdict.
+export function ringBox(ctx, scene, ring) {
+  const y = rowY(ring.index);
+  if (ring.on === 'id') return [LEFT - 4, y, 22, CHIP_H];
+  if (ring.on === 'tail') return [TAIL_X - 4, y, textWidth(ctx, scene.rows[ring.index].tail || '(nothing)') + 8, CHIP_H];
+  return [VERDICT_X - 3, y - 3, 68, CHIP_H + 6];
+}
+// The width of a text of the picture: measured where the canvas can, else 0.6 em a character.
+export function textWidth(ctx, text, size = 10.5) {
+  ctx.font = `${size}px ${MONO}`;
+  const measured = ctx.measureText?.(text);
+  return measured && Number.isFinite(measured.width) ? measured.width : text.length * size * 0.6;
+}
 // The sentences of the picture, shorter than those the Python file prints.
 const SHORT = { length: 'cut off at the limit', broken: 'not a complete object', filtered: 'stopped by a filter' };
 
@@ -166,6 +214,20 @@ function chip(ctx, x, y, width, text, color, filled, alpha) {
   ctx.globalAlpha = 1;
 }
 
+// A ring that closes in on a box from CLOSE_IN outside it, and leaves as `gone` goes to 1.
+function ring(ctx, [x, y, w, h], color, close, gone) {
+  if (close <= 0 || gone >= 1) return;
+  const out = CLOSE_IN * (1 - ease(close));
+  ctx.globalAlpha = 1 - gone;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.rect(x - out, y - out, w + 2 * out, h + 2 * out);
+  ctx.stroke();
+  ctx.lineWidth = 1;
+  ctx.globalAlpha = 1;
+}
+
 export function drawScene(ctx, scene) {
   ctx.globalAlpha = 1;
   ctx.fillStyle = BG;
@@ -178,63 +240,92 @@ export function drawScene(ctx, scene) {
     label(ctx, text, x, y, color, size, align);
     ctx.globalAlpha = 1;
   };
+  const fall = (value) => DROP * (1 - ease(value));
   const { rows, limit } = scene;
   label(ctx, 'a training target has to be an answer the teacher finished', LEFT, 30, INK, 13);
   label(ctx, 'id', LEFT, 64);
   label(ctx, 'reason', REASON_X, 64);
   label(ctx, 'tokens', BAR_X, 64);
-  say(rows[0].tailShown, 'the text ends with', TAIL_X, 64, DIM);
-  say(rows[0].target, 'as shipped', SHIPPED_X, 64, AMBER);
-  say(Math.max(...rows.map((row) => row.verdict)), 'this lesson', VERDICT_X, 64, GREEN);
+  say(rows[0].tailShown, 'the text ends with', TAIL_X, 64 - fall(rows[0].tailShown), DIM);
+  say(rows[0].target, 'as shipped', SHIPPED_X, 64 - fall(rows[0].target), AMBER);
+  const judged = Math.max(...rows.map((row) => row.verdict));
+  say(judged, 'this lesson', VERDICT_X, 64 - fall(judged), GREEN);
 
-  // The limit of the teacher, as a dashed line that the bars of two outputs reach.
+  // The limit of the teacher, as a dashed line that the bars of two outputs reach, drawn down the table.
   if (scene.limitShown > 0) {
+    const bottom = ROW_Y + rows.length * ROW_STEP - 6;
+    const reach = 70 + (bottom - 70) * ease(scene.limitShown);
     ctx.globalAlpha = scene.limitShown;
     ctx.fillStyle = INK;
-    for (let y = 70; y < ROW_Y + rows.length * ROW_STEP - 6; y += 6) ctx.fillRect(BAR_X + BAR_W, y, 1, 3);
+    for (let y = 70; y < bottom && y < reach; y += 6) ctx.fillRect(BAR_X + BAR_W, y, 1, 3);
     ctx.globalAlpha = 1;
-    say(scene.limitShown, `limit ${limit}`, BAR_X + BAR_W, 64, INK, 10.5, 'center');
+    say(scene.limitShown, `limit ${limit}`, BAR_X + BAR_W, 64 - fall(scene.limitShown), INK, 10.5, 'center');
   }
 
   rows.forEach((row, index) => {
     const y = ROW_Y + index * ROW_STEP;
+    // The mark of an output sent to the teacher again grows down beside its row.
     if (row.again > 0) {
       ctx.globalAlpha = row.again;
       ctx.fillStyle = AMBER;
-      ctx.fillRect(LEFT - 12, y, 4, CHIP_H);
+      ctx.fillRect(LEFT - 12, y, 4, CHIP_H * ease(row.again));
       ctx.globalAlpha = 1;
     }
-    say(row.shown, row.id, LEFT, y + 13, INK);
-    say(row.shown, row.finish, REASON_X, y + 13, row.stopped ? DIM : INK);
+    say(row.shown, row.id, LEFT, y + 13 - fall(row.shown), INK);
+    say(row.shown, row.finish, REASON_X, y + 13 - fall(row.shown), row.stopped ? DIM : INK);
     if (row.bar > 0 && row.tokens > 0) {
       ctx.fillStyle = TINT;
       ctx.fillRect(BAR_X, y + 4, BAR_W * (row.tokens / limit) * row.bar, 10);
     }
     say(row.bar, String(row.tokens), BAR_X + BAR_W + 10, y + 13, DIM);
-    // The end of the text: green once it has parsed as an object, red once it has not.
+    // The second check reads along the text: a line grows under it to its end.
+    const tail = row.tail || '(nothing)';
+    if (row.read > 0 && row.read < 1) {
+      ctx.fillStyle = INK;
+      ctx.fillRect(TAIL_X, y + 17, textWidth(ctx, tail) * ease(row.read), 2);
+    }
+    // The end of the text slides into view: green once it has parsed as an object, red once it has not.
     const checked = row.stopped && row.verdict > 0;
-    say(row.tailShown, row.tail || '(nothing)', TAIL_X, y + 13, checked ? (row.problem === null ? GREEN : RED) : INK);
-    chip(ctx, SHIPPED_X, y, 60, 'target', AMBER, false, row.target);
-    chip(ctx, VERDICT_X, y, 62, row.problem === null ? 'kept' : 'dropped', row.problem === null ? GREEN : RED, true, row.verdict);
-    if (row.problem !== null) say(row.verdict, SHORT[row.problem] ?? row.problem, WHY_X, y + 13, RED);
+    say(row.tailShown, tail, TAIL_X + SLIDE * (1 - ease(row.tailShown)), y + 13, checked ? (row.problem === null ? GREEN : RED) : INK);
+    chip(ctx, SHIPPED_X, y - fall(row.target), 60, 'target', AMBER, false, row.target);
+    chip(ctx, VERDICT_X, y - fall(row.verdict), 62, row.problem === null ? 'kept' : 'dropped', row.problem === null ? GREEN : RED, true, row.verdict);
+    if (row.problem !== null) say(row.verdict, SHORT[row.problem] ?? row.problem, WHY_X, y + 13 - fall(row.verdict), RED);
   });
+
+  // The first check: the box on the reasons.
+  const box = scene.reasonBox;
+  if (box && box.appear > 0 && box.gone < 1) {
+    ctx.globalAlpha = box.appear * (1 - box.gone);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.rect(REASON_X - 5, ROW_Y + box.at * ROW_STEP - 1, 66, CHIP_H + 2);
+    ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 1;
+  }
+  const RING = { green: GREEN, red: RED };
+  for (const each of scene.rings) ring(ctx, ringBox(ctx, scene, each), RING[each.color], each.close, each.gone);
 
   // What shipped, what is kept, and whose tickets were dropped.
   const { counts, bias, practice } = scene;
-  say(scene.shippedLine, `as shipped: all ${counts.total} were training targets, and ${counts.total - counts.kept} of them were not finished answers`, LEFT, 296, AMBER);
-  say(counts.alpha, `kept: ${counts.kept} of ${counts.total}`, LEFT, 316, GREEN);
-  say(counts.alpha, `dropped: ${counts.reasons.map((entry) => `${entry.count} ${SHORT[entry.problem] ?? entry.problem}`).join(', ')}`, BAR_X, 316, RED);
+  say(scene.shippedLine, `as shipped: all ${counts.total} were training targets, and ${counts.total - counts.kept} of them were not finished answers`, LEFT, 296 - fall(scene.shippedLine), AMBER);
+  say(counts.alpha, `kept: ${counts.kept} of ${counts.total}`, LEFT, 316 - fall(counts.alpha), GREEN);
+  say(counts.alpha, `dropped: ${counts.reasons.map((entry) => `${entry.count} ${SHORT[entry.problem] ?? entry.problem}`).join(', ')}`, BAR_X, 316 - fall(counts.alpha), RED);
   if (bias.alpha > 0) {
-    say(bias.alpha, 'words of the ticket,', LEFT, 356, DIM);
-    say(bias.alpha, 'on average', LEFT, 374, DIM);
+    say(bias.alpha, 'words of the ticket,', LEFT, 356 - fall(bias.alpha), DIM);
+    say(bias.alpha, 'on average', LEFT, 374 - fall(bias.alpha), DIM);
+    // Each label rides the end of its bar as it grows.
+    const keptWidth = bias.kept * WORD_PX * bias.grown[0];
     ctx.fillStyle = GREEN;
-    ctx.fillRect(WORDS_X, 346, bias.kept * WORD_PX * bias.grown[0], 12);
-    say(bias.grown[0] >= 1 ? bias.alpha : 0, `${bias.kept}: the kept outputs`, WORDS_X + bias.kept * WORD_PX + 8, 356, GREEN);
+    ctx.fillRect(WORDS_X, 346, keptWidth, 12);
+    say(bias.alpha * Math.min(1, 3 * bias.grown[0]), `${bias.kept}: the kept outputs`, WORDS_X + keptWidth + 8, 356, GREEN);
+    const cutWidth = bias.cut * WORD_PX * bias.grown[1];
     ctx.fillStyle = RED;
-    ctx.fillRect(WORDS_X, 366, bias.cut * WORD_PX * bias.grown[1], 12);
-    say(bias.grown[1] >= 1 ? bias.alpha : 0, `${bias.cut}: the outputs that were cut off`, WORDS_X + bias.cut * WORD_PX + 8, 376, RED);
+    ctx.fillRect(WORDS_X, 366, cutWidth, 12);
+    say(bias.alpha * Math.min(1, 3 * bias.grown[1]), `${bias.cut}: the outputs that were cut off`, WORDS_X + cutWidth + 8, 376, RED);
   }
-  say(practice.alpha, `practice: ${practice.again.join(', ')} go to the teacher again; ${practice.forGood.join(', ')} is dropped for good`, LEFT, 418, AMBER);
+  say(practice.alpha, `practice: ${practice.again.join(', ')} go to the teacher again; ${practice.forGood.join(', ')} is dropped for good`, LEFT, 418 - fall(practice.alpha), AMBER);
 
   // The key.
   ctx.fillStyle = AMBER; ctx.fillRect(LEFT, 448, 4, 14);

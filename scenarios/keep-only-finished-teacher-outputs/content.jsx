@@ -244,15 +244,18 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own outputs at a reading pace: about thirty seconds in
-          all. Each row is an output of the teacher: its id, its reason for ending, and a bar for the tokens
-          it wrote. The dashed line is the limit of 32 tokens, and two bars reach it. Then the end of each
-          text appears, with an amber label for what shipped: every output was a target. The first check
-          looks at the reasons, and three outputs are marked as dropped in red. The second check parses the
-          texts of the other four: three ends turn green and are kept, and one turns red, because its text
-          breaks off although its reason is stop. Below the table two lines count what shipped and what is
-          kept, and two bars compare the tickets behind the kept outputs with those behind the outputs that
-          were cut off. The last step marks the outputs that the practice variation sends to the teacher
-          again. Step through with the buttons. The figure rests for two minutes before it plays again, and
+          all. Each row drops in: an output of the teacher, with its id, its reason for ending, and a bar
+          that grows to the tokens it wrote. The dashed limit of 32 tokens draws down the table, and two bars
+          reach it. Then the end of each text slides into view, and an amber label for what shipped drops in
+          beside it: every output was a target. The first check is a box that walks down the reasons, and
+          three outputs are marked as dropped in red as it reaches them. The second check reads along the
+          texts of the other four, a line growing under each: three ends turn green and are kept, and one
+          turns red and is ringed, because its text breaks off although its reason is stop. Below the table
+          two lines count what shipped and what is kept, while rings tally the verdicts in the same order, and
+          two bars compare the tickets behind the kept outputs with those behind the outputs that were cut
+          off; their labels ride the bars as rings mark the rows each one averages. The last step grows marks
+          beside the outputs that the practice variation sends to the teacher again, and rings the one dropped
+          for good. Step through with the buttons. The figure rests for two minutes before it plays again, and
           the motion setting in the site header can slow or stop it. Every result comes from the same
           functions run in the browser and is compared with the Python run.
         </span>

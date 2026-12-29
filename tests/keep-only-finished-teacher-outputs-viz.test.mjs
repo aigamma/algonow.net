@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, problem, split, byReason, meanWords, toSendAgain, W, H } from '../scenarios/keep-only-finished-teacher-outputs/visuals/finishedOutputsModel.js';
+import { DROP, CLOSE_IN, SLIDE, COLOR, LEFT, REASON_X, BAR_X, BAR_W, TAIL_X, SHIPPED_X, VERDICT_X, WHY_X, ROW_Y, ROW_STEP, CHIP_H, WORDS_X, WORD_PX, rowY, reasonArrival } from '../scenarios/keep-only-finished-teacher-outputs/visuals/finishedOutputsModel.js';
+import { near, motionRecorder } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/keep-only-finished-teacher-outputs/python/fixtures/outputs.json');
@@ -198,4 +200,197 @@ test('the bars are drawn to scale: tokens against the limit, and the two mean le
   drawScene(early, scene(beatOf('intro').start + 1.6));
   assert.ok(growing.some((width) => width > 0 && width < 150 * 22 / 32), 'a bar is on its way');
   assert.ok(growing.filter((width) => width !== W).every((width) => width <= 150));
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds) => { const out = motionRecorder(W, H); drawScene(out.ctx, scene(seconds)); return out; };
+const rising = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const distinct = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+const momentsIn = (beat, from = 0) => { const out = []; for (let t = beat.start + from; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push(t); return out; };
+const firstIn = (beat, seen) => momentsIn(beat).find((t) => seen(t));
+// A text comes into place from `offset` px away along `axis` (above or to the left when negative), only toward it.
+const settles = (match, beat, what, rest, offset, axis = 'y') => {
+  const at = [];
+  for (const t of momentsIn(beat)) {
+    const item = drawnAt(t).texts.find((each) => match(each) && each.alpha > 0);
+    if (item) at.push(item[axis]);
+  }
+  rising(at.map((value) => (offset < 0 ? value : -value)), what);
+  assert.ok(distinct(at) >= 4 && near(at[0], rest + offset, 1) && near(at[at.length - 1], rest), `${what} comes ${Math.abs(offset)} px into place`);
+};
+const dropsIn = (match, beat, what, rest) => settles(match, beat, what, rest, -DROP);
+const ringsOf = (drawn, color, box) => drawn.paths.filter((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0
+  && near((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6) && near((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6));
+const closesIn = (beat, color, box, what) => {
+  const widths = [];
+  for (const t of momentsIn(beat)) {
+    const [ringed] = ringsOf(drawnAt(t), color, box);
+    if (ringed) widths.push(ringed.box[2] - ringed.box[0]);
+  }
+  rising(widths.map((w) => -w), what);
+  assert.ok(distinct(widths) >= 5 && near(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && near(widths[widths.length - 1], box[2]), `${what} is seen closing in`);
+  assert.equal(ringsOf(drawnAt(beat.start + beat.duration - 0.01), color, box).length, 0, `${what} is gone before the step ends`);
+  return firstIn(beat, (t) => ringsOf(drawnAt(t), color, box).length > 0);
+};
+const indexOfId = (id) => trace.outputs.findIndex((output) => output.id === id);
+const verdictBox = (index) => [VERDICT_X - 3, rowY(index) - 3, 68, CHIP_H + 6];
+const idBox = (index) => [LEFT - 4, rowY(index), 22, CHIP_H];
+const width = (text) => text.length * 10.5 * 0.6;
+const inRow = (index) => (item) => item.y > rowY(index) + 13 - DROP - 1 && item.y < rowY(index) + 13 + 1;
+
+test('each row drops into place, one after another, and the limit draws down the table to the last row', () => {
+  const beat = beatOf('intro');
+  const firsts = trace.outputs.map((output, index) => {
+    dropsIn((item) => item.text === output.id && item.x === LEFT && inRow(index)(item), beat, `the id ${output.id}`, rowY(index) + 13);
+    dropsIn((item) => item.text === output.finish && item.x === REASON_X && inRow(index)(item), beat, `the reason of ${output.id}`, rowY(index) + 13);
+    return firstIn(beat, (t) => drawnAt(t).texts.some((item) => item.text === output.id && item.alpha > 0));
+  });
+  rising(firsts, 'the rows come in order');
+  assert.equal(new Set(firsts.map((t) => t.toFixed(2))).size, firsts.length, 'one after another');
+  const dashes = (drawn) => drawn.rects.filter((item) => item.color === COLOR.ink && near(item.w, 1) && near(item.h, 3) && near(item.x, BAR_X + BAR_W)).map((item) => item.y);
+  const lists = momentsIn(beat).map((t) => dashes(drawnAt(t)));
+  const sizes = lists.map((list) => list.length);
+  rising(sizes, 'the limit');
+  assert.ok(distinct(sizes) >= 5, 'the limit is seen drawing down');
+  for (const list of lists) list.forEach((y, k) => assert.ok(near(y, 70 + 6 * k), 'from the top down, with no gap'));
+  assert.equal(sizes[sizes.length - 1], Math.ceil((ROW_Y + trace.outputs.length * ROW_STEP - 6 - 70) / 6), 'down to the last row');
+  dropsIn((item) => item.text === `limit ${trace.limit}`, beat, 'its label', 64);
+});
+
+test('the end of each text slides into view, row by row, and its amber target label drops in after it', () => {
+  const beat = beatOf('shipped');
+  const firsts = trace.outputs.map((output, index) => {
+    const y = rowY(index);
+    const tail = output.tail || '(nothing)';
+    settles((item) => item.text === tail && near(item.y, y + 13), beat, `the end of ${output.id}`, TAIL_X, SLIDE, 'x');
+    const tops = [];
+    for (const t of momentsIn(beat)) {
+      const outline = drawnAt(t).strokes.find((item) => item.color === COLOR.amber && near(item.x, SHIPPED_X + 0.5) && item.y > y + 0.5 - DROP - 1 && item.y < y + 1 && item.alpha > 0);
+      if (outline) tops.push(outline.y);
+    }
+    rising(tops, `the label of ${output.id}`);
+    assert.ok(distinct(tops) >= 4 && near(tops[0], y + 0.5 - DROP, 1) && near(tops[tops.length - 1], y + 0.5), `the label of ${output.id} drops into its row`);
+    return firstIn(beat, (t) => drawnAt(t).texts.some((item) => item.text === tail && near(item.y, y + 13) && item.alpha > 0));
+  });
+  rising(firsts, 'the rows come in order');
+  dropsIn((item) => item.text.startsWith('as shipped: all '), beat, 'the line of what shipped', 296);
+});
+
+test('the first check walks a box down the reasons, and each output that did not end with stop is dropped as the box reaches it', () => {
+  const beat = beatOf('reason');
+  const boxOf = (drawn) => drawn.paths.find((item) => item.kind === 'stroke' && item.color === COLOR.ink && near(item.box[0], REASON_X - 5) && item.alpha > 0);
+  const tops = [];
+  for (const t of momentsIn(beat)) {
+    const box = boxOf(drawnAt(t));
+    if (box) tops.push(box.box[1]);
+  }
+  rising(tops, 'the box');
+  assert.ok(distinct(tops) >= 20, 'the box is seen moving');
+  trace.outputs.forEach((output, index) => assert.ok(tops.filter((top) => near(top, rowY(index) - 1, 1e-6)).length >= 5, `the box rests on ${output.id}`));
+  trace.outputs.forEach((output, index) => {
+    const first = firstIn(beat, (t) => scene(t).rows[index].verdict > 0);
+    if (output.finish === 'stop') { assert.equal(first, undefined, `${output.id} waits for the second check`); return; }
+    const box = boxOf(drawnAt(first));
+    assert.ok(box && near(box.box[1], rowY(index) - 1, 1e-6), `the box is on ${output.id} as it is dropped`);
+    assert.ok(first > beat.start + reasonArrival(index) - 1e-9 && first < beat.start + reasonArrival(index) + 0.021, 'just as it arrives');
+    assert.equal(output.problem, output.finish, `${output.id} is dropped for its reason, ${output.finish}`);
+    dropsIn((item) => item.text === 'dropped' && near(item.x, VERDICT_X + 31) && inRow(index)(item), beat, `the verdict of ${output.id}`, rowY(index) + 13);
+    dropsIn((item) => item.x === WHY_X && inRow(index)(item), beat, `the reason given for ${output.id}`, rowY(index) + 13);
+  });
+  assert.equal(boxOf(drawnAt(beat.start + beat.duration - 0.01)), undefined, 'the box is gone before the step ends');
+});
+
+test('the second check reads along each text that ended with stop, turns its end green or red only then, and rings the one that breaks off', () => {
+  const beat = beatOf('text');
+  const stopped = trace.outputs.map((output, index) => ({ output, index })).filter(({ output }) => output.finish === 'stop');
+  assert.deepEqual(stopped.map(({ output }) => output.id), ['t1', 't3', 't4', 't6']);
+  const judged = stopped.map(({ output, index }) => {
+    const y = rowY(index);
+    const lengths = [];
+    let last = null;
+    for (const t of momentsIn(beat)) {
+      const line = drawnAt(t).rects.find((item) => item.color === COLOR.ink && near(item.x, TAIL_X) && near(item.y, y + 17) && near(item.h, 2));
+      if (line) { lengths.push(line.w); last = t; }
+    }
+    rising(lengths, `the reading of ${output.id}`);
+    assert.ok(distinct(lengths) >= 5 && lengths[lengths.length - 1] > 0.99 * width(output.tail) && lengths.every((w) => w <= width(output.tail) + 1e-9), `the text of ${output.id} is seen read to its end`);
+    const at = firstIn(beat, (t) => scene(t).rows[index].verdict > 0);
+    assert.ok(at > last, `${output.id} is judged once its text is read`);
+    const colourOf = (t) => drawnAt(t).texts.find((item) => item.text === output.tail && near(item.y, y + 13)).color;
+    assert.equal(colourOf(last), COLOR.ink, 'its end is not coloured before it is read');
+    assert.equal(colourOf(beat.start + beat.duration - 0.01), problem(data.outputs[index]) === null ? COLOR.green : COLOR.red, 'green exactly when the text parses as an object');
+    dropsIn((item) => near(item.x, VERDICT_X + 31) && inRow(index)(item), beat, `the verdict of ${output.id}`, rowY(index) + 13);
+    return at;
+  });
+  rising(judged, 'the texts are read in order');
+  const broken = stopped.filter(({ output }) => output.problem !== null);
+  assert.deepEqual(broken.map(({ output }) => output.id), ['t6']);
+  for (const { output, index } of broken) {
+    const ringed = closesIn(beat, COLOR.red, [TAIL_X - 4, rowY(index), width(output.tail) + 8, CHIP_H], `the ring on the end of ${output.id}`);
+    assert.ok(ringed >= judged[stopped.findIndex((entry) => entry.index === index)] - 1e-9, 'once it is judged');
+  }
+});
+
+test('the tally rings the verdicts in the order the counts name them: the kept outputs, then the dropped ones by what was wrong', () => {
+  const beat = beatOf('kept');
+  dropsIn((item) => item.text === `kept: ${trace.kept.length} of ${trace.outputs.length}`, beat, 'the count of the kept outputs', 316);
+  dropsIn((item) => item.text.startsWith('dropped: '), beat, 'the count of the dropped outputs', 316);
+  const groups = [trace.kept, ...trace.reasons.map((entry) => trace.outputs.filter((output) => output.problem === entry.problem).map((output) => output.id))];
+  assert.deepEqual(groups, [['t1', 't3', 't4'], ['t2', 't5'], ['t6'], ['t7']]);
+  assert.deepEqual(groups.slice(1).map((ids) => ids.length), trace.reasons.map((entry) => entry.count), 'each group is as large as its count');
+  const firsts = groups.map((ids, group) => ids.map((id) => closesIn(beat, group === 0 ? COLOR.green : COLOR.red, verdictBox(indexOfId(id)), `the ring on ${id}`)));
+  for (let group = 1; group < firsts.length; group += 1) assert.ok(Math.min(...firsts[group]) > Math.max(...firsts[group - 1]), 'group after group');
+  const counted = firstIn(beat, (t) => scene(t).counts.alpha === 1);
+  assert.ok(Math.min(...firsts.flat()) >= counted, 'the counts are in before the tally');
+});
+
+test('the labels of the two bars of words ride their ends, while rings mark the rows whose tickets each bar averages', () => {
+  const beat = beatOf('bias');
+  const bars = [[346, COLOR.green, `${trace.meanKept}: the kept outputs`], [366, COLOR.red, `${trace.meanCut}: the outputs that were cut off`]];
+  const xs = bars.map(() => []);
+  for (const t of momentsIn(beat)) {
+    const drawn = drawnAt(t);
+    bars.forEach(([y, color, text], k) => {
+      const label = drawn.texts.find((item) => item.text === text && item.alpha > 0);
+      if (!label) return;
+      const bar = drawn.rects.find((item) => item.color === color && near(item.x, WORDS_X) && near(item.y, y));
+      assert.ok(bar && near(label.x, bar.x + bar.w + 8, 1e-6), `${text} rides the end of its bar`);
+      xs[k].push(label.x);
+    });
+  }
+  xs.forEach((list, k) => { rising(list, bars[k][2]); assert.ok(distinct(list) >= 5, `${bars[k][2]} is seen riding`); });
+  assert.ok(near(xs[0][xs[0].length - 1], WORDS_X + Number(trace.meanKept) * WORD_PX + 8) && near(xs[1][xs[1].length - 1], WORDS_X + Number(trace.meanCut) * WORD_PX + 8));
+  const cut = trace.outputs.filter((output) => output.finish === 'length').map((output) => output.id);
+  const keptRings = trace.kept.map((id) => closesIn(beat, COLOR.green, idBox(indexOfId(id)), `the ring on ${id}`));
+  const cutRings = cut.map((id) => closesIn(beat, COLOR.red, idBox(indexOfId(id)), `the ring on ${id}`));
+  assert.ok(Math.max(...keptRings) < Math.min(...cutRings), 'the kept rows first, as their bar grows first');
+  const words = (ids) => meanWords(ids.map((id) => data.outputs[indexOfId(id)])).toFixed(0);
+  assert.deepEqual([words(trace.kept), words(cut)], [trace.meanKept, trace.meanCut], 'each bar is the mean of the rows it rings');
+});
+
+test('the marks of the outputs worth a second try grow beside their rows, and a ring marks the one dropped for good', () => {
+  const beat = beatOf('practice');
+  assert.deepEqual(trace.again, toSendAgain(data.outputs));
+  const firsts = trace.again.map((id) => {
+    const index = indexOfId(id);
+    const heights = [];
+    for (const t of momentsIn(beat)) {
+      const mark = drawnAt(t).rects.find((item) => item.color === COLOR.amber && near(item.x, LEFT - 12) && near(item.y, rowY(index)) && item.alpha > 0);
+      if (mark) heights.push(mark.h);
+    }
+    rising(heights, `the mark of ${id}`);
+    assert.ok(distinct(heights) >= 5 && near(heights[heights.length - 1], CHIP_H), `the mark of ${id} is seen growing beside its row`);
+    return firstIn(beat, (t) => drawnAt(t).rects.some((item) => item.color === COLOR.amber && near(item.x, LEFT - 12) && near(item.y, rowY(index)) && item.alpha > 0));
+  });
+  rising(firsts, 'one after another, down the rows');
+  for (const id of trace.forGood) closesIn(beat, COLOR.red, verdictBox(indexOfId(id)), `the ring on ${id}, dropped for good`);
+  dropsIn((item) => item.text.startsWith('practice: '), beat, 'the practice line', 418);
+});
+
+test('the finished picture holds none of the passing marks', () => {
+  const drawn = drawnAt(timeline.duration);
+  assert.equal(drawn.paths.filter((item) => item.kind === 'stroke').length, 0, 'no box and no ring');
+  assert.equal(drawn.strokes.length, trace.outputs.length, 'only the seven target labels');
+  assert.equal(drawn.rects.filter((item) => item.color === COLOR.ink && near(item.x, TAIL_X)).length, 0, 'no reading line');
 });

@@ -21,7 +21,7 @@ export default function FinishedOutputsViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="A table of seven teacher outputs, each with the reason it ended, a bar for the tokens it wrote against a limit of 32, the end of its text, and a verdict. As shipped all seven were training targets. In this lesson t1, t3, and t4 are kept: they ended with the reason stop, and their text is a complete JSON object. t2 and t5 are dropped because they were cut off at the limit, t6 because its text is not a complete object although its reason is stop, and t7 because a filter stopped it. The tickets of the kept outputs have 45 words on average, and those of the outputs that were cut off have 196"
+      ariaLabel="A table of seven teacher outputs, each with the reason it ended, a bar for the tokens it wrote against a limit of 32, the end of its text, and a verdict. As shipped all seven were training targets. In this lesson t1, t3, and t4 are kept: they ended with the reason stop, and their text is a complete JSON object. t2 and t5 are dropped because they were cut off at the limit, t6 because its text is not a complete object although its reason is stop, and t7 because a filter stopped it. The tickets of the kept outputs have 45 words on average, and those of the outputs that were cut off have 196. In motion, the rows drop in, a box walks down the reasons and drops each output that did not end with stop as it reaches it, a line grows under each finished text as it is read, rings tally the verdicts, and the labels of the two bars of words ride their ends"
     />
   );
 }

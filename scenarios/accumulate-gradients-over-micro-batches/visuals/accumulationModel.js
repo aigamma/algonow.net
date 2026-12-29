@@ -6,6 +6,8 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -125,7 +127,7 @@ const UPDATE = 3.6;
 const EPOCHS = 3.4;
 const SHIPPED = 4.4;
 const PRACTICE = 3.4;
-const SUM_AT = 0.4;             // inside a micro-batch beat: its gradient sum is written and added
+const SUM_AT = 0.95;            // inside a micro-batch beat: its gradient sum lands in the box and is added
 const UPDATE_AT = 1.5;          // inside an update beat: the mean is taken and the weight moves
 const MOVE = 0.8;
 
@@ -172,9 +174,17 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// How the figure moves: the cards drop in from left to right, then the box, and the weight line draws itself
+// across, each tick dropping in as the line passes it and the dashed mark coming down at three; for each
+// micro-batch an amber outline closes in on its card, its gradient sum drops onto it, and a copy flies down into the
+// box, landing as the held sum and the count change and drop into place; on an update the mean and the step drop
+// in, the marker slides along the line, and the box empties as it arrives; in the later epochs the marker glides
+// from weight to weight; what shipped sends a red marker jumping from weight to weight below the line; every note
+// drops in.
+export const DROP = 8, CLOSE_IN = 6;
+const OUTLINE_FOR = 0.3, WRITE_AT = 0.2, WRITE_FOR = 0.3, CHANGE_FOR = 0.3, LINES_FOR = 0.3, LINES_STEP = 0.15;
+const BOX_AT = 1.2, BOX_FOR = 0.4, AXIS_AT = 1.8, AXIS_FOR = 0.9, DASH_AT = 2.6, DASH_FOR = 0.4, TICK_FOR = 0.12;
+const GLIDE_AT = 0.3, GLIDE_FOR = 2.0, HOP_AT = 0.5, HOP_FOR = 2.4;
 
 // The drawable state at `elapsed` seconds: which micro-batches have been added,
 // what is held and how many examples stand behind it, the weight on its line,
@@ -189,13 +199,18 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const batchBeats = timeline.beats.map((b, at) => ({ ...b, at })).filter((b) => b.kind === 'batch');
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (index, from, duration) => (beatIndex > index ? 1 : (beatIndex === index ? ramp(local, from, duration) : 0));
+  const intro = beat.kind === 'intro';
 
-  // The micro-batch cards.
+  // The micro-batch cards: each drops in, and in its own beat an outline closes in on it and its gradient sum
+  // drops onto it.
   const cards = data.microBatches.map((examples, index) => {
     const own = batchBeats[index];
-    const added = beatIndex > own.at || (beatIndex === own.at && local >= SUM_AT);
-    return { step: index + 1, examples, alpha: beat.kind === 'intro' ? ramp(local, 0.2 + index * 0.3, 0.4) : 1,
-      active: beatIndex === own.at, added, sum: trace.contributions[index].sum, weight: trace.contributions[index].weight };
+    const active = beatIndex === own.at;
+    const added = beatIndex > own.at || (active && local >= SUM_AT);
+    return { step: index + 1, examples, alpha: intro ? ramp(local, 0.2 + index * 0.3, 0.4) : 1,
+      active, added, sum: trace.contributions[index].sum, weight: trace.contributions[index].weight,
+      outline: active ? ramp(local, 0, OUTLINE_FOR) : 0,
+      written: beatIndex > own.at ? 1 : (active ? ramp(local, WRITE_AT, WRITE_FOR) : 0) };
   });
 
   // What is held, and the weight: both follow the micro-batch beats.
@@ -203,6 +218,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
   let seen = 0;
   let weight = 0;
   let move = null;
+  let heldIn = 1;               // how far the held sum and the count have dropped into place since they last changed
+  let flight = null;            // the gradient sum of the card in hand, on its way down into the box
   const reached = [];           // the accumulated loop's weights drawn so far
   for (const own of batchBeats) {
     const entry = trace.contributions[own.index];
@@ -210,73 +227,109 @@ export function sceneAt(timeline, trace, data, elapsed) {
     if (beatIndex > own.at) {
       if (update) { held = 0; seen = 0; weight = update.weight; reached.push(update.weight); } else { held = own.held; seen = own.seen; }
     } else if (beatIndex === own.at) {
-      if (local >= SUM_AT) { held = own.held; seen = own.seen; }
+      const leaves = WRITE_AT + WRITE_FOR;
+      if (local > leaves && local < SUM_AT) flight = { index: own.index, text: tidy(entry.sum), p: ramp(local, leaves, SUM_AT - leaves) };
+      if (local >= SUM_AT) { held = own.held; seen = own.seen; heldIn = ramp(local, SUM_AT, CHANGE_FOR); }
       if (update && local >= UPDATE_AT) {
-        const progress = easeInOut(ramp(local, UPDATE_AT, MOVE));
-        move = { from: weight, to: update.weight, progress, gradient: update.gradient, held: own.held, seen: own.seen };
+        const progress = ease(ramp(local, UPDATE_AT, MOVE));
+        move = { from: weight, to: update.weight, progress, gradient: update.gradient, held: own.held, seen: own.seen,
+          lines: [ramp(local, UPDATE_AT, LINES_FOR), ramp(local, UPDATE_AT + LINES_STEP, LINES_FOR)] };
         weight += (update.weight - weight) * progress;
-        if (progress >= 1) { held = 0; seen = 0; reached.push(update.weight); }
+        if (progress >= 1) { held = 0; seen = 0; reached.push(update.weight); heldIn = ramp(local, UPDATE_AT + MOVE, CHANGE_FOR); }
       }
     }
   }
   const epochsIndex = indexOf('epochs');
   const shippedIndex = indexOf('shipped');
   const practiceIndex = indexOf('practice');
+  // The later epochs: the marker glides from weight to weight, and each weight joins the row as the marker reaches it.
   const later = trace.accumulated.slice(trace.updates.length);
-  const laterShown = beatIndex > epochsIndex ? later.length : (beatIndex === epochsIndex ? Math.min(later.length, Math.floor(ramp(local, 0.3, 2.0) * later.length + 1e-9)) : 0);
+  const legs = beatIndex > epochsIndex ? later.length : (beatIndex === epochsIndex ? ramp(local, GLIDE_AT, GLIDE_FOR) * later.length : 0);
+  const laterShown = Math.min(later.length, Math.floor(legs + 1e-9));
   for (let index = 0; index < laterShown; index += 1) reached.push(later[index]);
   if (laterShown > 0) weight = later[laterShown - 1];
-  const shippedShown = beatIndex > shippedIndex ? trace.shipped.length
-    : (beatIndex === shippedIndex ? Math.min(trace.shipped.length, Math.floor(ramp(local, 0.5, 2.4) * trace.shipped.length + 1e-9)) : 0);
+  const glide = laterShown < later.length && legs - laterShown > 0 ? { from: weight, to: later[laterShown], p: legs - laterShown } : null;
+  // What shipped: a red marker jumps from weight to weight, and each weight is written down as it lands.
+  const hops = beatIndex > shippedIndex ? trace.shipped.length : (beatIndex === shippedIndex ? ramp(local, HOP_AT, HOP_FOR) * trace.shipped.length : 0);
+  const shippedShown = Math.min(trace.shipped.length, Math.floor(hops + 1e-9));
+  const hop = shippedShown < trace.shipped.length && hops - shippedShown > 0
+    ? { from: shippedShown ? trace.shipped[shippedShown - 1] : 0, to: trace.shipped[shippedShown], p: hops - shippedShown } : null;
 
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, learningRate: trace.learningRate, accumulate: trace.accumulate,
     cards, held, seen, weight, move, reached, direct: state(epochsIndex, 2.4, 0.5),
     shipped: trace.shipped.slice(0, shippedShown), shippedAll: trace.shipped, shippedNote: state(shippedIndex, 3.4, 0.5),
-    practice: finished ? 1 : state(practiceIndex, 0.6, 0.5), practiceRun: trace.practice, accumulated: trace.accumulated, finished };
+    practice: finished ? 1 : state(practiceIndex, 0.6, 0.5), practiceRun: trace.practice, accumulated: trace.accumulated, finished,
+    heldIn, flight, glide, hop,
+    box: intro ? ramp(local, BOX_AT, BOX_FOR) : 1, axis: intro ? ease(ramp(local, AXIS_AT, AXIS_FOR)) : 1, dash: intro ? ramp(local, DASH_AT, DASH_FOR) : 1 };
 }
 
 // ------------------------------------------------------------------ drawing
 
 const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119', PANEL = '#141b2b';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
+export const COLOR = { ink: INK, dim: DIM, line: LINE, panel: PANEL, green: GREEN, amber: AMBER, red: RED };
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 const LEFT = 28;
-const CARD_Y = 58, CARD_W = 156, CARD_H = 66, CARD_GAP = 16;
-const HELD = { x: LEFT, y: 146, w: 392, h: 96 };
+export const CARD_Y = 58, CARD_W = 156, CARD_H = 66, CARD_GAP = 16;
+export const HELD = { x: LEFT, y: 146, w: 392, h: 96 };
 const ROWS = { x: 448, y: 146 };
 export const AXIS = { x0: 70, x1: 850, y: 338, low: -5, high: 14 };
-const xOf = (weight) => AXIS.x0 + ((weight - AXIS.low) / (AXIS.high - AXIS.low)) * (AXIS.x1 - AXIS.x0);
+export const xOf = (weight) => AXIS.x0 + ((weight - AXIS.low) / (AXIS.high - AXIS.low)) * (AXIS.x1 - AXIS.x0);
 const signed = (value, digits) => value.toFixed(digits);
+export const TICKS = [-5, 0, 3, 5, 10, 14];
+// How far a tick (or the marker at a weight) has dropped in, once the line has been drawn `axis` of the way across.
+export const tickIn = (axis, weight) => ramp(axis, ((weight - AXIS.low) / (AXIS.high - AXIS.low)) * (1 - TICK_FOR), TICK_FOR);
+// Where a card's gradient sum flies, in a straight line: from its number on the card to the held sum's number in
+// the box, a drop above its line, where the new sum then drops into place. `width` measures a text at a font size;
+// the figure measures with the canvas, and the tests count 0.6 em a character.
+export function flightPath(index, width = (text, size) => text.length * size * 0.6) {
+  const x = LEFT + index * (CARD_W + CARD_GAP);
+  return { from: { x: x + 10 + width('gradient sum ', 10.5), y: CARD_Y + 56 },
+    to: { x: HELD.x + 12 + width('held  ', 12), y: HELD.y + 42 - DROP } };
+}
 
 function drawCards(ctx, scene) {
   scene.cards.forEach((card, index) => {
     if (card.alpha <= 0) return;
     const x = LEFT + index * (CARD_W + CARD_GAP);
+    const y = CARD_Y - DROP * (1 - ease(card.alpha));
     ctx.globalAlpha = card.alpha;
     ctx.fillStyle = PANEL;
-    ctx.fillRect(x, CARD_Y, CARD_W, CARD_H);
-    ctx.strokeStyle = card.active ? AMBER : LINE;
-    ctx.lineWidth = card.active ? 1.5 : 1;
-    ctx.strokeRect(x, CARD_Y, CARD_W, CARD_H);
-    ctx.lineWidth = 1;
+    ctx.fillRect(x, y, CARD_W, CARD_H);
+    ctx.strokeStyle = LINE;
+    ctx.strokeRect(x, y, CARD_W, CARD_H);
+    // The micro-batch in hand: an amber outline closes in on its card.
+    if (card.active && card.outline > 0) {
+      const out = CLOSE_IN * (1 - ease(card.outline));
+      ctx.globalAlpha = card.alpha * card.outline;
+      ctx.strokeStyle = AMBER;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x - out, y - out, CARD_W + 2 * out, CARD_H + 2 * out);
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = card.alpha;
+    }
     ctx.textAlign = 'left';
     ctx.font = `10.5px ${MONO}`;
     ctx.fillStyle = card.active ? AMBER : DIM;
-    ctx.fillText(`micro-batch ${card.step}`, x + 10, CARD_Y + 18);
+    ctx.fillText(`micro-batch ${card.step}`, x + 10, y + 18);
     ctx.font = `12px ${MONO}`;
     ctx.fillStyle = INK;
-    ctx.fillText(card.examples.map(([a, b]) => `(${a}, ${b})`).join(' '), x + 10, CARD_Y + 38);
-    if (card.added) {
+    ctx.fillText(card.examples.map(([a, b]) => `(${a}, ${b})`).join(' '), x + 10, y + 38);
+    if (card.written > 0) {
+      ctx.globalAlpha = card.alpha * card.written;
       ctx.font = `10.5px ${MONO}`;
       ctx.fillStyle = DIM;
-      ctx.fillText(`gradient sum ${tidy(card.sum)}`, x + 10, CARD_Y + 56);
+      ctx.fillText(`gradient sum ${tidy(card.sum)}`, x + 10, y + 56 - DROP * (1 - ease(card.written)));
     }
     ctx.globalAlpha = 1;
   });
 }
 
 function drawHeld(ctx, scene) {
-  const { x, y, w, h } = HELD;
+  if (scene.box <= 0) return;
+  const { x, w, h } = HELD;
+  const y = HELD.y - DROP * (1 - ease(scene.box));
+  ctx.globalAlpha = scene.box;
   ctx.fillStyle = PANEL;
   ctx.fillRect(x, y, w, h);
   ctx.strokeStyle = scene.move && scene.move.progress < 1 ? GREEN : LINE;
@@ -285,20 +338,30 @@ function drawHeld(ctx, scene) {
   ctx.font = `10.5px ${MONO}`;
   ctx.fillStyle = DIM;
   ctx.fillText('waiting for an update', x + 12, y + 20);
+  // The held sum and the count drop into place whenever they change.
+  const line = y + 42 - DROP * (1 - ease(scene.heldIn));
   ctx.font = `12px ${MONO}`;
   ctx.fillStyle = INK;
-  ctx.fillText(`held  ${tidy(scene.held)}`, x + 12, y + 42);
-  ctx.fillText(`seen  ${scene.seen} examples`, x + 150, y + 42);
+  ctx.fillText(`held  ${tidy(scene.held)}`, x + 12, line);
+  ctx.fillText(`seen  ${scene.seen} examples`, x + 150, line);
   if (scene.move) {
+    const [mean, step] = scene.move.lines;
     ctx.fillStyle = GREEN;
-    ctx.fillText(`mean ${tidy(scene.move.held)} / ${scene.move.seen} = ${signed(scene.move.gradient, 4)}`, x + 12, y + 64);
-    ctx.fillText(`weight ${f4(scene.move.from)} - ${scene.learningRate} x ${signed(scene.move.gradient, 4)} = ${f4(scene.move.to)}`, x + 12, y + 84);
+    if (mean > 0) {
+      ctx.globalAlpha = mean;
+      ctx.fillText(`mean ${tidy(scene.move.held)} / ${scene.move.seen} = ${signed(scene.move.gradient, 4)}`, x + 12, y + 64 - DROP * (1 - ease(mean)));
+    }
+    if (step > 0) {
+      ctx.globalAlpha = step;
+      ctx.fillText(`weight ${f4(scene.move.from)} - ${scene.learningRate} x ${signed(scene.move.gradient, 4)} = ${f4(scene.move.to)}`, x + 12, y + 84 - DROP * (1 - ease(step)));
+    }
   } else {
     ctx.font = `10.5px ${MONO}`;
     ctx.fillStyle = DIM;
     ctx.fillText(`update on every ${scene.accumulate}th micro-batch, and on the last one`, x + 12, y + 64);
     ctx.fillText('the mean is the held sum over the examples seen', x + 12, y + 82);
   }
+  ctx.globalAlpha = 1;
 }
 
 function drawRows(ctx, scene) {
@@ -309,13 +372,14 @@ function drawRows(ctx, scene) {
   ctx.fillText('weight after each update, three epochs', x, y + 20);
   const row = (offset, color, label, values, alpha) => {
     if (alpha <= 0) return;
+    const at = y + offset - DROP * (1 - ease(alpha));
     ctx.globalAlpha = alpha;
     ctx.font = `10.5px ${MONO}`;
     ctx.fillStyle = DIM;
-    ctx.fillText(label, x, y + offset);
+    ctx.fillText(label, x, at);
     ctx.font = `11px ${MONO}`;
     ctx.fillStyle = color;
-    ctx.fillText(values, x + 84, y + offset);
+    ctx.fillText(values, x + 84, at);
     ctx.globalAlpha = 1;
   };
   row(42, GREEN, 'accumulated', scene.reached.map(f4).join(' '), scene.reached.length ? 1 : 0);
@@ -325,58 +389,103 @@ function drawRows(ctx, scene) {
 
 function drawAxis(ctx, scene) {
   const { x0, x1, y } = AXIS;
-  ctx.strokeStyle = LINE;
-  ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+  // The line draws itself across from the left, and each tick drops in as the line passes it.
+  if (scene.axis > 0) {
+    ctx.strokeStyle = LINE;
+    ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + (x1 - x0) * scene.axis, y); ctx.stroke();
+  }
   ctx.font = `10.5px ${MONO}`;
   ctx.textAlign = 'center';
-  for (const tick of [-5, 0, 3, 5, 10, 14]) {
+  for (const tick of TICKS) {
+    const shown = tickIn(scene.axis, tick);
+    if (shown <= 0) continue;
+    const fall = DROP * (1 - ease(shown));
+    ctx.globalAlpha = shown;
     ctx.strokeStyle = LINE;
-    ctx.beginPath(); ctx.moveTo(xOf(tick), y - 4); ctx.lineTo(xOf(tick), y + 4); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(xOf(tick), y - 4 - fall); ctx.lineTo(xOf(tick), y + 4 - fall); ctx.stroke();
     ctx.fillStyle = DIM;
-    ctx.fillText(String(tick), xOf(tick), y + 18);
+    ctx.fillText(String(tick), xOf(tick), y + 18 - fall);
   }
-  ctx.textAlign = 'left';
-  ctx.fillStyle = DIM;
-  ctx.fillText('the weight', LEFT, y - 62);
-  ctx.textAlign = 'right';
-  ctx.fillText('dashed mark: near 3 the error is smallest', x1, y - 62);
+  const titled = tickIn(scene.axis, AXIS.low);
+  if (titled > 0) {
+    ctx.globalAlpha = titled;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = DIM;
+    ctx.fillText('the weight', LEFT, y - 62 - DROP * (1 - ease(titled)));
+  }
   // Where the error is smallest: y = 3x, near 3. A short mark, kept clear of
-  // the tick label below it and of the marker's own number above it.
-  ctx.strokeStyle = DIM;
-  ctx.setLineDash([3, 3]);
-  ctx.beginPath(); ctx.moveTo(xOf(3), y - 15); ctx.lineTo(xOf(3), y + 5); ctx.stroke();
-  ctx.setLineDash([]);
+  // the tick label below it and of the marker's own number above it; it comes down once the line is drawn.
+  if (scene.dash > 0) {
+    ctx.globalAlpha = scene.dash;
+    ctx.textAlign = 'right';
+    ctx.fillStyle = DIM;
+    ctx.fillText('dashed mark: near 3 the error is smallest', x1, y - 62 - DROP * (1 - ease(scene.dash)));
+    ctx.strokeStyle = DIM;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(xOf(3), y - 15); ctx.lineTo(xOf(3), y - 15 + 20 * ease(scene.dash)); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.globalAlpha = 1;
 
-  // The accumulated loop, above the line.
+  // The accumulated loop, above the line: the marker drops in as the line reaches zero, slides on an update, and
+  // glides from weight to weight in the later epochs.
   const up = y - 22;
-  ctx.strokeStyle = GREEN;
-  ctx.fillStyle = GREEN;
-  const points = [0, ...scene.reached];
-  ctx.beginPath(); ctx.moveTo(xOf(0), up);
-  for (const point of points.slice(1)) ctx.lineTo(xOf(point), up);
-  if (scene.move && scene.move.progress < 1) ctx.lineTo(xOf(scene.weight), up);
-  ctx.stroke();
-  for (const point of points) ctx.fillRect(xOf(point) - 2, up - 2, 4, 4);
-  ctx.beginPath(); ctx.arc(xOf(scene.weight), up, 5, 0, Math.PI * 2); ctx.fill();
-  ctx.textAlign = 'left';
-  ctx.font = `11px ${MONO}`;
-  ctx.fillText(f4(scene.weight), xOf(scene.weight) + 10, up + 4);
-  ctx.textAlign = 'center';
+  const marked = tickIn(scene.axis, 0);
+  if (marked > 0) {
+    const fall = DROP * (1 - ease(marked));
+    const at = scene.glide ? lerp(scene.glide.from, scene.glide.to, ease(scene.glide.p)) : scene.weight;
+    ctx.globalAlpha = marked;
+    ctx.strokeStyle = GREEN;
+    ctx.fillStyle = GREEN;
+    const points = [0, ...scene.reached];
+    ctx.beginPath(); ctx.moveTo(xOf(0), up - fall);
+    for (const point of points.slice(1)) ctx.lineTo(xOf(point), up - fall);
+    if ((scene.move && scene.move.progress < 1) || scene.glide) ctx.lineTo(xOf(at), up - fall);
+    ctx.stroke();
+    for (const point of points) ctx.fillRect(xOf(point) - 2, up - 2 - fall, 4, 4);
+    ctx.beginPath(); ctx.arc(xOf(at), up - fall, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.textAlign = 'left';
+    ctx.font = `11px ${MONO}`;
+    ctx.fillText(f4(at), xOf(at) + 10, up + 4 - fall);
+    ctx.globalAlpha = 1;
+  }
 
-  // What shipped, below the line.
-  if (scene.shipped.length) {
+  // What shipped, below the line: a red marker jumps from weight to weight, and each landing is written down.
+  if (scene.shipped.length || scene.hop) {
     const down = y + 40;
+    const at = scene.hop ? lerp(scene.hop.from, scene.hop.to, ease(scene.hop.p)) : null;
     ctx.strokeStyle = RED;
     ctx.fillStyle = RED;
+    ctx.textAlign = 'center';
+    ctx.font = `11px ${MONO}`;
     const jumps = [0, ...scene.shipped];
     ctx.beginPath(); ctx.moveTo(xOf(0), down);
     for (const point of jumps.slice(1)) ctx.lineTo(xOf(point), down);
+    if (at !== null) ctx.lineTo(xOf(at), down);
     ctx.stroke();
     jumps.forEach((point, index) => {
       ctx.fillRect(xOf(point) - 2, down - 2, 4, 4);
       if (index > 0) ctx.fillText(`${index}: ${signed(point, 2)}`, xOf(point), down + 16);
     });
+    if (at !== null) { ctx.beginPath(); ctx.arc(xOf(at), down, 4, 0, Math.PI * 2); ctx.fill(); }
   }
+}
+
+// The gradient sum of the card in hand, on its way down into the box.
+function drawFlight(ctx, scene) {
+  if (!scene.flight) return;
+  const width = (text, size) => {
+    ctx.font = `${size}px ${MONO}`;
+    const measured = ctx.measureText(text);
+    return measured && measured.width > 0 ? measured.width : text.length * size * 0.6;
+  };
+  const { from, to } = flightPath(scene.flight.index, width);
+  const p = ease(scene.flight.p);
+  ctx.globalAlpha = 1;
+  ctx.textAlign = 'left';
+  ctx.font = `${lerp(10.5, 12, p).toFixed(2)}px ${MONO}`;
+  ctx.fillStyle = INK;
+  ctx.fillText(scene.flight.text, lerp(from.x, to.x, p), lerp(from.y, to.y, p));
 }
 
 export function drawScene(ctx, scene) {
@@ -393,12 +502,13 @@ export function drawScene(ctx, scene) {
   drawHeld(ctx, scene);
   drawRows(ctx, scene);
   drawAxis(ctx, scene);
+  drawFlight(ctx, scene);
   ctx.textAlign = 'left';
   if (scene.shippedNote > 0) {
     ctx.globalAlpha = scene.shippedNote;
     ctx.font = `10.5px ${MONO}`;
     ctx.fillStyle = RED;
-    ctx.fillText(`what shipped: the sum of ${scene.accumulate} gradients, never divided, and no update for the last micro-batch`, LEFT, 418);
+    ctx.fillText(`what shipped: the sum of ${scene.accumulate} gradients, never divided, and no update for the last micro-batch`, LEFT, 418 - DROP * (1 - ease(scene.shippedNote)));
     ctx.globalAlpha = 1;
   }
   if (scene.practice > 0) {
@@ -406,7 +516,7 @@ export function drawScene(ctx, scene) {
     ctx.globalAlpha = scene.practice;
     ctx.font = `10.5px ${MONO}`;
     ctx.fillStyle = AMBER;
-    ctx.fillText(`practice: micro-batches of ${p.sizes.join(', ')}; update at ${p.minExamples} examples or more: ${p.updates.map((u) => `${u.examples} examples, weight ${f4(u.weight)}`).join('; ')}`, LEFT, 438);
+    ctx.fillText(`practice: micro-batches of ${p.sizes.join(', ')}; update at ${p.minExamples} examples or more: ${p.updates.map((u) => `${u.examples} examples, weight ${f4(u.weight)}`).join('; ')}`, LEFT, 438 - DROP * (1 - ease(scene.practice)));
     ctx.globalAlpha = 1;
   }
   // The key.

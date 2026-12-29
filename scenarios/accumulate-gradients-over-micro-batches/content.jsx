@@ -239,12 +239,13 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own ten examples at a reading pace: a little under half a
-          minute in all. The five micro-batches sit in a row across the top. One at a time, each adds its gradient
-          sum to the box of what is waiting, and the count of examples behind that sum goes up. On the fourth the
-          sum is divided by eight and the green marker moves along the weight line from 0 to 1.9125; the fifth,
-          left over, moves it to 2.3203. Two more epochs follow, and the marker settles near 3, under the dashed
-          line. Then the loop that shipped is run on the same data: its red marks jump to 7.65, to -3.63, and to
-          13.01. The last step shows the practice variation. Step through with the buttons. The figure rests for
+          minute in all. The five micro-batches drop into a row across the top. One at a time, an outline closes
+          in on each card, its gradient sum is written on it, and a copy flies down into the box of what is
+          waiting, where the held sum and the count of examples behind it go up. On the fourth the sum is divided
+          by eight and the green marker slides along the weight line from 0 to 1.9125 as the box empties; the
+          fifth, left over, moves it to 2.3203. Two more epochs follow, the marker gliding from weight to weight
+          until it settles near 3, under the dashed line. Then the loop that shipped is run on the same data: a red
+          marker jumps to 7.65, to -3.63, and to 13.01. The last step shows the practice variation. Step through with the buttons. The figure rests for
           two minutes before it plays again, and the motion setting in the site header can slow or stop it. Every
           number comes from the same functions run in the browser and is compared with the Python run.
         </span>

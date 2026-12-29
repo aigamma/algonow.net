@@ -59,7 +59,6 @@ const NOT_YET_ANIMATED = new Set([
   'train-on-halves-of-the-labels-before-buying-more', 'treat-a-sentinel-as-missing-not-as-a-number',
   'turn-top-log-probabilities-into-soft-labels', 
   'verify-quote-playback-window',
-  'weight-the-loss-by-class-frequency',
 ]);
 
 const rows = await measureAll();

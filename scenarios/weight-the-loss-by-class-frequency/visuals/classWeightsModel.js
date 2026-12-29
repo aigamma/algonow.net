@@ -6,6 +6,8 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 
+import { clamp01, ramp, ease, got, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -117,8 +119,8 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// In motion a dot glides to its chance in GLIDE seconds, from the moment it starts to fade in.
+export const GLIDE = 0.6;
 
 // The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -131,6 +133,16 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const count = trace.tickets.length;
+  // In motion: a white ring on each dot that step 500 flags as the threshold comes, and a ring on the number of each loss
+  // that is kept, red for the plain loss and green for the weighted one, as its line comes.
+  const [rings, ring] = ringsFor(beat.kind, local);
+  trace.tickets.forEach((row, place) => { if (row.late >= trace.threshold) ring({ box: [xOf(place) - 9, yOf(row.late) - 9, 18, 18] }, INK, 'late', 3.25); });
+  const end = (row, weights) => X_BAR + (weights.nobody * row.nobody + weights.person * row.person) * SCALE;
+  trace.checkpoints.forEach((row, k) => {
+    if (row.name === trace.keptShipped) ring({ box: [end(row, { nobody: 1, person: 1 }) + 4, BAR_ROWS[k] - 1, 78, 17] }, RED, 'shipped', 3.2);
+    if (row.name === trace.keptWeighted) ring({ box: [end(row, trace.weights) + 4, BAR_ROWS[k + 2] - 1, 78, 17] }, GREEN, 'rule', 3.2);
+  });
+  const glides = (kind) => trace.tickets.map((row, k) => state(kind, 0.5 + 2 * k / count, GLIDE));
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, threshold: trace.threshold, tickets: trace.tickets, weights: trace.weights, checkpoints: trace.checkpoints,
     keptShipped: trace.keptShipped, keptWeighted: trace.keptWeighted, best: trace.best, practice: trace.practice,
     earlyDots: state('intro', 0.5, 2.0) * count,
@@ -142,7 +154,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
     weightedBars: state('rule', 0.6, 1.6) * 2,
     ruleLine: state('rule', 3.2, 0.5),
     practiceLine: state('practice', 0.6, 0.5),
-    finished };
+    finished,
+    motion: { rings, early: glides('intro'), late: glides('late') } };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -174,10 +187,13 @@ export function drawScene(ctx, scene) {
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
   ctx.lineWidth = 1;
+  const m = scene.motion;
+  // In motion a text that fades in rises into its place as it does.
+  const up = (alpha) => (m ? away(alpha) : 0);
   const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label(ctx, text, x, y, color, size, align);
+    label(ctx, text, x, y + up(alpha), color, size, align);
     ctx.globalAlpha = 1;
   };
   const total = scene.tickets.length;
@@ -202,13 +218,15 @@ export function drawScene(ctx, scene) {
     const early = clamp01(scene.earlyDots - place);
     if (early > 0) {
       ctx.globalAlpha = early;
-      dot(ctx, x, yOf(row.early), 4, DIM);
+      // In motion the dot of step 300 goes up from the zero line to its chance.
+      dot(ctx, x, yOf(row.early * ease(got(m?.early, place))), 4, DIM);
       ctx.globalAlpha = 1;
     }
     const late = clamp01(scene.lateDots - place);
     if (late > 0) {
       ctx.globalAlpha = late;
-      dot(ctx, x, yOf(row.late), 5, INK);
+      // In motion the dot of step 500 goes from the chance of step 300 to its own.
+      dot(ctx, x, yOf(row.late - (row.late - row.early) * (1 - ease(got(m?.late, place)))), 5, INK);
       ctx.globalAlpha = 1;
     }
   });
@@ -217,8 +235,9 @@ export function drawScene(ctx, scene) {
   if (scene.thresholdLine > 0) {
     ctx.globalAlpha = scene.thresholdLine;
     ctx.fillStyle = DIM;
-    ctx.fillRect(X0 - 16, yOf(scene.threshold), (total - 1) * PITCH + 32, 1);
-    label(ctx, 'flagged at this line or above', X0 - 10, yOf(scene.threshold) + 12, DIM, 9);
+    // In motion the threshold grows across the chart.
+    ctx.fillRect(X0 - 16, yOf(scene.threshold), ((total - 1) * PITCH + 32) * ease(m ? scene.thresholdLine : 1), 1);
+    label(ctx, 'flagged at this line or above', X0 - 10, yOf(scene.threshold) + 12 + up(scene.thresholdLine), DIM, 9);
     ctx.globalAlpha = 1;
   }
 
@@ -233,16 +252,19 @@ export function drawScene(ctx, scene) {
     if (bar.shown <= 0) return;
     const y = BAR_ROWS[place];
     ctx.globalAlpha = bar.shown;
-    if (bar.group !== '') label(ctx, bar.group, X_LABEL, y + 11, DIM);
-    label(ctx, bar.row.name, X_NAME, y + 11, INK);
-    const nobody = bar.weights.nobody * bar.row.nobody * SCALE;
-    const person = bar.weights.person * bar.row.person * SCALE;
+    const rise = y + 11 + up(bar.shown);
+    if (bar.group !== '') label(ctx, bar.group, X_LABEL, rise, DIM);
+    label(ctx, bar.row.name, X_NAME, rise, INK);
+    // In motion the bar grows from its start, the part of the tickets that need nobody first, with its number at its end.
+    const missing = (1 - ease(m ? bar.shown : 1)) * (bar.weights.nobody * bar.row.nobody + bar.weights.person * bar.row.person) * SCALE;
+    const nobody = bar.weights.nobody * bar.row.nobody * SCALE - Math.max(0, missing - bar.weights.person * bar.row.person * SCALE);
+    const person = Math.max(0, bar.weights.person * bar.row.person * SCALE - missing);
     ctx.fillStyle = NOBODY;
     ctx.fillRect(X_BAR, y, nobody, 14);
     ctx.fillStyle = PERSON;
     ctx.fillRect(X_BAR + nobody, y, person, 14);
     const kept = bar.row.name === bar.kept;
-    label(ctx, kept ? `${bar.value.toFixed(3)}  kept` : bar.value.toFixed(3), X_BAR + nobody + person + 8, y + 11, kept ? bar.color : DIM);
+    label(ctx, kept ? `${bar.value.toFixed(3)}  kept` : bar.value.toFixed(3), X_BAR + nobody + person + 8, rise, kept ? bar.color : DIM);
     ctx.globalAlpha = 1;
   });
   say(scene.weightsLine, `the weights: ${scene.weights.nobody.toFixed(2)} for each of the ${total - need} tickets that need nobody, and ${scene.weights.person.toFixed(2)} for each of the ${need} that need a person`, X_LABEL, 296, INK);
@@ -267,4 +289,5 @@ export function drawScene(ctx, scene) {
   ctx.fillStyle = PERSON; ctx.fillRect(x, 440, 22, 12);
   label(ctx, `the loss of the ${need} that need a person`, x + 30, 450);
   ctx.globalAlpha = 1;
+  if (m) drawRings(ctx, m.rings, (one) => one.box);
 }

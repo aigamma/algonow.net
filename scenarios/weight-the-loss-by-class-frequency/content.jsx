@@ -249,9 +249,11 @@ export const content = {
           the weights are written, the bars are drawn again with them, and the part of the two
           tickets is now the larger one: step 500 has the shorter bar and is kept. Lines at the
           bottom sum up each way, and the last step gives the result of the practice variation.
-          Step through with the buttons. The figure rests for two minutes before it plays again,
-          and the motion setting in the site header can slow or stop it. Every result comes from
-          the same functions run in the browser and is compared with the Python run.
+          In motion, each dot of step 500 glides from its chance at step 300, and each bar grows
+          from its start, the part of the eighteen first. Step through with the buttons. The
+          figure rests for two minutes before it plays again, and the motion setting in the site
+          header can slow or stop it. Every result comes from the same functions run in the
+          browser and is compared with the Python run.
         </span>
       </figcaption>
     </figure>

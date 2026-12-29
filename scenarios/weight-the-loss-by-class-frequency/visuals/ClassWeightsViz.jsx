@@ -22,7 +22,7 @@ export default function ClassWeightsViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Twenty tickets side by side, two of them marked as needing a person. For each ticket two dots give the chance that each checkpoint assigns: at step 300 every dot is at 0.2 or below, and at step 500 five dots are above the line at 0.5, both tickets that need a person and three others. Below, four bars show the loss of each checkpoint in two parts, from the eighteen tickets that need nobody and from the two that need a person. Added up plainly, step 300 has the shorter bar, 0.271 against 0.325. With the weights the part of the two tickets grows nine times against the other, and step 500 has the shorter bar, 0.427 against 0.930"
+      ariaLabel="Twenty tickets side by side, two of them marked as needing a person. For each ticket two dots give the chance that each checkpoint assigns: at step 300 every dot is at 0.2 or below, and at step 500 five dots are above the line at 0.5, both tickets that need a person and three others. Below, four bars show the loss of each checkpoint in two parts, from the eighteen tickets that need nobody and from the two that need a person. Added up plainly, step 300 has the shorter bar, 0.271 against 0.325. With the weights the part of the two tickets grows nine times against the other, and step 500 has the shorter bar, 0.427 against 0.930. In motion, each dot of step 500 glides from its chance at step 300, each bar grows from its start, and a ring closes on each flagged dot and on each loss that is kept."
     />
   );
 }

@@ -250,8 +250,15 @@ export const content = {
           Marks show the three states that the teacher is asked about. In the right
           grid the student has those three rows more: after a slip one light box
           follows, then dark boxes again, and the task is done. Three lines give the
-          results, and a last line the practice variation. Step through with the
-          buttons. The figure rests for two minutes before it plays again, and the
+          results, and a last line the practice variation. In motion, each task comes
+          in turn: its number drops into place and its boxes grow in from the left,
+          one move after another. After a slip each red box grows in as the move is
+          counted, and the tasks come once more in the right grid. The marks grow in
+          under the boxes, and the lines rise in. Rings close on what each step points
+          at: white on the moves of the first task and on the states asked about, red
+          on the red boxes of each task that slipped and on the tasks done as shipped,
+          green on each light box and on the tasks done with the rule, and amber on
+          the practice variation. Step through with the buttons. The figure rests for two minutes before it plays again, and the
           motion setting in the site header can slow or stop it. Every result comes
           from the same functions in the browser and is compared with the Python run.
         </span>

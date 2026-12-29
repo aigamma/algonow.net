@@ -7,9 +7,16 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from
 // the real functions, so the picture cannot drift.
 
+import { ease, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
+// In motion a part comes DROP px into its place, a box grows from its left over 0.2 seconds, the boxes of a run
+// 0.1 seconds apart, and a ring closes in on its part from CLOSE_IN px out: 0.3 seconds to close, and 0.4 to fade
+// once it has closed.
+export const DROP = 8, CLOSE_IN = 6;
+const RING_CLOSE = 0.3, RING_FADE = 0.4, COME = 0.4, GROW = 0.2, PACE = 0.1;
 
 // A state is a pair of a stage and the wrong move that was made there, or '' when none was. A table of moves is a
 // Map from the two parts of a state, joined, to a move.
@@ -146,10 +153,36 @@ export function buildTimeline(trace, data) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// The lines under the grids that a ring points into, each in pieces: the rows of the table as shipped (the count, and
+// the rest); the result as shipped (what comes before the tasks done, the tasks done, what comes between, and the same
+// states); the result of the rule (what comes before the tasks done, the tasks done, a comma, the moves, a blank, and
+// what the teacher needs); and the result of the practice variation (what comes before the tasks done with the
+// answer, those, what comes between, and the tasks done in the order of the names).
+export const PRACTICE_SAID = 'practice: with room for few states, ';
+export const PRACTICE_FIRST = 'the ones in which the most tasks were lost come first';
+export function linesOf(trace) {
+  const { shipped, rule, practice } = trace;
+  const tasks = shipped.rows.length;
+  return {
+    rows: [several(shipped.table, 'row', 'rows'), ', from the runs of the teacher'],
+    shipped: ['as shipped: ', `${shipped.done} of ${tasks} tasks done`, '; more runs of the teacher show ', `the same ${several(trace.shown.length, 'state', 'states')}`],
+    rule: ['with the rule: ', `${rule.done} of ${tasks} tasks done`, ', in ', several(rule.moves, 'move', 'moves'), ' where ', `the teacher needs ${trace.teacher}`],
+    practice: ['practice: ', `${practice.answer.done} of ${practice.answer.tasks} tasks done`, ` with room for ${ROOM} states; `, `in the order of their names, ${practice.shipped.done}`],
+  };
+}
+// Where the box of a state stands in a run: its move in the first row whose run is in that state.
+export function firstBoxOf(part, state) {
+  const place = part.rows.findIndex((row) => row.states.some((other) => other[0] === state[0] && other[1] === state[1]));
+  return [place, part.rows[place].states.findIndex((other) => other[0] === state[0] && other[1] === state[1])];
+}
+// The boxes of each row that stand in a state that the table has no row for: the first such move, and how many.
+export const stuckOf = (part, known) => part.rows.map((row) => {
+  const moves = row.states.map((state, move) => (state[1] && !known.some((other) => other[0] === state[0] && other[1] === state[1]) ? move : -1)).filter((move) => move >= 0);
+  return moves.length ? [moves[0], moves.length] : null;
+});
 
-// The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
+// The drawable state at `elapsed` seconds: how much of each part is drawn, the caption, and the motion: how far each
+// part has come, and the rings.
 export function sceneAt(timeline, trace, data, elapsed) {
   const t = Math.max(0, Math.min(elapsed, timeline.duration));
   let beatIndex = timeline.beats.findIndex((beat) => t < beat.start + beat.duration);
@@ -159,20 +192,83 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const finished = t >= timeline.duration;
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
+  const { shipped, rule, asked } = trace;
+  const tasks = shipped.rows.length;
+  const shippedLine = state('shipped', 0.6, 0.5), askedLine = state('asked', 0.6, 0.5), ruleLine = state('result', 0.6, 0.5);
+  const practice = state('practice', 0.4, 0.5), practiceLine = state('practice', 2.6, 0.5);
+
+  // In motion. Each task comes at the moment that it is counted in: its number drops into its place, and its boxes grow
+  // in one after another from the left, as the student makes its moves, and so does the box that ends a task that is
+  // done. After a slip each box of a state that the student has no row for grows in as it is counted in. The marks
+  // under the states that the teacher is asked about grow in one after another, and each head drops in with its grid.
+  // The boxes of a run come PACE seconds apart, or closer when a task may take many moves, so that every run is in
+  // well before its step ends.
+  const pace = Math.min(PACE, 0.8 / Math.max(1, data.limit));
+  const runsOf = (kind, base, span) => Array.from({ length: tasks }, (unused, place) => Array.from({ length: data.limit + 1 }, (none, move) => state(kind, base + span * place / tasks + pace * move, GROW)));
+  const coming = (kind, base, span) => Array.from({ length: tasks }, (unused, place) => state(kind, base + span * place / tasks, COME));
+  const motion = { shippedRuns: runsOf('start', 0.3, 2.6), shippedIds: coming('start', 0.3, 2.6), lost: Array.from({ length: data.limit }, (unused, k) => state('lost', 0.4 + 2.6 * k / data.limit, GROW)),
+    marks: asked.map((one, k) => state('asked', 0.6 + Math.min(0.2, 0.8 / Math.max(1, asked.length - 1)) * k, COME)), ruleRuns: runsOf('rule', 0.4, 2.8), ruleIds: coming('rule', 0.4, 2.8),
+    heads: { shipped: state('start', 0.3, COME), rule: state('rule', 0.4, COME) }, texts: { shippedLine, askedLine, ruleLine, practice, practiceLine } };
+
+  // The rings: each closes in on a part that its step points at, and is gone before the step ends.
+  const rings = [];
+  const ringOn = (spec, color, kind, start) => {
+    if (beatIndex !== indexOf(kind)) return;
+    const close = ramp(local, start, RING_CLOSE), gone = ramp(local, start + 0.35, RING_FADE);
+    if (close > 0 && gone < 1) rings.push({ ...spec, color, close, gone });
+  };
+  const part = (x, y, before, text) => ({ x, y, before, text, pad: 2 });
+  const boxes = (x, y, wide) => ({ box: [x, y, wide, GRID.high], pad: 2 });
+  // Several rings one after another over a window of `span` seconds.
+  const spread = (from, span, k, count) => from + span * k / Math.max(1, count - 1);
+  const lines = linesOf(trace);
+  // The first task: the moves on the way of the teacher, and the box that ends it if it is done.
+  if (tasks) {
+    const first = shipped.rows[0], way = first.states.findIndex((one) => one[1]), moves = way < 0 ? first.states.length : way;
+    if (moves) ringOn(boxes(GRID.shipped, yOfTask(0), moves * GRID.pitch - (GRID.pitch - GRID.wide)), INK, 'start', 3.0);
+    if (first.done) ringOn(boxes(xOfMove(GRID.shipped, first.moves), yOfTask(0), 8), GREEN, 'start', 3.4);
+  }
+  // After a slip: the boxes of each task that stand in a state that the student has no row for, one task after another.
+  const stuck = stuckOf(shipped, []).map((found, place) => [found, place]).filter(([found]) => found);
+  stuck.forEach(([[move, count], place], k) => ringOn(boxes(xOfMove(GRID.shipped, move), yOfTask(place), count * GRID.pitch - (GRID.pitch - GRID.wide)), RED, 'lost', spread(2.5, 0.8, k, stuck.length)));
+  // As shipped: the rows of the table, the tasks done, and the states that every run of the teacher shows.
+  ringOn(part(GRID.shipped, TEXT.rows, '', lines.rows[0]), INK, 'shipped', 1.3);
+  ringOn(part(X_NOTE, 386, lines.shipped[0], lines.shipped[1]), RED, 'shipped', 1.9);
+  ringOn(part(X_NOTE, 386, lines.shipped.slice(0, 3).join(''), lines.shipped[3]), INK, 'shipped', 2.5);
+  // The states that the teacher is asked about, one after another: the first box of each, and its name.
+  asked.forEach((one, k) => {
+    const [place, move] = firstBoxOf(shipped, one), at = 1.6 + Math.min(0.5, 1 / Math.max(1, asked.length - 1)) * k;
+    ringOn(boxes(xOfMove(GRID.shipped, move), yOfTask(place), GRID.wide), INK, 'asked', at);
+    ringOn(part(X_NOTE, TEXT.asked, `asked: ${asked.slice(0, k).map((other) => `${named(other)}, `).join('')}`, named(one)), INK, 'asked', at);
+  });
+  // With the rule: each box of a state after a slip that the student now has a row for, as it has grown in.
+  rule.rows.forEach((row, place) => row.states.forEach((one, move) => {
+    if (one[1] && asked.some((other) => other[0] === one[0] && other[1] === one[1])) ringOn(boxes(xOfMove(GRID.rule, move), yOfTask(place), GRID.wide), GREEN, 'rule', Math.min(3.6, 0.4 + 2.8 * place / tasks + pace * move + GROW));
+  }));
+  // The result of the rule: the tasks done, the moves, and what the teacher needs.
+  ringOn(part(X_NOTE, 404, lines.rule[0], lines.rule[1]), GREEN, 'result', 1.3);
+  ringOn(part(X_NOTE, 404, lines.rule.slice(0, 3).join(''), lines.rule[3]), INK, 'result', 1.9);
+  ringOn(part(X_NOTE, 404, lines.rule.slice(0, 5).join(''), lines.rule[5]), INK, 'result', 2.5);
+  // The practice variation: which states come first, and the tasks done each way.
+  ringOn(part(X_NOTE, TEXT.call, PRACTICE_SAID, PRACTICE_FIRST), AMBER, 'practice', 1.2);
+  ringOn(part(X_NOTE, 422, lines.practice[0], lines.practice[1]), AMBER, 'practice', 3.0);
+  ringOn(part(X_NOTE, 422, lines.practice.slice(0, 3).join(''), lines.practice[3]), AMBER, 'practice', 3.4);
+
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace, data,
     // The tasks come in one after another, as far as the student is on the way of the teacher.
-    rows: Math.ceil(state('start', 0.3, 2.6) * trace.shipped.rows.length),
+    rows: Math.ceil(state('start', 0.3, 2.6) * tasks),
     // After a slip the student stays where it is: its moves there come in one after another.
     lost: Math.ceil(state('lost', 0.4, 2.6) * data.limit),
-    shippedLine: state('shipped', 0.6, 0.5),
+    shippedLine,
     // The states that the teacher is asked about are marked and named.
-    asked: state('asked', 0.6, 0.5),
+    asked: askedLine,
     // The tasks once more, with the rows that the teacher added.
-    again: Math.ceil(state('rule', 0.4, 2.8) * trace.rule.rows.length),
-    ruleLine: state('result', 0.6, 0.5),
-    practice: state('practice', 0.4, 0.5),
-    practiceLine: state('practice', 2.6, 0.5),
-    finished };
+    again: Math.ceil(state('rule', 0.4, 2.8) * rule.rows.length),
+    ruleLine,
+    practice,
+    practiceLine,
+    finished,
+    motion: { ...motion, rings } };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -188,6 +284,22 @@ export const X_NOTE = 28, GRID = { top: 92, row: 20, high: 14, pitch: 30, wide: 
 export const xOfMove = (left, count) => left + count * GRID.pitch;
 export const yOfTask = (place) => GRID.top + place * GRID.row;
 
+// What a picture at rest is drawn with: no motion, every part in its place.
+const REST = { rings: [], shippedRuns: [], shippedIds: [], lost: [], marks: [], ruleRuns: [], ruleIds: [], heads: {}, texts: {} };
+const got = (list, key) => (list === undefined || list[key] === undefined ? 1 : list[key]);
+const away = (progress) => DROP * (1 - ease(progress));
+export const CHAR = 6.3;
+// The width of a text under the grids: measured by the canvas in its size where it can measure, and counted in signs
+// where it cannot.
+export const widthOf = (ctx, text) => { ctx.font = `10.5px ${MONO}`; return ctx.measureText(text)?.width ?? [...text].length * CHAR; };
+// The box of a ring, `pad` px out: around boxes of a grid, or around a part of a text, from the left of its first sign
+// to the right of its last, and from its top to its foot.
+function boxOf(ctx, ring) {
+  if (ring.box) return [ring.box[0] - ring.pad, ring.box[1] - ring.pad, ring.box[2] + 2 * ring.pad, ring.box[3] + 2 * ring.pad];
+  const left = ring.x + widthOf(ctx, ring.before);
+  return [left - ring.pad, ring.y - 9 - ring.pad, widthOf(ctx, ring.text) + 2 * ring.pad, 11 + 2 * ring.pad];
+}
+
 function label_(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
   ctx.textAlign = align;
@@ -196,6 +308,8 @@ function label_(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
 }
 
 export function drawScene(ctx, scene) {
+  const m = scene.motion || REST;
+  const off = (key) => away(got(m.texts, key));
   ctx.globalAlpha = 1;
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
@@ -207,51 +321,58 @@ export function drawScene(ctx, scene) {
     ctx.globalAlpha = 1;
   };
   const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
+  // A box that grows from its left: as wide as it has grown.
+  const grown = (progress, x, y, wide, high, color) => { if (progress > 0) bar(x, y, wide * ease(progress), high, color); };
   const { trace, data } = scene;
   const { shipped, rule, asked, practice } = trace;
   const tasks = shipped.rows.length;
   label_(ctx, `${several(tasks, 'task', 'tasks')} done by the student: what happens after a slip?`, X_NOTE, 30, INK, 13);
   label_(ctx, 'a row for each task and a box for each move; a red box is a state that the student has no row for', X_NOTE, 50, DIM);
 
-  // One grid: the rows that are drawn, each as far as it may go.
-  const grid = (left, part, count, lostMoves, known) => {
+  // One grid: the rows that are drawn, each as far as it may go. In motion the number of a task drops into its place,
+  // and its boxes grow in one after another; a box of a state without a row that comes after a slip grows in as it is
+  // counted in, when `lostIn` is given.
+  const grid = (left, part, count, lostMoves, known, runs, ids, lostIn) => {
     part.rows.slice(0, count).forEach((row, place) => {
-      const y = yOfTask(place);
-      label_(ctx, String(row.task), left - 12, y + 11, DIM, 10.5, 'right');
+      const y = yOfTask(place), came = got(ids, place), run_ = runs[place];
+      say(came, String(row.task), left - 12, y + 11 - away(came), DIM, 10.5, 'right');
       let stuck = 0;
       row.states.forEach((state, move) => {
         // A state after a slip that has no row: only as many of these boxes as the scene has reached.
         const lost = Boolean(state[1]), bare = lost && !known.some((other) => other[0] === state[0] && other[1] === state[1]);
         if (bare) { stuck += 1; if (stuck > lostMoves) return; }
-        bar(xOfMove(left, move), y, GRID.wide, GRID.high, bare ? RED : (lost ? DIM : TRACK));
+        grown(bare && lostIn ? got(lostIn, stuck - 1) : got(run_, move), xOfMove(left, move), y, GRID.wide, GRID.high, bare ? RED : (lost ? DIM : TRACK));
       });
-      if (row.done) bar(xOfMove(left, row.moves), y, 8, GRID.high, GREEN);
+      if (row.done) grown(got(run_, row.moves), xOfMove(left, row.moves), y, 8, GRID.high, GREEN);
     });
   };
-  if (scene.rows > 0) label_(ctx, 'as shipped', GRID.shipped, TEXT.head, INK);
-  grid(GRID.shipped, shipped, scene.rows, scene.lost, []);
-  if (scene.again > 0) label_(ctx, 'with the rule', GRID.rule, TEXT.head, INK);
-  grid(GRID.rule, rule, scene.again, data.limit, asked);
+  const head = (progress, text, x) => say(progress, text, x, TEXT.head - away(progress), INK);
+  if (scene.rows > 0) head(got(m.heads, 'shipped'), 'as shipped', GRID.shipped);
+  grid(GRID.shipped, shipped, scene.rows, scene.lost, [], m.shippedRuns, m.shippedIds, m.lost);
+  if (scene.again > 0) head(got(m.heads, 'rule'), 'with the rule', GRID.rule);
+  grid(GRID.rule, rule, scene.again, data.limit, asked, m.ruleRuns, m.ruleIds);
 
-  // The rows of the two tables, under the grids.
-  say(scene.shippedLine, `${several(shipped.table, 'row', 'rows')}, from the runs of the teacher`, GRID.shipped, TEXT.rows, DIM);
-  say(scene.again > 0 ? 1 : 0, asked.length ? `${several(rule.table, 'row', 'rows')}: ${asked.length} more, at states that the student reached` : `${several(rule.table, 'row', 'rows')}: there was nothing to add`, GRID.rule, TEXT.rows, DIM);
-  // The states that the teacher is asked about: a mark under the first box of each, and their names.
+  // The rows of the two tables, under the grids. In motion each rises into its place as it fades in.
+  const lines = linesOf(trace);
+  say(scene.shippedLine, lines.rows.join(''), GRID.shipped, TEXT.rows + off('shippedLine'), DIM);
+  const ruled = scene.again > 0 ? got(m.heads, 'rule') : 0;
+  say(ruled, asked.length ? `${several(rule.table, 'row', 'rows')}: ${asked.length} more, at states that the student reached` : `${several(rule.table, 'row', 'rows')}: there was nothing to add`, GRID.rule, TEXT.rows + away(ruled), DIM);
+  // The states that the teacher is asked about: a mark under the first box of each, and their names. In motion each
+  // mark grows from its left, one after another.
   if (scene.asked > 0) {
-    asked.forEach((state) => {
-      const place = shipped.rows.findIndex((row) => row.states.some((other) => other[0] === state[0] && other[1] === state[1]));
-      const move = shipped.rows[place].states.findIndex((other) => other[0] === state[0] && other[1] === state[1]);
-      bar(xOfMove(GRID.shipped, move), yOfTask(place) + GRID.high + 1, GRID.wide, 2, INK);
+    asked.forEach((state, k) => {
+      const [place, move] = firstBoxOf(shipped, state);
+      grown(got(m.marks, k), xOfMove(GRID.shipped, move), yOfTask(place) + GRID.high + 1, GRID.wide, 2, INK);
     });
   }
-  say(scene.asked, asked.length ? `asked: ${asked.map(named).join(', ')}` : 'asked: nothing, for no state is new', X_NOTE, TEXT.asked, INK);
+  say(scene.asked, asked.length ? `asked: ${asked.map(named).join(', ')}` : 'asked: nothing, for no state is new', X_NOTE, TEXT.asked + off('askedLine'), INK);
 
   // The practice variation.
-  say(scene.practice, 'practice: with room for few states, the ones in which the most tasks were lost come first', X_NOTE, TEXT.call, AMBER);
+  say(scene.practice, `${PRACTICE_SAID}${PRACTICE_FIRST}`, X_NOTE, TEXT.call + off('practice'), AMBER);
 
-  say(scene.shippedLine, `as shipped: ${shipped.done} of ${tasks} tasks done; more runs of the teacher show the same ${several(trace.shown.length, 'state', 'states')}`, X_NOTE, 386, RED);
-  say(scene.ruleLine, `with the rule: ${rule.done} of ${tasks} tasks done, in ${several(rule.moves, 'move', 'moves')} where the teacher needs ${trace.teacher}`, X_NOTE, 404, GREEN);
-  say(scene.practiceLine, `practice: ${practice.answer.done} of ${practice.answer.tasks} tasks done with room for ${ROOM} states; in the order of their names, ${practice.shipped.done}`, X_NOTE, 422, AMBER);
+  say(scene.shippedLine, lines.shipped.join(''), X_NOTE, 386 + off('shippedLine'), RED);
+  say(scene.ruleLine, lines.rule.join(''), X_NOTE, 404 + off('ruleLine'), GREEN);
+  say(scene.practiceLine, lines.practice.join(''), X_NOTE, 422 + off('practiceLine'), AMBER);
 
   // The key.
   bar(29, 442, 16, 10, TRACK);
@@ -264,4 +385,18 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'done', 665, 451);
   bar(778, 444, 18, 6, AMBER);
   label_(ctx, 'practice', 803, 451);
+
+  // The rings, over everything: each closes in on its part from a little way out, and fades once it has closed.
+  for (const ring of m.rings) {
+    const edge = boxOf(ctx, ring);
+    const out = CLOSE_IN * (1 - ease(ring.close));
+    ctx.globalAlpha = 1 - ring.gone;
+    ctx.strokeStyle = ring.color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.rect(edge[0] - out, edge[1] - out, edge[2] + 2 * out, edge[3] + 2 * out);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = 1;
 }

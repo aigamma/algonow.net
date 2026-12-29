@@ -5,8 +5,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, keyOf, teacher, step, shownByTeacher, slipAt, run, inOrder, reached, withLabels, summed, toAsk, several, all, named, xOfMove, yOfTask, ROOM, X_NOTE, GRID, TEXT, W, H }
+import { buildTrace, buildTimeline, sceneAt, drawScene, keyOf, teacher, step, shownByTeacher, slipAt, run, inOrder, reached, withLabels, summed, toAsk, several, all, named, xOfMove, yOfTask, ROOM, X_NOTE, GRID, TEXT, W, H,
+  DROP, CLOSE_IN, linesOf, firstBoxOf, stuckOf, PRACTICE_SAID, PRACTICE_FIRST, widthOf, CHAR }
   from '../scenarios/label-the-states-the-student-reaches/visuals/studentStatesModel.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const from = (relative) => new URL(`../scenarios/label-the-states-the-student-reaches/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('tasks.json'), 'utf8'));
@@ -17,6 +19,8 @@ const trace = buildTrace(data);
 const timeline = buildTimeline(trace, data);
 const kinds = timeline.beats.map((beat) => beat.kind);
 const scene = (seconds) => sceneAt(timeline, trace, data, seconds);
+// The scene without its motion: every part that is there stands in its place, as the still picture draws it.
+const still = (seconds) => ({ ...scene(seconds), motion: undefined });
 const beatOf = (kind) => timeline.beats.find((beat) => beat.kind === kind);
 const endOf = (kind) => beatOf(kind).start + beatOf(kind).duration - 0.01;
 const INK = '#e9edf6', DIM = '#9aa5bd', TRACK = '#33405c', GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
@@ -204,17 +208,17 @@ test('captions state the measured results, in the numbers the Python output prin
 });
 
 test('as shipped a task with a slip is red from the move after the slip to its last move', () => {
-  const early = drawn(0.1);
+  const early = drawn(0.1, still);
   assert.deepEqual([early.rects.filter((rect) => rect.y < 430), early.written.filter((entry) => entry.y < 60).map((entry) => [entry.text, entry.x, entry.y, entry.color]), early.written.filter((entry) => entry.y > 60 && entry.y < 430)],
     [[], [['10 tasks done by the student: what happens after a slip?', 28, 30, INK], ['a row for each task and a box for each move; a red box is a state that the student has no row for', 28, 50, DIM]], []]);
-  const some = drawn(beatOf('start').start + 1.4);
+  const some = drawn(beatOf('start').start + 1.4, still);
   assert.deepEqual([scene(beatOf('start').start + 1.4).rows, boxesOf(some, LEFT), numbersOf(some, LEFT), onLine(some, 78), boxesOf(some, RIGHT)],
     [5, wantedBoxes(expected.shipped, LEFT, 5, 0, []), [['1', 103, DIM], ['2', 123, DIM], ['3', 143, DIM], ['4', 163, DIM], ['5', 183, DIM]], [['as shipped', 150, INK]], []], 'the tasks come in one after another, as far as the student is on the way of the teacher');
   const start = drawn(endOf('start'));
   assert.deepEqual([boxesOf(start, LEFT), boxesOf(start, LEFT).filter((box) => box[1] === 92), boxesOf(start, LEFT).filter((box) => box[1] === 112), boxesOf(start, LEFT).filter((box) => box[3] === RED).length, boxesOf(start, LEFT).filter((box) => box[3] === GREEN).length],
     [wantedBoxes(expected.shipped, LEFT, 10, 0, []), [[150, 92, 26, TRACK], [180, 92, 26, TRACK], [210, 92, 26, TRACK], [240, 92, 26, TRACK], [270, 92, 8, GREEN]], [[150, 112, 26, TRACK], [180, 112, 26, TRACK]], 0, 5],
     'task 1 is four dark boxes and a green one; task 2 has two boxes so far, and its second move is the slip');
-  const half = drawn(beatOf('lost').start + 1.6);
+  const half = drawn(beatOf('lost').start + 1.6, still);
   assert.deepEqual([scene(beatOf('lost').start + 1.6).lost, boxesOf(half, LEFT), boxesOf(half, LEFT).filter((box) => box[1] === 112).map((box) => box[3])], [4, wantedBoxes(expected.shipped, LEFT, 10, 4, []), [TRACK, TRACK, RED, RED, RED, RED]],
     'after the slip the student stays in a state with no row, move after move');
   const lost = drawn(endOf('lost'));
@@ -222,7 +226,7 @@ test('as shipped a task with a slip is red from the move after the slip to its l
     [wantedBoxes(expected.shipped, LEFT, 10, 8, []), 6 + 5 + 4 + 6 + 5, [[150, 112, 26, TRACK], [180, 112, 26, TRACK], ...[210, 240, 270, 300, 330, 360].map((x) => [x, 112, 26, RED])], [TRACK, TRACK, TRACK, TRACK, RED, RED, RED, RED], 0, []],
     '26 red boxes in five tasks: each of them runs to the eighth move, and no green box follows');
   const shipped = drawn(endOf('shipped'));
-  assert.deepEqual([results(shipped).map((entry) => [entry.text, entry.color]), onLine(shipped, 306), results(drawn(beatOf('shipped').start + 0.4)).length, GRID],
+  assert.deepEqual([results(shipped).map((entry) => [entry.text, entry.color]), onLine(shipped, 306), results(drawn(beatOf('shipped').start + 0.4, still)).length, GRID],
     [[['as shipped: 5 of 10 tasks done; more runs of the teacher show the same 4 states', RED]], [['4 rows, from the runs of the teacher', 150, DIM]], 0, { top: 92, row: 20, high: 14, pitch: 30, wide: 26, shipped: 150, rule: 540 }]);
   assert.deepEqual([150 + 8 * 30 < 540 - 30, 540 + 8 * 30 + 8 < W, 92 + 10 * 20 < 306 - 9, 26 < 30 && 14 + 2 + 2 < 20, 150 - 12 - 2 * 6.3 * 1.1 > 28, 78 + 3 < 92], [true, true, true, true, true, true],
     'the two grids stand side by side with room for eight moves and a green box each, and the rows leave room for the marks under them');
@@ -230,11 +234,11 @@ test('as shipped a task with a slip is red from the move after the slip to its l
 
 test('the teacher is asked about three states, and with those rows a slip is one light box and the task goes on', () => {
   const asked = drawn(endOf('asked'));
-  assert.deepEqual([marksOf(asked), onLine(asked, 330), marksOf(drawn(beatOf('asked').start + 0.4)), onLine(drawn(beatOf('asked').start + 0.4), 330), boxesOf(asked, RIGHT),
+  assert.deepEqual([marksOf(asked), onLine(asked, 330), marksOf(drawn(beatOf('asked').start + 0.4, still)), onLine(drawn(beatOf('asked').start + 0.4, still), 330), boxesOf(asked, RIGHT),
     MARKS.map((mark) => boxesOf(asked, LEFT).some((box) => box[0] === mark[0] && box[1] === mark[1] - 15 && box[3] === RED)), MARKS.map((mark) => boxesOf(asked, LEFT).some((box) => box[0] === mark[0] - 30 && box[1] === mark[1] - 15 && box[3] === RED))],
     [MARKS, [['asked: has_order after refund, has_reason after ask_order, policy_checked after ask_reason', 28, INK]], [], [], [], [true, true, true], [false, false, false]],
     'a mark under the first red box of tasks 2, 4, and 5: the first time that each of the three states was reached');
-  const part = drawn(beatOf('rule').start + 1.6);
+  const part = drawn(beatOf('rule').start + 1.6, still);
   assert.deepEqual([scene(beatOf('rule').start + 1.6).again, boxesOf(part, RIGHT), numbersOf(part, RIGHT), onLine(part, 78), onLine(part, 306)[1]],
     [5, wantedBoxes(expected.rule, RIGHT, 5, 8, ASKED), [['1', 103, DIM], ['2', 123, DIM], ['3', 143, DIM], ['4', 163, DIM], ['5', 183, DIM]], [['as shipped', 150, INK], ['with the rule', 540, INK]], ['7 rows: 3 more, at states that the student reached', 540, DIM]]);
   const rule = drawn(endOf('rule'));
@@ -248,7 +252,7 @@ test('the teacher is asked about three states, and with those rows a slip is one
 });
 
 test('the practice variation has a line and a result', () => {
-  assert.deepEqual([onLine(drawn(endOf('result')), 364), onLine(drawn(endOf('practice')), 364), results(drawn(endOf('practice'))).map((entry) => [entry.text, entry.color])[2], results(drawn(beatOf('practice').start + 2.2)).length],
+  assert.deepEqual([onLine(drawn(endOf('result')), 364), onLine(drawn(endOf('practice')), 364), results(drawn(endOf('practice'))).map((entry) => [entry.text, entry.color])[2], results(drawn(beatOf('practice').start + 2.2, still)).length],
     [[], [['practice: with room for few states, the ones in which the most tasks were lost come first', 28, AMBER]], ['practice: 11 of 12 tasks done with room for 2 states; in the order of their names, 10', AMBER], 2]);
 });
 
@@ -271,7 +275,7 @@ test('the steps come in order: the tasks, the red boxes, the states asked about,
   // with as many red boxes in a row as the scene says, the marks and the names stand only once the teacher is asked,
   // and each line of text stands with its step.
   for (let t = 0; t <= timeline.duration; t += 0.1) {
-    const picture = drawn(t);
+    const picture = drawn(t, still);
     const now = scene(t);
     const where = `at ${t.toFixed(1)}`;
     assert.deepEqual([boxesOf(picture, LEFT), boxesOf(picture, RIGHT), numbersOf(picture, LEFT).length, numbersOf(picture, RIGHT).length, marksOf(picture)],
@@ -297,10 +301,14 @@ test('the final scene holds both grids, the states asked about, and the three re
     before = values;
   }
   const { ctx, calls, written } = recorder();
-  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
+  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, still(t));
   written.length = 0;
   drawScene(ctx, scene(timeline.duration));
   for (const needs of ['fillRect', 'fillText']) assert.ok(calls.has(needs), needs);
+  assert.deepEqual([...calls].sort(), ['fillRect', 'fillText'], 'at rest nothing but boxes and texts');
+  const moving = recorder();
+  for (let t = 0; t <= timeline.duration; t += 0.1) drawScene(moving.ctx, scene(t));
+  assert.deepEqual([...moving.calls].sort(), ['beginPath', 'fillRect', 'fillText', 'measureText', 'rect', 'stroke'], 'in motion the rings are drawn too, each measured where the canvas can measure');
   const said = written.map((entry) => entry.text);
   for (const text of ['10 tasks done by the student: what happens after a slip?', 'a row for each task and a box for each move; a red box is a state that the student has no row for', 'as shipped', 'with the rule', '4 rows, from the runs of the teacher',
     '7 rows: 3 more, at states that the student reached', 'asked: has_order after refund, has_reason after ask_order, policy_checked after ask_reason', 'practice: with room for few states, the ones in which the most tasks were lost come first',
@@ -318,4 +326,294 @@ test('the final scene holds both grids, the states asked about, and the three re
     [[[28, 30, INK], [28, 50, DIM]], true, true, true, true, true, true, 20 + 14 + 26 + 5 + 50 + 10 + 3]);
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds, of = scene) => frame(W, H, of, drawScene, seconds);
+const restingAt = (seconds, of = scene) => frame(W, H, (moment) => ({ ...of(moment), motion: undefined }), drawScene, seconds);
+// Every 0.02 s of a step, and its very last moment.
+const momentsOf = (beat, of = scene) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnAt(t, of)]);
+  out.push([beat.start + beat.duration - 1e-6, drawnAt(beat.start + beat.duration - 1e-6, of)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const howMany = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+// An eased run, sampled every 0.02 s: the steps from one frame to the next rise to one peak and then fall, with no
+// jump at either end, and the first and the last step are small beside the largest: it starts slowly and settles
+// slowly, which a run at an even pace does not.
+const smooth = (values, what) => {
+  const steps = values.slice(1).map((value, k) => value - values[k]);
+  const peak = steps.indexOf(Math.max(...steps));
+  steps.forEach((step, k) => k === 0 || assert.ok(k <= peak ? step >= steps[k - 1] - 1e-9 : step <= steps[k - 1] + 1e-9, `${what} runs smoothly, with no jump`));
+  const moving = steps.filter((step) => step > 1e-9);
+  assert.ok(moving.length >= 5 && moving[0] < steps[peak] / 2 && moving.at(-1) < steps[peak] / 2, `${what} starts slowly and settles slowly`);
+};
+// One part through the moments of a step: when it is drawn, and how.
+const track = (moments, pick) => moments.map(([t, picture]) => [t, pick(picture)]).filter(([, item]) => item);
+// A text that drops (or, with `below`, rises) DROP px into its place and settles there within `soon` seconds of coming
+// in, fading in as it comes; gives when it was first drawn.
+const settlesOn = (items, rest, what, below = false, soon = 0.45) => {
+  const values = items.map(([, item]) => item.y);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(below ? values.map((y) => -y) : values, what);
+  assert.ok(howMany(values) >= 5 && within(values[0], rest + (below ? DROP : -DROP), 1) && within(values.at(-1), rest), `${what} comes ${DROP} px into place`);
+  smooth(below ? values.map((y) => -y) : values, what);
+  assert.ok(items.find(([, item]) => within(item.y, rest))[0] - items[0][0] <= soon, `${what} is in place within ${soon} seconds of coming in`);
+  const alphas = items.map(([, item]) => item.alpha);
+  oneWay(alphas, `${what}, fading in`);
+  assert.ok(alphas[0] < 0.2 && alphas.at(-1) === 1, `${what} fades in as it comes`);
+  return items[0][0];
+};
+// A text anywhere from DROP px above its place (or, with `below`, under it).
+const textOf = (text, x, y, below = false) => (picture) => picture.texts.find((item) => item.alpha > 0 && item.text === text && within(item.x, x, 1e-6) && (below ? item.y >= y && item.y <= y + DROP : item.y <= y && item.y >= y - DROP));
+// A box of a grid, `high` high and in `color`, whose left edge is at (x, y), however wide it has grown.
+const boxAt = (x, y, high, color) => (picture) => picture.rects.find((rect) => within(rect.x, x, 1e-6) && within(rect.y, y, 1e-6) && rect.h === high && rect.color === color);
+// A box that grows from its left edge to its full width with an eased run, in `soon` seconds, no faster and no slower;
+// gives when it was first drawn.
+const grows = (items, wide, what, soon = 0.2) => {
+  const widths = items.map(([, item]) => item.w);
+  assert.ok(widths.length > 0, `${what} is drawn`);
+  oneWay(widths, what);
+  assert.ok(howMany(widths) >= 5 && widths[0] < wide * 0.1 && within(widths.at(-1), wide), `${what} grows from its left edge to its full width`);
+  smooth(widths, what);
+  assert.ok(within(items.find(([, item]) => within(item.w, wide))[0] - items[0][0], soon, 0.03), `${what} grows in ${soon} seconds`);
+  return items[0][0];
+};
+// A ring that closes in on its box from CLOSE_IN px out in 0.3 seconds, and then fades in 0.4 more; gives when it came.
+const closesOn = (moments, color, box, what) => {
+  const own = (picture) => picture.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6)
+    && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6) && within(item.box[3] - item.box[1] - (item.box[2] - item.box[0]), box[3] - box[2], 1e-6));
+  const items = moments.map(([t, picture]) => [t, own(picture)]).filter(([, item]) => item);
+  const widths = items.map(([, item]) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  oneWay(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(howMany(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths.at(-1), box[2], 1e-6), `the ring on ${what} is seen closing in`);
+  smooth(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(within(items.find(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6))[0] - items[0][0], 0.29, 0.03), `the ring on ${what} closes in 0.3 seconds`);
+  const alphas = items.filter(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6)).map(([, item]) => item.alpha);
+  oneWay(alphas.map((alpha) => -alpha), `the ring on ${what}, fading`);
+  assert.ok(alphas[0] === 1 && alphas.at(-1) < 0.1, `the ring on ${what} fades once it has closed`);
+  assert.ok(within(items.at(-1)[0] - items[0][0], 0.73, 0.03), `the ring on ${what} is gone 0.75 seconds after it came`);
+  return items[0][0];
+};
+// The rings of a step, each counted once: by its colour and its middle.
+const ringsOf = (moments) => {
+  const seen = [];
+  for (const [, picture] of moments) {
+    for (const item of picture.paths) {
+      if (item.kind !== 'stroke' || item.alpha <= 0) continue;
+      const x = (item.box[0] + item.box[2]) / 2, y = (item.box[1] + item.box[3]) / 2;
+      if (!seen.some((one) => one.color === item.color && Math.abs(one.x - x) < 0.5 && Math.abs(one.y - y) < 0.5)) seen.push({ color: item.color, x, y });
+    }
+  }
+  return seen;
+};
+// Worked out here, where the canvas cannot measure and a sign of a 10.5 px text is 6.3 px wide: the box of a part of
+// a text, 2 px out, from its top (9 px over its foot) to a little under its foot; and the box of a run of `count` boxes
+// of a grid from its move `move`, 2 px out.
+const partBox = (x, y, before, text) => [x + [...before].length * 6.3 - 2, y - 9 - 2, [...text].length * 6.3 + 4, 11 + 4];
+const runBox = (left, place, move, count, wide = 26) => [left + move * 30 - 2, 92 + place * 20 - 2, (count - 1) * 30 + wide + 4, 14 + 4];
+const ROWS_LINE = '4 rows, from the runs of the teacher', RULE_ROWS = '7 rows: 3 more, at states that the student reached';
+const OLD = 'as shipped: 5 of 10 tasks done; more runs of the teacher show the same 4 states', NEW = 'with the rule: 10 of 10 tasks done, in 50 moves where the teacher needs 40';
+const ASKED_LINE = 'asked: has_order after refund, has_reason after ask_order, policy_checked after ask_reason';
+const PRACTICE_LINE = 'practice: with room for few states, the ones in which the most tasks were lost come first', PRACTICE_RESULT = 'practice: 11 of 12 tasks done with room for 2 states; in the order of their names, 10';
+const NAMES = ['has_order after refund', 'has_reason after ask_order', 'policy_checked after ask_reason'];
+// Worked out here by hand from the runs: each task that slipped as shipped, with the move after its slip and how many
+// moves are left after it, all red.
+const STUCK = [null, [2, 6], null, [3, 5], [4, 4], null, [2, 6], null, [3, 5], null];
+// The light boxes with the rule: a state after a slip that now has a row, as [place, move].
+const LIGHT = [[1, 2], [3, 3], [4, 4], [6, 2], [8, 3]];
+// Worked out here by hand: with five new states, and with six, the first box of each as [place, move], in the order of
+// their names, and the rings of each step with five.
+const MANY_FIRSTS = [[5, 2], [1, 2], [2, 3], [4, 1], [0, 1]], SIX_FIRSTS = [[5, 2], [1, 2], [2, 3], [3, 4], [4, 1], [0, 1]], MANY_RINGS = [1, 5, 3, 10, 5, 3, 3];
+
+test('in motion the head as shipped drops into place, and the tasks come one after another, 0.26 seconds apart: the number of each drops into place, and its boxes grow in from the left one after another, 0.1 seconds apart, as far as the student is on the way of the teacher, with the box that ends a task that is done; a white ring closes on the moves of the first task, and a green ring on the box that ends it', () => {
+  const moments = momentsOf(beatOf('start'));
+  const at = (seconds) => beatOf('start').start + seconds;
+  assert.ok(within(settlesOn(track(moments, textOf('as shipped', 150, 78)), 78, 'the head as shipped'), at(0.3), 0.03), 'the head comes with the first task');
+  expected.shipped.rows.forEach((row, place) => {
+    const y = 92 + place * 20, base = 0.3 + 2.6 * place / 10;
+    assert.ok(within(settlesOn(track(moments, textOf(String(row.task), 138, y + 11)), y + 11, `the number of task ${row.task}`), at(base), 0.03), `task ${row.task} comes ${base.toFixed(2)} seconds into the step`);
+    const way = row.states.findIndex((state) => state[1]), moves = way < 0 ? row.states.length : way;
+    for (let move = 0; move < moves; move += 1)
+      assert.ok(within(grows(track(moments, boxAt(150 + move * 30, y, 14, TRACK)), 26, `move ${move + 1} of task ${row.task}`), at(base + 0.1 * move), 0.03), `move ${move + 1} of task ${row.task} comes after the one before it`);
+    if (row.done) assert.ok(within(grows(track(moments, boxAt(150 + row.moves * 30, y, 14, GREEN)), 8, `the box that ends task ${row.task}`), at(base + 0.1 * row.moves), 0.03), `task ${row.task} ends in green after its last move`);
+    assert.equal(track(moments, (picture) => picture.rects.find((rect) => rect.h === 14 && within(rect.y, y, 1e-6) && rect.x >= 150 + moves * 30 + (row.done ? 30 : 0) && rect.x < 540)).length, 0, `no box of task ${row.task} after its slip comes in this step`);
+  });
+  assert.ok(moments.every(([, picture]) => !picture.rects.some((rect) => rect.h === 14 && rect.y < 430 && (rect.color === RED || rect.x >= 540))), 'no red box comes before the slips, and the grid of the rule is empty');
+  const run = closesOn(moments, INK, runBox(150, 0, 0, 4), 'the moves of the first task');
+  const done = closesOn(moments, GREEN, runBox(150, 0, 4, 1, 8), 'the box that ends the first task');
+  assert.ok(within(run, at(3.0), 0.03) && within(done, at(3.4), 0.03), 'the rings come once every task is in');
+  assert.equal(ringsOf(moments).length, 2, 'two rings in this step');
+});
+
+test('in motion each move after a slip comes in as it is counted: a red box grows in from its left in every task that slipped at once, one move every 0.325 seconds; red rings close on the red boxes of each task that slipped, one task after another', () => {
+  const moments = momentsOf(beatOf('lost'));
+  const at = (seconds) => beatOf('lost').start + seconds;
+  assert.deepEqual(stuckOf(expected.shipped, []), STUCK, 'the tasks that slipped: the move after the slip, and how many moves are left');
+  STUCK.forEach((found, place) => {
+    if (!found) return;
+    const [first, count] = found, task = expected.shipped.rows[place].task;
+    for (let k = 0; k < count; k += 1)
+      assert.ok(within(grows(track(moments, boxAt(150 + (first + k) * 30, 92 + place * 20, 14, RED)), 26, `red box ${k + 1} of task ${task}`), at(0.4 + 2.6 * k / 8), 0.03), `red box ${k + 1} of task ${task} comes as it is counted`);
+  });
+  assert.ok(moments.every(([, picture]) => picture.rects.filter((rect) => rect.h === 14 && rect.y < 430 && rect.color !== RED).every((rect) => rect.w === 26 || rect.w === 8)), 'the boxes of the step before stay as they are');
+  const slipped = STUCK.map((found, place) => [found, place]).filter(([found]) => found);
+  const rung = slipped.map(([[first, count], place]) => closesOn(moments, RED, runBox(150, place, first, count), `the red boxes of task ${expected.shipped.rows[place].task}`));
+  assert.ok(rung.every((came, k) => within(came, at(2.5 + 0.2 * k), 0.03)), 'one task after another, once its red boxes are in');
+  assert.equal(ringsOf(moments).length, 5, 'five rings in this step');
+});
+
+test('in motion the rows of the table as shipped rise in under the grid, and so does the result as shipped; a white ring closes on how many rows there are, a red ring on the tasks done, and a white ring on the same states that every run of the teacher shows', () => {
+  const moments = momentsOf(beatOf('shipped'));
+  const at = (seconds) => beatOf('shipped').start + seconds;
+  assert.ok(within(settlesOn(track(moments, textOf(ROWS_LINE, 150, 306, true)), 306, 'the rows of the table as shipped', true, 0.55), at(0.6), 0.03), 'the rows come with the result');
+  assert.ok(within(settlesOn(track(moments, textOf(OLD, 28, 386, true)), 386, 'the result as shipped', true, 0.55), at(0.6), 0.03), 'the result as shipped comes 0.6 seconds into the step');
+  const rows = closesOn(moments, INK, partBox(150, 306, '', '4 rows'), 'how many rows the table has');
+  const done = closesOn(moments, RED, partBox(28, 386, 'as shipped: ', '5 of 10 tasks done'), 'the tasks done as shipped');
+  const same = closesOn(moments, INK, partBox(28, 386, 'as shipped: 5 of 10 tasks done; more runs of the teacher show ', 'the same 4 states'), 'the same states that every run shows');
+  assert.ok(within(rows, at(1.3), 0.03) && within(done, at(1.9), 0.03) && within(same, at(2.5), 0.03), 'one after another, once the lines are in');
+  assert.equal(ringsOf(moments).length, 3, 'three rings in this step');
+});
+
+test('in motion the marks under the three states that the teacher is asked about grow in one after another, and their names rise in; white rings close on the first box of each state and on its name, one state after another', () => {
+  const moments = momentsOf(beatOf('asked'));
+  const at = (seconds) => beatOf('asked').start + seconds;
+  MARKS.forEach(([x, y, wide], k) => assert.ok(within(grows(track(moments, boxAt(x, y, 2, INK)), wide, `the mark under ${NAMES[k]}`, 0.4), at(0.6 + 0.2 * k), 0.03), `the mark under ${NAMES[k]} comes after the one before it`));
+  assert.ok(within(settlesOn(track(moments, textOf(ASKED_LINE, 28, 330, true)), 330, 'the names of the states asked about', true, 0.55), at(0.6), 0.03), 'the names come with the marks');
+  const rung = MARKS.map(([x, y], k) => [closesOn(moments, INK, [x - 2, y - 15 - 2, 30, 18], `the first box of ${NAMES[k]}`), closesOn(moments, INK, partBox(28, 330, `asked: ${NAMES.slice(0, k).map((name) => `${name}, `).join('')}`, NAMES[k]), `the name ${NAMES[k]}`)]);
+  assert.ok(rung.every(([box, name], k) => within(box, at(1.6 + 0.5 * k), 0.03) && within(name, at(1.6 + 0.5 * k), 0.03)), 'each box with its name, one state after another');
+  assert.deepEqual(ASKED.map((state) => firstBoxOf(expected.shipped, state)), [[1, 2], [3, 3], [4, 4]], 'each first box: a red box of task 2, 4 and 5');
+  assert.equal(ringsOf(moments).length, 6, 'six rings in this step');
+});
+
+test('in motion the head with the rule drops into place and the rows of its table rise in; the tasks come once more, 0.28 seconds apart, each number dropping into place and each box growing in from its left; a green ring closes on each light box, a state after a slip that now has a row, as it has grown in', () => {
+  const moments = momentsOf(beatOf('rule'));
+  const at = (seconds) => beatOf('rule').start + seconds;
+  assert.ok(within(settlesOn(track(moments, textOf('with the rule', 540, 78)), 78, 'the head with the rule'), at(0.4), 0.03)
+    && within(settlesOn(track(moments, textOf(RULE_ROWS, 540, 306, true)), 306, 'the rows of the table with the rule', true), at(0.4), 0.03), 'the head and the rows come with the first task');
+  expected.rule.rows.forEach((row, place) => {
+    const y = 92 + place * 20, base = 0.4 + 2.8 * place / 10;
+    assert.ok(within(settlesOn(track(moments, textOf(String(row.task), 528, y + 11)), y + 11, `the number of task ${row.task} with the rule`), at(base), 0.03), `task ${row.task} comes ${base.toFixed(2)} seconds into the step`);
+    row.states.forEach((state, move) => assert.ok(within(grows(track(moments, boxAt(540 + move * 30, y, 14, state[1] ? DIM : TRACK)), 26, `move ${move + 1} of task ${row.task} with the rule`), at(base + 0.1 * move), 0.03), `move ${move + 1} of task ${row.task} comes after the one before it`));
+    assert.ok(row.done && within(grows(track(moments, boxAt(540 + row.moves * 30, y, 14, GREEN)), 8, `the box that ends task ${row.task} with the rule`), at(base + 0.1 * row.moves), 0.03), `task ${row.task} ends in green`);
+  });
+  assert.ok(moments.every(([, picture]) => !picture.rects.some((rect) => rect.h === 14 && rect.y < 430 && rect.x >= 540 && rect.color === RED)), 'no box of the rule is red');
+  const rung = LIGHT.map(([place, move]) => closesOn(moments, GREEN, runBox(540, place, move, 1), `the light box of task ${place + 1}`));
+  assert.ok(rung.every((came, k) => within(came, at(0.4 + 2.8 * LIGHT[k][0] / 10 + 0.1 * LIGHT[k][1] + 0.2), 0.03)), 'each light box is rung as soon as it has grown in');
+  assert.deepEqual(stuckOf(expected.rule, ASKED), Array(10).fill(null), 'with the rule no state is without a row');
+  assert.equal(ringsOf(moments).length, 5, 'five rings in this step');
+});
+
+test('in motion the result of the rule rises in under the one as shipped; a green ring closes on the tasks done, and white rings on the moves and on what the teacher needs', () => {
+  const moments = momentsOf(beatOf('result'));
+  const at = (seconds) => beatOf('result').start + seconds;
+  assert.ok(within(settlesOn(track(moments, textOf(NEW, 28, 404, true)), 404, 'the result of the rule', true, 0.55), at(0.6), 0.03), 'the result of the rule comes 0.6 seconds into the step');
+  const done = closesOn(moments, GREEN, partBox(28, 404, 'with the rule: ', '10 of 10 tasks done'), 'the tasks done with the rule');
+  const moves = closesOn(moments, INK, partBox(28, 404, 'with the rule: 10 of 10 tasks done, in ', '50 moves'), 'the moves with the rule');
+  const needs = closesOn(moments, INK, partBox(28, 404, 'with the rule: 10 of 10 tasks done, in 50 moves where ', 'the teacher needs 40'), 'what the teacher needs');
+  assert.ok(within(done, at(1.3), 0.03) && within(moves, at(1.9), 0.03) && within(needs, at(2.5), 0.03), 'one after another, once the line is in');
+  assert.equal(ringsOf(moments).length, 3, 'three rings in this step');
+});
+
+test('in motion the line of the practice variation rises in, and later its result; an amber ring closes on which states come first, and amber rings on the tasks done each way', () => {
+  const moments = momentsOf(beatOf('practice'));
+  const at = (seconds) => beatOf('practice').start + seconds;
+  assert.ok(within(settlesOn(track(moments, textOf(PRACTICE_LINE, 28, 364, true)), 364, 'the line of the practice variation', true, 0.55), at(0.4), 0.03)
+    && within(settlesOn(track(moments, textOf(PRACTICE_RESULT, 28, 422, true)), 422, 'the result of the practice variation', true, 0.55), at(2.6), 0.03), 'the line comes first and its result later');
+  const first = closesOn(moments, AMBER, partBox(28, 364, PRACTICE_SAID, PRACTICE_FIRST), 'which states come first');
+  const answer = closesOn(moments, AMBER, partBox(28, 422, 'practice: ', '11 of 12 tasks done'), 'the tasks done with the answer');
+  const names = closesOn(moments, AMBER, partBox(28, 422, 'practice: 11 of 12 tasks done with room for 2 states; ', 'in the order of their names, 10'), 'the tasks done in the order of the names');
+  assert.ok(within(first, at(1.2), 0.03) && within(answer, at(3.0), 0.03) && within(names, at(3.4), 0.03), 'one after another');
+  assert.equal(ringsOf(moments).length, 3, 'three rings in this step');
+});
+
+test('every step ends on the picture at rest: no ring is left, every part is either not there yet or in place, and the frame is the one drawn without motion', () => {
+  assert.deepEqual([DROP, CLOSE_IN, CHAR], [8, 6, 6.3], 'a part comes 8 px into its place, a ring closes in from 6 px out, and a sign is counted 6.3 px wide');
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    const { motion } = scene(end);
+    assert.deepEqual(motion.rings, [], `${beat.kind}: no ring`);
+    const values = [...motion.shippedRuns.flat(), ...motion.shippedIds, ...motion.lost, ...motion.marks, ...motion.ruleRuns.flat(), ...motion.ruleIds, ...Object.values(motion.heads), ...Object.values(motion.texts)];
+    assert.ok(values.length === 10 * 9 + 10 + 8 + 3 + 10 * 9 + 10 + 2 + 5 && values.every((value) => value === 0 || value === 1), `${beat.kind}: every part is either not there yet or in place`);
+    assert.equal(picture(drawnAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
+  const lines = linesOf(trace);
+  assert.deepEqual([lines, lines.rows.join(''), lines.shipped.join(''), lines.rule.join(''), lines.practice.join(''), `${PRACTICE_SAID}${PRACTICE_FIRST}`],
+    [{ rows: ['4 rows', ', from the runs of the teacher'], shipped: ['as shipped: ', '5 of 10 tasks done', '; more runs of the teacher show ', 'the same 4 states'], rule: ['with the rule: ', '10 of 10 tasks done', ', in ', '50 moves', ' where ', 'the teacher needs 40'],
+      practice: ['practice: ', '11 of 12 tasks done', ' with room for 2 states; ', 'in the order of their names, 10'] }, ROWS_LINE, OLD, NEW, PRACTICE_RESULT, PRACTICE_LINE], 'the pieces that the rings point into make up the lines that are drawn');
+  assert.deepEqual([ASKED.map((state) => firstBoxOf(expected.rule, state)), stuckOf(expected.shipped, ASKED), stuckOf({ rows: [{ states: [['a', ''], ['a', 'x'], ['b', 'y'], ['b', 'y']] }] }, [['b', 'y']]), widthOf({ measureText: () => ({ width: 42 }) }, 'abc'), widthOf({ measureText: () => undefined }, 'abc')],
+    [[[1, 2], [3, 3], [4, 4]], Array(10).fill(null), [[1, 1]], 42, 3 * 6.3], 'the first box of each state, the boxes without a row, and a width where the canvas can measure and where it cannot');
+});
+
+test('for other tasks too every step ends on the picture at rest, and the motion follows the runs: no slip, one task, no task, three tasks that slip at the first move, five and six new states, and a task that may take eleven moves', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  const variants = { noslip: other({ slips: [] }), one: other({ tasks: [2] }), none: other({ tasks: [] }), two: other({ slips: [[1, 1, 'refund'], [1, 4, 'ask_order']] }), lucky: other({ fallback: 'recap' }), short: other({ limit: 5 }),
+    early: other({ slips: [[1, 0, 'refund'], [2, 0, 'refund'], [3, 0, 'refund']] }), tight: other({ limit: 3 }),
+    many: other({ slips: [[1, 0, 'refund'], [2, 1, 'refund'], [3, 2, 'refund'], [5, 0, 'ask_reason'], [6, 1, 'ask_order']] }), six: other({ slips: [[1, 0, 'refund'], [2, 1, 'refund'], [3, 2, 'refund'], [4, 3, 'ask_order'], [5, 0, 'ask_reason'], [6, 1, 'ask_order']] }),
+    long: other({ limit: 11, slips: [[9, 1, 'refund'], [10, 2, 'ask_order'], [10, 6, 'refund']] }) };
+  for (const some of Object.values(variants)) {
+    for (const beat of some.line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.deepEqual(some.of(end).motion.rings, [], `${beat.kind}: no ring`);
+      assert.ok([...some.of(end).motion.shippedRuns.flat(), ...some.of(end).motion.ruleRuns.flat(), ...some.of(end).motion.lost, ...some.of(end).motion.marks].every((value) => value === 0 || value === 1), `${beat.kind}: every box is either not there yet or in place`);
+      assert.equal(picture(drawnAt(end, some.of)), picture(restingAt(end, some.of)), `${beat.kind}: the picture at rest`);
+    }
+  }
+  const beatIn = (some, kind) => some.line.beats.find((beat) => beat.kind === kind);
+  const atIn = (some, kind, seconds) => beatIn(some, kind).start + seconds;
+  const stepOf = (some, kind) => momentsOf(beatIn(some, kind), some.of);
+  // The rings of a step; every ring, text and box inside the picture as it moves.
+  const count = (some, kind) => {
+    const moments = stepOf(some, kind);
+    moments.forEach(([t, drawnThen]) => {
+      drawnThen.paths.forEach((path) => assert.ok(path.box[0] >= 0 && path.box[2] <= W && path.box[1] >= 60 && path.box[3] <= H, `a ring inside the picture at ${t.toFixed(2)}`));
+      drawnThen.texts.forEach((item) => assert.ok(item.x >= 0 && item.x + (item.align === 'right' ? 0 : [...item.text].length * 6.3 * (item.y === 30 ? 13 / 10.5 : 1)) <= W && item.y >= 20 && item.y <= H, `a text inside the picture at ${t.toFixed(2)}`));
+      drawnThen.rects.forEach((rect) => assert.ok(rect.x >= 0 && rect.x + rect.w <= W && rect.y >= 0 && rect.y + rect.h <= H, `a box inside the picture at ${t.toFixed(2)}`));
+    });
+    return ringsOf(moments).length;
+  };
+  // Six new states make a list of names longer than the picture is wide, as the picture at rest draws it: that one is
+  // counted for its timing only.
+  assert.deepEqual(Object.fromEntries(Object.entries(variants).filter(([name]) => name !== 'six').map(([name, some]) => [name, kinds.map((kind) => count(some, kind))])), {
+    noslip: [2, 0, 3, 0, 0, 3, 3], one: [1, 1, 3, 2, 1, 3, 3], none: [0, 0, 3, 0, 0, 3, 3], two: [1, 1, 3, 2, 1, 3, 3], lucky: [2, 5, 3, 6, 5, 3, 3], short: [2, 5, 3, 6, 5, 3, 3],
+    early: [1, 3, 3, 2, 3, 3, 3], tight: [1, 2, 3, 2, 2, 3, 3], many: MANY_RINGS, long: [2, 2, 3, 4, 2, 3, 3] });
+  // One task, task 2: its two moves on the way of the teacher are rung, and no green box, for it is never done.
+  const { one, none, early, many, six, long, short } = variants;
+  // Five moves: the boxes of a run come 0.1 seconds apart, as with eight, and no further apart for the room there is.
+  const shortStart = stepOf(short, 'start');
+  assert.ok([0, 1, 2, 3].every((move) => within(grows(track(shortStart, boxAt(150 + move * 30, 92, 14, TRACK)), 26, `move ${move + 1} of task 1 with five moves`), atIn(short, 'start', 0.3 + 0.1 * move), 0.03))
+    && within(grows(track(shortStart, boxAt(150 + 4 * 30, 92, 14, GREEN)), 8, 'the box that ends task 1 with five moves'), atIn(short, 'start', 0.3 + 0.1 * 4), 0.03), 'five moves, 0.1 seconds apart');
+  const oneStart = stepOf(one, 'start');
+  assert.ok(within(closesOn(oneStart, INK, runBox(150, 0, 0, 2), 'the two moves of task 2'), atIn(one, 'start', 3.0), 0.03) && !oneStart.some(([, drawnThen]) => drawnThen.paths.some((path) => path.color === GREEN))
+    && within(settlesOn(track(oneStart, textOf('2', 138, 103)), 103, 'the number of task 2'), atIn(one, 'start', 0.3), 0.03), 'one task: its number is its own, and it is not done');
+  // No task: nothing comes in the grids, and nothing is rung before the result.
+  assert.ok(['start', 'lost', 'asked', 'rule'].every((kind) => stepOf(none, kind).every(([, drawnThen]) => !drawnThen.rects.some((rect) => rect.y < 430 && rect.h !== H) && drawnThen.paths.length === 0)), 'no task: no box and no ring');
+  // Three tasks that slip at the first move: their red boxes begin at the second move, and one mark shows the state.
+  const earlyLost = stepOf(early, 'lost');
+  assert.ok([0, 1, 2].every((place) => [0, 1, 2, 3, 4, 5, 6].every((k) => within(grows(track(earlyLost, boxAt(180 + k * 30, 92 + place * 20, 14, RED)), 26, `red box ${k + 1} of task ${place + 1}`), atIn(early, 'lost', 0.4 + 2.6 * k / 8), 0.03)))
+    && within(grows(track(stepOf(early, 'asked'), boxAt(180, 107, 2, INK)), 26, 'the one mark', 0.4), atIn(early, 'asked', 0.6), 0.03), 'three tasks that slip at once');
+  // Five new states: the marks come 0.2 seconds apart and the rings closer, 0.25 seconds apart; six new states: the
+  // marks come closer too, 0.16 seconds apart, and the rings 0.2 seconds apart, so that all are in well before the step
+  // ends.
+  for (const [some, firsts, apart, ringsApart] of [[many, MANY_FIRSTS, 0.2, 0.25], [six, SIX_FIRSTS, 0.16, 0.2]]) {
+    const asked = stepOf(some, 'asked');
+    assert.deepEqual(some.traced.asked.map((state) => firstBoxOf(some.traced.shipped, state)), firsts, 'the first box of each new state');
+    assert.ok(firsts.every(([place, move], k) => within(grows(track(asked, boxAt(150 + move * 30, 92 + place * 20 + 15, 2, INK)), 26, `mark ${k + 1}`, 0.4), atIn(some, 'asked', 0.6 + apart * k), 0.03)
+      && within(closesOn(asked, INK, [150 + move * 30 - 2, 92 + place * 20 - 2, 30, 18], `the first box of new state ${k + 1}`), atIn(some, 'asked', 1.6 + ringsApart * k), 0.03)), `${firsts.length} new states, closer together`);
+    assert.equal(ringsOf(asked).length, 2 * firsts.length, 'a ring on each first box and on each name');
+  }
+  // A task that may take eleven moves: the boxes of a run come 0.8 / 11 seconds apart, so that the last run is in well
+  // before the step ends, and the light box of task 10 is rung as it has grown in.
+  const longRule = stepOf(long, 'rule'), pace = 0.8 / 11;
+  const last = long.traced.rule.rows[9];
+  assert.deepEqual([last.task, last.moves, last.done, stuckOf(long.traced.shipped, [])[8]], [10, 6, true, [2, 9]], 'task 10 with the rule, and task 9 as shipped, nine moves red');
+  assert.ok(last.states.every((state, move) => within(grows(track(longRule, boxAt(540 + move * 30, 272, 14, state[1] ? DIM : TRACK)), 26, `move ${move + 1} of task 10`), atIn(long, 'rule', 0.4 + 2.8 * 0.9 + pace * move), 0.03))
+    && within(grows(track(longRule, boxAt(540 + 6 * 30, 272, 14, GREEN)), 8, 'the box that ends task 10'), atIn(long, 'rule', 0.4 + 2.8 * 0.9 + pace * 6), 0.03)
+    && within(closesOn(longRule, GREEN, runBox(540, 9, 3, 1), 'the light box of task 10'), atIn(long, 'rule', 0.4 + 2.8 * 0.9 + pace * 3 + 0.2), 0.03)
+    && [0, 1, 2, 3, 4, 5, 6, 7, 8].every((k) => within(grows(track(stepOf(long, 'lost'), boxAt(150 + (2 + k) * 30, 252, 14, RED)), 26, `red box ${k + 1} of task 9`), atIn(long, 'lost', 0.4 + 2.6 * k / 11), 0.03)), 'eleven moves, closer together');
 });

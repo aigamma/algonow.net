@@ -245,7 +245,15 @@ export const content = {
           is among them, and it gets a red outline. Then the label from the whole text is written
           beside each row, in red for those five, and after it the label from the cut text, which
           is question for the five. Lines at the bottom give the count of each way, and the last
-          step gives the result of the practice variation. Step through with the buttons. The
+          step gives the result of the practice variation. In motion, each ticket comes in turn:
+          its name drops into place and its boxes grow in from the left, one word after another.
+          Each bright box lights from its left. The line of the cut grows down, and each row turns
+          dark as the line passes it, where the red outline closes in. The labels drop into place
+          and the lines rise in. Rings close on what each step points at: white on the shortest and
+          longest tickets, on the requests past the cut, on the words cut off, and on the labels
+          that agree; red on the labels that name a request the student never sees and on the
+          requests cut off; green on the labels from the cut text; and amber on the practice
+          variation. Step through with the buttons. The
           figure rests for two minutes before it plays again, and the motion setting in the site
           header can slow or stop it. Every result comes from the same functions run in the browser
           and is compared with the Python run.

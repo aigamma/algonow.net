@@ -243,7 +243,12 @@ export const content = {
           the next run starts at 4 and fills two boxes a second time. A row of small
           squares then tries a kill at every moment, red where events are lost. Last comes
           the list of the practice variation, with its two second copies. Lines at the
-          bottom give both results and the practice variation. Step through with the
+          bottom give both results and the practice variation. In motion, each event that
+          is written glides down from the stream into its store, the place glides to where
+          each save puts it, each kill grows down through its row, and a ring closes on e6,
+          e7, and e8, which the place as shipped is past but which were never written, on
+          e5 and e6, which the rule wrote past its place, on each moment at which a kill as
+          shipped loses nothing, and on each second copy in the list. Step through with the
           buttons. The figure rests for two minutes before it plays again, and the motion
           setting in the site header can slow or stop it. Every result comes from the same
           functions in the browser and is compared with the Python run.

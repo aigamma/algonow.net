@@ -5,6 +5,7 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+import { ramp, ease, got, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -155,8 +156,10 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// In motion each action of a run moves in ACT seconds from the moment the picture at rest takes it in: a write glides
+// from the stream down into the store, and a save glides the place to where it now stands. A moment of a kill and a
+// cell of the list come in ACT seconds each.
+export const ACT = 0.3;
 
 // The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -169,6 +172,24 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const count = (result, run) => (result.runs[run] ? result.runs[run].actions.length : 0);
+  // The rings, each around a box or a run of boxes, 2 px out: red on the events that the place as shipped is past but
+  // that its killed run never wrote, as the kill comes; white on the events that the killed run of the rule wrote past
+  // its place, which its next run writes again, as the kill comes; white on each moment at which a kill as shipped
+  // loses nothing, as it comes; and amber on each second copy in the list of the practice, as it comes.
+  const [rings, ring] = ringsFor(beat.kind, local);
+  const ids = trace.events.map(([key]) => key);
+  const span = (from, to, y) => ({ box: [cellX(from, trace.size) - 2, y - 2, cellX(to - 1, trace.size) + CELL.wide - cellX(from, trace.size) + 4, CELL.high + 4] });
+  const cut = (result) => {
+    const done = after(result, result.runs[0].actions.length, 0), written = ids.filter((key) => done.times.has(key));
+    return { next: written.length === 0 ? 0 : ids.indexOf(written[written.length - 1]) + 1, place: done.place };
+  };
+  if (trace.shipped.runs[0].killed) { const { next, place } = cut(trace.shipped); if (next < place) ring(span(next, place, ROWS.shipped), RED, 'shipped', 3.5); }
+  if (trace.ruled.runs[0].killed) { const { next, place } = cut(trace.ruled); if (place < next) ring(span(place, next, ROWS.ruled), INK, 'rule', 3.5); }
+  trace.moments.shipped.forEach((lost_, i, all) => { if (lost_ === 0) ring({ box: [MOMENTS.left + i * MOMENTS.step - 2, MOMENTS.top - 2, MOMENTS.side + 4, MOMENTS.side + 4] }, INK, 'moments', 0.4 + 2.4 * i / all.length); });
+  trace.practice.list.forEach((key, p, all) => { if (all.indexOf(key) !== p) ring({ box: [LIST.left + p * LIST.step - 2, LIST.top - 2, LIST.wide + 4, LIST.high + 4] }, AMBER, 'practice', 0.4 + 2.2 * p / all.length); });
+  // How far the motion of each action of a job has come: those of its first run, and then those of its second.
+  const acts = (result, kind, from, over, again, from2, over2) => [...result.runs[0].actions.map((act, k, all) => state(kind, from + over * k / all.length, ACT)),
+    ...(result.runs[1] ? result.runs[1].actions.map((act, k, all) => state(again, from2 + over2 * k / all.length, ACT)) : [])];
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     // The stream, and both lanes with their empty stores.
     stream: state('start', 0.3, 0.6),
@@ -190,6 +211,9 @@ export function sceneAt(timeline, trace, data, elapsed) {
     // The practice variation: the events of the list that are drawn, and then its result.
     practiceCells: Math.ceil(state('practice', 0.4, 2.2) * trace.practice.list.length),
     practiceLine: state('practice', 3.0, 0.5),
+    motion: { rings, shipped: acts(trace.shipped, 'shipped', 0.4, 2.8, 'again', 0.6, 2.6), ruled: acts(trace.ruled, 'rule', 0.4, 2.8, 'repeat', 0.6, 2.8),
+      moments: trace.moments.shipped.map((lost_, i, all) => state('moments', 0.4 + 2.4 * i / all.length, ACT)),
+      cells: trace.practice.list.map((key, p, all) => state('practice', 0.4 + 2.2 * p / all.length, ACT)) },
     finished };
 }
 
@@ -234,10 +258,13 @@ export function drawScene(ctx, scene) {
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
+  // In motion a text rises into its place as it fades in; without motion it stands in its place.
+  const m = scene.motion;
+  const up = (alpha) => (m ? away(alpha) : 0);
   const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label_(ctx, text, x, y, color, size, align);
+    label_(ctx, text, x, y + up(alpha), color, size, align);
     ctx.globalAlpha = 1;
   };
   const { trace } = scene;
@@ -251,40 +278,58 @@ export function drawScene(ctx, scene) {
     say(scene.stream, 'the stream', X_NOTE, ROWS.stream + 15, DIM);
     say(scene.stream, 'as shipped', X_NOTE, ROWS.shipped + 15, RED);
     say(scene.stream, 'the rule', X_NOTE, ROWS.ruled + 15, GREEN);
+    // In motion the rows rise into place as they fade in.
+    const rise = up(scene.stream);
     ctx.globalAlpha = scene.stream;
     ids.forEach((key, place) => {
-      box(ctx, cellX(place, size), ROWS.stream, CELL.wide, CELL.high, DIM);
-      box(ctx, cellX(place, size), ROWS.shipped, CELL.wide, CELL.high, TRACK);
-      box(ctx, cellX(place, size), ROWS.ruled, CELL.wide, CELL.high, TRACK);
+      box(ctx, cellX(place, size), ROWS.stream + rise, CELL.wide, CELL.high, DIM);
+      box(ctx, cellX(place, size), ROWS.shipped + rise, CELL.wide, CELL.high, TRACK);
+      box(ctx, cellX(place, size), ROWS.ruled + rise, CELL.wide, CELL.high, TRACK);
     });
     ctx.globalAlpha = 1;
     ids.forEach((key, place) => say(scene.stream, key, cellX(place, size) + CELL.wide / 2, ROWS.stream + 15, DIM, 10.5, 'center'));
   }
 
   // One lane: the store after the actions that are done, the place that is saved, where the first run was killed,
-  // and at the end the events that were never written.
-  const lane = (result, y, first, second, kill, lostOn, color) => {
+  // and at the end the events that were never written. In motion an event that is written glides down from the stream
+  // into the store as it fades in (written again, a copy of it glides down onto it, and its count rises in); the place
+  // glides from where the save before it stood, and comes in with the first action; the kill grows down; and an event
+  // that was lost rises in.
+  const lane = (result, y, first, second, kill, lostOn, color, moving) => {
     if (scene.stream <= 0) return;
     const now = after(result, first, second);
+    const done = [...result.runs[0].actions.slice(0, first).map((act, k) => [act, got(moving, k)]),
+      ...(result.runs[1] ? result.runs[1].actions.slice(0, second).map((act, k) => [act, got(moving, result.runs[0].actions.length + k)]) : [])];
+    const stored = (x, top, alpha, key) => {
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = TRACK;
+      ctx.fillRect(x, top, CELL.wide, CELL.high);
+      label_(ctx, key, x + CELL.wide / 2, top + 15, INK, 10.5, 'center');
+      ctx.globalAlpha = 1;
+    };
     ids.forEach((key, place) => {
       const times = now.times.get(key) || 0;
       const x = cellX(place, size);
       if (times > 0) {
-        ctx.fillStyle = TRACK;
-        ctx.fillRect(x, y, CELL.wide, CELL.high);
-        label_(ctx, key, x + CELL.wide / 2, y + 15, INK, 10.5, 'center');
-        if (times > 1) label_(ctx, `${times} times`, x + CELL.wide / 2, y - 5, INK, 9, 'center');
+        const p = done.filter(([[kind, value]]) => kind === 'write' && value === key).at(-1)[1], dropY = ROWS.stream + (y - ROWS.stream) * ease(p);
+        if (times > 1 || p >= 1) stored(x, y, 1, key);
+        if (times > 1) say(m ? p : 1, `${times} times`, x + CELL.wide / 2, y - 5, INK, 9, 'center');
+        if (p < 1) stored(x, dropY, p, key);
       } else if (lostOn > 0 && result.lost.includes(key)) {
         ctx.globalAlpha = lostOn;
-        box(ctx, x, y, CELL.wide, CELL.high, RED);
+        box(ctx, x, y + up(lostOn), CELL.wide, CELL.high, RED);
         ctx.globalAlpha = 1;
         say(lostOn, key, x + CELL.wide / 2, y + 15, RED, 10.5, 'center');
       }
     });
     if (first > 0 || second > 0) {
-      const x = placeX(now.place, size, ids.length);
+      const saves = done.filter(([[kind]]) => kind === 'place'), last = saves[saves.length - 1], shown = got(moving, 0);
+      const to = placeX(now.place, size, ids.length), fromX = placeX(saves.length > 1 ? saves[saves.length - 2][0][1] : 0, size, ids.length);
+      const x = m && last && last[1] < 1 ? fromX + (to - fromX) * ease(last[1]) : to;
+      ctx.globalAlpha = m ? shown : 1;
       line(ctx, x, y + CELL.high + 3, x, y + CELL.high + 13, color, 2);
-      label_(ctx, `place ${now.place}`, x, y + CELL.high + 26, color, 10.5, 'center');
+      ctx.globalAlpha = 1;
+      say(m ? shown : 1, `place ${now.place}`, x, y + CELL.high + 26, color, 10.5, 'center');
     }
     if (kill > 0 && result.runs[0].killed) {
       const done = after(result, result.runs[0].actions.length, 0);
@@ -292,38 +337,44 @@ export function drawScene(ctx, scene) {
       const next = written.length === 0 ? 0 : ids.indexOf(written[written.length - 1]) + 1;
       const x = placeX(next, size, ids.length);
       ctx.globalAlpha = kill;
-      line(ctx, x, y - 6, x, y + CELL.high + 2, RED, 2);
+      line(ctx, x, y - 6, x, m ? y - 6 + (CELL.high + 8) * ease(kill) : y + CELL.high + 2, RED, 2);
       ctx.globalAlpha = 1;
       say(kill, `killed after ${several(killedAfter, 'action', 'actions')}`, x, y - 22, RED, 10.5, 'center');
     }
   };
-  lane(shipped, ROWS.shipped, scene.shippedFirst, scene.shippedSecond, scene.shippedKill, scene.shippedLost, RED);
-  lane(ruled, ROWS.ruled, scene.ruleFirst, scene.ruleSecond, scene.ruleKill, 0, GREEN);
+  lane(shipped, ROWS.shipped, scene.shippedFirst, scene.shippedSecond, scene.shippedKill, scene.shippedLost, RED, m?.shipped);
+  lane(ruled, ROWS.ruled, scene.ruleFirst, scene.ruleSecond, scene.ruleKill, 0, GREEN, m?.ruled);
 
   // A kill at every moment: a small square for each, red where the job as shipped loses events, and green where
-  // the job of the rule loses none.
+  // the job of the rule loses none. In motion the squares of a moment grow from their middle, and the words rise in
+  // with the first.
   if (scene.moments > 0) {
-    label_(ctx, 'killed once, after each number of actions:', X_NOTE, MOMENTS.top - 8, DIM);
+    const first = got(m?.moments, 0);
+    say(first, 'killed once, after each number of actions:', X_NOTE, MOMENTS.top - 8, DIM);
     moments.shipped.slice(0, scene.moments).forEach((count, moment) => {
+      const side = MOMENTS.side * (m ? ease(m.moments[moment]) : 1), inset = (MOMENTS.side - side) / 2, x = MOMENTS.left + moment * MOMENTS.step;
       ctx.fillStyle = count > 0 ? RED : TRACK;
-      ctx.fillRect(MOMENTS.left + moment * MOMENTS.step, MOMENTS.top, MOMENTS.side, MOMENTS.side);
+      ctx.fillRect(x + inset, MOMENTS.top + inset, side, side);
       ctx.fillStyle = moments.ruled[moment] > 0 ? RED : GREEN;
-      ctx.fillRect(MOMENTS.left + moment * MOMENTS.step, MOMENTS.top + MOMENTS.step, MOMENTS.side, MOMENTS.side);
+      ctx.fillRect(x + inset, MOMENTS.top + MOMENTS.step + inset, side, side);
     });
-    label_(ctx, 'as shipped', X_NOTE, MOMENTS.top + 10, RED);
-    label_(ctx, 'the rule', X_NOTE, MOMENTS.top + MOMENTS.step + 10, GREEN);
+    say(first, 'as shipped', X_NOTE, MOMENTS.top + 10, RED);
+    say(first, 'the rule', X_NOTE, MOMENTS.top + MOMENTS.step + 10, GREEN);
   }
   const noteX = MOMENTS.left + moments.shipped.length * MOMENTS.step + 12;
   say(scene.momentsNote, `events are lost at ${moments.shipped.filter((count) => count > 0).length} of ${moments.shipped.length} moments`, noteX, MOMENTS.top + 10, RED);
   say(scene.momentsNote, `events are lost at ${moments.ruled.filter((count) => count > 0).length === 0 ? 'none' : moments.ruled.filter((count) => count > 0).length}`, noteX, MOMENTS.top + MOMENTS.step + 10, GREEN);
 
-  // The practice variation: the list as the job of the rule fills it, with a second copy in amber.
+  // The practice variation: the list as the job of the rule fills it, with a second copy in amber. In motion each
+  // cell rises into place as it fades in, and the words with the first.
   if (scene.practiceCells > 0) {
-    label_(ctx, 'a list', X_NOTE, LIST.top + 13, AMBER);
+    say(got(m?.cells, 0), 'a list', X_NOTE, LIST.top + 13, AMBER);
     practice.list.slice(0, scene.practiceCells).forEach((key, place) => {
-      const second = practice.list.indexOf(key) !== place;
-      box(ctx, LIST.left + place * LIST.step, LIST.top, LIST.wide, LIST.high, second ? AMBER : TRACK);
-      label_(ctx, key, LIST.left + place * LIST.step + LIST.wide / 2, LIST.top + 13, second ? AMBER : DIM, 9, 'center');
+      const second = practice.list.indexOf(key) !== place, come = got(m?.cells, place), lift = up(come);
+      ctx.globalAlpha = come;
+      box(ctx, LIST.left + place * LIST.step, LIST.top + lift, LIST.wide, LIST.high, second ? AMBER : TRACK);
+      label_(ctx, key, LIST.left + place * LIST.step + LIST.wide / 2, LIST.top + 13 + lift, second ? AMBER : DIM, 9, 'center');
+      ctx.globalAlpha = 1;
     });
   }
 
@@ -344,4 +395,5 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'a kill', 599, 451);
   box(ctx, 662, 441, 16, 11, AMBER);
   label_(ctx, 'practice: a second copy', 685, 451);
+  if (m) drawRings(ctx, m.rings, (one) => one.box);
 }

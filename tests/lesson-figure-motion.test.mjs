@@ -30,7 +30,6 @@ const NOT_YET_ANIMATED = new Set([
   'cut-a-stalled-stream-with-an-idle-timeout',
   'fill-the-context-budget-with-whole-chunks', 
   'finish-requests-in-flight-before-the-process-exits', 'fit-a-pairwise-leaderboard-to-all-games-at-once',
-  'gate-a-release-on-must-pass-cases',
   'give-retries-a-budget-that-failures-use-up', 'give-the-slot-back-when-a-call-fails', 
   'grade-an-agent-by-the-state-it-leaves', 'grade-the-last-number-of-a-reply',
   'group-a-sorted-stream-and-refuse-one-that-is-not', 'halve-the-field-at-each-rung-of-a-search',

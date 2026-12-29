@@ -244,8 +244,16 @@ export const content = {
           frame is drawn around the six must-pass columns, where A has two red cells, and the
           verdict of the gate for A is block. The others are counted, and B and C are released.
           Under the grid each verdict of the gate is given with its reasons. Lines at the bottom
-          sum up each way, and the last step gives the result of the practice variation. Step
-          through with the buttons. The figure rests for two minutes before it plays again, and the
+          sum up each way, and the last step gives the result of the practice variation. In
+          motion, each row, average, verdict, and line of reasons drops into its place as it fades
+          in, the frame closes in on the must-pass columns, and every line at the bottom rises in.
+          Rings close on the six cases that the baseline passes and on each case it fails, then on
+          each white edge in turn. Each verdict as shipped is ringed with its average, green for a
+          release and red for a block. Red rings close on the must-pass cases that A fails and on
+          its verdict and reasons, and green rings on the verdicts of B and C and on what the
+          count of the others did. Then rings close on the one average of A and B and on their
+          two verdicts, on the lowest average and on what C keeps, and amber rings on the run that
+          stopped early and on why it is blocked. Step through with the buttons. The figure rests for two minutes before it plays again, and the
           motion setting in the site header can slow or stop it. Every result comes from the same
           functions run in the browser and is compared with the Python run.
         </span>

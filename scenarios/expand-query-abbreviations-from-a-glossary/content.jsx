@@ -247,7 +247,15 @@ export const content = {
           points of two pages for the query pto rules are added up: one point for the page that
           holds pto, and one and a half for the page that holds rules and the phrase paid time
           off. Lines at the bottom give the count of each way, and the last step gives the result
-          of the practice variation. Step through with the buttons. The figure rests for two
+          of the practice variation. In motion, each row of a column drops into its place as it
+          fades in, box and text together, and so does each line of the points; every line at
+          the bottom rises in. A white ring closes on each abbreviation in turn. Red rings close
+          on each query that finds nothing or another page first as typed, and on what the line
+          says of them; green rings close on each query that the glossary puts right, and on the
+          count of its line. Then a green ring closes on the phrase that earns the half point and
+          on the page it puts first, a red ring on the column as typed and a green ring on the
+          column with the glossary, and amber rings on what the practice changes and what that
+          comes to. Step through with the buttons. The figure rests for two
           minutes before it plays again, and the motion setting in the site header can slow or stop
           it. Every result comes from the same functions run in the browser and is compared with
           the Python run.

@@ -5,6 +5,7 @@
 // drawable scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from the
 // real functions, so the picture cannot drift.
+import { clamp01, ease, ramp } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -107,6 +108,18 @@ const DURATION = { intro: 4.2, glossary: 4.4, shipped: 4.6, rule: 4.6, score: 4.
 
 const points = (value) => value.toFixed(1);
 const plural = (count, one, many) => (count === 1 ? one : many);
+// The three lines of the results, as shipped, with the glossary, and of the practice, for a trace or a scene, which
+// carry the same counts.
+export function linesOf(of) {
+  const rows = of.queries.length;
+  const nothing = of.queries.filter((row) => row.typed.length === 0).length;
+  const other = of.queries.filter((row) => row.typed.length > 0 && !row.typedRight).length;
+  return [`as typed: ${of.typedRight} of ${rows} queries have their page first; ${nothing} find nothing, and ${other} ${plural(other, 'finds', 'find')} another page first`,
+    `with the glossary: ${of.glossaryRight} of ${rows} have their page first; a typed word counts 1, and an added long form ${of.added} as a phrase`,
+    `practice: with all ${of.practice.forms} long forms of the glossary, the ${rows} queries find ${of.practice.found} pages, where one long form each found ${of.glossaryFound}`];
+}
+// The parts of the points of a page for the query of the example: a typed word counts 1, an added long form `added`.
+export const partsOf = (page, added) => page.typed.map((word) => `${word} 1`).concat(page.added.map((phrase) => `${phrase} ${added}`));
 
 export function buildTimeline(trace) {
   const beats = [];
@@ -129,8 +142,10 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// The motion: how far a row drops into its place (or a line of text rises), and how far a ring closes in.
+export const DROP = 8, CLOSE_IN = 6;
+// Seconds: the drop of a row, and the closing and the fading of a ring.
+const LAND = 0.35, RING_CLOSE = 0.3, RING_FADE = 0.4;
 
 // The drawable state at `elapsed` seconds: how many rows of each part are drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -143,7 +158,72 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const rows = trace.queries.length;
-  return { t, beatIndex, beat: beat.kind, caption: beat.caption, added: trace.added, queries: trace.queries, example: trace.example, practice: trace.practice,
+
+  // The motion, all of it on the way to the picture that the fields below describe: each row of a column drops into its
+  // place as it fades in, at the moment the scene writes it, and so does each line of the points; each line of the
+  // results rises in as it fades in; and rings close on the words, the boxes, and the columns that make the point of a
+  // step, and fade once they have made it.
+  const rings = [];
+  const ringOn = (spec, color, kind, from, goneAt) => {
+    if (beatIndex !== indexOf(kind)) return;
+    const close = ramp(local, from, RING_CLOSE), gone = ramp(local, goneAt, RING_FADE);
+    if (close > 0 && gone < 1) rings.push({ ...spec, color, close, gone });
+  };
+  // A part of a line of text, `pad` px out, after the text before it; the box of the first page of a list, 2 px out; and
+  // a column of lists, 4 px out. Each ring is measured where it is drawn.
+  const part = (x, y, before, text, pad) => ({ kind: 'part', x, y, before, text, pad });
+  const chip = (x, place) => ({ kind: 'chip', x, y: rowY(place) });
+  const column = (x, lists) => ({ kind: 'column', x, top: rowY(0), bottom: rowY(rows - 1), lists: lists.map((found) => ({ found: found.length, rest: found.slice(1).map(([page, value]) => `${page} ${points(value)}`).join(', ') })) });
+  // A row of a column begins to come when the scene's count of rows passes it.
+  const comes = (from, span, length, place) => from + span * place / length;
+  const sequence = (kind, from, span, length) => Array.from({ length }, (_, place) => state(kind, comes(from, span, length, place), LAND));
+  // The queries: once they stand, each abbreviation that the glossary knows, word by word, in turn.
+  const glossary = data.glossary;
+  const known = trace.queries.flatMap((row, place) => row.query.split(' ').map((token, at, tokens) => [token, tokens.slice(0, at).map((one) => `${one} `).join('')])
+    .filter(([token]) => words(token).some((word) => Object.hasOwn(glossary, word))).map(([token, before]) => part(X_QUERY, rowY(place) + 15, before, token, 2)));
+  const gap = Math.min(0.12, 0.8 / Math.max(1, known.length));
+  known.forEach((spec, k) => ringOn(spec, INK, 'intro', 2.45 + gap * k, 2.85 + gap * k));
+  // As typed: each query that finds nothing, or another page first, once its row is in place; and then what the line says
+  // of them, if there are any.
+  trace.queries.forEach((row, place) => {
+    const from = comes(0.6, 2.0, rows, place) + LAND + 0.05;
+    if (row.typed.length === 0) ringOn(part(X_TYPED, rowY(place) + 15, '', 'nothing', 2), RED, 'shipped', from, from + 0.4);
+    else if (!row.typedRight) ringOn(chip(X_TYPED, place), RED, 'shipped', from, from + 0.4);
+    // With the glossary: each query that it puts right, and any that it still gets wrong, once its row is in place.
+    if (row.glossary.length === 0) ringOn(part(X_RULE, rowY(place) + 15, '', 'nothing', 2), RED, 'rule', from, from + 0.4);
+    else if (!row.glossaryRight) ringOn(chip(X_RULE, place), RED, 'rule', from, from + 0.4);
+    else if (!row.typedRight) ringOn(chip(X_RULE, place), GREEN, 'rule', from, from + 0.4);
+  });
+  const [shippedText, ruleText, practiceText] = linesOf(trace), cut = shippedText.indexOf('; ') + 2;
+  if (trace.typedRight < rows) ringOn(part(X_QUERY, 372, shippedText.slice(0, cut), shippedText.slice(cut), 2), RED, 'shipped', 3.75, 4.1);
+  ringOn(part(X_QUERY, 390, 'with the glossary: ', ruleText.slice('with the glossary: '.length, ruleText.indexOf(';')), 2), GREEN, 'rule', 3.75, 4.1);
+  // The points: the added long form that each page holds, once both lines stand; then the first page of the query of
+  // the example, with the glossary.
+  trace.example.pages.forEach((page, place) => {
+    const parts = partsOf(page, trace.added);
+    page.added.forEach((phrase, k) => {
+      const at = page.typed.length + k;
+      ringOn(part(X_POINTS, EXAMPLE_TOP + place * 20 + 4, parts.slice(0, at).map((one) => `${one} + `).join(''), parts[at], 2), GREEN, 'score', 2.1, 2.5);
+    });
+  });
+  const example = trace.queries.findIndex((row) => row.query === trace.example.query);
+  if (example >= 0 && trace.queries[example].glossary.length > 0) ringOn(chip(X_RULE, example), trace.queries[example].glossaryRight ? GREEN : RED, 'score', 3.0, 3.4);
+  // The totals: the pages that each column finds, as typed and then with the glossary.
+  ringOn(column(X_TYPED, trace.queries.map((row) => row.typed)), RED, 'totals', 0.6, 1.4);
+  ringOn(column(X_RULE, trace.queries.map((row) => row.glossary)), GREEN, 'totals', 1.8, 2.6);
+  // The practice: what it changes, and what that comes to.
+  const comma = practiceText.indexOf(', '), where = practiceText.indexOf(', where');
+  ringOn(part(X_QUERY, 408, 'practice: ', practiceText.slice('practice: '.length, comma), 2), AMBER, 'practice', 1.2, 1.6);
+  ringOn(part(X_QUERY, 408, practiceText.slice(0, comma + 2), practiceText.slice(comma + 2, where), 2), AMBER, 'practice', 2.1, 2.5);
+  const motion = { rings,
+    listed: sequence('intro', 0.4, 1.6, rows),
+    added: sequence('glossary', 0.6, 1.8, rows),
+    typed: sequence('shipped', 0.6, 2.0, rows),
+    ruled: sequence('rule', 0.6, 2.0, rows),
+    score: sequence('score', 0.6, 1.4, trace.example.pages.length),
+    texts: { shippedLine: state('shipped', 3.2, 0.5), ruleLine: state('rule', 3.2, 0.5), practiceLine: state('practice', 0.6, 0.5) } };
+
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, added: trace.added, queries: trace.queries, example: trace.example, practice: trace.practice, motion,
     typedRight: trace.typedRight, glossaryRight: trace.glossaryRight, typedFound: trace.typedFound, glossaryFound: trace.glossaryFound,
     listed: state('intro', 0.4, 1.6) * rows,
     addedRows: state('glossary', 0.6, 1.8) * rows,
@@ -163,6 +243,26 @@ const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 export const X_QUERY = 28, X_ADDED = 150, X_TYPED = 400, X_RULE = 640, CHIP = 70, ROW_TOP = 74, ROW = 24, X_POINTS = 560, EXAMPLE_TOP = 300;
 export const rowY = (place) => ROW_TOP + place * ROW;
+
+// The width of a text: measured by the canvas where it can measure, and counted in signs where it cannot.
+export const CHAR = 6.3;
+export const widthOf = (ctx, text) => { ctx.font = `10.5px ${MONO}`; return ctx.measureText(text)?.width ?? [...text].length * CHAR; };
+// What a picture at rest is drawn with: no motion, every part in its place.
+const REST = { rings: [], listed: [], added: [], typed: [], ruled: [], score: [], texts: {} };
+const got = (list, key) => (list === undefined || list[key] === undefined ? 1 : list[key]);
+const away = (progress) => DROP * (1 - ease(progress));
+// The box of a ring: the box of a first page, 2 px out; a column of lists, from the left of its boxes to the right of
+// its longest list, 4 px out; or a part of a line of text, from the left of its first sign to the right of its last,
+// `pad` px out.
+function boxOf(ctx, ring) {
+  if (ring.kind === 'chip') return [ring.x - 2, ring.y + 1, CHIP + 4, 22];
+  if (ring.kind === 'column') {
+    const right = Math.max(...ring.lists.map((list) => (list.found === 0 ? widthOf(ctx, 'nothing') : CHIP + (list.rest === '' ? 0 : 8 + widthOf(ctx, list.rest)))));
+    return [ring.x - 4, ring.top - 1, right + 8, ring.bottom - ring.top + 26];
+  }
+  const left = ring.x + widthOf(ctx, ring.before);
+  return [left - ring.pad, ring.y - 11, widthOf(ctx, ring.text) + 2 * ring.pad, 15];
+}
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -190,6 +290,17 @@ export function drawScene(ctx, scene) {
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
   ctx.lineWidth = 1;
+  const m = scene.motion || REST;
+  // A text that drops into its place as it fades in: at 1 it is in its place, in full.
+  const put = (progress, text, x, y, color) => {
+    if (progress <= 0) return;
+    ctx.globalAlpha = progress;
+    label(ctx, text, x, y - away(progress), color);
+    ctx.globalAlpha = 1;
+  };
+  // How far a row or a line of the points still has to drop, and a line of the results to rise.
+  const fall = (list, place) => away(got(list, place));
+  const rise = (key) => away(got(m.texts, key));
   const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
@@ -199,45 +310,43 @@ export function drawScene(ctx, scene) {
   const rows = scene.queries.length;
   label(ctx, 'eight queries: the pages found as typed, and with the long forms of the glossary', X_QUERY, 30, INK, 13);
   label(ctx, 'query', X_QUERY, 62, DIM);
-  if (scene.addedRows > 0) label(ctx, 'added from the glossary', X_ADDED, 62, DIM);
-  if (scene.typedRows > 0) label(ctx, 'as typed', X_TYPED, 62, DIM);
-  if (scene.ruleRows > 0) label(ctx, 'with the glossary', X_RULE, 62, DIM);
+  if (scene.addedRows > 0) put(got(m.added, 0), 'added from the glossary', X_ADDED, 62, DIM);
+  if (scene.typedRows > 0) put(got(m.typed, 0), 'as typed', X_TYPED, 62, DIM);
+  if (scene.ruleRows > 0) put(got(m.ruled, 0), 'with the glossary', X_RULE, 62, DIM);
 
   scene.queries.forEach((row, place) => {
     const appear = clamp01(scene.listed - place);
     if (appear <= 0) return;
     const y = rowY(place);
-    say(appear, row.query, X_QUERY, y + 15, INK);
-    say(clamp01(scene.addedRows - place), row.added.length > 0 ? `+ ${row.added.join(', ')}` : 'nothing to add', X_ADDED, y + 15, DIM);
+    say(appear, row.query, X_QUERY, y + 15 - fall(m.listed, place), INK);
+    say(clamp01(scene.addedRows - place), row.added.length > 0 ? `+ ${row.added.join(', ')}` : 'nothing to add', X_ADDED, y + 15 - fall(m.added, place), DIM);
     const typed = clamp01(scene.typedRows - place);
     if (typed > 0) {
       ctx.globalAlpha = typed;
-      results(ctx, row.typed, row.typedRight, X_TYPED, y);
+      results(ctx, row.typed, row.typedRight, X_TYPED, y - fall(m.typed, place));
       ctx.globalAlpha = 1;
     }
     const ruled = clamp01(scene.ruleRows - place);
     if (ruled > 0) {
       ctx.globalAlpha = ruled;
-      results(ctx, row.glossary, row.glossaryRight, X_RULE, y);
+      results(ctx, row.glossary, row.glossaryRight, X_RULE, y - fall(m.ruled, place));
       ctx.globalAlpha = 1;
     }
   });
 
   // The points of the two pages that the query of the example finds: what each page holds, and what that adds up to.
-  if (scene.scoreLines > 0) label(ctx, `the points of two pages for the query ${scene.example.query}`, X_QUERY, EXAMPLE_TOP - 16, DIM);
+  if (scene.scoreLines > 0) put(got(m.score, 0), `the points of two pages for the query ${scene.example.query}`, X_QUERY, EXAMPLE_TOP - 16, DIM);
   scene.example.pages.forEach((page, place) => {
     const alpha = clamp01(scene.scoreLines - place);
-    const y = EXAMPLE_TOP + place * 20;
+    const y = EXAMPLE_TOP + place * 20 - fall(m.score, place);
     say(alpha, `${page.page}  ${page.text}`, X_QUERY, y + 4, INK);
-    const parts = page.typed.map((word) => `${word} 1`).concat(page.added.map((phrase) => `${phrase} ${scene.added}`));
-    say(alpha, `${parts.join(' + ')} = ${points(page.points)}`, X_POINTS, y + 4, page.added.length > 0 ? GREEN : DIM);
+    say(alpha, `${partsOf(page, scene.added).join(' + ')} = ${points(page.points)}`, X_POINTS, y + 4, page.added.length > 0 ? GREEN : DIM);
   });
 
-  const nothing = scene.queries.filter((row) => row.typed.length === 0).length;
-  const other = scene.queries.filter((row) => row.typed.length > 0 && !row.typedRight).length;
-  say(scene.shippedLine, `as typed: ${scene.typedRight} of ${rows} queries have their page first; ${nothing} find nothing, and ${other} ${plural(other, 'finds', 'find')} another page first`, X_QUERY, 372, RED);
-  say(scene.ruleLine, `with the glossary: ${scene.glossaryRight} of ${rows} have their page first; a typed word counts 1, and an added long form ${scene.added} as a phrase`, X_QUERY, 390, GREEN);
-  say(scene.practiceLine, `practice: with all ${scene.practice.forms} long forms of the glossary, the ${rows} queries find ${scene.practice.found} pages, where one long form each found ${scene.glossaryFound}`, X_QUERY, 408, AMBER);
+  const [shippedText, ruleText, practiceText] = linesOf(scene);
+  say(scene.shippedLine, shippedText, X_QUERY, 372 + rise('shippedLine'), RED);
+  say(scene.ruleLine, ruleText, X_QUERY, 390 + rise('ruleLine'), GREEN);
+  say(scene.practiceLine, practiceText, X_QUERY, 408 + rise('practiceLine'), AMBER);
 
   // The key.
   let x = X_QUERY;
@@ -250,4 +359,18 @@ export function drawScene(ctx, scene) {
   label(ctx, 'nothing', x, 451, RED);
   label(ctx, 'no page holds a typed word', x + 58, 451);
   ctx.globalAlpha = 1;
+
+  // The rings, last, over everything: each closes in on its part, and fades once it has made its point.
+  for (const ring of m.rings) {
+    const box = boxOf(ctx, ring);
+    const out = CLOSE_IN * (1 - ease(ring.close));
+    ctx.globalAlpha = 1 - ring.gone;
+    ctx.strokeStyle = ring.color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.rect(box[0] - out, box[1] - out, box[2] + 2 * out, box[3] + 2 * out);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = 1;
 }

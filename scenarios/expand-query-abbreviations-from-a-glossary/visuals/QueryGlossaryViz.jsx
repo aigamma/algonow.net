@@ -22,7 +22,7 @@ export default function QueryGlossaryViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="A table of eight queries. Beside seven of them stands the long form that the glossary adds, such as paid time off for pto. The next column gives the pages found as typed: three queries find nothing, one has another page first in a red box, and four have their page first in a green box. The last column gives the pages found with the glossary: all eight have their page first in a green box. Below, the points of two pages for the query pto rules are added up: 1.0 for the page that holds pto, and 1.5 for the page that holds rules and the phrase paid time off"
+      ariaLabel="A table of eight queries. Beside seven of them stands the long form that the glossary adds, such as paid time off for pto. The next column gives the pages found as typed: three queries find nothing, one has another page first in a red box, and four have their page first in a green box. The last column gives the pages found with the glossary: all eight have their page first in a green box. Below, the points of two pages for the query pto rules are added up: 1.0 for the page that holds pto, and 1.5 for the page that holds rules and the phrase paid time off. In motion, each row of a column drops into its place as it fades in, every line at the bottom rises in, and rings close on the abbreviations, on the queries that fail as typed and those the glossary puts right, on the phrase that earns the half point, and on each column in turn, and then fade"
     />
   );
 }

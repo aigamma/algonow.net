@@ -6,7 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, words, once, expand, holds, score, search,
-  X_QUERY, X_ADDED, X_TYPED, X_RULE, CHIP, X_POINTS, EXAMPLE_TOP, rowY, W, H } from '../scenarios/expand-query-abbreviations-from-a-glossary/visuals/queryGlossaryModel.js';
+  X_QUERY, X_ADDED, X_TYPED, X_RULE, CHIP, X_POINTS, EXAMPLE_TOP, rowY, W, H, DROP, CLOSE_IN } from '../scenarios/expand-query-abbreviations-from-a-glossary/visuals/queryGlossaryModel.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const at = (relative) => new URL(`../scenarios/expand-query-abbreviations-from-a-glossary/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('queries.json'), 'utf8'));
@@ -208,4 +209,250 @@ test('drawScene writes the results into the finished picture, and runs against a
     'practice: with all 6 long forms of the glossary, the 8 queries find 14 pages, where one long form each found 10',
     'the first page answers the query', 'another page stands first', 'no page holds a typed word']) assert.ok(texts.includes(text), text);
   assert.equal(texts.filter((text) => text === 'nothing').length, 3 + 1, 'three queries, and the key');
+});
+
+// ---------------------------------------------------------------- motion
+
+const AMBER = '#f0b94b';
+const when = (kind, seconds) => beatOf(kind).start + seconds;
+const drawnAt = (seconds, of = scene) => frame(W, H, of, drawScene, seconds);
+const restingAt = (seconds, of = scene) => frame(W, H, (moment) => ({ ...of(moment), motion: undefined }), drawScene, seconds);
+// Every 0.02 s of a step, and its very last moment.
+const framesOf = (beat, of = scene) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnAt(t, of)]);
+  out.push([beat.start + beat.duration - 1e-6, drawnAt(beat.start + beat.duration - 1e-6, of)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const howMany = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+// An eased run, sampled every 0.02 s: the steps from one frame to the next rise to one peak and then fall, with no
+// jump at either end, and the first and the last step are small beside the largest: it starts slowly and settles
+// slowly, which a run at an even pace does not.
+const smooth = (values, what) => {
+  const steps = values.slice(1).map((value, k) => value - values[k]);
+  const peak = steps.indexOf(Math.max(...steps));
+  steps.forEach((step, k) => k === 0 || assert.ok(k <= peak ? step >= steps[k - 1] - 1e-9 : step <= steps[k - 1] + 1e-9, `${what} runs smoothly, with no jump`));
+  const moving = steps.filter((step) => step > 1e-9);
+  assert.ok(moving.length >= 5 && moving[0] < steps[peak] / 2 && moving.at(-1) < steps[peak] / 2, `${what} starts slowly and settles slowly`);
+};
+// A text that drops (or, with `below`, rises) DROP px into its place and settles there within `soon` seconds of coming in; gives when it was first drawn.
+const settles = (frames, find, rest, what, below = false, soon = 0.5) => {
+  const items = frames.map(([t, picture]) => [t, picture.texts.find((item) => item.alpha > 0 && find(item))]).filter(([, item]) => item);
+  const values = items.map(([, item]) => item.y);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(below ? values.map((y) => -y) : values, what);
+  assert.ok(howMany(values) >= 5 && within(values[0], rest + (below ? DROP : -DROP), 1) && within(values.at(-1), rest), `${what} comes ${DROP} px into place`);
+  smooth(below ? values.map((y) => -y) : values, what);
+  assert.ok(items.find(([, item]) => within(item.y, rest))[0] - items[0][0] <= soon, `${what} is in place within ${soon} seconds of coming in`);
+  return items[0][0];
+};
+// A text that fades in from nearly nothing to full, never back.
+const fades = (frames, find, what) => {
+  const alphas = frames.map(([, picture]) => picture.texts.find((item) => item.alpha > 0 && find(item))).filter(Boolean).map((item) => item.alpha);
+  oneWay(alphas, `${what}, fading in`);
+  assert.ok(alphas[0] < 0.2 && alphas.at(-1) === 1, `${what} fades in as it comes`);
+};
+// A ring that closes in on a box from CLOSE_IN px out, in its colour, and fades once it has closed; gives when it was first drawn.
+const closesOn = (frames, color, box, what) => {
+  const own = (picture) => picture.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6)
+    && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6) && within(item.box[3] - item.box[1] - (item.box[2] - item.box[0]), box[3] - box[2], 1e-6));
+  const items = frames.map(([t, picture]) => [t, own(picture)]).filter(([, item]) => item);
+  const widths = items.map(([, item]) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  oneWay(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(howMany(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths.at(-1), box[2], 1e-6), `the ring on ${what} is seen closing in`);
+  assert.ok(items.find(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6))[0] - items[0][0] <= 0.35, `the ring on ${what} has closed within 0.35 seconds of coming in`);
+  const alphas = items.filter(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6)).map(([, item]) => item.alpha);
+  oneWay(alphas.map((alpha) => -alpha), `the ring on ${what}, fading`);
+  assert.ok(alphas[0] === 1 && alphas.at(-1) < 0.1, `the ring on ${what} fades once it has closed`);
+  return items[0][0];
+};
+// The rings drawn in a step, each once, by colour and centre: a centre within half a pixel of one already found is the
+// same ring, whatever the rounding of its sides.
+const ringsOf = (frames) => {
+  const seen = [];
+  for (const [, picture] of frames) {
+    for (const item of picture.paths) {
+      if (item.kind !== 'stroke' || item.alpha <= 0) continue;
+      const x = (item.box[0] + item.box[2]) / 2, y = (item.box[1] + item.box[3]) / 2;
+      if (!seen.some((one) => one.color === item.color && Math.abs(one.x - x) < 0.5 && Math.abs(one.y - y) < 0.5)) seen.push({ color: item.color, x, y });
+    }
+  }
+  return seen;
+};
+// Worked out here, where the canvas cannot measure and a sign is 6.3 px wide: the box of a part of a line of text,
+// `pad` px out; of the first page of a list, 2 px out; and of a column of lists, 4 px out, to the right of its longest.
+const partBox = (x, y, before, text, pad) => [x + before.length * 6.3 - pad, y - 11, text.length * 6.3 + 2 * pad, 15];
+const chipBox = (x, place) => [x - 2, rowY(place) + 1, CHIP + 4, 22];
+const columnBox = (x, lists) => [x - 4, rowY(0) - 1, Math.max(...lists.map((found) => (found.length === 0 ? 7 * 6.3 : CHIP + (found.length > 1 ? 8 + found.slice(1).map(show).join(', ').length * 6.3 : 0)))) + 8, rowY(lists.length - 1) - rowY(0) + 26];
+// A text found by its text and where it rests, anywhere from DROP px above it.
+const dropping = (text, x, y) => (item) => item.text === text && within(item.x, x, 1e-6) && item.y <= y && item.y >= y - DROP;
+// In every frame, the texts at `x` in the rows of the table are where they rest.
+const standsAt = (frames, x) => frames.every(([, picture]) => picture.texts.filter((item) => within(item.x, x) && item.y > 62 && item.y < rowY(8)).every((item) => within((item.y - 15 - 74) % 24, 0) || within((item.y - 16 - 74) % 24, 0)));
+// Each abbreviation of a query that the glossary knows, with the text before it.
+const abbreviations = (queries, glossary) => queries.flatMap(([query], place) => query.split(' ').map((token, at, tokens) => [place, tokens.slice(0, at).map((one) => `${one} `).join(''), token]).filter(([, , token]) => Object.hasOwn(glossary, token)));
+
+test('in motion each query drops into its row as it fades in, one after another from the top; then a white ring closes on each abbreviation that the glossary knows, in turn', () => {
+  const frames = framesOf(beatOf('intro'));
+  const came = QUERIES.map(([query], place) => {
+    const own = settles(frames, dropping(query, X_QUERY, rowY(place) + 15), rowY(place) + 15, `the query ${query}`);
+    fades(frames, dropping(query, X_QUERY, rowY(place) + 15), `the query ${query}`);
+    return own;
+  });
+  oneWay(came, 'the queries, from the top');
+  assert.ok(howMany(came) === 8 && within(came[0], when('intro', 0.4), 0.03), 'one after another, the first as the step begins to fill');
+  const known = abbreviations(QUERIES, GLOSSARY);
+  const rings = known.map(([place, before, token]) => closesOn(frames, INK, partBox(X_QUERY, rowY(place) + 15, before, token, 2), `the abbreviation ${token} of ${QUERIES[place][0]}`));
+  oneWay(rings, 'the abbreviations, from the top');
+  assert.ok(known.length === 7 && howMany(rings) === 7 && rings[0] > came[7] + 0.35, 'seven abbreviations, one after another, once every query stands');
+  assert.equal(ringsOf(frames).length, 7, 'seven rings in this step');
+});
+
+test('in motion each long form that the glossary adds drops into its row as it fades in, one after another, the name of the column with the first, while the queries stand still', () => {
+  const frames = framesOf(beatOf('glossary'));
+  const came = QUERIES.map(([query], place) => {
+    const text = ADDS[query] === null ? 'nothing to add' : `+ ${ADDS[query]}`;
+    const own = settles(frames, dropping(text, X_ADDED, rowY(place) + 15), rowY(place) + 15, `what is added to ${query}`);
+    fades(frames, dropping(text, X_ADDED, rowY(place) + 15), `what is added to ${query}`);
+    return own;
+  });
+  oneWay(came, 'the long forms, from the top');
+  assert.ok(howMany(came) === 8 && within(came[0], when('glossary', 0.6), 0.03), 'one after another');
+  assert.ok(within(settles(frames, dropping('added from the glossary', X_ADDED, 62), 62, 'the name of the column'), came[0]), 'the name drops with the first');
+  fades(frames, dropping('added from the glossary', X_ADDED, 62), 'the name of the column');
+  assert.ok(standsAt(frames, X_QUERY), 'the queries stand still');
+  assert.equal(ringsOf(frames).length, 0, 'no ring in this step');
+});
+
+test('in motion the pages found as typed drop into each row as they fade in, box and text together; a red ring closes on each query that finds nothing or another page first once its row is in place; then the line as typed rises in, and a red ring closes on what it says of them', () => {
+  const frames = framesOf(beatOf('shipped'));
+  const came = QUERIES.map(([query], place) => {
+    const typed = TYPED[query];
+    const [text, x, rest] = typed.length === 0 ? ['nothing', X_TYPED, rowY(place) + 15] : [show(typed[0]), X_TYPED + CHIP / 2, rowY(place) + 16];
+    const own = settles(frames, dropping(text, x, rest), rest, `what ${query} finds as typed`);
+    fades(frames, dropping(text, x, rest), `what ${query} finds as typed`);
+    if (typed.length > 0) frames.forEach(([, picture]) => {
+      const inBox = picture.texts.find((item) => item.alpha > 0 && dropping(text, x, rest)(item));
+      if (inBox) assert.ok(picture.rects.some((rect) => rect.w === CHIP && within(rect.x, X_TYPED) && within(rect.y, inBox.y - 13)), `the box of ${query} drops with its text`);
+    });
+    return own;
+  });
+  oneWay(came, 'the lists, from the top');
+  assert.ok(howMany(came) === 8 && within(came[0], when('shipped', 0.6), 0.03), 'one after another');
+  assert.ok(within(settles(frames, dropping('as typed', X_TYPED, 62), 62, 'the name of the column'), came[0]), 'the name drops with the first');
+  const missed = QUERIES.map(([query, answer], place) => [query, answer, place]).filter(([query, answer]) => TYPED[query].length === 0 || TYPED[query][0][0] !== answer);
+  for (const [query, , place] of missed) {
+    const ring = closesOn(frames, RED, TYPED[query].length === 0 ? partBox(X_TYPED, rowY(place) + 15, '', 'nothing', 2) : chipBox(X_TYPED, place), `what ${query} finds as typed`);
+    assert.ok(ring > came[place] + 0.35 && ring - came[place] < 0.45, `${query} is ringed once its row is in place`);
+  }
+  const line = settles(frames, (item) => item.text === 'as typed: 4 of 8 queries have their page first; 3 find nothing, and 1 finds another page first' && item.x === X_QUERY, 372, 'the line as typed', true, 0.6);
+  const said = closesOn(frames, RED, partBox(X_QUERY, 372, 'as typed: 4 of 8 queries have their page first; ', '3 find nothing, and 1 finds another page first', 2), 'what the line says of them');
+  assert.ok(missed.length === 4 && line > came[7] && said > line + 0.5, 'four rows ringed, then the line, then its ring');
+  assert.ok(standsAt(frames, X_QUERY) && standsAt(frames, X_ADDED), 'the queries and the long forms stand still');
+  assert.equal(ringsOf(frames).length, 5, 'five rings in this step');
+});
+
+test('in motion the pages found with the glossary drop into each row as they fade in; a green ring closes on each query that the glossary puts right once its row is in place; then the line of the rule rises in, and a green ring closes on what it says', () => {
+  const frames = framesOf(beatOf('rule'));
+  const came = QUERIES.map(([query], place) => {
+    const text = show(WITH[query][0]), x = X_RULE + CHIP / 2, rest = rowY(place) + 16;
+    const own = settles(frames, dropping(text, x, rest), rest, `what ${query} finds with the glossary`);
+    fades(frames, dropping(text, x, rest), `what ${query} finds with the glossary`);
+    frames.forEach(([, picture]) => {
+      const inBox = picture.texts.find((item) => item.alpha > 0 && dropping(text, x, rest)(item));
+      if (inBox) assert.ok(picture.rects.some((rect) => rect.w === CHIP && within(rect.x, X_RULE) && within(rect.y, inBox.y - 13) && rect.color === GREEN), `the box of ${query} drops with its text`);
+    });
+    return own;
+  });
+  oneWay(came, 'the lists, from the top');
+  assert.ok(howMany(came) === 8 && within(came[0], when('rule', 0.6), 0.03), 'one after another');
+  assert.ok(within(settles(frames, dropping('with the glossary', X_RULE, 62), 62, 'the name of the column'), came[0]), 'the name drops with the first');
+  const putRight = QUERIES.map(([query, answer], place) => [query, place]).filter(([query], place) => TYPED[query].length === 0 || TYPED[query][0][0] !== QUERIES[place][1]);
+  for (const [query, place] of putRight) {
+    const ring = closesOn(frames, GREEN, chipBox(X_RULE, place), `${query}, put right`);
+    assert.ok(ring > came[place] + 0.35 && ring - came[place] < 0.45, `${query} is ringed once its row is in place`);
+  }
+  const line = settles(frames, (item) => item.text === 'with the glossary: 8 of 8 have their page first; a typed word counts 1, and an added long form 0.5 as a phrase' && item.x === X_QUERY, 390, 'the line of the rule', true, 0.6);
+  const said = closesOn(frames, GREEN, partBox(X_QUERY, 390, 'with the glossary: ', '8 of 8 have their page first', 2), 'what the line of the rule says');
+  assert.ok(putRight.map(([query]) => query).join() === 'sso,pto rules,wfh,2fa' && said > line + 0.5, 'four queries put right, then the line, then its ring');
+  assert.ok(standsAt(frames, X_TYPED) && standsAt(frames, X_TYPED + CHIP / 2), 'the lists as typed stand still');
+  assert.equal(ringsOf(frames).length, 5, 'five rings in this step');
+});
+
+test('in motion the two lines of the points drop in as they fade in, one after the other; a green ring closes on the long form that the second page holds as a phrase once both stand, and then on the first page that pto rules finds with the glossary', () => {
+  const frames = framesOf(beatOf('score'));
+  const lines = [['p01', 'pto 1 = 1.0'], ['p02', 'rules 1 + paid time off 0.5 = 1.5']].map(([page, sum], place) => {
+    const rest = EXAMPLE_TOP + place * 20 + 4;
+    const own = settles(frames, dropping(`${page}  ${TEXTS[page]}`, X_QUERY, rest), rest, `the line of ${page}`);
+    fades(frames, dropping(`${page}  ${TEXTS[page]}`, X_QUERY, rest), `the line of ${page}`);
+    assert.ok(within(settles(frames, dropping(sum, X_POINTS, rest), rest, `the points of ${page}`), own), `the points of ${page} drop with its line`);
+    return own;
+  });
+  assert.ok(within(lines[0], when('score', 0.6), 0.03) && within(lines[1] - lines[0], 0.7, 0.03), 'one line, and the other 0.7 seconds later');
+  assert.ok(within(settles(frames, dropping('the points of two pages for the query pto rules', X_QUERY, EXAMPLE_TOP - 16), EXAMPLE_TOP - 16, 'the name of the points'), lines[0]), 'the name drops with the first line');
+  const phrase = closesOn(frames, GREEN, partBox(X_POINTS, EXAMPLE_TOP + 24, 'rules 1 + ', 'paid time off 0.5', 2), 'the long form that p02 holds');
+  const first = closesOn(frames, GREEN, chipBox(X_RULE, 4), 'the first page of pto rules with the glossary');
+  assert.ok(phrase > lines[1] + 0.7 && first > phrase + 0.8, 'the phrase once both lines stand, and then the page it puts first');
+  assert.equal(ringsOf(frames).length, 2, 'two rings in this step');
+});
+
+test('in motion a red ring closes on the column of the pages found as typed, and then a green ring on the column with the glossary, while nothing else moves', () => {
+  const frames = framesOf(beatOf('totals'));
+  const typed = closesOn(frames, RED, columnBox(X_TYPED, QUERIES.map(([query]) => TYPED[query])), 'the column as typed');
+  const ruled = closesOn(frames, GREEN, columnBox(X_RULE, QUERIES.map(([query]) => WITH[query])), 'the column with the glossary');
+  assert.ok(within(typed, when('totals', 0.6), 0.03) && ruled > typed + 1.0, 'one column, and then the other');
+  const rest = JSON.stringify(restingAt(endOf('totals')).texts);
+  assert.ok(frames.every(([, picture]) => JSON.stringify(picture.texts) === rest), 'no text moves');
+  assert.equal(ringsOf(frames).length, 2, 'two rings in this step');
+});
+
+test('in motion the line of the practice rises in, and amber rings close on what it changes and then on what that comes to', () => {
+  const frames = framesOf(beatOf('practice'));
+  const text = 'practice: with all 6 long forms of the glossary, the 8 queries find 14 pages, where one long form each found 10';
+  const line = settles(frames, (item) => item.text === text && item.x === X_QUERY, 408, 'the line of the practice', true, 0.6);
+  const change = closesOn(frames, AMBER, partBox(X_QUERY, 408, 'practice: ', 'with all 6 long forms of the glossary', 2), 'what the practice changes');
+  const found = closesOn(frames, AMBER, partBox(X_QUERY, 408, 'practice: with all 6 long forms of the glossary, ', 'the 8 queries find 14 pages', 2), 'what that comes to');
+  assert.ok(line + 0.5 < change && change + 0.5 < found, 'the line, what it changes, and what that comes to');
+  assert.equal(ringsOf(frames).length, 2, 'two rings in this step');
+});
+
+test('every step ends on the picture at rest: no ring is left, every part is either not there yet or in place, and the frame is the one drawn without motion', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    const { motion } = scene(end);
+    assert.deepEqual(motion.rings, [], `${beat.kind}: no ring`);
+    const values = [...motion.listed, ...motion.added, ...motion.typed, ...motion.ruled, ...motion.score, ...Object.values(motion.texts)];
+    assert.ok(values.length === 8 * 4 + 2 + 3 && values.every((value) => value === 0 || value === 1), `${beat.kind}: every part is either not there yet or in place`);
+    assert.equal(picture(drawnAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
+});
+
+test('for other queries too every step ends on the picture at rest; an abbreviation after another word, or two in a query, is ringed where it stands, a query that the glossary leaves wrong is ringed red with it, and nothing is ringed as wrong when every query is right as typed', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  const variant = (queries) => { const given = { ...data, queries }; const traced = buildTrace(given); const line = buildTimeline(traced); return { given, traced, line, of: (seconds) => sceneAt(line, traced, given, seconds) }; };
+  const mixed = variant([['my pto', 'p01'], ['wfh pto', 'p05'], ['pto days', 'p09'], ['vpn', 'p10']]);
+  const right = variant([['laptop', 'p06'], ['pto balance', 'p01']]);
+  for (const given of [mixed, right]) {
+    for (const beat of given.line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.deepEqual(given.of(end).motion.rings, [], `${beat.kind}: no ring`);
+      assert.equal(picture(drawnAt(end, given.of)), picture(restingAt(end, given.of)), `${beat.kind}: the picture at rest`);
+    }
+  }
+  const framesIn = (given, kind) => framesOf(given.line.beats.find((beat) => beat.kind === kind), given.of);
+  assert.deepEqual(mixed.traced.queries.map((row) => [row.typed.map(show), row.typedRight, row.glossary.map(show), row.glossaryRight]),
+    [[['p01 1.0'], true, ['p01 1.0', 'p02 0.5'], true], [['p01 1.0'], false, ['p01 1.0', 'p02 0.5', 'p05 0.5'], false], [['p01 1.0', 'p05 1.0'], false, ['p01 1.0', 'p05 1.0', 'p02 0.5'], false], [[], false, [], false]]);
+  const intro = framesIn(mixed, 'intro');
+  const known = abbreviations(mixed.given.queries, GLOSSARY);
+  assert.deepEqual(known, [[0, 'my ', 'pto'], [1, '', 'wfh'], [1, 'wfh ', 'pto'], [2, '', 'pto']]);
+  for (const [place, before, token] of known) closesOn(intro, INK, partBox(X_QUERY, rowY(place) + 15, before, token, 2), `${token} in ${mixed.given.queries[place][0]}`);
+  assert.equal(ringsOf(intro).length, 4);
+  const rule = framesIn(mixed, 'rule');
+  closesOn(rule, RED, chipBox(X_RULE, 1), 'wfh pto, still wrong with the glossary');
+  closesOn(rule, RED, chipBox(X_RULE, 2), 'pto days, still wrong with the glossary');
+  closesOn(rule, RED, partBox(X_RULE, rowY(3) + 15, '', 'nothing', 2), 'vpn, which finds nothing with the glossary either');
+  assert.deepEqual(ringsOf(rule).map((ring) => ring.color), [RED, RED, RED, GREEN], 'three red rows, and the line of the rule');
+  assert.equal(ringsOf(framesIn(right, 'shipped')).length, 0, 'every query right as typed: nothing is ringed as wrong, and not the line either');
 });

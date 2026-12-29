@@ -5,6 +5,7 @@
 // a drawable scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from
 // the real functions, so the picture cannot drift.
+import { ramp, ease, got, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -137,8 +138,9 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// In motion each ticket of the stream comes in COME seconds, and each run moves in RUN seconds, or in the time until
+// the next run of its step if that is shorter, each from the moment the picture at rest takes it in.
+export const COME = 0.4, RUN = 0.6;
 
 // The drawable state at `elapsed` seconds: how many runs of each way are shown, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -150,9 +152,34 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const finished = t >= timeline.duration;
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
-  const { moving, first, counted } = parts(trace);
+  const { stuck, moving, first, counted } = parts(trace);
   const shippedAll = trace.shipped.runs.length, ruledAll = trace.ruled.runs.length;
   const one = first < 0 ? 0 : 1;
+  // When each run moves: its step, the moment in that step at which the picture at rest takes it in, and for how
+  // long. The k-th of n runs of a part of a step comes at from + over k / n seconds.
+  const paced = (kind, from, over, n) => Array.from({ length: n }, (_, k) => [kind, from + over * k / n, Math.min(RUN, over / n)]);
+  const shippedPace = [...paced('shipped', 0.4, 2.6, moving), ...paced('stuck', 0.3, 2.2, shippedAll - moving)];
+  const ruledPace = [...paced('count', 0.6, 3.0, counted), ...paced('aside', 0.6, 0.6, one), ...paced('rest', 0.4, 2.2, ruledAll - counted - one)];
+  const practicePace = paced('practice', 0.4, 2.2, trace.practice.shipped.runs.length);
+  const moves = (pace) => pace.map(([kind, from, long]) => state(kind, from, long));
+  // The rings, each around a ticket or the marks under it, 2 px out: red on the ticket where the place as shipped
+  // stops, as the line as shipped comes; white on the marks of each ticket that has used all its tries when the runs
+  // of the count are done; green on each ticket that the rule sets aside, as the run that sets it aside ends; and
+  // amber on each good ticket that the practice file as shipped sets aside, as the run that sets it aside ends.
+  const [rings, ring] = ringsFor(beat.kind, local);
+  const { tickets, limit, shipped, ruled, practice } = trace;
+  const around = (place, y) => ({ box: [BOX.left + place * BOX.step - 2, y - 2, BOX.wide + 4, BOX.high + 4] });
+  if (stuck >= 0) ring(around(shipped.place, ROWS.shipped), RED, 'stuck', 3.0);
+  const held = after(ruled, tickets, counted).fails;
+  tickets.forEach(([name], place) => {
+    const n = (held[name] || []).length;
+    if (n >= limit) ring({ box: [BOX.left + place * BOX.step - 2, ROWS.ruled + BOX.high + 4, Math.min(n, BOX.across) * BOX.pitch + 2, Math.ceil(n / BOX.across) * BOX.pitch + 2] }, INK, 'count', 3.6);
+  });
+  const setAside = (part, list, pace, y, color, which) => part.runs.forEach(([began, ended], k) => {
+    for (let place = began; place < ended; place += 1) if (which(list[place])) ring(around(place, y), color, pace[k][0], pace[k][1] + pace[k][2]);
+  });
+  setAside(ruled, tickets, ruledPace, ROWS.ruled, GREEN, ([name]) => name in ruled.aside);
+  setAside(practice.shipped, practice.tickets, practicePace, ROWS.practice, AMBER, ([name, amount]) => name in practice.shipped.aside && isNumber(amount));
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     // The tickets, one after another.
     tickets: Math.ceil(state('start', 0.3, 1.6) * trace.tickets.length),
@@ -166,6 +193,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
     // The practice variation: its tickets with the tries of the outage, and its result.
     practiceRuns: Math.ceil(state('practice', 0.4, 2.2) * trace.practice.shipped.runs.length),
     practiceLine: state('practice', 3.0, 0.5),
+    motion: { rings, tickets: tickets.map((ticket, place, all) => state('start', 0.3 + 1.6 * place / all.length, COME)), shipped: moves(shippedPace), ruled: moves(ruledPace),
+      practiceRow: state('practice', 0.4, COME), practice: moves(practicePace) },
     finished };
 }
 
@@ -201,10 +230,13 @@ export function drawScene(ctx, scene) {
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
+  // In motion a text rises into its place as it fades in; without motion it stands in its place.
+  const m = scene.motion;
+  const up = (alpha) => (m ? away(alpha) : 0);
   const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label_(ctx, text, x, y, color, size, align);
+    label_(ctx, text, x, y + up(alpha), color, size, align);
     ctx.globalAlpha = 1;
   };
   const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
@@ -216,42 +248,61 @@ export function drawScene(ctx, scene) {
   label_(ctx, `${several(count, 'ticket', 'tickets')} in a stream, the saved place, and one run after another`, X_NOTE, 50, DIM);
 
   // A row of ticket boxes with the state after some runs: a bar over the ticket at the saved place, a frame for a
-  // ticket that was written or set aside, and under each box a mark for every try that failed on it.
-  const row = (list, y, now, shown, color, failColor) => {
+  // ticket that was written or set aside, and under each box a mark for every try that failed on it. In motion a
+  // ticket rises into place as it fades in, with its marks, and the bar with the first ticket; and the last run that
+  // is shown moves: the bar glides from where the run began to where it ended (fading out when it gets to the end),
+  // a ticket that the bar goes past is written or set aside as it does, and the mark of the try that failed grows
+  // from its middle. Gives what the log says, and how far the run has come.
+  const row = (part, list, y, runs, shown, color, failColor, comes, moving) => {
+    const now = after(part, list, runs), p = m && runs > 0 ? got(moving, runs - 1) : 1;
+    const run = p < 1 ? now.last : null, along = run ? run[0] + (run[1] - run[0]) * ease(p) : now.place;
     list.slice(0, shown).forEach(([name, amount], place) => {
-      const x = BOX.left + place * BOX.step;
-      const written = now.written.includes(name), aside = now.aside.includes(name);
-      bar(x, y, BOX.wide, BOX.high, written ? color : TRACK);
-      bar(x + 1, y + 1, BOX.wide - 2, BOX.high - 2, BG);
-      label_(ctx, aside ? `${name} aside` : `${name} ${amount}`, x + 5, y + 16, written ? INK : DIM);
-      (now.fails[name] || []).forEach((kind, which) => bar(x + (which % BOX.across) * BOX.pitch, y + BOX.high + 6 + Math.floor(which / BOX.across) * BOX.pitch, BOX.mark, BOX.mark, failColor(kind)));
+      const x = BOX.left + place * BOX.step, come = comes(place), top = y + up(come);
+      const passed = !run || place < run[0] || place >= run[1] || along >= place + 1;
+      const written = passed && now.written.includes(name), aside = passed && now.aside.includes(name), fails = now.fails[name] || [];
+      ctx.globalAlpha = come;
+      bar(x, top, BOX.wide, BOX.high, written ? color : TRACK);
+      bar(x + 1, top + 1, BOX.wide - 2, BOX.high - 2, BG);
+      label_(ctx, aside ? `${name} aside` : `${name} ${amount}`, x + 5, top + 16, written ? INK : DIM);
+      fails.forEach((kind, which) => {
+        const side = BOX.mark * (run && place === run[1] && which === fails.length - 1 ? ease(p) : 1), inset = (BOX.mark - side) / 2;
+        if (side > 0) bar(x + (which % BOX.across) * BOX.pitch + inset, top + BOX.high + 6 + Math.floor(which / BOX.across) * BOX.pitch + inset, side, side, failColor(kind));
+      });
+      ctx.globalAlpha = 1;
     });
-    if (now.place < list.length) bar(BOX.left + now.place * BOX.step, y - 4, BOX.wide, 2, INK);
+    if (now.place < list.length || run) {
+      ctx.globalAlpha = comes(0) * (run && run[1] === list.length ? 1 - p : 1);
+      bar(BOX.left + along * BOX.step, y - 4 + up(comes(0)), BOX.wide, 2, INK);
+      ctx.globalAlpha = 1;
+    }
+    return { now, p };
   };
 
   // As shipped.
   if (scene.tickets > 0) {
-    const now = after(shipped, tickets, scene.shippedRuns);
-    label_(ctx, 'as shipped', X_NOTE, ROWS.shipped + 16, RED);
-    row(tickets, ROWS.shipped, now, scene.tickets, DIM, () => RED);
-    if (now.last) label_(ctx, told(tickets, scene.shippedRuns, now.last), X_NOTE, LINES.shipped, now.last[2] === 'no crash' ? DIM : RED);
+    say(got(m?.tickets, 0), 'as shipped', X_NOTE, ROWS.shipped + 16, RED);
+    const { now, p } = row(shipped, tickets, ROWS.shipped, scene.shippedRuns, scene.tickets, DIM, () => RED, (place) => got(m?.tickets, place), m?.shipped);
+    if (now.last) say(p, told(tickets, scene.shippedRuns, now.last), X_NOTE, LINES.shipped, now.last[2] === 'no crash' ? DIM : RED);
   }
 
-  // The rule.
+  // The rule. In motion its row rises into place as it fades in, and the line of the tickets set aside rises in
+  // again with each run that sets one aside.
   if (scene.ruledRows > 0) {
-    const now = after(ruled, tickets, scene.ruledRuns);
-    label_(ctx, 'the rule', X_NOTE, ROWS.ruled + 16, GREEN);
-    row(tickets, ROWS.ruled, now, count, GREEN, () => RED);
-    if (now.last) label_(ctx, told(tickets, scene.ruledRuns, now.last), X_NOTE, LINES.ruled, now.last[2] === 'no crash' ? GREEN : DIM);
-    if (now.aside.length) label_(ctx, `set aside, with the count of tries: ${now.aside.map((name) => `${name} after ${ruled.aside[name]}`).join(', ')}`, X_NOTE, LINES.tray, INK);
+    const come = m ? scene.ruledRows : 1;
+    say(come, 'the rule', X_NOTE, ROWS.ruled + 16, GREEN);
+    const { now, p } = row(ruled, tickets, ROWS.ruled, scene.ruledRuns, count, GREEN, () => RED, () => come, m?.ruled);
+    if (now.last) say(p, told(tickets, scene.ruledRuns, now.last), X_NOTE, LINES.ruled, now.last[2] === 'no crash' ? GREEN : DIM);
+    const sets = p < 1 && tickets.slice(now.last[0], now.last[1]).some(([name]) => name in ruled.aside);
+    if (now.aside.length) say(sets ? p : 1, `set aside, with the count of tries: ${now.aside.map((name) => `${name} after ${ruled.aside[name]}`).join(', ')}`, X_NOTE, LINES.tray, INK);
   }
 
-  // The practice variation: the file as shipped, which counts the tries of an outage against the tickets.
+  // The practice variation: the file as shipped, which counts the tries of an outage against the tickets. In motion
+  // its row rises into place as it fades in, with its words.
   if (scene.practiceRuns > 0) {
-    const now = after(practice.shipped, practice.tickets, scene.practiceRuns);
-    label_(ctx, 'practice', X_NOTE, ROWS.practice + 16, AMBER);
-    row(practice.tickets, ROWS.practice, now, practice.tickets.length, DIM, (kind) => (kind === 'ConnectionError' ? AMBER : RED));
-    label_(ctx, `the store of rows is down for ${several(practice.down, 'try', 'tries')}, and every try is counted`, BOX.left, ROWS.practice - 10, AMBER);
+    const come = m ? m.practiceRow : 1;
+    say(come, 'practice', X_NOTE, ROWS.practice + 16, AMBER);
+    row(practice.shipped, practice.tickets, ROWS.practice, scene.practiceRuns, practice.tickets.length, DIM, (kind) => (kind === 'ConnectionError' ? AMBER : RED), () => come, m?.practice);
+    say(come, `the store of rows is down for ${several(practice.down, 'try', 'tries')}, and every try is counted`, BOX.left, ROWS.practice - 10, AMBER);
   }
 
   const stuck = shipped.place < count;
@@ -270,4 +321,5 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'written with the rule', 375, 451);
   bar(560, 445, 6, 6, AMBER);
   label_(ctx, 'practice: a try in an outage', 573, 451);
+  if (m) drawRings(ctx, m.rings, (one) => one.box);
 }

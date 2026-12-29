@@ -242,15 +242,20 @@ export const content = {
         <span className="fig-caption-text">
           The functions from the file, really run in the browser at a reading pace: about
           thirty seconds in all. The ten tickets stand in two rows, as shipped above and
-          the rule below. A bar marks the saved place, and a red mark under a ticket is
-          a try that failed on it. As shipped, the marks pile up under t6 and the bar
-          never moves. With the rule, t6 gets three marks, and the next run sets it
-          aside and goes on. The same happens at t9, which kills the process. A third
-          row shows the practice variation, where the tries of an outage are counted
-          against good tickets. Step through with the buttons. The figure rests for two
-          minutes before it plays again, and the motion setting in the site header can
-          slow or stop it. Every result comes from the same functions in the browser
-          and is compared with the Python run.
+          the rule below. A bar marks the saved place, and a red mark under a ticket is a
+          try that failed on it. As shipped, the marks pile up under t6 and the bar never
+          moves. With the rule, t6 gets three marks, and the next run sets it aside and
+          goes on. The same happens at t9, which kills the process. A third row shows the
+          practice variation, where the tries of an outage are counted against good
+          tickets. In motion, each ticket rises into its place as it fades in, the bar of
+          the saved place glides from where each run begins to where it ends as the
+          tickets it goes past are written, the mark of each try that failed grows under
+          its ticket, and a ring closes on t6, where the place as shipped stops, on the
+          three marks of t6, on t6 and t9 as the rule sets them aside, and on t1 and t2,
+          good tickets that the outage sets aside. Step through with the buttons. The
+          figure rests for two minutes before it plays again, and the motion setting in
+          the site header can slow or stop it. Every result comes from the same functions
+          in the browser and is compared with the Python run.
         </span>
       </figcaption>
     </figure>

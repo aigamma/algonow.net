@@ -5,8 +5,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, handle, handleDown, asShipped, byTheRule, byTheAnswer, supervise, several, listed, at, kindOf, told, parts, after, X_NOTE, BOX, ROWS, LINES, W, H }
+import { buildTrace, buildTimeline, sceneAt, drawScene, handle, handleDown, asShipped, byTheRule, byTheAnswer, supervise, several, listed, at, kindOf, told, parts, after, X_NOTE, BOX, ROWS, LINES, W, H, COME, RUN }
   from '../scenarios/set-aside-a-record-that-fails-every-time/visuals/setAsideModel.js';
+import { DROP, CLOSE_IN, RING_CLOSE, RING_HOLD, RING_FADE, ease } from '../src/viz/lessonMotion.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const from = (relative) => new URL(`../scenarios/set-aside-a-record-that-fails-every-time/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('tickets.json'), 'utf8'));
@@ -41,7 +43,10 @@ function recorder() {
   });
   return { ctx, calls, written, rects };
 }
-const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+// The scene without its motion: every part as the fields of the scene give it, as a reader who has turned motion off
+// sees it at every moment, and as every step ends.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, resting(seconds, of)); return out; };
 // Places in the picture, worked out here. A ticket box is 66 wide and 24 high, and the boxes begin at 124, 76
 // apart. The three rows stand at 80 (as shipped), 178 (the rule), and 300 (practice). The name of a ticket stands
 // 5 in and 16 down. A mark of a failed try is 6 by 6, the marks begin 30 under the top of the box, 8 apart, 8 in a
@@ -311,9 +316,9 @@ test('the final scene holds the three rows and the three results, and drawScene 
     before = values;
   }
   const { ctx, calls, written } = recorder();
-  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
+  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, resting(t));
   written.length = 0;
-  drawScene(ctx, scene(timeline.duration));
+  drawScene(ctx, resting(timeline.duration));
   for (const needs of ['fillRect', 'fillText']) assert.ok(calls.has(needs), needs);
   const said = written.map((entry) => entry.text);
   for (const text of ['one ticket fails every time: does the stream stop behind it?', '10 tickets in a stream, the saved place, and one run after another', 'as shipped: 5 of 10 tickets written after 10 runs, and the place is still at t6',
@@ -327,4 +332,329 @@ test('the final scene holds the three rows and the three results, and drawScene 
     [[[28, 30, INK], [28, 50, DIM]], true, true, true, true, true]);
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ---------------------------------------------------------------- motion
+
+const movingAt = (seconds, of = scene) => frame(W, H, of, drawScene, seconds);
+const restingAt = (seconds, of = scene) => frame(W, H, (moment) => resting(moment, of), drawScene, seconds);
+const when = (kind, local, line = timeline) => line.beats.find((beat) => beat.kind === kind).start + local;
+// Every 0.02 s of a step, and its very last moment: the picture in motion and the picture at rest.
+const momentsIn = (beat, of = scene) => {
+  const out = [];
+  const add = (t) => out.push([t, movingAt(t, of), restingAt(t, of)]);
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) add(t);
+  add(beat.start + beat.duration - 1e-6);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const track = (moments, pick) => moments.map(([t, picture]) => [t, pick(picture)]).filter(([, item]) => item !== undefined);
+// Values that go one way to `to`, slowly at first and at the end, with no jump, the last of them `soon` seconds after
+// the first. Gives when they started.
+const eased = (items, values, to, what, soon) => {
+  const steps = values.slice(1).map((value, k) => Math.abs(value - values[k])), peak = steps.indexOf(Math.max(...steps));
+  steps.forEach((step, k) => k === 0 || assert.ok(k <= peak ? step >= steps[k - 1] - 1e-9 : step <= steps[k - 1] + 1e-9, `${what} moves smoothly, with no jump`));
+  assert.ok(steps[0] < steps[peak] / 2, `${what} starts slowly, as an eased run does, and not at an even pace`);
+  assert.ok(within(items[values.findIndex((value) => within(value, to))][0] - items[0][0], soon, 0.03), `${what} takes ${soon} seconds`);
+  return items[0][0];
+};
+// A text that rises DROP px into its place at `y` as it fades in, in `soon` seconds. Gives when it came.
+const rises = (items, y, what, soon) => {
+  const values = items.map(([, item]) => item.y), alphas = items.map(([, item]) => item.alpha);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(values.map((value) => -value), what);
+  oneWay(alphas, `${what}, fading in`);
+  assert.ok(alphas[0] < 0.2 && alphas.at(-1) === 1 && new Set(values.map((value) => value.toFixed(2))).size >= 5 && within(values[0], y + DROP, 1) && within(values.at(-1), y), `${what} rises from ${y + DROP} to ${y} as it fades in`);
+  return eased(items, values, y, what, soon);
+};
+const textAt = (text, x, y) => (picture) => picture.texts.find((item) => item.alpha > 0 && item.text === text && within(item.x, x) && item.y >= y - 1e-9 && item.y <= y + DROP + 1e-9);
+const soonAs = (t, kind, local, line = timeline) => assert.ok(within(t, when(kind, local, line), 0.03), `at ${local} seconds into ${kind}, not at ${t}`);
+const band = (item, y) => item.y >= y - 1e-9 && item.y <= y + DROP + 1e-9;
+// Whatever does not move is drawn as at rest: every text, box and path for which `moves` is false at that moment.
+const still = (moments, moves = () => false) => {
+  const kept = (picture, t) => JSON.stringify(['texts', 'rects', 'strokes', 'paths'].map((kind) => picture[kind].filter((item) => !moves(item, kind, t))));
+  for (const [t, moving, rest] of moments) assert.equal(kept(moving, t), kept(rest, t), `what does not move is drawn as at rest at ${t.toFixed(2)}`);
+};
+// Every line of this picture is a filled box: a stroked path is a ring.
+const isRing = (item, kind) => kind === 'paths' && item.kind === 'stroke';
+const ringPaths = (picture) => picture.paths.filter((item) => isRing(item, 'paths'));
+const ringAround = ([x, y, w, h]) => (picture) => ringPaths(picture).find((item) => within(item.box[0] + item.box[2], 2 * x + w) && within(item.box[1] + item.box[3], 2 * y + h));
+// Rings [box, moment, colour], each from its moment in the step that begins at `start`: it closes from CLOSE_IN px out in
+// RING_CLOSE seconds, holds, fades, and is gone RING_HOLD + RING_FADE seconds after it came; and at every moment there
+// are as many rings as have come and are not yet gone.
+const ringsOn = (moments, expected_, start, what) => {
+  for (const [[x, y, w, h], local, color] of expected_) {
+    const from_ = start + local, rings = track(moments, ringAround([x, y, w, h]));
+    assert.ok(rings.length > 0 && rings.every(([, item]) => item.color === color), `${what}: a ring of ${color} around ${[x, y, w, h]}`);
+    assert.ok(within(rings[0][0], from_, 0.03), `${what}: the ring comes at ${from_}, not at ${rings[0][0]}`);
+    for (const [t, item] of rings) {
+      const [x0, y0, x1, y1] = item.box, out = x - x0;
+      assert.ok(out >= -1e-9 && out <= CLOSE_IN + 1e-9 && within(y0, y - out) && within(x1, x + w + out) && within(y1, y + h + out), `${what}: the ring is around its box at ${t.toFixed(2)}`);
+    }
+    const outs = rings.map(([, item]) => x - item.box[0]), alphas = rings.map(([, item]) => item.alpha);
+    oneWay(outs.map((out) => -out), 'the ring closing in');
+    assert.ok(within(outs[0], CLOSE_IN, 0.5) && within(rings.find(([, item]) => within(x - item.box[0], 0))[0] - rings[0][0], RING_CLOSE, 0.03), `${what}: it closes from 6 px out in 0.3 seconds`);
+    oneWay(alphas.map((alpha) => -alpha), 'the ring fading');
+    const gone = from_ + RING_HOLD + RING_FADE;
+    assert.ok(alphas[0] === 1 && rings.at(-1)[0] < gone && rings.at(-1)[0] > gone - 0.03, `${what}: it is gone 0.75 seconds after it came`);
+  }
+  for (const [t, picture] of moments) {
+    const live = expected_.map(([, local]) => t - start - local);
+    if (live.some((since) => Math.abs(since) < 1e-6 || Math.abs(since - RING_HOLD - RING_FADE) < 1e-6)) continue;
+    assert.equal(ringPaths(picture).length, live.filter((since) => since > 0 && since < RING_HOLD + RING_FADE).length, `${what}: as many rings as have come and are not gone at ${t.toFixed(2)}`);
+  }
+};
+// How far a motion that begins at `start` and lasts `long` seconds has come at `t`.
+const progress = (t, start, long) => { const p = Math.max(0, Math.min(1, (t - start) / long)); return p < 1e-9 ? 0 : (p > 1 - 1e-9 ? 1 : p); };
+// When each run moves, worked out here from the steps. As shipped, the runs before the place stops come one after
+// another 0.4 + 2.6 k / n seconds into the first step as shipped, and the runs that begin and die where it stops
+// 0.3 + 2.2 k / n seconds into the next. With the rule, the runs before the first run that sets a ticket aside come
+// 0.6 + 3.0 k / n seconds into the count, that run 0.6 seconds into the step after it, and the rest 0.4 + 2.2 k / n
+// seconds into the rest; and the runs of the practice 0.4 + 2.2 k / n seconds into it. Each moves for RUN seconds,
+// or for the time until the next run of its step if that is shorter.
+function paceOf(traced, line = timeline) {
+  const { tickets, shipped, ruled, practice } = traced;
+  const spread = (kind, from_, over, n) => Array.from({ length: n }, (_, k) => ({ kind, start: when(kind, from_ + over * k / n, line), long: Math.min(RUN, over / n) }));
+  const stops = shipped.place < tickets.length ? shipped.runs.findIndex(([began, ended]) => began === shipped.place && ended === shipped.place) : -1;
+  const moving = stops < 0 ? shipped.runs.length : stops;
+  const sets = ruled.runs.findIndex(([began, ended]) => tickets.slice(began, ended).some(([name]) => Object.hasOwn(ruled.aside, name)));
+  const counted = sets < 0 ? ruled.runs.length : sets, one = sets < 0 ? 0 : 1;
+  return { stops, counted, shipped: [...spread('shipped', 0.4, 2.6, moving), ...spread('stuck', 0.3, 2.2, shipped.runs.length - moving)],
+    ruled: [...spread('count', 0.6, 3.0, counted), ...spread('aside', 0.6, 0.6, one), ...spread('rest', 0.4, 2.2, ruled.runs.length - counted - one)],
+    practice: spread('practice', 0.4, 2.2, practice.shipped.runs.length) };
+}
+// The rings of a step, worked out here from the trace, each [box, moment, colour], 2 px out around a ticket box or
+// the marks under it: red on the ticket where the place as shipped stops, 3 seconds into the step of the runs that die
+// there; white on the marks of each ticket that the runs of the count leave with a mark for every try it may have,
+// 3.6 seconds into the count; green on each ticket that the rule sets aside, as the run that sets it aside ends; and
+// amber on each good ticket (its amount is a number) that the practice file as shipped sets aside, as the run that
+// sets it aside ends.
+function ringsOf(traced, kind, line = timeline) {
+  const { tickets, limit, shipped, ruled, practice } = traced, pace = paceOf(traced, line), out = [];
+  const box = (place, y) => [boxX(place) - 2, y - 2, 70, 28];
+  const local = (run) => run.start + run.long - when(run.kind, 0, line);
+  if (kind === 'stuck' && pace.stops >= 0) out.push([box(shipped.place, 80), 3.0, RED]);
+  if (kind === 'count') {
+    const fails = {};
+    for (const [, ended, how] of ruled.runs.slice(0, pace.counted)) if (how !== 'no crash') fails[ended] = (fails[ended] || 0) + 1;
+    for (const [place, n] of Object.entries(fails)) if (n >= limit) out.push([[boxX(Number(place)) - 2, 178 + 28, Math.min(n, 8) * 8 + 2, Math.ceil(n / 8) * 8 + 2], 3.6, INK]);
+  }
+  ruled.runs.forEach(([began, ended], k) => { if (pace.ruled[k].kind === kind) for (let place = began; place < ended; place += 1) if (Object.hasOwn(ruled.aside, tickets[place][0])) out.push([box(place, 178), local(pace.ruled[k]), GREEN]); });
+  if (kind === 'practice') {
+    practice.shipped.runs.forEach(([began, ended], k) => {
+      for (let place = began; place < ended; place += 1) {
+        const [name, amount] = practice.tickets[place];
+        if (Object.hasOwn(practice.shipped.aside, name) && /^\d+(\.\d+)?$/.test(amount.trim())) out.push([box(place, 300), local(pace.practice[k]), AMBER]);
+      }
+    });
+  }
+  return out;
+}
+// One run moving, at every moment while it moves: the bar of the saved place where the run began plus the way to where
+// it ended times its eased progress, as solid as its row (and fading out as it goes, and gone then, when the run gets
+// to the end); every ticket that the bar has gone past written or set aside, and the others not yet; the mark of the
+// try that failed growing from its middle to 6 px; the words of the run, and of what is set aside when the run sets a
+// ticket aside, rising in; and every other ticket of the row drawn as at rest once the row is in place. `rise` is the
+// motion of the row itself, when it comes in while the run moves.
+const moves = (moments, { part, list, y, color, k, run: { start, long }, line = null, tray = null, failColor = () => RED, rise = null }) => {
+  const [began, ended, how] = part.runs[k];
+  const fails = part.runs.slice(0, k + 1).filter(([, end, kind]) => end === ended && kind !== 'no crash').length;
+  const setsAside = list.slice(began, ended).some(([name]) => Object.hasOwn(part.aside, name));
+  let seen = 0;
+  for (const [t, picture, rest] of moments) {
+    if (t <= start + 1e-6 || t >= start + long - 1e-6) continue;
+    const p = progress(t, start, long), along = began + (ended - began) * ease(p), where = `run ${k + 1} at ${t.toFixed(2)}`;
+    const come = rise ? progress(t, rise.start, rise.long) : 1, lift = DROP * (1 - ease(come));
+    seen += 1;
+    const bars = picture.rects.filter((rect) => rect.h === 2 && rect.w === 66 && rect.y > y - 5 && rect.y < y + DROP);
+    if (p < 1 || ended < list.length) {
+      assert.ok(bars.length === 1 && within(bars[0].x, 124 + 76 * along, 1e-6) && within(bars[0].y, y - 4 + lift, 1e-6) && within(bars[0].alpha, come * (ended === list.length ? 1 - p : 1), 1e-6) && bars[0].color === INK,
+        `${where}: the bar at ${124 + 76 * along}, not ${JSON.stringify(bars)}`);
+    } else assert.equal(bars.length, 0, `${where}: no bar once the run gets to the end`);
+    for (let place = began; place < ended; place += 1) {
+      if (Math.abs(along - place - 1) < 1e-6) continue;
+      const [name, amount] = list[place], passed = along > place + 1, aside = Object.hasOwn(part.aside, name);
+      const box = picture.rects.find((rect) => rect.x === boxX(place) && rect.w === 66 && rect.h === 24 && rect.y >= y - 1e-9 && rect.y <= y + DROP + 1e-9), label = picture.texts.find((item) => item.x === boxX(place) + 5 && item.y > y && item.y < y + 30);
+      assert.deepEqual([box.color, label.text, label.color], passed ? [aside ? TRACK : color, aside ? `${name} aside` : `${name} ${amount}`, aside ? DIM : INK] : [TRACK, `${name} ${amount}`, DIM], `${where}: ${name} ${passed ? 'done' : 'not yet'}`);
+    }
+    if (how !== 'no crash') {
+      const which = fails - 1, x0 = boxX(ended) + (which % 8) * 8 + 3, y0 = y + lift + 30 + Math.floor(which / 8) * 8 + 3;
+      const mark = picture.rects.find((rect) => rect.w === rect.h && rect.w <= 6 && within(rect.x + rect.w / 2, x0, 1e-6) && within(rect.y + rect.h / 2, y0, 1e-6));
+      assert.ok(mark && within(mark.w, 6 * ease(p), 1e-6) && mark.color === failColor(how.slice(9)) && within(mark.alpha, come, 1e-6), `${where}: the mark of the try that failed grows to ${6 * ease(p)}, not ${JSON.stringify(mark)}`);
+    }
+    for (const [lineY, risen] of [[line, true], [tray, setsAside]]) {
+      const words = lineY === null ? undefined : rest.texts.find((item) => item.x === 28 && item.y === lineY);
+      if (!words) continue;
+      const shown = picture.texts.filter((item) => item.x === 28 && band(item, lineY));
+      assert.ok(shown.length === 1 && shown[0].text === words.text && (risen ? within(shown[0].y, lineY + DROP * (1 - ease(p)), 1e-6) && within(shown[0].alpha, p, 1e-6) : shown[0].y === lineY && shown[0].alpha === 1),
+        `${where}: the words at ${lineY}, ${risen ? 'rising in' : 'standing'}`);
+    }
+    if (come === 1) {
+      for (let place = 0; place < list.length; place += 1) {
+        if (place >= began && place <= ended) continue;
+        const of_ = (shot) => JSON.stringify([shot.rects.filter((rect) => rect.x >= boxX(place) && rect.x < boxX(place) + 66 && rect.y >= y && rect.y < y + 50), shot.texts.filter((item) => item.x === boxX(place) + 5 && item.y === y + 16)]);
+        assert.equal(of_(picture), of_(rest), `${where}: ticket ${list[place][0]} is drawn as at rest`);
+      }
+    }
+  }
+  assert.ok(seen >= Math.round(long / 0.02) - 2, `run ${k + 1} is seen moving at ${seen} moments`);
+};
+// A ticket box that rises DROP px into its place as it fades in, in `long` seconds from `start`: its frame, the box
+// inside it, and its name, at every moment while it moves.
+const comesIn = (moments, { y, place, text, start, long }) => {
+  let seen = 0;
+  for (const [t, picture] of moments) {
+    if (t <= start + 1e-6 || t > start + long + 0.05) continue;
+    const come = progress(t, start, long), top = y + DROP * (1 - ease(come)), where = `${text} at ${t.toFixed(2)}`;
+    seen += 1;
+    const inRow = (rect, top_) => rect.y >= top_ - 1e-9 && rect.y <= top_ + DROP + 1e-9;
+    const outer = picture.rects.find((rect) => rect.x === boxX(place) && rect.w === 66 && rect.h === 24 && inRow(rect, y)), inner = picture.rects.find((rect) => rect.x === boxX(place) + 1 && rect.w === 64 && rect.h === 22 && inRow(rect, y + 1));
+    const label = picture.texts.find((item) => item.x === boxX(place) + 5 && item.text === text && band(item, y + 16));
+    assert.ok(outer && inner && label && within(outer.y, top, 1e-6) && within(inner.y, top + 1, 1e-6) && within(label.y, top + 16, 1e-6) && [outer, inner, label].every((item) => within(item.alpha, come, 1e-6)) && inner.color === BG,
+      `${where}: the ticket ${DROP * (1 - ease(come))} px low, as solid as ${come}`);
+  }
+  assert.ok(seen >= Math.floor(long / 0.02) - 1, `${text} is seen coming in`);
+};
+const SAID = { shipped: 'as shipped: 5 of 10 tickets written after 10 runs, and the place is still at t6', rule: 'with the rule: 8 of 10 written after 8 runs, 2 set aside after 3 tries, and the place is at the end',
+  practice: 'practice: the tries of an outage, counted: t1 and t2 set aside, though good; not counted: none' };
+const pace = paceOf(trace);
+// When a run of a log moves, in a step: from just as it begins to just after it ends.
+const inRun = (list, kind) => (t) => list.some((run) => run.kind === kind && t > run.start - 1e-6 && t < run.start + run.long + 1e-6);
+const amber = (kind) => (kind === 'ConnectionError' ? AMBER : RED);
+
+test('in motion each ticket of the stream rises into place as it fades in, one after another, with the name of the row, and the bar of the saved place with the first', () => {
+  assert.deepEqual([COME, RUN, DROP, CLOSE_IN, RING_CLOSE, Math.round((RING_HOLD + RING_FADE) * 1000) / 1000], [0.4, 0.6, 8, 6, 0.3, 0.75],
+    'a ticket comes in 0.4 seconds and a run moves in 0.6; a text rises 8 px; a ring closes from 6 px out in 0.3 seconds and is gone after 0.75');
+  const moments = momentsIn(beatOf('start'));
+  TICKETS.forEach(([name, amount], place) => {
+    const local = 0.3 + 1.6 * place / 10;
+    comesIn(moments, { y: 80, place, text: `${name} ${amount}`, start: when('start', local), long: COME });
+    soonAs(rises(track(moments, textAt(`${name} ${amount}`, boxX(place) + 5, 96)), 96, `ticket ${name}`, COME), 'start', local);
+  });
+  soonAs(rises(track(moments, textAt('as shipped', 28, 96)), 96, 'as shipped', COME), 'start', 0.3);
+  for (const [t, picture] of moments) {
+    const bar = picture.rects.find((rect) => rect.h === 2 && rect.w === 66 && rect.y < 100), first = picture.rects.find((rect) => rect.x === boxX(0) && rect.h === 24);
+    if (first && first.alpha > 0) assert.ok(bar && bar.x === boxX(0) && within(bar.y, first.y - 4, 1e-6) && bar.alpha === first.alpha, `the bar comes with t1 at ${t.toFixed(2)}`);
+  }
+  assert.ok(moments.every(([, picture]) => ringPaths(picture).length === 0) && ringsOf(trace, 'start').length === 0, 'no ring while the stream comes in');
+  still(moments, (item, kind) => (kind === 'rects' && item.y >= 76 - 1e-9 && item.y < 112) || (kind === 'texts' && band(item, 96)));
+});
+
+test('in motion each run as shipped moves: the bar glides from where it began to where it died, each ticket it goes past is written, the mark of the try that failed grows under the ticket where it died, and the words of the run rise in; and a red ring closes on t6, where the place stops, as the line as shipped rises in', () => {
+  assert.deepEqual(pace.shipped.map(({ kind, start, long }) => [kind, Math.round((start - when(kind, 0)) * 1000) / 1000, Math.round(long * 1000) / 1000]),
+    [['shipped', 0.4, 0.6], ['shipped', 1.7, 0.6], ...[0, 1, 2, 3, 4, 5, 6, 7].map((k) => ['stuck', Math.round((0.3 + 0.275 * k) * 1000) / 1000, 0.275])], 'two runs that move the place, and eight that die at t6');
+  for (const kind of ['shipped', 'stuck']) {
+    const moments = momentsIn(beatOf(kind)), running = inRun(pace.shipped, kind);
+    trace.shipped.runs.forEach((run, k) => { if (pace.shipped[k].kind === kind) moves(moments, { part: trace.shipped, list: TICKETS, y: 80, color: DIM, k, run: pace.shipped[k], line: 146 }); });
+    still(moments, (item, kind_, t) => isRing(item, kind_) || (kind_ === 'texts' && band(item, 386)) || (running(t) && ((kind_ === 'rects' && item.y >= 76 - 1e-9 && item.y < 130) || (kind_ === 'texts' && ((item.y === 96 && item.x >= 124) || band(item, 146))))));
+    if (kind === 'shipped') assert.ok(moments.every(([, picture]) => ringPaths(picture).length === 0) && ringsOf(trace, kind).length === 0, 'no ring while the place still moves');
+    else {
+      const red = ringsOf(trace, kind);
+      assert.deepEqual(red, [[[502, 78, 70, 28], 3.0, RED]], 't6, where the place as shipped stops');
+      ringsOn(moments, red, beatOf(kind).start, 'the place as shipped');
+      soonAs(rises(track(moments, textAt(SAID.shipped, 28, 386)), 386, 'the line as shipped', 0.5), kind, 3.0);
+    }
+  }
+  const run1 = momentsIn(beatOf('shipped')).filter(([t]) => t > when('shipped', 0.4) && t < when('shipped', 1.1));
+  const lit = (picture) => picture.rects.filter((rect) => rect.y === 80 && rect.h === 24 && rect.color === DIM).length;
+  assert.deepEqual([...new Set(run1.map(([, picture]) => lit(picture)))], [0, 1, 2, 3], 'run 1 writes t1, t2, and t3 one after another as the bar goes past them');
+});
+
+test('in motion the row of the rule rises into place as it fades in, each run of the rule moves as a run as shipped does, and a white ring closes on the three marks of t6 when the runs of the count are done', () => {
+  const moments = momentsIn(beatOf('count'));
+  TICKETS.forEach(([name, amount], place) => comesIn(moments, { y: 178, place, text: `${name} ${amount}`, start: when('count', 0.2), long: 0.4 }));
+  soonAs(rises(track(moments, textAt('the rule', 28, 194)), 194, 'the rule', 0.4), 'count', 0.2);
+  for (const [t, picture] of moments) {
+    const bar = picture.rects.find((rect) => rect.h === 2 && rect.w === 66 && rect.y > 170 && rect.y < 186), first = picture.rects.find((rect) => rect.x === boxX(0) && rect.h === 24 && rect.y >= 178 && rect.y < 190);
+    if (first && first.alpha > 0 && t < when('count', 0.6)) assert.ok(bar && bar.x === boxX(0) && within(bar.y, first.y - 4, 1e-6) && bar.alpha === first.alpha, `the bar comes with the row at ${t.toFixed(2)}`);
+  }
+  assert.deepEqual(pace.ruled.map(({ kind, start, long }) => [kind, Math.round((start - when(kind, 0)) * 1000) / 1000, Math.round(long * 1000) / 1000]),
+    [['count', 0.6, 0.6], ['count', 1.35, 0.6], ['count', 2.1, 0.6], ['count', 2.85, 0.6], ['aside', 0.6, 0.6], ['rest', 0.4, 0.6], ['rest', 1.133, 0.6], ['rest', 1.867, 0.6]], 'four runs in the count, the run that sets t6 aside, and three more');
+  const white = ringsOf(trace, 'count');
+  assert.deepEqual(white, [[[502, 206, 26, 10], 3.6, INK]], 'the three marks of t6');
+  ringsOn(moments, white, beatOf('count').start, 'the tries of t6');
+  for (const kind of ['count', 'aside', 'rest']) {
+    const shots = kind === 'count' ? moments : momentsIn(beatOf(kind)), running = inRun(pace.ruled, kind);
+    trace.ruled.runs.forEach((run, k) => { if (pace.ruled[k].kind === kind) moves(shots, { part: trace.ruled, list: TICKETS, y: 178, color: GREEN, k, run: pace.ruled[k], line: 244, tray: 262 }); });
+    still(shots, (item, kind_, t) => isRing(item, kind_) || (kind_ === 'texts' && band(item, 404)) || (kind === 'count' && t < when('count', 0.6 + 1e-6) && ((kind_ === 'rects' && item.y >= 174 - 1e-9 && item.y < 196) || (kind_ === 'texts' && band(item, 194))))
+      || (running(t) && ((kind_ === 'rects' && item.y >= 174 - 1e-9 && item.y < 230) || (kind_ === 'texts' && (band(item, 194) || band(item, 244) || band(item, 262))))));
+  }
+});
+
+test('in motion the run that sets t6 aside writes the tickets behind it, the line of what is set aside rises in with it, and a green ring closes on t6 and later on t9 as the runs that set them aside end, before the line of the rule rises in', () => {
+  const aside = momentsIn(beatOf('aside')), rest = momentsIn(beatOf('rest'));
+  const greenAside = ringsOf(trace, 'aside'), greenRest = ringsOf(trace, 'rest');
+  const rounded = (list) => list.map(([box, local, color]) => [box, Math.round(local * 1000) / 1000, color]);
+  assert.deepEqual([rounded(greenAside), rounded(greenRest)], [[[[502, 176, 70, 28], 1.2, GREEN]], [[[730, 176, 70, 28], 2.467, GREEN]]], 't6 as run 5 ends, and t9 as run 8 ends');
+  ringsOn(aside, greenAside, beatOf('aside').start, 't6 set aside');
+  ringsOn(rest, greenRest, beatOf('rest').start, 't9 set aside');
+  const tray = (shot) => shot.texts.find((item) => item.x === 28 && band(item, 262));
+  assert.deepEqual([tray(aside[0][1]), tray(aside.at(-1)[1]).text, tray(rest.at(-1)[1]).text], [undefined, 'set aside, with the count of tries: t6 after 3', 'set aside, with the count of tries: t6 after 3, t9 after 3'], 'the line of what is set aside comes with run 5 and changes with run 8');
+  soonAs(rises(track(rest, textAt(SAID.rule, 28, 404)), 404, 'the line of the rule', 0.5), 'rest', 3.2);
+  const run5 = aside.filter(([t]) => t > when('aside', 0.6) && t < when('aside', 1.3));
+  assert.deepEqual([...new Set(run5.map(([, shot]) => shot.texts.filter((item) => item.y === 194 && /^t[678] /.test(item.text)).map((item) => `${item.text}/${item.color}`).join(' ')))],
+    ['t6 n/a/#9aa5bd t7 7.25/#9aa5bd t8 60.00/#9aa5bd', 't6 aside/#9aa5bd t7 7.25/#9aa5bd t8 60.00/#9aa5bd', 't6 aside/#9aa5bd t7 7.25/#e9edf6 t8 60.00/#9aa5bd', 't6 aside/#9aa5bd t7 7.25/#e9edf6 t8 60.00/#e9edf6'],
+    'run 5 sets t6 aside, and writes t7 and t8, one after another as the bar goes past them');
+});
+
+test('in motion the practice row rises into place as it fades in with its words, its runs move as the runs above do, with the marks of the outage in amber, and an amber ring closes on t1 and on t2, good tickets that the outage sets aside', () => {
+  const moments = momentsIn(beatOf('practice')), rise = { start: when('practice', 0.4), long: COME };
+  PRACTICE.forEach(([name, amount], place) => comesIn(moments, { y: 300, place, text: `${name} ${amount}`, start: rise.start, long: COME }));
+  soonAs(rises(track(moments, textAt('practice', 28, 316)), 316, 'practice', COME), 'practice', 0.4);
+  soonAs(rises(track(moments, textAt('the store of rows is down for 7 tries, and every try is counted', 124, 290)), 290, 'the words of the outage', COME), 'practice', 0.4);
+  assert.deepEqual(pace.practice.map(({ start, long }) => [Math.round((start - when('practice', 0)) * 1000) / 1000, Math.round(long * 1000) / 1000]), Array.from({ length: 11 }, (_, k) => [Math.round((0.4 + 0.2 * k) * 1000) / 1000, 0.2]));
+  trace.practice.shipped.runs.forEach((run, k) => moves(moments, { part: trace.practice.shipped, list: PRACTICE, y: 300, color: DIM, k, run: pace.practice[k], failColor: amber, rise }));
+  const copies = ringsOf(trace, 'practice');
+  assert.deepEqual(copies.map(([box, local, color]) => [box, Math.round(local * 1000) / 1000, color]), [[[122, 298, 70, 28], 1.2, AMBER], [[198, 298, 70, 28], 1.8, AMBER]], 't1 and t2, which are good tickets');
+  ringsOn(moments, copies, beatOf('practice').start, 'the practice');
+  soonAs(rises(track(moments, textAt(SAID.practice, 28, 422)), 422, 'the line of the practice', 0.5), 'practice', 3.0);
+  const running = inRun(pace.practice, 'practice');
+  still(moments, (item, kind, t) => isRing(item, kind) || (kind === 'texts' && band(item, 422)) || ((running(t) || t < rise.start + COME + 1e-6) && ((kind === 'rects' && item.y >= 296 - 1e-9 && item.y < 360) || (kind === 'texts' && (band(item, 290) || band(item, 316))))));
+});
+
+test('with motion off nothing moves: every ticket box stands whole in its row, every mark is whole, every bar stands over a ticket, every text stands on a line where texts stand when a step ends, and no ring is drawn', () => {
+  const lines = new Set();
+  for (const beat of timeline.beats) restingAt(beat.start + beat.duration - 1e-6).texts.forEach((item) => lines.add(item.y));
+  for (let t = 0; t <= timeline.duration + 1e-9; t += 0.05) {
+    const picture = restingAt(Math.min(t, timeline.duration)), where = `at ${t.toFixed(2)} s`;
+    assert.equal(ringPaths(picture).length, 0, `no ring ${where}`);
+    for (const rect of picture.rects.filter((one) => one.h === 24)) assert.ok([80, 178, 300].includes(rect.y) && rect.alpha === 1 && (rect.x - 124) % 76 === 0, `a whole ticket box in its row ${where}`);
+    for (const rect of picture.rects.filter((one) => one.w === one.h && one.w <= 6 && one.y < 430)) assert.ok(rect.w === 6 && rect.alpha === 1, `a whole mark ${where}`);
+    for (const rect of picture.rects.filter((one) => one.h === 2 && one.y < 430)) assert.ok([76, 174, 296].includes(rect.y) && rect.alpha === 1 && (rect.x - 124) % 76 === 0, `a bar over a ticket ${where}`);
+    for (const item of picture.texts) if (item.alpha > 0) assert.ok(lines.has(item.y), `${item.text} stands on a line where texts stand when a step ends ${where}`);
+  }
+});
+
+test('every step ends on the picture at rest, with no ring left; and for other inputs too, with the rings that their trace gives, and every run moving as its own pace says', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    assert.deepEqual(scene(end).motion.rings, [], `${beat.kind}: no ring is left`);
+    assert.equal(picture(movingAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
+  const plain = data.tickets.map(([name, amount]) => [name, amount === 'n/a' ? '6.00' : amount]);
+  const inputs = { calm: other({ tickets: plain, blips: {}, kills: [] }), one: other({ limit: 1 }), last: other({ tickets: [...plain.slice(0, 9), ['t10', 'n/a']], blips: {}, kills: [] }), short: other({ most: 4 }),
+    first: other({ tickets: [['t1', 'n/a'], ...plain.slice(1)], blips: {}, kills: [] }), empty: other({ tickets: [], blips: {}, kills: [] }), twice: other({ blips: { t4: 2 } }),
+    down0: other({ practice: { ...data.practice, down: 0 } }), long: other({ practice: { ...data.practice, down: 12 } }) };
+  const counts = { base: timeline.beats.map((beat) => ringsOf(trace, beat.kind).length) };
+  for (const [label, some] of Object.entries(inputs)) {
+    counts[label] = [];
+    const paced = paceOf(some.traced, some.line), { tickets } = some.traced;
+    for (const beat of some.line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.equal(picture(frame(W, H, some.of, drawScene, end)), picture(frame(W, H, (moment) => resting(moment, some.of), drawScene, end)), `${label}, ${beat.kind}: the picture at rest`);
+      const moments = momentsIn(beat, some.of), expected_ = ringsOf(some.traced, beat.kind, some.line);
+      counts[label].push(expected_.length);
+      if (expected_.length > 0) ringsOn(moments, expected_, beat.start, `${label}, ${beat.kind}`);
+      else assert.ok(moments.every(([, shot]) => ringPaths(shot).length === 0), `${label}, ${beat.kind}: no ring`);
+      some.traced.shipped.runs.forEach((run, k) => { if (paced.shipped[k].kind === beat.kind) moves(moments, { part: some.traced.shipped, list: tickets, y: 80, color: DIM, k, run: paced.shipped[k], line: 146 }); });
+      some.traced.ruled.runs.forEach((run, k) => { if (paced.ruled[k].kind === beat.kind) moves(moments, { part: some.traced.ruled, list: tickets, y: 178, color: GREEN, k, run: paced.ruled[k], line: 244, tray: 262 }); });
+      if (beat.kind === 'practice') some.traced.practice.shipped.runs.forEach((run, k) => moves(moments, { part: some.traced.practice.shipped, list: some.traced.practice.tickets, y: 300, color: DIM, k, run: paced.practice[k], failColor: amber, rise: { start: when('practice', 0.4, some.line), long: COME } }));
+    }
+  }
+  assert.deepEqual(counts, { base: [0, 0, 1, 1, 1, 1, 2], calm: [0, 0, 0, 0, 0, 0, 2], one: [0, 0, 1, 1, 1, 2, 7], last: [0, 0, 1, 1, 1, 0, 2], short: [0, 0, 1, 1, 0, 0, 2], first: [0, 0, 1, 1, 1, 0, 2], empty: [0, 0, 0, 0, 0, 0, 2],
+    twice: [0, 0, 1, 1, 1, 1, 2], down0: [0, 0, 1, 1, 1, 1, 0], long: [0, 0, 1, 1, 1, 1, 4] }, 'rings in each step: where the place as shipped stops, the marks of a ticket that has used its tries, each ticket that the rule sets aside, and each good ticket that the outage sets aside');
+  const first = paceOf(inputs.first.traced, inputs.first.line);
+  assert.deepEqual([first.shipped.length, first.shipped.every((run) => run.kind === 'stuck' && within(run.long, 0.22)), first.ruled.map((run) => run.kind), paceOf(inputs.one.traced, inputs.one.line).practice.every((run) => within(run.long, 2.2 / 9))],
+    [10, true, ['count', 'count', 'count', 'aside'], true], 'when the bad ticket comes first, all ten runs as shipped die at it, 0.22 seconds apart; with a limit of 1 the practice has nine runs');
 });

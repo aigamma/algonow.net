@@ -220,16 +220,18 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own scores at a reading pace: about thirty-five
-          seconds in all. Every chunk has a row with its two scores. On the left, the sum as shipped
-          is a bar in two parts: the part of the keyword score, and the part of the similarity, which
-          is a sliver at its end. The first three by that sum are marked in amber: c1, c2, and c3. On
-          the right, each list is brought to the scale from 0 to 1 first, the two parts are of like
-          size, and the first three are marked in green: c2, c1, and c6. A white dot marks the two
-          chunks that answer the question. Lines at the bottom name both sets of three, and the last
-          step gives the result of the practice variation. Step through with the buttons. The figure
-          rests for two minutes before it plays again, and the motion setting in the site header can
-          slow or stop it. Every result comes from the same functions run in the browser and is
-          compared with the Python run.
+          seconds in all. Every chunk drops into a row with its two scores, and white rings mark c1,
+          c2, and c3, the chunks both searches scored. On the left, the sum as shipped grows as a bar
+          in two parts: the part of the keyword score, and the part of the similarity, which is a
+          sliver at its end. The first three by that sum drop in, marked in amber: c1, c2, and c3;
+          rings then mark c2, an answer among them, and c6, the answer left sixth. On the right, each
+          list is brought to the scale from 0 to 1 first, with rings on the two ends of each scale,
+          the two parts grow to like size, and the first three drop in, marked in green: c2, c1, and
+          c6. A white dot grows beside each of the two chunks that answer the question. Lines at the
+          bottom rise in to name both sets of three, and the last step gives the result of the
+          practice variation. Step through with the buttons. The figure rests for two minutes before
+          it plays again, and the motion setting in the site header can slow or stop it. Every result
+          comes from the same functions run in the browser and is compared with the Python run.
         </span>
       </figcaption>
     </figure>

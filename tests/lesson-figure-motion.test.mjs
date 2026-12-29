@@ -63,7 +63,7 @@ const NOT_YET_ANIMATED = new Set([
   'resample-documents-not-questions-for-the-interval',
   'retry-with-backoff', 'review-the-highest-loss-examples-first',
   'route-by-the-highest-hash-so-few-prompts-move', 'run-a-shadow-model-with-tools-that-only-note',
-  'save-your-place-only-after-the-work-is-written', 'scale-down-only-after-the-load-has-stayed-low', 'scale-scores-before-adding-two-rankings',
+  'save-your-place-only-after-the-work-is-written', 'scale-down-only-after-the-load-has-stayed-low',
   'score-a-detector-by-counting-pairs', 'score-a-probability-with-the-brier-score',
   'score-a-question-over-every-wording-of-it', 'score-mistakes-by-what-they-cost',
   'score-seen-and-unseen-test-questions-apart', 'score-shards-with-the-counts-of-the-whole-index', 'search-a-follow-up-with-the-question-before-it',

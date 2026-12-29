@@ -5,6 +5,7 @@
 // on a reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+import { ramp, ease, got, away, ringsFor, drawRings, CLOSE_IN } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -149,8 +150,20 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// In motion what a night writes comes in COME seconds, from the moment the picture at rest takes it in.
+export const COME = 0.4;
+
+// Where each ticket stands in a grid: its row, the place of its day; its column, the first night on which the job
+// can see it (-1 when it arrives after the last night); and its place among the tickets of that day in that column.
+export function placesOf(trace) {
+  const places = new Map(), cells = new Map();
+  for (const [name, written, arrived] of trace.tickets) {
+    const column = trace.nights.findIndex((night) => night >= arrived), key = `${written}/${column}`;
+    places.set(name, { row: trace.days.indexOf(written), column, within: cells.get(key) ?? 0 });
+    cells.set(key, (cells.get(key) ?? 0) + 1);
+  }
+  return places;
+}
 
 // The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -166,6 +179,30 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const shown = example(trace);
   // The nights of the rule that the step "asks" shows: up to the first night that goes back to an earlier day.
   const first = Math.min(nights, shown ? shown.place + 1 : 2);
+  // In motion: the moment each night runs, as the picture at rest takes it in (the nights as shipped one after another
+  // in their step; the nights of the rule up to that night, then the rest), and from it how far what the night writes
+  // has come.
+  const shippedAt = (place) => ['shipped', 0.5 + 3.2 * place / nights];
+  const ruleAt = (place) => (place < first ? ['asks', 0.6 + 1.6 * place / first] : ['rule', 0.4 + 2.6 * (place - first) / (nights - first)]);
+  const come = (at) => trace.nights.map((night, place) => state(...at(place), COME));
+  // The rings, each around the square of a ticket or around a total: white on each late ticket in both grids, in
+  // turn, as the tickets come; red on each ticket in the column of a night that is not its own day, as that night as
+  // shipped runs and passes over it, and green on the same ticket as the same night of the rule counts it; and red on
+  // each total as shipped that is short, as it turns red.
+  const [rings, ring] = ringsFor(beat.kind, local);
+  const places = placesOf(trace);
+  const around = (left, name) => { const { row, column, within } = places.get(name), { x, y } = squareAt(left, row, column, within); return { box: [x - 3, y - 3, SQUARE + 6, SQUARE + 6] }; };
+  const late = trace.tickets.filter(([name, written, arrived]) => arrived > written && places.get(name).column >= 0);
+  late.forEach(([name], k) => { for (const left of [X_SHIPPED, X_RULE]) ring(around(left, name), INK, 'start', 1.4 + 2 * k / late.length); });
+  for (const [name, written] of trace.tickets) {
+    const { column } = places.get(name);
+    if (column < 0 || trace.nights[column] === written) continue;
+    ring(around(X_SHIPPED, name), RED, ...shippedAt(column));
+    ring(around(X_RULE, name), GREEN, ...ruleAt(column));
+  }
+  (trace.shipped.nights.at(-1)?.totals ?? []).forEach((total, place) => {
+    if (total !== null && total < trace.truth[place]) ring({ box: [X_SHIPPED + X_TOTAL - 4, rowY(place) - 8, `${total} of ${trace.truth[place]}`.length * 6.3 + 8, 16] }, RED, 'why', 0.5);
+  });
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     // The two grids with their tickets, not yet counted.
     grid: state('start', 0.4, 0.6),
@@ -182,6 +219,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
     // The practice variation: a mark on the tickets that a look back misses, and its result line.
     practiceMark: state('practice', 0.5, 0.6),
     practiceLine: state('practice', 1.4, 0.5),
+    motion: { rings, shipped: come(shippedAt), rule: come(ruleAt) },
     finished };
 }
 
@@ -211,10 +249,13 @@ export function drawScene(ctx, scene) {
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
+  // In motion a part rises into its place as it fades in; without motion it stands in its place.
+  const m = scene.motion;
+  const up = (alpha) => (m ? away(alpha) : 0);
   const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label_(ctx, text, x, y, color, size, align);
+    label_(ctx, text, x, y + up(alpha), color, size, align);
     ctx.globalAlpha = 1;
   };
   const { trace } = scene;
@@ -223,39 +264,33 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'a job that runs every night: count again the days that late tickets touch', X_NOTE, 30, INK, 13);
   label_(ctx, 'a square is a ticket: its row is the day it was written, its column the night it arrived', X_NOTE, 50, DIM);
 
-  // The column of a ticket: the first night on which the job can see it (none, when it arrives after the last night).
-  const seenOn = (arrived) => nights.findIndex((night) => night >= arrived);
-  // The place of every ticket in a grid: among the tickets of its day that stand in its column.
-  const within = new Map();
-  const cells = new Map();
-  for (const [name, written, arrived] of tickets) {
-    const key = `${written}/${seenOn(arrived)}`;
-    within.set(name, cells.get(key) ?? 0);
-    cells.set(key, (cells.get(key) ?? 0) + 1);
-  }
+  const places = placesOf(trace);
 
   // One grid: its head, the nights over the columns, a row for each day with its tickets, the total of each day
-  // after the nights that have run, and under it what each of those nights counted.
-  const grid = (left, head, color, way, ran, counted) => {
+  // after the nights that have run, and under it what each of those nights counted. In motion the grid rises in as
+  // it fades in, and what a night writes comes as it runs (`come`, a progress for each night): a ticket that it
+  // counts fills from its middle, and the line of the night, and each total that it changes, rise in.
+  const grid = (left, head, color, way, ran, counted, come) => {
     if (scene.grid <= 0) return;
+    const lift = up(scene.grid);
     ctx.globalAlpha = scene.grid;
-    label_(ctx, head, left, HEAD, color);
-    label_(ctx, 'night', left, NIGHTS_Y, DIM);
-    label_(ctx, 'total', left + X_TOTAL, NIGHTS_Y, DIM);
-    nights.forEach((night, place) => label_(ctx, String(night), left + colX(place) + COL_WIDE / 2, NIGHTS_Y, place < ran ? INK : DIM, 10.5, 'center'));
+    label_(ctx, head, left, HEAD + lift, color);
+    label_(ctx, 'night', left, NIGHTS_Y + lift, DIM);
+    label_(ctx, 'total', left + X_TOTAL, NIGHTS_Y + lift, DIM);
+    nights.forEach((night, place) => label_(ctx, String(night), left + colX(place) + COL_WIDE / 2, NIGHTS_Y + lift, place < ran ? INK : DIM, 10.5, 'center'));
     ctx.strokeStyle = TRACK;
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(left + COL_LEFT, NIGHTS_Y + 6.5);
-    ctx.lineTo(left + colX(nights.length), NIGHTS_Y + 6.5);
+    ctx.moveTo(left + COL_LEFT, NIGHTS_Y + 6.5 + lift);
+    ctx.lineTo(left + colX(nights.length), NIGHTS_Y + 6.5 + lift);
     ctx.stroke();
-    days.forEach((day, place) => label_(ctx, `day ${day}`, left, rowY(place) + 4, DIM));
+    days.forEach((day, place) => label_(ctx, `day ${day}`, left, rowY(place) + 4 + lift, DIM));
     for (const ticket of tickets) {
-      const [name, written, arrived] = ticket;
-      const nightPlace = seenOn(arrived);
-      if (nightPlace < 0) continue;
-      const { x, y } = squareAt(left, days.indexOf(written), nightPlace, within.get(name));
-      if (counted(ticket)) {
+      const { row, column, within } = places.get(ticket[0]);
+      if (column < 0) continue;
+      const square = squareAt(left, row, column, within), x = square.x, y = square.y + lift;
+      const filled = counted(ticket) ? ease(got(come, column)) : 0;
+      if (filled >= 1) {
         ctx.fillStyle = color === RED ? INK : color;
         ctx.fillRect(x, y, SQUARE, SQUARE);
       } else {
@@ -264,32 +299,51 @@ export function drawScene(ctx, scene) {
         ctx.strokeStyle = lost ? RED : DIM;
         ctx.lineWidth = lost ? 1.5 : 1;
         ctx.strokeRect(x + 0.5, y + 0.5, SQUARE - 1, SQUARE - 1);
+        if (filled > 0) {
+          const side = SQUARE * filled;
+          ctx.fillStyle = color === RED ? INK : color;
+          ctx.fillRect(x + (SQUARE - side) / 2, y + (SQUARE - side) / 2, side, side);
+        }
       }
     }
     ctx.globalAlpha = 1;
     if (ran === 0) return;
     const now = way.nights[ran - 1].totals;
+    // Text that comes with the night at `place`: drawn at its strength and lifted by what is left.
+    const written = (place, draw) => {
+      const alpha = got(come, place);
+      if (alpha <= 0) return;
+      ctx.globalAlpha = alpha;
+      draw(up(alpha));
+      ctx.globalAlpha = 1;
+    };
     days.forEach((day, place) => {
       if (now[place] === null) return;
       const short = now[place] < truth[place];
-      label_(ctx, `${now[place]} of ${truth[place]}`, left + X_TOTAL, rowY(place) + 4, short ? (color === RED && scene.lost > 0 ? RED : INK) : (color === RED ? DIM : GREEN));
+      // The night that wrote the total that stands: the first of the nights since which it has not changed.
+      let since = ran - 1;
+      while (since > 0 && way.nights[since - 1].totals[place] === now[place]) since -= 1;
+      written(since, (rise) => label_(ctx, `${now[place]} of ${truth[place]}`, left + X_TOTAL, rowY(place) + 4 + rise, short ? (color === RED && scene.lost > 0 ? RED : INK) : (color === RED ? DIM : GREEN)));
     });
-    way.nights.slice(0, ran).forEach((one, place) => label_(ctx, `night ${one.night} counts ${named(one.counted)}`, left + COL_LEFT, LIST_TOP + place * LIST_STEP, DIM));
+    way.nights.slice(0, ran).forEach((one, place) => written(place, (rise) => label_(ctx, `night ${one.night} counts ${named(one.counted)}`, left + COL_LEFT, LIST_TOP + place * LIST_STEP + rise, DIM)));
   };
   const ranShipped = new Set(nights.slice(0, scene.shippedNights));
   const lastRule = scene.ruleNights > 0 ? nights[scene.ruleNights - 1] : 0;
-  grid(X_SHIPPED, 'as shipped: each day is counted once, on its own night', RED, shipped, scene.shippedNights, (ticket) => ticket[2] === ticket[1] && ranShipped.has(ticket[1]));
-  grid(X_RULE, 'with the rule: a day that arrivals touch is counted again', GREEN, rule, scene.ruleNights, (ticket) => ticket[2] <= lastRule);
+  grid(X_SHIPPED, 'as shipped: each day is counted once, on its own night', RED, shipped, scene.shippedNights, (ticket) => ticket[2] === ticket[1] && ranShipped.has(ticket[1]), m?.shipped);
+  grid(X_RULE, 'with the rule: a day that arrivals touch is counted again', GREEN, rule, scene.ruleNights, (ticket) => ticket[2] <= lastRule, m?.rule);
 
-  // The practice variation: a frame around every ticket that a look back of so many days misses.
+  // The practice variation: a frame around every ticket that a look back of so many days misses. In motion it closes
+  // in on its ticket from CLOSE_IN px out as it fades in.
   if (scene.practiceMark > 0) {
     ctx.globalAlpha = scene.practiceMark;
-    for (const [name, written, arrived] of tickets) {
-      if (!practice.missed.includes(name) || seenOn(arrived) < 0) continue;
-      const { x, y } = squareAt(X_RULE, days.indexOf(written), seenOn(arrived), within.get(name));
+    const out = m ? CLOSE_IN * (1 - ease(scene.practiceMark)) : 0;
+    for (const [name] of tickets) {
+      const { row, column, within } = places.get(name);
+      if (!practice.missed.includes(name) || column < 0) continue;
+      const { x, y } = squareAt(X_RULE, row, column, within);
       ctx.strokeStyle = AMBER;
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(x - 3, y - 3, SQUARE + 6, SQUARE + 6);
+      ctx.strokeRect(x - 3 - out, y - 3 - out, SQUARE + 6 + 2 * out, SQUARE + 6 + 2 * out);
     }
     ctx.globalAlpha = 1;
   }
@@ -323,4 +377,5 @@ export function drawScene(ctx, scene) {
   ctx.lineWidth = 1.5;
   ctx.strokeRect(640.5, 442.5, SQUARE - 1, SQUARE - 1);
   label_(ctx, 'practice: missed by a look back', 658, 451);
+  if (m) drawRings(ctx, m.rings, (one) => one.box);
 }

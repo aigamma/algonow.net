@@ -24,7 +24,7 @@ export default function LateRecordsViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Two grids of twelve tickets drawn as squares, with a row for each of the four days on which tickets were written and a column for each of the five nights on which a job runs. Eight tickets stand on the night of their own day, and four stand one to three nights later. In the left grid, as shipped, each night counts only the day that has just ended, so every day has a total of two and the four late tickets are in no total. In the right grid, with the rule, each night counts again every day that its arrivals touch: night two counts days one and two, night four goes back to day one, and night five to day three, and the totals are four, three, three, and two, which is all twelve tickets"
+      ariaLabel="Two grids of twelve tickets drawn as squares, with a row for each of the four days on which tickets were written and a column for each of the five nights on which a job runs. Eight tickets stand on the night of their own day, and four stand one to three nights later. In the left grid, as shipped, each night counts only the day that has just ended, so every day has a total of two and the four late tickets are in no total. In the right grid, with the rule, each night counts again every day that its arrivals touch: night two counts days one and two, night four goes back to day one, and night five to day three, and the totals are four, three, three, and two, which is all twelve tickets. In motion, each square that a night counts fills from its middle as the night runs, and a ring closes on each late ticket: red as the job as shipped passes over it, green as the rule counts it."
     />
   );
 }

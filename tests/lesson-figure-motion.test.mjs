@@ -25,7 +25,7 @@ const NOT_YET_ANIMATED = new Set([
   'check-every-shard-against-its-manifest', 'check-paged-model-usage',
   'compare-recipes-over-several-seeds',
   'compare-vectors-of-one-embedding-model-only', 'correct-a-judged-pass-rate-with-a-checked-sample',
-  'count-a-title-match-for-more-than-a-body-match', 'count-again-the-days-that-late-records-touch',
+  'count-a-title-match-for-more-than-a-body-match',
   'count-which-stage-failed-before-you-fix-one', 
   'cut-a-stalled-stream-with-an-idle-timeout',
   'fill-the-context-budget-with-whole-chunks', 

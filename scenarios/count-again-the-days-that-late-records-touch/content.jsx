@@ -243,10 +243,12 @@ export const content = {
           again: the number beside a row changes from night to night until it is the number
           of its tickets. A list under each grid says what each night counted. Lines below
           tell what happens when a night runs twice or not at all, and give both results
-          and the result of the practice variation. Step through with the buttons. The
-          figure rests for two minutes before it plays again, and the motion setting in the
-          site header can slow or stop it. Every result comes from the same functions in the
-          browser and is compared with the Python run.
+          and the result of the practice variation. In motion, each square that a night
+          counts fills from its middle as the night runs, and a ring closes on each late
+          ticket: red as the job as shipped passes over it, green as the rule counts it.
+          Step through with the buttons. The figure rests for two minutes before it plays
+          again, and the motion setting in the site header can slow or stop it. Every result
+          comes from the same functions in the browser and is compared with the Python run.
         </span>
       </figcaption>
     </figure>

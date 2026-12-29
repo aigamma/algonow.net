@@ -20,7 +20,7 @@ export const content = {
         Orbit&apos;s gateway team shipped a new deployment of the model gateway and reported that the mean time to
         first token had dropped from 332 ms to 292 ms. The on-call engineer kept receiving complaints about slow
         answers. Both were right: the mean had improved, and the slow requests had become much slower. A mean is one
-        number for the whole distribution, and a handful of very slow requests barely moves it.
+        number for the whole distribution, and a handful of very slow requests can be hidden by faster responses elsewhere.
       </p>
       <p>
         <strong>The action to practice:</strong> report latency as percentiles with the nearest-rank method, and
@@ -28,7 +28,7 @@ export const content = {
       </p>
       <ul>
         <li>Sort a copy of the samples, smallest first.</li>
-        <li>The rank of the <code>p</code>th percentile is <code>ceil(p * n / 100)</code>: how many samples sit at or below the answer. For 20 samples, p50 is rank 10, p95 is rank 19, and p99 is rank 20.</li>
+        <li>The rank of the <code>p</code>th percentile is <code>ceil(p * n / 100)</code>: the minimum number of samples that must sit at or below the answer. For 20 samples, p50 is rank 10, p95 is rank 19, and p99 is rank 20.</li>
         <li>The answer is the sample at that rank, which lives at index <code>rank - 1</code> of the sorted list.</li>
       </ul>
       <p>
@@ -160,9 +160,7 @@ export const content = {
         <li>
           <strong>The rank.</strong> <code>rank = math.ceil(p * len(ordered) / 100)</code>. The order of operations
           matters: <code>p * len(ordered)</code> is a product of two whole numbers and exact, so the division lands
-          exactly on a whole number whenever it should (<code>35 * 20 / 100</code> is exactly 7.0). Dividing first,{' '}
-          <code>p / 100 * n</code>, can leave the product a hair above a whole number, and <code>ceil</code> would then
-          report 8 where 7 is right. The rank is how many samples sit at or below the answer.
+          exactly on a whole number whenever it should (<code>35 * 20 / 100</code> is exactly 7.0). For other inputs, dividing first can leave the product a hair above a whole number. Try <code>7 / 100 * 100</code> in Python. The result is just above 7, and <code>ceil</code> reports 8. The rank is the minimum number of samples that must sit at or below the answer.
         </li>
         <li>
           <strong>The lookup.</strong> <code>return ordered[rank - 1]</code>: ranks count from 1 and list indexes from

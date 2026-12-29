@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net token-bucket-rate-limiter preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-10-22T03:37:00.695Z",
+  "publication_sha256": "3d34658e6b5d6448f7a7a43bbfd9d5d47f05466de38ad9feeebb3cd367a03f97",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 8247064,
+  "objects": [
+    {
+      "stable_id": "puzzle:token-bucket-rate-limiter",
+      "slug": "token-bucket-rate-limiter",
+      "track_id": "algieba",
+      "source_sha256": "a1e126c937b7ca7078da4b80e4169b2836818cbcece750a03ebec3475774a95f",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "8587ee86d3f1bbee382de53b26131a6310ac66eff19a991d2cf9e075254b233b",
+      "object_key": "narration/v1/puzzles/token-bucket-rate-limiter/8587ee86d3f1bbee382d/algieba-9c92009d2cea72ff.mp3",
+      "bytes": 4222028,
+      "sha256": "9c92009d2cea72ff280162ca356fa67a84d165d42e50b7bef3dfb14fa1aaaf3a",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:token-bucket-rate-limiter",
+      "slug": "token-bucket-rate-limiter",
+      "track_id": "aoede",
+      "source_sha256": "a1e126c937b7ca7078da4b80e4169b2836818cbcece750a03ebec3475774a95f",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "8587ee86d3f1bbee382de53b26131a6310ac66eff19a991d2cf9e075254b233b",
+      "object_key": "narration/v1/puzzles/token-bucket-rate-limiter/8587ee86d3f1bbee382d/aoede-54eb036be76ba383.mp3",
+      "bytes": 4025036,
+      "sha256": "54eb036be76ba383a4a08aac1362b4ba7738e9656e35e6050a2578ec8e8a373b",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

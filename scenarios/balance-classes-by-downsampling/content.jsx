@@ -208,7 +208,7 @@ export const content = {
         After the loop, <code>kept</code> holds r2, r7, r11, then the sample in the order it was drawn, r6, r8, r12, then
         r5, r10: grouped by label, not by export. The sort by position turns that into r2, r5, r6, r7, r8, r10, r11, r12.
         The counts after are access 3, billing 3, outage 2, so eight records survive and four are dropped, all four of
-        them billing. The same seed keeps the same four every time; seed 12 keeps r4, r6, r8 and drops r1, r3, r9, r12.
+        them billing. The same seed drops the same four every time; seed 12 keeps r4, r6, r8 and drops r1, r3, r9, r12.
       </p>
       <p>
         <strong>Why these decisions.</strong> A sample instead of the first three billing records, because the first

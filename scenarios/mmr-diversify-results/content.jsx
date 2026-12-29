@@ -252,7 +252,7 @@ export const content = {
         search over a shrinking list, then move the winner across. The same shape seeds clusters, schedules jobs,
         and picks exemplars for a prompt. Its limits: greedy is not optimal, and a different lambda or a different
         tie rule can change the set; every round reads one similarity per remaining candidate per selected one, so
-        the work grows with k times the pool; the similarity comes from embeddings and can miss two chunks that
+        the total work can grow with k² times the pool size; the similarity comes from embeddings and can miss two chunks that
         say the same thing in different words; and at a low lambda a novel but useless chunk slips in, which is
         exactly what the practice cap shows at the third slot.
       </p>

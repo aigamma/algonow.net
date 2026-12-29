@@ -43,8 +43,7 @@ export const content = {
       [L, R] already verified to copy the prefix. A new position i
       inside it has a twin i−L back at the start: and inside the box
       the text <em>is</em> a certified copy: so Z[i] starts at
-      min(Z[i−L], R−i+1), and fresh comparisons happen only past R.
-      R only moves right: total comparisons under 2n: asserted at{' '}
+      min(Z[i−L], R−i+1), and every successful comparison extends the box. R only moves right: total comparisons under 2n: asserted at{' '}
       <strong>3,999 vs 7,998,000</strong> on the adversary: the
       Manacher mirror&apos;s exact economics, prefix flavor.
     </p>
@@ -59,9 +58,8 @@ export const content = {
       (the Z-box). Anyone starting <em>inside</em> that copy points
       at their twin near the original: &quot;whatever you certified
       about them holds for me, we live in a verified duplicate&quot;:
-      and inspection resumes only past the certificate&apos;s edge.
-      Every fresh inspection extends the certificate. Nothing inside
-      a verified copy is ever inspected twice: 3,999 inspections
+      no match inside the certificate has to be proved again. A mismatch may be checked again, but every fresh match
+      extends the certificate: 3,999 inspections
       where naive diligence performs eight million.
     </p>
   ),
@@ -76,8 +74,7 @@ export const content = {
       min(Z[i−L], R−i+1): the twin&apos;s certificate.
     </>,
     <>
-      <strong>Compare only past R</strong>: every successful
-      comparison is new territory and extends some box.
+      <strong>Compare from there.</strong> Every successful comparison extends the box. Each position can have at most one failed comparison.
     </>,
     <>
       <strong>Advance the box</strong> when i + Z[i] − 1 &gt; R: R
@@ -275,7 +272,7 @@ export const content = {
     <Figure
       id="fig-zbox"
       aspect="16 / 7"
-      caption="The box's certificate. [L, R] is the rightmost stretch verified to copy the prefix. A new position i inside it has a twin i−L back at the start: inside a certified copy, the twin's Z-value transfers: Z[i] starts at min(Z[i−L], R−i+1), and comparisons resume only past R. Every success extends some box and R never retreats: comparisons ≤ 2n, asserted at 3,999 against the naive 7,998,000. The same page proves the bridge: KMP's failure function is this array in another coordinate system."
+      caption="The box's certificate. [L, R] is the rightmost stretch verified to copy the prefix. A new position i inside it has a twin i−L back at the start: inside a certified copy, the twin's Z-value transfers: Z[i] starts at min(Z[i−L], R−i+1), and a mismatch can be checked again. Every success extends the box and R never retreats: comparisons ≤ 2n, asserted at 3,999 against the naive 7,998,000. The same page proves the bridge: KMP's failure function is this array in another coordinate system."
       cite={{
         text: 'Gusfield, "Algorithms on Strings, Trees, and Sequences", Cambridge, 1997: the book that named the Z-algorithm and taught a generation to derive KMP and Boyer-Moore from it rather than memorize them.',
         href: 'https://doi.org/10.1017/CBO9780511574931',

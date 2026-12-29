@@ -54,8 +54,8 @@ export const content = {
     <>
       <p>
         Add one behavior. The worked solution estimates the chance that <em>at least one</em> of k samples passes.
-        Add <code>pass_all_k</code>: the chance that <em>every one</em> of the k samples passes, the number to report
-        when a user will trust the first answer without checking the others. The file below is the worked solution
+        Add <code>pass_all_k</code>: the chance that <em>every one</em> of the k samples passes, the number to
+        report when every answer in the group must pass. The file below is the worked solution
         with a <code>pass_all_k</code> that returns 0.0 and is not written yet, and a check for the new behavior. As
         shipped it prints <code>NOT OK</code> and stops.
       </p>
@@ -125,7 +125,7 @@ export const content = {
         <strong>What shipped, on the same samples.</strong> &quot;Any sample passed&quot; is true for five of the six
         problems, 0.833, and that is exactly the pass@5 mean: the shipped score was pass@5 wearing the name of
         accuracy. It overstates pass@3 (0.750) by a twelfth and pass@1 (0.500) by a third. Per problem, the shipped
-        indicator is 1 for every problem with a single passing sample, while pass@1 for those problems reads 1.0, 0.6,
+        indicator is 1 for every problem with at least one passing sample, while pass@1 for those problems reads 1.0, 0.6,
         0.2, 0.4, and 0.8. Both measurements are tests in the project download.
       </p>
     </>
@@ -247,17 +247,17 @@ export const content = {
     {
       name: 'Any of the n samples passed (what shipped)',
       preferWhen: 'The product really runs the tests on every sample and hands the user a passing one, so the user experience is the n-sample experience; then this number is honest, under its real name, pass at n.',
-      cost: 'Reported as accuracy it overstates every smaller k: on the six problems it reads 0.833 where pass at three is 0.750 and pass at one is 0.500. It also cannot answer any question about fewer samples without resampling.',
+      cost: 'Reported as accuracy it overstates every smaller k: on the six problems it reads 0.833 where pass at three is 0.750 and pass at one is 0.500. The indicator alone loses the pass counts needed for smaller k.',
     },
     {
       name: 'The unbiased pass at k from n samples (this lesson)',
       preferWhen: 'One sampling run must answer several k at once, from the single-try user to the many-try agent, and the samples were drawn the same way.',
-      cost: 'It needs n at least k, and a tight estimate for a small k wants many more samples than k, which is model time and test time per problem; per-problem estimates on five samples move in steps of a fifth.',
+      cost: 'It needs n at least k, and a tight estimate for a small k wants many more samples than k, which is model time and test time per problem; with five samples per problem, pass at one moves in steps of a fifth.',
     },
     {
       name: 'Greedy single-sample accuracy (temperature zero)',
       preferWhen: 'A cheap, deterministic regression gate: one sample per problem, the same answer every run, no variance to argue about.',
-      cost: 'It is pessimistic about anything that samples, says nothing about pass at three or five, and a greedy decode is not the sample a user at a normal temperature gets; best-of-n with a verifier or a majority vote is the other direction, more compute per problem for a higher number.',
+      cost: 'It can overstate or understate performance under sampling, says nothing about pass at three or five, and a greedy decode is not the sample a user at a normal temperature gets; best-of-n with a verifier or a majority vote is the other direction, more compute per problem for a higher number.',
     },
   ],
 };

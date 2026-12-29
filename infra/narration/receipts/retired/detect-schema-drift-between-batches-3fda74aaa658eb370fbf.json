@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net detect-schema-drift-between-batches preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T05:48:21.228Z",
+  "publication_sha256": "934acb5447c4bdab790caaee1d0a2882beb162e5b05d61768e3a8f4e3f6341ca",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 6951544,
+  "objects": [
+    {
+      "stable_id": "puzzle:detect-schema-drift-between-batches",
+      "slug": "detect-schema-drift-between-batches",
+      "track_id": "algieba",
+      "source_sha256": "6b5b3c4faad97b135b225154a7c0a9befda567559bc17a40e5c25bacd9a0a6e7",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "3fda74aaa658eb370fbf7d6796239b6e5552a4632fce488100d221004ba45acd",
+      "object_key": "narration/v1/puzzles/detect-schema-drift-between-batches/3fda74aaa658eb370fbf/algieba-11ad910d8c9962b9.mp3",
+      "bytes": 3522092,
+      "sha256": "11ad910d8c9962b9471b20ac31ebb01b410f8e608d807cec55e6b4c6de2f91d7",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:detect-schema-drift-between-batches",
+      "slug": "detect-schema-drift-between-batches",
+      "track_id": "aoede",
+      "source_sha256": "6b5b3c4faad97b135b225154a7c0a9befda567559bc17a40e5c25bacd9a0a6e7",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "3fda74aaa658eb370fbf7d6796239b6e5552a4632fce488100d221004ba45acd",
+      "object_key": "narration/v1/puzzles/detect-schema-drift-between-batches/3fda74aaa658eb370fbf/aoede-eb7078dc49b9e53c.mp3",
+      "bytes": 3429452,
+      "sha256": "eb7078dc49b9e53c59e13e3c0e7128581888c40afde7287925e124ef897d0a57",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

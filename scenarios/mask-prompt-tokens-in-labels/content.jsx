@@ -121,7 +121,7 @@ export const content = {
         examples are unchanged.
       </p>
       <p>
-        <strong>What shipped, on the same batch.</strong> Labels equal to the ids train every real token: 33 of 33,
+        <strong>What shipped, on the same batch.</strong> Labels equal to the ids mark every real token as a target: 33 of 33,
         the 13 prompt tokens included, against 20 of 33 with the mask. A word that occurs only in prompts, such as{' '}
         <code>reset</code>, never appears as a label once the mask is in place, and a pad position never trains however
         long the batch grows; both are tests in the project download.
@@ -147,8 +147,7 @@ export const content = {
           <strong>List arithmetic.</strong> <code>prompt_ids + completion_ids + [EOS]</code> concatenates lists;{' '}
           <code>[EOS]</code> is a one-item list, because you can only add a list to a list. <code>[IGNORE] * len(prompt_ids)</code>{' '}
           repeats one value as many times as there are prompt tokens. The two lines produce lists of exactly the same
-          length, which is the invariant everything else relies on: position <code>i</code> of the labels says what the
-          model should predict at position <code>i</code> of the ids.
+          length, which is the invariant everything else relies on: each label names the token at position <code>i</code> or says to ignore it. In next-token training the prediction comes from the preceding position.
         </li>
         <li>
           <strong>The guard.</strong> <code>if not completion_ids: raise ValueError(...)</code> fires on an empty list.
@@ -193,8 +192,8 @@ export const content = {
         its answer; it leaves the labels because predicting it teaches the model to write customer questions. The value
         <code>-100</code> is not arbitrary: it is the default ignore index of the cross-entropy loss in PyTorch and what
         the common trainers expect. The end-of-sequence token is trained on purpose, or the model never learns to stop.
-        Padding on the right with a mask keeps every real token at its original position; the trainer multiplies the
-        loss by the mask or skips the ignore labels, so a pad costs nothing but memory.
+        Padding on the right with a mask keeps every real token at its original position; the trainer skips the
+        ignore labels when computing the loss, though padding can still cost memory and computation.
       </p>
       <p>
         <strong>The pattern, and its limits.</strong> Two lists of the same length, built from slices and repetition,
@@ -202,8 +201,8 @@ export const content = {
         conversation, or tool outputs. Its limits: a real tokenizer splits words into subword pieces, so the boundary
         between prompt and completion must be found in token space, by tokenizing the two parts separately as here or
         by matching offsets; chat templates add special tokens around each turn that need their own treatment; and
-        packing several examples into one row, which trainers do for throughput, needs masks that stop one example
-        from attending to the next.
+        packing several examples into one row, which trainers do for throughput, needs masks that stop a later
+        example from attending to an earlier one.
       </p>
     </>
   ),

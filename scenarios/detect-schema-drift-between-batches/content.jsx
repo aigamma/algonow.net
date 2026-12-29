@@ -117,7 +117,7 @@ export const content = {
       <p>
         <strong>What the file checks</strong> before it prints <code>OK</code>: the check that shipped accepts the
         new batch; the report names channel as added, source as removed, label, ms, and score as retyped, and label
-        as partial; and a batch compared with itself reports nothing. Run your copy and compare its output with the
+        as partial; and yesterday&apos;s batch compared with itself reports nothing. Run your copy and compare its output with the
         expected output above; they must match line for line.
       </p>
       <p>
@@ -137,7 +137,7 @@ export const content = {
       <p>
         <strong>How it was checked.</strong> The profile and the report are compared with a second implementation,
         written field first where the lesson goes record first, on these batches and on three hundred seeded
-        random pairs of batches. On the same pairs a batch never drifts from itself, and reading a comparison the
+        random pairs of batches. On the same pairs a batch compared with itself has no added, removed, or retyped fields, though a partial field still shows up, and reading a comparison the
         other way swaps added with removed and keeps the retyped fields.
       </p>
     </>

@@ -2,8 +2,8 @@
   "schema_version": 1,
   "content_id": "puzzle:ski-rental-break-even-deterministic-rule",
   "source_path": "src/content/ski-rental-break-even-deterministic-rule.narration.js",
-  "source_sha256": "ce3bd8c9da37804c88bac124ffb16dd547824ec822f03d459d2bed4e9f352709",
-  "source_characters": 14062,
+  "source_sha256": "49817f1d65a107a5c944bcc1fa33fbaaf1727031c2ce06aeb1da5e2d33f85446",
+  "source_characters": 14120,
   "recipe": {
     "schema_version": 1,
     "provider": "Google Cloud Text-to-Speech",
@@ -57,9 +57,9 @@
     }
   },
   "recipe_sha256": "c5e5c68ef2f38215d8baf31e40d3e29145a74653a258e342339fe9410396fd72",
-  "release_sha256": "fbb20f4247813cf25d307810d8a69df3ccf18ed67e63092a5fd3bae16ff3c166",
-  "generated_at": "2026-10-10T23:43:16.184Z",
-  "generated_characters": 28124,
+  "release_sha256": "cb307c11201e317c66855cc84ed799c32197b9178b37a02132a8a13b7840ab79",
+  "generated_at": "2026-12-29T20:51:58.572Z",
+  "generated_characters": 28240,
   "default_voice": "aoede",
   "default_rate": 1.25,
   "rate_options": [
@@ -84,30 +84,30 @@
     {
       "id": "request-001",
       "index": 1,
-      "characters": 3105,
-      "utf8_bytes": 3107,
-      "sha256": "6b7f86b38ef1e6660cbda8e5b09942defa4c7ae74dd525becd749d70b9c61a2c"
+      "characters": 3005,
+      "utf8_bytes": 3007,
+      "sha256": "7a2c6b00ae2e089a723df82594a28d3397a509feb3f29181ac5b2837c6d051b7"
     },
     {
       "id": "request-002",
       "index": 2,
-      "characters": 4606,
-      "utf8_bytes": 4614,
-      "sha256": "7baf2aa489073295715ef1ddbcb5e6d2f1309fa8c1a1989bf0f84d5050222fd8"
+      "characters": 4636,
+      "utf8_bytes": 4644,
+      "sha256": "cf8ee8fc6ec0901d328d86736dfce52fe49173134bedf39e3350acb2a43e2b2b"
     },
     {
       "id": "request-003",
       "index": 3,
-      "characters": 3994,
-      "utf8_bytes": 3996,
-      "sha256": "7de361d5574c833d21c603c5be38aaaf85261f28df45c33f38dc10cca282f2c7"
+      "characters": 4053,
+      "utf8_bytes": 4055,
+      "sha256": "a00fda0489cca06058ef3564ff5cfaa642f53f6437593bc7d385b586b3089f4d"
     },
     {
       "id": "request-004",
       "index": 4,
-      "characters": 848,
-      "utf8_bytes": 850,
-      "sha256": "8cdbc5e323249c085ea6a80262166bfb4997c33c8891bb898fab4916294c3565"
+      "characters": 904,
+      "utf8_bytes": 906,
+      "sha256": "0f9ec78ed8f61b94caa4f28b05e4a8353e2e88f249ed108f418afc1c97c153b1"
     },
     {
       "id": "request-005",
@@ -119,9 +119,9 @@
     {
       "id": "request-006",
       "index": 6,
-      "characters": 1129,
-      "utf8_bytes": 1133,
-      "sha256": "78e84066978212fbbf53ec82995e57f87949f1f67979dce8e9d3cc91e4b4aebf"
+      "characters": 1142,
+      "utf8_bytes": 1146,
+      "sha256": "32361a47488448c34856c2da7d0c4c08f9d6f534259be2b35916c787f4d709e7"
     }
   ],
   "assembly": {
@@ -130,26 +130,6 @@
     "container": "mp3"
   },
   "segments": [
-    {
-      "id": "ski-rental-break-even-deterministic-rule.00-disclosure",
-      "label": "AI Narration Disclosure",
-      "source_fields": [],
-      "excluded_fields": [
-        "content.code",
-        "solution source",
-        "inline literal code tokens",
-        "rendered code editor payloads",
-        "copy controls",
-        "language badges",
-        "line numbers",
-        "output consoles",
-        "syntax highlighting labels",
-        "navigation",
-        "player controls"
-      ],
-      "utf8_bytes": 123,
-      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
-    },
     {
       "id": "ski-rental-break-even-deterministic-rule.01-puzzle",
       "label": "The Puzzle",
@@ -193,8 +173,8 @@
         "navigation",
         "player controls"
       ],
-      "utf8_bytes": 1559,
-      "sha256": "04d44b41249c943c6b348505fedd6727be0f9f89fe33d99c9b343797912b95ac"
+      "utf8_bytes": 1584,
+      "sha256": "c47435a6b2763254cf490dd5fd829766b1469e1414e6dea423490d764748c66d"
     },
     {
       "id": "ski-rental-break-even-deterministic-rule.03-pair",
@@ -216,8 +196,8 @@
         "navigation",
         "player controls"
       ],
-      "utf8_bytes": 2181,
-      "sha256": "3a0f562c34c8b16162d6b9b1c02766ad8cd29b32d6a07e8976b217a1d9a0c4bd"
+      "utf8_bytes": 2211,
+      "sha256": "c4876dc71db399aa9708da3dbd05fe08c47ef4cd6cf420a4b8505f529bd98d9b"
     },
     {
       "id": "ski-rental-break-even-deterministic-rule.04-picture",
@@ -308,8 +288,8 @@
         "navigation",
         "player controls"
       ],
-      "utf8_bytes": 2358,
-      "sha256": "db3eb7b8890df4a116d62e1042b3fb2faa2955bedcbaaa0b47746b8dc943f705"
+      "utf8_bytes": 2417,
+      "sha256": "1c56ed5c6ddb470c753e9285b87218ba2d1fe70394370b74ec20937c76635c4e"
     },
     {
       "id": "ski-rental-break-even-deterministic-rule.08-tradeoffs",
@@ -377,8 +357,8 @@
         "navigation",
         "player controls"
       ],
-      "utf8_bytes": 2365,
-      "sha256": "fe4692f4653b6f02912a03edd694d31321b233bf7861f146f36e63ad7c2c19e2"
+      "utf8_bytes": 2434,
+      "sha256": "77bdbfdf076f52156572d0e7f3d02e940899fd4fcd78065a71cf904b258a3e74"
     }
   ],
   "tracks": {
@@ -387,47 +367,47 @@
       "gender": "female",
       "language_code": "en-US",
       "voice_id": "en-US-Chirp3-HD-Aoede",
-      "object_key": "narration/v1/puzzles/ski-rental-break-even-deterministic-rule/fbb20f4247813cf25d30/aoede-c9052dab4ece2cae.mp3",
+      "object_key": "narration/v1/puzzles/ski-rental-break-even-deterministic-rule/cb307c11201e317c6685/aoede-f7ac9cc7e3195f61.mp3",
       "content_type": "audio/mpeg",
       "cache_control": "public,max-age=31536000,immutable",
-      "bytes": 3541580,
-      "sha256": "c9052dab4ece2caecd66395934b627972ad95660cc697b56676107926a4d6bba",
+      "bytes": 3485228,
+      "sha256": "f7ac9cc7e3195f611a8702050ecd812f97bcc234f07e6fb7fa45227b1426d09d",
       "request_parts": [
         {
           "request_index": 1,
-          "request_sha256": "6b7f86b38ef1e6660cbda8e5b09942defa4c7ae74dd525becd749d70b9c61a2c",
-          "bytes": 757824,
-          "sha256": "11be2afd19b698a33046e6f4570b033e6a86af736dd512e2dc8c7a72ae213570"
+          "request_sha256": "7a2c6b00ae2e089a723df82594a28d3397a509feb3f29181ac5b2837c6d051b7",
+          "bytes": 719616,
+          "sha256": "c321a4d1af372c276a5dcab278f2582c0ec0d2ee8cfcb0356de8e282e190e714"
         },
         {
           "request_index": 2,
-          "request_sha256": "7baf2aa489073295715ef1ddbcb5e6d2f1309fa8c1a1989bf0f84d5050222fd8",
-          "bytes": 1245696,
-          "sha256": "052b3528f4556f63ee7121a3076123c22c502d5d6c3cdd22e5d3fdd08eb42a41"
+          "request_sha256": "cf8ee8fc6ec0901d328d86736dfce52fe49173134bedf39e3350acb2a43e2b2b",
+          "bytes": 1170144,
+          "sha256": "a93fca37fe94af1ce04aa5021a3966ae811617d7a8bc282aedc76e03e6bb5cda"
         },
         {
           "request_index": 3,
-          "request_sha256": "7de361d5574c833d21c603c5be38aaaf85261f28df45c33f38dc10cca282f2c7",
-          "bytes": 973632,
-          "sha256": "0a99d729aeb276432d9fc46e0d004de43b9f70142c1c63752f7c749102d19b45"
+          "request_sha256": "a00fda0489cca06058ef3564ff5cfaa642f53f6437593bc7d385b586b3089f4d",
+          "bytes": 1011552,
+          "sha256": "3a09516c776f035c6d20ee53dab7a66e1652cb5dc11eb29a7fab06e17f92bae1"
         },
         {
           "request_index": 4,
-          "request_sha256": "8cdbc5e323249c085ea6a80262166bfb4997c33c8891bb898fab4916294c3565",
-          "bytes": 203424,
-          "sha256": "14e52d62bc3ca91d87f4fc3a296713609a106d6498f5bb312131ea5fa43ac4f4"
+          "request_sha256": "0f9ec78ed8f61b94caa4f28b05e4a8353e2e88f249ed108f418afc1c97c153b1",
+          "bytes": 226944,
+          "sha256": "1348ec0c2f28718837e061a15863ea56df46e2bc2fc4eac694d6dd0ab10105f5"
         },
         {
           "request_index": 5,
           "request_sha256": "0b550d5dad579c08f6c5dae46815f1cf09109776ed1d55b55fc22da01e9c7005",
-          "bytes": 99744,
-          "sha256": "36114271ace7c1251ac199ed6bd5d58a14dbdf652423f1b242dde2497509c2eb"
+          "bytes": 100704,
+          "sha256": "cc5ccbb324c0af708fa351864081aa0d150ed4ee1f8143e0e1c1df7389cbfaff"
         },
         {
           "request_index": 6,
-          "request_sha256": "78e84066978212fbbf53ec82995e57f87949f1f67979dce8e9d3cc91e4b4aebf",
-          "bytes": 261024,
-          "sha256": "486f0f86b671eb22f72f92c8a485a7facf6860d729d4daa2d54cc7447ad58851"
+          "request_sha256": "32361a47488448c34856c2da7d0c4c08f9d6f534259be2b35916c787f4d709e7",
+          "bytes": 256032,
+          "sha256": "2babd7bef2429cf99e16c4be61518e484f5c20308598989ddadee8a17750a627"
         }
       ]
     },
@@ -436,47 +416,47 @@
       "gender": "male",
       "language_code": "en-US",
       "voice_id": "en-US-Chirp3-HD-Algieba",
-      "object_key": "narration/v1/puzzles/ski-rental-break-even-deterministic-rule/fbb20f4247813cf25d30/algieba-c3b7db9dca9ecae6.mp3",
+      "object_key": "narration/v1/puzzles/ski-rental-break-even-deterministic-rule/cb307c11201e317c6685/algieba-c35b9b4ce0fea1aa.mp3",
       "content_type": "audio/mpeg",
       "cache_control": "public,max-age=31536000,immutable",
-      "bytes": 3696716,
-      "sha256": "c3b7db9dca9ecae6ccd9f066e4615e16352e0aed2da90b9f3f6e9e8967042ca7",
+      "bytes": 3750092,
+      "sha256": "c35b9b4ce0fea1aa76a10b2430e194043a8ff13548987e8b217625ebd77737ce",
       "request_parts": [
         {
           "request_index": 1,
-          "request_sha256": "6b7f86b38ef1e6660cbda8e5b09942defa4c7ae74dd525becd749d70b9c61a2c",
-          "bytes": 790944,
-          "sha256": "cc1545b17ea2edaf4f494a36099d4a188c928f65fb610df52e71813868eddcfb"
+          "request_sha256": "7a2c6b00ae2e089a723df82594a28d3397a509feb3f29181ac5b2837c6d051b7",
+          "bytes": 749376,
+          "sha256": "932385cb81e3ef8b53779a29bbc3c41332f547b631151fb416bc5810760a5368"
         },
         {
           "request_index": 2,
-          "request_sha256": "7baf2aa489073295715ef1ddbcb5e6d2f1309fa8c1a1989bf0f84d5050222fd8",
-          "bytes": 1326144,
-          "sha256": "05437a96db2899d0a783bedc78d33bb1d7705a6102b62570446e12e7b80b0bc8"
+          "request_sha256": "cf8ee8fc6ec0901d328d86736dfce52fe49173134bedf39e3350acb2a43e2b2b",
+          "bytes": 1352352,
+          "sha256": "9f0ab0ae36008af5a49a0a200c5a62430f4081c8df4e9f054acbb2aabbdb2a43"
         },
         {
           "request_index": 3,
-          "request_sha256": "7de361d5574c833d21c603c5be38aaaf85261f28df45c33f38dc10cca282f2c7",
-          "bytes": 1024512,
-          "sha256": "fbf81b5ef2d842004ca8f386aa51ae0f2768daee217887741a764beedf584fe9"
+          "request_sha256": "a00fda0489cca06058ef3564ff5cfaa642f53f6437593bc7d385b586b3089f4d",
+          "bytes": 1049472,
+          "sha256": "31036a1f48fcbcbe7007590da5e1210a4c71510eae4b6cf76f38b5f042b87f47"
         },
         {
           "request_index": 4,
-          "request_sha256": "8cdbc5e323249c085ea6a80262166bfb4997c33c8891bb898fab4916294c3565",
-          "bytes": 208704,
-          "sha256": "6a5e76fea9575a11267b32f9a85b56ec36833f487a41ad3333a4f5e48c179d9e"
+          "request_sha256": "0f9ec78ed8f61b94caa4f28b05e4a8353e2e88f249ed108f418afc1c97c153b1",
+          "bytes": 218496,
+          "sha256": "da712c62f50ec22a91722628cfa65b523d6e876beb8c69f4dfaab6d5611d73ba"
         },
         {
           "request_index": 5,
           "request_sha256": "0b550d5dad579c08f6c5dae46815f1cf09109776ed1d55b55fc22da01e9c7005",
-          "bytes": 91104,
-          "sha256": "0fcb2023e4227ba0a1bed81273b9f8d04aa5eb531006db7e0b0e128da6339da5"
+          "bytes": 104544,
+          "sha256": "3ce20b5c4786f543eea4cb5bb74917b6436275981c8ee0c899607dedfcf562fb"
         },
         {
           "request_index": 6,
-          "request_sha256": "78e84066978212fbbf53ec82995e57f87949f1f67979dce8e9d3cc91e4b4aebf",
-          "bytes": 255072,
-          "sha256": "e0ce4159dd7df56a0d0e998389e49c70fba4fd00bc0629477bb594bceeb8a4c3"
+          "request_sha256": "32361a47488448c34856c2da7d0c4c08f9d6f534259be2b35916c787f4d709e7",
+          "bytes": 275616,
+          "sha256": "8c2a185f35e938b17d3abefaac8fd1843d38ae85984ea23d9733ded5637c2374"
         }
       ]
     }

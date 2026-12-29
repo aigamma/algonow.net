@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net normalize-text-before-using-it-as-a-key preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T12:34:34.917Z",
+  "publication_sha256": "0731f5e78154fb92326b6c4819576e90c56a8cc779c5d69ef764218ecf31305d",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 6210136,
+  "objects": [
+    {
+      "stable_id": "puzzle:normalize-text-before-using-it-as-a-key",
+      "slug": "normalize-text-before-using-it-as-a-key",
+      "track_id": "algieba",
+      "source_sha256": "5e15783c92cdf6024ceaea95033e44a3b2d9212b82246b80ffe95bbb0ccdc0e1",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "4ab9ee1caf1e01490895f095a66305bbc63b3c1757d7a403ab6fee202bc1e3ac",
+      "object_key": "narration/v1/puzzles/normalize-text-before-using-it-as-a-key/4ab9ee1caf1e01490895/algieba-4a22860df2edb9ee.mp3",
+      "bytes": 3236780,
+      "sha256": "4a22860df2edb9eef8b7f49fd2b56b1a08b4d36cca2348b3c7d90dc403181d23",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:normalize-text-before-using-it-as-a-key",
+      "slug": "normalize-text-before-using-it-as-a-key",
+      "track_id": "aoede",
+      "source_sha256": "5e15783c92cdf6024ceaea95033e44a3b2d9212b82246b80ffe95bbb0ccdc0e1",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "4ab9ee1caf1e01490895f095a66305bbc63b3c1757d7a403ab6fee202bc1e3ac",
+      "object_key": "narration/v1/puzzles/normalize-text-before-using-it-as-a-key/4ab9ee1caf1e01490895/aoede-37c39e98b33effe4.mp3",
+      "bytes": 2973356,
+      "sha256": "37c39e98b33effe421e4036026cca832fe4c2f890b6baf5f4d1c39b908ba932c",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

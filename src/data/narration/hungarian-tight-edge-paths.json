@@ -2,8 +2,8 @@
   "schema_version": 1,
   "content_id": "puzzle:hungarian-tight-edge-paths",
   "source_path": "src/content/hungarian-tight-edge-paths.narration.js",
-  "source_sha256": "7e9dde596da6eb8d5f663b582268eeb7723bac93650e28ec68934592f023e547",
-  "source_characters": 8533,
+  "source_sha256": "c1d9c2c64a125f11b723425d074824a68f1221553ceff65648f52f479fe9c359",
+  "source_characters": 8525,
   "recipe": {
     "schema_version": 1,
     "provider": "Google Cloud Text-to-Speech",
@@ -42,9 +42,9 @@
     }
   },
   "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
-  "release_sha256": "a01bbb0b8acc6152f2a24ac098b0e520dcaa7fd61c52783b32c21d246d0417d0",
-  "generated_at": "2026-10-22T06:56:29.865Z",
-  "generated_characters": 17066,
+  "release_sha256": "da59cc471078e4cd532f08c4ad0835649d1e1938b4a7b240bf3f6d8770fac8b1",
+  "generated_at": "2026-12-29T20:50:08.114Z",
+  "generated_characters": 17050,
   "default_voice": "aoede",
   "default_rate": 1.25,
   "rate_options": [
@@ -69,16 +69,16 @@
     {
       "id": "request-001",
       "index": 1,
-      "characters": 4892,
-      "utf8_bytes": 4912,
-      "sha256": "802ebdbbe9df555c690edde1fc22047db0bca0b2f30e28ccb8301cc4b8dfaa25"
+      "characters": 4851,
+      "utf8_bytes": 4871,
+      "sha256": "f635baccf296768c0103721d69b12235dbccba5e43e4cb7c4521564c6c32ffa0"
     },
     {
       "id": "request-002",
       "index": 2,
-      "characters": 3641,
-      "utf8_bytes": 3652,
-      "sha256": "b19da4e68e9a6a6142cdb3437939b452ed72a6fd8df1ab5873676aee786e0c8f"
+      "characters": 3674,
+      "utf8_bytes": 3685,
+      "sha256": "fa6f68000a965c5977d70ab44ee8a9236db38b464687bd1a008292df47c9bb9c"
     }
   ],
   "assembly": {
@@ -87,26 +87,6 @@
     "container": "mp3"
   },
   "segments": [
-    {
-      "id": "hungarian-tight-edge-paths.00-disclosure",
-      "label": "AI Narration Disclosure",
-      "source_fields": [],
-      "excluded_fields": [
-        "content.code",
-        "solution source",
-        "inline literal code tokens",
-        "rendered code editor payloads",
-        "copy controls",
-        "language badges",
-        "line numbers",
-        "output consoles",
-        "syntax highlighting labels",
-        "navigation",
-        "player controls"
-      ],
-      "utf8_bytes": 123,
-      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
-    },
     {
       "id": "hungarian-tight-edge-paths.01-puzzle",
       "label": "The Puzzle",
@@ -196,8 +176,8 @@
         "navigation",
         "player controls"
       ],
-      "utf8_bytes": 807,
-      "sha256": "31cd299c7f2c793511eb46070bbcf1da0c8c330672868991c0563993582dfc66"
+      "utf8_bytes": 827,
+      "sha256": "f2a87bd5743d0d33f932b38e9fe13066730480384d24ed14fdea85f6ccb8b888"
     },
     {
       "id": "hungarian-tight-edge-paths.05-run",
@@ -219,8 +199,8 @@
         "navigation",
         "player controls"
       ],
-      "utf8_bytes": 754,
-      "sha256": "217db096ee9fc92ad3cb9210b7f40ea76321797ff9db6fd67577109d519cb253"
+      "utf8_bytes": 818,
+      "sha256": "45fa452353bf758a592e7d14274cc1438904e0e4aef6dff8f51190c314d19c15"
     },
     {
       "id": "hungarian-tight-edge-paths.06-signals",
@@ -288,8 +268,8 @@
         "navigation",
         "player controls"
       ],
-      "utf8_bytes": 863,
-      "sha256": "46b19f495fa47a1118b6ce079d49d74436c6c3ebbe5e6fb69099f6744f8e8bfb"
+      "utf8_bytes": 876,
+      "sha256": "c8015e8a72644ccdb5e622cbb34e747a4de78122ac8fec3e20dd79a2fe215c6e"
     },
     {
       "id": "hungarian-tight-edge-paths.09-tradeoffs",
@@ -334,8 +314,8 @@
         "navigation",
         "player controls"
       ],
-      "utf8_bytes": 931,
-      "sha256": "c1cec5b46955a04d194c033507ebbea0c7da7d4a38c4c4af53ff620713e4fc2c"
+      "utf8_bytes": 951,
+      "sha256": "f90f2b76a6bf3c9dd9550333d3e8769e3e5ba30d77881fd25e5ab8afe62561a9"
     }
   ],
   "tracks": {
@@ -344,23 +324,23 @@
       "gender": "female",
       "language_code": "en-US",
       "voice_id": "en-US-Chirp3-HD-Aoede",
-      "object_key": "narration/v1/puzzles/hungarian-tight-edge-paths/a01bbb0b8acc6152f2a2/aoede-afd1a3eaa0fb54c7.mp3",
+      "object_key": "narration/v1/puzzles/hungarian-tight-edge-paths/da59cc471078e4cd532f/aoede-5c68b5d58d6eb86c.mp3",
       "content_type": "audio/mpeg",
       "cache_control": "public,max-age=31536000,immutable",
-      "bytes": 2269964,
-      "sha256": "afd1a3eaa0fb54c7936a2afc1958b82d0326ae5bac07de9a6634869d5c6df836",
+      "bytes": 2267084,
+      "sha256": "5c68b5d58d6eb86ceac3b2b07bb3c8e3448978300de997562a6d302bd2986ba1",
       "request_parts": [
         {
           "request_index": 1,
-          "request_sha256": "802ebdbbe9df555c690edde1fc22047db0bca0b2f30e28ccb8301cc4b8dfaa25",
-          "bytes": 1319616,
-          "sha256": "6786ab87a98fb5e973987245b3dab6b37f8220a51e3bfe49f6eed84132a9cb24"
+          "request_sha256": "f635baccf296768c0103721d69b12235dbccba5e43e4cb7c4521564c6c32ffa0",
+          "bytes": 1314432,
+          "sha256": "9225d01b6d99af761b93dd99d7d0e2bda1441b4f95ef90fa93347e3a5000b209"
         },
         {
           "request_index": 2,
-          "request_sha256": "b19da4e68e9a6a6142cdb3437939b452ed72a6fd8df1ab5873676aee786e0c8f",
-          "bytes": 950112,
-          "sha256": "13e68465fd223f45d7d83f648e366a0338c096aa9bb921c8462c8f81ab978740"
+          "request_sha256": "fa6f68000a965c5977d70ab44ee8a9236db38b464687bd1a008292df47c9bb9c",
+          "bytes": 952416,
+          "sha256": "e3de1a4d380ffa9022643c1655b587a1460a2f6da4812ef15b21761035481a2f"
         }
       ]
     },
@@ -369,23 +349,23 @@
       "gender": "male",
       "language_code": "en-US",
       "voice_id": "en-US-Chirp3-HD-Algieba",
-      "object_key": "narration/v1/puzzles/hungarian-tight-edge-paths/a01bbb0b8acc6152f2a2/algieba-75ce18d148e7661b.mp3",
+      "object_key": "narration/v1/puzzles/hungarian-tight-edge-paths/da59cc471078e4cd532f/algieba-15d599c219feac6e.mp3",
       "content_type": "audio/mpeg",
       "cache_control": "public,max-age=31536000,immutable",
-      "bytes": 2383916,
-      "sha256": "75ce18d148e7661bd77b44fe66b580c29e3356a60734ea41ec236c1a01bdd825",
+      "bytes": 2333804,
+      "sha256": "15d599c219feac6ee841c1de5e14c1225136ed0ee9218b5833834e5d5b06fee3",
       "request_parts": [
         {
           "request_index": 1,
-          "request_sha256": "802ebdbbe9df555c690edde1fc22047db0bca0b2f30e28ccb8301cc4b8dfaa25",
-          "bytes": 1333344,
-          "sha256": "510ea0b1a3cfbddfb43a7c232dd74d5f0f7563629c9315bcbf2bab8e08046612"
+          "request_sha256": "f635baccf296768c0103721d69b12235dbccba5e43e4cb7c4521564c6c32ffa0",
+          "bytes": 1319616,
+          "sha256": "5ac9e2365c54f804afa730cc52475f7321139f941a36b3734617bc8172a5eebf"
         },
         {
           "request_index": 2,
-          "request_sha256": "b19da4e68e9a6a6142cdb3437939b452ed72a6fd8df1ab5873676aee786e0c8f",
-          "bytes": 1050336,
-          "sha256": "772d527faf1b261ce91f7e608117717f7fb343ceff50a2573f6925912e649b34"
+          "request_sha256": "fa6f68000a965c5977d70ab44ee8a9236db38b464687bd1a008292df47c9bb9c",
+          "bytes": 1013952,
+          "sha256": "52508c75e65d93c9c8d921ebc36018c3654bd68229ca9d0f17a40aa22cbe99ed"
         }
       ]
     }

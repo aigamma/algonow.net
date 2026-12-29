@@ -116,8 +116,7 @@ export const content = {
         <strong>The failure cases.</strong> Lists of different lengths raise a <code>ValueError</code> from{' '}
         <code>zip</code> itself, because <code>strict=True</code> refuses to pair nineteen answers with twenty labels
         and silently drop one. A label that is not in the list raises one from the function, naming the pair: the
-        misspelled <code>&apos;outtage&apos;</code> would otherwise become a class of its own with perfect-looking
-        scores. The demonstration prints both as rejected lines.
+        misspelled <code>&apos;outtage&apos;</code> could otherwise be counted as a separate class. The demonstration prints both as rejected lines.
       </p>
       <p>
         <strong>What shipped, on the same tickets.</strong> Accuracy is 17 of 20, or 0.85. The outage row shows where
@@ -160,8 +159,8 @@ export const content = {
           <code>strict=True</code> makes a length mismatch an error.
         </li>
         <li>
-          <strong>Membership and the update.</strong> <code>truth not in matrix</code> asks whether a label is one of
-          the dictionary&apos;s keys. If either label is unknown the function raises; in the message,{' '}
+          <strong>Membership and the update.</strong> <code>truth not in matrix</code> asks whether a label is
+          missing from the dictionary&apos;s keys. If either label is unknown the function raises; in the message,{' '}
           <code>{'{truth!r}'}</code> prints the value with its quotes, which makes a stray space or a typo visible.
           Otherwise <code>matrix[truth][guess] += 1</code> adds one to that cell.
         </li>

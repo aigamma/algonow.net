@@ -51,7 +51,7 @@ def dijkstra_scan(graph, source, counter=None):
     """The original 1959 formulation: no priority queue at all.
 
     Each round scans every unsettled vertex to find the nearest. That is
-    O(V^2) regardless of how few edges exist, which is why it wins on dense
+    O(V^2) regardless of how few edges exist, so it can win on dense
     graphs and loses badly on sparse ones.
     """
     dist = {source: 0}
@@ -233,17 +233,18 @@ if __name__ == "__main__":
         assert dist == heap_dist, f"{name} disagreed with the heap version"
     work = {name: w for name, w, _ in rows}
     assert work["Dijkstra x binary heap"] < work["Dijkstra x linear scan"], (
-        "on a sparse graph the heap must beat the scan"
+        "the heap counter should be lower on this sparse grid"
     )
     assert work["Bellman-Ford"] > work["Dijkstra x binary heap"], (
-        "Bellman-Ford must cost more than Dijkstra when weights are nonnegative"
+        "this grid should require more relaxation attempts than the heap counter reports"
     )
 
     print(f"contest on a {vcount}-vertex sparse grid with {edges} edges, source 0:")
+    print("counters: queue operations or scans plus edges for Dijkstra, relaxation attempts for Bellman-Ford, pops for BFS")
     for name, w, _dist in rows:
         print(f"  {name:<26} work {w:>9,}")
 
-    # The crossover the page quotes: on a dense graph the scan wins back.
+    # The gap narrows on this dense graph.
     dg, dv = dense_graph(250)
     c1, c2 = {}, {}
     dijkstra_heap(dg, 0, c1)

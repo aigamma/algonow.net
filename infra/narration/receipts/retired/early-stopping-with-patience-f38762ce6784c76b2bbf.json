@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net early-stopping-with-patience preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T06:40:58.215Z",
+  "publication_sha256": "cc7ed56d44ac98ead66e37859ddd38a5ebbaa10092a26d6245c0316a0067ddca",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 6318328,
+  "objects": [
+    {
+      "stable_id": "puzzle:early-stopping-with-patience",
+      "slug": "early-stopping-with-patience",
+      "track_id": "algieba",
+      "source_sha256": "d934bca6281d3e7c5ccb64e4c7d18fe2f7b311e0a665b8c2371d4222b90f1273",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "f38762ce6784c76b2bbffe5c235d07f6ada9d9e35bba7eb12dfd9d93d5bc9fa1",
+      "object_key": "narration/v1/puzzles/early-stopping-with-patience/f38762ce6784c76b2bbf/algieba-f8b18f89622ee23e.mp3",
+      "bytes": 3305804,
+      "sha256": "f8b18f89622ee23ee72f332192bd6f0c1ef3f32ae9a093babd371076d998abd3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:early-stopping-with-patience",
+      "slug": "early-stopping-with-patience",
+      "track_id": "aoede",
+      "source_sha256": "d934bca6281d3e7c5ccb64e4c7d18fe2f7b311e0a665b8c2371d4222b90f1273",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "f38762ce6784c76b2bbffe5c235d07f6ada9d9e35bba7eb12dfd9d93d5bc9fa1",
+      "object_key": "narration/v1/puzzles/early-stopping-with-patience/f38762ce6784c76b2bbf/aoede-988f4b3e9cf3751f.mp3",
+      "bytes": 3012524,
+      "sha256": "988f4b3e9cf3751fd29f5d2e11a1e76aba36b95a59e6e6a380603fd9360c3627",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

@@ -181,7 +181,7 @@ export const content = {
         </li>
         <li>
           <strong>Comparing two dictionaries.</strong> <code>resumed == whole</code> is true only when every key
-          has the same value. For floats that means the same bits.
+          has the same value. For floats, that tests exact numerical equality.
         </li>
         <li>
           <strong>Floats and the equals sign.</strong> Here <code>==</code> on floats is right. The two runs do
@@ -245,7 +245,7 @@ export const content = {
     {
       name: 'Read the weights and start the rest again (what shipped)',
       preferWhen: 'You mean to start a new run from old weights: a second fine-tune on other data, with a schedule of its own.',
-      cost: 'As a way to go on with a run, it is another run. Here it ended 0.87 away, with a learning rate 2.2 times what was due, on batches it had already seen.',
+      cost: 'As a way to go on with a run, it is another run. Here it ended 0.87 away, with learning rates that added up to 2.2 times what was due, on batches it had already seen.',
     },
     {
       name: 'A complete checkpoint, and an exact resume (this lesson)',

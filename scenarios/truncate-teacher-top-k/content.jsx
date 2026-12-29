@@ -19,8 +19,8 @@ export const content = {
       <p>
         Orbit is distilling a small router from its large assistant. The training target at every position is the
         teacher&apos;s probability distribution over its vocabulary of thirty two thousand tokens, and the plan was to
-        store all of it: two million positions times thirty two thousand floats is terabytes, for numbers that are
-        almost all a rounding error. At a typical position the teacher puts nearly everything on a handful of tokens.
+        store all of it. Two million positions at 32,000 numbers each come to 64 billion numbers. At four bytes
+        each, that is 256 gigabytes, mostly for tiny probabilities. At a typical position the teacher puts nearly everything on a handful of tokens.
       </p>
       <p>
         <strong>The action to practice:</strong> keep only the <code>k</code> largest probabilities per position,
@@ -214,7 +214,7 @@ export const content = {
         renormalize what you kept: the same shape ranks retrieval candidates, keeps the best beams in a decoder, and
         stores sparse rows of any kind. Its limits: a fixed <code>k</code> wastes slots on confident positions and
         starves flat ones, which is what the practice variation changes; the tokens outside the top <code>k</code>{' '}
-        receive zero mass, so the student is never told anything about them (mixing in the hard label or a small
+        receive zero mass, so the student loses the teacher’s relative preferences among them (mixing in the hard label or a small
         remainder bucket softens that); and at a real vocabulary a full sort per position is wasteful, so production
         code uses partial selection, <code>heapq.nlargest</code> in the standard library, to find the top{' '}
         <code>k</code> without ordering the rest.
@@ -247,12 +247,12 @@ export const content = {
     {
       name: 'Store the full distribution (what shipped)',
       preferWhen: 'A small vocabulary or few positions, where the complete rows fit the disk and the loader without engineering: nothing is lost and no policy has to be chosen.',
-      cost: 'One float per vocabulary entry per position: six here, thirty two thousand in production, terabytes at two million positions, almost all of it below 0.01. Loading those rows dominates each training step.',
+      cost: 'One float per vocabulary entry per position: six here, thirty two thousand in production, 256 gigabytes at two million positions with four bytes per number, almost all for probabilities below 0.01. Loading those rows dominates each training step.',
     },
     {
       name: 'Top-k pairs, renormalized (this lesson)',
       preferWhen: 'The teacher is peaked at most positions and a fixed storage footprint per position matters: three pairs instead of a row, dense arrays, deterministic output.',
-      cost: 'Tokens outside the top k get exactly zero, so the student learns nothing about them; a fixed k wastes slots where the teacher is sure (p3 keeps 0.97 with three) and starves flat positions (p2 drops 0.20). The practice variation, top-p, keeps as many as the mass needs at the price of variable-length rows.',
+      cost: 'Tokens outside the top k get exactly zero, so their relative probabilities are lost; a fixed k wastes slots where the teacher is sure (p3 keeps 0.97 with three) and starves flat positions (p2 drops 0.20). The practice variation, top-p, keeps as many as the mass needs at the price of variable-length rows.',
     },
     {
       name: 'Run the teacher during student training',

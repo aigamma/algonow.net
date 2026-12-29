@@ -5,10 +5,10 @@ import { narration } from './timsort-galloping-threshold.narration.js';
 
 export const content = {
   given:
-    "The sort that actually runs when you type sorted(): built on a heresy: real-world data is not random, so a real-world sort should hunt for the order already present.",
+    "Timsort and its relatives have sorted Python lists, Java object arrays and JavaScript arrays in V8. They look for the order already present in real data.",
   task: 'Detect natural runs, keep a merge stack balanced by invariants, and when one side of a merge wins seven straight: stop plodding and gallop in doubling strides.',
   constraint:
-    'The referee is sorted() itself: 500 arrays across seven data shapes, exact equality, with stability verified on 4,000 tagged records. Every dividend is a counted comparison: the run dividend at 9.7× on nearly-sorted data with exact parity (0.99×) on random; the gallop dividend isolated at 4.4× with the hysteresis tax at +1.2%.',
+    'The referee is sorted() itself: 500 arrays across seven data shapes, exact equality, with stability verified on 4,000 tagged records. Every dividend is a counted comparison: the run dividend at 9.7× on nearly-sorted data with near parity (0.99×) on random; the gallop dividend isolated at 4.4× with the hysteresis tax at +1.2%.',
 
   origins: (
     <p>
@@ -21,9 +21,7 @@ export const content = {
       arrives partially sorted (logs by time, tables re-sorted by
       a second key), so detect the runs already present and merge
       them. Java adopted it for objects in 2009, Android
-      followed, and V8 sorts JavaScript arrays with it: the 100th
-      puzzle on this site is the sort that probably executed
-      while you loaded the page. Its merge-stack invariant even
+      followed, and V8 adopted it for JavaScript arrays. Its merge-stack invariant even
       had a formal-methods epilogue: a 2015 KeY verification
       found the original rule insufficient, fixing real JDK
       crashes: and 2018&apos;s Powersort refined the merge policy
@@ -36,10 +34,9 @@ export const content = {
       Owns the <strong>run machinery</strong>: scan for natural
       runs (a strictly descending run is reversed in place:
       stability is why <em>strictly</em>), extend short runs to
-      minrun by binary insertion, and push onto a merge stack
-      whose invariants (each run longer than the next two
-      combined) keep the merge tree balanced: audited here at
-      every one of 64 pushes. The referee is sorted() itself: 500
+      minrun by binary insertion, and push onto a merge stack. At each of 64 pushes this example checks that the
+      third run from the top, if present, is longer than the two above it combined, and that the second run is
+      longer than the top. The referee is sorted() itself: 500
       arrays across seven shapes, equal: and stability exact on
       4,000 tagged records with 30 duplicate keys.
     </p>
@@ -91,9 +88,8 @@ export const content = {
       insertion: merges stay near-balanced from below.
     </>,
     <>
-      <strong>Stack with invariants:</strong> each run longer than
-      the next two combined (audited every push): the merge tree
-      stays logarithmic.
+      <strong>Stack with invariants:</strong> read the top three run lengths as A, B, C from oldest to newest. After
+      merging, check A &gt; B + C and B &gt; C.
     </>,
     <>
       <strong>Gallop on streaks:</strong> seven straight wins
@@ -116,7 +112,7 @@ export const content = {
     <>
       <strong>Stability is load-bearing:</strong> sort by
       department, then by name, and equal keys must keep their
-      order: the multi-key idiom every ORDER BY user relies on.
+      order: the multi-key idiom for successive stable sorts.
     </>,
     <>
       <strong>Adaptive beats worst-case thinking:</strong> pay
@@ -156,12 +152,12 @@ export const content = {
       minrun, stack invariants, galloping, hysteresis: and its
       subtlety is proven by history: the original stack invariant
       was formally shown insufficient in 2015 (real
-      ArrayIndexOutOfBounds crashes in the JDK), and Powersort
-      (2018) replaced the merge policy in CPython because the
+      ArrayIndexOutOfBounds crashes in the JDK), and Powersort, published in 2018, replaced the merge policy in
+      CPython 3.11 because the
       invariant rule can build measurably suboptimal merge
       trees. It also buys nothing on truly random data (parity,
-      measured), needs O(n/2) merge buffer unlike in-place
-      quicksort, and in comparison-cheap regimes (plain ints in
+      measured), copies both runs in this teaching version while CPython can use a buffer no larger than half the
+      list, and in comparison-cheap regimes (plain ints in
       arrays) cache-friendly quicksort variants or radix sorts
       win on constants: Python ships Timsort because Python
       comparisons are expensive, and the design follows the cost
@@ -306,7 +302,7 @@ export const content = {
     <Figure
       id="fig-timsort-gallop"
       aspect="16 / 7"
-      caption="Find the order, keep the order, leap the streaks. Natural runs are detected (descending ones reversed in place), grown to minrun, and merged under stack invariants that keep the tree balanced: 9.7× fewer comparisons than run-blind mergesort on nearly-sorted data, exact parity on random. Inside each merge, seven straight wins trigger the gallop: exponential probes at 1, 3, 7, 15 bracket the streak's end, binary search pins it, and the whole block moves at once: 4.4× on streaky merges, +1.2% tax on random, with the threshold's own dial measured (eager galloping pays +77.9%). The production sort of three languages, counted claim by claim."
+      caption="Find the order, keep the order, leap the streaks. Natural runs are detected (descending ones reversed in place), grown to minrun, and merged under stack invariants that keep the tree balanced: 9.7× fewer comparisons than run-blind mergesort on nearly-sorted data, near parity on random. Inside each merge, seven straight wins trigger the gallop: probes at the first, third, seventh and fifteenth remaining positions bracket the streak's end, binary search pins it, and the whole block moves at once: 4.4× on streaky merges, +1.2% tax on random, with the threshold's own dial measured (eager galloping pays +77.9%). The teaching version counts comparisons to show where each saving comes from."
       cite={{
         text: 'Tim Peters, listsort.txt (CPython, 2002): the design document that ships inside Python: galloping after McIlroy\'s "Optimistic Sorting" (1993); invariant formally repaired 2015; merge policy refined by Powersort 2018.',
         href: 'https://github.com/python/cpython/blob/main/Objects/listsort.txt',
@@ -323,8 +319,8 @@ export const content = {
         <rect x="330" y="40" width="120" height="22" fill="rgba(93,162,255,0.2)" stroke="#5da2ff" strokeWidth="1.4" />
         <rect x="330" y="66" width="80" height="22" fill="rgba(240,185,75,0.2)" stroke="#f0b94b" strokeWidth="1.4" />
         <rect x="330" y="92" width="50" height="22" fill="rgba(98,217,138,0.2)" stroke="#62d98a" strokeWidth="1.4" />
-        <text x="466" y="70" fill="#9aa5bd" fontFamily="ui-monospace, monospace" fontSize="10">the stack: each run longer</text>
-        <text x="466" y="84" fill="#9aa5bd" fontFamily="ui-monospace, monospace" fontSize="10">than the next two (audited)</text>
+        <text x="466" y="70" fill="#9aa5bd" fontFamily="ui-monospace, monospace" fontSize="10">top runs, oldest first</text>
+        <text x="466" y="84" fill="#9aa5bd" fontFamily="ui-monospace, monospace" fontSize="10">A &gt; B + C and B &gt; C</text>
         <line x1="30" y1="200" x2="610" y2="200" stroke="rgba(154,165,189,0.4)" strokeWidth="1.4" />
         {[1, 3, 7, 15].map((o, i) => (
           <path key={i} d={`M ${60 + (o - 1) * 8} 200 q ${o * 4} -26 ${o * 8} 0`} fill="none" stroke="#f0b94b" strokeWidth="1.8" />

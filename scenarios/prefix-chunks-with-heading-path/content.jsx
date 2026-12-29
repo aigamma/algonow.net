@@ -211,8 +211,9 @@ export const content = {
         retriever can only use what is in the text it scores. The whole path goes there, and not only the
         nearest heading, because the word that tells the two refund paragraphs apart is one level up. A chunk
         keeps its path and its text apart, and <code>with_heading</code> joins them at the last moment, so the
-        same chunk can still be shown without its path. A heading that skips a level sits directly under the
-        last open one. And text above the first heading gets an empty path, with nothing in front of it.
+        same chunk can still be shown without its path. A heading that skips a level sits directly under the last
+        open one. The list keeps no level numbers, so two level three headings in a row after a level one can look
+        like parent and child. And text above the first heading gets an empty path, with nothing in front of it.
       </p>
       <p>
         <strong>The pattern, and its limits.</strong> When you cut a document into pieces, give each piece what
@@ -222,9 +223,7 @@ export const content = {
         the paragraph for the United States, with the path and without it. The path costs words in every chunk:
         16 on top of 41 on this page, where every paragraph is one line long. The retriever in this file only
         counts shared words, and it always returns a chunk, even for a question that shares no word with any of
-        them. The file takes every line that starts with <code>#</code> for a heading, and in real Markdown a{' '}
-        <code>#</code> inside a block of code is a comment, so a parser should find the headings there; the
-        list of open headings works the same way after that. And a page with no headings gains nothing: there,
+        them. The file takes every line that starts with <code>#</code> for a heading. In a Markdown code block, a <code>#</code> is part of the code. A parser can tell it from a heading. The list of open headings works the same way after that. And a page with no headings gains nothing: there,
         a line of context has to be written for each chunk, by a person or by a model.
       </p>
     </>

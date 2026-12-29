@@ -83,8 +83,8 @@ export const content = {
           back to the scale of logits. Why the logits themselves cannot be added: a sum of logits is the
           logarithm of a product, so adding them up multiplies the probabilities of the three intents, and a
           class with three moderate intents beats everything, here with 0.99. And the logarithm of the mean
-          would be wrong as well, as soon as the classes differ in size: a class with six intents has to weigh
-          more than a class with three. For very large logits the exponential overflows; then take the largest
+          would be wrong as well, as soon as the classes differ in size: six equally likely intents have twice the
+          weight of three of them. For very large logits the exponential overflows; then take the largest
           logit of a class out first, and add it back after the logarithm. Everything outside the marked
           region is the practice file unchanged.
         </p>
@@ -128,7 +128,7 @@ export const content = {
         <strong>What shipped, on the same tickets.</strong> The wrong class for two of four, and a probability
         that is off by up to 20.7 points. Where the class is right it can still carry the wrong weight: 0.69
         for billing where the teacher says 0.55. What shipped also adds up to one, which is why nobody
-        noticed. It is right when every class has a single intent, and wrong as soon as the weight of a class is
+        noticed. It is right when every class has a single intent, and can go wrong when the weight of a class is
         spread over several.
       </p>
       <p>
@@ -208,8 +208,7 @@ export const content = {
         <strong>The pattern, and its limits.</strong> When categories are made coarser, add. The same holds
         for the buckets of a histogram, for the slices of an evaluation, and for the probabilities of several
         spellings of one answer. The limits: the sum is right when the teacher&apos;s labels exclude each
-        other, as the outputs of a softmax do. A teacher that scores every label by itself gives numbers that
-        do not add up to one, and <code>merge</code> refuses them. Every intent has to belong to exactly one
+        other, as the outputs of a softmax do. When a teacher scores every label by itself, the numbers need not add up to one. The function <code>merge</code> refuses them if the total is off. Every intent has to belong to exactly one
         class; an intent that belongs half to one and half to another needs weights, which this map cannot
         hold. The student&apos;s classes have to be made of the teacher&apos;s intents, and when they cut
         across them, no map exists. And the merged label is only as good as the teacher&apos;s probabilities.

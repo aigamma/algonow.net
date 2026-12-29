@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net confusion-matrix-and-macro-f1 preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T05:24:15.563Z",
+  "publication_sha256": "ec1edac7bd943e060aad4c3965fb99053806797c5ae726f9f849ec45327058b5",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 7481944,
+  "objects": [
+    {
+      "stable_id": "puzzle:confusion-matrix-and-macro-f1",
+      "slug": "confusion-matrix-and-macro-f1",
+      "track_id": "algieba",
+      "source_sha256": "6e51e0b59bf8187539acbc2d45a8e2df730867fc6c1b0c95d5b94389e0f9c225",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "888700bfc5149eb84bfabdf2c4dc5f3dd2ff9eae269d8f373e3d6de8f8edadaa",
+      "object_key": "narration/v1/puzzles/confusion-matrix-and-macro-f1/888700bfc5149eb84bfa/algieba-a25e6e905c2100aa.mp3",
+      "bytes": 3831980,
+      "sha256": "a25e6e905c2100aa16f485faabe98470756554505fb910fc63ae97bf410c625f",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:confusion-matrix-and-macro-f1",
+      "slug": "confusion-matrix-and-macro-f1",
+      "track_id": "aoede",
+      "source_sha256": "6e51e0b59bf8187539acbc2d45a8e2df730867fc6c1b0c95d5b94389e0f9c225",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "888700bfc5149eb84bfabdf2c4dc5f3dd2ff9eae269d8f373e3d6de8f8edadaa",
+      "object_key": "narration/v1/puzzles/confusion-matrix-and-macro-f1/888700bfc5149eb84bfa/aoede-687762f5a943c1ee.mp3",
+      "bytes": 3649964,
+      "sha256": "687762f5a943c1eea43d68297c72d8e98c06fd13d2d74b84afe5681a7aa4b17b",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

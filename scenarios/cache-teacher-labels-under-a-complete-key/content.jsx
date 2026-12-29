@@ -152,8 +152,7 @@ export const content = {
           each run, and <code>model, instruction = RUNS[number]</code> takes a pair apart.
         </li>
         <li>
-          <strong>A dictionary as a cache.</strong> <code>key not in cache</code> asks about the
-          keys, <code>cache[key] = ...</code> stores a label, and <code>cache[key]</code> reads it.
+          <strong>A dictionary as a cache.</strong> <code>key not in cache</code> asks whether a key is missing, <code>cache[key] = ...</code> stores a label, and <code>cache[key]</code> reads it.
         </li>
         <li>
           <strong>A tuple as a key.</strong> <code>(model, instruction, prompt)</code> is three values

@@ -229,8 +229,7 @@ export const content = {
       <p>
         <strong>The pattern, and its limits.</strong> Split, normalize to sets, score by overlap, keep the best,
         compare with a threshold. The same shape checks a summary against its source, a claim against a document, or
-        a generated test against a specification. Its limits: a paraphrase (<code>remove</code> for{' '}
-        <code>revoke</code>) scores zero; a sentence that contradicts its chunk while sharing its words (&quot;do not
+        a generated test against a specification. Its limits: a substitution such as <code>remove</code> for <code>revoke</code> earns no credit for that word; a sentence that contradicts its chunk while sharing its words (&quot;do not
         revoke&quot;) scores high; numbers and negation carry meaning that word sets ignore; the splitter breaks on
         abbreviations; and the stopword list is English only. It is a cheap first gate, not a judge.
       </p>
@@ -266,7 +265,7 @@ export const content = {
     {
       name: 'Lexical overlap per sentence (this lesson)',
       preferWhen: 'A cheap first gate on every answer: no model call, deterministic, explainable word by word, tunable with one threshold.',
-      cost: 'Paraphrase scores zero and contradiction can score high; it needs a stopword list and a threshold tuned on reviewed answers, and it says nothing about meaning. It flags sentences for review; it cannot approve them.',
+      cost: 'A paraphrase can score zero and a contradiction can score high; it needs a stopword list and a threshold tuned on reviewed answers, and it says nothing about meaning. It flags sentences for review; it cannot approve them.',
     },
     {
       name: 'An entailment model or an LLM judge per sentence',

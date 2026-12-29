@@ -28,7 +28,7 @@ export const content = {
       <ul>
         <li>Append each chunk to a string buffer. While the buffer contains a line break, split off the first complete line and keep the rest.</li>
         <li>A line that starts with <code>data:</code> is an event: parse the JSON after the prefix and append its <code>delta</code> to the text. Blank separator lines and comment lines such as <code>: keepalive</code> are skipped.</li>
-        <li>The payload <code>[DONE]</code> ends the stream: nothing after it is read, including the rest of the buffer and any later chunk.</li>
+        <li>The payload <code>[DONE]</code> ends the stream: nothing after it is parsed, even if more data is already in the buffer.</li>
         <li>A data line that is not valid JSON raises a <code>ValueError</code> naming the chunk, and so does a stream that ends without the marker, naming the characters still waiting.</li>
       </ul>
       <p>
@@ -114,7 +114,7 @@ export const content = {
         stream that ends without the marker; each raises a <code>ValueError</code> that the demonstration prints as a
         rejected line, the first naming the chunk and the malformed payload, the second naming the characters still
         waiting. The tests in the project download also check that an empty list raises, that a chunk after the end
-        marker is never read, that a usage event counts but adds no text, and that the chunks are unchanged.
+        marker is never parsed, that a usage event counts but adds no text, and that the chunks are unchanged.
       </p>
       <p>
         <strong>What shipped, on the same chunks.</strong> Parsing each chunk as one JSON event crashes at chunk 2,

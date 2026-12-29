@@ -81,7 +81,7 @@ export const content = {
           minus sign print the same output, and the tests run that version too. Like <code>merge</code>, it returns
           a new matrix; a version that changes the merged weight in place passes the arithmetic and fails the
           practice file&apos;s check. One caution for real weights: here W comes back exactly because every number
-          is a half or a quarter and the scale is 2. With a rank of 3 the scale is a third, which a float cannot
+          is a half or a quarter and the scale is 2. With a rank of 3 and alpha still 4 the scale is 4/3, which a float cannot
           hold exactly, and the tests show the weight coming back only to within rounding error. After many
           switches that error adds up, so keep the original weight when you can. Everything outside the marked
           region is the practice file unchanged.

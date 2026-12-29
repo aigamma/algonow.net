@@ -137,10 +137,10 @@ export const content = {
         </tbody>
       </table>
       <p>
-        A buffer much smaller than a file changes almost nothing, and a buffer as large as a file mixes each
-        file with the next one only. The streaming shuffle of the Hugging Face datasets library is this
-        buffer, and its documentation says the same: a buffer alone is not enough, so it also shuffles the
-        order of the files and fills the buffer from several of them at a time.
+        A buffer much smaller than a file changes almost nothing, and even a buffer as large as a file can keep the
+        last label out of the early batches. The streaming shuffle of the Hugging Face datasets library uses a
+        buffer and shuffles the order of the files. To draw from several streams in turn, it also offers a separate
+        interleave function.
       </p>
       <p>
         <strong>How it was checked.</strong> The random draws of a seed, written down and replayed through a
@@ -173,7 +173,7 @@ export const content = {
         </li>
         <li>
           <strong>A stream into a stream.</strong> <code>shuffled(in_order(FILES), ...)</code> hands one
-          generator to another. No list of all the tickets is built: the buffer is the only memory.
+          generator to another. The shuffler itself holds just the buffer. The demonstration collects its output in a list.
         </li>
         <li>
           <strong>continue.</strong> While the buffer fills, <code>continue</code> goes straight to the next
@@ -237,7 +237,7 @@ export const content = {
         choose from that. The limits: a buffer mixes only what is within its reach. An item cannot come out
         more than the size of the buffer less one places early, so data that is sorted in long runs stays
         nearly sorted. Measure the runs before you choose the size, and mix the files before the buffer, as
-        in the practice below. Training starts only when the buffer is full. Each epoch needs a new seed, or
+        in the practice below. The first ticket comes out once the buffer is full and another ticket arrives, or when the stream ends. Each epoch needs a new seed, or
         it sees the order of the last one. And a buffer holds whole examples: a buffer of ten thousand
         images is ten thousand images in memory.
       </p>
@@ -278,7 +278,7 @@ export const content = {
     {
       name: 'A shuffle buffer (this lesson)',
       preferWhen: 'The dataset does not fit in memory, and whatever is sorted in it comes in runs shorter than the buffer.',
-      cost: 'It mixes neighbors only. With a buffer of 1,000 on files of 1,000 tickets, the first refund ticket still comes only in batch 32 to 34.',
+      cost: 'It limits how early a ticket can come out. With a buffer of 1,000 on files of 1,000 tickets, the first refund ticket still comes only in batch 32 to 34.',
     },
     {
       name: 'Shuffle once, when the data is written',

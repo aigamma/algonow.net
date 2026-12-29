@@ -58,8 +58,8 @@ export const content = {
     <>
       <p>
         Change one behavior. The worked solution closes the breaker on the first successful trial, and one success
-        after an outage is thin evidence: a provider that is flapping will pass one call and fail the next, so the
-        breaker would close and reopen on every pair. Make closing require <code>RECOVERY</code> consecutive trial
+        after an outage is thin evidence: a provider may pass one call and fail the next, yet the first success
+        would have let all traffic through. Make closing require <code>RECOVERY</code> consecutive trial
         successes, set to 2. The file below is the worked solution with that setting, a <code>successes</code>{' '}
         variable created before the loop but not used yet, and a check for the new behavior. As shipped it prints{' '}
         <code>NOT OK</code> and stops.
@@ -224,7 +224,7 @@ export const content = {
         stays a pure loop over a list, which is what makes it testable. Only consecutive failures count, so one
         unlucky call never trips the breaker. A single trial is let through rather than all traffic, because a
         provider that is still down should see one request, not a stampede. The time-order guard is there because
-        the whole open state is one timestamp, and a backwards clock would end the cooldown early.
+        the whole open state is one timestamp, and a backwards clock could make the cooldown last too long.
       </p>
       <p>
         <strong>The pattern, and its limits.</strong> A string state, a counter, and a timestamp rewritten inside a

@@ -25,7 +25,7 @@ export const content = {
       </p>
       <p>
         <strong>The action to practice:</strong> stop a streamed reply at a stop sequence, however the stream is
-        cut. The rule fits in three sentences:
+        cut. Here is the rule.
       </p>
       <ul>
         <li>Add each chunk to a buffer, and look for the stop sequence in the buffer, not in the chunk.</li>
@@ -78,8 +78,8 @@ export const content = {
         <summary>Show the answer</summary>
         <CodeBlock filename="Practice answer" code={answerSnippet} />
         <p>
-          <code>earliest</code> starts at -1, the value <code>find</code> uses for not found, and is replaced by
-          any position that is smaller. The earliest stop sequence in the text wins, wherever it stands in the
+          <code>earliest</code> starts at -1, the value <code>find</code> uses for not found, and the first match
+          replaces it. After that, only an earlier match replaces it. The earliest stop sequence in the text wins, wherever it stands in the
           list. <code>max</code> keeps the largest number of characters any stop sequence needs held. Both loops
           matter: a version that finds every stop sequence but holds back for only one of them sends on the first
           half of the other, and then never sees it whole. The check in the practice file catches exactly that.
@@ -214,8 +214,8 @@ export const content = {
       <p>
         <strong>The pattern, and its limits.</strong> When a marker can straddle two pieces of input, keep the tail
         that could still be part of it and decide when the next piece arrives. The same pattern finds a delimiter
-        in a file read in blocks, or a line break in a network stream. Its limits here: the held characters reach
-        the customer one chunk late; the comparison is exact, so a stop sequence in another letter case passes;
+        in a file read in blocks, or a line break in a network stream. Its limits here: a possible start may have to
+        wait through several chunks, and a complete stop sequence is never sent; the comparison is exact, so a stop sequence in another letter case passes;
         this cuts the text but does not tell the model to stop generating, which the caller still has to do when
         the stream ends; and the practice variation adds what a real service needs, several stop sequences.
       </p>
@@ -253,7 +253,7 @@ export const content = {
     {
       name: 'Hold back what could be the start (this lesson)',
       preferWhen: 'The reply is shown as it arrives and the chunks can be cut anywhere, as with a stream of tokens. Nothing sent ever has to be taken back.',
-      cost: 'Text that looks like the start of the stop sequence waits one chunk: at most the length of the stop sequence minus one character.',
+      cost: 'A possible start may wait through several chunks. The buffer holds back at most the length of the stop sequence minus one character.',
     },
     {
       name: 'Collect the whole reply, then cut it',

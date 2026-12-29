@@ -85,8 +85,8 @@ export const content = {
           351,424: 0.98 percent of the model. There are three mistakes to look for: looking up the
           whole name, which works for the head and for no layer inside a block; square brackets in
           place of <code>get</code>, which raise an error for every kind without a rank of its own;
-          and a default of zero, which takes the adapter away from those layers. A smaller rank is a
-          smaller adapter and also a weaker one: the count tells what it costs, not what it is worth.
+          and a default of zero, which takes the adapter away from those layers. A smaller rank gives the adapter
+          fewer parameters. The count alone cannot tell you how well it will work.
           Everything outside the marked region is the practice file unchanged.
         </p>
       </details>

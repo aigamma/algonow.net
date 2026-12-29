@@ -43,7 +43,7 @@ export const content = {
           <tr><td>1</td><td>How do I rotate a key? with a 115-character answer</td><td>kept</td></tr>
           <tr><td>2</td><td>Which scope do list calls need? with a 41-character answer</td><td>kept</td></tr>
           <tr><td>3</td><td>Why was I billed twice? but the closing brace is missing</td><td>rejected: malformed json</td></tr>
-          <tr><td>4</td><td>Can a lost key be recovered? with a 74-character answer</td><td>kept</td></tr>
+          <tr><td>4</td><td>Can a lost key be recovered? with a 73-character answer</td><td>kept</td></tr>
           <tr><td>5</td><td>How long does a hold last? with no answer key at all</td><td>rejected: missing answer</td></tr>
           <tr><td>6</td><td>What does the write scope add? with an empty answer</td><td>rejected: empty answer</td></tr>
           <tr><td>7</td><td>Where do I find my invoice? with a 49-character answer</td><td>kept</td></tr>
@@ -129,7 +129,7 @@ export const content = {
       </p>
       <p>
         <strong>What shipped, on the same lines.</strong> <code>json.loads</code> on every line with no guard parses
-        two records and then raises on line 3; the remaining five lines are never read, which is the crash that
+        two records and then raises on line 3; the remaining five records and the blank line are never read, which is the crash that
         cost the night. Guarding only the parse keeps 7 of the 8 records, and three of those have no usable answer:
         the missing key, the empty string, and the 345-character runaway. The repair keeps the four good ones and
         names the rest. Both measurements are tests in the project download.
@@ -204,7 +204,7 @@ export const content = {
           <tr><td>1</td><td>parses, object, both keys, non-empty, 115 ≤ 300</td><td>yield</td><td>1</td><td>0</td></tr>
           <tr><td>2</td><td>all pass, 41 ≤ 300</td><td>yield</td><td>2</td><td>0</td></tr>
           <tr><td>3</td><td>json.loads raises</td><td>(3, malformed json)</td><td>2</td><td>1</td></tr>
-          <tr><td>4</td><td>all pass, 74 ≤ 300</td><td>yield</td><td>3</td><td>1</td></tr>
+          <tr><td>4</td><td>all pass, 73 ≤ 300</td><td>yield</td><td>3</td><td>1</td></tr>
           <tr><td>5</td><td>parses, object, prompt ok, answer is None</td><td>(5, missing answer)</td><td>3</td><td>2</td></tr>
           <tr><td>6</td><td>parses, object, both keys, answer strips to empty</td><td>(6, empty answer)</td><td>3</td><td>3</td></tr>
           <tr><td>7</td><td>all pass, 49 ≤ 300</td><td>yield</td><td>4</td><td>3</td></tr>

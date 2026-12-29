@@ -2,8 +2,8 @@
   "schema_version": 1,
   "content_id": "puzzle:keep-the-best-checkpoints-not-the-latest",
   "source_path": "src/content/keep-the-best-checkpoints-not-the-latest.narration.js",
-  "source_sha256": "9192dbb5b596235a516602e2f7f62b16f57e5e1764c83c7c0cc4382aaeab4545",
-  "source_characters": 11502,
+  "source_sha256": "0b409e4d8c6989f94683cf1abb4204af78e02759d598a33b2ec630ecc1dac69b",
+  "source_characters": 11442,
   "recipe": {
     "schema_version": 1,
     "provider": "Google Cloud Text-to-Speech",
@@ -42,9 +42,9 @@
     }
   },
   "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
-  "release_sha256": "2ac425f5329421c19fa9a634a23a9a010a635e810c9fec59e9babd8085c9c38b",
-  "generated_at": "2026-12-26T10:50:58.373Z",
-  "generated_characters": 23004,
+  "release_sha256": "ce8262cd48c40bbe2c46a2dab5fff918fa29d188ca240f3355525d141fc6e258",
+  "generated_at": "2026-12-29T19:46:55.768Z",
+  "generated_characters": 22884,
   "default_voice": "aoede",
   "default_rate": 1.25,
   "rate_options": [
@@ -69,9 +69,9 @@
     {
       "id": "request-001",
       "index": 1,
-      "characters": 3675,
-      "utf8_bytes": 3677,
-      "sha256": "ba6204292c8dd08b8bb037ba27a054ef525a294f7c295bae0a54f9f2ba1769ef"
+      "characters": 3615,
+      "utf8_bytes": 3617,
+      "sha256": "5a120251bdc1a0d57151a3456a4ce42e847cbccadd0e1ea7f385b5b4a44b95ce"
     },
     {
       "id": "request-002",
@@ -95,26 +95,6 @@
   },
   "segments": [
     {
-      "id": "keep-the-best-checkpoints-not-the-latest.00-disclosure",
-      "label": "AI Narration Disclosure",
-      "source_fields": [],
-      "excluded_fields": [
-        "content.code",
-        "solution source",
-        "inline literal code tokens",
-        "rendered code editor payloads",
-        "copy controls",
-        "language badges",
-        "line numbers",
-        "output consoles",
-        "syntax highlighting labels",
-        "navigation",
-        "player controls"
-      ],
-      "utf8_bytes": 123,
-      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
-    },
-    {
       "id": "keep-the-best-checkpoints-not-the-latest.01-brief",
       "label": "Engineering Brief",
       "source_fields": [
@@ -134,8 +114,8 @@
         "navigation",
         "player controls"
       ],
-      "utf8_bytes": 1955,
-      "sha256": "130a0ff5a4de63a74df33c640791cbc3996bee4bfbe66aed1532ec183b1b5c6d"
+      "utf8_bytes": 2020,
+      "sha256": "ea5e66f02c9cddd37ca13f329f2532d779a483d8570174948c0a00cbd2e66e17"
     },
     {
       "id": "keep-the-best-checkpoints-not-the-latest.02-solution",
@@ -305,29 +285,29 @@
       "gender": "female",
       "language_code": "en-US",
       "voice_id": "en-US-Chirp3-HD-Aoede",
-      "object_key": "narration/v1/puzzles/keep-the-best-checkpoints-not-the-latest/2ac425f5329421c19fa9/aoede-8b791ad1555d65f8.mp3",
+      "object_key": "narration/v1/puzzles/keep-the-best-checkpoints-not-the-latest/ce8262cd48c40bbe2c46/aoede-da28df3c08a30447.mp3",
       "content_type": "audio/mpeg",
       "cache_control": "public,max-age=31536000,immutable",
-      "bytes": 2996588,
-      "sha256": "8b791ad1555d65f8395cd83c3d3f2a7892968755da43c2e62593e9bfa6af4237",
+      "bytes": 2876780,
+      "sha256": "da28df3c08a30447c3c09ab25fa2b62afca86ddd1c69132662c365cde5aa8204",
       "request_parts": [
         {
           "request_index": 1,
-          "request_sha256": "ba6204292c8dd08b8bb037ba27a054ef525a294f7c295bae0a54f9f2ba1769ef",
-          "bytes": 966816,
-          "sha256": "e7d2ca3d1659e4654ac38012d6939717ffe8ac88387f3f7280944955fd5e5990"
+          "request_sha256": "5a120251bdc1a0d57151a3456a4ce42e847cbccadd0e1ea7f385b5b4a44b95ce",
+          "bytes": 921024,
+          "sha256": "93872949c0858f0eaf38e16911226f90e34ae089681b2054887d86add0c9d069"
         },
         {
           "request_index": 2,
           "request_sha256": "f7656c1a126979f117f8f038b78147d2625b85ec986529ca76288493eeb8250d",
-          "bytes": 1216992,
-          "sha256": "1812735a5c20429fe737d264885dfc06c34e14b50d41ed9e2e9550b3055eeab8"
+          "bytes": 1189056,
+          "sha256": "0cb49c0d2d0489f7620d79275b5b9f09b539fbb7b0333884785411f57555e74e"
         },
         {
           "request_index": 3,
           "request_sha256": "2a16959542a368510b8652b83b5bb452f885703cfec78f8290ed97b381cd6a8b",
-          "bytes": 812544,
-          "sha256": "14a795695e80a62d3f46e9a34f5818a7634f48e7e91242309e7f0538b6784abc"
+          "bytes": 766464,
+          "sha256": "286389302d13c9f05b30c461ec247b7e0ef13918cafc1aca620c36d07562f474"
         }
       ]
     },
@@ -336,29 +316,29 @@
       "gender": "male",
       "language_code": "en-US",
       "voice_id": "en-US-Chirp3-HD-Algieba",
-      "object_key": "narration/v1/puzzles/keep-the-best-checkpoints-not-the-latest/2ac425f5329421c19fa9/algieba-a6e6d4d882807fbf.mp3",
+      "object_key": "narration/v1/puzzles/keep-the-best-checkpoints-not-the-latest/ce8262cd48c40bbe2c46/algieba-e5a6dff28c95a561.mp3",
       "content_type": "audio/mpeg",
       "cache_control": "public,max-age=31536000,immutable",
-      "bytes": 3112652,
-      "sha256": "a6e6d4d882807fbf04c925de5d82bfe05ec9d68c4251c72e0ec9c0b6724304b9",
+      "bytes": 3022124,
+      "sha256": "e5a6dff28c95a5618c353b9472d530d126c4d6b7805f855aca20f51a318cdbdc",
       "request_parts": [
         {
           "request_index": 1,
-          "request_sha256": "ba6204292c8dd08b8bb037ba27a054ef525a294f7c295bae0a54f9f2ba1769ef",
-          "bytes": 1018464,
-          "sha256": "6c775d5e4603bbb368ec129636d44a150394f402047a0e6e70edd939de5a355f"
+          "request_sha256": "5a120251bdc1a0d57151a3456a4ce42e847cbccadd0e1ea7f385b5b4a44b95ce",
+          "bytes": 998112,
+          "sha256": "567383373b538cad44d71e59da5408c15c89341b35a984cfd096db06d4aa71a1"
         },
         {
           "request_index": 2,
           "request_sha256": "f7656c1a126979f117f8f038b78147d2625b85ec986529ca76288493eeb8250d",
-          "bytes": 1276896,
-          "sha256": "0ccaae27e73e835fb2509176e128fa46850e2370a0058b6444ad263e1f041874"
+          "bytes": 1218624,
+          "sha256": "f4220fc0b40558f2e3d7f7c0751a9ab68eb383ee1616b9010031d0bc18ef3e01"
         },
         {
           "request_index": 3,
           "request_sha256": "2a16959542a368510b8652b83b5bb452f885703cfec78f8290ed97b381cd6a8b",
-          "bytes": 817056,
-          "sha256": "77da1f42e8c9aa5ff9019cceabe221f6b59455215b63ea86aa19d7ad2877ea21"
+          "bytes": 805152,
+          "sha256": "07822e20f2c61bda46907db8fd651245fe585a24d9013a111295f302f8ec2922"
         }
       ]
     }

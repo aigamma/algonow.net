@@ -186,8 +186,9 @@ export const content = {
         </li>
         <li>
           <strong>raise, and except with pass.</strong> The stand-in raises{' '}
-          <code>ConnectionError</code> for the call of the kill. The demonstration catches it, does
-          nothing, and goes on to the second run.
+          <code>ConnectionError</code> for the call of the kill. The demonstration catches it and, if the output
+          file exists, writes a fragment of the sixth line to simulate an interrupted write. Then it starts the
+          second run.
         </li>
       </ol>
       <p><strong>Trace the file</strong> as the second run with the rule reads it.</p>

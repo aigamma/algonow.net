@@ -255,12 +255,12 @@ export const content = {
     {
       name: 'KL divergence per example (this lesson)',
       preferWhen: 'The student is trained to match the teacher\'s distribution and anything downstream reads the probabilities: thresholds, escalation, calibration, or a second model. It is the training loss itself, measured example by example.',
-      cost: 'Not symmetric, not bounded, and undefined where the student gives a used route exactly 0, which the clip turns into a large number rather than a crash. It finds the disagreement; a person still has to decide who is right.',
+      cost: 'Not symmetric, not bounded, and infinite where the student gives a used route exactly 0, which the clip turns into a large number rather than a crash. It finds the disagreement; a person still has to decide who is right.',
     },
     {
       name: 'Expected calibration error on the student\'s confidence',
       preferWhen: 'Labeled outcomes exist and the question is whether the student\'s probabilities mean what they say, independent of the teacher: a student can disagree with a miscalibrated teacher and be right.',
-      cost: 'It needs labels and bins, says nothing about agreement with the teacher, and with four examples the bins are empty. It answers a different question and is usually run beside the divergence, not instead of it.',
+      cost: 'It needs labels and bins, says nothing about agreement with the teacher, and with four examples there is little to go on in any one bin. It answers a different question and is usually run beside the divergence, not instead of it.',
     },
   ],
 };

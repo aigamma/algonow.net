@@ -36,7 +36,7 @@ export const content = {
       <p>
         <strong>Input.</strong> Eight reviewed answers, written inline as two parallel lists: the raw confidence the
         model showed and whether the answer was right. Starting point <code>a = 1.0</code>, <code>b = 0.0</code>{' '}
-        (trust the score as it is), learning rate 0.5, 200 epochs.
+        (take the sigmoid of the score), learning rate 0.5, 200 epochs.
       </p>
       <table>
         <thead><tr><th>raw score</th><th>0.95</th><th>0.90</th><th>0.85</th><th>0.80</th><th>0.70</th><th>0.60</th><th>0.40</th><th>0.30</th></tr></thead>
@@ -251,7 +251,7 @@ export const content = {
     },
     {
       name: 'Isotonic or binned calibration',
-      preferWhen: 'Thousands of reviewed answers and a score whose relationship to accuracy is not a smooth curve: calibration by bins or a monotone step function needs no formula and fits any shape.',
+      preferWhen: 'Thousands of reviewed answers and a score whose relationship to accuracy is not a smooth curve: bins can follow an irregular shape, while an isotonic fit keeps the steps in order.',
       cost: 'Steps instead of a curve, so nearby scores can jump; many bins need many examples each, and the eight answers here would give one or two per bin. The fitted table also has to be stored and versioned with the model.',
     },
     {

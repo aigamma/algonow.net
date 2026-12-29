@@ -20,7 +20,7 @@ export const content = {
         Orbit distills a large intent classifier into a small one. The loss has two terms: the usual loss against
         the label, and a soft loss that pulls the student toward the teacher&apos;s whole distribution, softened by
         a temperature. The training code weighted the two half and half and raised the temperature to 4, and the
-        student stopped learning from the teacher. A softened distribution gives a flatter loss, so at that
+        teacher had much less influence on the student. A softened distribution gives a flatter loss, so at that
         temperature the teacher supplied 4.8% of the pull on the student, and the label did the rest.
       </p>
       <p>
@@ -113,8 +113,8 @@ export const content = {
       </p>
       <p>
         <strong>The failure case</strong> here is silent, which is why it shipped: nothing crashes when the
-        factor is missing. The loss is a number, it falls during training, and the student still learns, from
-        the label alone. Only a measurement of the two pulls shows it.
+        factor is missing. The loss is a number, it falls during training, and the student still learns, almost
+        entirely from the label. Only a measurement of the two pulls shows it.
       </p>
       <p>
         <strong>What shipped, on the same ticket.</strong> The pull of the soft loss is 3.5 times weaker at

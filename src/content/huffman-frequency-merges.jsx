@@ -57,7 +57,7 @@ export const content = {
       sum. Teams of teams form until one grand alliance remains. Now read
       each symbol&apos;s address: the sequence of tape-jobs that got it into
       the alliance. A symbol taped in the very first round carries the
-      longest address; the crowd favorite, taped last, carries the shortest.
+      longest address; the crowd favorite carries one of the shortest addresses, even if it joins a team before the final round.
       Addresses are the codes, and popularity has priced them.
     </p>
   ),
@@ -117,8 +117,7 @@ export const content = {
     <>
       <strong>Optimal, and provably so, in its arena.</strong> Among all
       prefix-free codes nothing beats it: the tested solution checks this
-      against exhaustive search over every Kraft-feasible code on 200 random
-      alphabets. The tables are tiny, encoding is a lookup, and decoding is
+      against exhaustive search over Kraft-feasible lengths up to eight bits on 200 small random alphabets. The tables are tiny, encoding is a lookup, and decoding is
       a tree walk: the speed is why DEFLATE and JPEG still ship it.
     </>
   ),
@@ -232,7 +231,7 @@ export const content = {
 
   contest: {
     instance:
-      'bits to encode two 200,000-symbol instances with known frequencies: English-like prose (entropy floor 805,141 bits) and a 98-percent-quiet sensor feed (entropy floor 31,557 bits); no code of any kind can go below the floor',
+      'bits to encode 200,004 symbols of English-like prose and 200,000 readings from a 98-percent-quiet sensor. The empirical entropy estimates are 805,141 bits and 31,557 bits, respectively.',
     columns: ['English prose', 'quiet sensor'],
     rows: [
       {
@@ -270,7 +269,7 @@ export const content = {
       },
     ],
     source:
-      'python solutions/huffman_frequency_merges.py prints this table and asserts Huffman optimal against exhaustive search over every Kraft-feasible code on 200 random alphabets, prefix-freedom and full Kraft sums, exact round trips for Huffman, arithmetic, and rANS on both instances, the Shannon floor as an inequality, the skew cliff, and the RLE expansion.',
+      'python solutions/huffman_frequency_merges.py prints this table and asserts Huffman optimal against exhaustive search over Kraft-feasible lengths up to eight bits on 200 small random alphabets, prefix-freedom and full Kraft sums, exact round trips for Huffman, arithmetic, and rANS on both instances, the entropy estimate with 64 bits of slack, the skew cliff, and the RLE expansion.',
   },
 
   figure: (

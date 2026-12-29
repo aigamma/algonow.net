@@ -112,8 +112,7 @@ export const content = {
         expected output above; they must match line for line.
       </p>
       <p>
-        <strong>The failure cases.</strong> The demonstration feeds <code>admit</code> a request at 0.5 seconds after
-        one at 1.0, and the time-order guard raises a <code>ValueError</code> that the demonstration prints as the
+        <strong>The failure cases.</strong> The demonstration gives <code>admit</code> a time of 1.0 second followed by 0.5 seconds, and the time-order guard raises a <code>ValueError</code> that the demonstration prints as the
         rejected line instead of refilling from the future. A capacity of 0 or a rate of 0 raises the same way. The
         tests in the project download also drain the bucket with three arrivals at time zero and show that a request
         at exactly 1.0 seconds is admitted on the one token that has refilled, while one at 0.999 is rejected; that
@@ -195,21 +194,19 @@ export const content = {
           <tr><td>q4</td><td>0.6</td><td>0.2</td><td>0.60</td><td>reject</td><td>0.60</td></tr>
           <tr><td>q5</td><td>1.5</td><td>0.9</td><td>1.50</td><td>admit</td><td>0.50</td></tr>
           <tr><td>q6</td><td>1.6</td><td>0.1</td><td>0.60</td><td>reject</td><td>0.60</td></tr>
-          <tr><td>q7</td><td>4.0</td><td>2.4</td><td>3.00 (capped)</td><td>admit</td><td>2.00</td></tr>
+          <tr><td>q7</td><td>4.0</td><td>2.4</td><td>3.00 (full)</td><td>admit</td><td>2.00</td></tr>
           <tr><td>q8</td><td>4.1</td><td>0.1</td><td>2.10</td><td>admit</td><td>1.10</td></tr>
         </tbody>
       </table>
       <p>
         The burst spends the three stored tokens by q3. q4 arrives 0.2 seconds later with only 0.2 of a token
         earned, so it is rejected and the level stays at 0.60. By q5, 0.9 seconds have passed and the level is 1.50:
-        enough for one. q6 follows a tenth of a second behind and finds 0.60 again. The long gap to q7 would earn 2.4
-        tokens on top of 0.60, which is more than the bucket holds, so <code>min</code> caps it at 3.00 and the
-        extra time is simply lost; q7 and q8 are then served from the stored tokens.
+        enough for one. q6 follows a tenth of a second behind and finds 0.60 again. The gap to q7 adds 2.4 tokens to the 0.60 already there. That fills the bucket to exactly 3.00, so <code>min</code> has no excess to trim. Requests q7 and q8 are then served from the stored tokens.
       </p>
       <p>
-        <strong>Why these decisions.</strong> The level is updated lazily, on arrival, rather than by a timer that
-        adds a token every second: the arithmetic is the same, there is nothing running between requests, and the
-        function stays a pure loop over a list, which is what makes it testable. The cap is in the refill line and
+        <strong>Why these decisions.</strong> The level is updated lazily, on arrival, and the refill includes
+        fractions of a token. Nothing runs between requests. The function stays a pure loop over a list, which makes
+        it testable. The cap is in the refill line and
         not a separate check so the bucket can never be observed above the capacity. Rejecting rather than waiting
         keeps the function free of time and threads; the alternatives discuss queueing. The time-order guard is
         there because the bucket&apos;s whole state is one level and one timestamp, and a backwards timestamp would

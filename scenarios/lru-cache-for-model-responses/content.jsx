@@ -79,7 +79,7 @@ export const content = {
       </p>
       <p>
         <strong>Expected result.</strong> r7 arrives at minute 42 and finds the answer inserted at minute 0, which is
-        42 minutes old, so it expires and the model is called a sixth time; r8 at minute 44 finds an entry from
+        42 minutes old, so it expires and the model is called a fifth time; r8 at minute 44 finds an entry from
         minute 15, 29 minutes old, still a hit. The totals become 6 calls, 3 hits, 1 expired, 2 evictions, and the
         file ends with <code>OK</code>.
       </p>
@@ -270,7 +270,7 @@ export const content = {
     {
       name: 'A shared cache (Redis) keyed by a prompt hash, or a semantic cache',
       preferWhen: 'Many instances serving the same traffic, hit rates worth a network hop, or paraphrased questions that an exact key misses.',
-      cost: 'One more system to run and secure and an expiry policy to design. A semantic cache adds a similarity threshold, and below it the cache can return a confident answer to a slightly different question.',
+      cost: 'One more system to run and secure and an expiry policy to design. A semantic cache adds a similarity threshold, and even above it the cache can return a confident answer to a slightly different question.',
     },
   ],
 };

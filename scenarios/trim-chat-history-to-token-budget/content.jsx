@@ -122,15 +122,15 @@ export const content = {
         <strong>The failure cases.</strong> A budget of 20 raises a <code>ValueError</code>, because the system
         message and the newest turn alone need 22 tokens and a request without the question being asked is not worth
         sending. An empty history raises one too, since there is no newest turn. The demonstration prints both as
-        rejected lines. The tests in the project download also confirm that a budget of exactly 22 sends the newest
-        turn alone, that 103 or more sends everything, and that the caller&apos;s list is never reordered:{' '}
+        rejected lines. The tests in the project download also confirm that a budget of exactly 22 sends only the
+        system message and the newest turn, that 103 or more sends everything, and that the caller&apos;s list is never reordered:{' '}
         <code>reversed</code> walks it without changing it.
       </p>
       <p>
         <strong>What shipped, on the same conversation.</strong> Walking from the oldest turn keeps turns 1 to 5, 77
         tokens: nearly the same spend as the 76 the repair uses, and the last thing the model sees is &quot;Can I
-        revoke the old key now instead of waiting?&quot;, the previous question. For every budget below the full 103
-        tokens the shipped rule never sends the newest turn, and the repair always does. The tests check the repair
+        revoke the old key now instead of waiting?&quot;, the previous question. For every budget from 22 tokens up
+        to but short of 103 the shipped rule never sends the newest turn, and the repair always does. The tests check the repair
         against an independent definition, the longest run of newest turns that fits, for every budget from 22 to 120
         and on four hundred seeded random conversations.
       </p>
@@ -198,8 +198,8 @@ export const content = {
         </li>
         <li>
           <strong>The demonstration.</strong> <code>message[&apos;content&apos;][:41]</code> is a slice: the first 41
-          characters of the text, enough to recognize each line. <code>{'{message[\'role\']:<9}'}</code> pads the role
-          to nine columns on the left and <code>{'{tokens:>2}'}</code> right aligns the count. The comparison block
+          characters of the text, enough to recognize each line. <code>{'{message[\'role\']:<9}'}</code> left aligns
+          the role in nine columns and <code>{'{tokens:>2}'}</code> right aligns the count. The comparison block
           runs the same loop without <code>reversed</code>, which is all the shipped code was, and{' '}
           <code>HISTORY[-1] in shipped</code> asks whether the newest turn is among what it kept.
         </li>

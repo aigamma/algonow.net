@@ -17,18 +17,17 @@ export const content = {
   brief: (
     <>
       <p>
-        Orbit cuts its documents into windows of 8 words that overlap by 4, so that no sentence is lost at a
-        boundary. A query often retrieves neighbouring windows of the same document. What shipped pasted every
+        Orbit cuts its documents into windows of 8 words that overlap by 4, so a short phrase can survive a boundary. A query often retrieves neighbouring windows of the same document. What shipped pasted every
         retrieved window into the prompt in full. The words that two windows share were sent twice, and with a
         limited budget a later hit had to be dropped to make room for the repetition.
       </p>
       <p>
         <strong>The action to practice:</strong> merge retrieved chunks that overlap before building the prompt.
-        The rule fits in three sentences:
+        Here is the rule.
       </p>
       <ul>
         <li>Treat every hit as a span of word positions in its document, and sort the spans by document and start.</li>
-        <li>Walk the sorted spans. A span that starts at or before the end of the one being built extends it; any other span starts a new one.</li>
+        <li>Walk the sorted spans. A span in the same document that starts at or before the end of the one being built joins it; any other span starts a new one.</li>
         <li>Cut the text of each merged span from the document once, and give it the best score of the hits it holds.</li>
       </ul>
       <p>
@@ -90,7 +89,7 @@ export const content = {
 
   files: [
     { path: 'python/src/chunk_merge/solution.py', role: 'reference', language: 'python', source: solutionSource, primary: true,
-      description: 'The complete worked example: two documents and five hits, merge_spans (hits that overlap or touch become one span with their best score), passage (the text of a span), count_words (words in all and different words), and a demonstration that prints the hits, what shipped, the merged passages, the word counts, what fits the budget, the rejected call, and OK. Runs alone with Python 3.11 or newer.' },
+      description: 'The complete worked example: two documents and five hits, merge_spans (hits that overlap or touch become one span with their best score), passage (the text of a span), count_words (words in all and distinct word positions), and a demonstration that prints the hits, what shipped, the merged passages, the word counts, what fits the budget, the rejected call, and OK. Runs alone with Python 3.11 or newer.' },
     { path: 'python/src/chunk_merge/starter.py', role: 'starter', language: 'python', source: starterSource, primary: true,
       description: 'The practice file: the worked solution\'s data and functions with a merge_spans_bridging that bridges nothing and a check for it. Prints NOT OK until spans that lie at most max_gap words apart are merged as well.' },
     { path: 'python/src/chunk_merge/practice_answer.py', role: 'reference', language: 'python', source: answerSource,
@@ -122,7 +121,7 @@ export const content = {
         <strong>What shipped, on the same hits.</strong> It sends 40 words, and words 4 to 11 of the faq,{' '}
         <code>open the account page and choose security. Enter</code>, are among them twice. With room for 32 words it fits
         four of its five windows and drops the fifth, the only hit from the second document. The merged passages
-        hold the same 32 different words, every retrieved window can still be read in them, and they fit.
+        hold the same 32 distinct word positions, every retrieved window can still be read in them, and they fit.
       </p>
       <p>
         <strong>How it was checked.</strong> On three hundred seeded random sets of hits, the merged spans equal
@@ -172,7 +171,7 @@ export const content = {
         </li>
         <li>
           <strong>A set of positions.</strong> <code>positions.add((doc, index))</code> puts a pair into a set,
-          which keeps one copy however often it is added. The size of the set is the number of different words.
+          which keeps one copy however often it is added. The size of the set is the number of distinct word positions.
         </li>
         <li>
           <strong>Two values out.</strong> <code>count_words</code> returns both counts, and the caller unpacks

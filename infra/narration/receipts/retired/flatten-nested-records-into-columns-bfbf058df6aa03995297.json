@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net flatten-nested-records-into-columns preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T09:11:40.432Z",
+  "publication_sha256": "cf7f5538476c62974e7ce6828b90077611433c701a7dde1c43035ac6dc7377ee",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 6348088,
+  "objects": [
+    {
+      "stable_id": "puzzle:flatten-nested-records-into-columns",
+      "slug": "flatten-nested-records-into-columns",
+      "track_id": "algieba",
+      "source_sha256": "d47c4454a2e27b2c0eda28722224e9552a14c1de1ba0adf426bbe54dbe6866ae",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "bfbf058df6aa039952978809c37b013e5bf65799e37e94796afcd5cded7ba8bb",
+      "object_key": "narration/v1/puzzles/flatten-nested-records-into-columns/bfbf058df6aa03995297/algieba-cfcdb46179dbfa9c.mp3",
+      "bytes": 3257228,
+      "sha256": "cfcdb46179dbfa9ce3be0dac456b0bd86c74ef078e34c685977f0b8b75cf7b5e",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:flatten-nested-records-into-columns",
+      "slug": "flatten-nested-records-into-columns",
+      "track_id": "aoede",
+      "source_sha256": "d47c4454a2e27b2c0eda28722224e9552a14c1de1ba0adf426bbe54dbe6866ae",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "bfbf058df6aa039952978809c37b013e5bf65799e37e94796afcd5cded7ba8bb",
+      "object_key": "narration/v1/puzzles/flatten-nested-records-into-columns/bfbf058df6aa03995297/aoede-86aa107bed4ebad7.mp3",
+      "bytes": 3090860,
+      "sha256": "86aa107bed4ebad72651224cc857d687342987b5bb4ba692c96ad357a1b9f8b4",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

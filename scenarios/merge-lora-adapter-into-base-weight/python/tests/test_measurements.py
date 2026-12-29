@@ -31,7 +31,7 @@ class Properties(unittest.TestCase):
             merged = merge(case["weight"], case["b"], case["a"], case["alpha"])
             for merged_row, exact_row in zip(merged, as_floats(exact_merge(case["weight"], case["b"], case["a"], case["alpha"])), strict=True):
                 for got, want in zip(merged_row, exact_row, strict=True):
-                    self.assertAlmostEqual(got, want, places=9)     # a rank of three makes the scale a third: not exact in floats
+                    self.assertAlmostEqual(got, want, places=9)     # a rank of three makes alpha / 3 inexact for these values of alpha
             trained = adapter_forward(case["weight"], case["b"], case["a"], case["alpha"], case["x"])
             served = apply(merged, case["x"])
             exact = [float(value) for value in exact_apply(exact_merge(case["weight"], case["b"], case["a"], case["alpha"]), case["x"])]
@@ -54,7 +54,7 @@ class Properties(unittest.TestCase):
                 self.assertEqual(recovered, case["weight"], "an exact scale gives the weight back bit for bit")
             inexact += recovered != case["weight"]
             self.assertEqual(merge(case["weight"], case["b"], case["a"], 0.0), case["weight"])
-        self.assertGreater(inexact, 10, "with a scale of a third the round trip leaves rounding error behind")
+        self.assertGreater(inexact, 10, "with a scale of alpha / 3 the round trip leaves rounding error behind")
 
 
 class TheMergeThatShipped(unittest.TestCase):

@@ -160,8 +160,7 @@ export const content = {
           all of them when there are fewer. It never raises for a short list.
         </li>
         <li>
-          <strong>A guard.</strong> <code>k</code> below 1 raises a <code>ValueError</code> before any work is
-          done.
+          <strong>A guard.</strong> <code>k</code> below 1 raises a <code>ValueError</code> before sorting.
         </li>
         <li>
           <strong>The same two calls, in the other order.</strong> A nested call reads from the inside out.{' '}
@@ -202,11 +201,7 @@ export const content = {
       <p>
         <strong>The pattern, and its limits.</strong> When one step of a pipeline throws data away, the steps that
         decide what is eligible have to run before it. The same pattern puts a permission check before
-        pagination, and deduplication before sampling. Its limits here: this file scans the whole index, which is
-        exact but only works at this size; a real vector index is approximate and has to apply the filter inside
-        its own search, which not all of them can; the scores are given, where a real search would compute them;
-        and a workspace with fewer than <code>k</code> chunks still gets fewer than <code>k</code>, which is
-        correct.
+        pagination, and deduplication before sampling. Our file scans every chunk and takes the scores as given. A production search computes the scores and may use an approximate index to avoid scanning everything. Check whether it can restrict the search to one workspace before choosing the top <code>k</code>. Even an exact search can return fewer than <code>k</code> results if the workspace itself has fewer than <code>k</code> chunks.
       </p>
     </>
   ),

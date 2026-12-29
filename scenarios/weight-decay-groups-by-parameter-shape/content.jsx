@@ -30,7 +30,7 @@ export const content = {
         in three sentences:
       </p>
       <ul>
-        <li>A parameter whose shape has two or more dimensions is a matrix, and gets weight decay.</li>
+        <li>A parameter with two or more dimensions gets weight decay.</li>
         <li>Every other parameter, a vector or a single number, gets none.</li>
         <li>Whatever the rule, check that every parameter is in the groups exactly once.</li>
       </ul>
@@ -78,7 +78,7 @@ export const content = {
         <summary>Show the answer</summary>
         <CodeBlock filename="Practice answer" code={answerSnippet} />
         <p>
-          <code>and not</code> joins the two tests: a parameter gets decay only when it is a matrix and its
+          <code>and not</code> joins the two tests: a parameter gets decay only when it has at least two dimensions and its
           name does not start with <code>embed.</code>. <code>startswith</code> looks at the beginning of a
           name and nowhere else, and the dot is part of the piece, so a parameter called{' '}
           <code>embedding.weight</code> or <code>h.0.embed.weight</code> would not be spared. The size of the

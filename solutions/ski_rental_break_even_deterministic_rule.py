@@ -148,7 +148,7 @@ def main():
         randomized[B] = (worst, formula)
     limit = math.e / (math.e - 1)
     assert abs(float(randomized[100][0]) - limit) < 0.006
-    # Monte Carlo: sample the buy day, score against each adversary T in 1..B
+    # Monte Carlo: sample the buy day, score at T = 1, 5 and 10
     B = 10
     p_exact = kmmo_distribution(B)
     p = [float(x) for x in p_exact]
@@ -210,11 +210,11 @@ def main():
         r = table[B]
         rnd = f'{float(randomized[B][0]):.4f}' if B in randomized else ''
         print(f'{B:>4} {float(r[B][0]):>18.4f} {float(2 - Fraction(1, B)):>9.4f} {float(r[B - 1][0]) if B > 1 else 0:>10.4f} {float(r[B + 1][0]):>10.4f} {float(r[2 * B][0]):>8.4f} {float(r[1][0]):>6.1f} {rnd:>11}')
-    print(f'randomized rule, worst expected ratio: exactly 1 / (1 - (1 - 1/B)^B): B = 10 gives {float(randomized[10][0]):.4f}, B = 100 gives {float(randomized[100][0]):.4f}, the limit e / (e - 1) = {limit:.4f}; every season length equally bad (equalized); Monte Carlo at B = 10 agrees within standard error (worst sampled ratio {mc_worst:.3f} +/- {mc_se_worst:.3f})')
+    print(f'randomized rule, worst expected ratio: exactly 1 / (1 - (1 - 1/B)^B): B = 10 gives {float(randomized[10][0]):.4f}, B = 100 gives {float(randomized[100][0]):.4f}, the limit e / (e - 1) = {limit:.4f}; every season length equally bad (equalized); Monte Carlo at B = 10 agrees within four standard errors (worst sampled ratio {mc_worst:.3f}, largest standard error {mc_se_worst:.3f})')
     for name, s in stochastic.items():
         print(f'season {name}: Bayes-optimal buy day {s["bayes_k"]} with expected cost {float(s["bayes"]):.3f}; break-even (day 10) {float(s["break_even"]):.3f}; randomized {float(s["randomized"]):.3f}; buy day one {float(s["buy_day_one"]):.3f}; never buy {float(s["never"]):.3f}; clairvoyant {float(s["exp_opt"]):.3f}')
     print(f'negative examples at B = 10: buy on day one ratio {float(buy_day_one[0]):.0f} (a one-day season); never buy ratio {float(never_ratio_3B):.0f} at a 30-day season and growing without bound; threshold 2B ratio {float(late[0]):.2f}')
-    print(f'OK: the break-even threshold k = B has worst-case ratio exactly 2 - 1/B for B = 2 to 100 and every other threshold is strictly worse (neighbours 2, day one B, threshold 2B gives 3 - 1/B); the randomized rule reaches exactly 1 / (1 - (1 - 1/B)^B) ({float(randomized[100][0]):.4f} at B = 100, limit {limit:.4f}) with every season length equalized and a Monte Carlo within standard error; '
+    print(f'OK: the break-even threshold k = B has worst-case ratio exactly 2 - 1/B for B = 2 to 100 and every other threshold is strictly worse (neighbours 2, day one B, threshold 2B gives 3 - 1/B); the randomized rule reaches exactly 1 / (1 - (1 - 1/B)^B) ({float(randomized[100][0]):.4f} at B = 100, limit {limit:.4f}) with every season length equalized and a Monte Carlo within four standard errors; '
           f'with a known season distribution the Bayes threshold wins (geometric mean 20: {float(s20["bayes"]):.2f} against break-even {float(s20["break_even"]):.2f} and randomized {float(s20["randomized"]):.2f}), and the author correction stands (geometric mean 5: break-even {float(s5["break_even"]):.2f} beats randomized {float(s5["randomized"]):.2f})')
 
 

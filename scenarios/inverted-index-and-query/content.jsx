@@ -213,8 +213,8 @@ export const content = {
       </table>
       <p>
         <strong>Why these decisions.</strong> The index is built once and queried many times, so the work moves from
-        query time to build time, which is the whole point. It is a dictionary because a key lookup takes the same
-        time whether the index holds 31 terms or 31 million. The posting lists are lists rather than sets because
+        query time to build time, which is the whole point. It is a dictionary because a key lookup takes constant
+        time on average. The posting lists are lists rather than sets because
         they keep the input order, which makes the output reproducible and reviewable; the query converts them to
         sets only when it needs an intersection. The distinct terms are sorted before insertion so two runs build
         identical dictionaries. And the empty query is rejected rather than guessed at: starting an intersection

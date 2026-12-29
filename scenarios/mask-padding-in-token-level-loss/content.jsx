@@ -202,7 +202,7 @@ export const content = {
         that knows which positions are real. The function returns the count beside the mean because the next step
         usually needs it: two batches are combined by weighting each mean with its number of tokens, and a plain
         mean of batch means is this same mistake one level up. The pairs are walked with{' '}
-        <code>strict=True</code> so that a mask built for another batch fails loudly.
+        <code>strict=True</code> so that a mask with the wrong shape fails loudly.
       </p>
       <p>
         <strong>The pattern, and its limits.</strong> A mean is a sum and a count, and the count is a decision:

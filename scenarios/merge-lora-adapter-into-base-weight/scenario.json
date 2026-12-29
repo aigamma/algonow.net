@@ -207,7 +207,7 @@
     {
       "id": "round-trip",
       "kind": "correctness",
-      "description": "On three hundred seeded cases merging and then unmerging returns the weight to within 1e-12, bit for bit when the rank is not 3, and with rounding error left behind in more than ten cases where the scale is a third.",
+      "description": "On three hundred seeded cases merging and then unmerging returns the weight to within 1e-12, bit for bit when the rank is not 3, and with rounding error left behind in more than ten cases where the scale is alpha divided by three.",
       "file": "python/tests/test_measurements.py",
       "function": "test_merging_then_unmerging_returns_the_weight_to_within_rounding"
     },

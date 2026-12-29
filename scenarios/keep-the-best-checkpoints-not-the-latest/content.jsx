@@ -33,7 +33,7 @@ export const content = {
         <li>The latest checkpoint stays as well, whatever its loss, so that the run can be resumed.</li>
       </ul>
       <p>
-        <strong>Input.</strong> The evaluation loss after ten saves, inline, and room for three.
+        <strong>Input.</strong> The evaluation loss after ten saves, inline, and room for the three best checkpoints plus the latest if it falls outside those three.
       </p>
       <table>
         <thead><tr><th>step</th><th>1000</th><th>2000</th><th>3000</th><th>4000</th><th>5000</th><th>6000</th><th>7000</th><th>8000</th><th>9000</th><th>10000</th></tr></thead>

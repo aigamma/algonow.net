@@ -78,8 +78,9 @@ export const content = {
           one line of arithmetic. An open question is in neither count: it earns nothing and costs
           nothing, which is why B has 5 points at every penalty. The penalty is multiplied as it comes,
           so half a point works as well as three. The last line of the output turns the table around: A
-          is ahead while a wrong answer costs less than 1.33 correct ones, and B from there on. That
-          number is the difference in correct answers, 4, divided by the difference in wrong ones, 3.
+          is ahead while a wrong answer costs less than 4/3 correct ones. The models tie at that price, and B is
+          ahead above it. The break-even price is the difference in correct answers, 4, divided by the difference in
+          wrong ones, 3.
           Everything outside the marked region is the practice file unchanged.
         </p>
       </details>

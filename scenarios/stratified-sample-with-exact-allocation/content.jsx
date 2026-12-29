@@ -215,7 +215,7 @@ export const content = {
         <strong>The pattern, and its limits.</strong> Share a whole number out in proportion and make the parts add
         up: the same rule splits a labeling budget across annotators, requests across model replicas, or tokens
         across retrieved documents. Its limits here: the labels have to be known before sampling, which is not true
-        of unlabeled traffic; a class too small for its share gets nothing unless you add a minimum, as the
+        of unlabeled traffic; a class with a share below one can get nothing unless you add a minimum, as the
         practice variation does; a sample that mirrors the population has few examples of a rare class, so a
         regression there is still measured on one ticket; and when the rare class is the point, a sample that
         deliberately takes more of it, with the weights recorded, is the better design.
@@ -254,7 +254,7 @@ export const content = {
     {
       name: 'A proportional stratified sample (this lesson)',
       preferWhen: 'The labels are known, the sample should look like the population, and results have to be comparable from one draw to the next.',
-      cost: 'It needs the labels first. A class smaller than its share still gets nothing, and a class that gets one example is measured on one example.',
+      cost: 'It needs the labels first. A class with a share below one can still get nothing, and a class that gets one example is measured on one example.',
     },
     {
       name: 'An equal number from every class',

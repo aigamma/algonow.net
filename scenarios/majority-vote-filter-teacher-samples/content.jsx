@@ -203,8 +203,8 @@ export const content = {
         <strong>The pattern, and its limits.</strong> Count normalized answers, read the most common, compare its share
         with a threshold: self-consistency filtering, the same shape that votes over chain-of-thought samples or over
         several judges. Its limits: it works on short answers that normalize to identical strings and not on free
-        text, where paraphrases need a semantic match; five samples give coarse shares, so the threshold can only
-        be 0.6, 0.8, or 1.0; and agreement is not correctness: a teacher that is confidently wrong is unanimous.
+        text, where paraphrases need a semantic match; five samples give coarse shares, so the only possible
+        majority shares are 0.6, 0.8 and 1.0; and agreement is not correctness: a teacher that is confidently wrong is unanimous.
       </p>
     </>
   ),

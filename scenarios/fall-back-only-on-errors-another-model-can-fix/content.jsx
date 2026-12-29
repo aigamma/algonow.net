@@ -252,7 +252,7 @@ export const content = {
     {
       name: 'Fall back on every error (what shipped)',
       preferWhen: 'Hardly ever: perhaps for a feature where any answer is better than an error, and where a request cannot be wrong.',
-      cost: 'A wrong request costs a call to every model and is answered by the last one that accepts it: 1,019 times in the simulated run, with no error reported.',
+      cost: 'A wrong request can cost a call to every model and is answered by the first one that accepts it: 1,019 times in the simulated run, with no error reported.',
     },
     {
       name: 'Fall back only on a timeout or a busy model (this lesson)',

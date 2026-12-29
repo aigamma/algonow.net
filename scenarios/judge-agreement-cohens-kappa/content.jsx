@@ -77,8 +77,8 @@ export const content = {
         <p>
           A loop builds a fresh dictionary per record, so the original list is untouched and can still be printed with
           its three labels. Notice what the numbers say: collapsing raised the raw agreement by 0.08 but kappa by only
-          0.05, because merging labels also raised the chance agreement, from 0.40 to 0.50. Fewer labels always make
-          agreement look better; kappa discounts most of that. Everything outside the marked region is the practice
+          0.05, because merging labels also raised the chance agreement, from 0.40 to 0.50. Merging labels raises
+          agreement when it erases a disagreement. Here kappa rose less than the raw agreement. Everything outside the marked region is the practice
           file unchanged.
         </p>
       </details>
@@ -205,7 +205,7 @@ export const content = {
         <strong>Why these decisions.</strong> The pairs live in a dictionary keyed by tuples rather than in a fixed
         two-by-two table so the same function handles three labels in the practice without a change. The labels are
         sorted so the printed order and the chance terms are stable. The <code>chance == 1.0</code> guard is there
-        because a batch where both graders agree on one label everywhere is not perfect agreement but no information,
+        because a batch where both graders give the same label everywhere has perfect observed agreement and perfect chance agreement,
         and the division would otherwise crash with a bare <code>ZeroDivisionError</code>. Kappa is reported with its
         band because the number alone is easy to over-read: 0.52 is moderate, which is a long way from the near-perfect
         judge the percentage suggested.

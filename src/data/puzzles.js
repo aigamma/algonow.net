@@ -131,7 +131,7 @@ export const PUZZLES = {
     domain: 'Nonnegative shortest paths',
     oneLiner:
       'One proof, four data structures: which container answers "nearest unsettled vertex" decides whether the same algorithm costs seconds or hours.',
-    listenMinutes: 8,
+    listenMinutes: 7,
     time: 'O((V + E) log V), simple graph',
     space: 'O(V + E), lazy heap',
     baseline: 'Linear scan, O(V^2)',
@@ -675,7 +675,7 @@ export const PUZZLES = {
     domain: 'Non-overlapping selection',
     oneLiner:
       'Sort by the clock at the end and sweep: the one greedy compass that is a theorem, measured against three plausible ones that are not.',
-    listenMinutes: 8,
+    listenMinutes: 7,
     time: 'O(n log n)',
     space: 'O(1) beyond the sort',
     baseline: 'The same skeleton, wrong compass',
@@ -1032,7 +1032,7 @@ export const PUZZLES = {
     domain: 'Dictionary compression',
     oneLiner:
       'Every emission mints one new phrase, so the decoder can grow the identical dictionary one step behind: no codebook ever crosses the wire, and the one impossible code is forced, not guessed.',
-    listenMinutes: 8,
+    listenMinutes: 7,
     time: 'O(n), one pass',
     space: 'O(2¹²) table',
     baseline: 'Raw bytes / DEFLATE',
@@ -1372,7 +1372,7 @@ export const PUZZLES = {
     domain: 'Pattern preprocessing',
     oneLiner:
       'Inside a certified copy of the prefix, your twin’s certificate is yours: comparisons resume only past the box’s edge, and the edge never retreats.',
-    listenMinutes: 8,
+    listenMinutes: 7,
     time: 'O(n), ≤ 2n cmps',
     space: 'O(n)',
     baseline: 'Naive per-position LCP',

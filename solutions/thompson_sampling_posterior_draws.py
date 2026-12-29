@@ -36,8 +36,8 @@
 #     Thompson's and UCB1's growth curves bend (the log shape):
 #     epsilon's lead over UCB1 is a horizon artifact, and the
 #     growth rates say so;
-# (6) the greedy trap counted: the fraction of greedy runs stuck
-#     committed to a suboptimal arm at the horizon.
+# (6) the greedy trap counted: the fraction of greedy runs where the
+#     most-played arm was suboptimal.
 import math
 import random
 
@@ -195,14 +195,14 @@ if __name__ == '__main__':
 
     print(f'contest: 3 arms at payout rates {ARMS} (gaps of 0.05), T = 10,000 rounds, mean cumulative regret over {RUNS} independent runs')
     print(f"  {'policy':<26} {'mean regret':>12}")
-    print(f"  {'greedy (no exploration)':<26} {gr_r:>12.1f}   the trap: stuck on a loser in {greedy_stuck}% of runs, forever")
+    print(f"  {'greedy (no exploration)':<26} {gr_r:>12.1f}   a suboptimal arm played most in {greedy_stuck}% of runs")
     print(f"  {'UCB1':<26} {ucb_r:>12.1f}   the horizon twist: its conservative bonus OVER-explores here and loses to tuned epsilon")
     print(f"  {'epsilon-greedy (10%)':<26} {eps_r:>12.1f}   ahead of UCB1 today, linear forever: pays ~eps x gap x T without end")
     print(f"  {'thompson sampling':<26} {ts_r:>12.1f}   probability matching: uncertainty sets its own exploration rate: beats both")
     print(f"the asymptotic split, measured by second-half increments: epsilon paid {eps_inc:.0f} more (its analytic floor: eps x T/2 x mean gap = {eps_floor:.0f}, owed forever); thompson paid {ts_inc:.0f} (bending hard); ucb1 paid {ucb_inc:.0f}: bending, but at 0.05 gaps its logarithm is expensive and the crossover below epsilon sits far past this horizon")
-    print(f"the posterior, audited: Beta(a,b) == (1+successes, 1+failures) exactly on every arm of every run; the true rate sat inside the central 95% interval {coverage:.1%} of the time")
+    print(f"the posterior, audited: Beta(a,b) == (1+successes, 1+failures) exactly on every arm of every run; the true rate sat inside the estimated central 95% interval {coverage:.1%} of the time")
     print(f"identification: thompson's most-pulled arm was the true best in {ts_best}/{RUNS} runs")
     print(f'OK: conjugacy exact, calibration {coverage:.1%} inside [88%, 99.5%], identification {ts_best}/{RUNS}, '
           f'race as measured: greedy {gr_r:.0f} and ucb1 {ucb_r:.0f} above eps {eps_r:.0f} above thompson {ts_r:.0f} '
           f'(the first draft assumed ucb1 < eps and the run corrected it), '
-          f'second-half increments eps {eps_inc:.0f} (floor {eps_floor:.0f}) vs thompson {ts_inc:.0f}, and the greedy trap counted ({greedy_stuck}% stuck)')
+          f'second-half increments eps {eps_inc:.0f} (floor {eps_floor:.0f}) vs thompson {ts_inc:.0f}, and the greedy trap counted ({greedy_stuck}% favored a suboptimal arm)')

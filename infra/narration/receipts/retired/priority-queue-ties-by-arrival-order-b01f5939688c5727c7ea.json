@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net priority-queue-ties-by-arrival-order preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T10:46:24.427Z",
+  "publication_sha256": "86a1be94d51b0d214c7921595d4cf88f757934a7609730a3677735875e5dc1d7",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 5625880,
+  "objects": [
+    {
+      "stable_id": "puzzle:priority-queue-ties-by-arrival-order",
+      "slug": "priority-queue-ties-by-arrival-order",
+      "track_id": "algieba",
+      "source_sha256": "a1ab09af0266fc6b6d6c76c8e379ddacfcddd3ca39c8b8af409d5e39cb7ad2ef",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "b01f5939688c5727c7ea8d01942106c5522e9106f0a7470a7c54be9aeeaba073",
+      "object_key": "narration/v1/puzzles/priority-queue-ties-by-arrival-order/b01f5939688c5727c7ea/algieba-5a863eae979e78b8.mp3",
+      "bytes": 2939084,
+      "sha256": "5a863eae979e78b821b333c08f6bc514bda7d07cad7574d528ab80a96fa9c6ec",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:priority-queue-ties-by-arrival-order",
+      "slug": "priority-queue-ties-by-arrival-order",
+      "track_id": "aoede",
+      "source_sha256": "a1ab09af0266fc6b6d6c76c8e379ddacfcddd3ca39c8b8af409d5e39cb7ad2ef",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "b01f5939688c5727c7ea8d01942106c5522e9106f0a7470a7c54be9aeeaba073",
+      "object_key": "narration/v1/puzzles/priority-queue-ties-by-arrival-order/b01f5939688c5727c7ea/aoede-7e730015f2d145ce.mp3",
+      "bytes": 2686796,
+      "sha256": "7e730015f2d145ceeeab5166670e6dc4c17dabfd780cd603b392665946ec9759",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

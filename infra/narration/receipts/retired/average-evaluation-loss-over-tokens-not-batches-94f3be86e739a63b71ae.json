@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net average-evaluation-loss-over-tokens-not-batches preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T11:54:20.826Z",
+  "publication_sha256": "88a13d4fd4e392f7c131205fdc8da99f0c306ff9ad5b373bc4da3bf4d1dfd32a",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 5837560,
+  "objects": [
+    {
+      "stable_id": "puzzle:average-evaluation-loss-over-tokens-not-batches",
+      "slug": "average-evaluation-loss-over-tokens-not-batches",
+      "track_id": "algieba",
+      "source_sha256": "13f92642af144f5d78de250cf60e5e51087bf9b1e6708fa0396c7baaf2276966",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "94f3be86e739a63b71ae022451a4d6a627e1892aea68202056e4a03f80811aaa",
+      "object_key": "narration/v1/puzzles/average-evaluation-loss-over-tokens-not-batches/94f3be86e739a63b71ae/algieba-168cee86072b6049.mp3",
+      "bytes": 3021644,
+      "sha256": "168cee86072b6049d966ef03ca4c15f63a3ca2eedc61e0e8134976b588bea9df",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:average-evaluation-loss-over-tokens-not-batches",
+      "slug": "average-evaluation-loss-over-tokens-not-batches",
+      "track_id": "aoede",
+      "source_sha256": "13f92642af144f5d78de250cf60e5e51087bf9b1e6708fa0396c7baaf2276966",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "94f3be86e739a63b71ae022451a4d6a627e1892aea68202056e4a03f80811aaa",
+      "object_key": "narration/v1/puzzles/average-evaluation-loss-over-tokens-not-batches/94f3be86e739a63b71ae/aoede-be85cd014f4568d6.mp3",
+      "bytes": 2815916,
+      "sha256": "be85cd014f4568d69fd82bb65d04c2ea14de9b749794df9982b977eb1b88bc9a",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

@@ -111,7 +111,8 @@ function requestCaption(record, previous, capacity, rate) {
   const prior = previous === null ? capacity : previous.after;
   let refill;
   if (previous === null) refill = `the bucket starts full at ${f2(prior)}`;
-  else if (prior + passed * rate >= capacity - 1e-9) refill = `${f2(passed)} s passed, the refill would pass the top; the cap holds it at ${f2(record.before)} (capacity)`;
+  else if (prior + passed * rate > capacity + 1e-9) refill = `${f2(passed)} s passed, so the cap limits the refill to ${f2(record.before)} (capacity)`;
+  else if (prior + passed * rate >= capacity - 1e-9) refill = `${f2(passed)} s passed, bringing the level to exactly ${f2(record.before)} (capacity)`;
   else refill = `${f2(passed)} s passed, so the bucket refilled from ${f2(prior)} to ${f2(record.before)}`;
   if (record.decision === 'admit') return `${record.id} at ${f2(record.t)} s: ${refill}. One token spent: ${f2(record.after)} left. Admitted.`;
   return `${record.id} at ${f2(record.t)} s: ${refill}, less than one token. Rejected; the level stays at ${f2(record.after)}.`;

@@ -16,10 +16,7 @@ export const content = {
       algorithms</strong>: the example every textbook (CLRS chapter 16,
       Kleinberg-Tardos chapter 4) uses to teach the exchange argument,
       precisely because the problem looks like it should need search and
-      provably does not. The deeper theory is Edmonds&apos; 1971 matroid
-      result: greed is <em>exact</em> exactly when the feasible sets form
-      a matroid-like structure, and the earliest-finish rule is the
-      clean scalar case. The applications are the calendar itself:
+      provably does not. Imagine one long meeting that overlaps two short meetings, while the two short ones fit together. Neither short meeting can be added to the long one. That rules out the general exchange property of a matroid. Here the proof depends on <em>when the room becomes free</em>. The applications are the calendar itself:
       meeting rooms, satellite passes, runway slots, ad breaks: anywhere
       one resource takes non-overlapping bookings.
     </p>
@@ -29,10 +26,9 @@ export const content = {
     <p>
       Owns the <strong>one-pass skeleton</strong>: sort by{' '}
       <em>something</em>, sweep once, take whatever fits, never look
-      back. The skeleton is shared by every compass on this page: same
-      code, one sort key swapped: which is the honest way to show that
-      the skeleton is not the intelligence. O(n log n), no state beyond
-      the last chosen finish time.
+      back. Earliest finish takes O(n log n) and tracks only the last chosen finish time in the sweep. Earliest
+      start shares that skeleton. Shortest first checks both neighbors on a calendar. Fewest conflicts counts
+      overlaps again after each booking.
     </p>
   ),
   heurRole: (
@@ -53,7 +49,7 @@ export const content = {
       Booking a single conference room from a pile of requests. The
       intuition that maximizing bookings means favoring <em>short</em>{' '}
       meetings is a compass borrowed from somewhere it works (CPU
-      scheduling, where shortest-job-first really does minimize waiting)
+      scheduling, where shortest-job-first minimizes average waiting time when all jobs are ready at once)
       and imported into a place it fails. The right question is not
       &quot;which meeting is cheapest?&quot; but &quot;which meeting{' '}
       <em>releases the room soonest</em>?&quot;: the room&apos;s freedom
@@ -106,9 +102,8 @@ export const content = {
   ],
   baseline: (
     <>
-      The honest baseline is <strong>the same skeleton with the wrong
-      compass</strong>, and the page runs three. Earliest start (first
-      come, first served): 13 of an optimal 229 on the measured
+      Three <strong>other rules</strong> compete with earliest finish. Earliest start (treating the start time as
+      arrival): 13 of an optimal 229 on the measured
       instance: catastrophic, because one early-starting marathon blocks
       the day. Shortest first: 227 of 229: close, and still wrong 311
       times in 2,000 trials. Fewest conflicts: right 499 times in 500,
@@ -133,8 +128,7 @@ export const content = {
       &quot;most requests&quot; to &quot;most valuable requests&quot; and
       earliest-finish keeps 82.1% of the optimum on average (42.5% in
       the worst measured trial): the exchange argument breaks the moment
-      a swap can cost value. Multiple rooms change the question
-      (interval partitioning); preemption changes it again (EDF). Greedy
+      a swap can cost value. If every request must be accepted, finding the fewest rooms is interval partitioning. Greedy
       exactness is always a theorem about one objective, never a
       property of the code.
     </>
@@ -241,7 +235,7 @@ export const content = {
         verdict: 'the nearest miss: right 499/500, killed by a found 29-interval case',
       },
       {
-        method: 'Earliest start (FCFS)',
+        method: 'Earliest start',
         values: ['13', '−216'],
         verdict: 'one early marathon blocks the day: 6% of optimal',
       },
@@ -256,7 +250,7 @@ export const content = {
       aspect="16 / 7"
       caption="The exchange argument, the whole proof. Let OPT be any optimal solution and g the first-finishing compatible request. Swap g for OPT's first pick: g ends no later, so everything after still fits: the swap is free, and induction marches down the timeline. One true compass and three plausible ones: the page measures all four, because plausibility is not a proof."
       cite={{
-        text: 'The greedy-exactness theory is Edmonds, "Matroids and the greedy algorithm", Mathematical Programming 1, 1971; the textbook treatment is CLRS §16.1 and Kleinberg-Tardos ch. 4.',
+        text: 'For comparison, the general greedy theorem for matroids is in Edmonds, "Matroids and the greedy algorithm", Mathematical Programming 1, 1971; the textbook treatment is CLRS §16.1 and Kleinberg-Tardos ch. 4.',
         href: 'https://doi.org/10.1007/BF01584082',
       }}
     >

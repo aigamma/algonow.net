@@ -231,7 +231,7 @@ export const content = {
         <strong>The pattern, and its limits.</strong> A budget that several steps share is one number, and
         every step takes the smaller of its own limit and what is left. It works for tokens, for money, and
         for rows as it does for time. The limits: this file moves a number, and a real client reads a clock.
-        That clock has to be <code>time.monotonic()</code>, which never jumps, and the timeout has to be
+        That clock has to be <code>time.monotonic()</code>, which never goes backwards, and the timeout has to be
         handed to the HTTP library. A timeout stops the waiting and not always the work: unless the call is
         cancelled on the server, the model may go on generating. Here an attempt fails only by timing out; a
         real client also retries errors that come back at once, under the same deadline. The deadline has to

@@ -24,8 +24,7 @@ export const content = {
       </p>
       <p>
         <strong>The action to practice:</strong> score a summary with ROUGE-L, from its longest common
-        subsequence with the reference: the most words the two have in common in the same order. The rule
-        fits in three sentences:
+        subsequence with the reference: the most words the two have in common in the same order. Here is the rule.
       </p>
       <ul>
         <li>Fill a table in which each entry is that number for the first words of the summary and the first words of the reference.</li>
@@ -88,7 +87,7 @@ export const content = {
           where nothing is left to match. The words are found last to first, so{' '}
           <code>found.reverse()</code> turns the list round where it is. A version that forgets this passes
           the first check and fails the second. The walk visits at most as many entries as there are rows
-          and columns together, 15 here, where the table has 100. Everything outside the marked region is
+          and columns together, 15 here, where the loops fill 100 entries besides the row and column of zeros. Everything outside the marked region is
           the practice file unchanged.
         </p>
       </details>
@@ -214,9 +213,9 @@ export const content = {
       </p>
       <p>
         <strong>Why these decisions.</strong> A table, and not a search through every subsequence: ten words
-        have 1,024 of them and forty have more than a trillion, where the table has 100 entries or 1,600.
-        One score from precision and recall, and not recall alone, which would give full marks to a summary
-        that copies the whole ticket. <code>words</code> does little on purpose: lower case, and no
+        have 1,024 of them and forty have more than a trillion, where the loops fill 100 entries or 1,600, besides the row and column of zeros.
+        One score from precision and recall, and not recall alone, which gives full marks to a summary that includes
+        every reference word in order, however much else it copies. <code>words</code> does little on purpose: lower case, and no
         punctuation at the ends, so that the word before a full stop is the same word. And{' '}
         <code>overlap</code> stays in the file, because it is what shipped.
       </p>

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net split-by-time-so-evaluation-is-the-future preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T10:57:21.830Z",
+  "publication_sha256": "0d18807c9289fc7d41de4344e12788de490455489bc3b928b352c71af10ab62f",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 5566456,
+  "objects": [
+    {
+      "stable_id": "puzzle:split-by-time-so-evaluation-is-the-future",
+      "slug": "split-by-time-so-evaluation-is-the-future",
+      "track_id": "algieba",
+      "source_sha256": "2e1f32528f8ee7f57dd815d4edd4b140e156f44d324a7f738b2567a65d5c26d8",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "e2e9d337ec6d0b2e54220d62774e3a236a80be09f7d4f5cb41a6a97545c7619d",
+      "object_key": "narration/v1/puzzles/split-by-time-so-evaluation-is-the-future/e2e9d337ec6d0b2e5422/algieba-79cccdfcdac1f691.mp3",
+      "bytes": 2836076,
+      "sha256": "79cccdfcdac1f6919a71b1ce636e5c6dce3acd68d3d5d464621999955d2a00aa",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:split-by-time-so-evaluation-is-the-future",
+      "slug": "split-by-time-so-evaluation-is-the-future",
+      "track_id": "aoede",
+      "source_sha256": "2e1f32528f8ee7f57dd815d4edd4b140e156f44d324a7f738b2567a65d5c26d8",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "e2e9d337ec6d0b2e54220d62774e3a236a80be09f7d4f5cb41a6a97545c7619d",
+      "object_key": "narration/v1/puzzles/split-by-time-so-evaluation-is-the-future/e2e9d337ec6d0b2e5422/aoede-227101a5eb7858c4.mp3",
+      "bytes": 2730380,
+      "sha256": "227101a5eb7858c4510bb5b720ec0be416014ad6aa5ab096456342cbe6f7ecd2",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

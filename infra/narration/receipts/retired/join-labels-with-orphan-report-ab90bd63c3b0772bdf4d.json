@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net join-labels-with-orphan-report preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T07:30:33.610Z",
+  "publication_sha256": "980ed5736e0dc96d29fa03289127edca4aac0684a1cd2e146826aebd49aefe59",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 6529432,
+  "objects": [
+    {
+      "stable_id": "puzzle:join-labels-with-orphan-report",
+      "slug": "join-labels-with-orphan-report",
+      "track_id": "algieba",
+      "source_sha256": "7de06307cc7078cc39a63718b9b9400fef599e6dd14e6213f585fe32ad046b13",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "ab90bd63c3b0772bdf4d50dec8f6bb88292bf9685ba1190f6d91fa4614d1ff40",
+      "object_key": "narration/v1/puzzles/join-labels-with-orphan-report/ab90bd63c3b0772bdf4d/algieba-6cd75f1ffcdb031f.mp3",
+      "bytes": 3369548,
+      "sha256": "6cd75f1ffcdb031f07ed7fd3d37c379bdbe76d750e156b7c9c7a8497dfe57f6d",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:join-labels-with-orphan-report",
+      "slug": "join-labels-with-orphan-report",
+      "track_id": "aoede",
+      "source_sha256": "7de06307cc7078cc39a63718b9b9400fef599e6dd14e6213f585fe32ad046b13",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "ab90bd63c3b0772bdf4d50dec8f6bb88292bf9685ba1190f6d91fa4614d1ff40",
+      "object_key": "narration/v1/puzzles/join-labels-with-orphan-report/ab90bd63c3b0772bdf4d/aoede-b4de3afbd431aaa7.mp3",
+      "bytes": 3159884,
+      "sha256": "b4de3afbd431aaa7d0fe0d1e1e108634b4ac7f6c28a90f8eed15f39513ae2f13",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

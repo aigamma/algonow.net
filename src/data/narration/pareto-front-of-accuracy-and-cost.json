@@ -2,8 +2,8 @@
   "schema_version": 1,
   "content_id": "puzzle:pareto-front-of-accuracy-and-cost",
   "source_path": "src/content/pareto-front-of-accuracy-and-cost.narration.js",
-  "source_sha256": "b0912cfa10fa4ab0e76979f76b70758f88166466f05156835a4b52a85d0f894b",
-  "source_characters": 11264,
+  "source_sha256": "ec29ef6e248a394fc116ab527ef22523e05556b5d80553f85c60beaf3d64d948",
+  "source_characters": 11157,
   "recipe": {
     "schema_version": 1,
     "provider": "Google Cloud Text-to-Speech",
@@ -42,9 +42,9 @@
     }
   },
   "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
-  "release_sha256": "fca79e72687937b076a43fcd09d260590581f9744f584669fd63b1248a2ead87",
-  "generated_at": "2026-12-26T11:41:55.892Z",
-  "generated_characters": 22528,
+  "release_sha256": "40c021ec05c070a5982e918fa1aed47adcb4e35f7ba0b97c285b245887f51106",
+  "generated_at": "2026-12-29T20:06:30.987Z",
+  "generated_characters": 22314,
   "default_voice": "aoede",
   "default_rate": 1.25,
   "rate_options": [
@@ -69,16 +69,16 @@
     {
       "id": "request-001",
       "index": 1,
-      "characters": 3544,
-      "utf8_bytes": 3544,
-      "sha256": "34e63fb2ea7bab520e075d5b37269cd5dd76e1d162cf4dba0913bda8c1553d41"
+      "characters": 3419,
+      "utf8_bytes": 3419,
+      "sha256": "73eec6f2570a6b762ff7f19ba16672db602b1079d345fd9dfe5c5e4651a26dfe"
     },
     {
       "id": "request-002",
       "index": 2,
-      "characters": 4460,
-      "utf8_bytes": 4460,
-      "sha256": "d569d8fa6cd91e09d557961494792295a09562eb613682621e4945a43896ac19"
+      "characters": 4478,
+      "utf8_bytes": 4478,
+      "sha256": "9bf00ba8ea319175ed1687b169bade58f36a1112f1589675d108af7f4c6d1a07"
     },
     {
       "id": "request-003",
@@ -94,26 +94,6 @@
     "container": "mp3"
   },
   "segments": [
-    {
-      "id": "pareto-front-of-accuracy-and-cost.00-disclosure",
-      "label": "AI Narration Disclosure",
-      "source_fields": [],
-      "excluded_fields": [
-        "content.code",
-        "solution source",
-        "inline literal code tokens",
-        "rendered code editor payloads",
-        "copy controls",
-        "language badges",
-        "line numbers",
-        "output consoles",
-        "syntax highlighting labels",
-        "navigation",
-        "player controls"
-      ],
-      "utf8_bytes": 123,
-      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
-    },
     {
       "id": "pareto-front-of-accuracy-and-cost.01-brief",
       "label": "Engineering Brief",
@@ -180,8 +160,8 @@
         "navigation",
         "player controls"
       ],
-      "utf8_bytes": 1707,
-      "sha256": "47eef966d0db643d5f858124237778908725e6431a290171e123a7aa2e0796bf"
+      "utf8_bytes": 1725,
+      "sha256": "07a22409b6b36a2a2e8ff220057f3fbd03f05a6831ae9fd4ad64dc1b83ce5fad"
     },
     {
       "id": "pareto-front-of-accuracy-and-cost.04-visual",
@@ -305,29 +285,29 @@
       "gender": "female",
       "language_code": "en-US",
       "voice_id": "en-US-Chirp3-HD-Aoede",
-      "object_key": "narration/v1/puzzles/pareto-front-of-accuracy-and-cost/fca79e72687937b076a4/aoede-26a7f31c4c6bcb13.mp3",
+      "object_key": "narration/v1/puzzles/pareto-front-of-accuracy-and-cost/40c021ec05c070a5982e/aoede-e467908743a1c2eb.mp3",
       "content_type": "audio/mpeg",
       "cache_control": "public,max-age=31536000,immutable",
-      "bytes": 2895308,
-      "sha256": "26a7f31c4c6bcb1389869cb3898dcca4be4ba0a8e2a6f62ff889109a5fc1e352",
+      "bytes": 2883020,
+      "sha256": "e467908743a1c2ebfbb648f4a077cfde09bd1720fd4773a1d799dd1aeba445dc",
       "request_parts": [
         {
           "request_index": 1,
-          "request_sha256": "34e63fb2ea7bab520e075d5b37269cd5dd76e1d162cf4dba0913bda8c1553d41",
-          "bytes": 917184,
-          "sha256": "fcae4c8bcea8987f05799041a25fe2141d07e6465fd4fb2be1b6cb5d03d39997"
+          "request_sha256": "73eec6f2570a6b762ff7f19ba16672db602b1079d345fd9dfe5c5e4651a26dfe",
+          "bytes": 941664,
+          "sha256": "2640cdde7af3cdb46be7271d96fce535669e8aa8663f73c990615d3652b5e962"
         },
         {
           "request_index": 2,
-          "request_sha256": "d569d8fa6cd91e09d557961494792295a09562eb613682621e4945a43896ac19",
-          "bytes": 1150944,
-          "sha256": "ba4645da700d6dbf0f0d846249bf2d48ca52560668375a4bde9fcb5b5a296871"
+          "request_sha256": "9bf00ba8ea319175ed1687b169bade58f36a1112f1589675d108af7f4c6d1a07",
+          "bytes": 1123584,
+          "sha256": "9ce8664a05dc5339f657eb00678eb49d1c94dcdaabb67890d9fcbde63dae7c6b"
         },
         {
           "request_index": 3,
           "request_sha256": "b148642dd03e2a5a05a7521363831dd526b9175612eb2dc5ce343b866ab44f83",
-          "bytes": 826944,
-          "sha256": "0b3e611c1964fc4f0aaab52d1da880cb41dd175023d6119679ebf45b3d04f3e2"
+          "bytes": 817536,
+          "sha256": "339f462664aceb3cb573a05683c69f701ca98049d295af67342ebff80fc83dc6"
         }
       ]
     },
@@ -336,29 +316,29 @@
       "gender": "male",
       "language_code": "en-US",
       "voice_id": "en-US-Chirp3-HD-Algieba",
-      "object_key": "narration/v1/puzzles/pareto-front-of-accuracy-and-cost/fca79e72687937b076a4/algieba-353137156ec7fe3a.mp3",
+      "object_key": "narration/v1/puzzles/pareto-front-of-accuracy-and-cost/40c021ec05c070a5982e/algieba-692803cb35f84659.mp3",
       "content_type": "audio/mpeg",
       "cache_control": "public,max-age=31536000,immutable",
-      "bytes": 3049676,
-      "sha256": "353137156ec7fe3a44c57857323deba0e7fca4d639930fe642b0f423ff3d563a",
+      "bytes": 3038636,
+      "sha256": "692803cb35f84659c95f5815e77eefbd546ee344ab938a37bd8570f7ea881eff",
       "request_parts": [
         {
           "request_index": 1,
-          "request_sha256": "34e63fb2ea7bab520e075d5b37269cd5dd76e1d162cf4dba0913bda8c1553d41",
-          "bytes": 988416,
-          "sha256": "3dc6400da4d2dc610a6c932fb5e1f8dc47576834eb90a6d4f4edb1d4414d285c"
+          "request_sha256": "73eec6f2570a6b762ff7f19ba16672db602b1079d345fd9dfe5c5e4651a26dfe",
+          "bytes": 990144,
+          "sha256": "0b1428dbd62baa8477a03d958afad41bb0fec66d160361b3378280a9c69bd381"
         },
         {
           "request_index": 2,
-          "request_sha256": "d569d8fa6cd91e09d557961494792295a09562eb613682621e4945a43896ac19",
-          "bytes": 1164672,
-          "sha256": "6be264b4ec8857d20db7b2736d7db659035cc3669aaac32fafac23ad216aa774"
+          "request_sha256": "9bf00ba8ea319175ed1687b169bade58f36a1112f1589675d108af7f4c6d1a07",
+          "bytes": 1199232,
+          "sha256": "004e7ba426c099d409df7228020445b86cdbd253508dc5eb15c27cd327c65364"
         },
         {
           "request_index": 3,
           "request_sha256": "b148642dd03e2a5a05a7521363831dd526b9175612eb2dc5ce343b866ab44f83",
-          "bytes": 896352,
-          "sha256": "e6fcf21f57704de355754764e15206553399a4b32f9a6186fe6de29cd98549b0"
+          "bytes": 849024,
+          "sha256": "00b715a0e11f34b488d46d7d7e880064945800ca9b46a52ba9891f070d4de11b"
         }
       ]
     }

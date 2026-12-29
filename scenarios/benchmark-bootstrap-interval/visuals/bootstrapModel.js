@@ -26,7 +26,7 @@ export function roundHalfEven(value) {
   return Math.round(value);
 }
 
-// percentile from solution.py: nearest rank on the sorted list.
+// percentile from solution.py: rounded index in the sorted list.
 export function percentile(values, share) {
   const ordered = [...values].sort((a, b) => a - b);
   return ordered[roundHalfEven((share / 100) * (ordered.length - 1))];

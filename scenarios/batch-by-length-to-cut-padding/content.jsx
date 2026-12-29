@@ -55,7 +55,7 @@ export const content = {
     <>
       <p>
         Change one behavior. Sorted batches never change: every epoch sees the same examples together, and each
-        batch holds tickets of one length. Keep most of the saving and get the randomness back. Write{' '}
+        batch holds tickets of similar lengths. Keep most of the saving and get the randomness back. Write{' '}
         <code>batches_in_buckets</code>: shuffle the indexes with a seed, cut them into buckets of a few batches,
         sort by length only inside each bucket, and cut each bucket into batches. The file below is the worked
         solution with a version of that function that ignores the seed and sorts everything, and a check at the
@@ -211,7 +211,7 @@ export const content = {
       <p>
         <strong>The pattern, and its limits.</strong> When rows are padded to a common width, put rows of similar
         width together. The same pattern packs texts for an embedding model, or passages for a reranker. Its
-        limits here: sorted batches are the same in every epoch, and each holds examples of one length, which is
+        limits here: sorted batches are the same in every epoch, and each holds examples of similar lengths, which is
         what the practice variation is for. The widest batch comes last, so a batch that does not fit in memory
         fails at the end of the epoch and not at the start. With a leftover batch the sort can even pad more than
         file order: lengths 10, 10, 1 in batches of two pad nothing as they come, and nine positions once sorted.
@@ -248,12 +248,12 @@ export const content = {
     {
       name: 'Batches in file order (what shipped)',
       preferWhen: 'Every example has about the same length, or the examples were already padded or cut to one fixed width.',
-      cost: 'Each batch is as wide as its longest example. Here that made 43.0% of the positions padding, and a shuffle would not have helped: 218 positions on average, against 256.',
+      cost: 'Each batch is as wide as its longest example. Here that made 43.0% of the positions padding, and a shuffle alone would have saved much less: 218 positions on average, against 256.',
     },
     {
       name: 'Sort by length, then cut (this lesson)',
       preferWhen: 'Lengths vary and the order of the batches does not matter: scoring an evaluation set, embedding a corpus, labeling with a teacher.',
-      cost: 'The batches are the same every time, and each holds examples of one length. For training, that takes away the shuffling between epochs.',
+      cost: 'The batches are the same every time, and each holds examples of similar lengths. For training, that takes away the shuffling between epochs.',
     },
     {
       name: 'Shuffle, then sort inside buckets (the practice variation)',

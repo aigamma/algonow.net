@@ -30,7 +30,7 @@ export const content = {
       <ul>
         <li>For each pair, the margin is the score of the relevant passage minus the score of the other one.</li>
         <li>The loss is the mean, over the pairs, of the squared difference between the student&apos;s margin and the teacher&apos;s margin.</li>
-        <li>Adding the same number to every student score changes no margin, so the scale the student scores on stops mattering.</li>
+        <li>Adding the same number to every student score changes no margin, so a constant offset in the student’s scores stops mattering.</li>
       </ul>
       <p>
         <strong>Input.</strong> Four pairs of teacher scores, and two students&apos; scores for the same pairs,
@@ -160,7 +160,7 @@ export const content = {
           <code>for</code> line mirror the shape of the data, and four names are filled.
         </li>
         <li>
-          <strong>A power.</strong> <code>** 2</code> squares a number. Squaring makes every difference positive
+          <strong>A power.</strong> <code>** 2</code> squares a number. Squaring makes every nonzero difference positive
           and makes large differences count for more.
         </li>
         <li>

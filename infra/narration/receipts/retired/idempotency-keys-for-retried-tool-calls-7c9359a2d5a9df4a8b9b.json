@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net idempotency-keys-for-retried-tool-calls preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T08:25:59.524Z",
+  "publication_sha256": "640260105f77a5b2c01ba9de7abb7ac6456605817a2c263661f21c7d3e69d53f",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 6183928,
+  "objects": [
+    {
+      "stable_id": "puzzle:idempotency-keys-for-retried-tool-calls",
+      "slug": "idempotency-keys-for-retried-tool-calls",
+      "track_id": "algieba",
+      "source_sha256": "efa1d67507d16339fe2cc7ae402f6d15e8860346ebd9350ab6939f41c5f21ef4",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "7c9359a2d5a9df4a8b9b4a90c0352f5923c8922c8b2c4149a4c747693a70ea89",
+      "object_key": "narration/v1/puzzles/idempotency-keys-for-retried-tool-calls/7c9359a2d5a9df4a8b9b/algieba-a806fd093aaecf82.mp3",
+      "bytes": 3181388,
+      "sha256": "a806fd093aaecf82bc55eba2a1bd5386eb27d0c8ed7954ba0d145b61c8aa2cb8",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:idempotency-keys-for-retried-tool-calls",
+      "slug": "idempotency-keys-for-retried-tool-calls",
+      "track_id": "aoede",
+      "source_sha256": "efa1d67507d16339fe2cc7ae402f6d15e8860346ebd9350ab6939f41c5f21ef4",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "7c9359a2d5a9df4a8b9b4a90c0352f5923c8922c8b2c4149a4c747693a70ea89",
+      "object_key": "narration/v1/puzzles/idempotency-keys-for-retried-tool-calls/7c9359a2d5a9df4a8b9b/aoede-062e0c5ddefe09a5.mp3",
+      "bytes": 3002540,
+      "sha256": "062e0c5ddefe09a5802cb2f67d9e08d3c4a725c2115bf73d08175951008e7a11",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

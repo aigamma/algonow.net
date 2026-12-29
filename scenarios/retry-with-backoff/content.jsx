@@ -199,7 +199,7 @@ export const content = {
       <p>
         <strong>Why these decisions.</strong> The wait doubles because an overloaded endpoint needs room, and every
         retry that fails is evidence that it needs more; a fixed wait keeps hitting it at the same rate. The cap
-        bounds the worst case: four attempts and 3.5 s of waiting, not forever. The <code>ValueError</code> is left
+        allows four attempts and 3.5 s of backoff. The time spent inside each call is extra. The <code>ValueError</code> is left
         out of the tuple because a request that is invalid now will be invalid in two seconds, and retrying it would
         hide the bug behind a slow failure. The sleep is injected so that the demonstration and the tests run in
         milliseconds and the policy itself is what gets checked. Production backoff also adds a random jitter to the

@@ -2,8 +2,8 @@
   "schema_version": 1,
   "content_id": "puzzle:lzw-growing-phrase-dictionary",
   "source_path": "src/content/lzw-growing-phrase-dictionary.narration.js",
-  "source_sha256": "083eec8351844acddf9a0bd0917d895037330620d990708bf20eda61b9c14bd0",
-  "source_characters": 7665,
+  "source_sha256": "961f18215f63015e21bf64975e8e0171ac867d41742021627b7d9ad858fd7e8b",
+  "source_characters": 7710,
   "recipe": {
     "schema_version": 1,
     "provider": "Google Cloud Text-to-Speech",
@@ -42,9 +42,9 @@
     }
   },
   "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
-  "release_sha256": "af205e59ec87dc2fa8446cc94a03c375435ea0acf5e2f89e6e025f4132d71e04",
-  "generated_at": "2026-10-22T09:01:45.297Z",
-  "generated_characters": 15330,
+  "release_sha256": "3581e588bd0b10345de85c87e5535b64b8b1a81928700281390324b103d086b2",
+  "generated_at": "2026-12-29T20:45:16.734Z",
+  "generated_characters": 15420,
   "default_voice": "aoede",
   "default_rate": 1.25,
   "rate_options": [
@@ -69,16 +69,16 @@
     {
       "id": "request-001",
       "index": 1,
-      "characters": 4403,
-      "utf8_bytes": 4411,
-      "sha256": "6dfc2264bcf36f06875fa67a6849b1d8d9a9a0ec5ead4412407dc6267a0fa2f2"
+      "characters": 4350,
+      "utf8_bytes": 4358,
+      "sha256": "0788adb7bb0a000f540acb33976d2488c40dbb159ed41d786b4e778d9b0ec203"
     },
     {
       "id": "request-002",
       "index": 2,
-      "characters": 3262,
-      "utf8_bytes": 3266,
-      "sha256": "c8f15f424af0076ea9373f516c9157a4a5ae152fae594b3b89bf90ce540339c6"
+      "characters": 3360,
+      "utf8_bytes": 3364,
+      "sha256": "7a9d5371d1b076c4a5e0d9acc33c911e5b9b15d9fbc640e920e7a28ef493b8ff"
     }
   ],
   "assembly": {
@@ -87,26 +87,6 @@
     "container": "mp3"
   },
   "segments": [
-    {
-      "id": "lzw-growing-phrase-dictionary.00-disclosure",
-      "label": "AI Narration Disclosure",
-      "source_fields": [],
-      "excluded_fields": [
-        "content.code",
-        "solution source",
-        "inline literal code tokens",
-        "rendered code editor payloads",
-        "copy controls",
-        "language badges",
-        "line numbers",
-        "output consoles",
-        "syntax highlighting labels",
-        "navigation",
-        "player controls"
-      ],
-      "utf8_bytes": 123,
-      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
-    },
     {
       "id": "lzw-growing-phrase-dictionary.01-puzzle",
       "label": "The Puzzle",
@@ -173,8 +153,8 @@
         "navigation",
         "player controls"
       ],
-      "utf8_bytes": 860,
-      "sha256": "662c1017ad65eeed83f2522cd468c0aad451efb026671b3379346cdec476ea08"
+      "utf8_bytes": 932,
+      "sha256": "e0e6427830b65b765339984d51b67dc07cc61af6f2743e90f7b97fab4b33ccf8"
     },
     {
       "id": "lzw-growing-phrase-dictionary.04-picture",
@@ -265,8 +245,8 @@
         "navigation",
         "player controls"
       ],
-      "utf8_bytes": 683,
-      "sha256": "23099d66e8dd35d12fc38cb8fe654b48c8ec897b53a6ee297ef46aab212303b2"
+      "utf8_bytes": 723,
+      "sha256": "ba10b64fc905acc2e0b301d7f473342795e0d38ce4d69b77de0b7e0f480c7ada"
     },
     {
       "id": "lzw-growing-phrase-dictionary.08-tradeoffs",
@@ -288,8 +268,8 @@
         "navigation",
         "player controls"
       ],
-      "utf8_bytes": 915,
-      "sha256": "9dfe43ae41e91f77bdbe873d9949c62f10a849081b5e8949c1aef46276aba806"
+      "utf8_bytes": 939,
+      "sha256": "e3931ceb5ca8a77e5c0c1ff91ba21e49b63803050fa1859c29aa73b977baf9e6"
     },
     {
       "id": "lzw-growing-phrase-dictionary.09-tradeoffs",
@@ -311,8 +291,8 @@
         "navigation",
         "player controls"
       ],
-      "utf8_bytes": 772,
-      "sha256": "4d903e6da1a66ce4b659d2226343a2eb5f4daf3632fbcac427469af5bcafe5a6"
+      "utf8_bytes": 806,
+      "sha256": "124449cdcfe2eefe09eee52100df4fb05abc5f24b0b6b86c5e1cbb107b660543"
     },
     {
       "id": "lzw-growing-phrase-dictionary.10-code",
@@ -344,23 +324,23 @@
       "gender": "female",
       "language_code": "en-US",
       "voice_id": "en-US-Chirp3-HD-Aoede",
-      "object_key": "narration/v1/puzzles/lzw-growing-phrase-dictionary/af205e59ec87dc2fa844/aoede-5f4273d0ee3ed883.mp3",
+      "object_key": "narration/v1/puzzles/lzw-growing-phrase-dictionary/3581e588bd0b10345de8/aoede-9a9cda42a048bdc9.mp3",
       "content_type": "audio/mpeg",
       "cache_control": "public,max-age=31536000,immutable",
-      "bytes": 1998572,
-      "sha256": "5f4273d0ee3ed883c47e19f7271617a0aa441f00a8a1b93642fb54cd1f26642d",
+      "bytes": 2007884,
+      "sha256": "9a9cda42a048bdc9d50103e0c9467a11d7fc544627b52fdd13279b6d3805e7a9",
       "request_parts": [
         {
           "request_index": 1,
-          "request_sha256": "6dfc2264bcf36f06875fa67a6849b1d8d9a9a0ec5ead4412407dc6267a0fa2f2",
-          "bytes": 1119744,
-          "sha256": "b731f11ce6083adc1328df7d2d453c199f042d0fd184d750b0b01c65526c1001"
+          "request_sha256": "0788adb7bb0a000f540acb33976d2488c40dbb159ed41d786b4e778d9b0ec203",
+          "bytes": 1146144,
+          "sha256": "273a0497b1d84ec38a8afd42c32ed8805213c813e7a23d4039ca15452ddc138a"
         },
         {
           "request_index": 2,
-          "request_sha256": "c8f15f424af0076ea9373f516c9157a4a5ae152fae594b3b89bf90ce540339c6",
-          "bytes": 878592,
-          "sha256": "ff6f3553addfea66d1e596b15c448de548b7cbfc4f8988ea52849b8ab4ec7263"
+          "request_sha256": "7a9d5371d1b076c4a5e0d9acc33c911e5b9b15d9fbc640e920e7a28ef493b8ff",
+          "bytes": 861504,
+          "sha256": "1138c911b9089d7238d4329b45645cd4037b6ffb21af3f879792dbcd8a826d7a"
         }
       ]
     },
@@ -369,23 +349,23 @@
       "gender": "male",
       "language_code": "en-US",
       "voice_id": "en-US-Chirp3-HD-Algieba",
-      "object_key": "narration/v1/puzzles/lzw-growing-phrase-dictionary/af205e59ec87dc2fa844/algieba-a0364afa0e56ea48.mp3",
+      "object_key": "narration/v1/puzzles/lzw-growing-phrase-dictionary/3581e588bd0b10345de8/algieba-95b88c4b9d795584.mp3",
       "content_type": "audio/mpeg",
       "cache_control": "public,max-age=31536000,immutable",
-      "bytes": 2220812,
-      "sha256": "a0364afa0e56ea48a4045acbb3dfeb107b529170b6a4434455ebe48126772ad9",
+      "bytes": 2173676,
+      "sha256": "95b88c4b9d7955844c2de7e81da42b3f33651b3d9c6a2197a17648d05650894f",
       "request_parts": [
         {
           "request_index": 1,
-          "request_sha256": "6dfc2264bcf36f06875fa67a6849b1d8d9a9a0ec5ead4412407dc6267a0fa2f2",
-          "bytes": 1257792,
-          "sha256": "01cc6be5564b3da6754f2cdd0c81527d266502c4ef17d2bb0627069783960a9b"
+          "request_sha256": "0788adb7bb0a000f540acb33976d2488c40dbb159ed41d786b4e778d9b0ec203",
+          "bytes": 1218144,
+          "sha256": "295325c7e03d5003d22e8db3952b17769a9bf947678c0baaf2621466f387aa05"
         },
         {
           "request_index": 2,
-          "request_sha256": "c8f15f424af0076ea9373f516c9157a4a5ae152fae594b3b89bf90ce540339c6",
-          "bytes": 962784,
-          "sha256": "60709ab6ae9a322187e27843c9681d2e761b7d9cd719c851a06e9741b9babc19"
+          "request_sha256": "7a9d5371d1b076c4a5e0d9acc33c911e5b9b15d9fbc640e920e7a28ef493b8ff",
+          "bytes": 955296,
+          "sha256": "7dd729e7ae9c364878ffa492210b743ae238b72038d43c2faf3a4316d96e1b17"
         }
       ]
     }

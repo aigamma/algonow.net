@@ -4,7 +4,7 @@
  "track": "distillation",
  "language": "python",
  "system": {
-  "context": "Orbit distills a large intent classifier into a small one with a loss of two terms: the loss against the label, and a soft loss that pulls the student toward the teacher's distribution, softened by a temperature. The training code weighted them half and half and raised the temperature to 4, and the student stopped learning from the teacher: at that temperature the teacher supplied 4.8 percent of the pull on the student's logits, where it had supplied 41.9 percent at temperature 1.",
+  "context": "Orbit distills a large intent classifier into a small one with a loss of two terms: the loss against the label, and a soft loss that pulls the student toward the teacher's distribution, softened by a temperature. The training code weighted them half and half and raised the temperature to 4, and the teacher had much less influence on the student: at that temperature the teacher supplied 4.8 percent of the pull on the student's logits, where it had supplied 41.9 percent at temperature 1.",
   "request": "A worked Python example of one action: measure how hard each term of the loss pulls on the student, with slopes(loss, logits), which nudges one logit at a time, and pulls(student, teacher, label, temperature, alpha, scale), and multiply the soft loss by the temperature squared; with the exact output for one inline ticket at three temperatures, as shipped and with the factor, and one practice variation, batch_soft_loss.",
   "inputs": [
    "TEACHER and STUDENT, written inline in solution.py: the logits of the teacher (4.0, 2.5, 0.5, -1.0) and of the student (1.0, 1.8, 0.2, -0.5) for one ticket with the classes billing, bug, access, and other",

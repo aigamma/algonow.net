@@ -30,7 +30,7 @@ export const content = {
       <ul>
         <li>The two result lists are paired: entry 7 in both is the same benchmark item, 1 for right and 0 for wrong.</li>
         <li>Each resample draws 25 items with replacement, so some items repeat and some are left out, and computes new accuracy minus old accuracy on exactly those items.</li>
-        <li>The interval is the 2.5th and 97.5th percentiles of the 200 differences, read off the sorted list by nearest rank.</li>
+        <li>The interval is the 2.5th and 97.5th percentiles of the 200 differences, read off the sorted list by rounding each position.</li>
         <li>If the interval includes zero, the gain is not established. Unequal list lengths and zero resamples are rejected with a <code>ValueError</code>.</li>
       </ul>
       <p>
@@ -56,8 +56,8 @@ export const content = {
   starter: (
     <>
       <p>
-        Change one behavior. The worked solution reports an interval. Add one more number: the probability that the
-        new model is better, estimated as the share of resamples whose difference is above zero (a difference of
+        Change one behavior. The worked solution reports an interval. Add one more number: the share of resamples in
+        which the new model scores higher (a difference of
         exactly zero does not count). The file below is the worked solution with an empty{' '}
         <code>better_fraction</code> function and a check for the new behavior. As shipped it prints{' '}
         <code>NOT OK</code> and stops.
@@ -77,8 +77,8 @@ export const content = {
         <CodeBlock filename="Practice answer" code={answerSnippet} />
         <p>
           A counter, a loop with one comparison, and a division. The comparison is strict, so the 36 resamples that
-          tie at zero do not count as better. Sixty percent is the honest reading of a four-point gain on 25 items:
-          more likely better than not, and nowhere near certain.
+          tie at zero do not count as better. In about sixty percent of these resamples, the new model scored
+          higher. The interval still includes zero.
         </p>
       </details>
     </>
@@ -169,8 +169,8 @@ export const content = {
         <li>
           <strong>Percentiles by position.</strong> <code>sorted(values)</code> returns a sorted copy, leaving the
           list alone. <code>round(share / 100 * (len(ordered) - 1))</code> turns 2.5 percent of 199 (4.975) into
-          position 5 and 97.5 percent into position 194; the value at that position is the percentile. This is the
-          nearest-rank convention, one of several; Python&apos;s <code>round</code> sends an exact half to the even
+          position 5 and 97.5 percent into position 194; the value at that position is the percentile. This is one
+          of several ways to choose a position; Python&apos;s <code>round</code> sends an exact half to the even
           neighbour.
         </li>
         <li>
@@ -213,11 +213,11 @@ export const content = {
       </p>
       <p>
         <strong>The pattern, and its limits.</strong> Resample, recompute, read off percentiles. The same loop gives
-        an interval for an F1 score, a pass rate, or a mean latency, metrics with no textbook formula. Its limits: 25
+        an interval for an F1 score, a pass rate, or a mean latency, even when a formula for the interval is hard to find. Its limits: 25
         items make a wide interval whatever method you use, so the real fix is a larger benchmark; the bootstrap
         assumes the items are exchangeable, which a benchmark built from one customer&apos;s tickets is not; it says
         nothing about how the models behave on traffic unlike the benchmark; and a tight interval around a tiny gain
-        is still a tiny gain. The nearest-rank percentile interval is the simplest convention; bias-corrected
+        is still a tiny gain. This percentile interval is a simple convention; bias-corrected
         variants exist for skewed metrics.
       </p>
     </>

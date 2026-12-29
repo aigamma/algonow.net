@@ -28,7 +28,7 @@ export const content = {
       </p>
       <ul>
         <li>Normalize each text into words: lowercase, punctuation stripped, split on whitespace.</li>
-        <li>A record&apos;s shingles are every run of three consecutive words, each run a tuple, collected in a set. Fifteen words give thirteen shingles.</li>
+        <li>A record&apos;s shingles are every run of three consecutive words, each run a tuple, collected in a set. Fifteen words give thirteen windows before duplicates are removed.</li>
         <li>Jaccard similarity is the shingles two records share divided by the shingles either one has: 1.0 for the same text, 0.0 for nothing in common.</li>
         <li>Walk the records in order and keep each one unless its best match among the records already kept scores at or above the threshold; then it is dropped as a near-duplicate of that match. A record too short to have a shingle raises a <code>ValueError</code>.</li>
       </ul>
@@ -81,7 +81,7 @@ export const content = {
           The only change is the unit of the window: a slice of a string instead of a slice of a list, and no{' '}
           <code>tuple</code> call, because a string is already hashable. Joining with single spaces means the windows
           cross word boundaries the same way for every record, so spacing in the original never matters. Notice that
-          every similarity moved: the near-duplicates rose, and the unrelated pairs rose from 0.00 to a few hundredths,
+          every similarity moved: two of the three near-duplicate scores rose, and the unrelated pairs rose from 0.00 to a few hundredths,
           because short character runs such as &quot;the &quot; appear in every English sentence. Everything outside the
           marked region is the practice file unchanged.
         </p>
@@ -116,7 +116,7 @@ export const content = {
       </p>
       <p>
         <strong>The failure cases.</strong> The demonstration feeds <code>near_duplicates</code> a two-word record,
-        which has no three-word shingle and would otherwise divide by zero in the similarity; it raises a{' '}
+        which has no three-word shingle; it raises a{' '}
         <code>ValueError</code> that the demonstration prints as a rejected line naming the record. The tests in the
         project download also check that an empty list gives no decisions, that the input list is unchanged, that a
         threshold of 0.95 keeps even r4 at 0.93, that a threshold of 0.3 also drops the fragment r5, and that walking
@@ -168,8 +168,7 @@ export const content = {
         </li>
         <li>
           <strong>The guard.</strong> <code>if not own: raise ValueError(...)</code> fires when a record has no
-          shingles. An empty set is false in a condition, which is what <code>not own</code> tests. Without the guard the
-          first comparison would divide by zero inside <code>jaccard</code> with an unhelpful message.
+          shingles. An empty set is false in a condition, which is what <code>not own</code> tests. Without the guard, comparing two records with empty shingle sets would divide by zero in <code>jaccard</code>.
         </li>
         <li>
           <strong>Every pair once.</strong> The demonstration nests <code>for j in range(i + 1, len(RECORDS))</code>{' '}

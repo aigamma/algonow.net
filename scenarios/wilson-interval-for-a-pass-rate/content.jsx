@@ -23,13 +23,12 @@ export const content = {
         still passes all twenty in 36% of such evals.
       </p>
       <p>
-        <strong>The action to practice:</strong> put a Wilson interval on a pass rate. The rule fits in three
-        sentences:
+        <strong>The action to practice:</strong> put a Wilson interval on a pass rate. Here is the rule.
       </p>
       <ul>
         <li>Report a pass rate from an eval together with the range of true rates that fit the count.</li>
         <li>Take the Wilson interval for that range. It acts as if about two more passes and two more failures had been seen, so it always has width and it never leaves 0% to 100%.</li>
-        <li>Read two results as different only when their intervals are apart, and plan the size of an eval from the width you need.</li>
+        <li>Use the width to plan the size of an eval. To compare prompts on the same cases, look at the paired results.</li>
       </ul>
       <p>
         <strong>Input.</strong> The number of cases, 20, and three counts of passes, inline.
@@ -56,7 +55,7 @@ export const content = {
         Change one behavior. The worked example answers: how sure can I be, with the cases I have? Turn the
         question around: how many cases would I need? Write <code>cases_needed</code>: the smallest number of
         cases for which the Wilson interval around a pass rate is no wider than a given width. A rate of 1.0 and
-        a width of 0.05 asks how many cases a perfect score needs before it shows a true rate above 95%. The
+        a width of 0.05 asks how many cases a perfect score needs before the lower end of its Wilson interval reaches 95%. The
         file below has the <code>wilson_interval</code> of the worked solution, a version of the new function
         that answers 20 whatever is asked, and a check at the bottom; as shipped it prints <code>NOT OK</code>{' '}
         and stops.
@@ -183,7 +182,7 @@ export const content = {
         </li>
         <li>
           <strong>A power.</strong> <code>0.95 ** CASES</code> is 0.95 multiplied by itself twenty times: the
-          chance that twenty cases in a row pass when each passes with a chance of 95%.
+          chance that twenty cases in a row pass when the cases are independent and each passes with a chance of 95%.
         </li>
         <li>
           <strong>Percent formats.</strong> <code>:.1%</code> multiplies by 100, keeps one decimal, and adds the
@@ -232,7 +231,7 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own eval at a reading pace: about thirty-five seconds in
-          all. The scale at the top shows true pass rates from 60% to 105%, with the part past 100% shaded.
+          all. The scale at the top runs from 60% to 105%, with the part past 100% shaded.
           There is a row for each count, 17, 19, and 20 passes out of 20, each dropping in with a white tick at
           its pass rate. First the amber bars show what the dashboard reported, each growing out of its tick both
           ways, the rate plus or minus 1.96 standard errors: two of them run past 100%, where they turn red, and

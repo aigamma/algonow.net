@@ -27,7 +27,7 @@ export const content = {
       </p>
       <ul>
         <li>Line the rows up and take the mean of each class, one column at a time. The result is a row that still sums to one.</li>
-        <li>A mistake that only one teacher makes is outvoted by the other two.</li>
+        <li>A mistake that only one teacher makes can be outweighed by the other two.</li>
         <li>The rows carry how sure each teacher is, so one sure teacher can outweigh two who are guessing, which a vote of top labels cannot do.</li>
       </ul>
       <p>
@@ -219,8 +219,8 @@ export const content = {
       <p>
         <strong>The pattern, and its limits.</strong> <code>zip(*rows)</code> turns rows into columns, and it is
         the tool whenever several lists describe the same positions: per-class scores from several models, metrics
-        from several runs, token probabilities from several samples. Its limits here: averaging removes mistakes
-        the teachers make separately, and keeps the ones they share, as t6 shows; it assumes the teachers&apos;
+        from several runs, token probabilities from several samples. Its limits here: averaging can remove mistakes
+        the teachers make separately and keep the ones they share, as t6 shows; it assumes the teachers&apos;
         probabilities are comparable, so one overconfident teacher can dominate; it costs one teacher pass per row;
         and six tickets say nothing about how often each case occurs in real traffic.
       </p>

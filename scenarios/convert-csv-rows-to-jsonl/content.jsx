@@ -155,8 +155,8 @@ export const content = {
         <li>
           <strong>The reader and its header.</strong> <code>csv.DictReader(...)</code> reads the first line as the
           column names and then yields one dictionary per row, keyed by those names. The names are available as{' '}
-          <code>reader.fieldnames</code>, which is <code>None</code> for an empty file; <code>or []</code> turns that
-          into an empty list so the loop below can test it. The default dialect is the one the export uses: a comma
+          <code>reader.fieldnames</code>, which is <code>None</code> for an empty file; <code>or []</code> supplies
+          an empty list for the loop below. The default dialect is the one the export uses: a comma
           separates fields, a double quote opens a field that may hold commas and line breaks, and a doubled quote
           inside is one quote.
         </li>

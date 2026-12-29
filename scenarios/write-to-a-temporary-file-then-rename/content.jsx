@@ -184,8 +184,7 @@ export const content = {
           closed and complete before it gets the real name.
         </li>
         <li>
-          <strong>try and except.</strong> The demonstration lets the <code>ConnectionError</code>{' '}
-          pass with <code>pass</code>, to look at what the failure left behind.
+          <strong>try and except.</strong> The demonstration catches the <code>ConnectionError</code> and uses <code>pass</code> to continue so it can inspect what the failure left behind.
         </li>
         <li>
           <strong>A folder that cleans up.</strong>{' '}
@@ -255,7 +254,7 @@ export const content = {
   tradeoffs: [
     {
       name: 'Write into the file itself (what shipped)',
-      preferWhen: 'Nobody reads the file until the job has reported that it ended, or the file is a log that is only ever added to.',
+      preferWhen: 'Readers wait for the job to report success and you can afford to lose the previous file.',
       cost: 'From the moment the file is opened until the last record, a reader finds a part: 3 of 8 records here, and a short file on 18 mornings of the simulated year.',
     },
     {

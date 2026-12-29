@@ -113,7 +113,7 @@ export const content = {
     <>
       <p>
         <strong>What the file checks</strong> before it prints <code>OK</code>: three examples and one skipped turn,
-        the longest context is exactly four turns, and the context of the last example begins with turn 2 because
+        the longest context is exactly four turns, and the context of the second example begins with turn 2 because
         the window dropped turn 1. Run your copy and compare its output with the expected output above; they must
         match line for line.
       </p>
@@ -170,7 +170,7 @@ export const content = {
         </li>
         <li>
           <strong>The window.</strong> <code>start = max(0, position - max_history)</code> is where the context begins:
-          four turns before the target, or 0 when fewer exist, because <code>max</code> refuses a negative index.{' '}
+          four turns before the target, or 0 when fewer exist, because <code>max</code> keeps the start from going below zero.{' '}
           <code>turns[start:position]</code> is a slice, a new list holding the turns from <code>start</code> up to
           but not including <code>position</code>, so the target itself is never in its own context.
         </li>
@@ -213,7 +213,7 @@ export const content = {
       <p>
         <strong>Why these decisions.</strong> Grouping before sorting, because an export sorted as a whole would
         still interleave conversations; sorting inside each group makes the walk a straight line. A sort key rather
-        than sorting rows as whole dictionaries, because dictionaries have no order of their own and the turn index
+        than sorting rows as whole dictionaries, because Python cannot compare two dictionaries with <code>&lt;</code> and the turn index
         is the only thing that should decide. A window, because the fine-tuning budget is paid per token and the
         last few turns carry nearly all of what the next answer depends on. The empty turn is skipped as a target
         but kept as context, because the context must show the conversation the user actually saw; the practice

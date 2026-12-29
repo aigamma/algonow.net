@@ -85,8 +85,8 @@ export const content = {
           cut by count would have put p09 into training and p10 into evaluation: two tickets of one day
           on two sides. The sort is what makes the place mean something: without it, the answer would
           depend on the order of the list. And the one comparison{' '}
-          <code>0 &lt; place &lt; len(ordered)</code> refuses a share that leaves either side with no
-          ticket. Everything outside the marked region is the practice file unchanged.
+          <code>0 &lt; place &lt; len(ordered)</code> refuses a count that would leave either side empty. The split
+          itself checks again because moving a whole day can leave training empty too. Everything outside the marked region is the practice file unchanged.
         </p>
       </details>
     </>
@@ -129,13 +129,13 @@ export const content = {
         grade says what a new topic will do.
       </p>
       <p>
-        <strong>How it was checked.</strong> For two thousand seeded random sets of tickets, with several
-        on a day, the split equals one made another way, without the date type, and no day is on both
+        <strong>How it was checked.</strong> Of 2,000 random sets of tickets generated from a fixed seed, 1,996 span
+        at least two days. On those, the split equals one made another way, without the date type, and no day is on both
         sides. Then a simulated history: 15,000 tickets over 150 days, of which one in four belongs to a
-        burst, a new feature or an incident, that lasts three to ten days. A router that answers with the
-        topic it saw most often for a phrase is trained on the first 120 days. Graded on a shuffled fifth
-        of them, it is right for 95.0% of the tickets. Graded on the last 24 days, a split by time of the
-        same sizes, 77.0%. In the 30 days after, the router trained on everything on hand is right for
+        burst, a new feature or an incident, that lasts three to ten days. A router answers with the topic it saw
+        most often for a phrase. Of the first 120 days, hold out a shuffled fifth of the tickets and train on the
+        rest. The router gets 95.0% of the held-out tickets right. Train instead on the first 96 days and grade on
+        the next 24, and it gets 77.0% right. In the 30 days after, the router trained on everything on hand is right for
         77.2%. Four other seeds of the shuffle say between 95 and 96%.
       </p>
     </>

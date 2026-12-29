@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net swap-answer-order-for-pairwise-judge preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T08:20:44.279Z",
+  "publication_sha256": "1368faaad5a4075e31cf0ffe7d1187634aa487dc166f3e1a7f5fdb5d7be12fb0",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 6476440,
+  "objects": [
+    {
+      "stable_id": "puzzle:swap-answer-order-for-pairwise-judge",
+      "slug": "swap-answer-order-for-pairwise-judge",
+      "track_id": "algieba",
+      "source_sha256": "2522e84b6304dc295b876623f536b38fa52b47f7a103fe7ee1f131538624aa82",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "23c0e7b10769a158900111778cd3544142dad6c19e85e48dc4bf552da59fb384",
+      "object_key": "narration/v1/puzzles/swap-answer-order-for-pairwise-judge/23c0e7b10769a1589001/algieba-e347e126d14b6194.mp3",
+      "bytes": 3388748,
+      "sha256": "e347e126d14b61945dd83ba96c5db97d42dbd162ee8853fefe62b81c9397821e",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:swap-answer-order-for-pairwise-judge",
+      "slug": "swap-answer-order-for-pairwise-judge",
+      "track_id": "aoede",
+      "source_sha256": "2522e84b6304dc295b876623f536b38fa52b47f7a103fe7ee1f131538624aa82",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "23c0e7b10769a158900111778cd3544142dad6c19e85e48dc4bf552da59fb384",
+      "object_key": "narration/v1/puzzles/swap-answer-order-for-pairwise-judge/23c0e7b10769a1589001/aoede-7b60f3a649407268.mp3",
+      "bytes": 3087692,
+      "sha256": "7b60f3a64940726816dd9f52f866fe6ffa93dc2b75dbf239cb3468b8f2f1fa9c",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

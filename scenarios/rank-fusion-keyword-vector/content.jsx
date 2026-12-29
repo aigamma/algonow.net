@@ -26,8 +26,8 @@ export const content = {
       <p>
         <strong>The action to practice:</strong> fuse two ranked lists with reciprocal rank fusion. Each list gives
         each of its documents <code>1 / (k + rank)</code>, with <code>k = 60</code>. The contributions add up, the
-        documents are sorted by score, and equal scores are ordered by name. A document both retrievers found rises
-        above a document only one of them found.
+        documents are sorted by score, and equal scores are ordered by name. On these short lists, a document both
+        retrievers found rises above one that only one of them found.
       </p>
       <p>
         <strong>Input.</strong> Two rankings of five documents each, written inline as a dictionary from a list name
@@ -72,8 +72,7 @@ export const content = {
         <summary>Show the answer</summary>
         <CodeBlock filename="Practice answer" code={answerSnippet} />
         <p>
-          One multiplication. Doubling the keyword contributions lifts every document the keyword index found by the
-          same factor, so the error table (keyword rank 1) overtakes the runbook (keyword rank 3) even though the
+          One multiplication. Doubling each keyword contribution leaves the vector contribution unchanged, so the error table (keyword rank 1) overtakes the runbook (keyword rank 3) even though the
           runbook was the vector index&apos;s first choice. Everything outside the marked region is the practice file
           unchanged.
         </p>

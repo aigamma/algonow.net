@@ -56,7 +56,7 @@ export const content = {
   starter: (
     <>
       <p>
-        Change one behavior. The worked solution scores the student with the soft loss alone. The usual distillation
+        Change one behavior. The worked solution reports the soft loss and the hard loss separately. The usual distillation
         recipe blends two losses, <code>alpha</code> times the soft loss plus <code>1 - alpha</code> times the hard
         loss, so the student keeps learning the gold label while it learns the teacher&apos;s ranking. The file below is
         the worked solution with a <code>distillation_loss</code> function to complete and a check for the new
@@ -175,8 +175,8 @@ export const content = {
         <li>
           <strong>The soft loss.</strong> <code>soft_loss</code> softens both the teacher and the student at the same
           temperature, measures the divergence, and multiplies by <code>temperature ** 2</code> (two asterisks raise to a
-          power). The scaling matters because the gradient through a softmax at temperature T is smaller by a factor of
-          T squared, and the two losses should pull with comparable strength.
+          power). The scaling matters because at high temperatures the soft loss gradient shrinks roughly in
+          proportion to 1/T². Scaling helps the two losses pull with comparable strength.
         </li>
         <li>
           <strong>Guards and formats.</strong> <code>check_row</code> compares <code>len(logits)</code> with the class
@@ -247,7 +247,7 @@ export const content = {
     {
       name: 'Hard labels only (what shipped)',
       preferWhen: 'There is no stronger teacher to learn from, or the labels are the whole truth: a task without near misses, where a wrong answer is simply wrong.',
-      cost: 'One bit of signal per example. A near miss and a far miss cost the same, so on example 3 the student is pushed as hard away from outage as from feature, and a small model plateaus with nothing left to learn from the labels.',
+      cost: 'The student gets only the gold label. On example 3, a near miss and a far miss cost the same if the student assigns the same probability to access.',
     },
     {
       name: 'Soft targets with a temperature (this lesson)',

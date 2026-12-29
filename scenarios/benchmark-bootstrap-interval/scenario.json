@@ -5,11 +5,11 @@
   "language": "python",
   "system": {
     "context": "Orbit's new assistant model scored 18 of 25 (72 percent) on the internal support benchmark against 17 of 25 (68 percent) for the old one, and the team wanted to ship on the four-point gain. Twenty-five items cannot settle a four-point difference: the two models disagree on only five items, so a handful of lucky draws decides the sign. Shipping on the point estimate alone treats one item's worth of difference as evidence.",
-    "request": "A worked Python example of one action: bootstrap_differences(old, new, resamples, seed). Pair the two per-item result lists with a strict zip, resample the items with replacement using a seeded random.Random, score both models on each resample, collect new accuracy minus old accuracy, and report the 2.5th and 97.5th percentiles (nearest rank) of the 200 differences as a 95 percent interval; if the interval includes zero the gain is not established. The lesson leads with the complete solution over 25 inline results and its exact output, explains the Python construct by construct, traces the first four resamples, measures the ship-on-the-point-estimate decision against the interval, and offers one practice variation: the share of resamples in which the new model is better.",
+    "request": "A worked Python example of one action: bootstrap_differences(old, new, resamples, seed). Pair the two per-item result lists with a strict zip, resample the items with replacement using a seeded random.Random, score both models on each resample, collect new accuracy minus old accuracy, and report the 2.5th and 97.5th percentiles (rounded index) of the 200 differences as a 95 percent interval; if the interval includes zero the gain is not established. The lesson leads with the complete solution over 25 inline results and its exact output, explains the Python construct by construct, traces the first four resamples, measures the ship-on-the-point-estimate decision against the interval, and offers one practice variation: the share of resamples in which the new model is better.",
     "inputs": [
       "Two lists of 25 results written inline in solution.py as 1 (right) or 0 (wrong), paired by position: OLD with 17 right and NEW with 18 right; 15 items right for both, 2 only for the old model, 3 only for the new one, 5 wrong for both",
       "RESAMPLES of 200 and SEED of 5 for random.Random; the practice adds EXPECTED_BETTER, the share of resamples above zero (119 of 200)",
-      "The percentile convention: nearest rank, position round(share / 100 * (count - 1)) on the sorted differences"
+      "The percentile convention: rounded index, position round(share / 100 * (count - 1)) on the sorted differences"
     ],
     "outputs": [
       "bootstrap_differences returns a list of 200 floats, new accuracy minus old accuracy per resample; percentile reads the 2.5th and 97.5th: -0.12 and 0.2 for this input",
@@ -24,7 +24,7 @@
     ],
     "successCriteria": [
       "solution.py run alone exits 0 and its output equals expected-output.txt byte for byte: 68.0% and 72.0%, +4.0 points, 200 resamples with seed 5, an interval of -12.0 to +20.0 points, the not-established verdict, the rejected line, and OK",
-      "The same seed reproduces the interval (-0.12, 0.2) and seed 7 gives (-0.16, 0.24); every resample draws exactly 25 indices in range and scoring them by hand matches the recorded difference; the percentile helper returns the nearest rank on a known list with Python's round-half-to-even",
+      "The same seed reproduces the interval (-0.12, 0.2) and seed 7 gives (-0.16, 0.24); every resample draws exactly 25 indices in range and scoring them by hand matches the recorded difference; the percentile helper selects a rounded index on a known list with Python's round-half-to-even",
       "starter.py run alone exits 1 with NOT OK and no traceback; practice_answer.py run alone exits 0 and matches expected-practice-output.txt; better_fraction equals 119/200 with the 36 zero differences not counted",
       "The point estimate alone would ship while the interval includes zero; 1,000 resamples with the same seed still give -0.12 to 0.2; a constructed pair where the new model adds eight right answers gives an interval entirely above zero"
     ]
@@ -88,7 +88,7 @@
     {
       "id": "percentile-nearest-rank",
       "kind": "correctness",
-      "description": "percentile returns the nearest rank of a sorted copy (0, 4, 9 for the 0th, 50th, and 97.5th of a ten-value list) and the positions 5 and 194 for 200 values.",
+      "description": "percentile selects a rounded index from a sorted copy (0, 4, 9 for the 0th, 50th, and 97.5th of a ten-value list) and the positions 5 and 194 for 200 values.",
       "file": "python/tests/test_lesson.py",
       "function": "test_percentile_is_the_nearest_rank_of_the_sorted_list"
     },

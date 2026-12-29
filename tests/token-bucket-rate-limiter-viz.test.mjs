@@ -26,6 +26,15 @@ test('the animation replays exactly the trace the Python solution produces', () 
   assert.equal(drained[3].decision, 'admit', 'exactly one refilled token admits');
 });
 
+test('an exact refill and an overflow get distinct captions', () => {
+  const exact = timeline.beats.find((beat) => beat.kind === 'request' && beat.index === 6);
+  assert.match(exact.caption, /bringing the level to exactly 3\.00/);
+  const delayed = structuredClone(data);
+  delayed.requests[6].t = 4.1;
+  const full = buildTimeline(buildTrace(delayed), delayed).beats.find((beat) => beat.kind === 'request' && beat.index === 6);
+  assert.match(full.caption, /cap limits the refill to 3\.00/);
+});
+
 test('the timeline is a reading pace and complete: no beat under a second, about half a minute in all', () => {
   assert.ok(timeline.duration >= 25 && timeline.duration <= 45, `duration ${timeline.duration}`);
   for (let index = 1; index < timeline.markers.length; index += 1) assert.ok(timeline.markers[index] > timeline.markers[index - 1]);
@@ -39,7 +48,7 @@ test('captions state the measured levels and decisions, and the final scene hold
   const captions = timeline.beats.map((beat) => `${beat.caption} ${beat.captionLate || ''}`).join(' ');
   for (const phrase of ['6 of the 8 reach the provider inside 1.6 seconds', '4 of them inside one second', 'q1 at 0.00 s: the bucket starts full at 3.00',
     'refilled from 2.00 to 2.20', 'One token spent: 1.20 left', 'q4 at 0.60 s', 'less than one token. Rejected; the level stays at 0.60',
-    'q7 at 4.00 s: 2.40 s passed, the refill would pass the top; the cap holds it at 3.00 (capacity)', '6 admitted (q1, q2, q3, q5, q7, q8), 2 rejected (q4, q6)',
+    'q7 at 4.00 s: 2.40 s passed, bringing the level to exactly 3.00 (capacity)', '6 admitted (q1, q2, q3, q5, q7, q8), 2 rejected (q4, q6)',
     'holds 3 admissions instead of 4 arrivals', "q4 and q6 now find tenant b's bucket full: 8 of 8 admitted, tenant a 5, tenant b 3",
     'rejected only tenant b']) {
     assert.ok(captions.includes(phrase), phrase);

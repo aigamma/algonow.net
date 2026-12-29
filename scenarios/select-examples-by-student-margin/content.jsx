@@ -81,7 +81,7 @@ export const content = {
         <summary>Show the answer</summary>
         <CodeBlock filename="Practice answer" code={answerSnippet} />
         <p>
-          Entropy sums a term for every route, so u3&apos;s 0.25 on outage counts, where the margin saw only 0.60
+          Entropy sums a term for every route, so u3&apos;s 0.15 on billing counts too, where the margin saw only 0.60
           against 0.25. Margin and entropy agree on the two most torn prompts and differ on the third, which is the
           usual picture: the two measures rank similarly at the extremes and disagree in the middle. The guard against
           a zero probability matters in practice, because a confident student emits many of them. Everything outside
@@ -143,7 +143,7 @@ export const content = {
         <li>
           <strong>Guards with a tolerance.</strong> <code>len(probs) != len(routes)</code> catches a row with the wrong
           number of entries, and <code>abs(sum(probs) - 1.0) &gt; 1e-6</code> catches one that is not a distribution.
-          The tolerance is there because 0.34 + 0.33 + 0.33 is not exactly 1.0 in floating point; comparing with{' '}
+          The tolerance is there because adding probabilities in floating point can leave the total a little above or below one; comparing with{' '}
           <code>==</code> would reject valid rows.
         </li>
         <li>
@@ -196,8 +196,8 @@ export const content = {
       </p>
       <p>
         <strong>Why these decisions.</strong> The margin rather than the top probability alone, because a top of 0.48
-        over a second of 0.45 is a two-way confusion the teacher can settle, while a top of 0.48 over a second of 0.20
-        is not. Sorting a copy keeps the student&apos;s output usable afterwards. The tie-break by id makes the picks a
+        over a second of 0.45 is a two-way confusion the teacher can settle, while a top of 0.48 over a second of
+        0.26 leaves a wider gap. Sorting a copy keeps the student&apos;s output usable afterwards. The tie-break by id makes the picks a
         function of the data and not of the order it arrived in, which is what makes the test that reverses the list
         pass. The budget guard turns a configuration error into a loud failure instead of a silent empty round.
       </p>

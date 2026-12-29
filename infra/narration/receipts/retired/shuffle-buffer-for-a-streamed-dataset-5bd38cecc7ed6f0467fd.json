@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net shuffle-buffer-for-a-streamed-dataset preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T09:46:59.570Z",
+  "publication_sha256": "bb4ebbea78d23335c9c0e5e310a252f36843f861e8bd917e9efe0f3f541f446e",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 6767320,
+  "objects": [
+    {
+      "stable_id": "puzzle:shuffle-buffer-for-a-streamed-dataset",
+      "slug": "shuffle-buffer-for-a-streamed-dataset",
+      "track_id": "algieba",
+      "source_sha256": "30d34f67f8d0023f387653c817b66d79ed5009e3413253d7033b5b950330f946",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "5bd38cecc7ed6f0467fdf939c95a58ebdd7e2c53e3696792c68bb5cfe4015aba",
+      "object_key": "narration/v1/puzzles/shuffle-buffer-for-a-streamed-dataset/5bd38cecc7ed6f0467fd/algieba-0995ed025f9e6c07.mp3",
+      "bytes": 3449900,
+      "sha256": "0995ed025f9e6c07daf217671cb4d1d8f304461c1ef55b297ece8076a328d493",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:shuffle-buffer-for-a-streamed-dataset",
+      "slug": "shuffle-buffer-for-a-streamed-dataset",
+      "track_id": "aoede",
+      "source_sha256": "30d34f67f8d0023f387653c817b66d79ed5009e3413253d7033b5b950330f946",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "5bd38cecc7ed6f0467fdf939c95a58ebdd7e2c53e3696792c68bb5cfe4015aba",
+      "object_key": "narration/v1/puzzles/shuffle-buffer-for-a-streamed-dataset/5bd38cecc7ed6f0467fd/aoede-ee730676a1879935.mp3",
+      "bytes": 3317420,
+      "sha256": "ee730676a187993579d0584792eb274538c6cae4fb4299c554e0f94cf0a78808",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

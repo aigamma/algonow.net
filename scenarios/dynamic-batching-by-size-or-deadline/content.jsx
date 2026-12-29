@@ -82,7 +82,7 @@ export const content = {
           Two additions inside the loop and nothing else: the oversized guard, and a running total over the pending
           list that decides whether this request would push the batch past the budget, in which case the pending
           batch is sent first with a third reason. <code>flush</code> did not change, which is the point of having it
-          as a function: the third call site reads exactly like the other two. Notice what the change costs: one more
+          as a function: the fourth call site reads exactly like the other three. Notice what the change costs: one more
           model call on the same arrivals, because a budget is a third way for a batch to end early. Everything
           outside the marked region is the practice file unchanged.
         </p>
@@ -218,7 +218,7 @@ export const content = {
         the same batches. Recording the deadline batch at the deadline time, not the arrival time, keeps the waits
         truthful: a server with a timer would have sent it then. The cap is checked after the append, so a batch is
         never observed above <code>max_batch</code>. The helper returns a fresh list instead of clearing in place so
-        that no caller can keep a reference to a batch that has already gone out.
+        the next batch can grow without changing any reference to the old list.
       </p>
       <p>
         <strong>The pattern, and its limits.</strong> A list that fills and is flushed on whichever of two conditions

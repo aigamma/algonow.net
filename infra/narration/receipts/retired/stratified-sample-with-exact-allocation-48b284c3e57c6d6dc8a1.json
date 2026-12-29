@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net stratified-sample-with-exact-allocation preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T06:06:55.799Z",
+  "publication_sha256": "0d38492430a8bf5bec2efa07cc2d87a46a74207decd58308a9cd04b69e677103",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 6972376,
+  "objects": [
+    {
+      "stable_id": "puzzle:stratified-sample-with-exact-allocation",
+      "slug": "stratified-sample-with-exact-allocation",
+      "track_id": "algieba",
+      "source_sha256": "ce595443d2b9a19cf6f1fd16a685c5e663f8bf2b3d7a1f4b2969e13fa5db51e6",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "48b284c3e57c6d6dc8a15d5d8257d8d6081207f8d8ab0ad4f121f32a39062c45",
+      "object_key": "narration/v1/puzzles/stratified-sample-with-exact-allocation/48b284c3e57c6d6dc8a1/algieba-bbafb19dfa64ea42.mp3",
+      "bytes": 3585068,
+      "sha256": "bbafb19dfa64ea42cb86b7f5248998bc4cffecce8c39154feba55ef1e7f8bcf0",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:stratified-sample-with-exact-allocation",
+      "slug": "stratified-sample-with-exact-allocation",
+      "track_id": "aoede",
+      "source_sha256": "ce595443d2b9a19cf6f1fd16a685c5e663f8bf2b3d7a1f4b2969e13fa5db51e6",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "48b284c3e57c6d6dc8a15d5d8257d8d6081207f8d8ab0ad4f121f32a39062c45",
+      "object_key": "narration/v1/puzzles/stratified-sample-with-exact-allocation/48b284c3e57c6d6dc8a1/aoede-5bd0a79b90ef6a69.mp3",
+      "bytes": 3387308,
+      "sha256": "5bd0a79b90ef6a69643ea602c4b9da10ecb236a6703c61b368db642c527800b2",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

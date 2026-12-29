@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net cache-teacher-labels-under-a-complete-key preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T12:05:51.876Z",
+  "publication_sha256": "86edda625aae83261e2932e26ee2052737c9c1dc8fe208caa2814982b0fec362",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 6066520,
+  "objects": [
+    {
+      "stable_id": "puzzle:cache-teacher-labels-under-a-complete-key",
+      "slug": "cache-teacher-labels-under-a-complete-key",
+      "track_id": "algieba",
+      "source_sha256": "4aefff7a2ebf42cbb040c01ae2e0c2f4c28e9fb82936a063e5640971480e2b3e",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "450c0a89b996f63e771189cc975c7b56d837a7775aff5d0d3839714565ab7ccb",
+      "object_key": "narration/v1/puzzles/cache-teacher-labels-under-a-complete-key/450c0a89b996f63e7711/algieba-e38bce41280ea376.mp3",
+      "bytes": 3120524,
+      "sha256": "e38bce41280ea376bc58a80a1927e2930ffb26f0d5a36bc71a0759ef382269b7",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:cache-teacher-labels-under-a-complete-key",
+      "slug": "cache-teacher-labels-under-a-complete-key",
+      "track_id": "aoede",
+      "source_sha256": "4aefff7a2ebf42cbb040c01ae2e0c2f4c28e9fb82936a063e5640971480e2b3e",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "450c0a89b996f63e771189cc975c7b56d837a7775aff5d0d3839714565ab7ccb",
+      "object_key": "narration/v1/puzzles/cache-teacher-labels-under-a-complete-key/450c0a89b996f63e7711/aoede-3327b929b0e0fae3.mp3",
+      "bytes": 2945996,
+      "sha256": "3327b929b0e0fae31328089c27c870ed3684485024ad61de1acb7da0d6cc88a7",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

@@ -199,8 +199,8 @@ export const content = {
         <strong>Why these decisions.</strong> The sentences stay the unit of matching, because a section about
         many things matches no question well. A section is sent once, however many hits point at it, because a
         repeated passage costs words and tells the model nothing new. The sections keep the order of their best
-        hit, so the model reads the likeliest passage first. And the hits are sorted inside the function, so
-        that the result does not depend on the order in which a retriever returns them.
+        hit, so the model reads the likeliest passage first. And the hits are sorted inside the function, so that
+        only ties can depend on the order in which a retriever returns them.
       </p>
       <p>
         <strong>The pattern, and its limits.</strong> Use one size of text to find and another to read: match on

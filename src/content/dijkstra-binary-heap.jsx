@@ -8,7 +8,7 @@ export const content = {
     'A directed graph whose edges carry nonnegative weights, and one source vertex.',
   task: 'Return the shortest distance from the source to every reachable vertex.',
   constraint:
-    'Every weight is at least zero. That single assumption is what licenses the whole method, and dropping it breaks the answer rather than slowing it.',
+    'Every weight is at least zero. That single assumption is what licenses the whole method, and dropping it can produce a wrong answer without warning.',
 
   origins: (
     <p>
@@ -24,9 +24,9 @@ export const content = {
   algoRole: (
     <p>
       Owns the <strong>proof</strong>. Settle the nearest unsettled vertex and
-      its distance can never improve, because every other route to it would
-      have to leave through a vertex that is already further away, and no edge
-      can subtract distance. Relax that vertex&apos;s outgoing edges, repeat.
+      its distance can never improve. Follow any competing route to its first unsettled vertex. The route has
+      already cost at least the smallest tentative distance in the queue because we checked the edge into that
+      vertex when we settled its predecessor. No remaining edge can reduce that cost. Relax that vertex&apos;s outgoing edges, repeat.
       The invariant is the algorithm; everything else is bookkeeping.
     </p>
   ),
@@ -92,8 +92,7 @@ export const content = {
   ],
   baseline: (
     <>
-      The 1959 scan is the honest baseline and it is not a straw man: it wins
-      on dense graphs. On the 900-vertex sparse grid below the heap does{' '}
+      The 1959 scan is the honest baseline and it is not a straw man: it can win on dense graphs. On the 900-vertex sparse grid below the heap does{' '}
       <strong>5,687</strong> units of work against the scan&apos;s{' '}
       <strong>814,380</strong>, a 143× gap. On a dense 250-vertex graph the
       same comparison narrows to <strong>63,497 against 125,000</strong>, and
@@ -104,17 +103,13 @@ export const content = {
 
   strength: (
     <>
-      <strong>One proof, many prices.</strong> The correctness argument is
-      independent of the container, so the same twenty lines scale from a
-      teaching example to a road network by swapping the queue, and the answer
-      is provably identical at every size.
+      <strong>One proof, many prices.</strong> The proof depends on which vertex you settle next. Whether a scan or
+      a heap found it makes no difference to the distances, provided all the weights are nonnegative.
     </>
   ),
   weakness: (
     <>
-      <strong>Nonnegativity is load-bearing.</strong> One negative edge and
-      the settle-once invariant collapses: the algorithm does not slow down,
-      it returns a wrong number without any warning. The tested solution below
+      <strong>Nonnegativity is load-bearing.</strong> One negative edge can make a settled distance obsolete. The tested solution below
       pins an instance where it reports 2 and the true distance is -4.
     </>
   ),
@@ -185,15 +180,13 @@ export const content = {
       cost: 'O(V + E)',
       wins: (
         <>
-          The cheapest row by far, <strong>900 units</strong>, and the
-          simplest code on the page.
+          The simplest code here, with <strong>900 vertices popped</strong>. Its counter omits edges examined.
         </>
       ),
       costs: (
         <>
-          <strong>Wrong here.</strong> It counts edges, not weight, so it is
-          correct only when every edge costs the same. A queue is a heap for a
-          graph where all keys are equal.
+          <strong>Wrong here.</strong> If every edge takes a minute, visiting towns in order of hop count also
+          visits them in order of travel time. Let one road take an hour and those orders can disagree.
         </>
       ),
       when: 'Genuinely unweighted graphs, where paying for a priority queue buys nothing.',
@@ -205,18 +198,14 @@ export const content = {
       <>
         It computes <strong>every pair</strong> of distances in{' '}
         <strong>O(V³)</strong>. On the 900-vertex graph below that is roughly{' '}
-        <strong>729 million</strong> operations and an 810,000-entry matrix,
-        to answer a question the heap answers in 5,687 units of work: about{' '}
-        <strong>128,000 times more work</strong> for 899 answers nobody asked
-        for. It becomes the right tool the moment you genuinely want all
-        pairs on a dense graph, and never before.
+        <strong>729 million</strong> checks in the usual three nested loops and an 810,000-entry matrix. We need just one row of that matrix. If the graph is dense and you need all the rows, Floyd-Warshall is worth considering.
       </>
     ),
   },
 
   contest: {
     instance:
-      'a 900-vertex grid graph with 3,480 weighted edges, all distances from vertex 0; work is queue operations plus edges examined, the same unit for every method',
+      'a 900-vertex grid graph with 3,480 weighted edges, all distances from vertex 0; the heap and scan count queue operations or vertex inspections plus edges examined. Bellman-Ford counts attempted relaxations. Breadth-first search counts vertices popped. These counts do not measure elapsed time.',
     columns: ['work', 'answer'],
     rows: [
       {
@@ -234,16 +223,16 @@ export const content = {
       {
         method: 'Bellman-Ford',
         values: ['17,400', 'correct'],
-        verdict: 'three times the cost, and the only one that survives negative edges',
+        verdict: 'counts relaxation attempts and permits negative edges',
       },
       {
         method: 'Breadth-first search',
         values: ['900', 'wrong'],
-        verdict: 'cheapest and incorrect: it counts hops, not weight',
+        verdict: 'counts hops and gives the wrong distances here',
       },
     ],
     source:
-      'python solutions/dijkstra_binary_heap.py prints this table and asserts the three exact methods agree. On a dense 250-vertex graph the gap narrows to 63,497 against 125,000, which is the crossover the choice of container turns on.',
+      'python solutions/dijkstra_binary_heap.py prints this table and asserts the three exact methods agree. On a dense 250-vertex graph the gap narrows to 63,497 against 125,000, a reason to time both implementations.',
   },
 
   figure: (

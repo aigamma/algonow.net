@@ -23,8 +23,8 @@ export const content = {
         some ran although they never should have: a refund of minus 20 went through.
       </p>
       <p>
-        <strong>The action to practice:</strong> validate a model&apos;s tool call before running it. The rule fits
-        in three sentences:
+        <strong>The action to practice:</strong> validate a model&apos;s tool call before running it. Here is the
+        rule.
       </p>
       <ul>
         <li>Describe what the tool accepts in a schema: for each argument its type, and any range or list of allowed values.</li>
@@ -172,8 +172,8 @@ export const content = {
           Different arguments each get their own.
         </li>
         <li>
-          <strong>Sentences as results.</strong> Every problem is an f-string that names the argument, the rule,
-          and what was sent. <code>type(value).__name__</code> is the name of a value&apos;s type, and{' '}
+          <strong>Sentences as results.</strong> Every problem names the argument and the rule it broke. A wrong
+          type or an out-of-range value is reported too. <code>type(value).__name__</code> is the name of a value&apos;s type, and{' '}
           <code>!r</code> shows a string with its quotes.
         </li>
         <li>
@@ -253,7 +253,7 @@ export const content = {
     {
       name: 'Repair the arguments instead of rejecting them',
       preferWhen: 'A mistake has one obvious meaning, such as the text 50 for the number 50, and a round trip to the model costs more than the risk.',
-      cost: 'Every repair is a guess made on the model\'s behalf. Turning text into a number is safe; guessing a missing ticket id or clamping -20 to 0.01 is not.',
+      cost: 'Every repair is a guess made on the model\'s behalf. Here the text 50 can be read as the number 50, which still has to pass the checks. Guessing a missing ticket id or clamping -20 to 0.01 would change the request.',
     },
   ],
 };

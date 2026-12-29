@@ -115,7 +115,7 @@ export const content = {
         <strong>What the file checks</strong> before it prints <code>OK</code>: every example appears exactly once in
         each epoch, the same seed gives the same batches twice, the batch sizes are 4, 4, and 2, and the next epoch&apos;s
         seed gives a different order. Run your copy and compare its output with the expected output above; they must
-        match line for line, because the standard library&apos;s shuffle is the same on every machine for the same seed.
+        match line for line, because the same Python shuffle with the same seed and input repeats the same order.
       </p>
       <p>
         <strong>The failure case.</strong> A batch size of 0 raises <code>ValueError</code>, but not at the call:
@@ -158,7 +158,7 @@ export const content = {
           <code>batches(...)</code> runs none of it; it returns a generator object. Each request for the next value,
           which a <code>for</code> loop makes for you, runs the body up to the next <code>yield</code>, hands that batch
           out, and pauses there with every local variable kept. The <code>ValueError</code> check at the top therefore
-          runs on the first request, not at the call, and only one batch exists at a time.
+          runs on the first request, not at the call, and the generator builds one batch at a time.
         </li>
         <li>
           <strong>Starts and slices.</strong> <code>range(0, len(order), batch_size)</code> counts 0, 4, 8: the start of
@@ -210,8 +210,7 @@ export const content = {
         average. Seed the shuffle because a bad batch has to be found again: the epoch&apos;s seed and the batch number
         locate it exactly. Copy before shuffling because the caller may index into its list elsewhere, and a function
         that quietly reorders its argument is a bug that surfaces far from here. Yield instead of returning a list of
-        batches because the whole epoch never needs to exist at once, which matters when the examples are streamed
-        from disk. The ragged batch is yielded by default because dropping data silently is a policy decision, which is
+        batches because the caller can take one batch at a time, though the shuffled copy still has to fit in memory. The ragged batch is yielded by default because dropping data silently is a policy decision, which is
         exactly what the practice variation makes explicit.
       </p>
       <p>
@@ -220,8 +219,7 @@ export const content = {
         <code>drop_last</code> switch. Its limits: the whole list sits in memory, so a huge dataset shuffles a list of
         indices instead of the records; a shuffle balances labels only on average, and a batch can still be lopsided by
         chance, which stratified sampling fixes; nothing here groups examples by length, so padded batches waste
-        compute; and <code>drop_last</code> drops different examples each epoch, so over many epochs every example is
-        still seen, but any single epoch is incomplete.
+        compute; and <code>drop_last</code> can leave out the same example in several epochs. Here it drops example 6 twice.
       </p>
     </>
   ),

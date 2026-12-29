@@ -30,7 +30,7 @@ export const content = {
       </p>
       <ul>
         <li>For each ticket, decide whether A is right and whether B is right. That puts it in one of four cells: both right, only A right, only B right, both wrong.</li>
-        <li>Count the four cells. Each prompt&apos;s accuracy is the sum of its two cells, so nothing is lost; the table only adds where the difference comes from.</li>
+        <li>Count the four cells. Each prompt&apos;s accuracy is the sum of its two correct cells divided by the number of tickets, so nothing is lost; the table only adds where the difference comes from.</li>
         <li>List the regressions (A right, B wrong) and the gains (A wrong, B right) by ticket id, so each one can be looked at.</li>
         <li>The four lists must have one entry per ticket. A length mismatch is rejected with a <code>ValueError</code> instead of being silently truncated.</li>
       </ul>
@@ -216,8 +216,9 @@ export const content = {
       <p>
         <strong>The pattern, and its limits.</strong> This is the paired comparison: a two-by-two table of two versions
         on the same items. It is the backbone of model-version evaluation and of A/B analysis, and the two discordant
-        cells (only A, only B) are what McNemar&apos;s test examines when the question is whether a difference is real.
-        Nine items cannot support a significance claim, so a real decision needs hundreds of items and that test. Exact
+        cells (only A, only B) are what McNemar&apos;s test examines when testing for a difference in accuracy.
+        These nine items give little evidence of a difference, and how many more you need depends on the difference
+        you want to detect. Exact
         matching needs normalization or a judge once answers are free text. And the table says where two versions differ,
         not which one is better for the business: that is a decision about the categories that regressed.
       </p>
@@ -244,13 +245,13 @@ export const content = {
   tradeoffs: [
     {
       name: 'Aggregate accuracy with a ship threshold (what shipped)',
-      preferWhen: 'The two versions are expected to differ broadly rather than in one category, and the evaluation set is large and representative, so a higher score means a better prompt almost everywhere.',
+      preferWhen: 'The two versions are expected to differ broadly rather than in one category, and the evaluation set is large and representative, and the overall score is what matters.',
       cost: 'It hides regressions that concentrate in one place. A gain of one ticket can be three gains and two losses, and the losses can all be the urgent ones. On these nine tickets it approved the prompt that broke outage routing.',
     },
     {
       name: 'Paired comparison with a significance test (McNemar on the discordant cells)',
       preferWhen: 'Deciding at scale, with hundreds of labeled items, where the question is whether the difference between the versions is real or noise. The test looks only at the two discordant cells, only A right and only B right.',
-      cost: 'More labeled items, a statistics step, and it still needs the regressions listed by id before anyone can act. Significance says the difference is real; it does not say which tickets to look at.',
+      cost: 'More labeled items, a statistics step, and it still needs the regressions listed by id before anyone can act. Significance gives evidence against equal accuracy; it does not say which tickets to look at.',
     },
     {
       name: 'A language model as a judge, rating both answers side by side',

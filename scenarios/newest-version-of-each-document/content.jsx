@@ -173,7 +173,7 @@ export const content = {
         </li>
         <li>
           <strong>Tuples are compared part by part.</strong> <code>(1, 9) &lt; (1, 10)</code>: the first
-          parts are equal, so the second decide. A tuple that runs out first is the smaller, so{' '}
+          parts are equal, so the second parts decide. A tuple that runs out first is the smaller, so{' '}
           <code>(1, 2) &lt; (1, 2, 1)</code>.
         </li>
         <li>

@@ -25,7 +25,7 @@ export const content = {
       </p>
       <p>
         <strong>The action to practice:</strong> measure calibration bin by bin, as the expected calibration error.
-        The rule fits in three sentences:
+        Here is the rule.
       </p>
       <ul>
         <li>Sort the predictions into bins by confidence.</li>
@@ -255,7 +255,7 @@ export const content = {
     },
     {
       name: 'Bins of equal count (practice)',
-      preferWhen: 'The confidences crowd into a narrow range. Every bin then holds the same number of predictions, so every gap is estimated equally well.',
+      preferWhen: 'The confidences crowd into a narrow range. Every gap is then estimated from the same number of predictions.',
       cost: 'The edges move with the data, so two models are not measured on the same ranges, and the edges no longer line up with the confidence a rule acts at.',
     },
   ],

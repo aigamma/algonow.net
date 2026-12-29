@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net gold-labels-win-over-teacher-labels preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T10:26:43.501Z",
+  "publication_sha256": "6037affe8919163b1746708222ced8186cd50be564777256fa857ac93758f263",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 5735704,
+  "objects": [
+    {
+      "stable_id": "puzzle:gold-labels-win-over-teacher-labels",
+      "slug": "gold-labels-win-over-teacher-labels",
+      "track_id": "algieba",
+      "source_sha256": "6cda6623af626bae74aeb6d6497aa6042d7344158b1cd3f7872c7f0320592da6",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "51f54095d51787fbc2fa3495e9b29eac5c7a9b3f034f1ff4050c5b5b2a829d5a",
+      "object_key": "narration/v1/puzzles/gold-labels-win-over-teacher-labels/51f54095d51787fbc2fa/algieba-af1c464f22b690b9.mp3",
+      "bytes": 2921036,
+      "sha256": "af1c464f22b690b9f8dd5447f1748fdfc4fc82709ac0fe593ba5632cc431b2b3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:gold-labels-win-over-teacher-labels",
+      "slug": "gold-labels-win-over-teacher-labels",
+      "track_id": "aoede",
+      "source_sha256": "6cda6623af626bae74aeb6d6497aa6042d7344158b1cd3f7872c7f0320592da6",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "51f54095d51787fbc2fa3495e9b29eac5c7a9b3f034f1ff4050c5b5b2a829d5a",
+      "object_key": "narration/v1/puzzles/gold-labels-win-over-teacher-labels/51f54095d51787fbc2fa/aoede-6d57afa9053645f2.mp3",
+      "bytes": 2814668,
+      "sha256": "6d57afa9053645f2fbb0cc759d33e19597e784d8ff1e728b2e9ad8ae2971f907",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

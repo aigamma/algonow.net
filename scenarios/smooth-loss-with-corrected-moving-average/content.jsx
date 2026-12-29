@@ -29,8 +29,8 @@ export const content = {
       <ul>
         <li>At every step, keep the share beta of the old average, and add the rest of the new loss.</li>
         <li>
-          After a number of steps, the 0 that the average started from still fills beta to the power of that
-          number of it. Divide the average by the share that real losses have filled: 1 minus that.
+          After each step, the weight left on the starting zero is beta raised to the step number. So divide the
+          average by one minus that weight.
         </li>
         <li>A beta of 0 is no smoothing at all. A beta below 0, or of 1 or more, is refused.</li>
       </ul>

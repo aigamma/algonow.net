@@ -198,8 +198,8 @@ export const content = {
         </tbody>
       </table>
       <p>
-        <strong>Why these decisions.</strong> Two configurations that are equal on both counts do not
-        beat each other, so twins both stay. What beats a configuration is named from the front, the
+        <strong>Why these decisions.</strong> Two configurations that are equal on both counts do not beat each
+        other, so twins either both stay or both go. What beats a configuration is named from the front, the
         cheapest and then the most accurate, so that the reason given for dropping it is the best one
         there is. The choice walks the front from the cheap end, since on the front more money always
         buys more accuracy. And <code>best_shipped</code> stays in the file, because it is what shipped.

@@ -208,8 +208,8 @@ export const content = {
       <p>
         <strong>Why these decisions.</strong> The customers are shuffled and not the tickets, because the
         customer is what the two sides must not share. A customer that does not fit is passed over and the walk
-        goes on, so validation is never larger than asked. The names are sorted before the shuffle, so that the
-        same customers and the same seed always give the same split. And the check with a set stays in the file
+        goes on, so validation is never larger than asked. The names are sorted before the shuffle, so that the same
+        customers with the same ticket counts, target and seed give the same split. And the check with a set stays in the file
         after the split is right, because the next change to the pipeline can bring the leak back.
       </p>
       <p>
@@ -257,7 +257,7 @@ export const content = {
     {
       name: 'Shuffle the groups and keep each one whole (this lesson)',
       preferWhen: 'Rows come in groups that resemble each other, and the split is made once for a fixed set of data.',
-      cost: 'The share is only as exact as the group sizes allow, and the split changes whenever the set of groups changes.',
+      cost: 'The share is only as exact as the group sizes allow, and old groups can change sides when the set of groups changes.',
     },
     {
       name: 'Decide each group by a hash of its name (the practice variation)',

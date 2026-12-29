@@ -39,10 +39,9 @@ export const content = {
   ),
   heurRole: (
     <p>
-      Supplies the <strong>growing phrase dictionary</strong>: each
-      emission except the final one registers a new phrase (the emitted phrase plus the
-      byte that broke it), so the table ends at exactly 256 + codes −
-      1 entries: asserted. The decoder replays the same rule one step
+      Supplies the <strong>growing phrase dictionary</strong>: until the table fills, each emission except the final
+      one registers a new phrase (the emitted phrase plus the
+      byte that broke it), so for a nonempty stream the table ends at min(4096, 256 + codes − 1) entries. The decoder replays the same rule one step
       behind and builds the <em>identical</em> table from the codes
       alone: no dictionary ever crosses the wire. The one corner:
       a code arriving before the decoder has built it: has a forced
@@ -127,8 +126,8 @@ export const content = {
     <>
       <strong>The dictionary is free, the machine is tiny, and the
       corner is forced.</strong> 4.36× on English-ish text and 4.65×
-      on a server log (measured, round-tripped byte-exact); the growth
-      invariant exact (table = 256 + codes − 1); the KwKwK
+      on a server log (measured, round-tripped byte-exact); the growth invariant before the cap (table = 256 + codes
+      − 1); the KwKwK
       reconstruction exercised 3,898 times across 300 trials; and
       same-kind halves share a learned dictionary for a measured 4%
       saving over starting fresh.
@@ -217,8 +216,7 @@ export const content = {
       wins: (
         <>
           Both axes at once: measured <strong>5.57× / 5.30× / 1.00×</strong>{' '}
-          across this page&apos;s three corpora: never expanding,
-          always winning: the shipped standard (zlib, PNG, gzip).
+          across the three corpora. It beats LZW even on the noise, where it adds 16 bytes.
         </>
       ),
       costs: (
@@ -238,8 +236,7 @@ export const content = {
         to learn: but LZW still pays <strong>12 bits per code</strong>{' '}
         for phrases that stay one byte long: measured on this page at{' '}
         <strong>0.70×: a 1.42× expansion</strong>, byte-for-byte worse
-        than doing nothing. (zlib on the same corpus: 1.00×: DEFLATE
-        detects the futility and stores raw blocks.) A compressor in a
+        than doing nothing. On the same corpus zlib adds 16 bytes, so the ratio rounds to 1.00×. A compressor in a
         pipeline must be allowed to say no: wrap the output with a
         did-it-shrink check, as compress&apos;s ratio monitor did in
         1984: or the archiver becomes an inflater on exactly the data
@@ -261,7 +258,7 @@ export const content = {
       {
         method: 'LZW, 12-bit codes',
         isThisUnit: true,
-        values: ['4.65×', '10,707 B'],
+        values: ['4.65×', '10,705.5 B before padding'],
         verdict: 'the dictionary rides inside the data: nothing transmitted',
       },
       {
@@ -272,14 +269,14 @@ export const content = {
       },
     ],
     source:
-      "python solutions/lzw_growing_phrase_dictionary.py prints this table and asserts: 300 round trips byte-exact across mixed alphabets plus the edges; the KwKwK corner forced on the run gadget (3 hits) and counted in the wild (3,898 across the trials); the growth invariant table = 256 + codes − 1 exact; text 4.36×, log 4.65×, random bytes 0.70× with zlib winning every corpus; and the freeze-on-drift lesson both directions: text+DNA joint 172% worse than fresh halves, same-kind joint 4% better.",
+      "python solutions/lzw_growing_phrase_dictionary.py prints this table and asserts: 300 round trips byte-exact across mixed alphabets plus the edges; the KwKwK corner forced on the run gadget (3 hits) and counted in the wild (3,898 across the trials); the growth invariant table = 256 + codes − 1 before the cap; text 4.36×, log 4.65×, random bytes 0.70× with zlib winning every corpus; and the freeze-on-drift lesson both directions: text+DNA joint 172% worse than fresh halves, same-kind joint 4% better.",
   },
 
   figure: (
     <Figure
       id="fig-lzw-dictionary"
       aspect="16 / 7"
-      caption="The dictionary rides inside the data. Every emission except the final one mints a new phrase: the emitted phrase plus the byte that broke it: so the decoder, replaying the same rule one step behind, reconstructs the identical table from the codes alone. The one corner is the code used the instant it is minted: the decoder has not built it yet, but the timing forces its value: the last phrase plus that phrase's own first byte. Nothing is transmitted but the codes; the codebook is a shadow both sides compute."
+      caption="The dictionary rides inside the data. Until the dictionary fills, every emission except the final one mints a new phrase: the emitted phrase plus the byte that broke it: so the decoder, replaying the same rule one step behind, reconstructs the identical table from the codes alone. The one corner is the code used the instant it is minted: the decoder has not built it yet, but the timing forces its value: the last phrase plus that phrase's own first byte. Nothing is transmitted but the codes; the codebook is a shadow both sides compute."
       cite={{
         text: 'Welch, "A Technique for High-Performance Data Compression", IEEE Computer 17(6), 1984: the hardware-friendly form of Ziv-Lempel 1978. Unix compress, GIF, and TIFF shipped it; the Unisys patents made DEFLATE (and PNG) the world\'s answer.',
         href: 'https://doi.org/10.1109/MC.1984.1659158',

@@ -118,7 +118,8 @@ export const content = {
         <strong>The failure case.</strong> The incident block&apos;s five steps make 267 characters, 281 with the
         heading, so <code>pack_blocks</code> raises; the demonstration catches the error and prints the rejected
         line. The budget is never raised to make a block fit, and a chunk may reach the budget exactly: the tests
-        pack a block that lands on 200 and one that lands on 201.
+        join two blocks into a chunk of exactly 200 characters, then show that one extra character starts another
+        chunk.
       </p>
       <p>
         <strong>The shipped approach on the same input.</strong> Join the five texts (463 characters, headings

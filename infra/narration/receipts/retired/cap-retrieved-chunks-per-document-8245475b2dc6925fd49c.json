@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net cap-retrieved-chunks-per-document preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T12:11:37.285Z",
+  "publication_sha256": "625f83fe7efd278b2d23de04fdb893310c9150a4e04390fc89c69457116305e3",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 5957368,
+  "objects": [
+    {
+      "stable_id": "puzzle:cap-retrieved-chunks-per-document",
+      "slug": "cap-retrieved-chunks-per-document",
+      "track_id": "algieba",
+      "source_sha256": "b40c02ecb5a23c3f49e8740acc07076466fd96fdb42732c3b28d4ccb07e9e236",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "8245475b2dc6925fd49cf4cabf6afdf39ea875ad73680d6b9c69143c6c285fb6",
+      "object_key": "narration/v1/puzzles/cap-retrieved-chunks-per-document/8245475b2dc6925fd49c/algieba-e304a0e0cad00a51.mp3",
+      "bytes": 3090860,
+      "sha256": "e304a0e0cad00a51fa8461edc477a572abca0d02a7466c3159e3bd2d4ad07b71",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:cap-retrieved-chunks-per-document",
+      "slug": "cap-retrieved-chunks-per-document",
+      "track_id": "aoede",
+      "source_sha256": "b40c02ecb5a23c3f49e8740acc07076466fd96fdb42732c3b28d4ccb07e9e236",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "8245475b2dc6925fd49cf4cabf6afdf39ea875ad73680d6b9c69143c6c285fb6",
+      "object_key": "narration/v1/puzzles/cap-retrieved-chunks-per-document/8245475b2dc6925fd49c/aoede-6717b9bc33235967.mp3",
+      "bytes": 2866508,
+      "sha256": "6717b9bc33235967f184630558e8b753c192cb3c4174bce0c89ffa58f408b91b",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

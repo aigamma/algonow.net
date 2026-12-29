@@ -19,7 +19,7 @@ export const content = {
       <p>
         Orbit exports training records as JSON Lines, packed into shards for upload. The store takes files of
         up to a fixed number of bytes. The packer that shipped measured a shard with <code>len()</code> of
-        its text, which counts characters. For English tickets the two numbers are the same. Then tickets in
+        its text, which counts characters. For tickets written entirely in ASCII the two numbers are the same. Then tickets in
         French, German, Spanish, and Japanese came through. The shards were larger in bytes than they
         looked, and the upload refused them.
       </p>
@@ -129,8 +129,8 @@ export const content = {
       </p>
       <p>
         <strong>What shipped, on the same tickets.</strong> Three of five shards are over the limit. The
-        shard of t3 and t4 has 114 characters, which fit, and 152 bytes, which do not. For plain English
-        text the two packers make the same shards, which is how this one passed its tests.
+        shard of t3 and t4 has 114 characters, which fit, and 152 bytes, which do not. For ASCII lines that each fit
+        the limit, the two packers make the same shards, which is how this one passed its tests.
       </p>
       <p>
         <strong>How it was checked.</strong> For 1,500 seeded sets of random records, whose texts mix
@@ -261,7 +261,7 @@ export const content = {
   tradeoffs: [
     {
       name: 'Measure a shard in characters (what shipped)',
-      preferWhen: 'Every text is plain English and will stay so: then the two counts are the same, and the two packers make the same shards.',
+      preferWhen: 'Every line is guaranteed to be ASCII and fit the limit: then the two counts are the same, and the two packers make the same shards.',
       cost: 'One accented letter makes the count wrong, with no error: 62 of 63 shards over the limit in the simulated export. A margin does not save it. Counted against half the limit, 8 shards were still over when the tickets came market by market.',
     },
     {
@@ -271,7 +271,7 @@ export const content = {
     },
     {
       name: 'Escape every character that is not ASCII, as json.dumps does by default',
-      preferWhen: 'The reader cannot be trusted with UTF-8. Characters and bytes are then the same, and the old packer would have been right.',
+      preferWhen: 'The reader cannot be trusted with UTF-8. Characters and bytes are then the same, though a line can still be too long for a shard.',
       cost: 'The simulated export grows by 17.8%, and its Japanese tickets by 84.2%, and nobody can read the text in the file.',
     },
   ],

@@ -60,9 +60,8 @@ export const content = {
       stipend plus discount hits the price exactly. The dance:
       try to marry everyone off using only fair cells. Stuck: the
       negotiator nudges the subsidies: raises the stuck group&apos;s
-      stipends, lowers their candidate jobs&apos; discounts: by the
-      smallest amount that makes one new cell fair. Nothing breaks,
-      the options grow, and when the last worker marries, the books
+      stipends, lowers their candidate jobs&apos; discounts: by the smallest amount that makes at least one new cell
+      fair. The pairs already matched stay fair, and the group gains a new option. When the last worker marries, the books
       balance to the cent: total subsidies equal total cost, and
       that equality <em>is</em> the proof no better wedding exists.
     </p>
@@ -71,7 +70,7 @@ export const content = {
   steps: [
     <>
       <strong>Feasible start:</strong> u = v = 0 (costs
-      non-negative): every edge has slack, none tight yet.
+      non-negative): every zero-cost edge is already tight.
     </>,
     <>
       <strong>Grow the tree:</strong> from an unmatched row,
@@ -79,8 +78,7 @@ export const content = {
     </>,
     <>
       <strong>Stuck: update duals</strong> by the minimum slack:
-      tree rows up, tree columns down: one edge snaps tight, zero
-      break.
+      tree rows up, tree columns down. At least one new edge snaps tight. The matched edges stay tight.
     </>,
     <>
       <strong>Augment:</strong> the path flips: one more row
@@ -176,7 +174,7 @@ export const content = {
       cost: 'O(E√V)',
       wins: (
         <>
-          The live unit: when costs are 0/1 (can or cannot),
+          The live unit: when all you need to know is whether a pair is allowed,
           maximum-cardinality matching in batches of shortest
           augmenting paths: far faster than carrying prices nobody
           set.

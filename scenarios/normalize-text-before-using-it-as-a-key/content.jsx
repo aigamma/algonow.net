@@ -142,8 +142,8 @@ export const content = {
         differ, and so does a dictionary.
       </p>
       <p>
-        <strong>What shipped, on the same names.</strong> Ten groups for five customers. Removing
-        outer spaces and lower case brings together two pairs: the capitals of the first name, and
+        <strong>What shipped, on the same names.</strong> Ten groups for five customers. Trimming outer spaces and
+        converting to lower case bring together two pairs: the capitals of the first name, and
         the last name with a space at its end. The other differences stay.
       </p>
       <p>
@@ -209,7 +209,7 @@ export const content = {
           to 26 places, so that the next column starts in line.
         </li>
       </ol>
-      <p><strong>Trace three names</strong> through the three steps. Each of them is changed by one step.</p>
+      <p><strong>Trace three names</strong> through the three steps. Watch what each step changes.</p>
       <table>
         <thead><tr><th>name as exported</th><th>one form</th><th>case folded</th><th>spaces squeezed</th></tr></thead>
         <tbody>

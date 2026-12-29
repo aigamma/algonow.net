@@ -23,8 +23,8 @@ export const content = {
         tickets. The deployed checkpoint was the worst one of the second half of the run.
       </p>
       <p>
-        <strong>The action to practice:</strong> stop a fine-tuning run early and keep its best checkpoint. The
-        rule fits in three sentences:
+        <strong>The action to practice:</strong> stop a fine-tuning run early and keep its best checkpoint. Track
+        the best loss as you go.
       </p>
       <ul>
         <li>After every epoch, compare the validation loss with the best one so far. A lower loss is a new best: remember its epoch.</li>
@@ -88,7 +88,7 @@ export const content = {
     { path: 'python/src/early_stopping/solution.py', role: 'reference', language: 'python', source: solutionSource, primary: true,
       description: 'The complete worked example: ten validation losses and a patience, early_stopping (the epoch to keep, its loss, and the number of epochs run), last_checkpoint (what shipped), and a demonstration that prints the losses, what a patience of 1, 2, and 3 runs and keeps, what shipped, the two rejected calls, and OK. Runs alone with Python 3.11 or newer.' },
     { path: 'python/src/early_stopping/starter.py', role: 'starter', language: 'python', source: starterSource, primary: true,
-      description: 'The practice file: the worked solution\'s losses and early_stopping, a plateau of eight losses, and an early_stopping_min_delta that ignores min_delta, with a check for it. Prints NOT OK until an improvement has to be at least min_delta.' },
+      description: 'The practice file: the worked solution\'s losses and early_stopping, a plateau of eight losses, and an early_stopping_min_delta that ignores min_delta, with a check for it. Prints NOT OK until an improvement has to exceed min_delta.' },
     { path: 'python/src/early_stopping/practice_answer.py', role: 'reference', language: 'python', source: answerSource,
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,

@@ -31,7 +31,7 @@ export const content = {
       <ul>
         <li>Split the text into words on whitespace; punctuation stays attached to its word. Positions count from 0, and a chunk&apos;s end position is one past its last word, the way Python slices work.</li>
         <li>Windows start at 0, then every <code>stride = window - overlap</code> words; each one takes <code>window</code> words, or whatever is left at the end.</li>
-        <li>The loop stops after the window that reaches the end of the text. Without that stop, one more window would start and repeat words the previous chunk already holds.</li>
+        <li>The loop stops after the window that reaches the end of the text. Without that stop, another window could start and repeat words the previous chunk already holds.</li>
         <li>A window below 1, or an overlap that is negative or not smaller than the window, raises a <code>ValueError</code>; a stride of zero would never move. An empty document gives no chunks.</li>
       </ul>
       <p>
@@ -116,8 +116,8 @@ export const content = {
         above; they must match line for line.
       </p>
       <p>
-        <strong>The failure cases.</strong> The demonstration asks for an overlap of 12 with a window of 12, which would
-        give a stride of zero and a loop that never moves, and for a window of 0; each raises a <code>ValueError</code>{' '}
+        <strong>The failure cases.</strong> The demonstration asks for an overlap of 12 with a window of 12, which
+        would give a stride of zero that Python’s range refuses, and for a window of 0; each raises a <code>ValueError</code>{' '}
         that the demonstration prints as a rejected line naming the setting. The tests in the project download also
         check a negative overlap, that a blank document gives no chunks, that a document shorter than the window is
         one chunk, and that a window of 2 with an overlap of 1 steps one word at a time.
@@ -128,7 +128,7 @@ export const content = {
         begins &quot;timeout to thirty seconds,&quot;. With an overlap of 4 the instruction lies whole in c3. The
         overlap is not free: 55 words are stored for 39, 1.41 times the text to embed and search, against exactly 39
         with no overlap. The guarantee is measured by brute force over every position and length: with an overlap of
-        4, every span of up to 5 words is whole in some chunk; with no overlap, only single words are. All three
+        4, every span of up to 5 words is whole in some chunk; with no overlap, only single words are guaranteed to be. All three
         measurements are tests in the project download.
       </p>
     </>
@@ -253,7 +253,7 @@ export const content = {
     {
       name: 'Fixed windows with no overlap (what shipped)',
       preferWhen: 'Storage and embedding cost are the constraint and the questions ask about single facts that fit inside a window: it stores each word once and is the simplest chunker there is.',
-      cost: 'Every boundary is a potential cut with no guarantee at all beyond single words; on this paragraph the boundary at 24 split the one instruction the runbook exists for, and nothing in the index can put it back together.',
+      cost: 'Every boundary is a potential cut with no guarantee at all beyond single words; on this paragraph the boundary at 24 split the one instruction the runbook exists for, and no single chunk holds it all.',
     },
     {
       name: 'Sliding windows with overlap (this lesson)',

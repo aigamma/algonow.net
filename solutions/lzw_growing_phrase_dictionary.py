@@ -178,5 +178,5 @@ if __name__ == "__main__":
     for name, size, lz_ratio, zl_ratio in rows:
         print(f"  {name:<18} {size:>8,} {lz_ratio:>10.2f}x {zl_ratio:>8.2f}x")
     print(f"the corner, counted: KwKwK hit {kw_run['kwkwk']} time(s) on the run gadget and {kw_total['kwkwk']} time(s) across the 300 round-trip trials: the decoder rebuilt codes it had never seen")
-    print(f"the growth invariant: table == 256 + codes - 1, exact; the drift lesson: joint text+dna costs {drift_pct:.0f}% MORE than fresh dictionaries per half, while same-kind halves save {reuse_pct:.0f}% by sharing: compress's CLEAR code exists for this")
+    print(f"on this nonempty trial before the cap: table == 256 + codes - 1; the drift lesson: joint text+dna costs {drift_pct:.0f}% MORE than fresh dictionaries per half, while same-kind halves save {reuse_pct:.0f}% by sharing: compress's CLEAR code exists for this")
     print("OK: 300 round trips plus edges, the KwKwK corner forced and counted, the growth invariant exact, noise expansion and the zlib race measured, and the freeze-on-drift lesson asserted both directions")

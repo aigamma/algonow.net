@@ -182,7 +182,7 @@ export const content = {
         </li>
         <li>
           <strong>Filtering with a loop.</strong> <code>ids_with(rows, &quot;changed&quot;)</code> walks the rows and
-          collects the ids whose decision matches, and the demonstration calls it three times. The plus sign between
+          collects the ids whose decision matches, and the demonstration calls it four times, for changed, new, deleted and unchanged. The plus sign between
           two lists joins them, so <code>embed</code> is the changed ids followed by the new ones.
         </li>
         <li>

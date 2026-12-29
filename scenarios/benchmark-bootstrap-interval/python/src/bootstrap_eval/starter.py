@@ -29,7 +29,7 @@ def accuracy(results):
 
 
 def percentile(values, share):
-    """The value sitting at the given share of the sorted list (nearest rank,
+    """The value sitting at the given share of the sorted list (rounded index,
     one of several conventions): 2.5 means the 2.5th percentile."""
     ordered = sorted(values)
     position = round(share / 100 * (len(ordered) - 1))

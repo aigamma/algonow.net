@@ -2,8 +2,8 @@
   "schema_version": 1,
   "content_id": "puzzle:scale-soft-loss-by-temperature-squared",
   "source_path": "src/content/scale-soft-loss-by-temperature-squared.narration.js",
-  "source_sha256": "9ca5c99f21c10910a7eb0e85df5462251a22290cf8a293c1ebf71a8765780a2d",
-  "source_characters": 12925,
+  "source_sha256": "a91d50162d83f1e7bb0b2a18c53c8fdeba111739b1fff28f41c4bdf3e00f878b",
+  "source_characters": 12815,
   "recipe": {
     "schema_version": 1,
     "provider": "Google Cloud Text-to-Speech",
@@ -42,9 +42,9 @@
     }
   },
   "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
-  "release_sha256": "ed548c29eba8730b1df9e16bd694fb35115917d9673b33c440b115ecd99aad26",
-  "generated_at": "2026-12-26T08:08:50.701Z",
-  "generated_characters": 25850,
+  "release_sha256": "3bc328e7809b486c31db0e999059da98c1529ea8b00a318fdc5e5eeba45b2618",
+  "generated_at": "2026-12-29T20:20:58.189Z",
+  "generated_characters": 25630,
   "default_voice": "aoede",
   "default_rate": 1.25,
   "rate_options": [
@@ -69,9 +69,9 @@
     {
       "id": "request-001",
       "index": 1,
-      "characters": 4214,
-      "utf8_bytes": 4230,
-      "sha256": "e3585d8385b507f04e284e869a47765caeda6c8b144a800e64ee502107c87c7f"
+      "characters": 4094,
+      "utf8_bytes": 4110,
+      "sha256": "2f7ee50b160f5291897f904861a9c416b006ab4327386912da06dfc3e5efd253"
     },
     {
       "id": "request-002",
@@ -83,9 +83,9 @@
     {
       "id": "request-003",
       "index": 3,
-      "characters": 4932,
-      "utf8_bytes": 4940,
-      "sha256": "7824215408e58db11be2328cc0faccd73617244417d078371a55e5661eac679d"
+      "characters": 4942,
+      "utf8_bytes": 4950,
+      "sha256": "f36f111f9cd6a6ae186ae195255bec367e27a2b38eaf65b0f3ae775103e480ca"
     },
     {
       "id": "request-004",
@@ -101,26 +101,6 @@
     "container": "mp3"
   },
   "segments": [
-    {
-      "id": "scale-soft-loss-by-temperature-squared.00-disclosure",
-      "label": "AI Narration Disclosure",
-      "source_fields": [],
-      "excluded_fields": [
-        "content.code",
-        "solution source",
-        "inline literal code tokens",
-        "rendered code editor payloads",
-        "copy controls",
-        "language badges",
-        "line numbers",
-        "output consoles",
-        "syntax highlighting labels",
-        "navigation",
-        "player controls"
-      ],
-      "utf8_bytes": 123,
-      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
-    },
     {
       "id": "scale-soft-loss-by-temperature-squared.01-brief",
       "label": "Engineering Brief",
@@ -141,8 +121,8 @@
         "navigation",
         "player controls"
       ],
-      "utf8_bytes": 2141,
-      "sha256": "b58008f30e42f598a692e8deccce82a2aa1872e1fba51395d2997298173ab4a0"
+      "utf8_bytes": 2146,
+      "sha256": "16c0924605daa4497173bf99806bc8170b514c1bee3e818a3090542376231d89"
     },
     {
       "id": "scale-soft-loss-by-temperature-squared.02-solution",
@@ -233,8 +213,8 @@
         "navigation",
         "player controls"
       ],
-      "utf8_bytes": 2114,
-      "sha256": "4bba511341599a29123c21e232eb42b242897943561e699478adb60661739594"
+      "utf8_bytes": 2124,
+      "sha256": "896649384ef096dba41fd01ad5929fa06274c9da563d48ad21d40585a70b9b9a"
     },
     {
       "id": "scale-soft-loss-by-temperature-squared.06-tradeoffs",
@@ -312,35 +292,35 @@
       "gender": "female",
       "language_code": "en-US",
       "voice_id": "en-US-Chirp3-HD-Aoede",
-      "object_key": "narration/v1/puzzles/scale-soft-loss-by-temperature-squared/ed548c29eba8730b1df9/aoede-575b25ad9e0c46e2.mp3",
+      "object_key": "narration/v1/puzzles/scale-soft-loss-by-temperature-squared/3bc328e7809b486c31db/aoede-524a1c7c90a9f5af.mp3",
       "content_type": "audio/mpeg",
       "cache_control": "public,max-age=31536000,immutable",
-      "bytes": 3253484,
-      "sha256": "575b25ad9e0c46e23f377664b0948cdb62a84cca6f787d7f0263d094da1d644e",
+      "bytes": 3183596,
+      "sha256": "524a1c7c90a9f5af2d8c85bbbbb6f4489558602237b79fe06a55b8f76cee014c",
       "request_parts": [
         {
           "request_index": 1,
-          "request_sha256": "e3585d8385b507f04e284e869a47765caeda6c8b144a800e64ee502107c87c7f",
-          "bytes": 1090656,
-          "sha256": "2474d3e2e53d14213728e2fb11e6c257dc9760af145b0eaff5c554c1926cf20c"
+          "request_sha256": "2f7ee50b160f5291897f904861a9c416b006ab4327386912da06dfc3e5efd253",
+          "bytes": 1029216,
+          "sha256": "3b021a47c3b29463b96c4eba008ab9fdf56245d64906d26ee397621a2c6ede1c"
         },
         {
           "request_index": 2,
           "request_sha256": "71728383e0f3ae96be92909f3b1f3974a04b4db4cda354ed11620513f8384948",
-          "bytes": 863904,
-          "sha256": "366f572262d6f5ba0e2960846d20d1fbd8839f845f5ba2b8b249872a4b77c743"
+          "bytes": 827136,
+          "sha256": "2710ea752e72dee27c38e7193fa5ef9d433a66542407e1f840eb49c0585e9a17"
         },
         {
           "request_index": 3,
-          "request_sha256": "7824215408e58db11be2328cc0faccd73617244417d078371a55e5661eac679d",
-          "bytes": 1228896,
-          "sha256": "bada01c3616ec9c99e302f0961c139132341566e029c86280998acadab336cf3"
+          "request_sha256": "f36f111f9cd6a6ae186ae195255bec367e27a2b38eaf65b0f3ae775103e480ca",
+          "bytes": 1256064,
+          "sha256": "a83a1ee9d4e31a5b13a5793b55c7402974e060e7ff6c5f8527f0194a0a636f21"
         },
         {
           "request_index": 4,
           "request_sha256": "be4a8e2ff7dc9f56eabfb1f7f92a8e13d2670659f1fddfcf7cdce6ec50d9ad28",
-          "bytes": 69792,
-          "sha256": "734bb725620dd2dc51e63b7127a8c79d3760ac4e0b62b808b38b22849caa481d"
+          "bytes": 70944,
+          "sha256": "178df8e8d3b9baf442f9b01d12081efb94a154ccd5849774dbe4284197044182"
         }
       ]
     },
@@ -349,35 +329,35 @@
       "gender": "male",
       "language_code": "en-US",
       "voice_id": "en-US-Chirp3-HD-Algieba",
-      "object_key": "narration/v1/puzzles/scale-soft-loss-by-temperature-squared/ed548c29eba8730b1df9/algieba-3b7f8e6fb4506ed8.mp3",
+      "object_key": "narration/v1/puzzles/scale-soft-loss-by-temperature-squared/3bc328e7809b486c31db/algieba-1d69189204a19791.mp3",
       "content_type": "audio/mpeg",
       "cache_control": "public,max-age=31536000,immutable",
-      "bytes": 3358892,
-      "sha256": "3b7f8e6fb4506ed852fa7764cffb6983026096a78d46563798cc89ac4b7d15a3",
+      "bytes": 3387020,
+      "sha256": "1d69189204a197914914f40d966f83f7d6d1c2c5f980f001bedf83fada439a83",
       "request_parts": [
         {
           "request_index": 1,
-          "request_sha256": "e3585d8385b507f04e284e869a47765caeda6c8b144a800e64ee502107c87c7f",
-          "bytes": 1140576,
-          "sha256": "f353d36cbf0badc690d0e6c4ca43a2ff9b87ef7442c2890b009a7f63c09715bf"
+          "request_sha256": "2f7ee50b160f5291897f904861a9c416b006ab4327386912da06dfc3e5efd253",
+          "bytes": 1086144,
+          "sha256": "d056ce41274bceae36be5d0927bccd74aa37e786f7e22c968f76135db6b27c3e"
         },
         {
           "request_index": 2,
           "request_sha256": "71728383e0f3ae96be92909f3b1f3974a04b4db4cda354ed11620513f8384948",
-          "bytes": 894624,
-          "sha256": "7b0e3ec48d6f29f08b7dddf25ca52da0999d78c6d40495d557eef086fdd96575"
+          "bytes": 938784,
+          "sha256": "bd05be6a2ec5390c76c47b66054d47e6132c3c5e5cc61b86298bd02ae0c10f6f"
         },
         {
           "request_index": 3,
-          "request_sha256": "7824215408e58db11be2328cc0faccd73617244417d078371a55e5661eac679d",
-          "bytes": 1252512,
-          "sha256": "92a9a45cda7a161df894ea568086aa6f588bf84fdb7120e4d9375773dccd5ff7"
+          "request_sha256": "f36f111f9cd6a6ae186ae195255bec367e27a2b38eaf65b0f3ae775103e480ca",
+          "bytes": 1294464,
+          "sha256": "61cec1ea415a73c3190eb5858de7593806ee3d1234b8ae726dd5c20b00f19131"
         },
         {
           "request_index": 4,
           "request_sha256": "be4a8e2ff7dc9f56eabfb1f7f92a8e13d2670659f1fddfcf7cdce6ec50d9ad28",
-          "bytes": 70944,
-          "sha256": "aec8efd0713eedacaaefcb376513c16ca7344fc4a5b83af84d3db4a22627cf4b"
+          "bytes": 67392,
+          "sha256": "430c1ecba6f9a1b61d77c0a6de2d49a589fe469ecdc8c067b227d29528f0e740"
         }
       ]
     }

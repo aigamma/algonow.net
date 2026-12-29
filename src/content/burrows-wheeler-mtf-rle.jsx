@@ -8,7 +8,7 @@ export const content = {
     'A block of text to compress: and a suspicion that its redundancy lives in context: which letter follows which: where no per-symbol coder can see it.',
   task: 'A reversible transform that moves the redundancy to where a dumb coder can eat it.',
   constraint:
-    'Reversibility is non-negotiable and measured byte-exact at every stage. And one identity is asserted to the bit: the transform’s output has EXACTLY the raw text’s order-0 entropy (3.9017053931 bits, both): a permutation compresses nothing: the compression happens after, and the meters show where.',
+    'Reversibility is non-negotiable and measured byte-exact at every stage. And one identity is asserted to the bit: the transform’s output has the same order-0 entropy as the text with its sentinel (3.9017053931 bits, both): a permutation compresses nothing: the compression happens after, and the meters show where.',
 
   origins: (
     <p>
@@ -126,8 +126,8 @@ export const content = {
   strength: (
     <>
       <strong>Reversible to the byte, and every claim carries a
-      meter.</strong> Round trips at every stage on 300 strings and
-      the 21,697-char corpus; the permutation identity exact to ten
+      meter.</strong> Round trips at every stage on 300 strings and a transform round trip on the 21,697-character
+      corpus; the permutation identity exact to ten
       decimals; clustering measured (runs 1.02 → 4.35); the MTF gain
       measured from both sides (85.5% vs 7.3% small symbols; 1.36 vs
       4.23 bits); the RLE fold measured with its raw-side null
@@ -236,8 +236,7 @@ export const content = {
       <>
         The demo is seductive: run BWT, see the beautiful runs,
         declare victory: and the page&apos;s central identity says
-        what you shipped: the output has <strong>exactly</strong>{' '}
-        the input&apos;s order-0 entropy: 3.9017053931 bits, equal
+        what you shipped: the output has <strong>exactly</strong> the order-0 entropy of the input with its sentinel: 3.9017053931 bits, equal
         to ten decimals, because a permutation changes no symbol
         counts. Zero bytes were compressed: information was{' '}
         <em>moved</em>, never removed: and a gzip of the transformed
@@ -254,7 +253,7 @@ export const content = {
 
   contest: {
     instance:
-      'a 21,697-char english-ish corpus through the bzip2-shaped pipeline; referee: byte-exact round trips at every stage, entropy identities asserted to the bit',
+      'a 21,697-char english-ish corpus through the bzip2-shaped pipeline; referee: byte-exact round trips at every stage on 300 strings, plus a transform round trip on the full corpus',
     columns: ['H0 bits/sym', 'note'],
     rows: [
       {
@@ -281,7 +280,7 @@ export const content = {
       },
     ],
     source:
-      "python solutions/burrows_wheeler_mtf_rle.py prints this table and asserts: round trips at every stage (BWT/LF, MTF, RLE) on 300 mixed strings and the corpus; the BWT output a provable permutation with H0 equal to raw's to 1e-12 (3.9017053931 bits); mean run 1.02 → 4.35 (> 2.2×); MTF small-symbol fraction 85.5% vs 7.3% and H0 1.36 vs 4.23; RLE folding MTF(BWT) to 6,273 symbols from 21,698 with the raw-side null result (21,697 survive); and the suffix-array-built transform inverted by LF everywhere.",
+      "python solutions/burrows_wheeler_mtf_rle.py prints this table and asserts: round trips at every stage (BWT/LF, MTF, RLE) on 300 mixed strings and a transform round trip on the full corpus; the BWT output a provable permutation with H0 equal to that of the input including its sentinel to 1e-12 (3.9017053931 bits); mean run 1.02 → 4.35 (> 2.2×); MTF small-symbol fraction 85.5% vs 7.3% and H0 1.36 vs 4.23; RLE folding MTF(BWT) to 6,273 symbols from 21,698 with the raw-side null result (21,697 survive); and the suffix-array-built transform inverted by LF everywhere.",
   },
 
   figure: (

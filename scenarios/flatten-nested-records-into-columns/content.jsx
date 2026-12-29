@@ -117,7 +117,7 @@ export const content = {
       <p>
         <strong>What shipped, on the same records.</strong> Four columns, where the records hold values under
         twelve different names. The cell for <code>usage</code> is text that cannot be turned into a number,
-        so nothing can be added up. And the request that failed is missing only because of where it stood: with
+        so nothing can be added up. And the error field of the failed request is missing only because of where the request stood: with
         that record first in the file, what shipped would have had a column for its error. The flat table has
         the same twelve columns in any order of the records.
       </p>

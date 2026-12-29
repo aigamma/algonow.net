@@ -206,8 +206,8 @@ export const content = {
       <p>
         <strong>The pattern, and its limits.</strong> Numbers are added only on one scale. The limits:
         the lowest chunk of a list gets 0, the same as a chunk the list does not have, although it was
-        found. The scale depends on the list: when its lowest chunk leaves, every other score in it
-        changes. One chunk far above the others presses the rest together near 0. And a small weight on
+        found. The scale depends on the list: when its lowest chunk leaves, scores in between can change, while the
+        highest stays at one. One chunk far above the others presses the rest together near 0. And a small weight on
         the scores as they come can hide the problem, but only until the scores change: a longer
         question has larger keyword scores, and the weight no longer fits.
       </p>
@@ -249,7 +249,7 @@ export const content = {
       cost: 'The lowest chunk of a list counts as if it were missing, and one chunk far above the rest presses the others together.',
     },
     {
-      name: 'Add one over sixty plus the place in each list (reciprocal rank fusion)',
+      name: 'Add 1 / (60 + rank) for each appearance (reciprocal rank fusion)',
       preferWhen: 'The scores cannot be trusted or compared at all: only the order of each list is used.',
       cost: 'A place says nothing of how far ahead a chunk is: in the simulated queries, where one of the two lists is always guessing, it finds 944 of 1,800.',
     },

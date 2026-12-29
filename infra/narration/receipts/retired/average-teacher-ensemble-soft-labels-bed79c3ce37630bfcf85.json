@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net average-teacher-ensemble-soft-labels preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T05:36:38.826Z",
+  "publication_sha256": "291cea2e40b02218290a209d10b654978e0df4cc9dfa6c807db73a9866d1b346",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 7483672,
+  "objects": [
+    {
+      "stable_id": "puzzle:average-teacher-ensemble-soft-labels",
+      "slug": "average-teacher-ensemble-soft-labels",
+      "track_id": "algieba",
+      "source_sha256": "b6df53fa93141270245104d6dea7ea1d3c01c3e8ddf9541f953c1a2e5f812161",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "bed79c3ce37630bfcf855cd598d2c5ca03f6b0fef98595f43232d5ef870e4689",
+      "object_key": "narration/v1/puzzles/average-teacher-ensemble-soft-labels/bed79c3ce37630bfcf85/algieba-24d2515c2dd63bd7.mp3",
+      "bytes": 3846476,
+      "sha256": "24d2515c2dd63bd767257a457091c5cfc93da8f3315f88c67a393ff572ae94cc",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:average-teacher-ensemble-soft-labels",
+      "slug": "average-teacher-ensemble-soft-labels",
+      "track_id": "aoede",
+      "source_sha256": "b6df53fa93141270245104d6dea7ea1d3c01c3e8ddf9541f953c1a2e5f812161",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "bed79c3ce37630bfcf855cd598d2c5ca03f6b0fef98595f43232d5ef870e4689",
+      "object_key": "narration/v1/puzzles/average-teacher-ensemble-soft-labels/bed79c3ce37630bfcf85/aoede-3715ac7246b4c4d3.mp3",
+      "bytes": 3637196,
+      "sha256": "3715ac7246b4c4d3b7b466a9c8f4823cb2df456643f45e9a19df42c80f5dcb6e",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

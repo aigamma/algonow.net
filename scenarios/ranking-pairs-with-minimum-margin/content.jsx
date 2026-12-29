@@ -25,7 +25,7 @@ export const content = {
       </p>
       <p>
         <strong>The action to practice:</strong> build ranking pairs from teacher scores, with a minimum margin.
-        The rule fits in three sentences:
+        Here is the rule.
       </p>
       <ul>
         <li>For each query, sort its passages by teacher score, highest first.</li>
@@ -245,7 +245,7 @@ export const content = {
     },
     {
       name: 'Pairs with a minimum margin (this lesson)',
-      preferWhen: 'The student learns an order from pairs, and the noise in the teacher\'s scores has been measured. Every kept pair then points the same way on every run.',
+      preferWhen: 'The student learns an order from pairs, and the noise in the teacher\'s scores has been measured. If neither score moves by more than the assumed bound, every kept pair still points the same way.',
       cost: 'Real but small preferences are thrown away with the noise, a query whose passages score alike yields no pairs at all, and the margin is one more number to choose.',
     },
     {

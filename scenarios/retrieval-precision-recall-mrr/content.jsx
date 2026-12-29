@@ -24,7 +24,7 @@ export const content = {
       </p>
       <p>
         <strong>The action to practice:</strong> score two rankings on the same questions with the three standard
-        retrieval numbers, each a function of a ranked list, the set of relevant ids, and <code>k</code>:
+        retrieval numbers, using each ranked list and its relevant ids, with a cutoff of <code>k</code> for precision and recall.
       </p>
       <ul>
         <li><strong>Precision at k:</strong> of the first <code>k</code> results, the fraction that are relevant.</li>
@@ -127,8 +127,8 @@ export const content = {
         for every question the two models put the same relevant chunks inside the top three, so precision and recall
         tie exactly at 0.333 and 0.750, while the first hit moves from position 3 to 1 on q1 and from 2 to 1 on q2.
         The mean reciprocal rank rises from 0.458 to 0.625. The table also shows two things the feeling hid: q3
-        slipped from position 1 to 2, and q4&apos;s relevant chunk is missing from both top fives, which points at
-        the index rather than the model. All of this is pinned by the tests in the project download.
+        slipped from position 1 to 2, and q4&apos;s relevant chunk is missing from both top fives, so check whether
+        it is indexed and where each model ranked it. All of this is pinned by the tests in the project download.
       </p>
     </>
   ),
@@ -255,7 +255,7 @@ export const content = {
     {
       name: 'Eyeballing a few queries (what shipped)',
       preferWhen: 'A prototype with no judged questions yet, where the goal is to notice gross failures, such as a category of question that returns nothing usable.',
-      cost: 'No baseline and no paired comparison, so a model that merely reorders the same hits looks like a breakthrough and a model that drops q3 to second place goes unnoticed. The decision cannot be repeated or defended, and it never reveals that q4 is missing from the index.',
+      cost: 'No baseline and no paired comparison, so a model that merely reorders the same hits looks like a breakthrough and a model that drops q3 to second place goes unnoticed. The decision cannot be repeated or defended, and it can miss the fact that neither model put the relevant chunk for q4 in its top five.',
     },
     {
       name: 'Precision at k, recall at k, and MRR (this lesson)',

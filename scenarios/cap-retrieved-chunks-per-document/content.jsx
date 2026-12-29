@@ -69,8 +69,8 @@ export const content = {
         result in order of score again.
       </p>
       <p>
-        <strong>Expected result.</strong> With a cap of 1 the context holds five chunks, the fifth of
-        them handbook#13. With a cap of 2 nothing changes.
+        <strong>Expected result.</strong> With a cap of 1 the last open place goes to handbook#13. Once the five
+        chunks are sorted it ranks second. With a cap of 2 nothing changes.
       </p>
       <details>
         <summary>Show the answer</summary>
@@ -137,7 +137,7 @@ export const content = {
         queries against 163. In the other 138 the answer is a procedure of three chunks in the long
         document. There the context holds 80 percent of its chunks as shipped and 43 percent with the
         cap, and never the whole procedure. In all, 657 of 1,138 answering chunks are found as shipped
-        and 671 with the cap: the cap does not find more, it finds for other questions.
+        and 671 with the cap: the cap changes which questions get the chunks they need.
       </p>
     </>
   ),

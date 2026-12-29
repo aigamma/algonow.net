@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net split-student-errors-inherited-or-own preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T08:42:06.842Z",
+  "publication_sha256": "ecf9c0daf1e2c395ea3bbb45214206fb5cbe8782fd6478eaabb6ea8e9f57c4e1",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 5963416,
+  "objects": [
+    {
+      "stable_id": "puzzle:split-student-errors-inherited-or-own",
+      "slug": "split-student-errors-inherited-or-own",
+      "track_id": "algieba",
+      "source_sha256": "86e7a9266fab94aa5bbec76c319e2fd75a4326f87b687488ca9963f37527c40f",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "b278d58ee5dde6472aa33f880d9d9944cf01eb0a9e69ea0bc2f75467814b3fb1",
+      "object_key": "narration/v1/puzzles/split-student-errors-inherited-or-own/b278d58ee5dde6472aa3/algieba-4cef1afc0599ed38.mp3",
+      "bytes": 3015116,
+      "sha256": "4cef1afc0599ed38fdb97209ece211de96f06e0888b6cb09601cb5a604caf6cd",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:split-student-errors-inherited-or-own",
+      "slug": "split-student-errors-inherited-or-own",
+      "track_id": "aoede",
+      "source_sha256": "86e7a9266fab94aa5bbec76c319e2fd75a4326f87b687488ca9963f37527c40f",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "b278d58ee5dde6472aa33f880d9d9944cf01eb0a9e69ea0bc2f75467814b3fb1",
+      "object_key": "narration/v1/puzzles/split-student-errors-inherited-or-own/b278d58ee5dde6472aa3/aoede-4b2be6301d7e075e.mp3",
+      "bytes": 2948300,
+      "sha256": "4b2be6301d7e075eb0da92cd56aef42d270dacbb8e5a5194b9f62ce63a374329",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

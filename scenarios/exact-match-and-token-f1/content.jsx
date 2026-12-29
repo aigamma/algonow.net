@@ -203,8 +203,8 @@ export const content = {
         so the means are 0.400 and 0.633.
       </p>
       <p>
-        <strong>Why these decisions.</strong> Normalizing before comparing is the repair, not a shortcut: every
-        difference that string equality punished was a difference of format. Articles are dropped because SQuAD
+        <strong>Why these decisions.</strong> Normalizing before comparing is the repair, not a shortcut: string
+        equality punished differences of format even where the words agreed. Articles are dropped because SQuAD
         drops them and they carry no answer content. Two metrics are reported because they answer two questions,
         whether the answer is exactly right and how close it came, and keeping both avoids an argument over one
         number. F1 rather than precision alone, because precision rewards a one-word answer and recall rewards

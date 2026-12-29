@@ -2,8 +2,8 @@
   "schema_version": 1,
   "content_id": "puzzle:share-one-deadline-across-retries",
   "source_path": "src/content/share-one-deadline-across-retries.narration.js",
-  "source_sha256": "808cc298793a0a665366a2524b136b24a20c4c493e9ab385900fc5840b165004",
-  "source_characters": 14923,
+  "source_sha256": "5eca1c47d7a97bce165875b7978a79665561dbfdcf70fe7399cb3825e3490e58",
+  "source_characters": 14805,
   "recipe": {
     "schema_version": 1,
     "provider": "Google Cloud Text-to-Speech",
@@ -42,9 +42,9 @@
     }
   },
   "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
-  "release_sha256": "ff4112a9adab7888474eca2c34beb0abe5277576b0063326b54fcf3ff79f528f",
-  "generated_at": "2026-12-26T09:34:01.447Z",
-  "generated_characters": 29846,
+  "release_sha256": "36d23b85d625e430c6d3f2dca217b13af7c5d613128ea41c5d6b8ec134af7cb6",
+  "generated_at": "2026-12-29T20:23:04.674Z",
+  "generated_characters": 29610,
   "default_voice": "aoede",
   "default_rate": 1.25,
   "rate_options": [
@@ -69,23 +69,23 @@
     {
       "id": "request-001",
       "index": 1,
-      "characters": 2796,
-      "utf8_bytes": 2798,
-      "sha256": "54010c65b2cb51a16dafccc60be30b277be4633b73daf226fcc35dd78dd4f55d"
+      "characters": 4909,
+      "utf8_bytes": 4911,
+      "sha256": "1b5742228ef8aab8407b9327ace1e3c5b810d2cbfb1386cdd6e95da5daa7bc32"
     },
     {
       "id": "request-002",
       "index": 2,
-      "characters": 4603,
-      "utf8_bytes": 4603,
-      "sha256": "9c261dec09eb5f3945231b6035fb794c7ec1e111050e6971671a6adab14ace8d"
+      "characters": 3519,
+      "utf8_bytes": 3519,
+      "sha256": "db311115afee769f8934654a0d10b87806386fdce5ff74626318b7edb00ff8e6"
     },
     {
       "id": "request-003",
       "index": 3,
-      "characters": 4796,
-      "utf8_bytes": 4796,
-      "sha256": "8b42fa5e23f9e008cc0fbd89febbc38bd1293d37f0c9ce96d66f7808ef7a084c"
+      "characters": 3649,
+      "utf8_bytes": 3649,
+      "sha256": "d0ef03a20b0c025548251927f6524f8082783cf65932e8b0c9502ac8e2e4db57"
     },
     {
       "id": "request-004",
@@ -101,26 +101,6 @@
     "container": "mp3"
   },
   "segments": [
-    {
-      "id": "share-one-deadline-across-retries.00-disclosure",
-      "label": "AI Narration Disclosure",
-      "source_fields": [],
-      "excluded_fields": [
-        "content.code",
-        "solution source",
-        "inline literal code tokens",
-        "rendered code editor payloads",
-        "copy controls",
-        "language badges",
-        "line numbers",
-        "output consoles",
-        "syntax highlighting labels",
-        "navigation",
-        "player controls"
-      ],
-      "utf8_bytes": 123,
-      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
-    },
     {
       "id": "share-one-deadline-across-retries.01-brief",
       "label": "Engineering Brief",
@@ -187,8 +167,8 @@
         "navigation",
         "player controls"
       ],
-      "utf8_bytes": 2363,
-      "sha256": "635fd350ea1fa9e2013ac959b6dc11ca986251575c2cbd7812394f8e880ffd79"
+      "utf8_bytes": 2370,
+      "sha256": "61218979a00339d3d4307f1df884e1851b298f4816b1c138d0e4b88abf6b3cdd"
     },
     {
       "id": "share-one-deadline-across-retries.04-visual",
@@ -312,35 +292,35 @@
       "gender": "female",
       "language_code": "en-US",
       "voice_id": "en-US-Chirp3-HD-Aoede",
-      "object_key": "narration/v1/puzzles/share-one-deadline-across-retries/ff4112a9adab7888474e/aoede-0e7e2d9da5990bb9.mp3",
+      "object_key": "narration/v1/puzzles/share-one-deadline-across-retries/36d23b85d625e430c6d3/aoede-ae41a770dbb23d7b.mp3",
       "content_type": "audio/mpeg",
       "cache_control": "public,max-age=31536000,immutable",
-      "bytes": 3803564,
-      "sha256": "0e7e2d9da5990bb992d0a6bb0ffb1b53c5158217a8b15e423f9fc25c9e6aa66c",
+      "bytes": 3697772,
+      "sha256": "ae41a770dbb23d7b4825fc6b16a97d5785f83dcd9abde82fe860fc745f3203f8",
       "request_parts": [
         {
           "request_index": 1,
-          "request_sha256": "54010c65b2cb51a16dafccc60be30b277be4633b73daf226fcc35dd78dd4f55d",
-          "bytes": 663552,
-          "sha256": "751a497ebd2bd7d2b2caaa39755d6a55c1b042ac6b31e0a444f8c6be81f91991"
+          "request_sha256": "1b5742228ef8aab8407b9327ace1e3c5b810d2cbfb1386cdd6e95da5daa7bc32",
+          "bytes": 1329312,
+          "sha256": "0f2fb1395c8c73074f60af60aef4381f5cf6877b8bd923aea603a80232f5ecde"
         },
         {
           "request_index": 2,
-          "request_sha256": "9c261dec09eb5f3945231b6035fb794c7ec1e111050e6971671a6adab14ace8d",
-          "bytes": 1312224,
-          "sha256": "546d8d813c71b5163bcbd3988b08398829e18c4daac8c0ecf3992456ef60b37f"
+          "request_sha256": "db311115afee769f8934654a0d10b87806386fdce5ff74626318b7edb00ff8e6",
+          "bytes": 823776,
+          "sha256": "fa615b4dea92ed149c90f49042930a50f02770913a2e64efc7543dded42c3c31"
         },
         {
           "request_index": 3,
-          "request_sha256": "8b42fa5e23f9e008cc0fbd89febbc38bd1293d37f0c9ce96d66f7808ef7a084c",
-          "bytes": 1195296,
-          "sha256": "399fec4feabc37c8e457ef7d8892945640a959a2f45762b36ab5d77efaebbc5b"
+          "request_sha256": "d0ef03a20b0c025548251927f6524f8082783cf65932e8b0c9502ac8e2e4db57",
+          "bytes": 876096,
+          "sha256": "1946edb798d2063d82f0de7557232627f0a253d7d9313071c7fff198aaa01f25"
         },
         {
           "request_index": 4,
           "request_sha256": "17fa25ac5b865c95d8e93504a81c1960d4254f2824f9855c88099d2cab9b0e04",
-          "bytes": 632256,
-          "sha256": "7605004a812dcce882fb1725069fc3cd90db488dcc45d83e4e84c2997c904084"
+          "bytes": 668352,
+          "sha256": "cce59017d75d8816c2321974f40f11f814299f2aa560a090ce1983ce43f9eab5"
         }
       ]
     },
@@ -349,35 +329,35 @@
       "gender": "male",
       "language_code": "en-US",
       "voice_id": "en-US-Chirp3-HD-Algieba",
-      "object_key": "narration/v1/puzzles/share-one-deadline-across-retries/ff4112a9adab7888474e/algieba-717829b7f192e45f.mp3",
+      "object_key": "narration/v1/puzzles/share-one-deadline-across-retries/36d23b85d625e430c6d3/algieba-e3b018641e8156c8.mp3",
       "content_type": "audio/mpeg",
       "cache_control": "public,max-age=31536000,immutable",
-      "bytes": 3994988,
-      "sha256": "717829b7f192e45f24a45cb73ecfdcf9dfa75408f19f861304154ac2e259eb81",
+      "bytes": 3856940,
+      "sha256": "e3b018641e8156c882983742c44ece5af24a9be51910680a97f4e8a16e9af464",
       "request_parts": [
         {
           "request_index": 1,
-          "request_sha256": "54010c65b2cb51a16dafccc60be30b277be4633b73daf226fcc35dd78dd4f55d",
-          "bytes": 750336,
-          "sha256": "1f59e410d242de9cb26ffe27095084ccd04d9788629021e0aa71be9557179a3a"
+          "request_sha256": "1b5742228ef8aab8407b9327ace1e3c5b810d2cbfb1386cdd6e95da5daa7bc32",
+          "bytes": 1335456,
+          "sha256": "24a697c37a4d0b01fce064b4aa9b6fa4c2883223154a5de52ed4656141b3e33c"
         },
         {
           "request_index": 2,
-          "request_sha256": "9c261dec09eb5f3945231b6035fb794c7ec1e111050e6971671a6adab14ace8d",
-          "bytes": 1267872,
-          "sha256": "b78cd51d8660c8c184294964f85399b9e057bda6178c023b7e56cc1fc1602c0b"
+          "request_sha256": "db311115afee769f8934654a0d10b87806386fdce5ff74626318b7edb00ff8e6",
+          "bytes": 916032,
+          "sha256": "72e76ba9f4f8fdec08257a913561341e52ed466e108aa168a029ca5de6c78965"
         },
         {
           "request_index": 3,
-          "request_sha256": "8b42fa5e23f9e008cc0fbd89febbc38bd1293d37f0c9ce96d66f7808ef7a084c",
-          "bytes": 1257312,
-          "sha256": "8995527ae4b57cd2f06d1841eef9e279d1fbc63c4f5ba6bed12ea5d5f31434a7"
+          "request_sha256": "d0ef03a20b0c025548251927f6524f8082783cf65932e8b0c9502ac8e2e4db57",
+          "bytes": 924192,
+          "sha256": "71de0714f6b520cdb1724d8adedfb9d33f35b2c8d175c64d434829845ad41433"
         },
         {
           "request_index": 4,
           "request_sha256": "17fa25ac5b865c95d8e93504a81c1960d4254f2824f9855c88099d2cab9b0e04",
-          "bytes": 719232,
-          "sha256": "3402fc2af34fd08e1f9cf5c15d17f8df5e86d380db8a619862c2688873531d52"
+          "bytes": 681024,
+          "sha256": "0676329145e588cade2c0533eb9f7d5a61905d09c916b7249e5a4401e06bab42"
         }
       ]
     }

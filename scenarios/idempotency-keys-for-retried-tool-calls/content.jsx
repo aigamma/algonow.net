@@ -126,8 +126,8 @@ export const content = {
       </p>
       <p>
         <strong>What shipped, on the same refunds.</strong> Twelve payments for eight refunds: T-102 and T-105
-        were paid twice and T-107 three times. The excess, 181.75, is exactly the amount of each refund times
-        the replies it lost.
+        were paid twice and T-107 three times. Multiply each refund by the number of replies it lost and add those
+        amounts. The excess comes to 181.75.
       </p>
       <p>
         <strong>How it was checked.</strong> On three hundred seeded random lists of refunds, both servers pay

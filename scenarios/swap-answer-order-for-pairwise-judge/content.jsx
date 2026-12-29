@@ -29,7 +29,7 @@ export const content = {
       <ul>
         <li>Judge every pair twice, with the two answers in the opposite order the second time.</li>
         <li>Give a prompt the win only when the judge picks it both times; a judge that changes its mind with the order has decided nothing.</li>
-        <li>Report how often the judge chose the answer it read first, because that number says how far to trust it.</li>
+        <li>Report how often the judge chose the answer it read first, because that number can reveal a preference for the first position.</li>
       </ul>
       <p>
         <strong>Input.</strong> The judge&apos;s verdicts for twelve questions, inline. Each question has two
@@ -54,8 +54,8 @@ export const content = {
   starter: (
     <>
       <p>
-        Change one behavior. The worked example throws away every question on which the judge changed its mind: 5
-        of the 12. Keep them instead. Write <code>half_points</code>: each of the two judgments of a question
+        Change one behavior. The worked example counts every question on which the judge changed its mind as a tie.
+        That is 5 of the 12. Give each prompt half a point for each tie. Write <code>half_points</code>: each of the two judgments of a question
         gives half a point to the prompt it picks. A question that the judge decides the same way twice is still
         worth a whole point, and one on which it only picked the first answer gives half a point to each prompt.
         The file below is the worked solution with a version of that function that gives a whole point for every
@@ -197,7 +197,7 @@ export const content = {
         the two passes is a tie and not half a win, because it is the judge that failed there, and the report
         should show how often. A verdict outside the two words stops the count, because a silent default would
         hand every malformed reply to one prompt. And the share of first picks is printed with the result,
-        because it tells the reader how much the judge can be trusted.
+        because it shows how often the first position wins.
       </p>
       <p>
         <strong>The pattern, and its limits.</strong> When a measurement can depend on something that should not

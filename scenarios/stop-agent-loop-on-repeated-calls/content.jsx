@@ -134,8 +134,8 @@ export const content = {
         <strong>How it was checked.</strong> On three hundred seeded random scripts of actions, with caps from
         1 to 12, the loop stops exactly where an independent reading of the script says: at the first answer,
         at the first call that equals an earlier one, or at the cap. On three hundred more, no call runs twice
-        and the model is never called more often than the cap. A request that answers without a repeat ends
-        exactly as it did when shipped. And on three hundred random calls, the same arguments in another order
+        and the model is never called more often than the cap. A request that answers within the cap without a
+        repeat ends exactly as it did when shipped. And on three hundred random calls, the same arguments in another order
         are the same call.
       </p>
     </>
@@ -242,7 +242,7 @@ export const content = {
           rows. For the second, the upper row fills with red boxes, each of them the same call run again, until
           a red bar grows across the row at the cut at call 40; the lower row ends at call 3 with a box outlined
           in red, the repeat that the guard refused, and a red ring goes from it back to the box of the same
-          call, which is in the set. For the third, twelve different calls come before the red boxes in the
+          call, which is in the set. For the third, an order search and twelve different order lookups come before the red boxes in the
           upper row, and the lower row ends at a red bar after 8 calls. Then four bars grow to compare the model calls and the tool results read for the three
           questions together, beside the cost of each guard by itself, and the last step states the practice
           variation. Step through with the buttons. The figure rests for two minutes before it plays again,

@@ -76,8 +76,8 @@ export const content = {
       </p>
       <p>
         <strong>Expected result.</strong> Test t-1813 and t-1820, validation t-1815 and t-1816, train t-1814, t-1817,
-        t-1818, and t-1819. Nothing is re-hashed: t-1816 (bucket 28) moves from train to validation only because the
-        validation band widened to 30. The file ends with <code>OK</code>.
+        t-1818, and t-1819. Nothing is re-hashed: t-1816 (bucket 28) moves from train to validation because the
+        validation band shifted from 0 through 19 to 10 through 29. The file ends with <code>OK</code>.
       </p>
       <details>
         <summary>Show the answer</summary>
@@ -131,8 +131,8 @@ export const content = {
       </p>
       <p>
         <strong>The shuffle that shipped, on the same ids.</strong> With seed 7 and the same twenty percent, week one
-        puts t-1817 in validation and week two puts t-1819 and t-1820 there, so t-1817 moves into training: the
-        transcript the model is scored on this week was trained on last week. The hash split moves nothing. Both facts
+        puts t-1817 in validation and week two puts t-1819 and t-1820 there, so t-1817 moves into training this week
+        after being held out last week. The hash split moves nothing. Both facts
         are measured by the tests in the project download.
       </p>
     </>
@@ -211,8 +211,8 @@ export const content = {
         </tbody>
       </table>
       <p>
-        Week two hashes only its two new ids. The six earlier rows are not recomputed, and could not come out
-        differently if they were, which is why the demonstration prints &quot;unchanged&quot;.
+        Week two adds two new ids. The demonstration recomputes the six earlier assignments, and they all come out
+        the same, which is why the demonstration prints &quot;unchanged&quot;.
       </p>
       <p>
         <strong>Why these decisions.</strong> The id is hashed rather than the content, so an edited transcript keeps
@@ -244,8 +244,8 @@ export const content = {
           placement, about half a minute in all. Each id&apos;s digest is turned into its bucket in the caption and the
           id is carried onto the strip of one hundred buckets, with the validation band on the left; week two adds
           two ids and the six earlier ones stay where they are; then the seeded shuffle that shipped is shown for the
-          same ids with its mover in red; finally the practice variation widens the bands into test, validation, and
-          train. Step through with the buttons. The figure rests for two minutes before it plays again, and the motion
+          same ids with its mover in red; finally the practice variation adds a line at 10 and moves the old
+          threshold to 30, dividing the strip into test, validation and train. Step through with the buttons. The figure rests for two minutes before it plays again, and the motion
           setting in the site header can slow or stop it. The hashes are computed in the browser and checked against
           the Python run; the shuffle rows come from the Python run itself.
         </span>
@@ -257,7 +257,7 @@ export const content = {
     {
       name: 'A seeded shuffle (what shipped)',
       preferWhen: 'The dataset is frozen: one export, split once, never appended. With a fixed seed the split is reproducible for that exact list, and the shares are exact to the record.',
-      cost: 'Any change to the list changes the deal. On the eight ids, seed 7 put t-1817 in validation in week one and in training in week two, so the model was scored on a transcript it had trained on. Reproducible is not the same as stable.',
+      cost: 'Any change to the list changes the deal. On the eight ids, seed 7 put t-1817 in validation in week one and in training in week two, so a transcript used to score the model became a training example the next week. Reproducible is not the same as stable.',
     },
     {
       name: 'A stored split file',

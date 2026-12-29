@@ -189,8 +189,7 @@ export const content = {
       <p>
         <strong>Why these decisions.</strong> Warmup exists because fresh adapter weights and a fresh optimizer
         state make the first gradients unreliable; a small rate lets the optimizer&apos;s running estimates settle
-        before any step can do damage. Cosine decay spends most of the run near the peak, where learning happens,
-        and lands softly, so the last steps refine instead of jolting. A pure function of the step can be printed
+        before any step can do damage. Cosine decay leaves the peak slowly and lands softly, so the last steps refine instead of jolting. A pure function of the step can be printed
         and tested before training, plotted next to the loss afterwards, and resumed from any checkpoint by asking
         for that step. Raising on a bad step beats extrapolating because a trainer that silently kept a rate past
         the end would hide a wrong step count.

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net resume-a-labeling-run-from-its-output-file preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T11:31:44.096Z",
+  "publication_sha256": "c705b40718ce8c1427ac337e92331245ce9efecc81728e96d631bda43eb8c333",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 5452120,
+  "objects": [
+    {
+      "stable_id": "puzzle:resume-a-labeling-run-from-its-output-file",
+      "slug": "resume-a-labeling-run-from-its-output-file",
+      "track_id": "algieba",
+      "source_sha256": "eff06fcab4e1d982c14c210693039c5e09781bf96fa20a77b6876b2839c451b7",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "4dfb7f1952eb080209bf537bedb919bde16cbd8972b31a2380c857ac67032a47",
+      "object_key": "narration/v1/puzzles/resume-a-labeling-run-from-its-output-file/4dfb7f1952eb080209bf/algieba-306dd9013e44697e.mp3",
+      "bytes": 2795084,
+      "sha256": "306dd9013e44697eadcf95851f047806e6f12d496fe1d504d3fd8e8c045fbf87",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:resume-a-labeling-run-from-its-output-file",
+      "slug": "resume-a-labeling-run-from-its-output-file",
+      "track_id": "aoede",
+      "source_sha256": "eff06fcab4e1d982c14c210693039c5e09781bf96fa20a77b6876b2839c451b7",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "4dfb7f1952eb080209bf537bedb919bde16cbd8972b31a2380c857ac67032a47",
+      "object_key": "narration/v1/puzzles/resume-a-labeling-run-from-its-output-file/4dfb7f1952eb080209bf/aoede-2609a3e72a5f84e7.mp3",
+      "bytes": 2657036,
+      "sha256": "2609a3e72a5f84e72e10460c880b1bd954772e68e50f3ec2de3b165b5beeaa86",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

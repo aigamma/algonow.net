@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net bm25-score-by-hand preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T05:30:46.588Z",
+  "publication_sha256": "32eb545234c43c2ffccaa7f3436e9db8985657d02d5b4cf92f7710f79e9490c2",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 8424184,
+  "objects": [
+    {
+      "stable_id": "puzzle:bm25-score-by-hand",
+      "slug": "bm25-score-by-hand",
+      "track_id": "algieba",
+      "source_sha256": "7f1d3a807151337f2fcc19cf38531553244c0e4cf4ccbb9f37f6da00b802c949",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "a5ae467989629b86194b6b06bea618f0febe1e6743590b31c033420c5417ecd0",
+      "object_key": "narration/v1/puzzles/bm25-score-by-hand/a5ae467989629b86194b/algieba-334f9431a1aab3cc.mp3",
+      "bytes": 4388108,
+      "sha256": "334f9431a1aab3ccc749eed93108debf4eeaaeb0367288bff6c665f174919afc",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:bm25-score-by-hand",
+      "slug": "bm25-score-by-hand",
+      "track_id": "aoede",
+      "source_sha256": "7f1d3a807151337f2fcc19cf38531553244c0e4cf4ccbb9f37f6da00b802c949",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "a5ae467989629b86194b6b06bea618f0febe1e6743590b31c033420c5417ecd0",
+      "object_key": "narration/v1/puzzles/bm25-score-by-hand/a5ae467989629b86194b/aoede-d1c708a0f25af3fd.mp3",
+      "bytes": 4036076,
+      "sha256": "d1c708a0f25af3fd70423c0dac9cb0831dd1264e843c9a4a37b6d13748138840",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

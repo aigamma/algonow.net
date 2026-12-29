@@ -207,7 +207,7 @@ export const content = {
         hint, not a rate. An inherited error may be the label&apos;s fault and not the teacher&apos;s: if the
         teacher and the student agree against the label, look at the label first. An error is called the
         student&apos;s own whenever the teacher is right, although more distillation may not cure it if the
-        student is too small. And the breakdown says where the errors come from, not how costly they are.
+        student is too small. The breakdown shows which errors the two models share. It cannot tell us whether the student copied them, or how costly they are.
       </p>
     </>
   ),

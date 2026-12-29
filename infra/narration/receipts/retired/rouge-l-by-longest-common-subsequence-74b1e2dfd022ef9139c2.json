@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net rouge-l-by-longest-common-subsequence preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T10:03:53.246Z",
+  "publication_sha256": "194749d7a38d70b9f6997f1b14ed4c96df15e0925dc9e3b71b5aa83fb85a0d11",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 6510712,
+  "objects": [
+    {
+      "stable_id": "puzzle:rouge-l-by-longest-common-subsequence",
+      "slug": "rouge-l-by-longest-common-subsequence",
+      "track_id": "algieba",
+      "source_sha256": "d77236d4522501130799053a886d524221289214a812cabc037d35a81cbee1cd",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "74b1e2dfd022ef9139c210b1be31fae1012058e66978e99e8750bcd32c7c39be",
+      "object_key": "narration/v1/puzzles/rouge-l-by-longest-common-subsequence/74b1e2dfd022ef9139c2/algieba-04cf772e2093dc78.mp3",
+      "bytes": 3385196,
+      "sha256": "04cf772e2093dc78f0063ff4d5732b4eec70704e18beff9c9aaf64333dab6d6d",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:rouge-l-by-longest-common-subsequence",
+      "slug": "rouge-l-by-longest-common-subsequence",
+      "track_id": "aoede",
+      "source_sha256": "d77236d4522501130799053a886d524221289214a812cabc037d35a81cbee1cd",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "74b1e2dfd022ef9139c210b1be31fae1012058e66978e99e8750bcd32c7c39be",
+      "object_key": "narration/v1/puzzles/rouge-l-by-longest-common-subsequence/74b1e2dfd022ef9139c2/aoede-7e439685fb5c4aab.mp3",
+      "bytes": 3125516,
+      "sha256": "7e439685fb5c4aab610203e8fd38b55f13406e99a5df4bfe48ea13d0cc2264cc",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

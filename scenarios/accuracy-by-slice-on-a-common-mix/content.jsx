@@ -30,7 +30,7 @@ export const content = {
       <ul>
         <li>Split the results by slice, and compute the accuracy of each prompt inside each slice.</li>
         <li>Choose one mix: the share of each slice in the tickets that matter.</li>
-        <li>For each prompt, add up its slice accuracies weighted by those shares. Now both numbers describe the same tickets.</li>
+        <li>For each prompt, add up its slice accuracies weighted by those shares. Now both numbers describe the same mix of tickets.</li>
       </ul>
       <p>
         <strong>Input.</strong> Four rows of counts, inline, and the mix of real traffic, 60 percent billing and 40
@@ -191,12 +191,12 @@ export const content = {
         </tbody>
       </table>
       <p>
-        The third row is the only one in which the two columns describe different tickets: 25 percent billing for
+        The third row is the only one in which the two columns describe different mixes of tickets: 25 percent billing for
         prompt A and 75 percent for prompt B.
       </p>
       <p>
-        <strong>Why these decisions.</strong> The slice accuracies are computed first because they are the only
-        numbers that do not depend on which tickets happened to be sampled. The mix is passed in, not taken from
+        <strong>Why these decisions.</strong> The slice accuracies are computed first because each depends only on
+        the tickets sampled in that slice. The mix is passed in, not taken from
         either run, so that the caller has to say which tickets the answer is about. And a slice missing from a
         run raises an error and is not treated as zero, because an unmeasured slice is unknown, not bad.
       </p>
@@ -239,12 +239,12 @@ export const content = {
   tradeoffs: [
     {
       name: 'Compare the overall accuracy (what shipped)',
-      preferWhen: 'Both prompts were run on the very same tickets. Then the mixes are equal by construction, and the totals agree with the slices.',
+      preferWhen: 'Both prompts were run on the very same tickets. Then the mixes are equal by construction, and the totals use the same weights for the slices.',
       cost: 'On different samples the totals compare the samples as much as the prompts. Here they put prompt B 15 points ahead while it is 10 points behind in every slice.',
     },
     {
       name: 'Slice by slice, then on one mix (this lesson)',
-      preferWhen: 'The runs used different samples, or the tickets that matter are mixed differently from the test set. Both numbers then describe the same tickets.',
+      preferWhen: 'The runs used different samples, or the tickets that matter are mixed differently from the test set. Both numbers then describe the same mix of tickets.',
       cost: 'Every ticket needs a recorded slice, a small slice gives a rough number that the sum inherits, and someone has to choose the mix.',
     },
     {

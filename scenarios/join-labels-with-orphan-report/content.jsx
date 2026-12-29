@@ -24,8 +24,7 @@ export const content = {
         training set was smaller than the export and held a label decided by the order of the vendor&apos;s file.
       </p>
       <p>
-        <strong>The action to practice:</strong> join two tables by id and account for every row. The rule fits in
-        three sentences:
+        <strong>The action to practice:</strong> join two tables by id and account for every row. Here is the rule.
       </p>
       <ul>
         <li>Group the label rows by ticket id, so that every label a ticket was given is in one place.</li>
@@ -123,8 +122,8 @@ export const content = {
         <strong>What shipped, on the same rows.</strong> It returns four rows where three are safe. The fourth is
         t4 with the label account, taken from the later of two rows that disagree; give it the same eight rows in
         the opposite order and t4 becomes billing. Tickets t5 and t6 are simply missing, and four of the eight
-        label rows have no effect on the result at all. The report also shows something the silent join hides: the
-        ticket without a label is t5 and the label without a ticket is T5.
+        label rows have no effect on the result at all. The report also shows something the silent join hides: one
+        ticket without a label is t5 and one label without a ticket is T5.
       </p>
       <p>
         <strong>How it was checked.</strong> On three hundred seeded random tables, the join equals an independent

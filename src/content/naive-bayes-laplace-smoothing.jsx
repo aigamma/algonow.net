@@ -8,7 +8,7 @@ export const content = {
     'Documents over a 5,000-word vocabulary, drawn from two hidden class distributions: Zipfian word frequencies, each class boosting its own 200 topic words. Label a document from its word counts, with 1,000 training documents, about 40 words each, so that only 1,512 of the 5,000 words have been seen in both classes and most test documents contain a word one class has never seen.',
   task: 'Naive Bayes. Score each class by its prior times the product of per-word likelihoods, as if every word were drawn independently given the class, and pick the larger; in logs, a sum. Laplace smoothing is the heuristic: estimate each word’s class probability as (count + α) / (total + αV) rather than count / total, so a word never seen in a class’s training documents costs a bounded penalty instead of the whole verdict.',
   constraint:
-    'Measured against the generating distributions, whose exact classifier scores 95.6% on 2,000 test documents: multinomial naive Bayes with α = 1 scores 90.2%. The smoothing sweep: α = 0 zeroes a class in 96.0% of test documents and scores 50.2%, the majority rate; 0.01 / 0.1 / 0.3 / 1 / 3 / 10 / 100 score 75.9 / 84.1 / 87.4 / 90.2 / 88.9 / 82.0 / 60.0%. Calibration: mean confidence 0.930 at accuracy 0.902; doubling every count, which adds no evidence, raises the confidence to 0.963 at accuracy 0.904. The learning curve at 20 / 50 / 200 / 500 / 1,000 documents: naive Bayes 57.3 / 89.1 / 87.8 / 87.9 / 90.2%, logistic regression 69.8 / 82.8 / 88.8 / 88.6 / 90.9%. Raw probability products survive 40-word documents (smallest winning product 1.2e-188) and underflow to zero for both classes on 68% of 176-word documents and 100% of 419-word ones.',
+    'Measured against the generating distributions, whose exact classifier scores 95.6% on 2,000 test documents: multinomial naive Bayes with α = 1 scores 90.2%. The smoothing sweep: α = 0 zeroes a class in 96.0% of test documents and scores 50.2%, just below the majority rate of 50.9%; 0.01 / 0.1 / 0.3 / 1 / 3 / 10 / 100 score 75.9 / 84.1 / 87.4 / 90.2 / 88.9 / 82.0 / 60.0%. Calibration: mean confidence 0.930 at accuracy 0.902; doubling every count, which adds no evidence, raises the confidence to 0.963 at accuracy 0.904. The learning curve at 20 / 50 / 200 / 500 / 1,000 documents: naive Bayes 57.3 / 89.1 / 87.8 / 87.9 / 90.2%, logistic regression 69.8 / 82.8 / 88.8 / 88.6 / 90.9%. Raw probability products survive 40-word documents (smallest winning product 1.2e-188) and underflow to zero for both classes on 68% of 176-word documents and 100% of 419-word ones.',
 
   origins: (
     <p>
@@ -36,15 +36,13 @@ export const content = {
   algoRole: (
     <p>
       Owns the <strong>factorization</strong>: P(class | words) ∝
-      P(class) Π P(word | class), the independence lie that turns a
-      5,000-dimensional density into 5,000 counts. The referee is the
+      P(class) Π P(word | class), a product based on 5,000 word counts per class. The referee is the
       generating model itself, whose exact classifier scores 95.6%;
       naive Bayes trained on 1,000 documents scores{' '}
       <strong>90.2%</strong>, with only 1,512 of the 5,000 words seen in
-      both classes. The lie is measured, not excused: mean confidence
-      0.930 at accuracy 0.902 on the real documents, and when every
-      count is doubled, which adds no information, the confidence rises
-      to 0.963 while the accuracy stays at 0.904. Correlated evidence is
+      both classes. The generator draws words independently within a class. To see what happens when that assumption fails, duplicate each word. Compare mean confidence
+      0.930 at accuracy 0.902 on the original test documents, with the result after duplication. Confidence rises to 0.963
+      while accuracy changes only to 0.904. Correlated evidence is
       counted twice, so the posteriors are sharper than the truth; the
       decisions, which only need the sign of the log-odds, survive
       (Domingos and Pazzani). The learning curve is the other half of
@@ -59,8 +57,7 @@ export const content = {
       one class never produced in training has likelihood zero for that
       class, and the product is zero no matter what the other 39 words
       say: measured, <strong>96.0% of test documents</strong> have such a
-      word for at least one class, and the classifier scores 50.2%, the
-      majority rate. Add α to every count and αV to every total and the
+      word for at least one class, and the classifier scores 50.2%, just below the majority rate of 50.9%. Add α to every count and αV to every total and the
       unseen word costs log(α / (total + αV)) instead of everything.
       The sweep shows both cliffs: 0.01 scores 75.9%, 0.1 scores 84.1%,
       1 scores 90.2%, the best of the eight, 10 scores 82.0%, and 100,
@@ -146,13 +143,7 @@ export const content = {
   ),
   weakness: (
     <>
-      <strong>Wrong probabilities, one knob, and a ceiling it cannot
-      reach.</strong> Confidence 0.930 at accuracy 0.902, and 0.963 on the
-      same decisions when the evidence is merely repeated; α set by
-      hand, with both cliffs measured (75.9% at 0.01, 60.0% at 100); and
-      the independence assumption caps it below the discriminative
-      model once data is plentiful, 90.2% to 90.9% at 1,000 documents
-      and further behind with more.
+      <strong>Repeating evidence inflates confidence.</strong> Mean confidence rises from 0.930 to 0.963 when we duplicate each word. The choice of α also matters. Accuracy is 75.9% at 0.01 and 60.0% at 100. At 1,000 documents, the largest training set tested, logistic regression scored 90.9% against 90.2% for naive Bayes.
     </>
   ),
 
@@ -172,8 +163,7 @@ export const content = {
       ),
       costs: (
         <>
-          Inflated confidence; α by hand; below the discriminative model
-          with plenty of data.
+          Inflated confidence; α by hand; below logistic regression on the largest training set tested.
         </>
       ),
       when: 'Sparse high-dimensional data with few labels, or a baseline you need today.',
@@ -185,7 +175,7 @@ export const content = {
       wins: (
         <>
           Fits the decision boundary directly and needs no independence:
-          90.9% at 1,000 documents, and calibrated probabilities.
+          90.9% accuracy at 1,000 documents. This test does not measure its calibration.
         </>
       ),
       costs: (
@@ -241,14 +231,11 @@ export const content = {
         multiplies: prior times forty likelihoods, each a few
         thousandths. It works on this page&apos;s 40-word documents,
         where the smallest winning product is 1.2 × 10⁻¹⁸⁸, one order of
-        magnitude at a time toward the floor of double precision at
-        10⁻³⁰⁸. Merge documents to about 176 words and{' '}
+        magnitude at a time toward the end of the normal range of double precision near 10⁻³⁰⁸. Even smaller values
+        can be represented with less precision. Merge documents to about 176 words and{' '}
         <strong>68% of them underflow to 0.0 for both classes</strong>;
-        at about 419 words, 100% do, and the argmax of (0.0, 0.0) is a
-        coin. Nothing warns you: no exception, no NaN, just a classifier
-        that silently becomes the majority rule on long inputs. Sum the
-        logs. The scores are then a few hundred negative units apart and
-        the decision survives any length.
+        at about 419 words, 100% do, and zero against zero leaves the decision to whatever rule you wrote for ties.
+        Summing the logs keeps the scores distinct on these long inputs.
       </>
     ),
   },

@@ -189,7 +189,7 @@ export const content = {
           numbers is spread.
         </li>
       </ol>
-      <p><strong>Trace the three batches of four</strong> through both functions.</p>
+      <p><strong>Trace the three batches</strong> through both functions. They hold 4, 4 and 2 examples. The means below are rounded.</p>
       <table>
         <thead><tr><th>batch</th><th>tokens</th><th>mean loss</th><th>as shipped adds</th><th>by tokens adds</th></tr></thead>
         <tbody>
@@ -224,8 +224,8 @@ export const content = {
         <span className="fig-caption-text">
           The functions from the file, run on their own ten examples at a reading pace: about
           thirty-one seconds in all. Every example is a column, as wide as its tokens and as high as
-          its mean loss, so the short examples are narrow and high. The columns level into three
-          batches of four, each at the mean loss that the model would report for it. A red dotted line
+          its mean loss, so the short examples are narrow and high. The columns level into two batches of four and
+          one of two, each at the mean loss that the model would report for it. A red dotted line
           marks the mean of those three heights, which is what shipped: the narrow batch pulls it up
           as much as the wide one. A green line marks the mean loss of a token, which is the area of
           all the bars over their width. The batches then change to ten of one example, and to one of

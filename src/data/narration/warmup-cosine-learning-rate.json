@@ -2,8 +2,8 @@
   "schema_version": 1,
   "content_id": "puzzle:warmup-cosine-learning-rate",
   "source_path": "src/content/warmup-cosine-learning-rate.narration.js",
-  "source_sha256": "98b255a17d1901671d8a2bc7404c748037015f2fef66dfe1bd3b05e7162a97ff",
-  "source_characters": 14349,
+  "source_sha256": "b63dc8574f79f596de3ba107bd508a8918bae98d7b48e057400b3c38fed34cec",
+  "source_characters": 14185,
   "recipe": {
     "schema_version": 1,
     "provider": "Google Cloud Text-to-Speech",
@@ -42,9 +42,9 @@
     }
   },
   "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
-  "release_sha256": "c0c6a67d296f66eb4284516dab6eff7d9577de9681272e335f88568e1e717735",
-  "generated_at": "2026-10-22T00:57:26.229Z",
-  "generated_characters": 28698,
+  "release_sha256": "deb1cea811ebd3623ae1c7144344ae51821df808f68f6f3173978f2e72c6f68b",
+  "generated_at": "2026-12-29T20:40:14.330Z",
+  "generated_characters": 28370,
   "default_voice": "aoede",
   "default_rate": 1.25,
   "rate_options": [
@@ -69,27 +69,20 @@
     {
       "id": "request-001",
       "index": 1,
-      "characters": 2513,
-      "utf8_bytes": 2515,
-      "sha256": "227cde61eeff3744018da4804c73f000e45a5eaba114603ef36e400a49db99da"
+      "characters": 4824,
+      "utf8_bytes": 4826,
+      "sha256": "2c375f0a097727192954b6f15f467c039d9a648a9c92b603e999e483314b51aa"
     },
     {
       "id": "request-002",
       "index": 2,
-      "characters": 3263,
-      "utf8_bytes": 3263,
-      "sha256": "5981455d038b69b4e3925cee9828ef9315c69e4400064c7acd39447b43e8a446"
+      "characters": 4821,
+      "utf8_bytes": 4827,
+      "sha256": "e56fe0186b3782796e241e0a026884a4193441d4d910711e26d20483ec2e0ca7"
     },
     {
       "id": "request-003",
       "index": 3,
-      "characters": 4033,
-      "utf8_bytes": 4039,
-      "sha256": "ff337e4e46b71db3808983a0272d7656945c4a4104e0c8c22332b2c15ee5894d"
-    },
-    {
-      "id": "request-004",
-      "index": 4,
       "characters": 4540,
       "utf8_bytes": 4546,
       "sha256": "3c470165eca64142945324973d4df85866e25cfbf47723398e745665e565579e"
@@ -101,26 +94,6 @@
     "container": "mp3"
   },
   "segments": [
-    {
-      "id": "warmup-cosine-learning-rate.00-disclosure",
-      "label": "AI Narration Disclosure",
-      "source_fields": [],
-      "excluded_fields": [
-        "content.code",
-        "solution source",
-        "inline literal code tokens",
-        "rendered code editor payloads",
-        "copy controls",
-        "language badges",
-        "line numbers",
-        "output consoles",
-        "syntax highlighting labels",
-        "navigation",
-        "player controls"
-      ],
-      "utf8_bytes": 123,
-      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
-    },
     {
       "id": "warmup-cosine-learning-rate.01-brief",
       "label": "Engineering Brief",
@@ -187,8 +160,8 @@
         "navigation",
         "player controls"
       ],
-      "utf8_bytes": 2129,
-      "sha256": "275ce1441c12123b97d592af2657373a921ffde465f0fef4a7981e2c157753b7"
+      "utf8_bytes": 2090,
+      "sha256": "a5361b0d27fb61ad17d14cbb3a9deb32499ad9ee3aed3052e747e7dca9bdee50"
     },
     {
       "id": "warmup-cosine-learning-rate.04-visual",
@@ -312,35 +285,29 @@
       "gender": "female",
       "language_code": "en-US",
       "voice_id": "en-US-Chirp3-HD-Aoede",
-      "object_key": "narration/v1/puzzles/warmup-cosine-learning-rate/c0c6a67d296f66eb4284/aoede-36a37884c7eae663.mp3",
+      "object_key": "narration/v1/puzzles/warmup-cosine-learning-rate/deb1cea811ebd3623ae1/aoede-defee926bef3cd84.mp3",
       "content_type": "audio/mpeg",
       "cache_control": "public,max-age=31536000,immutable",
-      "bytes": 3746636,
-      "sha256": "36a37884c7eae66336d839586e74814d42b7b3de9e632bd3556f2dc866e634f4",
+      "bytes": 3678956,
+      "sha256": "defee926bef3cd84a009d7948a038e4a054c0960aaabcfd3a9ea5a4637c3efd7",
       "request_parts": [
         {
           "request_index": 1,
-          "request_sha256": "227cde61eeff3744018da4804c73f000e45a5eaba114603ef36e400a49db99da",
-          "bytes": 664512,
-          "sha256": "aaaed1073521cb4dceef5aadf6a14b5f04072932238073f50b7eb80455d75b4a"
+          "request_sha256": "2c375f0a097727192954b6f15f467c039d9a648a9c92b603e999e483314b51aa",
+          "bytes": 1290432,
+          "sha256": "1890d0aaef9d351f5c07a8be6be2e646f41a0078fb995d4ba0b36804a9266ea2"
         },
         {
           "request_index": 2,
-          "request_sha256": "5981455d038b69b4e3925cee9828ef9315c69e4400064c7acd39447b43e8a446",
-          "bytes": 906912,
-          "sha256": "bc8108dc685ba6bba5d9bdd126bd9641fa91e949804ea469f04b67b7b5948f5c"
+          "request_sha256": "e56fe0186b3782796e241e0a026884a4193441d4d910711e26d20483ec2e0ca7",
+          "bytes": 1242336,
+          "sha256": "0ac8ca76156feec331f2c1e0e2df832ca338b2703b43cca554dbe8a6876da339"
         },
         {
           "request_index": 3,
-          "request_sha256": "ff337e4e46b71db3808983a0272d7656945c4a4104e0c8c22332b2c15ee5894d",
-          "bytes": 1018944,
-          "sha256": "55eeb99de32ab08aa06f806895d2c76fd5588666d24348b51c1ddc6a92036603"
-        },
-        {
-          "request_index": 4,
           "request_sha256": "3c470165eca64142945324973d4df85866e25cfbf47723398e745665e565579e",
-          "bytes": 1156032,
-          "sha256": "acd97691b01dd0ba121f46639c2a6fb4f521e55444e8cfb082c409e750d6f1ed"
+          "bytes": 1145952,
+          "sha256": "8bcc314e35fd8e188c46c87a5258f85a9f6c41abe1a76dc4b277181e655c1cba"
         }
       ]
     },
@@ -349,35 +316,29 @@
       "gender": "male",
       "language_code": "en-US",
       "voice_id": "en-US-Chirp3-HD-Algieba",
-      "object_key": "narration/v1/puzzles/warmup-cosine-learning-rate/c0c6a67d296f66eb4284/algieba-518cab7f59dc0229.mp3",
+      "object_key": "narration/v1/puzzles/warmup-cosine-learning-rate/deb1cea811ebd3623ae1/algieba-8f52bff13c1d013d.mp3",
       "content_type": "audio/mpeg",
       "cache_control": "public,max-age=31536000,immutable",
-      "bytes": 3853772,
-      "sha256": "518cab7f59dc02292656f8ca942960650716f9c79509c41180445a0451e785b6",
+      "bytes": 3827948,
+      "sha256": "8f52bff13c1d013dbc60c96e8979382f99e8546b38bcaddfb12713b2ba14090f",
       "request_parts": [
         {
           "request_index": 1,
-          "request_sha256": "227cde61eeff3744018da4804c73f000e45a5eaba114603ef36e400a49db99da",
-          "bytes": 688896,
-          "sha256": "10b21877744b34048fde2c9103354f834d80c5372f033ba811de069742e23308"
+          "request_sha256": "2c375f0a097727192954b6f15f467c039d9a648a9c92b603e999e483314b51aa",
+          "bytes": 1329792,
+          "sha256": "cc1b51dab79b152e93af17f462538c1d26ec9b2b919bb11298574a3926359c16"
         },
         {
           "request_index": 2,
-          "request_sha256": "5981455d038b69b4e3925cee9828ef9315c69e4400064c7acd39447b43e8a446",
-          "bytes": 948384,
-          "sha256": "9fc60c4e1f7bb4ac05eeeb17fc9c51b265d376b3feba0ceeca3fed49d2d5dd49"
+          "request_sha256": "e56fe0186b3782796e241e0a026884a4193441d4d910711e26d20483ec2e0ca7",
+          "bytes": 1334976,
+          "sha256": "fd04822f5272e526c413e2d39be09ddd29ae01d99fdf9b59c913e48c427900a7"
         },
         {
           "request_index": 3,
-          "request_sha256": "ff337e4e46b71db3808983a0272d7656945c4a4104e0c8c22332b2c15ee5894d",
-          "bytes": 1050144,
-          "sha256": "5644f8e4c3b82d50afddd28f5af182dcccc8d8e420d1df93fdf2af559921e3e2"
-        },
-        {
-          "request_index": 4,
           "request_sha256": "3c470165eca64142945324973d4df85866e25cfbf47723398e745665e565579e",
-          "bytes": 1166112,
-          "sha256": "60e3e54b818d4a28da50eaa4ddd16bcf41204ef174455082889dfb3630a168d2"
+          "bytes": 1162944,
+          "sha256": "d97e302d5efc35f3dd762917f51434b0dcefb7b0489ee771ecbf777457972618"
         }
       ]
     }

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net scale-soft-loss-by-temperature-squared preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T08:09:57.101Z",
+  "publication_sha256": "6e7deead8f118b826de236ad24a6ec43ffe3f8b0357d306d43e27a245c0bae87",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 6612376,
+  "objects": [
+    {
+      "stable_id": "puzzle:scale-soft-loss-by-temperature-squared",
+      "slug": "scale-soft-loss-by-temperature-squared",
+      "track_id": "algieba",
+      "source_sha256": "9ca5c99f21c10910a7eb0e85df5462251a22290cf8a293c1ebf71a8765780a2d",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "ed548c29eba8730b1df9e16bd694fb35115917d9673b33c440b115ecd99aad26",
+      "object_key": "narration/v1/puzzles/scale-soft-loss-by-temperature-squared/ed548c29eba8730b1df9/algieba-3b7f8e6fb4506ed8.mp3",
+      "bytes": 3358892,
+      "sha256": "3b7f8e6fb4506ed852fa7764cffb6983026096a78d46563798cc89ac4b7d15a3",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:scale-soft-loss-by-temperature-squared",
+      "slug": "scale-soft-loss-by-temperature-squared",
+      "track_id": "aoede",
+      "source_sha256": "9ca5c99f21c10910a7eb0e85df5462251a22290cf8a293c1ebf71a8765780a2d",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "ed548c29eba8730b1df9e16bd694fb35115917d9673b33c440b115ecd99aad26",
+      "object_key": "narration/v1/puzzles/scale-soft-loss-by-temperature-squared/ed548c29eba8730b1df9/aoede-575b25ad9e0c46e2.mp3",
+      "bytes": 3253484,
+      "sha256": "575b25ad9e0c46e23f377664b0948cdb62a84cca6f787d7f0263d094da1d644e",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

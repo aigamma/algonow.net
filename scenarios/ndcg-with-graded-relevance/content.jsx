@@ -18,8 +18,8 @@ export const content = {
     <>
       <p>
         Orbit compared two rankers for help search. Judges had graded the results: 2 for a page that answers
-        the question, 1 for a page that relates to it, and 0 for the rest. The team used MRR, and counted every
-        page with a grade as relevant. The new ranker won: it puts something with a grade first for every
+        the question, 1 for a page that relates to it, and 0 for the rest. The team used MRR, and counted every page
+        with a positive grade as relevant. The new ranker won: it puts something with a positive grade first for every
         query. But users had to scroll, because what it puts first only relates to the question, and the page
         that answers it comes third or fourth.
       </p>
@@ -124,7 +124,7 @@ export const content = {
         <strong>What shipped, on the same queries.</strong> MRR goes from 0.81 to 1.00, and nDCG at 5 goes from
         0.82 down to 0.68. MRR cannot tell a page that answers from a page that relates: with the answer moved
         to rank 1 in the new ranker&apos;s first list, its reciprocal rank stays 1.00 and its nDCG rises from
-        0.71 to 0.98. And MRR does not look past the first page with a grade. The gap between the rankers is
+        0.71 to 0.98. And MRR does not look past the first page with a positive grade. The gap between the rankers is
         widest at the top: at k of 1 it is 0.75 against 0.33.
       </p>
       <p>
@@ -173,7 +173,7 @@ export const content = {
         </li>
         <li>
           <strong>Leaving a loop with an answer.</strong> In <code>reciprocal_rank</code>, the{' '}
-          <code>return</code> inside the loop ends the function at the first page with a grade. The line
+          <code>return</code> inside the loop ends the function at the first page with a positive grade. The line
           after the loop is reached only when there was none.
         </li>
         <li>
@@ -226,7 +226,7 @@ export const content = {
           The functions from the file, run on their own queries at a reading pace: about thirty-five seconds
           in all. The top part works through the first query. Each row is a ranking, and each cell is one
           result with its grade, brighter for a higher grade, dropping into its place. First an amber outline
-          closes in on what the metric that shipped looks at, the first result with any grade, which is at rank
+          closes in on what the metric that shipped looks at, the first result with a positive grade, which is at rank
           1 in both rows. Then the discounts appear above the ranks, and under each result of the old ranker
           stands what it adds: its gain divided by the discount, which grows as a green piece onto the end of
           the row&apos;s sum bar. The new ranker follows, with the page that answers at rank 4 adding only
@@ -244,14 +244,14 @@ export const content = {
 
   tradeoffs: [
     {
-      name: 'MRR with any graded page counted as relevant (what shipped)',
+      name: 'MRR with any page with a positive grade counted as relevant (what shipped)',
       preferWhen: 'There is one right result for a query and only its rank matters, as when a user looks for one known page.',
       cost: 'It sees neither grades nor anything after the first relevant result. Here it puts the new ranker ahead, 1.00 against 0.81, while the pages that answer moved down.',
     },
     {
       name: 'nDCG at k with graded relevance (this lesson)',
       preferWhen: 'Results differ in how well they answer, and several of them are read, so both the grade and the rank count.',
-      cost: 'It needs grades from judges for every page a ranker returns, and its value depends on the gain, the discount, the k, and the pages the best ranking is made from.',
+      cost: 'It needs enough judgments to make the comparison fair, and its value depends on the gain, the discount, the k, and the pages the best ranking is made from.',
     },
     {
       name: 'Precision and recall at k',

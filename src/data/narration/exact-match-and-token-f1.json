@@ -2,8 +2,8 @@
   "schema_version": 1,
   "content_id": "puzzle:exact-match-and-token-f1",
   "source_path": "src/content/exact-match-and-token-f1.narration.js",
-  "source_sha256": "fc06ed53a600dcbbc07f100ef731c922d7c1b31024c61df1d119bb0b23bfe52c",
-  "source_characters": 16196,
+  "source_sha256": "0342226349cc99fd8f590cbfc08874eda19850f5aec7309f3089bbbf109f2e44",
+  "source_characters": 16115,
   "recipe": {
     "schema_version": 1,
     "provider": "Google Cloud Text-to-Speech",
@@ -42,9 +42,9 @@
     }
   },
   "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
-  "release_sha256": "6833c91ee60d1e50ec5a35c702c5b3cf6226ad6604ba51e93e98ed3c77547f4f",
-  "generated_at": "2026-10-22T01:12:36.426Z",
-  "generated_characters": 32392,
+  "release_sha256": "add80515abd82db4edd8cd186c16f1c3cc6dcd6add531e5a3151c1589d78c6b1",
+  "generated_at": "2026-12-29T19:34:25.496Z",
+  "generated_characters": 32230,
   "default_voice": "aoede",
   "default_rate": 1.25,
   "rate_options": [
@@ -69,9 +69,9 @@
     {
       "id": "request-001",
       "index": 1,
-      "characters": 2980,
-      "utf8_bytes": 3034,
-      "sha256": "19a7a4475ae4d87a189105be3e8985c0b600403d977f76c72c53bd42f703e363"
+      "characters": 2855,
+      "utf8_bytes": 2909,
+      "sha256": "d620c5f792f6da0a9ccf2f6535cd8434a8010b41b66086ff89ecc3f040fa066d"
     },
     {
       "id": "request-002",
@@ -83,9 +83,9 @@
     {
       "id": "request-003",
       "index": 3,
-      "characters": 4416,
-      "utf8_bytes": 4424,
-      "sha256": "8032157719b729c4c51b75f31a6c677963e7d260af4293776e9387591e9f5965"
+      "characters": 4460,
+      "utf8_bytes": 4468,
+      "sha256": "32ff67a5314243604ae6c1451aef635d214d01521a569218144411824e52bb82"
     },
     {
       "id": "request-004",
@@ -108,26 +108,6 @@
     "container": "mp3"
   },
   "segments": [
-    {
-      "id": "exact-match-and-token-f1.00-disclosure",
-      "label": "AI Narration Disclosure",
-      "source_fields": [],
-      "excluded_fields": [
-        "content.code",
-        "solution source",
-        "inline literal code tokens",
-        "rendered code editor payloads",
-        "copy controls",
-        "language badges",
-        "line numbers",
-        "output consoles",
-        "syntax highlighting labels",
-        "navigation",
-        "player controls"
-      ],
-      "utf8_bytes": 123,
-      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
-    },
     {
       "id": "exact-match-and-token-f1.01-brief",
       "label": "Engineering Brief",
@@ -194,8 +174,8 @@
         "navigation",
         "player controls"
       ],
-      "utf8_bytes": 2588,
-      "sha256": "f04b6f2e6e8024def215aab6f5e5161c893fdc32318f44e4f5b0fb8d1320e5e3"
+      "utf8_bytes": 2632,
+      "sha256": "3ead3f7d34e7faa5cd1ef7653e4c374eab8358b05340a7b4ef671ffc83d73716"
     },
     {
       "id": "exact-match-and-token-f1.04-visual",
@@ -319,41 +299,41 @@
       "gender": "female",
       "language_code": "en-US",
       "voice_id": "en-US-Chirp3-HD-Aoede",
-      "object_key": "narration/v1/puzzles/exact-match-and-token-f1/6833c91ee60d1e50ec5a/aoede-121a6906efbd51bc.mp3",
+      "object_key": "narration/v1/puzzles/exact-match-and-token-f1/add80515abd82db4edd8/aoede-ff96092b08c0eec2.mp3",
       "content_type": "audio/mpeg",
       "cache_control": "public,max-age=31536000,immutable",
-      "bytes": 4271564,
-      "sha256": "121a6906efbd51bc83dae600d2100cec69b9005eeb8c33607e42d67bb489e4e5",
+      "bytes": 4155404,
+      "sha256": "ff96092b08c0eec226d6f6bfd7dde6e72e7802d86094f697c8cc9c701799f44b",
       "request_parts": [
         {
           "request_index": 1,
-          "request_sha256": "19a7a4475ae4d87a189105be3e8985c0b600403d977f76c72c53bd42f703e363",
-          "bytes": 805824,
-          "sha256": "a3aab705d1d052c35ff03544b3c51c8b70d4bb01091788d19a087d2c2934b564"
+          "request_sha256": "d620c5f792f6da0a9ccf2f6535cd8434a8010b41b66086ff89ecc3f040fa066d",
+          "bytes": 756672,
+          "sha256": "b92891b4e329b0d15c121036d7416bf7d7d4cf56e1bf20edb1d5cb64d0b8ff0c"
         },
         {
           "request_index": 2,
           "request_sha256": "5150388a1898b08d38cd992be43fb628a54426fec25e4cf3dddf4cbdc2997e4f",
-          "bytes": 963552,
-          "sha256": "9ebca02c04826726272a89793633d57a23c4962dd000ac595727da87e74d35c5"
+          "bytes": 915936,
+          "sha256": "e04250f0984e5e2287af789f1548ba66214022f96451908d7864473a4b044cb1"
         },
         {
           "request_index": 3,
-          "request_sha256": "8032157719b729c4c51b75f31a6c677963e7d260af4293776e9387591e9f5965",
-          "bytes": 1184352,
-          "sha256": "25fd0dd2ee57cbc29fd0f1a8a7f5fbc9cc4464ded1e8eac2806a56b3e7b80b2b"
+          "request_sha256": "32ff67a5314243604ae6c1451aef635d214d01521a569218144411824e52bb82",
+          "bytes": 1171584,
+          "sha256": "f2e1eae333bebe79c6982fc66a728e7cb8e7a39f8275359a057356b910bb51b1"
         },
         {
           "request_index": 4,
           "request_sha256": "a62c6d08ebd82420a82516d8ebddfc884e2bd1dee2dd194a71b053e2cf044413",
-          "bytes": 1182624,
-          "sha256": "65e0dc9bb969d1107ee11fb3035b056282ea4a647ccfd6f22818bd0639e174b2"
+          "bytes": 1172544,
+          "sha256": "f0fc9c46b80028593e4621a9bb49c233cd52894cae6fbdf0a5b67139cb582702"
         },
         {
           "request_index": 5,
           "request_sha256": "f0d0baa0c3129fc3670cf2f414150229a141488a6e29696c139cde48ccc4187a",
-          "bytes": 134976,
-          "sha256": "4446c51c5f585fa72d5c594f23160f1a699a2a645b65d415bb6c881f96731f6c"
+          "bytes": 138432,
+          "sha256": "0c8f1d51537543633566073ee6d567c63aa109ed40a52d8f1f33a25846707b2c"
         }
       ]
     },
@@ -362,41 +342,41 @@
       "gender": "male",
       "language_code": "en-US",
       "voice_id": "en-US-Chirp3-HD-Algieba",
-      "object_key": "narration/v1/puzzles/exact-match-and-token-f1/6833c91ee60d1e50ec5a/algieba-055d6d3ea57cf5f5.mp3",
+      "object_key": "narration/v1/puzzles/exact-match-and-token-f1/add80515abd82db4edd8/algieba-40767e92a9fcc98f.mp3",
       "content_type": "audio/mpeg",
       "cache_control": "public,max-age=31536000,immutable",
-      "bytes": 4496012,
-      "sha256": "055d6d3ea57cf5f5d6b80481753561f868bfc114bf378b83eec945859884c883",
+      "bytes": 4428716,
+      "sha256": "40767e92a9fcc98f414027958b6196a7d1fdb768c3d88404fe9f77a4ccb7dc49",
       "request_parts": [
         {
           "request_index": 1,
-          "request_sha256": "19a7a4475ae4d87a189105be3e8985c0b600403d977f76c72c53bd42f703e363",
-          "bytes": 897696,
-          "sha256": "a8bb4d7e72b4690e6912bec0d8907504e7767dfc0afd1aa5eb7897133f83eef0"
+          "request_sha256": "d620c5f792f6da0a9ccf2f6535cd8434a8010b41b66086ff89ecc3f040fa066d",
+          "bytes": 823584,
+          "sha256": "af4867594e71a52466abc8f376cfdcceeebd91ce4ce8bbce84347a95735588db"
         },
         {
           "request_index": 2,
           "request_sha256": "5150388a1898b08d38cd992be43fb628a54426fec25e4cf3dddf4cbdc2997e4f",
-          "bytes": 976896,
-          "sha256": "71011572239b52c28aa33632cfc54bee0525add80c5e6d396397709183a292a0"
+          "bytes": 976224,
+          "sha256": "e52c77ec83660a8735f5549b2461544b0cf7a1b6867c931844ed11c8be3db94d"
         },
         {
           "request_index": 3,
-          "request_sha256": "8032157719b729c4c51b75f31a6c677963e7d260af4293776e9387591e9f5965",
-          "bytes": 1238304,
-          "sha256": "7c4a917826ea060489b5c483102b35d772773ce27141e8c79713782e16647b41"
+          "request_sha256": "32ff67a5314243604ae6c1451aef635d214d01521a569218144411824e52bb82",
+          "bytes": 1283424,
+          "sha256": "e101ad51966ba0c158d376c68ee619296f0b8e2132ca2a3d7c6c7cacff4cb0b0"
         },
         {
           "request_index": 4,
           "request_sha256": "a62c6d08ebd82420a82516d8ebddfc884e2bd1dee2dd194a71b053e2cf044413",
-          "bytes": 1248384,
-          "sha256": "2452270952c4f963bc70a6af07d07a0c59fbe16b80a7e8a39b6e862ab4d5a621"
+          "bytes": 1207584,
+          "sha256": "b56ecef326672eaf804bba83cd42c1cf1fa5d3b8fc2401038e8aeb80188c62e6"
         },
         {
           "request_index": 5,
           "request_sha256": "f0d0baa0c3129fc3670cf2f414150229a141488a6e29696c139cde48ccc4187a",
-          "bytes": 134496,
-          "sha256": "8237c412720374d5e8f5e1ef104a8463d14f035fc910a012f363e716b84856d0"
+          "bytes": 137664,
+          "sha256": "d1ebe6dc9075fb0bd4428c55797e2236865d149a7673a4c5d94051d2e40429b0"
         }
       ]
     }

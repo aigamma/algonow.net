@@ -29,8 +29,8 @@ export const content = {
       </p>
       <ul>
         <li><strong>Measure:</strong> the global norm is the length of all the gradients taken together, the square root of the sum of every squared value across every parameter group.</li>
-        <li><strong>Compare:</strong> if the norm is at or under the maximum, nothing changes. The scale is <code>min(1, max_norm / norm)</code>.</li>
-        <li><strong>Scale:</strong> every gradient value is multiplied by that one factor, so the clipped gradients are exactly <code>max_norm</code> long and point the same way.</li>
+        <li><strong>Compare:</strong> the scale is <code>min(1, max_norm / (norm + 1e-6))</code>. Adding a millionth keeps the denominator positive.</li>
+        <li><strong>Scale:</strong> every gradient value is multiplied by that one factor, so a gradient over the limit comes in just under <code>max_norm</code> and points the same way.</li>
         <li><strong>Update:</strong> each parameter moves against its clipped gradient by the learning rate, as before.</li>
       </ul>
       <p>
@@ -74,7 +74,7 @@ export const content = {
         scaled group, its norm, and its scale to three lists, and return the three lists.
       </p>
       <p>
-        <strong>Expected result.</strong> Group 1 has a norm of exactly 5.0, so it is left as it is; group 2 has a
+        <strong>Expected result.</strong> Group 1 has a norm of exactly 5.0, so the extra millionth shortens it just enough to disappear in the rounding; group 2 has a
         norm of 12.0 and is scaled by 0.4167 to <code>[0.0, 5.0]</code>; group 3 is untouched. The global norm of
         the result is 7.1414, over the maximum of 5.0: each group is bounded, the whole is not, and the parameter
         step is 0.7141, between the clipped 0.5000 and the unclipped 1.3038. The file ends with <code>OK</code>.
@@ -111,9 +111,8 @@ export const content = {
   evidence: (
     <>
       <p>
-        <strong>What the file checks</strong> before it prints <code>OK</code>: the clipped gradients are exactly
-        5.0 long, the ratio between any two clipped values equals the ratio between the originals (the direction
-        is unchanged), the ordinary batch comes back equal to its input with a scale of exactly 1.0, and the
+        <strong>What the file checks</strong> before it prints <code>OK</code>: the clipped norm is within 0.00001
+        of 5.0, the ratio of the fourth value to the first is still 4 within the same tolerance, the ordinary batch comes back equal to its input with a scale of exactly 1.0, and the
         clipped step is shorter than the unclipped one. Run your copy and compare its output with the expected
         output above; they must match line for line.
       </p>
@@ -149,8 +148,8 @@ export const content = {
         </li>
         <li>
           <strong>One scale from min.</strong> <code>min(1.0, max_norm / (norm + 1e-6))</code> compares two numbers
-          and keeps the smaller. When the norm is over the maximum, the division is below 1 and wins; when the norm
-          is under it, the division is above 1 and 1.0 wins, so an ordinary batch is multiplied by exactly 1.0. The{' '}
+          and keeps the smaller. If the norm plus a millionth is over the maximum, the quotient is below 1 and wins.
+          Otherwise an ordinary batch is multiplied by exactly 1.0. The{' '}
           <code>1e-6</code> is one millionth, written in scientific notation, added so that all-zero gradients do
           not divide by zero.
         </li>
@@ -200,8 +199,8 @@ export const content = {
       </table>
       <p>
         The square root of 170 is 13.0384, over the maximum of 5.0, so the scale is 5.0 divided by 13.0384, which
-        is 0.3835. Multiplying every value by it gives gradients whose own norm is 5.0000, and 4.6018 is still
-        exactly four times 1.1504, as 12.0 was four times 3.0. The update then moves the first parameter from 0.5
+        is 0.3835. Multiplying every value by it gives gradients whose norm rounds to 5.0000. Before rounding, the
+        fourth value is still four times the first, as 12.0 was four times 3.0. The update then moves the first parameter from 0.5
         to 0.3850 instead of 0.2, and the whole set by 0.5000 instead of 1.3038. The ordinary batch has a norm of
         1.3038, under the maximum, so its scale is 1.0 and it passes through untouched.
       </p>

@@ -205,7 +205,7 @@ export const content = {
       </table>
       <p>
         <strong>Why these decisions.</strong> The numbers are given after the packing, so the prompt shows 1,
-        2, 3 with no gaps, and a model has no number to cite that it was not shown. The text and the list come
+        2, 3 with no gaps, and each of those numbers has a source in the prompt. The text and the list come
         from one loop, because two loops are two chances to disagree. The check reports an unknown citation
         and does not repair it: such a citation gets no link, and what to do with the answer is for the caller
         to decide. And <code>shipped_link</code> stays in the file, because it is what shipped.
@@ -251,7 +251,7 @@ export const content = {
     {
       name: 'Look a citation up among the retriever\'s hits (what shipped)',
       preferWhen: 'Every hit goes into the prompt, in the retriever\'s order, with nothing skipped, merged, or moved.',
-      cost: 'As soon as one hit is left out, every number after it points at an earlier hit than the passage it stands for. Here 3 of 4 links are wrong, and any number opens something, even one that no passage has.',
+      cost: 'As soon as one hit is left out, every number after it points at an earlier hit than the passage it stands for. Here 3 of 4 links are wrong, and even 4 opens a document, though no passage in the prompt has that number.',
     },
     {
       name: 'Number after packing, and keep the list with the prompt (this lesson)',

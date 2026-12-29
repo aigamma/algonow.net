@@ -24,8 +24,7 @@ export const content = {
         the corrections were gone.
       </p>
       <p>
-        <strong>The action to practice:</strong> merge two sources of labels with a stated rank. The rule
-        fits in three sentences:
+        <strong>The action to practice:</strong> merge two sources of labels with a stated rank. Here is the rule.
       </p>
       <ul>
         <li>Where a ticket has a gold label, that label is used. Otherwise the teacher&apos;s is.</li>

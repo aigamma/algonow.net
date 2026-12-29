@@ -125,8 +125,8 @@ export const content = {
       <p>
         <strong>How it was checked.</strong> Both orders equal an order made another way, with a line of
         its own for every kind and no heap, for two thousand seeded random sets of requests. Then a
-        simulated gateway with one worker: 35,562 requests arrive in bursts over 40,000 ticks, and one is
-        served in every tick. As shipped, 16,163 of them are served out of their turn. The mean wait of
+        simulated gateway with one worker: 35,562 requests arrive in bursts over 40,000 ticks, and at most one is
+        served in each tick. As shipped, 16,163 of them are served out of their turn. The mean wait of
         every kind is the same either way: 10.97 ticks for batch. The longest waits are not. As shipped a
         batch job waits up to 312 ticks, and 154 of them wait more than 100; with the rule the longest wait
         is 75. The job that waited 312 ticks saw 90 newer batch jobs served before it.
@@ -206,8 +206,8 @@ export const content = {
         <strong>The pattern, and its limits.</strong> Whatever stands in a tuple that is sorted, or put on
         a heap, is the order: all of it. The limits: the count has to live as long as the queue, and must
         not start again while old entries wait. Strict priorities can starve the last kind when the first
-        one fills the worker, which calls for a key that ages. A heap cannot take a request out of its
-        middle: a cancelled request is marked and skipped when it comes up. And the mean wait is the same
+        one fills the worker, which calls for a key that ages. The heap module has no direct operation for removing
+        an arbitrary request: a cancelled request is marked and skipped when it comes up. And the mean wait is the same
         with and without the rule, so a dashboard of averages shows neither the mistake nor the repair:
         look at the longest waits.
       </p>

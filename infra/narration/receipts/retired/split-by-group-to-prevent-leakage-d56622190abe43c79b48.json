@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net split-by-group-to-prevent-leakage preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T08:04:16.636Z",
+  "publication_sha256": "5395db90c147250f8f3248fdb92f4c0122fab8169cdcae8664cb858061a69a2d",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 6616120,
+  "objects": [
+    {
+      "stable_id": "puzzle:split-by-group-to-prevent-leakage",
+      "slug": "split-by-group-to-prevent-leakage",
+      "track_id": "algieba",
+      "source_sha256": "1cc365c78893f1946129514215696ec778ac873ac54338da23c8c3502f5ad140",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "d56622190abe43c79b48e7d25c3931525b750bafac32162e8b0035b3ee26e074",
+      "object_key": "narration/v1/puzzles/split-by-group-to-prevent-leakage/d56622190abe43c79b48/algieba-5bff800f50afffb3.mp3",
+      "bytes": 3341228,
+      "sha256": "5bff800f50afffb3c3dfea4accc01a4f077cd5fc4bcfbf85f04e68c91200fd50",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:split-by-group-to-prevent-leakage",
+      "slug": "split-by-group-to-prevent-leakage",
+      "track_id": "aoede",
+      "source_sha256": "1cc365c78893f1946129514215696ec778ac873ac54338da23c8c3502f5ad140",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "d56622190abe43c79b48e7d25c3931525b750bafac32162e8b0035b3ee26e074",
+      "object_key": "narration/v1/puzzles/split-by-group-to-prevent-leakage/d56622190abe43c79b48/aoede-24c140437063dd41.mp3",
+      "bytes": 3274892,
+      "sha256": "24c140437063dd413bd8beda27832b4cbdf63a2838884ddc69b91af8a84c0c95",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net weight-decay-groups-by-parameter-shape preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T09:41:14.471Z",
+  "publication_sha256": "f082d0efa45179091fcaa04dad80083c66aefed2f079f4f859e430ad925aca34",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 7009816,
+  "objects": [
+    {
+      "stable_id": "puzzle:weight-decay-groups-by-parameter-shape",
+      "slug": "weight-decay-groups-by-parameter-shape",
+      "track_id": "algieba",
+      "source_sha256": "d9cc5ebc367ca9c4266d84f6b65bc75ccf55d8e7c011f72b4a87ca386a365d11",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "05148df070b572f6997c524fcbc225408d97a68c4492e98e8c33745ad82532aa",
+      "object_key": "narration/v1/puzzles/weight-decay-groups-by-parameter-shape/05148df070b572f6997c/algieba-652e3038c4e10a5d.mp3",
+      "bytes": 3571820,
+      "sha256": "652e3038c4e10a5d88aef8d213fa014113839aace1ab79940a6fc862ceac901a",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:weight-decay-groups-by-parameter-shape",
+      "slug": "weight-decay-groups-by-parameter-shape",
+      "track_id": "aoede",
+      "source_sha256": "d9cc5ebc367ca9c4266d84f6b65bc75ccf55d8e7c011f72b4a87ca386a365d11",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "05148df070b572f6997c524fcbc225408d97a68c4492e98e8c33745ad82532aa",
+      "object_key": "narration/v1/puzzles/weight-decay-groups-by-parameter-shape/05148df070b572f6997c/aoede-823e33d2c14b322d.mp3",
+      "bytes": 3437996,
+      "sha256": "823e33d2c14b322dfba062a7308c090b0445b9da25617a2000018f6835f52c7b",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

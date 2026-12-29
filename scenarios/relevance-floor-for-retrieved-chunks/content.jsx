@@ -174,8 +174,8 @@ export const content = {
         </li>
         <li>
           <strong>A loop that stops.</strong> <code>break</code> leaves the loop at the first chunk that
-          is below the floor, or once k chunks are kept. The chunks are in order, so nothing after that
-          chunk could pass.
+          is below the floor, or once k chunks are kept. Once a score falls below the floor, all later scores are
+          below it too.
         </li>
         <li>
           <strong>Two reasons joined by or.</strong> Either one is enough to stop. The count is tested
@@ -221,7 +221,7 @@ export const content = {
       <p>
         <strong>The pattern, and its limits.</strong> The best of a list is always something: ask as well
         whether it is good enough. The limits: a floor is a number for one index and one way of scoring.
-        The best of 200 chunks of noise scores higher than the best of six: in the simulated index it
+        The best of 200 chunks of noise tends to score higher than the best of six: in the simulated index it
         averages 0.37, and reaches 0.35 for 79.3% of the questions. So the floor of this page stops only
         one in five of the questions that the index does not cover, and has to be measured again, with
         questions of both kinds, for every index and every new embedding model. A floor trades one mistake

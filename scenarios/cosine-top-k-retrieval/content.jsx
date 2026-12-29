@@ -80,8 +80,8 @@ export const content = {
         <CodeBlock filename="Practice answer" code={answerSnippet} />
         <p>
           One new variable, one comparison, and a <code>continue</code>. The test runs before the append, so a weak
-          chunk never enters the scored list and the sort and the slice are unchanged. With a minimum of 0.0 nothing is
-          skipped and the function behaves exactly like the worked solution. Everything outside the marked region is
+          chunk never enters the scored list and the sort and the slice are unchanged. With a minimum of 0.0 none of
+          these five chunks is skipped and the function behaves exactly like the worked solution. Everything outside the marked region is
           the practice file unchanged.
         </p>
       </details>
@@ -216,8 +216,8 @@ export const content = {
         <strong>The pattern, and its limits.</strong> Score, sort by a key, slice the top k: the shape of every
         reranking step in a retrieval pipeline, whether the score is a cosine, a keyword weight, or a model&apos;s
         output. Its limits: this is a full scan, one cosine per chunk per query, which is fine for thousands of chunks
-        and hopeless for millions, where a vector index does the search approximately; most embedding models already
-        return unit-length vectors, in which case the dot product is the cosine and the square roots are wasted; and a
+        and hopeless for millions, where a vector index does the search approximately; if the model returns
+        unit-length vectors, the dot product is the cosine and the square roots are wasted; and a
         high cosine means the vectors agree, not that the chunk answers the question, which is why a reranker or the
         model itself usually reads the top k before anything is shown.
       </p>
@@ -245,7 +245,7 @@ export const content = {
   tradeoffs: [
     {
       name: 'Raw dot product (what shipped)',
-      preferWhen: 'The embedding model returns unit-length vectors, which most hosted embedding models do. Then the dot product equals the cosine, the square roots are unnecessary, and the scan is as cheap as it gets.',
+      preferWhen: 'The embedding model returns unit-length vectors. Then the dot product equals the cosine, the square roots are unnecessary, and the scan is as cheap as it gets.',
       cost: 'With vectors of mixed length the score rewards length as much as direction. On these five chunks it ranks the billing overview first at 1.85 and the key rotation runbook third at 0.94, and nobody notices until the answers are wrong.',
     },
     {

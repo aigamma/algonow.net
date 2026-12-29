@@ -5,10 +5,10 @@ import { narration } from './thompson-sampling-posterior-draws.narration.js';
 
 export const content = {
   given:
-    'Three slot machines paying at unknown rates 0.45, 0.50, 0.55, one pull per round, ten thousand rounds. Every pull spent learning is a pull not spent earning: the exploration-exploitation dilemma with money on the table.',
+    'Three slot machines paying at unknown rates 0.45, 0.50, 0.55, one pull per round, ten thousand rounds. A pull spent learning can cost you a payout if you pick a weaker machine: the exploration-exploitation dilemma with money on the table.',
   task: 'Keep an exact Beta posterior per arm. Each round, draw one plausible world from each posterior and play the arm that wins in that imagined world: probability matching by simulation, with no exploration knob to mis-tune.',
   constraint:
-    'The posterior is audited (Beta(a,b) = (1 + successes, 1 + failures), exactly, every arm of every run) and its promise is checked: the true rate sat inside the central 95% interval 97.3% of the time. The race over 100 runs: greedy 470 (65% stuck), UCB1 176.6, ε-greedy 95.3, Thompson 53.0: with the twist the first draft got backwards and the run corrected: vanilla UCB1 loses to tuned ε at this horizon.',
+    'The posterior is audited (Beta(a,b) = (1 + successes, 1 + failures), exactly, every arm of every run) and its promise is checked: across 300 arm and run pairs, the estimated central 95% interval covered the true rate 97.3% of the time. The race over 100 runs: greedy 470 (suboptimal arm most played in 65% of runs), UCB1 176.6, ε-greedy 95.3, Thompson 53.0: with the twist the first draft got backwards and the run corrected: vanilla UCB1 loses to tuned ε at this horizon.',
 
   origins: (
     <p>
@@ -21,13 +21,8 @@ export const content = {
       bandit theory grew up around UCB-style optimism. The
       revival was empirical: Chapelle and Li&apos;s 2011
       evaluation showed the 1933 rule beating the modern
-      favorites on ad-click data, Agrawal and Goyal supplied
-      matching optimal regret bounds in 2012, and the industry
-      quietly standardized on it: content experiments, ad
-      allocation, recommendation exploration. The oldest bandit
-      algorithm in the literature is now, by a fair margin, the
-      one most likely to be running behind a website you used
-      today.
+      favorites on ad-click data, and Agrawal and Goyal proved logarithmic expected regret in 2012. A website can
+      use the same rule to choose which article or ad to display next.
     </p>
   ),
 
@@ -40,9 +35,7 @@ export const content = {
       than trusting it: every arm of every run ended with
       Beta(a, b) equal to (1 + successes, 1 + failures) against
       independently kept counts, and the posterior&apos;s
-      promise was checked empirically: the true payout rate sat
-      inside the central 95% credible interval{' '}
-      <strong>97.3%</strong> of the time. Identification
+      promise was checked empirically: across the 300 arm and run pairs, the estimated central 95% credible interval covered the true rate <strong>97.3%</strong> of the time. Identification
       followed: the most-pulled arm was the true best in 100 of
       100 runs.
     </p>
@@ -58,8 +51,7 @@ export const content = {
       probability of being best</strong>, with no ε to tune and
       no bonus formula to pick. Measured: regret 53.0 against
       ε-greedy&apos;s 95.3 and UCB1&apos;s 176.6, and a
-      second-half increment of just 8 while ε paid its analytic
-      floor of 25-per-half forever.
+      second-half increment of just 8 while ε paid 30, five above its analytic floor of 25 for that half.
     </p>
   ),
 
@@ -133,10 +125,8 @@ export const content = {
       The honest baseline is <strong>greedy</strong>: estimate
       each arm, always play the current leader. Its failure is
       not slowness but commitment: in <strong>65% of runs</strong>{' '}
-      it finished still married to a suboptimal arm, for a mean
-      regret of 470: nine times Thompson&apos;s. One unlucky
-      early streak on the best arm, and greedy never returns to
-      find out.
+      the arm it played most often was suboptimal. Its mean regret of 470 was nearly nine times Thompson&apos;s. One
+      unlucky early streak on the best arm can keep greedy from returning to check.
     </>
   ),
 
@@ -160,11 +150,10 @@ export const content = {
       Bernoulli rewards and Beta priors: step outside (delayed
       feedback, drifting rates, correlated arms) and you need
       approximate posteriors with their own failure modes. The
-      policy is randomized: two identical deployments explore
-      differently, which complicates debugging and auditing:
+      policy is randomized: replays need the same observations and random draws to reproduce each choice, which
+      complicates debugging and auditing:
       UCB1&apos;s determinism is a genuine operational virtue.
-      Its guarantees are Bayesian-average and asymptotic, not
-      per-run promises. And this page&apos;s twist cuts both
+      The expected regret bounds describe averages over runs. And this page&apos;s twist cuts both
       ways: rules with knobs (ε) can beat rules with guarantees
       (UCB1) at practical horizons: measured 95.3 vs 176.6: so
       &quot;principled&quot; is not a synonym for
@@ -190,7 +179,7 @@ export const content = {
       costs: (
         <>
           Needs a posterior (conjugacy or approximation),
-          randomized behavior, Bayesian-average guarantees.
+          randomized behavior, expected regret bounds.
         </>
       ),
       when: 'Exploration costs money and nobody wants to babysit a knob: the industry default.',
@@ -200,9 +189,8 @@ export const content = {
       cost: 'O(k) per round, deterministic',
       wins: (
         <>
-          Optimism with a worst-case receipt: log-regret
-          guaranteed distribution-free, fully deterministic and
-          auditable: the live MCTS unit&apos;s steering rule.
+          With a fixed distribution on [0, 1] for each arm and independent draws, expected regret grows at most
+          logarithmically. Its deterministic choices are straightforward to audit.
         </>
       ),
       costs: (
@@ -238,9 +226,8 @@ export const content = {
       cost: 'O(k), adversarial-safe',
       wins: (
         <>
-          The paranoid cousin: exponential weights that need no
-          statistical assumptions at all: the rewards may be
-          chosen by an adversary and the √T guarantee stands.
+          An adversary can choose rewards based on past play but must set them before the current random choice. For
+          a fixed number of arms, expected regret grows at most on the order of √T.
         </>
       ),
       costs: (
@@ -259,17 +246,8 @@ export const content = {
         The default every untutored system converges to: estimate
         each option, always pick the current leader, never
         &quot;waste&quot; a trial. Measured here:{' '}
-        <strong>mean regret 470, and in 65% of runs the horizon
-        ended with greedy still committed to a suboptimal
-        arm</strong>: one unlucky opening streak on the true best
-        and it never went back to check. The failure is not
-        slowness: it is permanence: no amount of additional time
-        fixes it, because the policy has made checking
-        impossible. Every serious bandit rule on this bench is,
-        at bottom, a machine for guaranteeing return visits;
-        greedy is what remains when that machinery is deleted to
-        &quot;save&quot; pulls. The pulls it saves cost nine
-        times themselves, forever.
+        <strong>mean regret 470, and in 65% of runs the most-played arm was suboptimal</strong>. A single opening loss on the best arm can leave it behind another arm that wins early. Greedy may never return to check. Over
+        10,000 rounds, greedy incurred nearly nine times as much regret as Thompson sampling.
       </>
     ),
   },
@@ -282,7 +260,7 @@ export const content = {
       {
         method: 'Greedy (no exploration)',
         values: ['470.3'],
-        verdict: 'the trap: stuck on a loser in 65% of runs, permanently',
+        verdict: 'a suboptimal arm most played in 65% of runs',
       },
       {
         method: 'UCB1',
@@ -303,14 +281,14 @@ export const content = {
       },
     ],
     source:
-      'python solutions/thompson_sampling_posterior_draws.py prints this table and asserts: Beta(a,b) equal to (1 + successes, 1 + failures) exactly on every arm of every run against independent counts; 95% credible-interval coverage 97.3% within [88%, 99.5%]; the most-pulled arm equal to the true best in 100/100 runs; the race ordering as measured (greedy > UCB1 > ε > Thompson, with the first draft’s assumed UCB1 < ε corrected by the run and the correction kept in a comment); second-half increments ε ≈ its analytic floor of 25 vs Thompson 8; and the greedy trap counted at 65%.',
+      'python solutions/thompson_sampling_posterior_draws.py prints this table and asserts: Beta(a,b) equal to (1 + successes, 1 + failures) exactly on every arm of every run against independent counts; 95% credible-interval coverage 97.3% within [88%, 99.5%]; the most-pulled arm equal to the true best in 100/100 runs; the race ordering as measured (greedy > UCB1 > ε > Thompson, with the first draft’s assumed UCB1 < ε corrected by the run and the correction kept in a comment); second-half increments ε 30 (floor 25) vs Thompson 8; and a suboptimal arm most played in 65% of greedy runs.',
   },
 
   figure: (
     <Figure
       id="fig-thompson-posteriors"
       aspect="16 / 7"
-      caption="Draw a world, play its winner, update, repeat. Each arm keeps an exact Beta posterior (audited: α, β = 1 + successes, 1 + failures on every run); each round one sample per posterior competes and the winning arm gets the pull. Wide posteriors throw occasional high draws, so uncertain arms get tried; settled-low posteriors stop winning, so bad arms fade: exploration exactly as large as the doubt. Measured at T = 10,000 over 100 runs: Thompson 53.0 against ε-greedy's 95.3, UCB1's 176.6 (the over-exploring twist, asserted as found), and greedy's 470 with 65% of runs permanently stuck."
+      caption="Draw a world, play its winner, update, repeat. Each arm keeps an exact Beta posterior (audited: α, β = 1 + successes, 1 + failures on every run); each round one sample per posterior competes and the winning arm gets the pull. Wide posteriors throw occasional high draws, so uncertain arms get tried; settled-low posteriors stop winning, so bad arms fade: exploration exactly as large as the doubt. Measured at T = 10,000 over 100 runs: Thompson 53.0 against ε-greedy's 95.3, UCB1's 176.6 (the over-exploring twist, asserted as found), and greedy's 470 with a suboptimal arm most played in 65% of runs."
       cite={{
         text: 'W. R. Thompson, "On the likelihood that one unknown probability exceeds another in view of the evidence of two samples," Biometrika 25, 1933. DOI 10.1093/biomet/25.3-4.285. Revival: Chapelle-Li 2011; bounds: Agrawal-Goyal 2012.',
         href: 'https://doi.org/10.1093/biomet/25.3-4.285',
@@ -331,8 +309,8 @@ export const content = {
         <text x="40" y="34" fill="#9aa5bd" fontFamily="ui-monospace, monospace" fontSize="10">the round&apos;s draws: one sample per posterior: highest draw gets the pull</text>
         <text x="40" y="196" fill="#f0b94b" fontFamily="ui-monospace, monospace" fontSize="11">wide posterior: occasional high draws: still explored · sharp winner: draws stop losing: exploited</text>
         <text x="40" y="222" fill="#9aa5bd" fontFamily="ui-monospace, monospace" fontSize="11">α=1+wins, β=1+losses · interval coverage: 97.3% · best arm most-pulled: 100/100</text>
-        <text x="40" y="244" fill="#62d98a" fontFamily="ui-monospace, monospace" fontSize="11">regret at T=10,000: thompson 53.0 · ε-greedy 95.3 · UCB1 176.6 · greedy 470 (65% stuck forever)</text>
-        <text x="40" y="266" fill="#e2606c" fontFamily="ui-monospace, monospace" fontSize="11">second-half regret: ε-greedy adds 25; Thompson adds 8 and is still flattening</text>
+        <text x="40" y="244" fill="#62d98a" fontFamily="ui-monospace, monospace" fontSize="11">regret at T=10,000: thompson 53.0 · ε-greedy 95.3 · UCB1 176.6 · greedy 470 (65% favored a weaker arm)</text>
+        <text x="40" y="266" fill="#e2606c" fontFamily="ui-monospace, monospace" fontSize="11">second-half regret: ε-greedy adds 30; Thompson adds 8 and is still flattening</text>
       </svg>
     </Figure>
   ),

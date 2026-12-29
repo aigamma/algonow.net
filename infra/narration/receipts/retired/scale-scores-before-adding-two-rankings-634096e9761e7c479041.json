@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "algonow.net scale-scores-before-adding-two-rankings preserved narration release",
+  "cloudformation_stack": "algonow-media-prod",
+  "aws_region": "us-east-2",
+  "cloudfront_distribution_id": "E1BJWNL5BP3R8E",
+  "cloudfront_distribution_domain": "d1odatz89tx6pl.cloudfront.net",
+  "private_origin_binding_sha256": "33eb92bbea56e998affbe2a159395fbb483979ec0e50b10f2ff2d8601a9fb25a",
+  "published_at": "2026-12-26T11:37:22.062Z",
+  "publication_sha256": "9e239d67b519a63d36e32d3dd3a79405233d71f3638c57813b458ac969c9b4be",
+  "page_count": 1,
+  "release_count": 1,
+  "preexisting_manifest_count": 0,
+  "object_count": 2,
+  "uploaded_count": 2,
+  "verified_existing_count": 0,
+  "total_bytes": 5952184,
+  "objects": [
+    {
+      "stable_id": "puzzle:scale-scores-before-adding-two-rankings",
+      "slug": "scale-scores-before-adding-two-rankings",
+      "track_id": "algieba",
+      "source_sha256": "82511d5e1031de47eb121eee9488a5f523cf738209b071a460c48fee55cd3a3e",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "634096e9761e7c479041d03d33b5ddeba08120bc9ea5ec77bd1e2d6c17a94464",
+      "object_key": "narration/v1/puzzles/scale-scores-before-adding-two-rankings/634096e9761e7c479041/algieba-3cc0ffe111cb653a.mp3",
+      "bytes": 3017036,
+      "sha256": "3cc0ffe111cb653af05e6f9260d51572aa2152d12df04dc0a5ee9a01697d917f",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    },
+    {
+      "stable_id": "puzzle:scale-scores-before-adding-two-rankings",
+      "slug": "scale-scores-before-adding-two-rankings",
+      "track_id": "aoede",
+      "source_sha256": "82511d5e1031de47eb121eee9488a5f523cf738209b071a460c48fee55cd3a3e",
+      "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
+      "release_sha256": "634096e9761e7c479041d03d33b5ddeba08120bc9ea5ec77bd1e2d6c17a94464",
+      "object_key": "narration/v1/puzzles/scale-scores-before-adding-two-rankings/634096e9761e7c479041/aoede-4031abfafbd815b8.mp3",
+      "bytes": 2935148,
+      "sha256": "4031abfafbd815b8ce1d20e10e5ec4c54f0284bc2e7c6dc3bbad29dfe0020b5d",
+      "content_type": "audio/mpeg",
+      "cache_control": "public,max-age=31536000,immutable",
+      "result": "uploaded"
+    }
+  ]
+}

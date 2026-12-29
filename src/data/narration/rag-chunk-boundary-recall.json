@@ -2,8 +2,8 @@
   "schema_version": 1,
   "content_id": "puzzle:rag-chunk-boundary-recall",
   "source_path": "src/content/rag-chunk-boundary-recall.narration.js",
-  "source_sha256": "7401cc3e2400655dccb92af43e28a30f6eeb290564a23077141fd85343f7cf04",
-  "source_characters": 14248,
+  "source_sha256": "e5a8a98728e6e0eac2f67a3318c61bc2b30072ed912739d6656fe802791d638c",
+  "source_characters": 14164,
   "recipe": {
     "schema_version": 1,
     "provider": "Google Cloud Text-to-Speech",
@@ -42,9 +42,9 @@
     }
   },
   "recipe_sha256": "251cfe29107da7c189a431aff1f9f436b511686ca37508ab09c8df62bcc412f3",
-  "release_sha256": "b311c6e211f3983883cfb02b92e51fad7475aea722e1a6cf437d21d7e18a3acb",
-  "generated_at": "2026-10-22T02:44:19.979Z",
-  "generated_characters": 28496,
+  "release_sha256": "069de6869bbc55bc7b84d8a82ab93179730688fe2ff84d31199a791e33a55d6b",
+  "generated_at": "2026-12-29T20:11:46.064Z",
+  "generated_characters": 28328,
   "default_voice": "aoede",
   "default_rate": 1.25,
   "rate_options": [
@@ -69,23 +69,23 @@
     {
       "id": "request-001",
       "index": 1,
-      "characters": 4976,
-      "utf8_bytes": 4998,
-      "sha256": "5d3b34644f78f4891ca736b861043a83539524694d84dbb318536888385528b7"
+      "characters": 4942,
+      "utf8_bytes": 4964,
+      "sha256": "6b0777294e57dcf97355ffa633032b41d47e2d308a687c0dce0e8ea28923ee03"
     },
     {
       "id": "request-002",
       "index": 2,
-      "characters": 4199,
-      "utf8_bytes": 4203,
-      "sha256": "39c6b474a96635f3df2a2ebf4dd8f137e2e72853087238e1a6375915021e7574"
+      "characters": 4108,
+      "utf8_bytes": 4112,
+      "sha256": "32de300fb78cef42a46ffa5ad9464d0aa72643dec4c2ca5552d2eb42ac1de57e"
     },
     {
       "id": "request-003",
       "index": 3,
-      "characters": 4655,
-      "utf8_bytes": 4659,
-      "sha256": "a18bb5b3b3892e9f0f63cab0a83c7fcad81522e4965dc80a38339c256595b7c3"
+      "characters": 4696,
+      "utf8_bytes": 4700,
+      "sha256": "42b912eaf84c5558e99b872bc1928a667cdce47e4b12e162a8a5b21de666c704"
     },
     {
       "id": "request-004",
@@ -101,26 +101,6 @@
     "container": "mp3"
   },
   "segments": [
-    {
-      "id": "rag-chunk-boundary-recall.00-disclosure",
-      "label": "AI Narration Disclosure",
-      "source_fields": [],
-      "excluded_fields": [
-        "content.code",
-        "solution source",
-        "inline literal code tokens",
-        "rendered code editor payloads",
-        "copy controls",
-        "language badges",
-        "line numbers",
-        "output consoles",
-        "syntax highlighting labels",
-        "navigation",
-        "player controls"
-      ],
-      "utf8_bytes": 123,
-      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
-    },
     {
       "id": "rag-chunk-boundary-recall.01-brief",
       "label": "Engineering Brief",
@@ -233,8 +213,8 @@
         "navigation",
         "player controls"
       ],
-      "utf8_bytes": 1460,
-      "sha256": "930eb6f2387252a4a2e1f8a6f06fc6c8b2912fa7181acdf3d6720179c402e3f2"
+      "utf8_bytes": 1501,
+      "sha256": "74e8886dc6c97369ad4b091da39b41c4e98b9619afe7b0a3b4bcab1de4106d92"
     },
     {
       "id": "rag-chunk-boundary-recall.06-tradeoffs",
@@ -312,35 +292,35 @@
       "gender": "female",
       "language_code": "en-US",
       "voice_id": "en-US-Chirp3-HD-Aoede",
-      "object_key": "narration/v1/puzzles/rag-chunk-boundary-recall/b311c6e211f3983883cf/aoede-cfece62bf0134473.mp3",
+      "object_key": "narration/v1/puzzles/rag-chunk-boundary-recall/069de6869bbc55bc7b84/aoede-af341e68a9331520.mp3",
       "content_type": "audio/mpeg",
       "cache_control": "public,max-age=31536000,immutable",
-      "bytes": 3594572,
-      "sha256": "cfece62bf0134473da33459fd75fe840b4b7906e624c6fc0e22149e2558fa968",
+      "bytes": 3555404,
+      "sha256": "af341e68a9331520a4547643b2b88cedcca78409e74183da1fe07c4cc7aae101",
       "request_parts": [
         {
           "request_index": 1,
-          "request_sha256": "5d3b34644f78f4891ca736b861043a83539524694d84dbb318536888385528b7",
-          "bytes": 1252416,
-          "sha256": "5d4d5ea154e302abf8859775db6e4248aa0d8e9b2224b3188d7d909290172686"
+          "request_sha256": "6b0777294e57dcf97355ffa633032b41d47e2d308a687c0dce0e8ea28923ee03",
+          "bytes": 1275744,
+          "sha256": "d2a9b11394e77a0eeb225f9c86c61f0d6f95984b2e9d150854d221812a656020"
         },
         {
           "request_index": 2,
-          "request_sha256": "39c6b474a96635f3df2a2ebf4dd8f137e2e72853087238e1a6375915021e7574",
-          "bytes": 1051872,
-          "sha256": "46b366f32c849be60fde1720f38664257070464a31c837a4e5f20ac8a1c9bb0a"
+          "request_sha256": "32de300fb78cef42a46ffa5ad9464d0aa72643dec4c2ca5552d2eb42ac1de57e",
+          "bytes": 1013472,
+          "sha256": "8d4609b2c885088bd2249cd3611b3e05e368e3b4290466657105ece7e784be56"
         },
         {
           "request_index": 3,
-          "request_sha256": "a18bb5b3b3892e9f0f63cab0a83c7fcad81522e4965dc80a38339c256595b7c3",
-          "bytes": 1181376,
-          "sha256": "eee3a405138095c32165b47cd5dde101bd3ad07f994b22a7eb6d5890cf3f1331"
+          "request_sha256": "42b912eaf84c5558e99b872bc1928a667cdce47e4b12e162a8a5b21de666c704",
+          "bytes": 1164096,
+          "sha256": "a338ac1d28ea7f950a2696b9b93308fa027c9b1d4a0d81b154a9125857dc11d5"
         },
         {
           "request_index": 4,
           "request_sha256": "2e7694c51b23da7ea952c03130ae16dddb272695767a47da8ae3dedd9456837d",
-          "bytes": 108672,
-          "sha256": "7c86515ba31dccc8c51940ff6d824032237c9ac874e34eb57d0afe3d80180716"
+          "bytes": 101856,
+          "sha256": "60050ae1c4888234af04cbb02c7bd166c34cfe2caa578c77951a25591ad8b82f"
         }
       ]
     },
@@ -349,35 +329,35 @@
       "gender": "male",
       "language_code": "en-US",
       "voice_id": "en-US-Chirp3-HD-Algieba",
-      "object_key": "narration/v1/puzzles/rag-chunk-boundary-recall/b311c6e211f3983883cf/algieba-a3bf37a70308c45a.mp3",
+      "object_key": "narration/v1/puzzles/rag-chunk-boundary-recall/069de6869bbc55bc7b84/algieba-89e96b5f5a56b7c8.mp3",
       "content_type": "audio/mpeg",
       "cache_control": "public,max-age=31536000,immutable",
-      "bytes": 3787820,
-      "sha256": "a3bf37a70308c45a4b752b28c2c766e4a846b15d3b2396da7921dfe0fd597813",
+      "bytes": 3781004,
+      "sha256": "89e96b5f5a56b7c8ec50ff4a17516c161354358814b68ac5487f3bd4397e5b9d",
       "request_parts": [
         {
           "request_index": 1,
-          "request_sha256": "5d3b34644f78f4891ca736b861043a83539524694d84dbb318536888385528b7",
-          "bytes": 1381632,
-          "sha256": "f70024db97d2175ab576055f1392067ac8944086054ca4d730b8f31abd821442"
+          "request_sha256": "6b0777294e57dcf97355ffa633032b41d47e2d308a687c0dce0e8ea28923ee03",
+          "bytes": 1339872,
+          "sha256": "16a4b037edfb5020caf8646068bcbd85ffa29cbe86dc7cab94c35d3bf894c57d"
         },
         {
           "request_index": 2,
-          "request_sha256": "39c6b474a96635f3df2a2ebf4dd8f137e2e72853087238e1a6375915021e7574",
-          "bytes": 1130784,
-          "sha256": "37f727e1cd3c4401f0f51a2d89f6d099355d49d3b5f4617e3ca5a432f74cb40d"
+          "request_sha256": "32de300fb78cef42a46ffa5ad9464d0aa72643dec4c2ca5552d2eb42ac1de57e",
+          "bytes": 1084896,
+          "sha256": "e1a38babf39a95588dba05155dd9c9d7b4aa8a71f699ff7f3d049fffa89daf25"
         },
         {
           "request_index": 3,
-          "request_sha256": "a18bb5b3b3892e9f0f63cab0a83c7fcad81522e4965dc80a38339c256595b7c3",
-          "bytes": 1177152,
-          "sha256": "00c0700c0b92d2a43aefb409a8d7bea056438972a1a2babe8a5f5c85621f13d2"
+          "request_sha256": "42b912eaf84c5558e99b872bc1928a667cdce47e4b12e162a8a5b21de666c704",
+          "bytes": 1254816,
+          "sha256": "9e11257c44e30fbd52a1e7ffda436524e855e4e842172eaadfa52a9fb54609cd"
         },
         {
           "request_index": 4,
           "request_sha256": "2e7694c51b23da7ea952c03130ae16dddb272695767a47da8ae3dedd9456837d",
-          "bytes": 98016,
-          "sha256": "9a6b06a3db8c7e767eb29f71f50059e2017a903be6e02a553451ab944eeb0aa8"
+          "bytes": 101184,
+          "sha256": "5733d6226a89388e4be4baa12f0babb230ff359e00d6452e8e0f27f643553393"
         }
       ]
     }

@@ -2,8 +2,8 @@
   "schema_version": 1,
   "content_id": "puzzle:naive-bayes-laplace-smoothing",
   "source_path": "src/content/naive-bayes-laplace-smoothing.narration.js",
-  "source_sha256": "6adc23a839f67a33642500587fcc39a3da7bbbbb05b15d7e455deb7d32a4b6e4",
-  "source_characters": 11196,
+  "source_sha256": "ee724b0bb2356166cde763898f1867588d9137b81415a76fc77fb4557b796e55",
+  "source_characters": 11217,
   "recipe": {
     "schema_version": 1,
     "provider": "Google Cloud Text-to-Speech",
@@ -57,9 +57,9 @@
     }
   },
   "recipe_sha256": "c5e5c68ef2f38215d8baf31e40d3e29145a74653a258e342339fe9410396fd72",
-  "release_sha256": "b505569371d03f444d05f28150433c167ba6d53dca2cbed5a6e338212896dd89",
-  "generated_at": "2026-09-27T02:10:16.503Z",
-  "generated_characters": 22392,
+  "release_sha256": "d7d237068b09e500216e8b3d3cd5efd926030cbf410625768a3803dedcd6f435",
+  "generated_at": "2026-12-29T20:51:05.029Z",
+  "generated_characters": 22434,
   "default_voice": "aoede",
   "default_rate": 1.25,
   "rate_options": [
@@ -84,16 +84,16 @@
     {
       "id": "request-001",
       "index": 1,
-      "characters": 4866,
-      "utf8_bytes": 4880,
-      "sha256": "91d3fdf0ae5963fee17525c35a29612eeea50040e09315ffd954294e63331070"
+      "characters": 4884,
+      "utf8_bytes": 4898,
+      "sha256": "5748deeb53f8491c071475b2dc08b30169fe752e7602bc6240f51df97e59fc31"
     },
     {
       "id": "request-002",
       "index": 2,
-      "characters": 4642,
-      "utf8_bytes": 4646,
-      "sha256": "992373711e8411e9c2efdefcc3a51b17096a2c2ea41242dba18ff515da7f5e50"
+      "characters": 4622,
+      "utf8_bytes": 4626,
+      "sha256": "1340a9c67dfc6456c1bb3996b66f3e397de2b214527246367bd3aef9b135d649"
     },
     {
       "id": "request-003",
@@ -105,9 +105,9 @@
     {
       "id": "request-004",
       "index": 4,
-      "characters": 644,
-      "utf8_bytes": 644,
-      "sha256": "93753c1e4d02b7ef3f3798a17fc7a90150a8aa5400d3bd66edcd8fd5110a248e"
+      "characters": 667,
+      "utf8_bytes": 667,
+      "sha256": "2be1d02b9441cbee89bb0373c0f030d326437c1341d3b8a377685a1203f3a02d"
     }
   ],
   "assembly": {
@@ -116,26 +116,6 @@
     "container": "mp3"
   },
   "segments": [
-    {
-      "id": "naive-bayes-laplace-smoothing.00-disclosure",
-      "label": "AI Narration Disclosure",
-      "source_fields": [],
-      "excluded_fields": [
-        "content.code",
-        "solution source",
-        "inline literal code tokens",
-        "rendered code editor payloads",
-        "copy controls",
-        "language badges",
-        "line numbers",
-        "output consoles",
-        "syntax highlighting labels",
-        "navigation",
-        "player controls"
-      ],
-      "utf8_bytes": 123,
-      "sha256": "7a5b217b58d4d657416aa84774488061de4941318ad7220fde1903a65930d7d9"
-    },
     {
       "id": "naive-bayes-laplace-smoothing.01-puzzle",
       "label": "The Puzzle",
@@ -156,8 +136,8 @@
         "navigation",
         "player controls"
       ],
-      "utf8_bytes": 1304,
-      "sha256": "47f116ab859dfbaac628534ae0b949a318b97f9dbea0eca941f2f15e6f8eefdf"
+      "utf8_bytes": 1310,
+      "sha256": "46052060d5ef028c56c384fca1d863e0b18c658016bb26ca046aa7fd6eb6ef64"
     },
     {
       "id": "naive-bayes-laplace-smoothing.02-origins",
@@ -202,8 +182,8 @@
         "navigation",
         "player controls"
       ],
-      "utf8_bytes": 2262,
-      "sha256": "cbdaeb35793628f9167819074042d478aac3fa0b8fd01fee7bb0f46f72caa786"
+      "utf8_bytes": 2399,
+      "sha256": "723a32d2d7aaa87bd47dd1512e1e0d3974396cbac2f8d00e98a16b154e310f18"
     },
     {
       "id": "naive-bayes-laplace-smoothing.04-picture",
@@ -294,8 +274,8 @@
         "navigation",
         "player controls"
       ],
-      "utf8_bytes": 1156,
-      "sha256": "1f878d235de5af9c3cf3c4c6062e972e758eca24e7b37f8441499d6922384429"
+      "utf8_bytes": 1171,
+      "sha256": "a6a99535631df442e9e2ffaae96fbf19680c66fb640eed14a3857d7200ee6423"
     },
     {
       "id": "naive-bayes-laplace-smoothing.08-tradeoffs",
@@ -317,8 +297,8 @@
         "navigation",
         "player controls"
       ],
-      "utf8_bytes": 468,
-      "sha256": "85bd47b707c6649f66f9c77ecb6c9038c691bdea866c9f73bfb8616106a4f3fc"
+      "utf8_bytes": 433,
+      "sha256": "0780dae4db607b1f5c04a66391b174658e44bfa542710de5ed63e221dde45e97"
     },
     {
       "id": "naive-bayes-laplace-smoothing.09-tradeoffs",
@@ -341,7 +321,7 @@
         "player controls"
       ],
       "utf8_bytes": 875,
-      "sha256": "99e4aaf886eba27b5e0f8033b610cdf37234e8c0e6d6be4dbcb9bcd4bd227e5b"
+      "sha256": "4e2691991ceece973423e926c9f0f432b38c0af977256c15d8c9656059a0e2e5"
     },
     {
       "id": "naive-bayes-laplace-smoothing.10-code",
@@ -363,8 +343,8 @@
         "navigation",
         "player controls"
       ],
-      "utf8_bytes": 1688,
-      "sha256": "84dae58d6941f5dbb49aad607977895a9a56702e96a90f606a174915eceef933"
+      "utf8_bytes": 1711,
+      "sha256": "641a7d3b0a502f6fea921c17bb2c7acaaa8584e380f3f61e3fb759de22fe1d32"
     }
   ],
   "tracks": {
@@ -373,35 +353,35 @@
       "gender": "female",
       "language_code": "en-US",
       "voice_id": "en-US-Chirp3-HD-Aoede",
-      "object_key": "narration/v1/puzzles/naive-bayes-laplace-smoothing/b505569371d03f444d05/aoede-f55f8e941e72d53f.mp3",
+      "object_key": "narration/v1/puzzles/naive-bayes-laplace-smoothing/d7d237068b09e500216e/aoede-094f11ea9560f79b.mp3",
       "content_type": "audio/mpeg",
       "cache_control": "public,max-age=31536000,immutable",
-      "bytes": 2888300,
-      "sha256": "f55f8e941e72d53f547b5714a01de376f1866791b23c81c9adfbaf179687a329",
+      "bytes": 2770604,
+      "sha256": "094f11ea9560f79b76cd968cfdd2960cdd80d16701d53169c7aecc14ed3409b3",
       "request_parts": [
         {
           "request_index": 1,
-          "request_sha256": "91d3fdf0ae5963fee17525c35a29612eeea50040e09315ffd954294e63331070",
-          "bytes": 1211232,
-          "sha256": "a1a27cf0dbf603f2868e92396a7518b9781f7746345fd84aeba1b933da5616ff"
+          "request_sha256": "5748deeb53f8491c071475b2dc08b30169fe752e7602bc6240f51df97e59fc31",
+          "bytes": 1200672,
+          "sha256": "02b582bdffa667b5c57bdbe0b9882b8d068b0e8fe1940f6eb8490b7ec425944a"
         },
         {
           "request_index": 2,
-          "request_sha256": "992373711e8411e9c2efdefcc3a51b17096a2c2ea41242dba18ff515da7f5e50",
-          "bytes": 1253952,
-          "sha256": "0c505818128560a7efc10f4f56bb1e5031b6d5de72f0ab7d4a7d463db019493c"
+          "request_sha256": "1340a9c67dfc6456c1bb3996b66f3e397de2b214527246367bd3aef9b135d649",
+          "bytes": 1170336,
+          "sha256": "441b54c887116f359f5ccfc9e05e28c8fe1242aa92119fa1e8bdff63d3d92425"
         },
         {
           "request_index": 3,
           "request_sha256": "b65597011260030e2243ffbd1a4707207a71b226741ff66d76abc7f98e487280",
-          "bytes": 270816,
-          "sha256": "624028d74667f84c5722980ff3617aedcb76ea5a8a842439668ef24af603eba9"
+          "bytes": 255936,
+          "sha256": "1ad3dda9f8ace4a687315f5fe1c27f5c40d32c68e1b3cf37bf1b0a13484435ec"
         },
         {
           "request_index": 4,
-          "request_sha256": "93753c1e4d02b7ef3f3798a17fc7a90150a8aa5400d3bd66edcd8fd5110a248e",
-          "bytes": 152064,
-          "sha256": "dd28771083ddb8e5f633fdc6aca9eb5cc1d3dfe43a9096f7cdd0c084d3747ac2"
+          "request_sha256": "2be1d02b9441cbee89bb0373c0f030d326437c1341d3b8a377685a1203f3a02d",
+          "bytes": 143424,
+          "sha256": "c957c6de9a53270420be64b7d5bdd45c961332da20191bbba15528b3e78c80de"
         }
       ]
     },
@@ -410,35 +390,35 @@
       "gender": "male",
       "language_code": "en-US",
       "voice_id": "en-US-Chirp3-HD-Algieba",
-      "object_key": "narration/v1/puzzles/naive-bayes-laplace-smoothing/b505569371d03f444d05/algieba-fc30855b0d877279.mp3",
+      "object_key": "narration/v1/puzzles/naive-bayes-laplace-smoothing/d7d237068b09e500216e/algieba-3b0ab9a9cb90e987.mp3",
       "content_type": "audio/mpeg",
       "cache_control": "public,max-age=31536000,immutable",
-      "bytes": 2975372,
-      "sha256": "fc30855b0d8772793c741bf3f909e96b278bf05ef2ffdbeba65b99817d67f254",
+      "bytes": 2937356,
+      "sha256": "3b0ab9a9cb90e987475eb6b66f39d60dd57ea76998bf1f7f9ec2a451ef0c61d5",
       "request_parts": [
         {
           "request_index": 1,
-          "request_sha256": "91d3fdf0ae5963fee17525c35a29612eeea50040e09315ffd954294e63331070",
-          "bytes": 1301472,
-          "sha256": "2550f03aa5036dc2103393783d0a412c69632c003e2deb504e735f3eaf2fd5e2"
+          "request_sha256": "5748deeb53f8491c071475b2dc08b30169fe752e7602bc6240f51df97e59fc31",
+          "bytes": 1244736,
+          "sha256": "c3651c4edbda706e53bf9886c948ccf3f5898d3060a64c5038fa026c9808f7a0"
         },
         {
           "request_index": 2,
-          "request_sha256": "992373711e8411e9c2efdefcc3a51b17096a2c2ea41242dba18ff515da7f5e50",
-          "bytes": 1252032,
-          "sha256": "a6f8359a722a65137011f905919fa3be956fb576a5484c2b7e23001c2317df2c"
+          "request_sha256": "1340a9c67dfc6456c1bb3996b66f3e397de2b214527246367bd3aef9b135d649",
+          "bytes": 1263936,
+          "sha256": "e862745da6cedf9658fbf49dcf691f04ef504b538011fc80db60fd5c9abcabae"
         },
         {
           "request_index": 3,
           "request_sha256": "b65597011260030e2243ffbd1a4707207a71b226741ff66d76abc7f98e487280",
-          "bytes": 275136,
-          "sha256": "92723b4034dbfcf4cc1b1df642d21efb2c4aa03c92fa54067ef8ff10295f40d9"
+          "bytes": 275712,
+          "sha256": "b75bc174b88f5f35a00c073a9179d43b93e6e68111bfda952c966afc352a491f"
         },
         {
           "request_index": 4,
-          "request_sha256": "93753c1e4d02b7ef3f3798a17fc7a90150a8aa5400d3bd66edcd8fd5110a248e",
-          "bytes": 146496,
-          "sha256": "3e3e97700d58163ff68d311e298e180d367d5df5c5e1e00a7c561b251079fa87"
+          "request_sha256": "2be1d02b9441cbee89bb0373c0f030d326437c1341d3b8a377685a1203f3a02d",
+          "bytes": 152736,
+          "sha256": "97db1df12bea6ec6d73b9f4391023ecb7416168ae04f501a279b098ae6c0b46e"
         }
       ]
     }

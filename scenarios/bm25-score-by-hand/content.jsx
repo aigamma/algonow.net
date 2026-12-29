@@ -202,8 +202,8 @@ export const content = {
         </li>
         <li>
           <strong>The demonstration.</strong> One loop over <code>CHUNKS.items()</code> fills two dictionaries,{' '}
-          <code>counts</code> and <code>scores</code>, and prints a row. <code>{'{name:<14}'}</code> pads the name
-          to fourteen columns on the left, and <code>{'{scores[name]:>8.3f}'}</code> right aligns a number in eight
+          <code>counts</code> and <code>scores</code>, and prints a row. <code>{'{name:<14}'}</code> left aligns the
+          name in fourteen columns, and <code>{'{scores[name]:>8.3f}'}</code> right aligns a number in eight
           columns with three decimals; the header line uses the same widths, so the columns line up.{' '}
           <code>by_bm25[:3]</code> is a slice, the first three names, and <code>&apos;, &apos;.join(...)</code>{' '}
           glues them into one string.
@@ -238,7 +238,7 @@ export const content = {
         <strong>The pattern, and its limits.</strong> A score built as a sum of per-word parts, each a weight times
         a count that levels off: the same shape ranks keyword matches in search engines and in the keyword half of
         hybrid retrieval, and the parts make any result explainable. Its limits here: it matches exact words only, so
-        &quot;rotating&quot; and &quot;keys&quot; would not match without stemming, and a paraphrase scores zero;
+        &quot;rotating&quot; and &quot;keys&quot; would not match without stemming, and a paraphrase with no words in common scores zero;
         this file rescans every chunk for every query word, where a real system reads the counts from an inverted
         index built once; with five chunks the weights are coarse; and libraries differ in small details such as
         how the weight is smoothed, so compare rankings across tools, not raw scores.
@@ -277,7 +277,7 @@ export const content = {
     {
       name: 'BM25 (this lesson)',
       preferWhen: 'Exact words matter: identifiers, error codes, product names, configuration keys. It needs no model, runs on counts an index already holds, and every score can be explained word by word.',
-      cost: 'It knows nothing about meaning, so a paraphrase or an inflected form scores zero without stemming or synonyms. It has two constants to tune, and the weights depend on the corpus, so scores shift as documents are added and are not comparable across queries.',
+      cost: 'It knows nothing about meaning, so without stemming or synonyms, only exact words the paraphrase keeps can earn it a score. It has two constants to tune, and the weights depend on the corpus, so scores shift as documents are added and are not comparable across queries.',
     },
     {
       name: 'Embedding similarity, alone or fused with BM25',

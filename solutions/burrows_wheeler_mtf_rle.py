@@ -209,6 +209,6 @@ if __name__ == "__main__":
     print(f"  {'BWT(last column)':<26} {h_bwt:>11.2f} {run_bwt:>9.2f} {'-':>9}   SAME entropy: a permutation compresses nothing")
     print(f"  {'MTF(raw)':<26} {h_mtf_raw:>11.2f} {'-':>9} {small_raw:>9.1%}   the coder without the transform: little to grab")
     print(f"  {'MTF(BWT)':<26} {h_mtf_bwt:>11.2f} {'-':>9} {small_bwt:>9.1%}   context turned into locality: the coder got smart")
-    print(f"the shocker, exact: H0(raw) == H0(bwt) to the bit ({h_raw:.10f}): the transform moves information, never removes it: MTF+RLE is where the bytes die (RLE folded MTF(BWT) to {len(r_bwt):,} symbols from {len(m_bwt):,}; on raw, {len(r_raw):,}: nothing to fold)")
+    print(f"H0(text + sentinel) matches H0(bwt) to 1e-12 ({h_raw:.10f}): the transform moves information, never removes it: MTF+RLE is where the bytes die (RLE folded MTF(BWT) to {len(r_bwt):,} symbols from {len(m_bwt):,}; on raw, {len(r_raw):,}: nothing to fold)")
     print(f"the constructor: the live suffix-array unit's prefix doubling builds the transform (bwt[i] = s[sa[i]-1]); the LF-mapping inverts the last column alone: 300 round trips byte-exact")
-    print("OK: round trips at every stage on 300 strings and the corpus, the permutation identity exact, clustering and MTF gain measured, RLE fold measured with its raw-side null result, and the SA-built transform inverted by LF everywhere")
+    print("OK: round trips at every stage on 300 strings and a transform round trip on the full corpus, the permutation identity exact, clustering and MTF gain measured, RLE fold measured with its raw-side null result, and the SA-built transform inverted by LF everywhere")

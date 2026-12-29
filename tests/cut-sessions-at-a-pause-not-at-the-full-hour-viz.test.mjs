@@ -6,7 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, gap, ordered, byHour, byPause, whole, mistakesOf, boxX, gapX,
-  TINTS, X_NAME, X_FIRST, BOX_W, BOX_H, PITCH, STRIP, LANE_TOP, HOUR_DY, PAUSE_DY, BUTTON_DY, W, H } from '../scenarios/cut-sessions-at-a-pause-not-at-the-full-hour/visuals/pauseSessionsModel.js';
+  TINTS, X_NAME, X_FIRST, BOX_W, BOX_H, PITCH, STRIP, LANE_TOP, HOUR_DY, PAUSE_DY, BUTTON_DY, W, H, DROP, CLOSE_IN } from '../scenarios/cut-sessions-at-a-pause-not-at-the-full-hour/visuals/pauseSessionsModel.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const at = (relative) => new URL(`../scenarios/cut-sessions-at-a-pause-not-at-the-full-hour/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('messages.json'), 'utf8'));
@@ -88,6 +89,9 @@ function recorder() {
   return { ctx, calls, written, rects };
 }
 const drawn = (seconds) => { const out = recorder(); drawScene(out.ctx, scene(seconds)); return out; };
+// The picture at rest with the same counts: the scene drawn without its motion. Every step ends on it, and the tests
+// of what stands there at a moment in the middle of a step read it; the tests of the motion further down read the moving picture.
+const still = (seconds) => { const out = recorder(); drawScene(out.ctx, { ...scene(seconds), motion: undefined }); return out; };
 // The parts of the picture, for each of the two rows of boxes.
 const placeOf = (x) => (x - X_FIRST) / PITCH;
 const boxesOf = (picture, lane) => picture.rects.filter((rect) => rect.w === BOX_W && rect.h === BOX_H && rect.y === LANE_TOP[lane] && rect.color === BAND).map((rect) => placeOf(rect.x)).sort((one, other) => one - other);
@@ -219,7 +223,7 @@ test('the steps come in order: the messages, the minutes, the sessions by clock 
     if (now.buttonSpans > 0) assert.equal(now.pressed, 1, where);
     if (now.practiceLine > 0) assert.ok(near(now.buttonSpans, 5), where);
   }
-  const coming = drawn(beatOf('messages').start + 0.4 + 1.4);
+  const coming = still(beatOf('messages').start + 0.4 + 1.4);
   assert.deepEqual([boxesOf(coming, 0), boxesOf(coming, 1)], [[0, 1, 2, 3, 4, 5], []], 'the boxes come in one by one, the first user first');
   const hours = drawn(endOf('hour'));
   assert.deepEqual([spansOf(hours, 0, HOUR_DY, RED).length + spansOf(hours, 1, HOUR_DY, RED).length, spansOf(hours, 0, PAUSE_DY, GREEN).length, marksOf(hours, 0, RED).length, hours.written.filter((entry) => entry.y > 320 && entry.y < 430).length], [6, 0, 0, 0]);
@@ -257,4 +261,173 @@ test('the final scene holds both rows, the three kinds of lines, and the three r
   const key = drawn(timeline.duration);
   assert.deepEqual(key.rects.filter((rect) => rect.y === 446).map((rect) => [rect.color, rect.w, rect.h]), [[RED, 18, 2], [GREEN, 18, 2]], 'the key has a line for each of the two ways');
   assert.deepEqual(JSON.stringify([drawn(timeline.duration).written, drawn(timeline.duration).rects]), JSON.stringify([drawn(timeline.duration + 60).written, drawn(timeline.duration + 60).rects]), 'the still picture is the frame the animation rests on');
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+const restingAt = (seconds) => frame(W, H, (moment) => ({ ...scene(moment), motion: undefined }), drawScene, seconds);
+// Every 0.02 s of a step, and its very last moment.
+const framesOf = (beat) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnAt(t)]);
+  out.push([beat.start + beat.duration - 1e-6, drawnAt(beat.start + beat.duration - 1e-6)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const howMany = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+// A text that drops (or, with `below`, rises) DROP px into its place and settles there within `soon` seconds of coming in; gives when it was first drawn.
+const settles = (frames, find, rest, what, below = false, soon = 0.5) => {
+  const items = frames.map(([t, drawn]) => [t, drawn.texts.find((item) => item.alpha > 0 && find(item))]).filter(([, item]) => item);
+  const values = items.map(([, item]) => item.y);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(below ? values.map((y) => -y) : values, what);
+  assert.ok(howMany(values) >= 5 && within(values[0], rest + (below ? DROP : -DROP), 1) && within(values.at(-1), rest), `${what} comes ${DROP} px into place`);
+  assert.ok(items.find(([, item]) => within(item.y, rest))[0] - items[0][0] <= soon, `${what} is in place within ${soon} seconds of coming in`);
+  return items[0][0];
+};
+// A ring that closes in on a box from CLOSE_IN px out, in its colour, and fades once it has closed; gives when it was first drawn.
+const closesOn = (frames, color, box, what) => {
+  const own = (drawn) => drawn.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6)
+    && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6) && within(item.box[3] - item.box[1] - (item.box[2] - item.box[0]), box[3] - box[2], 1e-6));
+  const items = frames.map(([t, drawn]) => [t, own(drawn)]).filter(([, item]) => item);
+  const widths = items.map(([, item]) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  oneWay(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(howMany(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths.at(-1), box[2]), `the ring on ${what} is seen closing in`);
+  assert.ok(items.find(([, item]) => within(item.box[2] - item.box[0], box[2]))[0] - items[0][0] <= 0.35, `the ring on ${what} has closed within 0.35 seconds of coming in`);
+  const alphas = items.filter(([, item]) => within(item.box[2] - item.box[0], box[2])).map(([, item]) => item.alpha);
+  oneWay(alphas.map((alpha) => -alpha), `the ring on ${what}, fading`);
+  assert.ok(alphas[0] === 1 && alphas.at(-1) < 0.1, `the ring on ${what} fades once it has closed`);
+  return items[0][0];
+};
+// The rings drawn in a step, each once, by colour and centre.
+const ringsOf = (frames) => new Set(frames.flatMap(([, drawn]) => drawn.paths.filter((item) => item.kind === 'stroke' && item.alpha > 0)
+  .map((item) => `${item.color} ${((item.box[0] + item.box[2]) / 2).toFixed(1)} ${((item.box[1] + item.box[3]) / 2).toFixed(1)}`)));
+// Worked out here: a word of 9.5 px centred at x, at 5.7 px a character, in a box 4 px wider on each side and 13 high
+// from 10 over its line; the minutes before a place; and a run of boxes of one row, 5 px out at the sides, from 3 over
+// the boxes to 5 under the words.
+const wordAt = (x, y, words) => { const wide = Math.ceil(words.length * 5.7) + 8; return [x - wide / 2, y - 10, wide, 13]; };
+const gapAt = (lane, place) => wordAt(gapX(place), LANE_TOP[lane] + 14, String(GAPS[lane][place - 1]));
+const runAt = (lane, first, last) => [boxX(first) - 5, LANE_TOP[lane] - 3, boxX(last) + BOX_W - boxX(first) + 10, 44];
+// A session line of one row and one colour, from its first box: it grows to its last box, its right end going with it,
+// and is whole within half a second; gives when it was first drawn and when it was whole.
+const grows = (frames, lane, dy, color, [first, last], what) => {
+  const whole = boxX(last) + BOX_W - boxX(first);
+  const items = frames.map(([t, drawn]) => [t, drawn, drawn.rects.find((rect) => rect.h === 2 && rect.color === color && rect.alpha > 0 && rect.x === boxX(first) && rect.y === LANE_TOP[lane] + dy)]).filter(([, , rect]) => rect);
+  const widths = items.map(([, , rect]) => rect.w);
+  assert.ok(widths.length > 0, `${what} is drawn`);
+  oneWay(widths, what);
+  assert.ok(howMany(widths) >= 5 && widths[0] < whole / 4 && widths.at(-1) === whole, `${what} grows from its first box to its last`);
+  for (const [t, drawn, rect] of items) {
+    assert.ok(drawn.rects.some((tick) => tick.w === 2 && tick.h === 6 && tick.color === color && within(tick.x, Math.max(boxX(first), boxX(first) + rect.w - 2))), `the right end of ${what} goes with it, at ${t.toFixed(2)}`);
+  }
+  const done = items.find(([, , rect]) => rect.w === whole)[0];
+  assert.ok(done - items[0][0] <= 0.5, `${what} is whole within half a second`);
+  return [items[0][0], done];
+};
+
+test('in motion the messages drop into their rows one after another, the first user first, each box with its strip, its time and the word under it', () => {
+  const frames = framesOf(beatOf('messages'));
+  const came = [0, 1].flatMap((lane) => TIMES[lane].map((time, place) => {
+    const top = LANE_TOP[lane];
+    const items = frames.map(([t, drawn]) => [t, drawn, drawn.rects.find((rect) => rect.color === BAND && rect.alpha > 0 && rect.x === boxX(place) && rect.w === BOX_W && rect.h === BOX_H && rect.y <= top && rect.y >= top - DROP)]).filter(([, , rect]) => rect);
+    const ys = items.map(([, , rect]) => rect.y);
+    oneWay(ys, `the box of ${time}`);
+    assert.ok(howMany(ys) >= 5 && within(ys[0], top - DROP, 1) && ys.at(-1) === top, `the box of ${time} drops ${DROP} px into its row`);
+    for (const [t, drawn, rect] of items) assert.ok(drawn.rects.some((strip) => strip.h === STRIP && strip.x === boxX(place) && within(strip.y, rect.y + BOX_H - STRIP)), `the strip of ${time} goes with its box, at ${t.toFixed(2)}`);
+    const own = settles(frames, (item) => item.text === time && item.x === boxX(place) + BOX_W / 2, top + 14, `the time ${time}`);
+    const word = settles(frames, (item) => item.text === WORDS[lane][place] && item.x === boxX(place) + BOX_W / 2 && item.y <= top + 36 && item.y >= top + 36 - DROP, top + 36, `the word under ${time}`);
+    assert.ok(within(own, items[0][0]) && within(word, items[0][0]), `the time and the word come with the box of ${time}`);
+    return items[0][0];
+  }));
+  oneWay(came, 'the messages, the first user first');
+  assert.equal(howMany(came), 12);
+  assert.equal(ringsOf(frames).size, 0, 'no ring in this step');
+});
+
+test('in motion the minutes between the messages drop in together, then ink rings close one after another on the minutes between two conversations: 236, 12 and 379', () => {
+  const frames = framesOf(beatOf('gaps'));
+  const came = [0, 1].flatMap((lane) => GAPS[lane].map((minutes, index) => settles(frames, (item) => item.text === String(minutes) && within(item.x, gapX(index + 1)) && item.y <= LANE_TOP[lane] + 14 && item.y >= LANE_TOP[lane] + 14 - DROP,
+    LANE_TOP[lane] + 14, `the ${minutes} minutes before place ${index + 1} of row ${lane}`, false, 0.7)));
+  assert.ok(came.every((at) => within(at, came[0])), 'the minutes come together');
+  const rings = [[0, 4], [0, 6], [1, 2]].map(([lane, place]) => closesOn(frames, INK, gapAt(lane, place), `the ${GAPS[lane][place - 1]} minutes between two conversations`));
+  oneWay(rings, 'the rings, in the order of the caption');
+  assert.ok(howMany(rings) === 3 && came[0] < rings[0], 'the rings close one after another, once the minutes are there');
+  assert.equal(ringsOf(frames).size, 3, 'three rings in this step');
+});
+
+test('in motion each red line of a session by clock hour grows from its first box to its last, one after another, the first user first', () => {
+  const frames = framesOf(beatOf('hour'));
+  const lines = [0, 1].flatMap((lane) => BY_HOUR[lane].map((span) => grows(frames, lane, HOUR_DY, RED, span, `the red line over ${span.join(' to ')} of row ${lane}`)));
+  oneWay(lines.map(([start]) => start), 'the red lines, in order');
+  assert.equal(howMany(lines.map(([start]) => start)), 6);
+  assert.equal(ringsOf(frames).size, 0, 'no ring in this step');
+});
+
+test('in motion the full hour drops in over each cut, red rings close on the two messages it parts in refund and in export, the note rises in, and a red ring closes on login and invoice in one session', () => {
+  const frames = framesOf(beatOf('hourWrong'));
+  const marks = [[0, 2], [1, 1]].map(([lane, place]) => settles(frames, (item) => item.text === '10:00' && within(item.x, gapX(place)) && item.y <= LANE_TOP[lane] + HOUR_DY - 5 && item.y >= LANE_TOP[lane] + HOUR_DY - 5 - DROP,
+    LANE_TOP[lane] + HOUR_DY - 5, `the full hour over row ${lane}`));
+  assert.ok(within(marks[0], marks[1]), 'the two marks come together');
+  const cuts = [[0, 1, 2], [1, 0, 1]].map(([lane, first, last]) => closesOn(frames, RED, runAt(lane, first, last), `the two messages that the full hour parts in row ${lane}`));
+  const told = settles(frames, (item) => item.text.startsWith('by clock hour: refund and export are cut'), 330, 'the note on the clock hour', true, 0.6);
+  const glued = closesOn(frames, RED, runAt(0, 5, 6), 'login and invoice in one session');
+  assert.ok(marks[0] < cuts[0] && cuts[0] < cuts[1] && cuts[1] < told && told < glued, 'the marks, the two cuts, the note, then login and invoice');
+  assert.equal(ringsOf(frames).size, 3, 'three rings in this step');
+});
+
+test('in motion green rings close on the minutes over the pause as they turn green, each green line grows from its first box to its last, the note rises in, and a green ring closes on the 12 minutes that no pause tells apart', () => {
+  const frames = framesOf(beatOf('pause'));
+  const over = [[0, 4], [1, 2]].map(([lane, place]) => {
+    const at_ = closesOn(frames, GREEN, gapAt(lane, place), `the ${GAPS[lane][place - 1]} minutes over the pause`);
+    const shown = drawnAt(at_).texts.find((item) => item.text === String(GAPS[lane][place - 1]) && within(item.x, gapX(place)) && item.y === LANE_TOP[lane] + 14);
+    assert.equal(shown.color, GREEN, `the ${GAPS[lane][place - 1]} minutes are green as their ring comes`);
+    return at_;
+  });
+  oneWay(over, 'the rings on the minutes over the pause, in order');
+  const lines = [0, 1].flatMap((lane) => BY_PAUSE[lane].map((span) => grows(frames, lane, PAUSE_DY, GREEN, span, `the green line under ${span.join(' to ')} of row ${lane}`)));
+  oneWay(lines.map(([start]) => start), 'the green lines, in order');
+  assert.equal(howMany(lines.map(([start]) => start)), 4);
+  const told = settles(frames, (item) => item.text.startsWith('by pause: a gap of over 30 minutes'), 348, 'the note on the pause', true, 0.6);
+  const twelve = closesOn(frames, GREEN, gapAt(0, 6), 'the 12 minutes between login and invoice');
+  assert.ok(over[1] < lines[0][0] && lines.at(-1)[1] < told && told < twelve, 'the minutes, the lines, the note, then the 12');
+  assert.equal(ringsOf(frames).size, 3, 'three rings in this step');
+});
+
+test('in motion the result by clock hour rises in as a red ring closes on its one whole conversation, quota, and the result by pause rises in as green rings close on its three, refund, export and quota', () => {
+  const frames = framesOf(beatOf('totals'));
+  const shippedAt = settles(frames, (item) => item.text === 'as shipped, by clock hour: 6 sessions, with 1 of 5 conversations whole', 386, 'the result as shipped', true, 0.6);
+  const red = closesOn(frames, RED, runAt(1, 2, 3), 'quota, whole by clock hour');
+  const ruleAt = settles(frames, (item) => item.text === 'by pause: 4 sessions, with 3 of 5 conversations whole', 404, 'the result by pause', true, 0.6);
+  const greens = [[0, 0, 3], [1, 0, 1], [1, 2, 3]].map(([lane, first, last]) => closesOn(frames, GREEN, runAt(lane, first, last), `${WORDS[lane][first]}, whole by pause`));
+  oneWay(greens, 'the green rings, in order');
+  assert.ok(shippedAt < red && red < ruleAt && ruleAt < greens[0] && howMany(greens) === 3, 'the result as shipped and its ring, then the result by pause and its rings');
+  assert.equal(ringsOf(frames).size, 4, 'four rings in this step');
+});
+
+test('in motion New chat drops in over the messages that began with it, each amber line grows from its first box to its last, an amber ring closes on the New chat that parts login and invoice once its line is whole, and the result rises in', () => {
+  const frames = framesOf(beatOf('practice'));
+  const pressed = [[0, 0], [0, 6], [1, 2]].map(([lane, place]) => settles(frames, (item) => item.text === 'New chat' && item.x === boxX(place) + BOX_W / 2 && item.y <= LANE_TOP[lane] + HOUR_DY - 5 && item.y >= LANE_TOP[lane] + HOUR_DY - 5 - DROP,
+    LANE_TOP[lane] + HOUR_DY - 5, `New chat over place ${place} of row ${lane}`));
+  assert.ok(pressed.every((at_) => within(at_, pressed[0])), 'every New chat comes together');
+  const lines = [0, 1].flatMap((lane) => BY_BUTTON[lane].map((span) => grows(frames, lane, BUTTON_DY, AMBER, span, `the amber line under ${span.join(' to ')} of row ${lane}`)));
+  oneWay(lines.map(([start]) => start), 'the amber lines, in order');
+  assert.equal(howMany(lines.map(([start]) => start)), 5);
+  const ring = closesOn(frames, AMBER, wordAt(boxX(6) + BOX_W / 2, LANE_TOP[0] + HOUR_DY - 5, 'New chat'), 'the New chat that parts login and invoice');
+  const told = settles(frames, (item) => item.text.startsWith('practice: New chat starts a session too'), 422, 'the result of the practice', true, 0.6);
+  assert.ok(pressed[0] < lines[0][0] && lines[2][1] <= ring && ring < told, 'New chat, the lines, the ring once the line from invoice is whole, then the result');
+  assert.equal(ringsOf(frames).size, 1, 'one ring in this step');
+});
+
+test('every step ends on the picture at rest: no ring is left, every part is either not there yet or in place, and the frame is the one drawn without motion', () => {
+  const picture = (drawn) => JSON.stringify([drawn.rects, drawn.strokes, drawn.texts, drawn.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    const { motion } = scene(end);
+    assert.deepEqual(motion.rings, [], `${beat.kind}: no ring`);
+    const values = [...motion.boxes, ...motion.hour, ...motion.pause, ...motion.button, ...Object.values(motion.lines)];
+    assert.ok(values.length === 12 + 6 + 4 + 5 + 8 && values.every((value) => value === 0 || value === 1), `${beat.kind}: every part is either not there yet or in place`);
+    assert.equal(picture(drawnAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
 });

@@ -243,8 +243,13 @@ export const content = {
           mark the sessions by clock hour: the full hour cuts refund and export in two, and
           login and invoice share one session. Green lines under the boxes mark the sessions by
           pause, which end where the gap is over thirty minutes. Lines at the bottom give both
-          results and the result of the practice variation, with its sessions in amber. Step
-          through with the buttons. The figure rests for two minutes before it plays again, and
+          results and the result of the practice variation, with its sessions in amber. In
+          motion, the boxes drop into their rows one after another, rings close on the minutes
+          between two conversations, every session line grows from its first box to its last,
+          rings close on the messages that the full hour parts and on login and invoice in one
+          session, on the minutes over the pause as they turn green and on the twelve minutes no
+          pause tells apart, on the conversations each way keeps whole as its result rises in,
+          and on the New chat that parts login and invoice. Step through with the buttons. The figure rests for two minutes before it plays again, and
           the motion setting in the site header can slow or stop it. Every result comes from
           the same functions run in the browser and is compared with the Python run.
         </span>

@@ -53,6 +53,11 @@ function seoChromePlugin() {
 
         const puzzle = PUZZLES[path];
         const scenario = LIVE_SCENARIOS.find((entry) => entry.href === path);
+        const group = scenario ? 'AI scenarios' : puzzle ? 'Legacy lessons'
+          : { '/': 'Home', '/legacy/': 'Legacy lessons', '/atlas/': 'Atlas' }[path];
+        const counter = group
+          ? `<script type="module" src="/stats/track.js" data-page-group="${group}"></script>\n`
+          : '';
         const jsonLd = scenario
           ? {
               '@context': 'https://schema.org', '@type': 'LearningResource',
@@ -108,7 +113,7 @@ function seoChromePlugin() {
     <meta name="twitter:image" content="${SOCIAL_CARD.url}" />
     <meta name="twitter:image:alt" content="${SOCIAL_CARD.alt}" />
     <meta name="theme-color" content="#0a0d13" />
-${jsonLdTag}`;
+${jsonLdTag}${counter}`;
 
         // Scaffolds may already declare a canonical. Emit exactly one using
         // the same derived route as the build and discovery registry.

@@ -9,3 +9,7 @@ scenarios/** text eol=lf
 
 # The integration and release tools run under Bash on Windows.
 scripts/unit-tooling/*.sh text eol=lf
+
+# Preserve the shared traffic modules byte for byte across hosts.
+public/stats/browser-days.mjs text eol=lf
+netlify/traffic/aggregate.mjs text eol=lf

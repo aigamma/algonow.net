@@ -43,6 +43,7 @@ export default function SiteShell({ children }) {
           <nav className="related-links" aria-label="Related sites">
             {RELATED_LINKS.map((link) => <a key={link.href} href={link.href}>{link.label}</a>)}
           </nav>
+          <a href="/stats/">Stats</a>
           <a className="site-footer-author" href={CREATOR_LINK.href}>
             {CREATOR_LINK.label}
           </a>

@@ -1,7 +1,7 @@
 // The legacy reference surface: preserve the atlas as navigable pages.
 //
 // Why a separate prerender step rather than Vite entries: 3,500 Rollup inputs
-// would be unbuildable, and these pages need no client JavaScript at all.
+// would be unbuildable, and these pages need no JavaScript to read.
 // They are read-only views of committed data, so they ship as static HTML
 // with one shared stylesheet and no application bundle.
 //
@@ -117,6 +117,11 @@ function page({ title, description, canonical, crumbs, body, head = '' }) {
   // noindex stubs (alias redirects, retired-problem redirects, by-rivals)
   // stay minimal: og tags on a page that asks not to be indexed are noise.
   const noindex = head.includes('name="robots"');
+  // Only the destination gets a view when an alias redirects.
+  // The tracker already knows the four atlas directories. Keep the tag
+  // small enough for the problem index's 12 KB budget.
+  const counter = head.includes('http-equiv="refresh"') ? ''
+    : '<script type="module" src="/stats/track.js"></script>\n';
   const og = noindex ? '' : `<meta property="og:type" content="website"><meta property="og:site_name" content="${SITE_NAME}">
 <meta property="og:url" content="${SITE_HOST}${canonical}"><meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}"><meta property="og:image" content="${SOCIAL_CARD.url}">
@@ -136,14 +141,14 @@ function page({ title, description, canonical, crumbs, body, head = '' }) {
 <link rel="canonical" href="${SITE_HOST}${canonical}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${STYLE}">
-${og}${head}</head><body>
+${og}${head}${counter}</head><body>
 <header class="dh"><a class="wm" href="/"><span class="wa">algo</span>now<span class="wt">.net</span></a>${dataNav()}</header>
 <main class="dw">
 <nav class="legacy-nav" aria-label="Legacy reference"><strong>Legacy reference</strong><a href="/legacy/">lessons</a><a href="/atlas/">atlas</a><a href="/problem/">problems</a><a href="/category/">fields</a></nav>
 <nav class="crumbs">${crumbs.map((c) => (c.href ? `<a href="${c.href}">${esc(c.label)}</a>` : `<span>${esc(c.label)}</span>`)).join('<i aria-hidden="true">/</i>')}</nav>
 ${body}
 </main>
-<footer class="df"><p>Preserved classic algorithm reference. <a href="/legacy/">Legacy lessons ▸</a> · <a href="/">AI engineering in Python ▸</a></p><a class="fa" href="${CREATOR_LINK.href}">${CREATOR_LINK.label}</a></footer>
+<footer class="df"><p>Preserved classic algorithm reference. <a href="/legacy/">Legacy lessons ▸</a> · <a href="/">AI engineering in Python ▸</a> · <a href="/stats/">Stats</a></p><a class="fa" href="${CREATOR_LINK.href}">${CREATOR_LINK.label}</a></footer>
 </body></html>`;
 }
 

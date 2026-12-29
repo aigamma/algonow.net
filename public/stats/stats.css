@@ -1,0 +1,94 @@
+.traffic {
+  --edge: #303947;
+  --quiet: #b6c3d3;
+  --blue: #4a9eff;
+  --green: #2ecc71;
+  color: #f5f7fa;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 1rem;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  font: 1rem/1.55 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.traffic * { box-sizing: border-box; }
+.traffic section, .traffic aside {
+  min-width: 0;
+  padding: 1.25rem 1.5rem;
+  background: #141820;
+  border: 1px solid var(--edge);
+  border-radius: .65rem;
+}
+.traffic :is(h1,h2) { margin: 0; color: #f5f7fa; letter-spacing: .015em; line-height: 1.35; }
+.traffic h1 { font-size: 2rem; }
+.traffic h2 { font-size: 1.2rem; }
+.traffic p { margin: .45rem 0 0; color: var(--quiet); font-size: .95rem; }
+.traffic small { color: var(--quiet); font-size: .85rem; }
+.traffic > small { color: var(--muted, inherit); }
+.traffic > section { display: grid; gap: .5rem 1.25rem; grid-template-columns: 1fr auto; }
+.traffic > section > :is(p,.traffic-cards) { grid-column: 1/-1; }
+.traffic-period { display: inline-flex; border-radius: 6px; align-self: start; overflow: hidden; border: 1px solid var(--edge); }
+.traffic button {
+  flex: 1;
+  font: inherit;
+  padding: .4rem .9rem;
+  background: #0c1017;
+  white-space: nowrap;
+  color: var(--quiet);
+  min-height: 44px;
+  cursor: pointer;
+  border: 0;
+  border-radius: 0;
+}
+.traffic button + button { border-left: 1px solid var(--edge); }
+.traffic button:hover { background: #202932; }
+.traffic button[aria-pressed="true"] { background: #1b3656; color: white; box-shadow: 0 -3px inset var(--blue); }
+.traffic button:focus-visible { outline: 2px solid white; outline-offset: -4px; }
+.traffic-cards, .traffic-grid { display: grid; gap: 1rem; }
+.traffic-cards { grid-template-columns: repeat(auto-fit,minmax(min(180px,100%),1fr)); margin-top: .5rem; }
+.traffic-grid { grid-template-columns: repeat(auto-fit,minmax(min(340px,100%),1fr)); }
+.traffic-metric {
+  background: #0c1017;
+  border: 1px solid var(--edge);
+  border-top: 3px solid var(--blue);
+  border-radius: 6px;
+  padding: 1rem;
+  display: grid;
+  align-content: start;
+  gap: .25rem;
+}
+.traffic-metric strong { line-height: 1.2; font-size: 1.8rem; overflow-wrap: anywhere; color: white; }
+.traffic-metric:nth-child(2) { border-top-color: var(--green); }
+.traffic-metric:last-child { border-top-color: #94a3b8; }
+.traffic aside { border-left: 3px solid var(--green); background: #0c1017; }
+.traffic aside h2 { color: var(--green); font: bold .85rem monospace; letter-spacing: .08em; text-transform: uppercase; }
+.traffic svg { display: block; margin: 0 auto; width: 100%; max-height: 315px; font-size: 14px; }
+.traffic-legend { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; margin-top: 1rem; font-size: .9rem; }
+.traffic-legend span::before { content: ""; display: inline-block; width: 1.5rem; border-top: 3px solid var(--blue); vertical-align: middle; margin-right: .4rem; }
+.traffic-legend span + span::before { border-top: 3px dashed var(--green); }
+.traffic details { margin-top: 1rem; }
+.traffic summary { cursor: pointer; color: #9dccff; }
+.traffic table { width: 100%; font-size: .9rem; }
+.traffic :is(td,th) { padding: .4rem; text-align: right; border-bottom: 1px solid var(--edge); }
+.traffic :is(td,th):first-child { text-align: left; }
+.traffic ol { margin: 1rem 0 0; padding: 0; }
+.traffic li { display: grid; grid-template-columns: minmax(6rem,1fr) 1fr auto; gap: .8rem; align-items: center; margin-top: .5rem; }
+.traffic meter { min-width: 0; width: 100%; }
+.traffic meter::-webkit-meter-optimum-value { background: var(--blue); }
+@media (min-width: 1100px) {
+  .traffic svg { font-size: 10px; }
+}
+@media (max-width: 510px) {
+  .traffic svg { font-size: 23px; }
+}
+@media (max-width: 760px) {
+  .traffic { padding: .75rem; }
+  .traffic h1 { font-size: 1.55rem; }
+  .traffic > section { grid-template-columns: 100%; }
+  .traffic section, .traffic aside { padding: 1rem; }
+  .traffic button { font-size: .85rem; padding-inline: .3rem; }
+  .traffic table { font-size: .8rem; }
+  .traffic :is(td,th) { padding: .25rem; }
+}

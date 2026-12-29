@@ -244,8 +244,16 @@ export const content = {
           class is added, and under the tickets the numbers that the rule stores,
           each with the class that it reads as, in green. A line shows the map as
           it is saved, and an amber line the map of the practice variation with
-          its retired class. Three lines give the results. Step through with the
-          buttons. The figure rests for two minutes before it plays again, and the
+          its retired class. Three lines give the results. In motion, the rows of
+          each list drop in one after another. Each class of week one glides from
+          its row of week one to its row of week two as shipped, one row lower;
+          with the rule it glides straight across, to the same row, and the new
+          class drops into the next one. Each ticket drops into its column as its
+          box grows down from the top, and the results rise in. Rings close on
+          what each step points at: red on the classes that moved and the examples
+          misread, green on the numbers kept and the examples read right, white on
+          the new classes, and amber on the practice variation. Step through with
+          the buttons. The figure rests for two minutes before it plays again, and the
           motion setting in the site header can slow or stop it. Every result
           comes from the same functions in the browser and is compared with the
           Python run.

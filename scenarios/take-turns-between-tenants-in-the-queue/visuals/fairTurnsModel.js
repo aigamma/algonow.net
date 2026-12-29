@@ -6,6 +6,8 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from the
 // real functions, so the picture cannot drift.
 
+import { clamp01, ramp, ease, got, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -141,8 +143,8 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// In motion a wait grows from the tick its request arrives to the tick it is served in GROW seconds.
+export const GROW = 1;
 
 // The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -155,6 +157,12 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const ticks = ticksOf(trace);
+  // In motion a ring closes on each cell of a small tenant as it comes in: red where first come serves it, green by turns.
+  const [rings, ring] = ringsFor(beat.kind, local);
+  [[trace.firstCome, 'first', 3.3, RED], [trace.turns, 'turns', 3.6, GREEN]].forEach(([result, kind, span, color], panel) => trace.requests.forEach(([, tenant], number) => {
+    const tick = result.servedAt[number];
+    if (tenant !== batchOf(trace)) ring({ box: [xOf(tick) - 2, PANEL_TOP[panel] - 2, TICK_W + 2, CELL_H + 4] }, color, kind, 0.5 + span * tick / ticks);
+  }));
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     // The groups of arrivals that are shown so far.
     arrivals: state('arrive', 0.4, 2.4) * groupsOf(trace).length,
@@ -167,7 +175,9 @@ export function sceneAt(timeline, trace, data, elapsed) {
     shippedLine: state('totals', 0.5, 0.5),
     ruleLine: state('totals', 1.4, 0.5),
     practiceLine: state('practice', 0.6, 0.5),
-    finished };
+    finished,
+    // In motion: the waits of each picture and the mark of the batch job, from the moment they fade in.
+    motion: { rings, grow: [state('firstWaits', 0.5, GROW), state('turnWaits', 0.5, GROW)], later: state('turnWaits', 1.6, GROW) } };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -195,10 +205,13 @@ export function drawScene(ctx, scene) {
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
   ctx.lineWidth = 1;
+  const m = scene.motion;
+  // In motion a part that fades in rises into its place as it does.
+  const up = (alpha) => (m ? away(alpha) : 0);
   const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label(ctx, text, x, y, color, size, align);
+    label(ctx, text, x, y + up(alpha), color, size, align);
     ctx.globalAlpha = 1;
   };
   const { trace } = scene;
@@ -215,8 +228,8 @@ export function drawScene(ctx, scene) {
     if (appear <= 0) return;
     ctx.globalAlpha = appear;
     ctx.fillStyle = DIM;
-    ctx.fillRect(xOf(group.tick), ARRIVE_Y + 4, 1, 6);
-    label(ctx, group.count > 1 ? `${group.count} of ${group.tenant}` : group.tenant, xOf(group.tick) + 3, ARRIVE_Y, tintOf(trace, group.tenant), 9.5);
+    ctx.fillRect(xOf(group.tick), ARRIVE_Y + 4 + up(appear), 1, 6);
+    label(ctx, group.count > 1 ? `${group.count} of ${group.tenant}` : group.tenant, xOf(group.tick) + 3, ARRIVE_Y + up(appear), tintOf(trace, group.tenant), 9.5);
     ctx.globalAlpha = 1;
   });
 
@@ -235,25 +248,27 @@ export function drawScene(ctx, scene) {
       const tenant = trace.requests[number][1];
       ctx.globalAlpha = appear;
       ctx.fillStyle = tintOf(trace, tenant);
-      ctx.fillRect(xOf(tick), top, TICK_W - 2, CELL_H);
-      label(ctx, tenant, xOf(tick) + (TICK_W - 2) / 2, top + 19, BG, 10.5, 'center');
+      ctx.fillRect(xOf(tick), top + up(appear), TICK_W - 2, CELL_H);
+      label(ctx, tenant, xOf(tick) + (TICK_W - 2) / 2, top + 19 + up(appear), BG, 10.5, 'center');
       ctx.globalAlpha = 1;
     }
     if (waits <= 0) return;
     // The waits of the small tenants: a line from the tick a request arrives to the tick it is served.
     const lines = waitLines(trace, result);
+    // In motion each wait grows from the tick its request arrives, and its link grows down from its cell to meet it.
+    const grow = ease(got(m?.grow, panel));
     ctx.globalAlpha = waits;
     lines.forEach((line) => {
       const y = levelY(panel, line.level);
       ctx.fillStyle = INK;
       ctx.fillRect(xOf(line.arrives), y - 3, 1, 8);
       if (line.wait === 0) return;
-      ctx.fillRect(xOf(line.arrives), y, line.wait * TICK_W, 2);
-      ctx.fillRect(xOf(line.served), top + CELL_H, 1, y + 2 - top - CELL_H);
-      label(ctx, `${line.tenant} waits ${line.wait} ticks`, xOf(line.arrives) - 6, y + 4, INK, 10.5, 'right');
+      ctx.fillRect(xOf(line.arrives), y, line.wait * TICK_W * grow, 2);
+      ctx.fillRect(xOf(line.served), top + CELL_H, 1, (y + 2 - top - CELL_H) * grow);
+      label(ctx, `${line.tenant} waits ${line.wait} ticks`, xOf(line.arrives) - 6, y + 4 + up(waits), INK, 10.5, 'right');
     });
     const none = small.filter((tenant) => result.waits[tenant].every((wait) => wait === 0));
-    if (none.length > 0) label(ctx, `${listOf(none)} do not wait: each request is served in the tick it arrives`, xOf(Math.max(...lines.map((line) => line.arrives))) + 8, levelY(panel, 0) + 4, INK);
+    if (none.length > 0) label(ctx, `${listOf(none)} do not wait: each request is served in the tick it arrives`, xOf(Math.max(...lines.map((line) => line.arrives))) + 8, levelY(panel, 0) + 4 + up(waits), INK);
     ctx.globalAlpha = 1;
   });
 
@@ -264,8 +279,9 @@ export function drawScene(ctx, scene) {
     const y = levelY(1, 1);
     ctx.globalAlpha = scene.laterMark;
     ctx.fillStyle = tintOf(trace, batch);
-    ctx.fillRect(xOf(lastOf(trace.firstCome) + 1), y, later * TICK_W - 2, 2);
-    label(ctx, `the batch job of ${batch} is done ${later} ticks later`, xOf(lastOf(trace.firstCome) + 1) - 8, y + 4, DIM, 10.5, 'right');
+    // In motion the mark grows over the ticks that the turns add.
+    ctx.fillRect(xOf(lastOf(trace.firstCome) + 1), y, (later * TICK_W - 2) * ease(got(m, 'later')), 2);
+    label(ctx, `the batch job of ${batch} is done ${later} ticks later`, xOf(lastOf(trace.firstCome) + 1) - 8, y + 4 + up(scene.laterMark), DIM, 10.5, 'right');
     ctx.globalAlpha = 1;
   }
 
@@ -286,5 +302,6 @@ export function drawScene(ctx, scene) {
   });
   ctx.fillStyle = INK; ctx.fillRect(x, 445, 26, 2); ctx.fillRect(x, 442, 1, 8);
   label(ctx, 'a wait: from the tick a request arrives to the tick it is served', x + 34, 449);
+  if (m) drawRings(ctx, m.rings, (one) => one.box);
   ctx.globalAlpha = 1;
 }

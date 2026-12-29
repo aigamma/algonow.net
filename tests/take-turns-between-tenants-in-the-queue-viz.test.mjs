@@ -6,7 +6,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, firstCome, takeTurns, admitUpTo, serve, waitsOf, meanOf, countOf, batchOf, smallOf, ticksOf, groupsOf, servedIn, waitLines, listOf, toldOf,
-  xOf, levelY, tintOf, TINTS, X_NAME, X0, TICK_W, CELL_H, ARRIVE_Y, PANEL_TOP, LEVEL_TOP, LEVEL, W, H } from '../scenarios/take-turns-between-tenants-in-the-queue/visuals/fairTurnsModel.js';
+  xOf, levelY, tintOf, TINTS, X_NAME, X0, TICK_W, CELL_H, ARRIVE_Y, PANEL_TOP, LEVEL_TOP, LEVEL, W, H, GROW } from '../scenarios/take-turns-between-tenants-in-the-queue/visuals/fairTurnsModel.js';
+import { DROP, CLOSE_IN, RING_CLOSE, RING_HOLD, RING_FADE } from '../src/viz/lessonMotion.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const at = (relative) => new URL(`../scenarios/take-turns-between-tenants-in-the-queue/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('requests.json'), 'utf8'));
@@ -88,7 +90,10 @@ function recorder() {
   });
   return { ctx, calls, written, rects };
 }
-const drawn = (seconds) => { const out = recorder(); drawScene(out.ctx, scene(seconds)); return out; };
+// The scene without its motion: every part as the fields of the scene give it, as a reader who has turned motion off
+// sees it at every moment, and as every step ends.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds) => { const out = recorder(); drawScene(out.ctx, resting(seconds)); return out; };
 // The parts of one picture: the cells of the ticks, the lines of the waits, the marks where a wait starts, and the links
 // from a line up to its cell.
 const below = (rect, panel) => rect.y > PANEL_TOP[panel] + CELL_H && rect.y < PANEL_TOP[panel] + LEVEL_TOP + 3 * LEVEL;
@@ -257,9 +262,9 @@ test('the final scene holds both pictures, their waits, and the practice line', 
 
 test('drawScene writes the results into the finished picture, and runs against a bare 2D context at sampled moments', () => {
   const { ctx, calls, written } = recorder();
-  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
+  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, resting(t));
   written.length = 0;
-  drawScene(ctx, scene(timeline.duration));
+  drawScene(ctx, resting(timeline.duration));
   for (const needed of ['fillRect', 'fillText']) assert.ok(calls.has(needed), needed);
   const texts = written.map((entry) => entry.text);
   for (const text of ['eleven requests of three tenants, one served in each tick: first come, and by turns', 'a cell is one tick, and the name in it is the tenant whose request is served in that tick', 'arrive', '8 of acme',
@@ -276,4 +281,216 @@ test('drawScene writes the results into the finished picture, and runs against a
     ['mean wait and the longest, in ticks: acme 6.0 and 10, bolt 0.0 and 0, core 0.0 and 0', GREEN, 'right', xOf(11), PANEL_TOP[1] - 10]], 'each picture has its own waits beside it');
   assert.deepEqual(written.filter((entry) => entry.text === 'first come, as shipped' || entry.text === 'by turns').map((entry) => [entry.color, entry.x, entry.y]), [[RED, X_NAME, PANEL_TOP[0] - 10], [GREEN, X_NAME, PANEL_TOP[1] - 10]]);
   assert.deepEqual(written.filter((entry) => entry.y > 360 && entry.y < 420).map((entry) => entry.color), [RED, GREEN, AMBER]);
+});
+
+// ---------------------------------------------------------------- motion
+
+const movingAt = (seconds, of = scene) => frame(W, H, of, drawScene, seconds);
+const restingAt = (seconds, of = scene) => frame(W, H, (moment) => resting(moment, of), drawScene, seconds);
+const when = (kind, local) => beatOf(kind).start + local;
+// Every 0.02 s of a step, and its very last moment.
+const momentsIn = (beat, of = scene) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, movingAt(t, of)]);
+  out.push([beat.start + beat.duration - 1e-6, movingAt(beat.start + beat.duration - 1e-6, of)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+// One part through the moments of a step, where it is drawn.
+const track = (moments, pick) => moments.map(([t, picture]) => [t, pick(picture)]).filter(([, item]) => item);
+// Values that go one way to `to`, slowly at first and at the end, with no jump, the last of them `soon` seconds after
+// the first. Gives when they started.
+const eased = (items, values, to, what, soon) => {
+  const steps = values.slice(1).map((value, k) => Math.abs(value - values[k])), peak = steps.indexOf(Math.max(...steps));
+  steps.forEach((step, k) => k === 0 || assert.ok(k <= peak ? step >= steps[k - 1] - 1e-9 : step <= steps[k - 1] + 1e-9, `${what} moves smoothly, with no jump`));
+  assert.ok(steps[0] < steps[peak] / 2, `${what} starts slowly, as an eased run does, and not at an even pace`);
+  // The moments are 0.02 s apart: the first and the last may each come up to one of them late.
+  assert.ok(within(items[values.findIndex((value) => within(value, to))][0] - items[0][0], soon, 0.03), `${what} takes ${soon} seconds`);
+  return items[0][0];
+};
+// A part that rises DROP px into its place at `y` as it fades in, in `soon` seconds: the time it takes to fade in.
+const rises = (items, y, what, soon) => {
+  const values = items.map(([, item]) => item.y), alphas = items.map(([, item]) => item.alpha);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(values.map((value) => -value), what);
+  oneWay(alphas, `${what}, fading in`);
+  assert.ok(alphas[0] < 0.2 && alphas.at(-1) === 1 && new Set(values.map((value) => value.toFixed(2))).size >= 5 && within(values[0], y + DROP, 1) && within(values.at(-1), y), `${what} rises from ${y + DROP} to ${y} as it fades in`);
+  return eased(items, values, y, what, soon);
+};
+// A length that grows from nothing to `size` in `soon` seconds.
+const grows = (items, size, what, soon) => {
+  const values = items.map(([, value]) => value);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(values, what);
+  assert.ok(values[0] < size / 20 && within(values.at(-1), size) && new Set(values.map((value) => value.toFixed(2))).size >= 5, `${what} grows from nothing to ${size}`);
+  return eased(items, values, size, what, soon);
+};
+const textAt = (text, x, y) => (picture) => picture.texts.find((item) => item.alpha > 0 && item.text === text && within(item.x, x) && item.y >= y && item.y <= y + DROP);
+// The cell of a tick in one of the two pictures, in the color of its tenant.
+const cellAt = (panel, tick, color) => (picture) => picture.rects.find((rect) => rect.alpha > 0 && rect.w === TICK_W - 2 && rect.h === CELL_H && rect.x === xOf(tick) && rect.color === color && rect.y >= PANEL_TOP[panel] && rect.y <= PANEL_TOP[panel] + DROP);
+const soonAs = (t, kind, local, of = beatOf) => assert.ok(within(t, of(kind).start + local, 0.03), `at ${local} seconds into ${kind}, not at ${t}`);
+// The ring drawn around [x, y, w, h], if one is: a stroke with the middle of that box.
+const ringAround = ([x, y, w, h]) => (picture) => picture.paths.find((item) => item.kind === 'stroke' && within(item.box[0] + item.box[2], 2 * x + w) && within(item.box[1] + item.box[3], 2 * y + h));
+// Rings [box, moment, colour], each from its moment in the step that begins at `start`: it closes from CLOSE_IN px out in
+// RING_CLOSE seconds, holds, fades, and is gone RING_HOLD + RING_FADE seconds after it came; and at every moment there
+// are as many rings as come and are not yet gone.
+const ringsOn = (moments, expected, start, what) => {
+  for (const [[x, y, w, h], local, color] of expected) {
+    const from_ = start + local, rings = track(moments, ringAround([x, y, w, h]));
+    assert.ok(rings.length > 0 && rings.every(([, item]) => item.color === color), `${what}: a ring of ${color} around ${[x, y, w, h]}`);
+    assert.ok(within(rings[0][0], from_, 0.03), `${what}: the ring comes at ${from_}, not at ${rings[0][0]}`);
+    for (const [t, item] of rings) {
+      const [x0, y0, x1, y1] = item.box, out = x - x0;
+      assert.ok(out >= -1e-9 && out <= CLOSE_IN + 1e-9 && within(y0, y - out) && within(x1, x + w + out) && within(y1, y + h + out), `${what}: the ring is around its box at ${t.toFixed(2)}`);
+    }
+    const outs = rings.map(([, item]) => x - item.box[0]), alphas = rings.map(([, item]) => item.alpha);
+    oneWay(outs.map((out) => -out), 'the ring closing in');
+    assert.ok(within(outs[0], CLOSE_IN, 0.5) && within(rings.find(([, item]) => within(x - item.box[0], 0))[0] - rings[0][0], RING_CLOSE, 0.03), `${what}: it closes from 6 px out in 0.3 seconds`);
+    oneWay(alphas.map((alpha) => -alpha), 'the ring fading');
+    const gone = from_ + RING_HOLD + RING_FADE;
+    assert.ok(alphas[0] === 1 && rings.at(-1)[0] < gone && rings.at(-1)[0] > gone - 0.03, `${what}: it is gone 0.75 seconds after it came`);
+  }
+  for (const [t, picture] of moments) {
+    const live = expected.map(([, local]) => t - start - local);
+    if (live.some((since) => Math.abs(since) < 1e-6 || Math.abs(since - RING_HOLD - RING_FADE) < 1e-6)) continue;
+    assert.equal(picture.paths.length, live.filter((since) => since > 0 && since < RING_HOLD + RING_FADE).length, `${what}: as many rings as come and are not gone at ${t.toFixed(2)}`);
+  }
+};
+// The rings of a run, worked out from its trace: one on the cell of each request of a tenant that is not the batch job,
+// from the moment the clock of the picture reaches its tick, red in the picture of first come and green by turns.
+const ringsOf = (traced, kind) => {
+  const [result, span, color, panel] = kind === 'first' ? [traced.firstCome, 3.3, RED, 0] : [traced.turns, 3.6, GREEN, 1];
+  return traced.requests.flatMap(([, tenant], number) => (tenant === batchOf(traced) ? [] : [[[xOf(result.servedAt[number]) - 2, PANEL_TOP[panel] - 2, TICK_W + 2, CELL_H + 4], 0.5 + span * result.servedAt[number] / ticksOf(traced), color]]));
+};
+const rounded = (rings) => rings.map(([box, local, color]) => [box, Math.round(local * 1000) / 1000, color]);
+const other = (requests) => { const given = { ...data, requests }; const traced = buildTrace(given); const line = buildTimeline(traced); return { traced, line, of: (seconds) => sceneAt(line, traced, given, seconds) }; };
+// A wait in one of the two pictures: its line, the link from its cell, and the mark where it starts.
+const lineOf = (panel, line) => (picture) => picture.rects.find((rect) => rect.alpha > 0 && rect.h === 2 && rect.color === INK && rect.x === xOf(line.arrives) && rect.y === levelY(panel, line.level));
+const linkOf = (panel, line) => (picture) => picture.rects.find((rect) => rect.alpha > 0 && rect.w === 1 && rect.color === INK && rect.x === xOf(line.served) && rect.y === PANEL_TOP[panel] + CELL_H);
+// Each wait of one picture grows from the tick its request arrives to the tick it is served in GROW seconds, from
+// half a second into its step, as its link grows down from that cell to meet it.
+const waitsGrow = (moments, panel, lines, kind, of = beatOf) => lines.forEach((line) => {
+  const y = levelY(panel, line.level), what = `the wait of request ${line.number + 1} in picture ${panel}`;
+  if (line.wait === 0) return;
+  const widths = track(moments, lineOf(panel, line)), links = track(moments, linkOf(panel, line)), deep = y + 2 - PANEL_TOP[panel] - CELL_H;
+  soonAs(grows(widths.map(([t, rect]) => [t, rect.w]), line.wait * TICK_W, what, GROW), kind, 0.5, of);
+  soonAs(grows(links.map(([t, rect]) => [t, rect.h]), deep, `${what}: its link`, GROW), kind, 0.5, of);
+  widths.forEach(([t, rect], k) => assert.ok(within(links[k][0], t) && within(rect.w / (line.wait * TICK_W), links[k][1].h / deep), `${what}: the line and its link have come as far at ${t.toFixed(2)}, so they meet as they end`));
+});
+// The marks where the waits start stand still: at every moment of a step each stands where it stands at rest.
+const marksStill = (moments) => {
+  const marks = (picture) => JSON.stringify(picture.rects.filter((rect) => rect.w === 1 && rect.h === 8).map((rect) => [rect.x, rect.y, rect.alpha]));
+  for (const [t, picture] of moments) assert.equal(marks(picture), marks(restingAt(t)), `the marks where the waits start stand still at ${t.toFixed(2)}`);
+};
+const SUMMARY = ['mean wait and the longest, in ticks: acme 3.5 and 7, bolt 6.5 and 7, core 7.0 and 7', 'mean wait and the longest, in ticks: acme 6.0 and 10, bolt 0.0 and 0, core 0.0 and 0'];
+const SHIPPED_LINE = 'as shipped, first come: bolt waits a mean of 6.5 ticks and core 7.0, behind the batch job of acme, which waits 3.5';
+const RULE_LINE = 'by turns: bolt waits 0.0 and core waits 0.0; acme waits a mean of 6.0, and its last request is served in the tick 10';
+const PRACTICE_LINE = 'practice: at most 5 waiting requests for a tenant; 3 of the 8 of acme are refused, and the last one is served in the tick 7';
+
+test('in motion each group of arrivals rises in over the tick in which it arrives as it fades in, one after another', () => {
+  const moments = momentsIn(beatOf('arrive'));
+  groupsOf(trace).forEach((group, index) => {
+    const text = group.count > 1 ? `${group.count} of ${group.tenant}` : group.tenant, what = `the arrival of ${text} in the tick ${group.tick}`;
+    soonAs(rises(track(moments, textAt(text, xOf(group.tick) + 3, ARRIVE_Y)), ARRIVE_Y, what, 0.6), 'arrive', 0.4 + 0.6 * index);
+    soonAs(rises(track(moments, (picture) => picture.rects.find((rect) => rect.alpha > 0 && rect.w === 1 && rect.h === 6 && rect.x === xOf(group.tick))), ARRIVE_Y + 4, `${what}: its mark`, 0.6), 'arrive', 0.4 + 0.6 * index);
+  });
+  assert.ok(moments.every(([, picture]) => picture.paths.length === 0), 'no ring');
+});
+
+test('in motion each cell of first come rises in as the clock reaches its tick, and a red ring closes on each cell of bolt and core as it comes, behind the batch job', () => {
+  const moments = momentsIn(beatOf('first'));
+  SHIPPED.forEach((tick, number) => {
+    const tenant = REQUESTS[number][1], what = `the cell of the tick ${tick} of first come`;
+    soonAs(rises(track(moments, cellAt(0, tick, COLOR[tenant])), PANEL_TOP[0], what, 0.3), 'first', 0.5 + 0.3 * tick);
+    soonAs(rises(track(moments, textAt(tenant, xOf(tick) + (TICK_W - 2) / 2, PANEL_TOP[0] + 19)), PANEL_TOP[0] + 19, `${what}: its name`, 0.3), 'first', 0.5 + 0.3 * tick);
+  });
+  assert.deepEqual(rounded(ringsOf(trace, 'first')), [[[610, 126, 66, 34], 2.9, RED], [[674, 126, 66, 34], 3.2, RED], [[738, 126, 66, 34], 3.5, RED]], 'around the cells of the ticks 8, 9 and 10, as they come');
+  ringsOn(moments, ringsOf(trace, 'first'), beatOf('first').start, 'first come');
+});
+
+test('in motion each wait of first come grows from the tick its request arrives to the tick it is served, as its link grows down from that cell to meet it, and the words rise in', () => {
+  const moments = momentsIn(beatOf('firstWaits'));
+  assert.deepEqual([GROW, waitLines(trace, trace.firstCome).map((line) => [line.wait * TICK_W, levelY(0, line.level) + 2 - PANEL_TOP[0] - CELL_H])], [1, [[448, 28], [448, 40], [384, 52]]], 'three waits of 7, 7 and 6 ticks, and their links');
+  waitsGrow(moments, 0, waitLines(trace, trace.firstCome), 'firstWaits');
+  marksStill(moments);
+  assert.equal(moments.at(-1)[1].rects.filter((rect) => rect.w === 1 && rect.h === 8 && rect.y < 400).length, 3, 'three marks over the key, one where each wait starts');
+  soonAs(rises(track(moments, textAt(SUMMARY[0], xOf(11), PANEL_TOP[0] - 10)), PANEL_TOP[0] - 10, 'the waits of first come', 0.6), 'firstWaits', 0.5);
+  for (const line of waitLines(trace, trace.firstCome)) soonAs(rises(track(moments, textAt(`${line.tenant} waits ${line.wait} ticks`, xOf(line.arrives) - 6, levelY(0, line.level) + 4)), levelY(0, line.level) + 4, `the words of the wait of request ${line.number + 1}`, 0.6), 'firstWaits', 0.5);
+  assert.ok(moments.every(([, picture]) => picture.paths.length === 0), 'no ring');
+});
+
+test('in motion each cell by turns rises in as the clock reaches its tick, and a green ring closes on each cell of bolt and core, served in the tick in which it arrives', () => {
+  const moments = momentsIn(beatOf('turns'));
+  FAIR.forEach((tick, number) => {
+    const tenant = REQUESTS[number][1], what = `the cell of the tick ${tick} by turns`;
+    soonAs(rises(track(moments, cellAt(1, tick, COLOR[tenant])), PANEL_TOP[1], what, 3.6 / 11), 'turns', 0.5 + 3.6 * tick / 11);
+    soonAs(rises(track(moments, textAt(tenant, xOf(tick) + (TICK_W - 2) / 2, PANEL_TOP[1] + 19)), PANEL_TOP[1] + 19, `${what}: its name`, 3.6 / 11), 'turns', 0.5 + 3.6 * tick / 11);
+  });
+  assert.deepEqual(rounded(ringsOf(trace, 'turns')), [[[162, 260, 66, 34], 0.827, GREEN], [[226, 260, 66, 34], 1.155, GREEN], [[354, 260, 66, 34], 1.809, GREEN]], 'around the cells of the ticks 1, 2 and 4, as they come');
+  ringsOn(moments, ringsOf(trace, 'turns'), beatOf('turns').start, 'by turns');
+});
+
+test('in motion the waits by turns rise in, and then the mark of the batch job grows over the three ticks that the turns add to it', () => {
+  const moments = momentsIn(beatOf('turnWaits'));
+  waitsGrow(moments, 1, waitLines(trace, trace.turns), 'turnWaits');
+  marksStill(moments);
+  assert.equal(moments.at(-1)[1].rects.filter((rect) => rect.w === 1 && rect.h === 8 && rect.y < 400).length, 6, 'three more marks over the key, where the requests by turns arrive and are served');
+  soonAs(rises(track(moments, textAt(SUMMARY[1], xOf(11), PANEL_TOP[1] - 10)), PANEL_TOP[1] - 10, 'the waits by turns', 0.6), 'turnWaits', 0.5);
+  soonAs(rises(track(moments, textAt('bolt and core do not wait: each request is served in the tick it arrives', xOf(4) + 8, levelY(1, 0) + 4)), levelY(1, 0) + 4, 'the words that bolt and core do not wait', 0.6), 'turnWaits', 0.5);
+  const later = track(moments, (picture) => picture.rects.find((rect) => rect.alpha > 0 && rect.h === 2 && rect.color === SLATE && rect.x === xOf(8) && rect.y === levelY(1, 1)));
+  soonAs(grows(later.map(([t, rect]) => [t, rect.w]), 3 * TICK_W - 2, 'the mark of the batch job', GROW), 'turnWaits', 1.6);
+  soonAs(rises(track(moments, textAt('the batch job of acme is done 3 ticks later', xOf(8) - 8, levelY(1, 1) + 4)), levelY(1, 1) + 4, 'its words', 0.6), 'turnWaits', 1.6);
+  assert.ok(moments.every(([, picture]) => picture.paths.length === 0), 'no ring');
+});
+
+test('in motion the two results rise in, and the practice line', () => {
+  const totals = momentsIn(beatOf('totals')), practice = momentsIn(beatOf('practice'));
+  soonAs(rises(track(totals, textAt(SHIPPED_LINE, X_NAME, 372)), 372, 'the result as shipped', 0.5), 'totals', 0.5);
+  soonAs(rises(track(totals, textAt(RULE_LINE, X_NAME, 390)), 390, 'the result by turns', 0.5), 'totals', 1.4);
+  soonAs(rises(track(practice, textAt(PRACTICE_LINE, X_NAME, 408)), 408, 'the practice line', 0.5), 'practice', 0.6);
+  assert.ok([...totals, ...practice].every(([, picture]) => picture.paths.length === 0), 'no ring');
+});
+
+test('with motion off nothing moves: every text and box drawn at any moment stands where it stands when one of the steps ends, and only its strength changes', () => {
+  const place = { texts: (item) => [item.text, item.x, item.y], rects: (item) => [item.x, item.y, item.w, item.h] };
+  const known = Object.fromEntries(Object.keys(place).map((key) => [key, new Set()]));
+  for (const beat of timeline.beats) {
+    const end = restingAt(beat.start + beat.duration - 1e-6);
+    for (const [key, of] of Object.entries(place)) end[key].forEach((item) => known[key].add(JSON.stringify(of(item))));
+  }
+  for (let t = 0; t <= timeline.duration + 1e-9; t += 0.05) {
+    const picture = restingAt(Math.min(t, timeline.duration));
+    assert.equal(picture.paths.length, 0, 'no ring');
+    for (const [key, of] of Object.entries(place)) {
+      for (const item of picture[key]) if (item.alpha > 0) assert.ok(known[key].has(JSON.stringify(of(item))), `${key} at ${t.toFixed(2)} s: ${JSON.stringify(of(item))} stands where it stands when a step ends`);
+    }
+  }
+});
+
+test('every step ends on the picture at rest: every wait and the mark of the batch job have grown or not yet begun, and no ring is left', () => {
+  assert.deepEqual([DROP, GROW], [8, 1], 'a part rises 8 px into its place, and a wait grows in 1 second');
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    const { motion } = scene(end);
+    assert.ok([...motion.grow, motion.later].every((value) => value === 0 || value === 1) && motion.rings.length === 0, `${beat.kind}: every wait has grown or not yet begun`);
+    assert.equal(picture(movingAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
+});
+
+test('for other inputs too every step ends on the picture at rest, each wait grows in both pictures, and a ring closes on each cell of a tenant that is not the batch job, as it comes', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  const cases = [other([[0, 'a'], [0, 'a'], [0, 'a'], [1, 'b'], [1, 'b'], [2, 'c']]), other([[0, 'big'], [0, 'big'], [0, 'big'], [0, 'big'], [0, 'big'], [1, 'one'], [3, 'two'], [3, 'one']]), other([[0, 'a'], [0, 'a'], [1, 'b']])];
+  assert.deepEqual(cases.map(({ traced }) => [traced.turns.servedAt, waitLines(traced, traced.turns).map((line) => line.wait)]), [[[0, 3, 5, 1, 4, 2], [0, 3, 0]], [[0, 2, 5, 6, 7, 1, 3, 4], [0, 0, 1]], [[0, 2, 1], [0]]],
+    'by turns a request of a small tenant can wait too: the second of b, and the second of one');
+  for (const { traced, line, of } of cases) {
+    const what = `${traced.requests.length} requests of ${traced.tenants.join(', ')}`, beatIn = (kind) => line.beats.find((beat) => beat.kind === kind);
+    for (const beat of line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.equal(picture(movingAt(end, of)), picture(restingAt(end, of)), `${what}, ${beat.kind}: the picture at rest`);
+    }
+    for (const kind of ['first', 'turns']) ringsOn(momentsIn(beatIn(kind), of), ringsOf(traced, kind), beatIn(kind).start, `${what}, ${kind}`);
+    waitsGrow(momentsIn(beatIn('firstWaits'), of), 0, waitLines(traced, traced.firstCome), 'firstWaits', beatIn);
+    waitsGrow(momentsIn(beatIn('turnWaits'), of), 1, waitLines(traced, traced.turns), 'turnWaits', beatIn);
+  }
 });

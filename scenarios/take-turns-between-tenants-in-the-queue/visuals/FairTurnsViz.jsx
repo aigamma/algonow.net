@@ -22,7 +22,7 @@ export default function FairTurnsViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Two rows of eleven cells on one axis of ticks, 0 to 10. A cell holds the name of the tenant whose request is served in that tick. Above them the arrivals: eight requests of acme in the tick 0, one of bolt in the tick 1, one of core in the tick 2, and one more of bolt in the tick 4. First come, first served: acme in the ticks 0 to 7, then bolt, core, and bolt, with lines for their waits of 7, 7, and 6 ticks. By turns: acme, bolt, core, acme, bolt, and then acme six times; bolt and core do not wait, and the batch job of acme is done 3 ticks later"
+      ariaLabel="Two rows of eleven cells on one axis of ticks, 0 to 10. A cell holds the name of the tenant whose request is served in that tick. Above them the arrivals: eight requests of acme in the tick 0, one of bolt in the tick 1, one of core in the tick 2, and one more of bolt in the tick 4. First come, first served: acme in the ticks 0 to 7, then bolt, core, and bolt, with lines for their waits of 7, 7, and 6 ticks. By turns: acme, bolt, core, acme, bolt, and then acme six times; bolt and core do not wait, and the batch job of acme is done 3 ticks later. In motion, each wait grows from the tick its request arrives to the tick it is served, and a ring closes on each cell of bolt and core"
     />
   );
 }

@@ -260,10 +260,11 @@ export const content = {
           served by turns: bolt and core are served in the ticks in which they arrive, and a
           mark under the last three cells shows that the batch job of acme is done three ticks
           later. Lines at the bottom give the waits each way and the result of the practice
-          variation. Step through with the buttons. The figure rests for two minutes before it
-          plays again, and the motion setting in the site header can slow or stop it. Every
-          result comes from the same functions run in the browser and is compared with the
-          Python run.
+          variation. In motion, each wait grows from the tick its request arrives to the tick it
+          is served, and a ring closes on each cell of bolt and core. Step through with the
+          buttons. The figure rests for two minutes before it plays again, and the motion
+          setting in the site header can slow or stop it. Every result comes from the same
+          functions run in the browser and is compared with the Python run.
         </span>
       </figcaption>
     </figure>

@@ -304,13 +304,9 @@ export const content = {
           line gives what the rule pays, and one what a run of every
           trial to the end gives. Amber shows the practice variation, a
           trial whose loss is not a number. Three lines give the results.
-          In motion, each line of a trial drops into its place as it fades
-          in, and so does what each search tells of it; the losses after
-          the later rungs drop in column by column, and the lines of text
-          rise in. Rings close on the leader after 1 epoch; on where it
-          ends and where the lowest trial ends; on the losses that each
-          rung ranks by, as it comes; on what each rung pays; on the
-          results side by side; and on what the practice changes.
+          In motion, each part drops or rises into its place, and rings
+          close on the leader, on where it and the lowest trial end, on
+          the losses that each rung ranks by, and on the winners.
           Step through with the buttons. The figure rests for two minutes
           before it plays again, and the motion setting in the site
           header can slow or stop it. Every result comes from the same

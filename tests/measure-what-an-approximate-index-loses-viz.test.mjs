@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, dist, cellsOf, exact, nearestCells, approximate, approximateFilled, recall, probesFor, two, one, listed, probesLong, several, planeX, planeY, tableY, barY, borders,
   X_NOTE, PLANE, GRID, X_TABLE, TABLE_HEAD, TABLE_TOP, TABLE_GAP, X_EXACT, X_ONE, X_ONE_FOUND, X_RULE, X_RULE_FOUND, BARS_TOP, BARS_GAP, X_BAR, BAR_WIDE, BAR_HIGH, NOTE_PRACTICE, W, H } from '../scenarios/measure-what-an-approximate-index-loses/visuals/approximateIndexModel.js';
+import { DROP, CLOSE_IN, ease } from '../src/viz/lessonMotion.js';
 
 const at = (relative) => new URL(`../scenarios/measure-what-an-approximate-index-loses/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('vectors.json'), 'utf8'));
@@ -43,7 +44,7 @@ function seeded(seed) {
 // A context that writes down what is drawn: texts, filled and outlined boxes, filled and outlined circles, and lines.
 function recorder() {
   const calls = new Set();
-  const written = [], rects = [], boxes = [], discs = [], circles = [], lines = [];
+  const written = [], rects = [], boxes = [], discs = [], circles = [], lines = [], strokes = [];
   const state = { globalAlpha: 1 };
   let points = [], arcs = [];
   const ctx = new Proxy({}, {
@@ -52,6 +53,7 @@ function recorder() {
       if (name === 'fillText') written.push({ text: String(args[0]), x: args[1], y: args[2], color: state.fillStyle, alpha: state.globalAlpha, align: state.textAlign });
       if (name === 'fillRect' && state.fillStyle !== BG) rects.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.fillStyle });
       if (name === 'strokeRect') boxes.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.strokeStyle, width: state.lineWidth });
+      if (name === 'rect') strokes.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.strokeStyle, alpha: state.globalAlpha, width: state.lineWidth });
       if (name === 'beginPath') { points = []; arcs = []; }
       if (name === 'moveTo' || name === 'lineTo') points.push([args[0], args[1]]);
       if (name === 'arc') arcs.push({ x: args[0], y: args[1], r: args[2] });
@@ -64,9 +66,12 @@ function recorder() {
     }),
     set: (target, name, value) => { state[name] = value; return true; },
   });
-  return { ctx, calls, written, rects, boxes, discs, circles, lines };
+  return { ctx, calls, written, rects, boxes, discs, circles, lines, strokes };
 }
-const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+// The picture at rest, which a reader who asks for less motion sees, and the picture in motion.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, resting(seconds, of)); return out; };
+const moving = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
 // The place of a vector in the picture, worked out here: the plane begins 36 units from the left and 72 from the
 // top, a unit of a vector is 25 units of the picture, and the second number of a vector grows upward.
 const spot = (vector) => [36 + vector[0] * 25, 72 + (10 - vector[1]) * 25];
@@ -303,4 +308,152 @@ test('the final scene holds the plane, the table, the bars, and the three result
   assert.equal(NOTE_PRACTICE, 344);
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects, out.boxes, out.discs, out.circles, out.lines]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ------------------------------------------------------------------ motion
+// A number to four places; two numbers that are the same but for the error of a float; a moment in a step; a progress within a billionth of its start or of
+// its end is that start or that end; the step at t; how far a part of a step has come at t, at an even pace over `duration` seconds from `from` seconds into
+// its step; and a ring of a step at t. A ring closes from CLOSE_IN px out in 0.3 seconds, holds, and fades in 0.4 seconds from 0.35 seconds after it came.
+const four = (value) => (typeof value === 'number' ? Math.round(value * 1e4) / 1e4 : value);
+const near = (first_, second_) => Math.abs(first_ - second_) < 1e-6;
+const when = (kind, seconds) => beatOf(kind).start + seconds;
+const snapped = (p) => (p > 1 - 1e-9 ? 1 : (p < 1e-9 ? 0 : p));
+const stepAt = (line, t) => { const found = line.beats.findIndex((beat) => t < beat.start + beat.duration); return found < 0 ? line.beats.length - 1 : found; };
+const comeAt = (line, t, kind, from, duration) => { const of = line.beats.findIndex((beat) => beat.kind === kind), now = stepAt(line, t); return now > of ? 1 : (now < of ? 0 : Math.max(0, Math.min(1, (t - line.beats[of].start - from) / duration))); };
+const ringAt = (line, t, kind, start, [x, top, wide, high], color) => {
+  const of = line.beats.findIndex((beat) => beat.kind === kind);
+  if (stepAt(line, t) !== of) return [];
+  const local = t - line.beats[of].start, close = snapped(Math.max(0, Math.min(1, (local - start) / 0.3))), gone = snapped(Math.max(0, Math.min(1, (local - (start + 0.35)) / 0.4)));
+  const out = CLOSE_IN * (1 - ease(close));
+  return close > 0 && gone < 1 ? [[x - out, top - out, wide + 2 * out, high + 2 * out, color, 1 - gone, 1.5]] : [];
+};
+// The picture in motion at t, worked out here from the picture at rest at t and from the trace. Every text rises DROP px into its place as it fades in, and
+// the rows of the table come one after another, each fading in over its share of the time: the rows of one probe over 2.0 seconds from 0.4 seconds into the
+// step of all the queries, and those of the rule over 1.6 seconds from 1.6 seconds into its step. The frame of the plane closes in from CLOSE_IN px out and
+// its dots grow, with the ease of the plane; the lines of a search grow out of its query with the ease of the search, and the circle around each true
+// neighbor (6.5 px at rest) closes in from CLOSE_IN px out with the ease of exact search; and the bars grow with the ease of their growth, where at rest
+// they grow at an even pace. Rings close: red on the name of each true neighbor of the first query that one probe misses, 1.3 seconds into the step of the
+// search as shipped, once that search has come; green on such a name, 1.3 seconds into the step of the rule, if the probes of the rule find it; and red on
+// each count of one probe under k, 2.6 seconds into the step of all the queries, once every row has come. A ring stands 3 px around its text, at 6.3 px a
+// character, from 11 px over its foot to 3 px under it.
+function inMotion(c, t) {
+  const now = c.of(t), still = drawn(t, c.of), rise = (p) => DROP * (1 - ease(p)), clamp = (value) => Math.max(0, Math.min(1, value));
+  const { k, queries, chosen, centers } = c.trace, first = queries[0], asked = queries.find((query) => query.name === c.trace.practice.query), at = Object.fromEntries(c.given.chunks);
+  const rows = queries.length * comeAt(c.line, t, 'all', 0.4, 2.0), ruled = queries.length * comeAt(c.line, t, 'rule', 1.6, 1.6);
+  const texts = still.written.map((each) => {
+    const place = queries.findIndex((query, index) => each.y === tableY(index)), alpha = place >= 0 && each.x >= X_TABLE ? clamp((each.x >= X_RULE ? ruled : rows) - place) : each.alpha;
+    return [each.text, each.x, each.y + rise(alpha), each.color, alpha];
+  });
+  const rects = still.rects.map((each) => (each.x === X_BAR && each.h === BAR_HIGH && each.color !== TRACK
+    ? [each.x, each.y, c.trace.recall[Math.round((each.y + BAR_HIGH / 2 - BARS_TOP) / BARS_GAP)].recall * BAR_WIDE * ease(each.y + BAR_HIGH / 2 === BARS_TOP ? now.firstBar : now.bars), each.h, each.color]
+    : [each.x, each.y, each.w, each.h, each.color]));
+  const out = CLOSE_IN * (1 - ease(now.plane));
+  const boxes = still.boxes.map((each) => [each.x - out, each.y - out, each.w + 2 * out, each.h + 2 * out, each.color, each.width]);
+  const discs = still.discs.map((each) => [each.x, each.y, each.y < 330 ? each.r * ease(now.plane) : each.r, each.color]);
+  const circles = still.circles.map((each) => [each.x, each.y, each.r === 6.5 ? each.r + CLOSE_IN * (1 - ease(now.exactOn)) : each.r, each.color, each.width]);
+  const [qx, qy] = spot(first.vector), [ax, ay] = spot(asked.vector);
+  const search = ease(now.ruleOn > 0 ? now.ruleOn : (now.shippedOn > 0 ? now.shippedOn : now.exactOn)), mark = ease(now.practiceMark);
+  const lines = still.lines.map((each) => {
+    const [x, y] = each.from;
+    const p = y < 330 && each.color === AMBER && near(x, ax) && near(y, ay) ? mark : (y < 330 && each.color !== DIM && each.color !== AMBER && near(x, qx) && near(y, qy) ? search : 1);
+    return [x, y, p < 1 ? x + (each.to[0] - x) * p : each.to[0], p < 1 ? y + (each.to[1] - y) * p : each.to[1], each.color, each.width];
+  });
+  const textAt = (x, y) => still.written.find((each) => near(each.x, x) && near(each.y, y));
+  const rings = [], add = (kind, start, x, y, color) => { const entry = textAt(x, y); if (entry) rings.push(...ringAt(c.line, t, kind, start, [entry.x - 3, entry.y - 11, 6.3 * entry.text.length + 6, 14], color)); };
+  for (const name of first.exact.filter((each) => !first.byProbes[0].got.includes(each))) {
+    const [x, y] = spot(at[name]);
+    add('shipped', 1.3, x + 9, y + 4, RED);
+    if (first.byProbes[Math.min(chosen, centers.length) - 1].got.includes(name)) add('rule', 1.3, x + 9, y + 4, GREEN);
+  }
+  queries.forEach((query, place) => { if (query.byProbes[0].hits < k) add('all', 2.6, X_ONE_FOUND, tableY(place), RED); });
+  return [texts, rects, boxes, discs, circles, lines, rings].map((list) => list.map((entry) => entry.map(four)));
+}
+// What the figure draws, in the same form: every text, every box but the ground, the frame, every dot, every circle, every line, and every ring; and parts of it.
+const formOf = (out) => [out.written.map((each) => [each.text, each.x, each.y, each.color, each.alpha]), out.rects.map((each) => [each.x, each.y, each.w, each.h, each.color]),
+  out.boxes.map((each) => [each.x, each.y, each.w, each.h, each.color, each.width]), out.discs.map((each) => [each.x, each.y, each.r, each.color]), out.circles.map((each) => [each.x, each.y, each.r, each.color, each.width]),
+  out.lines.map((each) => [...each.from, ...each.to, each.color, each.width]), out.strokes.map((each) => [each.x, each.y, each.w, each.h, each.color, each.alpha, each.width])].map((list) => list.map((entry) => entry.map(four)));
+const seenIn = (c, t) => formOf(moving(t, c.of));
+const sayAt = (picture, text) => picture.written.filter((entry) => entry.text === text).map((entry) => [entry.x, entry.y, entry.color, entry.alpha].map(four));
+const closing = (picture) => picture.strokes.map((ring) => [ring.x, ring.y, ring.w, ring.h, ring.color, ring.alpha, ring.width].map(four));
+const circlesIn = (picture) => inPlane(picture.circles).filter((ring) => ring.color === INK).map((ring) => [ring.x, ring.y, ring.r].map(four));
+const [SHIPPED, RULE, PRACTICE] = ['as shipped, with 1 probe: 9 of 15 true neighbors found, a recall of 0.60, for 4.2 of 16 chunks measured', 'with the rule: 2 probes reach the target of 0.90: a recall of 0.93, for 8.0 of 16 chunks measured',
+  'practice: a search goes on to further cells while it has under 3 chunks; with 1 probe the recall is then 0.73'];
+// The lesson, and four other runs: the third query first, so that one probe misses two true neighbors of the first query and the rule finds both; the second
+// query first, so that one probe misses none; a target of 0.50, so that the rule is one probe and finds nothing that one probe misses; and two neighbors
+// for each of three queries, so that a count is under 2 and the rows are paced over three.
+const otherRun = (changes) => { const given = { ...data, ...changes }, traced = buildTrace(given), line = buildTimeline(traced); return { given, trace: traced, line, of: (seconds) => sceneAt(line, traced, given, seconds) }; };
+const LESSON = { given: data, trace, line: timeline, of: scene };
+const OTHERS = { 'the third query first': otherRun({ queries: [data.queries[2], data.queries[0], data.queries[1], ...data.queries.slice(3)] }), 'the second query first': otherRun({ queries: [data.queries[1], data.queries[0], ...data.queries.slice(2)] }),
+  'a target of 0.50': otherRun({ target: 0.5 }), 'two neighbors for each of three queries': otherRun({ k: 2, queries: data.queries.filter(([name]) => ['q1', 'q2', 'q4'].includes(name)) }) };
+// What the other runs are: how many queries, how many neighbors, how many probes the rule takes, how many true neighbors of the first query one probe
+// misses and how many of those the rule finds, and how many counts of one probe are under k; and fewer moments than the lesson and the other runs have with
+// a ring, and with a text, a box, a dot, a circle, or a line in motion.
+const FACTS = [[5, 3, 2, 2, 2, 4], [5, 3, 2, 0, 0, 4], [5, 3, 1, 1, 0, 4], [3, 2, 2, 1, 1, 2]], RINGED = 200, CHANGING = 1000;
+
+test('in motion the frame of the plane closes in and its dots grow as it fades in; lines grow out of the query to every chunk, circles close in on its true neighbors, and the names rise in', () => {
+  const coming = moving(0.55), searching = moving(when('exact', 0.68)), query = spot(QUERY.q1);
+  assert.deepEqual([coming.boxes.map((box) => [box.x, box.y, box.w, box.h].map(four)), inPlane(coming.discs).slice(0, 2).map((disc) => [disc.x, disc.y, disc.r].map(four)), moving(0.85).boxes.map((box) => [box.x, box.w].map(four)), four(inPlane(moving(0.85).discs)[0].r)],
+    [[[30.875, 66.875, 260.25, 260.25]], [[138.5, 244.5, 0.1875], [118.5, 312, 0.1875]], [[36.125, 249.75]], 2.8125]);
+  assert.deepEqual([linesFrom(searching, query, INK), linesFrom(searching, query, TRACK).length, circlesIn(searching), sayAt(searching, 'q1'), sayAt(searching, 'c1')],
+    [[[156.4, 193.89, 1.5], [149.65, 197.67, 1.5], [153.7, 186.6, 1.5]], 16, [[201, 209.5, 11.852], [138.5, 244.5, 11.852], [176, 142, 11.852], [151, 192, 4]], [[143, 203.136, INK, 0.3]], [[147.5, 255.636, INK, 0.3]]]);
+});
+
+test('in motion the lines of the search as shipped grow out of the query, and a red ring closes on the name of the true neighbor that it misses once it has come', () => {
+  assert.deepEqual([linesFrom(moving(when('shipped', 0.68)), spot(QUERY.q1), RED), closing(moving(when('shipped', 1.25))), closing(moving(when('shipped', 1.39))), closing(moving(when('shipped', 1.95))), closing(moving(when('shipped', 2.1)))],
+    [[[156.4, 193.89, 1.5], [153.7, 186.6, 1.5], [160.45, 191.19, 1.5]], [], [[139.148, 232.148, 29.304, 24.704, RED, 1, 1.5]], [[144.5, 237.5, 18.6, 14, RED, 0.25, 1.5]], []]);
+});
+
+test('in motion the rows of the table rise in one after another, the bar of one probe grows with its ease, red rings close on the counts under 3 once every row has come, and the result rises in', () => {
+  const coming = moving(when('all', 1.32)), growing = moving(when('all', 2.58));
+  assert.deepEqual([sayAt(coming, 'q2'), sayAt(coming, 'q3'), sayAt(coming, '1 of 3'), sayAt(coming, 'q4'), barsOf(growing), sayAt(growing, 'recall; target 0.90'), sayAt(growing, '1 probe'), sayAt(moving(when('all', 3.15)), SHIPPED)],
+    [[[330, 130, INK, 1]], [[330, 155.136, INK, 0.3]], [[606, 155.136, RED, 0.3]], [], [[228, 15.552, RED]], [[624, 225.136, INK, 0.3]], [[494, 92, RED, 1], [330, 236.032, RED, 0.9]], [[28, 393.136, RED, 0.3]]]);
+  assert.deepEqual([closing(moving(when('all', 2.55))), closing(moving(when('all', 2.69)))],
+    [[], [112, 148, 166, 184].map((y) => [597.648, y - 16.352, 54.504, 24.704, RED, 1, 1.5])]);
+});
+
+test('in motion the lines of the search with the rule grow out of the query, a green ring closes on the name that it now finds, and the rows of the rule rise in one after another', () => {
+  const rows = moving(when('rule', 2.5));
+  assert.deepEqual([linesFrom(moving(when('rule', 0.68)), spot(QUERY.q1), GREEN), closing(moving(when('rule', 1.25))), closing(moving(when('rule', 1.39))), sayAt(rows, 'c13, c3, c1'), sayAt(rows, '3 of 3'), sayAt(rows, 'c1, c4, c2')],
+    [[[156.4, 193.89, 1.5], [149.65, 197.67, 1.5], [153.7, 186.6, 1.5]], [], [[139.148, 232.148, 29.304, 24.704, GREEN, 1, 1.5]], [[384, 148, DIM, 1], [668, 148.2109, DIM, 0.8125]],
+      [[780, 112, GREEN, 1], [606, 130, DIM, 1], [780, 130, GREEN, 1], [780, 148.2109, GREEN, 0.8125]], [[494, 184, DIM, 1]]]);
+});
+
+test('in motion the bars grow with their ease and their names rise in, the lines of the practice variation grow out of its query, and the results rise in', () => {
+  const growing = moving(when('curve', 0.82)), practising = moving(when('practice', 0.68));
+  assert.deepEqual([barsOf(growing), sayAt(growing, '2 probes'), sayAt(growing, '3 probes'), sayAt(moving(when('curve', 2.75)), RULE)],
+    [[[228, 144, RED], [246, 24.192, GREEN], [264, 25.92, DIM], [282, 25.92, DIM]], [[668, 92, GREEN, 1], [330, 254.032, GREEN, 0.9]], [[330, 272.032, DIM, 0.9]], [[28, 411.136, GREEN, 0.3]]]);
+  assert.deepEqual([linesFrom(practising, spot(QUERY.q4), AMBER), sayAt(practising, 'q4'), sayAt(practising, 'q4: its cell holds 2 chunks; searched on, it gets c7, c16, and c8'), sayAt(moving(when('practice', 1.55)), PRACTICE)],
+    [[[218.84, 225.11, 1.5], [223.7, 228.89, 1.5], [222.89, 222.41, 1.5]], [[229, 247.136, AMBER, 0.3], [330, 166, INK, 1]], [[330, 351.136, AMBER, 0.3]], [[28, 429.136, AMBER, 0.3]]]);
+});
+
+test('in motion every text, box, dot, circle, line, and ring is where it is worked out here, every 0.02 s of the lesson and every 0.05 s of four other runs', () => {
+  assert.deepEqual(Object.values(OTHERS).map((c) => {
+    const first = c.trace.queries[0], missed = first.exact.filter((name) => !first.byProbes[0].got.includes(name));
+    return [c.trace.queries.length, c.trace.k, c.trace.chosen, missed.length, missed.filter((name) => first.byProbes[c.trace.chosen - 1].got.includes(name)).length, c.trace.queries.filter((query) => query.byProbes[0].hits < c.trace.k).length];
+  }), FACTS);
+  let samples = 0, ringed = 0, changing = 0;
+  for (const [name, c, every] of [['the lesson', LESSON, 0.02], ...Object.entries(OTHERS).map(([name_, run]) => [name_, run, 0.05])]) {
+    for (let i = 0; i * every <= c.line.duration + 1e-9; i += 1) {
+      const t = Math.min(i * every, c.line.duration), wanted = inMotion(c, t);
+      assert.deepEqual(seenIn(c, t), wanted, `${name} at ${t}`);
+      samples += 1;
+      ringed += wanted[6].length > 0 ? 1 : 0;
+      changing += JSON.stringify(wanted.slice(0, 6)) !== JSON.stringify(formOf(drawn(t, c.of)).slice(0, 6)) ? 1 : 0;
+    }
+  }
+  assert.deepEqual([samples, ringed > RINGED, changing > CHANGING], [3983, true, true], `${samples} moments, ${ringed} with a ring, and ${changing} with a text, a box, a dot, a circle, or a line in motion`);
+});
+
+test('every step starts and ends on the picture at rest, for the lesson and for the other runs; and at rest a row stands in its place as it comes, the frame, the dots, the lines, and the circles stand at their size, the bars grow at an even pace, and no ring is drawn', () => {
+  for (const c of [LESSON, ...Object.values(OTHERS)]) {
+    for (const t of [...c.line.beats.flatMap((beat) => [beat.start, beat.start + beat.duration - 0.001]), c.line.duration]) {
+      const now = moving(t, c.of), still = drawn(t, c.of);
+      assert.deepEqual([now.written, now.rects, now.boxes, now.discs, now.circles, now.lines, now.strokes], [still.written, still.rects, still.boxes, still.discs, still.circles, still.lines, []], `at ${t}`);
+    }
+  }
+  for (let i = 0; i * 0.05 <= timeline.duration; i += 1) assert.equal(drawn(i * 0.05).calls.has('rect'), false, `at ${i * 0.05}`);
+  const rows = drawn(when('all', 1.32)), searching = drawn(when('exact', 0.68));
+  assert.deepEqual([drawn(0.55).boxes.map((box) => [box.x, box.y, box.w, box.h]), inPlane(drawn(0.55).discs)[0].r, linesFrom(searching, spot(QUERY.q1), INK), circlesIn(searching).map(([, , r]) => r), sayAt(searching, 'q1'), sayAt(rows, 'q3'), sayAt(rows, '1 of 3'),
+    barsOf(drawn(when('all', 2.58))), sayAt(drawn(when('rule', 2.5)), '3 of 3').slice(-1), barsOf(drawn(when('curve', 0.82))).map(([, wide]) => wide)],
+    [[[36.5, 72.5, 249, 249]], 3, [[201, 209.5, 1.5], [138.5, 244.5, 1.5], [176, 142, 1.5]], [6.5, 6.5, 6.5, 4], [[143, 196, INK, 0.3]], [[330, 148, INK, 1]], [[606, 148, RED, 1]], [[228, 43.2, RED]], [[780, 148, GREEN, 1]], [144, 67.2, 72, 72]]);
 });

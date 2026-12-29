@@ -5,6 +5,7 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+import { ease, away, ringsFor, drawRings, CLOSE_IN } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -137,6 +138,18 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const finished = t >= timeline.duration;
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
+  // Rings close on the name of each true neighbor of the first query that one probe misses: red once the search as shipped
+  // has come, and green once the search with the probes of the rule has come, if it finds it; and red on every count of
+  // one probe under k once every row has come. A ring stands 3 px around its text, at 6.3 px a character.
+  const [rings, ring] = ringsFor(beat.kind, local), { k, chunks, queries } = trace, first = queries[0], where = new Map(chunks);
+  const around = (x, y, text) => ({ box: [x - 3, y - 11, 6.3 * text.length + 6, 14] });
+  for (const name of first.exact) {
+    const named = around(planeX(where.get(name)[0]) + 9, planeY(where.get(name)[1]) + 4, name);
+    if (first.byProbes[0].got.includes(name)) continue;
+    ring(named, RED, 'shipped', 1.3);
+    if (first.byProbes[Math.min(trace.chosen, trace.centers.length) - 1].got.includes(name)) ring(named, GREEN, 'rule', 1.3);
+  }
+  queries.forEach((query, place) => query.byProbes[0].hits < k && ring(around(X_ONE_FOUND, tableY(place), `${query.byProbes[0].hits} of ${k}`), RED, 'all', 2.6));
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     // The plane with its chunks, its centers, and the borders of the cells.
     plane: state('start', 0.4, 0.6),
@@ -156,6 +169,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
     // The practice variation.
     practiceMark: state('practice', 0.5, 0.6),
     practiceLine: state('practice', 1.4, 0.5),
+    // In motion: how far the rows of the table have come, one after another, and the rings.
+    motion: { rows: state('all', 0.4, 2.0) * queries.length, ruled: state('rule', 1.6, 1.6) * queries.length, rings },
     finished };
 }
 
@@ -224,10 +239,12 @@ export function drawScene(ctx, scene) {
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
+  // In motion a text that fades in rises into its place as it does, and a line grows out of its start.
+  const m = scene.motion, grow = m ? ease(scene.plane) : 1, toward = (from, to, p) => (p < 1 ? from + (to - from) * p : to);
   const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label_(ctx, text, x, y, color, size, align);
+    label_(ctx, text, x, y + (m ? away(alpha) : 0), color, size, align);
     ctx.globalAlpha = 1;
   };
   const { trace } = scene;
@@ -238,12 +255,14 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'an approximate index: measure what it loses against exact search', X_NOTE, 30, INK, 13);
   label_(ctx, 'a dot is a chunk at the place of its vector; a cross is a center; dotted lines are the borders of the cells', X_NOTE, 50, DIM);
 
-  // The plane: the borders of the cells, a cross for every center, and a dot for every chunk.
+  // The plane: the borders of the cells, a cross for every center, and a dot for every chunk. In motion its frame closes in
+  // and the dots grow as the plane fades in.
   if (scene.plane > 0) {
+    const out = CLOSE_IN * (1 - grow);
     ctx.globalAlpha = scene.plane;
     ctx.strokeStyle = TRACK;
     ctx.lineWidth = 1;
-    ctx.strokeRect(PLANE.left + 0.5, PLANE.top + 0.5, PLANE.size - 1, PLANE.size - 1);
+    ctx.strokeRect(PLANE.left + 0.5 - out, PLANE.top + 0.5 - out, PLANE.size - 1 + 2 * out, PLANE.size - 1 + 2 * out);
     ctx.fillStyle = TRACK;
     for (const [x, y] of borders(centers)) ctx.fillRect(planeX(x) - 1, planeY(y) - 1, 2, 2);
     for (const center of centers) {
@@ -263,20 +282,22 @@ export function drawScene(ctx, scene) {
   const measured = mode === 'exact' ? chunks.map(([name]) => name) : (mode === 'none' ? [] : first.order.slice(0, probes).flatMap((place) => cells[place]));
   const returned = mode === 'exact' ? first.exact : (mode === 'none' ? [] : first.byProbes[probes - 1].got);
   const queryX = planeX(first.vector[0]), queryY = planeY(first.vector[1]);
+  // In motion the lines grow out of the query as the search fades in.
+  const reach = (x, y, name, shade, width, p) => line(ctx, x, y, toward(x, planeX(where.get(name)[0]), p), toward(y, planeY(where.get(name)[1]), p), shade, width);
   if (mode !== 'none') {
     ctx.globalAlpha = alpha;
-    for (const name of measured) line(ctx, queryX, queryY, planeX(where.get(name)[0]), planeY(where.get(name)[1]), TRACK, 1);
-    for (const name of returned) line(ctx, queryX, queryY, planeX(where.get(name)[0]), planeY(where.get(name)[1]), color, 1.5);
+    for (const name of measured) reach(queryX, queryY, name, TRACK, 1, m ? ease(alpha) : 1);
+    for (const name of returned) reach(queryX, queryY, name, color, 1.5, m ? ease(alpha) : 1);
     ctx.globalAlpha = 1;
   }
   if (scene.plane > 0) {
     ctx.globalAlpha = scene.plane;
-    for (const [name, vector] of chunks) dot(ctx, planeX(vector[0]), planeY(vector[1]), 3, mode !== 'none' && mode !== 'exact' && measured.includes(name) ? color : (mode === 'none' || mode === 'exact' ? INK : DIM));
+    for (const [name, vector] of chunks) dot(ctx, planeX(vector[0]), planeY(vector[1]), 3 * grow, mode !== 'none' && mode !== 'exact' && measured.includes(name) ? color : (mode === 'none' || mode === 'exact' ? INK : DIM));
     ctx.globalAlpha = 1;
   }
   if (scene.exactOn > 0) {
     ctx.globalAlpha = scene.exactOn;
-    for (const name of first.exact) circle(ctx, planeX(where.get(name)[0]), planeY(where.get(name)[1]), 6.5, INK);
+    for (const name of first.exact) circle(ctx, planeX(where.get(name)[0]), planeY(where.get(name)[1]), 6.5 + (m ? CLOSE_IN * (1 - ease(scene.exactOn)) : 0), INK);
     circle(ctx, queryX, queryY, 4, INK, 2);
     ctx.globalAlpha = 1;
     say(scene.exactOn, first.name, queryX - 8, queryY + 4, INK, 10.5, 'right');
@@ -288,7 +309,7 @@ export function drawScene(ctx, scene) {
     const asked = queries.find((query) => query.name === practice.query);
     const askedX = planeX(asked.vector[0]), askedY = planeY(asked.vector[1]);
     ctx.globalAlpha = scene.practiceMark;
-    for (const name of practice.got) line(ctx, askedX, askedY, planeX(where.get(name)[0]), planeY(where.get(name)[1]), AMBER, 1.5);
+    for (const name of practice.got) reach(askedX, askedY, name, AMBER, 1.5, m ? ease(scene.practiceMark) : 1);
     circle(ctx, askedX, askedY, 4, AMBER, 2);
     ctx.globalAlpha = 1;
     say(scene.practiceMark, asked.name, askedX + 8, askedY + 13, AMBER);
@@ -305,19 +326,20 @@ export function drawScene(ctx, scene) {
       label_(ctx, 'found', X_RULE_FOUND, TABLE_HEAD, GREEN);
     }
   }
+  // In motion each row fades and rises in as it comes.
   queries.forEach((query, place) => {
-    const y = tableY(place);
+    const y = tableY(place), a = m ? clamp01(m.rows - place) : 1, b = m ? clamp01(m.ruled - place) : 1;
     if (place < scene.shippedRows) {
       const shipped = query.byProbes[0];
-      label_(ctx, query.name, X_TABLE, y, INK);
-      label_(ctx, query.exact.join(', '), X_EXACT, y, DIM);
-      label_(ctx, shipped.got.join(', '), X_ONE, y, DIM);
-      label_(ctx, `${shipped.hits} of ${k}`, X_ONE_FOUND, y, shipped.hits < k ? RED : DIM);
+      say(a, query.name, X_TABLE, y, INK);
+      say(a, query.exact.join(', '), X_EXACT, y, DIM);
+      say(a, shipped.got.join(', '), X_ONE, y, DIM);
+      say(a, `${shipped.hits} of ${k}`, X_ONE_FOUND, y, shipped.hits < k ? RED : DIM);
     }
     if (place < scene.ruleRows) {
       const ruled = query.byProbes[rule - 1];
-      label_(ctx, ruled.got.join(', '), X_RULE, y, DIM);
-      label_(ctx, `${ruled.hits} of ${k}`, X_RULE_FOUND, y, ruled.hits < k ? INK : GREEN);
+      say(b, ruled.got.join(', '), X_RULE, y, DIM);
+      say(b, `${ruled.hits} of ${k}`, X_RULE_FOUND, y, ruled.hits < k ? INK : GREEN);
     }
   });
 
@@ -331,7 +353,7 @@ export function drawScene(ctx, scene) {
     ctx.fillStyle = TRACK;
     ctx.fillRect(X_BAR, y - BAR_HIGH / 2, BAR_WIDE, BAR_HIGH);
     ctx.fillStyle = shade;
-    ctx.fillRect(X_BAR, y - BAR_HIGH / 2, point.recall * BAR_WIDE * grown, BAR_HIGH);
+    ctx.fillRect(X_BAR, y - BAR_HIGH / 2, point.recall * BAR_WIDE * (m ? ease(grown) : grown), BAR_HIGH);
     say(grown >= 1 ? 1 : 0, `${two(point.recall)}, ${one(point.measured)} chunks measured`, X_BAR + BAR_WIDE + 10, y + 4, shade);
   });
   if (scene.firstBar > 0) {
@@ -349,6 +371,7 @@ export function drawScene(ctx, scene) {
   say(scene.shippedLine, `as shipped, with 1 probe: ${found(1)} of ${wanted} true neighbors found, a recall of ${two(trace.recall[0].recall)}, for ${one(trace.recall[0].measured)} of ${chunks.length} chunks measured`, X_NOTE, 386, RED);
   say(scene.ruleLine, `with the rule: ${probesLong(rule)} ${rule === 1 ? 'reaches' : 'reach'} the target of ${two(target)}: a recall of ${two(trace.recall[rule - 1].recall)}, for ${one(trace.recall[rule - 1].measured)} of ${chunks.length} chunks measured`, X_NOTE, 404, GREEN);
   say(scene.practiceLine, `practice: a search goes on to further cells while it has under ${k} chunks; with 1 probe the recall is then ${two(practice.recall)}`, X_NOTE, 422, AMBER);
+  if (m) drawRings(ctx, m.rings, (each) => each.box);
 
   // The key.
   dot(ctx, 34, 447, 3, INK);

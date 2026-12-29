@@ -245,10 +245,15 @@ export const content = {
           away gets one. With two probes the second cell is measured too, and all three
           circled chunks are reached. On the right, a table gives the same for the five
           queries, and bars give the recall with each number of probes against the target.
-          Lines at the bottom give both results and the result of the practice variation.
-          Step through with the buttons. The figure rests for two minutes before it plays
-          again, and the motion setting in the site header can slow or stop it. Every result
-          comes from the same functions in the browser and is compared with the Python run.
+          Lines at the bottom give both results and the result of the practice variation. In
+          motion, the frame of the plane closes in and its dots grow, the lines of each
+          search grow out of its query, the circles close in on the true neighbors, the rows
+          of the table rise in one after another, the bars grow, a red ring closes on the
+          name of the true neighbor that one probe misses and a green one once two probes
+          find it, red rings close on the counts under three, and every text rises in. Step
+          through with the buttons. The figure rests for two minutes before it plays again,
+          and the motion setting in the site header can slow or stop it. Every result comes
+          from the same functions in the browser and is compared with the Python run.
         </span>
       </figcaption>
     </figure>

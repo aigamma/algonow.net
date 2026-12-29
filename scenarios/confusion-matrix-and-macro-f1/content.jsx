@@ -234,11 +234,13 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own twenty tickets at a reading pace: about half a minute in all.
-          The strip at the top shows each ticket&apos;s gold label over the router&apos;s answer, with the three
-          mismatches outlined. The tickets are counted into the matrix one by one, the diagonal lights up as the 17
-          right answers, and then each class reads its row for recall and its column for precision while its line of
-          scores appears. The three F1 scores are averaged, the matrix is swapped for a router that always answers
-          billing, and the practice variation adds the weighted average. Step through with the buttons. The figure
+          The strip at the top shows each ticket&apos;s gold label over the router&apos;s answer, and red outlines
+          close in on the three mismatches. The tickets are counted into the matrix one by one, each flying from the
+          strip into the cell of its pair as the count goes up; the diagonal lights up as the 17 right answers, and
+          then each class lights its row from the left for recall and its column from the top for precision while its
+          line of scores appears. An outline closes in on the three F1 scores while they are averaged. The matrix is
+          then swapped for a router that always answers billing, its counts sliding along their rows into the billing
+          column, and the practice variation adds the weighted average. Step through with the buttons. The figure
           rests for two minutes before it plays again, and the motion setting in the site header can slow or stop it.
           Every count and score comes from the same functions run in the browser and is compared with the Python run.
         </span>

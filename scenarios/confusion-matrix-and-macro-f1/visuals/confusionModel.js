@@ -6,6 +6,8 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from the
 // real functions, so the picture cannot drift.
 
+import { clamp01, ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -141,9 +143,15 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// How the figure moves: the strip's tickets drop in from left to right, and red outlines close in on the three
+// whose answer differs; in the tally each ticket flies from its place in the strip down into the cell of its pair,
+// landing as its count goes up; the diagonal's green grows cell by cell; each class's row lights from the left and
+// then its column from the top; an outline closes in on the three F1 scores while they are averaged, and leaves;
+// for the router that always answers billing, the counts outside the billing column slide along their rows into it,
+// and back out again for the practice; every line of scores drops in.
+export const DROP = 8, CLOSE_IN = 6, FLY = 0.35;
+const OUTLINE_AT = 1.7, OUTLINE_STEP = 0.2, OUTLINE_FOR = 0.4, CELL_AT = 0.3, CELL_STEP = 0.25, CELL_FOR = 0.5;
+const BRACKET_AT = 0.1, BRACKET_FOR = 0.4, BRACKET_GONE_AT = 1.8, BRACKET_GONE_FOR = 0.5;
 
 function emptyMatrix(labels) {
   const matrix = {};
@@ -188,11 +196,30 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const fade = during('baseline') ? Math.abs(2 * toBaseline - 1) : (during('practice') ? Math.abs(2 * fromBaseline - 1) : 1);
   const matrix = showBaseline ? trace.baseline.matrix : (after('tally') ? trace.router.matrix : counted);
 
-  const diagonal = during('diagonal') ? easeInOut(ramp(local, 0.3, 0.8)) : (after('diagonal') ? 0.6 : 0);
+  const diagonal = during('diagonal') ? ease(ramp(local, 0.3, 0.8)) : (after('diagonal') ? 0.6 : 0);
   let focus = null;
   if (beat.kind === 'class') {
-    focus = { label: beat.label, row: easeInOut(ramp(local, ROW_AT, 0.5)), column: easeInOut(ramp(local, COLUMN_AT, 0.5)) };
+    focus = { label: beat.label, row: ease(ramp(local, ROW_AT, 0.5)), column: ease(ramp(local, COLUMN_AT, 0.5)) };
   }
+
+  // The strip: how far each ticket has dropped in, and how far the red outline of a ticket whose answer differs has
+  // closed in on it.
+  const differ = trace.pairs.map(([truth, guess], index) => (truth === guess ? -1 : index)).filter((index) => index >= 0);
+  const strip = trace.pairs.map(([truth, guess], index) => ({
+    appear: beat.kind === 'intro' ? ramp(local, 0.1 + index * 0.05, 0.3) : 1,
+    outline: truth === guess ? 0 : (beat.kind === 'intro' ? ramp(local, OUTLINE_AT + differ.indexOf(index) * OUTLINE_STEP, OUTLINE_FOR) : 1),
+  }));
+  // The tickets on their way from the strip into the matrix: each lands as its count goes up.
+  const flying = during('tally')
+    ? trace.pairs.map((pair, index) => ({ index, p: ramp(local, TALLY_AT + index * TALLY_STEP - FLY, FLY) })).filter((token) => token.index >= tallied && token.p > 0)
+    : [];
+  const diagonalCells = labels.map((label, index) => (during('diagonal') ? ramp(local, CELL_AT + index * CELL_STEP, CELL_FOR) : (after('diagonal') ? 1 : 0)));
+  // The three F1 scores, outlined while they are averaged.
+  const bracket = during('macro') ? ramp(local, BRACKET_AT, BRACKET_FOR) * (1 - ramp(local, BRACKET_GONE_AT, BRACKET_GONE_FOR)) : 0;
+  const bracketIn = during('macro') ? ramp(local, BRACKET_AT, BRACKET_FOR) : 0;
+  // How far the counts outside the billing column have slid into it: there for the router that always answers
+  // billing, and back out for the practice.
+  const slide = during('baseline') ? toBaseline : (during('practice') ? 1 - fromBaseline : 0);
   const firstClass = timeline.beats.findIndex((b) => b.kind === 'class');
   const lines = labels.map((label, order) => {
     const index = firstClass + order;
@@ -209,7 +236,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
 
   const caption = beat.kind === 'intro' && local >= INTRO_LATE_AT ? beat.captionLate : beat.caption;
   return { t, beatIndex, beat: beat.kind, caption, labels, n, pairs: trace.pairs, tallied, current, flash, matrix, matrixIs: showBaseline ? 'baseline' : 'router',
-    fade, diagonal, focus, lines, summary, router: trace.router, baseline: trace.baseline,
+    fade, diagonal, focus, lines, summary, router: trace.router, baseline: trace.baseline, strip, flying, diagonalCells, bracket, bracketIn, slide,
     intro: beat.kind === 'intro' ? local : null, finished: t >= timeline.duration };
 }
 
@@ -219,10 +246,20 @@ const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119';
 const BLUE = '#5da2ff', GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const CLASS_COLORS = ['#8696b8', '#b78cff', '#5fd4d0', '#d98ec2', '#c9c26a'];   // which class a ticket is, not a judgement
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const STRIP_X = 96, STRIP_PITCH = 21, STRIP_W = 17, GOLD_Y = 58, GUESS_Y = 80, STRIP_H = 14;
-const MX = 150, MY = 186, CELL_W = 96, CELL_H = 58;      // the matrix grid
-const TABLE_X = 500;
-const COLUMNS = [0, 138, 208, 268, 344];                 // class, precision, recall, F1, support (right edges after the first)
+export const COLOR = { ink: INK, blue: BLUE, green: GREEN, amber: AMBER, red: RED, classes: CLASS_COLORS };
+export const STRIP_X = 96, STRIP_PITCH = 21, STRIP_W = 17, GOLD_Y = 58, GUESS_Y = 80, STRIP_H = 14;
+export const MX = 150, MY = 186, CELL_W = 96, CELL_H = 58;      // the matrix grid
+export const TABLE_X = 500;
+export const COLUMNS = [0, 138, 208, 268, 344];                 // class, precision, recall, F1, support (right edges after the first)
+// The outline around the three F1 scores, at rest.
+export const BRACKET = { x: TABLE_X + COLUMNS[3] - 36, y: MY + 20 - 15, w: 42, h: 2 * 28 + 22 };
+
+// Where a ticket flies, in a straight line: from its gold square in the strip to the middle of the cell of its pair
+// (the gold label's row, the answer's column).
+export function tokenPath(labels, index, [truth, guess]) {
+  return { from: { x: STRIP_X + index * STRIP_PITCH, y: GOLD_Y },
+    to: { x: MX + labels.indexOf(guess) * CELL_W + CELL_W / 2 - STRIP_W / 2, y: MY + labels.indexOf(truth) * CELL_H + CELL_H / 2 - (GUESS_Y + STRIP_H - GOLD_Y) / 2 } };
+}
 
 function drawStrip(ctx, scene) {
   const colorOf = (label) => CLASS_COLORS[scene.labels.indexOf(label) % CLASS_COLORS.length];
@@ -232,18 +269,22 @@ function drawStrip(ctx, scene) {
   ctx.fillText('gold', 28, GOLD_Y + 11);
   ctx.fillText('router', 28, GUESS_Y + 11);
   scene.pairs.forEach(([truth, guess], index) => {
-    const appear = scene.intro === null ? 1 : ramp(scene.intro, 0.1 + index * 0.05, 0.3);
+    const { appear, outline } = scene.strip[index];
     if (appear <= 0) return;
     const x = STRIP_X + index * STRIP_PITCH;
-    ctx.globalAlpha = appear * (scene.beat === 'tally' && index >= scene.tallied ? 0.45 : 1);
+    const fall = DROP * (1 - ease(appear));
+    const solid = appear * (scene.beat === 'tally' && index >= scene.tallied ? 0.45 : 1);
+    ctx.globalAlpha = solid;
     ctx.fillStyle = colorOf(truth);
-    ctx.fillRect(x, GOLD_Y, STRIP_W, STRIP_H);
+    ctx.fillRect(x, GOLD_Y - fall, STRIP_W, STRIP_H);
     ctx.fillStyle = colorOf(guess);
-    ctx.fillRect(x, GUESS_Y, STRIP_W, STRIP_H);
-    if (truth !== guess) {
+    ctx.fillRect(x, GUESS_Y - fall, STRIP_W, STRIP_H);
+    if (outline > 0) {
+      const out = CLOSE_IN * (1 - ease(outline));
+      ctx.globalAlpha = solid * outline;
       ctx.strokeStyle = RED;
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(x - 2, GOLD_Y - 2, STRIP_W + 4, GUESS_Y + STRIP_H - GOLD_Y + 4);
+      ctx.strokeRect(x - 2 - out, GOLD_Y - 2 - out - fall, STRIP_W + 4 + 2 * out, GUESS_Y + STRIP_H - GOLD_Y + 4 + 2 * out);
       ctx.lineWidth = 1;
     }
     ctx.globalAlpha = 1;
@@ -280,24 +321,26 @@ function drawMatrix(ctx, scene) {
     ctx.fillText(label, MX - 10, MY + index * CELL_H + CELL_H / 2 + 4);
   });
   // The class in focus: its row (recall) and its column (precision).
+  // The row lights from the left, then the column from the top.
   if (scene.focus) {
     const index = labels.indexOf(scene.focus.label);
-    ctx.globalAlpha = 0.16 * scene.focus.row;
+    ctx.globalAlpha = 0.16;
     ctx.fillStyle = BLUE;
-    ctx.fillRect(MX, MY + index * CELL_H, CELL_W * labels.length, CELL_H);
-    ctx.globalAlpha = 0.18 * scene.focus.column;
+    if (scene.focus.row > 0) ctx.fillRect(MX, MY + index * CELL_H, CELL_W * labels.length * scene.focus.row, CELL_H);
+    ctx.globalAlpha = 0.18;
     ctx.fillStyle = AMBER;
-    ctx.fillRect(MX + index * CELL_W, MY, CELL_W, CELL_H * labels.length);
+    if (scene.focus.column > 0) ctx.fillRect(MX + index * CELL_W, MY, CELL_W, CELL_H * labels.length * scene.focus.column);
     ctx.globalAlpha = 1;
   }
   labels.forEach((row, r) => {
     labels.forEach((column, c) => {
       const x = MX + c * CELL_W;
       const y = MY + r * CELL_H;
-      if (r === c && scene.diagonal > 0) {
+      if (r === c && scene.diagonal > 0 && scene.diagonalCells[r] > 0) {
+        const grown = ease(scene.diagonalCells[r]);       // the green grows from the middle of the cell
         ctx.globalAlpha = 0.22 * scene.diagonal;
         ctx.fillStyle = GREEN;
-        ctx.fillRect(x, y, CELL_W, CELL_H);
+        ctx.fillRect(x + (CELL_W * (1 - grown)) / 2, y + (CELL_H * (1 - grown)) / 2, CELL_W * grown, CELL_H * grown);
         ctx.globalAlpha = 1;
       }
       ctx.strokeStyle = LINE;
@@ -314,12 +357,41 @@ function drawMatrix(ctx, scene) {
       ctx.globalAlpha = scene.fade;
       ctx.font = `17px ${MONO}`;
       ctx.textAlign = 'center';
-      ctx.fillStyle = count === 0 ? DIM : (r === c ? (scene.diagonal > 0 ? GREEN : INK) : RED);
+      ctx.fillStyle = count === 0 ? DIM : (r === c ? (scene.diagonal > 0 && scene.diagonalCells[r] > 0 ? GREEN : INK) : RED);
       ctx.fillText(String(count), x + CELL_W / 2, y + CELL_H / 2 + 6);
       ctx.font = `10.5px ${MONO}`;
       ctx.globalAlpha = 1;
     });
   });
+  // The router that always answers billing: the counts outside the billing column slide along their rows into it.
+  if (scene.slide > 0 && scene.slide < 1) {
+    const p = ease(scene.slide);
+    ctx.font = `17px ${MONO}`;
+    ctx.textAlign = 'center';
+    labels.forEach((row, r) => labels.forEach((column, c) => {
+      const count = scene.router.matrix[row][column];
+      if (c === 0 || count === 0) return;
+      ctx.fillStyle = r === c ? GREEN : RED;
+      ctx.fillText(String(count), lerp(MX + c * CELL_W + CELL_W / 2, MX + CELL_W / 2, p), MY + r * CELL_H + CELL_H / 2 + 6);
+    }));
+    ctx.font = `10.5px ${MONO}`;
+  }
+}
+
+// The tickets on their way from the strip to the cells of their pairs, over the matrix.
+function drawTokens(ctx, scene) {
+  const colorOf = (label) => CLASS_COLORS[scene.labels.indexOf(label) % CLASS_COLORS.length];
+  for (const token of scene.flying) {
+    const pair = scene.pairs[token.index];
+    const { from, to } = tokenPath(scene.labels, token.index, pair);
+    const p = ease(token.p);
+    const x = lerp(from.x, to.x, p);
+    const y = lerp(from.y, to.y, p);
+    ctx.fillStyle = colorOf(pair[0]);
+    ctx.fillRect(x, y, STRIP_W, STRIP_H);
+    ctx.fillStyle = colorOf(pair[1]);
+    ctx.fillRect(x, y + GUESS_Y - GOLD_Y, STRIP_W, STRIP_H);
+  }
 }
 
 function drawScores(ctx, scene) {
@@ -335,7 +407,7 @@ function drawScores(ctx, scene) {
   });
   scene.lines.forEach((line, index) => {
     if (line.alpha <= 0) return;
-    const y = MY + 20 + index * 28;
+    const y = MY + 20 + index * 28 - DROP * (1 - ease(line.alpha));
     ctx.globalAlpha = line.alpha;
     ctx.textAlign = 'left';
     ctx.fillStyle = INK;
@@ -355,9 +427,19 @@ function drawScores(ctx, scene) {
     ctx.textAlign = 'left';
     ctx.font = `12px ${MONO}`;
     ctx.fillStyle = color;
-    ctx.fillText(text, TABLE_X, y);
+    ctx.fillText(text, TABLE_X, y - DROP * (1 - ease(alpha)));
     ctx.globalAlpha = 1;
   };
+  // The three F1 scores, outlined while they are averaged: the outline closes in on them, and leaves.
+  if (scene.bracket > 0) {
+    const out = CLOSE_IN * (1 - ease(scene.bracketIn));
+    ctx.globalAlpha = scene.bracket;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(BRACKET.x - out, BRACKET.y - out, BRACKET.w + 2 * out, BRACKET.h + 2 * out);
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 1;
+  }
   const top = MY + 20 + labels.length * 28 + 12;
   say(scene.summary.accuracy, top, GREEN, `accuracy     ${router.correct} / ${n} = ${f2(router.accuracy)}`);
   say(scene.summary.macro, top + 24, INK, `macro F1     (${labels.map((label) => f2(router.classes[label].f1)).join(' + ')}) / ${labels.length} = ${f2(router.macroF1)}`);
@@ -376,6 +458,7 @@ export function drawScene(ctx, scene) {
   ctx.fillText('confusion matrix: one count per (gold, predicted) pair; recall along a row, precision down a column', 28, 36);
   drawStrip(ctx, scene);
   drawMatrix(ctx, scene);
+  drawTokens(ctx, scene);
   drawScores(ctx, scene);
   // The key.
   ctx.font = `10.5px ${MONO}`;

@@ -20,7 +20,7 @@ export default function ConfusionViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Twenty support tickets counted into a three by three confusion matrix by gold label and predicted label, then precision, recall, and F1 read for billing, outage, and account, with accuracy and macro F1 compared for the router and for a router that always answers billing"
+      ariaLabel="Twenty support tickets counted into a three by three confusion matrix by gold label and predicted label, then precision, recall, and F1 read for billing, outage, and account, with accuracy and macro F1 compared for the router and for a router that always answers billing. Each ticket flies from the strip into the cell of its pair as it is counted, and for the router that always answers billing the counts slide along their rows into the billing column"
     />
   );
 }

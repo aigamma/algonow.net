@@ -25,7 +25,7 @@ const NOT_YET_ANIMATED = new Set([
   'check-a-daily-count-against-the-same-weekday', 'check-a-metric-against-people-by-rank-not-by-value',
   'check-every-shard-against-its-manifest', 'check-paged-model-usage', 'check-the-gold-labels-where-two-models-differ',
   'choose-a-threshold-on-one-set-report-on-another', 'compare-recipes-over-several-seeds', 'compare-teacher-samples-by-log-probability-per-token',
-  'compare-vectors-of-one-embedding-model-only', 'confusion-matrix-and-macro-f1', 'correct-a-judged-pass-rate-with-a-checked-sample',
+  'compare-vectors-of-one-embedding-model-only', 'correct-a-judged-pass-rate-with-a-checked-sample',
   'count-a-title-match-for-more-than-a-body-match', 'count-adapter-parameters-before-the-run', 'count-again-the-days-that-late-records-touch',
   'count-optimizer-steps-for-the-schedule', 'count-which-stage-failed-before-you-fix-one', 
   'cut-a-stalled-stream-with-an-idle-timeout', 'cut-sessions-at-a-pause-not-at-the-full-hour', 'cut-the-prompt-not-the-answer-when-an-example-is-too-long',

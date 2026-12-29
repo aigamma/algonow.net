@@ -5,8 +5,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, accuracy, calibrationError, brier, scored, best, isClose, skill, nine, several, two, three, percent, joined, values, says, sameCalls, modelOf, dearest, tying, flat, under, xOf, yOf, sideOf, brief, picked, X_NOTE, GRID, W, H, STEP_MS }
-  from '../scenarios/score-a-probability-with-the-brier-score/visuals/brierScoreModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, accuracy, calibrationError, brier, scored, best, isClose, skill, nine, several, two, three, percent, joined, values, says, sameCalls, modelOf, dearest, tying, flat, under, xOf, yOf, sideOf, brief, picked, X_NOTE, GRID, W, H, STEP_MS,
+  COME, GROW } from '../scenarios/score-a-probability-with-the-brier-score/visuals/brierScoreModel.js';
+import { DROP } from '../src/viz/lessonMotion.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const from = (relative) => new URL(`../scenarios/score-a-probability-with-the-brier-score/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('tickets.json'), 'utf8'));
@@ -42,7 +44,10 @@ function recorder() {
   });
   return { ctx, calls, written, rects, clears };
 }
-const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+// The scene without its motion: every part as the fields of the scene give it, as a reader who has turned motion off
+// sees it at every moment, and as every step ends.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, resting(seconds, of)); return out; };
 // The lesson, written out here. Twelve tickets, of which the first three and the last were urgent. The flat model
 // says 0.30 for every ticket, the bold one 0.99 for the first four and 0.01 for the others, and the careful one
 // 0.80 for the first four, 0.40 for the fifth and the last, and 0.05 for the six between them.
@@ -440,8 +445,151 @@ test('the final scene holds the tickets, the three rows with their squares and s
     [[[0, 0, BG, 1, 0]], true, [[0, 0, BG, 1, 0]]], 'the canvas is cleared once, before anything is drawn; the heading is larger than every other text');
   const faint = recorder();
   faint.ctx.globalAlpha = 0.3;
-  drawScene(faint.ctx, scene(5));
+  drawScene(faint.ctx, resting(5));
   assert.deepEqual([faint.clears, faint.written.length > 5 && faint.written.every((entry) => entry.alpha === 1)], [[[0, 0, BG, 1, 0]], true], 'a context that comes in faint is set right before the canvas is cleared');
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ---------------------------------------------------------------- motion
+
+const movingAt = (seconds, of = scene) => frame(W, H, of, drawScene, seconds);
+const restingAt = (seconds, of = scene) => frame(W, H, (moment) => resting(moment, of), drawScene, seconds);
+// Every 0.02 s of a step, and its very last moment.
+const momentsIn = (beat, of = scene) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, movingAt(t, of)]);
+  out.push([beat.start + beat.duration - 1e-6, movingAt(beat.start + beat.duration - 1e-6, of)]);
+  return out;
+};
+const oneWay = (values_, what) => values_.forEach((value, step) => step === 0 || assert.ok(value >= values_[step - 1] - 1e-9, `${what} only goes one way`));
+// One part through the moments of a step, where it is drawn.
+const track = (moments, pick) => moments.map(([t, picture]) => [t, pick(picture)]).filter(([, item]) => item);
+// A part that runs by `key` from `from` to `to` with an eased run that lasts `soon` seconds, as it fades in (or drawn in
+// full all along): one way, slowly at first and at the end, with no jump. Gives when it came.
+const runs = (items, key, from_, to, what, soon, fading = true) => {
+  const values_ = items.map(([, item]) => item[key]), alphas = items.map(([, item]) => item.alpha);
+  assert.ok(values_.length > 0, `${what} is drawn`);
+  const forward = to >= from_ ? values_ : values_.map((value) => -value);
+  oneWay(forward, what);
+  if (fading) {
+    oneWay(alphas, `${what}, fading in`);
+    assert.ok(alphas[0] < 0.2 && alphas.at(-1) === 1, `${what} fades in`);
+  } else assert.ok(alphas.every((alpha) => alpha === 1), `${what} is drawn in full all along`);
+  assert.ok(new Set(values_.map((value) => value.toFixed(2))).size >= 5 && within(values_[0], from_, 1) && within(values_.at(-1), to), `${what} runs from ${from_} to ${to}`);
+  const steps = forward.slice(1).map((value, k) => value - forward[k]), peak = steps.indexOf(Math.max(...steps));
+  steps.forEach((step, k) => k === 0 || assert.ok(k <= peak ? step >= steps[k - 1] - 1e-9 : step <= steps[k - 1] + 1e-9, `${what} runs smoothly, with no jump`));
+  assert.ok(steps[0] < steps[peak] / 2, `${what} starts slowly, as an eased run does, and not at an even pace`);
+  // The moments are 0.02 s apart: the first and the last may each come up to one of them late.
+  assert.ok(within(items.find(([, item]) => within(item[key], to))[0] - items[0][0], soon, 0.03), `${what} takes ${soon} seconds`);
+  return items[0][0];
+};
+const rises = (items, y, what, soon = COME) => runs(items, 'y', y + DROP, y, what, soon);
+const textAt = (text, x, y) => (picture) => picture.texts.find((item) => item.alpha > 0 && item.text === text && within(item.x, x) && item.y >= y && item.y <= y + DROP);
+const soonAs = (t, kind, local) => assert.ok(within(t, at(kind, local), 0.03), `at ${local} seconds into ${kind}, not at ${t}`);
+// The square of a ticket in a row: it stands on the line of its row, in the middle of its column.
+const squareAt = (top, x) => (picture) => picture.rects.find((rect) => rect.y < 440 && within(rect.y + rect.h, top + 60) && Math.abs(rect.x + rect.w / 2 - x) <= 0.5 + 1e-9);
+
+test('in motion each ticket rises in with what happened to it, in 0.4 seconds as it fades in, 0.2 seconds apart from 0.4', () => {
+  const moments = momentsIn(beatOf('tickets'));
+  URGENT.forEach((u, k) => {
+    soonAs(rises(track(moments, textAt(String(k + 1), X[k], 78)), 78, `the number of ticket ${k + 1}`), 'tickets', 0.4 + 0.2 * k);
+    soonAs(rises(track(moments, textAt(String(u), X[k], 96)), 96, `what happened to ticket ${k + 1}`), 'tickets', 0.4 + 0.2 * k);
+  });
+});
+
+test('in motion each row rises in with its name and the twelve probabilities of its model, 0.6 seconds apart from 0.4', () => {
+  const moments = momentsIn(beatOf('said'));
+  NAMES.forEach((name, row) => {
+    const y = TOP[row] + 14;
+    soonAs(rises(track(moments, textAt(name, 28, y)), y, `the name of ${name}`), 'said', 0.4 + 0.6 * row);
+    SAID[row].forEach((p, k) => soonAs(rises(track(moments, textAt(p.toFixed(2), X[k], y)), y, `what ${name} says for ticket ${k + 1}`), 'said', 0.4 + 0.6 * row));
+  });
+});
+
+test('in motion each score rises in on its row, 0.4 seconds apart from 0.4, and each pick rises in at 2.2 of its step, with the line of its result from 2.8', () => {
+  for (const [kind, x, texts] of [['accuracy', 722, ACCURACY], ['shipped', 806, CALIBRATION], ['rule', 880, BRIER]]) {
+    const moments = momentsIn(beatOf(kind));
+    texts.forEach((text, row) => soonAs(rises(track(moments, textAt(text, x, TOP[row] + 14)), TOP[row] + 14, `${text} for ${NAMES[row]}`), kind, 0.4 + 0.4 * row));
+  }
+  const shipped = momentsIn(beatOf('shipped')), rule = momentsIn(beatOf('rule'));
+  soonAs(rises(track(shipped, textAt('pick as shipped', 28, 138)), 138, 'the pick as shipped'), 'shipped', 2.2);
+  soonAs(rises(track(shipped, textAt(SHIPPED_LINE, 28, 386)), 386, 'the result as shipped', 0.5), 'shipped', 2.8);
+  soonAs(rises(track(rule, textAt('pick of the rule', 28, 288)), 288, 'the pick of the rule'), 'rule', 2.2);
+  soonAs(rises(track(rule, textAt(RULE_LINE, 28, 404)), 404, 'the result with the rule', 0.5), 'rule', 2.8);
+});
+
+test('in motion the squares of each row grow from their foot in 0.6 seconds, 0.6 seconds apart from 0.4, each in the middle of its column, and then what the last ticket costs rises in', () => {
+  const moments = momentsIn(beatOf('squares'));
+  SIDE.forEach((sides, row) => sides.forEach((side, k) => {
+    const square = track(moments, squareAt(TOP[row], X[k]));
+    assert.ok(square.every(([, rect]) => within(rect.w, rect.h) && rect.color === DIM), 'a square, in grey');
+    soonAs(runs(square, 'h', 0, side, `the square of ${NAMES[row]} for ticket ${k + 1}`, GROW, false), 'squares', 0.4 + 0.6 * row);
+  }));
+  soonAs(rises(track(moments, textAt(NOTE, 28, 324)), 324, 'what the last ticket costs', 0.5), 'squares', 2.6);
+});
+
+test('in motion the two lines of the practice rise in with their fade from 0.4, and its result from 2.6', () => {
+  const moments = momentsIn(beatOf('practice'));
+  soonAs(rises(track(moments, textAt(PRACTICE, 28, 342)), 342, 'the practice line', 0.5), 'practice', 0.4);
+  soonAs(rises(track(moments, textAt(PRACTICE_SKILLS, 28, 364)), 364, 'the skills of the practice', 0.5), 'practice', 0.4);
+  soonAs(rises(track(moments, textAt(PRACTICE_LINE, 28, 422)), 422, 'the result of the practice', 0.5), 'practice', 2.6);
+});
+
+test('with motion off nothing moves: every text and box drawn at any moment stands where it stands when one of the steps ends, and only its strength changes', () => {
+  const place = { texts: (item) => [item.text, item.x, item.y], rects: (item) => [item.x, item.y, item.w, item.h] };
+  const known = Object.fromEntries(Object.keys(place).map((key) => [key, new Set()]));
+  for (const beat of timeline.beats) {
+    const end = restingAt(beat.start + beat.duration - 1e-6);
+    for (const [key, of] of Object.entries(place)) end[key].forEach((item) => known[key].add(JSON.stringify(of(item))));
+  }
+  for (let t = 0; t <= timeline.duration + 1e-9; t += 0.05) {
+    const picture = restingAt(Math.min(t, timeline.duration));
+    for (const [key, of] of Object.entries(place)) {
+      for (const item of picture[key]) if (item.alpha > 0) assert.ok(known[key].has(JSON.stringify(of(item))), `${key} at ${t.toFixed(2)} s: ${JSON.stringify(of(item))} stands where it stands when a step ends`);
+    }
+  }
+});
+
+test('every step ends on the picture at rest: every part is either not there yet or in place, and the frame is the one drawn without motion', () => {
+  assert.deepEqual([DROP, COME, GROW], [8, 0.4, 0.6], 'a part rises 8 px into its place in 0.4 seconds, and a row of squares grows in 0.6');
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    const { motion } = scene(end);
+    const values_ = [...motion.tickets, ...motion.rows, ...motion.accuracy, ...motion.calibration, ...motion.squares, ...motion.brier, ...motion.picks];
+    assert.ok(values_.length === 29 && values_.every((value) => value === 0 || value === 1), `${beat.kind}: every part is either not there yet or in place`);
+    assert.equal(picture(movingAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
+});
+
+test('for other inputs too every step ends on the picture at rest, each ticket and each row comes at its turn, the squares of a row grow at its turn, and each pick rises in on the row of its model', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  const cases = [other({ urgent: [1], models: { only: [0.7] } }), other({ urgent: [1, 1, 0, 0, 0, 1], models: { wide: [0.9, 0.7, 0.5, 0.3, 0.1, 0.8], conservative: [0.6, 0.6, 0.4, 0.4, 0.4, 0.6] } }),
+    other({ urgent: [1, 0, 0, 1], models: { good: [0.9, 0.1, 0.1, 0.9], flat: [0.3, 0.3, 0.3, 0.3] } }), other({ urgent: [1, 0], models: { first: [0.6, 0.4], second: [0.6, 0.4], third: [0.5, 0.5] } })];
+  for (const { traced, line, of } of cases) {
+    const what = `${traced.tickets} tickets and ${traced.models.length} models`;
+    for (const beat of line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.equal(picture(movingAt(end, of)), picture(restingAt(end, of)), `${what}, ${beat.kind}: the picture at rest`);
+    }
+    const [tickets, said, , shipped, paid, rule] = line.beats.map((beat) => [beat.start, momentsIn(beat, of)]);
+    const came = (items, x, y, soon = COME) => rises(items, y, `${what}: ${x}, ${y}`, soon);
+    traced.urgent.forEach((u, k) => assert.ok(within(came(track(tickets[1], textAt(String(k + 1), xOf(k), 78)), xOf(k), 78), tickets[0] + 0.4 + 2.4 * k / traced.tickets, 0.03), `${what}: ticket ${k + 1} at its turn`));
+    traced.models.forEach((model, row) => {
+      const top = yOf(row), turn = 1.8 * row / traced.models.length;
+      assert.ok(within(came(track(said[1], textAt(brief(model.name), 28, top + 14)), 28, top + 14), said[0] + 0.4 + turn, 0.03), `${what}: ${model.name} at its turn`);
+      model.pays.forEach((pays, k) => {
+        const square = track(paid[1], squareAt(top, xOf(k)));
+        if (sideOf(pays) === 0) return assert.equal(square.length, 0, `${what}: no square for nothing`);
+        return assert.ok(within(runs(square, 'h', 0, sideOf(pays), `${what}: the square of ${model.name} for ticket ${k + 1}`, GROW, false), paid[0] + 0.4 + turn, 0.03), `${what}: the squares of ${model.name} at their turn`);
+      });
+      const [byShipped, byRule] = [traced.best.calibration.includes(model.name), traced.best.brier.includes(model.name)];
+      const shippedPick = track(shipped[1], textAt('pick as shipped', 28, top + 30)), rulePick = track(rule[1], textAt('pick of the rule', 28, top + 44));
+      if (byShipped) assert.ok(within(came(shippedPick, 28, top + 30), shipped[0] + 2.2, 0.03), `${what}: ${model.name} picked as shipped at 2.2`);
+      else assert.equal(shippedPick.length, 0, `${what}: ${model.name} is not picked as shipped`);
+      if (byRule) assert.ok(within(came(rulePick, 28, top + 44), rule[0] + 2.2, 0.03), `${what}: ${model.name} picked by the rule at 2.2`);
+      else assert.equal(rulePick.length, 0, `${what}: ${model.name} is not picked by the rule`);
+    });
+  }
 });

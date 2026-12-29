@@ -269,11 +269,12 @@ export const content = {
           probability: its side is the distance from what happened, so its area
           is what the ticket costs. The Brier score is the mean of the squares,
           and the squares of the model that it picks turn green. Amber shows the
-          skill of the practice variation. Three lines give the results. Step
-          through with the buttons. The figure rests for two minutes before it
-          plays again, and the motion setting in the site header can slow or
-          stop it. Every result comes from the same functions in the browser and
-          is compared with the Python run.
+          skill of the practice variation. Three lines give the results. In
+          motion, the squares of each row grow from their foot. Step through with
+          the buttons. The figure rests for two minutes before it plays again, and
+          the motion setting in the site header can slow or stop it. Every result
+          comes from the same functions in the browser and is compared with the
+          Python run.
         </span>
       </figcaption>
     </figure>

@@ -8,6 +8,8 @@
 // which the Python suite derives from the real functions, so the picture
 // cannot drift.
 
+import { ramp, ease, got, away } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -167,8 +169,8 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// In motion a part rises into its place in COME seconds as it fades in, and the squares of a row grow in GROW seconds.
+export const COME = 0.4, GROW = 0.6;
 
 // A column for each ticket and a row for each model. Over the rows the number of the ticket and what happened to
 // it. In a row the probability that the model says, and under it a square with the distance of that probability
@@ -201,6 +203,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
   // A part that is there or is not: from a moment of its beat on.
   const since = (kind, from) => beatIndex > indexOf_(kind) || (beatIndex === indexOf_(kind) && local >= from);
   const count = trace.models.length;
+  // In motion: the part of each ticket or row, from the moment at which the picture at rest takes it in.
+  const each = (kind, span, length, duration = COME) => Array.from({ length }, (_, k) => state(kind, 0.4 + span * k / length, duration));
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     tickets: Math.ceil(state('tickets', 0.4, 2.4) * trace.tickets),
     rows: Math.ceil(state('said', 0.4, 1.8) * count),
@@ -215,7 +219,9 @@ export function sceneAt(timeline, trace, data, elapsed) {
     ruleLine: state('rule', 2.8, 0.5),
     practice: state('practice', 0.4, 0.5),
     practiceLine: state('practice', 2.6, 0.5),
-    finished };
+    finished,
+    motion: { tickets: each('tickets', 2.4, trace.tickets), rows: each('said', 1.8, count), accuracy: each('accuracy', 1.2, count), calibration: each('shipped', 1.2, count),
+      squares: each('squares', 1.8, count, GROW), brier: each('rule', 1.2, count), picks: [state('shipped', 2.2, COME), state('rule', 2.2, COME)] } };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -236,11 +242,13 @@ export function drawScene(ctx, scene) {
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
-  // What fades in: drawn with its share of the full strength, and the strength is set back after it.
-  const say = (alpha, text, x, y, color) => {
+  const m = scene.motion;
+  // What fades in: drawn with its share of the full strength, and the strength is set back after it. In motion it
+  // rises into its place as it does.
+  const say = (alpha, text, x, y, color = DIM, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label_(ctx, text, x, y, color);
+    label_(ctx, text, x, y + (m ? away(alpha) : 0), color, 10.5, align);
     ctx.globalAlpha = 1;
   };
   const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
@@ -260,25 +268,27 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'Brier', GRID.brier, GRID.head, DIM, 10.5, 'right');
   label_(ctx, 'score', GRID.brier, GRID.number, DIM, 10.5, 'right');
   trace.urgent.slice(0, scene.tickets).forEach((u, ticket) => {
-    label_(ctx, String(ticket + 1), xOf(ticket), GRID.number, DIM, 10.5, 'center');
-    label_(ctx, String(u), xOf(ticket), GRID.happened, u === 1 ? INK : DIM, 10.5, 'center');
+    say(got(m?.tickets, ticket), String(ticket + 1), xOf(ticket), GRID.number, DIM, 'center');
+    say(got(m?.tickets, ticket), String(u), xOf(ticket), GRID.happened, u === 1 ? INK : DIM, 'center');
   });
 
   // A row for each model that has come: its name, what it says, its squares, and its scores.
   models.slice(0, scene.rows).forEach((model, row) => {
     const top = yOf(row);
     const byRule = scene.rulePick && picks.brier.includes(model.name), asShipped = scene.shippedPick && picks.calibration.includes(model.name);
-    label_(ctx, brief(model.name), X_NOTE, top + GRID.said, INK);
-    if (asShipped) label_(ctx, 'pick as shipped', X_NOTE, top + GRID.shipped, RED);
-    if (byRule) label_(ctx, 'pick of the rule', X_NOTE, top + GRID.rule, GREEN);
+    const come = got(m?.rows, row), grow = ease(got(m?.squares, row));
+    say(come, brief(model.name), X_NOTE, top + GRID.said, INK);
+    if (asShipped) say(got(m?.picks, 0), 'pick as shipped', X_NOTE, top + GRID.shipped, RED);
+    if (byRule) say(got(m?.picks, 1), 'pick of the rule', X_NOTE, top + GRID.rule, GREEN);
     model.said.forEach((p, ticket) => {
-      label_(ctx, two(p), xOf(ticket), top + GRID.said, p >= trace.bar ? INK : DIM, 10.5, 'center');
-      const side = sideOf(model.pays[ticket]);
-      if (row < scene.squares && side > 0) bar(xOf(ticket) - Math.round(side / 2), top + GRID.foot - side, side, side, byRule ? GREEN : DIM);
+      say(come, two(p), xOf(ticket), top + GRID.said, p >= trace.bar ? INK : DIM, 'center');
+      // In motion the squares of a row grow from their foot.
+      const side = sideOf(model.pays[ticket]), now = side * grow;
+      if (row < scene.squares && side > 0) bar(xOf(ticket) - Math.round(side / 2) * grow, top + GRID.foot - now, now, now, byRule ? GREEN : DIM);
     });
-    if (row < scene.accuracy) label_(ctx, percent(model.accuracy), GRID.accuracy, top + GRID.said, INK, 10.5, 'right');
-    if (row < scene.calibration) label_(ctx, three(model.calibration), GRID.calibration, top + GRID.said, asShipped ? RED : INK, 10.5, 'right');
-    if (row < scene.brier) label_(ctx, three(model.brier), GRID.brier, top + GRID.said, byRule ? GREEN : INK, 10.5, 'right');
+    if (row < scene.accuracy) say(got(m?.accuracy, row), percent(model.accuracy), GRID.accuracy, top + GRID.said, INK, 'right');
+    if (row < scene.calibration) say(got(m?.calibration, row), three(model.calibration), GRID.calibration, top + GRID.said, asShipped ? RED : INK, 'right');
+    if (row < scene.brier) say(got(m?.brier, row), three(model.brier), GRID.brier, top + GRID.said, byRule ? GREEN : INK, 'right');
   });
 
   // What the last ticket costs each model, and the practice variation.

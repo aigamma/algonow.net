@@ -21,7 +21,7 @@ export default function GroundingViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="The grounding check from the worked example, sentence by sentence: content words, support scores against three chunks, and the verdict"
+      ariaLabel="The grounding check from the worked example, sentence by sentence: content words, support scores against three chunks, and the verdict. In motion, the chunks and sentences drop into place, the shipped check rings each citation, the content words rise in as chips, the score bars grow, each link grows along its curve to the best chunk and the verdict is stamped down; the outro rings each verdict in turn, and the practice rings sentence 2's citation and its best chunk as its miscited stamp drops in"
     />
   );
 }

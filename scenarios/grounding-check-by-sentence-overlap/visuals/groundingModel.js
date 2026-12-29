@@ -6,6 +6,8 @@
 // Python suite derives from the real functions, so the picture cannot drift
 // from the code.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -156,9 +158,23 @@ export function buildTimeline(trace, data) {
 
 // ----------------------------------------------------------------- scene
 
-const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+const easeInOut = ease;
+
+// How the figure moves: the chunks and the sentences drop into place and the summary lines drop into the bottom
+// panel; the shipped check rings each sentence's citation in amber as its line drops into the panel. In each sentence
+// beat the header drops in, the content words rise into the panel as chips one after another, the score bars grow,
+// the link grows along its curve to the best chunk with its score dropping in at the middle, and the verdict is
+// stamped down into the corner as the panel's verdict line rises in. The outro rings every stamp in turn in its
+// colour; the practice intro rings the citations of the supported sentences; and the practice rings sentence 2's
+// citation and then its best chunk while the miscited stamp, the rule and the new count drop in.
+export const DROP = 8, CLOSE_IN = 6;
+export const SETTLE = 0.4, RING_CLOSE = 0.3, RING_FADE = 0.4;
+export const CITE_AT = 1.85, CITE_EACH = 0.25, CITE_GONE_AT = 3.0;
+export const HEADER_IN = 0.3, CHIP_IN = 0.3, LINK_SHOW = 0.15, LABEL_AT = LINK_AT + LINK / 2, LABEL_IN = 0.3;
+export const TALLY_AT = 0.3, TALLY_EACH = 0.35, TALLY_GONE_AT = 2.2;
+export const RULE_AT = 0.1, RULE_GONE_AT = 0.6, RULE_FADE = 0.3;
+export const MISCITE_AT = 0.1, MISCITE_GAP = 0.3, PRACTICE_GONE_AT = 3.2;
+export const SWITCH_AT = 0.7;      // when the practice verdict lands: practiceProgress reaches one half
 const normalizeWord = (word) => word.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 
 const CH_X0 = 28, CH_W = 290, CH_Y0 = 74, CH_H = 90, CH_GAP = 14;     // chunk boxes, left column
@@ -226,7 +242,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
     const isActive = index === activeIndex;
     let verdict = entry.verdict;
     let verdictAlpha = done ? 1 : (isActive ? stampAlpha : 0);
-    let linkAlpha = done ? 0.45 : (isActive ? linkProgress : 0);
+    let linkAlpha = done ? 0.45 : (isActive ? ramp(local, LINK_AT, LINK_SHOW) : 0);
+    let stampIn = isActive ? stampAlpha : 1;     // how far the verdict stamp has come down into its corner
     let color = verdictColorName(entry.verdict);
     const practiceVerdict = trace.practice.verdicts[index];
     let citeHighlight = 0;
@@ -236,6 +253,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
       verdictAlpha = 1;
       linkAlpha = 0.45 + 0.55 * practiceProgress;
       citeHighlight = practiceProgress;
+      if (beat.kind === 'practice' && practiceProgress >= 0.5) stampIn = ramp(local, SWITCH_AT, SETTLE);
     }
     return {
       number: entry.number,
@@ -249,10 +267,12 @@ export function sceneAt(timeline, trace, data, elapsed) {
       best: entry.best,
       bestIndex: data.chunks.findIndex((chunk) => chunk.id === entry.best),
       score: entry.score,
-      link: (done || isActive) ? { chunkIndex: data.chunks.findIndex((chunk) => chunk.id === entry.best), alpha: linkAlpha, color } : null,
+      link: (done || isActive) ? { chunkIndex: data.chunks.findIndex((chunk) => chunk.id === entry.best), alpha: linkAlpha, color,
+        grow: isActive ? linkProgress : 1, labelIn: isActive ? ramp(local, LABEL_AT, LABEL_IN) : 1 } : null,
       shared: isActive ? activeShared : new Set(),
       highlight: isActive ? wordsProgress : 0,
       citeHighlight,
+      stampIn,
     };
   });
 
@@ -260,7 +280,9 @@ export function sceneAt(timeline, trace, data, elapsed) {
     number: active.number,
     cited: active.cited,
     wordCount: active.words.length,
-    words: active.words.map((word, index) => ({ word, alpha: clamp01((wordsProgress * active.words.length - index) / 1), shared: activeShared.has(word) })),
+    // Each chip comes in over its own 0.3 s, one after another across the words phase.
+    words: active.words.map((word, index) => ({ word, alpha: ramp(local, WORDS_AT + index * ((WORDS - CHIP_IN) / Math.max(1, active.words.length - 1)), CHIP_IN), shared: activeShared.has(word) })),
+    headerIn: ramp(local, 0, HEADER_IN),
     scores: active.scores.map((s) => ({ id: s.id, score: s.score, shared: s.shared.length, fill: s.score * scoresProgress, labelAlpha: scoresProgress })),
     best: active.best,
     verdict: active.verdict,
@@ -268,12 +290,30 @@ export function sceneAt(timeline, trace, data, elapsed) {
   } : null;
 
   const shippedAlpha = beat.kind === 'intro' ? ramp(local, INTRO_LATE_AT, 0.5) : 0;
+  // The bottom panel's summary lines drop in when their words change: both as the intro and the outro begin, the
+  // rule line as the practice begins, and the count line when the practice verdict lands.
+  const switched = beat.kind === 'practice' && practiceProgress >= 0.5;
+  const summaryIn = beat.kind === 'intro' || beat.kind === 'outro' ? [ramp(local, 0, SETTLE), ramp(local, 0, SETTLE)]
+    : (beat.kind === 'practice' ? [switched ? ramp(local, SWITCH_AT, SETTLE) : 1, ramp(local, 0, SETTLE)] : [1, 1]);
+  // The rings, each closing in and then fading before its step ends.
+  const rings = [];
+  const ring = (kind, index, color, at, goneAt, fade = RING_FADE) => rings.push({ kind, index, color, close: ramp(local, at, RING_CLOSE), gone: ramp(local, goneAt, fade) });
+  if (beat.kind === 'intro') trace.sentences.forEach((entry, index) => ring('cite', index, 'amber', CITE_AT + index * CITE_EACH, CITE_GONE_AT));
+  else if (beat.kind === 'outro') sentences.forEach((sentence, index) => ring('verdict', index, sentence.color, TALLY_AT + index * TALLY_EACH, TALLY_GONE_AT));
+  else if (beat.kind === 'practice-intro') sentences.forEach((sentence, index) => { if (sentence.verdict === 'supported') ring('cite', index, 'amber', RULE_AT, RULE_GONE_AT, RULE_FADE); });
+  else if (beat.kind === 'practice') {
+    trace.sentences.forEach((entry, index) => {
+      if (trace.practice.verdicts[index] === entry.verdict) return;
+      ring('cite', index, 'amber', MISCITE_AT, PRACTICE_GONE_AT);
+      ring('chunk', sentences[index].bestIndex, 'amber', MISCITE_AT + MISCITE_GAP, PRACTICE_GONE_AT);
+    });
+  }
   const checked = beat.kind === 'sentence' ? beat.index + (stampAlpha > 0 ? 1 : 0) : doneCount;
   const summaryVerdicts = sentences.map((s) => s.verdict);
   const supported = summaryVerdicts.slice(0, checked).filter((v) => v === 'supported').length;
   const flagged = sentences.slice(0, checked).filter((s) => s.verdict !== 'supported').map((s) => `${s.number}${inPractice && practiceProgress >= 0.5 ? ` (${s.verdict})` : ''}`);
   const caption = beat.kind === 'intro' && local >= INTRO_LATE_AT ? beat.captionLate : beat.caption;
-  return { t, beatIndex, beat: beat.kind, caption, chunks, sentences, panel, shippedAlpha, shipped: trace.shipped,
+  return { t, beatIndex, beat: beat.kind, caption, chunks, sentences, panel, shippedAlpha, shipped: trace.shipped, summaryIn, rings,
     summary: { checked, total: trace.sentences.length, supported, flagged }, threshold: trace.threshold,
     practice: inPractice, finished: t >= timeline.duration };
 }
@@ -285,6 +325,26 @@ const BLUE = '#5da2ff', GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e06767';
 const COLORS = { green: GREEN, amber: AMBER, red: RED, blue: BLUE };
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 const CHAR_W = 6.3;      // 10.5px monospace
+export const COLOR = { ink: INK, dim: DIM, panel: PANEL, line: LINE, blue: BLUE, green: GREEN, amber: AMBER, red: RED };
+export { CH_X0, CH_W, CH_H, SN_X0, SN_W, SN_H, BT_X0, BT_Y0, BT_W, CHAR_W, chunkY, sentenceY };
+const fall = (value) => DROP * (1 - ease(value));
+export const citeText = (sentence) => `cites ${sentence.cited.join(', ')}`;
+// The box a ring closes in on: a sentence's citation, its verdict stamp, or a chunk.
+export function ringBox(scene, ring) {
+  if (ring.kind === 'chunk') return [CH_X0 - 3, chunkY(ring.index) - 3, CH_W + 6, CH_H + 6];
+  const sentence = scene.sentences[ring.index];
+  const y = sentenceY(ring.index);
+  if (ring.kind === 'cite') return [SN_X0 + 26 - 4, y + 6, citeText(sentence).length * CHAR_W + 8, 15];
+  const w = sentence.verdict.length * CHAR_W;
+  return [SN_X0 + SN_W - 10 - w - 4, y + 6, w + 8, 15];
+}
+// The first `u` of a cubic curve, as the control points of a cubic of its own (de Casteljau).
+const between = (p, q, u) => [lerp(p[0], q[0], u), lerp(p[1], q[1], u)];
+export function curvePart(p0, p1, p2, p3, u) {
+  const a = between(p0, p1, u), b = between(p1, p2, u), c = between(p2, p3, u);
+  const d = between(a, b, u), e = between(b, c, u);
+  return [a, d, between(d, e, u)];
+}
 
 function rounded(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -330,7 +390,7 @@ export function drawScene(ctx, scene) {
 
   // Chunk boxes: id, wrapped text with the active sentence's shared words in green.
   scene.chunks.forEach((chunk, index) => {
-    const y = chunkY(index);
+    const y = chunkY(index) - fall(chunk.alpha);
     drawBox(ctx, CH_X0, y, CH_W, CH_H, chunk.alpha, chunk.bestGlow > 0 ? BLUE : null);
     ctx.save();
     ctx.globalAlpha = chunk.alpha;
@@ -359,19 +419,28 @@ export function drawScene(ctx, scene) {
     ctx.lineWidth = sentence.state === 'active' || scene.practice ? 2 : 1.2;
     ctx.beginPath();
     ctx.moveTo(x0, y0);
-    ctx.bezierCurveTo(x0 - 110, y0, x1 + 110, y1, x1, y1);
+    // The link grows along its curve from the sentence to the chunk.
+    if (sentence.link.grow >= 1) ctx.bezierCurveTo(x0 - 110, y0, x1 + 110, y1, x1, y1);
+    else {
+      const [c1, c2, end] = curvePart([x0, y0], [x0 - 110, y0], [x1 + 110, y1], [x1, y1], sentence.link.grow);
+      ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], end[0], end[1]);
+    }
     ctx.stroke();
-    ctx.fillStyle = COLORS[sentence.link.color];
-    ctx.font = `10.5px ${MONO}`;
-    ctx.textAlign = 'center';
-    ctx.fillText(f3(sentence.score), (x0 + x1) / 2, (y0 + y1) / 2 - 5 + (index % 2 ? 11 : 0));
-    ctx.textAlign = 'left';
+    if (sentence.link.labelIn > 0) {
+      // The score drops in at the middle of the curve as the link passes it.
+      ctx.globalAlpha = sentence.link.alpha * sentence.link.labelIn;
+      ctx.fillStyle = COLORS[sentence.link.color];
+      ctx.font = `10.5px ${MONO}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(f3(sentence.score), (x0 + x1) / 2, (y0 + y1) / 2 - 5 + (index % 2 ? 11 : 0) - fall(sentence.link.labelIn));
+      ctx.textAlign = 'left';
+    }
     ctx.restore();
   });
 
   // Sentence boxes: number, citation, wrapped text, verdict stamp.
   scene.sentences.forEach((sentence, index) => {
-    const y = sentenceY(index);
+    const y = sentenceY(index) - fall(sentence.alpha);
     const dim = sentence.state === 'pending' ? 0.55 : 1;
     drawBox(ctx, SN_X0, y, SN_W, SN_H, sentence.alpha * dim, sentence.state === 'active' ? BLUE : null);
     ctx.save();
@@ -386,7 +455,7 @@ export function drawScene(ctx, scene) {
       ctx.globalAlpha = sentence.alpha * sentence.verdictAlpha;
       ctx.fillStyle = COLORS[sentence.color];
       ctx.textAlign = 'right';
-      ctx.fillText(sentence.verdict, SN_X0 + SN_W - 10, y + 17);
+      ctx.fillText(sentence.verdict, SN_X0 + SN_W - 10, y + 17 - fall(sentence.stampIn));
       ctx.textAlign = 'left';
       ctx.globalAlpha = sentence.alpha * dim;
     }
@@ -394,15 +463,16 @@ export function drawScene(ctx, scene) {
     ctx.restore();
   });
 
-  // The shipped check, during the intro.
-  if (scene.shippedAlpha > 0) {
+  // The rings: the shipped check reading each citation, the tally of the stamps, the citations the rule reads.
+  for (const ring of scene.rings) {
+    if (ring.close <= 0 || ring.gone >= 1) continue;
+    const [x, y, w, h] = ringBox(scene, ring);
+    const out = CLOSE_IN * (1 - ease(ring.close));
     ctx.save();
-    ctx.globalAlpha = scene.shippedAlpha;
-    ctx.fillStyle = AMBER;
-    ctx.font = `10.5px ${MONO}`;
-    ctx.textAlign = 'right';
-    ctx.fillText(`what shipped: ${scene.shipped.with_citation} of ${scene.shipped.total} sentences cite a chunk, all pass`, SN_X0 + SN_W, 62);
-    ctx.textAlign = 'left';
+    ctx.globalAlpha = 1 - ring.gone;
+    ctx.strokeStyle = COLORS[ring.color];
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.rect(x - out, y - out, w + 2 * out, h + 2 * out); ctx.stroke();
     ctx.restore();
   }
 
@@ -412,7 +482,7 @@ export function drawScene(ctx, scene) {
   if (scene.panel) {
     const p = scene.panel;
     ctx.fillStyle = DIM;
-    ctx.fillText(`sentence ${p.number}: ${p.wordCount} content words (stopwords dropped)`, BT_X0 + 12, BT_Y0 + 20);
+    ctx.fillText(`sentence ${p.number}: ${p.wordCount} content words (stopwords dropped)`, BT_X0 + 12, BT_Y0 + 20 - fall(p.headerIn));
     let x = BT_X0 + 12;
     let y = BT_Y0 + 42;
     for (const chip of p.words) {
@@ -422,9 +492,10 @@ export function drawScene(ctx, scene) {
       ctx.save();
       ctx.globalAlpha = chip.alpha;
       ctx.fillStyle = chip.shared && p.scores[0].labelAlpha > 0 ? '#1f3b2c' : LINE;
-      rounded(ctx, x, y - 12, w, 17, 4); ctx.fill();
+      const lift = DROP * (1 - ease(chip.alpha));     // each chip rises into its place
+      rounded(ctx, x, y - 12 + lift, w, 17, 4); ctx.fill();
       ctx.fillStyle = chip.shared && p.scores[0].labelAlpha > 0 ? GREEN : INK;
-      ctx.fillText(chip.word, x + 6, y);
+      ctx.fillText(chip.word, x + 6, y + lift);
       ctx.restore();
       x += w + 6;
     }
@@ -454,7 +525,7 @@ export function drawScene(ctx, scene) {
       ctx.save();
       ctx.globalAlpha = p.verdictAlpha;
       ctx.fillStyle = COLORS[verdictColorName(p.verdict)];
-      ctx.fillText(`best ${p.best} ${f3(p.scores.find((s) => s.id === p.best).score)} ${p.scores.find((s) => s.id === p.best).score >= scene.threshold ? 'at or above' : 'below'} ${scene.threshold}: ${p.verdict}`, BT_X0 + 12, BT_Y0 + 80);
+      ctx.fillText(`best ${p.best} ${f3(p.scores.find((s) => s.id === p.best).score)} ${p.scores.find((s) => s.id === p.best).score >= scene.threshold ? 'at or above' : 'below'} ${scene.threshold}: ${p.verdict}`, BT_X0 + 12, BT_Y0 + 80 + DROP * (1 - ease(p.verdictAlpha)));
       ctx.restore();
     }
   } else {
@@ -463,9 +534,17 @@ export function drawScene(ctx, scene) {
     const text = s.checked === 0
       ? `${scene.shipped.total} sentences to check against ${scene.chunks.length} chunks`
       : `${s.supported} of ${s.total} sentences supported${s.flagged.length ? `; flagged: sentence ${s.flagged.join(', ')}` : ''}`;
-    ctx.fillText(text, BT_X0 + 12, BT_Y0 + 24);
+    ctx.fillText(text, BT_X0 + 12, BT_Y0 + 24 - fall(scene.summaryIn[0]));
     ctx.fillStyle = INK;
-    ctx.fillText(scene.practice ? 'citations required: a supported sentence must cite its best chunk' : `threshold ${scene.threshold}: the best chunk must share at least that share of the sentence's content words`, BT_X0 + 12, BT_Y0 + 48);
+    ctx.fillText(scene.practice ? 'citations required: a supported sentence must cite its best chunk' : `threshold ${scene.threshold}: the best chunk must share at least that share of the sentence's content words`, BT_X0 + 12, BT_Y0 + 48 - fall(scene.summaryIn[1]));
+    // The shipped check, during the intro: its line drops into the panel, clear of the column headers.
+    if (scene.shippedAlpha > 0) {
+      ctx.save();
+      ctx.globalAlpha = scene.shippedAlpha;
+      ctx.fillStyle = AMBER;
+      ctx.fillText(`what shipped: ${scene.shipped.with_citation} of ${scene.shipped.total} sentences cite a chunk, all pass`, BT_X0 + 12, BT_Y0 + 72 - fall(scene.shippedAlpha));
+      ctx.restore();
+    }
   }
   ctx.globalAlpha = 1;
 }

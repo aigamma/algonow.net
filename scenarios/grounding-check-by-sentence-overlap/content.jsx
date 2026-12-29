@@ -243,13 +243,15 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own three chunks and four sentences at a reading pace: about
-          three and a half seconds per sentence, under half a minute in all. The chunks sit on the left and the
-          answer sentences on the right. Each sentence in turn collects its content words in the panel at the
-          bottom, grows a score bar against every chunk with the threshold marked, and draws a link to its best chunk,
-          green when supported and red when not, while the shared words light up in both texts. The practice
-          variation turns sentence 2&apos;s verdict amber, miscited, because its best chunk is not the one it cites.
-          Step through with the buttons. Every score comes from the same functions run in the browser and is
-          compared with the Python run.
+          three and a half seconds per sentence, under half a minute in all. The chunks drop into place on the left
+          and the answer sentences on the right, and the shipped check rings each sentence&apos;s citation as its
+          line drops into the bottom panel. Each sentence in turn collects its content words, which rise into the
+          panel as chips, grows a score bar against every chunk with the threshold marked, and grows a link along its
+          curve to its best chunk, green when supported and red when not, while the shared words light up in both
+          texts and the verdict is stamped into the corner. The outro rings each verdict in turn. The practice
+          variation rings sentence 2&apos;s citation and then its best chunk, and turns its verdict amber, miscited,
+          because its best chunk is not the one it cites. Step through with the buttons. Every score comes from the
+          same functions run in the browser and is compared with the Python run.
         </span>
       </figcaption>
     </figure>

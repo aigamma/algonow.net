@@ -236,10 +236,13 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own eight records at a reading pace: about two and a half
-          seconds per record, about half a minute in all. Each prompt passes through the three stages of normalize
-          in the middle box, and its key either lands in the set of keys seen as a new row or links back to the
-          row it duplicates. Then the three evaluation prompts are normalized and two of them link to kept keys,
-          and the practice variation removes those records from the kept list. Step through with the buttons.
+          seconds per record, about half a minute in all. The cards drop in, and a ring closes on all eight: a set
+          of the raw prompts, which is what shipped, has eight members. Each prompt&apos;s three stages of
+          normalize drop into the middle box, and its key glides into the set of keys seen. A new key grows the
+          set by a row under a green ring and its chip drops into the kept list; a repeated key rings its row in
+          red while a red link is drawn back to the card it duplicates. Then the three evaluation prompts drop in
+          and amber links are drawn to the two kept keys they match. The practice variation tags each overlap in
+          turn, its chip rising out of the kept list as the counts follow. Step through with the buttons.
           The figure rests for two minutes before it plays again, and the motion setting in the site header can
           slow or stop it. Every key and decision comes from the same functions run in the browser and is
           compared with the Python run.

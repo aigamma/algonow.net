@@ -5,6 +5,8 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from the
 // real functions, so the picture cannot drift from the code.
 
+import { ease, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;              // one animation tick; the motion preference stretches it
@@ -135,9 +137,13 @@ export function buildTimeline(trace, data) {
 
 // ----------------------------------------------------------------- scene
 
-const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+const easeInOut = ease;
+
+// The motion. Everything that moves comes to rest before its step ends, so every step still ends on the picture
+// the narration describes: texts and shapes drop DROP px into place, links are drawn out from their start, and a
+// ring closes in from CLOSE_IN px out on what a step is about, then fades.
+export const DROP = 8, CLOSE_IN = 6;
+const RING_CLOSE = 0.3, RING_FADE = 0.4;
 
 // The drawable state at `elapsed` seconds: the record cards and their fates,
 // the key box with its three stages, the set of keys seen, the kept chips, the
@@ -164,6 +170,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
   let keyBox = null;
   let ghost = null;
   const rowOf = (key) => setRows.findIndex((row) => row.key === key);
+  const rings = [];            // { box, color, close, gone }: drawn last, around what the step is about
+  const ring = (box, color, at, goneAt) => rings.push({ box, color, close: ramp(local, at, RING_CLOSE), gone: ramp(local, goneAt, RING_FADE) });
 
   const apply = (step, alpha) => {
     const card = cards[trace.steps.indexOf(step)];
@@ -201,6 +209,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
   // The current beat animates one decision.
   if (beat.kind === 'intro') {
     cards.forEach((card, index) => { card.alpha = ramp(local, 0.15 + index * 0.18, 0.3); });
+    // What shipped: a set of the raw prompts, whose members are all eight records.
+    ring(around(cardRect(0), 6, (cards.length - 1) * CARD_STEP), INK, 1.75, 2.35);
   } else if (beat.kind === 'record') {
     const { step } = beat;
     const card = cards[beat.index];
@@ -219,68 +229,105 @@ export function sceneAt(timeline, trace, data, elapsed) {
         keptIds.push({ id: step.id, alpha: ramp(local, glideStart + GLIDE, 0.3) });
         if (glide >= 1) { card.state = 'kept'; counts.kept += 1; }
       } else {
-        links.push({ card: card.index, twin: trace.steps.findIndex((s) => s.id === step.twin), alpha: glide, color: 'red' });
+        // The link is drawn out from the dropped card to its twin while the key travels.
+        links.push({ card: card.index, twin: trace.steps.findIndex((s) => s.id === step.twin), alpha: glide > 0 ? 1 : 0, grow: glide, color: 'red' });
         card.twin = step.twin;
         card.tagAlpha = glide;
         if (glide >= 1) { card.state = 'dropped'; counts.dropped += 1; }
       }
       if (glide < 1) ghost = { text: step.key, progress: glide, toRow: rowOf(step.key), kind: step.decision };
+      // As the key lands, a ring on its row: green for a new key, red for one already seen.
+      ring(around(rowRect(rowOf(step.key))), step.decision === 'kept' ? GREEN : RED, glideStart + GLIDE - 0.15, glideStart + GLIDE + 0.15);
     }
   } else if (beat.kind === 'overlap') {
     matchRows();
     evalRows.forEach((row, index) => {
       row.alpha = ramp(local, 0.2 + index * 0.3, 0.3);
-      if (row.match !== null) row.linkAlpha = ramp(local, 1.3 + index * 0.25, 0.4);
+      if (row.match !== null) {
+        // The amber link is drawn out to the kept key, and a ring closes on that key as the link arrives.
+        row.linkAlpha = ramp(local, 1.3 + index * 0.25, 0.4);
+        ring(around(rowRect(row.match)), AMBER, 1.6 + index * 0.25, 2 + index * 0.25);
+      }
     });
     setRows.forEach((row) => {
       const match = trace.overlap.matches.findIndex((m) => m.key === row.key);
       if (match >= 0) row.overlap = ramp(local, 1.3 + match * 0.25, 0.4);
     });
+  } else if (beat.kind === 'outro') {
+    // The kept list, then each drop, which names its twin.
+    ring(around({ x: SET_X, y: KEPT_Y, w: (keptIds.length - 1) * CHIP_STEP + CHIP_W, h: CHIP_H }, 4), GREEN, 0.1, 0.7);
+    trace.dropped.forEach(([id], k) => ring(around(cardRect(trace.steps.findIndex((s) => s.id === id))), RED, 0.6 + k * 0.25, 1.2 + k * 0.25));
+  } else if (beat.kind === 'practice-intro') {
+    // The evaluation prompts with a twin among the kept records decide the overlaps.
+    evalRows.filter((row) => row.match !== null).forEach((row, k) => ring(around(evalRect(evalRows.indexOf(row))), AMBER, 0.05 + k * 0.15, 0.4 + k * 0.15));
   } else if (beat.kind === 'practice' || beatIndex > practiceBeat) {
-    const fade = beat.kind === 'practice' ? easeInOut(ramp(local, 0.3, 0.9)) : 1;
-    trace.practice.steps.forEach((step, index) => {
-      if (step.decision !== 'overlap') return;
+    // One overlap after another: its card is tagged under a ring, its chip rises out of the kept list, and the
+    // counts follow it, ending on the practice counts.
+    trace.practice.steps.filter((step) => step.decision === 'overlap').forEach((step, k) => {
+      const at = 0.3 + k * 0.35;
+      const fade = beat.kind === 'practice' ? easeInOut(ramp(local, at, 0.9)) : 1;
+      const index = trace.practice.steps.indexOf(step);
       const card = cards[index];
-      card.state = fade >= 0.5 ? 'overlap' : card.state;
-      card.tagAlpha = fade;
       const kept = keptIds.find((entry) => entry.id === step.id);
+      if (fade >= 0.5) {
+        if (kept) counts.kept -= 1; else counts.dropped -= 1;
+        counts.overlaps += 1;
+        card.state = 'overlap';
+      }
+      card.overlapping = true;
+      card.tagAlpha = fade;
       if (kept) kept.alpha = 1 - fade;
       const link = links.find((entry) => entry.card === index);
       if (link) link.color = fade >= 0.5 ? 'amber' : link.color;
       const row = rowOf(step.key);
       if (row >= 0) setRows[row].overlap = Math.max(setRows[row].overlap, fade);
+      ring(around(cardRect(index)), AMBER, at + 0.5, at + 1);
     });
-    if (fade >= 0.5) {
-      counts.kept = trace.practice.kept.length;
-      counts.dropped = trace.practice.dropped.length;
-      counts.overlaps = trace.practice.overlaps.length;
-    }
+    ring(around({ x: SET_X, y: COUNTS_Y - 13, w: SET_W, h: 18 }), GREEN, 1.9, 2.4);
   }
 
   const caption = beat.kind === 'intro' && local >= INTRO_LATE_AT ? beat.captionLate : beat.caption;
-  return { t, beatIndex, beat: beat.kind, caption, cards, keyBox, setRows, keptIds, links, evalRows, ghost, counts, finished: t >= timeline.duration };
+  return { t, beatIndex, beat: beat.kind, caption, cards, keyBox, setRows, keptIds, links, evalRows, ghost, counts, rings, finished: t >= timeline.duration };
 }
 
 // ------------------------------------------------------------------ drawing
 
 const INK = '#e9edf6', DIM = '#9aa5bd', PANEL = '#1e2740', LINE = '#232c40', BG = '#0d1119';
 const BLUE = '#5da2ff', GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e06767';
+export const COLOR = { ink: INK, dim: DIM, panel: PANEL, line: LINE, blue: BLUE, green: GREEN, amber: AMBER, red: RED };
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const CARD_X = 28, CARD_W = 264, CARD_Y0 = 84, CARD_STEP = 36, CARD_H = 28;
-const BOX_X = 312, BOX_W = 264, BOX_Y = 84, BOX_H = 118;
-const EVAL_Y = 232, EVAL_STEP = 30, EVAL_H = 24;
-const SET_X = 596, SET_W = 276, SET_Y = 84, ROW_Y0 = 98, ROW_STEP = 26, ROW_H = 22;
-const KEPT_Y = 266, CHIP_W = 48, CHIP_H = 22, CHIP_STEP = 54;
-const COUNTS_Y = 330;
+export const CARD_X = 28, CARD_W = 264, CARD_Y0 = 84, CARD_STEP = 36, CARD_H = 28;
+export const BOX_X = 312, BOX_W = 264, BOX_Y = 84, BOX_H = 118;
+export const EVAL_Y = 232, EVAL_STEP = 30, EVAL_H = 24;
+export const SET_X = 596, SET_W = 276, SET_Y = 84, ROW_Y0 = 98, ROW_STEP = 26, ROW_H = 22;
+export const KEPT_Y = 266, CHIP_W = 48, CHIP_H = 22, CHIP_STEP = 54;
+export const COUNTS_Y = 330;
 
 function rounded(ctx, x, y, w, h, r) {
   ctx.beginPath();
   if (typeof ctx.roundRect === 'function') ctx.roundRect(x, y, Math.max(0, w), h, r);
   else ctx.rect(x, y, Math.max(0, w), h);
 }
-const cardRect = (index) => ({ x: CARD_X, y: CARD_Y0 + index * CARD_STEP, w: CARD_W, h: CARD_H });
-const rowRect = (index) => ({ x: SET_X + 8, y: ROW_Y0 + index * ROW_STEP, w: SET_W - 16, h: ROW_H });
-const evalRect = (index) => ({ x: BOX_X, y: EVAL_Y + 14 + index * EVAL_STEP, w: BOX_W, h: EVAL_H });
+export const cardRect = (index) => ({ x: CARD_X, y: CARD_Y0 + index * CARD_STEP, w: CARD_W, h: CARD_H });
+export const rowRect = (index) => ({ x: SET_X + 8, y: ROW_Y0 + index * ROW_STEP, w: SET_W - 16, h: ROW_H });
+export const evalRect = (index) => ({ x: BOX_X, y: EVAL_Y + 14 + index * EVAL_STEP, w: BOX_W, h: EVAL_H });
+// A ring's box: the rectangle `pad` px further out on every side, and `extra` px taller.
+export const around = (r, pad = 3, extra = 0) => [r.x - pad, r.y - pad, r.w + 2 * pad, r.h + extra + 2 * pad];
+// How far above its place a text or shape still is when it has come `value` of the way in.
+const away = (value) => DROP * (1 - ease(value));
+
+// A link from p0 to p3 with controls p1 and p2. Whole, it is the curve itself; part drawn, it is the first
+// `share` of the curve in short straight pieces, so a link can be drawn out from its start.
+function curve(ctx, p0, p1, p2, p3, share = 1) {
+  ctx.beginPath();
+  ctx.moveTo(...p0);
+  if (share >= 1) { ctx.bezierCurveTo(...p1, ...p2, ...p3); return; }
+  for (let i = 1; i <= 24; i += 1) {
+    const s = (i / 24) * share, u = 1 - s;
+    const at = (k) => u * u * u * p0[k] + 3 * u * u * s * p1[k] + 3 * u * s * s * p2[k] + s * s * s * p3[k];
+    ctx.lineTo(at(0), at(1));
+  }
+}
 const trim = (text, max) => (text.length > max ? text.slice(0, max - 1) + '…' : text);
 
 export function drawScene(ctx, scene) {
@@ -306,9 +353,8 @@ export function drawScene(ctx, scene) {
     ctx.globalAlpha = link.alpha * 0.85;
     ctx.strokeStyle = link.color === 'amber' ? AMBER : RED;
     ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(from.x + from.w, from.y + from.h / 2);
-    ctx.bezierCurveTo(from.x + from.w + 16, from.y + from.h / 2, to.x + to.w + 16, to.y + to.h / 2, to.x + to.w, to.y + to.h / 2);
+    const fx = from.x + from.w, fy = from.y + from.h / 2, tx = to.x + to.w, ty = to.y + to.h / 2;
+    curve(ctx, [fx, fy], [fx + 16, fy], [tx + 16, ty], [tx, ty], link.grow);
     ctx.stroke();
   });
   ctx.globalAlpha = 1;
@@ -317,6 +363,7 @@ export function drawScene(ctx, scene) {
   scene.cards.forEach((card) => {
     if (card.alpha <= 0) return;
     const r = cardRect(card.index);
+    r.y -= away(card.alpha);
     ctx.globalAlpha = card.alpha;
     ctx.fillStyle = PANEL;
     rounded(ctx, r.x, r.y, r.w, r.h, 4); ctx.fill();
@@ -335,15 +382,20 @@ export function drawScene(ctx, scene) {
     ctx.fillText(card.id, r.x + 8, r.y + 18);
     ctx.font = `10px ${MONO}`;
     ctx.fillStyle = card.state === 'dropped' || card.state === 'overlap' ? DIM : INK;
-    ctx.fillText(trim(card.prompt, card.tagAlpha > 0 ? 20 : 33), r.x + 34, r.y + 18);
-    if (card.tagAlpha > 0) {
-      const label = card.state === 'overlap' ? 'overlaps eval' : `duplicates ${card.twin}`;
-      ctx.globalAlpha = card.alpha * card.tagAlpha;
-      ctx.textAlign = 'right';
-      ctx.fillStyle = card.state === 'overlap' ? AMBER : RED;
+    // A dropped card that turns out to overlap the evaluation (r6) lets its old tag go before the new one comes.
+    const retag = card.overlapping && card.twin;
+    ctx.fillText(trim(card.prompt, card.tagAlpha > 0 || retag ? 20 : 33), r.x + 34, r.y + 18);
+    const tags = retag
+      ? [[`duplicates ${card.twin}`, RED, 1 - 2 * card.tagAlpha], ['overlaps eval', AMBER, 2 * card.tagAlpha - 1]]
+      : [[card.overlapping ? 'overlaps eval' : `duplicates ${card.twin}`, card.overlapping ? AMBER : RED, card.tagAlpha]];
+    ctx.textAlign = 'right';
+    for (const [label, color, share] of tags) {
+      if (share <= 0) continue;
+      ctx.globalAlpha = card.alpha * share;
+      ctx.fillStyle = color;
       ctx.fillText(label, r.x + r.w - 8, r.y + 18);
-      ctx.textAlign = 'left';
     }
+    ctx.textAlign = 'left';
   });
   ctx.globalAlpha = 1;
 
@@ -355,13 +407,14 @@ export function drawScene(ctx, scene) {
   if (scene.keyBox) {
     scene.keyBox.stages.forEach((stage, i) => {
       if (stage.alpha <= 0) return;
+      const y = BOX_Y + i * 36 - away(stage.alpha);
       ctx.globalAlpha = stage.alpha;
       ctx.font = `9.5px ${MONO}`;
       ctx.fillStyle = DIM;
-      ctx.fillText(stage.label, BOX_X + 10, BOX_Y + 20 + i * 36);
+      ctx.fillText(stage.label, BOX_X + 10, y + 20);
       ctx.font = `11px ${MONO}`;
       ctx.fillStyle = i === 2 && scene.keyBox.done ? GREEN : INK;
-      ctx.fillText(`"${trim(stage.text, 34)}"`, BOX_X + 10, BOX_Y + 34 + i * 36);
+      ctx.fillText(`"${trim(stage.text, 34)}"`, BOX_X + 10, y + 34);
     });
     ctx.globalAlpha = 1;
   } else {
@@ -378,6 +431,7 @@ export function drawScene(ctx, scene) {
     scene.evalRows.forEach((row, index) => {
       if (row.alpha <= 0) return;
       const r = evalRect(index);
+      r.y -= away(row.alpha);
       ctx.globalAlpha = row.alpha;
       ctx.fillStyle = PANEL;
       rounded(ctx, r.x, r.y, r.w, r.h, 4); ctx.fill();
@@ -388,11 +442,10 @@ export function drawScene(ctx, scene) {
       ctx.fillText(`"${trim(row.key, 30)}"`, r.x + 8, r.y + 16);
       if (row.match !== null && row.linkAlpha > 0) {
         const to = rowRect(row.match);
-        ctx.globalAlpha = row.alpha * row.linkAlpha * 0.8;
+        ctx.globalAlpha = row.alpha * 0.8;
         ctx.strokeStyle = AMBER;
-        ctx.beginPath();
-        ctx.moveTo(r.x + r.w, r.y + r.h / 2);
-        ctx.bezierCurveTo(r.x + r.w + 20, r.y + r.h / 2, to.x - 20, to.y + to.h / 2, to.x, to.y + to.h / 2);
+        const fx = r.x + r.w, fy = r.y + r.h / 2, ty = to.y + to.h / 2;
+        curve(ctx, [fx, fy], [fx + 20, fy], [to.x - 20, ty], [to.x, ty], row.linkAlpha);
         ctx.stroke();
       } else if (row.match === null && row.alpha >= 1) {
         ctx.textAlign = 'right';
@@ -405,7 +458,8 @@ export function drawScene(ctx, scene) {
   }
 
   // The set of keys seen.
-  const setH = 16 + Math.max(scene.setRows.length, 1) * ROW_STEP;
+  // The set grows by a row as a new key glides in (a row comes in with its alpha).
+  const setH = 16 + Math.max(scene.setRows.reduce((sum, row) => sum + row.alpha, 0), 1) * ROW_STEP;
   ctx.fillStyle = PANEL;
   rounded(ctx, SET_X, SET_Y, SET_W, setH, 6); ctx.fill();
   ctx.strokeStyle = LINE;
@@ -442,20 +496,21 @@ export function drawScene(ctx, scene) {
   scene.keptIds.forEach((entry, index) => {
     if (entry.alpha <= 0) return;
     const x = SET_X + index * CHIP_STEP;
+    const y = KEPT_Y - away(entry.alpha);
     ctx.globalAlpha = entry.alpha;
     ctx.fillStyle = GREEN;
     ctx.globalAlpha = entry.alpha * 0.22;
-    rounded(ctx, x, KEPT_Y, CHIP_W, CHIP_H, 4); ctx.fill();
+    rounded(ctx, x, y, CHIP_W, CHIP_H, 4); ctx.fill();
     ctx.globalAlpha = entry.alpha;
     ctx.strokeStyle = GREEN;
-    rounded(ctx, x, KEPT_Y, CHIP_W, CHIP_H, 4); ctx.stroke();
+    rounded(ctx, x, y, CHIP_W, CHIP_H, 4); ctx.stroke();
     ctx.fillStyle = INK;
-    ctx.fillText(entry.id, x + 14, KEPT_Y + 15);
+    ctx.fillText(entry.id, x + 14, y + 15);
   });
   ctx.globalAlpha = 1;
   ctx.fillStyle = INK;
   ctx.font = `11px ${MONO}`;
-  const overlapText = scene.counts.overlaps ? `, ${scene.counts.overlaps} overlaps removed` : '';
+  const overlapText = scene.counts.overlaps ? `, ${scene.counts.overlaps} overlap${scene.counts.overlaps > 1 ? 's' : ''} removed` : '';
   ctx.fillText(`${scene.counts.kept} kept, ${scene.counts.dropped} dropped${overlapText}`, SET_X, COUNTS_Y);
 
   // The travelling key, from the key box to its row in the set.
@@ -476,5 +531,18 @@ export function drawScene(ctx, scene) {
     ctx.fillStyle = INK;
     ctx.fillText(`"${trim(g.text, 30)}"`, x + 6, y + 14);
   }
+
+  // Rings, last: each closes in on what its step is about, then fades.
+  ctx.lineWidth = 1.5;
+  for (const { box: [x, y, w, h], color, close, gone } of scene.rings) {
+    if (close <= 0 || gone >= 1) continue;
+    const out = CLOSE_IN * (1 - ease(close));
+    ctx.globalAlpha = 1 - gone;
+    ctx.strokeStyle = color;
+    ctx.beginPath();
+    ctx.rect(x - out, y - out, w + 2 * out, h + 2 * out);
+    ctx.stroke();
+  }
+  ctx.lineWidth = 1;
   ctx.globalAlpha = 1;
 }

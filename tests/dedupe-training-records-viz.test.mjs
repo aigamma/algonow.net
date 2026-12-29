@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, normalize, W, H } from '../scenarios/dedupe-training-records/visuals/dedupeModel.js';
+import { DROP, CLOSE_IN, COLOR, CARD_X, CARD_W, CARD_STEP, BOX_X, BOX_W, BOX_Y, EVAL_Y, SET_X, SET_W, SET_Y, ROW_Y0, ROW_STEP, KEPT_Y, CHIP_W, CHIP_H, CHIP_STEP, COUNTS_Y, cardRect, rowRect, evalRect, around } from '../scenarios/dedupe-training-records/visuals/dedupeModel.js';
+import { near as within, motionRecorder } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/dedupe-training-records/python/fixtures/records.json');
@@ -85,4 +87,188 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
     drawScene(ctx, sceneAt(timeline, trace, data, t));
   }
   for (const needed of ['fillRect', 'fillText', 'stroke', 'fill', 'beginPath', 'bezierCurveTo']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- motion
+
+// The recorder of the moving figures, measuring text as the QA recorder does (six pixels a character). A curve is
+// recorded by its end point. With `boxes`, a rounded box is recorded by its rectangle; without, rounded boxes are
+// not recorded, so the only paths left are the links and the rings.
+const measureText = (text) => ({ width: String(text).length * 6 });
+const sceneOf = (seconds) => sceneAt(timeline, trace, data, seconds);
+const drawnAt = (seconds, boxes = false) => {
+  const out = motionRecorder(W, H);
+  const ctx = new Proxy(out.ctx, {
+    get: (target, key) => {
+      if (key === 'measureText') return measureText;
+      if (key === 'bezierCurveTo') return (x1, y1, x2, y2, x, y) => target.lineTo(x, y);
+      if (key === 'roundRect' && boxes) return (x, y, w, h) => target.rect(x, y, w, h);
+      return target[key];
+    },
+    set: (target, key, value) => { target[key] = value; return true; },
+  });
+  drawScene(ctx, sceneOf(seconds));
+  return out;
+};
+const rising = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const distinct = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+// Every 0.02 s of a step, and its very last moment.
+const framesIn = (beat, boxes = false) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnAt(t, boxes)]);
+  out.push([beat.start + beat.duration - 1e-6, drawnAt(beat.start + beat.duration - 1e-6, boxes)]);
+  return out;
+};
+const beatsOf = (kind) => timeline.beats.filter((beat) => beat.kind === kind);
+const indexOf = (id) => trace.steps.findIndex((step) => step.id === id);
+// A text that drops DROP px into its place and settles there; gives when it was first seen.
+const comesIn = (frames, find, rest, what) => {
+  const items = frames.map(([t, drawn]) => [t, drawn.texts.find((item) => item.alpha > 0 && find(item))]).filter(([, item]) => item);
+  const values = items.map(([, item]) => item.y);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  rising(values, what);
+  assert.ok(distinct(values) >= 5 && within(values[0], rest - DROP, 1) && within(values[values.length - 1], rest, 1e-9), `${what} drops ${DROP} px into place`);
+  return items[0][0];
+};
+// A ring path that closes in on its box from CLOSE_IN px out, in its colour; gives when it was first seen.
+const ringCloses = (frames, color, box, what) => {
+  const own = (drawn) => drawn.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6) && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6) && within(item.box[3] - item.box[1] - (item.box[2] - item.box[0]), box[3] - box[2], 1e-6));
+  const widths = frames.map(([, drawn]) => own(drawn)).filter(Boolean).map((item) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  rising(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(distinct(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths[widths.length - 1], box[2], 1e-9), `the ring on ${what} is seen closing in`);
+  return frames.find(([, drawn]) => own(drawn))[0];
+};
+// The top of a link drawn out from (x0, y0) up toward a place above it, frame by frame.
+const linkTops = (frames, color, x0, y0) => frames.map(([, drawn]) => drawn.paths.find((item) => item.kind === 'stroke' && item.color === color && within(item.box[0], x0) && within(item.box[3], y0))).filter(Boolean).map((item) => item.box[1]);
+
+test('the cards drop in one after another, then a ring closes on all eight as the caption names what shipped: a set of the raw prompts with eight members', () => {
+  const frames = framesIn(beatsOf('intro')[0]);
+  const landed = data.records.map((record, index) => comesIn(frames, (item) => item.text === record.id && within(item.x, CARD_X + 8), cardRect(index).y + 18, `the card of ${record.id}`));
+  rising(landed, 'one card after another');
+  assert.equal(distinct(landed), data.records.length);
+  const rung = ringCloses(frames, COLOR.ink, around(cardRect(0), 6, (data.records.length - 1) * CARD_STEP), 'the eight raw prompts');
+  assert.ok(rung > landed.at(-1), 'the ring comes once every card is in');
+  assert.ok(sceneOf(rung).caption.startsWith('What shipped'), 'while the caption names what shipped');
+  assert.equal(new Set(data.records.map((record) => record.prompt)).size, data.records.length, 'eight different raw prompts');
+});
+
+test('for each record the three stages of normalize drop into the key box in order, and as its key lands a ring closes on its row: green for a new key, red for a repeat', () => {
+  for (const beat of beatsOf('record')) {
+    const frames = framesIn(beat);
+    const { step } = beat;
+    const stagesIn = ['lowercase', 'letters, digits, spaces', 'single spaces'].map((label, i) => comesIn(frames, (item) => item.text === label, BOX_Y + 20 + i * 36, `stage ${i + 1} of ${step.id}`));
+    rising(stagesIn, `the stages of ${step.id}`);
+    assert.equal(distinct(stagesIn), 3);
+    const row = trace.kept.indexOf(step.decision === 'kept' ? step.id : step.twin);
+    const rung = ringCloses(frames, step.decision === 'kept' ? COLOR.green : COLOR.red, around(rowRect(row)), `the row of the key of ${step.id}`);
+    assert.ok(rung > stagesIn[2], 'the key lands after its last stage');
+    assert.equal(sceneOf(beat.start + beat.duration - 1e-6).setRows[row].key, step.key, `the key of ${step.id} is on that row`);
+  }
+});
+
+test('a new key grows the set by one row while it glides in, and its chip drops into the kept list once the row is in', () => {
+  let rows = 0;
+  for (const beat of beatsOf('record').filter((b) => b.step.decision === 'kept')) {
+    rows += 1;
+    const frames = framesIn(beat, true);
+    const panel = (drawn) => drawn.paths.find((item) => item.kind === 'fill' && item.color === COLOR.panel && within(item.box[0], SET_X) && within(item.box[1], SET_Y));
+    const heights = frames.map(([, drawn]) => panel(drawn).box[3] - SET_Y);
+    rising(heights, `the set while ${beat.step.id} comes in`);
+    const before = 16 + Math.max(rows - 1, 1) * ROW_STEP;
+    const after = 16 + rows * ROW_STEP;
+    assert.ok(within(heights[0], before) && within(heights.at(-1), after), `the set grows from ${before} to ${after} px`);
+    if (rows > 1) assert.ok(distinct(heights) >= 5, `the set is seen growing for ${beat.step.id}`);
+    const grown = frames.find(([, drawn]) => within(panel(drawn).box[3] - SET_Y, after))[0];
+    const chip = comesIn(frames, (item) => item.text === beat.step.id && within(item.x, SET_X + (rows - 1) * CHIP_STEP + 14), KEPT_Y + 15, `the chip of ${beat.step.id}`);
+    assert.ok(chip > grown - 1e-9, 'the chip comes once the row is in');
+  }
+  assert.equal(rows, trace.kept.length);
+});
+
+test('a repeated key draws its red link out from the dropped card to its twin while the key travels', () => {
+  for (const beat of beatsOf('record').filter((b) => b.step.decision === 'dropped')) {
+    const from = cardRect(beat.index);
+    const to = cardRect(indexOf(beat.step.twin));
+    const fy = from.y + from.h / 2;
+    const ty = to.y + to.h / 2;
+    const tops = linkTops(framesIn(beat), COLOR.red, CARD_X + CARD_W, fy);
+    rising(tops.map((y) => -y), `the link from ${beat.step.id}`);
+    assert.ok(distinct(tops) >= 5 && tops[0] > ty + (fy - ty) / 2 && within(tops.at(-1), ty), `the link from ${beat.step.id} is seen drawn out to ${beat.step.twin}`);
+  }
+});
+
+test('the evaluation prompts drop in one after another, and amber links are drawn out to the two kept keys they match, each ringed as its link arrives', () => {
+  const beat = beatsOf('overlap')[0];
+  const frames = framesIn(beat);
+  const end = sceneOf(beat.start + beat.duration - 1e-6);
+  const landed = trace.overlap.eval_keys.map((key, index) => comesIn(frames, (item) => item.text === `"${key}"` && within(item.x, BOX_X + 8), evalRect(index).y + 16, `the evaluation prompt "${key}"`));
+  rising(landed, 'one prompt after another');
+  let previous = 0;
+  end.evalRows.forEach((row, index) => {
+    if (row.match === null) return;
+    const from = evalRect(index);
+    const to = rowRect(row.match);
+    const ty = to.y + to.h / 2;
+    const tops = linkTops(frames, COLOR.amber, BOX_X + BOX_W, from.y + from.h / 2);
+    rising(tops.map((y) => -y), `the link from "${row.key}"`);
+    assert.ok(distinct(tops) >= 5 && within(tops.at(-1), ty), `the link from "${row.key}" is seen drawn out to its kept key`);
+    const rung = ringCloses(frames, COLOR.amber, around(to), `the kept key "${end.setRows[row.match].key}"`);
+    assert.ok(rung > previous && rung > landed.at(-1), 'one kept key after the other, once the prompts are in');
+    previous = rung;
+  });
+  assert.deepEqual(end.evalRows.map((row) => (row.match === null ? null : end.setRows[row.match].id)), ['r2', null, 'r5']);
+});
+
+test('the outro rings the kept list, then each dropped card in turn', () => {
+  const frames = framesIn(beatsOf('outro')[0]);
+  const kept = ringCloses(frames, COLOR.green, around({ x: SET_X, y: KEPT_Y, w: (trace.kept.length - 1) * CHIP_STEP + CHIP_W, h: CHIP_H }, 4), 'the kept list');
+  const drops = trace.dropped.map(([id]) => ringCloses(frames, COLOR.red, around(cardRect(indexOf(id))), `the dropped card ${id}`));
+  rising([kept, ...drops], 'the kept list, then the drops in order');
+  assert.equal(distinct([kept, ...drops]), 1 + trace.dropped.length);
+});
+
+test('the practice rings the evaluation prompts that have a twin, then tags each overlap in turn under a ring while its chip rises out of the kept list and the counts follow', () => {
+  const intro = framesIn(beatsOf('practice-intro')[0]);
+  const matched = trace.overlap.eval_keys.map((key, index) => (trace.overlap.matches.some((match) => match.key === key) ? index : null)).filter((index) => index !== null);
+  assert.deepEqual(matched, [0, 2]);
+  rising(matched.map((index) => ringCloses(intro, COLOR.amber, around(evalRect(index)), `evaluation prompt ${index + 1}`)), 'one prompt, then the other');
+  const frames = framesIn(beatsOf('practice')[0]);
+  const tagged = trace.practice.overlaps.map((id) => ringCloses(frames, COLOR.amber, around(cardRect(indexOf(id))), `the overlap ${id}`));
+  rising(tagged, 'one overlap after another');
+  assert.equal(distinct(tagged), trace.practice.overlaps.length);
+  for (const id of trace.practice.overlaps.filter((overlap) => trace.kept.includes(overlap))) {
+    const x = SET_X + trace.kept.indexOf(id) * CHIP_STEP + 14;
+    const ys = frames.map(([, drawn]) => drawn.texts.find((item) => item.text === id && item.alpha > 0 && within(item.x, x))).filter(Boolean).map((item) => item.y);
+    rising(ys.map((y) => -y), `the chip of ${id}`);
+    assert.ok(distinct(ys) >= 5 && within(ys[0], KEPT_Y + 15) && ys.at(-1) < KEPT_Y + 15 - DROP / 2, `the chip of ${id} rises out as it fades`);
+    assert.ok(!frames.at(-1)[1].texts.some((item) => item.text === id && within(item.x, x)), `the chip of ${id} is gone`);
+  }
+  const counts = [...new Set(frames.map(([, drawn]) => drawn.texts.find((item) => within(item.y, COUNTS_Y) && item.text.includes(' kept, ')).text))];
+  assert.deepEqual(counts, ['5 kept, 3 dropped', '4 kept, 3 dropped, 1 overlap removed', '3 kept, 3 dropped, 2 overlaps removed', '3 kept, 2 dropped, 3 overlaps removed']);
+  const ringed = ringCloses(frames, COLOR.green, around({ x: SET_X, y: COUNTS_Y - 13, w: SET_W, h: 18 }), 'the counts');
+  assert.ok(ringed > tagged.at(-1), 'the counts are ringed once every overlap is tagged');
+});
+
+test('no card ever reads "duplicates null", and in the practice r6 lets its old tag go before it is tagged as an overlap', () => {
+  for (let t = 0; t <= timeline.duration; t += 0.05) assert.ok(!drawnAt(t).texts.some((item) => item.alpha > 0 && item.text.includes('null')), `no "null" at ${t.toFixed(2)} s`);
+  const r6 = cardRect(indexOf('r6'));
+  const seen = framesIn(beatsOf('practice')[0]).map(([, drawn]) => drawn.texts.filter((item) => item.alpha > 0 && within(item.y, r6.y + 18) && within(item.x, r6.x + r6.w - 8)));
+  assert.ok(seen.every((tags) => tags.length <= 1), 'r6 never shows two tags at once');
+  const order = seen.filter((tags) => tags.length).map((tags) => tags[0].text);
+  const swap = order.indexOf('overlaps eval');
+  assert.ok(swap > 0 && order.slice(0, swap).every((text) => text === 'duplicates r2') && order.slice(swap).every((text) => text === 'overlaps eval'), 'duplicates r2, then overlaps eval');
+});
+
+test('every step ends on its own picture: no ring left, only the links, and every text at rest', () => {
+  const rests = new Set([36, 66, EVAL_Y, BOX_Y + 24, ROW_Y0 + 15, KEPT_Y - 10, KEPT_Y + 15, COUNTS_Y,
+    ...[0, 1, 2].flatMap((i) => [BOX_Y + 20 + i * 36, BOX_Y + 34 + i * 36]),
+    ...data.records.map((record, index) => cardRect(index).y + 18),
+    ...data.eval_prompts.map((prompt, index) => evalRect(index).y + 16),
+    ...trace.kept.map((id, index) => rowRect(index).y + 15)].map((y) => y.toFixed(6)));
+  for (const beat of timeline.beats) {
+    const drawn = drawnAt(beat.start + beat.duration - 1e-6);
+    for (const item of drawn.paths) assert.ok(within(item.box[0], CARD_X + CARD_W) || within(item.box[0], BOX_X + BOX_W), `only links at the end of ${beat.kind}, no ring`);
+    for (const item of drawn.texts) assert.ok(rests.has(item.y.toFixed(6)), `"${item.text}" in place at the end of ${beat.kind}`);
+  }
 });

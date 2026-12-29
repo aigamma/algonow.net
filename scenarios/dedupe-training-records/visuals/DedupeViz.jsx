@@ -14,6 +14,6 @@ export default function DedupeViz() {
   const scene = useMemo(() => (seconds) => sceneAt(timeline, trace, data, seconds), [timeline, trace, data]);
   return (
     <LessonTimelineViz width={W} height={H} stepMs={STEP_MS} timeline={timeline} sceneAt={scene} drawScene={drawScene}
-      ariaLabel="The normalized-key deduplication from the worked example, running at a reading pace on its eight records" />
+      ariaLabel="The normalized-key deduplication from the worked example, running at a reading pace on its eight records. In motion, each key glides into the set under a ring, green when new and red when already seen, each repeat draws a red link back to its twin, the evaluation links are drawn in amber, and the practice tags each overlap in turn as its chip rises out of the kept list" />
   );
 }

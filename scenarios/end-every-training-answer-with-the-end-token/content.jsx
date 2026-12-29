@@ -246,7 +246,16 @@ export const content = {
           answer, and goes round that step until it is cut off. Then the rule writes the
           end token after every row, in green, and the same reply stops by itself. A
           table gives all five replies both ways, and a last line shows the practice
-          variation. Step through with the buttons. The figure rests for two minutes
+          variation. In motion, each row, token, and cell drops into its place as it
+          fades in, the bars under the periods grow from their left, and every line of
+          results rises in. Red rings close on the two places where a period is followed
+          by another step and what that comes to, on the last token of every row, on all
+          the reply says after its period, on what the check refuses, and on the replies
+          cut off at the limit. Green rings close on how often the end token now follows
+          a period, on the end token of the reply and the note that it stopped, and on
+          the replies that stop by themselves. In the practice a red ring closes on the
+          question the model wrote for the user, and an amber ring on where the reply
+          stops with an end token after every answer. Step through with the buttons. The figure rests for two minutes
           before it plays again, and the motion setting in the site header can slow or
           stop it. Every result comes from the same functions in the browser and is
           compared with the Python run.

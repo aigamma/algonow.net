@@ -7,7 +7,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, lettersOf, isBlank, tidy, cleaned, bisectLeft, moved, marked, unseen, runsOf, several, joined, quoted, places, takenOut, still, off, fine, lengthOfAll, cameWith, areKept, stillSaid, runsSaid, xOf, fits,
-  X_NOTE, ROWS, W, H, STEP_MS } from '../scenarios/move-the-spans-when-you-clean-the-text/visuals/movedSpansModel.js';
+  X_NOTE, ROWS, W, H, STEP_MS, DROP, CLOSE_IN, COME, SLIDE } from '../scenarios/move-the-spans-when-you-clean-the-text/visuals/movedSpansModel.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const from = (relative) => new URL(`../scenarios/move-the-spans-when-you-clean-the-text/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('ticket.json'), 'utf8'));
@@ -40,7 +41,10 @@ function recorder() {
   });
   return { ctx, calls, written, rects, clears };
 }
-const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+// The scene without its motion: every part in the place that the fields of the scene give it, as a reader who has
+// turned motion off sees it at every moment, and as every step ends.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, resting(seconds, of)); return out; };
 // The lesson, written out here: the ticket as it came, the cleaned text, the three spans, where they move, and the six places that cleaning takes out.
 const TEXT = 'Order A-5512 is late.  Send it to Ana Ruiz,\n    12 Mill Lane.\n\nThank you';
 const CLEAN = 'Order A-5512 is late. Send it to Ana Ruiz, 12 Mill Lane. Thank you';
@@ -387,10 +391,13 @@ test('the final scene holds the three rows of characters, the six boxes, nine li
     before = values;
   }
   const { ctx, calls, written } = recorder();
-  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
+  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, resting(t));
   written.length = 0;
   drawScene(ctx, scene(timeline.duration));
   assert.deepEqual([...calls].sort(), ['fillRect', 'fillText']);
+  const moving = recorder();
+  for (let t = 0; t <= timeline.duration; t += 0.1) drawScene(moving.ctx, scene(t));
+  assert.deepEqual([...moving.calls].sort(), ['beginPath', 'fillRect', 'fillText', 'rect', 'stroke'], 'in motion the rings are drawn as paths');
   const said = written.map((entry) => entry.text);
   for (const text of [TITLE, SECOND, ...HEADS, 'order', 'name', 'address', RUNS, COUNTS, PRACTICE, PRACTICE_OUT, SHIPPED_LINE, RULE_LINE, PRACTICE_LINE, 'a blank that cleaning takes out', 'as shipped', 'the rule', 'practice']) assert.ok(said.includes(text), text);
   assert.deepEqual(written.filter((entry) => entry.y > 376 && entry.y < 430).map((entry) => [entry.color, entry.x, entry.y]), [[RED, X_NOTE, 386], [GREEN, X_NOTE, 404], [AMBER, X_NOTE, 422]]);
@@ -415,4 +422,223 @@ test('the final scene holds the three rows of characters, the six boxes, nine li
   assert.deepEqual([faint.clears, faint.written.length > 5 && faint.written.every((entry) => entry.alpha === 1)], [[[0, 0, BG, 1, 0]], true], 'a context that comes in faint is set right before the canvas is cleared');
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ---------------------------------------------------------------- motion
+
+const movingAt = (seconds, of = scene) => frame(W, H, of, drawScene, seconds);
+const restingAt = (seconds, of = scene) => frame(W, H, (moment) => resting(moment, of), drawScene, seconds);
+// Every 0.02 s of a step, and its very last moment.
+const momentsIn = (beat, of = scene) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, movingAt(t, of)]);
+  out.push([beat.start + beat.duration - 1e-6, movingAt(beat.start + beat.duration - 1e-6, of)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const howMany = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+// An eased run, sampled every 0.02 s: the steps from one frame to the next rise to one peak and then fall, with no
+// jump at either end, and the first and the last step are small beside the largest.
+const smooth = (values, what) => {
+  const steps = values.slice(1).map((value, k) => value - values[k]);
+  const peak = steps.indexOf(Math.max(...steps));
+  steps.forEach((step, k) => k === 0 || assert.ok(k <= peak ? step >= steps[k - 1] - 1e-9 : step <= steps[k - 1] + 1e-9, `${what} runs smoothly, with no jump`));
+  const moving = steps.filter((step) => step > 1e-9);
+  assert.ok(moving.length >= 5 && moving[0] < steps[peak] / 2 && moving.at(-1) < steps[peak] / 2, `${what} starts slowly and settles slowly`);
+};
+// One part through the moments of a step, where it is drawn.
+const track = (moments, pick) => moments.map(([t, picture]) => [t, pick(picture)]).filter(([, item]) => item);
+// A part that runs by `key` from `from` to `to` with an eased run that lasts `soon` seconds; with `fades`, it fades
+// in as it comes, and without, it is drawn in full from the first moment. Gives when it came.
+const runs = (items, key, from, to, what, soon, fades = true) => {
+  const values = items.map(([, item]) => item[key]);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  const forward = to >= from ? values : values.map((value) => -value);
+  oneWay(forward, what);
+  assert.ok(howMany(values) >= 5 && within(values[0], from, 1) && within(values.at(-1), to), `${what} runs from ${from} to ${to}`);
+  smooth(forward, what);
+  // The moments are 0.02 s apart: the first and the last may each come up to one of them late.
+  assert.ok(within(items.find(([, item]) => within(item[key], to))[0] - items[0][0], soon, 0.03), `${what} takes ${soon} seconds to come into its place`);
+  const alphas = items.map(([, item]) => item.alpha);
+  if (fades) {
+    oneWay(alphas, `${what}, fading in`);
+    assert.ok(alphas[0] < 0.2 && alphas.at(-1) === 1, `${what} fades in as it comes`);
+  } else assert.ok(alphas.every((alpha) => alpha === 1), `${what} is drawn in full from the first moment`);
+  return items[0][0];
+};
+// A part that drops DROP px into its place at y (or, with `below`, rises into it from under it) in `soon` seconds.
+const settles = (items, y, what, below = false, soon = COME, fades = true) => runs(items, 'y', y + (below ? DROP : -DROP), y, what, soon, fades);
+// A text that stands at x, anywhere from DROP px above y (or, with `below`, under it) to y.
+const textAt = (text, x, y, below = false) => (picture) => picture.texts.find((item) => item.alpha > 0 && item.text === text && within(item.x, x, 1e-6) && (below ? item.y >= y && item.y <= y + DROP : item.y <= y && item.y >= y - DROP));
+// A character of a cleaned text at y, anywhere from the cell it had in the ticket to its own.
+const slidingAt = (letter, y, own, old) => (picture) => picture.texts.find((item) => item.alpha > 0 && item.text === letter && item.y === y && item.x >= X(own) - 1e-6 && item.x <= X(old) + 1e-6);
+// The line of a span in a colour, anywhere from DROP px above its place under a row of characters at `row` to it, and
+// from x `left` to `right`.
+const lineAt = (color, row, left, right = left) => (picture) => picture.rects.find((item) => item.alpha > 0 && item.color === color && item.h === 3 && item.y <= row + 5 && item.y >= row + 5 - DROP && item.x >= left - 1e-6 && item.x <= right + 1e-6);
+// A ring that closes in on a box from CLOSE_IN px out, in its colour, with an eased run, and fades once it has closed:
+// 0.3 seconds to close, 0.05 closed, and 0.4 to fade; gives when it was first drawn.
+const closesOn = (moments, color, box, what) => {
+  const own = (picture) => picture.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6)
+    && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6) && within(item.box[3] - item.box[1] - (item.box[2] - item.box[0]), box[3] - box[2], 1e-6));
+  const items = moments.map(([t, picture]) => [t, own(picture)]).filter(([, item]) => item);
+  const widths = items.map(([, item]) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  oneWay(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(howMany(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths.at(-1), box[2], 1e-6), `the ring on ${what} is seen closing in`);
+  smooth(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(within(items.find(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6))[0] - items[0][0], 0.29, 0.03), `the ring on ${what} closes in 0.3 seconds`);
+  const alphas = items.filter(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6)).map(([, item]) => item.alpha);
+  oneWay(alphas.map((alpha) => -alpha), `the ring on ${what}, fading`);
+  assert.ok(alphas[0] === 1 && alphas.at(-1) < 0.1, `the ring on ${what} fades once it has closed`);
+  assert.ok(within(items.at(-1)[0] - items[0][0], 0.73, 0.03), `the ring on ${what} is gone 0.75 seconds after it came`);
+  return items[0][0];
+};
+// The rings drawn in a step, each once, by colour and centre.
+const ringsOf = (moments) => {
+  const seen = [];
+  for (const [, picture] of moments) {
+    for (const item of picture.paths) {
+      if (item.kind !== 'stroke' || item.alpha <= 0) continue;
+      const x = (item.box[0] + item.box[2]) / 2, y = (item.box[1] + item.box[3]) / 2;
+      if (!seen.some((one) => one.color === item.color && Math.abs(one.x - x) < 0.5 && Math.abs(one.y - y) < 0.5)) seen.push({ color: item.color, x, y });
+    }
+  }
+  return seen;
+};
+// The box of a ring on the cells of a span in a row of characters at y: 3 px left of its first cell, to 2 px short of
+// the cell after its last, and from 12 above the row to 4 under it.
+const cellsBox = ([start, end], y) => [X(start) - 3, y - 12, (end - start) * 11 + 1, 16];
+// Where the k-th of `length` parts comes in a step, `span` seconds after the first.
+const turn = (kind, from, span, length, k) => at(kind, from + span * k / length);
+const KEPT = trace.kept;
+// A line of text takes half a second to rise in.
+const LINE = 0.5;
+
+test('in motion each character of the ticket drops into its cell as it fades in, one every 1.6 / 72 seconds from 0.3, and a blank as its dot; then each span drops in under its characters at its turn, its line and its name together', () => {
+  const moments = momentsIn(beatOf('ticket'));
+  for (const place of [0, 6, 34, 63, 71]) {
+    const came = settles(track(moments, textAt(TEXT[place], X(place), 96)), 96, `the character at place ${place}`);
+    assert.ok(within(came, turn('ticket', 0.3, 1.6, 72, place), 0.03), `the character at place ${place} at its turn`);
+  }
+  const dot = (picture) => picture.rects.find((item) => item.alpha > 0 && item.w === 2 && item.h === 2 && within(item.x, X(5) + 2, 1e-6) && item.y <= 92 && item.y >= 92 - DROP);
+  assert.ok(within(settles(track(moments, dot), 92, 'the dot of the blank at place 5'), turn('ticket', 0.3, 1.6, 72, 5), 0.03), 'the blank at its turn');
+  SPANS.forEach(([start, end, label], k) => {
+    const line = settles(track(moments, lineAt(INK, 96, X(start) - 1)), 101, `the line of the ${label}`);
+    const name = settles(track(moments, textAt(label, X(start) + ((end - start) * 11 - 5) / 2, 116)), 116, `the name of the ${label}`);
+    assert.ok(within(line, turn('ticket', 2.2, 1.2, 3, k), 0.03) && within(name, line), `the ${label} at its turn, its line and its name together`);
+  });
+  assert.equal(ringsOf(moments).length, 0, 'no ring in this step');
+});
+
+test('in motion each box of what cleaning takes out grows from the middle of its cell, one every third of a second from 0.4, each in 0.4 seconds', () => {
+  const moments = momentsIn(beatOf('out'));
+  OUT.forEach((place, k) => {
+    const box = track(moments, (picture) => picture.rects.find((item) => item.color === TRACK && item.y < 100 && within(item.x + item.w / 2, X(place) + 3, 1e-6) && within(item.y + item.h / 2, 92.5, 1e-6)));
+    const came = runs(box.map(([t, item]) => [t, { ...item, alpha: 1 }]), 'w', 0, 10, `the box of place ${place}`, COME, false);
+    assert.ok(within(came, turn('out', 0.4, 2, 6, k), 0.03) && box.every(([, item]) => within(item.h, item.w * 1.3, 1e-9)), `the box of place ${place} at its turn, growing as a whole`);
+  });
+  assert.equal(ringsOf(moments).length, 0, 'no ring in this step');
+});
+
+test('in motion the cleaned text as shipped comes character by character, each sliding in from the cell it had in the ticket as it fades in; then the red spans drop in under the same cells as before', () => {
+  const moments = momentsIn(beatOf('shipped'));
+  for (const place of [22, 33, 43, 57]) {
+    const came = runs(track(moments, slidingAt(CLEAN[place], 164, place, KEPT[place])), 'x', X(KEPT[place]), X(place), `the character at place ${place} as shipped`, SLIDE);
+    assert.ok(within(came, turn('shipped', 0.3, 1.6, 66, place), 0.03), `the character at place ${place} at its turn`);
+  }
+  assert.deepEqual([22, 33, 43, 57].map((place) => KEPT[place] - place), [1, 1, 5, 6], 'what stood after a gap slides one cell, and after the line end with four spaces five');
+  const dot = track(moments, (picture) => picture.rects.find((item) => item.alpha > 0 && item.w === 2 && item.h === 2 && item.y === 160 && item.x >= X(45) + 2 - 1e-6 && item.x <= X(50) + 2 + 1e-6));
+  assert.ok(within(runs(dot, 'x', X(50) + 2, X(45) + 2, 'the dot of the blank at place 45 as shipped', SLIDE), turn('shipped', 0.3, 1.6, 66, 45), 0.03) && KEPT[45] === 50, 'the blank after the address slides five cells with the characters, at its turn');
+  const first = track(moments, slidingAt('O', 164, 0, 0));
+  assert.ok(first.every(([, item]) => item.x === X(0)) && first[0][1].alpha < 0.2 && first.at(-1)[1].alpha === 1, 'a character before every gap fades in where it is');
+  SPANS.forEach(([start, end, label], k) => {
+    const line = settles(track(moments, lineAt(RED, 164, X(start) - 1)), 169, `the red line of the ${label}`);
+    assert.ok(within(line, turn('shipped', 2.2, 1.2, 3, k), 0.03), `the ${label} at its turn, under the cells it had`);
+  });
+  assert.equal(ringsOf(moments).length, 0, 'no ring in this step');
+});
+
+test('in motion the line as shipped rises in, and red rings close on what the old places of the name and the address mark now: na Ruiz, and ll Lane. Tha', () => {
+  const moments = momentsIn(beatOf('silent'));
+  assert.ok(within(settles(track(moments, textAt(SHIPPED_LINE, 28, 386, true)), 386, 'the line as shipped', true, LINE), at('silent', 0.6), 0.03), 'the line at 0.6');
+  const name = closesOn(moments, RED, cellsBox(SPANS[1], 164), 'what the old place of the name marks');
+  const address = closesOn(moments, RED, cellsBox(SPANS[2], 164), 'what the old place of the address marks');
+  assert.ok(within(name, at('silent', 1.4), 0.03) && within(address, at('silent', 2), 0.03), 'the name at 1.4 and the address at 2.0');
+  assert.equal(ringsOf(moments).length, 2, 'two rings in this step, and none on the order, which still marks its text');
+});
+
+test('in motion the cleaned text of the rule slides in the same way, character by character from the cells of the ticket; then the line of the kept places rises in', () => {
+  const moments = momentsIn(beatOf('kept'));
+  for (const place of [22, 43, 57]) {
+    const came = runs(track(moments, slidingAt(CLEAN[place], 232, place, KEPT[place])), 'x', X(KEPT[place]), X(place), `the character at place ${place} with the rule`, SLIDE);
+    assert.ok(within(came, turn('kept', 0.3, 1.6, 66, place), 0.03), `the character at place ${place} at its turn`);
+  }
+  assert.ok(within(settles(track(moments, textAt(RUNS, 28, 284, true)), 284, 'the kept places', true, LINE), at('kept', 2.4), 0.03), 'the kept places at 2.4');
+  assert.equal(ringsOf(moments).length, 0, 'no ring in this step');
+});
+
+test('in motion the counts rise in; each green span comes in where it was and slides to its words as it drops in: the order stays, the name moves one cell and the address five; green rings close on the words of each once it is there; and the result of the rule rises in', () => {
+  const moments = momentsIn(beatOf('moved'));
+  assert.ok(within(settles(track(moments, textAt(COUNTS, 28, 302, true)), 302, 'the counts', true, LINE), at('moved', 0.3), 0.03), 'the counts at 0.3');
+  SPANS.forEach(([start, end, label], k) => {
+    const [to, toEnd] = MOVED[k];
+    const line = track(moments, lineAt(GREEN, 232, X(to) - 1, X(start) - 1));
+    const came = settles(line, 237, `the green line of the ${label}`, false, SLIDE, false);
+    assert.ok(within(came, turn('moved', 1, 1.4, 3, k), 0.03), `the ${label} at its turn`);
+    if (to !== start) runs(line, 'x', X(start) - 1, X(to) - 1, `the green line of the ${label}, sliding`, SLIDE, false);
+    else assert.ok(line.every(([, item]) => item.x === X(start) - 1), `the ${label}, which does not move, drops in where it is`);
+    assert.ok(within(line[0][1].w, (end - start) * 11 - 3, 1e-9) && within(line.at(-1)[1].w, (toEnd - to) * 11 - 3, 1e-9), `the ${label} keeps its width`);
+    const name = track(moments, (picture) => picture.texts.find((item) => item.text === label && item.y <= 252 && item.y >= 252 - DROP && item.x <= X(start) + ((end - start) * 11 - 5) / 2 + 1e-6 && item.x >= X(to) + ((toEnd - to) * 11 - 5) / 2 - 1e-6));
+    assert.ok(within(name[0][0], came) && within(name.at(-1)[1].x, X(to) + ((toEnd - to) * 11 - 5) / 2), `the name of the ${label} goes with its line`);
+    assert.ok(within(closesOn(moments, GREEN, cellsBox(MOVED[k], 232), `the words of the ${label}`), turn('moved', 1, 1.4, 3, k) + SLIDE, 0.03), `the ring on the ${label} once it is there`);
+  });
+  assert.ok(within(settles(track(moments, textAt(RULE_LINE, 28, 404, true)), 404, 'the result of the rule', true, LINE), at('moved', 3), 0.03), 'the result at 3.0');
+  assert.equal(ringsOf(moments).length, 3, 'three rings in this step');
+});
+
+test('in motion the two lines of the practice rise in together, and then its result; no ring closes in this step', () => {
+  const moments = momentsIn(beatOf('practice'));
+  const lead = settles(track(moments, textAt(PRACTICE, 28, 342, true)), 342, 'the first line of the practice', true, LINE);
+  assert.ok(within(settles(track(moments, textAt(PRACTICE_OUT, 28, 364, true)), 364, 'the second line of the practice', true, LINE), lead), 'both lines together');
+  const result = settles(track(moments, textAt(PRACTICE_LINE, 28, 422, true)), 422, 'the result of the practice', true, LINE);
+  assert.ok(within(lead, at('practice', 0.4), 0.03) && within(result, at('practice', 2.6), 0.03), 'the lines at 0.4 and the result at 2.6');
+  assert.equal(ringsOf(moments).length, 0, 'no ring in this step');
+});
+
+test('every step ends on the picture at rest: no ring is left, every part is either not there yet or in place, and the frame is the one drawn without motion', () => {
+  assert.deepEqual([DROP, CLOSE_IN, COME, SLIDE], [8, 6, 0.4, 0.7], 'a part comes 8 px into its place in 0.4 seconds, a character or a span slides in 0.7, and a ring closes in from 6 px out');
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    const { motion } = scene(end);
+    assert.deepEqual(motion.rings, [], `${beat.kind}: no ring`);
+    const values = [...motion.letters.flat(), ...motion.spans.flat(), ...motion.boxes];
+    assert.ok(values.length === 72 + 66 + 66 + 9 + 6 && values.every((value) => value === 0 || value === 1), `${beat.kind}: every part is either not there yet or in place`);
+    assert.equal(picture(movingAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
+});
+
+test('for other tickets too every step ends on the picture at rest, and the rings follow the spans: none where nothing is taken out, one for a ticket that starts with a blank, and red on the rule where a span does not mark its words', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  const none = other({ text: 'Order A-5512 for Ana Ruiz', spans: [[6, 12, 'order'], [17, 25, 'name']] }), single = other({ text: ' A-5512 ok', spans: [[1, 7, 'order']] }),
+    sloppy = other({ text: 'A-5512 is  late', spans: [[0, 7, 'order']] }), loose = other({ text: 'Ana  Ruiz is', spans: [[0, 10, 'name']] }), alone = other({ text: 'x  y', spans: [[0, 1, 'a'], [3, 4, 'b']] }),
+    full = other({ text: 'x'.repeat(79), spans: [[0, 5, 'x'], [39, 44, 'y'], [74, 79, 'z']] });
+  for (const some of [none, single, sloppy, loose, alone, full]) {
+    for (const beat of some.line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.deepEqual(some.of(end).motion.rings, [], `${beat.kind}: no ring`);
+      assert.equal(picture(movingAt(end, some.of)), picture(restingAt(end, some.of)), `${beat.kind}: the picture at rest`);
+    }
+  }
+  const beatIn = (some, kind) => some.line.beats.find((beat) => beat.kind === kind);
+  const rings = (some) => ['ticket', 'out', 'shipped', 'silent', 'kept', 'moved', 'practice'].map((kind) => ringsOf(momentsIn(beatIn(some, kind), some.of)).map((ring) => ring.color));
+  assert.deepEqual(rings(none), [[], [], [], [], [], [GREEN, GREEN], []], 'nothing taken out: every span still marks its text, and both are green with the rule');
+  assert.deepEqual(rings(single), [[], [], [], [RED], [], [GREEN], []], 'a blank at the start: the one span marks other characters as shipped');
+  closesOn(momentsIn(beatIn(single, 'silent'), single.of), RED, cellsBox([1, 7], 164), 'the old place of the order');
+  closesOn(momentsIn(beatIn(single, 'moved'), single.of), GREEN, cellsBox([0, 6], 232), 'the order moved');
+  assert.deepEqual([rings(sloppy), rings(loose)], [[[], [], [], [], [], [RED], []], [[], [], [], [RED], [], [RED], []]], 'a span with a blank at its end marks that blank after cleaning too: it is not its words, and its ring is red');
+  assert.deepEqual(rings(alone), [[], [], [], [RED], [], [GREEN, GREEN], []], 'the b as shipped marks an empty cell');
+  closesOn(momentsIn(beatIn(alone, 'silent'), alone.of), RED, cellsBox([3, 4], 164), 'the empty cell that the old place of the b marks');
+  const box = (some) => momentsIn(beatIn(some, 'out'), some.of).flatMap(([, frame_]) => frame_.rects.filter((item) => item.color === TRACK && item.y < 100));
+  assert.deepEqual([box(none).length, box(full).length], [0, 0], 'no box grows where nothing is taken out');
 });

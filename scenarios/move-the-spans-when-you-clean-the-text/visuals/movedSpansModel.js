@@ -5,6 +5,7 @@
 // drawable scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from
 // the real functions, so the picture cannot drift.
+import { ramp, ease, lerp, got, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -148,8 +149,10 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// The motion: how far a part drops into its place, and how far a ring closes in, the shared values of every lesson
+// figure; and in seconds how long a part takes to come into its place, and a character or a span to slide to its own.
+export { DROP, CLOSE_IN } from '../../../src/viz/lessonMotion.js';
+export const COME = 0.4, SLIDE = 0.7;
 
 // Three rows of characters, each in its own cell: the ticket as it came, the cleaned text with the spans where they
 // were, and the cleaned text with the spans moved. A span is a line under its characters with its name under it. A
@@ -175,7 +178,21 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const since = (kind, from) => beatIndex > indexOf_(kind) || (beatIndex === indexOf_(kind) && local >= from);
   const count = lettersOf(trace.text).length;
   const left = lettersOf(trace.clean).length;
-  return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
+  const n = trace.spans.length;
+  // The motion, all of it on the way to the picture that the fields below describe. A part comes at its turn: the k-th
+  // of `length` parts comes `span` seconds times k / length after the first, and takes `duration` seconds to come into
+  // its place. A character of the ticket drops into its cell, and one of a cleaned text slides in from the cell that it
+  // had in the ticket; a span drops in, and with the rule it slides from where it was to its words; a box of what
+  // cleaning takes out grows from its middle; a line of text rises in; and rings close on what a span marks.
+  const each = (kind, from, span, length, duration) => Array.from({ length }, (_, k) => state(kind, from + span * k / length, duration));
+  const [rings, ringOn] = ringsFor(beat.kind, local);
+  // Why nothing failed: what each old place marks as shipped, where that is not what it marked.
+  off(trace).forEach((span, k) => ringOn({ row: 1, at: [span.start, span.end] }, RED, 'silent', 1.4 + 0.6 * k));
+  // The spans moved: what each marks once it has slid to its place, green where that is its words.
+  trace.spans.forEach((span, k) => ringOn({ row: 2, at: span.moved }, fine(trace).includes(span) ? GREEN : RED, 'moved', 1 + 1.4 * k / n + SLIDE));
+  const motion = { rings, letters: [each('ticket', 0.3, 1.6, count, COME), each('shipped', 0.3, 1.6, left, SLIDE), each('kept', 0.3, 1.6, left, SLIDE)],
+    spans: [each('ticket', 2.2, 1.2, n, COME), each('shipped', 2.2, 1.2, n, COME), each('moved', 1, 1.4, n, SLIDE)], boxes: each('out', 0.4, 2, count - left, COME) };
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace, motion,
     letters: Math.ceil(state('ticket', 0.3, 1.6) * count),
     spans: Math.ceil(state('ticket', 2.2, 1.2) * trace.spans.length),
     out: Math.ceil(state('out', 0.4, 2.0) * (count - left)),
@@ -200,6 +217,9 @@ const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119', TRACK = '#33405c';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 
+// What a picture at rest is drawn with: no motion, every part in its place.
+const REST = { rings: [], letters: [], spans: [] };
+
 function label_(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
   ctx.textAlign = align;
@@ -213,12 +233,15 @@ export function drawScene(ctx, scene) {
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
   // What fades in: drawn with its share of the full strength, and the strength is set back after it.
-  const say = (alpha, text, x, y, color) => {
+  const faded = (alpha, draw) => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label_(ctx, text, x, y, color);
+    draw();
     ctx.globalAlpha = 1;
   };
+  const m = scene.motion || REST;
+  // A line of text that fades in, and in motion rises into its place as it does.
+  const say = (alpha, text, x, y, color) => faded(alpha, () => label_(ctx, text, x, y + (scene.motion ? away(alpha) : 0), color));
   const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
   const { trace } = scene;
   const { spans, practice } = trace;
@@ -230,31 +253,43 @@ export function drawScene(ctx, scene) {
   label_(ctx, `after cleaning, ${stillSaid(right, spans.length)} as shipped, and ${moved_} of ${spans.length} with the rule`, X_NOTE, 30, INK, 13);
   label_(ctx, 'a span is where a marked piece of the text starts and where it ends; cleaning takes blanks out, so these places move', X_NOTE, 50, DIM);
 
-  // A row of characters: a letter in its cell, and a small dot for a blank.
-  const row = (letters, shown, y) => letters.slice(0, shown).forEach((letter, place) => {
-    if (isBlank(letter)) bar(xOf(place) + 2, y - 4, 2, 2, DIM); else label_(ctx, letter, xOf(place), y, INK);
+  // The r-th row of characters: a letter in its cell, and a small dot for a blank. In motion each fades in as it comes:
+  // a character of the ticket drops into its cell, and one of a cleaned text slides in from the cell it had in the ticket.
+  const row = (letters, shown, r) => letters.slice(0, shown).forEach((letter, place) => {
+    const come = got(m.letters[r], place), x = r ? lerp(xOf(trace.kept[place]), xOf(place), ease(come)) : xOf(place), y = ROWS.cells[r] - (r ? 0 : away(come));
+    faded(come, () => (isBlank(letter) ? bar(x + 2, y - 4, 2, 2, DIM) : label_(ctx, letter, x, y, INK)));
   });
   // A span: a line under its characters, and its name under the line.
   const under = (start, end, name, y, color) => {
     bar(xOf(start) - 1, y + ROWS.line, (end - start) * ROWS.pitch - 3, 3, color);
     label_(ctx, name, xOf(start) + ((end - start) * ROWS.pitch - 5) / 2, y + ROWS.name, color, 10.5, 'center');
   };
+  // The spans of the r-th row. In motion each drops into its place: in the ticket and as shipped it fades in as it
+  // comes, and with the rule it comes in where it was and slides to its words.
+  const spansOf = (r, shown, color) => spans.slice(0, shown).forEach((span, k) => {
+    const come = got(m.spans[r], k), slid = r > 1 ? ease(come) : 0;
+    faded(r > 1 ? 1 : come, () => under(lerp(span.start, span.moved[0], slid), lerp(span.end, span.moved[1], slid), span.label, ROWS.cells[r] - away(come), color));
+  });
 
   // The ticket as it came, the boxes of what cleaning takes out, and the spans.
   label_(ctx, `the ticket as it came: ${several(raw.length, 'character', 'characters')}, with ${several(spans.length, 'span', 'spans')} at ${joined(spans.map((span) => places(span.start, span.end)))}`, X_NOTE, ROWS.head[0]);
-  gone.slice(0, scene.out).forEach((place) => bar(xOf(place) - 2, ROWS.cells[0] - 10, ROWS.pitch - 1, 13, TRACK));
-  row(raw, scene.letters, ROWS.cells[0]);
-  spans.slice(0, scene.spans).forEach((span) => under(span.start, span.end, span.label, ROWS.cells[0], INK));
+  // In motion a box grows from its middle as it comes.
+  gone.slice(0, scene.out).forEach((place, k) => {
+    const grown = ease(got(m.boxes, k));
+    bar(xOf(place) + 3 - 5 * grown, ROWS.cells[0] - 3.5 - 6.5 * grown, 10 * grown, 13 * grown, TRACK);
+  });
+  row(raw, scene.letters, 0);
+  spansOf(0, scene.spans, INK);
 
   // What shipped: the cleaned text, and the spans at their old places.
   if (scene.shippedHead) label_(ctx, `as shipped: the cleaned text, ${several(clean.length, 'character', 'characters')}, and the spans where they were`, X_NOTE, ROWS.head[1], RED);
-  row(clean, scene.shippedLetters, ROWS.cells[1]);
-  spans.slice(0, scene.shippedSpans).forEach((span) => under(span.start, span.end, span.label, ROWS.cells[1], RED));
+  row(clean, scene.shippedLetters, 1);
+  spansOf(1, scene.shippedSpans, RED);
 
   // The rule: the cleaned text, and the spans moved.
   if (scene.keptHead) label_(ctx, `the rule: the cleaned text, and the spans at ${joined(spans.map((span) => places(span.moved[0], span.moved[1])))}`, X_NOTE, ROWS.head[2], GREEN);
-  row(clean, scene.keptLetters, ROWS.cells[2]);
-  spans.slice(0, scene.movedSpans).forEach((span) => under(span.moved[0], span.moved[1], span.label, ROWS.cells[2], GREEN));
+  row(clean, scene.keptLetters, 2);
+  spansOf(2, scene.movedSpans, GREEN);
   say(scene.runs, `the places of the characters that are kept: ${runsSaid(trace.kept)}`, X_NOTE, ROWS.runs, INK);
   say(scene.counts, `kept characters before the start of a span: ${joined(spans.map((span) => `${span.moved[0]} before place ${span.start}`))}`, X_NOTE, ROWS.counts, DIM);
 
@@ -275,4 +310,8 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'the rule', 545, 451);
   bar(778, 446, 18, 2, AMBER);
   label_(ctx, 'practice', 803, 451);
+
+  // The rings, last, over everything: each closes in on the cells of a span in a row, and fades once it has made its
+  // point.
+  drawRings(ctx, m.rings, (ring) => [xOf(ring.at[0]) - 3, ROWS.cells[ring.row] - 12, (ring.at[1] - ring.at[0]) * ROWS.pitch + 1, 16]);
 }

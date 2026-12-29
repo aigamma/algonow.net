@@ -257,8 +257,10 @@ export const content = {
           characters, and that of the address too. The third row, in green, is
           the cleaned text with the spans moved. Two lines give the places
           that were kept and the count before each span. Amber shows the
-          practice variation. Three lines give the results. Step through with
-          the buttons. The figure rests for two minutes before it plays again,
+          practice variation. Three lines give the results. In motion,
+          the characters of a cleaned text slide in from their cells in
+          the ticket, the green spans slide to their words, and rings
+          close on what the spans mark. Step through with the buttons. The figure rests for two minutes before it plays again,
           and the motion setting in the site header can slow or stop it. Every
           result comes from the same functions in the browser and is compared
           with the Python run.

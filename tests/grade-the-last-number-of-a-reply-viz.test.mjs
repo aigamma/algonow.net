@@ -6,7 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, contains, numberOf, wordsOf, lastNumber, byLastNumber, byLastNumberClose, rowY, widthOf, spanOf,
-  X_GOLD, X_REPLY, X_GRADE, ROW_TOP, ROW, CHAR, W, H } from '../scenarios/grade-the-last-number-of-a-reply/visuals/lastNumberModel.js';
+  X_GOLD, X_REPLY, X_GRADE, ROW_TOP, ROW, CHAR, W, H, DROP, CLOSE_IN } from '../scenarios/grade-the-last-number-of-a-reply/visuals/lastNumberModel.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const at = (relative) => new URL(`../scenarios/grade-the-last-number-of-a-reply/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('cases.json'), 'utf8'));
@@ -17,6 +18,9 @@ const trace = buildTrace(data);
 const timeline = buildTimeline(trace);
 const kinds = timeline.beats.map((beat) => beat.kind);
 const scene = (seconds) => sceneAt(timeline, trace, data, seconds);
+// The same moment without its motion: every part that the scene shows, in its place. A check of where the parts of a
+// step stand, made in the middle of the step, reads this picture; the motion has its own checks, at the end.
+const still = (seconds) => ({ ...scene(seconds), motion: undefined });
 const beatOf = (kind) => timeline.beats.find((beat) => beat.kind === kind);
 const endOf = (kind) => beatOf(kind).start + beatOf(kind).duration - 0.01;
 const CASES = data.cases;
@@ -66,7 +70,7 @@ function recorder() {
   });
   return { ctx, calls, written, rects, frames };
 }
-const drawn = (seconds) => { const out = recorder(); drawScene(out.ctx, scene(seconds)); return out; };
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
 // The parts of the picture, by the row that they stand in.
 const rowOf = (y) => Math.round((y - ROW_TOP) / ROW);
 const inRows = (y) => y > ROW_TOP - 16 && y < rowY(7) + 8;
@@ -172,7 +176,7 @@ test('the steps come in order: the replies, what shipped finds, its wrong grades
     if (now.ruleLine > 0) assert.equal(now.shippedLine, 1, where);
     if (now.practiceLine > 0) assert.equal(now.ruleLine, 1, where);
   }
-  const coming = drawn(beatOf('cases').start + 0.4 + 1.3);
+  const coming = drawn(beatOf('cases').start + 0.4 + 1.3, still);
   assert.deepEqual(columnOf(coming, X_REPLY).map(([row]) => row), [0, 1, 2, 3], 'the replies come in one by one');
   const found = drawn(endOf('found'));
   assert.deepEqual([linesOf(found).length, columnOf(found, X_GRADE[0]).map(([, , color]) => color), framesOf(found).length], [5, [DIM, DIM, DIM, DIM, DIM, DIM, DIM, DIM], 0], 'the grades of what shipped, and none of them marked yet');
@@ -209,4 +213,214 @@ test('the final scene holds the eight replies and the three results, and drawSce
   const key = drawn(timeline.duration);
   assert.deepEqual([key.rects.filter((rect) => rect.y === 447).map((rect) => [rect.color, rect.h]), key.frames.filter((frame) => frame.y > 430).map((frame) => frame.color), key.written.filter((entry) => entry.y === 451).map((entry) => entry.color)], [[[RED, 2]], [GREEN], [DIM, DIM, RED]], 'the key has the red line, the green frame, and the color of a grade that differs');
   assert.deepEqual(JSON.stringify([drawn(timeline.duration).written, drawn(timeline.duration).rects, drawn(timeline.duration).frames]), JSON.stringify([drawn(timeline.duration + 60).written, drawn(timeline.duration + 60).rects, drawn(timeline.duration + 60).frames]), 'the still picture is the frame the animation rests on');
+});
+
+// ---------------------------------------------------------------- motion
+
+const when = (kind, seconds) => beatOf(kind).start + seconds;
+const drawnAt = (seconds, of = scene) => frame(W, H, of, drawScene, seconds);
+const restingAt = (seconds, of = scene) => frame(W, H, (moment) => ({ ...of(moment), motion: undefined }), drawScene, seconds);
+// Every 0.02 s of a step, and its very last moment.
+const momentsOf = (beat, of = scene) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnAt(t, of)]);
+  out.push([beat.start + beat.duration - 1e-6, drawnAt(beat.start + beat.duration - 1e-6, of)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const howMany = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+// An eased run, sampled every 0.02 s: the steps from one frame to the next rise to one peak and then fall, with no
+// jump at either end, and the first and the last step are small beside the largest: it starts slowly and settles
+// slowly, which a run at an even pace does not.
+const smooth = (values, what) => {
+  const steps = values.slice(1).map((value, k) => value - values[k]);
+  const peak = steps.indexOf(Math.max(...steps));
+  steps.forEach((step, k) => k === 0 || assert.ok(k <= peak ? step >= steps[k - 1] - 1e-9 : step <= steps[k - 1] + 1e-9, `${what} runs smoothly, with no jump`));
+  const moving = steps.filter((step) => step > 1e-9);
+  assert.ok(moving.length >= 5 && moving[0] < steps[peak] / 2 && moving.at(-1) < steps[peak] / 2, `${what} starts slowly and settles slowly`);
+};
+// One part through the moments of a step: when it is drawn, and where.
+const track = (moments, pick) => moments.map(([t, picture]) => [t, pick(picture)]).filter(([, item]) => item);
+// A part that drops (or, with `below`, rises) DROP px into its place and settles there within `soon` seconds of coming
+// in, fading in as it comes; gives when it was first drawn.
+const settlesOn = (items, rest, what, below = false, soon = 0.4) => {
+  const values = items.map(([, item]) => item.y);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(below ? values.map((y) => -y) : values, what);
+  assert.ok(howMany(values) >= 5 && within(values[0], rest + (below ? DROP : -DROP), 1) && within(values.at(-1), rest), `${what} comes ${DROP} px into place`);
+  smooth(below ? values.map((y) => -y) : values, what);
+  assert.ok(items.find(([, item]) => within(item.y, rest))[0] - items[0][0] <= soon, `${what} is in place within ${soon} seconds of coming in`);
+  const alphas = items.map(([, item]) => item.alpha);
+  oneWay(alphas, `${what}, fading in`);
+  assert.ok(alphas[0] < 0.2 && alphas.at(-1) === 1, `${what} fades in as it comes`);
+  return items[0][0];
+};
+// A text anywhere from DROP px above its place (or, with `below`, under it).
+const textOf = (text, x, y, below = false) => (picture) => picture.texts.find((item) => item.alpha > 0 && item.text === text && within(item.x, x, 1e-6) && (below ? item.y >= y && item.y <= y + DROP : item.y <= y && item.y >= y - DROP));
+// A ring that closes in on a box from CLOSE_IN px out, in its colour, and fades once it has closed; gives when it was first drawn.
+const closesOn = (moments, color, box, what) => {
+  const own = (picture) => picture.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6)
+    && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6) && within(item.box[3] - item.box[1] - (item.box[2] - item.box[0]), box[3] - box[2], 1e-6));
+  const items = moments.map(([t, picture]) => [t, own(picture)]).filter(([, item]) => item);
+  const widths = items.map(([, item]) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  oneWay(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(howMany(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths.at(-1), box[2], 1e-6), `the ring on ${what} is seen closing in`);
+  assert.ok(items.find(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6))[0] - items[0][0] <= 0.35, `the ring on ${what} has closed within 0.35 seconds of coming in`);
+  const alphas = items.filter(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6)).map(([, item]) => item.alpha);
+  oneWay(alphas.map((alpha) => -alpha), `the ring on ${what}, fading`);
+  assert.ok(alphas[0] === 1 && alphas.at(-1) < 0.1, `the ring on ${what} fades once it has closed`);
+  return items[0][0];
+};
+// The rings drawn in a step, each once, by colour and centre: a centre within half a pixel of one already found is the
+// same ring, whatever the rounding of its sides.
+const ringsOf = (moments) => {
+  const seen = [];
+  for (const [, picture] of moments) {
+    for (const item of picture.paths) {
+      if (item.kind !== 'stroke' || item.alpha <= 0) continue;
+      const x = (item.box[0] + item.box[2]) / 2, y = (item.box[1] + item.box[3]) / 2;
+      if (!seen.some((one) => one.color === item.color && Math.abs(one.x - x) < 0.5 && Math.abs(one.y - y) < 0.5)) seen.push({ color: item.color, x, y });
+    }
+  }
+  return seen;
+};
+// Worked out here, where the canvas cannot measure and a sign is 6.3 px wide: the box of a part of a line of text,
+// `pad` px out; of a part of the reply of a row, from the sign `from` to the sign `to`; of the gold answer where it is
+// found in a reply, 3 px out; of the green frame of a number, 3 px out of the frame; and of a column of eight texts.
+const partBox = (x, y, before, text, pad) => [x + before.length * 6.3 - pad, y - 9 - pad, text.length * 6.3 + 2 * pad, 11 + 2 * pad];
+const replyBox = (row, from, to, pad) => partBox(X_REPLY, rowY(row), CASES[row][1].slice(0, from), CASES[row][1].slice(from, to), pad);
+const foundBox = (row) => replyBox(row, CASES[row][1].indexOf(CASES[row][0]), CASES[row][1].indexOf(CASES[row][0]) + CASES[row][0].length, 3);
+const frameBox = (row) => replyBox(row, ...spanOf(CASES[row][1], wordsOf(CASES[row][1]).length - 1 - [...wordsOf(CASES[row][1])].reverse().findIndex((one) => numberOf(one.text) !== null)), 5.5);
+const columnBox = (x, texts) => [x - 4, rowY(0) - 13, Math.max(...texts.map((text) => text.length)) * 6.3 + 8, rowY(7) - rowY(0) + 19];
+const GRADE = (right) => (right ? 'right' : 'wrong');
+
+test('in motion each reply drops into its row as it fades in, with its gold answer and the grade of the person, one after another; then white rings close on the column of gold answers and on the column of the grades of the person', () => {
+  const moments = momentsOf(beatOf('cases'));
+  const came = CASES.map(([gold, reply, right], row) => {
+    const own = settlesOn(track(moments, textOf(reply, X_REPLY, rowY(row))), rowY(row), `reply ${row}`, false, 0.45);
+    assert.ok(within(settlesOn(track(moments, textOf(gold, X_GOLD, rowY(row))), rowY(row), `gold ${row}`, false, 0.45), own) && within(settlesOn(track(moments, textOf(GRADE(right), X_GRADE[2], rowY(row))), rowY(row), `grade ${row}`, false, 0.45), own), 'the gold answer and the grade with the reply');
+    return own;
+  });
+  assert.ok(came.every((own, row) => within(own, when('cases', 0.4 + 0.375 * row), 0.03)), 'a reply every 0.375 seconds');
+  const golds = closesOn(moments, INK, columnBox(X_GOLD, CASES.map(([gold]) => gold)), 'the gold answers');
+  const person = closesOn(moments, INK, columnBox(X_GRADE[2], PERSON.map(GRADE)), 'the grades of the person');
+  assert.ok(within(golds, person) && golds > came[7] + 0.35, 'both together, once every reply stands');
+  assert.equal(ringsOf(moments).length, 2, 'two rings in this step');
+});
+
+test('in motion each red line grows from its left under the gold answer as it fades in, the grade of what shipped drops in beside its reply, and a red ring closes on each gold answer found once its line has grown', () => {
+  const moments = momentsOf(beatOf('found'));
+  const came = SHIPPED.map((right, row) => settlesOn(track(moments, textOf(GRADE(right), X_GRADE[0], rowY(row))), rowY(row), `the grade of row ${row}`));
+  assert.ok(came.every((own, row) => within(own, when('found', 0.4 + 0.325 * row), 0.03)), 'a grade every 0.325 seconds');
+  for (const row of [0, 1, 2, 5, 7]) {
+    const x = X_REPLY + CASES[row][1].indexOf(CASES[row][0]) * CHAR, full = CASES[row][0].length * CHAR;
+    const items = track(moments, (picture) => picture.rects.find((rect) => rect.alpha > 0 && rect.h === 2 && rect.color === RED && within(rect.y, rowY(row) + 3)));
+    const widths = items.map(([, rect]) => rect.w);
+    oneWay(widths, `the line of row ${row}, growing`);
+    assert.ok(howMany(widths) >= 5 && widths[0] < full / 4 && within(widths.at(-1), full) && items.every(([, rect]) => within(rect.x, x)) && within(items[0][0], came[row]), `the line of row ${row} grows from its left with its grade`);
+    smooth(widths, `the line of row ${row}`);
+    const ring = closesOn(moments, RED, foundBox(row), `the gold answer found in row ${row}`);
+    assert.ok(ring - came[row] > 0.33 && ring - came[row] < 0.42, `row ${row} is ringed once its line has grown`);
+  }
+  assert.equal(ringsOf(moments).length, 5, 'five rings in this step');
+});
+
+test('in motion red rings close on the five grades of what shipped as they turn red; then on the gold answer found as a step on the way, in two replies, then as a part of another number, and white rings on the right numbers written another way, which it does not find', () => {
+  const moments = momentsOf(beatOf('wrongs'));
+  const turned = moments.find(([, picture]) => picture.texts.some((item) => item.x === X_GRADE[0] && item.color === RED && within(item.y, rowY(1))))[0];
+  assert.ok(within(turned, when('wrongs', 0.5), 0.03), 'the wrong grades turn red at half a second');
+  const grades = [1, 2, 3, 4, 5].map((row) => closesOn(moments, RED, partBox(X_GRADE[0], rowY(row), '', GRADE(SHIPPED[row]), 2), `the grade of row ${row}`));
+  const steps = [1, 5].map((row) => closesOn(moments, RED, foundBox(row), `the ${CASES[row][0]} found on the way in row ${row}`));
+  const inside = closesOn(moments, RED, foundBox(2), 'the 5 found inside 15');
+  const written = [[3, '1,200'], [4, '0.5']].map(([row, text]) => closesOn(moments, INK, replyBox(row, CASES[row][1].indexOf(text), CASES[row][1].indexOf(text) + text.length, 2), `${text} in row ${row}`));
+  assert.ok([grades, steps, written].every((group) => group.every((t) => within(t, group[0]))) && grades[0] > turned && steps[0] > grades[0] + 0.4 && inside > steps[0] + 0.4 && written[0] > inside + 0.4,
+    'the grades, then the steps on the way, then the part of another number, then the numbers written another way');
+  assert.equal(ringsOf(moments).length, 5 + 2 + 1 + 2, 'ten rings in this step');
+});
+
+test('in motion each green frame closes in on the last number of its reply as it fades in, and the grade of the rule drops in beside it; then green rings close on 1,200 and 0.5, which are the gold answers written another way, and on their gold answers', () => {
+  const moments = momentsOf(beatOf('last'));
+  const came = RULED.map((right, row) => settlesOn(track(moments, textOf(GRADE(right), X_GRADE[1], rowY(row))), rowY(row), `the grade of row ${row}`));
+  assert.ok(came.every((own, row) => within(own, when('last', 0.4 + 0.325 * row), 0.03)), 'a grade every 0.325 seconds');
+  for (const row of [0, 1, 2, 3, 4, 5, 7]) {
+    const box = frameBox(row), middle = [box[0] + box[2] / 2, box[1] + box[3] / 2];
+    const items = track(moments, (picture) => picture.strokes.find((item) => item.color === GREEN && item.alpha > 0 && within(item.x + item.w / 2, middle[0], 1e-6) && within(item.y + item.h / 2, middle[1], 1e-6)));
+    const widths = items.map(([, item]) => item.w);
+    oneWay(widths.map((w) => -w), `the frame of row ${row}, closing in`);
+    assert.ok(howMany(widths) >= 5 && within(widths[0], box[2] - 6 + 2 * CLOSE_IN, 0.6) && within(widths.at(-1), box[2] - 6) && within(items[0][0], came[row]), `the frame of row ${row} closes in on its number with its grade`);
+    smooth(widths.map((w) => -w), `the frame of row ${row}`);
+  }
+  assert.ok(moments.every(([, picture]) => picture.strokes.filter((item) => item.color === GREEN && item.y < 400).length <= 7), 'no frame in the reply with no number');
+  const rings = [3, 4].flatMap((row) => [closesOn(moments, GREEN, partBox(X_GOLD, rowY(row), '', CASES[row][0], 2), `the gold answer of row ${row}`), closesOn(moments, GREEN, frameBox(row), `the frame of row ${row}`)]);
+  assert.ok(rings.every((t) => within(t, rings[0])) && rings[0] > came[7] + 0.35, 'all four together, once every frame stands');
+  assert.equal(ringsOf(moments).length, 4, 'four rings in this step');
+});
+
+test('in motion a red ring closes on the grade of the rule that turns red; then white rings on the gold answer 30 and on the 30 of the reply, and a red ring on its last number, 10, which the rule takes', () => {
+  const moments = momentsOf(beatOf('misses'));
+  const grade = closesOn(moments, RED, partBox(X_GRADE[1], rowY(7), '', 'wrong', 2), 'the grade of the rule in row 7');
+  const answer = [closesOn(moments, INK, partBox(X_GOLD, rowY(7), '', '30', 2), 'the gold answer 30'), closesOn(moments, INK, foundBox(7), 'the 30 of the reply')];
+  const taken = closesOn(moments, RED, frameBox(7), 'the last number, 10');
+  assert.ok(grade > when('misses', 0.5) && within(answer[0], answer[1]) && answer[0] > grade + 0.4 && taken > answer[0] + 0.4, 'the grade, the answer of the reply, and then what the rule takes');
+  assert.equal(ringsOf(moments).length, 4, 'four rings in this step');
+});
+
+test('in motion the line as shipped rises in and a red ring closes on its count; then the line of the rule rises in and a green ring closes on its count', () => {
+  const moments = momentsOf(beatOf('totals'));
+  const shipped = settlesOn(track(moments, textOf('as shipped, the gold answer anywhere in the text: 3 of 8 grades are those of a person', X_GOLD, 386, true)), 386, 'the line as shipped', true, 0.6);
+  const three = closesOn(moments, RED, partBox(X_GOLD, 386, 'as shipped, the gold answer anywhere in the text: ', '3 of 8 grades', 2), 'the count as shipped');
+  const rule = settlesOn(track(moments, textOf('by the last number: 7 of 8 grades are those of a person', X_GOLD, 404, true)), 404, 'the line of the rule', true, 0.6);
+  const seven = closesOn(moments, GREEN, partBox(X_GOLD, 404, 'by the last number: ', '7 of 8 grades', 2), 'the count of the rule');
+  assert.ok(three > shipped + 0.5 && rule > three && seven > rule + 0.5, 'each line, and then its count');
+  assert.equal(ringsOf(moments).length, 2, 'two rings in this step');
+});
+
+test('in motion the line of the practice rises in; then amber rings close on what counts as right, on how many grades are those of the person, and on how many there would be without', () => {
+  const moments = momentsOf(beatOf('practice'));
+  const text = 'practice: within one in a hundred of the gold answer counts as right: 7 of 7 grades, and not 3';
+  const line = settlesOn(track(moments, textOf(text, X_GOLD, 422, true)), 422, 'the line of the practice', true, 0.6);
+  const parts = [['practice: ', 'within one in a hundred of the gold answer counts as right'], ['practice: within one in a hundred of the gold answer counts as right: ', '7 of 7 grades'], ['practice: within one in a hundred of the gold answer counts as right: 7 of 7 grades, and ', 'not 3']]
+    .map(([before, part]) => closesOn(moments, AMBER, partBox(X_GOLD, 422, before, part, 2), part));
+  assert.ok(parts[0] > line + 0.5 && parts[1] > parts[0] + 0.4 && parts[2] > parts[1] + 0.4, 'the line, and then its three parts in turn');
+  assert.equal(ringsOf(moments).length, 3, 'three rings in this step');
+});
+
+test('every step ends on the picture at rest: no ring is left, every part is either not there yet or in place, and the frame is the one drawn without motion', () => {
+  assert.deepEqual([DROP, CLOSE_IN], [8, 6], 'a part comes 8 px into its place, and a frame or a ring closes in from 6 px out');
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    const { motion } = scene(end);
+    assert.deepEqual(motion.rings, [], `${beat.kind}: no ring`);
+    const values = [...motion.rows, ...motion.found, ...motion.last, ...Object.values(motion.texts)];
+    assert.ok(values.length === 8 * 3 + 3 && values.every((value) => value === 0 || value === 1), `${beat.kind}: every part is either not there yet or in place`);
+    assert.equal(picture(drawnAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
+});
+
+test('for other replies too every step ends on the picture at rest, and the rings follow the replies: in another order, with one reply fewer, and with a second reply that goes on after its answer', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  const otherOf = (changes) => { const given = { ...data, ...changes }; const traced = buildTrace(given); const line = buildTimeline(traced); return { line, of: (seconds) => sceneAt(line, traced, given, seconds) }; };
+  const reversed = otherOf({ cases: [...CASES].reverse() }), fewer = otherOf({ cases: CASES.slice(1) }), twice = otherOf({ cases: [...CASES, ['3', 'It is 3, not 4.', true]] });
+  for (const some of [reversed, fewer, twice]) {
+    for (const beat of some.line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.deepEqual(some.of(end).motion.rings, [], `${beat.kind}: no ring`);
+      assert.equal(picture(drawnAt(end, some.of)), picture(restingAt(end, some.of)), `${beat.kind}: the picture at rest`);
+    }
+  }
+  const momentsIn = (some, kind) => momentsOf(some.line.beats.find((beat) => beat.kind === kind), some.of);
+  // In another order: the gold answer found in rows 0, 2, 5, 6, and 7, and the same ten rings of the wrong grades.
+  const found = momentsIn(reversed, 'found');
+  const turned = [...CASES].reverse();
+  for (const row of [0, 2, 5, 6, 7]) {
+    const [gold, reply] = turned[row];
+    closesOn(found, RED, partBox(X_REPLY, rowY(row), reply.slice(0, reply.indexOf(gold)), gold, 3), `found in row ${row}`);
+  }
+  assert.deepEqual([ringsOf(found).length, ringsOf(momentsIn(reversed, 'wrongs')).length, ringsOf(momentsIn(fewer, 'found')).length, ringsOf(momentsIn(fewer, 'wrongs')).length], [5, 10, 4, 10]);
+  // A second reply that goes on after its answer: both of the wrong grades of the rule, each with its answer and its last number.
+  const misses = momentsIn(twice, 'misses');
+  closesOn(misses, RED, partBox(X_GRADE[1], rowY(8), '', 'wrong', 2), 'the grade of the rule in row 8');
+  assert.deepEqual([ringsOf(misses).length, ringsOf(misses).filter((ring) => ring.color === RED).length], [8, 4]);
 });

@@ -241,7 +241,14 @@ export const content = {
           reply; five of its eight grades turn red, because they are not the grade of the
           person. After that a green frame marks the last number of each reply, with the grade
           of the rule; one of those turns red. Lines at the bottom give both results and the
-          result of the practice variation. Step through with the buttons. The figure rests for
+          result of the practice variation. In motion, each reply drops into its row, each
+          red line grows from its left, each green frame closes in on its number, and each
+          grade drops in beside its reply. Rings close on the gold answers and the grades of
+          the person; on each gold answer found; on the wrong grades of what shipped, then on
+          the answers found on the way or inside another number, and on the right numbers
+          written another way; on 1,200 and 0.5, which the rule reads as numbers; on the
+          reply that goes on to 10; and on the counts of the results and of the practice.
+          Step through with the buttons. The figure rests for
           two minutes before it plays again, and the motion setting in the site header can slow
           or stop it. Every result comes from the same functions run in the browser and is
           compared with the Python run.

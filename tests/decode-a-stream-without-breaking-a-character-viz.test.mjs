@@ -7,7 +7,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, MARK, encoded, scan, readsOf, decodedAlone, stepped, decodedInStep, relayed, marks, told, ascii, several, joined, wide, cutCharacter, insideCuts, mostKept, failed, reasonOf, shown, practiceOf, xOf, middle, hex, X_NOTE,
-  CELLS, W, H, STEP_MS } from '../scenarios/decode-a-stream-without-breaking-a-character/visuals/streamDecodeModel.js';
+  CELLS, W, H, STEP_MS, DROP, CLOSE_IN, CHAR, practiceLines } from '../scenarios/decode-a-stream-without-breaking-a-character/visuals/streamDecodeModel.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const from = (relative) => new URL(`../scenarios/decode-a-stream-without-breaking-a-character/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('stream.json'), 'utf8'));
@@ -45,6 +46,8 @@ function recorder() {
   return { ctx, calls, written, rects, clears };
 }
 const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+// The picture at rest at a moment: every part that is there, in its place, as a reader with motion off sees it.
+const still = (seconds) => { const out = recorder(); drawScene(out.ctx, { ...scene(seconds), motion: undefined }); return out; };
 // The lesson, written out here. The reply has 37 characters in 40 bytes: the euro sign is bytes 26 to 28 and the e
 // with a circumflex bytes 36 and 37, counted from 0. The cuts at 10, 27 and 37 make four reads, of which the second
 // ends after the first byte of the euro sign and the third after the first byte of the e.
@@ -286,17 +289,17 @@ test('the bytes of the reply come cell by cell with the characters over them, an
   const early = drawn(0.1);
   assert.deepEqual([early.written.filter((entry) => entry.y < 60).map((entry) => [entry.text, entry.x, entry.y, entry.color]), rows(early), boxes(early), early.written.filter((entry) => entry.y > 230 && entry.y < 430).length],
     [[[TITLE, 28, 30, INK], [SECOND, 28, 50, DIM]], HEADS, [], 0], 'at first the heading and the names of the rows are there, and no byte');
-  const some = drawn(1.03);
+  const some = still(1.03);
   assert.deepEqual([scene(1.03).bytes, rows(some), [0.35, 0.45, 1.03, 2.71, 2.77, 4.1].map((seconds) => scene(seconds).bytes)], [11, wantedRows({ bytes: 11 }), [0, 1, 11, 39, 40, 40]], 'the bytes come one after another, each with its two digits, and a character comes with its last byte');
-  const cut = drawn(2.47);
+  const cut = still(2.47);
   const centered = (picture, y) => rows(picture).filter((entry) => entry[2] === y && entry[4] === 'center');
   assert.deepEqual([scene(2.47).bytes, centered(cut, 84).length, centered(cut, 104).length, centered(cut, 104).slice(26).map((entry) => [entry[0], entry[3]]), [2.05, 2.11].map((seconds) => scene(seconds).bytes),
-    [2.05, 2.11].map((seconds) => centered(drawn(seconds), 84).filter((entry) => entry[0] === EURO).length), centered(drawn(2.05), 104).slice(26).map((entry) => entry[0])],
+    [2.05, 2.11].map((seconds) => centered(still(seconds), 84).filter((entry) => entry[0] === EURO).length), centered(still(2.05), 104).slice(26).map((entry) => entry[0])],
     [35, 26 + 1 + 6, 35, [['e2', INK], ['82', INK], ['ac', INK], ['20', DIM], ['65', DIM], ['73', DIM], ['74', DIM], ['20', DIM], ['70', DIM]], [28, 29], [0, 1], ['e2', '82']],
     'the bytes of a character of more than one byte are bright; with 28 bytes two bytes of the euro sign are there and the sign is not, and it comes with its third byte');
   const whole = drawn(endOf('reply'));
   assert.deepEqual([rows(whole), rows(whole).filter((entry) => entry[0] === EURO || entry[0] === E_HAT).map((entry) => entry[1])], [wantedRows({ bytes: 40 }), [640, 830]], 'the euro sign stands over the middle of its three cells and the e over the line between its two');
-  const reading = drawn(at('reads', 1.0));
+  const reading = still(at('reads', 1.0));
   assert.deepEqual([scene(at('reads', 1.0)).reads, rows(reading), boxes(reading), [0.35, 0.45, 1.0, 1.7, 1.8].map((seconds) => scene(at('reads', seconds)).reads)], [2, wantedRows({ bytes: 40, reads: 2 }), wantedBoxes({ reads: 2 }), [0, 1, 2, 3, 4]],
     'the reads come one after another, each with its number under its bytes and a line where the one before it ends');
   const read = drawn(endOf('reads'));
@@ -308,7 +311,7 @@ test('the bytes of the reply come cell by cell with the characters over them, an
 });
 
 test('as shipped each read alone gives red boxes for the bytes of a cut character, and with the rule the characters come whole, in green', () => {
-  const some = drawn(at('shipped', 1.0));
+  const some = still(at('shipped', 1.0));
   assert.deepEqual([scene(at('shipped', 1.0)).shipped, rows(some), boxes(some), [0.35, 0.45, 1.0, 1.7, 1.8].map((seconds) => scene(at('shipped', seconds)).shipped), results(some).length],
     [2, wantedRows({ bytes: 40, reads: 4, shipped: 2 }), wantedBoxes({ reads: 4, shipped: 2 }), [0, 1, 2, 3, 4], 0], 'the text of one read after another: with the second read comes the first red box, for the first byte of the euro sign');
   const fading = results(drawn(at('shipped', 3.05)));
@@ -317,23 +320,23 @@ test('as shipped each read alone gives red boxes for the bytes of a cut characte
   assert.deepEqual([rows(shipped), boxes(shipped), boxes(shipped).filter((rect) => rect[4] === RED), rows(shipped).filter((entry) => entry[2] === 166).length, results(shipped).map((entry) => [entry.text, entry.x, entry.y, entry.color])],
     [wantedRows({ bytes: 40, reads: 4, shipped: 4 }), wantedBoxes({ reads: 4, shipped: 4 }), [[613, 156, 14, 12, RED], [633, 156, 14, 12, RED], [653, 156, 14, 12, RED], [813, 156, 14, 12, RED], [833, 156, 14, 12, RED]], 1 + 35, [[SHIPPED_LINE, 28, 386, RED]]],
     'five red boxes, over the three bytes of the euro sign and the two of the e, and 35 letters in grey');
-  const stepping = drawn(at('step', 1.3));
+  const stepping = still(at('step', 1.3));
   assert.deepEqual([scene(at('step', 1.3)).step, rows(stepping), boxes(stepping), [0.35, 0.45, 1.3, 2.15, 2.25].map((seconds) => scene(at('step', seconds)).step), rows(stepping).filter((entry) => entry[3] === GREEN && entry[4] === 'center').length,
     rows(stepping).filter((entry) => entry[0] === EURO && entry[3] === GREEN).length],
     [2, wantedRows({ bytes: 40, reads: 4, shipped: 4, step: 2 }), wantedBoxes({ reads: 4, shipped: 4, step: 2 }), [0, 1, 2, 3, 4], 26, 0], 'with two reads the decoder has given the 26 letters before the euro sign, and the euro sign is not there yet');
-  const third = drawn(at('step', 2.15));
+  const third = still(at('step', 2.15));
   assert.deepEqual([rows(third).filter((entry) => entry[0] === EURO && entry[3] === GREEN).map((entry) => entry[1]), rows(third).filter((entry) => entry[0] === E_HAT && entry[3] === GREEN).length, rows(third).filter((entry) => entry[3] === GREEN && entry[4] === 'center').length], [[640], 0, 34],
     'the euro sign comes with the third read, whole, and the e with the fourth');
   const stepped_ = drawn(endOf('step'));
   assert.deepEqual([rows(stepped_), boxes(stepped_), rows(stepped_).filter((entry) => entry[3] === GREEN && entry[4] === 'center').map((entry) => entry[0]).join('')], [wantedRows({ bytes: 40, reads: 4, shipped: 4, step: 4 }), wantedBoxes({ reads: 4, shipped: 4, step: 4 }), REPLY],
     'the green row spells the reply, and no bar is there yet');
-  const waited = drawn(at('rule', 0.45));
-  assert.deepEqual([boxes(drawn(at('rule', 0.35))), boxes(waited), boxes(waited).filter((rect) => rect[3] === 2), results(drawn(at('rule', 2.4))).length, results(drawn(endOf('rule'))).map((entry) => [entry.text, entry.x, entry.y, entry.color]),
+  const waited = still(at('rule', 0.45));
+  assert.deepEqual([boxes(still(at('rule', 0.35))), boxes(waited), boxes(waited).filter((rect) => rect[3] === 2), results(drawn(at('rule', 2.4))).length, results(drawn(endOf('rule'))).map((entry) => [entry.text, entry.x, entry.y, entry.color]),
     Math.round(results(drawn(at('rule', 2.85)))[1].alpha * 100)],
     [wantedBoxes({ reads: 4, shipped: 4, step: 4 }), wantedBoxes({ reads: 4, shipped: 4, step: 4, waited: true }), [[613, 214, 14, 2, DIM], [813, 214, 14, 2, DIM]], 1, [[SHIPPED_LINE, 28, 386, RED], [RULE_LINE, 28, 404, GREEN]], 50],
     'a bar under the first byte of the euro sign and one under the first byte of the e: the two bytes that waited for the next read');
-  const stopping = drawn(at('early', 0.45));
-  assert.deepEqual([boxes(drawn(at('early', 0.35))), boxes(stopping), boxes(stopping).slice(-1), textsAt(drawn(at('early', 1.5)), 252), textsAt(drawn(endOf('early')), 252), Math.round(drawn(at('early', 1.85)).written.find((entry) => entry.y === 252).alpha * 100)],
+  const stopping = still(at('early', 0.45));
+  assert.deepEqual([boxes(still(at('early', 0.35))), boxes(stopping), boxes(stopping).slice(-1), textsAt(drawn(at('early', 1.5)), 252), textsAt(drawn(endOf('early')), 252), Math.round(still(at('early', 1.85)).written.find((entry) => entry.y === 252).alpha * 100)],
     [wantedBoxes({ reads: 4, shipped: 4, step: 4, waited: true }), wantedBoxes({ reads: 4, shipped: 4, step: 4, waited: true, stop: true }), [[813, 220, 14, 3, RED]], [], [[NOTE, 28, INK, 'left']], 50],
     'a red bar under the byte that still waited when the stream stopped after three reads, and then what the decoder says to it');
 });
@@ -374,11 +377,11 @@ test('the steps come in order: the bytes, the reads, each read alone, the decode
     'the last byte comes 2.8 seconds into its beat, the last read 1.8 seconds into its beat and into that of what shipped, and the last read of the decoder 2.2 seconds into its beat');
   // At every moment the picture agrees with itself: the rows, the lines, the boxes, the bars, and each line of text.
   for (let t = 0; t <= timeline.duration; t += 0.1) {
-    const picture = drawn(t);
+    const picture = drawn(t), rest = still(t);
     const now = scene(t);
     const where_ = `at ${t.toFixed(1)}`;
-    assert.deepEqual([rows(picture), boxes(picture)], [wantedRows(now), wantedBoxes(now)], where_);
-    assert.deepEqual([textsAt(picture, 252).length, picture.written.filter((entry) => entry.color === AMBER && entry.y < 380).length, results(picture).map((entry) => entry.y)],
+    assert.deepEqual([rows(rest), boxes(rest)], [wantedRows(now), wantedBoxes(now)], where_);
+    assert.deepEqual([textsAt(rest, 252).length, rest.written.filter((entry) => entry.color === AMBER && entry.y < 380).length, results(rest).map((entry) => entry.y)],
       [now.note > 0 ? 1 : 0, now.practice > 0 ? 2 : 0, [...(now.shippedLine > 0 ? [386] : []), ...(now.ruleLine > 0 ? [404] : []), ...(now.practiceLine > 0 ? [422] : [])]], where_);
     assert.ok(picture.written.every((entry) => rightOf(entry) <= W && leftOf(entry) >= 0), where_);
     assert.deepEqual(meeting(picture), [], where_);
@@ -405,7 +408,8 @@ test('the final scene holds the reply over its bytes, the four reads, both ways,
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   written.length = 0;
   drawScene(ctx, scene(timeline.duration));
-  assert.deepEqual([...calls].sort(), ['fillRect', 'fillText']);
+  // The rings are paths, and a ring on a part of a line of text measures it.
+  assert.deepEqual([...calls].sort(), ['beginPath', 'fillRect', 'fillText', 'measureText', 'rect', 'stroke']);
   const said = written.map((entry) => entry.text);
   for (const text of [TITLE, SECOND, 'reply', 'bytes', 'read', 'shipped', 'the rule', EURO, E_HAT, 'e2', '82', 'ac', 'c3', 'aa', '56', '2e', '1', '4', NOTE, PRACTICE, PRACTICE_ANSWER, SHIPPED_LINE, RULE_LINE, PRACTICE_LINE, 'a mark for bytes that could not be read',
     'a byte that waited for the next read', 'the rule', 'practice'])
@@ -431,4 +435,204 @@ test('the final scene holds the reply over its bytes, the four reads, both ways,
   assert.deepEqual([faint.clears, faint.written.length > 5 && faint.written.every((entry) => entry.alpha === 1)], [[[0, 0, BG, 1, 0]], true], 'a context that comes in faint is set right before the canvas is cleared');
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+const restingAt = (seconds) => frame(W, H, (moment) => ({ ...scene(moment), motion: undefined }), drawScene, seconds);
+// Every 0.02 s of a step, and its very last moment.
+const framesOf = (beat) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnAt(t)]);
+  out.push([beat.start + beat.duration - 1e-6, drawnAt(beat.start + beat.duration - 1e-6)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const howMany = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+// An eased run, sampled every 0.02 s: the steps from one frame to the next rise to one peak and then fall, with no
+// jump at either end, and the first and the last step are small beside the largest: it starts slowly and settles
+// slowly, which a run at an even pace does not.
+const smooth = (values, what) => {
+  const steps = values.slice(1).map((value, k) => value - values[k]);
+  const peak = steps.indexOf(Math.max(...steps));
+  steps.forEach((step, k) => k === 0 || assert.ok(k <= peak ? step >= steps[k - 1] - 1e-9 : step <= steps[k - 1] + 1e-9, `${what} runs smoothly, with no jump`));
+  const moving = steps.filter((step) => step > 1e-9);
+  assert.ok(moving.length >= 5 && moving[0] < steps[peak] / 2 && moving.at(-1) < steps[peak] / 2, `${what} starts slowly and settles slowly`);
+};
+// A text that drops (or, with `below`, rises) DROP px into its place and settles there within `soon` seconds of coming in; gives when it was first drawn.
+const settles = (frames, find, rest, what, below = false, soon = 0.5) => {
+  const items = frames.map(([t, picture]) => [t, picture.texts.find((item) => item.alpha > 0 && find(item))]).filter(([, item]) => item);
+  const values = items.map(([, item]) => item.y);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(below ? values.map((y) => -y) : values, what);
+  assert.ok(howMany(values) >= 5 && within(values[0], rest + (below ? DROP : -DROP), 1) && within(values.at(-1), rest), `${what} comes ${DROP} px into place`);
+  assert.ok(items.find(([, item]) => within(item.y, rest))[0] - items[0][0] <= soon, `${what} is in place within ${soon} seconds of coming in`);
+  return items[0][0];
+};
+// A bar or a line that grows: its length in each frame where it is drawn, from under a third of its full length to all
+// of it, smoothly. Gives when it was first drawn and when it was whole.
+const growing = (frames, find, length, full, what) => {
+  const items = frames.map(([t, picture]) => [t, picture.rects.find(find)]).filter(([, rect]) => rect);
+  const values = items.map(([, rect]) => length(rect));
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(values, what);
+  assert.ok(values[0] < full / 3 && within(values.at(-1), full, 1e-6) && howMany(values) >= 5, `${what} grows to its full length`);
+  smooth(values, what);
+  return [items[0][0], items.find(([, rect]) => within(length(rect), full, 1e-6))[0]];
+};
+// A ring that closes in on a box from CLOSE_IN px out, in its colour, and fades once it has closed; gives when it was first drawn.
+const closesOn = (frames, color, box, what) => {
+  const own = (picture) => picture.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6)
+    && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6) && within(item.box[3] - item.box[1] - (item.box[2] - item.box[0]), box[3] - box[2], 1e-6));
+  const items = frames.map(([t, picture]) => [t, own(picture)]).filter(([, item]) => item);
+  const widths = items.map(([, item]) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  oneWay(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(howMany(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths.at(-1), box[2], 1e-6), `the ring on ${what} is seen closing in`);
+  assert.ok(items.find(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6))[0] - items[0][0] <= 0.35, `the ring on ${what} has closed within 0.35 seconds of coming in`);
+  const alphas = items.filter(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6)).map(([, item]) => item.alpha);
+  oneWay(alphas.map((alpha) => -alpha), `the ring on ${what}, fading`);
+  assert.ok(alphas[0] === 1 && alphas.at(-1) < 0.1, `the ring on ${what} fades once it has closed`);
+  return items[0][0];
+};
+// The rings drawn in a step, each once, by colour and centre.
+const ringsOf = (frames) => new Set(frames.flatMap(([, picture]) => picture.paths.filter((item) => item.kind === 'stroke' && item.alpha > 0)
+  .map((item) => `${item.color} ${((item.box[0] + item.box[2]) / 2).toFixed(1)} ${((item.box[1] + item.box[3]) / 2).toFixed(1)}`)));
+
+test('in motion each byte drops into its cell as it comes, one after another, each character with its last byte, and an ink ring closes on the bytes of each character of more than one byte as its last byte comes', () => {
+  const frames = framesOf(beatOf('reply'));
+  const bytes = BYTES.map((byte, place) => settles(frames, (item) => item.text === hex(byte) && within(item.x, MID(place, place + 1)) && item.y <= 104 && item.y >= 104 - DROP, 104, `byte ${place}`));
+  oneWay(bytes, 'the bytes, from the first');
+  assert.equal(howMany(bytes), 40, 'the bytes come one after another');
+  assert.ok(within(bytes[0], at('reply', 0.4), 0.03), 'the first byte drops in as the bytes begin to come');
+  CHARACTERS.forEach(([text, start, end]) => assert.ok(within(settles(frames, (item) => item.text === text && within(item.x, MID(start, end)) && item.y <= 84 && item.y >= 84 - DROP, 84, `the character over bytes ${start} to ${end - 1}`), bytes[end - 1]),
+    `the character over bytes ${start} to ${end - 1} drops in with its last byte`));
+  const euro = closesOn(frames, INK, [X(26) + 2, 93, 56, 15], 'the three bytes of the euro sign');
+  const hat = closesOn(frames, INK, [X(36) + 2, 93, 36, 15], 'the two bytes of the e');
+  assert.ok(within(euro, bytes[28], 0.03) && within(hat, bytes[37], 0.03), 'each ring comes with the last byte of its character');
+  assert.equal(ringsOf(frames).size, 2, 'a ring for each character of more than one byte, and none for the others');
+});
+
+test('in motion the reads come one after another: the number of each drops in under its bytes, the line where the read before it ends grows down from its top, and an ink ring closes on each character that a cut falls inside, with its bytes, as the line of that cut comes', () => {
+  const frames = framesOf(beatOf('reads'));
+  const numbers = READS.map(([start, end], read) => settles(frames, (item) => item.text === String(read + 1) && within(item.x, MID(start, end)) && item.y <= 124 && item.y >= 124 - DROP, 124, `the number of read ${read + 1}`));
+  oneWay(numbers, 'the reads, from the first');
+  assert.equal(howMany(numbers), 4);
+  READS.slice(1).forEach(([start], place) => {
+    const [first] = growing(frames, (rect) => rect.x === X(start) && rect.y === 92 && rect.w === 1, (rect) => rect.h, 38, `the line after byte ${start}`);
+    assert.ok(within(first, numbers[place + 1]), `the line after byte ${start} grows with the number of the read after it`);
+  });
+  const euro = closesOn(frames, INK, [X(26) + 2, 72, 56, 36], 'the euro sign and its bytes, cut after the first');
+  const hat = closesOn(frames, INK, [X(36) + 2, 72, 36, 36], 'the e and its bytes, cut after the first');
+  assert.ok(within(euro, numbers[2], 0.03) && within(hat, numbers[3], 0.03), 'each ring comes with the line of its cut');
+  assert.equal(ringsOf(frames).size, 2, 'no ring on the cut after byte 10, which falls between two letters');
+});
+
+test('in motion, as shipped, the text of each read alone drops in, its pieces one after another, a red box for a mark like a letter; a red ring closes on the marks of each cut character once the read of its last byte has come; and the result rises in', () => {
+  const frames = framesOf(beatOf('shipped'));
+  const firsts = READS.map(([start, end], read) => {
+    const letters = plainOf(read).map(([text, from_, to]) => [from_, settles(frames, (item) => item.text === text && within(item.x, MID(from_, to)) && item.y <= 166 && item.y >= 166 - DROP, 166, `the letter over byte ${from_}, read alone`)]);
+    const marks = ALONE_MARKS[read].map(([from_, to]) => {
+      const items = frames.map(([t, picture]) => [t, picture.rects.find((rect) => rect.color === RED && rect.x === X(from_) + 3 && rect.w === 20 * (to - from_) - 6 && rect.h === 12 && rect.y <= 156 && rect.y >= 156 - DROP)]).filter(([, rect]) => rect);
+      const ys = items.map(([, rect]) => rect.y);
+      oneWay(ys, `the mark over byte ${from_}`);
+      assert.ok(howMany(ys) >= 5 && within(ys[0], 156 - DROP, 1) && ys.at(-1) === 156, `the mark over byte ${from_} drops ${DROP} px into place`);
+      return [from_, items[0][0]];
+    });
+    const times = [...letters, ...marks].sort((one, other_) => one[0] - other_[0]).map(([, time]) => time);
+    oneWay(times, `the pieces of read ${read + 1}, from the left`);
+    assert.equal(howMany(times), times.length, `the pieces of read ${read + 1} come one after another`);
+    return times[0];
+  });
+  oneWay(firsts, 'the reads, from the first');
+  assert.equal(howMany(firsts), 4);
+  const euro = closesOn(frames, RED, [X(26) + 1, 154, 58, 16], 'the three marks of the euro sign');
+  const hat = closesOn(frames, RED, [X(36) + 1, 154, 38, 16], 'the two marks of the e');
+  assert.ok(within(euro, firsts[2], 0.03) && within(hat, firsts[3], 0.03), 'each ring comes with the read of the last byte of its character');
+  const told_ = settles(frames, (item) => item.text === SHIPPED_LINE, 386, 'the result as shipped', true, 0.6);
+  assert.ok(told_ > hat, 'the result comes after the rings');
+  assert.equal(ringsOf(frames).size, 2, 'two rings in this step');
+});
+
+test('in motion the decoder gives the characters of each read one after another, in green; a dim ring closes on the bytes that wait after a read and holds until the read that completes their character, as a green ring closes on that character, whole', () => {
+  const frames = framesOf(beatOf('step'));
+  const firsts = READS.map(([start, end], read) => {
+    const times = stepOf(read).map(([text, from_, to]) => settles(frames, (item) => item.text === text && item.color === GREEN && within(item.x, MID(from_, to)) && item.y <= 208 && item.y >= 208 - DROP, 208, `the green character over bytes ${from_} to ${to - 1}`));
+    oneWay(times, `the characters of read ${read + 1}, from the left`);
+    assert.equal(howMany(times), times.length, `the characters of read ${read + 1} come one after another`);
+    return times[0];
+  });
+  oneWay(firsts, 'the reads, from the first');
+  assert.equal(howMany(firsts), 4);
+  for (const [kept, whole, after, done, what, character] of [[[X(26) + 2, 93, 16, 15], [X(26) + 1, 196, 58, 16], 1, 2, 'the first byte of the euro sign', 'the euro sign'], [[X(36) + 2, 93, 16, 15], [X(36) + 1, 196, 38, 16], 2, 3, 'the first byte of the e', 'the e']]) {
+    const waited = closesOn(frames, DIM, kept, what);
+    assert.ok(within(waited, firsts[after], 0.03), `the ring on ${what} comes with read ${after + 1}`);
+    const held = frames.filter(([t]) => t > waited + 0.35 && t < firsts[done] - 0.01).map(([, picture]) => picture.paths.find((item) => item.color === DIM && within(item.box[0], kept[0], 1e-6)));
+    assert.ok(held.length > 5 && held.every((item) => item && item.alpha === 1), `the ring on ${what} holds until read ${done + 1}`);
+    const came = closesOn(frames, GREEN, whole, character);
+    assert.ok(within(came, firsts[done], 0.03), `the green ring on ${character} comes with read ${done + 1}, which completes it`);
+  }
+  assert.equal(ringsOf(frames).size, 4, 'four rings in this step');
+});
+
+test('in motion the bars of the bytes that waited grow from their left one after another, a green ring closes on the row of the rule, the reply as it was sent, and the result rises in', () => {
+  const frames = framesOf(beatOf('rule'));
+  const bars = [26, 36].map((byte) => growing(frames, (rect) => rect.color === DIM && rect.h === 2 && rect.y === 214 && rect.x === X(byte) + 3, (rect) => rect.w, 14, `the bar under byte ${byte}`));
+  assert.ok(within(bars[0][0], at('rule', 0.4), 0.03) && bars[0][0] < bars[1][0] && bars[0][1] < bars[1][1], 'the bars grow one after another, the first as the bars come');
+  const ring = closesOn(frames, GREEN, [X(0) + 1, 196, 798, 16], 'the row of the rule');
+  const told_ = settles(frames, (item) => item.text === RULE_LINE, 404, 'the result of the rule', true, 0.6);
+  assert.ok(bars[1][1] < ring && ring < told_, 'the bars, then the ring, then the result');
+  assert.equal(ringsOf(frames).size, 1, 'one ring in this step');
+});
+
+test('in motion the red bar of the stream that stops early grows from its left, a red ring closes on the byte that still waited, and what the decoder says rises in', () => {
+  const frames = framesOf(beatOf('early'));
+  const [first, whole] = growing(frames, (rect) => rect.color === RED && rect.h === 3 && rect.y === 220 && rect.x === X(36) + 3, (rect) => rect.w, 14, 'the bar of the early stop');
+  const ring = closesOn(frames, RED, [X(36) + 2, 93, 16, 15], 'the byte that still waited');
+  const told_ = settles(frames, (item) => item.text === NOTE, 252, 'what the decoder says', true, 0.6);
+  assert.ok(within(first, at('early', 0.4), 0.03) && whole < ring && ring < told_, 'the bar as the stream stops, then the ring, then what the decoder says');
+  assert.equal(ringsOf(frames).size, 1, 'one ring in this step');
+});
+
+test('in motion the two lines of the practice variation rise in together, a red ring closes on the error as the file ships, then an amber ring on the mark that stands for the bad byte with the change, and the result rises in', () => {
+  const frames = framesOf(beatOf('practice'));
+  assert.deepEqual(practiceLines(trace), [PRACTICE, PRACTICE_ANSWER]);
+  const shipped = settles(frames, (item) => item.text === PRACTICE, 342, 'the stream as the file ships', true, 0.6);
+  const changed = settles(frames, (item) => item.text === PRACTICE_ANSWER, 364, 'the stream with the change', true, 0.6);
+  // Where the canvas cannot measure, a sign is CHAR wide: the error runs from its first sign to the end of its line, and the mark is the six signs of \ufffd.
+  const error = PRACTICE.indexOf('UnicodeDecodeError'), mark = PRACTICE_ANSWER.indexOf('\\ufffd');
+  const red = closesOn(frames, RED, [X_NOTE + error * CHAR - 2, 331, (PRACTICE.length - error) * CHAR + 4, 15], 'the error as the file ships');
+  const amber = closesOn(frames, AMBER, [X_NOTE + mark * CHAR - 2, 353, 6 * CHAR + 4, 15], 'the mark with the change');
+  const told_ = settles(frames, (item) => item.text === PRACTICE_LINE, 422, 'the result of the practice', true, 0.6);
+  assert.ok(within(shipped, changed) && shipped < red && red < amber && amber < told_, 'the two lines together, then the error, then the mark, then the result');
+  assert.equal(ringsOf(frames).size, 2, 'two rings in this step');
+});
+
+test('every step ends on the picture at rest: no ring is left, every part is either not there yet or in place, and the frame is the one drawn without motion', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    const { motion } = scene(end);
+    assert.deepEqual(motion.rings, [], `${beat.kind}: no ring`);
+    const values = [...motion.bytes, ...motion.characters, ...motion.numbers, ...motion.lines, ...motion.shipped.flat(), ...motion.step.flat(), ...motion.waited.flat(), motion.stop, ...Object.values(motion.texts)];
+    assert.ok(values.length === 40 + 37 + 4 + 4 + 40 + 37 + 2 + 1 + 5 && values.every((value) => value === 0 || value === 1), `${beat.kind}: every part is either not there yet or in place`);
+    assert.equal(picture(drawnAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
+});
+
+test('for other streams too every step ends on the picture at rest: a character of four bytes cut after its second, eleven reads with ten bars, and a reply in plain letters', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const changed of [{ reply: 'ok \ud83d\ude00', cuts: [5], early: 1 }, { reply: `${'\u65e5'.repeat(13)}x`, cuts: [1, 5, 9, 13, 17, 21, 25, 29, 33, 37], early: 10 }, { reply: 'Your refund is ready.', cuts: [5, 12], early: 2 }]) {
+    const given = { ...data, ...changed }, traced = buildTrace(given), line = buildTimeline(traced);
+    const of = (seconds) => sceneAt(line, traced, given, seconds);
+    let rung = 0;
+    for (const beat of line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.deepEqual(of(end).motion.rings, [], `${changed.reply}, ${beat.kind}: no ring`);
+      assert.equal(picture(frame(W, H, of, drawScene, end)), picture(frame(W, H, (moment) => ({ ...of(moment), motion: undefined }), drawScene, end)), `${changed.reply}, ${beat.kind}: the picture at rest`);
+      for (let local = 0; local < beat.duration; local += 0.1) rung = Math.max(rung, of(beat.start + local).motion.rings.length);
+    }
+    assert.ok(rung > 0, `${changed.reply}: rings close on its parts`);
+  }
 });

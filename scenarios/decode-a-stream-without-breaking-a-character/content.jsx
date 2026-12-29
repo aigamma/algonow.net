@@ -259,8 +259,15 @@ export const content = {
           The row of the rule fills read by read in green, and a bar shows each
           byte that waited for the next read. A line then shows a stream that
           stops after three reads, which the decoder reports as an error. Amber
-          shows the practice variation. Three lines give the results. Step
-          through with the buttons. The figure rests for two minutes before it
+          shows the practice variation. Three lines give the results. In
+          motion, each byte drops into its cell as it comes, and each character
+          with its last byte; the line where a read ends grows down from its
+          top; the pieces of each read drop in one after another; a bar grows
+          from its left; and rings close on the parts that make each point: the
+          bytes of the euro sign and of the e, each character a cut falls
+          inside, its marks as shipped, the byte that waits and then the
+          character it completes, and in the practice variation the error and
+          then the mark. Step through with the buttons. The figure rests for two minutes before it
           plays again, and the motion setting in the site header can slow or
           stop it. Every result comes from the same functions in the browser and
           is compared with the Python run.

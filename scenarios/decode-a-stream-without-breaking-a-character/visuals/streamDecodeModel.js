@@ -7,6 +7,7 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which
 // the Python suite derives from the real functions, and the port with
 // python/fixtures/decoding.json, so the picture cannot drift.
+import { ease, ramp } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -174,6 +175,11 @@ export const reasonOf = (result) => result.slice(result.indexOf(': ') + 2);
 export const shown = (texts) => texts.map(ascii).join(', ');
 // The stream of the practice variation that the picture tells of: the first that is an error as the file ships.
 export const practiceOf = (trace) => { const name = Object.keys(trace.practice).find((one) => failed(trace.practice[one].shipped)) ?? Object.keys(trace.practice)[0]; return { name, ...trace.practice[name] }; };
+// The two lines of the practice variation in the picture: that stream as the file ships, and with the change.
+export const practiceLines = (trace) => {
+  const practice = practiceOf(trace);
+  return [`practice: the stream named ${practice.name}, as shipped: ${failed(practice.shipped) ? `UnicodeDecodeError, ${reasonOf(practice.shipped)}` : shown(practice.shipped)}`, `practice: with the change: ${shown(practice.answer)}`];
+};
 
 export function buildTimeline(trace) {
   const beats = [];
@@ -205,8 +211,14 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// The motion: how far a part drops (or a line of text rises) into its place, and how far a ring closes in.
+export const DROP = 8, CLOSE_IN = 6;
+// Seconds: a drop, the gap between the pieces of one read, the growth of a line or a bar, the rise of a line of text,
+// and the closing and the fading of a ring.
+const LAND = 0.35, STAGGER = 0.02, GROW = 0.35, RISE = 0.5, RING_CLOSE = 0.3, RING_FADE = 0.4;
+// A sign as the practice line writes the mark, and the width of a sign where the canvas cannot measure one.
+const MARK_WRITTEN = '\\ufffd';
+export const CHAR = 6.3;
 
 // A cell for each byte, in one row across the picture. Over the cells the characters of the reply, each over the
 // bytes that spell it; in the cells the bytes as two hexadecimal digits; under them the number of each read, and a
@@ -235,7 +247,64 @@ export function sceneAt(timeline, trace, data, elapsed) {
   // A part that is there or is not: from a moment of its beat on.
   const since = (kind, from) => beatIndex > indexOf_(kind) || (beatIndex === indexOf_(kind) && local >= from);
   const count = trace.reads.length;
-  return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
+
+  // The motion, all of it on the way to the picture that the fields below describe: a byte, a character, the number
+  // of a read and a piece of text each drop in as they come, the pieces of one read one after another; the line
+  // where a read ends grows down from its top; a bar grows from its left; a line of text rises in as it fades in;
+  // and rings close on the parts that make the point of a step, and fade once they have made it.
+  const { reads } = trace, size = trace.bytes.length;
+  const streams = readsOf(trace.bytes, trace.cuts);
+  const rows = stepped(streams).rows;
+  const byteAt = (byte) => 0.4 + 2.4 * byte / size;
+  const readAt = (place) => 0.4 + 1.8 * place / count;
+  const stepAt = (place) => 0.4 + 2.4 * place / count;
+  const readOf = (byte) => reads.findIndex((read) => read.start <= byte && byte < read.end);
+  // The characters that a cut falls inside: each with the read of its first byte and the read of its last.
+  const split = trace.characters.filter(([text, start, end]) => trace.cuts.some((cut) => start < cut && cut < end)).map(([text, start, end]) => ({ start, end, first: readOf(start), last: readOf(end - 1) }));
+  const rings = [];
+  const ringOn = (spec, color, kind, from, goneAt) => {
+    if (beatIndex !== indexOf_(kind)) return;
+    const close = ramp(local, from, RING_CLOSE), gone = ramp(local, goneAt, RING_FADE);
+    if (close > 0 && gone < 1) rings.push({ ...spec, color, close, gone });
+  };
+  // A box over the cells of some bytes, `inset` in from both sides.
+  const cells = (start, end, top, high, inset) => ({ box: [xOf(start) + inset, top, CELLS.cell * (end - start) - 2 * inset, high] });
+  // The bytes of each character of more than one byte, as its last byte comes.
+  for (const [text, start, end] of trace.characters) if (end - start > 1) ringOn(cells(start, end, CELLS.bytes - 11, 15, 2), INK, 'reply', byteAt(end - 1), byteAt(end - 1) + 0.8);
+  // A character that a cut falls inside, with its bytes, as the line of that cut comes.
+  for (const one of split) ringOn(cells(one.start, one.end, CELLS.reply - 12, CELLS.bytes + 4 - (CELLS.reply - 12), 2), INK, 'reads', readAt(one.first + 1), readAt(one.first + 1) + 0.8);
+  // As shipped, the marks of each such character, once the read of its last byte has come.
+  for (const one of split) ringOn(cells(one.start, one.end, CELLS.shipped - CELLS.box, CELLS.box + 4, 1), RED, 'shipped', readAt(one.last), readAt(one.last) + 0.8);
+  // With the rule, the bytes of it that wait after the read of its first byte, until the read of its last; and then
+  // the character, whole.
+  for (const one of split) {
+    ringOn(cells(one.start, reads[one.first].end, CELLS.bytes - 11, 15, 2), DIM, 'step', stepAt(one.first), stepAt(one.last));
+    ringOn(cells(one.start, one.end, CELLS.rule - 12, 16, 1), GREEN, 'step', stepAt(one.last), stepAt(one.last) + 0.8);
+  }
+  // The row of the rule, the reply as it was sent.
+  ringOn(cells(0, size, CELLS.rule - 12, 16, 1), GREEN, 'rule', 1.2, 2.0);
+  // The bytes that still wait when the stream stops early.
+  const stop = reads[trace.early.reads - 1].end, left = reads[trace.early.reads - 1].kept;
+  if (left) ringOn(cells(stop - left, stop, CELLS.bytes - 11, 15, 2), RED, 'early', 0.8, 1.6);
+  // The practice variation: the error as the file ships, and then the mark that stands for the bad byte with the
+  // change. A part of a line of text is measured where it is drawn.
+  const [asShipped, withChange] = practiceLines(trace);
+  if (failed(practiceOf(trace).shipped)) ringOn({ text: asShipped, y: 342, from: asShipped.indexOf('UnicodeDecodeError'), to: asShipped.length }, RED, 'practice', 1.0, 1.8);
+  if (withChange.includes(MARK_WRITTEN)) ringOn({ text: withChange, y: 364, from: withChange.indexOf(MARK_WRITTEN), to: withChange.indexOf(MARK_WRITTEN) + MARK_WRITTEN.length }, AMBER, 'practice', 1.6, 2.4);
+  // The bars of the bytes that waited grow one after another.
+  let bar = 0;
+  const bars = rows.reduce((sum, row) => sum + row.kept, 0), gap = Math.min(0.3, 1.2 / Math.max(1, bars));
+  const motion = { rings,
+    bytes: trace.bytes.map((byte, place) => state('reply', byteAt(place), LAND)),
+    characters: trace.characters.map(([text, start, end]) => state('reply', byteAt(end - 1), LAND)),
+    numbers: reads.map((read, place) => state('reads', readAt(place), LAND)),
+    lines: reads.map((read, place) => state('reads', readAt(place), GROW)),
+    shipped: streams.map((read, place) => scan(read, true).pieces.map((piece, order) => state('shipped', readAt(place) + order * STAGGER, LAND))),
+    step: rows.map((row, place) => row.pieces.map((piece, order) => state('step', stepAt(place) + order * STAGGER, LAND))),
+    waited: rows.map((row) => Array.from({ length: row.kept }, () => { bar += 1; return state('rule', 0.4 + gap * (bar - 1), GROW); })),
+    stop: state('early', 0.4, GROW),
+    texts: { note: state('early', 1.6, RISE), practice: state('practice', 0.4, RISE), shippedLine: state('shipped', 2.8, RISE), ruleLine: state('rule', 2.6, RISE), practiceLine: state('practice', 2.6, RISE) } };
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace, motion,
     bytes: Math.ceil(state('reply', 0.4, 2.4) * trace.bytes.length),
     reads: Math.ceil(state('reads', 0.4, 1.8) * count),
     shipped: Math.ceil(state('shipped', 0.4, 1.8) * count),
@@ -255,6 +324,22 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
+
+// What a picture at rest is drawn with: no motion, every part in its place.
+const REST = { rings: [], bytes: [], characters: [], numbers: [], lines: [], shipped: [], step: [], waited: [], texts: {} };
+const got = (list, key) => (list === undefined || list[key] === undefined ? 1 : list[key]);
+const away = (progress) => DROP * (1 - ease(progress));
+// The width of a text at the size it is drawn; where the canvas cannot measure, CHAR a sign.
+export const widthOf = (ctx, text) => {
+  const measured = typeof ctx.measureText === 'function' ? ctx.measureText(text) : undefined;
+  return measured && Number.isFinite(measured.width) ? measured.width : text.length * CHAR;
+};
+// The box of a ring on a part of a line of text: from the left of its first sign to the right of its last, 2 px out.
+function textBox(ctx, ring) {
+  ctx.font = `10.5px ${MONO}`;
+  const left = X_NOTE + widthOf(ctx, ring.text.slice(0, ring.from)), right = X_NOTE + widthOf(ctx, ring.text.slice(0, ring.to));
+  return [left - 2, ring.y - 11, right - left + 4, 15];
+}
 
 function label_(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -278,7 +363,8 @@ export function drawScene(ctx, scene) {
   const bar = (x, y, wide_, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide_, high); };
   const { trace } = scene;
   const { reads } = trace;
-  const practice = practiceOf(trace), inside = insideCuts(trace);
+  const m = scene.motion || REST;
+  const inside = insideCuts(trace);
   const streams = readsOf(trace.bytes, trace.cuts);
   label_(ctx, `${several(trace.bytes.length, 'byte', 'bytes')} in ${several(reads.length, 'read', 'reads')}: as shipped ${several(trace.shipped.marks, 'mark', 'marks')} for bytes that could not be read, and with the rule ${trace.rule.marks}`, X_NOTE, 30, INK, 13);
   label_(ctx, 'a cell is a byte; a character stands over the bytes that spell it, and a line is where a read from the network ends', X_NOTE, 50, DIM);
@@ -289,38 +375,60 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'read', X_NOTE, CELLS.read);
   label_(ctx, 'shipped', X_NOTE, CELLS.shipped, RED);
   label_(ctx, 'the rule', X_NOTE, CELLS.rule, GREEN);
-  for (const [text, start, end] of trace.characters) if (end <= scene.bytes) label_(ctx, text, middle(start, end), CELLS.reply, INK, 10.5, 'center');
-  trace.bytes.slice(0, scene.bytes).forEach((byte, place) => label_(ctx, hex(byte), middle(place, place + 1), CELLS.bytes, byte > 0x7f ? INK : DIM, 10.5, 'center'));
+  trace.characters.forEach(([text, start, end], index) => {
+    const drop = got(m.characters, index);
+    if (end <= scene.bytes && drop > 0) label_(ctx, text, middle(start, end), CELLS.reply - away(drop), INK, 10.5, 'center');
+  });
+  trace.bytes.slice(0, scene.bytes).forEach((byte, place) => {
+    const drop = got(m.bytes, place);
+    if (drop > 0) label_(ctx, hex(byte), middle(place, place + 1), CELLS.bytes - away(drop), byte > 0x7f ? INK : DIM, 10.5, 'center');
+  });
+  // A line where a read ends grows down from its top.
   reads.slice(0, scene.reads).forEach((read, place) => {
-    label_(ctx, String(place + 1), middle(read.start, read.end), CELLS.read, DIM, 10.5, 'center');
-    if (place > 0) bar(xOf(read.start), CELLS.top, 1, CELLS.foot - CELLS.top, cutCharacter(trace, read.start) === null ? DIM : INK);
+    const drop = got(m.numbers, place), grown = got(m.lines, place);
+    if (drop > 0) label_(ctx, String(place + 1), middle(read.start, read.end), CELLS.read - away(drop), DIM, 10.5, 'center');
+    if (place > 0 && grown > 0) bar(xOf(read.start), CELLS.top, 1, grown === 1 ? CELLS.foot - CELLS.top : (CELLS.foot - CELLS.top) * ease(grown), cutCharacter(trace, read.start) === null ? DIM : INK);
   });
 
   // Each read alone: its characters in grey, and a red box over the bytes of each mark.
   streams.slice(0, scene.shipped).forEach((read, place) => {
-    for (const piece of scan(read, true).pieces) {
+    scan(read, true).pieces.forEach((piece, order) => {
+      const drop = got(m.shipped[place], order);
+      if (drop <= 0) return;
+      const lift = away(drop);
       const start = reads[place].start + piece.start, end = reads[place].start + piece.end;
-      if (piece.reason) bar(xOf(start) + CELLS.inset, CELLS.shipped - CELLS.box + 2, CELLS.cell * (end - start) - 2 * CELLS.inset, CELLS.box, RED);
-      else label_(ctx, piece.text, middle(start, end), CELLS.shipped, DIM, 10.5, 'center');
-    }
+      if (piece.reason) bar(xOf(start) + CELLS.inset, CELLS.shipped - CELLS.box + 2 - lift, CELLS.cell * (end - start) - 2 * CELLS.inset, CELLS.box, RED);
+      else label_(ctx, piece.text, middle(start, end), CELLS.shipped - lift, DIM, 10.5, 'center');
+    });
   });
   // The decoder read by read: the characters that each read completes in green, and a bar under a byte that waited.
   stepped(streams).rows.slice(0, scene.step).forEach((row, place) => {
-    for (const piece of row.pieces) label_(ctx, piece.text, middle(piece.start, piece.end), CELLS.rule, GREEN, 10.5, 'center');
-    if (scene.waited) for (let byte = reads[place].end - row.kept; byte < reads[place].end; byte += 1) bar(xOf(byte) + CELLS.inset, CELLS.waited, CELLS.cell - 2 * CELLS.inset, 2, DIM);
+    row.pieces.forEach((piece, order) => {
+      const drop = got(m.step[place], order);
+      if (drop > 0) label_(ctx, piece.text, middle(piece.start, piece.end), CELLS.rule - away(drop), GREEN, 10.5, 'center');
+    });
+    // A bar grows from its left.
+    if (scene.waited) for (let byte = reads[place].end - row.kept; byte < reads[place].end; byte += 1) {
+      const grown = got(m.waited[place], byte - (reads[place].end - row.kept));
+      if (grown > 0) bar(xOf(byte) + CELLS.inset, CELLS.waited, grown === 1 ? CELLS.cell - 2 * CELLS.inset : (CELLS.cell - 2 * CELLS.inset) * ease(grown), 2, DIM);
+    }
   });
 
   // Where the stream stops early, and what the decoder says to it: a red bar under the bytes that still waited, or
   // a green one between two cells when none did. Then the practice variation.
   const stop = reads[trace.early.reads - 1].end, left = reads[trace.early.reads - 1].kept;
-  if (scene.stop) bar(left ? xOf(stop - left) + CELLS.inset : xOf(stop) - 1, CELLS.stop, left ? CELLS.cell * left - 2 * CELLS.inset : 3, 3, left ? RED : GREEN);
-  say(scene.note, `a stream that stops after ${several(trace.early.reads, 'read', 'reads')}: ${failed(trace.early.result) ? `UnicodeDecodeError, ${reasonOf(trace.early.result)}` : 'no error, since it ends between two characters'}`, X_NOTE, CELLS.note, INK);
-  say(scene.practice, `practice: the stream named ${practice.name}, as shipped: ${failed(practice.shipped) ? `UnicodeDecodeError, ${reasonOf(practice.shipped)}` : shown(practice.shipped)}`, X_NOTE, 342, AMBER);
-  say(scene.practice, `practice: with the change: ${shown(practice.answer)}`, X_NOTE, 364, AMBER);
+  const grown = got(m, 'stop'), long = left ? CELLS.cell * left - 2 * CELLS.inset : 3;
+  if (scene.stop && grown > 0) bar(left ? xOf(stop - left) + CELLS.inset : xOf(stop) - 1, CELLS.stop, grown === 1 ? long : long * ease(grown), 3, left ? RED : GREEN);
+  // A line of text rises into its place as it fades in.
+  const rise = (key) => away(got(m.texts, key));
+  say(scene.note, `a stream that stops after ${several(trace.early.reads, 'read', 'reads')}: ${failed(trace.early.result) ? `UnicodeDecodeError, ${reasonOf(trace.early.result)}` : 'no error, since it ends between two characters'}`, X_NOTE, CELLS.note + rise('note'), INK);
+  const [asShipped, withChange] = practiceLines(trace);
+  say(scene.practice, asShipped, X_NOTE, 342 + rise('practice'), AMBER);
+  say(scene.practice, withChange, X_NOTE, 364 + rise('practice'), AMBER);
 
-  say(scene.shippedLine, `as shipped: ${several(trace.shipped.marks, 'mark', 'marks')} in the text${inside.length ? `, since ${several(inside.length, 'cut falls', 'cuts fall')} inside a character` : ', since no cut falls inside a character'}`, X_NOTE, 386, RED);
-  say(scene.ruleLine, `with the rule: ${several(trace.rule.marks, 'mark', 'marks')}; the reply arrives as it was sent, and at most ${several(mostKept(trace), 'byte waits', 'bytes wait')} for the next read`, X_NOTE, 404, GREEN);
-  say(scene.practiceLine, 'practice: a byte that cannot be read becomes one mark, and the rest of the reply arrives', X_NOTE, 422, AMBER);
+  say(scene.shippedLine, `as shipped: ${several(trace.shipped.marks, 'mark', 'marks')} in the text${inside.length ? `, since ${several(inside.length, 'cut falls', 'cuts fall')} inside a character` : ', since no cut falls inside a character'}`, X_NOTE, 386 + rise('shippedLine'), RED);
+  say(scene.ruleLine, `with the rule: ${several(trace.rule.marks, 'mark', 'marks')}; the reply arrives as it was sent, and at most ${several(mostKept(trace), 'byte waits', 'bytes wait')} for the next read`, X_NOTE, 404 + rise('ruleLine'), GREEN);
+  say(scene.practiceLine, 'practice: a byte that cannot be read becomes one mark, and the rest of the reply arrives', X_NOTE, 422 + rise('practiceLine'), AMBER);
 
   // The key.
   bar(30, 443, 8, 8, RED);
@@ -331,4 +439,17 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'the rule', 642, 451);
   bar(778, 446, 18, 2, AMBER);
   label_(ctx, 'practice', 803, 451);
+
+  // The rings, last, over everything: each closes in on its part, and fades once it has made its point.
+  for (const ring of m.rings) {
+    const box = ring.box || textBox(ctx, ring);
+    const out = CLOSE_IN * (1 - ease(ring.close));
+    ctx.globalAlpha = 1 - ring.gone;
+    ctx.strokeStyle = ring.color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.rect(box[0] - out, box[1] - out, box[2] + 2 * out, box[3] + 2 * out);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
 }

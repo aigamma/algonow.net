@@ -5,6 +5,8 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -132,9 +134,13 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// How the figure moves: the chunks drop into the strip one by one; in each beat the chunk lifts and a copy of its
+// card glides down into the buffer, landing as its characters appear there; each released line slides from the head
+// of the buffer into its row of the log (the log scrolling up when it is full), and each new delta drops into the
+// reply; what shipped drops in, and a red ring closes in on the chunk where it crashed; in the practice the usage
+// tag flies from its line in the log to the captured usage, which drops in.
+export const DROP = 8, CLOSE_IN = 8;
+export const SLIDE = 0.3;
 const STAGES = ['intro', 'chunk', 'outro', 'shipped', 'practice-intro', 'practice'];
 
 function afterLines(appended, count) {
@@ -155,7 +161,7 @@ export function sceneAt(timeline, trace, elapsed) {
   let releasedHere = 0;        // lines released from the current step
   if (beat.kind === 'chunk') {
     consumed = beat.index;
-    appending = easeInOut(ramp(local, APPEND_AT, APPEND));
+    appending = ease(ramp(local, APPEND_AT, APPEND));
     const step = trace.steps[beat.index];
     releasedHere = Math.min(step.lines.length, Math.floor(Math.max(0, local - RELEASE_AT + 1e-9) / RELEASE_EACH));
     if (releasedHere >= step.lines.length && local >= RELEASE_AT + step.lines.length * RELEASE_EACH) consumed = beat.index + 1;
@@ -165,35 +171,59 @@ export function sceneAt(timeline, trace, elapsed) {
   if (current === null) buffer = consumed ? trace.steps[consumed - 1].remaining : '';
   else if (appending < 1) buffer = consumed ? trace.steps[consumed - 1].remaining : '';
   else buffer = afterLines(trace.steps[current].appended, releasedHere);
+  // Each line released in this beat slides from the head of the buffer into the log; the k-th (from 0) is released
+  // RELEASE_AT + (k + 1) * RELEASE_EACH into the beat.
+  const here = beat.kind === 'chunk' ? beat.index : -1;
+  const slideOf = (i, k) => (i === here ? ramp(local, RELEASE_AT + (k + 1) * RELEASE_EACH, SLIDE) : 1);
   const released = [];
-  for (let i = 0; i < consumed; i += 1) released.push(...trace.steps[i].lines.map((line) => ({ ...line, chunk: i + 1 })));
-  if (current !== null) released.push(...trace.steps[current].lines.slice(0, releasedHere).map((line) => ({ ...line, chunk: current + 1 })));
+  for (let i = 0; i < consumed; i += 1) released.push(...trace.steps[i].lines.map((line, k) => ({ ...line, chunk: i + 1, slide: slideOf(i, k) })));
+  if (current !== null) released.push(...trace.steps[current].lines.slice(0, releasedHere).map((line, k) => ({ ...line, chunk: current + 1, slide: slideOf(current, k) })));
   let text = '';
   for (const line of released) if (line.kind === 'event') text += line.delta;
   const eventsSoFar = released.filter((line) => line.kind === 'event' || line.kind === 'usage').length;
+  // The newest delta drops into the reply as its line is released.
+  const newest = released.filter((line) => line.kind === 'event').pop();
+  const replyDrop = newest && newest.slide < 1 ? { old: text.slice(0, text.length - newest.delta.length), delta: newest.delta, p: newest.slide } : null;
   const finished = trace.steps.length;
   const chunks = trace.chunks.map((chunk, index) => ({
     ...chunk,
     state: index < consumed ? 'consumed' : (index === current ? (appending > 0 ? 'current' : 'next') : (index >= finished ? 'unread' : 'waiting')),
     appending: index === current ? appending : (index < consumed ? 1 : 0),
+    appear: beat.kind === 'intro' ? ramp(local, 0.1 + index * 0.15, 0.4) : 1,
   }));
+  const flight = beat.kind === 'chunk' && current !== null && appending > 0 && appending < 1 ? { chunk: current, p: ramp(local, APPEND_AT, APPEND) } : null;
+  const crash = beat.kind === 'shipped' ? { chunk: trace.shipped.crashed_at, close: ramp(local, 0.9, 0.5), gone: ramp(local, 2.3, 0.4) } : null;
   const done = released.some((line) => line.kind === 'done');
-  const shippedAlpha = beat.kind === 'shipped' ? easeInOut(ramp(local, 0.2, 0.6)) : (beat.kind === 'intro' && local >= INTRO_LATE_AT ? easeInOut(ramp(local, INTRO_LATE_AT, 0.6)) : 0);
-  const practiceAlpha = beat.kind === 'practice' ? easeInOut(ramp(local, 0.2, 0.8)) : (stage > 5 ? 1 : 0);
+  const shippedAlpha = beat.kind === 'shipped' ? ease(ramp(local, 0.2, 0.6)) : (beat.kind === 'intro' && local >= INTRO_LATE_AT ? ease(ramp(local, INTRO_LATE_AT, 0.6)) : 0);
+  const practiceFly = beat.kind === 'practice' ? ramp(local, 0.2, 0.6) : 0;
+  const practiceAlpha = beat.kind === 'practice' ? ease(ramp(local, 0.8, 0.5)) : (stage > 5 ? 1 : 0);
   const caption = beat.kind === 'intro' && local >= INTRO_LATE_AT ? beat.captionLate : beat.caption;
   return { t, beatIndex, beat: beat.kind, caption, chunks, buffer, released, text, eventsSoFar, consumed, current, done, shippedAlpha, practiceAlpha,
-    waiting: buffer.length, finished: t >= timeline.duration };
+    waiting: buffer.length, finished: t >= timeline.duration, flight, replyDrop, crash, practiceFly };
 }
 
 // ------------------------------------------------------------------ drawing
 
 const INK = '#e9edf6', DIM = '#9aa5bd', PANEL = '#1e2740', LINE = '#232c40', BG = '#0d1119';
 const BLUE = '#5da2ff', GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e06767';
+const CHIP = '#2b3658';          // the backing of a line on its way to the log, so it reads clearly over what it passes
+export const COLOR = { ink: INK, dim: DIM, blue: BLUE, green: GREEN, amber: AMBER, red: RED, bg: BG, chip: CHIP };
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const STRIP_Y = 78, CHUNK_W = 118, CHUNK_H = 40, CHUNK_X0 = 28;
-const BUF_X = 28, BUF_Y = 150, BUF_W = 470, BUF_H = 150;
-const LOG_X = 522, LOG_Y = 150, LOG_W = 350, LOG_H = 240;
-const OUT_Y = 328;
+export const STRIP_Y = 78, CHUNK_W = 118, CHUNK_H = 40, CHUNK_X0 = 28;
+export const BUF_X = 28, BUF_Y = 150, BUF_W = 470, BUF_H = 150;
+export const LOG_X = 522, LOG_Y = 150, LOG_W = 350, LOG_H = 240;
+export const OUT_Y = 328;
+export const LOG_ROWS = 13, LOG_PITCH = 15;
+// Where a chunk's card glides as it is appended: from its place in the strip down to the start of the buffer's text,
+// shrinking to SHRINK of its size.
+export const SHRINK = 0.6;
+export const appendPath = (number) => ({ from: { x: CHUNK_X0 + (number - 1) * (CHUNK_W + 10), y: STRIP_Y }, to: { x: BUF_X + 12, y: BUF_Y + 26 } });
+// The width of a text at a font size: measured by the canvas, or 0.6 em a character where it cannot measure.
+function textWidth(ctx, text, size) {
+  ctx.font = `${size}px ${MONO}`;
+  const measured = ctx.measureText(text);
+  return measured && measured.width > 0 ? measured.width : text.length * size * 0.6;
+}
 
 function rounded(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -202,6 +232,22 @@ function rounded(ctx, x, y, w, h, r) {
 }
 
 const visible = (text) => text.replace(/\n/g, '⏎');
+
+// One line of the log: its kind, coloured, and what it carried; on its way to the log it rides a backing chip.
+function drawEntry(ctx, line, x, y, alpha, chip = 0) {
+  const detail = line.kind === 'event' ? `delta ${JSON.stringify(line.delta)}` : (line.kind === 'blank' ? '(separator)' : line.line.trim().slice(0, 32));
+  if (chip > 0) {
+    ctx.globalAlpha = chip;
+    ctx.fillStyle = CHIP;
+    rounded(ctx, x - 5, y - 11, 68 + textWidth(ctx, detail, 10) + 10, 15, 4); ctx.fill();
+  }
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = line.kind === 'event' ? GREEN : (line.kind === 'done' ? AMBER : (line.kind === 'usage' ? BLUE : DIM));
+  ctx.fillText(line.kind, x, y);
+  ctx.fillStyle = line.kind === 'event' ? INK : DIM;
+  ctx.fillText(detail, x + 68, y);
+  ctx.globalAlpha = 1;
+}
 
 function wrap(text, width) {
   const lines = [];
@@ -223,9 +269,10 @@ export function drawScene(ctx, scene, trace) {
   ctx.fillStyle = DIM;
   ctx.fillText('network chunks in arrival order', CHUNK_X0, STRIP_Y - 12);
   for (const chunk of scene.chunks) {
+    if (chunk.appear <= 0) continue;
     const x = CHUNK_X0 + (chunk.number - 1) * (CHUNK_W + 10);
-    const lift = chunk.state === 'current' ? -6 * Math.sin(Math.PI * Math.min(1, chunk.appending)) : 0;
-    ctx.globalAlpha = chunk.state === 'consumed' ? 0.45 : (chunk.state === 'unread' ? 0.3 : 1);
+    const lift = (chunk.state === 'current' ? -6 * Math.sin(Math.PI * Math.min(1, chunk.appending)) : 0) - DROP * (1 - ease(chunk.appear));
+    ctx.globalAlpha = (chunk.state === 'consumed' ? 0.45 : (chunk.state === 'unread' ? 0.3 : 1)) * chunk.appear;
     ctx.fillStyle = chunk.state === 'current' ? BLUE : PANEL;
     rounded(ctx, x, STRIP_Y + lift, CHUNK_W, CHUNK_H, 5); ctx.fill();
     ctx.fillStyle = chunk.state === 'current' ? BG : INK;
@@ -234,6 +281,17 @@ export function drawScene(ctx, scene, trace) {
     ctx.fillStyle = chunk.state === 'current' ? BG : DIM;
     ctx.font = `9.5px ${MONO}`;
     ctx.fillText(chunk.state === 'unread' ? 'never read' : `${chunk.length} chars`, x + 8, STRIP_Y + lift + 31);
+    ctx.globalAlpha = 1;
+  }
+  // What shipped: a red ring closes in on the chunk where it crashed, and leaves before the step ends.
+  if (scene.crash && scene.crash.close > 0 && scene.crash.gone < 1) {
+    const x = CHUNK_X0 + (scene.crash.chunk - 1) * (CHUNK_W + 10);
+    const out = CLOSE_IN * (1 - ease(scene.crash.close));
+    ctx.globalAlpha = 1 - scene.crash.gone;
+    ctx.strokeStyle = RED;
+    ctx.lineWidth = 2;
+    rounded(ctx, x - out, STRIP_Y - out, CHUNK_W + 2 * out, CHUNK_H + 2 * out, 5 + out); ctx.stroke();
+    ctx.lineWidth = 1;
     ctx.globalAlpha = 1;
   }
 
@@ -248,6 +306,20 @@ export function drawScene(ctx, scene, trace) {
   ctx.font = `11px ${MONO}`;
   ctx.fillStyle = scene.done ? DIM : INK;
   wrap(visible(scene.buffer), 52).slice(0, 7).forEach((line, index) => ctx.fillText(line, BUF_X + 12, BUF_Y + 40 + index * 15));
+  // The chunk on its way down into the buffer.
+  if (scene.flight) {
+    const number = scene.chunks[scene.flight.chunk].number;
+    const { from, to } = appendPath(number);
+    const q = ease(scene.flight.p);
+    const scale = lerp(1, SHRINK, q);
+    const x = lerp(from.x, to.x, q);
+    const y = lerp(from.y, to.y, q);
+    ctx.fillStyle = BLUE;
+    rounded(ctx, x, y, CHUNK_W * scale, CHUNK_H * scale, 5); ctx.fill();
+    ctx.fillStyle = BG;
+    ctx.font = `${(11 * scale).toFixed(2)}px ${MONO}`;
+    ctx.fillText(`chunk ${number}`, x + 8 * scale, y + 16 * scale);
+  }
 
   // The released lines.
   ctx.fillStyle = PANEL;
@@ -257,15 +329,19 @@ export function drawScene(ctx, scene, trace) {
   ctx.font = `10px ${MONO}`;
   ctx.fillStyle = DIM;
   ctx.fillText(`lines released: ${scene.released.length}, events ${scene.eventsSoFar}`, LOG_X + 12, LOG_Y + 18);
-  const shown = scene.released.slice(-13);
+  // Each released line slides from the head of the buffer into its row; when the log is full the rows scroll up as it
+  // comes, and the top line leaves.
+  const shown = scene.released.slice(-LOG_ROWS);
+  const last = scene.released[scene.released.length - 1];
+  const scrolling = scene.released.length > LOG_ROWS && last && last.slide < 1;
+  const shift = scrolling ? LOG_PITCH * (1 - ease(last.slide)) : 0;
+  if (scrolling) drawEntry(ctx, scene.released[scene.released.length - LOG_ROWS - 1], LOG_X + 12, LOG_Y + 36 - LOG_PITCH + shift, 1 - ease(last.slide));
   shown.forEach((line, index) => {
-    const y = LOG_Y + 36 + index * 15;
-    const colour = line.kind === 'event' ? GREEN : (line.kind === 'done' ? AMBER : (line.kind === 'usage' ? BLUE : DIM));
-    ctx.fillStyle = colour;
-    ctx.fillText(line.kind, LOG_X + 12, y);
-    ctx.fillStyle = line.kind === 'event' ? INK : DIM;
-    const detail = line.kind === 'event' ? `delta ${JSON.stringify(line.delta)}` : (line.kind === 'blank' ? '(separator)' : line.line.trim().slice(0, 32));
-    ctx.fillText(detail, LOG_X + 80, y);
+    const y = LOG_Y + 36 + index * LOG_PITCH;
+    if (line.slide < 1) {
+      const q = ease(line.slide);
+      drawEntry(ctx, line, lerp(BUF_X + 12, LOG_X + 12, q), lerp(BUF_Y + 40, y, q), 1, 1 - ramp(line.slide, 0.75, 0.25));
+    } else drawEntry(ctx, line, LOG_X + 12, y + shift, 1);
   });
 
   // The assembled reply.
@@ -278,26 +354,44 @@ export function drawScene(ctx, scene, trace) {
   rounded(ctx, BUF_X, OUT_Y, BUF_W, 34, 6); ctx.stroke();
   ctx.font = `12px ${MONO}`;
   ctx.fillStyle = INK;
-  ctx.fillText(scene.text, BUF_X + 12, OUT_Y + 22);
+  if (scene.replyDrop) {             // the newest delta drops in at the end of the reply
+    const { old, delta, p } = scene.replyDrop;
+    const advance = textWidth(ctx, old, 12);
+    if (old) ctx.fillText(old, BUF_X + 12, OUT_Y + 22);
+    ctx.globalAlpha = p;
+    ctx.fillText(delta, BUF_X + 12 + advance, OUT_Y + 22 - DROP * (1 - ease(p)));
+    ctx.globalAlpha = 1;
+  } else ctx.fillText(scene.text, BUF_X + 12, OUT_Y + 22);
   if (scene.shippedAlpha > 0) {
+    const fall = DROP * (1 - ease(scene.shippedAlpha));
     ctx.globalAlpha = scene.shippedAlpha;
     ctx.font = `10px ${MONO}`;
     ctx.fillStyle = RED;
-    ctx.fillText(`what shipped: crashed at chunk ${trace.shipped.crashed_at}, delivered only`, BUF_X, OUT_Y + 58);
+    ctx.fillText(`what shipped: crashed at chunk ${trace.shipped.crashed_at}, delivered only`, BUF_X, OUT_Y + 58 - fall);
     ctx.fillStyle = PANEL;
-    rounded(ctx, BUF_X, OUT_Y + 64, BUF_W, 30, 6); ctx.fill();
+    rounded(ctx, BUF_X, OUT_Y + 64 - fall, BUF_W, 30, 6); ctx.fill();
     ctx.strokeStyle = RED;
-    rounded(ctx, BUF_X, OUT_Y + 64, BUF_W, 30, 6); ctx.stroke();
+    rounded(ctx, BUF_X, OUT_Y + 64 - fall, BUF_W, 30, 6); ctx.stroke();
     ctx.font = `12px ${MONO}`;
     ctx.fillStyle = RED;
-    ctx.fillText(`${trace.shipped.delivered}▌`, BUF_X + 12, OUT_Y + 84);
+    ctx.fillText(`${trace.shipped.delivered}▌`, BUF_X + 12, OUT_Y + 84 - fall);
     ctx.globalAlpha = 1;
+  }
+  // The practice: the usage tag flies from its line in the log down to where the captured usage then drops in.
+  if (scene.practiceFly > 0 && scene.practiceFly < 1) {
+    const row = shown.findIndex((line) => line.kind === 'usage');
+    if (row >= 0) {
+      const q = ease(scene.practiceFly);
+      ctx.fillStyle = BLUE;
+      ctx.font = `${lerp(10, 11, q).toFixed(2)}px ${MONO}`;
+      ctx.fillText('usage', lerp(LOG_X + 12, LOG_X, q), lerp(LOG_Y + 36 + row * LOG_PITCH, OUT_Y + 84 - DROP, q));
+    }
   }
   if (scene.practiceAlpha > 0) {
     ctx.globalAlpha = scene.practiceAlpha;
     ctx.fillStyle = BLUE;
     ctx.font = `11px ${MONO}`;
-    ctx.fillText(`usage captured: ${trace.practice.usage.output_tokens} output tokens`, LOG_X, OUT_Y + 84);
+    ctx.fillText(`usage captured: ${trace.practice.usage.output_tokens} output tokens`, LOG_X, OUT_Y + 84 - DROP * (1 - ease(scene.practiceAlpha)));
     ctx.globalAlpha = 1;
   }
 }

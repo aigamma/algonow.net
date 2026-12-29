@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, readStream, shipped, W, H } from '../scenarios/parse-streamed-model-events/visuals/streamModel.js';
+import { DROP, CLOSE_IN, COLOR, STRIP_Y, CHUNK_W, CHUNK_X0, BUF_X, BUF_Y, LOG_X, LOG_Y, OUT_Y, LOG_ROWS, LOG_PITCH, SHRINK, appendPath } from '../scenarios/parse-streamed-model-events/visuals/streamModel.js';
+import { near, motionRecorder } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/parse-streamed-model-events/python/fixtures/chunks.json');
@@ -109,4 +111,178 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
     drawScene(ctx, sceneAt(timeline, trace, t), trace);
   }
   for (const needed of ['fillRect', 'fillText', 'stroke', 'fill', 'beginPath']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- motion
+
+// The recorder takes a rounded rectangle as the rectangle it rounds, so the cards and outlines are seen.
+const drawnAt = (seconds) => {
+  const out = motionRecorder(W, H);
+  const ctx = new Proxy(out.ctx, {
+    get: (target, key) => (key === 'roundRect' ? (x, y, w, h) => target.rect(x, y, w, h) : target[key]),
+    set: (target, key, value) => { target[key] = value; return true; },
+  });
+  drawScene(ctx, sceneAt(timeline, trace, seconds), trace);
+  return out;
+};
+const scene = (seconds) => sceneAt(timeline, trace, seconds);
+const rising = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const distinct = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+const span = (from, to, every = 0.02) => { const out = []; for (let t = from; t <= to + 1e-9; t += every) out.push(t); return out; };
+const momentsIn = (beat) => span(beat.start, beat.start + beat.duration - 1e-6);
+const beatOf = (kind) => timeline.beats.find((beat) => beat.kind === kind);
+const chunkBeats = timeline.beats.filter((beat) => beat.kind === 'chunk');
+const kindColor = (kind) => (kind === 'event' ? COLOR.green : (kind === 'done' ? COLOR.amber : (kind === 'usage' ? COLOR.blue : COLOR.dim)));
+const rowY = (index) => LOG_Y + 36 + Math.min(index, LOG_ROWS - 1) * LOG_PITCH;
+const before = (index) => expected.steps.slice(0, index).reduce((sum, step) => sum + step.lines.length, 0);
+
+test('the chunks drop into the arrival strip one by one', () => {
+  const firsts = trace.chunks.map((chunk) => {
+    const ys = [];
+    let first = null;
+    for (const t of momentsIn(beatOf('intro'))) {
+      const label = drawnAt(t).texts.find((item) => item.text === `chunk ${chunk.number}` && near(item.x, CHUNK_X0 + (chunk.number - 1) * (CHUNK_W + 10) + 8) && item.alpha > 0);
+      if (label) { ys.push(label.y); first ??= t; }
+    }
+    rising(ys, `chunk ${chunk.number}`);
+    assert.ok(distinct(ys) >= 5 && near(ys[0], STRIP_Y + 16 - DROP, 0.5) && near(ys[ys.length - 1], STRIP_Y + 16), `chunk ${chunk.number} is seen dropping in`);
+    return first;
+  });
+  rising(firsts, 'the chunks drop in in arrival order');
+  assert.equal(new Set(firsts).size, trace.chunks.length);
+});
+
+test("in each beat a copy of the chunk's card glides straight down into the buffer, landing as its characters appear there", () => {
+  chunkBeats.forEach((beat) => {
+    const number = beat.index + 1;
+    const { from, to } = appendPath(number);
+    const shares = [];
+    let landed = null;
+    for (const t of momentsIn(beat)) {
+      const copy = drawnAt(t).paths.find((item) => item.kind === 'fill' && item.color === COLOR.blue && (item.box[2] - item.box[0] < CHUNK_W - 1e-6 || item.box[1] > STRIP_Y + 1e-6));
+      const now = scene(t);
+      if (copy) {
+        const share = (copy.box[0] - from.x) / (to.x - from.x);
+        assert.ok(near(copy.box[1], from.y + (to.y - from.y) * share, 1e-6), `chunk ${number}'s card keeps to its straight way`);
+        assert.ok(near(copy.box[2] - copy.box[0], CHUNK_W * (1 + (SHRINK - 1) * share), 1e-6), 'and shrinks as it goes');
+        assert.notEqual(now.buffer, expected.steps[beat.index].appended, 'the buffer waits for the chunk to land');
+        shares.push(share);
+      } else if (shares.length && landed === null) {
+        landed = t;
+        assert.equal(now.buffer, expected.steps[beat.index].appended, `chunk ${number}'s characters appear as it lands`);
+      }
+    }
+    rising(shares, `chunk ${number}'s card`);
+    assert.ok(distinct(shares) >= 5 && shares[0] < 0.2 && shares[shares.length - 1] > 0.8 && landed !== null, `chunk ${number}'s card is seen gliding into the buffer`);
+  });
+});
+
+test('each released line slides one at a time from the head of the buffer into its row of the log, and the newest delta drops into the reply', () => {
+  chunkBeats.forEach((beat) => {
+    const step = expected.steps[beat.index];
+    const starts = [];
+    const ends = [];
+    step.lines.forEach((line, k) => {
+      const index = before(beat.index) + k;
+      const shares = [];
+      let first = null;
+      let last = null;
+      for (const t of momentsIn(beat)) {
+        // A line is released every RELEASE_EACH seconds and slides for as long, so only the newest can be on its way.
+        if (scene(t).released.length !== index + 1) continue;
+        const drawn = drawnAt(t);
+        const kind = drawn.texts.find((item) => item.text === line.kind && item.color === kindColor(line.kind) && item.x > BUF_X + 12 + 1e-6 && item.x < LOG_X + 12 - 1e-6);
+        if (!kind) continue;
+        const share = (kind.x - BUF_X - 12) / (LOG_X - BUF_X);
+        assert.ok(near(kind.y, BUF_Y + 40 + (rowY(index) - BUF_Y - 40) * share, 1e-6), `line ${index + 1} slides straight to its row`);
+        assert.ok(drawn.texts.some((item) => near(item.x, kind.x + 68) && near(item.y, kind.y)), 'what it carried travels with it');
+        assert.ok(drawn.paths.some((item) => item.kind === 'fill' && item.color === COLOR.chip && item.alpha > 0 && item.box[0] < kind.x && item.box[1] < kind.y - 8 && item.box[3] > kind.y),
+          'on a backing chip, so it reads clearly over the text it passes');
+        shares.push(share);
+        first ??= t;
+        last = t;
+      }
+      rising(shares, `line ${index + 1}`);
+      assert.ok(distinct(shares) >= 5 && shares[0] < 0.2 && shares[shares.length - 1] > 0.8, `line ${index + 1} (${line.kind}) is seen sliding into the log`);
+      starts.push(first);
+      ends.push(last);
+      if (line.kind === 'event') {
+        const old = step.text.slice(0, step.text.length - step.lines.slice(k).filter((rest) => rest.kind === 'event').reduce((sum, rest) => sum + rest.delta.length, 0));
+        const ys = [];
+        for (const t of momentsIn(beat)) {
+          const delta = drawnAt(t).texts.find((item) => item.text === line.delta && item.color === COLOR.ink && near(item.x, BUF_X + 12 + old.length * 12 * 0.6) && item.alpha > 0 && item.y <= OUT_Y + 22 + 1e-9);
+          if (delta && delta.y < OUT_Y + 22 - 1e-9) ys.push(delta.y);
+        }
+        rising(ys, `the delta ${JSON.stringify(line.delta)}`);
+        assert.ok(distinct(ys) >= 5, `the delta ${JSON.stringify(line.delta)} is seen dropping into the reply`);
+      }
+    });
+    for (let k = 1; k < starts.length; k += 1) assert.ok(starts[k] > ends[k - 1], 'one line at a time');
+    assert.equal(drawnAt(beat.start + beat.duration - 0.01).paths.filter((item) => item.color === COLOR.chip).length, 0, 'every chip is gone once its line has landed');
+  });
+});
+
+test('when the log is full its rows scroll up as each new line comes, and the top line leaves', () => {
+  const total = expected.steps.reduce((sum, step) => sum + step.lines.length, 0);
+  assert.ok(total > LOG_ROWS, 'the run releases more lines than the log shows');
+  const beat = chunkBeats[chunkBeats.length - 1];
+  const ys = [];
+  for (const t of momentsIn(beat)) {
+    const now = scene(t);
+    if (now.released.length <= LOG_ROWS) continue;
+    const top = now.released[now.released.length - LOG_ROWS];
+    const label = drawnAt(t).texts.find((item) => item.text === top.kind && near(item.x, LOG_X + 12) && item.alpha === 1 && item.y >= rowY(0) - 1e-9 && item.y <= rowY(1) + 1e-9);
+    ys.push([now.released.length, label.y]);
+  }
+  for (const count of [...new Set(ys.map(([count]) => count))]) {
+    const seen = ys.filter(([each]) => each === count).map(([, y]) => y);
+    rising(seen.map((y) => -y), `the rows as line ${count} comes`);
+    assert.ok(distinct(seen) >= 5 && near(seen[0], rowY(0) + LOG_PITCH, 0.5) && near(seen[seen.length - 1], rowY(0), 0.5), `the rows are seen scrolling up as line ${count} comes`);
+  }
+});
+
+test('what shipped drops in, and a red ring closes in on the chunk where it crashed and leaves before the step ends', () => {
+  const beat = beatOf('shipped');
+  const x = CHUNK_X0 + (trace.shipped.crashed_at - 1) * (CHUNK_W + 10);
+  const ys = [];
+  const widths = [];
+  for (const t of momentsIn(beat)) {
+    const drawn = drawnAt(t);
+    const line = drawn.texts.find((item) => item.text.startsWith('what shipped: crashed at chunk') && item.alpha > 0);
+    if (line) ys.push(line.y);
+    const ring = drawn.paths.find((item) => item.kind === 'stroke' && item.color === COLOR.red && near((item.box[0] + item.box[2]) / 2, x + CHUNK_W / 2, 1e-6) && item.alpha > 0);
+    if (ring) widths.push(ring.box[2] - ring.box[0]);
+  }
+  rising(ys, 'the line on what shipped');
+  assert.ok(distinct(ys) >= 5 && near(ys[ys.length - 1], OUT_Y + 58), 'what shipped drops in');
+  rising(widths.map((w) => -w), 'the ring');
+  assert.ok(distinct(widths) >= 5 && near(widths[0], CHUNK_W + 2 * CLOSE_IN, 0.6) && near(widths[widths.length - 1], CHUNK_W), `the ring is seen closing in on chunk ${trace.shipped.crashed_at}`);
+  assert.equal(drawnAt(beat.start + beat.duration - 0.01).paths.filter((item) => item.kind === 'stroke' && item.color === COLOR.red && item.box[1] < STRIP_Y + 50).length, 0, 'it is gone before the step ends');
+});
+
+test('in the practice the usage tag flies from its line in the log down to the captured usage, which then drops in', () => {
+  const beat = beatOf('practice');
+  const shown = scene(beat.start).released.slice(-LOG_ROWS);
+  const from = { x: LOG_X + 12, y: rowY(shown.findIndex((line) => line.kind === 'usage')) };
+  const to = { x: LOG_X, y: OUT_Y + 84 - DROP };
+  const shares = [];
+  const ys = [];
+  let landed = -Infinity;
+  let dropped = null;
+  for (const t of momentsIn(beat)) {
+    const drawn = drawnAt(t);
+    const tag = drawn.texts.find((item) => item.text === 'usage' && item.color === COLOR.blue && item.y > from.y + 1e-6);
+    if (tag) {
+      const share = (tag.y - from.y) / (to.y - from.y);
+      assert.ok(near(tag.x, from.x + (to.x - from.x) * share, 1e-6), 'the tag flies straight');
+      shares.push(share);
+      landed = t;
+    }
+    const line = drawn.texts.find((item) => item.text.startsWith('usage captured: ') && item.alpha > 0);
+    if (line) { ys.push(line.y); dropped ??= t; }
+  }
+  rising(shares, 'the usage tag');
+  assert.ok(distinct(shares) >= 5 && shares[shares.length - 1] > 0.8, 'the usage tag is seen flying down');
+  rising(ys, 'the captured usage');
+  assert.ok(distinct(ys) >= 5 && near(ys[0], to.y, 0.5) && near(ys[ys.length - 1], OUT_Y + 84) && dropped > landed, 'the captured usage drops in from where the tag landed');
 });

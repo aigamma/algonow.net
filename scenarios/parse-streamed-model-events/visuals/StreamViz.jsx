@@ -21,7 +21,7 @@ export default function StreamViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={draw}
-      ariaLabel="Six network chunks appended to a buffer one at a time, complete lines released into an event log, and the streamed reply assembled from the text deltas"
+      ariaLabel="Six network chunks appended to a buffer one at a time, complete lines released into an event log, and the streamed reply assembled from the text deltas. Each chunk glides down into the buffer, each released line slides from the buffer into its row of the log, and each new delta drops into the reply"
     />
   );
 }

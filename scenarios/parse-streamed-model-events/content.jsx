@@ -218,12 +218,14 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The function from the file, run on its own six chunks at a reading pace: under two and a half seconds per
-          chunk and under half a minute in all. The chunks wait in an arrival strip; each beat lifts one into the buffer
-          panel, where its characters appear with visible line breaks, then releases the complete lines one at a time
-          into the log on the right, green for a text event, grey for a separator or a comment, blue for the usage
-          event, amber for the end marker, while the reply grows below. Chunk 3 leaves eleven characters waiting and
+          chunk and under half a minute in all. The chunks drop into an arrival strip; each beat lifts one, and a copy
+          of it glides down into the buffer panel, where its characters appear with visible line breaks as it lands.
+          Then the complete lines slide one at a time from the buffer into the log on the right, green for a text event,
+          grey for a separator or a comment, blue for the usage event, amber for the end marker, the log scrolling up
+          when it is full, while each new delta drops into the reply below. Chunk 3 leaves eleven characters waiting and
           chunk 6 stops at the marker with forty never read. A beat shows what shipped as a red bubble cut off at
-          &quot;Restart &quot;, and the practice variation adds the captured usage. Step through with the buttons. The
+          &quot;Restart &quot; while a red ring closes in on chunk 2, and in the practice variation the usage tag flies
+          from the log down to the captured usage. Step through with the buttons. The
           figure rests for two minutes before it plays again, and the motion setting in the site header can slow or stop
           it. Every line and count comes from the same function run in the browser and is compared with the Python run.
         </span>

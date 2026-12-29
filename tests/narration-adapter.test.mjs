@@ -3,7 +3,6 @@ import test from 'node:test';
 
 import { narration as kalmanNarration } from '../src/content/kalman-covariance-correction.narration.js';
 import {
-  AI_NARRATION_DISCLOSURE,
   PUZZLE_NARRATION_EXCLUDED_FIELDS,
   buildPuzzleNarrationSegments,
   buildPuzzleNarrationText,
@@ -12,17 +11,16 @@ import {
 
 const PILOT_SLUG = 'kalman-covariance-correction';
 
-test('Kalman adapter preserves the authored narration order behind an AI disclosure', () => {
+test('Kalman adapter preserves the authored narration order from the first word', () => {
   const segments = buildPuzzleNarrationSegments({
     slug: PILOT_SLUG,
     narration: kalmanNarration,
   });
 
-  assert.equal(segments.length, kalmanNarration.length + 1);
+  assert.equal(segments.length, kalmanNarration.length);
   assert.deepEqual(
     segments.map((segment) => segment.id),
     [
-      `${PILOT_SLUG}.00-disclosure`,
       `${PILOT_SLUG}.01-puzzle`,
       `${PILOT_SLUG}.02-origins`,
       `${PILOT_SLUG}.03-pair`,
@@ -35,8 +33,7 @@ test('Kalman adapter preserves the authored narration order behind an AI disclos
       `${PILOT_SLUG}.10-code`,
     ]
   );
-  assert.equal(segments[0].text, AI_NARRATION_DISCLOSURE);
-  assert.match(segments[1].text, /^Puzzle ninety seven:/);
+  assert.match(segments[0].text, /^Puzzle ninety seven:/);
   assert.match(segments.at(-1).text, /^The code on this page is the whole argument\./);
 });
 
@@ -65,7 +62,7 @@ test('adapter provenance explicitly allowlists authored speech and excludes exec
     assert.ok(segment.excluded_fields.includes('content.code'));
     assert.ok(segment.excluded_fields.includes('solution source'));
   }
-  assert.deepEqual(segments[1].source_fields, [
+  assert.deepEqual(segments[0].source_fields, [
     'narration[0].section',
     'narration[0].text',
   ]);

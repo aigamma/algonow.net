@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { mediaUrl } from '../config/media.js';
+import { playbackUrl } from '../lib/narrationRange.js';
 import { record, flushNow } from '../lib/telemetry.js';
 import {
   DEFAULT_NARRATION_RATE,
@@ -42,7 +42,7 @@ function mediaErrorMessage(mediaError) {
 }
 
 function narrationCharacterCount(manifest, narration) {
-  const sourceCharacters = Number(manifest?.source_characters);
+  const sourceCharacters = Number(manifest?.playback?.source_characters ?? manifest?.source_characters);
   if (Number.isFinite(sourceCharacters) && sourceCharacters > 0) {
     return Math.round(sourceCharacters);
   }
@@ -111,7 +111,7 @@ export function NarrationTransport({
   );
   activeVoiceRef.current = activeTrack?.id || '';
   const activeTrackUrl = activeTrack
-    ? mediaUrl(activeTrack.objectKey, mediaBaseUrl)
+    ? playbackUrl(manifest, activeTrack.id, mediaBaseUrl)
     : '';
   const activeTrackIndex = activeTrack
     ? tracks.findIndex((track) => track.id === activeTrack.id)

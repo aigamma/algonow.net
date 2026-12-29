@@ -240,7 +240,8 @@ if (!existsSync('dist/assets')) {
   fail('dist/ missing: run `npm run build` before `npm run check`');
 } else {
   const gz = (path) => gzipSync(readFileSync(path)).length;
-  const assets = readdirSync('dist/assets');
+  // The release check validates every MP3 under assets/lessons separately.
+  const assets = readdirSync('dist/assets').filter(a => a !== 'lessons');
   const budget = (label, actual, max) => {
     const kb = (actual / 1024).toFixed(1);
     if (actual > max) fail(`${label}: ${kb}KB gz exceeds ${(max / 1024).toFixed(0)}KB`);

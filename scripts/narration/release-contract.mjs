@@ -79,6 +79,15 @@ export async function buildPlanForSlug(slug, { root = ROOT } = {}) {
     sourcePath: `src/content/${slug}.narration.js`,
   });
 }
+// Verification reproduces the receipt. New generation always uses the authored opening.
+export async function buildInstalledPlanForSlug(slug, { root = ROOT } = {}) {
+  const manifest = readJsonFile(path.join(root, publicManifestPath(slug)), 'Installed narration');
+  const narration = await loadNarrationModule(slug, { root });
+  return buildPuzzleNarrationPlan({
+    slug, narration, archived: manifest.segments?.[0]?.id === `${slug}.00-disclosure`,
+  });
+}
+
 export const EXPECTED_DOMAIN_NAME = 'algonow.net';
 export const EXPECTED_ENVIRONMENT = 'production';
 export const EXPECTED_CACHE_POLICY_ID = 'b2884449-e4de-46a7-ac36-70bc7f1ddd6d';

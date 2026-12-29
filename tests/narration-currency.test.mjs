@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { LIVE_PUZZLES } from '../src/data/puzzles.js';
-import { assertPublicManifest, buildPlanForSlug } from '../scripts/narration/release-contract.mjs';
+import { assertPublicManifest, buildInstalledPlanForSlug } from '../scripts/narration/release-contract.mjs';
 
 test('every installed recorded lesson matches its canonical narration', async () => {
   const failures = [];
@@ -11,7 +11,7 @@ test('every installed recorded lesson matches its canonical narration', async ()
     if (!fs.existsSync(file)) continue;
     try {
       const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
-      assertPublicManifest(manifest, await buildPlanForSlug(slug), slug);
+      assertPublicManifest(manifest, await buildInstalledPlanForSlug(slug), slug);
     } catch (error) {
       failures.push(`${slug}: ${error.message}`);
     }

@@ -10,7 +10,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { LIVE_PUZZLES } from '../../src/data/puzzles.js';
 import {
-  assertPublicManifest, buildPlanForSlug, defaultReceiptPath,
+  assertPublicManifest, buildInstalledPlanForSlug, defaultReceiptPath,
   publicationIdentity, receiptObjectsForManifest,
 } from '../narration/release-contract.mjs';
 import { sha256, stableJson } from '../narration/puzzle-narration-pipeline.mjs';
@@ -79,7 +79,7 @@ for (const [index, { puzzle, vizPaths: unitVizes }] of metadata.entries()) {
   if (fs.existsSync(path.join(root, manifestPath))) {
     try {
       manifest = json(manifestPath);
-      const plan = await buildPlanForSlug(puzzle.slug);
+      const plan = await buildInstalledPlanForSlug(puzzle.slug);
       row.narration = {
         status: 'checked', sourceHash: plan.sourceHash,
         manifestSourceHash: manifest.source_sha256,

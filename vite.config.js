@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url';
+import { playbackRangesPlugin } from './scripts/narration/playback-ranges.mjs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { publishedScenariosPlugin } from './scripts/published-scenarios.mjs';
@@ -146,7 +147,7 @@ function unescapeHtml(s) {
 // Multi-page build: one entry per pair plus the homepage. The input map is
 // derived from the registry; adding a page never edits this file.
 export default defineConfig({
-  plugins: [publishedScenariosPlugin(), react(), seoChromePlugin()],
+  plugins: [playbackRangesPlugin(), publishedScenariosPlugin(), react(), seoChromePlugin()],
   build: {
     rollupOptions: {
       input: Object.fromEntries(

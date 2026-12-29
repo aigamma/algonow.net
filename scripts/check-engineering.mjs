@@ -310,8 +310,9 @@ export async function checkEngineering({root=ROOT,scenarios=SCENARIOS,tracks=ENG
           need(Array.isArray(narration) && narration.every(n => ENGINEERING_SECTIONS.includes(n.section) && text(n.text)), 'Canonical narration must contain only nonempty scenario sections');
           for (const section of ENGINEERING_SECTIONS) need(narration?.some(n => n.section === section),`Narration is missing ${section}`);
           if (scenario.status === 'published') {
-            const plan = buildPuzzleNarrationPlan({slug,narration,sourcePath:paths.narration});
             const manifest = JSON.parse(fs.readFileSync(resolveScenarioFile(root,paths.manifest),'utf8'));
+            const archived = manifest.segments?.[0]?.id === `${slug}.00-disclosure`;
+            const plan = buildPuzzleNarrationPlan({slug,narration,sourcePath:paths.narration,archived});
             assertPublicManifest(manifest,plan,slug);
             verifyReceipt(JSON.parse(fs.readFileSync(resolveScenarioFile(root,paths.receipt),'utf8')),manifest);
           }

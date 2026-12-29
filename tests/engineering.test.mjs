@@ -8,7 +8,7 @@ import { ENGINEERING_TRACKS, ENGINEERING_SECTIONS, SCENARIOS, LIVE_SCENARIOS, pu
 import { checkEngineering, validateScenarioContent, validateScenarioContract, resolveScenarioFile } from '../scripts/check-engineering.mjs';
 import { scaffoldEngineeringEntry, scenarioEntrySources } from '../scripts/scaffold-engineering.mjs';
 import { buildPuzzleNarrationPlan, PUZZLE_NARRATION_VOICES, PLAYBACK_POLICY, CACHE_CONTROL, CONTENT_TYPE } from '../scripts/narration/puzzle-narration-pipeline.mjs';
-import { buildPublicationReceipt, expectedTrackObjectKey, buildPlanForSlug } from '../scripts/narration/release-contract.mjs';
+import { buildPublicationReceipt, expectedTrackObjectKey, buildPlanForSlug, buildInstalledPlanForSlug } from '../scripts/narration/release-contract.mjs';
 import { buildPuzzleNarrationSegments } from '../src/lib/puzzleNarration.js';
 
 const hash = input => createHash('sha256').update(input).digest('hex');
@@ -278,9 +278,10 @@ test('receipt inventory must bind both voices to the current release', async t =
 
 test('scenario narration sections preserve order while legacy hashes remain current', async () => {
   const segments=buildPuzzleNarrationSegments({slug:'section-probe',narration:ENGINEERING_SECTIONS.map(section=>({section,text:`Fixture ${section}.`}))});
-  assert.deepEqual(segments.slice(1).map(s=>s.id.split('-').at(-1)),ENGINEERING_SECTIONS);
+  assert.deepEqual(segments.map(s=>s.id.split('-').at(-1)),ENGINEERING_SECTIONS);
   const manifest=JSON.parse(fs.readFileSync(new URL('../src/data/narration/kalman-covariance-correction.json',import.meta.url),'utf8'));
-  assert.equal((await buildPlanForSlug('kalman-covariance-correction')).sourceHash,manifest.source_sha256);
+  assert.equal((await buildInstalledPlanForSlug('kalman-covariance-correction')).sourceHash,manifest.source_sha256);
+  assert.notEqual((await buildPlanForSlug('kalman-covariance-correction')).sourceHash,manifest.source_sha256);
 });
 
 test('search-facing page title and description are length-gated and must match the entry HTML', async t => {

@@ -40,7 +40,9 @@ import {
 } from '../scripts/narration/puzzle-narration-pipeline.mjs';
 
 function buildPilotPlan() {
+  // Keep the original review hash and cost fixture pinned for receipt checks.
   return buildPuzzleNarrationPlan({
+    archived: true,
     slug: PILOT_SLUG,
     narration: kalmanNarration,
     sourcePath: PILOT_SOURCE_PATH,

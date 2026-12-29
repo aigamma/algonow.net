@@ -1,6 +1,7 @@
 export const PUZZLE_NARRATION_SCHEMA_VERSION = 1;
 
-export const AI_NARRATION_DISCLOSURE =
+// Reproduce the exact historical source only when verifying an archived release.
+const ARCHIVED_DISCLOSURE =
   'This is an AI-generated narration of the authored lesson on this page. The executable source code is intentionally omitted.';
 
 export const PUZZLE_NARRATION_EXCLUDED_FIELDS = Object.freeze([
@@ -63,7 +64,7 @@ function excludedFields() {
   return [...PUZZLE_NARRATION_EXCLUDED_FIELDS];
 }
 
-export function buildPuzzleNarrationSegments({ slug, narration } = {}) {
+export function buildPuzzleNarrationSegments({ slug, narration, archived = false } = {}) {
   if (!SLUG_PATTERN.test(slug || '')) {
     throw new Error('Puzzle slug must contain only lowercase letters, numbers, and single hyphens');
   }
@@ -71,13 +72,13 @@ export function buildPuzzleNarrationSegments({ slug, narration } = {}) {
     throw new Error(`${slug}: canonical narration must be a nonempty array`);
   }
 
-  const segments = [{
+  const segments = archived ? [{
     id: `${slug}.00-disclosure`,
     label: 'AI Narration Disclosure',
     source_fields: [],
     excluded_fields: excludedFields(),
-    text: AI_NARRATION_DISCLOSURE,
-  }];
+    text: ARCHIVED_DISCLOSURE,
+  }] : [];
 
   narration.forEach((entry, index) => {
     if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
@@ -104,7 +105,7 @@ export function buildPuzzleNarrationSegments({ slug, narration } = {}) {
     });
   });
 
-  if (segments.length === 1) {
+  if (segments.length === (archived ? 1 : 0)) {
     throw new Error(`${slug}: canonical narration contains no spoken text`);
   }
   return segments;

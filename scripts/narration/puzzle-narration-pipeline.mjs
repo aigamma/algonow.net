@@ -392,6 +392,7 @@ export function buildNarrationRecipe({
 }
 
 export function buildPuzzleNarrationPlan({
+  archived = false,
   slug,
   narration,
   sourcePath = `src/content/${slug}.narration.js`,
@@ -400,7 +401,7 @@ export function buildPuzzleNarrationPlan({
     throw new Error('Puzzle slug must contain only lowercase letters, numbers, and single hyphens');
   }
 
-  const adapterInput = { slug, narration };
+  const adapterInput = { slug, narration, archived };
   const text = buildPuzzleNarrationText(adapterInput);
   const sourceSegments = buildPuzzleNarrationSegments(adapterInput);
   assertNarrationTextIsPublicationReady(text, `${slug}: narration`);

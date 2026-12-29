@@ -76,7 +76,7 @@ The live James Bevel proof of concept predates that snapshot and has older rate 
 | Stable content ID | `puzzle:kalman-covariance-correction` | Only this puzzle is eligible in the pilot. |
 | Test route | `/kalman-covariance-correction/` | No other route receives preserved audio yet. |
 | Canonical spoken source | `src/content/kalman-covariance-correction.narration.js` | Consume the authored `narration` array, never rendered HTML. |
-| Adapter | `src/lib/puzzleNarration.js` | Add the AI disclosure, preserve authored order, normalize deterministically, and record include and exclude provenance. |
+| Adapter | `src/lib/puzzleNarration.js` | Start at the first authored word. Retain the original adapter for verification of published masters. |
 | Executable source | `solutions/kalman_covariance_correction.py`, exposed to the page as `content.code` | Excluded completely. The authored prose in the narration array's `code` section remains included because it describes the proof without carrying executable source. |
 | Review output | `build/narration/review/kalman-covariance-correction-plan.json` | Exact text and request text, ignored by Git through the existing `build/` rule. |
 | Local generation output | `build/narration/releases/<slug>/<release-prefix>/` | Validated parts, final MP3s, narration text, and a local manifest. No generated audio is tracked by this change. |
@@ -92,9 +92,13 @@ The live James Bevel proof of concept predates that snapshot and has older rate 
 
 ## Canonical adapter boundary
 
-The adapter allowlists only `{ section, text }` entries from the canonical authored narration array. It adds this disclosure as the first segment:
+The adapter reads only `{ section, text }` entries from the canonical narration array. New generation begins with the first authored entry. The visible voice label remains in the player.
 
-> This is an AI-generated narration of the authored lesson on this page. The executable source code is intentionally omitted.
+The 309 older two-voice releases have a spoken opening before that entry. Their receipts, published masters and original text hashes remain intact for verification. For those releases only, `src/data/narration-ranges.json` pins the first retained MP3 frame for each voice, its original and retained audio hashes, and the complete authored text hash. The archived planning mode reproduces the historical receipt. It is never used to generate speech.
+
+Vite verifies each receipt, rebuilds the current lesson text and copies the verified content-only recordings to `dist/assets/lessons/<sha256>.mp3`. On a cold build it retrieves exact byte ranges from the receipt-bound public CDN without credentials. Its cache lives under ignored `build/narration/lesson-audio/`. Keep it out of Git. A missing recording or hash mismatch blocks the build. `npm run check` rechecks every output. The native player opens the new MP3 at zero, so rewind, replay and voice changes cannot reveal the earlier opening. The older recordings remain archival assets.
+
+The figures and historical approval hashes below describe the original pilot. Run a fresh plan before any new synthesis.
 
 The adapter never reads `content.code`, the Python solution source, rendered editor payloads, inline literal tokens, copy controls, language badges, line numbers, output consoles, syntax labels, navigation, or player controls. Tests place a recognizable sentinel inside a Python fixture and prove that the prose before and after it remains present and ordered while the sentinel stays absent.
 

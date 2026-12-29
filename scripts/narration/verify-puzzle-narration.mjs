@@ -12,7 +12,7 @@ import {
   assertPublicManifest,
   assertSlug,
   buildPilotPlan,
-  buildPlanForSlug,
+  buildInstalledPlanForSlug,
   defaultReceiptPath,
   loadPublicationReceipt,
   loadPublicManifest,
@@ -205,7 +205,7 @@ export const verifyKalmanNarration = verifyPuzzleNarration;
 
 export async function main(argv = process.argv.slice(2)) {
   const { slug, ...options } = parseVerificationArguments(argv);
-  const plan = await buildPlanForSlug(slug);
+  const plan = await buildInstalledPlanForSlug(slug);
   const result = await verifyPuzzleNarration({ ...options, plan });
   console.log(JSON.stringify({
     slug: result.slug,

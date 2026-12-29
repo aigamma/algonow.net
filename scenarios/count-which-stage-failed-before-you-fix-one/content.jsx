@@ -243,11 +243,15 @@ export const content = {
           read: the chunk that holds each answer, and the three chunks that were
           retrieved, with a frame around the passage where it is among them. Each wrong
           answer then gets the stage that failed. On the right come the counts and three
-          bars: the score of today, and what a perfect version of each stage could
-          reach. A last column gives the step of the practice variation. Step through
-          with the buttons. The figure rests for two minutes before it plays again, and
-          the motion setting in the site header can slow or stop it. Every result comes
-          from the same functions in the browser and is compared with the Python run.
+          bars: the score of today, and what a perfect version of each stage could reach.
+          A last column gives the step of the practice variation. In motion, rings close
+          on the five wrong grades, the three chunks of each row are laid from the left,
+          the frames close in on the passage, rings close on the chunks of each wrong
+          answer as its stage comes and on the bars of the two perfect stages, the bars
+          grow, and every text rises in. Step through with the buttons. The figure rests
+          for two minutes before it plays again, and the motion setting in the site
+          header can slow or stop it. Every result comes from the same functions in the
+          browser and is compared with the Python run.
         </span>
       </figcaption>
     </figure>

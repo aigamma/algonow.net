@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, asShipped, stage, byTheRule, table, ceilings, step, percent, points, several, X_NOTE, ROWS, PANEL, STEP_NAME, W, H }
   from '../scenarios/count-which-stage-failed-before-you-fix-one/visuals/stageSplitModel.js';
+import { DROP, ease } from '../src/viz/lessonMotion.js';
 
 const at = (relative) => new URL(`../scenarios/count-which-stage-failed-before-you-fix-one/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('log.json'), 'utf8'));
@@ -27,24 +28,29 @@ function seeded(seed) {
   let state = seed;
   return () => { state = (state * 1103515245 + 12345) % 2147483648; return (Math.floor(state / 65536) % 10000 + 0.5) / 10000; };
 }
-// A context that writes down what is drawn: texts, filled boxes, and outlined boxes.
+// A context that writes down what is drawn: texts, filled boxes, and outlined boxes, with the strength each is drawn at,
+// and apart from them the rings that close on what a step points at.
 function recorder() {
   const calls = new Set();
-  const written = [], rects = [], boxes = [];
+  const written = [], rects = [], boxes = [], strokes = [];
   const state = { globalAlpha: 1 };
   const ctx = new Proxy({}, {
     get: (target, name) => (name === 'canvas' ? { width: W, height: H } : (...args) => {
       calls.add(String(name));
       if (name === 'fillText') written.push({ text: String(args[0]), x: args[1], y: args[2], color: state.fillStyle, alpha: state.globalAlpha, align: state.textAlign });
-      if (name === 'fillRect' && state.fillStyle !== BG) rects.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.fillStyle });
-      if (name === 'strokeRect') boxes.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.strokeStyle, width: state.lineWidth });
+      if (name === 'fillRect' && state.fillStyle !== BG) rects.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.fillStyle, alpha: state.globalAlpha });
+      if (name === 'strokeRect') boxes.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.strokeStyle, width: state.lineWidth, alpha: state.globalAlpha });
+      if (name === 'rect') strokes.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.strokeStyle, alpha: state.globalAlpha, width: state.lineWidth });
       return undefined;
     }),
     set: (target, name, value) => { state[name] = value; return true; },
   });
-  return { ctx, calls, written, rects, boxes };
+  return { ctx, calls, written, rects, boxes, strokes };
 }
-const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+// The scene without its motion: the picture at rest, which the figure draws for a reader who has turned motion off, and on which every step starts and ends.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, resting(seconds, of)); return out; };
+const moving = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
 // Places in the picture, worked out here. A question stands on a line of its own, 22 units under the one before,
 // from 96 on. Its three chunks are boxes of 40 by 13 units, 46 units apart, from 176 on. On the right, a share
 // of 1 would be a bar of 240 units, from 600 on.
@@ -263,4 +269,156 @@ test('the final scene holds the twelve rows, the counts, the bars, the steps of 
   assert.deepEqual([last.written.filter((entry) => entry.y < 60).map((entry) => [entry.x, entry.y, entry.color]), last.written.every((entry) => entry.alpha === 1), 697 + 18 * 6.3 * 1.1 < W, 287 + 31 * 6.3 * 1.1 < 530, 54 + 26 * 6.3 * 1.1 < 262], [[[28, 30, INK], [28, 50, DIM]], true, true, true, true]);
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects, out.boxes]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ------------------------------------------------------------------ the motion
+// The motion, worked out here from the steps and from the moments at which the parts come, and not from the model: a part that starts `from` seconds into
+// the step of `kind` and lasts `long` seconds has not come before that step, has come all the way after it, and in it has come this far; a progress within
+// a billionth of its start or of its end is that start or that end. A part comes in 0.4 seconds, DROP px into its place as it fades in; a ring closes from
+// 6 px out in 0.3 seconds, holds, and fades in 0.4 seconds from 0.35 seconds after it came.
+const four = (value) => (typeof value === 'number' ? Math.round(value * 1e4) / 1e4 : value);
+const when = (kind, seconds) => beatOf(kind).start + seconds;
+const snapped = (p) => (p > 1 - 1e-9 ? 1 : (p < 1e-9 ? 0 : p));
+const stepAt = (line, t) => { const found = line.beats.findIndex((beat) => t < beat.start + beat.duration); return found < 0 ? line.beats.length - 1 : found; };
+const progressOf = (line, t, kind, from, long) => {
+  const now = stepAt(line, t), of = line.beats.findIndex((beat) => beat.kind === kind);
+  return now === of ? snapped(Math.max(0, Math.min(1, ((t - line.beats[of].start) - from) / long))) : (now > of ? 1 : 0);
+};
+const ringAt = (line, t, kind, start, [x, y, wide, high], color) => {
+  const of = line.beats.findIndex((beat) => beat.kind === kind);
+  if (stepAt(line, t) !== of) return [];
+  const local = t - line.beats[of].start, close = snapped(Math.max(0, Math.min(1, (local - start) / 0.3))), gone = snapped(Math.max(0, Math.min(1, (local - (start + 0.35)) / 0.4)));
+  const out = 6 * (1 - ease(close));
+  return close > 0 && gone < 1 ? [[x - out, y - out, wide + 2 * out, high + 2 * out, color, 1 - gone, 1.5]] : [];
+};
+// The picture in motion at t, worked out here from the picture at rest at t. Every text between the heading and the key is where the picture at rest puts
+// it, DROP px lower as far as it has yet to fade in. A text that the picture at rest draws whole fades in as its part comes: the k-th of n questions, with
+// its grade, from 0.3 + 1.8 k / n seconds into the first step; the k-th row of the log from 0.3 + 2.2 k / n into the step of the log; the stage of the
+// k-th of w wrong answers from 0.4 + 2.0 k / w into the split; the step of the k-th of r failures of the retriever from 0.4 + 1.4 k / r into the practice
+// variation; and the head of a column with its first row. The three boxes of a row of the log are laid from the left as far as the ease of its row takes
+// the 132 units from the left of the first to the right of the third, and a retrieved chunk fades in as its box is laid. A frame around the passage
+// closes in from 6 px out in 0.3 seconds from 2.9 seconds into the step of the log, and the bars grow with the ease of their growth. The rings close on
+// the five wrong grades as they turn red; on the three chunks of a wrong answer once its stage has come; on the bar of a perfect generator as its points
+// come; and on the bar of a perfect retriever, where there is one, as the result of the rule comes.
+function inMotion(c, t) {
+  const come = (kind, from, long) => progressOf(c.line, t, kind, from, long), still = drawn(t, c.of), { rows, total, right, failed } = c.trace, { now, retriever, generator } = c.trace.ceilings;
+  const wrong = total - right, placeOf = (y) => (y - 96) / 22, before = (place, test_) => rows.slice(0, place).filter(test_).length;
+  const row = (place) => come('start', 0.3 + 1.8 * place / total, 0.4), log = (place) => come('look', 0.3 + 2.2 * place / total, 0.4), laid = (place) => 176 + 132 * ease(log(place));
+  const alphaOf = ({ x, y, alpha }) => {
+    if (y === 74) return x === 28 || x === 326 ? row(0) : (x === 96 || x === 176 ? log(0) : come(x === 386 ? 'split' : 'practice', 0.4, 0.4));
+    if (y < 96 || y >= 376 || x >= 600) return alpha;
+    const place = placeOf(y);
+    if (x === 28 || x === 326) return row(place);
+    if (x === 96) return log(place);
+    if (x === 386) return come('split', 0.4 + 2.0 * before(place, (one) => one.stage) / wrong, 0.4);
+    if (x === 466) return come('practice', 0.4 + 1.4 * before(place, (one) => one.stage === 'retriever') / failed.retriever, 0.4);
+    return Math.max(0, Math.min(1, (laid(place) - (x - 4)) / 40));
+  };
+  const texts = still.written.filter((entry) => entry.y > 60 && entry.y < 440).map((entry) => [entry, alphaOf(entry)]).filter(([, alpha]) => alpha > 0)
+    .map(([entry, alpha]) => [entry.text, entry.x, entry.y + DROP * (1 - ease(alpha)), entry.color, alpha, entry.align]);
+  const grown = ease(come('ceilings', 0.4, 1.4)), rects = [];
+  for (const rect of still.rects.filter((one) => one.y < 430)) {
+    if (rect.color !== TRACK) rects.push([rect.x, rect.y, (rect.color === DIM ? now : (rect.y === 238 ? generator : retriever) - now) * 240 * grown, rect.h, rect.color, 1]);
+    else if (laid(placeOf(rect.y + 10)) > rect.x) rects.push([rect.x, rect.y, Math.min(40, laid(placeOf(rect.y + 10)) - rect.x), rect.h, rect.color, 1]);
+  }
+  const out = 6 * (1 - ease(come('look', 2.9, 0.3)));
+  const boxes = still.boxes.filter((box) => box.y < 430).map((box) => [box.x - out, box.y - out, box.w + 2 * out, box.h + 2 * out, box.color, box.width, 1]);
+  const rings = [];
+  rows.forEach((one, place) => { if (one.stage) rings.push(...ringAt(c.line, t, 'shipped', 0.4, [323, 96 + 22 * place - 11, 38, 15], RED)); });
+  rows.forEach((one, place) => { if (one.stage) rings.push(...ringAt(c.line, t, 'split', 0.4 + 2.0 * before(place, (other_) => other_.stage) / wrong + 0.4, [173, 96 + 22 * place - 13, 138, 19], GREEN)); });
+  rings.push(...ringAt(c.line, t, 'ceilings', 2.2, [598, 236, Math.max(generator, now) * 240 + 4, 12], GREEN));
+  if (retriever !== null) rings.push(...ringAt(c.line, t, 'ceilings', 3.0, [598, 284, Math.max(retriever, now) * 240 + 4, 12], GREEN));
+  return [texts, rects, boxes, rings].map((list) => list.map((entry) => entry.map(four)));
+}
+// What the figure draws in motion at t, in the same form; and parts of it.
+const seen = (c, t) => {
+  const out = moving(t, c.of);
+  return [out.written.filter((entry) => entry.y > 60 && entry.y < 440).map((entry) => [entry.text, entry.x, entry.y, entry.color, entry.alpha, entry.align]), out.rects.filter((rect) => rect.y < 430).map((rect) => [rect.x, rect.y, rect.w, rect.h, rect.color, rect.alpha]),
+    out.boxes.filter((box) => box.y < 430).map((box) => [box.x, box.y, box.w, box.h, box.color, box.width, box.alpha]), out.strokes.map((ring) => [ring.x, ring.y, ring.w, ring.h, ring.color, ring.alpha, ring.width])]
+    .map((list) => list.map((entry) => entry.map(four)));
+};
+const sayAt = (picture, text) => picture.written.filter((entry) => entry.text === text).map((entry) => [entry.x, entry.y, entry.color, entry.alpha].map(four));
+const ringsOf = (picture) => picture.strokes.map((ring) => [ring.x, ring.y, ring.w, ring.h, ring.color, ring.alpha, ring.width].map(four));
+// The lesson, and six other runs: every passage retrieved, so that every wrong answer is the generator's and no failure is the retriever's; no passage
+// retrieved, so that no frame stands, a row that held its passage has two chunks, and there is no estimate for a perfect retriever; the grades turned so
+// that an answer is right only where its passage was not retrieved, so that a perfect retriever would reach less than today; the first seven questions;
+// the first two; and the right answers alone, so that no answer is wrong.
+const otherRun = (log) => { const given = { log }, traced = buildTrace(given), line = buildTimeline(traced); return { trace: traced, line, of: (seconds) => sceneAt(line, traced, given, seconds) }; };
+const LESSON = { trace, line: timeline, of: scene };
+const RUNS = {
+  'every passage retrieved': otherRun(data.log.map(([name, gold, candidates, retrieved, graded]) => [name, gold, [gold, ...candidates.filter((chunk) => chunk !== gold)].slice(0, 6), [gold, ...retrieved.filter((chunk) => chunk !== gold)].slice(0, 3), graded])),
+  'no passage retrieved': otherRun(data.log.map(([name, gold, candidates, retrieved, graded]) => [name, gold, candidates.filter((chunk) => chunk !== gold), retrieved.filter((chunk) => chunk !== gold), graded])),
+  'right only without the passage': otherRun(data.log.map(([name, gold, candidates, retrieved]) => [name, gold, candidates, retrieved, !retrieved.includes(gold)])),
+  'the first seven questions': otherRun(data.log.slice(0, 7)),
+  'the first two questions': otherRun(data.log.slice(0, 2)),
+  'the right answers alone': otherRun(data.log.filter((record) => record[4])),
+};
+
+test('in motion the questions rise in one after another as they fade in, and red rings close on the five wrong grades as they turn red', () => {
+  const half = moving(when('start', 0.5));
+  assert.deepEqual([sayAt(half, 'q1'), sayAt(half, 'q2'), sayAt(half, 'q3'), sayAt(half, 'question'), sayAt(half, 'graded'), ringsOf(moving(when('shipped', 0.3))), ringsOf(moving(when('shipped', 0.55))), ringsOf(moving(when('shipped', 0.95))), ringsOf(moving(when('shipped', 1.2)))],
+    [[[28, 100, DIM, 0.5]], [[28, 125.9375, DIM, 0.125]], [], [[28, 78, DIM, 0.5]], [[326, 78, DIM, 0.5]], [], [104, 148, 170, 258, 302].map((y) => [320, y, 44, 21, RED, 1, 1.5]), [107, 151, 173, 261, 305].map((y) => [323, y, 38, 15, RED, 0.5, 1.5]), []]);
+});
+
+test('in motion the three chunks of a row of the log are laid from the left as its words rise in, and the frames close in on the passage', () => {
+  const laying = moving(when('look', 0.5)), framed = moving(when('look', 3.05));
+  assert.deepEqual([chunkBoxes(laying).filter((box) => box[1] === 86), sayAt(laying, 'c4'), sayAt(laying, 'c9'), sayAt(laying, 'c2'), sayAt(laying, 'answer in'), frames(framed).map((box) => box.map(four)), sayAt(framed, 'the passage was retrieved for 7 of 12'), frames(moving(when('look', 3.2))).map((box) => box.slice(2, 4))],
+    [[[176, 86, 40, 13], [222, 86, 20, 13]], [[96, 100, DIM, 0.5], [180, 96, DIM, 1]], [[226, 100, DIM, 0.5]], [], [[96, 78, DIM, 0.5]], [[173, 83], [219, 127], [173, 149], [173, 193], [219, 237], [173, 281], [219, 325]].map(([x, y]) => [x, y, 46, 19, INK, 1.5]),
+      [[600, 103.136, INK, 0.3]], Array.from({ length: 7 }, () => [40, 13])]);
+});
+
+test('in motion the stage of each wrong answer rises in, one after another, and a green ring closes on its three chunks once it has come', () => {
+  const first = moving(when('split', 0.6)), ringed = moving(when('split', 0.95));
+  assert.deepEqual([sayAt(first, 'retriever'), sayAt(first, 'stage'), sayAt(first, 'generator'), ringsOf(first), ringsOf(ringed), sayAt(ringed, 'generator'), ringsOf(moving(when('split', 1.35)))],
+    [[[386, 122, GREEN, 0.5]], [[386, 78, GREEN, 0.5]], [], [], [[170, 102, 144, 25, GREEN, 1, 1.5]], [[386, 168.3125, GREEN, 0.375]], [[173, 105, 138, 19, GREEN, 0.5, 1.5], [170, 146, 144, 25, GREEN, 1, 1.5]]]);
+});
+
+test('in motion the counts rise in, the bars grow eased, and green rings close on the bar of a perfect generator as its points come and on the bar of a perfect retriever as the result of the rule comes', () => {
+  const counted = moving(when('table', 0.7)), growing = moving(when('ceilings', 0.75)), points_ = moving(when('ceilings', 2.35)), ruled = moving(when('ceilings', 3.15));
+  assert.deepEqual([sayAt(counted, 'with the passage: 6 of 7 right'), sayAt(counted, 'without it: 1 of 5 right'), bars(growing), sayAt(growing, 'today: 58%'), ringsOf(growing), ringsOf(points_), sayAt(points_, '+8 points'), ringsOf(ruled),
+    sayAt(ruled, 'the rule: 4 of 5 wrong answers had no passage; a perfect retriever gains about 27 points, a perfect generator at most 8')],
+    [[[600, 122, DIM, 0.5]], [[600, 144, DIM, 0.5]], [[600, 190, 8.75, 8, DIM], [600, 238, 8.75, 8, DIM], [740, 238, 1.25, 8, GREEN], [600, 286, 8.75, 8, DIM], [740, 286, 4.107, 8, GREEN]], [[600, 191.5, DIM, 0.25]], [], [[595, 233, 170.0001, 18, GREEN, 1, 1.5]], [[766.0001, 253.136, GREEN, 0.3]],
+      [[595, 281, 215.7143, 18, GREEN, 1, 1.5]], [[28, 411.136, GREEN, 0.3]]]);
+});
+
+test('in motion the step of the practice variation that lost the passage rises in, one failure of the retriever after another', () => {
+  const first = moving(when('practice', 0.6)), second = moving(when('practice', 0.95));
+  assert.deepEqual([sayAt(first, 'lost at the cut'), sayAt(first, 'practice: the step'), sayAt(first, 'never a candidate'), sayAt(second, 'lost at the cut'), sayAt(second, 'never a candidate')],
+    [[[466, 122, AMBER, 0.5]], [[466, 78, AMBER, 0.5], [697, 451, DIM, 1]], [], [[466, 118, AMBER, 1]], [[466, 188, AMBER, 0.5]]]);
+});
+
+test('in motion every text, box, frame, and ring is where it is worked out here, every 0.02 s of the lesson and every 0.05 s of six other runs', () => {
+  assert.deepEqual(Object.values(RUNS).map((c) => [c.trace.total, c.trace.right, c.trace.failed, c.trace.ceilings]),
+    [[12, 7, { retriever: 0, generator: 5 }, { now: 0.583333, retriever: 0.583333, generator: 1 }], [12, 7, { retriever: 5, generator: 0 }, { now: 0.583333, retriever: null, generator: 0.583333 }], [12, 5, { retriever: 0, generator: 7 }, { now: 0.416667, retriever: 0, generator: 1 }],
+      [7, 4, { retriever: 2, generator: 1 }, { now: 0.571429, retriever: 0.75, generator: 0.714286 }], [2, 1, { retriever: 1, generator: 0 }, { now: 0.5, retriever: 1, generator: 0.5 }], [7, 7, { retriever: 0, generator: 0 }, { now: 1, retriever: 1, generator: 1 }]]);
+  let samples = 0, ringed = 0, laying = 0;
+  for (const [name, c, every] of [['the lesson', LESSON, 0.02], ...Object.entries(RUNS).map(([name_, run]) => [name_, run, 0.05])]) {
+    for (let i = 0; i * every <= c.line.duration + 1e-9; i += 1) {
+      const t = Math.min(i * every, c.line.duration), wanted = inMotion(c, t);
+      assert.deepEqual(seen(c, t), wanted, `${name} at ${t}`);
+      samples += 1;
+      ringed += wanted[3].length > 0 ? 1 : 0;
+      laying += wanted[1].some((rect) => rect[4] === TRACK && rect[2] < 40) ? 1 : 0;
+    }
+  }
+  assert.deepEqual([samples, ringed > 300, laying > 200], [1521 + 6 * 609, true, true], `${samples} moments, ${ringed} with a ring and ${laying} with a row of the log being laid`);
+});
+
+test('every step starts and ends on the picture at rest, for the lesson and for the other runs; and at rest every text stands in its place, every box is whole, and no ring is drawn', () => {
+  for (const c of [LESSON, ...Object.values(RUNS)]) {
+    for (const t of [...c.line.beats.flatMap((beat) => [beat.start, beat.start + beat.duration - 0.001]), c.line.duration]) {
+      const now = moving(t, c.of), still = drawn(t, c.of);
+      assert.deepEqual([now.written, now.rects, now.boxes, now.strokes], [still.written, still.rects, still.boxes, []], `at ${t}`);
+    }
+  }
+  const places = new Set([30, 50, 74, ...ROWS_OF.map((row, place) => rowY(place)), 232, 246, 280, 386, 404, 422, 451]);
+  for (let i = 0; i * 0.05 <= timeline.duration; i += 1) {
+    const still = drawn(i * 0.05);
+    assert.deepEqual([still.calls.has('rect'), still.written.every((entry) => places.has(entry.y)), chunkBoxes(still).every(([, , w, h]) => w === 40 && h === 13), frames(still).every(([, , w, h]) => w === 40 && h === 13)], [false, true, true, true], `at ${i * 0.05}`);
+  }
+  const rows = drawn(when('start', 0.5)), log = drawn(when('look', 0.5));
+  assert.deepEqual([sayAt(rows, 'q1'), sayAt(rows, 'q2'), sayAt(rows, 'question'), chunkBoxes(log).filter((box) => box[1] === 86), sayAt(log, 'c2'), frames(drawn(when('look', 3.05))), sayAt(drawn(when('split', 0.6)), 'retriever'), bars(drawn(when('ceilings', 0.75))).map((bar) => bar[2]),
+    sayAt(drawn(when('practice', 0.6)), 'lost at the cut')],
+    [[[28, 96, DIM, 1]], [[28, 118, DIM, 1]], [[28, 74, DIM, 1]], [[176, 86, 40, 13], [222, 86, 40, 13], [268, 86, 40, 13]], [[272, 96, DIM, 1]], [[176, 86], [222, 130], [176, 152], [176, 196], [222, 240], [176, 284], [222, 328]].map(([x, y]) => [x, y, 40, 13, INK, 1.5]),
+      [[386, 118, GREEN, 1]], [35, 35, 5, 35, 16.429], [[466, 118, AMBER, 1]]], 'at rest a question, a row of the log, a frame, a stage, and a step stand whole as they come, and the bars grow at an even pace');
 });

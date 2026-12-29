@@ -5,6 +5,7 @@
 // timeline, and turned into a drawable scene for any moment. Tests compare the
 // trace with python/fixtures/expected-trace.json, which the Python suite
 // derives from the real functions, so the picture cannot drift.
+import { clamp01, ramp, ease, got, away, ringsFor, drawRings, CLOSE_IN, RING_CLOSE } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -97,8 +98,8 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// How long a part takes to come into its place.
+export const COME = 0.4;
 
 // The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -111,6 +112,23 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const wrong = trace.total - trace.right;
+  // In motion the k-th of `many` parts that come one after another in `over` seconds from `from` comes in COME seconds.
+  const each = (kind, many, from, over) => Array.from({ length: many }, (_, k) => state(kind, from + over * k / many, COME));
+  // Rings close on each wrong grade as the grades turn red; around the three chunks retrieved for each wrong answer once
+  // its stage has come; and on the bar of a perfect generator as the points come, and on the bar of a perfect retriever
+  // as the result of the rule comes.
+  const [rings, ring] = ringsFor(beat.kind, local), { now, retriever, generator } = trace.ceilings;
+  let seen = 0;
+  trace.rows.forEach((row, place) => {
+    if (!row.stage) return;
+    const y = ROWS.first + place * ROWS.row;
+    ring({ box: [ROWS.grade - 3, y - 11, 38, 15] }, RED, 'shipped', 0.4);
+    ring({ box: [ROWS.chunk - 3, y - 13, 2 * ROWS.step + ROWS.wide + 6, 19] }, GREEN, 'split', 0.4 + 2.0 * seen / wrong + COME);
+    seen += 1;
+  });
+  const barBox = (which, share) => ({ box: [PANEL.left - 2, PANEL.bars[which] + 4, Math.max(share, now) * PANEL.full + 4, 12] });
+  ring(barBox(1, generator), GREEN, 'ceilings', 2.2);
+  if (retriever !== null) ring(barBox(2, retriever), GREEN, 'ceilings', 3.0);
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     // The questions with their grades, one after another.
     rows: Math.ceil(state('start', 0.3, 1.8) * trace.total),
@@ -132,6 +150,9 @@ export function sceneAt(timeline, trace, data, elapsed) {
     // The practice variation: the step that lost the passage, for one failure of the retriever after another.
     steps: Math.ceil(state('practice', 0.4, 1.4) * trace.failed.retriever),
     practiceLine: state('practice', 2.4, 0.5),
+    // In motion: how far each question, each row of the log, each stage, and each step has come, and how far the frames
+    // around the passage have closed in.
+    motion: { rows: each('start', trace.total, 0.3, 1.8), looked: each('look', trace.total, 0.3, 2.2), closing: state('look', 2.9, RING_CLOSE), stages: each('split', wrong, 0.4, 2.0), steps: each('practice', trace.failed.retriever, 0.4, 1.4), rings },
     finished };
 }
 
@@ -158,10 +179,13 @@ export function drawScene(ctx, scene) {
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
+  // In motion a text rises into its place as it fades in; one that the picture at rest draws whole (got gives 1 there)
+  // comes in as its part does.
+  const m = scene.motion;
   const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label_(ctx, text, x, y, color, size, align);
+    label_(ctx, text, x, y + (m ? away(alpha) : 0), color, size, align);
     ctx.globalAlpha = 1;
   };
   const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
@@ -174,39 +198,42 @@ export function drawScene(ctx, scene) {
 
   // The heads of the columns, each with its step.
   if (scene.rows > 0) {
-    label_(ctx, 'question', X_NOTE, ROWS.head, DIM);
-    label_(ctx, 'graded', ROWS.grade, ROWS.head, DIM);
+    say(got(m?.rows, 0), 'question', X_NOTE, ROWS.head, DIM);
+    say(got(m?.rows, 0), 'graded', ROWS.grade, ROWS.head, DIM);
   }
   if (scene.looked > 0) {
-    label_(ctx, 'answer in', ROWS.gold, ROWS.head, DIM);
-    label_(ctx, 'retrieved', ROWS.chunk, ROWS.head, DIM);
+    say(got(m?.looked, 0), 'answer in', ROWS.gold, ROWS.head, DIM);
+    say(got(m?.looked, 0), 'retrieved', ROWS.chunk, ROWS.head, DIM);
   }
-  if (scene.stages > 0) label_(ctx, 'stage', ROWS.stage, ROWS.head, GREEN);
-  if (scene.steps > 0) label_(ctx, 'practice: the step', ROWS.practice, ROWS.head, AMBER);
+  if (scene.stages > 0) say(got(m?.stages, 0), 'stage', ROWS.stage, ROWS.head, GREEN);
+  if (scene.steps > 0) say(got(m?.steps, 0), 'practice: the step', ROWS.practice, ROWS.head, AMBER);
 
   // The rows.
   let wrongSeen = 0, missSeen = 0;
   rows.forEach((row, place) => {
     const y = ROWS.first + place * ROWS.row;
     if (place < scene.rows) {
-      label_(ctx, row.name, X_NOTE, y, DIM);
-      label_(ctx, row.graded ? 'right' : 'wrong', ROWS.grade, y, !row.graded && scene.wrongMarks > 0 ? RED : DIM);
+      say(got(m?.rows, place), row.name, X_NOTE, y, DIM);
+      say(got(m?.rows, place), row.graded ? 'right' : 'wrong', ROWS.grade, y, !row.graded && scene.wrongMarks > 0 ? RED : DIM);
     }
+    // In motion the three chunks of a row are laid from the left as far as `laid`, one after another, as its words rise
+    // in, and the frame around the passage closes in from CLOSE_IN px out.
     if (place < scene.looked) {
-      label_(ctx, row.gold, ROWS.gold, y, DIM);
+      const q = got(m?.looked, place), laid = ROWS.chunk + (2 * ROWS.step + ROWS.wide) * (m ? ease(q) : 1);
+      say(q, row.gold, ROWS.gold, y, DIM);
       row.retrieved.forEach((chunk, which) => {
-        const x = ROWS.chunk + which * ROWS.step, here = scene.found > 0 && chunk === row.gold;
-        bar(x, y - 10, ROWS.wide, 13, TRACK);
-        if (here) { ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.strokeRect(x, y - 10, ROWS.wide, 13); }
-        label_(ctx, chunk, x + 4, y, here ? INK : DIM);
+        const x = ROWS.chunk + which * ROWS.step, here = scene.found > 0 && chunk === row.gold, wide = Math.min(ROWS.wide, laid - x), out = m ? CLOSE_IN * (1 - ease(m.closing)) : 0;
+        if (wide > 0) bar(x, y - 10, wide, 13, TRACK);
+        if (here) { ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.strokeRect(x - out, y - 10 - out, ROWS.wide + 2 * out, 13 + 2 * out); }
+        say(clamp01((laid - x) / ROWS.wide), chunk, x + 4, y, here ? INK : DIM);
       });
     }
     if (row.stage) {
       wrongSeen += 1;
-      if (wrongSeen <= scene.stages) label_(ctx, row.stage, ROWS.stage, y, GREEN);
+      if (wrongSeen <= scene.stages) say(got(m?.stages, wrongSeen - 1), row.stage, ROWS.stage, y, GREEN);
       if (row.stage === 'retriever') {
         missSeen += 1;
-        if (missSeen <= scene.steps) label_(ctx, STEP_NAME[practice.steps[place]], ROWS.practice, y, AMBER);
+        if (missSeen <= scene.steps) say(got(m?.steps, missSeen - 1), STEP_NAME[practice.steps[place]], ROWS.practice, y, AMBER);
       }
     }
   });
@@ -220,9 +247,11 @@ export function drawScene(ctx, scene) {
     [[`today: ${percent(now)}`, now, null], [`a perfect generator: at most ${percent(generator)}`, generator, generator - now],
       [retriever === null ? 'a perfect retriever: no estimate' : `a perfect retriever: about ${percent(retriever)}`, retriever, retriever === null ? null : retriever - now]].forEach(([note, share, gain], which) => {
       const y = PANEL.bars[which];
+      // In motion the bars grow eased.
+      const grown = m ? ease(scene.bars) : scene.bars;
       say(scene.bars, note, PANEL.left, y, which === 0 ? DIM : GREEN);
-      bar(PANEL.left, y + 6, now * PANEL.full * scene.bars, 8, DIM);
-      if (gain !== null && gain > 0) bar(PANEL.left + now * PANEL.full, y + 6, gain * PANEL.full * scene.bars, 8, GREEN);
+      bar(PANEL.left, y + 6, now * PANEL.full * grown, 8, DIM);
+      if (gain !== null && gain > 0) bar(PANEL.left + now * PANEL.full, y + 6, gain * PANEL.full * grown, 8, GREEN);
       if (gain !== null) say(scene.gains, `+${points(gain)} points`, PANEL.left + Math.max(share, now) * PANEL.full + 6, y + 14, GREEN);
     });
   }
@@ -230,6 +259,7 @@ export function drawScene(ctx, scene) {
   say(scene.shippedLine, `as shipped: ${right} of ${total} right, ${several(wrong, 'wrong answer', 'wrong answers')}, and nothing says which stage to work on`, X_NOTE, 386, RED);
   say(scene.ruleLine, `the rule: ${failed.retriever} of ${several(wrong, 'wrong answer', 'wrong answers')} had no passage; ${retriever === null ? 'no estimate for a perfect retriever' : `a perfect retriever gains about ${points(retriever - now)} points`}, a perfect generator at most ${points(generator - now)}`, X_NOTE, 404, GREEN);
   say(scene.practiceLine, `practice: of ${several(failed.retriever, 'failure', 'failures')} of the retriever, ${practice.cut} lost the passage at the cut to three, and ${practice.candidates} never had it as a candidate`, X_NOTE, 422, AMBER);
+  if (m) drawRings(ctx, m.rings, (one) => one.box);
 
   // The key.
   bar(29, 444, 18, 6, RED);

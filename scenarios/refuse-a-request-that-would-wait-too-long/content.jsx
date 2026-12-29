@@ -217,15 +217,21 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own twelve arrivals at a reading pace: about
-          thirty-one seconds in all. A clock of seconds runs from left to right. At the top a tick
-          marks each arrival, all within the first six seconds. Under them, the row of what shipped
-          fills with twelve blocks of two seconds each, one after another until 24: the first three
-          green, answered in time, and the other nine red, answered after the caller left. The row
-          of the rule then takes the arrivals one by one. Five become green blocks, for requests 1,
-          2, 3, 7, and 11, and they end at 10. The other seven are listed beside the row as refused
-          at the door, and the rest of the row stays empty: the replica is free. Lines at the bottom
-          give the totals both ways and the test of the rule, and the last step gives the result of
-          the practice variation. Step through with the buttons. The figure rests for two minutes
+          thirty-one seconds in all. A clock of seconds draws out from left to right. At the top a
+          tick drops in for each arrival as the clock's hand sweeps past it, all within the first six
+          seconds. Under them, the row of what shipped fills with twelve blocks of two seconds each,
+          one after another until 24, with the hand at the edge: the first three green, answered in
+          time, and the other nine red, answered after the caller left. The caller of request 4 is
+          seen waiting from its arrival at 1.5 until it leaves at 6.5, where a dashed line falls,
+          before its answer comes at 8, and a ring then closes on the nine late answers. The row of
+          the rule then takes the arrivals one by one, a box walking from tick to tick. Five become
+          green blocks that grow from their start, for requests 1, 2, 3, 7, and 11, and they end at
+          10. The numbers of the other seven fly from their ticks into the list beside the row,
+          refused at the door, and the rest of the row stays empty: the replica is free, and those
+          seconds are outlined from 10 to 24. Lines at the bottom rise in with the totals both ways
+          and the test of the rule, and the last step gives the result of the practice variation,
+          each refused caller's answer growing from its arrival to the moment it should come back.
+          Step through with the buttons. The figure rests for two minutes
           before it plays again, and the motion setting in the site header can slow or stop it.
           Every result comes from the same functions run in the browser and is compared with the
           Python run.

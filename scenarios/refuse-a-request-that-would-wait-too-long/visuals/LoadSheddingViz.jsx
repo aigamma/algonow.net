@@ -22,7 +22,7 @@ export default function LoadSheddingViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Twelve requests arrive within six seconds, and two rows of blocks on a clock of seconds show when the replica answers them. As shipped there are twelve blocks of two seconds each, one after another until 24 seconds: the first three are answered in time, and the other nine after their caller left. With the rule there are five blocks, for requests 1, 2, 3, 7, and 11, which end at 10 seconds; requests 4, 5, 6, 8, 9, 10, and 12 are refused at the door, and the replica is free from 10 seconds on"
+      ariaLabel="Twelve requests arrive within six seconds, and two rows of blocks on a clock of seconds show when the replica answers them. As shipped there are twelve blocks of two seconds each, one after another until 24 seconds: the first three are answered in time, and the other nine after their caller left. With the rule there are five blocks, for requests 1, 2, 3, 7, and 11, which end at 10 seconds; requests 4, 5, 6, 8, 9, 10, and 12 are refused at the door, and the replica is free from 10 seconds on. In motion, a hand sweeps the clock as the arrivals drop in and as the answers fill, the caller of request 4 waits until 6.5 seconds and leaves before its answer, a ring closes on the nine late answers, a box walks the arrivals at the door while each kept answer grows and each refused number flies into the list, rings close on the answers to 7 and 11, the free seconds are outlined, and each refused caller's hint grows from its arrival to the moment it should come back"
     />
   );
 }

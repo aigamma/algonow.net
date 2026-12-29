@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, runShipped, run, inTime, busyUntil, refused, retryAfter, FILL, LANE, LANE_HEIGHT, xOf, W, H } from '../scenarios/refuse-a-request-that-would-wait-too-long/visuals/loadSheddingModel.js';
+import { DROP, CLOSE_IN, COLOR, ARRIVE_Y, AXIS_Y, X0, WAIT_Y, HAND_TOP, HAND_BOTTOM, listText, listLeft, listSpot, lateBox, answerBox, listBox, doorBox, doorAt } from '../scenarios/refuse-a-request-that-would-wait-too-long/visuals/loadSheddingModel.js';
+import { motionRecorder } from './helpers/lesson-motion.mjs';
 
 const at = (relative) => new URL(`../scenarios/refuse-a-request-that-would-wait-too-long/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('arrivals.json'), 'utf8'));
@@ -197,4 +199,215 @@ test('drawScene writes the results into the finished picture, and runs against a
   assert.deepEqual(written.filter((entry) => entry.text === 'as shipped' || entry.text === 'with the rule').map((entry) => entry.color), ['#e2606c', '#62d98a']);
   const late = written.find((entry) => entry.text === 'answered after the caller left' && entry.y < 300);
   assert.equal(late.x, xOf(6), 'the words stand under the first answer that came too late');
+});
+
+// ---------------------------------------------------------------- motion
+
+const within = (one, other, tolerance) => Math.abs(one - other) < tolerance;
+const drawnAt = (seconds) => { const out = motionRecorder(W, H); drawScene(out.ctx, scene(seconds)); return out; };
+const rising = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const distinct = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+const momentsIn = (beat) => { const out = []; for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push(t); return out; };
+const framesOf = (kind) => momentsIn(beatOf(kind)).map((t) => [t, drawnAt(t)]);
+const centred = (item, box) => within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6) && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6);
+const strokes = (drawn, color) => drawn.paths.filter((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0);
+const closesIn = (frames, color, box, what) => {
+  const widths = frames.map(([, drawn]) => strokes(drawn, color).find((item) => centred(item, box))).filter(Boolean).map((item) => item.box[2] - item.box[0]);
+  rising(widths.map((w) => -w), what);
+  assert.ok(distinct(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths[widths.length - 1], box[2], 1e-9), `${what} is seen closing in`);
+  return frames.find(([, drawn]) => strokes(drawn, color).some((item) => centred(item, box)))[0];
+};
+const textYs = (frames, match) => frames.map(([, drawn]) => drawn.texts.find((item) => match(item) && item.alpha > 0)).filter(Boolean).map((item) => item.y);
+const comesIn = (ys, rest, from, what) => {
+  rising(from < rest ? ys : ys.map((y) => -y), what);
+  assert.ok(distinct(ys) >= 5 && within(ys[0], from, 1) && within(ys[ys.length - 1], rest, 1e-9), `${what} comes ${DROP} px into place`);
+};
+const handOf = (drawn) => strokes(drawn, COLOR.dim).find((item) => item.box[0] === item.box[2] && within(item.box[1], HAND_TOP, 1e-9) && within(item.box[3], HAND_BOTTOM, 1e-9));
+const NUMBERS = RULE.map((moment, place) => (moment === null ? place + 1 : 0)).filter((number) => number > 0);
+
+test('the clock draws out from the left, then the hand sweeps the arrivals and each tick drops in as the hand reaches it, in arrival order', () => {
+  const frames = framesOf('intro');
+  const reach = frames.map(([, drawn]) => drawn.rects.find((rect) => rect.y === AXIS_Y && rect.h === 1 && rect.x === X0)).filter(Boolean).map((rect) => rect.w);
+  rising(reach, 'the clock');
+  assert.ok(distinct(reach) >= 5 && reach[0] < 0.1 * (xOf(24) - X0) && within(reach[reach.length - 1], xOf(24) - X0, 1e-9), 'the clock is seen drawing out');
+  const hands = frames.map(([t, drawn]) => [t, handOf(drawn)]).filter(([, hand]) => hand);
+  rising(hands.map(([, hand]) => hand.box[0]), 'the hand');
+  assert.ok(within(hands[0][1].box[0], xOf(ARRIVALS[0]), 1e-9) && within(hands[hands.length - 1][1].box[0], xOf(ARRIVALS[11]), 1e-9) && distinct(hands.map(([, hand]) => hand.box[0])) >= 12, 'the hand sweeps from the first arrival to the last');
+  const firsts = ARRIVALS.map((arrive, place) => {
+    const seen = frames.map(([t, drawn]) => [t, drawn, drawn.rects.find((rect) => rect.w === 1 && rect.h === 10 && within(rect.x, xOf(arrive), 1e-9) && rect.alpha > 0)]).filter(([, , tick]) => tick);
+    comesIn(seen.map(([, , tick]) => tick.y), ARRIVE_Y - 2, ARRIVE_Y - 2 - DROP, `the tick of request ${place + 1}`);
+    const hand = handOf(seen[0][1]);
+    assert.ok(hand && within(hand.box[0], xOf(arrive), 2.5), `the hand is at request ${place + 1} as its tick drops in`);
+    return seen[0][0];
+  });
+  rising(firsts, 'the ticks come in arrival order');
+  assert.equal(distinct(firsts), 12, 'one after another');
+  assert.ok(!handOf(drawnAt(endOf('intro'))), 'the hand leaves before the step ends');
+});
+
+test('as shipped the hand rides the edge of the answers, and the first late caller waits out its patience, then leaves before its answer: a dashed line falls where it left', () => {
+  const frames = framesOf('shipped');
+  const first = trace.requests.findIndex((request) => request.late);
+  const from = ARRIVALS[first];
+  const left = from + PATIENCE;
+  assert.deepEqual([first + 1, from, left, SHIPPED[first]], [4, 1.5, 6.5, 8], 'request 4 is answered at 8.0, after its caller left at 6.5');
+  let drawnOnce = false;
+  let fell = [];
+  let lastWait = -Infinity;
+  for (const [t, drawn] of frames) {
+    const now = scene(t);
+    const hand = handOf(drawn);
+    const answers = blocksOf(drawn, LANE.shipped);
+    if (hand && now.shippedClock > 0 && now.shippedClock < 24 && answers.length) {
+      assert.ok(within(hand.box[0], xOf(now.shippedClock), 1e-9) && within(xOf(answers[answers.length - 1].to), hand.box[0], 1e-6), `the hand stands at the edge of the answers at ${t.toFixed(2)}`);
+      drawnOnce = true;
+    }
+    const wait = strokes(drawn, COLOR.red).find((item) => item.box[1] === WAIT_Y && item.box[3] === WAIT_Y);
+    if (wait) {
+      assert.ok(within(wait.box[0], xOf(from), 1e-9) && wait.box[2] <= xOf(left) + 1e-9 && wait.box[2] >= lastWait - 1e-9, `the wait runs from the arrival of request 4 and stops at ${left}`);
+      assert.ok(within(wait.box[2], Math.min(xOf(now.shippedClock), xOf(left)), 1e-6), 'the wait grows with the clock');
+      lastWait = wait.box[2];
+    }
+    const drop = strokes(drawn, COLOR.red).find((item) => item.box[0] === item.box[2] && within(item.box[0], xOf(left), 1e-9) && item.box[1] === WAIT_Y);
+    if (drop) {
+      assert.ok(now.shippedClock >= left - 1e-9, 'the caller leaves only once the clock has reached its patience');
+      fell.push(drop.box[3]);
+    }
+  }
+  assert.ok(drawnOnce && within(lastWait, xOf(left), 1e-9), 'the hand rides the answers and the wait runs its whole patience');
+  rising(fell, 'the dashed line');
+  assert.ok(distinct(fell) >= 5 && within(fell[fell.length - 1], LANE.shipped + LANE_HEIGHT, 1e-9), 'the dashed line falls to the bottom of the row');
+  assert.equal(blocksOf(drawnAt(endOf('shipped')), LANE.shipped)[first].color, FILL.late, 'the answer of request 4 is late');
+  const end = drawnAt(endOf('shipped'));
+  assert.ok(!handOf(end) && strokes(end, COLOR.red).length === 0, 'the hand, the wait and the dashed line leave before the step ends');
+});
+
+test('the words under what shipped drop in, a red ring closes in on the nine answers nobody waited for, and the totals rise in', () => {
+  const frames = framesOf('wasted');
+  const rest = LANE.shipped + LANE_HEIGHT + 16;
+  comesIn(textYs(frames, (item) => item.text === 'answered in time'), rest, rest - DROP, 'the words answered in time');
+  comesIn(textYs(frames, (item) => item.text === 'answered after the caller left' && item.y < 300), rest, rest - DROP, 'the words answered after the caller left');   // the key below says it too
+  const box = lateBox(scene(endOf('wasted')));
+  closesIn(frames, COLOR.red, box, 'the ring on the late answers');
+  const late = blocksOf(drawnAt(endOf('wasted')), LANE.shipped).filter((block) => block.color === FILL.late);
+  assert.equal(late.length, 9);
+  for (const block of blocksOf(drawnAt(endOf('wasted')), LANE.shipped)) {
+    const inside = xOf(block.from) + 1 > box[0] && xOf(block.to) - 1 < box[0] + box[2];
+    assert.equal(inside, block.color === FILL.late, 'the ring holds the late answers and no others');
+  }
+  comesIn(textYs(frames, (item) => item.text.startsWith('as shipped: ')), 356, 356 + DROP, 'the totals of what shipped');
+  assert.equal(strokes(drawnAt(endOf('wasted')), COLOR.red).length, 0, 'the ring leaves before the step ends');
+});
+
+test('at the door a box walks the arrivals in order; once it reaches a request, its answer grows from its start or its number flies from its tick to its place in the list, which grows only as each lands', () => {
+  const beat = beatOf('rule');
+  const frames = framesOf('rule');
+  const doors = frames.map(([t, drawn]) => [t, strokes(drawn, COLOR.ink).find((item) => within(item.box[2] - item.box[0], 16, 1e-9) && within(item.box[3] - item.box[1], 29, 1e-9))]).filter(([, door]) => door);
+  const centres = doors.map(([, door]) => (door.box[0] + door.box[2]) / 2);
+  rising(centres, 'the door');
+  const rests = ARRIVALS.map((arrive) => doors.find(([, door]) => centred(door, doorBox(arrive))));
+  rests.forEach((rest, place) => assert.ok(rest, `the door rests on request ${place + 1}`));
+  rising(rests.map(([t]) => t), 'the door takes the arrivals in order');
+  ARRIVALS.forEach((arrive, place) => {
+    const reached = beat.start + doorAt(place, ARRIVALS.length);
+    if (RULE[place] !== null) {
+      const widths = frames.map(([t, drawn]) => [t, blocksOf(drawn, LANE.rule).find((block) => within(block.from, RULE[place] - SERVICE, 1e-6))]).filter(([, block]) => block);
+      assert.ok(widths[0][0] >= reached - 1e-9, `the answer of request ${place + 1} grows only once the door reaches it`);
+      const ends = widths.map(([, block]) => block.to);
+      rising(ends, `the answer of request ${place + 1}`);
+      assert.ok(distinct(ends) >= 5 && within(ends[ends.length - 1], RULE[place], 1e-6), `the answer of request ${place + 1} grows from its start to its end`);
+    } else {
+      const number = String(place + 1);
+      const flying = frames.map(([t, drawn]) => [t, drawn.texts.find((item) => item.text === number && item.color === COLOR.red && item.alpha > 0)]).filter(([, item]) => item);
+      assert.ok(flying[0][0] >= reached - 1e-9, `request ${place + 1} is refused only once the door reaches it`);
+      const start = [xOf(arrive) - number.length * 10.5 * 0.6 / 2, ARRIVE_Y - 6];
+      const target = [listSpot({}, trace.rule, NUMBERS, NUMBERS.indexOf(place + 1)), LANE.rule + 16];
+      for (const [, item] of flying) {
+        const cross = (item.x - start[0]) * (target[1] - start[1]) - (item.y - start[1]) * (target[0] - start[0]);
+        assert.ok(Math.abs(cross) < 1e-6, `request ${place + 1} flies on the straight way to the list`);
+      }
+      rising(flying.map(([, item]) => item.y), `the flight of request ${place + 1}`);
+      const last = flying[flying.length - 1][1];
+      assert.ok(distinct(flying.map(([, item]) => item.y)) >= 5 && within(last.x, target[0], 0.5) && within(last.y, target[1], 0.5), `request ${place + 1} lands on its place in the list`);
+      const landed = flying[flying.length - 1][0] + 0.02;
+      const list = drawnAt(landed).texts.find((item) => item.text.startsWith('refused at the door: '));
+      assert.ok(list.text.split(': ')[1].split(', ').includes(number), `request ${place + 1} is in the list once it lands`);
+      for (const [t] of flying) {
+        const shown = drawnAt(t).texts.find((item) => item.text.startsWith('refused at the door: ') && item.alpha > 0);
+        assert.ok(!shown || !shown.text.split(': ')[1].split(', ').includes(number), `request ${place + 1} is not in the list while it flies`);
+      }
+    }
+  });
+  for (const [, drawn] of frames) {
+    const list = drawn.texts.find((item) => item.text.startsWith('refused at the door: ') && item.alpha > 0);
+    if (!list) continue;
+    const listed = list.text.slice('refused at the door: '.length);
+    assert.equal(list.text, listText(listed ? NUMBERS.slice(0, listed.split(', ').length) : []), 'the list grows in arrival order');
+    assert.ok(within(list.x, listLeft(trace.rule), 1e-9));
+  }
+  const end = drawnAt(endOf('rule'));
+  assert.equal(strokes(end, COLOR.ink).length, 0, 'the door leaves before the step ends');
+  assert.ok(end.texts.some((item) => item.text === listText(NUMBERS)) && !end.texts.some((item) => /^\d+$/.test(item.text) && item.color === COLOR.red), 'every refused number has landed');
+});
+
+test('rings close on the answers kept after the wait came down, 7 then 11, and the lines of the rule rise in', () => {
+  const frames = framesOf('kept');
+  const at = scene(endOf('kept'));
+  const kept = [6, 10];
+  const firsts = kept.map((place) => closesIn(frames, COLOR.green, answerBox(at, place), `the ring on the answer of request ${place + 1}`));
+  rising(firsts, 'one after another');
+  assert.ok(firsts[0] < firsts[1]);
+  for (const place of [0, 1, 2]) assert.ok(frames.every(([, drawn]) => !strokes(drawn, COLOR.green).some((item) => centred(item, answerBox(at, place)))), `request ${place + 1} came before the wait`);
+  comesIn(textYs(frames, (item) => item.text.startsWith('with the rule: ')), 374, 374 + DROP, 'the totals of the rule');
+  comesIn(textYs(frames, (item) => item.text.startsWith('refused when more than')), 392, 392 + DROP, 'the test of the rule');
+  assert.equal(strokes(drawnAt(endOf('kept')), COLOR.green).length, 0, 'the rings leave before the step ends');
+});
+
+test('the seconds the replica is free are outlined as the outline grows from 10 to 24, the refused list is ringed, and the words free from 10.0 on rise in', () => {
+  const frames = framesOf('free');
+  comesIn(textYs(frames, (item) => item.text === 'free from 10.0 on'), LANE.rule + 34, LANE.rule + 34 + DROP, 'the words free from 10.0 on');
+  const outlines = frames.map(([, drawn]) => strokes(drawn, COLOR.green).find((item) => within(item.box[0], xOf(10) + 1, 1e-9) && within(item.box[1], LANE.rule, 1e-9) && within(item.box[3], LANE.rule + LANE_HEIGHT, 1e-9))).filter(Boolean);
+  const reach = outlines.map((item) => item.box[2]);
+  rising(reach, 'the outline');
+  assert.ok(distinct(reach) >= 5 && within(reach[reach.length - 1], xOf(24) - 1, 1e-6), 'the outline grows over the seconds from 10 to 24');
+  closesIn(frames, COLOR.red, listBox({}, scene(endOf('free')), NUMBERS), 'the ring on the refused list');
+  const end = drawnAt(endOf('free'));
+  assert.ok(strokes(end, COLOR.green).length === 0 && strokes(end, COLOR.red).length === 0, 'the outline and the ring leave before the step ends');
+});
+
+test("in the practice each refused caller's hint grows from its arrival to the moment it should come back, group by group in the caption's order, its value riding its end", () => {
+  const frames = framesOf('practice');
+  comesIn(textYs(frames, (item) => item.text.startsWith('practice: ')), 410, 410 + DROP, 'the practice line');
+  const hints = trace.practice.hints;
+  assert.deepEqual(NUMBERS.map((number, k) => ARRIVALS[number - 1] + hints[k]), [3, 3, 3, 5, 5, 5, 7], 'the callers would come back at 3, 5 and 7 seconds');
+  const firsts = NUMBERS.map((number, k) => {
+    const from = xOf(ARRIVALS[number - 1]);
+    const seen = frames.map(([t, drawn]) => [t, drawn, strokes(drawn, COLOR.amber).find((item) => item.box[1] === WAIT_Y && item.box[3] === WAIT_Y && within(item.box[0], from, 1e-9))]).filter(([, , line]) => line);
+    const ends = seen.map(([, , line]) => line.box[2]);
+    rising(ends, `the hint of request ${number}`);
+    assert.ok(distinct(ends) >= 5 && within(ends[ends.length - 1], xOf(ARRIVALS[number - 1] + hints[k]), 1e-6), `the hint of request ${number} reaches ${hints[k]} seconds after its arrival`);
+    for (const [, drawn, line] of seen) {
+      assert.ok(drawn.texts.some((item) => item.text === `${hints[k].toFixed(1)} s` && item.color === COLOR.amber && within(item.x, line.box[2], 1e-9)), `the value of the hint of request ${number} rides its end`);
+    }
+    return [hints[k], seen[0][0], seen[seen.length - 1][0]];
+  });
+  const groups = [...new Set(hints)].sort((a, b) => b - a);
+  assert.deepEqual(groups, [1.5, 1, 0.5]);
+  const spans = groups.map((hint) => {
+    const members = firsts.filter(([value]) => value === hint);
+    assert.equal(new Set(members.map(([, start]) => start.toFixed(2))).size, 1, `the hints of ${hint} seconds grow together`);
+    return [Math.min(...members.map(([, start]) => start)), Math.max(...members.map(([, , stop]) => stop))];
+  });
+  spans.forEach((span, index) => index === 0 || assert.ok(span[0] > spans[index - 1][1], 'one group is gone before the next grows'));
+  const end = drawnAt(endOf('practice'));
+  assert.ok(strokes(end, COLOR.amber).length === 0 && !end.texts.some((item) => / s$/.test(item.text) && item.color === COLOR.amber), 'the hints leave before the step ends');
+});
+
+test('every step ends on its own picture: nothing that moved is left drawn', () => {
+  for (const beat of timeline.beats) {
+    for (const drawn of [drawnAt(beat.start + beat.duration - 1e-6), drawnAt(beat.start + 1e-6)]) {
+      assert.equal(drawn.paths.filter((item) => item.kind === 'stroke' && item.alpha > 0).length, 0, `no hand, ring, door, outline or hint at the edge of ${beat.kind}`);
+      assert.ok(!drawn.texts.some((item) => /^\d+$/.test(item.text) && item.color === COLOR.red), `no number in flight at the edge of ${beat.kind}`);
+    }
+  }
 });

@@ -58,7 +58,7 @@ const NOT_YET_ANIMATED = new Set([
   'partition-events-by-the-utc-day', 
   'plan-the-looks-before-the-first-look', 
   'put-what-never-changes-at-the-front-of-the-prompt', 'read-a-misspelled-query-word-as-the-closest-index-word',
-  'read-a-timestamp-in-the-unit-that-fits-the-window', 'reconcile-inference-requests', 'refuse-a-request-that-would-wait-too-long',
+  'read-a-timestamp-in-the-unit-that-fits-the-window', 'reconcile-inference-requests',
   'repeat-the-table-header-in-every-chunk', 'rerank-a-wider-set-of-candidates',
   'resample-documents-not-questions-for-the-interval',
   'retry-with-backoff', 'review-the-highest-loss-examples-first',

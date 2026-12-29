@@ -6,6 +6,8 @@
 // which the Python suite derives from the real functions, so the picture
 // cannot drift from the code.
 
+import { ease, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -152,13 +154,13 @@ export function buildTimeline(trace, data) {
 
 // ----------------------------------------------------------------- scene
 
-const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+export const DROP = 8, CLOSE_IN = 6;   // px a label drops or rises into place; px a ring closes in from
+const RING_CLOSE = 0.3, RING_FADE = 0.4;
 
 // The drawable state at `elapsed` seconds: the four rows with their bars, term
 // bars, and divergence readouts; the ranking panel with slot positions; the
-// summary lines; and the caption.
+// summary lines; the rings that point at what each step is about; and the caption.
+// Every motion is over before its step ends, so each step ends on the same picture.
 export function sceneAt(timeline, trace, data, elapsed) {
   const t = Math.max(0, Math.min(elapsed, timeline.duration));
   let beatIndex = timeline.beats.findIndex((beat) => t < beat.start + beat.duration);
@@ -170,22 +172,36 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const outroBeat = kinds.indexOf('outro');
   const practiceBeat = kinds.indexOf('practice');
   const exampleBeatOf = (index) => kinds.indexOf('example') + index;
+  // A ring closes on a box `at` seconds into the step and fades from `goneAt`.
+  const rings = [];
+  const ring = (box, color, at, goneAt) => {
+    const close = ramp(local, at, RING_CLOSE);
+    const gone = ramp(local, goneAt, RING_FADE);
+    if (close > 0 && gone < 1) rings.push({ box, color, close, gone });
+  };
 
   const rows = trace.rows.map((row, index) => {
     const myBeat = exampleBeatOf(index);
     const alpha = beat.kind === 'intro' ? ramp(local, 0.2 + index * 0.25, 0.5) : 1;
+    const grow = beat.kind === 'intro' ? ease(ramp(local, 0.35 + index * 0.25, 0.7)) : 1;   // the probability bars grow in
     let termsProgress = 0;
     let klAlpha = 0;
     if (beatIndex > myBeat) { termsProgress = 1; klAlpha = 1; }
-    else if (beatIndex === myBeat) { termsProgress = easeInOut(ramp(local, TERMS_AT, TERMS)); klAlpha = ramp(local, KL_AT, 0.5); }
+    else if (beatIndex === myBeat) { termsProgress = ease(ramp(local, TERMS_AT, TERMS)); klAlpha = ramp(local, KL_AT, 0.5); }
     return { id: row.id, teacher: row.teacher, student: row.student, terms: row.terms, kl: row.kl, js: row.js,
-      teacherTop: row.teacher_top, studentTop: row.student_top, alpha, highlight: beatIndex === myBeat, termsProgress, klAlpha };
+      teacherTop: row.teacher_top, studentTop: row.student_top, alpha, grow, highlight: beatIndex === myBeat, termsProgress, klAlpha };
   });
 
   // Ranking panel: a slot per example, in input order until the rank beat moves
-  // them worst first, one move after another.
+  // them worst first, one move after another. The worst example moves first; the
+  // one it pushes out moves next, to its own slot, and so on round, so that each
+  // move goes into a slot that is just being emptied. One already in place stays.
   const inputOrder = trace.rows.map((row) => row.id);
   const rankedOrder = trace.ranked.map(([, id]) => id);
+  const moveOrder = [];
+  for (const id of rankedOrder) {
+    for (let current = id; !moveOrder.includes(current) && inputOrder.indexOf(current) !== rankedOrder.indexOf(current); current = inputOrder[rankedOrder.indexOf(current)]) moveOrder.push(current);
+  }
   const slots = {};
   trace.rows.forEach((row, index) => {
     const from = index;
@@ -193,20 +209,43 @@ export function sceneAt(timeline, trace, data, elapsed) {
     let position = from;
     if (beatIndex > rankBeat) position = to;
     else if (beatIndex === rankBeat) {
-      const moveIndex = rankedOrder.indexOf(row.id);     // the k-th ranked example makes the k-th move
-      position = lerp(from, to, easeInOut(ramp(local, moveIndex * MOVE_GAP, MOVE)));
+      const moveIndex = moveOrder.indexOf(row.id);
+      if (moveIndex >= 0) position = lerp(from, to, ease(ramp(local, moveIndex * MOVE_GAP, MOVE)));
     }
     const myBeat = exampleBeatOf(index);
     const alpha = beatIndex > myBeat ? 1 : (beatIndex === myBeat ? ramp(local, KL_AT, 0.5) : 0);
-    slots[row.id] = { position, alpha, kl: row.kl, js: row.js };
+    // The divergence bar grows into the panel as the readout appears; in the practice the JS bars grow worst first.
+    const grow = beatIndex > myBeat ? 1 : (beatIndex === myBeat ? ease(ramp(local, KL_AT, 0.6)) : 0);
+    const jsGrow = beatIndex > practiceBeat ? 1 : (beatIndex === practiceBeat ? ease(ramp(local, 0.4 + to * 0.3, 0.6)) : 0);
+    slots[row.id] = { position, alpha, grow, jsGrow, kl: row.kl, js: row.js };
   });
   const thresholdAlpha = beat.kind === 'rank' ? ramp(local, 0.2, 0.6) : (beatIndex > rankBeat ? 1 : 0);
+  const thresholdReach = beat.kind === 'rank' ? ease(ramp(local, 0.2, 0.6)) : (beatIndex > rankBeat ? 1 : 0);   // drawn down
   const meanAlpha = beat.kind === 'rank' ? ramp(local, 2.0, 0.6) : (beatIndex > rankBeat ? 1 : 0);
   const agreementAlpha = beat.kind === 'intro' ? ramp(local, INTRO_LATE_AT, 0.5) : 1;
   const outroAlpha = beat.kind === 'outro' ? ramp(local, 0.2, 0.6) : (beatIndex > outroBeat ? 1 : 0);
   const jsAlpha = beat.kind === 'practice' ? ramp(local, 0.3, 0.8) : (beatIndex > practiceBeat ? 1 : 0);
   const caption = beat.kind === 'intro' && local >= INTRO_LATE_AT ? beat.captionLate : beat.caption;
-  return { t, beatIndex, beat: beat.kind, caption, rows, slots, inputOrder, rankedOrder, thresholdAlpha, meanAlpha, agreementAlpha, outroAlpha, jsAlpha,
+
+  // The rings. Intro: once what shipped is named, the top route of each row, teacher and student agreeing. Each
+  // example: the route whose term is largest, the one its caption points at. Ranking: the part of the worst bar past
+  // the line. Outro: the worst example's top route, which agrees, then the route where the two disagree. Practice:
+  // the column of values, KL over JS, both in the same order.
+  const worstIndex = trace.rows.findIndex((row) => row.id === rankedOrder[0]);
+  const worst = trace.rows[worstIndex];
+  const topRoute = (row) => topRouteLabel(trace.routes, row.teacher_top, row.student_top);
+  if (beat.kind === 'intro') trace.rows.forEach((row, index) => ring(topRouteBox(index, topRoute(row)), INK, 1.7 + index * 0.15, 2.1 + index * 0.15));
+  if (beat.kind === 'example') {
+    const row = trace.rows[beat.index];
+    ring(routeBox(beat.index, row.terms.indexOf(Math.max(...row.terms))), row.kl >= trace.threshold ? AMBER : INK, 2.1, 2.5);
+  }
+  if (beat.kind === 'rank') ring(pastLineBox(0, trace.threshold, worst.kl), AMBER, 2.1, 2.5);
+  if (beat.kind === 'outro') {
+    ring(topRouteBox(worstIndex, topRoute(worst)), INK, 0.9, 1.4);
+    ring(routeBox(worstIndex, worst.teacher_top), AMBER, 1.6, 2.1);
+  }
+  if (beat.kind === 'practice') ring(VALUE_COLUMN, GREEN, 2.2, 2.7);
+  return { t, beatIndex, beat: beat.kind, caption, rows, slots, inputOrder, rankedOrder, moveOrder, thresholdAlpha, thresholdReach, rings, meanAlpha, agreementAlpha, outroAlpha, jsAlpha,
     threshold: trace.threshold, meanKl: trace.mean_kl, agreement: trace.agreement, routes: trace.routes, worstId: rankedOrder[0], finished: t >= timeline.duration };
 }
 
@@ -220,6 +259,18 @@ const BAR_X = 128, BAR_W = 140;                              // probability bars
 const AXIS_X = 356, TERM_SCALE = 190;                        // signed term bars, pixels per unit
 const PX = 604, PW = 268;                                    // the ranking panel
 const SLOT_Y0 = 112, SLOT_H = 44, KL_BAR_X = PX + 48, KL_BAR_W = 150, KL_MAX = 0.25;
+export const COLOR = { ink: INK, dim: DIM, blue: BLUE, green: GREEN, amber: AMBER };
+export { ROW_X, ROW_Y0, ROW_H, BAR_X, BAR_W, AXIS_X, PX, SLOT_Y0, SLOT_H, KL_BAR_X, KL_BAR_W, KL_MAX };
+const klX = (value) => KL_BAR_X + (Math.min(value, KL_MAX) / KL_MAX) * KL_BAR_W;
+const away = (value) => DROP * (1 - ease(value));
+const topRouteLabel = (routes, teacherTop, studentTop) => `top route: ${routes[teacherTop]} / ${routes[studentTop]}`;
+
+// The boxes the rings close on: one route line of a row (its name, both bars, the probabilities and the term), a
+// row's top-route line, the part of a divergence bar past the line, and the column of values in the panel.
+export const routeBox = (index, route) => [ROW_X + 50, ROW_Y0 + index * ROW_H + 14 + route * 20 - 9, AXIS_X + 121 - (ROW_X + 50), 18];
+export const topRouteBox = (index, label) => [ROW_X + 52, ROW_Y0 + index * ROW_H + 66, 6 * label.length + 8, 16];
+export const pastLineBox = (position, threshold, kl) => [klX(threshold) - 4, SLOT_Y0 + position * SLOT_H + 3, klX(kl) - klX(threshold) + 8, 18];
+export const VALUE_COLUMN = [KL_BAR_X + KL_BAR_W + 3, SLOT_Y0 + 4, 64, 3 * SLOT_H + 30];
 
 function rounded(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -242,7 +293,7 @@ export function drawScene(ctx, scene) {
   // The four example rows.
   scene.rows.forEach((row, index) => {
     if (row.alpha <= 0) return;
-    const top = ROW_Y0 + index * ROW_H;
+    const top = ROW_Y0 + index * ROW_H - away(row.alpha);   // each row drops into place
     ctx.globalAlpha = row.alpha;
     ctx.fillStyle = row.highlight ? '#243052' : PANEL;
     rounded(ctx, ROW_X, top, ROW_W, ROW_H - 8, 6); ctx.fill();
@@ -253,7 +304,7 @@ export function drawScene(ctx, scene) {
     ctx.fillText(row.id, ROW_X + 10, top + 20);
     ctx.font = `10px ${MONO}`;
     ctx.fillStyle = DIM;
-    ctx.fillText(`top route: ${scene.routes[row.teacherTop]} / ${scene.routes[row.studentTop]}`, ROW_X + 56, top + 77);
+    ctx.fillText(topRouteLabel(scene.routes, row.teacherTop, row.studentTop), ROW_X + 56, top + 77);
     scene.routes.forEach((route, r) => {
       const y = top + 14 + r * 20;
       ctx.font = `10.5px ${MONO}`;
@@ -261,10 +312,10 @@ export function drawScene(ctx, scene) {
       ctx.fillText(route, ROW_X + 56, y + 4);
       // teacher filled, student outlined, both on the same 0 to 1 scale
       ctx.fillStyle = BLUE;
-      ctx.fillRect(BAR_X, y - 6, BAR_W * row.teacher[r], 6);
+      ctx.fillRect(BAR_X, y - 6, BAR_W * row.teacher[r] * row.grow, 6);
       ctx.strokeStyle = AMBER;
       ctx.lineWidth = 1;
-      ctx.strokeRect(BAR_X + 0.5, y + 1.5, Math.max(1, BAR_W * row.student[r]), 5);
+      ctx.strokeRect(BAR_X + 0.5, y + 1.5, Math.max(1, BAR_W * row.student[r] * row.grow), 5);
       ctx.fillStyle = DIM;
       ctx.font = `9.5px ${MONO}`;
       ctx.fillText(`${row.teacher[r]} / ${row.student[r]}`, BAR_X + BAR_W + 6, y + 3);
@@ -289,12 +340,12 @@ export function drawScene(ctx, scene) {
       ctx.globalAlpha = row.alpha * row.klAlpha;
       ctx.font = `bold 12px ${MONO}`;
       ctx.fillStyle = row.kl >= scene.threshold ? AMBER : INK;
-      ctx.fillText(`KL ${f4(row.kl)}`, AXIS_X + 128, top + 30);
+      ctx.fillText(`KL ${f4(row.kl)}`, AXIS_X + 128, top + 30 - away(row.klAlpha));
       if (scene.jsAlpha > 0) {
         ctx.globalAlpha = row.alpha * scene.jsAlpha;
         ctx.font = `11px ${MONO}`;
         ctx.fillStyle = GREEN;
-        ctx.fillText(`JS ${f4(row.js)}`, AXIS_X + 128, top + 50);
+        ctx.fillText(`JS ${f4(row.js)}`, AXIS_X + 128, top + 50 + away(scene.jsAlpha));
       }
     }
     ctx.globalAlpha = 1;
@@ -308,36 +359,35 @@ export function drawScene(ctx, scene) {
   ctx.font = `11px ${MONO}`;
   ctx.fillStyle = DIM;
   ctx.fillText('divergence per example', PX + 12, 88);
-  const klX = (value) => KL_BAR_X + (Math.min(value, KL_MAX) / KL_MAX) * KL_BAR_W;
   if (scene.thresholdAlpha > 0) {
     ctx.save();
     ctx.globalAlpha = scene.thresholdAlpha;
     ctx.strokeStyle = AMBER;
     ctx.setLineDash([3, 3]);
-    ctx.beginPath(); ctx.moveTo(klX(scene.threshold), SLOT_Y0 - 4); ctx.lineTo(klX(scene.threshold), SLOT_Y0 + 4 * SLOT_H); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(klX(scene.threshold), SLOT_Y0 - 4); ctx.lineTo(klX(scene.threshold), SLOT_Y0 - 4 + (4 * SLOT_H + 4) * scene.thresholdReach); ctx.stroke();
     ctx.setLineDash([]);
     ctx.fillStyle = AMBER;
     ctx.font = `10px ${MONO}`;
-    ctx.fillText(`${scene.threshold}`, klX(scene.threshold) - 8, SLOT_Y0 - 8);
+    ctx.fillText(`${scene.threshold}`, klX(scene.threshold) - 8, SLOT_Y0 - 8 - away(scene.thresholdAlpha));
     ctx.restore();
   }
   for (const id of scene.inputOrder) {
     const slot = scene.slots[id];
     if (slot.alpha <= 0) continue;
-    const y = SLOT_Y0 + slot.position * SLOT_H;
+    const y = SLOT_Y0 + slot.position * SLOT_H - away(slot.alpha);
     ctx.globalAlpha = slot.alpha;
     ctx.font = `bold 11px ${MONO}`;
     ctx.fillStyle = id === scene.worstId && scene.thresholdAlpha > 0 ? AMBER : INK;
     ctx.fillText(id, PX + 14, y + 16);
     ctx.fillStyle = slot.kl >= scene.threshold ? AMBER : BLUE;
-    ctx.fillRect(KL_BAR_X, y + 7, klX(slot.kl) - KL_BAR_X, 10);
+    ctx.fillRect(KL_BAR_X, y + 7, (klX(slot.kl) - KL_BAR_X) * slot.grow, 10);
     ctx.font = `10.5px ${MONO}`;
     ctx.fillStyle = INK;
     ctx.fillText(f4(slot.kl), KL_BAR_X + KL_BAR_W + 8, y + 16);
     if (scene.jsAlpha > 0) {
       ctx.globalAlpha = slot.alpha * scene.jsAlpha;
       ctx.fillStyle = GREEN;
-      ctx.fillRect(KL_BAR_X, y + 21, (Math.min(slot.js, KL_MAX) / KL_MAX) * KL_BAR_W, 5);
+      ctx.fillRect(KL_BAR_X, y + 21, (Math.min(slot.js, KL_MAX) / KL_MAX) * KL_BAR_W * slot.jsGrow, 5);
       ctx.font = `9.5px ${MONO}`;
       ctx.fillText(`JS ${f4(slot.js)}`, KL_BAR_X + KL_BAR_W + 8, y + 28);
     }
@@ -351,31 +401,46 @@ export function drawScene(ctx, scene) {
     ctx.globalAlpha = scene.meanAlpha;
     ctx.font = `11px ${MONO}`;
     ctx.fillStyle = INK;
-    ctx.fillText(`mean KL ${f4(scene.meanKl)}`, PX + 12, 334);
+    ctx.fillText(`mean KL ${f4(scene.meanKl)}`, PX + 12, 334 + away(scene.meanAlpha));
     ctx.globalAlpha = 1;
   }
   if (scene.agreementAlpha > 0) {
     ctx.globalAlpha = scene.agreementAlpha;
     ctx.font = `11px ${MONO}`;
     ctx.fillStyle = AMBER;
-    ctx.fillText(`what shipped: top-route agreement ${scene.agreement} of ${scene.rows.length}`, PX + 12, 354);
+    ctx.fillText(`what shipped: top-route agreement ${scene.agreement} of ${scene.rows.length}`, PX + 12, 354 + away(scene.agreementAlpha));
     ctx.globalAlpha = 1;
   }
 
   // The verdict panel below the ranking.
   if (scene.outroAlpha > 0) {
     ctx.globalAlpha = scene.outroAlpha;
+    const vy = 384 + away(scene.outroAlpha);   // the verdict rises into place
     ctx.fillStyle = PANEL;
-    rounded(ctx, PX, 384, PW, 56, 6); ctx.fill();
+    rounded(ctx, PX, vy, PW, 56, 6); ctx.fill();
     ctx.strokeStyle = AMBER;
-    rounded(ctx, PX, 384, PW, 56, 6); ctx.stroke();
+    rounded(ctx, PX, vy, PW, 56, 6); ctx.stroke();
     ctx.font = `11px ${MONO}`;
     ctx.fillStyle = INK;
     const worst = scene.rows.find((row) => row.id === scene.worstId);
-    ctx.fillText(`${worst.id} crosses ${scene.threshold}: look at it first`, PX + 12, 406);
+    ctx.fillText(`${worst.id} crosses ${scene.threshold}: look at it first`, PX + 12, vy + 22);
     ctx.fillStyle = DIM;
     ctx.font = `10px ${MONO}`;
-    ctx.fillText(`${scene.routes[worst.teacherTop]}: teacher ${worst.teacher[worst.teacherTop]}, student ${worst.student[worst.teacherTop]}`, PX + 12, 426);
+    ctx.fillText(`${scene.routes[worst.teacherTop]}: teacher ${worst.teacher[worst.teacherTop]}, student ${worst.student[worst.teacherTop]}`, PX + 12, vy + 42);
     ctx.globalAlpha = 1;
   }
+
+  // The rings, last: each closes in on its box from CLOSE_IN px out, then fades once it has made its point.
+  for (const item of scene.rings) {
+    const out = CLOSE_IN * (1 - ease(item.close));
+    const [rx, ry, rw, rh] = item.box;
+    ctx.globalAlpha = 1 - item.gone;
+    ctx.strokeStyle = item.color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.rect(rx - out, ry - out, rw + 2 * out, rh + 2 * out);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = 1;
 }

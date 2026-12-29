@@ -231,12 +231,15 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The arithmetic from the file, run on its own four examples at a reading pace: about three seconds per
-          example, under half a minute in all. Each row shows the teacher&apos;s probabilities as filled blue bars and
-          the student&apos;s as amber outlines, route by route. The intro names what shipped, top-route agreement
-          four of four; then each example&apos;s three terms grow as signed bars from a shared axis and its divergence
-          appears, while the panel on the right collects the divergences; the ranking beat reorders the panel worst
-          first, one move at a time, with the 0.2 line; the outro names e2; and the practice variation adds the
-          Jensen-Shannon values in green. Step through with the buttons. Every term and divergence comes from the
+          example, under half a minute in all. Each row drops in with the teacher&apos;s probabilities as filled blue
+          bars and the student&apos;s as amber outlines, route by route. The intro names what shipped, top-route
+          agreement four of four, and rings each row&apos;s top route. Then each example&apos;s three terms grow as
+          signed bars from a shared axis, its divergence drops in, its bar grows into the panel on the right, and a
+          ring marks the route whose term is largest. The ranking beat reorders the panel worst first, one move at a
+          time, each example moving into the slot the last one is leaving; the 0.2 line is drawn down, and a ring
+          marks the part of e2 past it. The outro names e2 and rings its top route, where the two agree, then its
+          access route, where they part. The practice variation adds the Jensen-Shannon values in green, their bars
+          growing worst first, and rings the column of values. Step through with the buttons. Every term and divergence comes from the
           same functions run in the browser and is checked against the Python run.
         </span>
       </figcaption>

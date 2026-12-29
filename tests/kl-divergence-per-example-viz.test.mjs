@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, klDivergence, jsDivergence, topRoute, W, H } from '../scenarios/kl-divergence-per-example/visuals/klDivergenceModel.js';
+import { DROP, CLOSE_IN, COLOR, ROW_X, ROW_Y0, ROW_H, BAR_X, BAR_W, AXIS_X, PX, SLOT_Y0, SLOT_H, KL_BAR_X, KL_BAR_W, KL_MAX, routeBox, topRouteBox, pastLineBox, VALUE_COLUMN } from '../scenarios/kl-divergence-per-example/visuals/klDivergenceModel.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/kl-divergence-per-example/python/fixtures/examples.json');
@@ -97,4 +99,183 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
     drawScene(ctx, sceneAt(timeline, trace, data, t));
   }
   for (const needed of ['fillRect', 'fillText', 'stroke', 'fill', 'beginPath', 'strokeRect']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds) => frame(W, H, (moment) => sceneAt(timeline, trace, data, moment), drawScene, seconds);
+const stepsOf = (kind) => timeline.beats.filter((beat) => beat.kind === kind);
+// Every 0.02 s of a step, and its very last moment.
+const framesOf = (beat) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnAt(t)]);
+  out.push([beat.start + beat.duration - 1e-6, drawnAt(beat.start + beat.duration - 1e-6)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const howMany = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+const klWidth = (value) => (Math.min(value, KL_MAX) / KL_MAX) * KL_BAR_W;
+const signed = (value) => (value < 0 ? '' : '+') + value.toFixed(4);
+const topRouteOf = (row) => `top route: ${trace.routes[row.teacher_top]} / ${trace.routes[row.student_top]}`;
+// A text that drops (or, with `below`, rises) DROP px into its place and settles there; gives when it was first drawn.
+const settles = (frames, find, rest, what, below = false) => {
+  const items = frames.map(([t, drawn]) => [t, drawn.texts.find((item) => item.alpha > 0 && find(item))]).filter(([, item]) => item);
+  const values = items.map(([, item]) => item.y);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(below ? values.map((y) => -y) : values, what);
+  assert.ok(howMany(values) >= 5 && within(values[0], rest + (below ? DROP : -DROP), 1) && within(values.at(-1), rest), `${what} comes ${DROP} px into place`);
+  return items[0][0];
+};
+// A ring that closes in on its box from CLOSE_IN px out, in its colour; gives when it was first drawn.
+const closesOn = (frames, color, box, what) => {
+  const own = (drawn) => drawn.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && item.box[2] - item.box[0] > 1
+    && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6) && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6)
+    && within(item.box[3] - item.box[1] - (item.box[2] - item.box[0]), box[3] - box[2], 1e-6));
+  const widths = frames.map(([, drawn]) => own(drawn)).filter(Boolean).map((item) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  oneWay(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(howMany(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths.at(-1), box[2]), `the ring on ${what} is seen closing in`);
+  return frames.find(([, drawn]) => own(drawn))[0];
+};
+// Whether a text (six pixels a character, as the QA recorder measures) sits inside a box.
+const inside = (item, box) => {
+  const width = item.text.length * 6;
+  const left = item.align === 'right' ? item.x - width : item.x;
+  return left >= box[0] && left + width <= box[0] + box[2] && item.y - 8 >= box[1] && item.y <= box[1] + box[3];
+};
+
+test('the rows drop into place one after another as their bars grow; then what shipped rises in, and a ring closes on each top route in turn', () => {
+  const [intro] = stepsOf('intro');
+  const frames = framesOf(intro);
+  const firsts = trace.rows.map((row, index) => settles(frames, (item) => item.text === row.id && within(item.x, ROW_X + 10), ROW_Y0 + index * ROW_H + 20, `row ${row.id}`));
+  oneWay(firsts, 'the rows, top to bottom');
+  assert.equal(howMany(firsts), trace.rows.length);
+  trace.rows.forEach((row, index) => {
+    const top = ROW_Y0 + index * ROW_H + 14 - 6;
+    const widths = frames.map(([, drawn]) => drawn.rects.find((item) => item.color === COLOR.blue && within(item.x, BAR_X) && item.h === 6 && item.y >= top - DROP - 1e-9 && item.y <= top + 1e-9)).filter(Boolean).map((item) => item.w);
+    oneWay(widths, `the teacher bar of ${row.id}`);
+    assert.ok(howMany(widths) >= 5 && widths[0] < 0.2 * widths.at(-1) && within(widths.at(-1), BAR_W * row.teacher[0]), `the teacher bar of ${row.id} is seen growing to ${row.teacher[0]}`);
+  });
+  const shipped = settles(frames, (item) => item.text.startsWith('what shipped'), 354, 'what shipped', true);
+  const ringed = trace.rows.map((row, index) => {
+    const box = topRouteBox(index, topRouteOf(row));
+    assert.ok(inside(drawnAt(intro.start + intro.duration - 1e-6).texts.find((item) => item.text === topRouteOf(row) && item.y > box[1] && item.y < box[1] + box[3]), box), `the ring holds the top route of ${row.id}`);
+    return closesOn(frames, COLOR.ink, box, `the top route of ${row.id}`);
+  });
+  oneWay(ringed, 'the rings, top to bottom');
+  assert.equal(howMany(ringed), trace.rows.length);
+  assert.ok(ringed[0] > shipped, 'once what shipped is named');
+  assert.ok(trace.rows.every((row) => row.teacher_top === row.student_top) && trace.agreement === trace.rows.length, 'every ringed line names one route twice: the agreement that shipped');
+});
+
+test('each example: once its terms have grown, its divergence drops in beside the row and grows into the panel as a bar, and a ring closes on the route whose term is largest, the one the caption names', () => {
+  for (const beat of stepsOf('example')) {
+    const row = trace.rows[beat.index];
+    const frames = framesOf(beat);
+    const shown = settles(frames, (item) => item.text === `KL ${row.kl.toFixed(4)}`, ROW_Y0 + beat.index * ROW_H + 30, `the divergence of ${row.id}`);
+    assert.equal(sceneAt(timeline, trace, data, shown).rows[beat.index].termsProgress, 1, 'after the terms');
+    const slotY = SLOT_Y0 + beat.index * SLOT_H + 7;
+    const widths = frames.map(([, drawn]) => drawn.rects.find((item) => within(item.x, KL_BAR_X) && item.h === 10 && item.y >= slotY - DROP - 1e-9 && item.y <= slotY + 1e-9)).filter(Boolean).map((item) => item.w);
+    oneWay(widths, `the bar of ${row.id}`);
+    assert.ok(howMany(widths) >= 5 && widths[0] < 0.2 * widths.at(-1) && within(widths.at(-1), klWidth(row.kl)), `the bar of ${row.id} is seen growing to its length`);
+    const big = row.terms.indexOf(Math.max(...row.terms));
+    const box = routeBox(beat.index, big);
+    const ringed = closesOn(frames, row.kl >= trace.threshold ? COLOR.amber : COLOR.ink, box, `the largest term of ${row.id}`);
+    assert.ok(ringed > shown, 'after the divergence');
+    const line = frames.at(-1)[1].texts.filter((item) => item.y > box[1] && item.y < box[1] + box[3] && item.x > box[0] && item.x < box[0] + box[2]);
+    assert.deepEqual(line.map((item) => item.text), [trace.routes[big], `${row.teacher[big]} / ${row.student[big]}`, signed(row.terms[big])], 'the ring holds the route, its two probabilities and its term');
+    for (const item of line) assert.ok(inside(item, box), `"${item.text}" inside the ring`);
+    assert.ok(beat.caption.includes(row.kl >= trace.threshold ? `on ${trace.routes[big]}` : `the largest term, ${trace.routes[big]} ${signed(row.terms[big])}`), 'the caption names that route');
+  }
+});
+
+test('the ranking: each example moves into the slot the last one is leaving, worst first, so no two labels sit on each other for long; the line at 0.2 is drawn down, a ring closes on the part of e2 past it, and the mean rises in', () => {
+  const [rank] = stepsOf('rank');
+  const frames = framesOf(rank);
+  const { moveOrder, inputOrder, rankedOrder } = sceneAt(timeline, trace, data, rank.start);
+  assert.deepEqual(moveOrder, ['e2', 'e1', 'e3', 'e4']);
+  assert.equal(moveOrder[0], trace.ranked[0][1], 'the worst example moves first');
+  moveOrder.forEach((id, k) => assert.equal(inputOrder[rankedOrder.indexOf(id)], moveOrder[(k + 1) % moveOrder.length], `${id} moves into the slot the next mover leaves`));
+  const labelY = (drawn, id) => drawn.texts.find((item) => item.text === id && within(item.x, PX + 14)).y;
+  for (let one = 0; one < inputOrder.length; one += 1) {
+    for (let other = one + 1; other < inputOrder.length; other += 1) {
+      let run = 0;
+      let longest = 0;
+      for (const [, drawn] of frames) {
+        run = Math.abs(labelY(drawn, inputOrder[one]) - labelY(drawn, inputOrder[other])) < 11 ? run + 0.02 : 0;
+        longest = Math.max(longest, run);
+      }
+      assert.ok(longest <= 0.4, `${inputOrder[one]} and ${inputOrder[other]} sit on each other for ${longest.toFixed(2)} s`);
+    }
+  }
+  const lineX = KL_BAR_X + klWidth(trace.threshold);
+  const ends = frames.map(([, drawn]) => drawn.paths.find((item) => item.kind === 'stroke' && item.color === COLOR.amber && within(item.box[0], lineX) && within(item.box[2], lineX))).filter(Boolean).map((item) => item.box[3]);
+  oneWay(ends, 'the line at 0.2');
+  assert.ok(howMany(ends) >= 5 && ends[0] < SLOT_Y0 + SLOT_H && within(ends.at(-1), SLOT_Y0 + 4 * SLOT_H), 'the line at 0.2 is seen drawn down through the four slots');
+  settles(frames, (item) => item.text === String(trace.threshold), SLOT_Y0 - 8, 'the label of the line');
+  const worst = trace.rows.find((row) => row.id === trace.ranked[0][1]);
+  const box = pastLineBox(0, trace.threshold, worst.kl);
+  assert.ok(within(box[0] + 4, lineX) && within(box[0] + box[2] - 4, KL_BAR_X + klWidth(worst.kl)), 'the ring runs from the line to the end of the bar');
+  assert.deepEqual(trace.ranked.filter(([kl]) => kl >= trace.threshold).map(([, id]) => id), [worst.id], 'only that bar crosses the line');
+  const ringed = closesOn(frames, COLOR.amber, box, `the part of ${worst.id} past the line`);
+  const then = sceneAt(timeline, trace, data, ringed);
+  assert.ok(rankedOrder.every((id, position) => then.slots[id].position === position) && then.thresholdReach === 1, 'once every example is in its place and the line is whole');
+  settles(frames, (item) => item.text.startsWith('mean KL'), 334, 'the mean', true);
+});
+
+test('the outro: the verdict rises into place, and a ring closes on the top route of e2, where teacher and student agree, then on the route where they part, 0.8 against 0.5', () => {
+  const [outro] = stepsOf('outro');
+  const frames = framesOf(outro);
+  settles(frames, (item) => item.text.endsWith('look at it first'), 406, 'the verdict', true);
+  settles(frames, (item) => item.text.startsWith('access: teacher'), 426, 'the probabilities in the verdict', true);
+  const index = trace.rows.findIndex((row) => row.id === trace.ranked[0][1]);
+  const worst = trace.rows[index];
+  const agree = closesOn(frames, COLOR.ink, topRouteBox(index, topRouteOf(worst)), `the top route of ${worst.id}`);
+  const part = closesOn(frames, COLOR.amber, routeBox(index, worst.teacher_top), `the ${trace.routes[worst.teacher_top]} route of ${worst.id}`);
+  assert.ok(agree < part, 'the agreement, then where they part');
+  assert.equal(worst.teacher_top, worst.student_top, 'top-route agreement counts it as a match');
+  assert.deepEqual([worst.teacher[worst.teacher_top], worst.student[worst.teacher_top]], [0.8, 0.5]);
+});
+
+test('the practice: the JS values rise in beside the KL values, their bars grow in the panel worst first, in the same order as KL and smaller, and a ring closes on the column of values', () => {
+  const [practice] = stepsOf('practice');
+  const frames = framesOf(practice);
+  trace.rows.forEach((row, index) => settles(frames, (item) => item.text === `JS ${row.js.toFixed(4)}` && within(item.x, AXIS_X + 128), ROW_Y0 + index * ROW_H + 50, `the JS of ${row.id}`, true));
+  const starts = trace.ranked.map(([, id], position) => {
+    const row = trace.rows.find((item) => item.id === id);
+    const seen = frames.map(([t, drawn]) => [t, drawn.rects.find((item) => within(item.x, KL_BAR_X) && item.h === 5 && within(item.y, SLOT_Y0 + position * SLOT_H + 21))]).filter(([, item]) => item && item.w > 0);
+    oneWay(seen.map(([, item]) => item.w), `the JS bar of ${id}`);
+    assert.ok(within(seen.at(-1)[1].w, klWidth(row.js)), `the JS bar of ${id} grows to its length`);
+    return seen[0][0];
+  });
+  oneWay(starts, 'the JS bars, worst first');
+  assert.equal(howMany(starts), trace.rows.length);
+  assert.deepEqual(trace.ranked_js.map(([, id]) => id), trace.ranked.map(([, id]) => id), 'the same order as KL');
+  assert.ok(trace.rows.every((row) => row.js < row.kl), 'and smaller numbers');
+  const ringed = closesOn(frames, COLOR.green, VALUE_COLUMN, 'the column of values');
+  assert.ok(Object.values(sceneAt(timeline, trace, data, ringed).slots).every((slot) => slot.jsGrow === 1), 'once every JS bar is whole');
+  const values = frames.at(-1)[1].texts.filter((item) => item.x > KL_BAR_X + KL_BAR_W);
+  assert.equal(values.length, 2 * trace.rows.length);
+  for (const item of values) assert.ok(inside(item, VALUE_COLUMN), `"${item.text}" inside the ring`);
+});
+
+test('every step ends on its own picture: no ring, the line and every bar whole, every text in its place', () => {
+  const rests = new Set([36, 54, 88, SLOT_Y0 - 8, SLOT_Y0 + 4 * SLOT_H + 14, 334, 354, 406, 426].map((y) => y.toFixed(6)));
+  trace.rows.forEach((row, index) => {
+    const top = ROW_Y0 + index * ROW_H;
+    for (const y of [top + 20, top + 77, top + 30, top + 50]) rests.add(y.toFixed(6));
+    trace.routes.forEach((route, r) => { rests.add((top + 14 + r * 20 + 4).toFixed(6)); rests.add((top + 14 + r * 20 + 3).toFixed(6)); });
+    rests.add((SLOT_Y0 + index * SLOT_H + 16).toFixed(6));
+    rests.add((SLOT_Y0 + index * SLOT_H + 28).toFixed(6));
+  });
+  for (const beat of timeline.beats) {
+    const moment = beat.start + beat.duration - 1e-6;
+    const drawn = drawnAt(moment);
+    assert.ok(!drawn.paths.some((item) => item.kind === 'stroke' && item.box[2] - item.box[0] > 1 && item.box[3] - item.box[1] > 1), `no ring at the end of ${beat.kind}`);
+    for (const item of drawn.paths.filter((path) => path.kind === 'stroke' && path.color === COLOR.amber)) assert.ok(within(item.box[3], SLOT_Y0 + 4 * SLOT_H), `the line whole at the end of ${beat.kind}`);
+    for (const item of drawn.texts) assert.ok(rests.has(item.y.toFixed(6)), `"${item.text}" in its place at the end of ${beat.kind}`);
+    const scene = sceneAt(timeline, trace, data, moment);
+    assert.ok(scene.rows.every((row) => row.alpha === 0 || row.grow === 1), `the bars whole at the end of ${beat.kind}`);
+    assert.ok(Object.values(scene.slots).every((slot) => (slot.alpha === 0 || slot.grow === 1) && (slot.jsGrow === 0 || slot.jsGrow === 1) && Number.isInteger(slot.position)), `the panel at rest at the end of ${beat.kind}`);
+  }
 });

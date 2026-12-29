@@ -20,7 +20,7 @@ export default function KlDivergenceViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="KL divergence from the teacher to the student computed for the worked example's four routing examples, then ranked worst first"
+      ariaLabel="KL divergence from the teacher to the student computed for the worked example's four routing examples, then ranked worst first. In motion, each divergence grows into the panel as a bar, the examples move one at a time into worst-first order, and rings mark each example's largest term, the part of e2 past the 0.2 line, and the access route where e2's teacher and student part"
     />
   );
 }

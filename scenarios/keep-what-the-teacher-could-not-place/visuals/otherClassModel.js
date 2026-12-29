@@ -7,6 +7,8 @@
 // the Python suite derives from the real functions, so the picture cannot
 // drift.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -138,8 +140,10 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+export const DROP = 8, CLOSE_IN = 6;
+// Seconds: a ring closes, and fades once it has closed; a part comes into its place; a label glides from what the
+// teacher said to its place under the rule.
+const RING_CLOSE = 0.3, RING_FADE = 0.4, COME = 0.4, GLIDE = 0.6;
 
 // On the left a row for each answer of the teacher: the ticket, what the teacher said, what shipped did with the
 // row, and the label that the rule gives it. On the right a row for each new ticket: what the student that shipped
@@ -149,9 +153,27 @@ export const ROWS = { room: 11, tickets: 8, queues: 5, label: 8, head: 86, first
 export const yOf = (row) => ROWS.first + ROWS.pitch * row;
 // A text that is longer than its place is cut, with three points where it was cut and no blank before them.
 export const short = (text, letters) => ([...text].length > letters ? `${[...text].slice(0, letters - 3).join('').trimEnd()}...` : text);
+// The rows whose answer names no queue: shipped drops them, and the rule gives them the label for what could not be
+// placed.
+export const unnamedOf = (trace) => trace.answers.map(([text, answer], row) => (trace.queues.includes(answer) ? -1 : row)).filter((row) => row >= 0);
+// The lines under the tables that a ring points into, each in two pieces: what comes before the part that the ring
+// closes on, and that part. The result as shipped and the result of the rule; and the three counts of the practice
+// variation: the names of a queue that are untidy, the rows of the label as shipped, and those with the names read.
+export const READ_LEAD = 'practice: with the names read whatever their capitals, blanks and full stops, ';
+export const PRACTICE_LINE = 'practice: an untidy name of a queue is still that queue, and an answer that names two queues places the ticket in none';
+export function linesOf(trace) {
+  const { answers, other, tickets, shipped, rule, practice } = trace;
+  const out = answers.length - shipped.rows;
+  return {
+    shipped: [`as shipped: ${several(out, 'row', 'rows')} dropped, ${several(Object.keys(shipped.seen).length, 'answer', 'answers')} to give, and `, `${tickets.length === 1 ? 'the ticket goes' : `all ${tickets.length} tickets go`} to a queue`],
+    rule: [`with the rule: no row dropped, ${several(Object.keys(rule.seen).length, 'answer', 'answers')} to give, and `, `${caught(trace).length} of ${several(tickets.length, 'ticket goes', 'tickets go')} to a person`],
+    practice: [`${untidyOf(practice)} of ${several(practice.answers.length, 'answer names', 'answers name')} a queue untidily`, `${several(practice.shipped.seen[other] ?? 0, 'row has', 'rows have')} the label ${other}`,
+      `${several(practice.answer.seen[other] ?? 0, 'row has', 'rows have')} it`],
+  };
+}
 
 // The drawable state at `elapsed` seconds: how many rows of each column are there, how much of each fading part is
-// drawn, and the caption.
+// drawn, the caption, and the motion: how far each part has come, and the rings.
 export function sceneAt(timeline, trace, data, elapsed) {
   const t = Math.max(0, Math.min(elapsed, timeline.duration));
   let beatIndex = timeline.beats.findIndex((beat) => t < beat.start + beat.duration);
@@ -163,21 +185,77 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const state = (kind, from, duration) => (beatIndex > indexOf_(kind) ? 1 : (beatIndex === indexOf_(kind) ? ramp(local, from, duration) : 0));
   // A part that is there or is not: from a moment of its beat on.
   const since = (kind, from) => beatIndex > indexOf_(kind) || (beatIndex === indexOf_(kind) && local >= from);
+  const N = trace.answers.length, T = trace.tickets.length;
+  const shippedLearned = state('dropped', 3.2, 0.5), shippedLine = state('why', 0.6, 0.5), ruleLearned = state('kept', 3.2, 0.5), ruleLine = state('rule', 2.6, 0.5);
+  const practice = state('practice', 0.4, 0.5), practiceLine = state('practice', 2.6, 0.5);
+
+  // In motion. Each row comes at the moment that it is counted in: an answer of the teacher drops into its place, and
+  // so does what shipped did with it, while the label of the rule glides to its place from what the teacher said.
+  // Each new ticket drops in, and so does what each student says for it. Each head drops in with the first row under
+  // it, and the line between the two tables grows down from its top.
+  const comingOf = (kind, base, span, count, duration) => Array.from({ length: count }, (unused, row) => state(kind, base + span * row / count, duration));
+  const coming = { answers: comingOf('answers', 0.4, 2.4, N, COME), dropped: comingOf('dropped', 0.4, 2.4, N, COME), labels: comingOf('kept', 0.4, 2.4, N, GLIDE),
+    tickets: comingOf('shipped', 0.4, 1.2, T, COME), shippedSays: comingOf('shipped', 2.0, 1.6, T, COME), ruleSays: comingOf('rule', 0.4, 1.6, T, COME) };
+  const heads = { shipped: state('dropped', 0.4, COME), rule: state('kept', 0.4, COME), board: state('shipped', 0.3, COME), one: state('shipped', 2.0, COME), two: state('rule', 0.4, COME) };
+
+  // The rings: each closes in on a part that its step points at, and is gone before the step ends.
+  const rings = [];
+  const ringOn = (spec, color, kind, from) => {
+    if (beatIndex !== indexOf_(kind)) return;
+    const close = ramp(local, from, RING_CLOSE), gone = ramp(local, from + 0.35, RING_FADE);
+    if (close > 0 && gone < 1) rings.push({ ...spec, color, close, gone });
+  };
+  const part = (x, y, before, text) => ({ x, y, before, text, pad: 2 });
+  // Several rings one after another over a window of `span` seconds.
+  const spread = (from, span, k, count) => from + span * k / Math.max(1, count - 1);
+  const { answers, other, tickets, shipped, rule } = trace;
+  const unnamed = unnamedOf(trace), told_ = caught(trace), lines = linesOf(trace);
+  // The answers of the teacher: those that name no queue, one after another.
+  unnamed.forEach((row, k) => ringOn(part(ROWS.says, yOf(row), '', short(answers[row][1], ROWS.answer)), INK, 'answers', spread(3.0, 0.4, k, unnamed.length)));
+  // What shipped does: each row that it drops, as its word comes, and then how many rows the student learns from.
+  unnamed.forEach((row) => ringOn(part(ROWS.shipped, yOf(row), '', 'dropped'), RED, 'dropped', 0.4 + 2.4 * row / N + COME));
+  ringOn(part(X_NOTE, ROWS.learned[0], 'as shipped the student learns from ', several(shipped.rows, 'row', 'rows')), RED, 'dropped', 3.4);
+  // Why: the old tickets that the student was never shown, then each new ticket that belongs to none with the queue
+  // that it goes to, and the result.
+  unnamed.forEach((row, k) => ringOn(part(ROWS.text, yOf(row), '', short(answers[row][0], ROWS.letters)), INK, 'why', spread(1.2, 0.3, k, unnamed.length)));
+  told_.forEach((place, k) => {
+    const from = spread(2.2, 0.3, k, told_.length);
+    ringOn(part(ROWS.ticket, yOf(place), '', short(tickets[place], ROWS.letters)), RED, 'why', from);
+    ringOn(part(ROWS.one, yOf(place), '', shipped.says[place]), RED, 'why', from);
+  });
+  ringOn(part(X_NOTE, 386, ...lines.shipped), RED, 'why', 3.2);
+  // The labels of the rule: each row that shipped dropped has the label for what could not be placed, as it comes; and
+  // then how many rows the student learns from.
+  unnamed.forEach((row) => ringOn(part(ROWS.rule, yOf(row), '', other), GREEN, 'kept', 0.4 + 2.4 * row / N + GLIDE));
+  ringOn(part(X_NOTE, ROWS.learned[1], 'with the rule it learns from ', several(rule.rows, 'row', 'rows')), GREEN, 'kept', 3.4);
+  // What the student of the rule says: each ticket that goes to a person, as its word comes, and the result.
+  told_.forEach((place) => ringOn(part(ROWS.two, yOf(place), '', other), GREEN, 'rule', 0.4 + 1.6 * place / T + COME));
+  ringOn(part(X_NOTE, 404, ...lines.rule), GREEN, 'rule', 3.3);
+  // The practice variation: how many names of a queue are untidy, how many rows have the label as shipped and with the
+  // names read, and the two halves of the result.
+  const [untidy, asShipped, read] = lines.practice;
+  ringOn(part(X_NOTE, 342, 'practice: ', untidy), AMBER, 'practice', 1.2);
+  ringOn(part(X_NOTE, 342, `practice: ${untidy}; as shipped `, asShipped), AMBER, 'practice', 1.7);
+  ringOn(part(X_NOTE, 364, READ_LEAD, read), AMBER, 'practice', 2.2);
+  ringOn(part(X_NOTE, 422, 'practice: ', 'an untidy name of a queue is still that queue'), AMBER, 'practice', 3.0);
+  ringOn(part(X_NOTE, 422, 'practice: an untidy name of a queue is still that queue, and ', 'an answer that names two queues places the ticket in none'), AMBER, 'practice', 3.4);
+
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
-    answers: Math.ceil(state('answers', 0.4, 2.4) * trace.answers.length),
-    dropped: Math.ceil(state('dropped', 0.4, 2.4) * trace.answers.length),
-    shippedLearned: state('dropped', 3.2, 0.5),
+    answers: Math.ceil(state('answers', 0.4, 2.4) * N),
+    dropped: Math.ceil(state('dropped', 0.4, 2.4) * N),
+    shippedLearned,
     board: since('shipped', 0.3),
-    tickets: Math.ceil(state('shipped', 0.4, 1.2) * trace.tickets.length),
-    shippedSays: Math.ceil(state('shipped', 2.0, 1.6) * trace.tickets.length),
-    shippedLine: state('why', 0.6, 0.5),
-    labels: Math.ceil(state('kept', 0.4, 2.4) * trace.answers.length),
-    ruleLearned: state('kept', 3.2, 0.5),
-    ruleSays: Math.ceil(state('rule', 0.4, 1.6) * trace.tickets.length),
-    ruleLine: state('rule', 2.6, 0.5),
-    practice: state('practice', 0.4, 0.5),
-    practiceLine: state('practice', 2.6, 0.5),
-    finished };
+    tickets: Math.ceil(state('shipped', 0.4, 1.2) * T),
+    shippedSays: Math.ceil(state('shipped', 2.0, 1.6) * T),
+    shippedLine,
+    labels: Math.ceil(state('kept', 0.4, 2.4) * N),
+    ruleLearned,
+    ruleSays: Math.ceil(state('rule', 0.4, 1.6) * T),
+    ruleLine,
+    practice,
+    practiceLine,
+    finished,
+    motion: { rings, ...coming, heads, texts: { shippedLearned, ruleLearned, practice, shippedLine, ruleLine, practiceLine } } };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -185,6 +263,21 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
+
+// What a picture at rest is drawn with: no motion, every part in its place.
+const REST = { rings: [], answers: [], dropped: [], labels: [], tickets: [], shippedSays: [], ruleSays: [], heads: {}, texts: {} };
+const got = (list, key) => (list === undefined || list[key] === undefined ? 1 : list[key]);
+const away = (progress) => DROP * (1 - ease(progress));
+export const CHAR = 6.3;
+// The width of a text of the tables and the lines: measured by the canvas in their size where it can measure, and
+// counted in signs where it cannot.
+export const widthOf = (ctx, text) => { ctx.font = `10.5px ${MONO}`; return ctx.measureText(text)?.width ?? [...text].length * CHAR; };
+// The box of a ring: a part of a text, from the left of its first sign to the right of its last, and from its top to
+// its foot; `pad` px out.
+function boxOf(ctx, ring) {
+  const left = ring.x + widthOf(ctx, ring.before);
+  return [left - ring.pad, ring.y - 9 - ring.pad, widthOf(ctx, ring.text) + 2 * ring.pad, 11 + 2 * ring.pad];
+}
 
 function label_(ctx, text, x, y, color = DIM, size = 10.5) {
   ctx.font = `${size}px ${MONO}`;
@@ -194,6 +287,8 @@ function label_(ctx, text, x, y, color = DIM, size = 10.5) {
 }
 
 export function drawScene(ctx, scene) {
+  const m = scene.motion || REST;
+  const off = (key) => away(got(m.texts, key));
   ctx.globalAlpha = 1;
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
@@ -213,37 +308,60 @@ export function drawScene(ctx, scene) {
   label_(ctx, `${out} of ${several(answers.length, 'row', 'rows')} dropped as shipped: every ticket gets a queue; with the rule, ${told_.length} of ${tickets.length} go to a person`, X_NOTE, 30, INK, 13);
   label_(ctx, `the teacher was told to name a queue; an answer that names none is still an answer, and the rule keeps its row as ${other}`, X_NOTE, 50, DIM);
 
-  // The answers of the teacher: the ticket, what the teacher said, what shipped did with the row, and its label.
+  // The answers of the teacher: the ticket, what the teacher said, what shipped did with the row, and its label. In
+  // motion a head drops into its place with the first row under it; a row drops into its place, and so does what
+  // shipped did with it; and the label of the rule glides along its row to its place from what the teacher said.
+  const head = (progress, text, x, color) => say(progress, text, x, ROWS.head - away(progress), color);
   label_(ctx, 'old ticket', ROWS.text, ROWS.head);
   label_(ctx, 'the teacher says', ROWS.says, ROWS.head);
-  if (scene.dropped > 0) label_(ctx, 'as shipped', ROWS.shipped, ROWS.head, RED);
-  if (scene.labels > 0) label_(ctx, 'the rule', ROWS.rule, ROWS.head, GREEN);
+  if (scene.dropped > 0) head(got(m.heads, 'shipped'), 'as shipped', ROWS.shipped, RED);
+  if (scene.labels > 0) head(got(m.heads, 'rule'), 'the rule', ROWS.rule, GREEN);
   answers.slice(0, scene.answers).forEach(([text, answer], row) => {
-    label_(ctx, short(text, ROWS.letters), ROWS.text, yOf(row), INK);
-    label_(ctx, short(answer, ROWS.answer), ROWS.says, yOf(row), queues.includes(answer) ? DIM : INK);
+    const progress = got(m.answers, row), y = yOf(row) - away(progress);
+    say(progress, short(text, ROWS.letters), ROWS.text, y, INK);
+    say(progress, short(answer, ROWS.answer), ROWS.says, y, queues.includes(answer) ? DIM : INK);
   });
-  answers.slice(0, scene.dropped).forEach(([text, answer], row) => label_(ctx, queues.includes(answer) ? 'kept' : 'dropped', ROWS.shipped, yOf(row), queues.includes(answer) ? DIM : RED));
-  answers.slice(0, scene.labels).forEach(([text, answer, label], row) => label_(ctx, label, ROWS.rule, yOf(row), label === other ? GREEN : DIM));
+  answers.slice(0, scene.dropped).forEach(([text, answer], row) => {
+    const progress = got(m.dropped, row);
+    say(progress, queues.includes(answer) ? 'kept' : 'dropped', ROWS.shipped, yOf(row) - away(progress), queues.includes(answer) ? DIM : RED);
+  });
+  answers.slice(0, scene.labels).forEach(([text, answer, label], row) => {
+    const progress = got(m.labels, row);
+    say(progress, label, lerp(ROWS.says, ROWS.rule, ease(progress)), yOf(row), label === other ? GREEN : DIM);
+  });
 
-  // The new tickets, and what each student says for them.
+  // The new tickets, and what each student says for them. In motion the line between the tables grows down from its
+  // top as its head drops in, and each ticket, and what each student says for it, drops into its place.
   if (scene.board) {
-    bar(ROWS.ticket - 16, ROWS.head - 10, 1, yOf(tickets.length - 1) - ROWS.head + 14, DIM);
-    label_(ctx, 'new ticket', ROWS.ticket, ROWS.head);
+    const progress = got(m.heads, 'board');
+    if (progress > 0) bar(ROWS.ticket - 16, ROWS.head - 10, 1, (yOf(tickets.length - 1) - ROWS.head + 14) * ease(progress), DIM);
+    head(progress, 'new ticket', ROWS.ticket, DIM);
   }
-  if (scene.shippedSays > 0) label_(ctx, 'shipped', ROWS.one, ROWS.head, RED);
-  if (scene.ruleSays > 0) label_(ctx, 'the rule', ROWS.two, ROWS.head, GREEN);
-  tickets.slice(0, scene.tickets).forEach((text, row) => label_(ctx, short(text, ROWS.letters), ROWS.ticket, yOf(row), INK));
-  shipped.says.slice(0, scene.shippedSays).forEach((label, row) => label_(ctx, label, ROWS.one, yOf(row), RED));
-  rule.says.slice(0, scene.ruleSays).forEach((label, row) => label_(ctx, label, ROWS.two, yOf(row), label === other ? GREEN : DIM));
+  if (scene.shippedSays > 0) head(got(m.heads, 'one'), 'shipped', ROWS.one, RED);
+  if (scene.ruleSays > 0) head(got(m.heads, 'two'), 'the rule', ROWS.two, GREEN);
+  tickets.slice(0, scene.tickets).forEach((text, row) => {
+    const progress = got(m.tickets, row);
+    say(progress, short(text, ROWS.letters), ROWS.ticket, yOf(row) - away(progress), INK);
+  });
+  shipped.says.slice(0, scene.shippedSays).forEach((label, row) => {
+    const progress = got(m.shippedSays, row);
+    say(progress, label, ROWS.one, yOf(row) - away(progress), RED);
+  });
+  rule.says.slice(0, scene.ruleSays).forEach((label, row) => {
+    const progress = got(m.ruleSays, row);
+    say(progress, label, ROWS.two, yOf(row) - away(progress), label === other ? GREEN : DIM);
+  });
 
-  // The rows that each student learns from, the practice variation, and the three results.
-  say(scene.shippedLearned, `as shipped the student learns from ${several(shipped.rows, 'row', 'rows')}: ${seenSaid(shipped.seen)}`, X_NOTE, ROWS.learned[0], RED);
-  say(scene.ruleLearned, `with the rule it learns from ${several(rule.rows, 'row', 'rows')}: ${seenSaid(rule.seen)}`, X_NOTE, ROWS.learned[1], GREEN);
-  say(scene.practice, `practice: ${untidyOf(practice)} of ${several(practice.answers.length, 'answer names', 'answers name')} a queue untidily; as shipped ${several(practice.shipped.seen[other] ?? 0, 'row has', 'rows have')} the label ${other}`, X_NOTE, 342, AMBER);
-  say(scene.practice, `practice: with the names read whatever their capitals, blanks and full stops, ${several(practice.answer.seen[other] ?? 0, 'row has', 'rows have')} it`, X_NOTE, 364, AMBER);
-  say(scene.shippedLine, `as shipped: ${several(out, 'row', 'rows')} dropped, ${several(Object.keys(shipped.seen).length, 'answer', 'answers')} to give, and ${tickets.length === 1 ? 'the ticket goes' : `all ${tickets.length} tickets go`} to a queue`, X_NOTE, 386, RED);
-  say(scene.ruleLine, `with the rule: no row dropped, ${several(Object.keys(rule.seen).length, 'answer', 'answers')} to give, and ${told_.length} of ${several(tickets.length, 'ticket goes', 'tickets go')} to a person`, X_NOTE, 404, GREEN);
-  say(scene.practiceLine, 'practice: an untidy name of a queue is still that queue, and an answer that names two queues places the ticket in none', X_NOTE, 422, AMBER);
+  // The rows that each student learns from, the practice variation, and the three results. In motion each rises into
+  // its place as it fades in.
+  const lines = linesOf(trace), [untidy, asShipped, read] = lines.practice;
+  say(scene.shippedLearned, `as shipped the student learns from ${several(shipped.rows, 'row', 'rows')}: ${seenSaid(shipped.seen)}`, X_NOTE, ROWS.learned[0] + off('shippedLearned'), RED);
+  say(scene.ruleLearned, `with the rule it learns from ${several(rule.rows, 'row', 'rows')}: ${seenSaid(rule.seen)}`, X_NOTE, ROWS.learned[1] + off('ruleLearned'), GREEN);
+  say(scene.practice, `practice: ${untidy}; as shipped ${asShipped}`, X_NOTE, 342 + off('practice'), AMBER);
+  say(scene.practice, `${READ_LEAD}${read}`, X_NOTE, 364 + off('practice'), AMBER);
+  say(scene.shippedLine, lines.shipped.join(''), X_NOTE, 386 + off('shippedLine'), RED);
+  say(scene.ruleLine, lines.rule.join(''), X_NOTE, 404 + off('ruleLine'), GREEN);
+  say(scene.practiceLine, PRACTICE_LINE, X_NOTE, 422 + off('practiceLine'), AMBER);
 
   // The key.
   bar(30, 446, 18, 2, RED);
@@ -252,4 +370,18 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'the rule, and what goes to a person', 355, 451);
   bar(778, 446, 18, 2, AMBER);
   label_(ctx, 'practice', 803, 451);
+
+  // The rings, over everything: each closes in on its part from a little way out, and fades once it has closed.
+  for (const ring of m.rings) {
+    const edge = boxOf(ctx, ring);
+    const out = CLOSE_IN * (1 - ease(ring.close));
+    ctx.globalAlpha = 1 - ring.gone;
+    ctx.strokeStyle = ring.color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.rect(edge[0] - out, edge[1] - out, edge[2] + 2 * out, edge[3] + 2 * out);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = 1;
 }

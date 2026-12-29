@@ -253,7 +253,15 @@ export const content = {
           four rows that were dropped have the label other. The second
           student, in green, says other for two of the new tickets. Two lines
           give the rows that each student learns from. Amber shows the
-          practice variation. Three lines give the results. Step through with
+          practice variation. Three lines give the results. In motion, each
+          row drops into its place, and so does what shipped did with it. Under
+          the rule each label glides along its row from what the teacher said
+          to its own column. The line between the two tables grows down, each
+          new ticket drops in, and the lines under the tables rise in. Rings
+          close on what each step points at: white on the answers that name no
+          queue and on the old tickets the first student never saw, red on the
+          rows that are dropped and on the tickets that still get a queue, green
+          on each other, and amber on the practice variation. Step through with
           the buttons. The figure rests for two minutes before it plays again,
           and the motion setting in the site header can slow or stop it. Every
           result comes from the same functions in the browser and is compared

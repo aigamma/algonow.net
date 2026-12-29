@@ -9,6 +9,8 @@
 // and each customer's number from sha256 come from the fixture, where Python
 // tests pin them to the standard library (neither is reimplemented here).
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -138,8 +140,12 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// How the figure moves: the tickets of the file drop in; what shipped sets each shuffled ticket down by flying it from
+// its place in the file to its place on its side; a red outline closes in on each leaked ticket and, dashed, on the
+// train tickets of its customer; each customer's tickets fly together out of the file into its group; a green outline
+// closes in on a customer that is held; the result's tickets fly down from their groups; lines drop in.
+const ENTER_FOR = 0.35, FLY_FOR = 0.35, GATHER_FOR = 0.5, RESULT_FROM = 0.4, RESULT_STEP = 0.15, RESULT_FOR = 0.5;
+export const DROP = 8, CLOSE_IN = 8;
 const FILE_FROM = 0.3, FILE_EVERY = 0.19;         // the tickets of the file, one at a time
 const CUT_FROM = 0.5, CUT_EVERY = 0.24;           // the shuffled tickets, set down one at a time
 const LEAK_FROM = 0.5, LEAK_EVERY = 0.7;          // each leaked ticket in turn
@@ -175,13 +181,18 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const groups = byCustomer.walk.map((step, place) => ({ ...step, tickets: tickets.filter(([, customer]) => customer === step.customer).map(([id]) => id),
     shown: place < groupsShown, verdict: state('walk', WALK_FROM + place * WALK_EVERY, 0.4) }));
 
+  // Each ticket that moves is set down at the moment its count steps, and flies from where it was.
+  const cutFly = (id) => state('shipped', CUT_FROM + cutOrder.indexOf(id) * CUT_EVERY, FLY_FOR);
+  groups.forEach((group, place) => { group.gather = state('groups', GROUP_FROM + place * GROUP_EVERY, GATHER_FOR); });
+  const groupOf = (id) => byCustomer.walk.findIndex((step) => step.customer === customerOf[id]);
+  const resultChip = (id) => ({ ...chip(id), fly: state('result', RESULT_FROM + groupOf(id) * RESULT_STEP, RESULT_FOR) });
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, target: trace.target,
-    file: tickets.map(([id, customer], place) => ({ id, customer, shown: place < fileShown, placing: id === placing })),
-    shipped: { valid: shipped.valid.map((id, place) => ({ ...chip(id), shown: place < cutShown, leaked: leakOf(id) })),
-      train: shipped.train.map((id, place) => ({ ...chip(id), shown: shipped.valid.length + place < cutShown, shared: sharedOf(customerOf[id]) })),
+    file: tickets.map(([id, customer], place) => ({ id, customer, shown: place < fileShown, placing: id === placing, enter: state('intro', FILE_FROM + place * FILE_EVERY, ENTER_FOR) })),
+    shipped: { valid: shipped.valid.map((id, place) => ({ ...chip(id), shown: place < cutShown, leaked: leakOf(id), fly: cutFly(id) })),
+      train: shipped.train.map((id, place) => ({ ...chip(id), shown: shipped.valid.length + place < cutShown, shared: sharedOf(customerOf[id]), fly: cutFly(id) })),
       leakedCount: shipped.leaked.length, lineAlpha: state('leak', LEAK_FROM + shipped.leaked.length * LEAK_EVERY, 0.5) },
     groups,
-    result: { valid: byCustomer.valid.map(chip), train: byCustomer.train.map(chip), leakedCount: byCustomer.leaked.length, alpha: state('result', 0.4, 0.6), lineAlpha: state('result', 1.6, 0.5) },
+    result: { valid: byCustomer.valid.map(resultChip), train: byCustomer.train.map(resultChip), leakedCount: byCustomer.leaked.length, alpha: state('result', 0.4, 0.6), lineAlpha: state('result', 1.6, 0.5) },
     practice: finished ? 1 : state('practice', 0.6, 0.5), practiceTrace: trace.practice, finished };
 }
 
@@ -191,9 +202,10 @@ const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119', CELL =
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const TINTS = ['#8696b8', '#b78cff', '#5fd4d0', '#d98ec2', '#c9c26a', '#b9a99a'];      // one neutral tint for each customer
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28, TRAIN_X = 268;
-const CHIP_W = 44, CHIP_H = 22, PITCH = 49, GROUP_GAP = 10;
-const FILE_Y = 72, SHIPPED_Y = 136, GROUPS_Y = 226, RESULT_Y = 314;
+export const LEFT = 28, TRAIN_X = 268;
+export const CHIP_W = 44, CHIP_H = 22, PITCH = 49, GROUP_GAP = 10;
+export const FILE_Y = 72, SHIPPED_Y = 136, GROUPS_Y = 226, RESULT_Y = 314;
+export const COLOR = { ink: INK, line: LINE, green: GREEN, red: RED, amber: AMBER, cell: CELL };
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -227,43 +239,81 @@ export function drawScene(ctx, scene) {
   const tintOf = (customer) => TINTS[order.indexOf(customer) % TINTS.length];
   label(ctx, 'split train and validation by customer, so that no customer is on both sides', LEFT, 36, INK, 13);
 
+  const fall = (alpha) => DROP * (1 - ease(alpha));
+  const fileX = Object.fromEntries(scene.file.map((ticket, place) => [ticket.id, LEFT + place * PITCH]));
+  // An outline that closes in on a ticket: drawn wider by CLOSE_IN and narrowing onto the ticket as `p` goes to 1.
+  const closeIn = (x, y, p, color, dashed = false) => {
+    const out = CLOSE_IN * (1 - ease(p));
+    ctx.strokeStyle = color;
+    if (dashed) ctx.setLineDash([4, 3]);
+    ctx.strokeRect(x + 0.5 - out, y + 0.5 - out, CHIP_W - 1 + 2 * out, CHIP_H - 1 + 2 * out);
+    ctx.setLineDash([]);
+  };
   label(ctx, `${scene.file.length} tickets in the order they arrived`, LEFT, FILE_Y - 9);
-  scene.file.forEach((ticket, place) => { if (ticket.shown) drawChip(ctx, LEFT + place * PITCH, FILE_Y, ticket.customer, tintOf(ticket.customer), ticket.placing ? INK : LINE); });
+  scene.file.forEach((ticket, place) => { if (ticket.shown) drawChip(ctx, LEFT + place * PITCH, FILE_Y - fall(ticket.enter), ticket.customer, tintOf(ticket.customer), ticket.placing ? INK : LINE); });
 
+  // What shipped sets each shuffled ticket down: it flies from its place in the file to its place on its side.
   const { shipped, result } = scene;
   if (shipped.valid.some((ticket) => ticket.shown)) {
     label(ctx, 'what shipped: validation', LEFT, SHIPPED_Y - 9);
     label(ctx, 'train', TRAIN_X, SHIPPED_Y - 9);
   }
-  shipped.valid.forEach((ticket, place) => { if (ticket.shown) drawChip(ctx, LEFT + place * PITCH, SHIPPED_Y, ticket.customer, tintOf(ticket.customer), ticket.leaked > 0.5 ? RED : LINE); });
-  shipped.train.forEach((ticket, place) => { if (ticket.shown) drawChip(ctx, TRAIN_X + place * PITCH, SHIPPED_Y, ticket.customer, tintOf(ticket.customer), ticket.shared > 0.5 ? RED : LINE, 1, ticket.shared > 0.5); });
+  const landing = [];
+  const setDown = (ticket, x, outline, dashed, mark) => {
+    if (!ticket.shown) return;
+    if (ticket.fly < 1) { landing.push([ticket, x]); return; }
+    drawChip(ctx, x, SHIPPED_Y, ticket.customer, tintOf(ticket.customer), mark >= 1 ? outline : LINE, 1, dashed && mark >= 1);
+    if (mark > 0 && mark < 1) closeIn(x, SHIPPED_Y, mark, outline, dashed);
+  };
+  shipped.valid.forEach((ticket, place) => setDown(ticket, LEFT + place * PITCH, RED, false, ticket.leaked));
+  shipped.train.forEach((ticket, place) => setDown(ticket, TRAIN_X + place * PITCH, RED, true, ticket.shared));
+  for (const [ticket, x] of landing) drawChip(ctx, lerp(fileX[ticket.id], x, ease(ticket.fly)), lerp(FILE_Y, SHIPPED_Y, ease(ticket.fly)), ticket.customer, tintOf(ticket.customer));
   const say = (alpha, text, x, y, color) => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label(ctx, text, x, y, color);
+    label(ctx, text, x, y - fall(alpha), color);
     ctx.globalAlpha = 1;
   };
   say(shipped.lineAlpha, `${shipped.leakedCount} of ${shipped.valid.length} validation tickets are from customers that are also in train`, LEFT, SHIPPED_Y + 40, AMBER);
 
+  // Each customer's tickets fly together out of the file into its group; a green outline closes in on one that is held.
   if (scene.groups.some((group) => group.shown)) label(ctx, 'split by customer: the customers in shuffled order, each one whole', LEFT, GROUPS_Y - 9);
+  const groupX = {};
+  const gathering = [];
   let x = LEFT;
   for (const group of scene.groups) {
+    group.tickets.forEach((id, place) => { groupX[id] = x + place * PITCH; });
     if (group.shown) {
-      const decided = group.verdict > 0.5;
-      group.tickets.forEach((id, place) => drawChip(ctx, x + place * PITCH, GROUPS_Y, group.customer, tintOf(group.customer), decided && group.fits ? GREEN : LINE));
+      if (group.gather < 1) gathering.push(group);
+      else group.tickets.forEach((id) => {
+        drawChip(ctx, groupX[id], GROUPS_Y, group.customer, tintOf(group.customer), group.verdict >= 1 && group.fits ? GREEN : LINE);
+        if (group.fits && group.verdict > 0 && group.verdict < 1) closeIn(groupX[id], GROUPS_Y, group.verdict, GREEN);
+      });
       say(group.verdict, group.fits ? 'held' : 'train', x + 2, GROUPS_Y + 38, group.fits ? GREEN : DIM);
     }
     x += group.tickets.length * PITCH + GROUP_GAP;
   }
+  for (const group of gathering) {
+    const p = ease(group.gather);
+    group.tickets.forEach((id) => drawChip(ctx, lerp(fileX[id], groupX[id], p), lerp(FILE_Y, GROUPS_Y, p), group.customer, tintOf(group.customer)));
+  }
 
+  // The result: each ticket flies down from its group to its side.
   if (result.alpha > 0) {
     ctx.globalAlpha = result.alpha;
-    label(ctx, 'by customer: validation', LEFT, RESULT_Y - 9);
-    label(ctx, 'train', TRAIN_X, RESULT_Y - 9);
+    label(ctx, 'by customer: validation', LEFT, RESULT_Y - 9 - fall(result.alpha));
+    label(ctx, 'train', TRAIN_X, RESULT_Y - 9 - fall(result.alpha));
     ctx.globalAlpha = 1;
-    result.valid.forEach((ticket, place) => drawChip(ctx, LEFT + place * PITCH, RESULT_Y, ticket.customer, tintOf(ticket.customer), GREEN, result.alpha));
-    result.train.forEach((ticket, place) => drawChip(ctx, TRAIN_X + place * PITCH, RESULT_Y, ticket.customer, tintOf(ticket.customer), LINE, result.alpha));
   }
+  const moving = [];
+  const settle = (ticket, x, outline) => {
+    if (ticket.fly <= 0) return;
+    if (ticket.fly < 1) moving.push([ticket, x]);
+    else drawChip(ctx, x, RESULT_Y, ticket.customer, tintOf(ticket.customer), outline);
+  };
+  result.valid.forEach((ticket, place) => settle(ticket, LEFT + place * PITCH, GREEN));
+  result.train.forEach((ticket, place) => settle(ticket, TRAIN_X + place * PITCH, LINE));
+  for (const [ticket, x] of moving) drawChip(ctx, lerp(groupX[ticket.id], x, ease(ticket.fly)), lerp(GROUPS_Y, RESULT_Y, ease(ticket.fly)), ticket.customer, tintOf(ticket.customer));
   say(result.lineAlpha, `${result.leakedCount} of ${result.valid.length} validation tickets are from customers that are also in train`, LEFT, RESULT_Y + 40, GREEN);
   const practice = scene.practiceTrace;
   say(scene.practice, `practice: a hash of each name decides its side, so new customers move nobody (this shuffle moves ${practice.movedBySeed.length})`, LEFT, RESULT_Y + 62, AMBER);

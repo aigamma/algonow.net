@@ -232,13 +232,14 @@ export const content = {
         <span className="fig-caption-text">
           The functions from the file, run on their own sixteen tickets at a reading pace: about half a minute in
           all. Each ticket is a box marked with its customer. The top row is the file, in the order the tickets
-          arrived. Under it, what shipped sets the shuffled tickets down one at a time, four for validation and
-          twelve for train. Then each of the four is outlined in red, and so are the tickets of the same customer
-          on the train side, with a dashed line: all four are from customers that are also in train. The third
-          row shows the customers in shuffled order, each with all of its tickets together, and the walk marks
-          them one by one: fig is held, acme and birch go to train, cedar is held and fills validation, and elm
-          and dune go to train. The last row is the result, four tickets outlined in green from two customers,
-          beside twelve from the other four. The last step states the practice variation. Step through with the
+          arrived. Under it, what shipped sets the shuffled tickets down one at a time, each flying from its place
+          in the file, four for validation and twelve for train. Then a red outline closes in on each of the four,
+          and a dashed one on the tickets of the same customer on the train side: all four are from customers that
+          are also in train. In the third row the tickets of each customer fly together out of the file, the
+          customers in shuffled order, and the walk marks them one by one: fig is held, acme and birch go to
+          train, cedar is held and fills validation, and elm and dune go to train. The last row is the result,
+          flown down from the groups: four tickets outlined in green from two customers, beside twelve from the
+          other four. The last step states the practice variation. Step through with the
           buttons. The figure rests for two minutes before it plays again, and the motion setting in the site
           header can slow or stop it. Every result comes from the same functions run in the browser and is
           compared with the Python run.

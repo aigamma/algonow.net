@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, pyRound, splitByRow, splitByCustomer, customersOf, leaked, splitByHash, sides, moved, W, H } from '../scenarios/split-by-group-to-prevent-leakage/visuals/groupSplitModel.js';
+import { DROP, CLOSE_IN, LEFT, TRAIN_X, CHIP_W, CHIP_H, PITCH, GROUP_GAP, FILE_Y, SHIPPED_Y, GROUPS_Y, RESULT_Y, COLOR } from '../scenarios/split-by-group-to-prevent-leakage/visuals/groupSplitModel.js';
+import { near as within, motionRecorder } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/split-by-group-to-prevent-leakage/python/fixtures/tickets.json');
@@ -185,4 +187,179 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   drawScene(ctx, scene(timeline.duration));
   for (const needed of ['fillRect', 'fillText', 'strokeRect', 'setLineDash']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- motion
+
+// What is drawn at a moment, with each outline marked dashed or solid.
+const drawnAt = (seconds) => {
+  const out = motionRecorder(W, H);
+  let dashed = false;
+  const ctx = new Proxy(out.ctx, {
+    get: (target, key) => {
+      if (key === 'setLineDash') return (pattern) => { dashed = pattern.length > 0; };
+      if (key === 'strokeRect') return (...args) => { target.strokeRect(...args); out.strokes[out.strokes.length - 1].dashed = dashed; };
+      return target[key];
+    },
+    set: (target, key, value) => { target[key] = value; return true; },
+  });
+  drawScene(ctx, scene(seconds));
+  return out;
+};
+const rising = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const distinct = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+const visible = (drawn) => drawn.texts.filter((item) => item.alpha > 0);
+const span = (from, to) => { const out = []; for (let t = from; t <= to + 1e-9; t += 0.02) out.push(t); return out; };
+const moments = (beat) => span(beat.start, beat.start + beat.duration - 1e-6);
+const fileX = (id) => LEFT + ids(tickets).indexOf(id) * PITCH;
+// Where each ticket stands in the row of groups: the customers in shuffled order, each whole, its tickets in file order.
+const groupX = {};
+{
+  let x = LEFT;
+  for (const step of trace.byCustomer.walk) {
+    tickets.filter((ticket) => ticket.customer === step.customer).forEach((ticket, place) => { groupX[ticket.id] = x + place * PITCH; });
+    x += step.size * PITCH + GROUP_GAP;
+  }
+}
+// The shares of a straight way from (x0, y0) to (x1, y1) at which a ticket's name is drawn, strictly past its start.
+const sharesOf = (drawn, customer, [x0, y0], [x1, y1]) => visible(drawn).filter((item) => item.text === customer).map((item) => {
+  const share = (item.y - 15 - y0) / (y1 - y0);
+  return share > 1e-9 && share <= 1 + 1e-9 && within(item.x - 8, x0 + (x1 - x0) * share, 1e-6) ? share : null;
+}).filter((share) => share !== null);
+// How much wider than a ticket at (x, y) an outline around it is, for each outline of that color around it.
+const widerBy = (drawn, x, y, color, dashed) => drawn.strokes.filter((item) => item.color === color && Boolean(item.dashed) === dashed
+  && within(item.x + item.w / 2, x + CHIP_W / 2, 1e-6) && within(item.y + item.h / 2, y + CHIP_H / 2, 1e-6)).map((item) => (item.w - (CHIP_W - 1)) / 2);
+const closingIn = (values, what) => {
+  rising(values.map((value) => -value), what);
+  assert.ok(distinct(values) >= 5 && within(values[0], CLOSE_IN, 1) && within(values[values.length - 1], 0), `${what} is seen closing in onto the ticket`);
+};
+
+test('the tickets of the file drop in one after another', () => {
+  ids(tickets).forEach((id, place) => {
+    const ys = [];
+    for (const t of moments(beatOf('intro'))) {
+      const box = drawnAt(t).rects.find((item) => item.color === COLOR.cell && within(item.x, LEFT + place * PITCH) && item.y <= FILE_Y + 1e-9 && item.y >= FILE_Y - DROP - 1e-9);
+      if (box) ys.push(box.y);
+    }
+    rising(ys, id);
+    assert.ok(distinct(ys) >= 5 && within(ys[ys.length - 1], FILE_Y), `${id} is seen dropping into place`);
+  });
+});
+
+test('what shipped sets each shuffled ticket down by flying it from its place in the file to its place on its side, one after another', () => {
+  const firsts = [];
+  data.shuffledTickets.forEach((id, order) => {
+    const valid = order < trace.target;
+    const to = [valid ? LEFT + order * PITCH : TRAIN_X + (order - trace.target) * PITCH, SHIPPED_Y];
+    const shares = [];
+    let first = Infinity;
+    for (const t of moments(beatOf('shipped'))) {
+      const found = sharesOf(drawnAt(t), customerOf[id], [fileX(id), FILE_Y], to).filter((share) => share < 1 - 1e-9 || scene(t).file.find((ticket) => ticket.id === id).placing === false);
+      if (found.length) { shares.push(Math.max(...found)); first = Math.min(first, t); }
+    }
+    rising(shares, id);
+    assert.ok(distinct(shares) >= 5 && shares[0] < 0.25 && within(shares[shares.length - 1], 1), `${id} is seen flying from the file to ${valid ? 'validation' : 'train'}`);
+    firsts.push(first);
+  });
+  rising(firsts, 'the order the tickets are set down in');
+  assert.equal(new Set(firsts).size, firsts.length, 'one at a time');
+});
+
+test('a red outline closes in on each leaked ticket in turn, and a dashed one on each train ticket of the same customer at the same time', () => {
+  const leak = beatOf('leak');
+  const leakedAt = {};
+  trace.shipped.valid.forEach((id, place) => {
+    const widths = [];
+    let first = Infinity;
+    for (const t of moments(leak)) {
+      const found = widerBy(drawnAt(t), LEFT + place * PITCH, SHIPPED_Y, COLOR.red, false);
+      if (found.length) { widths.push(found[0]); first = Math.min(first, t); }
+    }
+    closingIn(widths, `the outline of held-out ${id} (${customerOf[id]})`);
+    leakedAt[customerOf[id]] = Math.min(leakedAt[customerOf[id]] ?? Infinity, first);
+  });
+  trace.shipped.train.forEach((id, place) => {
+    const widths = [];
+    let first = Infinity;
+    for (const t of moments(leak)) {
+      const drawn = drawnAt(t);
+      assert.equal(widerBy(drawn, TRAIN_X + place * PITCH, SHIPPED_Y, COLOR.red, false).length, 0, `a train ticket is never outlined solid red`);
+      const found = widerBy(drawn, TRAIN_X + place * PITCH, SHIPPED_Y, COLOR.red, true);
+      if (found.length) { widths.push(Math.min(...found)); first = Math.min(first, t); }
+    }
+    if (!(customerOf[id] in leakedAt)) return assert.equal(widths.length, 0, `${id} of ${customerOf[id]}, who has no held-out ticket, is not outlined`);
+    closingIn(widths, `the dashed outline of train ${id} (${customerOf[id]})`);
+    assert.ok(within(first, leakedAt[customerOf[id]]), `${id} is outlined with the first held-out ticket of ${customerOf[id]}`);
+  });
+});
+
+test('each customer\'s tickets fly together out of the file into its group, the customers in shuffled order', () => {
+  const firsts = [];
+  for (const step of trace.byCustomer.walk) {
+    let first = Infinity;
+    for (const ticket of tickets.filter((each) => each.customer === step.customer)) {
+      const shares = [];
+      for (const t of moments(beatOf('groups'))) {
+        const found = sharesOf(drawnAt(t), step.customer, [fileX(ticket.id), FILE_Y], [groupX[ticket.id], GROUPS_Y]);
+        if (found.length) { shares.push(Math.max(...found)); first = Math.min(first, t); }
+      }
+      rising(shares, ticket.id);
+      assert.ok(distinct(shares) >= 5 && shares[0] < 0.25 && within(shares[shares.length - 1], 1), `${ticket.id} is seen flying from the file into the group of ${step.customer}`);
+    }
+    firsts.push(first);
+  }
+  rising(firsts, 'the order of the groups');
+  assert.equal(new Set(firsts).size, firsts.length, 'one customer at a time, all its tickets together');
+});
+
+test('the walk closes a green outline in on every ticket of a customer it holds, and none on the others; the verdicts drop in, in turn', () => {
+  const firsts = [];
+  for (const step of trace.byCustomer.walk) {
+    const mine = tickets.filter((each) => each.customer === step.customer);
+    for (const ticket of mine) {
+      const widths = [];
+      for (const t of moments(beatOf('walk'))) {
+        const found = widerBy(drawnAt(t), groupX[ticket.id], GROUPS_Y, COLOR.green, false);
+        if (found.length) widths.push(found[0]);
+      }
+      if (step.fits) closingIn(widths, `the green outline of ${ticket.id} (${step.customer}, held)`);
+      else assert.equal(widths.length, 0, `${ticket.id} of ${step.customer}, sent to train, gets no green outline`);
+    }
+    const ys = [];
+    let first = Infinity;
+    for (const t of moments(beatOf('walk'))) {
+      const item = visible(drawnAt(t)).find((each) => each.text === (step.fits ? 'held' : 'train') && within(each.x, groupX[mine[0].id] + 2));
+      if (item) { ys.push(item.y); first = Math.min(first, t); }
+    }
+    rising(ys, `${step.customer}: its verdict`);
+    assert.ok(distinct(ys) >= 5 && within(ys[ys.length - 1], GROUPS_Y + 38), `${step.customer}: "${step.fits ? 'held' : 'train'}" drops into place`);
+    firsts.push(first);
+  }
+  rising(firsts, 'the order of the verdicts');
+});
+
+test('the result\'s tickets fly down from their groups to their sides, the held ones to validation in green', () => {
+  [['valid', LEFT], ['train', TRAIN_X]].forEach(([side, x0]) => {
+    trace.byCustomer[side].forEach((id, place) => {
+      const to = [x0 + place * PITCH, RESULT_Y];
+      const shares = [];
+      for (const t of moments(beatOf('result'))) {
+        const found = sharesOf(drawnAt(t), customerOf[id], [groupX[id], GROUPS_Y], to);
+        if (found.length) shares.push(Math.max(...found));
+      }
+      rising(shares, id);
+      assert.ok(distinct(shares) >= 5 && shares[0] < 0.25 && within(shares[shares.length - 1], 1), `${id} is seen flying from its group to ${side}`);
+      const end = drawnAt(beatOf('result').start + beatOf('result').duration - 1e-6);
+      assert.equal(widerBy(end, to[0], RESULT_Y, COLOR.green, false).length, side === 'valid' ? 1 : 0, `${id} ends ${side === 'valid' ? 'outlined in green' : 'without a green outline'}`);
+    });
+  });
+});
+
+test('the counts of the two splits and the practice line drop into place', () => {
+  for (const [kind, prefix, rest] of [['leak', '4 of 4 validation tickets', SHIPPED_Y + 40], ['result', '0 of 4 validation tickets', RESULT_Y + 40], ['practice', 'practice: a hash of each name', RESULT_Y + 62]]) {
+    const ys = [];
+    for (const t of moments(beatOf(kind))) { const item = visible(drawnAt(t)).find((each) => each.text.startsWith(prefix)); if (item) ys.push(item.y); }
+    rising(ys, prefix);
+    assert.ok(distinct(ys) >= 5 && within(ys[ys.length - 1], rest), `"${prefix}" drops into place`);
+  }
 });

@@ -20,7 +20,7 @@ export default function GroupSplitViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Sixteen support tickets from six customers, each drawn as a box marked with its customer, split into train and validation two ways. A shuffle of the tickets holds out four, and all four are from customers that also have tickets in train. A shuffle of the customers holds out two whole customers, four tickets, and no customer is on both sides"
+      ariaLabel="Sixteen support tickets from six customers, each drawn as a box marked with its customer, split into train and validation two ways. A shuffle of the tickets holds out four, and all four are from customers that also have tickets in train. A shuffle of the customers holds out two whole customers, four tickets, and no customer is on both sides. Each ticket flies from the file to its place in each split, and the tickets of a customer fly together into its group"
     />
   );
 }

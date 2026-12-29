@@ -242,10 +242,12 @@ export const content = {
           six of them get a red outline: the first ten characters name another day than the moment.
           Then the day in UTC is written, and its colors change exactly where the dots cross a
           midnight. The two events without a moment get their reason. Lines at the bottom give the
-          files of each way, and the last step gives the result of the practice variation. Step
-          through with the buttons. The figure rests for two minutes before it plays again, and the
-          motion setting in the site header can slow or stop it. Every result comes from the same
-          functions run in the browser and is compared with the Python run.
+          files of each way, and the last step gives the result of the practice variation. In
+          motion, each dot comes in at the time its text names and glides by its offset to its
+          moment in UTC, taking the color of the day it crosses into. Step through with the buttons.
+          The figure rests for two minutes before it plays again, and the motion setting in the site
+          header can slow or stop it. Every result comes from the same functions run in the browser
+          and is compared with the Python run.
         </span>
       </figcaption>
     </figure>

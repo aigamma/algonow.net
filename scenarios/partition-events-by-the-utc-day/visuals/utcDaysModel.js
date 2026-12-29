@@ -5,6 +5,7 @@
 // any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from
 // the real functions, so the picture cannot drift.
+import { clamp01, ramp, ease, lerp, away, CLOSE_IN, RING_CLOSE } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -115,8 +116,10 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// The motion: how far a part drops into its place, and how far an outline closes in, the shared values of every
+// lesson figure; and in seconds how long a part takes to come into its place, and a dot to glide by its offset.
+export { DROP, CLOSE_IN } from '../../../src/viz/lessonMotion.js';
+export const COME = 0.4, GLIDE = 0.6;
 
 // The drawable state at `elapsed` seconds: how many rows of each column are drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -130,7 +133,17 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const rows = rowsOf(trace);
   const timed = rows.filter((row) => row.minute !== null).length;
-  return { t, beatIndex, beat: beat.kind, caption: beat.caption, rows, timed, shipped: trace.shipped, days: trace.days, aside: trace.aside, moved: trace.moved, practice: trace.practice,
+  // The motion, all of it on the way to the picture that the fields below describe. A part comes at its turn, as in
+  // the fields: the k-th of `length` parts `span` seconds times k / length after the first, and it takes COME seconds
+  // (or `duration`). A row rises in; the clock grows; a dot drops in at the time as written, the minute its text
+  // names before the offset, and then glides by the offset to its moment in UTC, in the color of the day under it;
+  // a day drops into its box, and the red outline of a day that is not the day of its moment closes in once its box
+  // is there.
+  const each = (kind, from, span, length, duration = COME) => Array.from({ length }, (_, k) => state(kind, from + span * k / length, duration));
+  const motion = { listed: each('intro', 0.4, 1.8, rows.length), clock: state('moments', 0.6, COME), dots: each('moments', 0.6, 2.2, timed), glide: each('moments', 1, 2.2, timed, GLIDE),
+    written: rows.map((row) => (row.minute === null ? null : Math.floor((moment(`${row.stamp.slice(0, 19)}Z`)[0] - BASE) / 60000))),
+    shipped: each('shipped', 0.6, 2.2, rows.length), outline: each('shipped', 1, 2.2, rows.length, RING_CLOSE), rule: each('rule', 0.6, 2, timed) };
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, rows, timed, shipped: trace.shipped, days: trace.days, aside: trace.aside, moved: trace.moved, practice: trace.practice, motion,
     listed: state('intro', 0.4, 1.8) * rows.length,
     dots: state('moments', 0.6, 2.2) * timed,
     shippedRows: state('shipped', 0.6, 2.2) * rows.length,
@@ -161,15 +174,17 @@ function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.fillText(text, x, y);
 }
 
-// A day written in a box of the color of that day; a text that is no day gets a red box.
-function chip(ctx, x, y, text, outline) {
+// A day written in a box of the color of that day; a text that is no day gets a red box. Its outline closes in from
+// CLOSE_IN px out as `close` runs from 0 to 1, and stands in its place at 1.
+function chip(ctx, x, y, text, outline, close = 1) {
   ctx.fillStyle = DAY_COLORS[text] || RED;
   ctx.fillRect(x, y + 3, CHIP, 16);
   label(ctx, text.startsWith('2026-') ? text.slice(5) : text, x + CHIP / 2, y + 15, BG, 10.5, 'center');
-  if (outline) {
+  if (outline && close > 0) {
+    const out = CLOSE_IN * (1 - ease(close));
     ctx.strokeStyle = RED;
     ctx.lineWidth = 2;
-    ctx.strokeRect(x - 3, y, CHIP + 6, 22);
+    ctx.strokeRect(x - 3 - out, y - out, CHIP + 6 + 2 * out, 22 + 2 * out);
     ctx.lineWidth = 1;
   }
 }
@@ -180,10 +195,14 @@ export function drawScene(ctx, scene) {
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
   ctx.lineWidth = 1;
+  const m = scene.motion;
+  // How far the k-th part of a list has come: in motion its own run, at rest its share of the count.
+  const come = (list, count, k) => (m ? list[k] : clamp01(count - k));
+  // A text that fades in, and in motion rises into its place as it does.
   const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label(ctx, text, x, y, color, size, align);
+    label(ctx, text, x, y + (m ? away(alpha) : 0), color, size, align);
     ctx.globalAlpha = 1;
   };
   const { rows } = scene;
@@ -193,45 +212,49 @@ export function drawScene(ctx, scene) {
   if (scene.ruleRows > 0 || scene.asideRows > 0) label(ctx, 'day in UTC', X_RULE, 70, DIM);
 
   // The clock of UTC: a line at each midnight, and the name of each day between them.
+  // In motion the midnights grow down, the line of the clock grows to the right, and their names rise in.
   if (scene.dots > 0) {
-    const bottom = rowY(scene.timed);
+    const bottom = rowY(scene.timed), shown = m ? m.clock : 1;
     for (const minute of MIDNIGHTS) {
       ctx.fillStyle = INK;
-      ctx.fillRect(xOf(minute), ROW_TOP - 4, 1, bottom - ROW_TOP + 8);
+      ctx.fillRect(xOf(minute), ROW_TOP - 4, 1, (bottom - ROW_TOP + 8) * ease(shown));
     }
     ctx.fillStyle = AXIS;
-    ctx.fillRect(X0, bottom + 4, X1 - X0, 1);
+    ctx.fillRect(X0, bottom + 4, (X1 - X0) * ease(shown), 1);
     const edges = [FROM, ...MIDNIGHTS, TO];
-    Object.keys(DAY_COLORS).forEach((day, index) => label(ctx, `${Number(day.slice(8))} March`, (xOf(edges[index]) + xOf(edges[index + 1])) / 2, 70, DAY_COLORS[day], 10.5, 'center'));
-    label(ctx, 'midnight', xOf(MIDNIGHTS[0]), bottom + 18, DIM, 10.5, 'center');
-    label(ctx, 'midnight', xOf(MIDNIGHTS[1]), bottom + 18, DIM, 10.5, 'center');
+    Object.keys(DAY_COLORS).forEach((day, index) => say(shown, `${Number(day.slice(8))} March`, (xOf(edges[index]) + xOf(edges[index + 1])) / 2, 70, DAY_COLORS[day], 10.5, 'center'));
+    say(shown, 'midnight', xOf(MIDNIGHTS[0]), bottom + 18, DIM, 10.5, 'center');
+    say(shown, 'midnight', xOf(MIDNIGHTS[1]), bottom + 18, DIM, 10.5, 'center');
   }
 
   rows.forEach((row, place) => {
-    const appear = clamp01(scene.listed - place);
+    const appear = come(m?.listed, scene.listed, place);
     if (appear <= 0) return;
     const y = rowY(place);
     say(appear, row.id, X_ID, y + 15, DIM);
     say(appear, row.stamp, X_STAMP, y + 15, INK);
-    if (row.minute !== null && clamp01(scene.dots - place) > 0) {
-      ctx.globalAlpha = clamp01(scene.dots - place);
-      ctx.fillStyle = DAY_COLORS[row.day];
+    const lit = row.minute === null ? 0 : come(m?.dots, scene.dots, place);
+    if (lit > 0) {
+      // In motion the dot stands at the time as written until it glides, and takes the color of the day under it.
+      const minute = m ? lerp(m.written[place], row.minute, ease(m.glide[place])) : row.minute;
+      ctx.globalAlpha = lit;
+      ctx.fillStyle = DAY_COLORS[dayAt(BASE + minute * 60000)];
       ctx.beginPath();
-      ctx.arc(xOf(row.minute), y + 11, 6, 0, Math.PI * 2);
+      ctx.arc(xOf(minute), y + 11 - (m ? away(lit) : 0), 6, 0, Math.PI * 2);
       ctx.fill();
       ctx.globalAlpha = 1;
     }
-    const filed = clamp01(scene.shippedRows - place);
+    const filed = come(m?.shipped, scene.shippedRows, place);
     if (filed > 0) {
       ctx.globalAlpha = filed;
-      chip(ctx, X_SHIPPED, y, row.shipped, row.day !== null && row.day !== row.shipped);
+      chip(ctx, X_SHIPPED, y - (m ? away(filed) : 0), row.shipped, row.day !== null && row.day !== row.shipped, m ? m.outline[place] : 1);
       ctx.globalAlpha = 1;
     }
     if (row.minute !== null) {
-      const filedByRule = clamp01(scene.ruleRows - place);
+      const filedByRule = come(m?.rule, scene.ruleRows, place);
       if (filedByRule > 0) {
         ctx.globalAlpha = filedByRule;
-        chip(ctx, X_RULE, y, row.day, false);
+        chip(ctx, X_RULE, y - (m ? away(filedByRule) : 0), row.day, false);
         ctx.globalAlpha = 1;
       }
     } else say(scene.asideRows, row.reason, X_RULE, y + 15, INK);

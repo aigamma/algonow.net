@@ -29,7 +29,7 @@ const NOT_YET_ANIMATED = new Set([
   'count-which-stage-failed-before-you-fix-one', 
   'cut-a-stalled-stream-with-an-idle-timeout',
   'fill-the-context-budget-with-whole-chunks', 
-  'find-the-field-that-gives-the-label-away', 'finish-requests-in-flight-before-the-process-exits', 'fit-a-pairwise-leaderboard-to-all-games-at-once',
+  'finish-requests-in-flight-before-the-process-exits', 'fit-a-pairwise-leaderboard-to-all-games-at-once',
   'gate-a-release-on-must-pass-cases',
   'give-retries-a-budget-that-failures-use-up', 'give-the-slot-back-when-a-call-fails', 
   'grade-an-agent-by-the-state-it-leaves', 'grade-the-last-number-of-a-reply',

@@ -22,7 +22,7 @@ export default function LabelLeakViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="A table of the eight tickets that are held back, with the label of each: three were escalated and five were not. There is one column for each field: resolved_by, plan, channel, id, and incident_id. In a column, each row gives the value of the field for that ticket and the answer that the rule of the field gives, in red when it is wrong. The field resolved_by is right for 7 of 8 and stands on a band, above the limit of 0.8. The plan is right for 6 of 8. The channel, the id, and the incident id are right for 5 of 8, the same as the fallback, and the ids are marked as values that no rule has seen"
+      ariaLabel="A table of the eight tickets that are held back, with the label of each: three were escalated and five were not. There is one column for each field: resolved_by, plan, channel, id, and incident_id. In a column, each row gives the value of the field for that ticket and the answer that the rule of the field gives, in red when it is wrong. The field resolved_by is right for 7 of 8 and stands on a band, above the limit of 0.8. The plan is right for 6 of 8. The channel, the id, and the incident id are right for 5 of 8, the same as the fallback, and the ids are marked as values that no rule has seen. In motion, each ticket, value, answer, and count drops into its place as it fades in, the band grows down from its top, every line at the bottom rises in, and rings close on the labels the fallback gets right, on the rule, on the wrong answer, on the field above the limit, and on the incident id that the check cannot see, and then fade"
     />
   );
 }

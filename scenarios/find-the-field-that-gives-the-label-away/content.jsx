@@ -253,7 +253,15 @@ export const content = {
           channel, the id, and the incident id with 5. A star marks a value that no rule has
           seen, which gets the fallback. Then the column of resolved_by is put on a band: it is
           above the limit, and is read first. Lines at the bottom give what shipped, what the
-          check says, and the result of the practice variation. Step through with the buttons.
+          check says, and the result of the practice variation. In motion, each ticket, value,
+          answer, and count drops into its place as it fades in, and so do the rule and the note
+          of the limit; the band grows down from its top, and every line at the bottom rises in.
+          White rings close on each label that the fallback alone gets right, and on each part
+          of the rule. A red ring closes on the wrong answer and a white ring on its value, then
+          on the count. Green rings close on the count, the note, and the name of the field
+          above the limit. A red ring closes on every field that shipped, a green ring on what
+          the check finds, and amber rings on the incident id that it cannot see and on what the
+          practice finds. Step through with the buttons.
           The figure rests for two minutes before it plays again, and the motion setting in the
           site header can slow or stop it. Every result comes from the same functions run in the
           browser and is compared with the Python run.

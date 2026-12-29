@@ -5,6 +5,7 @@
 // scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from the
 // real functions, so the picture cannot drift.
+import { clamp01, ease, ramp } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -94,8 +95,23 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// When each column fills, as [step, from, span]: its values, its answers, and its count.
+const VALUES = (index) => (index === 0 ? ['rule', 0.4, 1.6] : ['others', 0.3 + (index - 1) * 1.0, 0.4]);
+const ANSWERS = (index) => (index === 0 ? ['score', 0.4, 2.0] : ['others', 0.5 + (index - 1) * 1.0, 0.4]);
+const COUNTS = (index) => (index === 0 ? ['score', 2.8, 0.4] : ['others', 0.9 + (index - 1) * 1.0, 0.2]);
+// The motion: how far a row or a note drops into its place (or a line of text rises), and how far a ring closes in.
+export const DROP = 8, CLOSE_IN = 6;
+// Seconds: the drop of a row, and the closing and the fading of a ring.
+const LAND = 0.35, RING_CLOSE = 0.3, RING_FADE = 0.4;
+// The three lines of the results, as shipped, of the check, and of the practice.
+export function linesOf(trace) {
+  const total = trace.labels.length, [first] = trace.fields;
+  return [`as shipped, every field was a feature: ${trace.shipped.join(', ')}`,
+    `the check: ${first.field} alone is right for ${first.right} of ${total}, above the limit; read how this field is made before any training`,
+    `practice: as filled or empty, ${trace.practice.field} is right for ${trace.practice.asFilled} of ${total}, where its values were right for ${trace.practice.byValue}`];
+}
+// The rule of the first field, as its line gives it: each value with the label it gets.
+export const ruleParts = (field) => Object.entries(field.rule).map(([value, answer]) => `${value} gives ${answer}`);
 
 // The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -109,12 +125,73 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const rows = trace.labels.length;
   const others = trace.fields.length - 1;
-  return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
+
+  // The motion, all of it on the way to the picture that the fields below describe: each ticket, value, and answer drops
+  // into its row as it fades in, at the moment the scene writes it, and so does each count, the rule, and the note of the
+  // limit; the band grows down from its top as it fades in; each line of the results rises in as it fades in; and rings
+  // close on the words that make the point of a step, and fade once they have made it.
+  const rings = [];
+  const ringOn = (spec, color, kind, from, goneAt) => {
+    if (beatIndex !== indexOf(kind)) return;
+    const close = ramp(local, from, RING_CLOSE), gone = ramp(local, goneAt, RING_FADE);
+    if (close > 0 && gone < 1) rings.push({ ...spec, color, close, gone });
+  };
+  // A part of a line of text, `pad` px out, after the text before it, in type of `size` px. Each ring is measured where it
+  // is drawn.
+  const part = (x, y, before, text, pad, size = 10.5) => ({ kind: 'part', x, y, before, text, pad, size });
+  // A row of a column begins to come when the scene's count of rows passes it.
+  const sequence = ([kind, from, span]) => Array.from({ length: rows }, (_, index) => state(kind, from + span * index / rows, LAND));
+  const [first] = trace.fields, below = rowY(rows) + 12;
+  // The tickets: once they stand, each label that the fallback alone gets right, in turn.
+  const fallback = trace.labels.map((answer, index) => [answer, index]).filter(([answer]) => answer === trace.fallback);
+  const gap = Math.min(0.15, 1.0 / Math.max(1, fallback.length));
+  fallback.forEach(([answer, index], k) => ringOn(part(X_LABEL, rowY(index) + 10, '', answer, 2), INK, 'intro', 2.6 + gap * k, 3.0 + gap * k));
+  // The rule: each value with the label it gets, in turn, once the line stands.
+  const parts = ruleParts(first), step = Math.min(0.5, 0.7 / Math.max(1, parts.length - 1));
+  parts.forEach((one, k) => ringOn(part(X_TICKET, 68, `the rule of ${first.field}: ${parts.slice(0, k).map((before) => `${before}, `).join('')}`, one, 2), INK, 'rule', 2.8 + step * k, 3.2 + step * k));
+  // The score: each wrong answer, and the value that it came from, once its row is in place; then the count.
+  first.answers.forEach((answer, index) => {
+    if (answer === trace.labels[index]) return;
+    const from = ANSWERS(0)[1] + ANSWERS(0)[2] * index / rows + LAND + 0.05;
+    ringOn(part(COLUMNS[0] + X_ANSWER, rowY(index) + 10, '', answer, 2), RED, 'score', from, from + 0.4);
+    ringOn(part(COLUMNS[0], rowY(index) + 10, '', shown(first.values[index], first.rule), 2), INK, 'score', from, from + 0.4);
+  });
+  ringOn(part(COLUMNS[0], below, '', `${first.right} of ${rows} right`, 2), INK, 'score', 3.3, 3.7);
+  // The limit: the count of each field above it with its note, and then its name.
+  trace.fields.forEach((row, column) => {
+    if (!row.flagged) return;
+    ringOn(part(COLUMNS[column], below, '', `${row.right} of ${rows} right`, 2), GREEN, 'flag', 1.2, 1.6);
+    ringOn(part(COLUMNS[column], below + 16, '', `above ${trace.limit}: read first`, 2, 9.5), GREEN, 'flag', 1.2, 1.6);
+    ringOn(part(COLUMNS[column], ROW_TOP - 12, '', row.field, 2, 9), GREEN, 'flag', 2.1, 2.5);
+  });
+  // The totals: every field as shipped; then what the check names; then the field whose giving away it cannot see.
+  const [shippedText, checkText, practiceText] = linesOf(trace), named = 'as shipped, every field was a feature: '.length;
+  ringOn(part(X_TICKET, 372, shippedText.slice(0, named), shippedText.slice(named), 2), RED, 'totals', 1.0, 1.4);
+  ringOn(part(X_TICKET, 390, 'the check: ', checkText.slice('the check: '.length, checkText.indexOf(';')), 2), GREEN, 'totals', 2.0, 2.4);
+  const hidden = trace.fields.findIndex((row) => row.field === trace.practice.field);
+  if (hidden >= 0) {
+    ringOn(part(COLUMNS[hidden], ROW_TOP - 12, '', trace.practice.field, 2, 9), AMBER, 'totals', 2.9, 3.3);
+    ringOn(part(COLUMNS[hidden], below, '', `${trace.fields[hidden].right} of ${rows} right`, 2), AMBER, 'totals', 2.9, 3.3);
+  }
+  // The practice: what the field gives away as filled or empty, and then what its values gave.
+  const comma = practiceText.indexOf(', where');
+  ringOn(part(X_TICKET, 408, 'practice: ', practiceText.slice('practice: '.length, comma), 2), AMBER, 'practice', 1.2, 1.6);
+  ringOn(part(X_TICKET, 408, practiceText.slice(0, comma + 2), practiceText.slice(comma + 2), 2), AMBER, 'practice', 2.1, 2.5);
+  if (hidden >= 0) ringOn(part(COLUMNS[hidden], below, '', `${trace.fields[hidden].right} of ${rows} right`, 2), AMBER, 'practice', 2.1, 2.5);
+  const motion = { rings,
+    tickets: sequence(['intro', 0.4, 2.0]),
+    values: trace.fields.map((row, index) => sequence(VALUES(index))),
+    answers: trace.fields.map((row, index) => sequence(ANSWERS(index))),
+    counts: trace.fields.map((row, index) => state(COUNTS(index)[0], COUNTS(index)[1], LAND)),
+    band: state('flag', 0.5, 0.6),
+    texts: { ruleLine: state('rule', 2.2, 0.5), note: state('flag', 0.5, 0.6), shippedLine: state('totals', 0.5, 0.5), checkLine: state('totals', 1.4, 0.5), practiceLine: state('practice', 0.6, 0.5) } };
+
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace, motion,
     tickets: state('intro', 0.4, 2.0) * rows,
     // For each field, in the order of the report: the rows whose value is written, the rows whose answer is written, and its count.
-    values: trace.fields.map((row, index) => (index === 0 ? state('rule', 0.4, 1.6) : state('others', 0.3 + (index - 1) * 1.0, 0.4)) * rows),
-    answers: trace.fields.map((row, index) => (index === 0 ? state('score', 0.4, 2.0) : state('others', 0.5 + (index - 1) * 1.0, 0.4)) * rows),
-    counts: trace.fields.map((row, index) => (index === 0 ? state('score', 2.8, 0.4) : state('others', 0.9 + (index - 1) * 1.0, 0.2))),
+    values: trace.fields.map((row, index) => state(...VALUES(index)) * rows),
+    answers: trace.fields.map((row, index) => state(...ANSWERS(index)) * rows),
+    counts: trace.fields.map((row, index) => state(...COUNTS(index))),
     ruleLine: state('rule', 2.2, 0.5),
     flag: state('flag', 0.5, 0.6),
     shippedLine: state('totals', 0.5, 0.5),
@@ -134,6 +211,21 @@ export const rowY = (index) => ROW_TOP + index * ROW;
 // A value as it is written: an empty text is written as the word empty, and a value that the rule has never seen gets a star.
 export const shown = (value, rule) => `${value === '' ? 'empty' : value}${Object.hasOwn(rule, value) ? '' : '*'}`;
 
+// The width of a text: measured by the canvas where it can measure, and counted in signs where it cannot, a sign being
+// 0.6 of the size of its type.
+const SIGN = { 9: 5.4, 9.5: 5.7, 10.5: 6.3 };
+export const widthOf = (ctx, text, size = 10.5) => { ctx.font = `${size}px ${MONO}`; return ctx.measureText(text)?.width ?? [...text].length * SIGN[size]; };
+// What a picture at rest is drawn with: no motion, every part in its place.
+const REST = { rings: [], tickets: [], values: [], answers: [], counts: [], texts: {} };
+const got = (list, key) => (list === undefined || list[key] === undefined ? 1 : list[key]);
+const away = (progress) => DROP * (1 - ease(progress));
+// The box of a ring: a part of a line of text, from the left of its first sign to the right of its last, `pad` px out,
+// as high as its type.
+function boxOf(ctx, ring) {
+  const left = ring.x + widthOf(ctx, ring.before, ring.size), high = ring.size === 10.5 ? 15 : 13;
+  return [left - ring.pad, ring.y - high + 4, widthOf(ctx, ring.text, ring.size) + 2 * ring.pad, high];
+}
+
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
   ctx.textAlign = align;
@@ -147,6 +239,17 @@ export function drawScene(ctx, scene) {
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
   ctx.lineWidth = 1;
+  const m = scene.motion || REST;
+  // How far a part still has to drop into its place, and a line of the results to rise.
+  const fall = (progress) => away(progress);
+  const rise = (key) => away(got(m.texts, key));
+  // A text that drops into its place as it fades in: at 1 it is in its place, in full.
+  const put = (progress, text, x, y, color, size = 10.5) => {
+    if (progress <= 0) return;
+    ctx.globalAlpha = progress;
+    label(ctx, text, x, y - away(progress), color, size);
+    ctx.globalAlpha = 1;
+  };
   const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
@@ -158,46 +261,63 @@ export function drawScene(ctx, scene) {
   const [first] = trace.fields;
   label(ctx, 'eight tickets held back: what each field says about the label, on its own', X_TICKET, 30, INK, 13);
   label(ctx, `for each field, a rule from ${trace.made} other tickets: every value gets the label it most often went with`, X_TICKET, 50, DIM);
-  say(scene.ruleLine, `the rule of ${first.field}: ${Object.entries(first.rule).map(([value, answer]) => `${value} gives ${answer}`).join(', ')}`, X_TICKET, 68, INK);
+  say(scene.ruleLine, `the rule of ${first.field}: ${ruleParts(first).join(', ')}`, X_TICKET, 68 - away(got(m.texts, 'ruleLine')), INK);
 
-  // The field above the limit stands on a band.
+  // The field above the limit stands on a band, which grows down from its top.
   if (scene.flag > 0) {
+    const grown = got(m, 'band');
     ctx.globalAlpha = scene.flag;
     ctx.fillStyle = BAND;
-    trace.fields.forEach((row, column) => { if (row.flagged) ctx.fillRect(COLUMNS[column] - 8, ROW_TOP - 30, 138, total * ROW + 68); });
+    trace.fields.forEach((row, column) => { if (row.flagged) ctx.fillRect(COLUMNS[column] - 8, ROW_TOP - 30, 138, (total * ROW + 68) * (grown === 1 ? 1 : ease(grown))); });
     ctx.globalAlpha = 1;
   }
   if (scene.tickets > 0) {
-    label(ctx, 'ticket', X_TICKET, ROW_TOP - 12, DIM, 9);
-    label(ctx, trace.label, X_LABEL, ROW_TOP - 12, DIM, 9);
+    put(got(m.tickets, 0), 'ticket', X_TICKET, ROW_TOP - 12, DIM, 9);
+    put(got(m.tickets, 0), trace.label, X_LABEL, ROW_TOP - 12, DIM, 9);
   }
   trace.ids.forEach((id, index) => {
     const appear = clamp01(scene.tickets - index);
     if (appear <= 0) return;
+    const y = rowY(index) + 10 - fall(got(m.tickets, index));
     ctx.globalAlpha = appear;
-    label(ctx, id, X_TICKET, rowY(index) + 10, DIM);
-    label(ctx, trace.labels[index], X_LABEL, rowY(index) + 10, INK);
+    label(ctx, id, X_TICKET, y, DIM);
+    label(ctx, trace.labels[index], X_LABEL, y, INK);
     ctx.globalAlpha = 1;
   });
 
   trace.fields.forEach((row, column) => {
     const x = COLUMNS[column];
-    if (scene.values[column] > 0) label(ctx, row.field, x, ROW_TOP - 12, INK, 9);
+    if (scene.values[column] > 0) put(got(m.values[column], 0), row.field, x, ROW_TOP - 12, INK, 9);
     row.values.forEach((value, index) => {
       const y = rowY(index) + 10;
-      say(clamp01(scene.values[column] - index), shown(value, row.rule), x, y, DIM);
-      say(clamp01(scene.answers[column] - index), row.answers[index], x + X_ANSWER, y, row.answers[index] === trace.labels[index] ? INK : RED);
+      say(clamp01(scene.values[column] - index), shown(value, row.rule), x, y - fall(got(m.values[column], index)), DIM);
+      say(clamp01(scene.answers[column] - index), row.answers[index], x + X_ANSWER, y - fall(got(m.answers[column], index)), row.answers[index] === trace.labels[index] ? INK : RED);
     });
-    say(scene.counts[column], `${row.right} of ${total} right`, x, rowY(total) + 12, row.flagged && scene.flag > 0 ? GREEN : INK);
-    if (row.flagged) say(scene.flag, `above ${trace.limit}: read first`, x, rowY(total) + 28, GREEN, 9.5);
+    say(scene.counts[column], `${row.right} of ${total} right`, x, rowY(total) + 12 - fall(got(m.counts, column)), row.flagged && scene.flag > 0 ? GREEN : INK);
+    if (row.flagged) say(scene.flag, `above ${trace.limit}: read first`, x, rowY(total) + 28 - away(got(m.texts, 'note')), GREEN, 9.5);
   });
 
-  say(scene.shippedLine, `as shipped, every field was a feature: ${trace.shipped.join(', ')}`, X_TICKET, 372, RED);
-  say(scene.checkLine, `the check: ${first.field} alone is right for ${first.right} of ${total}, above the limit; read how this field is made before any training`, X_TICKET, 390, GREEN);
-  say(scene.practiceLine, `practice: as filled or empty, ${trace.practice.field} is right for ${trace.practice.asFilled} of ${total}, where its values were right for ${trace.practice.byValue}`, X_TICKET, 408, AMBER);
+  const [shippedText, checkText, practiceText] = linesOf(trace);
+  say(scene.shippedLine, shippedText, X_TICKET, 372 + rise('shippedLine'), RED);
+  say(scene.checkLine, checkText, X_TICKET, 390 + rise('checkLine'), GREEN);
+  say(scene.practiceLine, practiceText, X_TICKET, 408 + rise('practiceLine'), AMBER);
 
   // The key.
   label(ctx, `* a value that no rule has seen: it gets the fallback, ${trace.fallback}`, X_TICKET, 450, DIM);
   label(ctx, 'an answer in red is wrong', X_TICKET + 420, 450, RED);
   ctx.globalAlpha = 1;
+
+  // The rings, last, over everything: each closes in on its part, and fades once it has made its point.
+  for (const ring of m.rings) {
+    const box = boxOf(ctx, ring);
+    const out = CLOSE_IN * (1 - ease(ring.close));
+    ctx.globalAlpha = 1 - ring.gone;
+    ctx.strokeStyle = ring.color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.rect(box[0] - out, box[1] - out, box[2] + 2 * out, box[3] + 2 * out);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = 1;
 }

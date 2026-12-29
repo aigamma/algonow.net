@@ -37,7 +37,6 @@ const NOT_YET_ANIMATED = new Set([
   'know-the-loss-a-fresh-model-should-start-from',
   'label-an-example-only-after-its-window-has-closed',
   'measure-drift-bin-by-bin', 'measure-what-an-approximate-index-loses',
-  'notice-a-changed-teacher-with-a-canary-set',
   'one-call-for-identical-requests-in-flight', 'one-prompt-template-for-training-and-serving',
   'one-queue-in-front-of-all-replicas', 'one-search-for-each-part-of-a-question', 'overfit-one-batch-before-the-long-run',
   'pad-on-the-left-when-a-model-writes-on-from-a-batch',

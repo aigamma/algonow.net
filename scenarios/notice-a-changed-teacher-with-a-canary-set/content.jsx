@@ -231,7 +231,9 @@ export const content = {
           at the start: one on tuesday, four on wednesday, and four on thursday. The counts of
           same labels follow, and then the decision by the rule, with a green line above
           wednesday, where the run stops. Lines at the bottom give both results and the result
-          of the practice variation. Step through with the buttons. The figure rests for two
+          of the practice variation. In motion, each box drops into its place, a red ring closes
+          on each label that is another one than at the start, and the line of the stop grows
+          across. Step through with the buttons. The figure rests for two
           minutes before it plays again, and the motion setting in the site header can slow or
           stop it. Every result comes from the same functions run in the browser and is
           compared with the Python run.

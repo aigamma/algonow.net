@@ -5,6 +5,7 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+import { clamp01, ramp, ease, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -83,8 +84,10 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// The motion: how far a part drops into its place, and how far a ring closes in, the shared values of every lesson
+// figure; and in seconds how long a part takes to come into its place.
+export { DROP, CLOSE_IN } from '../../../src/viz/lessonMotion.js';
+export const COME = 0.4;
 
 // The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -96,8 +99,20 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const finished = t >= timeline.duration;
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
-  const size = trace.canary.length;
-  return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
+  const size = trace.canary.length, days = trace.rows.length;
+  // The motion, all of it on the way to the picture that the fields below describe. A part comes at its turn: the k-th
+  // of `length` parts comes `span` seconds times k / length after the first, and takes COME seconds. A box drops into
+  // its place with its label, and a word of a row rises into its place; a red ring closes on each label of a day that
+  // is another one than at the start as it lands, and amber rings on the labels that the practice variation counts.
+  const each = (kind, from, span, length) => Array.from({ length }, (_, k) => state(kind, from + span * k / length, COME));
+  const [rings, ringOn] = ringsFor(beat.kind, local);
+  trace.rows.forEach((row, index) => row.differs.forEach((place) => ringOn({ index, place }, RED, 'labels', 0.5 + 3.4 * (index * size + place) / (size * days))));
+  // The practice variation counts what changed from the start to the labels of one day.
+  const today = trace.rows.findIndex((row) => String(row.labels) === String(data.practice.today));
+  if (today >= 0) trace.rows[today].differs.forEach((place, k) => ringOn({ index: today, place }, AMBER, 'practice', 1.2 + 0.3 * k));
+  const motion = { rings, kept: each('start', 0.4, 2.6, size), days: each('shipped', 0.4, 1.6, days), go: each('shipped', 2.2, 1.2, days),
+    labels: each('labels', 0.4, 3.4, size * days), counts: each('counts', 0.4, 2.4, days), decided: each('decide', 0.4, 2, days) };
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace, motion,
     // How many labels of the start are shown so far, from the left.
     kept: state('start', 0.4, 2.6) * size,
     // The names of the days, and the decision that shipped made for each of them.
@@ -146,12 +161,16 @@ export function drawScene(ctx, scene) {
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
   ctx.lineWidth = 1;
+  const m = scene.motion;
+  // A text that fades in, and in motion rises into its place as it does.
   const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label(ctx, text, x, y, color, size, align);
+    label(ctx, text, x, y + (m ? away(alpha) : 0), color, size, align);
     ctx.globalAlpha = 1;
   };
+  // How far a part has come: in motion its own run, and at rest its share of the count that the scene gives.
+  const come = (list, count, k) => (m ? list[k] : clamp01(count - k));
   const { trace } = scene;
   const { rows, canary } = trace;
   const size = canary.length;
@@ -165,37 +184,39 @@ export function drawScene(ctx, scene) {
 
   // The labels of the start: the row that every later row is compared with.
   label(ctx, 'at the start', X_DAY, START_Y, INK);
+  // In motion a box drops into its place with its label as it fades in.
   canary.forEach((text, place) => {
-    const appear = clamp01(scene.kept - place);
+    const appear = come(m?.kept, scene.kept, place);
     if (appear <= 0) return;
     ctx.globalAlpha = appear;
-    cell(ctx, text, place, START_Y, INK, DIM);
+    cell(ctx, text, place, START_Y - (m ? away(appear) : 0), INK, DIM);
     ctx.globalAlpha = 1;
   });
 
   rows.forEach((row, index) => {
     const y = rowY(index);
-    say(clamp01(scene.days - index), row.day, X_DAY, y, INK);
+    say(come(m?.days, scene.days, index), row.day, X_DAY, y, INK);
     // As shipped: the name is the same, so the part runs. Red where the canary says otherwise.
-    say(clamp01(scene.shippedGo - index), row.shipped ? 'go' : 'stop', X_SHIPPED, y, row.shipped === row.goes ? DIM : RED);
+    say(come(m?.go, scene.shippedGo, index), row.shipped ? 'go' : 'stop', X_SHIPPED, y, row.shipped === row.goes ? DIM : RED);
     // The labels of this day for the canary tickets: red where a label is another one than at the start.
     row.labels.forEach((text, place) => {
-      const appear = clamp01(scene.labels - (index * size + place));
+      const appear = come(m?.labels, scene.labels, index * size + place);
       if (appear <= 0) return;
       const differs = text !== canary[place];
       ctx.globalAlpha = appear;
-      cell(ctx, text, place, y, differs ? RED : DIM, differs ? RED : DIM);
+      cell(ctx, text, place, y - (m ? away(appear) : 0), differs ? RED : DIM, differs ? RED : DIM);
       ctx.globalAlpha = 1;
     });
-    say(clamp01(scene.counts - index), `${row.same} of ${size}`, X_SAME, y, row.goes ? DIM : INK);
-    say(clamp01(scene.decided - index), row.goes ? 'go' : 'stop', X_RULED, y, GREEN);
+    say(come(m?.counts, scene.counts, index), `${row.same} of ${size}`, X_SAME, y, row.goes ? DIM : INK);
+    say(come(m?.decided, scene.decided, index), row.goes ? 'go' : 'stop', X_RULED, y, GREEN);
   });
 
-  // By the rule the run stops here: a line above the first part that is under the limit.
+  // By the rule the run stops here: a line above the first part that is under the limit. In motion it is drawn in
+  // full and grows from the left across the picture.
   if (scene.stopLine > 0) {
-    ctx.globalAlpha = scene.stopLine;
+    ctx.globalAlpha = m ? 1 : scene.stopLine;
     ctx.fillStyle = GREEN;
-    ctx.fillRect(X_DAY, stopY(trace.ran), W - 2 * X_DAY, 2);
+    ctx.fillRect(X_DAY, stopY(trace.ran), (W - 2 * X_DAY) * (m ? ease(scene.stopLine) : 1), 2);
     ctx.globalAlpha = 1;
   }
 
@@ -216,4 +237,7 @@ export function drawScene(ctx, scene) {
   ctx.fillStyle = GREEN; ctx.fillRect(x, 447, 18, 2);
   label(ctx, 'where the run stops by the rule', x + 26, 451, GREEN);
   ctx.globalAlpha = 1;
+
+  // The rings, last, over everything: each closes in on the box of a label and fades once it has made its point.
+  drawRings(ctx, m ? m.rings : [], (ring) => [cellX(ring.place) + 0.5, rowY(ring.index) - 15.5, CELL_W, CELL_H]);
 }

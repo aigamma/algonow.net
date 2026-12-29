@@ -21,7 +21,7 @@ export default function DecayGroupsViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="A table of the twelve parameters of a small model, each with its name, its shape, and the group it gets under two rules. The old list of names gives no decay to the five biases and decay to the other seven, among them the three normalization weights h.0.ln_1.weight, h.0.ln_2.weight, and ln_f.weight, because its piece LayerNorm.weight is in no name. The shape rule gives decay to the four matrices, embed.weight, h.0.attn.weight, h.0.mlp.weight, and head.weight, and no decay to the eight vectors. The two rules differ for the three normalization weights. Decay alone leaves 55% of such a weight after 20,000 steps"
+      ariaLabel="A table of the twelve parameters of a small model, each with its name, its shape, and the group it gets under two rules. The old list of names gives no decay to the five biases and decay to the other seven, among them the three normalization weights h.0.ln_1.weight, h.0.ln_2.weight, and ln_f.weight, because its piece LayerNorm.weight is in no name. The shape rule gives decay to the four matrices, embed.weight, h.0.attn.weight, h.0.mlp.weight, and head.weight, and no decay to the eight vectors. The two rules differ for the three normalization weights. Decay alone leaves 55% of such a weight after 20,000 steps. The rows drop in, a box walks down the names as the old list is tried and again as the groups are checked, each column of groups grows out row by row, and a red ring closes in on each row where the two rules differ"
     />
   );
 }

@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, matched, splitByName, splitByShape, splitSparingEmbeddings, checkGroups, kept, shapeText, W, H } from '../scenarios/weight-decay-groups-by-parameter-shape/visuals/decayGroupsModel.js';
+import { DROP, CLOSE_IN, COLOR, SCAN_AT, SCAN_EVERY, SECOND_AT, SECOND_FOR, CHECK_AT, CHECK_EVERY, LEFT, ICON_X, DIMS_X, SHIPPED_X, BY_SHAPE_X, DIFFERS_X, SPARING_X, ROW_Y, ROW_STEP, CHIP_W, ICON_W, CELL, PAIR } from '../scenarios/weight-decay-groups-by-parameter-shape/visuals/decayGroupsModel.js';
+import { near, motionRecorder } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/weight-decay-groups-by-parameter-shape/python/fixtures/parameters.json');
@@ -174,4 +176,199 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   drawScene(ctx, scene(timeline.duration));
   for (const needed of ['fillRect', 'fillText', 'strokeRect']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds) => { const out = motionRecorder(W, H); drawScene(out.ctx, scene(seconds)); return out; };
+const rising = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const distinct = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+const momentsIn = (beat) => { const out = []; for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push(t); return out; };
+const rowY = (index) => ROW_Y + index * ROW_STEP;
+const n = trace.parameters.length;
+const finalRows = scene(timeline.duration).rows;
+
+test('the rows drop in one after another, and the picture of each shape grows out from the left', () => {
+  const firsts = trace.parameters.map((parameter, index) => {
+    const ys = [];
+    const widths = [];
+    let first = null;
+    for (const t of momentsIn(beatOf('intro'))) {
+      const drawn = drawnAt(t);
+      const name = drawn.texts.find((item) => item.text === parameter.name && item.x === LEFT && item.alpha > 0);
+      if (name) { ys.push(name.y); first ??= t; }
+      const picture = drawn.rects.find((item) => item.x === ICON_X && near(item.y, rowY(index) + (parameter.dims >= 2 ? 2 : 6)) && item.color === COLOR.dim && item.alpha > 0);
+      if (picture) {
+        widths.push(picture.w);
+        assert.equal(picture.h, parameter.dims >= 2 ? 12 : 3, 'a block for a matrix, a line for a vector');
+      }
+    }
+    rising(ys, parameter.name);
+    assert.ok(distinct(ys) >= 5 && near(ys[0], rowY(index) + 12 - DROP, 0.5) && near(ys[ys.length - 1], rowY(index) + 12), `${parameter.name} is seen dropping in`);
+    rising(widths, `the picture of ${parameter.name}`);
+    assert.ok(distinct(widths) >= 5 && widths[0] < ICON_W * 0.2 && near(widths[widths.length - 1], ICON_W), `the picture of ${parameter.name} is seen growing out`);
+    return first;
+  });
+  rising(firsts, 'the rows come in order');
+  assert.equal(new Set(firsts).size, n);
+});
+
+test('an amber box walks down the names at a steady pace as the old list is tried, and each mark grows as the box reaches its name', () => {
+  const list = beatOf('list');
+  const walks = [[], []];
+  const marks = new Map();
+  for (const t of momentsIn(list)) {
+    const local = t - list.start;
+    const drawn = drawnAt(t);
+    const box = drawn.strokes.find((item) => item.color === COLOR.amber && near(item.x, CELL.x) && near(item.w, CELL.w));
+    const boxRow = box ? (box.y - ROW_Y - CELL.dy) / ROW_STEP : null;
+    if (box) {
+      const second = local >= SECOND_AT;
+      const expectedRow = second ? Math.min(n - 1, (local - SECOND_AT) / (SECOND_FOR / (n - 1))) : Math.min(n - 1, (local - SCAN_AT) / SCAN_EVERY);
+      assert.ok(near(boxRow, expectedRow, 1e-6), `the box walks at a steady pace at ${local.toFixed(2)}`);
+      walks[second ? 1 : 0].push(boxRow);
+    }
+    for (const mark of drawn.rects.filter((item) => near(item.x, LEFT - 10) && item.w === 4 && item.color === COLOR.amber && item.alpha > 0)) {
+      const index = Math.round((mark.y + mark.h / 2 - ROW_Y - 8) / ROW_STEP);
+      assert.ok(near(mark.y + mark.h / 2, rowY(index) + 8, 1e-6), 'a mark grows from its middle');
+      if (!marks.has(index)) {
+        marks.set(index, []);
+        assert.ok(boxRow !== null && boxRow >= index - 1e-6 && local < SECOND_AT, `the mark of row ${index} waits for the box to reach it`);
+      }
+      marks.get(index).push(mark.h);
+    }
+  }
+  for (const walk of walks) {
+    rising(walk, 'the box');
+    assert.ok(walk[0] < 0.5 && near(walk[walk.length - 1], n - 1) && distinct(walk) >= n, 'the box walks all the names');
+  }
+  const holding = trace.parameters.map((parameter, index) => (parameter.name.includes(trace.pieces[0].piece) ? index : -1)).filter((index) => index >= 0);
+  assert.deepEqual([...marks.keys()], holding, `only the names holding "${trace.pieces[0].piece}" are marked, in order, and the second piece marks none`);
+  for (const [index, heights] of marks) {
+    rising(heights, `the mark of row ${index}`);
+    assert.ok(distinct(heights) >= 5 && near(heights[heights.length - 1], 10), `the mark of row ${index} is seen growing`);
+  }
+});
+
+test('the groups grow out of their columns row by row, filled for decay and an outline for none', () => {
+  for (const [key, x, kind, colorOf] of [
+    ['shipped', SHIPPED_X, 'shipped', (row) => (row.mistaken ? COLOR.red : COLOR.amber)],
+    ['byShape', BY_SHAPE_X, 'shape', () => COLOR.green],
+    ['sparing', SPARING_X, 'practice', () => COLOR.tint]]) {
+    const firsts = finalRows.map((row, index) => {
+      const filled = row[key] === 'decay';
+      const widths = [];
+      let first = null;
+      for (const t of momentsIn(beatOf(kind))) {
+        const drawn = drawnAt(t);
+        const shape = (filled ? drawn.rects : drawn.strokes).find((item) => near(item.x, filled ? x : x + 0.5) && near(item.y, filled ? rowY(index) : rowY(index) + 0.5) && item.color === colorOf(row) && item.alpha > 0);
+        if (shape) { widths.push(shape.w); first ??= t; }
+      }
+      const full = filled ? CHIP_W : CHIP_W - 1;
+      rising(widths, `the ${key} group of ${row.name}`);
+      assert.ok(distinct(widths) >= 5 && widths[0] < full * 0.2 && near(widths[widths.length - 1], full), `the ${key} group of ${row.name} is seen growing out`);
+      return first;
+    });
+    rising(firsts, `the ${key} groups come row by row`);
+    assert.equal(new Set(firsts).size, n);
+  }
+});
+
+test('as the length of each shape is counted, its picture turns green from the left and the length drops into place', () => {
+  trace.parameters.forEach((parameter, index) => {
+    const y = rowY(index) + (parameter.dims >= 2 ? 2 : 6);
+    const widths = [];
+    const ys = [];
+    for (const t of momentsIn(beatOf('shape'))) {
+      const drawn = drawnAt(t);
+      const green = drawn.rects.find((item) => item.x === ICON_X && near(item.y, y) && item.color === COLOR.green);
+      if (green) {
+        widths.push(green.w);
+        if (green.w < ICON_W - 1e-9) assert.ok(drawn.rects.some((item) => item.x === ICON_X && near(item.y, y) && item.color === COLOR.dim && near(item.w, ICON_W)), 'the rest of the picture stays as it was');
+      }
+      const length = drawn.texts.find((item) => item.text === `len ${parameter.dims}` && item.x === DIMS_X && item.y <= rowY(index) + 12 + 1e-9 && item.y >= rowY(index) + 12 - DROP - 1e-9 && item.alpha > 0);
+      if (length) ys.push(length.y);
+    }
+    rising(widths, `the green of ${parameter.name}`);
+    assert.ok(distinct(widths) >= 5 && widths[0] < ICON_W * 0.2 && near(widths[widths.length - 1], ICON_W), `the picture of ${parameter.name} is seen turning green`);
+    rising(ys, `the length of ${parameter.name}`);
+    assert.ok(distinct(ys) >= 5 && near(ys[0], rowY(index) + 12 - DROP, 0.5) && near(ys[ys.length - 1], rowY(index) + 12), `the length of ${parameter.name} drops in`);
+  });
+});
+
+test('a red ring closes in on both groups of each row where the rules differ, and leaves before the step ends', () => {
+  const differ = beatOf('differ');
+  finalRows.forEach((row, index) => {
+    const widths = [];
+    const ys = [];
+    for (const t of momentsIn(differ)) {
+      const drawn = drawnAt(t);
+      const ring = drawn.strokes.find((item) => item.color === COLOR.red && near(item.x + item.w / 2, PAIR.x + PAIR.w / 2, 1e-6) && near(item.y + item.h / 2, rowY(index) + PAIR.dy + PAIR.h / 2, 1e-6) && item.alpha > 0);
+      if (ring) widths.push(ring.w);
+      const label = drawn.texts.find((item) => item.text === 'differs' && item.x === DIFFERS_X && item.y <= rowY(index) + 12 + 1e-9 && item.y >= rowY(index) + 12 - DROP - 1e-9 && item.alpha > 0);
+      if (label) ys.push(label.y);
+    }
+    if (!row.mistaken) { assert.equal(widths.length + ys.length, 0, `nothing differs for ${row.name}`); return; }
+    rising(widths.map((w) => -w), `the ring on ${row.name}`);
+    assert.ok(distinct(widths) >= 5 && near(widths[0], PAIR.w + 2 * CLOSE_IN, 0.6) && near(widths[widths.length - 1], PAIR.w), `the ring is seen closing in on both groups of ${row.name}`);
+    rising(ys, `differs, for ${row.name}`);
+    assert.ok(distinct(ys) >= 5 && near(ys[ys.length - 1], rowY(index) + 12), `differs drops in for ${row.name}`);
+  });
+  assert.equal(drawnAt(differ.start + differ.duration - 0.01).strokes.filter((item) => item.color === COLOR.red).length, 0, 'every ring is gone before the step ends');
+});
+
+test('a green box walks down the names before the check is stated, and a red ring closes in on the head the refused grouping forgets', () => {
+  const check = beatOf('check');
+  const forgotten = finalRows.findIndex((row) => trace.refused.startsWith(`${row.name} `));
+  assert.equal(finalRows[forgotten].name, 'head.weight');
+  const walk = [];
+  const widths = [];
+  let walked = null;
+  let checkedAt = null;
+  let ringAt = null;
+  let refusedAt = null;
+  for (const t of momentsIn(check)) {
+    const local = t - check.start;
+    const drawn = drawnAt(t);
+    const box = drawn.strokes.find((item) => item.color === COLOR.green && near(item.x, CELL.x) && near(item.w, CELL.w));
+    if (box) {
+      const row = (box.y - ROW_Y - CELL.dy) / ROW_STEP;
+      assert.ok(near(row, Math.min(n - 1, (local - CHECK_AT) / CHECK_EVERY), 1e-6), 'the box walks at a steady pace');
+      walk.push(row);
+      if (near(row, n - 1)) walked ??= t;
+    }
+    if (checkedAt === null && drawn.texts.some((item) => item.text.startsWith('check: every parameter') && item.alpha > 0)) checkedAt = t;
+    const ring = drawn.strokes.find((item) => item.color === COLOR.red && near(item.x + item.w / 2, CELL.x + CELL.w / 2, 1e-6) && near(item.y + item.h / 2, rowY(forgotten) + CELL.dy + CELL.h / 2, 1e-6) && item.alpha > 0);
+    if (ring) { widths.push(ring.w); ringAt ??= t; }
+    if (refusedAt === null && drawn.texts.some((item) => item.text === 'a grouping without the head is refused' && item.alpha > 0)) refusedAt = t;
+  }
+  rising(walk, 'the box');
+  assert.ok(walk[0] < 0.5 && distinct(walk) >= n && walked !== null && checkedAt > walked, 'the box walks every name before the check is stated');
+  rising(widths.map((w) => -w), 'the ring');
+  assert.ok(distinct(widths) >= 5 && near(widths[0], CELL.w + 2 * CLOSE_IN, 0.6) && near(widths[widths.length - 1], CELL.w), 'the ring is seen closing in on the head');
+  assert.ok(near(ringAt, refusedAt, 0.03), 'the ring closes in as the refusal is stated');
+  const end = drawnAt(check.start + check.duration - 0.01);
+  assert.equal(end.strokes.filter((item) => item.color === COLOR.red || (item.color === COLOR.green && near(item.x, CELL.x))).length, 0, 'the box and the ring are gone before the step ends');
+});
+
+test('the lines of the figure drop into place', () => {
+  const resting = drawnAt(timeline.duration).texts;
+  const [first, second] = trace.pieces;
+  for (const [match, kind] of [
+    [(text) => text === 'the old list:', 'list'], [(text) => text === `"${first.piece}"`, 'list'], [(text) => text === `is in ${first.matched} names`, 'list'],
+    [(text) => text === `"${second.piece}"`, 'list'], [(text) => text === `is in ${second.matched} names`, 'list'],
+    [(text) => text === 'as shipped', 'shipped'], [(text) => text.startsWith('as shipped: '), 'shipped'], [(text) => text.endsWith('are normalization weights'), 'shipped'],
+    [(text) => text === 'by shape', 'shape'], [(text) => text.startsWith('by shape: '), 'shape'],
+    [(text) => text.startsWith('decay alone, after'), 'pull'],
+    [(text) => text.startsWith('check: every parameter'), 'check'], [(text) => text === 'a grouping without the head is refused', 'check'],
+    [(text) => text === 'sparing the embeddings', 'practice'], [(text) => text.startsWith('practice: '), 'practice']]) {
+    const ys = [];
+    for (const t of momentsIn(beatOf(kind))) {
+      const item = drawnAt(t).texts.find((each) => match(each.text) && each.alpha > 0);
+      if (item) ys.push(item.y);
+    }
+    const rest = resting.find((each) => match(each.text)).y;
+    rising(ys, 'a line');
+    assert.ok(distinct(ys) >= 5 && near(ys[0], rest - DROP, 0.5) && near(ys[ys.length - 1], rest), `a line drops ${DROP} px into place (${ys.length} samples)`);
+  }
 });

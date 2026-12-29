@@ -243,15 +243,18 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own parameters at a reading pace: about thirty-five
-          seconds in all. Each row is a parameter, with its name, its shape, and a small picture of the
-          shape: a block for a matrix, a line for a vector. First the old list is tried: a mark appears
-          beside each name that contains the piece bias, and the piece LayerNorm.weight finds none. The
-          column that follows shows the groups as shipped. A filled label means decay and an outline means
-          none, and the three normalization weights that were decayed by mistake are red. Then the length of
-          each shape is counted, and the green column shows the groups by shape. The two columns differ in
-          three rows. Below the table a bar shrinks as the steps of a run go by, to show what decay alone
-          leaves of a weight, and a line reports the check. The last step adds the groups of the practice
-          variation. Step through with the buttons. The figure rests for two minutes before it plays again,
+          seconds in all. Each row is a parameter, dropping in with its name, its shape, and a small picture
+          of the shape that grows out: a block for a matrix, a line for a vector. First the old list is tried:
+          an amber box walks down the names, and a mark grows beside each name that contains the piece bias
+          as the box reaches it; walking again for the piece LayerNorm.weight, it finds none. The column that
+          follows grows out row by row with the groups as shipped. A filled label means decay and an outline
+          means none, and the three normalization weights that were decayed by mistake are red. Then the
+          length of each shape is counted, turning its picture green, and the green column shows the groups
+          by shape. A red ring closes in on the three rows where the two columns differ. Below the table a bar
+          shrinks as the steps of a run go by, to show what decay alone leaves of a weight; a green box walks
+          the names for the check, and a red ring marks the head, which the refused grouping forgets. The last
+          step adds the groups of the practice variation. Step through with the buttons. The figure rests for
+          two minutes before it plays again,
           and the motion setting in the site header can slow or stop it. Every result comes from the same
           functions run in the browser and is compared with the Python run.
         </span>

@@ -215,11 +215,14 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own five prompts at a reading pace: under three seconds per prompt
-          and under half a minute in all. Each row holds the five sample chips, a tally, and a decision. Each beat snaps
-          the chips to their normalized spelling, outlining in amber the ones that changed, feeds them one by one into
-          the tally as the bars grow, and shows the decision: green kept with the label and agreement, red dropped with
-          the reason. A summary counts the kept prompts, a beat outlines in red the first chips that shipped as wrong or
-          unsettled labels, and the practice variation turns the tags into gold and silver tiers. Step through with the
+          and under half a minute in all. Each row drops in with the five sample chips, a tally, and a decision. Each
+          beat moves the highlight to its prompt and snaps the chips to their normalized spelling, an amber ring closing
+          in on the ones that changed, then feeds them one by one into the tally: each chip sends a token of its
+          answer&apos;s colour into the slot it fills while the bar grows to meet it, and the decision drops in, green
+          kept with the label and agreement, red dropped with the reason. A summary rings the kept prompts in green and
+          the dropped one in red, a beat closes a red ring on the first chips that shipped as wrong or unsettled
+          labels, the threshold is drawn down the tallies, and the practice variation turns the tags into gold and
+          silver tiers. Step through with the
           buttons. The figure rests for two minutes before it plays again, and the motion setting in the site header
           can slow or stop it. Every count and decision comes from the same functions run in the browser and is
           compared with the Python run.

@@ -5,6 +5,8 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -127,9 +129,14 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// How the figure moves: the rows drop in; the highlight slides from row to row as each prompt's beat begins; a
+// respelled chip snaps to its normalized spelling inside an amber ring that closes in, the old spelling rising out as
+// the new one drops in; each chip sends a token of its answer's colour into the tally, landing as the chip is counted
+// while the bar of that answer grows by one unit to meet it; the decision drops in; the summary rings the kept tags
+// in green and the dropped one in red; what shipped closes a red ring on each first chip that went wrong; the outro
+// draws the threshold down the tallies; the practice swaps the tags for tiers and rings the gold one.
+export const DROP = 8, CLOSE_IN = 6, FLY = 0.36, TOKEN = 10, TAKEOFF = 17;
+export { FEED_AT, FEED_EACH };
 const STAGES = ['intro', 'prompt', 'summary', 'shipped', 'outro', 'practice-intro', 'practice'];
 
 export function sceneAt(timeline, trace, elapsed) {
@@ -139,28 +146,46 @@ export function sceneAt(timeline, trace, elapsed) {
   const beat = timeline.beats[beatIndex];
   const local = t - beat.start;
   const stage = STAGES.indexOf(beat.kind);
-  const shippedAlpha = beat.kind === 'shipped' ? easeInOut(ramp(local, 0.2, 0.6)) : (beat.kind === 'intro' && local >= INTRO_LATE_AT ? easeInOut(ramp(local, INTRO_LATE_AT, 0.6)) : 0);
-  const practiceAlpha = beat.kind === 'practice' ? easeInOut(ramp(local, 0.2, 0.8)) : (stage > 6 ? 1 : 0);
+  const shippedAlpha = beat.kind === 'shipped' ? ease(ramp(local, 0.2, 0.6)) : (beat.kind === 'intro' && local >= INTRO_LATE_AT ? ease(ramp(local, INTRO_LATE_AT, 0.6)) : 0);
+  const practiceAlpha = beat.kind === 'practice' ? ease(ramp(local, 0.2, 0.8)) : (stage > 6 ? 1 : 0);
   const rows = trace.prompts.map((prompt, index) => {
     let normalized = 0;      // 0..1: how far the chips have snapped to their normalized text
     let fed = 0;             // how many chips have been counted
     let decided = 0;         // 0..1: the decision tag
+    let snap = 0;            // 0..1, at a steady pace: a respelled chip's old spelling rising out, then the new dropping in
+    const tokens = [];       // the chips on their way into the tally
     if (beat.kind === 'prompt') {
-      if (index < beat.index) { normalized = 1; fed = prompt.votes.length; decided = 1; } else if (index === beat.index) {
-        normalized = easeInOut(ramp(local, NORMALIZE_AT, NORMALIZE));
+      if (index < beat.index) { normalized = 1; snap = 1; fed = prompt.votes.length; decided = 1; } else if (index === beat.index) {
+        snap = ramp(local, NORMALIZE_AT, NORMALIZE);
+        normalized = ease(snap);
         fed = Math.min(prompt.votes.length, Math.floor(Math.max(0, local - FEED_AT) / FEED_EACH));
-        decided = easeInOut(ramp(local, DECIDE_AT, DECIDE));
+        decided = ease(ramp(local, DECIDE_AT, DECIDE));
+        // Chip i is counted at FEED_AT + (i + 1) * FEED_EACH; its token takes off FLY seconds before and lands then,
+        // at the end of the bar of its answer, in the slot it fills.
+        prompt.normalized.forEach((answer, i) => {
+          if (i < fed) return;
+          const p = ramp(local, FEED_AT + (i + 1) * FEED_EACH - FLY, FLY);
+          if (p > 0) tokens.push({ i, answer, slot: prompt.normalized.slice(0, i + 1).filter((vote) => vote === answer).length, p });
+        });
       }
-    } else if (stage > 1) { normalized = 1; fed = prompt.votes.length; decided = 1; }
+    } else if (stage > 1) { normalized = 1; snap = 1; fed = prompt.votes.length; decided = 1; }
     const counts = prompt.counts.map(([answer]) => ({ answer, count: prompt.normalized.slice(0, fed).filter((v) => v === answer).length, total: prompt.counts.find(([a]) => a === answer)[1] }));
     const tier = trace.practice.tiers[index].tier;
-    return { ...prompt, alpha: beat.kind === 'intro' ? easeInOut(ramp(local, 0.1 + index * 0.15, 0.5)) : 1, normalized, fed, decided, counts, tier,
+    return { ...prompt, alpha: beat.kind === 'intro' ? ease(ramp(local, 0.1 + index * 0.15, 0.5)) : 1, normalized, snap, fed, decided, counts, tier, tokens,
       current: beat.kind === 'prompt' && beat.index === index, shipped: trace.shipped.labels[index] };
   });
   const keptSoFar = rows.filter((row) => row.decided >= 1 && row.action === 'kept').length;
   const decidedSoFar = rows.filter((row) => row.decided >= 1).length;
   const caption = beat.kind === 'intro' && local >= INTRO_LATE_AT ? beat.captionLate : beat.caption;
-  return { t, beatIndex, beat: beat.kind, caption, rows, keptSoFar, decidedSoFar, shippedAlpha, practiceAlpha, finished: t >= timeline.duration };
+  // The highlight slides in from the row before; the rings and the threshold come and go within their steps.
+  const highlight = beat.kind === 'prompt' ? { row: beat.index, from: beat.index > 0 ? beat.index - 1 : null, p: ramp(local, 0, 0.35) } : null;
+  const summaryRings = beat.kind === 'summary' ? rows.map((row, index) => ({ close: ramp(local, 0.2 + index * 0.25, 0.45), gone: ramp(local, 1.9, 0.4) })) : null;
+  const threshold = beat.kind === 'outro' ? { draw: ramp(local, 0.2, 0.8), gone: ramp(local, 1.5, 0.4) } : null;
+  const goldRing = beat.kind === 'practice' ? { close: ramp(local, 1.0, 0.5), gone: ramp(local, 2.8, 0.4) } : null;
+  // The tags turn into tiers at a steady pace, crossing over when practiceAlpha passes one half.
+  const tierSwap = beat.kind === 'practice' ? ramp(local, 0.2, 0.8) : (stage > 6 ? 1 : 0);
+  return { t, beatIndex, beat: beat.kind, caption, rows, keptSoFar, decidedSoFar, shippedAlpha, practiceAlpha, finished: t >= timeline.duration,
+    highlight, summaryRings, threshold, goldRing, tierSwap };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -168,13 +193,52 @@ export function sceneAt(timeline, trace, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', PANEL = '#1e2740', LINE = '#232c40', BG = '#0d1119';
 const BLUE = '#5da2ff', GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e06767';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const ROW0 = 96, ROW_H = 70, CHIP_X = 72, CHIP_W = 72, CHIP_GAP = 6, TALLY_X = 480, TALLY_W = 96, TAG_X = 684;
+export const ROW0 = 96, ROW_H = 70, CHIP_X = 72, CHIP_W = 72, CHIP_GAP = 6, TALLY_X = 480, TALLY_W = 96, TAG_X = 684;
 const ANSWER_COLOURS = { billing: '#5da2ff', access: '#9fc4ff', outage: '#2f5f9e' };
+export const COLOR = { ink: INK, dim: DIM, panel: PANEL, line: LINE, blue: BLUE, green: GREEN, amber: AMBER, red: RED, answer: ANSWER_COLOURS };
+export const BAR_X = TALLY_X + 56;
+export const rowY = (index) => ROW0 + index * ROW_H;
+export const chipX = (i) => CHIP_X + i * (CHIP_W + CHIP_GAP);
+export const barY = (y, rank) => y - 12 + rank * 14;
+export const THRESHOLD = { top: ROW0 - 16, below: 30 };
 
 function rounded(ctx, x, y, w, h, r) {
   ctx.beginPath();
   if (typeof ctx.roundRect === 'function') ctx.roundRect(x, y, Math.max(0, w), h, r);
   else ctx.rect(x, y, Math.max(0, w), h);
+}
+
+// The width of a text: measured by the canvas, or 0.6 em a character where it cannot measure.
+function textWidth(ctx, text, size) {
+  ctx.font = `${size}px ${MONO}`;
+  const measured = ctx.measureText(text);
+  return measured && measured.width > 0 ? measured.width : text.length * size * 0.6;
+}
+
+// A ring that closes in on a box from CLOSE_IN outside it, and leaves as `gone` goes to 1.
+function ring(ctx, x, y, w, h, color, close, gone, width = 1.5) {
+  if (close <= 0 || gone >= 1) return;
+  const out = CLOSE_IN * (1 - ease(close));
+  ctx.globalAlpha = 1 - gone;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  rounded(ctx, x - out, y - out, w + 2 * out, h + 2 * out, 4 + out); ctx.stroke();
+  ctx.lineWidth = 1;
+  ctx.globalAlpha = 1;
+}
+
+// A text that is swapped for another as p goes steadily from 0 to 1: the old one rises out over the first half, the
+// new one drops in over the second.
+function swapping(p) {
+  if (p <= 0) return { next: false, lift: 0, alpha: 1 };
+  if (p >= 1) return { next: true, lift: 0, alpha: 1 };
+  return p < 0.5 ? { next: false, lift: DROP * ease(p / 0.5), alpha: 1 - p / 0.5 } : { next: true, lift: DROP * (1 - ease((p - 0.5) / 0.5)), alpha: (p - 0.5) / 0.5 };
+}
+
+export function tagOf(row, tiered) {
+  if (tiered && row.action === 'kept') return { text: `${row.tier}: ${row.label} (${f2(row.agreement)})`, color: row.tier === 'gold' ? AMBER : DIM };
+  if (row.action === 'kept') return { text: `kept: ${row.label} (${f2(row.agreement)})`, color: GREEN };
+  return { text: `dropped: ${row.reason}`, color: RED };
 }
 
 export function drawScene(ctx, scene, trace) {
@@ -189,78 +253,121 @@ export function drawScene(ctx, scene, trace) {
   ctx.fillStyle = DIM;
   ctx.fillText('samples (normalized as they are counted)', CHIP_X, 62);
   ctx.fillText('tally', TALLY_X, 62);
-  ctx.fillText(scene.practiceAlpha > 0.5 ? 'tier' : 'decision', TAG_X, 62);
+  const tier = swapping(scene.tierSwap);               // the tags turning into tiers
+  ctx.globalAlpha = tier.alpha;
+  ctx.fillText(tier.next ? 'tier' : 'decision', TAG_X, 62 - tier.lift);
+  ctx.globalAlpha = 1;
 
-  for (const row of scene.rows) {
-    if (row.alpha <= 0) continue;
-    const y = ROW0 + scene.rows.indexOf(row) * ROW_H;
+  // The highlight of the current prompt, sliding in from the row before (dropping in for the first).
+  if (scene.highlight) {
+    const { row, from, p } = scene.highlight;
+    const y = from === null ? rowY(row) - DROP * (1 - ease(p)) : lerp(rowY(from), rowY(row), ease(p));
+    ctx.fillStyle = PANEL; rounded(ctx, 24, y - 20, 852, ROW_H - 8, 6); ctx.fill();
+  }
+
+  scene.rows.forEach((row, index) => {
+    if (row.alpha <= 0) return;
+    const y = rowY(index) - DROP * (1 - row.alpha);
+    const prompt = trace.prompts[index];
     ctx.globalAlpha = row.alpha;
-    if (row.current) { ctx.fillStyle = PANEL; rounded(ctx, 24, y - 20, 852, ROW_H - 8, 6); ctx.fill(); }
     ctx.font = `11px ${MONO}`;
     ctx.fillStyle = row.current ? INK : DIM;
     ctx.fillText(row.id, 32, y + 4);
     // The five chips.
     row.votes.forEach((vote, i) => {
-      const x = CHIP_X + i * (CHIP_W + CHIP_GAP);
-      const text = row.normalized >= 0.5 ? row.normalized[i] ?? row.normalized : vote;
-      const shown = row.normalized >= 0.5 ? trace.prompts[scene.rows.indexOf(row)].normalized[i] : vote;
+      const x = chipX(i);
+      const respelled = vote !== prompt.normalized[i];
+      const snap = respelled ? swapping(row.snap) : { next: row.normalized >= 0.5, lift: 0, alpha: 1 };
+      const shown = snap.next ? prompt.normalized[i] : vote;
       const counted = i < row.fed;
-      const changed = vote !== trace.prompts[scene.rows.indexOf(row)].normalized[i];
       ctx.fillStyle = counted ? ANSWER_COLOURS[shown] || BLUE : PANEL;
       rounded(ctx, x, y - 10, CHIP_W, 20, 4); ctx.fill();
-      if (changed && row.normalized > 0 && row.normalized < 1) { ctx.strokeStyle = AMBER; rounded(ctx, x, y - 10, CHIP_W, 20, 4); ctx.stroke(); }
-      if (changed && row.normalized >= 1 && !counted) { ctx.strokeStyle = AMBER; rounded(ctx, x, y - 10, CHIP_W, 20, 4); ctx.stroke(); }
+      if (respelled && row.normalized > 0 && !counted) {        // the amber ring closes in as the chip snaps
+        const out = CLOSE_IN * (1 - row.normalized);
+        ctx.strokeStyle = AMBER; rounded(ctx, x - out, y - 10 - out, CHIP_W + 2 * out, 20 + 2 * out, 4 + out); ctx.stroke();
+      }
+      ctx.globalAlpha = row.alpha * snap.alpha;
       ctx.fillStyle = counted ? BG : INK;
       ctx.font = `10px ${MONO}`;
       ctx.textAlign = 'center';
-      ctx.fillText(shown.length > 9 ? shown.slice(0, 9) : shown, x + CHIP_W / 2, y + 4);
+      ctx.fillText(shown.length > 9 ? shown.slice(0, 9) : shown, x + CHIP_W / 2, y + 4 - snap.lift);
       ctx.textAlign = 'left';
-      // What shipped: the first chip is the label; outline it where that went wrong.
+      ctx.globalAlpha = row.alpha;
+      // What shipped: the first chip is the label; a red ring closes in on it where that went wrong.
       if (i === 0 && scene.shippedAlpha > 0 && row.shipped.status !== 'same') {
+        const out = CLOSE_IN * (1 - scene.shippedAlpha);
         ctx.globalAlpha = row.alpha * scene.shippedAlpha;
         ctx.strokeStyle = RED;
         ctx.lineWidth = 2;
-        rounded(ctx, x - 2, y - 12, CHIP_W + 4, 24, 5); ctx.stroke();
+        rounded(ctx, x - 2 - out, y - 12 - out, CHIP_W + 4 + 2 * out, 24 + 2 * out, 5 + out); ctx.stroke();
         ctx.lineWidth = 1;
         ctx.globalAlpha = row.alpha;
       }
     });
-    // The tally bars, in most-common order.
+    // The tally bars, in most-common order; a bar grows by one unit as each token of its answer comes in.
     const unit = TALLY_W / row.votes.length;
     row.counts.forEach((entry, k) => {
-      const by = y - 12 + k * 14;
+      const by = barY(y, k);
+      const coming = row.tokens.filter((token) => token.answer === entry.answer).reduce((sum, token) => sum + ease(token.p), 0);
       ctx.fillStyle = LINE;
-      ctx.fillRect(TALLY_X + 56, by, TALLY_W, 9);
+      ctx.fillRect(BAR_X, by, TALLY_W, 9);
       ctx.fillStyle = ANSWER_COLOURS[entry.answer] || BLUE;
-      ctx.fillRect(TALLY_X + 56, by, entry.count * unit, 9);
+      ctx.fillRect(BAR_X, by, (entry.count + coming) * unit, 9);
       ctx.fillStyle = DIM;
       ctx.font = `9.5px ${MONO}`;
       ctx.fillText(entry.answer, TALLY_X, by + 8);
       ctx.fillStyle = INK;
-      ctx.fillText(String(entry.count), TALLY_X + 56 + TALLY_W + 6, by + 8);
+      ctx.fillText(String(entry.count), BAR_X + TALLY_W + 6, by + 8);
     });
+    // The tokens on their way from the chips to the slots they fill: each takes off from just above its chip, so the
+    // slow start of its flight leaves the chip's text clear.
+    for (const token of row.tokens) {
+      const rank = row.counts.findIndex((entry) => entry.answer === token.answer);
+      const q = ease(token.p);
+      const x = lerp(chipX(token.i) + CHIP_W / 2, BAR_X + token.slot * unit, q);
+      const ty = lerp(y - TAKEOFF, barY(y, rank) + 4.5, q);
+      ctx.fillStyle = ANSWER_COLOURS[token.answer] || BLUE;
+      rounded(ctx, x - TOKEN / 2, ty - TOKEN / 2, TOKEN, TOKEN, 2); ctx.fill();
+    }
     // The decision tag, or the tier in the practice.
     if (row.decided > 0) {
-      ctx.globalAlpha = row.alpha * row.decided;
+      const swap = row.action === 'kept' ? tier : { next: false, lift: 0, alpha: 1 };
+      const tag = tagOf(row, swap.next);
+      ctx.globalAlpha = row.alpha * row.decided * swap.alpha;
       ctx.font = `10.5px ${MONO}`;
-      if (scene.practiceAlpha > 0.5 && row.action === 'kept') {
-        ctx.fillStyle = row.tier === 'gold' ? AMBER : DIM;
-        ctx.fillText(`${row.tier}: ${row.label} (${f2(row.agreement)})`, TAG_X, y + 4);
-      } else if (row.action === 'kept') {
-        ctx.fillStyle = GREEN;
-        ctx.fillText(`kept: ${row.label} (${f2(row.agreement)})`, TAG_X, y + 4);
-      } else {
-        ctx.fillStyle = RED;
-        ctx.fillText(`dropped: ${row.reason}`, TAG_X, y + 4);
+      ctx.fillStyle = tag.color;
+      ctx.fillText(tag.text, TAG_X, y + 4 - DROP * (1 - row.decided) - swap.lift);
+      ctx.globalAlpha = 1;
+      if (scene.summaryRings) {
+        const { close, gone } = scene.summaryRings[index];
+        ring(ctx, TAG_X - 5, y - 9, textWidth(ctx, tag.text, 10.5) + 10, 18, row.action === 'kept' ? GREEN : RED, close, gone);
       }
+      if (scene.goldRing && row.tier === 'gold') ring(ctx, TAG_X - 5, y - 9, textWidth(ctx, tag.text, 10.5) + 10, 18, AMBER, scene.goldRing.close, scene.goldRing.gone);
       if (scene.shippedAlpha > 0) {
         ctx.globalAlpha = row.alpha * scene.shippedAlpha;
         ctx.fillStyle = row.shipped.status === 'same' ? DIM : RED;
         ctx.font = `9.5px ${MONO}`;
         const note = row.shipped.status === 'same' ? `shipped ${row.shipped.first}: same` : (row.shipped.status === 'minority' ? `shipped ${row.shipped.first}: minority` : `shipped ${row.shipped.first}: unsettled`);
-        ctx.fillText(note, TAG_X, y + 20);
+        ctx.fillText(note, TAG_X, y + 20 - DROP * (1 - scene.shippedAlpha));
       }
     }
+    ctx.globalAlpha = 1;
+  });
+  // The outro: the threshold drawn down the tallies, then gone.
+  const { threshold } = scene;
+  if (threshold && threshold.draw > 0 && threshold.gone < 1) {
+    const x = BAR_X + trace.threshold * TALLY_W;
+    const bottom = rowY(scene.rows.length - 1) + THRESHOLD.below;
+    ctx.globalAlpha = 1 - threshold.gone;
+    ctx.strokeStyle = AMBER;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x, THRESHOLD.top); ctx.lineTo(x, lerp(THRESHOLD.top, bottom, ease(threshold.draw))); ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.font = `9.5px ${MONO}`;
+    ctx.fillStyle = AMBER;
+    ctx.textAlign = 'center';
+    ctx.fillText(`threshold ${f2(trace.threshold)}`, x, THRESHOLD.top - 4);
+    ctx.textAlign = 'left';
     ctx.globalAlpha = 1;
   }
   // Footer.
@@ -271,12 +378,13 @@ export function drawScene(ctx, scene, trace) {
   if (scene.shippedAlpha > 0) {
     ctx.globalAlpha = scene.shippedAlpha;
     ctx.fillStyle = RED;
-    ctx.fillText(`what shipped: ${trace.shipped.wrong} of ${trace.prompts.length} first-sample labels wrong or unsettled`, 300, fy);
+    ctx.fillText(`what shipped: ${trace.shipped.wrong} of ${trace.prompts.length} first-sample labels wrong or unsettled`, 300, fy - DROP * (1 - scene.shippedAlpha));
     ctx.globalAlpha = 1;
   }
-  if (scene.practiceAlpha > 0.5) {
+  if (tier.next) {
+    ctx.globalAlpha = tier.alpha;
     ctx.fillStyle = AMBER;
-    ctx.fillText(`gold ${trace.practice.counts.gold}, silver ${trace.practice.counts.silver}, dropped ${trace.practice.counts.dropped}`, 300, fy);
+    ctx.fillText(`gold ${trace.practice.counts.gold}, silver ${trace.practice.counts.silver}, dropped ${trace.practice.counts.dropped}`, 300, fy - tier.lift);
   }
   ctx.globalAlpha = 1;
 }

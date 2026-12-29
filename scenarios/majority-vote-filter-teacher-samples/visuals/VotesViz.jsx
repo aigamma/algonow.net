@@ -21,7 +21,7 @@ export default function VotesViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={draw}
-      ariaLabel="Five prompts with five teacher samples each, the samples normalized and counted into a tally, and each prompt kept with its majority label or dropped"
+      ariaLabel="Five prompts with five teacher samples each, the samples normalized and counted into a tally, and each prompt kept with its majority label or dropped. Each chip sends a token of its answer's colour into the tally as it is counted, the bar of that answer growing to meet it, and the threshold is drawn down the tallies, where only the kept prompts reach it"
     />
   );
 }

@@ -7,7 +7,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, firstWording, everyWording, byWording, ahead, depends, onePlace, percent, joined, some, rowY, baseX, markX, X_NOTE, ROWS, LINES, ROOM, W, H,
-  STEP_MS } from '../scenarios/score-a-question-over-every-wording-of-it/visuals/wordingsModel.js';
+  STEP_MS, COME } from '../scenarios/score-a-question-over-every-wording-of-it/visuals/wordingsModel.js';
+import { DROP, CLOSE_IN, RING_CLOSE, RING_HOLD, RING_FADE } from '../src/viz/lessonMotion.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const from = (relative) => new URL(`../scenarios/score-a-question-over-every-wording-of-it/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('marks.json'), 'utf8'));
@@ -40,7 +42,10 @@ function recorder() {
   });
   return { ctx, calls, written: written_, rects, clears };
 }
-const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+// The scene without its motion: every part as the fields of the scene give it, as a reader who has turned motion off
+// sees it at every moment, and as every step ends.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, resting(seconds, of)); return out; };
 // A place in the picture, kept to four decimals.
 const four = (value) => (typeof value === 'number' ? Math.round(value * 1e4) / 1e4 : value);
 // The lesson, written out here: the marks of the two models on eight questions in three wordings.
@@ -335,9 +340,9 @@ test('the final scene holds the two tables with every mark, the questions that a
     before = values;
   }
   const { ctx, calls, written: said } = recorder();
-  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
+  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, resting(t));
   said.length = 0;
-  drawScene(ctx, scene(timeline.duration));
+  drawScene(ctx, resting(timeline.duration));
   assert.deepEqual([...calls].sort(), ['fillRect', 'fillText']);
   const saidAll = said.map((entry) => entry.text);
   for (const words of [TITLE, SECOND, 'model A', 'model B', 'no.', 'first', '2', '3', 'every', '1', '0', '8', 'held', FIRST_LINE, RULE_LINE, PRACTICE, PRACTICE_FOUND, OLD_LINE, NEW_LINE, PRACTICE_LINE, 'as shipped: the first wording', 'the rule: every wording', 'practice']) assert.ok(saidAll.includes(words), words);
@@ -356,8 +361,181 @@ test('the final scene holds the two tables with every mark, the questions that a
     [[[0, 0, BG, 1, 0]], true, [[0, 0, BG, 1, 0]]], 'the canvas is cleared once, before anything is drawn; the heading is larger than every other text');
   const faint = recorder();
   faint.ctx.globalAlpha = 0.3;
-  drawScene(faint.ctx, scene(3));
+  drawScene(faint.ctx, resting(3));
   assert.deepEqual([faint.clears, faint.written.length > 5 && faint.written.every((entry) => entry.alpha === 1)], [[[0, 0, BG, 1, 0]], true], 'a context that comes in faint is set right before the canvas is cleared');
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ---------------------------------------------------------------- motion
+
+const movingAt = (seconds, of = scene) => frame(W, H, of, drawScene, seconds);
+const restingAt = (seconds, of = scene) => frame(W, H, (moment) => resting(moment, of), drawScene, seconds);
+// Every 0.02 s of a step, and its very last moment.
+const momentsIn = (beat, of = scene) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, movingAt(t, of)]);
+  out.push([beat.start + beat.duration - 1e-6, movingAt(beat.start + beat.duration - 1e-6, of)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+// One part through the moments of a step, where it is drawn.
+const track = (moments, pick) => moments.map(([t, picture]) => [t, pick(picture)]).filter(([, item]) => item);
+// A part that rises DROP px into its place at `y` in `soon` seconds as it fades in: one way, slowly at first and at the
+// end, with no jump. Gives when it came.
+const rises = (items, y, what, soon = COME) => {
+  const values = items.map(([, item]) => -item.y), alphas = items.map(([, item]) => item.alpha);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(values, what);
+  oneWay(alphas, `${what}, fading in`);
+  assert.ok(alphas[0] < 0.2 && alphas.at(-1) === 1 && new Set(values.map((value) => value.toFixed(2))).size >= 5 && within(-values[0], y + DROP, 1) && within(-values.at(-1), y), `${what} rises from ${y + DROP} to ${y} as it fades in`);
+  const steps = values.slice(1).map((value, k) => value - values[k]), peak = steps.indexOf(Math.max(...steps));
+  steps.forEach((step, k) => k === 0 || assert.ok(k <= peak ? step >= steps[k - 1] - 1e-9 : step <= steps[k - 1] + 1e-9, `${what} rises smoothly, with no jump`));
+  assert.ok(steps[0] < steps[peak] / 2, `${what} starts slowly, as an eased run does, and not at an even pace`);
+  // The moments are 0.02 s apart: the first and the last may each come up to one of them late.
+  assert.ok(within(items.find(([, item]) => within(item.y, y))[0] - items[0][0], soon, 0.03), `${what} takes ${soon} seconds`);
+  return items[0][0];
+};
+const textAt = (text, x, y) => (picture) => picture.texts.find((item) => item.alpha > 0 && item.text === text && within(item.x, x) && item.y >= y && item.y <= y + DROP);
+const boxAt = (x, y, color) => (picture) => picture.rects.find((rect) => rect.alpha > 0 && rect.x === x && rect.w === 6 && rect.color === color && rect.y >= y && rect.y <= y + DROP);
+const soonAs = (t, kind, local) => assert.ok(within(t, at(kind, local), 0.03), `at ${local} seconds into ${kind}, not at ${t}`);
+// The rings of a table: one on each wording that is answered wrongly of a question whose first wording is right, from
+// the moment at which its question is told: [the box of the mark, the moment in the step].
+const ringsOf = (traced) => traced.models.flatMap((model, which) => model.marks.flatMap((row, place) => (row[0] === 1 ? row.flatMap((mark, wording) => (mark === 0 ? [[[markX(which, wording) - 4, rowY(place) - 10, 14, 13], 0.47 + 2.71 * place / traced.questions]] : [])) : [])));
+// The ring drawn around [x, y, w, h], if one is: a stroke with the middle of that box.
+const ringAround = ([x, y, w, h]) => (picture) => picture.paths.find((item) => item.kind === 'stroke' && within(item.box[0] + item.box[2], 2 * x + w) && within(item.box[1] + item.box[3], 2 * y + h));
+// One red ring around [x, y, w, h] from the moment `from`: it closes from CLOSE_IN px out in RING_CLOSE seconds, holds,
+// fades, and is gone RING_HOLD + RING_FADE seconds after it came; and at every moment there are as many rings as come
+// and are not yet gone.
+const ringsOn = (moments, expected, start, what) => {
+  for (const [[x, y, w, h], local] of expected) {
+    const from = start + local, rings = track(moments, ringAround([x, y, w, h]));
+    assert.ok(rings.length > 0 && rings.every(([, item]) => item.color === RED), `${what}: a red ring around ${[x, y, w, h]}`);
+    assert.ok(within(rings[0][0], from, 0.03), `${what}: the ring comes at ${from}, not at ${rings[0][0]}`);
+    for (const [t, item] of rings) {
+      const [x0, y0, x1, y1] = item.box, out = x - x0;
+      assert.ok(out >= -1e-9 && out <= CLOSE_IN + 1e-9 && within(y0, y - out) && within(x1, x + w + out) && within(y1, y + h + out), `${what}: the ring is around its box at ${t.toFixed(2)}`);
+    }
+    const outs = rings.map(([, item]) => x - item.box[0]), alphas = rings.map(([, item]) => item.alpha);
+    oneWay(outs.map((out) => -out), 'the ring closing in');
+    assert.ok(within(outs[0], CLOSE_IN, 0.5) && within(rings.find(([, item]) => within(x - item.box[0], 0))[0] - rings[0][0], RING_CLOSE, 0.03), `${what}: it closes from 6 px out in 0.3 seconds`);
+    oneWay(alphas.map((alpha) => -alpha), 'the ring fading');
+    const gone = from + RING_HOLD + RING_FADE;
+    assert.ok(alphas[0] === 1 && rings.at(-1)[0] < gone && rings.at(-1)[0] > gone - 0.03, `${what}: it is gone 0.75 seconds after it came`);
+  }
+  for (const [t, picture] of moments) {
+    const live = expected.map(([, local]) => t - start - local);
+    if (live.some((since) => Math.abs(since) < 1e-6 || Math.abs(since - RING_HOLD - RING_FADE) < 1e-6)) continue;
+    assert.equal(picture.paths.length, live.filter((since) => since > 0 && since < RING_HOLD + RING_FADE).length, `${what}: as many rings as come and are not gone at ${t.toFixed(2)}`);
+  }
+};
+
+test('in motion each question rises in with its first wording in both tables, in 0.4 seconds as it fades in, 2.71 / 8 seconds apart from 0.47', () => {
+  const moments = momentsIn(beatOf('first'));
+  MODELS.forEach((model, which) => model.marks.forEach((row, place) => {
+    soonAs(rises(track(moments, textAt(String(place + 1), BX(which), Y(place))), Y(place), `question ${place + 1} of ${model.name}`), 'first', 0.47 + 2.71 * place / 8);
+    soonAs(rises(track(moments, textAt(String(row[0]), BX(which) + 48, Y(place))), Y(place), `the first wording of question ${place + 1} of ${model.name}`), 'first', 0.47 + 2.71 * place / 8);
+  }));
+  assert.ok(moments.every(([, picture]) => picture.paths.length === 0), 'no ring');
+});
+
+test('in motion the counts of the first wording rise in with their fade from 0.4, and the result as shipped from 1.6', () => {
+  const moments = momentsIn(beatOf('shipped'));
+  soonAs(rises(track(moments, textAt(FIRST_LINE, 28, 304)), 304, 'the counts of the first wording', 0.5), 'shipped', 0.4);
+  soonAs(rises(track(moments, textAt(OLD_LINE, 28, 386)), 386, 'the result as shipped', 0.5), 'shipped', 1.6);
+});
+
+test('in motion each other wording rises in as a column in both tables, its heading with it, 1.35 seconds apart from 0.47', () => {
+  const moments = momentsIn(beatOf('wordings'));
+  for (const wording of [1, 2]) {
+    MODELS.forEach((model, which) => {
+      const x = BX(which) + 48 + 40 * wording;
+      soonAs(rises(track(moments, textAt(String(wording + 1), x, 90)), 90, `the heading of wording ${wording + 1} of ${model.name}`), 'wordings', 0.47 + 1.35 * (wording - 1));
+      model.marks.forEach((row, place) => soonAs(rises(track(moments, textAt(String(row[wording]), x, Y(place))), Y(place), `wording ${wording + 1} of question ${place + 1} of ${model.name}`), 'wordings', 0.47 + 1.35 * (wording - 1)));
+    });
+  }
+  assert.ok(moments.every(([, picture]) => picture.paths.length === 0), 'no ring');
+});
+
+test('in motion each question is told at its turn: the word held rises in with its green box, or the red box before a right first wording rises in and a red ring closes on each wording of the question that is wrong', () => {
+  const moments = momentsIn(beatOf('held'));
+  MODELS.forEach((model, which) => {
+    soonAs(rises(track(moments, textAt('every', BX(which) + 264, 90)), 90, `the heading every of ${model.name}`), 'held', 0.47);
+    model.marks.forEach((row, place) => {
+      const turn = 0.47 + 2.71 * place / 8, what = `question ${place + 1} of ${model.name}`;
+      const held = track(moments, textAt('held', BX(which) + 264, Y(place))), green = track(moments, boxAt(BX(which) + 252, Y(place) - 7, GREEN)), red = track(moments, boxAt(BX(which) + 36, Y(place) - 7, RED));
+      if (all_(row)) {
+        soonAs(rises(held, Y(place), `${what}: held`), 'held', turn);
+        soonAs(rises(green, Y(place) - 7, `${what}: its green box`), 'held', turn);
+        assert.equal(red.length, 0, `${what}: no red box`);
+      } else {
+        assert.equal(held.length + green.length, 0, `${what}: not held`);
+        if (row[0] === 1) soonAs(rises(red, Y(place) - 7, `${what}: its red box`), 'held', turn);
+        else assert.equal(red.length, 0, `${what}: no red box, since its first wording is wrong`);
+      }
+    });
+  });
+  const rings = ringsOf(trace);
+  assert.deepEqual(rings.map(([[x, y]]) => [x, y + 10]), [[152, 152], [112, 257], [552, 110], [592, 110], [592, 131], [552, 152], [552, 194], [592, 194], [552, 215], [592, 236]],
+    'ten wrong wordings: the third of question 3 and the second of question 8 of A, and two of question 1, one of 2, of 3, two of 5, one of 6 and of 7 of B');
+  ringsOn(moments, rings, beatOf('held').start, 'the lesson');
+});
+
+test('in motion the counts of the rule rise in with their fade, then the result of the rule, and in the practice its two lines and its result', () => {
+  soonAs(rises(track(momentsIn(beatOf('rule')), textAt(RULE_LINE, 28, 320)), 320, 'the counts of the rule', 0.5), 'rule', 0.4);
+  soonAs(rises(track(momentsIn(beatOf('both')), textAt(NEW_LINE, 28, 404)), 404, 'the result of the rule', 0.5), 'both', 0.4);
+  const practice = momentsIn(beatOf('practice'));
+  soonAs(rises(track(practice, textAt(PRACTICE, 28, 342)), 342, 'the practice line', 0.5), 'practice', 0.4);
+  soonAs(rises(track(practice, textAt(PRACTICE_FOUND, 28, 364)), 364, 'what the practice finds', 0.5), 'practice', 0.4);
+  soonAs(rises(track(practice, textAt(PRACTICE_LINE, 28, 422)), 422, 'the result of the practice', 0.5), 'practice', 2.6);
+});
+
+test('with motion off nothing moves: every text and box drawn at any moment stands where it stands when one of the steps ends, and only its strength changes', () => {
+  const place = { texts: (item) => [item.text, item.x, item.y], rects: (item) => [item.x, item.y, item.w, item.h] };
+  const known = Object.fromEntries(Object.keys(place).map((key) => [key, new Set()]));
+  for (const beat of timeline.beats) {
+    const end = restingAt(beat.start + beat.duration - 1e-6);
+    for (const [key, of] of Object.entries(place)) end[key].forEach((item) => known[key].add(JSON.stringify(of(item))));
+  }
+  for (let t = 0; t <= timeline.duration + 1e-9; t += 0.05) {
+    const picture = restingAt(Math.min(t, timeline.duration));
+    assert.equal(picture.paths.length, 0, 'no ring');
+    for (const [key, of] of Object.entries(place)) {
+      for (const item of picture[key]) if (item.alpha > 0) assert.ok(known[key].has(JSON.stringify(of(item))), `${key} at ${t.toFixed(2)} s: ${JSON.stringify(of(item))} stands where it stands when a step ends`);
+    }
+  }
+});
+
+test('every step ends on the picture at rest: every part is either not there yet or in place, no ring is left, and the frame is the one drawn without motion', () => {
+  assert.deepEqual([DROP, COME], [8, 0.4], 'a part rises 8 px into its place in 0.4 seconds');
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    const { motion } = scene(end);
+    const values = [...motion.rows, ...motion.columns, ...motion.told];
+    assert.ok(values.length === 18 && values.every((value) => value === 0 || value === 1) && motion.rings.length === 0, `${beat.kind}: every part is either not there yet or in place`);
+    assert.equal(picture(movingAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
+});
+
+test('for other inputs too every step ends on the picture at rest, each question and each column comes at its turn, and a red ring closes on each wrong wording of a question whose first wording is right', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  const grid = (seed, size, wide) => Array.from({ length: size }, (_, place) => Array.from({ length: wide }, (__, wording) => ((place * 7 + wording * 3 + seed) % 5 < 3 ? 1 : 0)));
+  const cases = [other({ models: [['old', [[1, 1], [0, 1]]], ['new', [[1, 0], [1, 1]]]], practice: [['old', [[1, 0], [1, 1]]], ['new', [[0, 0], [1, 1]]]] }),
+    other({ models: [['wide', grid(1, 9, 5)], ['narrow', grid(2, 9, 5)]], practice: [['wide', grid(3, 9, 5)], ['narrow', grid(4, 9, 5)]] })];
+  for (const { traced, line, of } of cases) {
+    const what = `${traced.questions} questions of ${traced.wordings} wordings`;
+    for (const beat of line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.equal(picture(movingAt(end, of)), picture(restingAt(end, of)), `${what}, ${beat.kind}: the picture at rest`);
+    }
+    const [first, , wordings, held] = line.beats;
+    const coming = momentsIn(first, of), columns = momentsIn(wordings, of), told = momentsIn(held, of);
+    traced.models.forEach((model, which) => model.marks.forEach((row, place) => {
+      assert.ok(within(rises(track(coming, textAt(String(place + 1), baseX(which), rowY(place))), rowY(place), `${what}: question ${place + 1}`), first.start + 0.47 + 2.71 * place / traced.questions, 0.03), `${what}: question ${place + 1} at its turn`);
+      row.slice(1).forEach((mark, k) => assert.ok(within(rises(track(columns, textAt(String(mark), markX(which, k + 1), rowY(place))), rowY(place), `${what}: wording ${k + 2} of question ${place + 1}`),
+        wordings.start + 0.47 + 2.7 * k / (traced.wordings - 1), 0.03), `${what}: wording ${k + 2} at its turn`));
+    }));
+    ringsOn(told, ringsOf(traced), held.start, what);
+  }
 });

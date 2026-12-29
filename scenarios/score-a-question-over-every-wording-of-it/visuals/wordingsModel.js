@@ -6,6 +6,8 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from
 // the real functions, so the picture cannot drift.
 
+import { ramp, got, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -114,8 +116,8 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// In motion a part rises into its place in COME seconds as it fades in.
+export const COME = 0.4;
 
 // Two tables side by side, one for each model, with a line for each question: its number, its mark in every
 // wording, and the word held when every wording is answered. Under the tables stand the counts of the first
@@ -138,6 +140,15 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const finished = t >= timeline.duration;
   const indexOf_ = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf_(kind) ? 1 : (beatIndex === indexOf_(kind) ? ramp(local, from, duration) : 0));
+  const size = trace.questions;
+  // In motion: the part of each question or column, from the moment at which the picture at rest takes it in.
+  const each = (kind, span, length) => Array.from({ length }, (_, k) => state(kind, 0.47 + span * k / length, COME));
+  // As the red box of a question comes, a red ring closes on each of its wordings that is answered wrongly: what
+  // keeps a question whose first wording is right from being held.
+  const [rings, ring] = ringsFor(beat.kind, local);
+  trace.models.forEach((model, at) => model.marks.forEach((row, place) => {
+    if (row[0] === 1) row.forEach((mark, wording) => { if (mark === 0) ring({ box: [markX(at, wording) - 4, rowY(place) - 10, 14, 13] }, RED, 'held', 0.47 + 2.71 * place / size); });
+  }));
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     rows: Math.ceil(state('first', 0.47, 2.71) * trace.questions),
     firstLine: state('shipped', 0.4, 0.5),
@@ -148,7 +159,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
     newResult: state('both', 0.4, 0.5),
     practiceLine: state('practice', 0.4, 0.5),
     practiceResult: state('practice', 2.6, 0.5),
-    finished };
+    finished,
+    motion: { rings, rows: each('first', 2.71, size), columns: each('wordings', 2.7, trace.wordings - 1), told: each('held', 2.71, size) } };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -176,7 +188,9 @@ export function drawScene(ctx, scene) {
     draw();
     ctx.globalAlpha = 1;
   };
-  const say = (alpha, text, x, y, color) => faded(alpha, () => label_(ctx, text, x, y, color));
+  const m = scene.motion;
+  // In motion a part that fades in rises into its place as it does.
+  const say = (alpha, text, x, y, color = DIM) => faded(alpha, () => label_(ctx, text, x, y + (m ? away(alpha) : 0), color));
   const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
   const { trace } = scene;
   const [one, other] = trace.models;
@@ -193,20 +207,24 @@ export function drawScene(ctx, scene) {
     label_(ctx, `model ${model.name}`, x, ROWS.name, INK);
     label_(ctx, 'no.', x, ROWS.head);
     label_(ctx, 'first', markX(at, 0), ROWS.head);
-    for (let wording = 1; wording <= scene.columns; wording += 1) label_(ctx, String(wording + 1), markX(at, wording), ROWS.head);
-    if (scene.told > 0) label_(ctx, 'every', x + ROWS.held, ROWS.head);
+    for (let wording = 1; wording <= scene.columns; wording += 1) say(got(m?.columns, wording - 1), String(wording + 1), markX(at, wording), ROWS.head);
+    if (scene.told > 0) say(got(m?.told, 0), 'every', x + ROWS.held, ROWS.head);
     model.marks.slice(0, scene.rows).forEach((row, place) => {
       const y = rowY(place);
       const held = row.every((mark) => mark === 1);
-      label_(ctx, String(place + 1), x, y);
-      row.slice(0, scene.columns + 1).forEach((mark, wording) => label_(ctx, String(mark), markX(at, wording), y, mark === 1 ? INK : DIM));
+      const come = got(m?.rows, place), told = got(m?.told, place);
+      say(come, String(place + 1), x, y);
+      row.slice(0, scene.columns + 1).forEach((mark, wording) => say(wording ? got(m?.columns, wording - 1) : come, String(mark), markX(at, wording), y, mark === 1 ? INK : DIM));
       if (place >= scene.told) return;
+      // In motion the word held and the box of the question rise in together.
+      const top = y - ROWS.boxUp + (m ? away(told) : 0);
       if (held) {
-        label_(ctx, 'held', x + ROWS.held, y, GREEN);
-        bar(x + ROWS.held - ROWS.boxLeft, y - ROWS.boxUp, ROWS.box, ROWS.box, GREEN);
-      } else if (row[0] === 1) bar(markX(at, 0) - ROWS.boxLeft, y - ROWS.boxUp, ROWS.box, ROWS.box, RED);
+        say(told, 'held', x + ROWS.held, y, GREEN);
+        faded(told, () => bar(x + ROWS.held - ROWS.boxLeft, top, ROWS.box, ROWS.box, GREEN));
+      } else if (row[0] === 1) faded(told, () => bar(markX(at, 0) - ROWS.boxLeft, top, ROWS.box, ROWS.box, RED));
     });
   });
+  if (m) drawRings(ctx, m.rings, (one) => one.box);
   // The counts of the first wording, and those of the rule.
   say(scene.firstLine, `on the first wording ${one.name} answers ${one.counts.first} of ${size} questions and ${other.name} ${other.counts.first}`, X_NOTE, LINES.first, INK);
   say(scene.ruleLine, `over all wordings ${one.name} has ${one.counts.right} of ${one.counts.asked} answers right and ${other.name} ${other.counts.right}; ${one.name} holds ${one.counts.held} of ${size} questions and ${other.name} ${other.counts.held}`, X_NOTE, LINES.rule, GREEN);

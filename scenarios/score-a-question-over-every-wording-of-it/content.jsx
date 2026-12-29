@@ -267,11 +267,12 @@ export const content = {
           red box stands before a first mark that is right while another
           wording of its question is wrong. Then the counts of the rule,
           in green. Amber shows the practice variation, the questions
-          that depend on the wording. Step through with the buttons. The
-          figure rests for two minutes before it plays again, and the
-          motion setting in the site header can slow or stop it. Every
-          result comes from the same functions in the browser and is
-          compared with the Python run.
+          that depend on the wording. In motion, as each red box comes, a
+          red ring closes on each wording of its question that is wrong.
+          Step through with the buttons. The figure rests for two minutes
+          before it plays again, and the motion setting in the site header
+          can slow or stop it. Every result comes from the same functions
+          in the browser and is compared with the Python run.
         </span>
       </figcaption>
     </figure>

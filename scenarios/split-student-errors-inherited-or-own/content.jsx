@@ -218,12 +218,13 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own twenty tickets at a reading pace: about half a minute in
-          all. Each ticket is a column of three boxes: its label, the teacher&apos;s answer, and the
-          student&apos;s answer, and an answer that is not the label is outlined in red. First the two numbers
-          that shipped appear under the grid. Then a colored mark is set under each ticket, in turn: the three
-          inherited errors and the ticket both get wrong, then the two errors of the student&apos;s own, then
-          the thirteen tickets both get right and the one the student fixes. As the marks are set, a bar for
-          each outcome grows beside its name and its meaning. Two lines then give the verdict: the student
+          all. Each ticket is a column of three boxes, dropping in one after another: its label, the
+          teacher&apos;s answer, and the student&apos;s answer, and an answer that is not the label is outlined
+          in red. First the two numbers that shipped appear under the grid. Then a colored mark grows under each
+          ticket, in turn: the three inherited errors and the ticket both get wrong, then the two errors of the
+          student&apos;s own, then the thirteen tickets both get right and the one the student fixes. As each
+          mark is set, a copy of it flies down into the bar of its outcome, which grows by one beside its name
+          and its meaning. Two lines then give the verdict: the student
           agrees with the teacher on 16 of 20 tickets, and a perfect copy of the teacher would get 15 right.
           The last step states the practice variation. Step through with the buttons. The figure rests for two
           minutes before it plays again, and the motion setting in the site header can slow or stop it. Every

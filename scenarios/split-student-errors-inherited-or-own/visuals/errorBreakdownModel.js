@@ -6,6 +6,8 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from the
 // real functions, so the picture cannot drift.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -85,8 +87,11 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// How the figure moves: each ticket's column drops in; a mark grows under a ticket as its outcome is set, and then a
+// copy of it flies into the next place of its outcome's bar, which grows by one when the copy lands; names and lines
+// drop in.
+const SHOW_FOR = 0.35, MARK_FOR = 0.3, FLY_FOR = 0.4;
+export const DROP = 8;
 
 // The drawable state at `elapsed` seconds: which tickets are on show, which
 // have had their outcome marked, the counts, and the caption.
@@ -100,17 +105,26 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   // Within a beat the tickets of that beat are marked one after another, in the order of the stream.
+  // Each ticket's copy flies to the place of its outcome's bar that its rank among the tickets of that outcome names.
   const place = {};
+  const rank = {};
   const tickets = trace.tickets.map((ticket, index) => {
     const kind = MARKED_IN[ticket.outcome];
     place[kind] = (place[kind] ?? 0) + 1;
+    rank[ticket.outcome] = (rank[ticket.outcome] ?? 0) + 1;
     const every = kind === 'rest' ? 0.12 : 0.8;
-    return { ...ticket, number: index + 1, shown: state('intro', 0.3 + index * 0.15, 0.2), marked: state(kind, 0.5 + (place[kind] - 1) * every, 0.3) };
+    const markAt = 0.5 + (place[kind] - 1) * every;
+    return { ...ticket, number: index + 1, shown: state('intro', 0.3 + index * 0.15, SHOW_FOR), marked: state(kind, markAt, MARK_FOR),
+      rank: rank[ticket.outcome] - 1, fly: state(kind, markAt + MARK_FOR, FLY_FOR) };
   });
   const names = Object.keys(trace.notes);
+  const first = (list) => Math.max(0, ...list.map((ticket) => ticket.marked));
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, tickets,
     shipped: { ...trace.shipped, alpha: state('shipped', 0.5, 0.5) },
-    counts: names.map((name) => ({ name, note: trace.notes[name], count: trace.counts[name], marked: tickets.filter((ticket) => ticket.outcome === name && ticket.marked >= 1).length })),
+    marking: first(tickets),
+    counts: names.map((name) => ({ name, note: trace.notes[name], count: trace.counts[name], marked: tickets.filter((ticket) => ticket.outcome === name && ticket.marked >= 1).length,
+      landed: tickets.filter((ticket) => ticket.outcome === name && ticket.fly >= 1).length, shown: first(tickets.filter((ticket) => ticket.outcome === name)) })),
+    verdictLate: state('verdict', 0.7, 0.5),
     verdict: { alpha: state('verdict', 0.5, 0.5), agree: trace.agree, agreePercent: trace.agreePercent, errors: trace.errors, inherited: trace.counts.inherited, own: trace.counts.own, copy: trace.copy, studentRight: trace.studentRight },
     practice: finished ? 1 : state('practice', 0.6, 0.5), practiceTrace: trace.practice, finished };
 }
@@ -119,11 +133,11 @@ export function sceneAt(timeline, trace, data, elapsed) {
 
 const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119', CELL = '#151c2b';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
-const COLOR = { right: '#8696b8', inherited: '#5fd4d0', own: RED, 'both wrong': '#b78cff', fixed: GREEN };
+export const COLOR = { right: '#8696b8', inherited: '#5fd4d0', own: RED, 'both wrong': '#b78cff', fixed: GREEN, cell: CELL, amber: AMBER };
 const SHORT = { billing: 'bill', bug: 'bug', access: 'acc' };
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28, GRID_X = 96, PITCH = 39, CELL_W = 35, CELL_H = 19;
-const ROW_Y = { label: 66, teacher: 90, student: 114 }, MARK_Y = 142, BAR_Y = 206;
+export const LEFT = 28, GRID_X = 96, PITCH = 39, CELL_W = 35, CELL_H = 19;
+export const ROW_Y = { label: 66, teacher: 90, student: 114 }, MARK_Y = 142, MARK_H = 16, BAR_Y = 206, BAR_PITCH = 24, BAR_X = GRID_X + 28, UNIT = 20, UNIT_H = 15;
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -139,27 +153,33 @@ export function drawScene(ctx, scene) {
   ctx.textBaseline = 'alphabetic';
   ctx.lineWidth = 1;
   label(ctx, 'for every ticket the student gets wrong: is the error its own, or the teacher\'s?', LEFT, 36, INK, 13);
+  const fall = (alpha) => DROP * (1 - ease(alpha));
   for (const row of ['label', 'teacher', 'student']) label(ctx, row, LEFT, ROW_Y[row] + 14, row === 'label' ? DIM : INK);
-  if (scene.tickets.some((ticket) => ticket.marked > 0)) label(ctx, 'outcome', LEFT, MARK_Y + 13);
+  if (scene.marking > 0) {
+    ctx.globalAlpha = scene.marking;
+    label(ctx, 'outcome', LEFT, MARK_Y + 13 - fall(scene.marking));
+    ctx.globalAlpha = 1;
+  }
 
+  // Each ticket's column drops in, and its mark grows down from under it as its outcome is set.
   scene.tickets.forEach((ticket, index) => {
     if (ticket.shown <= 0) return;
     const x = GRID_X + index * PITCH;
+    const dy = fall(ticket.shown);
     ctx.globalAlpha = ticket.shown;
     for (const row of ['label', 'teacher', 'student']) {
       const wrong = row !== 'label' && ticket[row] !== ticket.label;
       ctx.fillStyle = CELL;
-      ctx.fillRect(x, ROW_Y[row], CELL_W, CELL_H);
+      ctx.fillRect(x, ROW_Y[row] - dy, CELL_W, CELL_H);
       ctx.strokeStyle = wrong ? RED : LINE;
-      ctx.strokeRect(x + 0.5, ROW_Y[row] + 0.5, CELL_W - 1, CELL_H - 1);
-      label(ctx, SHORT[ticket[row]] ?? ticket[row].slice(0, 4), x + CELL_W / 2, ROW_Y[row] + 13, wrong ? INK : DIM, 10.5, 'center');
-    }
-    if (ticket.marked > 0) {
-      ctx.globalAlpha = ticket.marked;
-      ctx.fillStyle = COLOR[ticket.outcome];
-      ctx.fillRect(x, MARK_Y, CELL_W, 16);
+      ctx.strokeRect(x + 0.5, ROW_Y[row] + 0.5 - dy, CELL_W - 1, CELL_H - 1);
+      label(ctx, SHORT[ticket[row]] ?? ticket[row].slice(0, 4), x + CELL_W / 2, ROW_Y[row] + 13 - dy, wrong ? INK : DIM, 10.5, 'center');
     }
     ctx.globalAlpha = 1;
+    if (ticket.marked > 0) {
+      ctx.fillStyle = COLOR[ticket.outcome];
+      ctx.fillRect(x, MARK_Y, CELL_W, MARK_H * ease(ticket.marked));
+    }
   });
 
   const say = (alpha, text, x, y, color, size = 10.5) => {
@@ -168,25 +188,35 @@ export function drawScene(ctx, scene) {
     label(ctx, text, x, y, color, size);
     ctx.globalAlpha = 1;
   };
-  say(scene.shipped.alpha, `what shipped reported: the teacher is right on ${scene.shipped.teacher}%, the student on ${scene.shipped.student}%, so ${scene.shipped.lost} points were lost`, LEFT, 184, AMBER);
+  say(scene.shipped.alpha, `what shipped reported: the teacher is right on ${scene.shipped.teacher}%, the student on ${scene.shipped.student}%, so ${scene.shipped.lost} points were lost`, LEFT, 184 - fall(scene.shipped.alpha), AMBER);
 
-  // One bar for each outcome, as long as the tickets that have been marked with it so far.
+  // One bar for each outcome: its name and meaning drop in with its first mark, and it grows by one place as each
+  // copy lands, as long as the tickets that have been marked with it so far.
   scene.counts.forEach((entry, index) => {
-    if (entry.marked <= 0) return;
-    const y = BAR_Y + index * 24;
-    label(ctx, entry.name, LEFT, y + 12, INK);
+    if (entry.shown <= 0) return;
+    const y = BAR_Y + index * BAR_PITCH;
+    say(entry.shown, entry.name, LEFT, y + 12 - fall(entry.shown), INK);
+    say(entry.shown, entry.note, GRID_X + 330, y + 12 - fall(entry.shown), DIM);
+    if (entry.landed <= 0) return;
     ctx.fillStyle = COLOR[entry.name];
-    ctx.fillRect(GRID_X + 28, y, entry.marked * 20, 15);
-    label(ctx, String(entry.marked), GRID_X + 36 + entry.marked * 20, y + 12, INK);
-    label(ctx, entry.note, GRID_X + 330, y + 12);
+    ctx.fillRect(BAR_X, y, entry.landed * UNIT, UNIT_H);
+    label(ctx, String(entry.landed), GRID_X + 36 + entry.landed * UNIT, y + 12, INK);
+  });
+  // The copies of the marks on their way to their bars, drawn over what they pass.
+  scene.tickets.forEach((ticket, index) => {
+    if (ticket.fly <= 0 || ticket.fly >= 1) return;
+    const row = scene.counts.findIndex((entry) => entry.name === ticket.outcome);
+    const p = ease(ticket.fly);
+    ctx.fillStyle = COLOR[ticket.outcome];
+    ctx.fillRect(lerp(GRID_X + index * PITCH, BAR_X + ticket.rank * UNIT, p), lerp(MARK_Y, BAR_Y + row * BAR_PITCH, p), lerp(CELL_W, UNIT, p), lerp(MARK_H, UNIT_H, p));
   });
 
   const { verdict } = scene;
-  say(verdict.alpha, `the student agrees with the teacher on ${verdict.agree} of ${scene.tickets.length} tickets (${verdict.agreePercent}%)`, LEFT, 344, GREEN);
-  say(verdict.alpha, `of its ${verdict.errors} errors, ${verdict.inherited} are inherited and ${verdict.own} are its own; a perfect copy of the teacher gets ${verdict.copy} right, the student ${verdict.studentRight}`, LEFT, 362, GREEN);
+  say(verdict.alpha, `the student agrees with the teacher on ${verdict.agree} of ${scene.tickets.length} tickets (${verdict.agreePercent}%)`, LEFT, 344 - fall(verdict.alpha), GREEN);
+  say(scene.verdictLate, `of its ${verdict.errors} errors, ${verdict.inherited} are inherited and ${verdict.own} are its own; a perfect copy of the teacher gets ${verdict.copy} right, the student ${verdict.studentRight}`, LEFT, 362 - fall(scene.verdictLate), GREEN);
   if (scene.practice > 0) {
     const text = Object.entries(scene.practiceTrace).map(([name, found]) => `${name}: ${Object.entries(found).map(([kind, count]) => `${count} ${kind}`).join(', ')}`).join('   ');
-    say(scene.practice, `practice, by label: ${text}`, LEFT, 392, AMBER);
+    say(scene.practice, `practice, by label: ${text}`, LEFT, 392 - fall(scene.practice), AMBER);
   }
 
   // The key.

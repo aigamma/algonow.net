@@ -20,7 +20,7 @@ export default function ErrorBreakdownViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Twenty test tickets in columns, each with its label, the teacher's answer, and the student's answer. The teacher is right on 75 percent and the student on 70 percent. Of the student's six errors, three repeat the teacher's wrong answer, one more is on a ticket the teacher also gets wrong, and two are the student's own. On thirteen tickets both are right, and on one the student is right where the teacher is wrong"
+      ariaLabel="Twenty test tickets in columns, each with its label, the teacher's answer, and the student's answer. The teacher is right on 75 percent and the student on 70 percent. Of the student's six errors, three repeat the teacher's wrong answer, one more is on a ticket the teacher also gets wrong, and two are the student's own. On thirteen tickets both are right, and on one the student is right where the teacher is wrong. Each ticket's colored mark flies down into the bar of its outcome, which grows by one as it lands"
     />
   );
 }

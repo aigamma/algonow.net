@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, outcome, breakdown, shareRight, breakdownByLabel, W, H } from '../scenarios/split-student-errors-inherited-or-own/visuals/errorBreakdownModel.js';
+import { DROP, COLOR, LEFT, GRID_X, PITCH, CELL_W, CELL_H, ROW_Y, MARK_Y, MARK_H, BAR_Y, BAR_PITCH, BAR_X, UNIT, UNIT_H } from '../scenarios/split-student-errors-inherited-or-own/visuals/errorBreakdownModel.js';
+import { near as within, motionRecorder } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/split-student-errors-inherited-or-own/python/fixtures/rows.json');
@@ -125,4 +127,101 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   drawScene(ctx, scene(timeline.duration));
   for (const needed of ['fillRect', 'fillText', 'strokeRect']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds) => { const out = motionRecorder(W, H); drawScene(out.ctx, scene(seconds)); return out; };
+const rising = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const distinct = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+const visible = (drawn) => drawn.texts.filter((item) => item.alpha > 0);
+const span = (from, to) => { const out = []; for (let t = from; t <= to + 1e-9; t += 0.02) out.push(t); return out; };
+const moments = (beat) => span(beat.start, beat.start + beat.duration - 1e-6);
+const names = Object.keys(data.notes);
+const outcomes = trace.tickets.map((ticket) => ticket.outcome);
+// A ticket's place in its outcome's bar: how many tickets before it in the stream have the same outcome.
+const rankOf = (index) => outcomes.slice(0, index).filter((name) => name === outcomes[index]).length;
+
+test('each ticket\'s column drops in, one after another in the order of the stream', () => {
+  const ys = outcomes.map(() => []);
+  const firsts = outcomes.map(() => Infinity);
+  for (const t of moments(beatOf('intro'))) {
+    for (const box of drawnAt(t).rects.filter((item) => item.color === COLOR.cell && item.w === CELL_W && item.h === CELL_H && item.alpha > 0 && item.y <= ROW_Y.label + 1e-9 && item.y >= ROW_Y.label - DROP - 1e-9)) {
+      const index = Math.round((box.x - GRID_X) / PITCH);
+      ys[index].push(box.y);
+      firsts[index] = Math.min(firsts[index], t);
+    }
+  }
+  ys.forEach((seen, index) => {
+    rising(seen, `column ${index + 1}`);
+    assert.ok(distinct(seen) >= 5 && within(seen[seen.length - 1], ROW_Y.label), `column ${index + 1} is seen dropping into place`);
+    if (index) assert.ok(firsts[index] > firsts[index - 1], `column ${index + 1} comes after column ${index}`);
+  });
+});
+
+test('each mark grows down from under its ticket, in the color of the ticket\'s outcome', () => {
+  const heights = outcomes.map(() => []);
+  for (const t of span(beatOf('errors').start, beatOf('verdict').start)) {
+    for (const mark of drawnAt(t).rects.filter((item) => item.y === MARK_Y && item.w === CELL_W)) {
+      const index = Math.round((mark.x - GRID_X) / PITCH);
+      assert.ok(within(mark.x, GRID_X + index * PITCH) && mark.color === COLOR[outcomes[index]], `the mark under ticket ${index + 1} is the color of ${outcomes[index]}`);
+      heights[index].push(mark.h);
+    }
+  }
+  heights.forEach((seen, index) => {
+    rising(seen, `mark ${index + 1}`);
+    assert.ok(distinct(seen) >= 5 && within(seen[seen.length - 1], MARK_H), `mark ${index + 1} is seen growing to full height`);
+  });
+});
+
+test('a copy of each mark flies in a straight line into the next place of its outcome\'s bar, and the bar grows by one place exactly when it lands', () => {
+  const stage = outcomes.map(() => 'waiting');
+  const shares = outcomes.map(() => []);
+  for (const t of span(beatOf('errors').start, beatOf('verdict').start + 0.5)) {
+    const drawn = drawnAt(t);
+    const at = scene(t);
+    outcomes.forEach((name, index) => {
+      const row = names.indexOf(name);
+      const from = [GRID_X + index * PITCH, MARK_Y, CELL_W, MARK_H];
+      const to = [BAR_X + rankOf(index) * UNIT, BAR_Y + row * BAR_PITCH, UNIT, UNIT_H];
+      const copy = at.tickets[index].fly > 0 && at.tickets[index].fly < 1
+        ? drawn.rects.find((item) => item.color === COLOR[name] && [0, 1, 2, 3].every((k) => within([item.x, item.y, item.w, item.h][k], from[k] + (to[k] - from[k]) * ((item.y - from[1]) / (to[1] - from[1])), 1e-6)) && item.y > MARK_Y)
+        : null;
+      if (copy) { assert.notEqual(stage[index], 'landed', `ticket ${index + 1}'s copy flies once`); stage[index] = 'flying'; shares[index].push((copy.y - from[1]) / (to[1] - from[1])); }
+      else if (stage[index] === 'flying') stage[index] = 'landed';
+    });
+    names.forEach((name, row) => {
+      const landed = outcomes.filter((each, index) => each === name && stage[index] === 'landed').length;
+      const bar = drawn.rects.find((item) => within(item.x, BAR_X) && within(item.y, BAR_Y + row * BAR_PITCH) && item.h === UNIT_H && item.color === COLOR[name]);
+      assert.equal(bar ? bar.w : 0, landed * UNIT, `the ${name} bar holds its ${landed} landed copies at ${t}`);
+      if (landed) assert.ok(visible(drawn).some((item) => item.text === String(landed) && within(item.x, GRID_X + 36 + landed * UNIT)), `the ${name} bar is labelled ${landed} at ${t}`);
+    });
+  }
+  shares.forEach((seen, index) => {
+    rising(seen, `ticket ${index + 1}'s copy`);
+    assert.ok(stage[index] === 'landed' && distinct(seen) >= 5 && seen[0] < 0.15 && seen[seen.length - 1] > 0.85, `ticket ${index + 1}'s copy is seen flying the whole way to place ${rankOf(index) + 1} of the ${outcomes[index]} bar`);
+  });
+});
+
+test('the name and meaning of each outcome drop in with its first mark, and the lines of what shipped, the verdict and the practice drop into place', () => {
+  names.forEach((name, row) => {
+    const firstMark = outcomes.indexOf(name);
+    const ys = [];
+    let seenAt = Infinity;
+    let markAt = Infinity;
+    for (const t of span(beatOf('errors').start, beatOf('verdict').start)) {
+      const at = scene(t);
+      if (at.tickets[firstMark].marked > 0) markAt = Math.min(markAt, t);
+      const item = visible(drawnAt(t)).find((each) => each.text === name && within(each.x, LEFT));
+      if (item) { ys.push(item.y); seenAt = Math.min(seenAt, t); }
+    }
+    rising(ys, name);
+    assert.ok(distinct(ys) >= 5 && within(ys[ys.length - 1], BAR_Y + row * BAR_PITCH + 12) && within(seenAt, markAt), `"${name}" drops in with the mark of ticket ${firstMark + 1}`);
+  });
+  for (const [kind, prefix, rest] of [['shipped', 'what shipped reported', 184], ['verdict', 'the student agrees with the teacher', 344], ['verdict', 'of its 6 errors', 362], ['practice', 'practice, by label', 392]]) {
+    const ys = [];
+    for (const t of moments(beatOf(kind))) { const item = visible(drawnAt(t)).find((each) => each.text.startsWith(prefix)); if (item) ys.push(item.y); }
+    rising(ys, prefix);
+    assert.ok(distinct(ys) >= 5 && within(ys[ys.length - 1], rest), `"${prefix}" drops into place`);
+  }
 });

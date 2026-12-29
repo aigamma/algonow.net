@@ -20,7 +20,7 @@ export default function CalibrationFitViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Gradient descent fitting the confidence calibration curve from the worked example, epoch by epoch"
+      ariaLabel="Gradient descent fitting the confidence calibration curve from the worked example, epoch by epoch. In motion, the answers drop in, the line that shipped and each curve are drawn out from the left, rings mark what each caption names, and the mark of each answer slides from its raw score down to its calibrated probability, turning amber below the threshold"
     />
   );
 }

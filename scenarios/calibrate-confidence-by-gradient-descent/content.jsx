@@ -228,12 +228,16 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The training loop from the file, run on its own eight answers at a reading pace: about two and a half
-          seconds per shown epoch, under half a minute in all. The answers sit at the top (right) and bottom (wrong)
-          of a raw score axis; the dashed line is what shipped, the raw score shown as the probability. The blue curve
-          bends along the real per-epoch trace at epochs 1, 10, 25, 50, 100, 150, and 200 while the readout and the
-          loss sparkline follow; the outro marks the escalation threshold and which answers now fall below it; the
-          practice variation adds the early-stopped curve at epoch 87. Step through with the buttons. Every parameter
-          and loss comes from the same loop run in the browser and is checked against the Python run.
+          seconds per shown epoch, under half a minute in all. The answers drop in at the top (right) and bottom
+          (wrong) of a raw score axis, and the dashed line that shipped, the raw score shown as the probability, is
+          drawn from corner to corner; rings mark the three answers scored 0.85 or higher. The blue curve is drawn at
+          epoch 1, where a ring marks a = 1 and b = 0, then bends along the real per-epoch trace at epochs 10, 25, 50,
+          100, 150, and 200 while the readout and the loss sparkline follow, and once each epoch settles a ring marks
+          what a raw 0.9 reads. The outro draws the escalation threshold across, slides the mark of each answer from
+          its raw score down to its calibrated probability, amber once it falls below, and rings the three that now
+          escalate; the practice variation draws the early-stopped curve and the stop at epoch 87, ringed on the
+          sparkline. Step through with the buttons. Every parameter and loss comes from the same loop run in the
+          browser and is checked against the Python run.
         </span>
       </figcaption>
     </figure>

@@ -47,7 +47,6 @@ const NOT_YET_ANIMATED = new Set([
   'route-by-the-highest-hash-so-few-prompts-move',
   'save-your-place-only-after-the-work-is-written', 'scale-down-only-after-the-load-has-stayed-low',
   'score-a-detector-by-counting-pairs',
-  'score-mistakes-by-what-they-cost',
   'score-seen-and-unseen-test-questions-apart', 'score-shards-with-the-counts-of-the-whole-index', 'search-a-follow-up-with-the-question-before-it',
   'search-the-learning-rate-on-a-log-grid', 'send-a-request-to-the-less-busy-of-two-replicas', 'send-requests-only-to-a-replica-that-is-ready',
   'serve-by-due-time-so-chat-cannot-starve-a-batch-job', 'serve-the-student-at-temperature-one', 'set-aside-a-record-that-fails-every-time',

@@ -246,10 +246,12 @@ export const content = {
           picked. Then the costs come: each cell with mistakes gets the minutes that one such
           mistake costs, and under each table stands the sum, 120 minutes and 40. Model B is
           marked as the one that is picked by cost. Lines at the bottom give both ways to
-          compare and the result of the practice variation. Step through with the buttons. The
-          figure rests for two minutes before it plays again, and the motion setting in the
-          site header can slow or stop it. Every result comes from the same functions run in
-          the browser and is compared with the Python run.
+          compare and the result of the practice variation. In motion, a white ring closes on
+          each cell that a line counts as the line comes: the diagonal for the right answers,
+          and the mistakes for each sum of costs. Step through with the buttons. The figure
+          rests for two minutes before it plays again, and the motion setting in the site
+          header can slow or stop it. Every result comes from the same functions run in the
+          browser and is compared with the Python run.
         </span>
       </figcaption>
     </figure>

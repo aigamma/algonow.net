@@ -6,7 +6,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, right, confusion, totalCost, byAccuracy, byCost, expectedCost, decide, mostProbable, sumOf,
-  X_NAME, PANELS, ROW_HEAD, CELL_W, CELL_H, GAP, TABLE_TOP, cellX, cellY, W, H } from '../scenarios/score-mistakes-by-what-they-cost/visuals/mistakeCostModel.js';
+  X_NAME, PANELS, ROW_HEAD, CELL_W, CELL_H, GAP, TABLE_TOP, cellX, cellY, W, H, COME } from '../scenarios/score-mistakes-by-what-they-cost/visuals/mistakeCostModel.js';
+import { DROP, CLOSE_IN, RING_CLOSE, RING_HOLD, RING_FADE } from '../src/viz/lessonMotion.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const at = (relative) => new URL(`../scenarios/score-mistakes-by-what-they-cost/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('tickets.json'), 'utf8'));
@@ -47,7 +49,10 @@ function recorder() {
   });
   return { ctx, calls, written, rects, outlines };
 }
-const drawn = (seconds) => { const out = recorder(); drawScene(out.ctx, scene(seconds)); return out; };
+// The scene without its motion: every part as the fields of the scene give it, as a reader who has turned motion off
+// sees it at every moment, and as every step ends.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds) => { const out = recorder(); drawScene(out.ctx, resting(seconds)); return out; };
 const cellsOf = (picture, panel) => picture.rects.filter((rect) => rect.w === CELL_W && rect.h === CELL_H && rect.x >= PANELS[panel] && rect.x < PANELS[panel] + ROW_HEAD + 3 * (CELL_W + GAP));
 
 test('the animation replays exactly the trace the Python solution produces', () => {
@@ -182,9 +187,9 @@ test('the final scene holds both tables, their sums, the two picks, and the prac
 
 test('drawScene writes the results into the finished picture, and runs against a bare 2D context at sampled moments', () => {
   const { ctx, calls, written } = recorder();
-  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
+  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, resting(t));
   written.length = 0;
-  drawScene(ctx, scene(timeline.duration));
+  drawScene(ctx, resting(timeline.duration));
   for (const needed of ['fillRect', 'fillText', 'strokeRect']) assert.ok(calls.has(needed), needed);
   const texts = written.map((entry) => entry.text);
   for (const text of ['twenty tickets, two models: how often each is right, and what its mistakes cost', 'a row is the true queue, and a column is the queue that the model chose; a number off the diagonal is a kind of mistake',
@@ -196,4 +201,192 @@ test('drawScene writes the results into the finished picture, and runs against a
     'tickets in their own queue', 'tickets in a wrong queue, and what each one costs']) assert.ok(texts.includes(text), text);
   assert.deepEqual(written.filter((entry) => entry.y > 360 && entry.y < 420).map((entry) => entry.color), [RED, GREEN, AMBER]);
   assert.equal(X_NAME, 28);
+});
+
+// ---------------------------------------------------------------- motion
+
+const movingAt = (seconds, of = scene) => frame(W, H, of, drawScene, seconds);
+const restingAt = (seconds, of = scene) => frame(W, H, (moment) => resting(moment, of), drawScene, seconds);
+const when = (kind, local) => beatOf(kind).start + local;
+// Every 0.02 s of a step, and its very last moment.
+const momentsIn = (beat, of = scene) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, movingAt(t, of)]);
+  out.push([beat.start + beat.duration - 1e-6, movingAt(beat.start + beat.duration - 1e-6, of)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+// One part through the moments of a step, where it is drawn.
+const track = (moments, pick) => moments.map(([t, picture]) => [t, pick(picture)]).filter(([, item]) => item);
+// A part that rises DROP px into its place at `y` in `soon` seconds as it fades in: one way, slowly at first and at the
+// end, with no jump. Gives when it came.
+const rises = (items, y, what, soon = COME) => {
+  const values = items.map(([, item]) => -item.y), alphas = items.map(([, item]) => item.alpha);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(values, what);
+  oneWay(alphas, `${what}, fading in`);
+  assert.ok(alphas[0] < 0.2 && alphas.at(-1) === 1 && new Set(values.map((value) => value.toFixed(2))).size >= 5 && within(-values[0], y + DROP, 1) && within(-values.at(-1), y), `${what} rises from ${y + DROP} to ${y} as it fades in`);
+  const steps = values.slice(1).map((value, k) => value - values[k]), peak = steps.indexOf(Math.max(...steps));
+  steps.forEach((step, k) => k === 0 || assert.ok(k <= peak ? step >= steps[k - 1] - 1e-9 : step <= steps[k - 1] + 1e-9, `${what} rises smoothly, with no jump`));
+  assert.ok(steps[0] < steps[peak] / 2, `${what} starts slowly, as an eased run does, and not at an even pace`);
+  // The moments are 0.02 s apart: the first and the last may each come up to one of them late.
+  assert.ok(within(items.find(([, item]) => within(item.y, y))[0] - items[0][0], soon, 0.03), `${what} takes ${soon} seconds`);
+  return items[0][0];
+};
+const textAt = (text, x, y) => (picture) => picture.texts.find((item) => item.alpha > 0 && item.text === text && within(item.x, x) && item.y >= y && item.y <= y + DROP);
+const cellAt = (x, y) => (picture) => picture.rects.find((rect) => rect.alpha > 0 && rect.x === x && rect.w === CELL_W && rect.h === CELL_H && rect.color === BAND && rect.y >= y && rect.y <= y + DROP);
+const frameAt = (x, y) => (picture) => picture.strokes.find((rect) => rect.alpha > 0 && within(rect.x, x + 0.5) && rect.color === RED && rect.y >= y + 0.5 && rect.y <= y + 0.5 + DROP);
+const soonAs = (t, kind, local) => assert.ok(within(t, when(kind, local), 0.03), `at ${local} seconds into ${kind}, not at ${t}`);
+// The rings of a step: a white ring on each cell that a line under the tables counts, 2 px out from it, from the moment
+// at which its line comes: in the step of the right answers on each cell of the diagonal that holds a ticket, at 0.4
+// seconds, and in the step of the sums on each mistake, at the moment of the sum of its model.
+const ringsOf = (traced, kind) => traced.models.flatMap((model, panel) => model.table.flatMap((row, r) => row.flatMap((count, c) => (count > 0 && (r === c) === (kind === 'shipped')
+  ? [[[cellX(panel, c) - 2, cellY(r) - 2, CELL_W + 4, CELL_H + 4], r === c ? 0.4 : [0.5, 2.2][panel]]] : []))));
+// The ring drawn around [x, y, w, h], if one is: a stroke with the middle of that box.
+const ringAround = ([x, y, w, h]) => (picture) => picture.paths.find((item) => item.kind === 'stroke' && within(item.box[0] + item.box[2], 2 * x + w) && within(item.box[1] + item.box[3], 2 * y + h));
+// One white ring around [x, y, w, h] from the moment `from`: it closes from CLOSE_IN px out in RING_CLOSE seconds,
+// holds, fades, and is gone RING_HOLD + RING_FADE seconds after it came; and at every moment there are as many rings as
+// come and are not yet gone.
+const ringsOn = (moments, expected, start, what) => {
+  for (const [[x, y, w, h], local] of expected) {
+    const from = start + local, rings = track(moments, ringAround([x, y, w, h]));
+    assert.ok(rings.length > 0 && rings.every(([, item]) => item.color === INK), `${what}: a white ring around ${[x, y, w, h]}`);
+    assert.ok(within(rings[0][0], from, 0.03), `${what}: the ring comes at ${from}, not at ${rings[0][0]}`);
+    for (const [t, item] of rings) {
+      const [x0, y0, x1, y1] = item.box, out = x - x0;
+      assert.ok(out >= -1e-9 && out <= CLOSE_IN + 1e-9 && within(y0, y - out) && within(x1, x + w + out) && within(y1, y + h + out), `${what}: the ring is around its box at ${t.toFixed(2)}`);
+    }
+    const outs = rings.map(([, item]) => x - item.box[0]), alphas = rings.map(([, item]) => item.alpha);
+    oneWay(outs.map((out) => -out), 'the ring closing in');
+    assert.ok(within(outs[0], CLOSE_IN, 0.5) && within(rings.find(([, item]) => within(x - item.box[0], 0))[0] - rings[0][0], RING_CLOSE, 0.03), `${what}: it closes from 6 px out in 0.3 seconds`);
+    oneWay(alphas.map((alpha) => -alpha), 'the ring fading');
+    const gone = from + RING_HOLD + RING_FADE;
+    assert.ok(alphas[0] === 1 && rings.at(-1)[0] < gone && rings.at(-1)[0] > gone - 0.03, `${what}: it is gone 0.75 seconds after it came`);
+  }
+  for (const [t, picture] of moments) {
+    const live = expected.map(([, local]) => t - start - local);
+    if (live.some((since) => Math.abs(since) < 1e-6 || Math.abs(since - RING_HOLD - RING_FADE) < 1e-6)) continue;
+    assert.equal(picture.paths.length, live.filter((since) => since > 0 && since < RING_HOLD + RING_FADE).length, `${what}: as many rings as come and are not gone at ${t.toFixed(2)}`);
+  }
+};
+const LIST = ['what a mistake costs, in minutes: outage as billing 60, outage as question 60, billing as outage 15,', 'billing as question 10, question as outage 15, question as billing 5'];
+const SHIPPED_LINE = 'as shipped, by right answers: model A, with 18 of 20; its mistakes cost 120 minutes';
+const RULE_LINE = 'by the cost of the mistakes: model B, with 40 minutes; it is right for 17 of 20';
+const PRACTICE_LINE = 'practice: the costs decide; 2 of 6 tickets change their queue, and the expected cost falls from 34.7 to 25.2 minutes';
+
+test('in motion each cell of a table rises into its place as it fades in, row by row, 2.4 / 9 seconds apart from 0.4, with its count and its red frame, and the name and the headings of the table rise in with its first cell', () => {
+  for (const [panel, kind] of [[0, 'tableA'], [1, 'tableB']]) {
+    const moments = momentsIn(beatOf(kind)), left = PANELS[panel], name = Object.keys(MODELS)[panel], table = TABLES[name];
+    QUEUES.forEach((true_, row) => QUEUES.forEach((queue, column) => {
+      const x = cellX(panel, column), y = cellY(row), what = `${name}: ${true_} as ${queue}`, turn = 0.4 + 2.4 * (row * 3 + column) / 9;
+      soonAs(rises(track(moments, cellAt(x, y)), y, `${what}, its cell`), kind, turn);
+      soonAs(rises(track(moments, textAt(String(table[row][column]), x + 16, y + 26)), y + 26, `${what}, its count`), kind, turn);
+      const framed = track(moments, frameAt(x, y));
+      if (row !== column && table[row][column] > 0) soonAs(rises(framed, y + 0.5, `${what}, its red frame`), kind, turn);
+      else assert.equal(framed.length, 0, `${what}: no red frame`);
+    }));
+    for (const [text, x, y] of [[`model ${name}`, left, 78], ['true, and chosen:', left, 104], ...QUEUES.map((queue, column) => [queue, cellX(panel, column) + CELL_W / 2, 104]), ...QUEUES.map((queue, row) => [queue, left, cellY(row) + 24])]) {
+      soonAs(rises(track(moments, textAt(text, x, y)), y, `${name}: ${text} at ${x}, ${y}`), kind, 0.4);
+    }
+    assert.ok(moments.every(([, picture]) => picture.paths.length === 0), 'no ring');
+  }
+});
+
+test('in motion the right answers of each model rise in under its table as a white ring closes on each cell of its diagonal, and then the pick as shipped rises in', () => {
+  const moments = momentsIn(beatOf('shipped'));
+  soonAs(rises(track(moments, textAt('18 of 20 right: 90%', PANELS[0], 264)), 264, 'the right answers of A', 0.5), 'shipped', 0.4);
+  soonAs(rises(track(moments, textAt('17 of 20 right: 85%', PANELS[1], 264)), 264, 'the right answers of B', 0.5), 'shipped', 0.4);
+  soonAs(rises(track(moments, textAt('picked by right answers', PANELS[0] + 76, 78)), 78, 'the pick as shipped', 0.5), 'shipped', 1.6);
+  const rings = ringsOf(trace, 'shipped');
+  assert.deepEqual(rings.map(([[x, y], local]) => [x + 2, y + 2, local]), [[136, 118, 0.4], [224, 162, 0.4], [312, 206, 0.4], [576, 118, 0.4], [664, 162, 0.4], [752, 206, 0.4]], 'six rings, one on each cell of the two diagonals');
+  ringsOn(moments, rings, beatOf('shipped').start, 'the right answers');
+});
+
+test('in motion the cost of each kind of mistake rises in its cell with its fade, and the list of every cost rises in under the tables', () => {
+  const moments = momentsIn(beatOf('costs'));
+  for (const [panel, row, column, minutes] of [[0, 0, 2, 60], [1, 1, 2, 10], [1, 2, 0, 15]]) {
+    soonAs(rises(track(moments, textAt(`x ${minutes} min`, cellX(panel, column) + 30, cellY(row) + 25)), cellY(row) + 25, `x ${minutes} min`, 0.6), 'costs', 0.5);
+  }
+  soonAs(rises(track(moments, textAt(LIST[0], 28, 318)), 318, 'the first line of the costs', 0.6), 'costs', 0.5);
+  soonAs(rises(track(moments, textAt(LIST[1], 218, 334)), 334, 'the second line of the costs', 0.6), 'costs', 0.5);
+  assert.ok(moments.every(([, picture]) => picture.paths.length === 0), 'no ring');
+});
+
+test('in motion the sum of the costs of each model rises in under its table as a white ring closes on each of its mistakes that the sum adds up', () => {
+  const moments = momentsIn(beatOf('totals'));
+  soonAs(rises(track(moments, textAt('its mistakes cost 2 times 60 = 120 minutes', PANELS[0], 282)), 282, 'the sum of A', 0.5), 'totals', 0.5);
+  soonAs(rises(track(moments, textAt('its mistakes cost 10 and 2 times 15 = 40 minutes', PANELS[1], 282)), 282, 'the sum of B', 0.5), 'totals', 2.2);
+  const rings = ringsOf(trace, 'totals');
+  assert.deepEqual(rings.map(([[x, y], local]) => [x + 2, y + 2, local]), [[312, 118, 0.5], [752, 162, 2.2], [576, 206, 2.2]],
+    'one ring on the outages that A filed as questions, and two for B: on the billing filed as a question, and on the questions filed as outages');
+  ringsOn(moments, rings, beatOf('totals').start, 'the sums');
+});
+
+test('in motion the pick by cost rises in, then the line as shipped and the line of the rule, and in the practice its line', () => {
+  const pick = momentsIn(beatOf('pick')), practice = momentsIn(beatOf('practice'));
+  soonAs(rises(track(pick, textAt('picked by cost', PANELS[1] + 76, 78)), 78, 'the pick by cost', 0.5), 'pick', 0.5);
+  soonAs(rises(track(pick, textAt(SHIPPED_LINE, 28, 372)), 372, 'the line as shipped', 0.5), 'pick', 1.2);
+  soonAs(rises(track(pick, textAt(RULE_LINE, 28, 390)), 390, 'the line of the rule', 0.5), 'pick', 2.0);
+  soonAs(rises(track(practice, textAt(PRACTICE_LINE, 28, 408)), 408, 'the practice line', 0.5), 'practice', 0.6);
+  assert.ok([...pick, ...practice].every(([, picture]) => picture.paths.length === 0), 'no ring');
+});
+
+test('with motion off nothing moves: every text and box drawn at any moment stands where it stands when one of the steps ends, and only its strength changes', () => {
+  const place = { texts: (item) => [item.text, item.x, item.y], rects: (item) => [item.x, item.y, item.w, item.h], strokes: (item) => [item.x, item.y, item.w, item.h] };
+  const known = Object.fromEntries(Object.keys(place).map((key) => [key, new Set()]));
+  for (const beat of timeline.beats) {
+    const end = restingAt(beat.start + beat.duration - 1e-6);
+    for (const [key, of] of Object.entries(place)) end[key].forEach((item) => known[key].add(JSON.stringify(of(item))));
+  }
+  for (let t = 0; t <= timeline.duration + 1e-9; t += 0.05) {
+    const picture = restingAt(Math.min(t, timeline.duration));
+    assert.equal(picture.paths.length, 0, 'no ring');
+    for (const [key, of] of Object.entries(place)) {
+      for (const item of picture[key]) if (item.alpha > 0) assert.ok(known[key].has(JSON.stringify(of(item))), `${key} at ${t.toFixed(2)} s: ${JSON.stringify(of(item))} stands where it stands when a step ends`);
+    }
+  }
+});
+
+test('every step ends on the picture at rest: every cell is either not there yet or in place, no ring is left, and the frame is the one drawn without motion', () => {
+  assert.deepEqual([DROP, COME], [8, 0.4], 'a part rises 8 px into its place in 0.4 seconds');
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    const { motion } = scene(end);
+    const values = motion.cells.flat();
+    assert.ok(values.length === 18 && values.every((value) => value === 0 || value === 1) && motion.rings.length === 0, `${beat.kind}: every cell is either not there yet or in place`);
+    assert.equal(picture(movingAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
+});
+
+test('for other inputs too every step ends on the picture at rest, each cell comes at its turn, and the white rings close on the cells that each line counts', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  const other = (changed) => {
+    const given = { ...data, ...changed };
+    const traced = buildTrace(given), line = buildTimeline(traced);
+    return { traced, line, of: (seconds) => sceneAt(line, traced, given, seconds) };
+  };
+  const truth = ['outage', 'outage', 'billing', 'billing', 'billing', 'question', 'question', 'question', 'question', 'outage', 'billing', 'question'];
+  const cases = [other({ queues: ['outage', 'question'], truth: ['outage', 'outage', 'outage', 'question', 'question', 'question', 'question', 'question'],
+    models: { A: ['outage', 'outage', 'question', 'question', 'question', 'question', 'question', 'outage'], B: ['outage', 'outage', 'outage', 'outage', 'outage', 'question', 'question', 'question'] },
+    cost: [['outage', 'question', 60], ['question', 'outage', 15]], chances: [{ outage: 0.3, question: 0.7 }, { outage: 0.1, question: 0.9 }] }),
+  other({ truth, models: { A: ['outage', 'billing', 'billing', 'question', 'billing', 'question', 'outage', 'question', 'question', 'outage', 'billing', 'billing'], B: truth.map((queue, index) => (index === 2 ? 'outage' : queue)) } })];
+  for (const { traced, line, of } of cases) {
+    const what = `${traced.queues.length} queues, ${traced.tickets} tickets`, size = traced.queues.length;
+    for (const beat of line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.equal(picture(movingAt(end, of)), picture(restingAt(end, of)), `${what}, ${beat.kind}: the picture at rest`);
+    }
+    const [tableA, tableB, shipped, , totals] = line.beats;
+    [tableA, tableB].forEach((beat, panel) => {
+      const moments = momentsIn(beat, of);
+      traced.models[panel].table.forEach((row, r) => row.forEach((count, c) => {
+        assert.ok(within(rises(track(moments, cellAt(cellX(panel, c), cellY(r))), cellY(r), `${what}: the cell ${r}, ${c} of ${traced.models[panel].name}`), beat.start + 0.4 + 2.4 * (r * size + c) / (size * size), 0.03), `${what}: the cell ${r}, ${c} at its turn`);
+      }));
+    });
+    const [diagonal, mistakes] = [ringsOf(traced, 'shipped'), ringsOf(traced, 'totals')];
+    assert.deepEqual([diagonal.length, mistakes.length], [traced.models.flatMap((model) => model.table.map((row, r) => row[r])).filter((count) => count > 0).length, traced.models.flatMap((model) => model.table.flatMap((row, r) => row.filter((count, c) => c !== r && count > 0))).length], what);
+    ringsOn(momentsIn(shipped, of), diagonal, shipped.start, `${what}, the right answers`);
+    ringsOn(momentsIn(totals, of), mistakes, totals.start, `${what}, the sums`);
+  }
 });

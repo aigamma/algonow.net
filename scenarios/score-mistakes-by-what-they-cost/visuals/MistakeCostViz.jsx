@@ -22,7 +22,7 @@ export default function MistakeCostViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Two tables of three rows and three columns, one for each model. A row is the true queue of a ticket, outage, billing, or question, and a column is the queue that the model chose. Model A has 4, 6, and 8 tickets on the diagonal and 2 outages in the question column, each at 60 minutes: 18 of 20 right, and mistakes that cost 120 minutes. Model B has 6, 5, and 6 on the diagonal, 1 billing ticket in the question column at 10 minutes, and 2 questions in the outage column at 15 minutes each: 17 of 20 right, and mistakes that cost 40 minutes. Model A is marked as picked by right answers, and model B as picked by cost"
+      ariaLabel="Two tables of three rows and three columns, one for each model. A row is the true queue of a ticket, outage, billing, or question, and a column is the queue that the model chose. Model A has 4, 6, and 8 tickets on the diagonal and 2 outages in the question column, each at 60 minutes: 18 of 20 right, and mistakes that cost 120 minutes. Model B has 6, 5, and 6 on the diagonal, 1 billing ticket in the question column at 10 minutes, and 2 questions in the outage column at 15 minutes each: 17 of 20 right, and mistakes that cost 40 minutes. Model A is marked as picked by right answers, and model B as picked by cost. In motion, a white ring closes on each cell that a line counts as the line comes: the diagonal for the right answers, and the mistakes for each sum of costs"
     />
   );
 }

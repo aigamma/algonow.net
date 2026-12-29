@@ -6,6 +6,8 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 
+import { clamp01, ramp, got, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -103,8 +105,8 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// In motion a part rises into its place in COME seconds as it fades in.
+export const COME = 0.4;
 
 // The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -117,6 +119,14 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const cells = trace.queues.length * trace.queues.length;
+  // In motion: each cell of a table, from the moment at which the picture at rest takes it in.
+  const each = (kind) => Array.from({ length: cells }, (_, k) => state(kind, 0.4 + 2.4 * k / cells, COME));
+  // A white ring closes on each cell that a line under the tables counts, as the line comes: the right answers on the
+  // diagonal, and the mistakes that the sum of costs of each model adds up.
+  const [rings, ring] = ringsFor(beat.kind, local);
+  trace.models.forEach((model, panel) => model.table.forEach((row, r) => row.forEach((count, c) => {
+    if (count > 0) ring({ box: [cellX(panel, c) - 2, cellY(r) - 2, CELL_W + 4, CELL_H + 4] }, INK, r === c ? 'shipped' : 'totals', r === c ? 0.4 : [0.5, 2.2][panel]);
+  })));
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     // The cells of each table that are filled in so far, row by row.
     cells: [state('tableA', 0.4, 2.4) * cells, state('tableB', 0.4, 2.4) * cells],
@@ -128,7 +138,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
     shippedLine: state('pick', 1.2, 0.5),
     ruleLine: state('pick', 2.0, 0.5),
     practiceLine: state('practice', 0.6, 0.5),
-    finished };
+    finished,
+    motion: { rings, cells: [each('tableA'), each('tableB')] } };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -153,10 +164,12 @@ export function drawScene(ctx, scene) {
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
   ctx.lineWidth = 1;
+  const m = scene.motion;
+  // In motion a part that fades in rises into its place as it does.
   const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label(ctx, text, x, y, color, size, align);
+    label(ctx, text, x, y + (m ? away(alpha) : 0), color, size, align);
     ctx.globalAlpha = 1;
   };
   const { trace } = scene;
@@ -169,19 +182,22 @@ export function drawScene(ctx, scene) {
     const left = PANELS[panel];
     const isShipped = model.name === trace.shipped;
     const isCheapest = model.name === trace.cheapest;
-    label(ctx, `model ${model.name}`, left, 78, INK, 12);
+    // In motion the name and the headings of a table rise in with its first cell.
+    const first = got(m?.cells[panel], 0);
+    say(first, `model ${model.name}`, left, 78, INK, 12);
     if (isShipped) say(scene.shippedMark, 'picked by right answers', left + 76, 78, RED);
     if (isCheapest) say(scene.cheapestMark, 'picked by cost', left + 76, 78, GREEN);
-    label(ctx, 'true, and chosen:', left, 104, DIM, 9);
-    queues.forEach((queue, column) => label(ctx, queue, cellX(panel, column) + CELL_W / 2, 104, DIM, 9.5, 'center'));
+    say(first, 'true, and chosen:', left, 104, DIM, 9);
+    queues.forEach((queue, column) => say(first, queue, cellX(panel, column) + CELL_W / 2, 104, DIM, 9.5, 'center'));
     queues.forEach((true_, row) => {
-      label(ctx, true_, left, cellY(row) + 24, DIM);
+      say(first, true_, left, cellY(row) + 24, DIM);
       queues.forEach((queue, column) => {
         const appear = clamp01(scene.cells[panel] - (row * queues.length + column));
         if (appear <= 0) return;
         const count = model.table[row][column];
         const x = cellX(panel, column);
-        const y = cellY(row);
+        // In motion each cell rises into its place as it fades in.
+        const y = cellY(row) + (m ? away(got(m.cells[panel], row * queues.length + column)) : 0);
         const mistake = row !== column && count > 0;
         ctx.globalAlpha = appear;
         ctx.fillStyle = BAND;
@@ -202,11 +218,10 @@ export function drawScene(ctx, scene) {
   if (scene.costs > 0) {
     const named = (true_, queue, minutes) => `${true_} as ${queue} ${minutes}`;
     const all = trace.cost.map(([true_, queue, minutes]) => named(true_, queue, minutes));
-    ctx.globalAlpha = scene.costs;
-    label(ctx, `what a mistake costs, in minutes: ${all.slice(0, 3).join(', ')},`, X_NAME, 318, DIM, 9.5);
-    label(ctx, `${all.slice(3).join(', ')}`, X_NAME + 190, 334, DIM, 9.5);
-    ctx.globalAlpha = 1;
+    say(scene.costs, `what a mistake costs, in minutes: ${all.slice(0, 3).join(', ')},`, X_NAME, 318, DIM, 9.5);
+    say(scene.costs, `${all.slice(3).join(', ')}`, X_NAME + 190, 334, DIM, 9.5);
   }
+  if (m) drawRings(ctx, m.rings, (one) => one.box);
 
   const shipped = trace.models.find((model) => model.name === trace.shipped);
   const cheapest = trace.models.find((model) => model.name === trace.cheapest);

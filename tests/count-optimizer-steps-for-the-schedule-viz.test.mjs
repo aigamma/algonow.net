@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, groups, optimizerSteps, shippedSteps, optimizerStepsDropping, learningRate, percent, W, H } from '../scenarios/count-optimizer-steps-for-the-schedule/visuals/stepCountModel.js';
+import { DROP, CLOSE_IN, COLOR, linesOf, xAt, yAt, PLOT_X, PLOT_END, PLOT_TOP, PLOT_BASE } from '../scenarios/count-optimizer-steps-for-the-schedule/visuals/stepCountModel.js';
+import { near as within, motionRecorder } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/count-optimizer-steps-for-the-schedule/python/fixtures/run.json');
@@ -146,4 +148,179 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   drawScene(ctx, scene(timeline.duration));
   for (const needed of ['fillRect', 'fillText', 'strokeRect', 'lineTo', 'arc', 'stroke']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- motion
+
+// The recorder of the moving figures, measuring text as the QA recorder does (six pixels a character).
+const measureText = (text) => ({ width: String(text).length * 6 });
+const drawnAt = (seconds) => {
+  const out = motionRecorder(W, H);
+  const ctx = new Proxy(out.ctx, { get: (target, key) => (key === 'measureText' ? measureText : target[key]), set: (target, key, value) => { target[key] = value; return true; } });
+  drawScene(ctx, scene(seconds));
+  return out;
+};
+const rising = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const distinct = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+// Every 0.02 s of a step, and its very last moment.
+const framesIn = (beat) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnAt(t)]);
+  out.push([beat.start + beat.duration - 1e-6, drawnAt(beat.start + beat.duration - 1e-6)]);
+  return out;
+};
+// A text that drops (or, with `below`, rises) DROP px into its place and settles there; gives when it was first seen.
+const comesIn = (frames, find, rest, what, below = false) => {
+  const items = frames.map(([t, drawn]) => [t, drawn.texts.find((item) => item.alpha > 0 && find(item))]).filter(([, item]) => item);
+  const values = items.map(([, item]) => item.y);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  rising(below ? values.map((y) => -y) : values, what);
+  assert.ok(distinct(values) >= 5 && within(values[0], rest + (below ? DROP : -DROP), 1) && within(values[values.length - 1], rest, 1e-9), `${what} comes ${DROP} px into place`);
+  return items[0][0];
+};
+// A ring path that closes in on its box from CLOSE_IN px out, in its colour; gives when it was first seen.
+const ringCloses = (frames, color, box, what) => {
+  const own = (drawn) => drawn.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6) && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6) && within(item.box[3] - item.box[1] - (item.box[2] - item.box[0]), box[3] - box[2], 1e-6));
+  const widths = frames.map(([, drawn]) => own(drawn)).filter(Boolean).map((item) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  rising(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(distinct(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths[widths.length - 1], box[2], 1e-9), `the ring on ${what} is seen closing in`);
+  return frames.find(([, drawn]) => own(drawn))[0];
+};
+const lines = linesOf(trace);
+const lineIn = (frames, name, below = false) => comesIn(frames, (item) => item.text === lines[name].text, lines[name].y, `the line "${lines[name].text}"`, below);
+// The box of a part of a line of text, and of a point of a curve.
+const partBox = (name, part) => {
+  const line = lines[name];
+  const left = line.align === 'right' ? line.x - line.text.length * 6 : line.x;
+  assert.ok(line.text.includes(part), `"${part}" is in the line ${name}`);
+  return [left + line.text.indexOf(part) * 6 - 4, line.y - 11, part.length * 6 + 8, 15];
+};
+const pointBox = (step, rate) => [xAt(trace, step) - 6, yAt(rate) - 6, 12, 12];
+// The pen of a curve while it is drawn: it rides the curve to the right and is gone when the curve is whole.
+const penRides = (frames, color, total, warmup) => {
+  const pens = frames.map(([, drawn]) => drawn.paths.find((item) => item.kind === 'fill' && item.color === color && within(item.box[2] - item.box[0], 7))).filter(Boolean);
+  const xs = pens.map((item) => (item.box[0] + item.box[2]) / 2);
+  rising(xs, 'the pen');
+  assert.ok(distinct(xs) >= 20, 'the pen moves along the curve');
+  for (const item of pens) {
+    const step = Math.round(((item.box[0] + item.box[2]) / 2 - PLOT_X) / (PLOT_END - PLOT_X) * trace.shipped.steps);
+    assert.ok(within((item.box[1] + item.box[3]) / 2, yAt(learningRate(step, total, warmup)), 1e-6), `the pen rides the curve at step ${step}`);
+  }
+  assert.ok(!frames.at(-1)[1].paths.some((item) => item.kind === 'fill' && within(item.box[2] - item.box[0], 7)), 'no pen once the curve is whole');
+  return xs;
+};
+
+test('the three questions of the count drop in one after another, then the axes grow out of the corner and their labels drop in', () => {
+  const frames = framesIn(beatOf('intro'));
+  const asked = ['asked0', 'asked1', 'asked2'].map((name) => lineIn(frames, name));
+  rising(asked, 'one question after another');
+  assert.equal(distinct(asked), 3);
+  const axes = frames.map(([t, drawn]) => [t, drawn.paths.find((item) => item.kind === 'stroke' && item.color === COLOR.line && within(item.box[0], PLOT_X + 0.5) && within(item.box[3], PLOT_BASE + 0.5))]).filter(([, item]) => item);
+  rising(axes.map(([, item]) => item.box[2]), 'the axis of steps');
+  rising(axes.map(([, item]) => -item.box[1]), 'the axis of the rate');
+  assert.ok(distinct(axes.map(([, item]) => item.box[2])) >= 5 && within(axes.at(-1)[1].box[2], PLOT_END) && within(axes.at(-1)[1].box[1], PLOT_TOP - 14), 'the axes grow to their full length');
+  assert.ok(axes[0][0] > asked[2], 'the axes come after the questions');
+  for (const [text, x, y] of [['peak', PLOT_X - 8, PLOT_TOP + 4], ['half', PLOT_X - 8, yAt(0.5) + 4], ['0', PLOT_X - 8, PLOT_BASE + 4], ['optimizer step 0', PLOT_X, PLOT_BASE + 18]]) {
+    comesIn(frames, (item) => item.text === text && within(item.x, x), y, `the label ${text}`);
+  }
+});
+
+test('each division drops in, a ring marks the short micro-batch or group that still counts, and a green ring what the line comes to', () => {
+  const batches = framesIn(beatOf('batches'));
+  lineIn(batches, 'found0a');
+  lineIn(batches, 'found0b');
+  const short = ringCloses(batches, COLOR.ink, partBox('found0a', `one of ${trace.count.lastBatch}`), 'the short micro-batch');
+  const total = ringCloses(batches, COLOR.green, partBox('found0b', '1,247'), 'the micro-batches in an epoch');
+  assert.ok(short < total, 'the short micro-batch, then the total');
+  const steps = framesIn(beatOf('steps'));
+  rising(['found1a', 'found1b', 'found2'].map((name) => lineIn(steps, name)), 'the groups, then the run');
+  const group = ringCloses(steps, COLOR.ink, partBox('found1a', `one of ${trace.count.lastGroup}`), 'the short group');
+  const run = ringCloses(steps, COLOR.green, partBox('found2', `${trace.count.steps} optimizer steps`), 'the steps in the run');
+  assert.ok(group < run, 'the short group, then the steps in the run');
+});
+
+test('a pen leads the schedule that shipped as it is drawn, a ring closes on its peak as the warmup ends, and then on the step its scale ends at', () => {
+  const frames = framesIn(beatOf('shipped'));
+  const xs = penRides(frames, COLOR.amber, trace.shipped.steps, trace.shipped.warmup);
+  assert.ok(xs.at(-1) > xAt(trace, 0.95 * trace.shipped.steps), 'the pen crosses the whole scale');
+  const peak = ringCloses(frames, COLOR.amber, pointBox(trace.shipped.warmup, 1), 'the peak of the schedule that shipped');
+  const scale = ringCloses(frames, COLOR.amber, partBox('scale', 'step 3,739'), 'the end of its scale');
+  assert.ok(peak < scale, 'the peak, then the end of the scale');
+  lineIn(frames, 'scale');
+});
+
+test('the cut draws the end of the run down the chart and shades the steps that ran from the left; its labels drop in, the amber dot grows on the last step, and the line of what shipped rises in under rings on its numbers', () => {
+  const frames = framesIn(beatOf('cut'));
+  const x = Math.round(xAt(trace, trace.count.steps)) + 0.5;
+  const ends = frames.map(([, drawn]) => drawn.paths.find((item) => item.kind === 'stroke' && item.color === COLOR.ink && within(item.box[0], x) && within(item.box[2], x))).filter(Boolean).map((item) => item.box[3]);
+  rising(ends, 'the end of the run');
+  assert.ok(distinct(ends) >= 5 && within(ends[0], PLOT_TOP - 14, 3) && within(ends.at(-1), PLOT_BASE + 6), 'the end of the run is drawn down the chart');
+  const shade = frames.map(([, drawn]) => drawn.rects.find((item) => item.color === COLOR.cell && within(item.x, PLOT_X) && within(item.y, PLOT_TOP - 14))).filter(Boolean).map((item) => item.w);
+  rising(shade, 'the shading');
+  assert.ok(distinct(shade) >= 5 && within(shade.at(-1), xAt(trace, trace.count.steps) - PLOT_X), 'the shading grows across the steps that ran');
+  comesIn(frames, (item) => item.text === `the run ends at step ${trace.count.steps}`, PLOT_TOP - 6, 'the end of the run');
+  comesIn(frames, (item) => item.text === 'this part of the schedule never ran', yAt(0.55), 'the part that never ran');
+  const last = Number(trace.shipped.last);
+  const radii = frames.map(([, drawn]) => drawn.paths.find((item) => item.kind === 'fill' && item.color === COLOR.amber && within((item.box[0] + item.box[2]) / 2, xAt(trace, trace.count.steps - 1)) && within((item.box[1] + item.box[3]) / 2, yAt(last)))).filter(Boolean).map((item) => (item.box[2] - item.box[0]) / 2);
+  rising(radii, 'the amber dot');
+  assert.ok(distinct(radii) >= 5 && within(radii.at(-1), 4), 'the amber dot grows on the last step');
+  comesIn(frames, (item) => item.text === `${percent(trace.shipped.last)} of the peak at the last step`, yAt(last) + 18, 'the rate at the last step');
+  lineIn(frames, 'shippedLine', true);
+  const share = ringCloses(frames, COLOR.amber, partBox('shippedLine', `(${percent(trace.shipped.warmupShare, 0)})`), 'the share of the run spent warming up');
+  const rate = ringCloses(frames, COLOR.amber, partBox('shippedLine', `${percent(trace.shipped.last)} of the peak`), 'the rate at the last step');
+  assert.ok(share < rate, 'the warmup, then the last rate');
+});
+
+test('a pen leads the schedule built from the count, a ring closes on its peak, its dot grows at zero on the last step, and the line of the count rises in', () => {
+  const frames = framesIn(beatOf('counted'));
+  const xs = penRides(frames, COLOR.green, trace.counted.steps, trace.counted.warmup);
+  assert.ok(xs.at(-1) > xAt(trace, 0.95 * trace.count.steps) && xs.at(-1) <= xAt(trace, trace.count.steps - 1), 'the pen crosses the steps that ran');
+  ringCloses(frames, COLOR.green, pointBox(trace.counted.warmup, 1), 'the peak of the schedule built from the count');
+  const last = Number(trace.counted.last);
+  const radii = frames.map(([, drawn]) => drawn.paths.find((item) => item.kind === 'fill' && item.color === COLOR.green && within((item.box[0] + item.box[2]) / 2, xAt(trace, trace.count.steps - 1)) && within((item.box[1] + item.box[3]) / 2, yAt(last)) && !within(item.box[2] - item.box[0], 7))).filter(Boolean).map((item) => (item.box[2] - item.box[0]) / 2);
+  rising(radii, 'the green dot');
+  assert.ok(distinct(radii) >= 5 && within(radii.at(-1), 4), 'the green dot grows on the last step');
+  comesIn(frames, (item) => item.text === `${percent(trace.counted.last)} of the peak at the last step`, yAt(last) - 6, 'the rate at the last step');
+  lineIn(frames, 'countedLine', true);
+});
+
+test('two mean lines grow across the steps that ran at the mean rate of each schedule, while rings mark the two means in the line that states them', () => {
+  const frames = framesIn(beatOf('mean'));
+  lineIn(frames, 'meanLine', true);
+  const grown = [[COLOR.amber, trace.shipped.mean], [COLOR.green, trace.counted.mean]].map(([color, mean]) => {
+    const y = yAt(Number(mean));
+    const seen = frames.map(([t, drawn]) => [t, drawn.paths.find((item) => item.kind === 'stroke' && item.color === color && within(item.box[1], y) && within(item.box[3], y))]).filter(([, item]) => item);
+    const rights = seen.map(([, item]) => item.box[2]);
+    rising(rights, `the mean line at ${mean}`);
+    assert.ok(distinct(rights) >= 5 && within(seen[0][1].box[0], PLOT_X) && within(rights.at(-1), xAt(trace, trace.count.steps - 1)), `the mean line at ${mean} grows across the steps that ran`);
+    return seen[0][0];
+  });
+  assert.ok(grown[0] < grown[1], 'the mean as shipped, then the mean as designed');
+  const shipped = ringCloses(frames, COLOR.amber, partBox('meanLine', `${percent(trace.shipped.mean)} of the peak as shipped`), 'the mean as shipped');
+  const designed = ringCloses(frames, COLOR.green, partBox('meanLine', `${percent(trace.counted.mean)} as the schedule was designed`), 'the mean as designed');
+  assert.ok(shipped < designed, 'the rings follow the lines');
+});
+
+test('the practice line rises in, and rings mark its two answers', () => {
+  const frames = framesIn(beatOf('practice'));
+  lineIn(frames, 'practiceLine', true);
+  const loop = ringCloses(frames, COLOR.amber, partBox('practiceLine', `${trace.practice.dropping} steps`), 'the steps of the loop that drops');
+  const tiny = ringCloses(frames, COLOR.amber, partBox('practiceLine', 'none at all'), 'the steps on 30 examples');
+  assert.ok(loop < tiny, 'one answer, then the other');
+});
+
+test('every step ends on its own picture: no ring, no pen, no mean line, every line of text in place', () => {
+  const rests = [36, 462, ...Object.values(lines).map((line) => line.y), PLOT_TOP + 4, yAt(0.5) + 4, PLOT_BASE + 4, PLOT_BASE + 18, yAt(0.55), PLOT_TOP - 6, yAt(Number(trace.shipped.last)) + 18, yAt(Number(trace.counted.last)) - 6];
+  for (const beat of timeline.beats) {
+    const drawn = drawnAt(beat.start + beat.duration - 1e-6);
+    for (const item of drawn.texts) assert.ok(rests.some((y) => within(item.y, y)), `"${item.text}" in place at the end of ${beat.kind}`);
+    for (const item of drawn.paths.filter((path) => path.kind === 'fill')) assert.ok(within(item.box[2] - item.box[0], 8), `only the dots of the last step, at their size, at the end of ${beat.kind}`);
+    for (const item of drawn.paths.filter((path) => path.kind === 'stroke')) {
+      const upright = within(item.box[0], item.box[2]);
+      const fromTheAxis = within(item.box[0], PLOT_X) || within(item.box[0], PLOT_X + 0.5);
+      assert.ok(upright || (fromTheAxis && item.box[3] - item.box[1] > 1), `no ring and no mean line at the end of ${beat.kind}`);
+    }
+    for (const item of drawn.rects.filter((rect) => within(rect.x, PLOT_X) && within(rect.y, PLOT_TOP - 14))) assert.ok(within(item.w, xAt(trace, trace.count.steps) - PLOT_X), `the shading whole at the end of ${beat.kind}`);
+  }
 });

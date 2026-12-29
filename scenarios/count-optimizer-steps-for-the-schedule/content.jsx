@@ -233,15 +233,18 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own run at a reading pace: about thirty-five seconds in
-          all. Three lines at the top count the steps: the examples make micro-batches, the micro-batches make
-          optimizer steps, and the epochs multiply them to 936. The chart under them shows the learning rate
-          as a share of its peak, over optimizer steps, on a scale that ends at step 3,739. The amber curve is
-          the schedule that shipped: it climbs for 374 steps and then falls slowly. Then a white line marks
-          step 936, where the run ends, the steps that ran are shaded, and the rest of the amber curve turns
-          faint: that part never ran. An amber dot marks the rate at the last step, 93.3% of the peak. The
-          green curve is the schedule built from the count: it climbs for 94 steps and comes down to zero at
-          the white line. Three lines under the chart state what each schedule did to the run, and the last
-          step states the practice variation. Step through with the buttons. The figure rests for two minutes
+          all. Three lines at the top count the steps, each part dropping in: the examples make micro-batches,
+          the micro-batches make optimizer steps, and the epochs multiply them to 936, with rings on the short
+          micro-batch and the short group that still count. The chart under them grows its axes and shows the
+          learning rate as a share of its peak, over optimizer steps, on a scale that ends at step 3,739. The
+          amber curve is the schedule that shipped, drawn behind a pen: it climbs for 374 steps, where a ring
+          marks its peak, and then falls slowly. Then a white line is drawn down at step 936, where the run
+          ends, the shading grows across the steps that ran, and the rest of the amber curve turns faint: that
+          part never ran. An amber dot grows at the rate at the last step, 93.3% of the peak. The green curve
+          is the schedule built from the count: it climbs for 94 steps and comes down to zero at the white
+          line. Three lines under the chart rise in to state what each schedule did to the run, with rings on
+          their numbers, and two lines grow across the steps that ran at the mean rate of each schedule. The
+          last step states the practice variation. Step through with the buttons. The figure rests for two minutes
           before it plays again, and the motion setting in the site header can slow or stop it. Every result
           comes from the same functions run in the browser and is compared with the Python run.
         </span>

@@ -247,8 +247,14 @@ export const content = {
           appears, and the word kept in green at the highest of each ticket: the
           whole answers. A line says what a number per token means. In the
           practice variation the samples that are too short for the choice have
-          their number of tokens in amber. Three lines give the results. Step
-          through with the buttons. The figure rests for two minutes before it
+          their number of tokens in amber. Three lines give the results. In motion,
+          each sample drops into its row as its columns grow up from their ticks,
+          a red line runs along the ticks of a sample before its total drops in,
+          a ring closes on the highest total, and then on the highest number per
+          token, of each ticket as its word kept drops in, each number per token
+          slides in from the left, rings mark the minus 0.20 and the answer it
+          speaks of, and amber rings close one after another on the four samples
+          under five tokens. Step through with the buttons. The figure rests for two minutes before it
           plays again, and the motion setting in the site header can slow or stop
           it. Every result comes from the same functions in the browser and is
           compared with the Python run.

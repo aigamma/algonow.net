@@ -7,6 +7,8 @@
 // the Python suite derives from the real functions, so the picture cannot
 // drift.
 
+import { ease, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -108,8 +110,8 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+export const DROP = 8, CLOSE_IN = 6, GLIDE = 40;   // px a text drops (or rises) into place; px a ring closes in from; px a number per token slides
+const LAND = 0.35, GROW = 0.3, STAGGER = 0.03, SWEEP = 0.25, FADE = 0.3, RING_CLOSE = 0.3, RING_FADE = 0.4;
 
 // A row for each sample, three rows to a ticket: the text, a column for each token, the number of tokens, the
 // total, the log probability per token, and the word "kept" under the way that keeps the sample.
@@ -122,6 +124,12 @@ export const yOfRow = (row, ticket) => ROWS.first + row * ROWS.pitch + ticket * 
 export const short = (text) => (text.length > ROWS.letters ? `${text.slice(0, ROWS.letters - 3)}...` : text);
 // The height of the column of a token: 2 for every tenth under 0, at least 1, and no higher than the row has room for.
 export const highOf = (logprob) => Math.max(1, Math.min(ROWS.high, Math.round(-logprob * ROWS.scale)));
+// The boxes the rings close on, at 6.3 px a character: a number that ends at `x`, and a text that begins at `x`.
+const textWidth = (text) => Math.ceil(text.length * 6.3);
+export const endsBox = (x, y, text) => [x - textWidth(text) - 4, y - 11, textWidth(text) + 8, 15];
+export const beginsBox = (x, y, text) => [x - 4, y - 11, textWidth(text) + 8, 15];
+// The line along the ticks of a sample, from its first token to the end of its last shown one.
+export const ticksLine = (sample, y) => [ROWS.columns, y + 1, ROWS.step * (Math.min(sample.tokens, ROWS.most) - 1) + ROWS.wide, 2];
 
 // The drawable state at `elapsed` seconds: how many rows, totals and numbers per token are there, for how many
 // tickets each way has made its choice, how much of each fading part is drawn, and the caption.
@@ -135,7 +143,51 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const rows = trace.tickets.reduce((sum, ticket) => sum + ticket.samples.length, 0), count = trace.tickets.length;
-  return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
+  // The samples in their order, each with the number of its ticket, the place of its row, and its line.
+  const samples = [];
+  trace.tickets.forEach((ticket, number) => ticket.samples.forEach((sample, place) => samples.push({ sample, number, place, y: yOfRow(samples.length, number) })));
+  const rowOf = (number, place) => samples.findIndex((item) => item.number === number && item.place === place);
+  // When a row, a number of a row, or the pick of a ticket comes: as the counts of the scene reach it.
+  const cameAt = (from, duration, place, of) => from + duration * place / of;
+  const into = (kind, at, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, at, duration) : 0));
+  // A ring closes on a box `at` seconds into the step and fades from `goneAt`.
+  const rings = [];
+  const ringOn = (box, color, at, goneAt) => {
+    const close = ramp(local, at, RING_CLOSE);
+    const gone = ramp(local, goneAt, RING_FADE);
+    if (close > 0 && gone < 1) rings.push({ box, color, close, gone });
+  };
+  // As shipped, and with the rule: a ring on the number that wins each ticket, as the ticket is picked.
+  trace.tickets.forEach((ticket, number) => {
+    const at = cameAt(0.4, 1.8, number, count);
+    if (beat.kind === 'shipped') { const item = samples[rowOf(number, ticket.shipped)]; ringOn(endsBox(ROWS.total, item.y, two(item.sample.total)), RED, at, at + 0.8); }
+    if (beat.kind === 'rule') { const item = samples[rowOf(number, ticket.rule)]; ringOn(endsBox(ROWS.each, item.y, two(item.sample.each)), GREEN, at, at + 0.8); }
+  });
+  // What a number per token means: rings on the number of the sample that the line speaks of, and then on its text.
+  if (beat.kind === 'means') {
+    const item = samples[rowOf(0, trace.tickets[0].rule)];
+    ringOn(endsBox(ROWS.each, item.y, two(item.sample.each)), GREEN, 1.0, 1.8);
+    ringOn(beginsBox(ROWS.text, item.y, short(item.sample.text)), GREEN, 1.6, 2.4);
+  }
+  // The practice variation: a ring on the number of tokens of each sample that is too short, one after another.
+  if (beat.kind === 'practice') samples.filter((item) => item.sample.short).forEach((item, k) => ringOn(endsBox(ROWS.count, item.y, String(item.sample.tokens)), AMBER, 1.0 + k * 0.2, 1.8 + k * 0.2));
+  // The totals: before each comes, a line runs along the ticks of its sample, the sum over the tokens; it fades once the total is in place.
+  const sweeps = samples.map(({ sample, y }, row) => {
+    if (beat.kind !== 'total') return null;
+    const at = cameAt(0.4, 2.2, row, rows);
+    const reach = ramp(local, at - SWEEP, SWEEP);
+    const gone = ramp(local, at + LAND, FADE);
+    return reach > 0 && gone < 1 ? { line: ticksLine(sample, y), reach, gone } : null;
+  });
+  const motion = { rings, sweeps,
+    rows: samples.map((item, row) => into('start', cameAt(0.4, 2.6, row, rows), LAND)),
+    bars: samples.map(({ sample }, row) => sample.logprobs.slice(0, ROWS.most).map((logprob, token) => into('start', cameAt(0.4, 2.6, row, rows) + token * STAGGER, GROW))),
+    totals: samples.map((item, row) => into('total', cameAt(0.4, 2.2, row, rows), LAND)),
+    eachs: samples.map((item, row) => into('each', cameAt(0.4, 2.2, row, rows), LAND)),
+    shipped: trace.tickets.map((ticket, number) => into('shipped', cameAt(0.4, 1.8, number, count), LAND)),
+    rule: trace.tickets.map((ticket, number) => into('rule', cameAt(0.4, 1.8, number, count), LAND)),
+    lines: { means: into('means', 0.4, 0.5), practice: into('practice', 0.4, 0.5), shippedLine: into('shipped', 2.8, 0.5), ruleLine: into('rule', 2.8, 0.5), practiceLine: into('practice', 2.6, 0.5) } };
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace, motion,
     // The samples with their columns, one after another.
     rows: Math.ceil(state('start', 0.4, 2.6) * rows),
     // The totals, and then for one ticket after another the sample that shipped keeps, and the result.
@@ -157,6 +209,11 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119', TRACK = '#33405c';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
+export const COLOR = { ink: INK, dim: DIM, green: GREEN, red: RED, amber: AMBER };
+const away = (value) => DROP * (1 - ease(value));
+// How far each part has come into its place: a scene without motion is at rest, which is how every step ends.
+const REST = { rings: [], sweeps: [], rows: [], bars: [], totals: [], eachs: [], shipped: [], rule: [], lines: {} };
+const got = (list, key) => (list[key] === undefined ? 1 : list[key]);
 
 function label_(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -179,6 +236,7 @@ export function drawScene(ctx, scene) {
   const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
   const { trace } = scene;
   const { tickets, shipped, rule, practice } = trace;
+  const m = scene.motion || REST;
   const count = tickets.length;
   const times = (number) => (number === 1 ? '1 time' : `${number} times`);
   label_(ctx, `${several(count, 'ticket', 'tickets')}: by the total the shortest sample is kept ${times(shipped.shortest)}, and per token ${times(rule.shortest)}`, X_NOTE, 30, INK, 13);
@@ -194,40 +252,57 @@ export function drawScene(ctx, scene) {
 
   // A row for each sample that has come. The number of tokens turns amber, in the practice variation, where the
   // sample is too short to be in the choice.
+  // A sample drops into its row as it comes, with the name of its ticket at the first; its columns grow up from their
+  // ticks, from the first token on. A total and the word kept drop in; a number per token slides in from the left.
   let row = 0;
   tickets.forEach((ticket, number) => {
     ticket.samples.forEach((sample, place) => {
       const y = yOfRow(row, number);
       const seen = row < scene.rows;
-      if (place === 0 && seen) label_(ctx, `ticket ${number + 1}`, X_NOTE, y);
+      const lift = away(got(m.rows, row));
+      if (place === 0 && seen) label_(ctx, `ticket ${number + 1}`, X_NOTE, y - lift);
       if (seen) {
-        label_(ctx, short(sample.text), ROWS.text, y, INK);
+        label_(ctx, short(sample.text), ROWS.text, y - lift, INK);
         // A tick for each token, and over it a column that is as high as the token was unlikely.
+        const growth = m.bars[row] || [];
         sample.logprobs.slice(0, ROWS.most).forEach((logprob, token) => {
           bar(ROWS.columns + ROWS.step * token, y + 1, ROWS.wide, 2, TRACK);
-          bar(ROWS.columns + ROWS.step * token, y - highOf(logprob), ROWS.wide, highOf(logprob), DIM);
+          const grown = got(growth, token);
+          const high = grown === 1 ? highOf(logprob) : highOf(logprob) * ease(grown);
+          bar(ROWS.columns + ROWS.step * token, y - high, ROWS.wide, high, DIM);
         });
-        if (sample.tokens > ROWS.most) label_(ctx, '+', ROWS.columns + ROWS.step * ROWS.most + 2, y);
-        label_(ctx, String(sample.tokens), ROWS.count, y, scene.practice > 0 && sample.short ? AMBER : DIM, 10.5, 'right');
+        if (sample.tokens > ROWS.most) label_(ctx, '+', ROWS.columns + ROWS.step * ROWS.most + 2, y - lift);
+        label_(ctx, String(sample.tokens), ROWS.count, y - lift, scene.practice > 0 && sample.short ? AMBER : DIM, 10.5, 'right');
+      }
+      const sweep = m.sweeps[row];
+      if (sweep) {
+        const [x, top, wide, high] = sweep.line;
+        ctx.globalAlpha = 1 - sweep.gone;
+        ctx.fillStyle = RED;
+        ctx.beginPath();
+        ctx.rect(x, top, wide * (sweep.reach === 1 ? 1 : ease(sweep.reach)), high);
+        ctx.fill();
+        ctx.globalAlpha = 1;
       }
       const kept_ = number < scene.shippedPicks && place === ticket.shipped, ruled = number < scene.rulePicks && place === ticket.rule;
-      if (row < scene.totals) label_(ctx, two(sample.total), ROWS.total, y, kept_ ? RED : DIM, 10.5, 'right');
-      if (row < scene.eachs) label_(ctx, two(sample.each), ROWS.each, y, ruled ? GREEN : DIM, 10.5, 'right');
-      if (kept_) label_(ctx, 'kept', ROWS.shipped, y, RED);
-      if (ruled) label_(ctx, 'kept', ROWS.rule, y, GREEN);
+      if (row < scene.totals) label_(ctx, two(sample.total), ROWS.total, y - away(got(m.totals, row)), kept_ ? RED : DIM, 10.5, 'right');
+      if (row < scene.eachs) label_(ctx, two(sample.each), ROWS.each - GLIDE * (1 - ease(got(m.eachs, row))), y, ruled ? GREEN : DIM, 10.5, 'right');
+      if (kept_) label_(ctx, 'kept', ROWS.shipped, y - away(got(m.shipped, number)), RED);
+      if (ruled) label_(ctx, 'kept', ROWS.rule, y - away(got(m.rule, number)), GREEN);
       row += 1;
     });
   });
 
-  // What a number per token means, and the practice variation.
+  // What a number per token means, rising in, and the practice variation, dropping in.
   const whole = tickets[0].samples[tickets[0].rule];
-  say(scene.means, `${two(whole.each)} a token: a typical token of "${short(whole.text)}" had a probability of ${two(rule.probability)}`, X_NOTE, ROWS.note, GREEN);
-  say(scene.practice, 'practice: a sample that is too short is left out of the choice, unless no sample of its ticket is long enough', X_NOTE, 342, AMBER);
-  say(scene.practice, `practice: an amber number marks a sample under ${practice.least} tokens, which is left out where its ticket has one that is long enough`, X_NOTE, 364, AMBER);
+  say(scene.means, `${two(whole.each)} a token: a typical token of "${short(whole.text)}" had a probability of ${two(rule.probability)}`, X_NOTE, ROWS.note + away(got(m.lines, 'means')), GREEN);
+  say(scene.practice, 'practice: a sample that is too short is left out of the choice, unless no sample of its ticket is long enough', X_NOTE, 342 - away(got(m.lines, 'practice')), AMBER);
+  say(scene.practice, `practice: an amber number marks a sample under ${practice.least} tokens, which is left out where its ticket has one that is long enough`, X_NOTE, 364 - away(got(m.lines, 'practice')), AMBER);
 
-  say(scene.shippedLine, `as shipped: by the total, ${have(shipped.tokens)}, and ${shortest(shipped.shortest, count)}`, X_NOTE, 386, RED);
-  say(scene.ruleLine, `with the rule: per token, ${have(rule.tokens)}, and ${shortest(rule.shortest, count)}`, X_NOTE, 404, GREEN);
-  say(scene.practiceLine, `practice: in its own tickets, per token alone, ${have(practice.shipped.map((pick) => pick.tokens))}; with the change, ${joined(practice.answer.map((pick) => pick.tokens))}`, X_NOTE, 422, AMBER);
+  // The three results, each rising into place.
+  say(scene.shippedLine, `as shipped: by the total, ${have(shipped.tokens)}, and ${shortest(shipped.shortest, count)}`, X_NOTE, 386 + away(got(m.lines, 'shippedLine')), RED);
+  say(scene.ruleLine, `with the rule: per token, ${have(rule.tokens)}, and ${shortest(rule.shortest, count)}`, X_NOTE, 404 + away(got(m.lines, 'ruleLine')), GREEN);
+  say(scene.practiceLine, `practice: in its own tickets, per token alone, ${have(practice.shipped.map((pick) => pick.tokens))}; with the change, ${joined(practice.answer.map((pick) => pick.tokens))}`, X_NOTE, 422 + away(got(m.lines, 'practiceLine')), AMBER);
 
   // The key.
   bar(30, 449, 8, 2, TRACK);
@@ -239,4 +314,18 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'the highest per token: kept with the rule', 475, 451);
   bar(778, 446, 18, 2, AMBER);
   label_(ctx, 'practice', 803, 451);
+
+  // The rings, last: each closes in on its box from CLOSE_IN px out, then fades once it has made its point.
+  ctx.lineWidth = 1.5;
+  for (const item of m.rings) {
+    const out = CLOSE_IN * (1 - ease(item.close));
+    const [rx, ry, rw, rh] = item.box;
+    ctx.globalAlpha = 1 - item.gone;
+    ctx.strokeStyle = item.color;
+    ctx.beginPath();
+    ctx.rect(rx - out, ry - out, rw + 2 * out, rh + 2 * out);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = 1;
 }

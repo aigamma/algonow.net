@@ -5,8 +5,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, total, perToken, tokens, kept, shortestKept, longEnough, nine, several, two, have, quoted, shortest, joined, short, highOf, yOfRow, X_NOTE, ROWS, W, H, STEP_MS }
+import { buildTrace, buildTimeline, sceneAt, drawScene, total, perToken, tokens, kept, shortestKept, longEnough, nine, several, two, have, quoted, shortest, joined, short, highOf, yOfRow, X_NOTE, ROWS, W, H, STEP_MS, DROP, CLOSE_IN, GLIDE }
   from '../scenarios/compare-teacher-samples-by-log-probability-per-token/visuals/perTokenModel.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const from = (relative) => new URL(`../scenarios/compare-teacher-samples-by-log-probability-per-token/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('samples.json'), 'utf8'));
@@ -43,6 +44,9 @@ function recorder() {
   return { ctx, calls, written, rects, clears };
 }
 const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+// The picture at rest with the same counts: the scene drawn without its motion. Every step ends on it, and the tests
+// of what stands there at a moment read it; the tests of the motion further down read the moving picture.
+const still = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, { ...of(seconds), motion: undefined }); return out; };
 // Places in the picture, worked out here. A row is 22 high and a ticket stands 10 apart from the one before it, so
 // the nine samples stand at 104, 126, 148, then 180, 202, 224, then 256, 278, 300. The text of a sample begins at
 // 96. Its tokens begin at 340, one every 10: a tick of 2 under the line of the text, and a column over it that is 2
@@ -259,7 +263,7 @@ test('by the total the word kept stands at a sample of two tokens for each of th
   const early = drawn(0.1);
   assert.deepEqual([early.written.filter((entry) => entry.y < 60).map((entry) => [entry.text, entry.x, entry.y, entry.color]), textsAt(early, 78), early.written.filter((entry) => entry.y > 90 && entry.y < 430).length, tokenRects(early).length],
     [[[TITLE, 28, 30, INK], [SECOND, 28, 50, DIM]], heads(false, false, false, false), 0, 0], 'at first the heading and the six heads of the table are there, all in grey, and no sample');
-  const some = drawn(1.5);
+  const some = still(1.5);
   assert.deepEqual([scene(1.5).rows, column(some, 96), column(some, 28), column(some, 500), tokenRects(some), column(some, 590), [scene(0.35).rows, scene(0.45).rows, scene(2.5).rows, scene(3.05).rows, scene(4.3).rows]],
     [4, wantedColumn(SHOWN, 4, INK, 'left'), [['ticket 1', 104, DIM, 'left'], ['ticket 2', 180, DIM, 'left']], wantedColumn(TOKENS, 4, DIM, 'right'), wantedRects(4), [], [0, 1, 8, 9, 9]],
     'the samples come one after another: the text, a tick and a column for each token, and the number of tokens; the name of a ticket comes with its first sample');
@@ -268,15 +272,15 @@ test('by the total the word kept stands at a sample of two tokens for each of th
     tokenRects(start).filter((rect) => rect[4] === DIM).every((rect) => rect[1] + rect[3] === ROW_Y.find((y) => y >= rect[1] && y - 19 < rect[1])), tokenRects(start).filter((rect) => rect[0] === 340 && rect[4] === DIM).map((rect) => [rect[1], rect[3]])],
     [120, 60, [12, 6, 4, 2, 6, 5, 3, 7, 1], 18, true, [[92, 12], [122, 4], [130, 18], [174, 6], [186, 16], [214, 10], [254, 2], [262, 16], [294, 6]]],
     'sixty tokens: the two of Thanks. are 12 and 6 high, where the seven of the answer are between 1 and 7; every column stands on the line of its sample');
-  const totals = drawn(at('total', 1.4));
-  assert.deepEqual([scene(at('total', 1.4)).totals, column(totals, 590), textsAt(totals, 78), textsAt(drawn(at('total', 0.35)), 78)[2], [scene(at('total', 0.35)).totals, scene(at('total', 0.45)).totals, scene(at('total', 2.65)).totals], column(totals, 730)],
+  const totals = still(at('total', 1.4));
+  assert.deepEqual([scene(at('total', 1.4)).totals, column(totals, 590), textsAt(totals, 78), textsAt(still(at('total', 0.35)), 78)[2], [scene(at('total', 0.35)).totals, scene(at('total', 0.45)).totals, scene(at('total', 2.65)).totals], column(totals, 730)],
     [5, wantedColumn(TOTALS, 5, DIM, 'right'), heads(true, false, false, false), ['total', 590, DIM, 'right'], [0, 1, 9], []], 'the totals come row by row, in grey, and the head of their column turns red with the first');
-  const picking = drawn(at('shipped', 1.3));
-  assert.deepEqual([scene(at('shipped', 1.3)).shippedPicks, column(picking, 730), column(picking, 590), textsAt(picking, 78)[4], textsAt(drawn(at('shipped', 0.35)), 78)[4],
+  const picking = still(at('shipped', 1.3));
+  assert.deepEqual([scene(at('shipped', 1.3)).shippedPicks, column(picking, 730), column(picking, 590), textsAt(picking, 78)[4], textsAt(still(at('shipped', 0.35)), 78)[4],
     [scene(at('shipped', 0.35)).shippedPicks, scene(at('shipped', 0.45)).shippedPicks, scene(at('shipped', 0.8)).shippedPicks, scene(at('shipped', 1.9)).shippedPicks, scene(at('shipped', 2.3)).shippedPicks], results(picking).length],
     [2, [['kept', 104, RED, 'left'], ['kept', 202, RED, 'left']], wantedColumn(TOTALS, 9, (row) => (row === 0 || row === 4 ? RED : DIM), 'right'), ['as shipped', 730, RED, 'left'], ['as shipped', 730, DIM, 'left'], [0, 1, 1, 3, 3], 0],
     'for one ticket after another the highest total turns red and the word kept appears beside it: first Thanks., then Sorry.');
-  const fading = results(drawn(at('shipped', 3.05)));
+  const fading = results(still(at('shipped', 3.05)));
   assert.deepEqual([fading.length, Math.round(fading[0].alpha * 100)], [1, 50], 'a result fades in: half there in the middle of its half second');
   const shipped = drawn(endOf('shipped'));
   assert.deepEqual([column(shipped, 730), column(shipped, 590), results(shipped).map((entry) => [entry.text, entry.x, entry.y, entry.color]), column(shipped, 680), column(shipped, 820), SHIPPED.map((row) => TOKENS[row]),
@@ -290,30 +294,30 @@ test('by the total the word kept stands at a sample of two tokens for each of th
 });
 
 test('per token the word kept stands at the whole answers, in green, and never at the shortest sample', () => {
-  const eachs = drawn(at('each', 1.4));
-  assert.deepEqual([scene(at('each', 1.4)).eachs, column(eachs, 680), textsAt(eachs, 78), textsAt(drawn(at('each', 0.35)), 78)[3], [scene(at('each', 0.35)).eachs, scene(at('each', 0.45)).eachs, scene(at('each', 2.65)).eachs], column(eachs, 820)],
+  const eachs = still(at('each', 1.4));
+  assert.deepEqual([scene(at('each', 1.4)).eachs, column(eachs, 680), textsAt(eachs, 78), textsAt(still(at('each', 0.35)), 78)[3], [scene(at('each', 0.35)).eachs, scene(at('each', 0.45)).eachs, scene(at('each', 2.65)).eachs], column(eachs, 820)],
     [5, wantedColumn(EACHS, 5, DIM, 'right'), heads(true, true, true, false), ['per token', 680, DIM, 'right'], [0, 1, 9], []], 'the numbers per token come row by row, and the head of their column turns green with the first');
-  const picking = drawn(at('rule', 1.3));
-  assert.deepEqual([scene(at('rule', 1.3)).rulePicks, column(picking, 820), column(picking, 680), textsAt(picking, 78)[5], textsAt(drawn(at('rule', 0.35)), 78)[5],
+  const picking = still(at('rule', 1.3));
+  assert.deepEqual([scene(at('rule', 1.3)).rulePicks, column(picking, 820), column(picking, 680), textsAt(picking, 78)[5], textsAt(still(at('rule', 0.35)), 78)[5],
     [scene(at('rule', 0.35)).rulePicks, scene(at('rule', 0.45)).rulePicks, scene(at('rule', 0.8)).rulePicks, scene(at('rule', 1.9)).rulePicks], results(picking).length],
     [2, [['kept', 126, GREEN, 'left'], ['kept', 180, GREEN, 'left']], wantedColumn(EACHS, 9, (row) => (row === 1 || row === 3 ? GREEN : DIM), 'right'), ['the rule', 820, GREEN, 'left'], ['the rule', 820, DIM, 'left'], [0, 1, 1, 3], 1]);
   const rule = drawn(endOf('rule'));
-  assert.deepEqual([column(rule, 820), column(rule, 680), column(rule, 730), column(rule, 590), results(rule).map((entry) => [entry.text, entry.x, entry.y, entry.color]), Math.round(results(drawn(at('rule', 3.05)))[1].alpha * 100), textsAt(rule, 322),
+  assert.deepEqual([column(rule, 820), column(rule, 680), column(rule, 730), column(rule, 590), results(rule).map((entry) => [entry.text, entry.x, entry.y, entry.color]), Math.round(results(still(at('rule', 3.05)))[1].alpha * 100), textsAt(rule, 322),
     RULE.map((row) => TOKENS[row]), [0, 1, 2].map((number) => Math.max(...EACHS.slice(3 * number, 3 * number + 3).map(Number))), RULE.filter((row) => SHIPPED.includes(row))],
     [[['kept', 126, GREEN, 'left'], ['kept', 180, GREEN, 'left'], ['kept', 256, GREEN, 'left']], wantedColumn(EACHS, 9, (row) => (RULE.includes(row) ? GREEN : DIM), 'right'), [['kept', 104, RED, 'left'], ['kept', 202, RED, 'left'], ['kept', 256, RED, 'left']],
       wantedColumn(TOTALS, 9, (row) => (SHIPPED.includes(row) ? RED : DIM), 'right'), [[SHIPPED_LINE, 28, 386, RED], [RULE_LINE, 28, 404, GREEN]], 50, [], [7, 9, 7], [-0.2, -0.22, -0.15], [6]],
     'the highest numbers per token are -0.20, -0.22 and -0.15: the answers of seven, nine and seven tokens; in the row of the seventh sample the word kept stands twice');
   const means = drawn(endOf('means'));
-  assert.deepEqual([textsAt(means, 322), textsAt(drawn(at('means', 0.35)), 322), Math.round(drawn(at('means', 0.65)).written.filter((entry) => entry.y === 322)[0].alpha * 100), textsAt(means, 342), Math.exp(-0.2).toFixed(2)],
+  assert.deepEqual([textsAt(means, 322), textsAt(still(at('means', 0.35)), 322), Math.round(still(at('means', 0.65)).written.filter((entry) => entry.y === 322)[0].alpha * 100), textsAt(means, 342), Math.exp(-0.2).toFixed(2)],
     [[[MEANS, 28, GREEN, 'left']], [], 50, [], '0.82'], 'e to the power of -0.20 is 0.82');
 });
 
 test('the practice variation has two lines, an amber number at every sample under five tokens, and a result', () => {
   const practice = drawn(endOf('practice'));
   const before = drawn(endOf('means'));
-  assert.deepEqual([textsAt(practice, 342), textsAt(practice, 364), column(practice, 500), column(before, 500), results(practice).map((entry) => [entry.text, entry.color])[2], results(drawn(at('practice', 2.4))).length, textsAt(drawn(at('practice', 0.35)), 364),
-    column(drawn(at('practice', 0.35)), 500).filter((entry) => entry[2] === AMBER).length, column(drawn(at('practice', 0.45)), 500).filter((entry) => entry[2] === AMBER).length,
-    drawn(at('practice', 0.65)).written.filter((entry) => entry.y === 342 || entry.y === 364).map((entry) => Math.round(entry.alpha * 100)), Math.round(results(drawn(at('practice', 2.85)))[2].alpha * 100), TOKENS.map((count, row) => (count < 5 ? row : -1)).filter((row) => row >= 0)],
+  assert.deepEqual([textsAt(practice, 342), textsAt(practice, 364), column(practice, 500), column(before, 500), results(practice).map((entry) => [entry.text, entry.color])[2], results(still(at('practice', 2.4))).length, textsAt(still(at('practice', 0.35)), 364),
+    column(still(at('practice', 0.35)), 500).filter((entry) => entry[2] === AMBER).length, column(still(at('practice', 0.45)), 500).filter((entry) => entry[2] === AMBER).length,
+    still(at('practice', 0.65)).written.filter((entry) => entry.y === 342 || entry.y === 364).map((entry) => Math.round(entry.alpha * 100)), Math.round(results(still(at('practice', 2.85)))[2].alpha * 100), TOKENS.map((count, row) => (count < 5 ? row : -1)).filter((row) => row >= 0)],
     [[[PRACTICE, 28, AMBER, 'left']], [[PRACTICE_MARK, 28, AMBER, 'left']], wantedColumn(TOKENS, 9, (row) => (SHORT.includes(row) ? AMBER : DIM), 'right'), wantedColumn(TOKENS, 9, DIM, 'right'), [PRACTICE_LINE, AMBER], 2, [], 0, 4, [50, 50], 50, SHORT],
     'the numbers 2, 2, 4 and 4 turn amber: the samples that the practice variation would leave out of the choice');
 });
@@ -342,7 +346,8 @@ test('the steps come in order: the samples, the totals, what shipped keeps, the 
   assert.deepEqual([scene(1.5).rows, scene(at('total', 1.4)).totals, scene(at('each', 1.4)).eachs, scene(at('shipped', 1.3)).shippedPicks, scene(at('rule', 1.3)).rulePicks], [4, 5, 5, 2, 2], 'the rows, the numbers and the picks come at an even pace');
   // At every moment the picture agrees with itself: the heads, the rows that have come, the numbers, the picks, and each line of text.
   for (let t = 0; t <= timeline.duration; t += 0.1) {
-    const picture = drawn(t);
+    const picture = still(t);
+    const moving = drawn(t);
     const now = scene(t);
     const where_ = `at ${t.toFixed(1)}`;
     assert.deepEqual([textsAt(picture, 78), column(picture, 96), column(picture, 28), tokenRects(picture)],
@@ -355,9 +360,10 @@ test('the steps come in order: the samples, the totals, what shipped keeps, the 
     assert.deepEqual([picture.rects.filter((rect) => rect.y < 430).length, picture.written.length],
       [2 * TOKENS.slice(0, now.rows).reduce((sum, count) => sum + count, 0),
         2 + 6 + Math.ceil(now.rows / 3) + 2 * now.rows + now.totals + now.eachs + now.shippedPicks + now.rulePicks + (now.means > 0 ? 1 : 0) + (now.practice > 0 ? 2 : 0) + results(picture).length + 4], where_);
-    assert.ok(picture.written.every((entry) => rightOf(entry) <= W && leftOf(entry) >= 0), where_);
-    assert.deepEqual(meeting(picture), [], where_);
-    assert.ok(picture.written.filter((entry) => entry.y === 451 || entry.y < 310).every((entry) => entry.alpha === 1), `what does not fade in is drawn in full, ${where_}`);
+    assert.ok(moving.written.every((entry) => rightOf(entry) <= W && leftOf(entry) >= 0), where_);
+    assert.deepEqual([meeting(picture), meeting(moving)], [[], []], where_);
+    assert.ok(moving.written.filter((entry) => entry.y === 451 || entry.y < 310).every((entry) => entry.alpha === 1) && moving.written.length === picture.written.length && moving.rects.length === picture.rects.length,
+      `what does not fade in is drawn in full, also while it moves, and the moving picture draws every text and box of the picture at rest, ${where_}`);
   }
 });
 
@@ -380,7 +386,7 @@ test('the final scene holds the nine samples with their tokens and both numbers,
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   written.length = 0;
   drawScene(ctx, scene(timeline.duration));
-  assert.deepEqual([...calls].sort(), ['fillRect', 'fillText']);
+  assert.deepEqual([...calls].sort(), ['beginPath', 'fill', 'fillRect', 'fillText', 'rect', 'stroke'], 'boxes and texts, and the lines and rings of the motion');
   const said = written.map((entry) => entry.text);
   for (const text of [TITLE, SECOND, 'sample', 'its tokens', 'total', 'per token', 'as shipped', 'the rule', 'ticket 1', 'ticket 3', ...SHOWN, ...TOTALS, ...EACHS, 'kept', MEANS, PRACTICE, PRACTICE_MARK, SHIPPED_LINE, RULE_LINE, PRACTICE_LINE, 'a token',
     'the highest total: kept as shipped', 'the highest per token: kept with the rule', 'practice'])
@@ -409,4 +415,180 @@ test('the final scene holds the nine samples with their tokens and both numbers,
   assert.deepEqual([faint.clears, faint.written.length > 5 && faint.written.every((entry) => entry.alpha === 1)], [[[0, 0, BG, 1, 0]], true], 'a context that comes in faint is set right before the canvas is cleared');
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+const restingAt = (seconds) => frame(W, H, (moment) => ({ ...scene(moment), motion: undefined }), drawScene, seconds);
+// Every 0.02 s of a step, and its very last moment.
+const framesOf = (beat) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnAt(t)]);
+  out.push([beat.start + beat.duration - 1e-6, drawnAt(beat.start + beat.duration - 1e-6)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const howMany = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+// A text that drops (or, with `below`, rises) DROP px into its place and settles there within `soon` seconds of coming in; gives when it was first drawn.
+const settles = (frames, find, rest, what, below = false, soon = 0.5) => {
+  const items = frames.map(([t, drawn]) => [t, drawn.texts.find((item) => item.alpha > 0 && find(item))]).filter(([, item]) => item);
+  const values = items.map(([, item]) => item.y);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(below ? values.map((y) => -y) : values, what);
+  assert.ok(howMany(values) >= 5 && within(values[0], rest + (below ? DROP : -DROP), 1) && within(values.at(-1), rest), `${what} comes ${DROP} px into place`);
+  assert.ok(items.find(([, item]) => within(item.y, rest))[0] - items[0][0] <= soon, `${what} is in place within ${soon} seconds of coming in`);
+  return items[0][0];
+};
+// A ring that closes in on a box from CLOSE_IN px out, in its colour, and fades once it has closed; gives when it was first drawn.
+const closesOn = (frames, color, box, what) => {
+  const own = (drawn) => drawn.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6)
+    && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6) && within(item.box[3] - item.box[1] - (item.box[2] - item.box[0]), box[3] - box[2], 1e-6));
+  const items = frames.map(([t, drawn]) => [t, own(drawn)]).filter(([, item]) => item);
+  const widths = items.map(([, item]) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  oneWay(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(howMany(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths.at(-1), box[2]), `the ring on ${what} is seen closing in`);
+  assert.ok(items.find(([, item]) => within(item.box[2] - item.box[0], box[2]))[0] - items[0][0] <= 0.35, `the ring on ${what} has closed within 0.35 seconds of coming in`);
+  const alphas = items.filter(([, item]) => within(item.box[2] - item.box[0], box[2])).map(([, item]) => item.alpha);
+  oneWay(alphas.map((alpha) => -alpha), `the ring on ${what}, fading`);
+  assert.ok(alphas[0] === 1 && alphas.at(-1) < 0.1, `the ring on ${what} fades once it has closed`);
+  return items[0][0];
+};
+// The rings drawn in a step, each once, by colour and centre.
+const boxesOf = (frames) => new Set(frames.flatMap(([, drawn]) => drawn.paths.filter((item) => item.kind === 'stroke' && item.alpha > 0)
+  .map((item) => `${item.color} ${((item.box[0] + item.box[2]) / 2).toFixed(1)} ${((item.box[1] + item.box[3]) / 2).toFixed(1)}`)));
+// Worked out apart from the model, at 6.3 px a character: the box of a number that ends at x, or of a text that begins
+// at x, 4 px wider on each side, and 15 high from 11 over its line.
+const endsAt = (x, y, text) => { const wide = Math.ceil(text.length * 6.3); return [x - wide - 4, y - 11, wide + 8, 15]; };
+const beginsAt = (x, y, text) => { const wide = Math.ceil(text.length * 6.3); return [x - 4, y - 11, wide + 8, 15]; };
+const rowIn = (y) => (item) => item.y <= y && item.y >= y - DROP;
+
+test('in motion the samples drop into their rows one after another, the name of a ticket with its first sample, and the columns of a sample grow up from their ticks, from its first token to its last', () => {
+  const frames = framesOf(beatOf('start'));
+  const came = SHOWN.map((text, row) => {
+    const own = settles(frames, (item) => item.text === text && item.x === 96, ROW_Y[row], `the sample ${text}`);
+    const count = settles(frames, (item) => item.text === String(TOKENS[row]) && item.x === 500 && rowIn(ROW_Y[row])(item), ROW_Y[row], `the number of tokens of ${text}`);
+    assert.ok(within(count, own), `the number of tokens comes with the text of ${text}`);
+    if (row % 3 === 0) assert.ok(within(settles(frames, (item) => item.text === `ticket ${row / 3 + 1}` && item.x === 28, ROW_Y[row], `the name of ticket ${row / 3 + 1}`), own), 'the name of a ticket comes with its first sample');
+    return own;
+  });
+  oneWay(came, 'the samples, in their order');
+  assert.equal(howMany(came), 9);
+  LOGPROBS.forEach((logprobs, row) => {
+    const grown = logprobs.map((logprob, token) => {
+      const items = frames.map(([t, drawn]) => [t, drawn.rects.find((rect) => rect.color === DIM && rect.x === 340 + 10 * token && rect.w === 8 && within(rect.y + rect.h, ROW_Y[row], 1e-6))]).filter(([, rect]) => rect);
+      const heights = items.map(([, rect]) => rect.h);
+      oneWay(heights, `the column of token ${token} of row ${row}`);
+      assert.ok(heights[0] < 0.25 && within(heights.at(-1), high(logprob)), `the column of token ${token} of row ${row} grows from its tick to its height, standing on the line of its sample`);
+      if (high(logprob) >= 6) assert.ok(howMany(heights) >= 5, `the column of token ${token} of row ${row} is seen growing`);
+      assert.ok(within(items[0][0], came[row], 1e-9), `the columns of row ${row} come with its text`);
+      return items.find(([, rect]) => within(rect.h, high(logprob)))[0];
+    });
+    oneWay(grown, `the columns of row ${row}, from its first token`);
+    assert.ok(howMany(grown) === grown.length && grown.at(-1) - came[row] <= 0.8, `the columns of row ${row} are whole one after another, within 0.8 seconds of its coming`);
+  });
+});
+
+test('in motion a red line runs along the ticks of each sample before its total comes, the sum over its tokens; the total drops in, and the line fades once the total is in place', () => {
+  const frames = framesOf(beatOf('total'));
+  const came = TOTALS.map((value, row) => {
+    const wide = 10 * (TOKENS[row] - 1) + 8;
+    const items = frames.map(([t, drawn]) => [t, drawn.paths.find((item) => item.kind === 'fill' && item.color === RED && item.alpha > 0 && within(item.box[0], 340, 1e-6) && within(item.box[1], ROW_Y[row] + 1, 1e-6) && within(item.box[3], ROW_Y[row] + 3, 1e-6))])
+      .filter(([, item]) => item);
+    const widths = items.map(([, item]) => item.box[2] - item.box[0]);
+    oneWay(widths, `the line along row ${row}`);
+    assert.ok(howMany(widths) >= 5 && widths[0] < wide / 4 && within(widths.at(-1), wide), `the line along row ${row} runs from its first tick to the end of its last`);
+    const whole = items.find(([, item]) => within(item.box[2] - item.box[0], wide))[0];
+    const dropped = settles(frames, (item) => item.text === value && item.x === 590 && rowIn(ROW_Y[row])(item), ROW_Y[row], `the total ${value}`);
+    const alphas = items.filter(([, item]) => within(item.box[2] - item.box[0], wide)).map(([t, item]) => [t, item.alpha]);
+    oneWay(alphas.map(([, alpha]) => -alpha), `the line along row ${row}, fading`);
+    const fades = alphas.find(([, alpha]) => alpha < 1);
+    assert.ok(whole <= dropped && dropped - whole <= 0.05, `the line along row ${row} is whole as its total comes in`);
+    assert.ok(fades[0] - dropped >= 0.3 && alphas.at(-1)[1] < 0.1, `the line along row ${row} fades once the total is in place`);
+    return dropped;
+  });
+  oneWay(came, 'the totals, in their order');
+  assert.equal(howMany(came), 9);
+  assert.equal(boxesOf(frames).size, 0, 'no ring in this step');
+});
+
+test('in motion, as shipped, a red ring closes on the highest total of one ticket after another as the word kept drops in beside it; the rings fade, and the result rises in', () => {
+  const frames = framesOf(beatOf('shipped'));
+  const came = SHIPPED.map((row) => {
+    const ringed = closesOn(frames, RED, endsAt(590, ROW_Y[row], TOTALS[row]), `the total ${TOTALS[row]}`);
+    const word = settles(frames, (item) => item.text === 'kept' && item.x === 730 && rowIn(ROW_Y[row])(item), ROW_Y[row], `the word kept as shipped in row ${row}`);
+    assert.ok(within(ringed, word, 0.03), `the ring on ${TOTALS[row]} comes with its word kept`);
+    return word;
+  });
+  oneWay(came, 'the tickets, in their order');
+  assert.equal(howMany(came), 3);
+  const told = settles(frames, (item) => item.text === SHIPPED_LINE, 386, 'the result as shipped', true, 0.6);
+  assert.ok(came.at(-1) < told, 'the picks, then the result');
+  assert.equal(boxesOf(frames).size, 3, 'a ring for each ticket');
+});
+
+test('in motion each number per token slides in from the left into its place, row by row', () => {
+  const frames = framesOf(beatOf('each'));
+  const came = EACHS.map((value, row) => {
+    const items = frames.map(([t, drawn]) => [t, drawn.texts.find((item) => item.text === value && item.y === ROW_Y[row] && item.x <= 680 + 1e-9 && item.x >= 680 - GLIDE - 1e-6)]).filter(([, item]) => item);
+    const xs = items.map(([, item]) => item.x);
+    oneWay(xs, `the number per token of row ${row}`);
+    assert.ok(howMany(xs) >= 5 && within(xs[0], 680 - GLIDE, 1) && within(xs.at(-1), 680), `the number per token of row ${row} slides ${GLIDE} px into place`);
+    assert.ok(items.find(([, item]) => within(item.x, 680))[0] - items[0][0] <= 0.5, `the number per token of row ${row} is in place within half a second of coming in`);
+    return items[0][0];
+  });
+  oneWay(came, 'the numbers per token, in their order');
+  assert.equal(howMany(came), 9);
+  assert.equal(boxesOf(frames).size, 0, 'no ring in this step');
+  assert.ok(680 - GLIDE - 5 * 6.3 * 1.1 > 590, 'a number per token stays clear of the totals as it slides');
+});
+
+test('in motion, with the rule, a green ring closes on the highest number per token of one ticket after another as the word kept drops in beside it; the rings fade, and the result rises in', () => {
+  const frames = framesOf(beatOf('rule'));
+  const came = RULE.map((row) => {
+    const ringed = closesOn(frames, GREEN, endsAt(680, ROW_Y[row], EACHS[row]), `the number per token ${EACHS[row]}`);
+    const word = settles(frames, (item) => item.text === 'kept' && item.x === 820 && rowIn(ROW_Y[row])(item), ROW_Y[row], `the word kept with the rule in row ${row}`);
+    assert.ok(within(ringed, word, 0.03), `the ring on ${EACHS[row]} comes with its word kept`);
+    return word;
+  });
+  oneWay(came, 'the tickets, in their order');
+  assert.equal(howMany(came), 3);
+  const told = settles(frames, (item) => item.text === RULE_LINE, 404, 'the result of the rule', true, 0.6);
+  assert.ok(came.at(-1) < told, 'the picks, then the result');
+  assert.equal(boxesOf(frames).size, 3, 'a ring for each ticket');
+});
+
+test('in motion what a number per token means rises in, then a green ring closes on the -0.20 it speaks of, and then on the text of that sample', () => {
+  const frames = framesOf(beatOf('means'));
+  const told = settles(frames, (item) => item.text === MEANS, 322, 'what -0.20 a token means', true, 0.6);
+  const onNumber = closesOn(frames, GREEN, endsAt(680, ROW_Y[1], '-0.20'), 'the -0.20 of the answer');
+  const onText = closesOn(frames, GREEN, beginsAt(96, ROW_Y[1], 'Your refund was sent on Monday.'), 'the text of the answer');
+  assert.ok(told < onNumber && onNumber < onText, 'the line, then the number, then the text');
+  assert.equal(boxesOf(frames).size, 2, 'two rings in this step');
+});
+
+test('in motion the two lines of the practice variation drop in, then an amber ring closes on the number of tokens of each sample under five, one after another, and the result rises in', () => {
+  const frames = framesOf(beatOf('practice'));
+  const first = settles(frames, (item) => item.text === PRACTICE, 342, 'the first line of the practice variation', false, 0.6);
+  const second = settles(frames, (item) => item.text === PRACTICE_MARK, 364, 'the second line of the practice variation', false, 0.6);
+  assert.ok(within(first, second), 'the two lines come together');
+  const rings = SHORT.map((row) => closesOn(frames, AMBER, endsAt(500, ROW_Y[row], String(TOKENS[row])), `the ${TOKENS[row]} tokens of row ${row}`));
+  oneWay(rings, 'the rings, from the top');
+  assert.ok(howMany(rings) === 4 && first < rings[0], 'four rings one after another, once the lines are there');
+  const told = settles(frames, (item) => item.text === PRACTICE_LINE, 422, 'the result of the practice variation', true, 0.6);
+  assert.ok(rings[0] < told, 'the rings begin before the result');
+  assert.equal(boxesOf(frames).size, 4, 'a ring for each sample under five tokens');
+});
+
+test('every step ends on the picture at rest: no ring and no line are left, every part is either not there yet or in place, and the frame is the one drawn without motion', () => {
+  const picture = (drawn) => JSON.stringify([drawn.rects, drawn.strokes, drawn.texts, drawn.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    const { motion } = scene(end);
+    assert.deepEqual([motion.rings, motion.sweeps.filter(Boolean)], [[], []], `${beat.kind}: no ring and no line`);
+    const values = [...motion.rows, ...motion.bars.flat(), ...motion.totals, ...motion.eachs, ...motion.shipped, ...motion.rule, ...Object.values(motion.lines)];
+    assert.ok(values.length === 9 + 60 + 9 + 9 + 3 + 3 + 5 && values.every((value) => value === 0 || value === 1), `${beat.kind}: every part is either not there yet or in place`);
+    assert.equal(picture(drawnAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
 });

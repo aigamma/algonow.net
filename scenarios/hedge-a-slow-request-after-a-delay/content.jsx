@@ -225,13 +225,16 @@ export const content = {
         <span className="fig-caption-text">
           The functions from the file, run on their own twenty calls at a reading pace: about
           thirty-one seconds in all. Every call is a line on one clock, as long as its first attempt
-          takes. Eighteen are short, and two run far to the right. A red dotted line marks the timeout
-          that shipped: one slow call ends before it and is waited for in full, and the other is
-          dropped there and gets a short red second attempt. A green dotted line then marks the delay,
+          takes. Eighteen are short, and two run far to the right; rings mark them once they are drawn.
+          A red dotted line is drawn down at the timeout that shipped: one slow call ends before it
+          and is waited for in full, and the other is dropped there and gets a short red second
+          attempt, each ringed in turn. Then a green line sweeps out, counting the first attempts that
+          have answered, and stops at eighteen of twenty, where a green dotted line marks the delay,
           just past the short lines. From it a green second attempt starts for each slow call, and a
-          green mark shows where its answer comes: far to the left of the red one. Lines at the bottom
-          give the numbers both ways and the price in attempts, and the last step gives the result of
-          the practice variation. Step through with the buttons. The figure rests for two minutes
+          green mark grows where its answer comes: far to the left of the red one. Lines at the bottom
+          rise in with the numbers both ways; as the tail line comes, each slow reply slides from its
+          red mark to its green one. Rings then show the price in attempts and, in the practice
+          variation, the length each losing attempt no longer runs. Step through with the buttons. The figure rests for two minutes
           before it plays again, and the motion setting in the site header can slow or stop it. Every
           result comes from the same functions run in the browser and is compared with the Python run.
         </span>

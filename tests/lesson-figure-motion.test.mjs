@@ -39,7 +39,7 @@ const NOT_YET_ANIMATED = new Set([
   'gate-a-release-on-must-pass-cases',
   'give-retries-a-budget-that-failures-use-up', 'give-the-slot-back-when-a-call-fails', 
   'grade-an-agent-by-the-state-it-leaves', 'grade-the-last-number-of-a-reply',
-  'group-a-sorted-stream-and-refuse-one-that-is-not', 'halve-the-field-at-each-rung-of-a-search', 'hedge-a-slow-request-after-a-delay',
+  'group-a-sorted-stream-and-refuse-one-that-is-not', 'halve-the-field-at-each-rung-of-a-search',
   'hold-each-slice-to-a-stricter-bar-when-you-check-many',
   'join-each-example-with-the-value-it-had-then',
   'keep-the-class-names-with-a-soft-label', 'keep-the-end-marker-when-a-target-is-cut',

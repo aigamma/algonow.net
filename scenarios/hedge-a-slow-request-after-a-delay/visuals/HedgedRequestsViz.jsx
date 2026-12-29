@@ -22,7 +22,7 @@ export default function HedgedRequestsViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Twenty calls as bars on one clock of seconds. Eighteen first attempts end within 0.44 seconds. Call 7 takes 2.40 seconds and call 14 takes 5.20. As shipped, with a timeout of 3.00 seconds, call 7 is answered after 2.40 and call 14 after 3.41, with 21 attempts in all. With a second attempt after a delay of 0.44 seconds, call 7 is answered after 0.78 and call 14 after 0.85, with 22 attempts. The median is 0.35 seconds both ways"
+      ariaLabel="Twenty calls as bars on one clock of seconds. Eighteen first attempts end within 0.44 seconds. Call 7 takes 2.40 seconds and call 14 takes 5.20. As shipped, with a timeout of 3.00 seconds, call 7 is answered after 2.40 and call 14 after 3.41, with 21 attempts in all. With a second attempt after a delay of 0.44 seconds, call 7 is answered after 0.78 and call 14 after 0.85, with 22 attempts. The median is 0.35 seconds both ways. In motion, a green line sweeps out to the delay counting the first attempts that have answered, reply marks grow under rings, and each slow reply slides from where it came as shipped to where it comes with the rule"
     />
   );
 }

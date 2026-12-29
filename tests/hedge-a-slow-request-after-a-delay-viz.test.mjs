@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, percentile, waitedShipped, waited, replies, work, totalWork, xOf, rowY, CLOCK_END, W, H } from '../scenarios/hedge-a-slow-request-after-a-delay/visuals/hedgedRequestsModel.js';
+import { DROP, CLOSE_IN, COLOR, ROW_TOP, AXIS_Y, spanBox, markBox } from '../scenarios/hedge-a-slow-request-after-a-delay/visuals/hedgedRequestsModel.js';
+import { near as within, motionRecorder } from './helpers/lesson-motion.mjs';
 
 const at = (relative) => new URL(`../scenarios/hedge-a-slow-request-after-a-delay/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('calls.json'), 'utf8'));
@@ -203,4 +205,150 @@ test('drawScene writes the results into the finished picture, and runs against a
   const timeoutLabel = written.find((entry) => entry.text === 'timeout 3.00');
   const delayLabel = written.find((entry) => entry.text === 'delay 0.44');
   assert.deepEqual([timeoutLabel.x, delayLabel.x, timeoutLabel.color, delayLabel.color], [xOf(3) + 6, xOf(0.44) + 6, '#e2606c', '#62d98a']);
+});
+
+// ---------------------------------------------------------------- motion
+
+// The recorder of the moving figures, measuring text as the QA recorder does (six pixels a character).
+const measureText = (text) => ({ width: String(text).length * 6 });
+const drawnAt = (seconds) => {
+  const out = motionRecorder(W, H);
+  const ctx = new Proxy(out.ctx, { get: (target, key) => (key === 'measureText' ? measureText : target[key]), set: (target, key, value) => { target[key] = value; return true; } });
+  drawScene(ctx, scene(seconds));
+  return out;
+};
+const rising = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const distinct = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+// Every 0.02 s of a step, and its very last moment.
+const framesIn = (beat) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnAt(t)]);
+  out.push([beat.start + beat.duration - 1e-6, drawnAt(beat.start + beat.duration - 1e-6)]);
+  return out;
+};
+// A text that drops (or, with `below`, rises) DROP px into its place and settles there; gives when it was first seen.
+const comesIn = (frames, find, rest, what, below = false) => {
+  const items = frames.map(([t, drawn]) => [t, drawn.texts.find((item) => item.alpha > 0 && find(item))]).filter(([, item]) => item);
+  const values = items.map(([, item]) => item.y);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  rising(below ? values.map((y) => -y) : values, what);
+  assert.ok(distinct(values) >= 5 && within(values[0], rest + (below ? DROP : -DROP), 1) && within(values[values.length - 1], rest), `${what} comes ${DROP} px into place`);
+  return items[0][0];
+};
+// A ring path that closes in on its box from CLOSE_IN px out, in its colour; gives when it was first seen.
+const ringCloses = (frames, color, box, what) => {
+  const own = (drawn) => drawn.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6) && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6) && within(item.box[3] - item.box[1] - (item.box[2] - item.box[0]), box[3] - box[2], 1e-6));
+  const widths = frames.map(([, drawn]) => own(drawn)).filter(Boolean).map((item) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  rising(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(distinct(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths[widths.length - 1], box[2]), `the ring on ${what} is seen closing in`);
+  return frames.find(([, drawn]) => own(drawn))[0];
+};
+// A reply mark (2 px wide) in a colour on a call's row: it grows from its middle to 12 px.
+const markGrows = (frames, color, place, seconds, what) => {
+  const marks = frames.map(([, drawn]) => drawn.rects.find((item) => item.color === color && item.w === 2 && within(item.x, xOf(seconds)) && item.y < AXIS_Y)).filter(Boolean);
+  rising(marks.map((item) => item.h), what);
+  assert.ok(distinct(marks.map((item) => item.h)) >= 5 && within(marks.at(-1).h, 12) && marks.every((item) => Math.abs(item.y + item.h / 2 - (rowY(place) + 1)) < 1e-9), `${what} grows from its middle to 12 px`);
+};
+const slowCalls = trace.slow.map((number) => [number - 1, trace.calls[number - 1], number]);
+
+test('once the clock has drawn every call, rings close on the two slow calls, one after the other', () => {
+  const frames = framesIn(beatOf('intro'));
+  const ringed = slowCalls.map(([place, call, number]) => ringCloses(frames, COLOR.ink, spanBox(place, 0, call.first), `call ${number}`));
+  rising(ringed, 'call 7, then call 14');
+  assert.equal(distinct(ringed), 2);
+  assert.ok(scene(ringed[0]).rows.every((row) => row.grown === row.first), 'every call is drawn in full first');
+});
+
+test('as shipped: the timeout line is drawn down as its label drops in, rings close on the call waited for in full and then on the part of the other that is dropped, the reply marks grow, and the numbers rise in', () => {
+  const frames = framesIn(beatOf('shipped'));
+  const lows = frames.map(([, drawn]) => drawn.rects.filter((item) => item.color === COLOR.red && item.w === 1 && within(item.x, xOf(TIMEOUT)))).filter((dashes) => dashes.length).map((dashes) => Math.max(...dashes.map((item) => item.y + item.h)));
+  rising(lows, 'the timeout line');
+  assert.ok(distinct(lows) >= 5 && lows[0] < ROW_TOP + 40 && within(lows.at(-1), AXIS_Y - 4), 'the timeout line is seen drawn down to the axis');
+  comesIn(frames, (item) => item.text === `timeout ${TIMEOUT.toFixed(2)}`, ROW_TOP - 12, 'the timeout label');
+  const [[seven, waitedCall], [fourteen, droppedCall]] = slowCalls;
+  assert.ok(waitedCall.first <= TIMEOUT && droppedCall.first > TIMEOUT);
+  const full = ringCloses(frames, COLOR.red, spanBox(seven, 0, waitedCall.first), 'call 7, waited for in full');
+  const dropped = ringCloses(frames, COLOR.red, spanBox(fourteen, TIMEOUT, droppedCall.first), 'the part of call 14 that is dropped');
+  assert.ok(full < dropped, 'the call waited for, then the call dropped');
+  for (const [place, call, number] of slowCalls) markGrows(frames, COLOR.red, place, call.shipped, `the reply as shipped of call ${number}`);
+  comesIn(frames, (item) => item.text.startsWith('as shipped, a timeout of'), 352, 'the numbers as shipped', true);
+});
+
+test('a green line sweeps out to the delay counting the first attempts that have answered, 18 of 20 at 0.44, and then the dotted delay line is drawn down as its label drops in', () => {
+  const frames = framesIn(beatOf('delay'));
+  const sweeps = frames.map(([t, drawn]) => [t, drawn.rects.find((item) => item.color === COLOR.green && item.w === 1 && within(item.h, AXIS_Y - ROW_TOP + 8)), drawn.texts.find((item) => item.text.endsWith(' answered'))]).filter(([, line]) => line);
+  rising(sweeps.map(([, line]) => line.x), 'the sweep');
+  assert.ok(distinct(sweeps.map(([, line]) => line.x)) >= 5 && within(sweeps.at(-1)[1].x, xOf(DELAY)), 'the sweep is seen going out to the delay');
+  for (const [, line, count] of sweeps) {
+    const seconds = (line.x - xOf(0)) / (xOf(1) - xOf(0));
+    assert.equal(count.text, `${FIRSTS.filter((first) => first <= seconds + 1e-9).length} of ${FIRSTS.length} answered`, 'the count is of the first attempts that have answered by the line');
+    assert.ok(within(count.x, line.x + 6));
+  }
+  assert.equal(sweeps.at(-1)[2].text, '18 of 20 answered');
+  assert.equal(Math.ceil(SHARE * FIRSTS.length / 100), 18, 'the 18th answer of 20 is where 90 in a hundred have answered');
+  const dashed = frames.find(([, drawn]) => drawn.rects.some((item) => item.color === COLOR.green && item.w === 1 && item.h <= 4))[0];
+  assert.ok(dashed > sweeps.at(-1)[0], 'the dotted line comes once the sweep has made its count');
+  comesIn(frames, (item) => item.text === `delay ${DELAY.toFixed(2)}`, ROW_TOP - 12, 'the delay label');
+});
+
+test('with the rule each green reply mark grows from its middle under a ring, call 7 then call 14, and the numbers with the rule rise in', () => {
+  const frames = framesIn(beatOf('hedge'));
+  const ringed = slowCalls.map(([place, call, number]) => {
+    markGrows(frames, COLOR.green, place, call.rule, `the reply with the rule of call ${number}`);
+    return ringCloses(frames, COLOR.green, markBox(place, call.rule), `the reply with the rule of call ${number}`);
+  });
+  rising(ringed, 'call 7, then call 14');
+  assert.equal(distinct(ringed), 2);
+  comesIn(frames, (item) => item.text.startsWith('with the rule, a delay of'), 370, 'the numbers with the rule', true);
+});
+
+test('the p95 and the slowest reply are calls 7 and 14: each reply slides from where it came as shipped to where it comes with the rule, under a ring, as the line saying so rises in', () => {
+  const frames = framesIn(beatOf('tail'));
+  comesIn(frames, (item) => item.text.startsWith('the median stays'), 388, 'the tail line', true);
+  const sorted = (key) => trace.calls.map((call) => call[key]).sort((one, other) => one - other);
+  assert.deepEqual([sorted('shipped')[18], sorted('shipped')[19], sorted('rule')[18], sorted('rule')[19]], [trace.calls[6].shipped, trace.calls[13].shipped, trace.calls[6].rule, trace.calls[13].rule], 'the 19th and 20th replies are those of calls 7 and 14, both ways');
+  assert.deepEqual([trace.shipped.p95, trace.shipped.slowest, trace.rule.p95, trace.rule.slowest], [2.4, 3.41, 0.78, 0.85]);
+  let previous = 0;
+  for (const [place, call, number] of slowCalls) {
+    const xs = frames.map(([, drawn]) => drawn.rects.find((item) => item.color === COLOR.ink && item.w === 2 && item.h === 12 && within(item.y, rowY(place) - 5))).filter(Boolean).map((item) => item.x);
+    rising(xs.map((x) => -x), `the reply of call ${number}`);
+    assert.ok(distinct(xs) >= 5 && xs[0] > xOf(call.shipped) - 30 && xs.at(-1) < xOf(call.rule) + 30, `the reply of call ${number} is seen sliding from ${call.shipped} to ${call.rule}`);
+    const ringed = ringCloses(frames, COLOR.green, markBox(place, call.rule), `the reply with the rule of call ${number}`);
+    assert.ok(ringed > previous, 'call 7, then call 14');
+    previous = ringed;
+  }
+});
+
+test('the price: a ring on the one second attempt the timeout made, then on the two the rule makes, as the line saying so rises in', () => {
+  const frames = framesIn(beatOf('cost'));
+  comesIn(frames, (item) => item.text.startsWith('the price:'), 406, 'the price line', true);
+  const [, [fourteen, droppedCall]] = slowCalls;
+  const red = ringCloses(frames, COLOR.red, spanBox(fourteen, TIMEOUT, TIMEOUT + droppedCall.second, 0, 9), 'the second attempt as shipped');
+  const green = slowCalls.map(([place, call, number]) => ringCloses(frames, COLOR.green, spanBox(place, DELAY, DELAY + call.second, 0, 9), `the second attempt with the rule of call ${number}`));
+  rising([red, ...green], 'the one attempt as shipped, then the two with the rule');
+  assert.equal(distinct([red, ...green]), 3);
+  assert.deepEqual([trace.shipped.attempts - CALLS.length, trace.rule.attempts - CALLS.length], [1, 2]);
+});
+
+test('the practice rings what each losing attempt would have gone on to run, which adds up to the replica seconds saved, as the line saying so rises in', () => {
+  const frames = framesIn(beatOf('practice'));
+  comesIn(frames, (item) => item.text.startsWith('practice:'), 424, 'the practice line', true);
+  const ringed = slowCalls.map(([place, call, number]) => ringCloses(frames, COLOR.amber, spanBox(place, call.rule, call.first), `what the losing attempt of call ${number} would have run`));
+  rising(ringed, 'call 7, then call 14');
+  assert.equal(distinct(ringed), 2);
+  const saved = slowCalls.reduce((sum, [, call]) => sum + call.first - call.rule, 0);
+  assert.ok(Math.abs(saved - (trace.practice.full - trace.practice.stopped)) < 1e-9, `the ringed lengths add up to ${saved}, the replica seconds saved`);
+});
+
+test('every step ends on its own picture: no ring, no sweep or count, no sliding reply, every reply mark whole and every text at rest', () => {
+  const rests = new Set([30, ROW_TOP - 12, AXIS_Y + 16, 352, 370, 388, 406, 424, 464, ...CALLS.map((call, place) => rowY(place) + 4)].map((y) => y.toFixed(6)));
+  for (const beat of timeline.beats) {
+    const drawn = drawnAt(beat.start + beat.duration - 1e-6);
+    assert.equal(drawn.paths.length, 0, `no ring at the end of ${beat.kind}`);
+    assert.ok(!drawn.texts.some((item) => item.text.endsWith(' answered')) && !drawn.rects.some((item) => item.w === 1 && item.h > 4 && item.y < AXIS_Y), `no sweep at the end of ${beat.kind}`);
+    assert.ok(!drawn.rects.some((item) => item.color === COLOR.ink && item.w === 2), `no sliding reply at the end of ${beat.kind}`);
+    for (const item of drawn.rects.filter((rect) => rect.w === 2 && rect.y < AXIS_Y)) assert.ok(within(item.h, 12), `reply marks whole at the end of ${beat.kind}`);
+    for (const item of drawn.texts) assert.ok(rests.has(item.y.toFixed(6)), `"${item.text}" in place at the end of ${beat.kind}`);
+  }
 });

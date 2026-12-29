@@ -255,8 +255,16 @@ export const content = {
           what the reference leaves: o18 and the emails of run 4, and the emails of
           run 5. Then come the verdicts by the state: pass for runs 1, 2, and 3. A
           mark stands before run 2 and run 3, which fail only by their steps. Three
-          lines give the results, and a last line the practice variation. Step
-          through with the buttons. The figure rests for two minutes before it plays
+          lines give the results, and a last line the practice variation. In motion,
+          each box, verdict, and cell drops into its place as it comes, and the lines
+          of text rise in. Rings close on the calls of the reference; on the reads of
+          run 2, and on the calls of run 3, made in another order; on the run that
+          passes by the steps, and then on the failures of run 2 and run 3; on the
+          state of the reference, and on that of run 2, which its reads leave as it
+          is; on the runs that pass by the state, and on what run 4 and then run 5
+          leave wrong; on the marks, which grow before run 2 and run 3, and on both
+          of their verdicts; and on what the practice compares and how many runs it
+          passes. Step through with the buttons. The figure rests for two minutes before it plays
           again, and the motion setting in the site header can slow or stop it. Every
           result comes from the same functions in the browser and is compared with
           the Python run.

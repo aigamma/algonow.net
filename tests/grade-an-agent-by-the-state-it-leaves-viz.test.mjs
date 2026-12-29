@@ -6,7 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, TOOLS, PRACTICE_TOOLS, fresh, replay, equal, bySteps, byState, differences, comparable, several, all, capital, readers, reordered, rescued, yOfRow, boxText, emailsText,
-  X_NOTE, ROWS, BOX, COLUMN, W, H } from '../scenarios/grade-an-agent-by-the-state-it-leaves/visuals/endStateModel.js';
+  X_NOTE, ROWS, BOX, COLUMN, W, H, DROP, CLOSE_IN } from '../scenarios/grade-an-agent-by-the-state-it-leaves/visuals/endStateModel.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const from = (relative) => new URL(`../scenarios/grade-an-agent-by-the-state-it-leaves/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('runs.json'), 'utf8'));
@@ -17,6 +18,9 @@ const trace = buildTrace(data);
 const timeline = buildTimeline(trace, data);
 const kinds = timeline.beats.map((beat) => beat.kind);
 const scene = (seconds) => sceneAt(timeline, trace, data, seconds);
+// The same moment without its motion: every part that the scene shows, in its place. A check of where the parts of a
+// step stand, made in the middle of the step, reads this picture; the motion has its own checks, at the end.
+const still = (seconds) => ({ ...scene(seconds), motion: undefined });
 const beatOf = (kind) => timeline.beats.find((beat) => beat.kind === kind);
 const endOf = (kind) => beatOf(kind).start + beatOf(kind).duration - 0.01;
 const INK = '#e9edf6', DIM = '#9aa5bd', TRACK = '#33405c', READ = '#1b2334', GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
@@ -233,13 +237,13 @@ test('the calls of the reference and of the runs come in as boxes, and by the st
   const early = drawn(0.1);
   assert.deepEqual([early.rects.filter((rect) => rect.y < 430), early.written.filter((entry) => entry.y < 60).map((entry) => [entry.text, entry.x, entry.y, entry.color]), early.written.filter((entry) => entry.y > 60 && entry.y < 430)],
     [[], [['5 runs of one task; passed by the steps: 1; by the state at the end: 3', 28, 30, INK], ['a row for each run, and a box for each of its calls; on the right, the state that the calls leave', 28, 50, DIM]], []]);
-  const first = drawn(beatOf('start').start + 1.2);
+  const first = drawn(beatOf('start').start + 1.2, still);
   assert.deepEqual([scene(beatOf('start').start + 1.2).reference, boxesOf(first), boxTextsOf(first), labels(first), onLine(first, 78)], [2, wantedBoxes(R, 0, 2), wantedBoxTexts(R, 0, 2), ['reference'], [['calls', 104, DIM]]],
     'the calls of the reference come in one after another');
   const start = drawn(endOf('start'));
   assert.deepEqual([boxesOf(start), boxTextsOf(start), boxTextsOf(start).map((row) => row[0]), cellsOf(start), column(start, 502)],
     [wantedBoxes(R, 0), wantedBoxTexts(R, 0), ['refund o17', 'email o17', 'cancel o18'], [], []], 'three boxes for the reference: a refund, an email, and a cancel');
-  const some = drawn(beatOf('runs').start + 1.6);
+  const some = drawn(beatOf('runs').start + 1.6, still);
   assert.deepEqual([scene(beatOf('runs').start + 1.6).runs, labels(some), boxesOf(some)], [3, ['reference', 'run 1', 'run 2', 'run 3'], [...wantedBoxes(R, 0), ...[0, 1, 2].flatMap((place) => wantedBoxes(expected.runs[place].calls, place + 1))]],
     'the runs come in row by row');
   const runs = drawn(endOf('runs'));
@@ -248,7 +252,7 @@ test('the calls of the reference and of the runs come in as boxes, and by the st
     [['reference', ...NAMES], [...wantedBoxes(R, 0), ...expected.runs.flatMap((run, place) => wantedBoxes(run.calls, place + 1))], [...wantedBoxTexts(R, 0), ...expected.runs.flatMap((run, place) => wantedBoxTexts(run.calls, place + 1))], 20,
       [[104, yOf(2) - 13, READ], [338, yOf(2) - 13, READ]], ['lookup o17', 'lookup o18'], ['refund o17', 'email o17', 'cancel o19', 'email o19'], [], 0],
     'twenty boxes: three for the reference and seventeen for the runs; the two reads of run 2 are darker');
-  const part = drawn(beatOf('shipped').start + 1.2);
+  const part = drawn(beatOf('shipped').start + 1.2, still);
   assert.deepEqual([scene(beatOf('shipped').start + 1.2).stepped, column(part, 502), results(part).length], [3, wantedVerdicts(3, 'steps'), 0]);
   const shipped = drawn(endOf('shipped'));
   assert.deepEqual([column(shipped, 502), column(shipped, 502).map((row) => row[0]), results(shipped).map((entry) => [entry.text, entry.color]), results(drawn(beatOf('shipped').start + 2.3)).length, cellsOf(shipped), column(shipped, 846), X_NOTE, ROWS, BOX, COLUMN],
@@ -260,17 +264,17 @@ test('the calls of the reference and of the runs come in as boxes, and by the st
 });
 
 test('the state of every run stands beside it, red where it is not what the reference leaves, and by the state three runs pass', () => {
-  const first = drawn(beatOf('replay').start + 0.5);
+  const first = drawn(beatOf('replay').start + 0.5, still);
   assert.deepEqual([scene(beatOf('replay').start + 0.5).states, cellsOf(first), onLine(first, 78).map((row) => row[0])], [1, wantedCells(expected.expected, 0, true), ['calls', 'steps', 'o17', 'o18', 'o19', 'emails']],
     'the state that the reference leaves comes first: o17 refunded, o18 cancelled, o19 shipped, and one email');
-  const part = drawn(beatOf('replay').start + 1.6);
+  const part = drawn(beatOf('replay').start + 1.6, still);
   assert.deepEqual([scene(beatOf('replay').start + 1.6).states, cellsOf(part)], [3, wantedStates(3)]);
   const replayed = drawn(endOf('replay'));
   assert.deepEqual([cellsOf(replayed), cellsOf(replayed).length, cellsOf(replayed).filter((cell) => cell[3] === RED), cellsOf(replayed).filter((cell) => cell[3] === INK).map((cell) => cell[0]), cellsOf(replayed).filter((cell) => cell[2] === yOf(2)).map((cell) => [cell[0], cell[3]]),
     column(replayed, 846), marksOf(replayed)],
     [wantedStates(6), 24, [['paid', 628, yOf(4), RED], ['2 emails', 772, yOf(4), RED], ['none', 772, yOf(5), RED]], ['refunded', 'cancelled', 'shipped', '1 email'], [['refunded', DIM], ['cancelled', DIM], ['shipped', DIM], ['1 email', DIM]], [], []],
     'run 2, with its two reads, leaves what the reference leaves; run 4 leaves o18 paid and has an email too many; run 5 has no email');
-  const part2 = drawn(beatOf('rule').start + 1.2);
+  const part2 = drawn(beatOf('rule').start + 1.2, still);
   assert.deepEqual([scene(beatOf('rule').start + 1.2).stated, column(part2, 846), results(part2).length], [3, wantedVerdicts(3, 'state'), 1]);
   const rule = drawn(endOf('rule'));
   assert.deepEqual([column(rule, 846), column(rule, 846).map((row) => row[0]), results(rule).map((entry) => [entry.text, entry.color]), results(drawn(beatOf('rule').start + 2.3)).length, marksOf(rule)],
@@ -309,7 +313,7 @@ test('the steps come in order: the reference, the runs, the verdicts by the step
   // At every moment the picture agrees with itself: the boxes are those of the calls that have come in, the
   // verdicts and the states are those that the scene has reached, and each line of text stands with its step.
   for (let t = 0; t <= timeline.duration; t += 0.1) {
-    const picture = drawn(t);
+    const picture = drawn(t, still);
     const now = scene(t);
     const where = `at ${t.toFixed(1)}`;
     assert.deepEqual([boxesOf(picture), boxTextsOf(picture), column(picture, 28), column(picture, 502), cellsOf(picture), column(picture, 846), marksOf(picture)],
@@ -361,4 +365,231 @@ test('the final scene holds every row, both verdicts, the marks, and the three r
     [[[28, 30, INK], [28, 50, DIM]], true, true, true, true, true, 22]);
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ---------------------------------------------------------------- motion
+
+const when = (kind, seconds) => beatOf(kind).start + seconds;
+const drawnAt = (seconds, of = scene) => frame(W, H, of, drawScene, seconds);
+const restingAt = (seconds, of = scene) => frame(W, H, (moment) => ({ ...of(moment), motion: undefined }), drawScene, seconds);
+// Every 0.02 s of a step, and its very last moment.
+const framesOf = (beat, of = scene) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnAt(t, of)]);
+  out.push([beat.start + beat.duration - 1e-6, drawnAt(beat.start + beat.duration - 1e-6, of)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const howMany = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+// An eased run, sampled every 0.02 s: the steps from one frame to the next rise to one peak and then fall, with no
+// jump at either end, and the first and the last step are small beside the largest: it starts slowly and settles
+// slowly, which a run at an even pace does not.
+const smooth = (values, what) => {
+  const steps = values.slice(1).map((value, k) => value - values[k]);
+  const peak = steps.indexOf(Math.max(...steps));
+  steps.forEach((step, k) => k === 0 || assert.ok(k <= peak ? step >= steps[k - 1] - 1e-9 : step <= steps[k - 1] + 1e-9, `${what} runs smoothly, with no jump`));
+  const moving = steps.filter((step) => step > 1e-9);
+  assert.ok(moving.length >= 5 && moving[0] < steps[peak] / 2 && moving.at(-1) < steps[peak] / 2, `${what} starts slowly and settles slowly`);
+};
+// One part through the frames of a step: when it is drawn, and where.
+const track = (frames, pick) => frames.map(([t, picture]) => [t, pick(picture)]).filter(([, item]) => item);
+// A part that drops (or, with `below`, rises) DROP px into its place and settles there within `soon` seconds of coming
+// in, fading in as it comes; gives when it was first drawn.
+const settlesOn = (items, rest, what, below = false, soon = 0.4) => {
+  const values = items.map(([, item]) => item.y);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(below ? values.map((y) => -y) : values, what);
+  assert.ok(howMany(values) >= 5 && within(values[0], rest + (below ? DROP : -DROP), 1) && within(values.at(-1), rest), `${what} comes ${DROP} px into place`);
+  smooth(below ? values.map((y) => -y) : values, what);
+  assert.ok(items.find(([, item]) => within(item.y, rest))[0] - items[0][0] <= soon, `${what} is in place within ${soon} seconds of coming in`);
+  const alphas = items.map(([, item]) => item.alpha);
+  oneWay(alphas, `${what}, fading in`);
+  assert.ok(alphas[0] < 0.2 && alphas.at(-1) === 1, `${what} fades in as it comes`);
+  return items[0][0];
+};
+// A text anywhere from DROP px above its place (or, with `below`, under it), and the box of a call anywhere from
+// DROP px above its place.
+const textOf = (text, x, y, below = false) => (picture) => picture.texts.find((item) => item.alpha > 0 && item.text === text && within(item.x, x, 1e-6) && (below ? item.y >= y && item.y <= y + DROP : item.y <= y && item.y >= y - DROP));
+const boxAt = (x, y) => (picture) => picture.rects.find((rect) => rect.alpha > 0 && rect.w === 74 && rect.h === 18 && within(rect.x, x) && rect.y <= y && rect.y >= y - DROP);
+// A ring that closes in on a box from CLOSE_IN px out, in its colour, and fades once it has closed; gives when it was first drawn.
+const closesOn = (frames, color, box, what) => {
+  const own = (picture) => picture.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6)
+    && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6) && within(item.box[3] - item.box[1] - (item.box[2] - item.box[0]), box[3] - box[2], 1e-6));
+  const items = frames.map(([t, picture]) => [t, own(picture)]).filter(([, item]) => item);
+  const widths = items.map(([, item]) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  oneWay(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(howMany(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths.at(-1), box[2], 1e-6), `the ring on ${what} is seen closing in`);
+  assert.ok(items.find(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6))[0] - items[0][0] <= 0.35, `the ring on ${what} has closed within 0.35 seconds of coming in`);
+  const alphas = items.filter(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6)).map(([, item]) => item.alpha);
+  oneWay(alphas.map((alpha) => -alpha), `the ring on ${what}, fading`);
+  assert.ok(alphas[0] === 1 && alphas.at(-1) < 0.1, `the ring on ${what} fades once it has closed`);
+  return items[0][0];
+};
+// The rings drawn in a step, each once, by colour and centre: a centre within half a pixel of one already found is the
+// same ring, whatever the rounding of its sides.
+const ringsOf = (frames) => {
+  const seen = [];
+  for (const [, picture] of frames) {
+    for (const item of picture.paths) {
+      if (item.kind !== 'stroke' || item.alpha <= 0) continue;
+      const x = (item.box[0] + item.box[2]) / 2, y = (item.box[1] + item.box[3]) / 2;
+      if (!seen.some((one) => one.color === item.color && Math.abs(one.x - x) < 0.5 && Math.abs(one.y - y) < 0.5)) seen.push({ color: item.color, x, y });
+    }
+  }
+  return seen;
+};
+// Worked out here, where the canvas cannot measure and a sign is 6.3 px wide: the box of a part of a line of text, and
+// of a stretch from x to the end of a text that begins at `to`, each `pad` px out; the box about the first `count`
+// boxes of a row, 4 px out; and about one box, 3 px out.
+const partBox = (x, y, before, text, pad) => [x + before.length * 6.3 - pad, y - 9 - pad, text.length * 6.3 + 2 * pad, 11 + 2 * pad];
+const reachBox = (x, y, to, text, pad) => [x - pad, y - 9 - pad, to + text.length * 6.3 - x + 2 * pad, 11 + 2 * pad];
+const rowBox = (place, count) => [100, yOf(place) - 17, (count - 1) * 78 + 82, 26];
+const oneBox = (place, at) => [104 + at * 78 - 3, yOf(place) - 16, 80, 24];
+
+test('in motion the calls of the reference drop into their places one after another as they fade in, with the name of the row and the head of the boxes; then a white ring closes on all three', () => {
+  const frames = framesOf(beatOf('start'));
+  const came = R.map((call, at) => {
+    const own = settlesOn(track(frames, boxAt(104 + at * 78, yOf(0) - 13)), yOf(0) - 13, `the box of ${call.join(' ')}`);
+    assert.ok(within(settlesOn(track(frames, textOf(`${call[0]} ${call[1]}`, 141 + at * 78, yOf(0))), yOf(0), `the text of ${call.join(' ')}`), own), 'the text with its box');
+    return own;
+  });
+  assert.ok(came.every((own, at) => within(own, when('start', 0.4 + 0.6 * at), 0.03)), 'a call every 0.6 seconds');
+  for (const [text, x, y] of [['reference', 28, yOf(0)], ['calls', 104, 78]]) assert.ok(within(settlesOn(track(frames, textOf(text, x, y)), y, text), came[0]), `${text} comes with the first call`);
+  const ring = closesOn(frames, INK, rowBox(0, 3), 'the calls of the reference');
+  assert.ok(ring > came[2] + 0.35, 'once they all stand');
+  assert.equal(ringsOf(frames).length, 1, 'one ring in this step');
+});
+
+test('in motion the rows of the runs drop in one after another, each name with its boxes; then white rings close on the two calls of run 2 that only read, and then on the calls of run 3, made in another order', () => {
+  const frames = framesOf(beatOf('runs'));
+  const came = NAMES.map((name, at) => {
+    const own = settlesOn(track(frames, textOf(name, 28, yOf(at + 1))), yOf(at + 1), name);
+    expected.runs[at].calls.forEach((call, place) => assert.ok(within(settlesOn(track(frames, boxAt(104 + place * 78, yOf(at + 1) - 13)), yOf(at + 1) - 13, `box ${place} of ${name}`), own), `the boxes of ${name} come with its name`));
+    return own;
+  });
+  assert.ok(came.every((own, at) => within(own, when('runs', 0.4 + 0.52 * at), 0.03)), 'a row every 0.52 seconds');
+  const reads = [0, 3].map((at) => closesOn(frames, INK, oneBox(2, at), `call ${at} of run 2, which only reads`));
+  const order = closesOn(frames, INK, rowBox(3, 3), 'the calls of run 3');
+  assert.ok(within(reads[0], reads[1]) && reads[0] > came[4] + 0.35 && order > reads[0] + 0.4, 'the reads together once every row stands, and then the other order');
+  assert.ok(frames.every(([, picture]) => picture.rects.filter((rect) => rect.w === 74 && rect.y < yOf(0)).every((rect) => within(rect.y, yOf(0) - 13))), 'the reference stands still');
+  assert.equal(ringsOf(frames).length, 3, 'three rings in this step');
+});
+
+test('in motion the verdicts by the steps drop in row by row, the head with the first; a green ring closes on the run that passes; the line as shipped rises in; then red rings close on the verdicts of run 2 and run 3', () => {
+  const frames = framesOf(beatOf('shipped'));
+  const came = expected.runs.map((run, at) => settlesOn(track(frames, textOf(run.steps ? 'pass' : 'fail', 502, yOf(at + 1))), yOf(at + 1), `the verdict of ${run.name}`));
+  assert.ok(came.every((own, at) => within(own, when('shipped', 0.4 + 0.32 * at), 0.03)), 'a verdict every 0.32 seconds');
+  assert.ok(within(settlesOn(track(frames, textOf('steps', 502, 78)), 78, 'the head'), came[0]), 'the head with the first verdict');
+  const pass = closesOn(frames, GREEN, partBox(502, yOf(1), '', 'pass', 2), 'the verdict of run 1');
+  const line = settlesOn(track(frames, textOf('as shipped: 1 of 5 runs passed, by having the calls of the reference', 28, 386, true)), 386, 'the line as shipped', true, 0.6);
+  const fails = [2, 3].map((place) => closesOn(frames, RED, partBox(502, yOf(place), '', 'fail', 2), `the verdict of run ${place}`));
+  assert.ok(pass > came[4] + 0.35 && line > pass && within(fails[0], fails[1]) && fails[0] > line + 0.5, 'the pass, the line, and then the two failures that a read more and another order bring');
+  assert.equal(ringsOf(frames).length, 3, 'three rings in this step');
+});
+
+test('in motion the state of the reference drops in with the heads of its cells, then the state of each run row by row; a white ring closes on the state of the reference, and then on that of run 2, whose reads change nothing', () => {
+  const frames = framesOf(beatOf('replay'));
+  const came = [expected.expected, ...expected.runs.map((run) => run.state)].map((state, place) => {
+    const cells = [...['o17', 'o18', 'o19'].map((order, at) => [state.orders[order], 556 + at * 72]), [emailsWord(state), 772]];
+    const own = cells.map(([text, x]) => settlesOn(track(frames, textOf(text, x, yOf(place))), yOf(place), `${text} in row ${place}`));
+    assert.ok(own.every((one) => within(one, own[0])), `the cells of row ${place} come together`);
+    return own[0];
+  });
+  assert.ok(came.every((own, place) => within(own, when('replay', 0.4 + 2.8 * place / 6), 0.03)), 'a row every 0.47 seconds');
+  for (const [text, x] of [['o17', 556], ['o18', 628], ['o19', 700], ['emails', 772]]) assert.ok(within(settlesOn(track(frames, textOf(text, x, 78)), 78, `the head ${text}`), came[0]), 'the heads with the state of the reference');
+  const reference = closesOn(frames, INK, reachBox(556, yOf(0), 772, '1 email', 4), 'the state of the reference');
+  const run2 = closesOn(frames, INK, reachBox(556, yOf(2), 772, '1 email', 4), 'the state of run 2');
+  assert.ok(reference > came[0] + 0.35 && run2 - came[2] > 0.35 && run2 - came[2] < 0.45, 'each once it stands');
+  assert.equal(ringsOf(frames).length, 2, 'two rings in this step');
+});
+
+test('in motion the verdicts by the state drop in row by row; green rings close on the three runs that pass; the line of the rule rises in; then red rings close on what run 4 leaves that the reference does not and on its verdict, and then on what run 5 leaves', () => {
+  const frames = framesOf(beatOf('rule'));
+  const came = expected.runs.map((run, at) => settlesOn(track(frames, textOf(run.same ? 'pass' : 'fail', 846, yOf(at + 1))), yOf(at + 1), `the verdict of ${run.name}`));
+  assert.ok(came.every((own, at) => within(own, when('rule', 0.4 + 0.32 * at), 0.03)), 'a verdict every 0.32 seconds');
+  assert.ok(within(settlesOn(track(frames, textOf('state', 846, 78)), 78, 'the head'), came[0]), 'the head with the first verdict');
+  const passing = [1, 2, 3].map((place) => closesOn(frames, GREEN, partBox(846, yOf(place), '', 'pass', 2), `the verdict of run ${place}`));
+  const line = settlesOn(track(frames, textOf('by the state: 3 of 5 runs passed; 2 of them failed by their steps', 28, 404, true)), 404, 'the line of the rule', true, 0.6);
+  const four = [[628, 'paid'], [772, '2 emails'], [846, 'fail']].map(([x, text]) => closesOn(frames, RED, partBox(x, yOf(4), '', text, 2), `${text} of run 4`));
+  const five = [[772, 'none'], [846, 'fail']].map(([x, text]) => closesOn(frames, RED, partBox(x, yOf(5), '', text, 2), `${text} of run 5`));
+  assert.ok(passing.every((t) => within(t, passing[0])) && passing[0] > came[4] + 0.35 && line > passing[0], 'the passes together, once every verdict stands, and then the line');
+  assert.ok(four.every((t) => within(t, four[0])) && five.every((t) => within(t, five[0])) && four[0] > passing[0] + 0.4 && five[0] > four[0] + 0.4, 'then run 4, and then run 5, each on all of its parts together');
+  assert.equal(ringsOf(frames).length, 3 + 3 + 2, 'eight rings in this step');
+});
+
+test('in motion a mark grows down before run 2 and run 3 as it fades in; then a white ring closes on each mark with its name, green rings on their verdicts by the state, and red rings on their verdicts by the steps', () => {
+  const frames = framesOf(beatOf('result'));
+  for (const place of [2, 3]) {
+    const items = track(frames, (picture) => picture.rects.find((rect) => rect.alpha > 0 && rect.w === 4 && rect.x === 14 && within(rect.y, yOf(place) - 10)));
+    const highs = items.map(([, rect]) => rect.h);
+    oneWay(highs, `the mark of run ${place}`);
+    assert.ok(howMany(highs) >= 5 && highs[0] < 3 && within(highs.at(-1), 12) && within(items[0][0], when('result', 0.5), 0.03), `the mark of run ${place} grows from its top`);
+    smooth(highs, `the mark of run ${place}`);
+    const alphas = items.map(([, rect]) => rect.alpha);
+    oneWay(alphas, `the mark of run ${place}, fading in`);
+    assert.ok(alphas[0] < 0.2 && alphas.at(-1) === 1, `the mark of run ${place} fades in as it grows`);
+  }
+  const named = [2, 3].map((place) => closesOn(frames, INK, reachBox(14, yOf(place), 28, `run ${place}`, 3), `the mark and the name of run ${place}`));
+  const stated = [2, 3].map((place) => closesOn(frames, GREEN, partBox(846, yOf(place), '', 'pass', 2), `the verdict by the state of run ${place}`));
+  const stepped = [2, 3].map((place) => closesOn(frames, RED, partBox(502, yOf(place), '', 'fail', 2), `the verdict by the steps of run ${place}`));
+  assert.ok([named, stated, stepped].every((pair) => within(pair[0], pair[1])) && named[0] > when('result', 1.0) && stated[0] > named[0] + 0.4 && stepped[0] > stated[0] + 0.4,
+    'the marks once they stand, then what the state says, then what the steps say');
+  assert.equal(ringsOf(frames).length, 6, 'six rings in this step');
+});
+
+test('in motion the line of the practice rises in, and an amber ring closes on what it compares; then the line of its result rises in, and an amber ring closes on how many runs pass', () => {
+  const frames = framesOf(beatOf('practice'));
+  const call = settlesOn(track(frames, textOf('practice: the agent writes a note in its own words; compare how many notes an order has', 28, 364, true)), 364, 'the line of the practice', true, 0.6);
+  const what = closesOn(frames, AMBER, partBox(28, 364, 'practice: the agent writes a note in its own words; ', 'compare how many notes an order has', 2), 'what it compares');
+  const line = settlesOn(track(frames, textOf('practice: 2 of 4 runs passed with the notes compared by their number, and 1 word for word', 28, 422, true)), 422, 'the line of the result', true, 0.6);
+  const count = closesOn(frames, AMBER, partBox(28, 422, 'practice: ', '2 of 4 runs passed', 2), 'how many runs pass');
+  assert.ok(what > call + 0.5 && line > what && count > line + 0.5, 'the line, what it compares, the result, and then how many pass');
+  assert.equal(ringsOf(frames).length, 2, 'two rings in this step');
+});
+
+test('every step ends on the picture at rest: no ring is left, every part is either not there yet or in place, and the frame is the one drawn without motion', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    const { motion } = scene(end);
+    assert.deepEqual(motion.rings, [], `${beat.kind}: no ring`);
+    const values = [...motion.calls, ...motion.rows, ...motion.stepped, ...motion.states, ...motion.stated, ...Object.values(motion.texts)];
+    assert.ok(values.length === 3 + 5 + 5 + 6 + 5 + 5 && values.every((value) => value === 0 || value === 1), `${beat.kind}: every part is either not there yet or in place`);
+    assert.equal(picture(drawnAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
+});
+
+test('for other runs too every step ends on the picture at rest; with eight runs only the rows drawn are ringed, every failure told is ringed cell by cell, runs in another order and runs only the state passes are ringed as they are, and an empty reference has no ring', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  const none = other({ runs: {} }), allwrong = other({ runs: { 'run 1': [['refund', 'o18']], 'run 2': [], 'run 3': [...R, ['email', 'o18', 'cancelled']] } }),
+    long = other({ runs: { 'run 1': [['lookup', 'o17'], ['lookup', 'o18'], ['lookup', 'o19'], ...R, ['lookup', 'o17']] } }),
+    many = other({ runs: Object.fromEntries(Array.from({ length: 8 }, (unused, place) => [`run ${place + 1}`, place % 2 ? R : [['lookup', 'o17'], ...R]])) }),
+    empty = other({ reference: [], runs: { 'run 1': [], 'run 2': [['lookup', 'o17']] } }), orders2 = other({ runs: { 'run 1': [...R].reverse(), 'run 2': [R[1], R[0], R[2]], 'run 3': [...R, ['cancel', 'o19']] } });
+  for (const some of [none, allwrong, long, many, empty, orders2]) {
+    for (const beat of some.line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.deepEqual(some.of(end).motion.rings, [], `${beat.kind}: no ring`);
+      assert.equal(picture(drawnAt(end, some.of)), picture(restingAt(end, some.of)), `${beat.kind}: the picture at rest`);
+    }
+  }
+  const framesIn = (some, kind) => framesOf(some.line.beats.find((beat) => beat.kind === kind), some.of);
+  // Eight runs: six rows are drawn, and of the four runs that read, the three drawn have their one read ringed.
+  const reads = framesIn(many, 'runs');
+  for (const place of [1, 3, 5]) closesOn(reads, INK, oneBox(place, 0), `the read of run ${place}`);
+  assert.equal(ringsOf(reads).length, 3);
+  // Seven calls: the three reads that the row has room for.
+  const longReads = framesIn(long, 'runs');
+  for (const at of [0, 1, 2]) closesOn(longReads, INK, oneBox(1, at), `read ${at}`);
+  assert.equal(ringsOf(longReads).length, 3);
+  // Every run fails: no green ring, and the first two are told with every cell that is not what the reference leaves.
+  const wrong = framesIn(allwrong, 'rule');
+  for (const [x, text] of [[556, 'paid'], [628, 'refunded'], [772, 'none'], [846, 'fail']]) closesOn(wrong, RED, partBox(x, yOf(1), '', text, 2), `${text} of run 1`);
+  for (const [x, text] of [[556, 'paid'], [628, 'paid'], [772, 'none'], [846, 'fail']]) closesOn(wrong, RED, partBox(x, yOf(2), '', text, 2), `${text} of run 2`);
+  assert.deepEqual([ringsOf(wrong).length, ringsOf(wrong).filter((ring) => ring.color === GREEN).length, ringsOf(framesIn(allwrong, 'result')).length], [8, 0, 0]);
+  // Two runs in another order, and three runs that only the state passes.
+  const order = framesIn(orders2, 'runs');
+  for (const place of [1, 2]) closesOn(order, INK, rowBox(place, 3), `the calls of run ${place}`);
+  assert.deepEqual([ringsOf(order).length, ringsOf(framesIn(orders2, 'result')).length, ringsOf(framesIn(empty, 'start')).length, ringsOf(framesIn(none, 'replay')).length], [2, 9, 0, 1],
+    'two rows in another order; three marks, each with two verdicts; no box to ring in an empty reference; with no run, only the state of the reference');
 });

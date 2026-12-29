@@ -4,6 +4,7 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+import { clamp01, ease, ramp } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -75,8 +76,12 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// The motion: how far a part drops into its place from above (a label, a marker) or rises into it from below (a line
+// of text), and how far a ring closes in.
+export const DROP = 8, CLOSE_IN = 6;
+// Seconds: the closing and the fading of a ring; the half second over which the tokens of a row come in, one after
+// another, and the time each token takes.
+const RING_CLOSE = 0.3, RING_FADE = 0.4, SWEEP = 0.5, TOKEN = 0.2;
 
 // The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -89,17 +94,87 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const rows = trace.replies.length;
-  return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
-    rowsShipped: state('intro', 0.4, 2.4) * rows,
+  const rowsShipped = state('intro', 0.4, 2.4) * rows, cutShipped = state('shipped', 0.5, 1.2), notesShipped = state('shipped', 2.2, 0.5);
+  const countShipped = state('count', 0.5, 0.5), rowsFixed = state('rule', 0.4, 2.4) * rows, countFixed = state('ruleCount', 0.5, 0.5);
+  const shippedLine = state('totals', 0.5, 0.5), ruleLine = state('totals', 1.4, 0.5), practiceLine = state('practice', 0.6, 0.5);
+
+  // The motion, all of it on the way to the picture that the fields below describe: the tokens of each row come in one
+  // after another as the row comes, each word growing from its left and the marker dropping in last; the line of the
+  // limit grows down the chart as shipped, and the cut takes the tokens past it row by row as it passes; the labels
+  // drop in and the lines of text rise in; and rings close on what makes the point of a step, and fade once they have
+  // made it.
+  const { end, limit, totals } = trace;
+  const rings = [];
+  const ringOn = (spec, color, kind, from, goneAt) => {
+    if (!spec || beatIndex !== indexOf(kind)) return;
+    const close = ramp(local, from, RING_CLOSE), gone = ramp(local, goneAt, RING_FADE);
+    if (close > 0 && gone < 1) rings.push({ ...spec, color, close, gone });
+  };
+  // A box `pad` px out; a token of a chart, 3 px out; a part of a text after the text before it, in its size; and a part
+  // found where it stands in its text (none when the text does not hold it).
+  const outside = (x, y, w, h, pad) => ({ kind: 'box', x: x - pad, y: y - pad, w: w + 2 * pad, h: h + 2 * pad });
+  const token = (panel, index, place) => outside(boxX(place), rowY(panel, index), BOX_W, BOX_H, 3);
+  const piece = (x, y, before, text, pad, size = 10.5) => ({ kind: 'part', x, y, before, text, pad, size });
+  const found = (x, y, text, part, pad) => { const at = text.indexOf(part); return at < 0 ? null : piece(x, y, text.slice(0, at), part, pad); };
+  const said = linesOf(trace);
+  const long = trace.replies.map((row, index) => (row.cut ? index : -1)).filter((index) => index >= 0);
+  // The replies, once they all stand: the number of words of each long one, one after another.
+  long.forEach((index, k) => {
+    const at = 3.2 + 0.2 * k / Math.max(1, long.length - 1);
+    ringOn(piece(X_WORDS, rowY(0, index) + 10, '', `${trace.replies[index].words.length} words`, 2, 9), INK, 'intro', at, at + 0.35);
+  });
+  // The cut as shipped: the room, once the line stands; and, once the notes stand, the marker of each long reply that
+  // the cut took away, with its note.
+  ringOn(piece(boxX(limit) + 2, PANEL_TOP[0] + rows * ROW + 9, '', `room for ${limit}`, 2, 9), INK, 'shipped', 1.9, 2.25);
+  long.forEach((index, k) => {
+    const at = 2.8 + 0.5 * k / Math.max(1, long.length - 1);
+    ringOn(token(0, index, trace.replies[index].words.length), RED, 'shipped', at, at + 0.35);
+    ringOn(piece(X_NOTE, rowY(0, index) + 10, '', 'no marker', 2), RED, 'shipped', at, at + 0.35);
+  });
+  // Its count: the count, the markers that are kept, and the word that each other target ends with.
+  ringOn(piece(X_COUNT[0], PANEL_TOP[0] - 10, '', said.countShipped, 2), RED, 'count', 1.2, 1.55);
+  trace.replies.forEach((row, index) => { if (ends(row.shipped, end)) ringOn(token(0, index, row.words.length), GREEN, 'count', 1.9, 2.25); });
+  long.forEach((index) => ringOn(token(0, index, limit - 1), RED, 'count', 2.8, 3.15));
+  // The rule, once its rows stand: the marker of each long reply in the last place that has room, and the room.
+  long.forEach((index) => ringOn(token(1, index, limit - 1), GREEN, 'rule', 3.3, 3.65));
+  if (rows) ringOn(piece(boxX(limit) + 2, PANEL_TOP[1] + rows * ROW + 9, '', `room for ${limit}`, 2, 9), INK, 'rule', 3.3, 3.65);
+  // Its count: the count, every marker, the replies that are cut, and the last word kept of each long reply that does
+  // not end a sentence.
+  ringOn(found(X_COUNT[1], PANEL_TOP[1] - 10, said.countFixed, `${totals.fixed} of ${rows} end with the marker`, 2), GREEN, 'ruleCount', 1.2, 1.55);
+  trace.replies.forEach((row, index) => ringOn(token(1, index, row.fixed.length - 1), GREEN, 'ruleCount', 1.9, 2.25));
+  ringOn(found(X_COUNT[1], PANEL_TOP[1] - 10, said.countFixed, `${totals.cut} are cut in a sentence`, 2), GREEN, 'ruleCount', 2.6, 2.95);
+  long.forEach((index) => {
+    const { fixed } = trace.replies[index];
+    if (fixed.length > 1 && !endsSentence(fixed[fixed.length - 2])) ringOn(token(1, index, fixed.length - 2), INK, 'ruleCount', 3.3, 3.65);
+  });
+  // The totals and the practice: what each line says.
+  ringOn(found(X_NAME, 402, said.shipped, `${totals.shipped} of ${rows} targets end with the marker`, 2), RED, 'totals', 2.2, 2.55);
+  ringOn(found(X_NAME, 420, said.rule, `${totals.fixed} of ${rows} end with the marker`, 2), GREEN, 'totals', 2.9, 3.25);
+  ringOn(found(X_NAME, 420, said.rule, `no target is longer than ${limit} tokens`, 2), GREEN, 'totals', 3.4, 3.75);
+  ringOn(found(X_NAME, 438, said.practice, `all ${totals.wholeSentence} targets end one`, 2), AMBER, 'practice', 1.4, 1.75);
+  ringOn(found(X_NAME, 438, said.practice, `${totals.keptSentence} words kept`, 2), AMBER, 'practice', 2.1, 2.45);
+  ringOn(found(X_NAME, 438, said.practice, `not ${totals.keptFixed}`, 2), AMBER, 'practice', 2.8, 3.15);
+  const each = (by, length) => Array.from({ length }, (_, k) => clamp01(by - k));
+  // The tokens of a row in a step: its words in order and the marker last, over SWEEP seconds from when the row comes.
+  const sweep = (kind, index, count) => Array.from({ length: count + 1 }, (_, place) => state(kind, 0.4 + 2.4 * index / rows + SWEEP * place / Math.max(1, count), TOKEN));
+  // As the line of the limit grows down the chart as shipped, the cut takes a row while the end of the line passes it.
+  const tip = PANEL_TOP[0] - 4 + (rows * ROW + 4) * ease(cutShipped);
+  const motion = { rings, rows0: each(rowsShipped, rows), rows1: each(rowsFixed, rows),
+    tokens0: trace.replies.map((row, index) => sweep('intro', index, row.words.length)), tokens1: trace.replies.map((row, index) => sweep('rule', index, row.words.length)),
+    cut: trace.replies.map((row, index) => clamp01((tip - rowY(0, index)) / ROW)), lines: [cutShipped],
+    texts: { notes: notesShipped, room0: cutShipped, countShipped, head1: clamp01(rowsFixed), countFixed, shippedLine, ruleLine, practiceLine } };
+
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace, motion,
+    rowsShipped,
     // The cut as shipped: the line of the limit, and the tokens past it turning into outlines.
-    cutShipped: state('shipped', 0.5, 1.2),
-    notesShipped: state('shipped', 2.2, 0.5),
-    countShipped: state('count', 0.5, 0.5),
-    rowsFixed: state('rule', 0.4, 2.4) * rows,
-    countFixed: state('ruleCount', 0.5, 0.5),
-    shippedLine: state('totals', 0.5, 0.5),
-    ruleLine: state('totals', 1.4, 0.5),
-    practiceLine: state('practice', 0.6, 0.5),
+    cutShipped,
+    notesShipped,
+    countShipped,
+    rowsFixed,
+    countFixed,
+    shippedLine,
+    ruleLine,
+    practiceLine,
     finished };
 }
 
@@ -121,17 +196,42 @@ function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
 }
 
 // One token: a filled box when it is in the target, and an outline when the cut has taken it away. A word that ends a
-// sentence has a white edge on its right.
-function box(ctx, x, y, kept, color, sentence) {
+// sentence has a white edge on its right. A word that is coming in is `wide` px wide, and its edge stays at its right.
+function box(ctx, x, y, kept, color, sentence, wide = BOX_W) {
   if (kept) {
     ctx.fillStyle = color;
-    ctx.fillRect(x, y, BOX_W, BOX_H);
-    if (sentence) { ctx.fillStyle = INK; ctx.fillRect(x + BOX_W - 3, y, 3, BOX_H); }
+    ctx.fillRect(x, y, wide, BOX_H);
+    if (sentence) { ctx.fillStyle = INK; ctx.fillRect(x + Math.max(0, wide - 3), y, Math.min(3, wide), BOX_H); }
   } else {
     ctx.strokeStyle = color;
     ctx.lineWidth = 1;
-    ctx.strokeRect(x + 0.5, y + 0.5, BOX_W - 1, BOX_H - 1);
+    ctx.strokeRect(x + 0.5, y + 0.5, wide - 1, BOX_H - 1);
   }
+}
+
+// The texts over the charts and under them.
+export function linesOf(trace) {
+  const { limit, totals } = trace, total = trace.replies.length;
+  return { countShipped: `${totals.shipped} of ${total} end with the marker`,
+    countFixed: `${totals.fixed} of ${total} end with the marker, and ${totals.cut} are cut in a sentence`,
+    shipped: `as shipped: ${totals.shipped} of ${total} targets end with the marker; a reply of more than ${limit - 1} words loses it`,
+    rule: `cut first, then end: ${totals.fixed} of ${total} end with the marker, and no target is longer than ${limit} tokens`,
+    practice: `practice: cut at the end of a sentence, and all ${totals.wholeSentence} targets end one, with ${totals.keptSentence} words kept and not ${totals.keptFixed}` };
+}
+export const CHAR = 6.3;
+// The width of a text in a size: measured by the canvas where it can measure, and counted in signs where it cannot.
+export const widthOf = (ctx, text, size = 10.5) => ctx.measureText(text)?.width ?? [...text].length * CHAR * size / 10.5;
+// What a picture at rest is drawn with: no motion, every part in its place.
+const REST = { rings: [], rows0: [], rows1: [], tokens0: [], tokens1: [], cut: [], lines: [], texts: {} };
+const got = (list, key) => (list === undefined || list[key] === undefined ? 1 : list[key]);
+const tokenOf = (list, index, place) => (list[index] === undefined ? 1 : list[index][place]);
+const away = (progress) => DROP * (1 - ease(progress));
+// The box of a ring: a box as it is given, or a part of a text, from the left of its first sign to the right of its
+// last, from its top to its foot; each `pad` px out.
+function boxOf(ctx, ring) {
+  if (ring.kind === 'box') return [ring.x, ring.y, ring.w, ring.h];
+  ctx.font = `${ring.size}px ${MONO}`;
+  return [ring.x + widthOf(ctx, ring.before, ring.size) - ring.pad, ring.y - ring.size * 6 / 7 - ring.pad, widthOf(ctx, ring.text, ring.size) + 2 * ring.pad, ring.size * 22 / 21 + 2 * ring.pad];
 }
 
 export function drawScene(ctx, scene) {
@@ -146,68 +246,88 @@ export function drawScene(ctx, scene) {
     label(ctx, text, x, y, color, size, align);
     ctx.globalAlpha = 1;
   };
+  const m = scene.motion || REST;
+  const off = (key) => away(got(m.texts, key));
+  // How far the cut as shipped has taken a row: in motion, as the line passes it; at rest, as the cut has come.
+  const cutOf = (index) => (m.cut[index] === undefined ? scene.cutShipped : m.cut[index]);
   const { trace } = scene;
-  const { end, limit, totals } = trace;
+  const { end, limit } = trace;
   const total = trace.replies.length;
+  const said = linesOf(trace);
   label(ctx, 'eight replies of the teacher as targets: the end marker, and room for twelve tokens', X_NAME, 30, INK, 13);
   label(ctx, 'a box is a token, in the order of the reply; an outline is a token that the cut has taken away', X_NAME, 50, DIM);
 
   // As shipped: the words and the marker, and then the cut at the limit.
   label(ctx, 'as shipped: the marker is added, and then the target is cut', X_NAME, PANEL_TOP[0] - 10, RED);
-  say(scene.countShipped, `${totals.shipped} of ${total} end with the marker`, X_COUNT[0], PANEL_TOP[0] - 10, RED);
+  // The count drops in.
+  say(scene.countShipped, said.countShipped, X_COUNT[0], PANEL_TOP[0] - 10 - off('countShipped'), RED);
   trace.replies.forEach((row, index) => {
     const appear = clamp01(scene.rowsShipped - index);
     if (appear <= 0) return;
-    const y = rowY(0, index);
+    const y = rowY(0, index), lift = away(got(m.rows0, index)), cut = cutOf(index);
+    // The number and the count of words drop in with the row.
     ctx.globalAlpha = appear;
-    label(ctx, `${index + 1}`, X_NAME, y + 10, DIM);
-    label(ctx, `${row.words.length} words`, X_WORDS, y + 10, DIM, 9);
+    label(ctx, `${index + 1}`, X_NAME, y + 10 - lift, DIM);
+    label(ctx, `${row.words.length} words`, X_WORDS, y + 10 - lift, DIM, 9);
     [...row.words, end].forEach((token, place) => {
-      const isEnd = place === row.words.length;
-      const past = place >= limit;
-      if (!past) { box(ctx, boxX(place), y, true, isEnd ? GREEN : SLATE, !isEnd && endsSentence(token)); return; }
+      // A word grows from its left as it fades in, and the marker drops into its place after the last word.
+      const come = tokenOf(m.tokens0, index, place);
+      if (come <= 0) return;
+      const isEnd = place === row.words.length, past = place >= limit;
+      const top = isEnd ? y - away(come) : y, wide = isEnd ? BOX_W : BOX_W * ease(come);
+      ctx.globalAlpha = appear * come;
+      if (!past) { box(ctx, boxX(place), top, true, isEnd ? GREEN : SLATE, !isEnd && endsSentence(token), wide); ctx.globalAlpha = appear; return; }
       // A token past the limit is whole before the cut, and an outline after it.
-      if (scene.cutShipped < 1) { ctx.globalAlpha = appear * (1 - scene.cutShipped); box(ctx, boxX(place), y, true, isEnd ? GREEN : SLATE, !isEnd && endsSentence(token)); }
-      if (scene.cutShipped > 0) { ctx.globalAlpha = appear * scene.cutShipped; box(ctx, boxX(place), y, false, isEnd ? RED : DIM, false); }
+      if (cut < 1) { ctx.globalAlpha = appear * come * (1 - cut); box(ctx, boxX(place), top, true, isEnd ? GREEN : SLATE, !isEnd && endsSentence(token), wide); }
+      if (cut > 0) { ctx.globalAlpha = cut; box(ctx, boxX(place), y, false, isEnd ? RED : DIM, false); }
       ctx.globalAlpha = appear;
     });
     ctx.globalAlpha = 1;
-    if (!ends(row.shipped, end)) say(scene.notesShipped, 'no marker', X_NOTE, y + 10, RED);
+    if (!ends(row.shipped, end)) say(scene.notesShipped, 'no marker', X_NOTE, y + 10 - off('notes'), RED);
   });
 
-  // The rule: at most limit - 1 words, and the marker after them.
-  if (scene.rowsFixed > 0) label(ctx, 'cut first, then end', X_NAME, PANEL_TOP[1] - 10, GREEN);
-  say(scene.countFixed, `${totals.fixed} of ${total} end with the marker, and ${totals.cut} are cut in a sentence`, X_COUNT[1], PANEL_TOP[1] - 10, GREEN);
+  // The rule: at most limit - 1 words, and the marker after them. The heading drops in with the first row.
+  if (scene.rowsFixed > 0) say(got(m.texts, 'head1'), 'cut first, then end', X_NAME, PANEL_TOP[1] - 10 - off('head1'), GREEN);
+  say(scene.countFixed, said.countFixed, X_COUNT[1], PANEL_TOP[1] - 10 - off('countFixed'), GREEN);
   trace.replies.forEach((row, index) => {
     const appear = clamp01(scene.rowsFixed - index);
     if (appear <= 0) return;
-    const y = rowY(1, index);
+    const y = rowY(1, index), lift = away(got(m.rows1, index));
     const kept = row.fixed.length - 1;
     ctx.globalAlpha = appear;
-    label(ctx, `${index + 1}`, X_NAME, y + 10, DIM);
-    label(ctx, `${row.words.length} words`, X_WORDS, y + 10, DIM, 9);
+    label(ctx, `${index + 1}`, X_NAME, y + 10 - lift, DIM);
+    label(ctx, `${row.words.length} words`, X_WORDS, y + 10 - lift, DIM, 9);
+    // The words come in order, a kept word growing from its left and a word that is cut as an outline, and then the
+    // marker drops into the place after the last word that is kept.
     row.words.forEach((token, place) => {
-      if (place < kept) box(ctx, boxX(place), y, true, SLATE, endsSentence(token));
+      const come = tokenOf(m.tokens1, index, place);
+      if (come <= 0) return;
+      ctx.globalAlpha = appear * come;
+      if (place < kept) box(ctx, boxX(place), y, true, SLATE, endsSentence(token), BOX_W * ease(come));
       else box(ctx, boxX(place + 1), y, false, DIM, false);
     });
-    box(ctx, boxX(kept), y, true, GREEN, false);
-    if (row.cut) label(ctx, 'cut', X_NOTE, y + 10, DIM);
+    const come = tokenOf(m.tokens1, index, row.words.length);
+    if (come > 0) { ctx.globalAlpha = appear * come; box(ctx, boxX(kept), y - away(come), true, GREEN, false); }
+    ctx.globalAlpha = appear;
+    if (row.cut) label(ctx, 'cut', X_NOTE, y + 10 - lift, DIM);
     ctx.globalAlpha = 1;
   });
 
-  // The line of the limit, after the last token that has room.
+  // The line of the limit, after the last token that has room. As shipped it grows down the chart with the cut, and
+  // its label drops in.
   [[0, scene.cutShipped], [1, clamp01(scene.rowsFixed)]].forEach(([panel, alpha]) => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
     ctx.fillStyle = INK;
-    ctx.fillRect(boxX(limit) - 3, PANEL_TOP[panel] - 4, 1, total * ROW + 4);
-    label(ctx, `room for ${limit}`, boxX(limit) + 2, PANEL_TOP[panel] + total * ROW + 9, INK, 9);
+    ctx.fillRect(boxX(limit) - 3, PANEL_TOP[panel] - 4, 1, (total * ROW + 4) * ease(got(m.lines, panel)));
+    label(ctx, `room for ${limit}`, boxX(limit) + 2, PANEL_TOP[panel] + total * ROW + 9 - off(panel === 0 ? 'room0' : 'head1'), INK, 9);
     ctx.globalAlpha = 1;
   });
 
-  say(scene.shippedLine, `as shipped: ${totals.shipped} of ${total} targets end with the marker; a reply of more than ${limit - 1} words loses it`, X_NAME, 402, RED);
-  say(scene.ruleLine, `cut first, then end: ${totals.fixed} of ${total} end with the marker, and no target is longer than ${limit} tokens`, X_NAME, 420, GREEN);
-  say(scene.practiceLine, `practice: cut at the end of a sentence, and all ${totals.wholeSentence} targets end one, with ${totals.keptSentence} words kept and not ${totals.keptFixed}`, X_NAME, 438, AMBER);
+  // The three results: each line rises in as it fades in.
+  say(scene.shippedLine, said.shipped, X_NAME, 402 + off('shippedLine'), RED);
+  say(scene.ruleLine, said.rule, X_NAME, 420 + off('ruleLine'), GREEN);
+  say(scene.practiceLine, said.practice, X_NAME, 438 + off('practiceLine'), AMBER);
 
   // The key.
   let x = X_NAME;
@@ -223,4 +343,18 @@ export function drawScene(ctx, scene) {
   box(ctx, x, 456, false, RED, false);
   label(ctx, 'the marker, cut away', x + 28, 466);
   ctx.globalAlpha = 1;
+
+  // The rings, last, over everything: each closes in on its part, and fades once it has made its point.
+  for (const ring of m.rings) {
+    const edge = boxOf(ctx, ring);
+    const out = CLOSE_IN * (1 - ease(ring.close));
+    ctx.globalAlpha = 1 - ring.gone;
+    ctx.strokeStyle = ring.color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.rect(edge[0] - out, edge[1] - out, edge[2] + 2 * out, edge[3] + 2 * out);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = 1;
 }

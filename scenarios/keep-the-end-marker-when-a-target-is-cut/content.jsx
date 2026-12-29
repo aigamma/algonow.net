@@ -242,7 +242,14 @@ export const content = {
           one of those, drawn in red, and the row is marked: no marker. The lower chart is the
           rule. The words are cut to eleven first, and the green box follows them, so every row
           has its marker at or before the line. Lines at the bottom give the counts each way and
-          the result of the practice variation. Step through with the buttons. The figure rests
+          the result of the practice variation. In motion, each reply comes in as a row, its
+          words growing in one after another and its marker dropping in last. The line of the cut
+          grows down the upper chart, and as it reaches each row the boxes past it turn into
+          outlines. In the lower chart the words that are cut fade in as outlines, and the marker
+          drops into the place after the last word kept. Rings close on what each step points
+          at: red on each marker the cut takes away, green on each marker that is kept, white on
+          the last word kept of a long reply, which ends no sentence, and amber on what the
+          practice changes. Step through with the buttons. The figure rests
           for two minutes before it plays again, and the motion setting in the site header can
           slow or stop it. Every result comes from the same functions run in the browser and is
           compared with the Python run.

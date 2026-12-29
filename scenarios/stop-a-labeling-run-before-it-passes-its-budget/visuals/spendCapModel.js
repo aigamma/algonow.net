@@ -6,6 +6,7 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 // Money is a whole number of millionths of a dollar, as in the file.
+import { clamp01, ramp, ease, got, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -112,8 +113,8 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// How long a part takes to come into its place.
+export const COME = 0.4;
 // How far a run of calls has come: `count` calls spread over `span` seconds from `from`.
 const walk = (local, from, span, count) => (count ? clamp01((local - from) / span) * count : 0);
 
@@ -134,6 +135,29 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const progress = part('first', 0.5, 2.6, Math.min(1, steps)) + part('more', 0.4, 3.0, Math.max(0, steps - 1));
   const paid = Math.min(steps, Math.floor(progress + 1e-9)), within = progress - paid;
   const aside = paid < steps && within > 0 && within < 0.55 ? paid : -1;
+  // In motion: how far each call of the run as it shipped has come, the k-th of n in COME seconds from 0.4 + 2.6 k / n
+  // seconds into its step, the very moment at which the picture at rest takes it in; how far the worst case of each call
+  // of the rule has been set aside, and how far the call has been paid, from the moments at which the picture at rest
+  // draws them; how far the names of the estimate and of the rule have come; and the rings.
+  const count = trace.shipped.labeled, span = steps > 1 ? 3.0 / (steps - 1) : 0;
+  const begun = (k) => (k ? state('more', 0.4 + span * (k - 1), COME) : state('first', 0.5, COME));
+  const settled = (k) => (k ? state('more', 0.4 + span * (k - 0.45), COME) : state('first', 0.5 + 0.55 * 2.6, COME));
+  // Rings close on the bar of the budget once it stands; on the estimate as its words come; on the call as shipped that
+  // passes the budget once it has come, and on all that is past the budget as the result as shipped comes; on what the
+  // first call of the rule could cost once it is set aside; and at the stop, on what the call that is not made could cost
+  // once it stands, and on all that the rule paid as its result comes.
+  const [rings, ring] = ringsFor(beat.kind, local), at = (amount) => placeOf(trace, amount), { budget, rows, shipped, rule } = trace;
+  const around = (from, to, y, high) => ({ box: [at(from) - 1, y - 3, at(to) - at(from) + 3, high + 6] });
+  let sum = 0;
+  const past = rows.findIndex((row) => (sum += row.cost) > budget), before = rows.slice(0, Math.max(0, past)).reduce((total, row) => total + row.cost, 0);
+  const stopped = rows.find((row) => row.name === rule.stopped);
+  ring({ box: [at(budget) - 4, AXIS.top - 4, 10, AXIS.bottom - AXIS.top + 8] }, INK, 'start', 0.9);
+  ring(around(0, shipped.estimate, ROW.estimate, ROW.high), shipped.estimate > budget ? RED : INK, 'estimate', 2.2);
+  if (past >= 0 && past < count) ring(around(before, before + rows[past].cost, ROW.shipped, ROW.high), RED, 'shipped', 0.4 + 2.6 * past / count + COME);
+  if (shipped.spent > budget) ring(around(budget, shipped.spent, ROW.shipped, ROW.high), RED, 'shipped', 3.4);
+  if (steps) ring(around(0, rule.steps[0].set_aside, ROW.rule - 9, 4), INK, 'first', 1.0);
+  if (stopped) ring(around(rule.spent, rule.spent + stopped.worst, ROW.rule - 9, 4), RED, 'stop', 1.1);
+  if (steps) ring(around(0, rule.spent, ROW.rule, ROW.high), GREEN, 'stop', 2.6);
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     axis: state('start', 0.3, 0.6),
     // The estimate grows to its length, and its words follow.
@@ -151,6 +175,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
     ruleLine: state('stop', 2.6, 0.5),
     practice: state('practice', 0.4, 0.5),
     practiceLine: state('practice', 2.6, 0.5),
+    motion: { calls: Array.from({ length: count }, (_, k) => state('shipped', 0.4 + 2.6 * k / count, COME)), aside: rule.steps.map((step, k) => begun(k)), paid: rule.steps.map((step, k) => settled(k)),
+      named: [state('estimate', 0.4, COME), steps ? state('first', 0.5, COME) : state('stop', 0.5, COME)], rings },
     finished };
 }
 
@@ -181,10 +207,12 @@ export function drawScene(ctx, scene) {
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
+  // In motion a text rises into its place as it fades in.
+  const m = scene.motion;
   const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label_(ctx, text, x, y, color, size, align);
+    label_(ctx, text, x, y + (m ? away(alpha) : 0), color, size, align);
     ctx.globalAlpha = 1;
   };
   const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
@@ -192,48 +220,56 @@ export function drawScene(ctx, scene) {
   const { budget, limit, tickets, rows, shipped, rule, practice } = trace;
   const count = tickets.length;
   const at = (amount) => placeOf(trace, amount);
-  // A call as a segment of money, with its name in it when there is room.
-  const segment = (from, to, y, color, name) => {
-    bar(at(from) + 1, y, Math.max(1, at(to) - at(from) - 1), ROW.high, color);
-    if (at(to) - at(from) >= 22) label_(ctx, name, (at(from) + at(to)) / 2, y + 13, color === TRACK ? INK : BG, 10.5, 'center');
+  // A call as a segment of money, with its name in it when there is room. In motion it grows from its left as far as
+  // `grown` takes it, eased, and its name shows once it reaches past the middle.
+  const segment = (from, to, y, color, name, grown = 1) => {
+    const far = m ? ease(grown) : 1;
+    bar(at(from) + 1, y, Math.max(1, at(to) - at(from) - 1) * far, ROW.high, color);
+    if (at(to) - at(from) >= 22 && far > 0.5) {
+      ctx.globalAlpha = 2 * far - 1;
+      label_(ctx, name, (at(from) + at(to)) / 2, y + 13, color === TRACK ? INK : BG, 10.5, 'center');
+      ctx.globalAlpha = 1;
+    }
   };
   label_(ctx, `a budget of ${dollars(budget)} for ${several(count, 'ticket', 'tickets')}: when does the run stop?`, X_NOTE, 30, INK, 13);
   label_(ctx, 'money from left to right: a segment for each call, and a bar at the budget', X_NOTE, 50, DIM);
 
-  // The budget. Its words are on the side of the bar that has room for them.
+  // The budget. Its words are on the side of the bar that has room for them. In motion the bar grows down from its top
+  // as its words rise in.
   if (scene.axis > 0) {
     const words = `budget ${dollars(budget)}`, flip = at(budget) + 8 + words.length * 7 > W - 8;
-    bar(at(budget), AXIS.top, 2, AXIS.bottom - AXIS.top, INK);
-    label_(ctx, words, flip ? at(budget) - 6 : at(budget) + 8, AXIS.top + 8, INK, 10.5, flip ? 'right' : 'left');
+    bar(at(budget), AXIS.top, 2, (AXIS.bottom - AXIS.top) * (m ? ease(scene.axis) : 1), INK);
+    say(m ? scene.axis : 1, words, flip ? at(budget) - 6 : at(budget) + 8, AXIS.top + 8, INK, 10.5, flip ? 'right' : 'left');
   }
 
   // The estimate of what shipped: the input alone.
   if (scene.estimate > 0) {
-    label_(ctx, 'the estimate', X_NOTE, ROW.estimate + 13, INK);
-    bar(AXIS.left + 1, ROW.estimate, Math.max(1, Math.round(scene.estimate * (at(shipped.estimate) - AXIS.left)) - 1), ROW.high, shipped.estimate > budget ? RED : DIM);
+    say(m ? m.named[0] : 1, 'the estimate', X_NOTE, ROW.estimate + 13, INK);
+    bar(AXIS.left + 1, ROW.estimate, Math.max(1, Math.round((m ? ease(scene.estimate) : scene.estimate) * (at(shipped.estimate) - AXIS.left)) - 1), ROW.high, shipped.estimate > budget ? RED : DIM);
   }
   say(scene.estimateNote, `${dollars(shipped.estimate)}: the input alone`, AXIS.left, ROW.estimate + 32, DIM);
 
   // The run as it shipped: every call that was made, and red from the call that passes the budget.
-  if (scene.shippedOn > 0) label_(ctx, 'as shipped', X_NOTE, ROW.shipped + 13, INK);
+  if (scene.shippedOn > 0) say(m ? scene.shippedOn : 1, 'as shipped', X_NOTE, ROW.shipped + 13, INK);
   if (shipped.estimate > budget) say(scene.shippedOn, 'the run does not begin', AXIS.left, ROW.shipped + 13, DIM);
   let spent = 0;
-  rows.slice(0, scene.shipped).forEach((row) => {
-    segment(spent, spent + row.cost, ROW.shipped, spent + row.cost > budget ? RED : TRACK, row.name);
+  rows.slice(0, scene.shipped).forEach((row, k) => {
+    segment(spent, spent + row.cost, ROW.shipped, spent + row.cost > budget ? RED : TRACK, row.name, got(m?.calls, k));
     spent += row.cost;
   });
 
   // The run with the rule: the calls that are paid, and over the row what the next call could cost.
-  if (scene.rule.paid > 0 || scene.rule.aside >= 0 || scene.stop > 0) label_(ctx, 'with the rule', X_NOTE, ROW.rule + 13, INK);
-  rule.steps.slice(0, scene.rule.paid).forEach((step) => segment(step.before, step.after, ROW.rule, GREEN, step.name));
+  // In motion the thin bar grows from its left as the call begins, and a call that is paid grows from its left.
+  if (scene.rule.paid > 0 || scene.rule.aside >= 0 || scene.stop > 0) say(m ? m.named[1] : 1, 'with the rule', X_NOTE, ROW.rule + 13, INK);
+  rule.steps.slice(0, scene.rule.paid).forEach((step, k) => segment(step.before, step.after, ROW.rule, GREEN, step.name, got(m?.paid, k)));
   if (scene.rule.aside >= 0) {
-    const step = rule.steps[scene.rule.aside];
-    bar(at(step.before) + 1, ROW.rule - 9, Math.max(1, at(step.set_aside) - at(step.before) - 1), 4, DIM);
-    label_(ctx, `the call of ${step.name} could cost ${dollars(step.set_aside - step.before)}`, AXIS.left, TEXT.aside, DIM);
+    const step = rule.steps[scene.rule.aside], begun = got(m?.aside, scene.rule.aside);
+    bar(at(step.before) + 1, ROW.rule - 9, Math.max(1, at(step.set_aside) - at(step.before) - 1) * (m ? ease(begun) : 1), 4, DIM);
+    say(begun, `the call of ${step.name} could cost ${dollars(step.set_aside - step.before)}`, AXIS.left, TEXT.aside, DIM);
   }
   const stopped = rows.find((row) => row.name === rule.stopped);
   if (scene.stop > 0 && stopped) {
-    bar(at(rule.spent) + 1, ROW.rule - 9, Math.max(1, at(rule.spent + stopped.worst) - at(rule.spent) - 1), 4, RED);
+    bar(at(rule.spent) + 1, ROW.rule - 9, Math.max(1, at(rule.spent + stopped.worst) - at(rule.spent) - 1) * (m ? ease(scene.stop) : 1), 4, RED);
     say(scene.stop, `the call of ${stopped.name} could cost ${dollars(stopped.worst)}: stop`, AXIS.left, TEXT.aside, RED);
   }
 
@@ -249,6 +285,7 @@ export function drawScene(ctx, scene) {
   say(scene.shippedLine, shipped.estimate > budget ? 'as shipped: the estimate is over the budget, and no ticket is labeled' : `as shipped: ${shipped.labeled} of ${several(count, 'ticket', 'tickets')} labeled for ${dollars(shipped.spent)}, ${over(shipped.spent, budget)}`, X_NOTE, 386, RED);
   say(scene.ruleLine, `with the rule: ${rule.labeled} of ${several(count, 'ticket', 'tickets')} labeled for ${dollars(rule.spent)}, and ${left(rule.spent, budget)}`, X_NOTE, 404, GREEN);
   say(scene.practiceLine, `practice: ${dollars(practice.shipped.spent)} as the file shipped, and ${dollars(practice.answer.spent)} with the answer`, X_NOTE, 422, AMBER);
+  if (m) drawRings(ctx, m.rings, (one) => one.box);
 
   // The key.
   bar(29, 442, 16, 10, TRACK);

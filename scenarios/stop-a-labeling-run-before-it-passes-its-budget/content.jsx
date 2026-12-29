@@ -241,18 +241,21 @@ export const content = {
       <SpendCapViz />
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
-          The functions from the file, really run in the browser at a reading pace: about
-          thirty seconds in all. Money runs from left to right, with a bar at the
-          budget. The first row is the estimate of the script that shipped, from the
-          input alone, which ends before the bar. The second row is the run as it
-          shipped: a segment for each of eight calls, red from the fourth on, far past
-          the bar. The third row is the run with the rule: before each call a thin bar
-          over the row shows what the call could cost, and then a green segment shows
-          what it did cost. For the fourth ticket the thin bar is red and reaches past the budget,
-          and the run stops. A last line gives the practice variation. Step through with the
-          buttons. The figure rests for two minutes before it plays again, and the
-          motion setting in the site header can slow or stop it. Every result comes
-          from the same functions in the browser and is compared with the Python run.
+          The functions from the file, really run in the browser at a reading pace: about thirty
+          seconds in all. Money runs from left to right, with a bar at the budget. The first row
+          is the estimate of the script that shipped, from the input alone, which ends before the
+          bar. The second row is the run as it shipped: a segment for each of eight calls, red
+          from the fourth on, far past the bar. The third row is the run with the rule: before
+          each call a thin bar over the row shows what the call could cost, and then a green
+          segment shows what it did cost. For the fourth ticket the thin bar is red and reaches
+          past the budget, and the run stops. A last line gives the practice variation. In motion,
+          the bar of the budget grows down, the estimate and every segment grow from the left,
+          each thin bar grows as its call begins, rings close on the budget, the estimate, the
+          call that passes the budget, the money past it, the first thin bar, the call that is not
+          made, and what the rule paid, and every text rises in. Step through with the buttons.
+          The figure rests for two minutes before it plays again, and the motion setting in the
+          site header can slow or stop it. Every result comes from the same functions in the
+          browser and is compared with the Python run.
         </span>
       </figcaption>
     </figure>

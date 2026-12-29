@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, teacher, cost, dollars, asShipped, byTheRule, run, reach, placeOf, several, all, X_NOTE, AXIS, ROW, NOTES, TEXT, W, H }
   from '../scenarios/stop-a-labeling-run-before-it-passes-its-budget/visuals/spendCapModel.js';
+import { DROP, ease } from '../src/viz/lessonMotion.js';
 
 const from = (relative) => new URL(`../scenarios/stop-a-labeling-run-before-it-passes-its-budget/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('tickets.json'), 'utf8'));
@@ -25,23 +26,28 @@ function seeded(seed) {
   let state = seed;
   return () => { state = (state * 1103515245 + 12345) % 2147483648; return (Math.floor(state / 65536) % 10000 + 0.5) / 10000; };
 }
-// A context that writes down what is drawn: texts and filled boxes, but for the one box that clears the canvas.
+// A context that writes down what is drawn: texts and filled boxes, but for the one box that clears the canvas, with
+// their strength; and apart from them the rings that close on what a step points at.
 function recorder() {
   const calls = new Set();
-  const written = [], rects = [];
+  const written = [], rects = [], strokes = [];
   const state = { globalAlpha: 1 };
   const ctx = new Proxy({}, {
     get: (target, name) => (name === 'canvas' ? { width: W, height: H } : (...args) => {
       calls.add(String(name));
       if (name === 'fillText') written.push({ text: String(args[0]), x: args[1], y: args[2], color: state.fillStyle, alpha: state.globalAlpha, align: state.textAlign });
-      if (name === 'fillRect' && !(args[2] === W && args[3] === H)) rects.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.fillStyle });
+      if (name === 'fillRect' && !(args[2] === W && args[3] === H)) rects.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.fillStyle, alpha: state.globalAlpha });
+      if (name === 'rect') strokes.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.strokeStyle, alpha: state.globalAlpha, width: state.lineWidth });
       return undefined;
     }),
     set: (target, name, value) => { state[name] = value; return true; },
   });
-  return { ctx, calls, written, rects };
+  return { ctx, calls, written, rects, strokes };
 }
-const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+// The scene without its motion: the picture at rest, which the figure draws for a reader who has turned motion off, and on which every step starts and ends.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, resting(seconds, of)); return out; };
+const moving = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
 // Money as text, made another way: the digits of the whole number, with a point six places from the end.
 const money = (amount) => { const digits = String(amount).padStart(7, '0'); return `$${digits.slice(0, -6)}.${digits.slice(-6)}`; };
 // Places in the picture, worked out here. The whole width of 700 from 150 stands for the largest amount in the
@@ -299,4 +305,169 @@ test('the final scene holds the three rows, the call that was not made, and the 
     [[[28, 30, INK], [28, 50, DIM]], true, true, true, true, true, true]);
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ------------------------------------------------------------------ the motion
+// The motion, worked out here from the steps and from the moments at which the parts come, and not from the model: a part that starts `from` seconds into
+// the step of `kind` and lasts `long` seconds has not come before that step, has come all the way after it, and in it has come this far; a progress within
+// a billionth of its start or of its end is that start or that end. A part comes in 0.4 seconds, DROP px into its place as it fades in; a ring closes from
+// 6 px out in 0.3 seconds, holds, and fades in 0.4 seconds from 0.35 seconds after it came.
+const four = (value) => (typeof value === 'number' ? Math.round(value * 1e4) / 1e4 : value);
+const when = (kind, seconds) => beatOf(kind).start + seconds;
+const snapped = (p) => (p > 1 - 1e-9 ? 1 : (p < 1e-9 ? 0 : p));
+const stepAt = (line, t) => { const found = line.beats.findIndex((beat) => t < beat.start + beat.duration); return found < 0 ? line.beats.length - 1 : found; };
+const progressOf = (line, t, kind, from, long) => {
+  const now = stepAt(line, t), of = line.beats.findIndex((beat) => beat.kind === kind);
+  return now === of ? snapped(Math.max(0, Math.min(1, ((t - line.beats[of].start) - from) / long))) : (now > of ? 1 : 0);
+};
+const ringAt = (line, t, kind, start, [x, y, wide, high], color) => {
+  const of = line.beats.findIndex((beat) => beat.kind === kind);
+  if (stepAt(line, t) !== of) return [];
+  const local = t - line.beats[of].start, close = snapped(Math.max(0, Math.min(1, (local - start) / 0.3))), gone = snapped(Math.max(0, Math.min(1, (local - (start + 0.35)) / 0.4)));
+  const out = 6 * (1 - ease(close));
+  return close > 0 && gone < 1 ? [[x - out, y - out, wide + 2 * out, high + 2 * out, color, 1 - gone, 1.5]] : [];
+};
+// The picture in motion at t, worked out here from the picture at rest at t. The bar of the budget grows down from its top with the ease of its step,
+// 0.3 to 0.9 seconds into the first step, as its words fade and rise in with it. The estimate grows with the ease of its growth, 0.4 to 1.8 seconds into its
+// step, as its name comes in 0.4 seconds from 0.4 seconds. The k-th of the n calls as shipped grows from its left in 0.4 seconds from 0.4 + 2.6 k / n
+// seconds into its step, the moment at which the picture at rest takes it in, and its name shows once it has grown past its middle, as strong as it is
+// past it. The first call of the rule is set aside 0.5 seconds into its step and paid 0.5 + 0.55 times 2.6 seconds in; the k-th of the other s - 1 calls
+// is set aside 0.4 + 3.0 (k - 1) / (s - 1) seconds into the next step and paid 0.55 of 3.0 / (s - 1) seconds later; a thin bar grows from its left as its
+// call is set aside, as its words rise in, and a call that is paid grows from its left. The name of the rule comes with the first call, or with the stop
+// where there is no call. The thin bar of the call that is not made grows from its left with the ease of the stop. Every other text between the heading
+// and the key rises DROP px into its place as it fades in. The rings close on the bar of the budget once it stands; on the estimate as its words come; on
+// the call as shipped that passes the budget once it has come, and on all that is past the budget as the result as shipped comes; on the thin bar of the
+// first call of the rule once it stands; and at the stop on the thin bar of the call that is not made once it stands, and on all that the rule paid as its
+// result comes.
+function inMotion(c, t) {
+  const come = (kind, from, long) => progressOf(c.line, t, kind, from, long), still = drawn(t, c.of), at = (amount) => placeOf(c.trace, amount), rise = (p) => DROP * (1 - ease(p));
+  const { budget, rows, shipped, rule } = c.trace, n = shipped.labeled, steps = rule.steps.length, span = steps > 1 ? 3.0 / (steps - 1) : 0;
+  const call = (k) => come('shipped', 0.4 + 2.6 * k / n, 0.4);
+  const begun = (k) => (k ? come('more', 0.4 + span * (k - 1), 0.4) : come('first', 0.5, 0.4));
+  const paid = (k) => (k ? come('more', 0.4 + span * (k - 0.45), 0.4) : come('first', 0.5 + 0.55 * 2.6, 0.4));
+  const axis = come('start', 0.3, 0.6), named = [come('estimate', 0.4, 0.4), steps ? come('first', 0.5, 0.4) : come('stop', 0.5, 0.4)];
+  let sum = 0;
+  const calls = rows.slice(0, n).map((row) => { const from = sum; sum += row.cost; return [from, sum]; }), ruled = rule.steps.map((step) => [step.before, step.after]);
+  const middle = ([from, to]) => (at(from) + at(to)) / 2;
+  const texts = [];
+  for (const entry of still.written.filter((one) => one.y > 60 && one.y < 440)) {
+    let { alpha, y } = entry;
+    if (entry.align === 'center') {
+      const shippedRow = entry.y === ROW.shipped + 13, far = ease(shippedRow ? call(calls.findIndex((pair) => middle(pair) === entry.x)) : paid(ruled.findIndex((pair) => middle(pair) === entry.x)));
+      alpha = far > 0.5 ? 2 * far - 1 : 0;
+    } else {
+      if (entry.y === AXIS.top + 8) alpha = axis;
+      else if (entry.x === X_NOTE && entry.y === ROW.estimate + 13) alpha = named[0];
+      else if (entry.x === X_NOTE && entry.y === ROW.shipped + 13) alpha = come('shipped', 0.3, 0.4);
+      else if (entry.x === X_NOTE && entry.y === ROW.rule + 13) alpha = named[1];
+      else if (entry.y === TEXT.aside && entry.color === DIM) alpha = begun(rule.steps.findIndex((step) => entry.text.startsWith(`the call of ${step.name} could`)));
+      y += rise(alpha);
+    }
+    if (alpha > 0) texts.push([entry.text, entry.x, y, entry.color, alpha, entry.align]);
+  }
+  const counted = { shipped: 0, rule: 0 };
+  const rects = still.rects.filter((rect) => rect.y < 430).map((rect) => {
+    let { w, h } = rect;
+    if (rect.w === 2 && rect.y === AXIS.top) h = rect.h * ease(axis);
+    else if (rect.y === ROW.estimate) w = Math.max(1, Math.round(ease(come('estimate', 0.4, 1.4)) * (at(shipped.estimate) - AXIS.left)) - 1);
+    else if (rect.y === ROW.shipped) w = rect.w * ease(call(counted.shipped++));
+    else if (rect.y === ROW.rule) w = rect.w * ease(paid(counted.rule++));
+    else if (rect.y === ROW.rule - 9) w = rect.w * ease(rect.color === RED ? come('stop', 0.5, 0.6) : begun(rule.steps.findIndex((step) => at(step.before) + 1 === rect.x)));
+    return [rect.x, rect.y, w, h, rect.color, rect.alpha];
+  });
+  const rings = [], over = (from, to, y, high) => [at(from) - 1, y - 3, at(to) - at(from) + 3, high + 6];
+  const past = calls.findIndex(([from, to]) => to > budget), stopped = rows.find((row) => row.name === rule.stopped);
+  rings.push(...ringAt(c.line, t, 'start', 0.9, [at(budget) - 4, AXIS.top - 4, 10, AXIS.bottom - AXIS.top + 8], INK));
+  rings.push(...ringAt(c.line, t, 'estimate', 2.2, over(0, shipped.estimate, ROW.estimate, ROW.high), shipped.estimate > budget ? RED : INK));
+  if (past >= 0) rings.push(...ringAt(c.line, t, 'shipped', 0.4 + 2.6 * past / n + 0.4, over(...calls[past], ROW.shipped, ROW.high), RED));
+  if (shipped.spent > budget) rings.push(...ringAt(c.line, t, 'shipped', 3.4, over(budget, shipped.spent, ROW.shipped, ROW.high), RED));
+  if (steps) rings.push(...ringAt(c.line, t, 'first', 1.0, over(0, rule.steps[0].set_aside, ROW.rule - 9, 4), INK));
+  if (stopped) rings.push(...ringAt(c.line, t, 'stop', 1.1, over(rule.spent, rule.spent + stopped.worst, ROW.rule - 9, 4), RED));
+  if (steps) rings.push(...ringAt(c.line, t, 'stop', 2.6, over(0, rule.spent, ROW.rule, ROW.high), GREEN));
+  return [texts, rects, rings].map((list) => list.map((entry) => entry.map(four)));
+}
+// What the figure draws in motion at t, in the same form; and parts of it.
+const seen = (c, t) => {
+  const out = moving(t, c.of);
+  return [out.written.filter((entry) => entry.y > 60 && entry.y < 440).map((entry) => [entry.text, entry.x, entry.y, entry.color, entry.alpha, entry.align]), out.rects.filter((rect) => rect.y < 430).map((rect) => [rect.x, rect.y, rect.w, rect.h, rect.color, rect.alpha]),
+    out.strokes.map((ring) => [ring.x, ring.y, ring.w, ring.h, ring.color, ring.alpha, ring.width])].map((list) => list.map((entry) => entry.map(four)));
+};
+const sayAt = (picture, text) => picture.written.filter((entry) => entry.text === text).map((entry) => [entry.x, entry.y, entry.color, entry.alpha].map(four));
+const ringsOf = (picture) => picture.strokes.map((ring) => [ring.x, ring.y, ring.w, ring.h, ring.color, ring.alpha, ring.width].map(four));
+const rounded = (list) => list.map((entry) => entry.map(four));
+// The lesson, and four other runs: a budget under the estimate, so that the run as shipped does not begin and the rule makes no call; a budget that lets
+// one call of the rule through, also under the estimate; the first five tickets with room for every call, so that nothing is red, nothing is stopped, and
+// there are five calls of each kind; and a budget just over the estimate, so that the third call as shipped passes it and the rule makes two calls, the second over the whole of its step.
+const otherRun = (changes) => { const given = { ...data, ...changes }, traced = buildTrace(given), line = buildTimeline(traced); return { given, trace: traced, line, of: (seconds) => sceneAt(line, traced, given, seconds) }; };
+const LESSON = { given: data, trace, line: timeline, of: scene };
+const RUNS = { 'a budget under the estimate': otherRun({ budget: 5000 }), 'one call and a stop': otherRun({ budget: 8000 }), 'room for the first five tickets': otherRun({ tickets: data.tickets.slice(0, 5), budget: 60000 }), 'a budget just over the estimate': otherRun({ budget: 15000 }) };
+
+test('in motion the bar of the budget grows down from its top as its words rise in, and a white ring closes on it once it stands', () => {
+  const growing = moving(0.6);
+  assert.deepEqual([budgetBar(growing), sayAt(growing, 'budget $0.020000'), ringsOf(moving(0.85)), ringsOf(moving(1.05)), ringsOf(moving(1.5)), ringsOf(moving(1.7))],
+    [[[439, 78, 2, 75, INK]], [[447, 90, INK, 0.5]], [], [[432, 71, 16, 164, INK, 1, 1.5]], [[435, 74, 10, 158, INK, 0.375, 1.5]], []]);
+});
+
+test('in motion the estimate grows eased as its name rises in, and a white ring closes on it as its words rise in', () => {
+  const early = moving(when('estimate', 0.75)), noted = moving(when('estimate', 2.35));
+  assert.deepEqual([rowOf(early, 94), sayAt(early, 'the estimate'), ringsOf(moving(when('estimate', 2.1))), ringsOf(noted), sayAt(noted, '$0.014460: the input alone')],
+    [[[151, 12, 18, DIM]], [[28, 107.0625, INK, 0.875]], [], [[146, 88, 218, 30, INK, 1, 1.5]], [[150, 133.136, DIM, 0.3]]]);
+});
+
+test('in motion each call as shipped grows from its left as it comes, its name showing once it reaches past its middle; a red ring closes on the call that passes the budget, and another on all that is past the budget as the result rises in', () => {
+  const first = moving(when('shipped', 0.5)), second = moving(when('shipped', 1.025)), result = moving(when('shipped', 3.55));
+  assert.deepEqual([rounded(rowOf(first, 144)), sayAt(first, 'as shipped'), sayAt(first, 't1'), rounded(rowOf(second, 144)), sayAt(second, 't1'), sayAt(second, 't2'), sayAt(second, 't3'), ringsOf(moving(when('shipped', 1.7))), ringsOf(moving(when('shipped', 1.925))), ringsOf(result),
+    sayAt(result, 'as shipped: 8 of 8 tickets labeled for $0.048360, $0.028360 over the budget')],
+    [[[151, 5.8125, 18, TRACK]], [[28, 161, INK, 0.5]], [], [[151, 93, 18, TRACK], [245, 55.3125, 18, TRACK]], [[197, 157, INK, 1]], [[274, 157, INK, 0.875]], [], [], [[426, 138, 76, 30, RED, 1, 1.5]], [[435, 138, 420, 30, RED, 1, 1.5]],
+      [[28, 393.136, RED, 0.3]]]);
+});
+
+test('in motion the first call of the rule sets aside its worst case as a thin bar that grows from its left as its words rise in, a white ring closes on that bar, and the call that is paid grows from its left', () => {
+  const aside = moving(when('first', 0.7)), half = moving(when('first', 2.11)), paying = moving(when('first', 2.23));
+  assert.deepEqual([rounded(rowOf(aside, 195)), sayAt(aside, 'the call of t1 could cost $0.007860'), sayAt(aside, 'with the rule'), sayAt(aside, 'before a call: what is spent, and the most that the call can cost, must fit the budget'), ringsOf(moving(when('first', 0.95))),
+    ringsOf(moving(when('first', 1.15))), rounded(rowOf(half, 204)), sayAt(half, 't1'), rounded(rowOf(paying, 204)), sayAt(paying, 't1')],
+    [[[151, 56.5, 4, DIM]], [[150, 246, DIM, 0.5]], [[28, 221, INK, 0.5]], [[28, 272.256, INK, 0.8]], [], [[146, 189, 123, 16, INK, 1, 1.5]], [[151, 33.8985, 18, GREEN]], [[197, 157, INK, 1]], [[151, 87.1875, 18, GREEN]], [[197, 157, INK, 1], [197, 217, BG, 0.875]]]);
+});
+
+test('in motion the next calls are set aside and paid the same way, each thin bar growing from what is spent', () => {
+  const aside = moving(when('more', 0.6));
+  assert.deepEqual([rounded(rowOf(aside, 195)), sayAt(aside, 'the call of t2 could cost $0.007440'), rounded(rowOf(moving(when('more', 1.425)), 204)), rounded(rowOf(moving(when('more', 2.1)), 195)), rounded(rowOf(moving(when('more', 2.925)), 204))],
+    [[[245, 53.5, 4, DIM]], [[150, 246, DIM, 0.5]], [[151, 93, 18, GREEN], [245, 29.5, 18, GREEN]], [[305, 62.5, 4, DIM]], [[151, 93, 18, GREEN], [245, 59, 18, GREEN], [305, 62.5, 18, GREEN]]]);
+});
+
+test('in motion the worst case of the call that is not made grows from its left in red as its words rise in, a red ring closes on it, a green ring closes on all that the rule paid as its result rises in, and the practice rises in', () => {
+  const growing = moving(when('stop', 0.8)), result = moving(when('stop', 2.75));
+  assert.deepEqual([rounded(rowOf(growing, 195)), sayAt(growing, 'the call of t4 could cost $0.007050: stop'), ringsOf(moving(when('stop', 1.0))), ringsOf(moving(when('stop', 1.25))), ringsOf(result), sayAt(result, 'with the rule: 3 of 8 tickets labeled for $0.019350, and $0.000650 is left'),
+    sayAt(moving(when('practice', 0.65)), 'practice: 4 calls at once, and the worst cases of the calls on their way count as spent'), sayAt(moving(when('practice', 2.85)), 'practice: $0.024000 as the file shipped, and $0.019350 with the answer')],
+    [[[431, 50.5, 4, RED]], [[150, 246, RED, 0.5]], [], [[426, 189, 111, 16, RED, 1, 1.5]], [[146, 198, 289, 30, GREEN, 1, 1.5]], [[28, 411.136, GREEN, 0.3]], [[28, 368, AMBER, 0.5]], [[28, 426, AMBER, 0.5]]]);
+});
+
+test('in motion every text, bar, segment, and ring is where it is worked out here, every 0.02 s of the lesson and every 0.05 s of four other runs', () => {
+  assert.deepEqual(Object.values(RUNS).map((c) => [c.trace.shipped.labeled, c.trace.rule.steps.length, c.trace.rule.stopped, c.trace.shipped.estimate > c.trace.budget, c.trace.shipped.spent > c.trace.budget]),
+    [[0, 0, 't1', true, false], [0, 1, 't2', true, false], [5, 5, null, false, false], [8, 2, 't3', false, true]]);
+  let samples = 0, ringed = 0, changing = 0;
+  for (const [name, c, every] of [['the lesson', LESSON, 0.02], ...Object.entries(RUNS).map(([name_, run]) => [name_, run, 0.05])]) {
+    for (let i = 0; i * every <= c.line.duration + 1e-9; i += 1) {
+      const t = Math.min(i * every, c.line.duration), wanted = inMotion(c, t), still = drawn(t, c.of);
+      assert.deepEqual(seen(c, t), wanted, `${name} at ${t}`);
+      samples += 1;
+      ringed += wanted[2].length > 0 ? 1 : 0;
+      changing += JSON.stringify(wanted[1]) !== JSON.stringify(rounded(still.rects.filter((rect) => rect.y < 430).map((rect) => [rect.x, rect.y, rect.w, rect.h, rect.color, rect.alpha]))) ? 1 : 0;
+    }
+  }
+  assert.deepEqual([samples, ringed > 300, changing > 300], [1501 + 4 * 601, true, true], `${samples} moments, ${ringed} with a ring, and ${changing} with a bar or a segment growing`);
+});
+
+test('every step starts and ends on the picture at rest, for the lesson and for the other runs; and at rest every bar and segment stands whole as it comes and no ring is drawn', () => {
+  for (const c of [LESSON, ...Object.values(RUNS)]) {
+    for (const t of [...c.line.beats.flatMap((beat) => [beat.start, beat.start + beat.duration - 0.001]), c.line.duration]) {
+      const now = moving(t, c.of), still = drawn(t, c.of);
+      assert.deepEqual([now.written, now.rects, now.strokes], [still.written, still.rects, []], `at ${t}`);
+    }
+  }
+  for (let i = 0; i * 0.05 <= timeline.duration; i += 1) assert.equal(drawn(i * 0.05).calls.has('rect'), false, `at ${i * 0.05}`);
+  const budgetAt = drawn(0.6), estimateAt = drawn(when('estimate', 0.75)), callAt = drawn(when('shipped', 1.025)), asideAt = drawn(when('first', 0.7)), stopAt = drawn(when('stop', 0.8));
+  assert.deepEqual([budgetBar(budgetAt), sayAt(budgetAt, 'budget $0.020000'), rowOf(estimateAt, 94), sayAt(estimateAt, 'the estimate'), rowOf(callAt, 144), sayAt(callAt, 't2'), rowOf(asideAt, 195), sayAt(asideAt, 'the call of t1 could cost $0.007860'), sayAt(asideAt, 'with the rule'), rowOf(stopAt, 195)],
+    [[[439, 78, 2, 150, INK]], [[447, 86, INK, 1]], [[151, 51, 18, DIM]], [[28, 107, INK, 1]], boxes(SHIPPED.slice(0, 2)), [[274, 157, INK, 1]], [[151, 113, 4, DIM]], [[150, 242, DIM, 1]], [[28, 217, INK, 1]], [[431, 101, 4, RED]]],
+    'at rest the bar of the budget and its words stand whole as they come, the estimate grows at an even pace, and a call, its name, a thin bar and its words stand whole as they come');
 });

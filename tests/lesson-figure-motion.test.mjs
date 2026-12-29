@@ -46,7 +46,7 @@ const NOT_YET_ANIMATED = new Set([
   'serve-by-due-time-so-chat-cannot-starve-a-batch-job', 'serve-the-student-at-temperature-one',
   'show-chosen-chunks-in-reading-order', 'size-a-test-set-for-the-difference-that-matters',
   'soften-the-training-target-so-a-model-is-not-too-sure',
-  'start-every-trial-from-a-fresh-copy-of-the-weights', 'stop-a-labeling-run-before-it-passes-its-budget',
+  'start-every-trial-from-a-fresh-copy-of-the-weights',
   'stop-generating-when-the-client-has-gone', 
   'take-weight-decay-out-of-the-gradient',
   'train-on-halves-of-the-labels-before-buying-more', 'treat-a-sentinel-as-missing-not-as-a-number',

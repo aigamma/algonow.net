@@ -22,7 +22,7 @@ const NOT_YET_ANIMATED = new Set([
   'bind-claims-to-evidence',
   'break-even-volume-for-a-distilled-student',
   'check-a-daily-count-against-the-same-weekday', 'check-a-metric-against-people-by-rank-not-by-value',
-  'check-every-shard-against-its-manifest', 'check-paged-model-usage',
+  'check-paged-model-usage',
   'compare-recipes-over-several-seeds',
   'compare-vectors-of-one-embedding-model-only', 'correct-a-judged-pass-rate-with-a-checked-sample',
   'count-a-title-match-for-more-than-a-body-match',

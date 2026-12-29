@@ -6,6 +6,7 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 // A shard is a text of plain characters here, one character for one byte.
+import { clamp01, ramp, ease, got, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -158,8 +159,9 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// In motion a shard of the source is written, record after record, in WRITE seconds, and a file that arrives glides
+// from the shard that it is a copy of to its place in GLIDE seconds, each from the moment the picture at rest takes it in.
+export const WRITE = 0.6, GLIDE = 0.5;
 
 // The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -171,6 +173,34 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const finished = t >= timeline.duration;
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
+  // The rings, each around a box, a file or a name: white on each record that the loader that shipped reads a second
+  // time or with another text, as its reading ends, and then on each record of the source that it never reads; red on
+  // what each step of the check names, in turn, and green on each shard whose hash is the one of the manifest; and
+  // amber on what the practice answer names.
+  const [rings, ring] = ringsFor(beat.kind, local);
+  const { records, manifest, arrived } = trace, made = sorted(Object.keys(manifest)), came = sorted(Object.keys(arrived)), names = slots(trace);
+  const left = (name) => GRID.left + names.indexOf(name) * GRID.pitch, pitch = GRID.box + GRID.gap, total = trace.shipped.records.length;
+  const around = (x, y, wide) => ({ box: [x - 2, y - 2, wide + 4, GRID.high + 4] });
+  const file = (name) => { const lines = arrived[name].split('\n'), whole = lines.length - 1; return around(left(name), GRID.arrived, lines[whole] === '' ? whole * pitch - GRID.gap : whole * pitch + GRID.box / 2); };
+  const named = (name) => ({ box: [left(name) - 4, GRID.arrived - 19, name.length * 6.3 + 8, 16] });
+  const seen = new Set();
+  let at = 0;
+  for (const name of came) {
+    arrived[name].split('\n').slice(0, -1).forEach((line, place) => {
+      at += 1;
+      if (seen.has(line.split(' ')[0]) || !records.includes(line)) ring(around(left(name) + place * pitch, GRID.arrived, GRID.box), INK, 'shipped', 0.4 + 2.0 * at / total);
+      seen.add(line.split(' ')[0]);
+    });
+  }
+  records.forEach((line, index) => { if (!seen.has(line.split(' ')[0])) ring(around(left(made[Math.floor(index / trace.per_shard)]) + (index % trace.per_shard) * pitch, GRID.source, GRID.box), INK, 'shipped', 2.6); });
+  const missing = made.filter((name) => arrived[name] === undefined), extra = came.filter((name) => manifest[name] === undefined);
+  [...missing, ...extra].forEach((name, k, list) => ring(named(name), RED, 'names', 1.2 + 2 * k / list.length));
+  const size = made.filter((name) => verdict(manifest, arrived, name) === 'size');
+  size.forEach((name, k) => ring(file(name), RED, 'sizes', 1.2 + 2 * k / size.length));
+  const hashed = trace.practice.shipped.night.hashed;
+  hashed.forEach((name, k) => ring(file(name), verdict(manifest, arrived, name) === 'ok' ? GREEN : RED, 'hashes', 1.2 + 2 * k / hashed.length));
+  trace.practice.answer.night.problems.map((problem) => problem.split(':')[0])
+    .forEach((name, k, list) => ring(['missing', 'extra'].includes(verdict(manifest, arrived, name)) ? named(name) : file(name), AMBER, 'practice', 1.0 + 1.5 * k / list.length));
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     // The shards of the source, one after another, and then the lines of the manifest under them.
     source: Math.ceil(state('start', 0.3, 1.4) * Object.keys(trace.manifest).length),
@@ -187,6 +217,10 @@ export function sceneAt(timeline, trace, data, elapsed) {
     ruleLine: state('hashes', 3.0, 0.5),
     practice: state('practice', 0.4, 0.5),
     practiceLine: state('practice', 2.6, 0.5),
+    // In motion: how far the writing of each shard of the source and the glide of each file that arrived have gone, and
+    // how many records the loader that shipped has read, at an even pace.
+    motion: { rings, write: made.map((name, k) => state('start', 0.3 + 1.4 * k / made.length, WRITE)),
+      copy: came.map((name, k) => state('copy', 0.4 + 2.0 * k / came.length, GLIDE)), read: state('shipped', 0.4, 2.0) * total },
     finished };
 }
 
@@ -212,10 +246,13 @@ export function drawScene(ctx, scene) {
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
+  // In motion a text rises into its place as it fades in; without motion it stands in its place.
+  const m = scene.motion;
+  const up = (alpha) => (m ? away(alpha) : 0);
   const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label_(ctx, text, x, y, color, size, align);
+    label_(ctx, text, x, y + up(alpha), color, size, align);
     ctx.globalAlpha = 1;
   };
   const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
@@ -224,43 +261,50 @@ export function drawScene(ctx, scene) {
   const names = slots(trace), made = sorted(Object.keys(manifest)), came = sorted(Object.keys(arrived));
   const xOf = (name) => GRID.left + names.indexOf(name) * GRID.pitch;
   // The records of one shard as boxes: a whole record is a box of full width with its name in it, and what stands
-  // after the last line break is a narrow box with no name.
-  const boxes = (text, x, y, colorOf) => {
-    const lines = text.split('\n');
+  // after the last line break is a narrow box with no name. In motion the boxes are written one after another (`share`
+  // of them), each growing from its left, and the name of a record stands in its box once the box is whole.
+  const boxes = (text, x, y, colorOf, share = 1) => {
+    const lines = text.split('\n'), count = lines.length - (lines[lines.length - 1] === '' ? 1 : 0);
     lines.forEach((line, place) => {
-      const whole = place < lines.length - 1;
-      if (!whole && line === '') return;
+      const whole = place < lines.length - 1, grown = clamp01(share * count - place);
+      if ((!whole && line === '') || grown <= 0) return;
       const left = x + place * (GRID.box + GRID.gap);
-      bar(left, y, whole ? GRID.box : GRID.box / 2, GRID.high, colorOf(line, whole));
-      if (whole) label_(ctx, line.split(' ')[0], left + GRID.box / 2, y + 12, INK, 10.5, 'center');
+      bar(left, y, (whole ? GRID.box : GRID.box / 2) * grown, GRID.high, colorOf(line, whole));
+      if (whole && grown >= 1) label_(ctx, line.split(' ')[0], left + GRID.box / 2, y + 12, INK, 10.5, 'center');
     });
   };
   label_(ctx, `${several(made.length, 'shard', 'shards')} at the source, and what arrived: can the loader tell?`, X_NOTE, 30, INK, 13);
   label_(ctx, 'a box for each record; under a shard of the source, its line of the manifest', X_NOTE, 50, DIM);
 
-  if (scene.source > 0) label_(ctx, 'the source', X_NOTE, GRID.source + 12, INK);
-  made.slice(0, scene.source).forEach((name) => {
-    label_(ctx, name, xOf(name), GRID.source - 8, DIM);
-    boxes(write(records, trace.per_shard)[name], xOf(name), GRID.source, () => TRACK);
+  // In motion each shard is written as it comes, record after record, as its name rises in.
+  if (scene.source > 0) say(got(m?.write, 0), 'the source', X_NOTE, GRID.source + 12, INK);
+  made.slice(0, scene.source).forEach((name, k) => {
+    say(got(m?.write, k), name, xOf(name), GRID.source - 8, DIM);
+    boxes(write(records, trace.per_shard)[name], xOf(name), GRID.source, () => TRACK, m ? ease(m.write[k]) : 1);
     say(scene.manifest, `${manifest[name].bytes} bytes ${manifest[name].sha256.slice(0, 6)}`, xOf(name), GRID.source + 32, DIM);
   });
 
-  if (scene.arrived > 0) label_(ctx, 'what arrived', X_NOTE, GRID.arrived + 12, INK);
-  // The records that the loader that shipped has read so far, in the order of the names: a line under each.
+  if (scene.arrived > 0) say(got(m?.copy, 0), 'what arrived', X_NOTE, GRID.arrived + 12, INK);
+  // The records that the loader that shipped has read so far, in the order of the names: a line under each. In motion
+  // each file glides from the shard of the source that it is a copy of to its place; the line runs on at an even pace,
+  // record after record; and what a step of the check finds rises in with the step.
   let before = 0;
-  came.slice(0, scene.arrived).forEach((name) => {
+  came.slice(0, scene.arrived).forEach((name, k) => {
     const state = verdict(manifest, arrived, name);
     const found = (state === 'extra' && scene.names > 0) || (state === 'size' && scene.sizes > 0) || ((state === 'hash' || state === 'ok') && scene.hashes > 0);
-    label_(ctx, name, xOf(name), GRID.arrived - 8, DIM);
-    boxes(arrived[name], xOf(name), GRID.arrived, (line, whole) => (!whole ? (scene.sizes > 0 ? RED : DIM) : (state === 'hash' && scene.hashes > 0 && !records.includes(line) ? RED : TRACK)));
+    const source = name.replace(/-again$/, ''), origin = manifest[name] === undefined && manifest[source] !== undefined ? source : name;
+    const glide = m ? ease(m.copy[k]) : 1, x = xOf(origin) + (xOf(name) - xOf(origin)) * glide, y = GRID.source + (GRID.arrived - GRID.source) * glide;
+    label_(ctx, name, x, y - 8, DIM);
+    boxes(arrived[name], x, y, (line, whole) => (!whole ? (scene.sizes > 0 ? RED : DIM) : (state === 'hash' && scene.hashes > 0 && !records.includes(line) ? RED : TRACK)));
     const whole = arrived[name].split('\n').length - 1;
-    const reading = Math.max(0, Math.min(whole, scene.read - before));
-    if (reading > 0) bar(xOf(name), GRID.arrived + GRID.high + 3, reading * (GRID.box + GRID.gap) - GRID.gap, 2, INK);
+    const reading = Math.max(0, Math.min(whole, (m ? m.read : scene.read) - before));
+    if (reading > 0) bar(xOf(name), GRID.arrived + GRID.high + 3, reading * (GRID.box + GRID.gap) - GRID.gap * Math.min(1, reading), 2, INK);
     before += whole;
-    if (found) label_(ctx, state === 'size' ? `${arrived[name].length} of ${manifest[name].bytes} bytes` : WORDS[state], xOf(name), GRID.arrived + 40, state === 'ok' ? GREEN : RED);
+    const step_ = state === 'extra' ? scene.names : (state === 'size' ? scene.sizes : scene.hashes);
+    if (found) say(m ? step_ : 1, state === 'size' ? `${arrived[name].length} of ${manifest[name].bytes} bytes` : WORDS[state], xOf(name), GRID.arrived + 40, state === 'ok' ? GREEN : RED);
   });
   // A shard of the manifest that did not arrive has no boxes; the check of the names says so.
-  if (scene.names > 0) made.filter((name) => arrived[name] === undefined).forEach((name) => { label_(ctx, name, xOf(name), GRID.arrived - 8, DIM); label_(ctx, WORDS.missing, xOf(name), GRID.arrived + 40, RED); });
+  if (scene.names > 0) made.filter((name) => arrived[name] === undefined).forEach((name) => { say(m ? scene.names : 1, name, xOf(name), GRID.arrived - 8, DIM); say(m ? scene.names : 1, WORDS.missing, xOf(name), GRID.arrived + 40, RED); });
 
   // The three steps of the check, as they are taken.
   const step = (alpha, row, text) => say(alpha, text, X_NOTE, STEPS.top + row * STEPS.row, INK);
@@ -286,4 +330,5 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'as the source wrote it', 583, 451);
   bar(778, 444, 18, 6, AMBER);
   label_(ctx, 'practice', 803, 451);
+  if (m) drawRings(ctx, m.rings, (one) => one.box);
 }

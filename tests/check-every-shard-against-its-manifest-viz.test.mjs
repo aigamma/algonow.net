@@ -6,8 +6,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import { buildTrace, buildTimeline, sceneAt, drawScene, sha256, write, manifestOf, copied, read, check, compared, verdict, slots, several, all, X_NOTE, GRID, STEPS, TEXT, W, H }
-  from '../scenarios/check-every-shard-against-its-manifest/visuals/shardManifestModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, sha256, write, manifestOf, copied, read, check, compared, verdict, slots, several, all, X_NOTE, GRID, STEPS, TEXT, W, H,
+  WRITE, GLIDE } from '../scenarios/check-every-shard-against-its-manifest/visuals/shardManifestModel.js';
+import { DROP, CLOSE_IN, RING_CLOSE, RING_HOLD, RING_FADE } from '../src/viz/lessonMotion.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const from = (relative) => new URL(`../scenarios/check-every-shard-against-its-manifest/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('shards.json'), 'utf8'));
@@ -43,7 +45,10 @@ function recorder() {
   });
   return { ctx, calls, written, rects };
 }
-const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+// The scene without its motion: every part as the fields of the scene give it, as a reader who has turned motion off
+// sees it at every moment, and as every step ends.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, resting(seconds, of)); return out; };
 // Places in the picture, worked out here. The column of a name begins at 150 + 148 times its place among the five
 // names. The shards of the source stand at 90 and the files that arrived at 170. A whole record is a box of 42 by
 // 16 with its name in the middle, 46 apart; what stands after the last line break is a box of 21 with no name.
@@ -241,9 +246,9 @@ test('the final scene holds both rows, the five verdicts, and the three results,
     before = values;
   }
   const { ctx, calls, written } = recorder();
-  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
+  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, resting(t));
   written.length = 0;
-  drawScene(ctx, scene(timeline.duration));
+  drawScene(ctx, resting(timeline.duration));
   for (const needs of ['fillRect', 'fillText']) assert.ok(calls.has(needs), needs);
   const said = written.map((entry) => entry.text);
   for (const text of ['4 shards at the source, and what arrived: can the loader tell?', 'a box for each record; under a shard of the source, its line of the manifest', 'as shipped: 10 records are read, and of the 12 of the source 3 are read twice, 1 is changed, and 5 are missing',
@@ -257,4 +262,276 @@ test('the final scene holds both rows, the five verdicts, and the three results,
     [[[28, 30, INK], [28, 50, DIM]], true, true, true, true, true, true]);
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ---------------------------------------------------------------- motion
+
+const movingAt = (seconds, of = scene) => frame(W, H, of, drawScene, seconds);
+const restingAt = (seconds, of = scene) => frame(W, H, (moment) => resting(moment, of), drawScene, seconds);
+const when = (kind, local, line = timeline) => line.beats.find((beat) => beat.kind === kind).start + local;
+// Every 0.02 s of a step, and its very last moment: the picture in motion and the picture at rest.
+const momentsIn = (beat, of = scene) => {
+  const out = [];
+  const add = (t) => out.push([t, movingAt(t, of), restingAt(t, of)]);
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) add(t);
+  add(beat.start + beat.duration - 1e-6);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+// One part through the moments of a step, where it is drawn.
+const track = (moments, pick) => moments.map(([t, picture]) => [t, pick(picture)]).filter(([, item]) => item !== undefined);
+// Values that go one way to `to`, slowly at first and at the end, with no jump, the last of them `soon` seconds after
+// the first. Gives when they started.
+const eased = (items, values, to, what, soon) => {
+  const steps = values.slice(1).map((value, k) => Math.abs(value - values[k])), peak = steps.indexOf(Math.max(...steps));
+  steps.forEach((step, k) => k === 0 || assert.ok(k <= peak ? step >= steps[k - 1] - 1e-9 : step <= steps[k - 1] + 1e-9, `${what} moves smoothly, with no jump`));
+  assert.ok(steps[0] < steps[peak] / 2, `${what} starts slowly, as an eased run does, and not at an even pace`);
+  // The moments are 0.02 s apart: the first and the last may each come up to one of them late.
+  assert.ok(within(items[values.findIndex((value) => within(value, to))][0] - items[0][0], soon, 0.03), `${what} takes ${soon} seconds`);
+  return items[0][0];
+};
+// A text that rises DROP px into its place at `y` as it fades in, in `soon` seconds. Gives when it came.
+const rises = (items, y, what, soon) => {
+  const values = items.map(([, item]) => item.y), alphas = items.map(([, item]) => item.alpha);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(values.map((value) => -value), what);
+  oneWay(alphas, `${what}, fading in`);
+  assert.ok(alphas[0] < 0.2 && alphas.at(-1) === 1 && new Set(values.map((value) => value.toFixed(2))).size >= 5 && within(values[0], y + DROP, 1) && within(values.at(-1), y), `${what} rises from ${y + DROP} to ${y} as it fades in`);
+  return eased(items, values, y, what, soon);
+};
+// A value that goes one way from `from` to `to` in `soon` seconds, eased (a width that grows, a place that glides).
+// An eased run barely moves in its first 0.02 s: the first moment at which it is drawn is within 1 px of its start.
+// Gives when it started.
+const goes = (items, from, to, what, soon) => {
+  const values = items.map(([, value]) => value), sign = to >= from ? 1 : -1;
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(values.map((value) => sign * value), what);
+  assert.ok(Math.abs(values[0] - from) < 1 && within(values.at(-1), to) && new Set(values.map((value) => value.toFixed(2))).size >= 5, `${what} goes from ${from} to ${to}, not from ${values[0]}`);
+  return eased(items, values.map((value) => sign * value), sign * to, what, soon);
+};
+const textAt = (text, x, y) => (picture) => picture.texts.find((item) => item.alpha > 0 && item.text === text && within(item.x, x) && item.y >= y - 1e-9 && item.y <= y + DROP + 1e-9);
+const soonAs = (t, kind, local, line = timeline) => assert.ok(within(t, when(kind, local, line), 0.03), `at ${local} seconds into ${kind}, not at ${t}`);
+// Whatever does not move in a step is drawn as at rest: every text, box and path for which `moves` is false.
+const still = (moments, moves = () => false) => {
+  const kept = (picture) => JSON.stringify(['texts', 'rects', 'strokes', 'paths'].map((kind) => picture[kind].filter((item) => !moves(item, kind))));
+  for (const [t, moving, rest] of moments) assert.equal(kept(moving), kept(rest), `what does not move is drawn as at rest at ${t.toFixed(2)}`);
+};
+const isRing = (item, kind) => kind === 'paths' && item.kind === 'stroke';
+// The ring drawn around [x, y, w, h], if one is: a ring with the middle of that box.
+const ringAround = ([x, y, w, h]) => (picture) => picture.paths.find((item) => item.kind === 'stroke' && within(item.box[0] + item.box[2], 2 * x + w) && within(item.box[1] + item.box[3], 2 * y + h));
+// Rings [box, moment, colour], each from its moment in the step that begins at `start`: it closes from CLOSE_IN px out in
+// RING_CLOSE seconds, holds, fades, and is gone RING_HOLD + RING_FADE seconds after it came; and at every moment there
+// are as many rings as have come and are not yet gone.
+const ringsOn = (moments, expected_, start, what) => {
+  for (const [[x, y, w, h], local, color] of expected_) {
+    const from_ = start + local, rings = track(moments, ringAround([x, y, w, h]));
+    assert.ok(rings.length > 0 && rings.every(([, item]) => item.color === color), `${what}: a ring of ${color} around ${[x, y, w, h]}`);
+    assert.ok(within(rings[0][0], from_, 0.03), `${what}: the ring comes at ${from_}, not at ${rings[0][0]}`);
+    for (const [t, item] of rings) {
+      const [x0, y0, x1, y1] = item.box, out = x - x0;
+      assert.ok(out >= -1e-9 && out <= CLOSE_IN + 1e-9 && within(y0, y - out) && within(x1, x + w + out) && within(y1, y + h + out), `${what}: the ring is around its box at ${t.toFixed(2)}`);
+    }
+    const outs = rings.map(([, item]) => x - item.box[0]), alphas = rings.map(([, item]) => item.alpha);
+    oneWay(outs.map((out) => -out), 'the ring closing in');
+    assert.ok(within(outs[0], CLOSE_IN, 0.5) && within(rings.find(([, item]) => within(x - item.box[0], 0))[0] - rings[0][0], RING_CLOSE, 0.03), `${what}: it closes from 6 px out in 0.3 seconds`);
+    oneWay(alphas.map((alpha) => -alpha), 'the ring fading');
+    const gone = from_ + RING_HOLD + RING_FADE;
+    assert.ok(alphas[0] === 1 && rings.at(-1)[0] < gone && rings.at(-1)[0] > gone - 0.03, `${what}: it is gone 0.75 seconds after it came`);
+  }
+  for (const [t, picture] of moments) {
+    const live = expected_.map(([, local]) => t - start - local);
+    if (live.some((since) => Math.abs(since) < 1e-6 || Math.abs(since - RING_HOLD - RING_FADE) < 1e-6)) continue;
+    assert.equal(picture.paths.filter((item) => item.kind === 'stroke').length, live.filter((since) => since > 0 && since < RING_HOLD + RING_FADE).length, `${what}: as many rings as have come and are not gone at ${t.toFixed(2)}`);
+  }
+};
+const hundredths = (value) => Math.round(value * 100) / 100;
+// The rings of a run in a step, worked out apart from the model from its records and from the files that arrived, with
+// the hash of Node, each around the box of a record (2 px out), the boxes of a file, or the name over a file: white on
+// each record that the loader that shipped reads a second time or with another text, as its reading ends (the k-th of
+// n records that it reads at 0.4 + 2 k / n seconds into the step), and at 2.6 seconds on each record of the source that
+// it never reads; red on each name that the check of the names finds (those missing, then those not in the manifest),
+// on each file of the wrong size, and on each file with another hash, and green on each file whose hash is the one of
+// the manifest, the k-th of n at 1.2 + 2 k / n seconds into its step; and amber on each problem that the practice
+// answer finds, at 1 + 1.5 k / n seconds.
+const ringsOf = (traced, kind) => {
+  const { records, manifest, arrived } = traced, made = Object.keys(manifest).sort(), came = Object.keys(arrived).sort();
+  const order = [...new Set([...made, ...came])].sort(), left = (name) => 150 + order.indexOf(name) * 148;
+  const box = (x, y, wide) => [x - 2, y - 2, wide + 4, 20];
+  const file = (name) => { const whole = arrived[name].split('\n').length - 1, piece = !arrived[name].endsWith('\n'); return box(left(name), 170, whole * 46 - 4 + (piece ? 25 : 0)); };
+  const nameOver = (name) => [left(name) - 4, 151, name.length * 6.3 + 8, 16];
+  const verdictOf = (name) => (manifest[name] === undefined ? 'extra' : (arrived[name] === undefined ? 'missing' : (arrived[name].length !== manifest[name].bytes ? 'size' : (digest(arrived[name]) === manifest[name].sha256 ? 'ok' : 'hash'))));
+  if (kind === 'shipped') {
+    const reading = came.flatMap((name) => arrived[name].split('\n').slice(0, -1).map((line, place) => [name, place, line])), out = [], seen = new Set();
+    reading.forEach(([name, place, line], k) => {
+      if (seen.has(line.split(' ')[0]) || !records.includes(line)) out.push([box(left(name) + place * 46, 170, 42), 0.4 + 2 * (k + 1) / reading.length, INK]);
+      seen.add(line.split(' ')[0]);
+    });
+    records.forEach((line, index) => { if (!seen.has(line.split(' ')[0])) out.push([box(left(made[Math.floor(index / traced.per_shard)]) + (index % traced.per_shard) * 46, 90, 42), 2.6, INK]); });
+    return out;
+  }
+  const spread = (found, start, over, ringOf, color) => found.map((name, k) => [ringOf(name), start + over * k / found.length, color(name)]);
+  if (kind === 'names') return spread([...made.filter((name) => arrived[name] === undefined), ...came.filter((name) => manifest[name] === undefined)], 1.2, 2, nameOver, () => RED);
+  if (kind === 'sizes') return spread(made.filter((name) => verdictOf(name) === 'size'), 1.2, 2, file, () => RED);
+  if (kind === 'hashes') return spread(made.filter((name) => ['ok', 'hash'].includes(verdictOf(name))), 1.2, 2, file, (name) => (verdictOf(name) === 'ok' ? GREEN : RED));
+  if (kind === 'practice') {
+    // The practice answer: every name and every size first, in the order of the manifest, then the files that are not
+    // in it; and the hashes only when none of those is wrong.
+    const cheap = [...made.filter((name) => ['missing', 'size'].includes(verdictOf(name))), ...came.filter((name) => manifest[name] === undefined)];
+    return spread(cheap.length ? cheap : made.filter((name) => verdictOf(name) === 'hash'), 1, 1.5, (name) => (['missing', 'extra'].includes(verdictOf(name)) ? nameOver(name) : file(name)), () => AMBER);
+  }
+  return [];
+};
+const LINES = { shipped: 'as shipped: 10 records are read, and of the 12 of the source 3 are read twice, 1 is changed, and 5 are missing', rule: 'with the rule: 4 problems are named, and no record is read',
+  call: 'practice: every name and every size first, and no hash while one of those is wrong', practice: 'practice: 3 problems from the names and sizes, and 0 hashes computed where there were 2',
+  steps: ['1  the names: every shard of the manifest is there, and no other file', '2  the sizes: every shard has the bytes that the manifest gives', '3  the hashes: every shard of the right size has the SHA-256 that the manifest gives'] };
+const band = (item, y) => item.y >= y - 1e-9 && item.y <= y + DROP + 1e-9;
+// How many records the lines under the files have passed: under a file, k records when its line is 46 k - 4 px long,
+// and a part of its first record when it is shorter than one box.
+const readOf = (picture) => picture.rects.filter((rect) => rect.y === 189 && rect.h === 2).reduce((sum, rect) => sum + (rect.w < 42 ? rect.w / 42 : (rect.w + 4) / 46), 0);
+
+test('in motion each shard of the source is written as it comes, record after record, each box growing from its left as the name of the shard rises in, and the lines of the manifest rise in', () => {
+  assert.deepEqual([WRITE, GLIDE, DROP, CLOSE_IN, RING_CLOSE, RING_HOLD + RING_FADE], [0.6, 0.5, 8, 6, 0.3, 0.75], 'a shard is written in 0.6 seconds and a file glides in 0.5; a text rises 8 px; a ring closes from 6 px out in 0.3 seconds and is gone after 0.75');
+  const moments = momentsIn(beatOf('start'));
+  Object.keys(MANIFEST).forEach((name, k) => {
+    const boxesAt = (picture) => picture.rects.filter((rect) => rect.y === 90 && rect.h === 16 && rect.x >= xOf(name) && rect.x < xOf(name) + 148);
+    const widths = track(moments, (picture) => (boxesAt(picture).length ? boxesAt(picture).reduce((sum, rect) => sum + rect.w, 0) : undefined));
+    soonAs(goes(widths, 0, 3 * 42, `the records of ${name}`, WRITE), 'start', 0.3 + 1.4 * k / 4);
+    for (const [t, picture] of moments) {
+      const some = boxesAt(picture), labels = picture.texts.filter((item) => item.y === 102 && item.align === 'center' && item.x >= xOf(name) && item.x < xOf(name) + 148);
+      some.forEach((rect, place) => assert.ok(rect.x === xOf(name) + place * 46 && (place === some.length - 1 || rect.w === 42), `${name}: a box grows from its left at its place once the boxes before it are whole, at ${t.toFixed(2)}`));
+      assert.deepEqual(labels.map((item) => [item.text, item.x]), some.filter((rect) => rect.w === 42).map((rect, place) => [RECORDS[3 * k + place].split(' ')[0], rect.x + 21]), `${name}: the name of a record stands in its box once the box is whole, at ${t.toFixed(2)}`);
+    }
+    soonAs(rises(track(moments, textAt(name, xOf(name), 82)), 82, `the name of ${name}`, WRITE), 'start', 0.3 + 1.4 * k / 4);
+    soonAs(rises(track(moments, textAt(`${MANIFEST[name].bytes} bytes ${MANIFEST[name].sha256.slice(0, 6)}`, xOf(name), 122)), 122, `the line of the manifest of ${name}`, 0.6), 'start', 2.2);
+  });
+  soonAs(rises(track(moments, textAt('the source', 28, 102)), 102, 'the source', WRITE), 'start', 0.3);
+  assert.ok(moments.every(([, picture]) => picture.paths.length === 0) && ringsOf(trace, 'start').length === 0, 'no ring while the shards are written');
+  still(moments, (item) => item.y >= 82 && item.y < 140);
+});
+
+test('in motion each file that arrives glides from the shard of the source that it is a copy of to its place, its boxes with it: the second copy of the first shard from the column of the first, and the third shard cut short', () => {
+  const moments = momentsIn(beatOf('copy'));
+  Object.keys(ARRIVED).sort().forEach((name, k) => {
+    const origin = name === 'shard-000-again' ? 'shard-000' : name;
+    // The name of the file: the last text of its name, as the shard of the source has one of its own.
+    const copy = (picture) => { const some = picture.texts.filter((item) => item.text === name && item.color === DIM); return some.length > (MANIFEST[name] ? 1 : 0) ? some.at(-1) : undefined; };
+    const glide = track(moments, copy);
+    soonAs(goes(glide.map(([t, item]) => [t, item.y]), 82, 162, `${name} gliding down`, GLIDE), 'copy', 0.4 + 2 * k / 4);
+    if (origin === name) assert.ok(glide.every(([, item]) => item.x === xOf(name)), `${name} glides straight down`);
+    else goes(glide.map(([t, item]) => [t, item.x]), xOf(origin), xOf(name), `${name} gliding from the column of ${origin}`, GLIDE);
+    for (const [t, picture] of moments) {
+      const item = copy(picture);
+      if (!item) continue;
+      const lines = ARRIVED[name].split('\n'), wanted = lines.flatMap((line, place) => (place < lines.length - 1 ? [[item.x + place * 46, 42]] : (line ? [[item.x + place * 46, 21]] : [])));
+      for (const [x, w] of wanted) assert.ok(picture.rects.some((rect) => rect.h === 16 && within(rect.x, x) && within(rect.y, item.y + 8) && rect.w === w), `${name}: its boxes go with it at ${t.toFixed(2)}`);
+    }
+  });
+  soonAs(rises(track(moments, textAt('what arrived', 28, 182)), 182, 'what arrived', GLIDE), 'copy', 0.4);
+  assert.ok(moments.every(([, picture]) => picture.paths.length === 0) && ringsOf(trace, 'copy').length === 0, 'no ring while the files arrive');
+  // As a file begins to glide it covers its shard of the source, at the very moment it comes: those moments aside, the
+  // source stands as at rest.
+  still(moments.filter(([t]) => ![0.4, 0.9, 1.4, 1.9].some((at) => Math.abs(t - when('copy', at)) < 1e-6)), (item) => item.y > 82 + 1e-9 && item.y < 200 && ![90, 102, 122].includes(item.y));
+});
+
+test('in motion the line under what is read runs on at an even pace, record after record, a white ring closes on each record read a second time or with another text as its reading ends, and then on each record of the source that is never read', () => {
+  const moments = momentsIn(beatOf('shipped'));
+  for (const [t, picture] of moments) {
+    const local = t - beatOf('shipped').start;
+    assert.ok(within(readOf(picture), 10 * Math.min(1, Math.max(0, (local - 0.4) / 2)), 1e-6), `the lines have passed ${readOf(picture)} records at ${local.toFixed(2)}`);
+    assert.ok(picture.rects.filter((rect) => rect.y === 189 && rect.h === 2).every((rect) => [150, 298, 446, 594].includes(rect.x)), `each line grows from the left end of its file at ${local.toFixed(2)}`);
+  }
+  const unseen = ringsOf(trace, 'shipped');
+  assert.deepEqual(unseen.map(([box, local, color]) => [box, hundredths(local), color]), [[[296, 168, 46, 20], 1.2, INK], [[342, 168, 46, 20], 1.4, INK], [[388, 168, 46, 20], 1.6, INK], [[490, 168, 46, 20], 2, INK], ...[640, 686, 742, 788, 834].map((x) => [[x - 2, 88, 46, 20], 2.6, INK])],
+    't01, t02 and t03 of the second copy, read a second time; t05, read with another text; and t08 to t12 of the source, which are never read');
+  ringsOn(moments, unseen, beatOf('shipped').start, 'what the loader that shipped does not see');
+  soonAs(rises(track(moments, textAt(LINES.shipped, 28, 386)), 386, 'the line as shipped', 0.5), 'shipped', 3.0);
+  still(moments, (item, kind) => isRing(item, kind) || (kind === 'rects' && item.y === 189) || (kind === 'texts' && band(item, 386)));
+});
+
+test('in motion each step of the check rises in with what it finds under each file, and a ring closes in turn on what it names: red on a name, a file of the wrong size or a file with another hash, and green on a file as written', () => {
+  const names = momentsIn(beatOf('names'));
+  soonAs(rises(track(names, textAt(LINES.steps[0], 28, 262)), 262, 'the first step', 0.6), 'names', 0.5);
+  for (const [text, x, y] of [['not in the manifest', 298, 210], ['missing', 742, 210], ['shard-003', 742, 162]]) soonAs(rises(track(names, textAt(text, x, y)), y, text, 0.6), 'names', 0.5);
+  const named = ringsOf(trace, 'names');
+  assert.deepEqual(named.map(([box, local, color]) => [box.map(hundredths), local, color]), [[[738, 151, 64.7, 16], 1.2, RED], [[294, 151, 102.5, 16], 2.2, RED]], 'shard-003, which is missing, then shard-000-again, which is not in the manifest');
+  ringsOn(names, named, beatOf('names').start, 'the names');
+  still(names, (item, kind) => isRing(item, kind) || (kind === 'texts' && (band(item, 262) || band(item, 210) || (item.text === 'shard-003' && band(item, 162)))));
+  const sizes = momentsIn(beatOf('sizes'));
+  soonAs(rises(track(sizes, textAt(LINES.steps[1], 28, 280)), 280, 'the second step', 0.6), 'sizes', 0.5);
+  soonAs(rises(track(sizes, textAt('15 of 30 bytes', 594, 210)), 210, '15 of 30 bytes', 0.6), 'sizes', 0.5);
+  const sized = ringsOf(trace, 'sizes');
+  assert.deepEqual(sized, [[[592, 168, 71, 20], 1.2, RED]], 'shard-002: its whole record and the piece of the next');
+  ringsOn(sizes, sized, beatOf('sizes').start, 'the sizes');
+  still(sizes, (item, kind) => isRing(item, kind) || (kind === 'texts' && (band(item, 280) || band(item, 210))));
+  const hashes = momentsIn(beatOf('hashes'));
+  soonAs(rises(track(hashes, textAt(LINES.steps[2], 28, 298)), 298, 'the third step', 0.6), 'hashes', 0.5);
+  for (const [text, x] of [['as written', 150], ['another hash', 446]]) soonAs(rises(track(hashes, textAt(text, x, 210)), 210, text, 0.6), 'hashes', 0.5);
+  const hashed = ringsOf(trace, 'hashes');
+  assert.deepEqual(hashed, [[[148, 168, 138, 20], 1.2, GREEN], [[444, 168, 138, 20], 2.2, RED]], 'shard-000 as written, then shard-001 with another hash');
+  ringsOn(hashes, hashed, beatOf('hashes').start, 'the hashes');
+  soonAs(rises(track(hashes, textAt(LINES.rule, 28, 404)), 404, 'the line of the rule', 0.5), 'hashes', 3.0);
+  still(hashes, (item, kind) => isRing(item, kind) || (kind === 'texts' && (band(item, 298) || band(item, 210) || band(item, 404))));
+});
+
+test('in motion the practice rises in, an amber ring closes in turn on each of the three problems that it finds from the names and the sizes alone, and its line rises in', () => {
+  const moments = momentsIn(beatOf('practice'));
+  soonAs(rises(track(moments, textAt(LINES.call, 28, 364)), 364, 'the practice', 0.5), 'practice', 0.4);
+  const found = ringsOf(trace, 'practice');
+  assert.deepEqual(found.map(([box, local, color]) => [box.map(hundredths), local, color]), [[[592, 168, 71, 20], 1, AMBER], [[738, 151, 64.7, 16], 1.5, AMBER], [[294, 151, 102.5, 16], 2, AMBER]],
+    'shard-002, by its size; shard-003, missing; and shard-000-again, not in the manifest');
+  ringsOn(moments, found, beatOf('practice').start, 'the practice');
+  soonAs(rises(track(moments, textAt(LINES.practice, 28, 422)), 422, 'the line of the practice', 0.5), 'practice', 2.6);
+  still(moments, (item, kind) => isRing(item, kind) || (kind === 'texts' && (band(item, 364) || band(item, 422))));
+});
+
+test('with motion off nothing moves: every box stands whole at its place in a row, every line under the records ends at a record, every text stands where texts stand when a step ends, and no ring is drawn', () => {
+  const places = new Set();
+  for (const beat of timeline.beats) restingAt(beat.start + beat.duration - 1e-6).texts.forEach((item) => places.add(`${item.x}/${item.y}`));
+  for (let t = 0; t <= timeline.duration + 1e-9; t += 0.05) {
+    const picture = restingAt(Math.min(t, timeline.duration)), where = `at ${t.toFixed(2)} s`;
+    assert.equal(picture.paths.length, 0, `no ring ${where}`);
+    for (const rect of picture.rects.filter((one) => one.h === 16)) assert.ok([42, 21].includes(rect.w) && [90, 170].includes(rect.y) && NAMES.some((name) => [0, 1, 2, 3].some((place) => rect.x === xOf(name) + place * 46)), `a whole box at its place ${where}: ${JSON.stringify(rect)}`);
+    for (const rect of picture.rects.filter((one) => one.h === 2 && one.y === 189)) assert.ok(Number.isInteger((rect.w + 4) / 46) && NAMES.some((name) => rect.x === xOf(name)), `a line that ends at a record ${where}`);
+    for (const item of picture.texts) if (item.alpha > 0) assert.ok(places.has(`${item.x}/${item.y}`), `${item.text} stands where texts stand when a step ends ${where}`);
+  }
+});
+
+test('every step ends on the picture at rest, with no ring left; and for other records too, with the rings that their files give', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    assert.deepEqual(scene(end).motion.rings, [], `${beat.kind}: no ring is left`);
+    assert.equal(picture(movingAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
+  const inputs = { six: other({ records: data.records.slice(0, 6) }), nobyte: other({ records: data.records.map((record) => record.replace('t05 billing', 't05 account')) }), three: other({ records: data.records.slice(0, 3) }), none: other({ records: [] }),
+    pairs: other({ records: data.records.slice(0, 8), per_shard: 2 }) };
+  const counts = { base: timeline.beats.map((beat) => ringsOf(trace, beat.kind).length) };
+  for (const [label, some] of Object.entries(inputs)) {
+    counts[label] = [];
+    for (const beat of some.line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.equal(picture(frame(W, H, some.of, drawScene, end)), picture(frame(W, H, (moment) => resting(moment, some.of), drawScene, end)), `${label}, ${beat.kind}: the picture at rest`);
+      const expected_ = ringsOf(some.traced, beat.kind);
+      counts[label].push(expected_.length);
+      if (expected_.length > 0) ringsOn(momentsIn(beat, some.of), expected_, beat.start, `${label}, ${beat.kind}`);
+    }
+  }
+  assert.deepEqual(counts, { base: [0, 0, 9, 2, 1, 2, 3], six: [0, 0, 4, 1, 0, 2, 1], nobyte: [0, 0, 8, 2, 1, 2, 3], three: [0, 0, 3, 1, 0, 1, 1], none: [0, 0, 0, 0, 0, 0, 0], pairs: [0, 0, 5, 2, 1, 2, 3] },
+    'rings in each step: what the loader that shipped does not see; the names; the sizes; the hashes; and what the practice finds');
+  // The writing, the glides and the line, for two shards of three records and for four shards of two: each shard from
+  // its moment among its number of shards, each file among its number of files, and the line over its number of records.
+  for (const label of ['six', 'pairs']) {
+    const some = inputs[label], made = Object.keys(some.traced.manifest), came = Object.keys(some.traced.arrived).sort(), order = slots(some.traced), x = (name) => 150 + order.indexOf(name) * 148;
+    const [start, copy, shipped] = some.line.beats.slice(0, 3).map((beat) => momentsIn(beat, some.of));
+    made.forEach((name, k) => {
+      const widths = track(start, (picture) => { const boxes = picture.rects.filter((rect) => rect.y === 90 && rect.h === 16 && rect.x >= x(name) && rect.x < x(name) + 148); return boxes.length ? boxes.reduce((sum, rect) => sum + rect.w, 0) : undefined; });
+      soonAs(goes(widths, 0, some.traced.manifest[name].records * 42, `${label}: the records of ${name}`, WRITE), 'start', 0.3 + 1.4 * k / made.length, some.line);
+    });
+    came.forEach((name, k) => {
+      const copyOf = (picture) => { const named = picture.texts.filter((item) => item.text === name && item.color === DIM); return named.length > (some.traced.manifest[name] ? 1 : 0) ? named.at(-1) : undefined; };
+      soonAs(goes(track(copy, copyOf).map(([t, item]) => [t, item.y]), 82, 162, `${label}: ${name} gliding down`, GLIDE), 'copy', 0.4 + 2 * k / came.length, some.line);
+    });
+    const total = some.traced.shipped.records.length, begins = some.line.beats[2].start;
+    for (const [t, picture] of shipped) assert.ok(within(readOf(picture), total * Math.min(1, Math.max(0, (t - begins - 0.4) / 2)), 1e-6), `${label}: the line passes ${total} records at an even pace, at ${t.toFixed(2)}`);
+  }
 });

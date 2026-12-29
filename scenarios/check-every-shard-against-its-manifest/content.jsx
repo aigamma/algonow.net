@@ -245,10 +245,13 @@ export const content = {
           under each file what it finds: the names, where one shard is missing and one
           file is not in the manifest; the sizes, where one shard has 15 of 30 bytes;
           and the hashes, where one shard has another hash and its changed record
-          turns red. A last line gives the practice variation. Step through with the
-          buttons. The figure rests for two minutes before it plays again, and the
-          motion setting in the site header can slow or stop it. Every result comes
-          from the same functions in the browser and is compared with the Python run.
+          turns red. A last line gives the practice variation. In motion, each file
+          glides down from the shard that it is a copy of, and a ring closes on each
+          record that the loader reads a second time or with another text, and on each
+          problem as the check names it. Step through with the buttons. The figure rests
+          for two minutes before it plays again, and the motion setting in the site
+          header can slow or stop it. Every result comes from the same functions in the
+          browser and is compared with the Python run.
         </span>
       </figcaption>
     </figure>

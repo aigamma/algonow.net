@@ -75,6 +75,9 @@ export function buildTrace(data) {
 const DURATION = { start: 4.2, shipped: 4.2, look: 4.6, split: 4.4, table: 4.0, ceilings: 4.6, practice: 4.4 };
 export const percent = (share) => `${Math.round(share * 100)}%`;
 export const points = (share) => `${Math.round(share * 100)}`;
+// A perfect retriever is an estimate, and it can come out under today, when the generator does worse with the passage than
+// without it: then its gain is written as the points under today, in dim ink, and no ring marks its bar.
+export const under = (share, now) => share !== null && Math.round((now - share) * 100) > 0;
 export const several = (count, single, many) => (count === 1 ? `1 ${single}` : `${count} ${many}`);
 
 export function buildTimeline(trace) {
@@ -91,7 +94,7 @@ export function buildTimeline(trace) {
   push('table', `Four counts say how each stage does. With the passage, the answer is right for ${counts.foundRight} of ${several(withPassage, 'question', 'questions')}. Without it, for ${counts.missedRight} of ${total - withPassage}.`);
   push('ceilings', `So a perfect generator could reach ${percent(generator)} at most, ${points(generator - now)} points more. ${retriever === null
     ? 'For a perfect retriever there is no estimate, since no passage was retrieved.'
-    : `A perfect retriever could reach about ${percent(retriever)}, ${points(retriever - now)} points more, if the generator does as well with the passages that it does not get today.`}`);
+    : `A perfect retriever could reach about ${percent(retriever)}, ${under(retriever, now) ? `${points(now - retriever)} points less` : `${points(retriever - now)} points more`}, if the generator does as well with the passages that it does not get today.`}`);
   push('practice', `Practice variation: the retriever is two steps, six candidates and then a cut to three. Of its ${several(failed.retriever, 'failure', 'failures')}, the passage was a candidate for ${practice.cut} and was lost at the cut; for ${practice.candidates} it was never a candidate.`);
   return { beats, duration: t, markers: beats.map((beat) => beat.start) };
 }
@@ -128,7 +131,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
   });
   const barBox = (which, share) => ({ box: [PANEL.left - 2, PANEL.bars[which] + 4, Math.max(share, now) * PANEL.full + 4, 12] });
   ring(barBox(1, generator), GREEN, 'ceilings', 2.2);
-  if (retriever !== null) ring(barBox(2, retriever), GREEN, 'ceilings', 3.0);
+  if (retriever !== null && !under(retriever, now)) ring(barBox(2, retriever), GREEN, 'ceilings', 3.0);
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     // The questions with their grades, one after another.
     rows: Math.ceil(state('start', 0.3, 1.8) * trace.total),
@@ -249,15 +252,15 @@ export function drawScene(ctx, scene) {
       const y = PANEL.bars[which];
       // In motion the bars grow eased.
       const grown = m ? ease(scene.bars) : scene.bars;
-      say(scene.bars, note, PANEL.left, y, which === 0 ? DIM : GREEN);
+      say(scene.bars, note, PANEL.left, y, which === 0 || under(share, now) ? DIM : GREEN);
       bar(PANEL.left, y + 6, now * PANEL.full * grown, 8, DIM);
       if (gain !== null && gain > 0) bar(PANEL.left + now * PANEL.full, y + 6, gain * PANEL.full * grown, 8, GREEN);
-      if (gain !== null) say(scene.gains, `+${points(gain)} points`, PANEL.left + Math.max(share, now) * PANEL.full + 6, y + 14, GREEN);
+      if (gain !== null) say(scene.gains, under(share, now) ? `-${points(-gain)} points` : `+${points(gain)} points`, PANEL.left + Math.max(share, now) * PANEL.full + 6, y + 14, under(share, now) ? DIM : GREEN);
     });
   }
 
   say(scene.shippedLine, `as shipped: ${right} of ${total} right, ${several(wrong, 'wrong answer', 'wrong answers')}, and nothing says which stage to work on`, X_NOTE, 386, RED);
-  say(scene.ruleLine, `the rule: ${failed.retriever} of ${several(wrong, 'wrong answer', 'wrong answers')} had no passage; ${retriever === null ? 'no estimate for a perfect retriever' : `a perfect retriever gains about ${points(retriever - now)} points`}, a perfect generator at most ${points(generator - now)}`, X_NOTE, 404, GREEN);
+  say(scene.ruleLine, `the rule: ${failed.retriever} of ${several(wrong, 'wrong answer', 'wrong answers')} had no passage; ${retriever === null ? 'no estimate for a perfect retriever' : (under(retriever, now) ? `a perfect retriever about ${points(now - retriever)} points lower` : `a perfect retriever gains about ${points(retriever - now)} points`)}, a perfect generator at most ${points(generator - now)}`, X_NOTE, 404, GREEN);
   say(scene.practiceLine, `practice: of ${several(failed.retriever, 'failure', 'failures')} of the retriever, ${practice.cut} lost the passage at the cut to three, and ${practice.candidates} never had it as a candidate`, X_NOTE, 422, AMBER);
   if (m) drawRings(ctx, m.rings, (one) => one.box);
 

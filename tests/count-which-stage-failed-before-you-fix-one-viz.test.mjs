@@ -299,7 +299,7 @@ const ringAt = (line, t, kind, start, [x, y, wide, high], color) => {
 // the 132 units from the left of the first to the right of the third, and a retrieved chunk fades in as its box is laid. A frame around the passage
 // closes in from 6 px out in 0.3 seconds from 2.9 seconds into the step of the log, and the bars grow with the ease of their growth. The rings close on
 // the five wrong grades as they turn red; on the three chunks of a wrong answer once its stage has come; on the bar of a perfect generator as its points
-// come; and on the bar of a perfect retriever, where there is one, as the result of the rule comes.
+// come; and on the bar of a perfect retriever, where there is one and it is not estimated under today, as the result of the rule comes.
 function inMotion(c, t) {
   const come = (kind, from, long) => progressOf(c.line, t, kind, from, long), still = drawn(t, c.of), { rows, total, right, failed } = c.trace, { now, retriever, generator } = c.trace.ceilings;
   const wrong = total - right, placeOf = (y) => (y - 96) / 22, before = (place, test_) => rows.slice(0, place).filter(test_).length;
@@ -327,7 +327,7 @@ function inMotion(c, t) {
   rows.forEach((one, place) => { if (one.stage) rings.push(...ringAt(c.line, t, 'shipped', 0.4, [323, 96 + 22 * place - 11, 38, 15], RED)); });
   rows.forEach((one, place) => { if (one.stage) rings.push(...ringAt(c.line, t, 'split', 0.4 + 2.0 * before(place, (other_) => other_.stage) / wrong + 0.4, [173, 96 + 22 * place - 13, 138, 19], GREEN)); });
   rings.push(...ringAt(c.line, t, 'ceilings', 2.2, [598, 236, Math.max(generator, now) * 240 + 4, 12], GREEN));
-  if (retriever !== null) rings.push(...ringAt(c.line, t, 'ceilings', 3.0, [598, 284, Math.max(retriever, now) * 240 + 4, 12], GREEN));
+  if (retriever !== null && Math.round((now - retriever) * 100) <= 0) rings.push(...ringAt(c.line, t, 'ceilings', 3.0, [598, 284, Math.max(retriever, now) * 240 + 4, 12], GREEN));
   return [texts, rects, boxes, rings].map((list) => list.map((entry) => entry.map(four)));
 }
 // What the figure draws in motion at t, in the same form; and parts of it.
@@ -402,6 +402,17 @@ test('in motion every text, box, frame, and ring is where it is worked out here,
     }
   }
   assert.deepEqual([samples, ringed > 300, laying > 200], [1521 + 6 * 609, true, true], `${samples} moments, ${ringed} with a ring and ${laying} with a row of the log being laid`);
+});
+
+test('a perfect retriever estimated under today has its note and its points written in dim ink, the points as how far under today it is, and no ring on its bar', () => {
+  const c = RUNS['right only without the passage'], end = drawn(999, c.of), ceilings = c.line.beats.find((beat) => beat.kind === 'ceilings');
+  const panelOf = (picture) => picture.written.filter((entry) => entry.x >= 600 && entry.y > 160 && entry.y < 300).map((entry) => [entry.text, four(entry.x), entry.y, entry.color]);
+  assert.deepEqual([ceilings.caption, panelOf(end), end.written.find((entry) => entry.y === 404).text,
+    [2.4, 3.0, 3.15, 3.3, 3.6, 4.0].map((s) => ringsOf(moving(ceilings.start + s, c.of)).filter((ring) => ring[1] > 260).length)],
+    ['So a perfect generator could reach 100% at most, 58 points more. A perfect retriever could reach about 0%, 42 points less, if the generator does as well with the passages that it does not get today.',
+      [['today: 42%', 600, 184, DIM], ['a perfect generator: at most 100%', 600, 232, GREEN], ['+58 points', 846, 246, GREEN], ['a perfect retriever: about 0%', 600, 280, DIM], ['-42 points', 706.0001, 294, DIM]],
+      'the rule: 0 of 7 wrong answers had no passage; a perfect retriever about 42 points lower, a perfect generator at most 58', [0, 0, 0, 0, 0, 0]]);
+  assert.ok(ringsOf(moving(ceilings.start + 2.4, c.of)).length === 1 && ringsOf(moving(when('ceilings', 3.15))).some((ring) => ring[1] > 260), 'the bar of the generator is still ringed, and in the lesson so is that of the retriever');
 });
 
 test('every step starts and ends on the picture at rest, for the lesson and for the other runs; and at rest every text stands in its place, every box is whole, and no ring is drawn', () => {

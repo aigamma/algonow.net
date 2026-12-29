@@ -21,7 +21,7 @@ export default function AdapterCountViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Ten layers of a small model, each with its shape and two bars: the adapter that the plan assumed, 16,384 parameters for every layer, and the adapter counted from the shape of the layer. For the four square layers the two bars are equal. For the four layers of 2048 by 512 the counted adapter is 40,960. For the head of 30,000 by 512 it is 488,192, a bar that runs across the picture. In all the plan said 147,456 parameters, and the count is 717,568"
+      ariaLabel="Ten layers of a small model, each with its shape and two bars: the adapter that the plan assumed, 16,384 parameters for every layer, and the adapter counted from the shape of the layer. For the four square layers the two bars are equal. For the four layers of 2048 by 512 the counted adapter is 40,960. For the head of 30,000 by 512 it is 488,192, a bar that runs across the picture. In all the plan said 147,456 parameters, and the count is 717,568. In motion, the rows drop in, the red estimate grows beside every layer at once, each green bar grows and its value drops in when it arrives, rings mark each row as it is counted, the lines at the bottom rise in under rings on their totals, and an amber ring shows how much of the bar of the head a rank of four keeps"
     />
   );
 }

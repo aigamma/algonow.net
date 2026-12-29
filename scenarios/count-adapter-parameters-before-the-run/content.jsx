@@ -226,13 +226,16 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own ten layers at a reading pace: about
-          thirty-one seconds in all. The layers stand in a list with their shapes. A thin red bar
-          appears beside each of the nine layers that get an adapter, and it is the same length every
-          time: the estimate that shipped. Then green bars show the adapters as counted. For the four
-          square layers the green bar is as long as the red one. For the four wider layers it is two
-          and a half times as long. For the head it runs across the whole picture, thirty times the
-          red one. Lines at the bottom give the two totals and the share of the head, and the last
-          step gives the result of the practice variation. Step through with the buttons. The figure
+          thirty-one seconds in all. The layers drop into a list with their shapes, and a ring marks
+          the shapes. A thin red bar grows beside each of the nine layers that get an adapter, and it
+          is the same length every time: the estimate that shipped. Then green bars grow to show the
+          adapters as counted, each value dropping in as its bar arrives and a ring marking each row.
+          For the four square layers the green bar is as long as the red one. For the four wider
+          layers it is two and a half times as long. For the head it runs across the whole picture,
+          thirty times the red one. Lines rise in at the bottom to give the two totals and the share
+          of the head, with rings on the numbers they compare, and the last step gives the result of
+          the practice variation, an amber ring marking how much of the head&apos;s bar a rank of four
+          keeps. Step through with the buttons. The figure
           rests for two minutes before it plays again, and the motion setting in the site header can
           slow or stop it. Every result comes from the same functions run in the browser and is
           compared with the Python run.

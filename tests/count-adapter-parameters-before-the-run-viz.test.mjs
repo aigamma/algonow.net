@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, targeted, estimateShipped, adapterSize, rankOf, count, stepOf, BAR_X, BAR_FULL, rowY, W, H } from '../scenarios/count-adapter-parameters-before-the-run/visuals/adapterCountModel.js';
+import { DROP, CLOSE_IN, COLOR, LEFT, SHAPE_X, LINE_Y, lineText } from '../scenarios/count-adapter-parameters-before-the-run/visuals/adapterCountModel.js';
+import { near as within, motionRecorder } from './helpers/lesson-motion.mjs';
 
 const at = (relative) => new URL(`../scenarios/count-adapter-parameters-before-the-run/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('layers.json'), 'utf8'));
@@ -170,4 +172,142 @@ test('drawScene writes the results into the finished picture, and runs against a
   const early = recorder();
   drawScene(early.ctx, scene(endOf('shipped')));
   assert.equal(early.written.filter((entry) => entry.text === '16,384' && entry.color === '#e2606c').length, 9, 'before the count, the estimate is written beside every layer in red');
+});
+
+// ---------------------------------------------------------------- motion
+
+// The recorder of the moving figures, measuring text as the QA recorder does (six pixels a character).
+const measureText = (text) => ({ width: String(text).length * 6 });
+const drawnAt = (seconds) => {
+  const out = motionRecorder(W, H);
+  const ctx = new Proxy(out.ctx, { get: (target, key) => (key === 'measureText' ? measureText : target[key]), set: (target, key, value) => { target[key] = value; return true; } });
+  const now = scene(seconds);
+  drawScene(ctx, now);
+  return { ...out, scene: now };
+};
+const rising = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const distinct = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+const framesIn = (beat) => { const out = []; for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnAt(t)]); return out; };
+// A text that drops (or, with `below`, rises) DROP px into its place and settles there; gives when it was first seen.
+const comesIn = (frames, find, rest, what, below = false) => {
+  const items = frames.map(([t, drawn]) => [t, drawn.texts.find((item) => item.alpha > 0 && find(item))]).filter(([, item]) => item);
+  const values = items.map(([, item]) => item.y);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  rising(below ? values.map((y) => -y) : values, what);
+  assert.ok(distinct(values) >= 5 && within(values[0], rest + (below ? DROP : -DROP), 1) && within(values[values.length - 1], rest, 1e-9), `${what} comes ${DROP} px into place`);
+  return items[0][0];
+};
+// A ring path that closes in on its box from CLOSE_IN px out, in its colour; gives when it was first seen.
+const ringCloses = (frames, color, box, what) => {
+  const own = (drawn) => drawn.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6) && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6));
+  const widths = frames.map(([, drawn]) => own(drawn)).filter(Boolean).map((item) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  rising(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(distinct(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths[widths.length - 1], box[2], 1e-9), `the ring on ${what} is seen closing in`);
+  return frames.find(([, drawn]) => own(drawn))[0];
+};
+const SCALE = BAR_FULL / 488192;
+const n = (value) => value.toLocaleString('en-US');
+const valueX = (layer) => BAR_X + layer.adapter * SCALE + 8;
+const textBox = (x, y, text) => [x - 4, y - 11, text.length * 6 + 8, 15];
+const rowBox = (place) => [SHAPE_X - 4, rowY(place) + 2, valueX(trace.layers[place]) + n(trace.layers[place].adapter).length * 6 + 8 - SHAPE_X, 20];
+const partBox = (which, part) => textBox(LEFT + lineText(scene(timeline.duration), which).indexOf(part) * 6, LINE_Y[which], part);
+const HEAD = trace.layers.findIndex((layer) => layer.name === 'head');
+
+test('the rows drop into place one after another, and a ring closes on the column of shapes once all ten are in', () => {
+  const frames = framesIn(beatOf('intro'));
+  const firsts = trace.layers.map((layer, place) => {
+    const first = comesIn(frames, (item) => item.text === layer.name && within(item.x, LEFT), rowY(place) + 15, `the row of ${layer.name}`);
+    for (const [, drawn] of frames) {
+      const name = drawn.texts.find((item) => item.text === layer.name && within(item.x, LEFT));
+      if (name) assert.ok(drawn.texts.some((item) => item.text === `${layer.rows} x ${layer.columns}` && within(item.x, SHAPE_X) && within(item.y, name.y, 1e-9)), `the shape of ${layer.name} moves with its name`);
+    }
+    return first;
+  });
+  rising(firsts, 'one row after another');
+  assert.equal(distinct(firsts), trace.layers.length);
+  comesIn(frames, (item) => item.text === 'no adapter', rowY(0) + 15, 'the no adapter of the embedding');
+  const widest = Math.max(...trace.layers.map((layer) => `${layer.rows} x ${layer.columns}`.length * 6));
+  const ringed = ringCloses(frames, COLOR.ink, [SHAPE_X - 6, rowY(0) + 3, widest + 12, rowY(9) + 18 - rowY(0)], 'the column of shapes');
+  assert.ok(ringed > firsts.at(-1) + 0.4, 'the ring waits for the last row to land');
+});
+
+test('the red estimate grows beside every layer at once, one length for all with its value riding the end, then the line rises in and a ring marks its total', () => {
+  const frames = framesIn(beatOf('shipped'));
+  const widths = [];
+  for (const [, drawn] of frames) {
+    const red = drawn.rects.filter((rect) => rect.color === COLOR.red && rect.h === 4 && within(rect.x, BAR_X) && rect.y < 330 && rect.alpha > 0);
+    if (red.length === 0) continue;
+    assert.equal(red.length, 9, 'a red bar beside each of the nine layers with an adapter');
+    assert.ok(red.every((rect) => within(rect.w, red[0].w, 1e-9)), 'one length for every layer');
+    const values = drawn.texts.filter((item) => item.text === n(trace.assumed) && item.color === COLOR.red && item.y < 330);
+    assert.equal(values.length, 9);
+    assert.ok(values.every((item) => within(item.x, BAR_X + red[0].w + 8, 1e-9)), 'each value rides the end of its bar');
+    widths.push(red[0].w);
+  }
+  rising(widths, 'the estimate');
+  assert.ok(distinct(widths) >= 5 && within(widths.at(-1), trace.assumed * SCALE, 1e-9), 'the estimate grows to 16,384');
+  const line = comesIn(frames, (item) => item.text === lineText(scene(timeline.duration), 'shipped'), LINE_Y.shipped, 'the line of what shipped', true);
+  const ringed = ringCloses(frames, COLOR.red, partBox('shipped', '147,456 parameters'), 'the total that shipped');
+  assert.ok(line < ringed, 'the line first, then its total');
+});
+
+test('in each counting step the green bars grow, each value drops in once its bar has arrived, and rings close on the rows just counted, one after another', () => {
+  for (const step of ['square', 'wide', 'head']) {
+    const frames = framesIn(beatOf(step));
+    const places = trace.layers.map((layer, place) => place).filter((place) => stepOf(trace.layers[place], trace) === step);
+    const rings = places.map((place) => {
+      const layer = trace.layers[place];
+      const widths = frames.map(([t, drawn]) => [t, drawn.rects.find((rect) => rect.color === COLOR.green && rect.h === 8 && within(rect.x, BAR_X) && within(rect.y, rowY(place) + 10))]).filter(([, rect]) => rect);
+      rising(widths.map(([, rect]) => rect.w), `the bar of ${layer.name}`);
+      assert.ok(distinct(widths.map(([, rect]) => rect.w)) >= 5 && within(widths.at(-1)[1].w, layer.adapter * SCALE, 1e-9), `the bar of ${layer.name} grows to its adapter`);
+      const whole = widths.find(([, rect]) => within(rect.w, layer.adapter * SCALE, 1e-9))[0];
+      const value = comesIn(frames, (item) => item.text === n(layer.adapter) && item.color === COLOR.green && within(item.x, valueX(layer), 1e-9) && item.y >= rowY(place) + 18 - DROP - 1e-9 && item.y <= rowY(place) + 18 + 1e-9, rowY(place) + 18, `the value of ${layer.name}`);
+      assert.ok(value >= whole - 1e-9, `the value of ${layer.name} waits for its bar`);
+      return ringCloses(frames, step === 'square' ? COLOR.green : COLOR.ink, rowBox(place), `the row of ${layer.name}`);
+    });
+    rising(rings, `the ${step} rows one after another`);
+    assert.equal(distinct(rings), places.length);
+  }
+});
+
+test('the totals rise in, and rings mark the count, then the estimate, then the adapter of the head', () => {
+  const frames = framesIn(beatOf('totals'));
+  const end = scene(timeline.duration);
+  const rule = comesIn(frames, (item) => item.text === lineText(end, 'rule'), LINE_Y.rule, 'the line of the count', true);
+  const largest = comesIn(frames, (item) => item.text === lineText(end, 'largest'), LINE_Y.largest, 'the line of the head', true);
+  const order = [
+    ringCloses(frames, COLOR.green, partBox('rule', '717,568 parameters'), 'the count, 717,568'),
+    ringCloses(frames, COLOR.red, partBox('shipped', '147,456 parameters'), 'the estimate, 147,456'),
+    ringCloses(frames, COLOR.ink, textBox(valueX(trace.layers[HEAD]), rowY(HEAD) + 18, '488,192'), 'the adapter of the head'),
+  ];
+  rising([rule, ...order.slice(0, 2), largest, order[2]], 'each line before the rings that read it');
+  assert.equal(distinct(order), 3);
+});
+
+test("the practice line rises in, and amber rings mark the rank, the part of the head's bar that rank keeps, and the new total", () => {
+  const frames = framesIn(beatOf('practice'));
+  const line = comesIn(frames, (item) => item.text === lineText(scene(timeline.duration), 'practice'), LINE_Y.practice, 'the practice line', true);
+  const order = [
+    ringCloses(frames, COLOR.amber, partBox('practice', 'a rank of 4'), 'the rank of 4'),
+    ringCloses(frames, COLOR.amber, [BAR_X - 3, rowY(HEAD) + 1, trace.practice.head * SCALE + 6, 20], "the part of the head's bar that rank 4 keeps"),
+    ringCloses(frames, COLOR.amber, partBox('practice', '351,424 parameters'), 'the new total'),
+  ];
+  assert.equal(trace.practice.head, 122048);
+  rising([line, ...order], 'the line, then the rank, the head and the total');
+  assert.equal(distinct(order), 3);
+});
+
+test('every step ends on its own picture: no ring, every row, bar and line in place', () => {
+  const rests = [30, 68, 464, ...trace.layers.flatMap((layer, place) => [rowY(place) + 12, rowY(place) + 15, rowY(place) + 18]), ...Object.values(LINE_Y)];
+  for (const beat of timeline.beats) {
+    const drawn = drawnAt(beat.start + beat.duration - 1e-6);
+    assert.equal(drawn.paths.filter((item) => item.kind === 'stroke' && item.alpha > 0).length, 0, `no ring at the end of ${beat.kind}`);
+    for (const item of drawn.texts) assert.ok(rests.some((y) => within(item.y, y, 1e-9)), `"${item.text}" in place at the end of ${beat.kind}`);
+    for (const rect of drawn.rects.filter((item) => within(item.x, BAR_X) && item.y < 330)) {
+      const place = trace.layers.findIndex((layer, k) => within(rect.y, rowY(k) + (rect.h === 4 ? 4 : 10), 1e-9));
+      assert.ok(place >= 0, `a bar in its row at the end of ${beat.kind}`);
+      assert.ok(within(rect.w, (rect.h === 4 ? trace.assumed : trace.layers[place].adapter) * SCALE, 1e-9), `a bar at its full length at the end of ${beat.kind}`);
+    }
+  }
 });

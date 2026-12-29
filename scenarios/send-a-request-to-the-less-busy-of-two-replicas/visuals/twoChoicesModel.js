@@ -7,6 +7,7 @@
 // scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from
 // the real functions, so the picture cannot drift.
+import { ramp, ease, got, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -115,8 +116,9 @@ export function buildTimeline(trace, data) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// In motion a column of the report comes in COME seconds, and a request of a burst falls into its place from ABOVE px
+// higher in FALL seconds, each from the moment the picture at rest takes it in.
+export const COME = 0.4, FALL = 0.3, ABOVE = 36;
 
 // The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -129,6 +131,22 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const columns = Math.min(Object.keys(trace.report).length, STACK.most);
+  // The rings, each around a column from the top of its stack (or of its count) to its name, or around a box: red on
+  // the replica that the report calls the least busy, as shipped, as the line of the herd comes; green on it with the
+  // rule, as the line of the rule comes; white on each replica that the rule sends nothing to, with its count, in turn;
+  // and amber on each request that the balancer of the practice sends to another replica, in turn.
+  const [rings, ring] = ringsFor(beat.kind, local);
+  const names = Object.keys(trace.report).sort().slice(0, STACK.most), target = leastOfAll(trace.report);
+  const column = (half, name, count, counted) => { const top = yOfBox(Math.min(count, STACK.tall) - 1) - (counted ? 18 : 0); return { box: [xOfColumn(half, names.indexOf(name)) - 2, top - 2, STACK.wide + 4, STACK.base - top + 22] }; };
+  if (names.includes(target)) {
+    ring(column(HALF.shipped, target, trace.shipped.loads[target], false), RED, 'herd', 1.2);
+    ring(column(HALF.rule, target, trace.rule.loads[target], false), GREEN, 'result', 1.2);
+  }
+  const none = idle(trace, trace.rule.sends).filter((name) => names.includes(name));
+  none.forEach((name, k) => ring(column(HALF.rule, name, trace.rule.loads[name], true), INK, 'old', 1.4 + k / none.length));
+  const { sends } = trace.rule, placeOf = (k) => trace.report[sends[k]] + sends.slice(0, k).filter((name) => name === sends[k]).length;
+  const elsewhere = sends.map((to, k) => k).filter((k) => trace.practice.answer.sends[k] !== sends[k] && names.includes(sends[k]) && placeOf(k) < STACK.tall);
+  elsewhere.forEach((k, j) => ring({ box: [xOfColumn(HALF.rule, names.indexOf(sends[k])) - 2, yOfBox(placeOf(k)) - 2, STACK.wide + 4, STACK.high + 4] }, AMBER, 'practice', 1 + 1.5 * j / elsewhere.length));
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace, data,
     // The columns of the report come in one after another, in both halves.
     report: Math.ceil(state('start', 0.4, 1.8) * columns),
@@ -142,6 +160,10 @@ export function sceneAt(timeline, trace, data, elapsed) {
     counts: state('old', 0.5, 0.5),
     practice: state('practice', 0.4, 0.5),
     practiceLine: state('practice', 2.6, 0.5),
+    // In motion: how far each column of the report has come, and how far each request of a burst has fallen.
+    motion: { rings, columns: names.map((name, k) => state('start', 0.4 + 1.8 * k / columns, COME)),
+      shipped: trace.shipped.sends.map((name, k) => state('shipped', 0.4 + 2.8 * k / trace.burst, FALL)),
+      ruled: trace.rule.sends.map((name, k) => state('rule', 0.4 + 3.2 * k / trace.burst, FALL)) },
     finished };
 }
 
@@ -171,10 +193,13 @@ export function drawScene(ctx, scene) {
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
+  // In motion a text rises into its place as it fades in; without motion it stands in its place.
+  const m = scene.motion;
+  const up = (alpha) => (m ? away(alpha) : 0);
   const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label_(ctx, text, x, y, color, size, align);
+    label_(ctx, text, x, y + up(alpha), color, size, align);
     ctx.globalAlpha = 1;
   };
   const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
@@ -186,44 +211,59 @@ export function drawScene(ctx, scene) {
   label_(ctx, `${several(burst, 'request', 'requests')} and a report that is old: the busiest replica holds ${shipped.busiest} as shipped, and ${rule.busiest} with the rule`, X_NOTE, 30, INK, 13);
   label_(ctx, `a column for each replica: a gray box is a request of the report, and a box with a number one of the burst${every.length > STACK.most ? ` (${STACK.most} of ${every.length} replicas)` : ''}`, X_NOTE, 50, DIM);
 
-  // One half: the columns of the report that have come in, and on them the first requests of a burst.
-  const half = (x, sends, upTo, color) => {
+  // One half: the columns of the report that have come in, and on them the first requests of a burst. In motion a
+  // column comes in as its line grows from its left and its boxes and its name rise in; a request falls into its place
+  // as it fades in; and the counts rise in.
+  const half = (x, sends, upTo, color, falls) => {
     names.slice(0, scene.report).forEach((name, column) => {
-      const left = xOfColumn(x, column);
-      bar(left, STACK.base, STACK.wide, 1, DIM);
-      label_(ctx, name, left + STACK.wide / 2, STACK.name, INK, 10.5, 'center');
+      const left = xOfColumn(x, column), come = got(m?.columns, column), lift = up(come);
+      bar(left, STACK.base, m ? STACK.wide * ease(come) : STACK.wide, 1, DIM);
+      ctx.globalAlpha = come;
+      label_(ctx, name, left + STACK.wide / 2, STACK.name + lift, INK, 10.5, 'center');
       const boxes = [];
       for (let count = 0; count < report[name]; count += 1) boxes.push(0);
       sends.slice(0, upTo).forEach((to, place) => { if (to === name) boxes.push(place + 1); });
       boxes.slice(0, STACK.tall).forEach((number, place) => {
-        bar(left, yOfBox(place), STACK.wide, STACK.high, number ? color : TRACK);
-        if (number) label_(ctx, String(number), left + STACK.wide / 2, yOfBox(place) + 12, BG, 10.5, 'center');
+        const fall = number ? got(falls, number - 1) : 1, y = yOfBox(place) + lift - (m ? ABOVE * (1 - ease(fall)) : 0);
+        ctx.globalAlpha = come * fall;
+        bar(left, y, STACK.wide, STACK.high, number ? color : TRACK);
+        if (number) label_(ctx, String(number), left + STACK.wide / 2, y + 12, BG, 10.5, 'center');
       });
-      if (boxes.length > STACK.tall) label_(ctx, `+${boxes.length - STACK.tall}`, left + STACK.wide + 3, yOfBox(STACK.tall - 1) + 12, DIM, 9);
-      if (scene.counts > 0) label_(ctx, String(boxes.length), left + STACK.wide / 2, yOfBox(Math.min(boxes.length, STACK.tall) - 1) - 6, INK, 10.5, 'center');
+      ctx.globalAlpha = come;
+      if (boxes.length > STACK.tall) label_(ctx, `+${boxes.length - STACK.tall}`, left + STACK.wide + 3, yOfBox(STACK.tall - 1) + 12 + lift, DIM, 9);
+      ctx.globalAlpha = 1;
+      if (scene.counts > 0) say(m ? scene.counts : 1, String(boxes.length), left + STACK.wide / 2, yOfBox(Math.min(boxes.length, STACK.tall) - 1) - 6, INK, 10.5, 'center');
     });
   };
   if (scene.report > 0) {
-    label_(ctx, 'as shipped', HALF.shipped, HALF.head, INK);
-    label_(ctx, 'with the rule', HALF.rule, HALF.head, INK);
+    say(got(m?.columns, 0), 'as shipped', HALF.shipped, HALF.head, INK);
+    say(got(m?.columns, 0), 'with the rule', HALF.rule, HALF.head, INK);
   }
-  half(HALF.shipped, shipped.sends, scene.shipped, RED);
-  half(HALF.rule, rule.sends, scene.ruled, GREEN);
+  half(HALF.shipped, shipped.sends, scene.shipped, RED, m?.shipped);
+  half(HALF.rule, rule.sends, scene.ruled, GREEN, m?.ruled);
 
   // As shipped: where every request goes. With the rule: the two replicas drawn for the latest request.
   if (scene.shipped > 0) label_(ctx, `request ${scene.shipped}: the least busy of the report, ${target}`, HALF.shipped, HALF.line, DIM);
   if (scene.ruled > 0) {
     const [first, second] = rule.drawn[scene.ruled - 1];
     label_(ctx, first === second ? `request ${scene.ruled}: ${first}, which is alone` : `request ${scene.ruled}: ${first} or ${second}, to ${rule.sends[scene.ruled - 1]}`, HALF.rule, HALF.line, DIM);
-    for (const name of [first, second]) if (names.includes(name)) bar(xOfColumn(HALF.rule, names.indexOf(name)), STACK.mark, STACK.wide, 3, INK);
+    // In motion the two marks glide from the two replicas drawn for the request before to the two drawn for this one;
+    // for the first request they grow from their middle.
+    const move = m ? ease(m.ruled[scene.ruled - 1]) : 1, before = scene.ruled > 1 ? rule.drawn[scene.ruled - 2] : [];
+    [first, second].forEach((name, k) => {
+      if (!names.includes(name)) return;
+      const to = xOfColumn(HALF.rule, names.indexOf(name)), from = names.includes(before[k]) ? xOfColumn(HALF.rule, names.indexOf(before[k])) : null;
+      if (from === null) bar(to + STACK.wide * (1 - move) / 2, STACK.mark, STACK.wide * move, 3, INK);
+      else bar(from + (to - from) * move, STACK.mark, STACK.wide, 3, INK);
+    });
   }
 
   // The practice variation.
   say(scene.practice, 'practice: count what the balancer has sent since the report on top of the report', X_NOTE, 364, AMBER);
 
-  const got = rule.sends.filter((name) => name === target).length;
+  const gets = rule.sends.filter((name) => name === target).length;
   say(scene.shippedLine, `as shipped: ${several(burst, 'request goes', 'requests go')} to ${target}; the busiest replica holds ${shipped.busiest}`, X_NOTE, 386, RED);
-  say(scene.ruleLine, `with the rule: ${target} gets ${got} of the ${several(burst, 'request', 'requests')}; the busiest replica holds ${rule.busiest}`, X_NOTE, 404, GREEN);
+  say(scene.ruleLine, `with the rule: ${target} gets ${gets} of the ${several(burst, 'request', 'requests')}; the busiest replica holds ${rule.busiest}`, X_NOTE, 404, GREEN);
   say(scene.practiceLine, `practice: with the sends of the balancer counted, the busiest replica holds ${practice.answer.busiest}`, X_NOTE, 422, AMBER);
 
   // The key.
@@ -237,4 +277,5 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'the two that were drawn', 540, 451);
   bar(778, 444, 18, 6, AMBER);
   label_(ctx, 'practice', 803, 451);
+  if (m) drawRings(ctx, m.rings, (one) => one.box);
 }

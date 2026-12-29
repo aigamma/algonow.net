@@ -242,17 +242,20 @@ export const content = {
         <span className="fig-caption-text">
           The functions from the file, really run in the browser at a reading pace: about
           thirty seconds in all. Each half has a column of boxes for each of the four
-          replicas: a gray box is a request of the report, and a box with a number is
-          a request of the burst. On the left, as shipped, the eight requests stack
-          on r2 one after another, until it holds 8. On the right, with the rule, a
-          bar marks the two replicas that were drawn for a request, and its box goes
-          on the less busy of the two. A number over every column then gives what the
-          replica holds: 5, 5, 3, and 1 with the rule. Three lines give the results,
-          and a last line the practice variation. Step through with the buttons. The
-          figure rests for two minutes before it plays again, and the motion setting
-          in the site header can slow or stop it. Every result comes from the same
-          functions in the browser, with the numbers of the seeded generator, and is
-          compared with the Python run.
+          replicas: a gray box is a request of the report, and a box with a number is a
+          request of the burst. On the left, as shipped, the eight requests stack on r2
+          one after another, until it holds 8. On the right, with the rule, a bar marks
+          the two replicas that were drawn for a request, and its box goes on the less
+          busy of the two. A number over every column then gives what the replica holds:
+          5, 5, 3, and 1 with the rule. Three lines give the results, and a last line the
+          practice variation. In motion, each request falls into its place, the two bars
+          glide to the two replicas drawn for the next request, and a ring closes on r2
+          in each half, on each replica that the rule sends nothing to, and on each
+          request that the balancer of the practice sends elsewhere. Step through with
+          the buttons. The figure rests for two minutes before it plays again, and the
+          motion setting in the site header can slow or stop it. Every result comes from
+          the same functions in the browser, with the numbers of the seeded generator,
+          and is compared with the Python run.
         </span>
       </figcaption>
     </figure>

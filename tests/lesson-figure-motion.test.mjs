@@ -47,7 +47,7 @@ const NOT_YET_ANIMATED = new Set([
   'save-your-place-only-after-the-work-is-written', 'scale-down-only-after-the-load-has-stayed-low',
   'score-a-detector-by-counting-pairs',
   'score-seen-and-unseen-test-questions-apart', 'score-shards-with-the-counts-of-the-whole-index', 'search-a-follow-up-with-the-question-before-it',
-  'send-a-request-to-the-less-busy-of-two-replicas', 'send-requests-only-to-a-replica-that-is-ready',
+  'send-requests-only-to-a-replica-that-is-ready',
   'serve-by-due-time-so-chat-cannot-starve-a-batch-job', 'serve-the-student-at-temperature-one', 'set-aside-a-record-that-fails-every-time',
   'show-chosen-chunks-in-reading-order', 'size-a-test-set-for-the-difference-that-matters',
   'soften-the-training-target-so-a-model-is-not-too-sure',

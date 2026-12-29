@@ -233,11 +233,12 @@ export const content = {
           differ, and a fourth row shows what a person says about each. Two gold
           labels turn green with the corrected label, and the answers are judged
           again: three red for the old model, one for the new. A red line names the
-          wrong label that is left. A last line gives the practice variation. Step
-          through with the buttons. The figure rests for two minutes before it plays
-          again, and the motion setting in the site header can slow or stop it. Every
-          result comes from the same functions in the browser and is compared with
-          the Python run.
+          wrong label that is left. A last line gives the practice variation. In
+          motion, a ring closes on each answer or label that a step points at, and
+          each mark grows as it comes. Step through with the buttons. The figure
+          rests for two minutes before it plays again, and the motion setting in the
+          site header can slow or stop it. Every result comes from the same functions
+          in the browser and is compared with the Python run.
         </span>
       </figcaption>
     </figure>

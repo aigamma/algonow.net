@@ -6,6 +6,8 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 
+import { ramp, ease, got, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -88,8 +90,8 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// In motion a part comes into its place in COME seconds, from the moment the picture at rest takes it in.
+export const COME = 0.4;
 
 // The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -102,6 +104,29 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const sample = trace.practice.answer.cases.filter((name) => !trace.rule.cases.includes(name));
+  const { cases, rule } = trace, n = rule.cases.length;
+  // In motion: how far each column, each mark, each answer of the person and each mark of the sample has come, the k-th
+  // of `size` from the moment the picture at rest takes it in.
+  const come = (kind, from, span, list) => list.map((item, k) => state(kind, from + span * k / list.length, COME));
+  // And a ring on what a step tells, around the rows `from` to `to` of the column of a case: red on each answer that is
+  // not the gold label as the answers are judged; white on the two answers of each case where the models differ as its
+  // mark comes; red on each gold label that the person finds wrong, with the answer of the old model when it is the
+  // same, once the answer of the person has come; green on each column that is corrected; red on each column whose wrong
+  // label is left; and amber on each gold label that the sample of the practice finds, as its mark comes.
+  const [rings, ring] = ringsFor(beat.kind, local);
+  const box = (name, from, to) => ({ box: [GRID.left + cases.findIndex((row) => row[0] === name) * GRID.pitch - 2, from - 2, GRID.wide + 4, to + GRID.high - from + 4] });
+  cases.forEach(([name, label, first, second]) => {
+    if (first !== label) ring(box(name, GRID.old, GRID.old), RED, 'shipped', 0.5);
+    if (second !== label) ring(box(name, GRID.fresh, GRID.fresh), RED, 'shipped', 0.5);
+  });
+  rule.cases.forEach((name, k) => {
+    const [, label, first] = cases.find((row) => row[0] === name);
+    ring(box(name, GRID.old, GRID.fresh), INK, 'differ', 0.8 + 2 * k / n);
+    if (rule.changed.includes(name)) ring(box(name, GRID.gold, first === label ? GRID.old : GRID.gold), RED, 'person', 0.8 + 2.2 * k / n + COME);
+  });
+  rule.changed.forEach((name) => ring(box(name, GRID.gold, GRID.fresh), GREEN, 'fixed', 0.9));
+  trace.truth.left.forEach((name) => ring(box(name, GRID.gold, GRID.fresh), RED, 'left', 0.5));
+  sample.forEach((name, k) => { if (trace.practice.answer.changed.includes(name)) ring(box(name, GRID.gold, GRID.gold), AMBER, 'practice', 0.9 + 1.5 * k / sample.length); });
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     // The cases come in from the left, with their gold label and the two answers.
     cases: Math.ceil(state('start', 0.3, 2.4) * trace.cases.length),
@@ -119,7 +144,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
     practice: state('practice', 0.4, 0.5),
     sample: Math.ceil(state('practice', 0.9, 1.5) * sample.length),
     practiceLine: state('practice', 2.8, 0.5),
-    finished };
+    finished,
+    motion: { rings, come: come('start', 0.3, 2.4, cases), marks: come('differ', 0.8, 2.0, rule.cases), asked: come('person', 0.8, 2.2, rule.cases), sample: come('practice', 0.9, 1.5, sample) } };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -143,10 +169,20 @@ export function drawScene(ctx, scene) {
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
+  const m = scene.motion;
+  // In motion a part rises into its place as it fades in: a line with its own fade, and a part that comes with its
+  // share `come`, drawn at that strength and lifted by what is left.
+  const up = (alpha) => (m ? away(alpha) : 0);
   const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label_(ctx, text, x, y, color, size, align);
+    label_(ctx, text, x, y + up(alpha), color, size, align);
+    ctx.globalAlpha = 1;
+  };
+  const rising = (come, draw) => {
+    if (come <= 0) return;
+    ctx.globalAlpha = come;
+    draw(up(come));
     ctx.globalAlpha = 1;
   };
   const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
@@ -163,24 +199,29 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'a column for each case: its gold label, the answer of the old model, and the answer of the new one', X_NOTE, 50, DIM);
 
   if (scene.cases > 0) {
-    label_(ctx, 'gold label', X_NOTE, GRID.gold + 13, INK);
-    label_(ctx, 'old model', X_NOTE, GRID.old + 13, INK);
-    label_(ctx, 'new model', X_NOTE, GRID.fresh + 13, INK);
+    rising(got(m?.come, 0), (lift) => {
+      label_(ctx, 'gold label', X_NOTE, GRID.gold + 13 + lift, INK);
+      label_(ctx, 'old model', X_NOTE, GRID.old + 13 + lift, INK);
+      label_(ctx, 'new model', X_NOTE, GRID.fresh + 13 + lift, INK);
+    });
   }
   const corrected = scene.fixed > 0;
   cases.slice(0, scene.cases).forEach(([name, label, first, second], place) => {
     const gold = corrected ? rule.fixed[place] : label;
     const judging = corrected || scene.judged > 0;
-    label_(ctx, name, xOf(place) + GRID.wide / 2, GRID.names, DIM, 10.5, 'center');
-    cell(place, GRID.gold, gold, corrected && rule.changed.includes(name) ? GREEN : TRACK);
-    cell(place, GRID.old, first, judging && first !== gold ? RED : TRACK);
-    cell(place, GRID.fresh, second, judging && second !== gold ? RED : TRACK);
+    rising(got(m?.come, place), (lift) => {
+      label_(ctx, name, xOf(place) + GRID.wide / 2, GRID.names + lift, DIM, 10.5, 'center');
+      cell(place, GRID.gold + lift, gold, corrected && rule.changed.includes(name) ? GREEN : TRACK);
+      cell(place, GRID.old + lift, first, judging && first !== gold ? RED : TRACK);
+      cell(place, GRID.fresh + lift, second, judging && second !== gold ? RED : TRACK);
+    });
   });
 
   // The cases where the two models differ, and what the person says about each.
-  rule.cases.slice(0, scene.differ).forEach((name) => bar(xOf(cases.findIndex((row) => row[0] === name)), GRID.mark, GRID.wide, 3, INK));
-  if (scene.asked > 0) label_(ctx, 'a person says', X_NOTE, GRID.person + 13, INK);
-  rule.cases.slice(0, scene.asked).forEach((name) => { const place = cases.findIndex((row) => row[0] === name); cell(place, GRID.person, cases[place][4], DIM); });
+  // In motion a mark grows from the left as it comes.
+  rule.cases.slice(0, scene.differ).forEach((name, k) => bar(xOf(cases.findIndex((row) => row[0] === name)), GRID.mark, GRID.wide * ease(got(m?.marks, k)), 3, INK));
+  if (scene.asked > 0) rising(got(m?.asked, 0), (lift) => label_(ctx, 'a person says', X_NOTE, GRID.person + 13 + lift, INK));
+  rule.cases.slice(0, scene.asked).forEach((name, k) => { const place = cases.findIndex((row) => row[0] === name); rising(got(m?.asked, k), (lift) => cell(place, GRID.person + lift, cases[place][4], DIM)); });
 
   // What the rule does.
   const note = (alpha, row, text, color) => say(alpha, text, X_NOTE, NOTES.top + row * NOTES.row, color);
@@ -192,7 +233,7 @@ export function drawScene(ctx, scene) {
 
   // The practice variation: the sample of the cases on which the models agree.
   const sample = practice.answer.cases.filter((name) => !rule.cases.includes(name));
-  sample.slice(0, scene.sample).forEach((name) => bar(xOf(cases.findIndex((row) => row[0] === name)), GRID.mark, GRID.wide, 3, AMBER));
+  sample.slice(0, scene.sample).forEach((name, k) => bar(xOf(cases.findIndex((row) => row[0] === name)), GRID.mark, GRID.wide * ease(got(m?.sample, k)), 3, AMBER));
   say(scene.practice, 'practice: the person also looks at every third case on which the two models agree', X_NOTE, TEXT.call, AMBER);
 
   say(scene.shippedLine, `as shipped: old model ${shipped.old} of ${count}, new model ${shipped.new} of ${count}`, X_NOTE, 386, RED);
@@ -210,4 +251,5 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'the models differ', 651, 451);
   bar(778, 444, 18, 6, AMBER);
   label_(ctx, 'practice', 803, 451);
+  if (m) drawRings(ctx, m.rings, (one) => one.box);
 }

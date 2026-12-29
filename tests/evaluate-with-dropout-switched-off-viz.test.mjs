@@ -6,7 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, forward, answerOf, loopSteps, FOLLOW,
-  X_EXAMPLE, X_LABEL, COLUMNS, ROW_TOP, ROW, SQUARE, PITCH, X_SCORE, X_WRONG, rowY, W, H } from '../scenarios/evaluate-with-dropout-switched-off/visuals/evalModeModel.js';
+  X_EXAMPLE, X_LABEL, COLUMNS, ROW_TOP, ROW, SQUARE, PITCH, X_SCORE, X_WRONG, rowY, W, H, DROP, CLOSE_IN } from '../scenarios/evaluate-with-dropout-switched-off/visuals/evalModeModel.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const at = (relative) => new URL(`../scenarios/evaluate-with-dropout-switched-off/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('model.json'), 'utf8'));
@@ -190,4 +191,244 @@ test('drawScene writes the results into the finished picture, and runs against a
   assert.deepEqual(written.filter((entry) => /training mode$|^evaluation mode$/.test(entry.text) && entry.y === 74).map((entry) => entry.color), [RED, RED, RED, GREEN]);
   assert.deepEqual(written.filter((entry) => entry.y > 360 && entry.y < 420).map((entry) => entry.color), [RED, GREEN, AMBER]);
   assert.equal(texts.filter((text) => /^[+-]\d+\.\d\d$/.test(text)).length, 40, 'forty scores: ten examples in four validations');
+});
+
+// ---------------------------------------------------------------- motion
+
+const when = (kind, seconds) => beatOf(kind).start + seconds;
+const drawnAt = (seconds, of = scene) => frame(W, H, of, drawScene, seconds);
+const restingAt = (seconds, of = scene) => frame(W, H, (moment) => ({ ...of(moment), motion: undefined }), drawScene, seconds);
+// Every 0.02 s of a step, and its very last moment.
+const framesOf = (beat, of = scene) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnAt(t, of)]);
+  out.push([beat.start + beat.duration - 1e-6, drawnAt(beat.start + beat.duration - 1e-6, of)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const howMany = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+// An eased run, sampled every 0.02 s: the steps from one frame to the next rise to one peak and then fall, with no
+// jump at either end, and the first and the last step are small beside the largest: it starts slowly and settles
+// slowly, which a run at an even pace does not.
+const smooth = (values, what) => {
+  const steps = values.slice(1).map((value, k) => value - values[k]);
+  const peak = steps.indexOf(Math.max(...steps));
+  steps.forEach((step, k) => k === 0 || assert.ok(k <= peak ? step >= steps[k - 1] - 1e-9 : step <= steps[k - 1] + 1e-9, `${what} runs smoothly, with no jump`));
+  const moving = steps.filter((step) => step > 1e-9);
+  assert.ok(moving.length >= 5 && moving[0] < steps[peak] / 2 && moving.at(-1) < steps[peak] / 2, `${what} starts slowly and settles slowly`);
+};
+// A text that drops (or, with `below`, rises) DROP px into its place and settles there within `soon` seconds of coming in; gives when it was first drawn.
+const settles = (frames, find, rest, what, below = false, soon = 0.5) => {
+  const items = frames.map(([t, picture]) => [t, picture.texts.find((item) => item.alpha > 0 && find(item))]).filter(([, item]) => item);
+  const values = items.map(([, item]) => item.y);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(below ? values.map((y) => -y) : values, what);
+  assert.ok(howMany(values) >= 5 && within(values[0], rest + (below ? DROP : -DROP), 1) && within(values.at(-1), rest), `${what} comes ${DROP} px into place`);
+  smooth(below ? values.map((y) => -y) : values, what);
+  assert.ok(items.find(([, item]) => within(item.y, rest))[0] - items[0][0] <= soon, `${what} is in place within ${soon} seconds of coming in`);
+  return items[0][0];
+};
+// A text that fades in from nearly nothing to full, never back.
+const fades = (frames, find, what) => {
+  const alphas = frames.map(([, picture]) => picture.texts.find((item) => item.alpha > 0 && find(item))).filter(Boolean).map((item) => item.alpha);
+  oneWay(alphas, `${what}, fading in`);
+  assert.ok(alphas[0] < 0.2 && alphas.at(-1) === 1, `${what} fades in as it comes`);
+};
+// A bar that grows: its length in each frame where it is drawn, from under a third of its full length to all of it,
+// smoothly. Gives when it was first drawn and when it was whole.
+const growing = (frames, find, length, full, what) => {
+  const items = frames.map(([t, picture]) => [t, picture.rects.find(find)]).filter(([, rect]) => rect);
+  const values = items.map(([, rect]) => length(rect));
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(values, what);
+  assert.ok(values[0] < full / 3 && within(values.at(-1), full, 1e-6) && howMany(values) >= 5, `${what} grows to its full length`);
+  smooth(values, what);
+  return [items[0][0], items.find(([, rect]) => within(length(rect), full, 1e-6))[0]];
+};
+// A ring that closes in on a box from CLOSE_IN px out, in its colour, and fades once it has closed; gives when it was first drawn.
+const closesOn = (frames, color, box, what) => {
+  const own = (picture) => picture.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6)
+    && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6) && within(item.box[3] - item.box[1] - (item.box[2] - item.box[0]), box[3] - box[2], 1e-6));
+  const items = frames.map(([t, picture]) => [t, own(picture)]).filter(([, item]) => item);
+  const widths = items.map(([, item]) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  oneWay(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(howMany(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths.at(-1), box[2], 1e-6), `the ring on ${what} is seen closing in`);
+  assert.ok(items.find(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6))[0] - items[0][0] <= 0.35, `the ring on ${what} has closed within 0.35 seconds of coming in`);
+  const alphas = items.filter(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6)).map(([, item]) => item.alpha);
+  oneWay(alphas.map((alpha) => -alpha), `the ring on ${what}, fading`);
+  assert.ok(alphas[0] === 1 && alphas.at(-1) < 0.1, `the ring on ${what} fades once it has closed`);
+  return items[0][0];
+};
+// The rings drawn in a step, each once, by colour and centre: a centre within half a pixel of one already found is the
+// same ring, whatever the rounding of its sides.
+const ringsOf = (frames) => {
+  const seen = [];
+  for (const [, picture] of frames) {
+    for (const item of picture.paths) {
+      if (item.kind !== 'stroke' || item.alpha <= 0) continue;
+      const x = (item.box[0] + item.box[2]) / 2, y = (item.box[1] + item.box[3]) / 2;
+      if (!seen.some((one) => one.color === item.color && Math.abs(one.x - x) < 0.5 && Math.abs(one.y - y) < 0.5)) seen.push({ color: item.color, x, y });
+    }
+  }
+  return seen;
+};
+// Worked out here, where the canvas cannot measure and a sign is 0.6 of the size of its type (6.3 px at 10.5 px, 5.4
+// px at 9 px): the box of the six squares of a row, 2 px out; of a score, with the word wrong when it is there, 2 px
+// out; and of a part of a line of text, `pad` px out.
+const squaresBox = (column, index) => [COLUMNS[column] - 2, rowY(index) - 2, 5 * 14 + 11 + 4, 15];
+const scoreBox = (column, index, text, wrong) => [COLUMNS[column] + 94 - 2, rowY(index) - 1, (wrong ? 40 + 5 * 5.4 : text.length * 6.3) + 4, 15];
+const partBox = (x, y, before, text, pad) => [x + before.length * 6.3 - pad, y - 11, text.length * 6.3 + 2 * pad, 15];
+const COUNT_Y = rowY(10) + 12;
+// A text found by its text and where it rests, anywhere from DROP px above it.
+const dropping = (text, x, y) => (item) => item.text === text && within(item.x, x, 1e-6) && item.y <= y && item.y >= y - DROP;
+// In every frame, the texts and squares of the columns before `column` are all where they rest.
+const standStill = (frames, column) => frames.every(([, picture]) => [...picture.texts, ...picture.rects.filter((rect) => rect.w === SQUARE), ...picture.strokes].filter((item) => item.x >= COLUMNS[0] - 1 && item.x < COLUMNS[column] - 1 && item.y < COUNT_Y + 1)
+  .every((item) => item.text === undefined ? within((item.y - ROW_TOP) % ROW, 0) || within((item.y - ROW_TOP) % ROW, 0.5) : within((item.y - 10 - ROW_TOP) % ROW, 0) || item.y === 74 || within(item.y, COUNT_Y)));
+const columnsOf = [...trace.runs.map((run) => ({ name: `run ${run.seed}, training mode`, ...run })), { name: 'evaluation mode', ...trace.evaluation }];
+
+for (const [column, kind] of [[0, 'run1'], [1, 'run2'], [2, 'run3']]) {
+  test(`in motion each row of run ${column + 1} drops into its place as it fades in, its squares and its score together, one after another from the top; its count drops in after the last row; and a red ring closes on each wrong answer once its row is in place`, () => {
+    const frames = framesOf(beatOf(kind));
+    const { name, scores, answers, right, kept } = columnsOf[column];
+    const x = COLUMNS[column];
+    const came = scores.map((value, index) => {
+      const rest = rowY(index) + 10;
+      const own = settles(frames, dropping(signed(value), x + X_SCORE, rest), rest, `the score of example ${index + 1}`);
+      fades(frames, dropping(signed(value), x + X_SCORE, rest), `the score of example ${index + 1}`);
+      // In every frame where the score of the row is drawn, its six squares are drawn as far up as it is.
+      frames.forEach(([, picture]) => {
+        const score = picture.texts.find((item) => item.alpha > 0 && dropping(signed(value), x + X_SCORE, rest)(item));
+        if (!score) return;
+        const top = score.y - 10;
+        kept[index].forEach((stays, place) => assert.ok(stays ? picture.rects.some((rect) => within(rect.x, x + place * PITCH) && within(rect.y, top) && rect.w === SQUARE && rect.color === INK)
+          : picture.strokes.some((rect) => within(rect.x, x + place * PITCH + 0.5) && within(rect.y, top + 0.5)), `square ${place + 1} of example ${index + 1} drops with its score`));
+      });
+      return own;
+    });
+    oneWay(came, 'the rows, from the top');
+    assert.ok(howMany(came) === 10 && within(came[0], when(kind, 0.4), 0.03), 'one row after another, the first as the step begins to fill');
+    assert.ok(within(settles(frames, (item) => dropping(name, x, 74)(item) && item.color === RED, 74, 'the name of the column'), came[0]), 'the name drops with the first row');
+    fades(frames, dropping(name, x, 74), 'the name of the column');
+    const count = settles(frames, dropping(`${right} of 10 right`, x, COUNT_Y), COUNT_Y, 'the count of the column');
+    assert.ok(count > came[9] + 0.3, 'the count comes after the last row');
+    const wrong = answers.map((answer, index) => [answer, index]).filter(([answer, index]) => answer !== LABELS[index]).map(([, index]) => index);
+    for (const index of wrong) {
+      const ring = closesOn(frames, RED, scoreBox(column, index, signed(scores[index]), true), `the wrong answer of example ${index + 1}`);
+      assert.ok(ring > came[index] + 0.35 && ring - came[index] < 0.45, `example ${index + 1} is ringed once its row is in place`);
+    }
+    assert.deepEqual([wrong.length, ringsOf(frames).length], [[3, 2, 4][column], [3, 2, 4][column]], 'one ring for each wrong answer');
+    assert.ok(standStill(frames, column), 'the columns before stand still');
+  });
+}
+
+test('in motion the band grows from its left across the row of the sixth example as it fades in; then rings close on its squares and its score in each run in turn, red where its answer is wrong and white where it is right', () => {
+  const frames = framesOf(beatOf('one'));
+  const [first, whole] = growing(frames, (rect) => rect.color === BAND, (rect) => rect.w, W - 2 * 22, 'the band');
+  assert.ok(within(first, when('one', 0.3), 0.03) && within(whole, when('one', 0.8), 0.03), 'the band grows as the step begins, for half a second');
+  assert.ok(frames.every(([, picture]) => picture.rects.filter((rect) => rect.color === BAND).every((rect) => rect.x === 22 && rect.y === rowY(FOLLOW) - 4)), 'from its left, on the row of the sixth example');
+  const colors = trace.runs.map((run, column) => (run.answers[FOLLOW] === LABELS[FOLLOW] ? INK : RED));
+  const rings = trace.runs.map((run, column) => {
+    const right = colors[column] === INK;
+    const own = closesOn(frames, colors[column], squaresBox(column, FOLLOW), `the squares of the sixth example in run ${column + 1}`);
+    assert.ok(within(closesOn(frames, colors[column], scoreBox(column, FOLLOW, signed(run.scores[FOLLOW]), !right), `the score of the sixth example in run ${column + 1}`), own), `its squares and its score are ringed together in run ${column + 1}`);
+    return own;
+  });
+  assert.deepEqual(colors, [RED, INK, RED], 'wrong, right, wrong');
+  assert.ok(rings[0] > whole && rings[1] > rings[0] + 0.8 && rings[2] > rings[1] + 0.8, 'one run after another, once the band is whole');
+  assert.ok(standStill(frames, 3), 'the three runs stand still');
+  assert.equal(ringsOf(frames).length, 6, 'six rings in this step');
+});
+
+test('in motion each row of evaluation mode drops into its place as it fades in, one after another from the top; its count drops in after the last; a green ring closes on the squares and the score of the sixth example once its row is in place, and a red ring on the one wrong answer', () => {
+  const frames = framesOf(beatOf('evaluation'));
+  const x = COLUMNS[3];
+  const came = trace.evaluation.scores.map((value, index) => {
+    const rest = rowY(index) + 10;
+    const own = settles(frames, dropping(signed(value), x + X_SCORE, rest), rest, `the score of example ${index + 1}`);
+    fades(frames, dropping(signed(value), x + X_SCORE, rest), `the score of example ${index + 1}`);
+    frames.forEach(([, picture]) => {
+      const score = picture.texts.find((item) => item.alpha > 0 && dropping(signed(value), x + X_SCORE, rest)(item));
+      if (score) assert.ok([0, 1, 2, 3, 4, 5].every((place) => picture.rects.some((rect) => within(rect.x, x + place * PITCH) && within(rect.y, score.y - 10) && rect.color === SLATE)), `the squares of example ${index + 1} drop with its score`);
+    });
+    return own;
+  });
+  oneWay(came, 'the rows, from the top');
+  assert.ok(howMany(came) === 10 && within(came[0], when('evaluation', 0.4), 0.03), 'one row after another');
+  assert.ok(within(settles(frames, (item) => dropping('evaluation mode', x, 74)(item) && item.color === GREEN, 74, 'the name of the column'), came[0]), 'the name drops with the first row');
+  fades(frames, dropping('evaluation mode', x, 74), 'the name of the column');
+  assert.ok(settles(frames, dropping('9 of 10 right', x, COUNT_Y), COUNT_Y, 'the count of evaluation mode') > came[9] + 0.3, 'the count comes after the last row');
+  const sixth = closesOn(frames, GREEN, squaresBox(3, FOLLOW), 'the squares of the sixth example');
+  assert.ok(within(closesOn(frames, GREEN, scoreBox(3, FOLLOW, '+1.67', false), 'the score of the sixth example'), sixth) && sixth > came[FOLLOW] + 0.35 && sixth - came[FOLLOW] < 0.45, 'the sixth example is ringed once its row is in place');
+  const wrong = closesOn(frames, RED, scoreBox(3, 9, '-0.32', true), 'the one wrong answer');
+  assert.ok(wrong > came[9] + 0.35 && wrong - came[9] < 0.45, 'the wrong answer is ringed once its row is in place');
+  assert.ok(standStill(frames, 3), 'the three runs stand still');
+  assert.equal(ringsOf(frames).length, 3, 'three rings in this step');
+});
+
+test('in motion the line as shipped rises in, and red rings close on the counts of the three runs and on what it says of them, together; then the line of the rule rises in, and green rings close on the count of evaluation mode and on what it says of it', () => {
+  const frames = framesOf(beatOf('totals'));
+  const shipped = settles(frames, (item) => item.text === 'as shipped, in training mode: 7, 8, and 6 of 10 right, for one and the same checkpoint' && item.x === X_EXAMPLE, 372, 'the line as shipped', true, 0.6);
+  const red = [...trace.runs.map((run, column) => closesOn(frames, RED, partBox(COLUMNS[column], COUNT_Y, '', `${run.right} of 10 right`, 2), `the count of run ${column + 1}`)),
+    closesOn(frames, RED, partBox(X_EXAMPLE, 372, 'as shipped, in training mode: ', '7, 8, and 6 of 10 right', 2), 'what the line as shipped says of them')];
+  assert.ok(red.every((ring) => within(ring, red[0])) && red[0] > shipped + 0.5, 'the three counts and the line are ringed together, once the line is in place');
+  const rule = settles(frames, (item) => item.text === 'in evaluation mode: 9 of 10 right, in every run; no input is switched off, and no random number is drawn' && item.x === X_EXAMPLE, 390, 'the line of the rule', true, 0.6);
+  const green = [closesOn(frames, GREEN, partBox(COLUMNS[3], COUNT_Y, '', '9 of 10 right', 2), 'the count of evaluation mode'), closesOn(frames, GREEN, partBox(X_EXAMPLE, 390, 'in evaluation mode: ', '9 of 10 right, in every run', 2), 'what the line of the rule says of it')];
+  assert.ok(within(green[0], green[1]) && red[0] < rule && green[0] > rule + 0.5, 'then the line of the rule, and its rings');
+  assert.ok(standStill(frames, 4), 'the columns stand still');
+  assert.equal(ringsOf(frames).length, 6, 'six rings in this step');
+});
+
+test('in motion the line of the practice rises in, and amber rings close on what the answer changes and then on what that comes to', () => {
+  const frames = framesOf(beatOf('practice'));
+  const line = settles(frames, (item) => item.text === 'practice: the mode is put back after a validation, so 6 of 6 steps run in training mode, and not 3' && item.x === X_EXAMPLE, 408, 'the line of the practice', true, 0.6);
+  const change = closesOn(frames, AMBER, partBox(X_EXAMPLE, 408, 'practice: ', 'the mode is put back after a validation', 2), 'what the answer changes');
+  const steps = closesOn(frames, AMBER, partBox(X_EXAMPLE, 408, 'practice: the mode is put back after a validation, so ', '6 of 6 steps run in training mode', 2), 'what that comes to');
+  assert.ok(line + 0.5 < change && change + 0.5 < steps, 'the line, what the answer changes, and what that comes to');
+  assert.ok(frames.every(([, picture]) => picture.texts.filter((item) => item.x === X_EXAMPLE && (Math.abs(item.y - 372) < 7 || Math.abs(item.y - 390) < 7)).every((item) => item.y === 372 || item.y === 390)), 'the lines above stand still');
+  assert.equal(ringsOf(frames).length, 2, 'two rings in this step');
+});
+
+test('every step ends on the picture at rest: no ring is left, every part is either not there yet or in place, and the frame is the one drawn without motion', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    const { motion } = scene(end);
+    assert.deepEqual(motion.rings, [], `${beat.kind}: no ring`);
+    const values = [...motion.rows.flat(), ...motion.counts, motion.band, ...Object.values(motion.texts)];
+    assert.ok(values.length === 40 + 4 + 1 + 3 && values.every((value) => value === 0 || value === 1), `${beat.kind}: every part is either not there yet or in place`);
+    assert.equal(picture(drawnAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
+});
+
+test('for other inputs too every step ends on the picture at rest; with the label of the sixth example turned round, its rings turn round with it, and a column of six examples is ringed in its own time', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  const variant = (changed) => { const given = { ...data, ...changed }; const traced = buildTrace(given); const line = buildTimeline(traced); return { traced, line, of: (seconds) => sceneAt(line, traced, given, seconds) }; };
+  const turned = variant({ examples: EXAMPLES.map(([inputs, label], index) => [inputs, index === FOLLOW ? 1 - label : label]) });
+  const six = variant({ examples: EXAMPLES.slice(0, 6), kept: Object.fromEntries(Object.entries(KEPT).map(([seed, rows]) => [seed, rows.slice(0, 6)])) });
+  for (const given of [turned, six]) {
+    for (const beat of given.line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.deepEqual(given.of(end).motion.rings, [], `${beat.kind}: no ring`);
+      assert.equal(picture(drawnAt(end, given.of)), picture(restingAt(end, given.of)), `${beat.kind}: the picture at rest`);
+    }
+  }
+  const framesIn = (given, kind) => framesOf(given.line.beats.find((beat) => beat.kind === kind), given.of);
+  // The sixth example with the label 0: right where its score is not above zero, and wrong in evaluation mode.
+  const one = framesIn(turned, 'one');
+  assert.deepEqual(turned.traced.runs.map((run) => run.answers[FOLLOW] === 0), [true, false, true]);
+  [INK, RED, INK].forEach((color, column) => closesOn(one, color, squaresBox(column, FOLLOW), `the squares of the sixth example in run ${column + 1}`));
+  const evaluation = framesIn(turned, 'evaluation');
+  closesOn(evaluation, RED, squaresBox(3, FOLLOW), 'the squares of the sixth example, wrong in evaluation mode');
+  closesOn(evaluation, RED, scoreBox(3, FOLLOW, '+1.67', true), 'its score, with the word wrong');
+  assert.deepEqual(ringsOf(evaluation).map((ring) => ring.color), [RED, RED, RED], 'its squares and its score once, and the other wrong answer');
+  // Six examples: the rows come a sixth of the fill apart, and each wrong answer is ringed once its row is in place.
+  const run = framesIn(six, 'run1');
+  const wrong = six.traced.runs[0].answers.map((answer, index) => [answer, index]).filter(([answer, index]) => answer !== LABELS[index]).map(([, index]) => index);
+  assert.deepEqual(wrong, [0, 5]);
+  for (const index of wrong) {
+    const came = run.find(([, picture]) => picture.texts.some((item) => item.alpha > 0 && dropping(signed(six.traced.runs[0].scores[index]), COLUMNS[0] + X_SCORE, rowY(index) + 10)(item)))[0];
+    const ring = closesOn(run, RED, scoreBox(0, index, signed(six.traced.runs[0].scores[index]), true), `the wrong answer of example ${index + 1}`);
+    assert.ok(within(came, six.line.beats[0].start + 0.4 + 2.4 * index / 6, 0.03) && ring > came + 0.35 && ring - came < 0.45, `example ${index + 1} of six is ringed once its row is in place`);
+  }
 });

@@ -22,7 +22,7 @@ export default function EvalModeViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="A table of ten examples with four columns. In each of the first three columns, a validation run in training mode, every example has six squares for the six inputs of the last layer: filled when the input stays and empty when dropout has switched it off, and a score beside them, in red when the answer is wrong. Different squares are empty in each run, and the runs get 7, 8, and 6 of 10 right. In the fourth column, evaluation mode, every square is filled, the scores are the plain ones, and 9 of 10 are right. The sixth example scores 0.00, +2.30, and -0.36 in the three runs, and +1.67 in evaluation mode"
+      ariaLabel="A table of ten examples with four columns. In each of the first three columns, a validation run in training mode, every example has six squares for the six inputs of the last layer: filled when the input stays and empty when dropout has switched it off, and a score beside them, in red when the answer is wrong. Different squares are empty in each run, and the runs get 7, 8, and 6 of 10 right. In the fourth column, evaluation mode, every square is filled, the scores are the plain ones, and 9 of 10 are right. The sixth example scores 0.00, +2.30, and -0.36 in the three runs, and +1.67 in evaluation mode. In motion, each row of a column drops into its place as it fades in, and so does each count; the band across the sixth example grows from its left, every line at the bottom rises in, and rings close on the wrong answers, on the sixth example run by run, and on the counts and what the lines say of them, and then fade"
     />
   );
 }

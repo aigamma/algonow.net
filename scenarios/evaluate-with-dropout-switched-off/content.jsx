@@ -249,8 +249,16 @@ export const content = {
           and the runs get 7, 8, and 6 of 10 right. Then the sixth example is marked: 0.00,
           +2.30, and -0.36. The last column is evaluation mode: every square is filled, the
           scores are the plain ones, and 9 of 10 are right in every run. Lines at the bottom
-          give the results each way and the result of the practice variation. Step through with
-          the buttons. The figure rests for two minutes before it plays again, and the motion
+          give the results each way and the result of the practice variation. In motion, each
+          row of a column drops into its place as it fades in, its squares and its score
+          together, and so does each count; the band across the sixth example grows from its
+          left, and every line at the bottom rises in. A red ring closes on each wrong answer
+          as its row lands, and in evaluation mode a green ring closes on the sixth example.
+          Then rings close on the squares and the score of the sixth example in each run in
+          turn, red where it is wrong and white where it is right; red rings close on the
+          three counts of training mode with the line that gives them, green rings on the
+          count of evaluation mode with its line, and amber rings on what the practice changes
+          and what that comes to. Step through with the buttons. The figure rests for two minutes before it plays again, and the motion
           setting in the site header can slow or stop it. The inputs that stay in each run are
           the ones that the Python generator names, and every score is compared with the Python
           run.

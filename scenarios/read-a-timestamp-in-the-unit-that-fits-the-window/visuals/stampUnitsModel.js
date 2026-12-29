@@ -6,9 +6,13 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from
 // the real functions, so the picture cannot drift.
 
+import { ramp, got, away } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
+// In motion a part rises into its place in COME seconds.
+export const COME = 0.4;
 
 // An error with the name that Python gives it.
 const named = (name, message) => { const error = new Error(message); error.name = name; return error; };
@@ -161,9 +165,6 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
-
 // A line for each event: its id, its source, its stamp as it was written, the day it is filed under as shipped,
 // and how the rule reads it: its unit, its moment, and its day. Under the lines stand the first moment of the batch
 // in the three units, and the window of the rule.
@@ -173,7 +174,8 @@ export const LINES = { units: 304, window: 320 };
 export const rowY = (place) => ROWS.top + ROWS.pitch * place;
 
 // The drawable state at `elapsed` seconds: how many events are there, how many are filed as shipped and read by
-// the rule, how much of each fading part is drawn, and the caption.
+// the rule, how much of each fading part is drawn, and the caption. The motion on the way there: how far each row,
+// its day as shipped and its reading of the rule have come, each from the moment that the count first includes it.
 export function sceneAt(timeline, trace, data, elapsed) {
   const t = Math.max(0, Math.min(elapsed, timeline.duration));
   let beatIndex = timeline.beats.findIndex((beat) => t < beat.start + beat.duration);
@@ -184,6 +186,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const indexOf_ = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf_(kind) ? 1 : (beatIndex === indexOf_(kind) ? ramp(local, from, duration) : 0));
   const size = trace.events.length;
+  const each = (kind) => Array.from({ length: size }, (_, k) => state(kind, 0.47 + 2.71 * k / size, COME));
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     rows: Math.ceil(state('events', 0.47, 2.71) * size),
     shipped: Math.ceil(state('shipped', 0.47, 2.71) * size),
@@ -194,6 +197,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
     newResult: state('both', 0.4, 0.5),
     practiceLine: state('practice', 0.4, 0.5),
     practiceResult: state('practice', 2.6, 0.5),
+    motion: { rows: each('events'), shipped: each('shipped'), ruled: each('rule') },
     finished };
 }
 
@@ -222,8 +226,11 @@ export function drawScene(ctx, scene) {
     draw();
     ctx.globalAlpha = 1;
   };
-  const say = (alpha, text, x, y, color) => faded(alpha, () => label_(ctx, text, x, y, color));
+  // In motion a text or a box rises DROP px into its place as it fades in; without motion it stands in its place.
+  const m = scene.motion;
+  const say = (alpha, text, x, y, color) => faded(alpha, () => label_(ctx, text, x, y + (m ? away(alpha) : 0), color));
   const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
+  const box = (alpha, x, y, color) => faded(alpha, () => bar(x - ROWS.boxLeft, y - ROWS.boxUp + (m ? away(alpha) : 0), ROWS.box, ROWS.box, color));
   const { trace } = scene;
   const size = trace.events.length;
   const [[first], [last]] = trace.batch;
@@ -241,26 +248,27 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'id', X_NOTE, ROWS.head);
   label_(ctx, 'source', ROWS.source, ROWS.head);
   label_(ctx, 'stamp', ROWS.stamp, ROWS.head);
-  if (scene.shipped > 0) label_(ctx, 'as shipped', ROWS.shipped, ROWS.head);
-  if (scene.ruled > 0) label_(ctx, 'with the rule', ROWS.unit, ROWS.head);
+  if (scene.shipped > 0) say(got(m?.shipped, 0), 'as shipped', ROWS.shipped, ROWS.head);
+  if (scene.ruled > 0) say(got(m?.ruled, 0), 'with the rule', ROWS.unit, ROWS.head);
   trace.events.slice(0, scene.rows).forEach((row, place) => {
     const y = rowY(place);
-    label_(ctx, String(row.id), X_NOTE, y, INK);
-    label_(ctx, row.source, ROWS.source, y);
-    label_(ctx, row.text, ROWS.stamp, y, INK);
+    const [come, file, read] = [m?.rows, m?.shipped, m?.ruled].map((list) => got(list, place));
+    say(come, String(row.id), X_NOTE, y, INK);
+    say(come, row.source, ROWS.source, y);
+    say(come, row.text, ROWS.stamp, y, INK);
     if (place < scene.shipped) {
       const right = row.shipped >= first && row.shipped <= last;
-      label_(ctx, `day ${row.shipped}`, ROWS.shipped, y, right ? INK : RED);
-      if (!right) bar(ROWS.shipped - ROWS.boxLeft, y - ROWS.boxUp, ROWS.box, ROWS.box, RED);
+      say(file, `day ${row.shipped}`, ROWS.shipped, y, right ? INK : RED);
+      if (!right) box(file, ROWS.shipped, y, RED);
     }
     if (place < scene.ruled) {
-      if (row.rule === null) label_(ctx, 'set aside', ROWS.unit, y);
+      if (row.rule === null) say(read, 'set aside', ROWS.unit, y);
       else {
         const right = row.rule.day >= first;
-        label_(ctx, row.rule.unit, ROWS.unit, y, right ? GREEN : INK);
-        label_(ctx, row.rule.moment, ROWS.moment, y);
-        label_(ctx, `day ${row.rule.day}`, ROWS.day, y, INK);
-        if (right) bar(ROWS.unit - ROWS.boxLeft, y - ROWS.boxUp, ROWS.box, ROWS.box, GREEN);
+        say(read, row.rule.unit, ROWS.unit, y, right ? GREEN : INK);
+        say(read, row.rule.moment, ROWS.moment, y);
+        say(read, `day ${row.rule.day}`, ROWS.day, y, INK);
+        if (right) box(read, ROWS.unit, y, GREEN);
       }
     }
   });

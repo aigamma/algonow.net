@@ -293,8 +293,10 @@ export const content = {
           the rule, in green: for each stamp its unit, its moment and its
           day, with a green box, and the zero is set aside. Amber shows
           the practice variation, the units that each source wrote. Three
-          lines give the results. Step through with the buttons. The
-          figure rests for two minutes before it plays again, and the
+          lines give the results. In motion, each event, its day as shipped
+          and its reading of the rule rise into their lines one after
+          another, each box with its line. Step through with the buttons.
+          The figure rests for two minutes before it plays again, and the
           motion setting in the site header can slow or stop it. Every
           result comes from the same functions in the browser and is
           compared with the Python run.

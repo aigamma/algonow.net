@@ -40,7 +40,7 @@ const NOT_YET_ANIMATED = new Set([
   'one-call-for-identical-requests-in-flight', 'one-prompt-template-for-training-and-serving',
   'one-queue-in-front-of-all-replicas', 'one-search-for-each-part-of-a-question', 'overfit-one-batch-before-the-long-run',
   'put-what-never-changes-at-the-front-of-the-prompt',
-  'read-a-timestamp-in-the-unit-that-fits-the-window', 'reconcile-inference-requests',
+  'reconcile-inference-requests',
   'repeat-the-table-header-in-every-chunk', 'rerank-a-wider-set-of-candidates',
   'resample-documents-not-questions-for-the-interval',
   'review-the-highest-loss-examples-first',

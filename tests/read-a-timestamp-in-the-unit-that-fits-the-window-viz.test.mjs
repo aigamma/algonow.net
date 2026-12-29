@@ -6,7 +6,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, floorDiv, asSeconds, inWindow, reading, filed, moment, told, counted, unitsOf, joined, dayWords, sourcesOf, some, rowY, UNITS, DAY, X_NOTE, ROWS, LINES, ROOM, W, H, STEP_MS } from '../scenarios/read-a-timestamp-in-the-unit-that-fits-the-window/visuals/stampUnitsModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, floorDiv, asSeconds, inWindow, reading, filed, moment, told, counted, unitsOf, joined, dayWords, sourcesOf, some, rowY, UNITS, DAY, X_NOTE, ROWS, LINES, ROOM, W, H, STEP_MS, COME } from '../scenarios/read-a-timestamp-in-the-unit-that-fits-the-window/visuals/stampUnitsModel.js';
+import { DROP } from '../src/viz/lessonMotion.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const from = (relative) => new URL(`../scenarios/read-a-timestamp-in-the-unit-that-fits-the-window/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('events.json'), 'utf8'));
@@ -39,7 +41,10 @@ function recorder() {
   });
   return { ctx, calls, written: written_, rects, clears };
 }
-const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+// The scene without its motion: every part as the fields of the scene give it, as a reader who has turned motion off
+// sees it at every moment, and as every step ends.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, resting(seconds, of)); return out; };
 // A place in the picture, kept to four decimals.
 const four = (value) => (typeof value === 'number' ? Math.round(value * 1e4) / 1e4 : value);
 // The lesson, written out here: the ten events with their source and their stamp as it was written, the day each is filed under as shipped, and how the rule reads each: its unit, its moment and its day, or nothing when it is set aside.
@@ -441,8 +446,147 @@ test('the final scene holds the events with their days as shipped and the readin
     [[[0, 0, BG, 1, 0]], true, [[0, 0, BG, 1, 0]]], 'the canvas is cleared once, before anything is drawn; the heading is larger than every other text');
   const faint = recorder();
   faint.ctx.globalAlpha = 0.3;
-  drawScene(faint.ctx, scene(5));
+  drawScene(faint.ctx, resting(5));
   assert.deepEqual([faint.clears, faint.written.length > 5 && faint.written.every((entry) => entry.alpha === 1)], [[[0, 0, BG, 1, 0]], true], 'a context that comes in faint is set right before the canvas is cleared');
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ---------------------------------------------------------------- motion
+
+const movingAt = (seconds, of = scene) => frame(W, H, of, drawScene, seconds);
+const restingAt = (seconds, of = scene) => frame(W, H, (moment_) => resting(moment_, of), drawScene, seconds);
+// Every 0.02 s of a step, and its very last moment.
+const momentsIn = (beat, of = scene) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, movingAt(t, of)]);
+  out.push([beat.start + beat.duration - 1e-6, movingAt(beat.start + beat.duration - 1e-6, of)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+// One part through the moments of a step, where it is drawn.
+const track = (moments, pick) => moments.map(([t, picture]) => [t, pick(picture)]).filter(([, item]) => item);
+// A part that rises DROP px into its place at y in `soon` seconds, slowly at first and at the end, as it fades in.
+// Gives when it came.
+const rises = (items, y, what, soon = COME) => {
+  const values = items.map(([, item]) => item.y), alphas = items.map(([, item]) => item.alpha);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(values.map((value) => -value), `${what}, rising`);
+  oneWay(alphas, `${what}, fading in`);
+  assert.ok(new Set(values.map((value) => value.toFixed(2))).size >= 5 && within(values[0], y + DROP, 1) && within(values.at(-1), y) && alphas[0] < 0.2 && alphas.at(-1) === 1, `${what} rises from ${y + DROP} to ${y} as it fades in`);
+  const steps = values.slice(1).map((value, k) => values[k] - value), peak = steps.indexOf(Math.max(...steps));
+  steps.forEach((step, k) => k === 0 || assert.ok(k <= peak ? step >= steps[k - 1] - 1e-9 : step <= steps[k - 1] + 1e-9, `${what} rises smoothly, with no jump`));
+  // The moments are 0.02 s apart: the first and the last may each come up to one of them late.
+  assert.ok(within(items.find(([, item]) => within(item.y, y))[0] - items[0][0], soon, 0.03), `${what} takes ${soon} seconds to rise`);
+  return items[0][0];
+};
+const textAt = (text, x, y) => (picture) => picture.texts.find((item) => item.alpha > 0 && item.text === text && item.x === x && item.y >= y && item.y <= y + DROP);
+// A box of 6 whose top is 7 above the line y, anywhere down to DROP px under it, and its top as if it were a line.
+const boxAt = (x, y) => (picture) => {
+  const item = picture.rects.find((one) => one.x === x && one.w === 6 && one.h === 6 && one.y >= y - 7 && one.y <= y - 7 + DROP && one.alpha > 0);
+  return item && { ...item, y: item.y + 7 };
+};
+const soonAs = (t, kind, local) => assert.ok(within(t, at(kind, local), 0.03), `at ${local} seconds into ${kind}, not at ${t}`);
+// The turn of the row in `place` of a step of rows: the count of the step includes it from then on.
+const turnOf = (place, size = 10) => 0.47 + 2.71 * place / size;
+
+test('in motion each event rises into its line in 0.4 seconds as it fades in, its id, its source and its stamp together, 0.271 seconds apart from 0.47', () => {
+  const moments = momentsIn(beatOf('events'));
+  LINES_.forEach((line, place) => {
+    const came = [[String(line.id), 28], [line.source, 56], [line.stamp, 112]].map(([text, x]) => rises(track(moments, textAt(text, x, Y(place))), Y(place), `${text} of event ${line.id}`));
+    came.forEach((t) => soonAs(t, 'events', turnOf(place)));
+  });
+});
+
+test('in motion the day of each event as shipped rises in at its turn, the head with the first, and the red box before a day that is no day of the batch rises with its day', () => {
+  const moments = momentsIn(beatOf('shipped'));
+  soonAs(rises(track(moments, textAt('as shipped', 252, 72)), 72, 'the head as shipped'), 'shipped', turnOf(0));
+  LINES_.forEach((line, place) => {
+    const days = track(moments, textAt(`day ${line.old}`, 252, Y(place)));
+    soonAs(rises(days, Y(place), `the day of event ${line.id} as shipped`), 'shipped', turnOf(place));
+    const red = track(moments, boxAt(240, Y(place)));
+    if (inBatch(line.old)) assert.equal(red.length, 0, `no box before the day of event ${line.id}`);
+    else {
+      soonAs(rises(red, Y(place), `the red box of event ${line.id}`), 'shipped', turnOf(place));
+      assert.ok(red.every(([t, item]) => item.color === RED && days.some(([when, day]) => when === t && within(day.y, item.y) && within(day.alpha, item.alpha))), 'the box rises with its day');
+    }
+  });
+});
+
+test('in motion the result as shipped rises in from 0.4 of the step of the far stamps, the first moment of the batch in three units from 1.6, and the window of the rule from 0.4 of its step', () => {
+  soonAs(rises(track(momentsIn(beatOf('far')), textAt(OLD_LINE, 28, 386)), 386, 'the result as shipped', 0.5), 'far', 0.4);
+  soonAs(rises(track(momentsIn(beatOf('far')), textAt(UNITS_LINE, 28, 304)), 304, 'the first moment in three units', 0.5), 'far', 1.6);
+  soonAs(rises(track(momentsIn(beatOf('window')), textAt(WINDOW_LINE, 28, 320)), 320, 'the window', 0.5), 'window', 0.4);
+});
+
+test('in motion the reading of the rule of each event rises in at its turn, the head with the first: its unit, its moment, its day and its green box together, and the words set aside for the zero', () => {
+  const moments = momentsIn(beatOf('rule'));
+  soonAs(rises(track(moments, textAt('with the rule', 392, 72)), 72, 'the head with the rule'), 'rule', turnOf(0));
+  LINES_.forEach((line, place) => {
+    const parts = line.fresh === null ? [['set aside', 392]] : [[line.fresh[0], 392], [line.fresh[1], 492], [`day ${line.fresh[2]}`, 644]];
+    parts.forEach(([text, x]) => soonAs(rises(track(moments, textAt(text, x, Y(place))), Y(place), `${text} of event ${line.id}`), 'rule', turnOf(place)));
+    const green = track(moments, boxAt(380, Y(place)));
+    if (line.fresh === null) assert.equal(green.length, 0, 'no green box for the event set aside');
+    else {
+      soonAs(rises(green, Y(place), `the green box of event ${line.id}`), 'rule', turnOf(place));
+      assert.ok(green.every(([, item]) => item.color === GREEN));
+    }
+  });
+});
+
+test('in motion the result of the rule rises in from 0.4 of its step, the two lines of the practice from 0.4 of theirs, and the result of the practice from 2.6', () => {
+  soonAs(rises(track(momentsIn(beatOf('both')), textAt(NEW_LINE, 28, 404)), 404, 'the result of the rule', 0.5), 'both', 0.4);
+  const practice = momentsIn(beatOf('practice'));
+  soonAs(rises(track(practice, textAt(PRACTICE, 28, 342)), 342, 'the practice as shipped', 0.5), 'practice', 0.4);
+  soonAs(rises(track(practice, textAt(PRACTICE_MIXED, 28, 364)), 364, 'the practice with the answer', 0.5), 'practice', 0.4);
+  soonAs(rises(track(practice, textAt(PRACTICE_LINE, 28, 422)), 422, 'the result of the practice', 0.5), 'practice', 2.6);
+});
+
+test('with motion off nothing moves: every text and box drawn at any moment stands where it stands when one of the steps ends, and only its strength changes', () => {
+  const place = { texts: (item) => [item.text, item.x, item.y], rects: (item) => [item.x, item.y, item.w, item.h] };
+  const known = Object.fromEntries(Object.keys(place).map((key) => [key, new Set()]));
+  for (const beat of timeline.beats) {
+    const end = restingAt(beat.start + beat.duration - 1e-6);
+    for (const [key, of] of Object.entries(place)) end[key].forEach((item) => known[key].add(JSON.stringify(of(item))));
+  }
+  for (let t = 0; t <= timeline.duration + 1e-9; t += 0.05) {
+    const picture = restingAt(Math.min(t, timeline.duration));
+    for (const [key, of] of Object.entries(place)) {
+      for (const item of picture[key]) if (item.alpha > 0) assert.ok(known[key].has(JSON.stringify(of(item))), `${key} at ${t.toFixed(2)} s: ${JSON.stringify(of(item))} stands where it stands when a step ends`);
+    }
+  }
+});
+
+test('every step ends on the picture at rest: every part is either not there yet or in place, and the frame is the one drawn without motion', () => {
+  assert.deepEqual([DROP, COME], [8, 0.4], 'a part rises 8 px into its place in 0.4 seconds');
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    const { motion } = scene(end);
+    const values = [...motion.rows, ...motion.shipped, ...motion.ruled];
+    assert.ok(values.length === 30 && values.every((value) => value === 0 || value === 1), `${beat.kind}: every part is either not there yet or in place`);
+    assert.equal(picture(movingAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
+});
+
+test('for other inputs too every step ends on the picture at rest, and each row, its day as shipped and its reading of the rule come at the turn that the number of events gives', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const changed of [{ end: 1767312000, events: [[4, 'web', 1767225600000], [9, 'web', 1767229200]], practice: [[1, 'web', 1767225600000]] },
+    { events: [[1, 'api', 1735689600], [2, 'api', 0], [3, 'web', 2500000000000], [4, 'export', 1767225720000000], [5, 'web', 1735689600000]], practice: [[1, 'api', 1767225600], [2, 'api', 1767225600000], [3, 'api', 1767225600000000], [4, 'web', 0], [5, 'web', 1767225601]] },
+    { events: [[1, 'api', 1767225600], [2, 'api', 1767229200.5]] }, { events: [[1, 'api', 1767225600], [2, 'web', 2500000000000]] }]) {
+    const given = other(changed);
+    const what = JSON.stringify(changed.events);
+    for (const beat of given.line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.equal(picture(movingAt(end, given.of)), picture(restingAt(end, given.of)), `${what}, ${beat.kind}: the picture at rest`);
+    }
+    const size = given.traced.events.length;
+    const [events, shipped, ruled] = [0, 1, 4].map((step) => [given.line.beats[step], momentsIn(given.line.beats[step], given.of)]);
+    given.traced.events.forEach((row, place) => {
+      for (const [[beat, moments], text, x] of [[events, row.text, 112], [shipped, `day ${row.shipped}`, 252], [ruled, row.rule === null ? 'set aside' : row.rule.unit, 392]]) {
+        const items = track(moments, textAt(text, x, Y(place)));
+        assert.ok(within(rises(items, Y(place), `${text} of event ${row.id}`), beat.start + turnOf(place, size), 0.03), `${what}: ${text} of event ${row.id} at its turn`);
+      }
+    });
+  }
 });

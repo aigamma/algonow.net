@@ -9,6 +9,8 @@
 // the trace with python/fixtures/expected-trace.json, which the Python suite
 // derives from the real functions, so the picture cannot drift.
 
+import { ease, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -149,12 +151,13 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+export const DROP = 8, CLOSE_IN = 6;   // px a ticket or a label drops into place; px a ring closes in from
+const RING_CLOSE = 0.3, RING_FADE = 0.4;
 
 // The drawable state at `elapsed` seconds: where every ticket is (in the
 // stream, in a spot of the buffer, on its way, or out), which spot was
-// drawn, which marks and lines are on show, and the caption.
+// drawn, which marks and lines are on show, the rings, and the caption.
+// Every motion is over before its step ends, so each step ends on the same picture.
 export function sceneAt(timeline, trace, data, elapsed) {
   const t = Math.max(0, Math.min(elapsed, timeline.duration));
   let beatIndex = timeline.beats.findIndex((beat) => t < beat.start + beat.duration);
@@ -180,7 +183,30 @@ export function sceneAt(timeline, trace, data, elapsed) {
     else outs[toIndex] = flight.ticket;
   }
   const pick = timeline.picks.find((entry) => t >= entry.start && t < entry.end);
-  return { t, beatIndex, beat: beat.kind, caption: beat.caption, size, batch: trace.batch,
+
+  // A ring closes on a box `at` seconds into the step and fades from `goneAt`.
+  const rings = [];
+  const ring = (box, color, at, goneAt) => {
+    const close = ramp(local, at, RING_CLOSE);
+    const gone = ramp(local, goneAt, RING_FADE);
+    if (close > 0 && gone < 1) rings.push({ box, color, close, gone });
+  };
+  // Intro: each batch that shipped, as its label drops in. Result: each batch of what came out, as its labels drop
+  // in. Limit: a line from its place in the stream down to its place out for every ticket that came out the most
+  // places early, then a ring on the first batch, which no refund ticket could reach. Practice: each batch of its row.
+  const links = [];
+  if (beat.kind === 'intro') plain.batches.forEach((_, k) => ring(batchBox(k, trace.batch, STREAM_Y), AMBER, 2.5 + k * 0.4, 3.1 + k * 0.4));
+  if (beat.kind === 'result') buffered.batches.forEach((_, k) => ring(batchBox(k, trace.batch, OUT_Y), GREEN, 0.5 + k * 0.5, 1.1 + k * 0.5));
+  if (beat.kind === 'limit') {
+    buffered.mixed.forEach((ticket, place) => {
+      const from = plain.tickets.indexOf(ticket);
+      if (from - place === trace.early) links.push({ ticket, from, to: place, reach: ease(ramp(local, 1 + links.length * 0.3, 0.5)), alpha: 1 - ramp(local, 3.2, 0.4) });
+    });
+    ring(batchBox(0, trace.batch, OUT_Y), INK, 2.3, 2.9);
+  }
+  if (beat.kind === 'practice') practice.batches.forEach((_, k) => ring(batchBox(k, trace.batch, PRACTICE_Y), AMBER, 2.1 + k * 0.3, 2.6 + k * 0.3));
+
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, size, batch: trace.batch, rings, links,
     stream: plain.tickets.map((ticket, index) => ({ ticket, shown: state('intro', 0.3 + index * 0.12, 0.3), left: left[index] })),
     shippedMarks: plain.batches.map((entry, index) => ({ labels: entry.labels, alpha: state('intro', 2.4 + index * 0.4, 0.4) })),
     bufferShown: state('fill', 0.1, 0.3), slots, flying, pick: pick ? pick.spot : null, outs,
@@ -200,6 +226,9 @@ const TINTS = { b: '#8696b8', o: '#5fd4d0', r: '#d98ec2' };
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 const LEFT = 28, ROW_X = 176, CHIP_W = 40, CHIP_H = 22, PITCH = 46, GAP = 16;
 const STREAM_Y = 58, BUFFER_Y = 132, SLOT_W = 56, SLOT_H = 30, SLOT_PITCH = 66, OUT_Y = 214, PRACTICE_Y = 334;
+export const COLOR = { ink: INK, dim: DIM, line: LINE, green: GREEN, amber: AMBER };
+export { LEFT, ROW_X, CHIP_W, CHIP_H, PITCH, STREAM_Y, OUT_Y, PRACTICE_Y };
+const away = (value) => DROP * (1 - ease(value));
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -212,6 +241,11 @@ function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
 const rowX = (index, batch) => ROW_X + index * PITCH + Math.floor(index / batch) * GAP;
 const batchMiddle = (index, batch) => rowX(index * batch, batch) + (batch * PITCH - (PITCH - CHIP_W)) / 2;
 const slotX = (spot, size, count, batch) => ROW_X + (rowX(count - 1, batch) + CHIP_W - ROW_X - (size * SLOT_PITCH - (SLOT_PITCH - SLOT_W))) / 2 + spot * SLOT_PITCH;
+export { rowX };
+// The box a ring closes on: the tickets of one batch in a row. And the two ends of a line from a place in the
+// stream down to a place in the row of what came out.
+export const batchBox = (index, batch, y) => [rowX(index * batch, batch) - 4, y - 4, batch * PITCH - (PITCH - CHIP_W) + 8, CHIP_H + 8];
+export const linkEnds = (from, to, batch) => [[rowX(from, batch) + CHIP_W / 2, STREAM_Y + CHIP_H + 3], [rowX(to, batch) + CHIP_W / 2, OUT_Y - 3]];
 
 function ticket(ctx, text, x, y, alpha = 1, ghost = false) {
   if (alpha <= 0) return;
@@ -251,8 +285,8 @@ export function drawScene(ctx, scene) {
 
   // The stream, in the order of the files, cut into the batches that shipped.
   say(stream[0].shown, 'the stream', LEFT, STREAM_Y + 15, INK);
-  stream.forEach((entry, index) => ticket(ctx, entry.ticket, rowX(index, batch), STREAM_Y, entry.shown, entry.left));
-  scene.shippedMarks.forEach((mark, index) => say(mark.alpha, mark.labels.length === 1 ? 'one label' : `labels: ${mark.labels.join(' ')}`, batchMiddle(index, batch), STREAM_Y + 40, AMBER, 10.5, 'center'));
+  stream.forEach((entry, index) => ticket(ctx, entry.ticket, rowX(index, batch), STREAM_Y - away(entry.shown), entry.shown, entry.left));   // each drops into place
+  scene.shippedMarks.forEach((mark, index) => say(mark.alpha, mark.labels.length === 1 ? 'one label' : `labels: ${mark.labels.join(' ')}`, batchMiddle(index, batch), STREAM_Y + 40 - away(mark.alpha), AMBER, 10.5, 'center'));
 
   // The buffer: its spots, the one that was drawn, and the tickets in them.
   if (scene.bufferShown > 0) {
@@ -287,7 +321,7 @@ export function drawScene(ctx, scene) {
       ctx.globalAlpha = 1;
     }
   });
-  scene.outMarks.forEach((mark, index) => say(mark.alpha, mark.labels.length === 1 ? 'one label' : `labels: ${mark.labels.join(' ')}`, batchMiddle(index, batch), OUT_Y + 40, GREEN, 10.5, 'center'));
+  scene.outMarks.forEach((mark, index) => say(mark.alpha, mark.labels.length === 1 ? 'one label' : `labels: ${mark.labels.join(' ')}`, batchMiddle(index, batch), OUT_Y + 40 - away(mark.alpha), GREEN, 10.5, 'center'));
   scene.flying.forEach((move) => {
     const [fromX, fromY] = place(move.from);
     const [toX, toY] = place(move.to);
@@ -296,14 +330,14 @@ export function drawScene(ctx, scene) {
   });
 
   const { counts, limit, practice } = scene;
-  say(counts.alpha, `batches with one label only: ${counts.shipped} of ${counts.batches} as shipped, ${counts.buffered} of ${counts.batches} with the buffer`, LEFT, 284, INK);
-  say(limit.alpha, `no ticket came out more than ${limit.early} places early: a buffer of ${size} mixes only what is within its reach`, LEFT, 304, INK);
+  say(counts.alpha, `batches with one label only: ${counts.shipped} of ${counts.batches} as shipped, ${counts.buffered} of ${counts.batches} with the buffer`, LEFT, 284 + away(counts.alpha), INK);   // each line rises in
+  say(limit.alpha, `no ticket came out more than ${limit.early} places early: a buffer of ${size} mixes only what is within its reach`, LEFT, 304 + away(limit.alpha), INK);
 
   // The practice variation: the files read in turn, through the same buffer.
   say(practice.row[0], 'files in turn', LEFT, PRACTICE_Y + 15, AMBER);
-  practice.tickets.forEach((entry, index) => ticket(ctx, entry, rowX(index, batch), PRACTICE_Y, practice.row[index]));
-  practice.batches.forEach((entry, index) => say(practice.marks[index], `labels: ${entry.labels.join(' ')}`, batchMiddle(index, batch), PRACTICE_Y + 40, AMBER, 10.5, 'center'));
-  say(practice.line, 'practice: read the files in turn first, and the same buffer mixes all the labels', LEFT, 398, AMBER);
+  practice.tickets.forEach((entry, index) => ticket(ctx, entry, rowX(index, batch), PRACTICE_Y - away(practice.row[index]), practice.row[index]));
+  practice.batches.forEach((entry, index) => say(practice.marks[index], `labels: ${entry.labels.join(' ')}`, batchMiddle(index, batch), PRACTICE_Y + 40 - away(practice.marks[index]), AMBER, 10.5, 'center'));
+  say(practice.line, 'practice: read the files in turn first, and the same buffer mixes all the labels', LEFT, 398 + away(practice.line), AMBER);
 
   // The key.
   [['b', 'billing'], ['o', 'outage'], ['r', 'refund']].forEach(([letter, name], index) => {
@@ -316,4 +350,26 @@ export function drawScene(ctx, scene) {
   ctx.strokeStyle = TINTS.b; ctx.globalAlpha = 0.55; ctx.strokeRect(620.5, 448.5, 21, 13); ctx.globalAlpha = 1;
   label(ctx, 'a ticket that has left the stream', 652, 459);
   ctx.globalAlpha = 1;
+
+  // The lines from a place in the stream down to a place out, each drawn from the stream end.
+  ctx.lineWidth = 1.5;
+  for (const link of scene.links) {
+    if (link.reach <= 0 || link.alpha <= 0) continue;
+    const [[x0, y0], [x1, y1]] = linkEnds(link.from, link.to, batch);
+    ctx.globalAlpha = link.alpha;
+    ctx.strokeStyle = INK;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + (x1 - x0) * link.reach, y0 + (y1 - y0) * link.reach); ctx.stroke();
+  }
+  // The rings, last: each closes in on its box from CLOSE_IN px out, then fades once it has made its point.
+  for (const item of scene.rings) {
+    const out = CLOSE_IN * (1 - ease(item.close));
+    const [rx, ry, rw, rh] = item.box;
+    ctx.globalAlpha = 1 - item.gone;
+    ctx.strokeStyle = item.color;
+    ctx.beginPath();
+    ctx.rect(rx - out, ry - out, rw + 2 * out, rh + 2 * out);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = 1;
 }

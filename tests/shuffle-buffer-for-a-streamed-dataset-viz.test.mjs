@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, inOrder, shuffledWith, batches, labelsOf, singleLabelBatches, interleaved, W, H } from '../scenarios/shuffle-buffer-for-a-streamed-dataset/visuals/shuffleBufferModel.js';
+import { DROP, CLOSE_IN, COLOR, CHIP_W, STREAM_Y, OUT_Y, PRACTICE_Y, rowX, batchBox, linkEnds } from '../scenarios/shuffle-buffer-for-a-streamed-dataset/visuals/shuffleBufferModel.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/shuffle-buffer-for-a-streamed-dataset/python/fixtures/tickets.json');
@@ -178,4 +180,131 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   for (let t = 0; t <= timeline.duration; t += 0.35) drawScene(ctx, scene(t));
   drawScene(ctx, scene(timeline.duration));
   for (const needed of ['fillRect', 'fillText', 'strokeRect']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+// Every 0.02 s of a step, and its very last moment.
+const framesOf = (beat) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnAt(t)]);
+  out.push([beat.start + beat.duration - 1e-6, drawnAt(beat.start + beat.duration - 1e-6)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const howMany = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+// A text that drops (or, with `below`, rises) DROP px into its place and settles there; gives when it was first drawn.
+const settles = (frames, find, rest, what, below = false) => {
+  const items = frames.map(([t, drawn]) => [t, drawn.texts.find((item) => item.alpha > 0 && find(item))]).filter(([, item]) => item);
+  const values = items.map(([, item]) => item.y);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(below ? values.map((y) => -y) : values, what);
+  assert.ok(howMany(values) >= 5 && within(values[0], rest + (below ? DROP : -DROP), 1) && within(values.at(-1), rest), `${what} comes ${DROP} px into place`);
+  return items[0][0];
+};
+// A ring that closes in on its box from CLOSE_IN px out, in its colour; gives when it was first drawn.
+const closesOn = (frames, color, box, what) => {
+  const own = (drawn) => drawn.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && item.box[2] - item.box[0] > 8 && item.box[3] - item.box[1] > 8
+    && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6) && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6)
+    && within(item.box[3] - item.box[1] - (item.box[2] - item.box[0]), box[3] - box[2], 1e-6));
+  const widths = frames.map(([, drawn]) => own(drawn)).filter(Boolean).map((item) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  oneWay(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(howMany(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths.at(-1), box[2]), `the ring on ${what} is seen closing in`);
+  return frames.find(([, drawn]) => own(drawn))[0];
+};
+
+test('the tickets drop into the stream one after another, and as each batch that shipped gets its label, an amber ring closes on it', () => {
+  const intro = beatOf('intro');
+  const frames = framesOf(intro);
+  const dropped = PLAIN.map((ticket, index) => settles(frames, (item) => item.text === ticket && within(item.x, rowX(index, trace.batch) + CHIP_W / 2), STREAM_Y + 15, `${ticket} in the stream`));
+  oneWay(dropped, 'the tickets, in the order of the files');
+  assert.equal(howMany(dropped), PLAIN.length);
+  const ringed = trace.plain.batches.map((entry, k) => {
+    const box = batchBox(k, trace.batch, STREAM_Y);
+    assert.deepEqual(entry.tickets, PLAIN.slice(k * trace.batch, (k + 1) * trace.batch), `the ring holds the tickets of batch ${k + 1}`);
+    const labelled = settles(frames, (item) => item.text === 'one label' && within(item.x, box[0] + box[2] / 2), STREAM_Y + 40, `the label of shipped batch ${k + 1}`);
+    const at = closesOn(frames, COLOR.amber, box, `shipped batch ${k + 1}`);
+    assert.ok(at > labelled && at > dropped.at(-1), `as the label of shipped batch ${k + 1} drops in`);
+    return at;
+  });
+  oneWay(ringed, 'the rings, batch after batch');
+  assert.equal(howMany(ringed), trace.plain.batches.length);
+});
+
+test('as the labels of each new batch drop in, a green ring closes on its tickets, one batch after another, and then the count rises in', () => {
+  const result = beatOf('result');
+  const frames = framesOf(result);
+  const ringed = trace.buffered.batches.map((entry, k) => {
+    const box = batchBox(k, trace.batch, OUT_Y);
+    assert.deepEqual(entry.tickets, MIXED.slice(k * trace.batch, (k + 1) * trace.batch), `the ring holds the tickets of batch ${k + 1}`);
+    const labelled = settles(frames, (item) => item.text === `labels: ${entry.labels.join(' ')}` && within(item.x, box[0] + box[2] / 2), OUT_Y + 40, `the labels of batch ${k + 1}`);
+    const at = closesOn(frames, COLOR.green, box, `batch ${k + 1} of what came out`);
+    assert.ok(at > labelled, `as the labels of batch ${k + 1} drop in`);
+    return at;
+  });
+  oneWay(ringed, 'the rings, batch after batch');
+  assert.equal(howMany(ringed), trace.buffered.batches.length);
+  const counted = settles(frames, (item) => item.text === 'batches with one label only: 3 of 3 as shipped, 0 of 3 with the buffer', 284, 'the count', true);
+  assert.ok(counted > ringed.at(-1), 'the count follows the batches');
+});
+
+test('the limit: as its line rises in, a line is drawn from the stream down to the row out for each ticket that came out the most places early, then an ink ring closes on the first batch, which no refund ticket could reach', () => {
+  const limit = beatOf('limit');
+  const frames = framesOf(limit);
+  const said = settles(frames, (item) => item.text === 'no ticket came out more than 3 places early: a buffer of 4 mixes only what is within its reach', 304, 'the limit', true);
+  const furthest = MIXED.filter((ticket, place) => PLAIN.indexOf(ticket) - place === trace.early);
+  assert.deepEqual([trace.early, furthest], [data.size - 1, ['b4', 'o1', 'r1']], 'b4, o1 and r1 came out 3 places early, the most a buffer of 4 allows');
+  const strokes = (drawn) => drawn.paths.filter((item) => item.kind === 'stroke' && item.color === COLOR.ink && item.alpha > 0);
+  const lines = furthest.map((ticket) => {
+    const [[x0, y0], [x1, y1]] = linkEnds(PLAIN.indexOf(ticket), MIXED.indexOf(ticket), trace.batch);
+    const items = frames.map(([t, drawn]) => [t, strokes(drawn).find((item) => within(item.box[2], x0) && within(item.box[1], y0))]).filter(([, item]) => item);
+    const ends = items.map(([, item]) => item.box[3]);
+    assert.ok(ends.length > 0, `the line of ${ticket} is drawn`);
+    oneWay(ends, `the line of ${ticket}`);
+    assert.ok(howMany(ends) >= 5 && within(ends[0], y0, 12), `the line of ${ticket} is drawn from the stream`);
+    const whole = items.find(([, item]) => within(item.box[3], y1) && within(item.box[0], x1));
+    assert.ok(whole, `the line of ${ticket} reaches its place out, 3 places to the left`);
+    return [items[0][0], whole[0]];
+  });
+  const starts = new Set(frames.flatMap(([, drawn]) => strokes(drawn).filter((item) => within(item.box[1], STREAM_Y + 25)).map((item) => item.box[2].toFixed(1))));
+  assert.equal(starts.size, furthest.length, 'a line for those three tickets and no other');
+  oneWay(lines.map(([first]) => first), 'the lines, one after another');
+  assert.equal(howMany(lines.map(([first]) => first)), furthest.length);
+  assert.ok(lines[0][0] > said, 'once the limit is said');
+  const first = closesOn(frames, COLOR.ink, batchBox(0, trace.batch, OUT_Y), 'the first batch');
+  assert.ok(first > Math.max(...lines.map(([, whole]) => whole)), 'once every line is whole');
+  assert.ok(!trace.buffered.batches[0].labels.includes('r') && MIXED.indexOf('r1') >= trace.batch, 'r1, the first refund ticket, came out 3 places early and still landed in the second batch');
+  assert.deepEqual(strokes(frames.at(-1)[1]).filter((item) => within(item.box[1], STREAM_Y + 25, 3)), [], 'the lines have faded before the step ends');
+});
+
+test('the practice: its tickets drop into the row one after another, and as the labels of each batch drop in, an amber ring closes on it; then its line rises in', () => {
+  const practice = beatOf('practice');
+  const frames = framesOf(practice);
+  const { tickets, batches: cut } = scene(practice.start + practice.duration - 1e-6).practice;
+  const dropped = tickets.map((ticket, index) => settles(frames, (item) => item.text === ticket && within(item.x, rowX(index, trace.batch) + CHIP_W / 2) && item.y > PRACTICE_Y, PRACTICE_Y + 15, `${ticket} in the practice row`));
+  oneWay(dropped, 'the tickets of the row');
+  assert.equal(howMany(dropped), tickets.length);
+  const ringed = cut.map((entry, k) => {
+    const box = batchBox(k, trace.batch, PRACTICE_Y);
+    const labelled = settles(frames, (item) => item.text === `labels: ${entry.labels.join(' ')}` && within(item.x, box[0] + box[2] / 2) && item.y > PRACTICE_Y, PRACTICE_Y + 40, `the labels of practice batch ${k + 1}`);
+    const at = closesOn(frames, COLOR.amber, box, `practice batch ${k + 1}`);
+    assert.ok(at > labelled && at > dropped.at(-1), `as the labels of practice batch ${k + 1} drop in`);
+    return at;
+  });
+  oneWay(ringed, 'the rings, batch after batch');
+  assert.equal(howMany(ringed), cut.length);
+  settles(frames, (item) => item.text === 'practice: read the files in turn first, and the same buffer mixes all the labels', 398, 'the practice line', true);
+});
+
+test('every ring and line has faded, and every ticket and label is in place, before its step ends', () => {
+  for (const beat of timeline.beats) {
+    const end = scene(beat.start + beat.duration - 1e-6);
+    assert.deepEqual(end.rings, [], `no ring at the end of ${beat.kind}`);
+    assert.ok(end.links.every((link) => link.alpha === 0), `no line at the end of ${beat.kind}`);
+    const alphas = [...end.stream.map((entry) => entry.shown), ...end.shippedMarks.map((mark) => mark.alpha), ...end.outMarks.map((mark) => mark.alpha), end.counts.alpha, end.limit.alpha,
+      ...end.practice.row, ...end.practice.marks, end.practice.line];
+    assert.ok(alphas.every((value) => value === 0 || value === 1), `everything is in place at the end of ${beat.kind}`);
+  }
 });

@@ -250,14 +250,17 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own tickets at a reading pace: about thirty-eight
-          seconds in all. The top row is the stream in the order of the files, cut into the batches that
-          shipped. Each ticket has the color of its label. The buffer sits in the middle, with four spots.
-          First it fills with four tickets. Then, for every further ticket, a frame marks the spot that was
-          drawn, the ticket in it moves down into the row of what came out, and the new ticket moves into
-          the free spot. A ticket that has left the stream stays there as an outline. The first two tickets
-          go one by one, and the rest quickly. When the stream ends, the last four leave the buffer in a
-          shuffled order. Then the labels of the new batches appear, and two lines give the count and what a
-          buffer cannot do. The last step adds a row for the practice variation. Step through with the
+          seconds in all. The top row is the stream in the order of the files; its tickets drop in, and a ring
+          marks each batch that shipped as its label appears. Each ticket has the color of its label. The
+          buffer sits in the middle, with four spots. First it fills with four tickets. Then, for every
+          further ticket, a frame marks the spot that was drawn, the ticket in it moves down into the row of
+          what came out, and the new ticket moves into the free spot. A ticket that has left the stream stays
+          there as an outline. The first two tickets go one by one, and the rest quickly. When the stream
+          ends, the last four leave the buffer in a shuffled order. Then the labels of the new batches appear,
+          each under a ring, and two lines give the count and what a buffer cannot do: lines are drawn from
+          the stream down to where b4, o1, and r1 came out, three places early, the most a buffer of four
+          allows, and a ring marks the first batch, which no refund ticket could reach. The last step adds a
+          row for the practice variation, a ring on each batch as its labels appear. Step through with the
           buttons. The figure rests for two minutes before it plays again, and the motion setting in the
           site header can slow or stop it. The random draws are those of the Python run, and every result
           is compared with it.

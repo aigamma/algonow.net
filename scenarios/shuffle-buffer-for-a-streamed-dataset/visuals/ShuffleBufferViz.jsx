@@ -22,7 +22,7 @@ export default function ShuffleBufferViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Twelve tickets in three rows. The top row is the stream in the order of the files: four billing tickets, four outage tickets, four refund tickets, cut into three batches of one label each. In the middle is a buffer of four spots. A ticket leaves a spot that was drawn at random, and the next ticket of the stream takes that spot. The third row is what came out: b4 o1 b1 b3, then o2 r1 o4 r2, then b2 o3 r4 r3, three batches that hold two, two, and three labels. No ticket came out more than three places early. A last row shows the practice variation: with the files read in turn, every batch holds all three labels"
+      ariaLabel="Twelve tickets in three rows. The top row is the stream in the order of the files: four billing tickets, four outage tickets, four refund tickets, cut into three batches of one label each. In the middle is a buffer of four spots. A ticket leaves a spot that was drawn at random, and the next ticket of the stream takes that spot. The third row is what came out: b4 o1 b1 b3, then o2 r1 o4 r2, then b2 o3 r4 r3, three batches that hold two, two, and three labels. No ticket came out more than three places early. A last row shows the practice variation: with the files read in turn, every batch holds all three labels. In motion, the tickets drop into their rows, a ring marks each batch as its labels appear, and for the limit, lines are drawn from the stream down to where b4, o1, and r1 came out, three places early, before a ring marks the first batch, which has no refund ticket"
     />
   );
 }

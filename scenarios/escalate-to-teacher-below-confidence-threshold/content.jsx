@@ -238,12 +238,15 @@ export const content = {
         <span className="fig-caption-text">
           The functions from the file, run on their own ten audited requests at a reading pace: about half a minute
           in all. Each request is a pair of squares placed by the student&apos;s confidence: the student&apos;s
-          result above and the teacher&apos;s below, green for right and red for wrong. The amber line is the
-          threshold, and everything at or below it, in the shaded band, is answered by the teacher; the outlined
-          square in each pair is the answer returned. First the line stands at 0.50, where it shipped. Then it
-          sweeps to the right, one request at a time, and under it the accuracy of the cascade is plotted, with the
-          cost written below. The dashed line is the target of 0.90. The curve reaches it at 0.70, rises to 1.00,
-          and comes back down when the last requests are escalated. The line then returns to 0.70, the choice. Step
+          result above and the teacher&apos;s below, green for right and red for wrong. The pairs drop into place,
+          the least confident first. The amber line is the threshold, and everything at or below it, in the shaded
+          band, is answered by the teacher; the outlined square in each pair is the answer returned, and the outline
+          moves down to the teacher&apos;s square when the line reaches the request, and back up when the line
+          leaves it. First the line glides in to 0.50, where it shipped. Then it goes back to the start and sweeps
+          to the right, one request at a time, and under it the accuracy of the cascade is plotted: each new dot
+          travels from the one before it, drawing the curve, with the cost written below. The dashed line is the
+          target of 0.90. The curve reaches it at 0.70, rises to 1.00, and comes back down when the last requests
+          are escalated. The line then returns to 0.70, the choice, and a ring closes in on its dot. Step
           through with the buttons. The figure rests for two minutes before it plays again, and the motion setting
           in the site header can slow or stop it. Every number comes from the same functions run in the browser and
           is compared with the Python run.

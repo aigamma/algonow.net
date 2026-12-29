@@ -20,7 +20,7 @@ export default function CascadeViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Ten audited requests placed by the student's confidence, each marked right or wrong for the student and for the teacher. A threshold line sweeps from left to right; requests at or below it are answered by the teacher. The accuracy of the cascade is plotted at every threshold: 0.60 with no escalation, 0.90 at a threshold of 0.70, 1.00 from 0.80 to 0.90, and 0.90 again when everything is escalated"
+      ariaLabel="Ten audited requests placed by the student's confidence, each marked right or wrong for the student and for the teacher. A threshold line sweeps from left to right; requests at or below it are answered by the teacher. The accuracy of the cascade is plotted at every threshold: 0.60 with no escalation, 0.90 at a threshold of 0.70, 1.00 from 0.80 to 0.90, and 0.90 again when everything is escalated. The line glides from request to request, each request's outline moves to the teacher's square when the line reaches it, and each new dot of the curve travels from the one before it"
     />
   );
 }

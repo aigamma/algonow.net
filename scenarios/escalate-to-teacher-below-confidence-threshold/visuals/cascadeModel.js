@@ -6,6 +6,8 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 
+import { clamp01, ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -144,9 +146,55 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
-const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+// How the figure moves. Each request drops into place, the least confident first. The line glides in from the left
+// to where it shipped; in the sweep it glides back to the start, and then to each candidate before that candidate's
+// row is plotted, so the requests the teacher answers are always the ones the line has reached (every confidence is
+// a candidate, so no request lies between two of them). The outline of a request moves down from the student's
+// square to the teacher's when the line reaches it, and back up when the line leaves it. Each new dot travels from
+// the dot before it to its place, drawing its piece of the curve, and its cost drops in under it. The readout and
+// the lines below drop in, and the ring of the choice closes in.
+export const DROP = 8, CLOSE_IN = 10;
+const GLIDE_IN = 0.6, GLIDE = 0.45, SLIDE_FOR = 0.3, PLOT_FOR = 0.4, LABEL_FOR = 0.3, SETTLE_AT = 0.3, SETTLE_FOR = 0.8;
+
+// The progress at which an eased motion has covered the share e of its way: the inverse of ease.
+const unease = (e) => (e < 0.5 ? Math.cbrt(e / 4) : 1 - Math.cbrt(2 * (1 - e)) / 2);
+
+// The glides of the line in one step, in x: from where, to where, and when, in seconds from the start of the step.
+export function glidesIn(beat, trace) {
+  const { rows } = trace;
+  if (beat.kind === 'shipped') return [{ from: xOf(0), to: xOf(trace.shipped.threshold), at: 0, duration: GLIDE_IN }];
+  if (beat.kind === 'choose') return [{ from: xOf(rows[rows.length - 1].threshold), to: xOf(trace.chosen[0].result.threshold), at: SETTLE_AT, duration: SETTLE_FOR }];
+  if (beat.kind !== 'sweep') return [];
+  const glides = [];
+  for (let k = beat.from; k < beat.to; k += 1) {
+    const step = k - beat.from;
+    const duration = step === 0 ? SWEEP_AT : GLIDE;     // the first glide of a stretch fits before its first row
+    glides.push({ from: xOf(k === 0 ? trace.shipped.threshold : rows[k - 1].threshold), to: xOf(rows[k].threshold), at: SWEEP_AT + step * SWEEP_STEP - duration, duration });
+  }
+  return glides;
+}
+
+// Where the line stands, in x, after the glides of a step that have started by `local`.
+function glided(glides, local) {
+  let x = null;
+  for (const glide of glides) if (local >= glide.at) x = lerp(glide.from, glide.to, ease(ramp(local, glide.at, glide.duration)));
+  return x;
+}
+
+// When, in this step, the line last crossed the request at x into the side the request is on now: rightward when
+// the request went to the teacher, leftward when it came back to the student. Null when it has not crossed it.
+function crossedAt(glides, local, x, escalated) {
+  let last = null;
+  for (const glide of glides) {
+    const rightward = glide.to > glide.from;
+    if (local < glide.at || rightward !== escalated) continue;
+    const crosses = rightward ? x > glide.from + 1e-9 && x <= glide.to + 1e-9 : x <= glide.from + 1e-9 && x > glide.to + 1e-9;
+    if (!crosses) continue;
+    const when = glide.at + glide.duration * unease(clamp01((x - glide.from) / (glide.to - glide.from)));
+    if (when <= local + 1e-6) last = when;
+  }
+  return last;
+}
 
 // The drawable state at `elapsed` seconds: where the threshold stands, what
 // the cascade gives there, how many rows of the sweep have been plotted, the
@@ -176,7 +224,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
     }
   }
 
-  // Where the threshold line is drawn.
+  // The threshold the line stands for.
   let threshold = null;
   let result = null;
   if (beat.kind === 'shipped') {
@@ -186,16 +234,40 @@ export function sceneAt(timeline, trace, data, elapsed) {
     if (standing !== null) { threshold = rows[standing].threshold; result = rows[standing]; }
   } else if (beatIndex >= indexOf('choose')) {
     const chosenRow = rows.findIndex((row) => row.threshold === target.result.threshold);
-    const settle = beat.kind === 'choose' ? easeInOut(ramp(local, 0.3, 0.8)) : 1;
+    const settle = beat.kind === 'choose' ? ease(ramp(local, SETTLE_AT, SETTLE_FOR)) : 1;
     const from = rows[rows.length - 1].threshold;
     threshold = from + (rows[chosenRow].threshold - from) * settle;
     result = settle >= 1 ? rows[chosenRow] : null;
   }
 
-  const requests = trace.requests.map((request, index) => ({ ...request,
-    appear: beat.kind === 'intro' ? ramp(local, 0.2 + index * 0.18, 0.4) : 1,
-    escalated: threshold !== null && request.confidence <= threshold }));
-  return { t, beatIndex, beat: beat.kind, caption: beat.caption, requests, threshold, result, rows, plotted,
+  // Where the line is drawn: gliding in the steps that move it, on the threshold in the others.
+  const glides = glidesIn(beat, trace);
+  let lineX = null;
+  if (beat.kind === 'shipped' || beat.kind === 'sweep') lineX = glided(glides, local);
+  else if (threshold !== null) lineX = xOf(threshold);
+  // The requests the teacher answers: the ones the line has reached while it glides in or back to the start, and
+  // the ones at or below the threshold otherwise (the line then stands on it, or glides toward the next candidate).
+  const byLine = beat.kind === 'shipped' || (beat.kind === 'sweep' && threshold === null);
+  const requests = trace.requests.map((request, index) => {
+    const x = xOf(request.confidence);
+    const escalated = byLine ? lineX !== null && x <= lineX + 1e-6 : threshold !== null && request.confidence <= threshold;
+    const crossed = crossedAt(glides, local, x, escalated);
+    const moved = crossed === null ? 1 : ramp(local, crossed, SLIDE_FOR);
+    return { ...request, appear: beat.kind === 'intro' ? ramp(local, 0.2 + index * 0.18, 0.4) : 1, escalated,
+      outline: escalated ? moved : 1 - moved };     // where the outline is: 0 on the student's square, 1 on the teacher's
+  });
+
+  // The newest row of the curve: how far its dot has travelled, and how far its cost and the readout have dropped in.
+  let plotting = 1, costIn = 1, readoutIn = 1;
+  if (beat.kind === 'sweep' && standing !== null && standing >= beat.from) {
+    const since = SWEEP_AT + (standing - beat.from) * SWEEP_STEP;
+    plotting = ramp(local, since, PLOT_FOR);
+    costIn = ramp(local, since + 0.1, LABEL_FOR);
+    readoutIn = ramp(local, since, LABEL_FOR);
+  } else if (beat.kind === 'shipped') readoutIn = ramp(local, 0.6, LABEL_FOR);
+  else if (beat.kind === 'choose') readoutIn = ramp(local, SETTLE_AT + SETTLE_FOR, LABEL_FOR);
+
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, requests, threshold, result, rows, plotted, lineX, plotting, costIn, readoutIn,
     student: trace.student, teacher: trace.teacher, target: target.target,
     shippedNote: beat.kind === 'shipped' ? ramp(local, 0.6, 0.4) : 0, shipped: trace.shipped,
     chosen: state(indexOf('choose'), 1.2, 0.5), chosenResults: trace.chosen,
@@ -207,13 +279,15 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
+export const COLOR = { ink: INK, dim: DIM, green: GREEN, amber: AMBER, red: RED };
 const LEFT = 28;
-const ZERO_X = 96;                                   // where threshold 0.00 sits: left of every request
+export const ZERO_X = 96;                            // where threshold 0.00 sits: left of every request
 const X0 = 150, X1 = 846, C0 = 0.35, C1 = 1.0;       // the confidence axis
 export const xOf = (confidence) => (confidence <= 0 ? ZERO_X : X0 + ((confidence - C0) / (C1 - C0)) * (X1 - X0));
-const STUDENT_Y = 96, TEACHER_Y = 132, MARK = 18;
-const CHART_TOP = 262, CHART_BOTTOM = 372;           // accuracy 1.00 at the top, 0.50 at the bottom
-const yOf = (accuracy) => CHART_BOTTOM - ((accuracy - 0.5) / 0.5) * (CHART_BOTTOM - CHART_TOP);
+export const STUDENT_Y = 96, TEACHER_Y = 132, MARK = 18;
+export const LINE_OFFSET = MARK / 2 + 5;             // the line is drawn just right of the request at its threshold
+export const CHART_TOP = 262, CHART_BOTTOM = 372;    // accuracy 1.00 at the top, 0.50 at the bottom
+export const yOf = (accuracy) => CHART_BOTTOM - ((accuracy - 0.5) / 0.5) * (CHART_BOTTOM - CHART_TOP);
 
 function drawRequests(ctx, scene) {
   ctx.font = `10.5px ${MONO}`;
@@ -221,8 +295,8 @@ function drawRequests(ctx, scene) {
   ctx.fillStyle = DIM;
   ctx.fillText('student', LEFT, STUDENT_Y + 13);
   ctx.fillText('teacher', LEFT, TEACHER_Y + 13);
-  if (scene.threshold !== null) {
-    const x = xOf(scene.threshold) + MARK / 2 + 5;
+  if (scene.lineX !== null) {
+    const x = scene.lineX + LINE_OFFSET;
     ctx.globalAlpha = 0.1;
     ctx.fillStyle = AMBER;
     ctx.fillRect(ZERO_X - 14, STUDENT_Y - 22, x - (ZERO_X - 14), TEACHER_Y + MARK + 30 - (STUDENT_Y - 22));
@@ -231,35 +305,38 @@ function drawRequests(ctx, scene) {
     ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(x, STUDENT_Y - 28); ctx.lineTo(x, CHART_BOTTOM + 8); ctx.stroke();
     ctx.lineWidth = 1;
-    ctx.fillStyle = AMBER;
-    // The label goes to the right of the line while it fits there, counting a
-    // wide monospace face (0.63 em a character), and to the left otherwise.
-    const label = `at or below ${f2(scene.threshold)}: the teacher answers`;
-    const fits = x + 6 + label.length * 10.5 * 0.63 <= W - 8;
-    ctx.textAlign = fits ? 'left' : 'right';
-    ctx.fillText(label, x + (fits ? 6 : -6), STUDENT_Y - 18);
+    if (scene.threshold !== null) {
+      ctx.fillStyle = AMBER;
+      // The label goes to the right of the line while it fits there, counting a
+      // wide monospace face (0.63 em a character), and to the left otherwise.
+      const label = `at or below ${f2(scene.threshold)}: the teacher answers`;
+      const fits = x + 6 + label.length * 10.5 * 0.63 <= W - 8;
+      ctx.textAlign = fits ? 'left' : 'right';
+      ctx.fillText(label, x + (fits ? 6 : -6), STUDENT_Y - 18);
+    }
   }
   scene.requests.forEach((request) => {
     if (request.appear <= 0) return;
     const x = xOf(request.confidence) - MARK / 2;
-    const draw = (y, right, used) => {
-      ctx.globalAlpha = request.appear * (used ? 1 : 0.3);
+    const fall = DROP * (1 - ease(request.appear));
+    const toTeacher = ease(request.outline);
+    const square = (y, right, solid) => {
+      ctx.globalAlpha = request.appear * solid;
       ctx.fillStyle = right ? GREEN : RED;
-      ctx.fillRect(x, y, MARK, MARK);
-      if (used) {
-        ctx.strokeStyle = INK;
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(x - 2, y - 2, MARK + 4, MARK + 4);
-        ctx.lineWidth = 1;
-      }
+      ctx.fillRect(x, y - fall, MARK, MARK);
     };
-    draw(STUDENT_Y, request.studentRight, !request.escalated);
-    draw(TEACHER_Y, request.teacherRight, request.escalated);
+    square(STUDENT_Y, request.studentRight, 1 - 0.7 * toTeacher);
+    square(TEACHER_Y, request.teacherRight, 0.3 + 0.7 * toTeacher);
+    // The outline marks the answer returned, and moves between the two squares.
     ctx.globalAlpha = request.appear;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(x - 2, lerp(STUDENT_Y, TEACHER_Y, toTeacher) - 2 - fall, MARK + 4, MARK + 4);
+    ctx.lineWidth = 1;
     ctx.fillStyle = DIM;
     ctx.textAlign = 'center';
     ctx.font = `10.5px ${MONO}`;
-    ctx.fillText(f2(request.confidence).slice(1), x + MARK / 2, TEACHER_Y + MARK + 16);
+    ctx.fillText(f2(request.confidence).slice(1), x + MARK / 2, TEACHER_Y + MARK + 16 - fall);
     ctx.globalAlpha = 1;
   });
   ctx.textAlign = 'left';
@@ -273,10 +350,12 @@ function drawReadout(ctx, scene) {
   ctx.font = `10.5px ${MONO}`;
   ctx.fillStyle = DIM;
   ctx.fillText(`student alone: accuracy ${f2(scene.student.accuracy)}, cost ${f2(scene.student.cost)}    teacher alone: accuracy ${f2(scene.teacher.accuracy)}, cost ${f2(scene.teacher.cost)}`, LEFT, y);
-  if (scene.result) {
+  if (scene.result && scene.readoutIn > 0) {
+    ctx.globalAlpha = scene.readoutIn;
     ctx.font = `12px ${MONO}`;
     ctx.fillStyle = INK;
-    ctx.fillText(`the cascade here: ${scene.result.escalated} escalated, accuracy ${f2(scene.result.accuracy)}, cost ${f2(scene.result.cost)}`, LEFT, y + 24);
+    ctx.fillText(`the cascade here: ${scene.result.escalated} escalated, accuracy ${f2(scene.result.accuracy)}, cost ${f2(scene.result.cost)}`, LEFT, y + 24 - DROP * (1 - ease(scene.readoutIn)));
+    ctx.globalAlpha = 1;
   }
 }
 
@@ -298,28 +377,43 @@ function drawChart(ctx, scene) {
   ctx.fillText('accuracy of the cascade at each threshold; the dashed line is the target', LEFT, CHART_TOP - 16);
   ctx.fillText('cost', LEFT, CHART_BOTTOM + 30);
   const shown = scene.rows.slice(0, scene.plotted);
+  const placeOf = (row) => ({ x: xOf(row.threshold), y: yOf(row.accuracy) });
+  const newest = shown.length - 1;
+  // Every dot stands at its place but the newest: it travels from the dot before it (the first one rises from the
+  // bottom of the chart), drawing its piece of the curve behind it.
+  const at = (index) => {
+    const place = placeOf(shown[index]);
+    if (index !== newest || scene.plotting >= 1) return place;
+    const from = index === 0 ? { x: place.x, y: CHART_BOTTOM } : placeOf(shown[index - 1]);
+    const p = ease(scene.plotting);
+    return { x: lerp(from.x, place.x, p), y: lerp(from.y, place.y, p) };
+  };
   ctx.strokeStyle = GREEN;
   ctx.beginPath();
   shown.forEach((row, index) => {
-    const x = xOf(row.threshold);
-    if (index === 0) ctx.moveTo(x, yOf(row.accuracy)); else ctx.lineTo(x, yOf(row.accuracy));
+    const { x, y } = at(index);
+    if (index === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   });
   ctx.stroke();
-  shown.forEach((row) => {
-    const x = xOf(row.threshold);
+  shown.forEach((row, index) => {
+    const { x, y } = at(index);
     const reaches = row.accuracy >= scene.target;
     ctx.fillStyle = reaches ? GREEN : DIM;
-    ctx.beginPath(); ctx.arc(x, yOf(row.accuracy), 4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+    const cost = index === newest ? scene.costIn : 1;
+    if (cost <= 0) return;
+    ctx.globalAlpha = cost;
     ctx.textAlign = 'center';
     ctx.fillStyle = DIM;
-    ctx.fillText(String(Math.round(row.cost * 100) / 100), x, CHART_BOTTOM + 30);
+    ctx.fillText(String(Math.round(row.cost * 100) / 100), placeOf(row).x, CHART_BOTTOM + 30 - DROP * (1 - ease(cost)));
+    ctx.globalAlpha = 1;
   });
   if (scene.chosen > 0) {
     const chosen = scene.chosenResults[0].result;
     ctx.globalAlpha = scene.chosen;
     ctx.strokeStyle = GREEN;
     ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(xOf(chosen.threshold), yOf(chosen.accuracy), 9, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(xOf(chosen.threshold), yOf(chosen.accuracy), 9 + CLOSE_IN * (1 - ease(scene.chosen)), 0, Math.PI * 2); ctx.stroke();
     ctx.lineWidth = 1;
     ctx.globalAlpha = 1;
   }
@@ -344,7 +438,7 @@ export function drawScene(ctx, scene) {
     ctx.textAlign = 'left';
     ctx.font = `10.5px ${MONO}`;
     ctx.fillStyle = color;
-    ctx.fillText(text, LEFT, y);
+    ctx.fillText(text, LEFT, y - DROP * (1 - ease(alpha)));
     ctx.globalAlpha = 1;
   };
   const say = (entry) => `${f2(entry.result.threshold)} (accuracy ${f2(entry.result.accuracy)}, cost ${f2(entry.result.cost)})`;

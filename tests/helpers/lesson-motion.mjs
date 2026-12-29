@@ -6,19 +6,29 @@ export const near = (one, other, tolerance = 1e-9) => Math.abs(one - other) < to
 export const micro = (value) => Math.round(value * 1e6) / 1e6;
 
 // Every fillRect (rects), strokeRect (strokes) and fillText (texts) of one frame, each with its color and how solid
-// it was drawn, and the bounding box of every path that was filled or stroked (paths).
+// it was drawn, and the bounding box of every path that was filled or stroked (paths). Like a canvas, it keeps a
+// stack of its drawing state: restore() puts back the colours and alpha that save() kept, so a colour or an alpha
+// set between them does not leak into what is drawn after.
 export function motionRecorder(W, H) {
   const rects = [];
   const strokes = [];
   const texts = [];
   const paths = [];
   const state = { globalAlpha: 1, fillStyle: '#000', strokeStyle: '#000' };
+  const saved = [];
   let box = null;
   const grow = (x, y) => { box = box ? [Math.min(box[0], x), Math.min(box[1], y), Math.max(box[2], x), Math.max(box[3], y)] : [x, y, x, y]; };
   const methods = {
     fillRect: (x, y, w, h) => rects.push({ x, y, w, h, color: state.fillStyle, alpha: state.globalAlpha }),
     strokeRect: (x, y, w, h) => strokes.push({ x, y, w, h, color: state.strokeStyle, alpha: state.globalAlpha }),
     fillText: (text, x, y) => texts.push({ text: String(text), x, y, color: state.fillStyle, alpha: state.globalAlpha, align: state.textAlign, font: state.font }),
+    save: () => saved.push({ ...state }),
+    restore: () => {
+      const previous = saved.pop();
+      if (!previous) return;
+      for (const key of Object.keys(state)) delete state[key];
+      Object.assign(state, previous);
+    },
     beginPath: () => { box = null; },
     moveTo: grow,
     lineTo: grow,

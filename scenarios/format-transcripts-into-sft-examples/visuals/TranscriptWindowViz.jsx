@@ -20,7 +20,7 @@ export default function TranscriptWindowViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Nine transcript rows grouped into two conversations, sorted by turn, and walked with a window of four to build fine-tuning examples"
+      ariaLabel="Nine transcript rows grouped into two conversations, sorted by turn, and walked with a window of four to build fine-tuning examples. For each example, the turns of its window fly up from the lane into the example card as its context, and the target follows"
     />
   );
 }

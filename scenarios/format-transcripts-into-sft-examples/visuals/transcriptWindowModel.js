@@ -5,6 +5,8 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from the
 // real functions, so the picture cannot drift from the code.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -150,16 +152,30 @@ export function buildTimeline(trace, data) {
 
 // ----------------------------------------------------------------- scene
 
-const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
-const lerp = (a, b, p) => a + (b - a) * p;
+// How the figure moves: the rows drop in one by one; in the sort they glide into their lanes and the lane labels
+// drop in; at each assistant turn a ring closes in on the target chip as it turns green (or red), and the dashed
+// bracket closes around the window as its label drops in; the card drops in, the window's turns fly up into it one
+// after another as its context chips, and the target drops in after them; a skipped turn's note drops in, and slides
+// down as the next card opens above it; the outro closes an outline on the counters, then on the longest context;
+// in the practice the context chips slide over to make room, the amber system chip drops in at the front of every
+// card, and the short answer's card fades as its note drops in.
+export const DROP = 8, CLOSE_IN = 8;
+const RING_FOR = 0.4, FLY_AT = 1.0, FLY_STEP = 0.1, FLY_FOR = 0.6, TARGET_FOR = 0.3, LANES_AT = 0.2, LANES_FOR = 0.4;
+const SHIFT_AT = 0.3, SHIFT_FOR = 0.5, SYSTEM_AT = 0.7, SYSTEM_FOR = 0.5, FADE_AT = 1.3, FADE_FOR = 0.8;
 
-const LIST_X = 28, LIST_Y0 = 78, LIST_H = 21;        // the flat rows in export order
-const LANE_X = 92, LANE_Y = { c1: 318, c2: 404 }, CHIP_W = 56, CHIP_GAP = 8, CHIP_H = 30;
-const CARD_X = 470, CARD_Y0 = 74, CARD_W = 402, CARD_H = 96, CARD_GAP = 10;
+export const LIST_X = 28, LIST_Y0 = 78, LIST_H = 21;        // the flat rows in export order
+export const LANE_X = 92, LANE_Y = { c1: 318, c2: 404 }, CHIP_W = 56, CHIP_GAP = 8, CHIP_H = 30;
+export const CARD_X = 470, CARD_Y0 = 74, CARD_W = 402, CARD_H = 96, CARD_GAP = 10;
+export const ROLE_W = 64, ROLE_H = 18, ROLE_GAP = 6;        // a role chip on an example card
 
-const laneSlot = (conversation, position) => ({ x: LANE_X + position * (CHIP_W + CHIP_GAP), y: LANE_Y[conversation] });
+export const laneSlot = (conversation, position) => ({ x: LANE_X + position * (CHIP_W + CHIP_GAP), y: LANE_Y[conversation] });
+// Where the window's turn `index` flies, in a straight line: from its chip in the lane up to its role chip on the card
+// (the tops left of a role chip).
+export function chipPath(card, index) {
+  const slot = laneSlot(card.conversation, card.dropped + index);
+  return { from: { x: slot.x + CHIP_W / 2 - ROLE_W / 2, y: slot.y + CHIP_H / 2 - ROLE_H / 2 },
+    to: { x: CARD_X + 12 + index * (ROLE_W + ROLE_GAP), y: CARD_Y0 + card.slotIndex * (CARD_H + CARD_GAP) + 32 } };
+}
 
 // The drawable state at `elapsed` seconds.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -181,7 +197,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
     const slot = laneSlot(row.conversation, positionIn[`${row.conversation}:${row.turn}`]);
     let p = 0;
     if (beatIndex > sortBeat) p = 1;
-    else if (beat.kind === 'sort') p = easeInOut(ramp(local, 0.2 + index * 0.15, 0.8));
+    else if (beat.kind === 'sort') p = ease(ramp(local, 0.2 + index * 0.15, 0.8));
     const alpha = beat.kind === 'intro' ? ramp(local, 0.15 + index * 0.18, 0.4) : 1;
     return { ...row, index, x: lerp(listPos.x, slot.x, p), y: lerp(listPos.y, slot.y, p), lane: p, alpha, highlight: null };
   });
@@ -203,16 +219,20 @@ export function sceneAt(timeline, trace, data, elapsed) {
     if (r.decision === 'example') {
       if (done || cardReveal > 0) counts.examples = Math.max(counts.examples, wb.number);
       const example = trace.examples[wb.number - 1];
+      // The window's turns fly up into the card one after another, and the target drops in after them.
+      const chips = example.context.map((m, i) => (active ? ramp(local, FLY_AT + i * FLY_STEP, FLY_FOR) : 1));
+      const landed = FLY_AT + Math.max(0, example.context.length - 1) * FLY_STEP + FLY_FOR;
       cards.push({ number: wb.number, conversation: r.conversation, turn: r.turn, contextSize: r.context_size, dropped: r.dropped,
-        roles: example.context.map((m) => m.role), target: example.target, alpha: cardReveal, slotIndex: cards.length });
+        roles: example.context.map((m) => m.role), target: example.target, alpha: cardReveal, slotIndex: cards.length,
+        reveal: cardReveal, chips, targetIn: active ? ramp(local, landed, TARGET_FOR) : 1 });
       if (active) {
         window = { conversation: r.conversation, start: r.start, end: r.position, alpha: reveal };
-        target = { conversation: r.conversation, position: r.position, kind: 'example', alpha: reveal };
+        target = { conversation: r.conversation, position: r.position, kind: 'example', alpha: reveal, ring: ramp(local, 0, RING_FOR) };
       }
     } else {
       if (done || reveal > 0) counts.skipped = 1;
       if (active) {
-        target = { conversation: r.conversation, position: r.position, kind: 'skip', alpha: reveal };
+        target = { conversation: r.conversation, position: r.position, kind: 'skip', alpha: reveal, ring: ramp(local, 0, RING_FOR) };
         skipNote = { text: `${r.conversation} turn ${r.turn}: empty, skipped as a target`, alpha: ramp(local, 0.9, 0.6) };
       } else skipNote = { text: `${r.conversation} turn ${r.turn}: empty, skipped as a target`, alpha: 1 };
     }
@@ -222,16 +242,26 @@ export function sceneAt(timeline, trace, data, elapsed) {
   // The practice: a system entry on every card, the short answer's card fades.
   let practice = null;
   if (beat.kind === 'practice' || beatIndex > practiceBeat) {
-    const p = beat.kind === 'practice' ? ramp(local, 0.3, 0.8) : 1;
+    const during = beat.kind === 'practice';
+    const p = during ? ramp(local, FADE_AT, FADE_FOR) : 1;
     const shortOne = trace.practice.walk.find((r) => r.decision === 'skipped-short');
-    practice = { systemAlpha: p, shortConversation: shortOne.conversation, shortTurn: shortOne.turn, shortWords: shortOne.words, fade: p,
+    practice = { systemAlpha: during ? ramp(local, SYSTEM_AT, SYSTEM_FOR) : 1, shift: during ? ramp(local, SHIFT_AT, SHIFT_FOR) : 1,
+      shortConversation: shortOne.conversation, shortTurn: shortOne.turn, shortWords: shortOne.words, fade: p,
       examples: trace.practice.examples.length, skipped: trace.practice.skipped };
     for (const card of cards) if (card.conversation === shortOne.conversation && card.turn === shortOne.turn) card.alpha = 1 - 0.65 * p;
     counts.examples = Math.round(lerp(trace.examples.length, trace.practice.examples.length, p));
     counts.skipped = Math.round(lerp(trace.skipped, trace.practice.skipped, p));
   }
+  // The outro points at what it states: an outline closes in on the counters, then on the longest context.
+  let outroMarks = null;
+  if (beat.kind === 'outro') {
+    const longest = cards.reduce((best, card) => (card.contextSize > best.contextSize ? card : best), cards[0]);
+    outroMarks = { counters: { close: ramp(local, 0.2, 0.4), gone: ramp(local, 1.2, 0.3) },
+      longest: { slot: longest.slotIndex, size: longest.roles.length, close: ramp(local, 1.3, 0.5), gone: ramp(local, 2.4, 0.4) } };
+  }
+  const lanesIn = beatIndex > sortBeat ? 1 : (beat.kind === 'sort' ? ramp(local, LANES_AT, LANES_FOR) : 0);
   const caption = beat.kind === 'intro' && local >= INTRO_LATE_AT ? beat.captionLate : beat.caption;
-  return { t, beatIndex, beat: beat.kind, caption, rows, window, target, cards, skipNote, counts, practice,
+  return { t, beatIndex, beat: beat.kind, caption, rows, window, target, cards, skipNote, counts, practice, outroMarks, lanesIn,
     maxHistory: trace.max_history, lanes: Object.keys(trace.conversations), sorted: beatIndex > sortBeat || (beat.kind === 'sort' && local > 1.6), finished: t >= timeline.duration };
 }
 
@@ -239,7 +269,14 @@ export function sceneAt(timeline, trace, data, elapsed) {
 
 const INK = '#e9edf6', DIM = '#9aa5bd', PANEL = '#1e2740', LINE = '#232c40', BG = '#0d1119';
 const BLUE = '#5da2ff', GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e06767';
+export const COLOR = { ink: INK, dim: DIM, blue: BLUE, green: GREEN, amber: AMBER, red: RED };
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
+// The width of a text at a font size: measured by the canvas, or 0.6 em a character where it cannot measure.
+function textWidth(ctx, text, size) {
+  ctx.font = `${size}px ${MONO}`;
+  const measured = ctx.measureText(text);
+  return measured && measured.width > 0 ? measured.width : text.length * size * 0.6;
+}
 
 function rounded(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -248,6 +285,18 @@ function rounded(ctx, x, y, w, h, r) {
 }
 
 const roleColor = (role) => (role === 'assistant' ? BLUE : role === 'system' ? AMBER : DIM);
+
+// A role chip of an example's context, its top left at (x, y).
+function drawRole(ctx, role, x, y, alpha) {
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = BG;
+  rounded(ctx, x, y, ROLE_W, ROLE_H, 4); ctx.fill();
+  ctx.strokeStyle = roleColor(role);
+  rounded(ctx, x, y, ROLE_W, ROLE_H, 4); ctx.stroke();
+  ctx.fillStyle = roleColor(role);
+  ctx.font = `10px ${MONO}`;
+  ctx.fillText(role === 'assistant' ? 'assistant' : role, x + 6, y + 13);
+}
 
 export function drawScene(ctx, scene) {
   ctx.fillStyle = BG;
@@ -260,10 +309,13 @@ export function drawScene(ctx, scene) {
 
   // Lane labels (visible once sorting begins).
   if (scene.sorted || scene.rows.some((r) => r.lane > 0)) {
+    const fall = DROP * (1 - ease(scene.lanesIn));
+    ctx.globalAlpha = scene.lanesIn;
     ctx.font = `11px ${MONO}`;
     ctx.fillStyle = DIM;
-    ctx.fillText('conversations in turn order', LIST_X, LANE_Y.c1 - 28);
-    for (const id of scene.lanes) { ctx.fillStyle = INK; ctx.fillText(id, LIST_X + 4, LANE_Y[id] + 19); }
+    ctx.fillText('conversations in turn order', LIST_X, LANE_Y.c1 - 28 - fall);
+    for (const id of scene.lanes) { ctx.fillStyle = INK; ctx.fillText(id, LIST_X + 4, LANE_Y[id] + 19 - fall); }
+    ctx.globalAlpha = 1;
   } else {
     ctx.font = `11px ${MONO}`;
     ctx.fillStyle = DIM;
@@ -274,15 +326,16 @@ export function drawScene(ctx, scene) {
   if (scene.window && scene.window.alpha > 0) {
     const a = laneSlot(scene.window.conversation, scene.window.start);
     const b = laneSlot(scene.window.conversation, scene.window.end - 1);
+    const out = CLOSE_IN * (1 - ease(scene.window.alpha));       // it closes around the window
     ctx.save();
     ctx.globalAlpha = scene.window.alpha;
     ctx.strokeStyle = GREEN;
     ctx.setLineDash([4, 3]);
-    rounded(ctx, a.x - 4, a.y - 5, (b.x + CHIP_W) - a.x + 8, CHIP_H + 10, 6); ctx.stroke();
+    rounded(ctx, a.x - 4 - out, a.y - 5 - out, (b.x + CHIP_W) - a.x + 8 + 2 * out, CHIP_H + 10 + 2 * out, 6); ctx.stroke();
     ctx.setLineDash([]);
     ctx.fillStyle = GREEN;
     ctx.font = `10.5px ${MONO}`;
-    ctx.fillText(`context: ${scene.window.end - scene.window.start} of ${scene.maxHistory}`, a.x, a.y - 10);
+    ctx.fillText(`context: ${scene.window.end - scene.window.start} of ${scene.maxHistory}`, a.x, a.y - 10 - DROP * (1 - ease(scene.window.alpha)));
     ctx.restore();
   }
 
@@ -293,12 +346,13 @@ export function drawScene(ctx, scene) {
     const isTarget = scene.target && scene.target.conversation === row.conversation && scene.target.position === scene.rows.filter((r) => r.conversation === row.conversation && r.turn < row.turn).length;
     const chipAlpha = row.lane;
     if (chipAlpha < 1) {
+      const fall = DROP * (1 - ease(row.alpha));                  // each row drops into the list
       ctx.globalAlpha = row.alpha * (1 - chipAlpha);
       ctx.font = `12px ${MONO}`;
       ctx.fillStyle = roleColor(row.role);
-      ctx.fillText(`${row.conversation}  turn ${row.turn}  ${row.role.padEnd(9)}`, row.x, row.y + 14);
+      ctx.fillText(`${row.conversation}  turn ${row.turn}  ${row.role.padEnd(9)}`, row.x, row.y + 14 - fall);
       ctx.fillStyle = INK;
-      ctx.fillText(short(row.text === '' ? '(empty)' : row.text, 30), row.x + 190, row.y + 14);
+      ctx.fillText(short(row.text === '' ? '(empty)' : row.text, 30), row.x + 190, row.y + 14 - fall);
     }
     if (chipAlpha > 0) {
       ctx.globalAlpha = row.alpha * chipAlpha;
@@ -316,6 +370,14 @@ export function drawScene(ctx, scene) {
       ctx.fillStyle = row.text === '' ? RED : DIM;
       ctx.fillText(row.text === '' ? 'empty' : `${words(row.text)}w`, row.x + CHIP_W / 2, row.y + 25);
       ctx.textAlign = 'left';
+      // The target: a ring closes in on its chip as it turns green, or red.
+      if (isTarget && scene.target.ring > 0 && scene.target.ring < 1) {
+        const out = CLOSE_IN * (1 - ease(scene.target.ring));
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        rounded(ctx, row.x - out, row.y - out, CHIP_W + 2 * out, CHIP_H + 2 * out, 5 + out); ctx.stroke();
+        ctx.lineWidth = 1;
+      }
     }
   }
   ctx.globalAlpha = 1;
@@ -326,7 +388,7 @@ export function drawScene(ctx, scene) {
   ctx.fillText('examples (context, then target)', CARD_X, CARD_Y0 - 12);
   for (const card of scene.cards) {
     if (card.alpha <= 0) continue;
-    const y = CARD_Y0 + card.slotIndex * (CARD_H + CARD_GAP);
+    const y = CARD_Y0 + card.slotIndex * (CARD_H + CARD_GAP) - DROP * (1 - ease(card.reveal));   // the card drops in
     ctx.globalAlpha = card.alpha;
     ctx.fillStyle = PANEL;
     rounded(ctx, CARD_X, y, CARD_W, CARD_H, 6); ctx.fill();
@@ -334,44 +396,74 @@ export function drawScene(ctx, scene) {
     rounded(ctx, CARD_X, y, CARD_W, CARD_H, 6); ctx.stroke();
     ctx.font = `11.5px ${MONO}`;
     ctx.fillStyle = INK;
-    const extra = scene.practice ? 1 : 0;
+    const extra = scene.practice && scene.practice.systemAlpha > 0 ? 1 : 0;
     ctx.fillText(`example ${card.number}: ${card.conversation} turn ${card.turn}, context ${card.contextSize + extra}${card.dropped ? ` (turn 1 outside the window)` : ''}`, CARD_X + 12, y + 20);
-    const roles = scene.practice ? ['system', ...card.roles] : card.roles;
-    let x = CARD_X + 12;
-    roles.forEach((role, i) => {
-      const isSystem = role === 'system';
-      ctx.globalAlpha = card.alpha * (isSystem ? scene.practice.systemAlpha : 1);
-      const w = 64;
-      ctx.fillStyle = BG;
-      rounded(ctx, x, y + 32, w, 18, 4); ctx.fill();
-      ctx.strokeStyle = roleColor(role);
-      rounded(ctx, x, y + 32, w, 18, 4); ctx.stroke();
-      ctx.fillStyle = roleColor(role);
-      ctx.font = `10px ${MONO}`;
-      ctx.fillText(role === 'assistant' ? 'assistant' : role, x + 6, y + 45);
-      x += w + 6;
+    // The context's chips, each once it has flown up from the lane; in the practice they slide over to make room
+    // for the system chip, which drops in at the front.
+    const shift = scene.practice ? (ROLE_W + ROLE_GAP) * ease(scene.practice.shift) : 0;
+    if (scene.practice && scene.practice.systemAlpha > 0) {
+      drawRole(ctx, 'system', CARD_X + 12, y + 32 - DROP * (1 - ease(scene.practice.systemAlpha)), card.alpha * scene.practice.systemAlpha);
+    }
+    card.roles.forEach((role, i) => {
+      if (card.chips[i] < 1) return;
+      drawRole(ctx, role, CARD_X + 12 + i * (ROLE_W + ROLE_GAP) + shift, y + 32, card.alpha);
     });
-    ctx.globalAlpha = card.alpha;
-    ctx.fillStyle = GREEN;
-    ctx.font = `10.5px ${MONO}`;
-    ctx.fillText(`target: ${short(card.target, 52)}`, CARD_X + 12, y + 70);
-    if (scene.practice && card.conversation === scene.practice.shortConversation && card.turn === scene.practice.shortTurn) {
+    if (card.targetIn > 0) {
+      ctx.globalAlpha = card.alpha * card.targetIn;
+      ctx.fillStyle = GREEN;
+      ctx.font = `10.5px ${MONO}`;
+      ctx.fillText(`target: ${short(card.target, 52)}`, CARD_X + 12, y + 70 - DROP * (1 - ease(card.targetIn)));
+    }
+    if (scene.practice && card.conversation === scene.practice.shortConversation && card.turn === scene.practice.shortTurn && scene.practice.fade > 0) {
       ctx.globalAlpha = scene.practice.fade;
       ctx.fillStyle = RED;
-      ctx.fillText(`skipped: ${scene.practice.shortWords} words, under ${3}`, CARD_X + 12, y + 86);
+      ctx.font = `10.5px ${MONO}`;
+      ctx.fillText(`skipped: ${scene.practice.shortWords} words, under ${3}`, CARD_X + 12, y + 86 - DROP * (1 - ease(scene.practice.fade)));
     }
+  }
+  // The window's turns on their way up from the lane to the card.
+  for (const card of scene.cards) {
+    card.chips.forEach((p, i) => {
+      if (p <= 0 || p >= 1) return;
+      const { from, to } = chipPath(card, i);
+      const q = ease(p);
+      drawRole(ctx, card.roles[i], lerp(from.x, to.x, q), lerp(from.y, to.y, q), 1);
+    });
   }
   ctx.globalAlpha = 1;
   if (scene.skipNote && scene.skipNote.alpha > 0) {
+    const filled = scene.cards.reduce((sum, card) => sum + ease(card.reveal), 0);   // it moves down as a card opens above it
     ctx.globalAlpha = scene.skipNote.alpha;
     ctx.fillStyle = RED;
     ctx.font = `11px ${MONO}`;
-    ctx.fillText(scene.skipNote.text, CARD_X, CARD_Y0 + scene.cards.length * (CARD_H + CARD_GAP) + 16);
+    ctx.fillText(scene.skipNote.text, CARD_X, CARD_Y0 + filled * (CARD_H + CARD_GAP) + 16 - DROP * (1 - ease(scene.skipNote.alpha)));
     ctx.globalAlpha = 1;
   }
 
   // Counters.
+  const counters = `examples ${scene.counts.examples}   skipped ${scene.counts.skipped}`;
+  // The outro's outlines: on the counters, then on the longest context, each closing in and leaving before the step ends.
+  if (scene.outroMarks) {
+    const { counters: onCounters, longest } = scene.outroMarks;
+    if (onCounters.close > 0 && onCounters.gone < 1) {
+      const out = CLOSE_IN * (1 - ease(onCounters.close));
+      const width = textWidth(ctx, counters, 12);
+      ctx.globalAlpha = 1 - onCounters.gone;
+      ctx.strokeStyle = INK;
+      rounded(ctx, CARD_X - 6 - out, H - 26 - 15 - out, width + 12 + 2 * out, 21 + 2 * out, 5); ctx.stroke();
+    }
+    if (longest.close > 0 && longest.gone < 1) {
+      const top = CARD_Y0 + longest.slot * (CARD_H + CARD_GAP) + 32;
+      const out = CLOSE_IN * (1 - ease(longest.close));
+      ctx.globalAlpha = 1 - longest.gone;
+      ctx.strokeStyle = GREEN;
+      ctx.setLineDash([4, 3]);
+      rounded(ctx, CARD_X + 12 - 4 - out, top - 4 - out, longest.size * (ROLE_W + ROLE_GAP) - ROLE_GAP + 8 + 2 * out, ROLE_H + 8 + 2 * out, 6); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.globalAlpha = 1;
+  }
   ctx.font = `12px ${MONO}`;
   ctx.fillStyle = INK;
-  ctx.fillText(`examples ${scene.counts.examples}   skipped ${scene.counts.skipped}`, CARD_X, H - 26);
+  ctx.fillText(counters, CARD_X, H - 26);
 }

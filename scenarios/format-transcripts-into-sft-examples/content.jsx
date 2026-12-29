@@ -237,11 +237,12 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own nine rows at a reading pace: about three seconds per
-          assistant turn, about twenty-five seconds in all. The rows appear in export order and glide into two lanes
-          in turn order. Then each assistant turn is visited: a dashed bracket marks the turns that become the
-          context (at most four), the target chip turns green and an example card appears on the right, or the empty
-          turn turns red and is skipped. The practice variation adds a system entry to every card and fades the
-          two-word answer as skipped. Step through with the buttons. Every window and count comes from the same
+          assistant turn, about twenty-five seconds in all. The rows drop in in export order and glide into two
+          lanes in turn order. Then each assistant turn is visited: a ring closes in on the target chip as it turns
+          green, a dashed bracket closes around the turns that become the context (at most four), and an example
+          card drops in on the right as those turns fly up into it, the target after them; or the empty turn turns
+          red and is skipped. The practice variation slides each card's context over to make room for a system
+          entry and fades the two-word answer as skipped. Step through with the buttons. Every window and count comes from the same
           functions run in the browser and is compared with the Python run.
         </span>
       </figcaption>

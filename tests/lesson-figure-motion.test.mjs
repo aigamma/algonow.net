@@ -36,7 +36,7 @@ const NOT_YET_ANIMATED = new Set([
   'expand-query-abbreviations-from-a-glossary', 
   'fill-the-context-budget-with-whole-chunks', 
   'find-the-field-that-gives-the-label-away', 'finish-requests-in-flight-before-the-process-exits', 'fit-a-pairwise-leaderboard-to-all-games-at-once',
-  'format-transcripts-into-sft-examples', 'gate-a-release-on-must-pass-cases',
+  'gate-a-release-on-must-pass-cases',
   'give-retries-a-budget-that-failures-use-up', 'give-the-slot-back-when-a-call-fails', 
   'grade-an-agent-by-the-state-it-leaves', 'grade-the-last-number-of-a-reply', 'grounding-check-by-sentence-overlap',
   'group-a-sorted-stream-and-refuse-one-that-is-not', 'halve-the-field-at-each-rung-of-a-search', 'hedge-a-slow-request-after-a-delay',

@@ -228,13 +228,14 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own five pairs at a reading pace: about three seconds per pair,
-          under half a minute in all. Each pair shows the model&apos;s tokens above and the gold tokens below, with the
-          dropped articles struck through; green links join the tokens that match, and three meters fill to that
-          pair&apos;s precision, recall, and F1 while the running means and the F1 of every pair build up on the right.
-          The outro gives the means and names what string equality missed, and the practice variation lets e3 match
-          its second gold answer. Step through with the buttons. The figure rests for two minutes before it plays
-          again, and the motion setting in the site header can slow or stop it. Every score comes from the same
-          functions run in the browser and is compared with the Python run.
+          under half a minute in all. The five pairs drop into a list and a red ring marks each one, none equal as a
+          string. Each pair then shows the model&apos;s tokens rising in above and the gold tokens below, with the
+          dropped articles struck through; green links grow from each matching model token down to its gold token, and
+          three meters fill to that pair&apos;s precision, recall, and F1 while its bar grows on the right and the
+          running means tick over. The outro gives the means and rings the pairs that string equality missed, and the
+          practice variation lets e3 match its second gold answer. Step through with the buttons. The figure rests for
+          two minutes before it plays again, and the motion setting in the site header can slow or stop it. Every
+          score comes from the same functions run in the browser and is compared with the Python run.
         </span>
       </figcaption>
     </figure>

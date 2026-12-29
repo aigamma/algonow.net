@@ -32,7 +32,7 @@ const NOT_YET_ANIMATED = new Set([
   'decode-a-stream-without-breaking-a-character', 'decode-bytes-strictly-and-count-what-is-not-utf-8', 'dedupe-training-records',
   'delete-old-chunks-when-a-document-changes',
   'drop-teacher-refusals-before-training', 'end-every-training-answer-with-the-end-token',
-  'evaluate-with-dropout-switched-off', 'exact-match-and-token-f1',
+  'evaluate-with-dropout-switched-off',
   'expand-query-abbreviations-from-a-glossary', 
   'fill-the-context-budget-with-whole-chunks', 
   'find-the-field-that-gives-the-label-away', 'finish-requests-in-flight-before-the-process-exits', 'fit-a-pairwise-leaderboard-to-all-games-at-once',

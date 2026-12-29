@@ -5,6 +5,8 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -163,9 +165,22 @@ export function buildTimeline(trace, data) {
 
 // ----------------------------------------------------------------- scene
 
-const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+const easeInOut = ease;
+
+// How the figure moves: the five pairs drop into the list one after another, the shipped line drops in, and a red
+// ring closes on each pair in turn, none equal as a string. In each pair beat the raw strings rise in, the tokens rise
+// into their rows as chips from left to right, the green links grow one after another from each matched model token
+// down to its gold token, the meters fill as before while the badge drops in and the pair's bar grows in the chart,
+// and the running lines that change drop in. The outro lines drop in one after another while rings mark the pairs
+// normalization rescued and then the pairs F1 gave partial credit; the practice intro rings the pairs with several
+// gold answers; and in the practice the first-gold line rises in and the exact-match count drops in as it turns.
+export const DROP_PX = 8, CLOSE_IN = 6;
+export const SETTLE = 0.4, RING_CLOSE = 0.3, RING_FADE = 0.4;
+export const LIST_AT = 0.1, LIST_EACH = 0.15, SHIP_AT = 1.6, SHIP_EACH = 0.15, SHIP_GONE_AT = 2.55;
+export const CHIP_EACH = 0.04, CHIP_IN = 0.35, LINK_SHOW = 0.15, LINK_GROW = 0.3;
+export const LINES_AT = 0.1, LINES_EACH = 0.2, RESCUED_AT = 0.8, PARTIAL_AT = 1.1, OUTRO_GONE_AT = 2.3;
+export const GOLDS_AT = 0.1, GOLDS_EACH = 0.15, GOLDS_GONE_AT = 0.65, GOLDS_FADE = 0.3;
+export const PRACTICE_LAND = 1.2;     // when the practice blend reaches one: easeInOut(ramp(local, 0.3, 0.9))
 
 // Chips for one side: every word, flagged dropped (an article) or matched.
 function chipsFor(words, tokens, matched, articles) {
@@ -192,15 +207,22 @@ function linksFor(predictionChips, goldChips) {
 function pairView(row, predictionWords, goldWords, predictionMatched, goldMatched, articles, local) {
   const predictionChips = chipsFor(predictionWords, row.prediction_tokens, predictionMatched, articles);
   const goldChips = chipsFor(goldWords, row.gold_tokens, goldMatched, articles);
-  const tokenAlpha = ramp(local, TOKENS_AT, TOKENS);
   const dropProgress = ramp(local, DROP_AT, DROP);
-  const linkAlpha = easeInOut(ramp(local, LINKS_AT, LINKS));
+  const linkAlpha = ramp(local, LINKS_AT, LINK_SHOW);
   const fill = easeInOut(ramp(local, METERS_AT, METERS));
+  // Each chip comes in over its own CHIP_IN seconds, left to right along its row.
+  const withIn = (chips) => chips.map((chip, k) => {
+    const shown = ramp(local, TOKENS_AT + k * CHIP_EACH, CHIP_IN);
+    return { ...chip, in: shown, alpha: chip.dropped ? shown * (1 - 0.7 * dropProgress) : shown };
+  });
+  // Each link grows down from its model token to its gold token, one after another.
+  const links = linksFor(predictionChips, goldChips);
+  const linkEach = links.length > 1 ? (LINKS - LINK_GROW) / (links.length - 1) : 0;
   return {
     id: row.id, prediction: row.prediction, gold: row.gold, rawAlpha: ramp(local, 0, 0.3),
-    predictionChips: predictionChips.map((chip) => ({ ...chip, alpha: chip.dropped ? tokenAlpha * (1 - 0.7 * dropProgress) : tokenAlpha })),
-    goldChips: goldChips.map((chip) => ({ ...chip, alpha: chip.dropped ? tokenAlpha * (1 - 0.7 * dropProgress) : tokenAlpha })),
-    links: linksFor(predictionChips, goldChips), linkAlpha,
+    predictionChips: withIn(predictionChips),
+    goldChips: withIn(goldChips),
+    links: links.map((link, j) => ({ ...link, grow: easeInOut(ramp(local, LINKS_AT + j * linkEach, LINK_GROW)) })), linkAlpha,
     meters: { precision: row.precision, recall: row.recall, f1: row.f1, overlap: row.overlap, fill },
     em: row.em, emAlpha: fill,
   };
@@ -249,10 +271,39 @@ export function sceneAt(timeline, trace, data, elapsed) {
     pair = pairView(merged, row.prediction_words, wordsOf(goldText), practiceRow.prediction_matched, practiceRow.gold_matched, data.articles, phase);
     pair.practice = { firstGold: row.gold, firstF1: row.f1, alpha: practiceLive ? ramp(local, 0, 0.3) : 1 };
   }
-  const intro = beat.kind === 'intro' ? { listAlpha: ramp(local, 0.1, 0.6), shippedAlpha: ramp(local, INTRO_LATE_AT, 0.5) } : null;
-  const outro = beat.kind === 'outro' || beat.kind === 'practice-intro' ? { alpha: beat.kind === 'outro' ? ramp(local, 0.1, 0.5) : 1 } : null;
+  const intro = beat.kind === 'intro' ? { listAlpha: ramp(local, 0.1, 0.6), shippedAlpha: ramp(local, INTRO_LATE_AT, 0.5),
+    listIn: data.pairs.map((pair, index) => ramp(local, LIST_AT + index * LIST_EACH, SETTLE)) } : null;
+  const outro = beat.kind === 'outro' || beat.kind === 'practice-intro' ? { alpha: beat.kind === 'outro' ? ramp(local, 0.1, 0.5) : 1,
+    lineIn: [0, 1, 2, 3, 4].map((k) => (beat.kind === 'outro' ? ramp(local, LINES_AT + k * LINES_EACH, SETTLE) : 1)) } : null;
+
+  // The running lines that change drop in: in a pair beat when its score lands, in the practice when the blend lands.
+  const runningTexts = (entries) => [`${entries.length}`, `${entries.reduce((sum, entry) => sum + entry.em, 0)}`,
+    f3(entries.length ? entries.reduce((sum, entry) => sum + entry.f1, 0) / entries.length : 0)];
+  let runningIn = [1, 1, 1];
+  if (beat.kind === 'pair' && currentFill > 0) {
+    const before = runningTexts(perPair.slice(0, beat.index));
+    const after = runningTexts(perPair.slice(0, beat.index + 1));
+    runningIn = before.map((text, k) => (beat.index === 0 || text !== after[k] ? ramp(local, METERS_AT, SETTLE) : 1));
+  } else if (practiceLive && practiceAlpha >= 1) {
+    const changedEm = trace.practice.rows.reduce((sum, row) => sum + row.em, 0) !== trace.rows.reduce((sum, row) => sum + row.em, 0);
+    runningIn = [1, changedEm ? ramp(local, PRACTICE_LAND, SETTLE) : 1, 1];
+  }
+
+  // The rings, each closing in and fading before its step ends.
+  const rings = [];
+  const ring = (kind, index, color, at, goneAt, fade = RING_FADE) => rings.push({ kind, index, color, close: ramp(local, at, RING_CLOSE), gone: ramp(local, goneAt, fade) });
+  if (beat.kind === 'intro') trace.rows.forEach((row, index) => { if (!row.string_equal) ring('listed', index, 'red', SHIP_AT + index * SHIP_EACH, SHIP_GONE_AT); });
+  else if (beat.kind === 'outro') {
+    trace.rows.forEach((row, index) => {
+      if (row.em === 1 && !row.string_equal) ring('row', index, 'green', RESCUED_AT, OUTRO_GONE_AT);
+      else if (row.em === 0 && row.f1 > 0) ring('row', index, 'blue', PARTIAL_AT, OUTRO_GONE_AT);
+    });
+  } else if (beat.kind === 'practice-intro') {
+    trace.practice.rows.map((row, index) => [row, index]).filter(([row]) => row.golds.length > 1)
+      .forEach(([, index], k) => ring('row', index, 'amber', GOLDS_AT + k * GOLDS_EACH, GOLDS_GONE_AT, GOLDS_FADE));
+  }
   const caption = beat.kind === 'intro' && local >= INTRO_LATE_AT ? beat.captionLate : beat.caption;
-  return { t, beatIndex, beat: beat.kind, caption, intro, outro, pair, running, pairs: data.pairs, trace, practiceAlpha, finished: t >= timeline.duration };
+  return { t, beatIndex, beat: beat.kind, caption, intro, outro, pair, running, runningIn, rings, pairs: data.pairs, trace, practiceAlpha, finished: t >= timeline.duration };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -264,6 +315,21 @@ const LX = 28, LW = 592;                 // the left area: raw strings, token ro
 const RX = 640, RW = 232;                // the right column: running means and F1 by pair
 const PRED_Y = 160, GOLD_Y = 238, CHIP_H = 22;
 const METER_Y = [300, 336, 372];
+export const COLOR = { ink: INK, dim: DIM, panel: PANEL, line: LINE, blue: BLUE, green: GREEN, amber: AMBER, red: RED };
+export { LX, RX, RW, PRED_Y, GOLD_Y, CHIP_H, METER_Y };
+const COLORS = { red: RED, green: GREEN, blue: BLUE, amber: AMBER };
+const fall = (value) => DROP_PX * (1 - ease(value));
+// The two lines of one pair in the intro's list.
+export const listLines = (pair) => [`${pair.id}  model: "${fitText(pair.prediction, 60)}"`, `     gold:  "${fitText(pair.gold, 60)}"`];
+// The box a ring closes in on: a pair in the intro's list, or a pair's row in the chart on the right.
+export function ringBox(ctx, scene, ring) {
+  if (ring.kind === 'listed') {
+    const measure = (text) => { ctx.font = `11px ${MONO}`; return ctx.measureText?.(text)?.width ?? text.length * 11 * 0.6; };
+    const [first, second] = listLines(scene.pairs[ring.index]);
+    return [LX - 5, 78 + ring.index * 44 - 12, Math.max(measure(first), measure(second)) + 10, 33];
+  }
+  return [RX + 6, 248 + ring.index * 30 - 4, RW - 12, 20];
+}
 
 function rounded(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -271,7 +337,7 @@ function rounded(ctx, x, y, w, h, r) {
   else ctx.rect(x, y, Math.max(0, w), h);
 }
 const chipWidth = (text) => 7 * text.length + 12;
-function chipBoxes(chips) {
+export function chipBoxes(chips) {
   let x = LX;
   return chips.map((chip) => { const box = { x, w: chipWidth(chip.text) }; x += box.w + 6; return box; });
 }
@@ -283,17 +349,18 @@ function drawChipRow(ctx, chips, y, label) {
   chips.forEach((chip, index) => {
     if (chip.alpha <= 0) return;
     const { x, w } = boxes[index];
+    const top = y + DROP_PX * (1 - ease(chip.in ?? 1));     // each chip rises into its row
     ctx.save();
     ctx.globalAlpha = chip.alpha;
     ctx.fillStyle = chip.matched ? 'rgba(98, 217, 138, 0.22)' : PANEL;
-    rounded(ctx, x, y, w, CHIP_H, 4); ctx.fill();
+    rounded(ctx, x, top, w, CHIP_H, 4); ctx.fill();
     ctx.strokeStyle = chip.matched ? GREEN : (chip.dropped ? LINE : DIM);
-    rounded(ctx, x, y, w, CHIP_H, 4); ctx.stroke();
+    rounded(ctx, x, top, w, CHIP_H, 4); ctx.stroke();
     ctx.fillStyle = chip.dropped ? DIM : INK;
     ctx.font = `11px ${MONO}`;
     ctx.textAlign = 'center';
-    ctx.fillText(chip.text, x + w / 2, y + 15);
-    if (chip.dropped) { ctx.strokeStyle = DIM; ctx.beginPath(); ctx.moveTo(x + 5, y + 11); ctx.lineTo(x + w - 5, y + 11); ctx.stroke(); }
+    ctx.fillText(chip.text, x + w / 2, top + 15);
+    if (chip.dropped) { ctx.strokeStyle = DIM; ctx.beginPath(); ctx.moveTo(x + 5, top + 11); ctx.lineTo(x + w - 5, top + 11); ctx.stroke(); }
     ctx.textAlign = 'left';
     ctx.restore();
   });
@@ -330,38 +397,44 @@ export function drawScene(ctx, scene) {
 
   // Left area: the intro list, a pair, or the outro summary.
   if (scene.intro) {
-    ctx.save();
-    ctx.globalAlpha = scene.intro.listAlpha;
     scene.pairs.forEach((pair, index) => {
-      const y = 78 + index * 44;
+      // Each pair drops into the list after the one above it.
+      const shown = scene.intro.listIn[index];
+      if (shown <= 0) return;
+      const y = 78 + index * 44 - fall(shown);
+      const [first, second] = listLines(pair);
+      ctx.save();
+      ctx.globalAlpha = shown;
       ctx.fillStyle = INK; ctx.font = `11px ${MONO}`;
-      ctx.fillText(`${pair.id}  model: "${fitText(pair.prediction, 60)}"`, LX, y);
+      ctx.fillText(first, LX, y);
       ctx.fillStyle = DIM;
-      ctx.fillText(`     gold:  "${fitText(pair.gold, 60)}"`, LX, y + 16);
+      ctx.fillText(second, LX, y + 16);
+      ctx.restore();
     });
-    ctx.restore();
     if (scene.intro.shippedAlpha > 0) {
       ctx.save();
       ctx.globalAlpha = scene.intro.shippedAlpha;
       ctx.fillStyle = AMBER; ctx.font = `11px ${MONO}`;
-      ctx.fillText(`what shipped: string equality, ${scene.trace.shipped.string_equal_count} of ${scene.pairs.length} equal`, LX, 78 + scene.pairs.length * 44 + 4);
+      ctx.fillText(`what shipped: string equality, ${scene.trace.shipped.string_equal_count} of ${scene.pairs.length} equal`, LX, 78 + scene.pairs.length * 44 + 4 - fall(scene.intro.shippedAlpha));
       ctx.restore();
     }
   }
   if (scene.pair) {
     const pair = scene.pair;
+    // The raw strings rise in, and in the practice the first-gold line rises in under them.
+    const lift = DROP_PX * (1 - ease(pair.rawAlpha));
     ctx.save();
     ctx.globalAlpha = pair.rawAlpha;
     ctx.fillStyle = INK; ctx.font = `13px ${MONO}`;
-    ctx.fillText(pair.id, LX, 76);
+    ctx.fillText(pair.id, LX, 76 + lift);
     ctx.font = `11px ${MONO}`; ctx.fillStyle = DIM;
-    ctx.fillText(`model: "${fitText(pair.prediction, 66)}"`, LX + 36, 76);
-    ctx.fillText(`gold:  "${fitText(pair.gold, 66)}"`, LX + 36, 94);
+    ctx.fillText(`model: "${fitText(pair.prediction, 66)}"`, LX + 36, 76 + lift);
+    ctx.fillText(`gold:  "${fitText(pair.gold, 66)}"`, LX + 36, 94 + lift);
     if (pair.practice) {
       ctx.save();
       ctx.globalAlpha = pair.practice.alpha;
       ctx.fillStyle = AMBER;
-      ctx.fillText(`first gold: "${fitText(pair.practice.firstGold, 40)}" scored F1 ${f3(pair.practice.firstF1)}; the best acceptable answer counts`, LX + 36, 112);
+      ctx.fillText(`first gold: "${fitText(pair.practice.firstGold, 40)}" scored F1 ${f3(pair.practice.firstF1)}; the best acceptable answer counts`, LX + 36, 112 + DROP_PX * (1 - ease(pair.practice.alpha)));
       ctx.restore();
     }
     ctx.restore();
@@ -372,8 +445,12 @@ export function drawScene(ctx, scene) {
       ctx.globalAlpha = pair.linkAlpha;
       ctx.strokeStyle = GREEN; ctx.lineWidth = 1.5;
       for (const link of pair.links) {
+        if (link.grow <= 0) continue;
         const a = predBoxes[link.from], b = goldBoxes[link.to];
-        ctx.beginPath(); ctx.moveTo(a.x + a.w / 2, PRED_Y + CHIP_H); ctx.lineTo(b.x + b.w / 2, GOLD_Y); ctx.stroke();
+        const [x0, y0, x1, y1] = [a.x + a.w / 2, PRED_Y + CHIP_H, b.x + b.w / 2, GOLD_Y];
+        // Each link grows down from its model token to its gold token.
+        const [x, y] = link.grow >= 1 ? [x1, y1] : [lerp(x0, x1, link.grow), lerp(y0, y1, link.grow)];
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x, y); ctx.stroke();
       }
       ctx.lineWidth = 1;
       ctx.restore();
@@ -386,13 +463,12 @@ export function drawScene(ctx, scene) {
       ctx.save();
       ctx.globalAlpha = pair.emAlpha;
       ctx.fillStyle = pair.em === 1 ? GREEN : DIM; ctx.font = `11px ${MONO}`;
-      ctx.fillText(`exact match ${pair.em}   overlap ${m.overlap} of ${pair.predictionChips.filter((c) => !c.dropped).length} and ${pair.goldChips.filter((c) => !c.dropped).length}`, LX + 82, METER_Y[2] + 36);
+      ctx.fillText(`exact match ${pair.em}   overlap ${m.overlap} of ${pair.predictionChips.filter((c) => !c.dropped).length} and ${pair.goldChips.filter((c) => !c.dropped).length}`, LX + 82, METER_Y[2] + 36 - fall(pair.emAlpha));
       ctx.restore();
     }
   }
   if (scene.outro) {
     ctx.save();
-    ctx.globalAlpha = scene.outro.alpha;
     const tr = scene.trace;
     const lines = [
       [INK, `mean exact match ${f3(tr.mean_em)}   (${tr.shipped.exact_match_count} of ${tr.rows.length})`],
@@ -402,7 +478,14 @@ export function drawScene(ctx, scene) {
       [BLUE, `partial credit from F1: ${tr.rows.filter((r) => r.em === 0 && r.f1 > 0).map((r) => r.id).join(', ')}`],
     ];
     ctx.font = `12px ${MONO}`;
-    lines.forEach(([color, text], index) => { ctx.fillStyle = color; ctx.fillText(text, LX, 96 + index * 28); });
+    // The lines drop in one after another.
+    lines.forEach(([color, text], index) => {
+      const shown = scene.outro.lineIn[index];
+      if (shown <= 0) return;
+      ctx.globalAlpha = shown;
+      ctx.fillStyle = color;
+      ctx.fillText(text, LX, 96 + index * 28 - fall(shown));
+    });
     ctx.restore();
   }
 
@@ -417,9 +500,9 @@ export function drawScene(ctx, scene) {
     ctx.fillStyle = DIM;
     ctx.fillText('not started', RX + 12, 126);
   } else {
-    ctx.fillText(`pairs scored   ${r.n} of ${scene.pairs.length}`, RX + 12, 126);
-    ctx.fillText(`exact matches  ${r.em}`, RX + 12, 150);
-    ctx.fillText(`mean F1        ${f3(r.meanF1)}`, RX + 12, 174);
+    ctx.fillText(`pairs scored   ${r.n} of ${scene.pairs.length}`, RX + 12, 126 - fall(scene.runningIn[0]));
+    ctx.fillText(`exact matches  ${r.em}`, RX + 12, 150 - fall(scene.runningIn[1]));
+    ctx.fillText(`mean F1        ${f3(r.meanF1)}`, RX + 12, 174 - fall(scene.runningIn[2]));
   }
   ctx.fillStyle = PANEL; rounded(ctx, RX, 208, RW, 200, 6); ctx.fill();
   ctx.strokeStyle = LINE; rounded(ctx, RX, 208, RW, 200, 6); ctx.stroke();
@@ -434,11 +517,24 @@ export function drawScene(ctx, scene) {
       ctx.save();
       ctx.globalAlpha = entry.alpha;
       ctx.fillStyle = entry.em === 1 ? GREEN : (entry.f1 === 0 ? RED : BLUE);
-      rounded(ctx, RX + 44, y, 120 * entry.f1, 12, 3); ctx.fill();
+      rounded(ctx, RX + 44, y, 120 * entry.f1 * entry.alpha, 12, 3); ctx.fill();     // the bar grows as the pair is scored
       ctx.fillStyle = entry.changed ? GREEN : INK;
       ctx.fillText(f3(entry.f1), RX + 172, y + 11);
       ctx.restore();
     }
   });
   ctx.globalAlpha = 1;
+
+  // The rings, drawn last so they sit over what they point at.
+  for (const ring of scene.rings) {
+    if (ring.close <= 0 || ring.gone >= 1) continue;
+    const [x, y, w, h] = ringBox(ctx, scene, ring);
+    const out = CLOSE_IN * (1 - ease(ring.close));
+    ctx.globalAlpha = 1 - ring.gone;
+    ctx.strokeStyle = COLORS[ring.color];
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.rect(x - out, y - out, w + 2 * out, h + 2 * out); ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 1;
+  }
 }

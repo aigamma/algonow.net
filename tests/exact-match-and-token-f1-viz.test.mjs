@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, normalize, tokenF1, exactMatch, scorePair, W, H } from '../scenarios/exact-match-and-token-f1/visuals/answerScoreModel.js';
+import { DROP_PX, CLOSE_IN, COLOR, LX, RX, PRED_Y, GOLD_Y, CHIP_H, METER_Y, chipBoxes, listLines, ringBox } from '../scenarios/exact-match-and-token-f1/visuals/answerScoreModel.js';
+import { near, motionRecorder } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/exact-match-and-token-f1/python/fixtures/answers.json');
@@ -98,4 +100,232 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
     drawScene(ctx, sceneAt(timeline, trace, data, t));
   }
   for (const needed of ['fillRect', 'fillText', 'stroke', 'fill', 'beginPath']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- motion
+
+// The recorder, with the canvas state that save and restore keep, rounded rectangles recorded as rectangles, and
+// every straight segment recorded with its two ends, colour and alpha.
+const drawnAt = (seconds) => {
+  const out = motionRecorder(W, H);
+  const state = { globalAlpha: 1, fillStyle: '#000', strokeStyle: '#000', lineWidth: 1, font: '', textAlign: 'start' };
+  const stack = [];
+  const segments = [];
+  let at = null;
+  const ctx = new Proxy(out.ctx, {
+    get: (target, key) => {
+      if (key === 'roundRect') return (x, y, w, h) => target.rect(x, y, w, h);
+      if (key === 'save') return () => stack.push({ ...state });
+      if (key === 'restore') return () => { const saved = stack.pop(); if (saved) for (const [name, value] of Object.entries(saved)) { state[name] = value; target[name] = value; } };
+      if (key === 'moveTo') return (x, y) => { at = [x, y]; target.moveTo(x, y); };
+      if (key === 'lineTo') return (x, y) => { segments.push({ from: at, to: [x, y], color: state.strokeStyle, alpha: state.globalAlpha }); at = [x, y]; target.lineTo(x, y); };
+      return target[key];
+    },
+    set: (target, key, value) => { state[key] = value; target[key] = value; return true; },
+  });
+  const scene = sceneAt(timeline, trace, data, seconds);
+  drawScene(ctx, scene);
+  return { ...out, segments, scene };
+};
+const rising = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const distinct = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+const momentsIn = (beat) => { const out = []; for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push(t); return out; };
+const framesIn = (beat) => momentsIn(beat).map((t) => [t, drawnAt(t)]);
+const beatsOf = (kind) => timeline.beats.filter((beat) => beat.kind === kind);
+const endOf = (beat) => drawnAt(beat.start + beat.duration - 1e-6);
+const centred = (item, box) => near((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6) && near((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6);
+const boxOf = (ring) => ringBox({}, { pairs: data.pairs }, ring);
+const ringBoxes = [0, 1, 2, 3, 4].flatMap((index) => [boxOf({ kind: 'listed', index }), boxOf({ kind: 'row', index })]);
+const isRing = (item) => item.kind === 'stroke' && item.alpha > 0 && [COLOR.red, COLOR.green, COLOR.blue, COLOR.amber].includes(item.color) && ringBoxes.some((box) => centred(item, box));
+const ys = (frames, find) => frames.map(([, drawn]) => drawn.texts.find((item) => item.alpha > 0 && find(item))).filter(Boolean).map((item) => item.y);
+// A text that drops (or, with `below`, rises) DROP_PX into its place and settles there.
+const comesIn = (values, rest, what, below = false) => {
+  rising(below ? values.map((y) => -y) : values, what);
+  assert.ok(distinct(values) >= 5 && near(values[0], rest + (below ? DROP_PX : -DROP_PX), 1) && near(values[values.length - 1], rest, 1e-9), `${what} comes ${DROP_PX} px into place`);
+};
+// A ring seen closing in on its box from CLOSE_IN px out, in its colour; gives the moment it was first seen.
+const closing = (frames, ring, color, what) => {
+  const box = boxOf(ring);
+  const own = (drawn) => drawn.paths.find((item) => isRing(item) && item.color === color && centred(item, box));
+  const widths = frames.map(([, drawn]) => own(drawn)).filter(Boolean).map((item) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  rising(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(distinct(widths) >= 5 && near(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && near(widths[widths.length - 1], box[2], 1e-9), `the ring on ${what} is seen closing in`);
+  return frames.find(([, drawn]) => own(drawn))[0];
+};
+const notRinged = (frames, index, what) => assert.ok(frames.every(([, drawn]) => !drawn.paths.some((item) => isRing(item) && centred(item, boxOf({ kind: 'row', index })))), what);
+// The links of one pair view: each grows straight down from its model token to its gold token, one after another.
+const linksGrow = (frames, pair, what) => {
+  const predBoxes = chipBoxes(pair.predictionChips), goldBoxes = chipBoxes(pair.goldChips);
+  const firsts = pair.links.map((link) => {
+    const [x0, y0, x1, y1] = [predBoxes[link.from].x + predBoxes[link.from].w / 2, PRED_Y + CHIP_H, goldBoxes[link.to].x + goldBoxes[link.to].w / 2, GOLD_Y];
+    const own = (drawn) => drawn.segments.find((segment) => segment.color === COLOR.green && segment.alpha > 0 && near(segment.from[0], x0) && near(segment.from[1], y0));
+    const seen = frames.map(([t, drawn]) => [t, own(drawn)]).filter(([, segment]) => segment);
+    const reach = seen.map(([, segment]) => (segment.to[1] - y0) / (y1 - y0));
+    const word = pair.predictionChips[link.from].text;
+    rising(reach, `the link from ${word} in ${what}`);
+    assert.ok(distinct(reach) >= 5 && near(reach[reach.length - 1], 1, 1e-9), `the link from ${word} in ${what} grows all the way down`);
+    for (const [part, [, segment]] of reach.map((value, k) => [value, seen[k]])) assert.ok(near(segment.to[0], x0 + (x1 - x0) * part, 1e-6), `the link from ${word} in ${what} keeps to its line`);
+    return seen[0][0];
+  });
+  rising(firsts, `the links of ${what} grow one after another`);
+  assert.equal(distinct(firsts), firsts.length, `the links of ${what} grow one after another`);
+};
+
+test('the five pairs drop into the list one after another, then the shipped line drops in and a red ring closes on each pair in turn: none is equal as a string', () => {
+  const frames = framesIn(beatsOf('intro')[0]);
+  const firsts = data.pairs.map((pair, index) => {
+    const [first, second] = listLines(pair);
+    const seen = frames.map(([t, drawn]) => [t, drawn, drawn.texts.find((item) => item.text === first && near(item.x, LX) && item.alpha > 0)]).filter(([, , item]) => item);
+    comesIn(seen.map(([, , item]) => item.y), 78 + index * 44, `pair ${pair.id}`);
+    for (const [, drawn, line] of seen) assert.ok(drawn.texts.some((item) => item.text === second && near(item.y, line.y + 16, 1e-9)), `the gold line of ${pair.id} moves with it`);
+    return seen[0][0];
+  });
+  rising(firsts, 'one pair after another');
+  assert.equal(distinct(firsts), data.pairs.length);
+  comesIn(ys(frames, (item) => item.text.startsWith('what shipped: string equality') && near(item.x, LX)), 78 + data.pairs.length * 44 + 4, 'the shipped line');
+  assert.equal(trace.shipped.string_equal_count, 0);
+  const rings = data.pairs.map((pair, index) => closing(frames, { kind: 'listed', index }, COLOR.red, `pair ${pair.id}`));
+  rising(rings, 'one ring after another');
+  assert.equal(distinct(rings), data.pairs.length);
+});
+
+test('in each pair beat the raw strings rise in, the tokens rise into their rows as chips from left to right, and the dropped articles fade and stay struck through', () => {
+  for (const beat of beatsOf('pair')) {
+    const frames = framesIn(beat);
+    const end = endOf(beat);
+    const { pair } = end.scene;
+    comesIn(ys(frames, (item) => item.text === `model: "${pair.prediction}"` && near(item.x, LX + 36)), 76, `the model answer of ${pair.id}`, true);
+    comesIn(ys(frames, (item) => item.text === `gold:  "${pair.gold}"` && near(item.x, LX + 36)), 94, `the gold answer of ${pair.id}`, true);
+    for (const [chips, rowY, what] of [[pair.predictionChips, PRED_Y, 'model'], [pair.goldChips, GOLD_Y, 'gold']]) {
+      const boxes = chipBoxes(chips);
+      const firsts = chips.map((chip, k) => {
+        const centre = boxes[k].x + boxes[k].w / 2;
+        const seen = frames.map(([t, drawn]) => [t, drawn.texts.find((item) => item.text === chip.text && near(item.x, centre) && item.y >= rowY + 15 - 1e-9 && item.y <= rowY + 15 + DROP_PX + 1e-9 && item.alpha > 0)]).filter(([, item]) => item);
+        comesIn(seen.map(([, item]) => item.y), rowY + 15, `the ${what} chip ${chip.text} of ${pair.id}`, true);
+        return seen[0][0];
+      });
+      rising(firsts, `the ${what} chips of ${pair.id} come left to right`);
+      assert.equal(distinct(firsts), chips.length, `the ${what} chips of ${pair.id} come one after another`);
+      chips.forEach((chip, k) => {
+        if (!chip.dropped) return;
+        assert.ok(near(chip.alpha, 0.3, 1e-9), `the article ${chip.text} of ${pair.id} has faded`);
+        assert.ok(end.segments.some((segment) => near(segment.from[0], boxes[k].x + 5) && near(segment.from[1], rowY + 11, 1e-9) && near(segment.to[0], boxes[k].x + boxes[k].w - 5)), `the article ${chip.text} of ${pair.id} is struck through`);
+      });
+    }
+  }
+});
+
+test('the green links grow one after another from each matched model token down to its gold token, one per shared token', () => {
+  for (const beat of beatsOf('pair')) {
+    const { pair } = endOf(beat).scene;
+    assert.equal(pair.links.length, trace.rows[beat.index].overlap, `${pair.id} links its overlap`);
+    linksGrow(framesIn(beat), pair, pair.id);
+  }
+});
+
+test("as the meters fill the exact-match badge drops in and the pair's bar grows in the chart on the right", () => {
+  for (const beat of beatsOf('pair')) {
+    const row = trace.rows[beat.index];
+    const frames = framesIn(beat);
+    comesIn(ys(frames, (item) => item.text.startsWith(`exact match ${row.em}   overlap ${row.overlap} of `) && near(item.x, LX + 82)), METER_Y[2] + 36, `the badge of ${row.id}`);
+    const barY = 248 + beat.index * 30;
+    const widths = frames.map(([, drawn]) => drawn.paths.find((item) => item.kind === 'fill' && item.alpha > 0 && near(item.box[0], RX + 44) && near(item.box[1], barY) && [COLOR.green, COLOR.blue, COLOR.red].includes(item.color))).filter(Boolean).map((item) => item.box[2] - item.box[0]);
+    rising(widths, `the bar of ${row.id}`);
+    assert.ok(near(widths[widths.length - 1], 120 * row.f1, 1e-9), `the bar of ${row.id} ends at its F1`);
+    if (row.f1 > 0) assert.ok(distinct(widths) >= 5 && widths[0] < 120 * row.f1 * 0.1, `the bar of ${row.id} is seen growing`);
+  }
+});
+
+test('the running lines that change drop in as each pair is scored; the others hold still', () => {
+  let before = null;
+  for (const beat of beatsOf('pair')) {
+    const frames = framesIn(beat);
+    const lineAt = (drawn, y) => drawn.texts.find((item) => near(item.x, RX + 12) && item.alpha > 0 && item.y > y - DROP_PX - 1 && item.y <= y + 1e-9);
+    const after = [126, 150, 174].map((y) => lineAt(endOf(beat), y).text);
+    [126, 150, 174].forEach((y, k) => {
+      const values = frames.map(([, drawn]) => lineAt(drawn, y)).filter((item) => item && item.text === after[k]).map((item) => item.y);
+      if (!before || before[k] !== after[k]) comesIn(values, y, `"${after[k]}"`);
+      else assert.ok(values.length > 0 && values.every((value) => near(value, y, 1e-9)), `"${after[k]}" holds still`);
+    });
+    before = after;
+  }
+});
+
+test('the outro lines drop in one after another while rings mark the pairs normalization rescued, then the pairs F1 gave partial credit', () => {
+  const frames = framesIn(beatsOf('outro')[0]);
+  const firsts = [0, 1, 2, 3, 4].map((k) => {
+    const rest = 96 + k * 28;
+    const seen = frames.map(([t, drawn]) => [t, drawn.texts.find((item) => near(item.x, LX) && item.alpha > 0 && item.y > rest - DROP_PX - 1 && item.y <= rest + 1e-9)]).filter(([, item]) => item);
+    comesIn(seen.map(([, item]) => item.y), rest, `outro line ${k + 1}`);
+    return seen[0][0];
+  });
+  rising(firsts, 'one line after another');
+  assert.equal(distinct(firsts), 5);
+  const indicesOf = (keep) => trace.rows.map((row, index) => [row, index]).filter(([row]) => keep(row)).map(([, index]) => index);
+  const rescued = indicesOf((row) => row.em === 1 && !row.string_equal);
+  const partial = indicesOf((row) => row.em === 0 && row.f1 > 0);
+  assert.deepEqual([rescued, partial], [[0, 3], [1, 2]]);
+  const rescuedAt = rescued.map((index) => closing(frames, { kind: 'row', index }, COLOR.green, `the bar of ${trace.rows[index].id}`));
+  const partialAt = partial.map((index) => closing(frames, { kind: 'row', index }, COLOR.blue, `the bar of ${trace.rows[index].id}`));
+  assert.ok(Math.max(...rescuedAt) < Math.min(...partialAt), 'the rescued pairs first, then the partial credit');
+  notRinged(frames, 4, 'e5, a plain miss, is not ringed');
+});
+
+test('the practice intro rings the pairs that carry more than one acceptable gold answer', () => {
+  const frames = framesIn(beatsOf('practice-intro')[0]);
+  const several = trace.practice.rows.map((row, index) => [row, index]).filter(([row]) => row.golds.length > 1).map(([, index]) => index);
+  assert.deepEqual(several.map((index) => trace.rows[index].id), ['e2', 'e3']);
+  const firsts = several.map((index) => closing(frames, { kind: 'row', index }, COLOR.amber, `the bar of ${trace.rows[index].id}`));
+  rising(firsts, 'one after another');
+  assert.equal(distinct(firsts), several.length);
+  for (const index of [0, 3, 4]) notRinged(frames, index, `${trace.rows[index].id} has one gold answer and is not ringed`);
+});
+
+test("in the practice e3's first-gold line rises in, its links grow to both tokens, its bar grows from 0.500 to 1.000, and the exact-match count drops in as it turns 3", () => {
+  const [beat] = beatsOf('practice');
+  const frames = framesIn(beat);
+  const index = trace.rows.findIndex((row) => row.id === 'e3');
+  comesIn(ys(frames, (item) => item.text.startsWith('first gold: "7 days" scored F1 0.500') && near(item.x, LX + 36)), 112, 'the first-gold line', true);
+  const { pair } = endOf(beat).scene;
+  assert.equal(pair.links.length, 2);
+  linksGrow(frames, pair, 'the practice');
+  const widths = frames.map(([, drawn]) => drawn.paths.find((item) => item.kind === 'fill' && item.alpha > 0 && near(item.box[0], RX + 44) && near(item.box[1], 248 + index * 30) && [COLOR.green, COLOR.blue].includes(item.color))).filter(Boolean).map((item) => item.box[2] - item.box[0]);
+  rising(widths, "e3's bar");
+  assert.ok(distinct(widths) >= 5 && near(widths[0], 60, 1e-9) && near(widths[widths.length - 1], 120, 1e-9), "e3's bar grows from 0.500 to 1.000");
+  comesIn(ys(frames, (item) => item.text === 'exact matches  3' && near(item.x, RX + 12)), 150, 'the exact-match count');
+  const old = ys(frames, (item) => item.text === 'exact matches  2' && near(item.x, RX + 12));
+  assert.ok(old.length > 0 && old.every((y) => near(y, 150, 1e-9)), 'the old count holds still until the blend lands');
+});
+
+test('every step ends on its own picture: no ring, every line, chip and link in place, every bar at its F1', () => {
+  const listYs = [0, 1, 2, 3, 4].flatMap((index) => [78 + index * 44, 78 + index * 44 + 16]);
+  for (const beat of timeline.beats) {
+    const drawn = endOf(beat);
+    const { scene } = drawn;
+    assert.equal(drawn.paths.filter(isRing).length, 0, `no ring at the end of ${beat.kind}`);
+    if (scene.pair) {
+      const { pair } = scene;
+      for (const [chips, rowY] of [[pair.predictionChips, PRED_Y], [pair.goldChips, GOLD_Y]]) {
+        const boxes = chipBoxes(chips);
+        chips.forEach((chip, k) => assert.ok(drawn.texts.some((item) => item.text === chip.text && near(item.x, boxes[k].x + boxes[k].w / 2) && near(item.y, rowY + 15, 1e-9)), `${chip.text} in place at the end of ${beat.kind}`));
+      }
+      const whole = drawn.segments.filter((segment) => segment.color === COLOR.green && near(segment.from[1], PRED_Y + CHIP_H) && near(segment.to[1], GOLD_Y, 1e-9));
+      assert.equal(whole.length, pair.links.length, `every link whole at the end of ${beat.kind}`);
+    }
+    scene.running.perPair.forEach((entry, index) => {
+      if (entry.alpha <= 0) return;
+      const bar = drawn.paths.find((item) => item.kind === 'fill' && near(item.box[0], RX + 44) && near(item.box[1], 248 + index * 30) && [COLOR.green, COLOR.blue, COLOR.red].includes(item.color));
+      assert.ok(bar && near(bar.box[2] - bar.box[0], 120 * entry.f1, 1e-9), `the bar of ${entry.id} at its F1 at the end of ${beat.kind}`);
+    });
+    const rests = new Map([
+      [LX, [36, 76, PRED_Y - 8, GOLD_Y - 8, ...METER_Y.map((y) => y + 11), ...listYs, 78 + 5 * 44 + 4, ...[0, 1, 2, 3, 4].map((k) => 96 + k * 28)]],
+      [LX + 36, [76, 94, 112]],
+      [LX + 82, [METER_Y[2] + 36]],
+      [RX + 12, [100, 126, 150, 174, 230, ...[0, 1, 2, 3, 4].map((index) => 248 + index * 30 + 11)]],
+    ]);
+    for (const [x, allowed] of rests) {
+      for (const item of drawn.texts.filter((text) => near(text.x, x))) assert.ok(allowed.some((y) => near(item.y, y, 1e-9)), `"${item.text}" in place at the end of ${beat.kind}`);
+    }
+  }
 });

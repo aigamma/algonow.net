@@ -20,7 +20,7 @@ export default function AnswerScoreViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Exact match and token F1 computed pair by pair on the worked example's five answers"
+      ariaLabel="Exact match and token F1 computed pair by pair on the worked example's five answers. In motion, the pairs drop into a list and are ringed one by one, the tokens rise in as chips, the links grow from model to gold tokens one after another, the badge drops in and each pair's bar grows, the running lines drop in as they change, the outro rings the rescued pairs and the partial credit, and the practice grows e3's bar to one"
     />
   );
 }

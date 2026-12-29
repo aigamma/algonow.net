@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, piles, corrected, everyVerdict, shippedRate, everyPile, nine, several, joined, percent, counted, order, aheadSaid, foundSaid, weighedSaid, countsSaid, yOf, X_NOTE, ROWS, ROOM, W, H, STEP_MS }
   from '../scenarios/correct-a-judged-pass-rate-with-a-checked-sample/visuals/checkedSampleModel.js';
+import { DROP, ease } from '../src/viz/lessonMotion.js';
 
 const from = (relative) => new URL(`../scenarios/correct-a-judged-pass-rate-with-a-checked-sample/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('checked.json'), 'utf8'));
@@ -23,10 +24,10 @@ const beatOf = (kind) => timeline.beats.find((beat) => beat.kind === kind);
 const endOf = (kind) => beatOf(kind).start + beatOf(kind).duration - 0.01;
 const at = (kind, seconds) => beatOf(kind).start + seconds;
 const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119', TRACK = '#33405c', GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
-// A context that writes down what is drawn: texts and filled boxes, and apart from them the boxes that clear the canvas.
+// A context that writes down what is drawn: texts and filled boxes with their strength, apart from them the boxes that clear the canvas, and the rings.
 function recorder() {
   const calls = new Set();
-  const written = [], rects = [], clears = [];
+  const written = [], rects = [], clears = [], strokes = [];
   const state = { globalAlpha: 1 };
   const ctx = new Proxy({}, {
     get: (target, name) => (name === 'canvas' ? { width: W, height: H } : (...args) => {
@@ -34,13 +35,17 @@ function recorder() {
       if (name === 'fillText') written.push({ text: String(args[0]), x: args[1], y: args[2], color: state.fillStyle, alpha: state.globalAlpha, align: state.textAlign, font: state.font, base: state.textBaseline });
       if (name === 'fillRect' && args[2] === W && args[3] === H) clears.push([args[0], args[1], state.fillStyle, state.globalAlpha, written.length + rects.length]);
       if (name === 'fillRect' && !(args[2] === W && args[3] === H)) rects.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.fillStyle, alpha: state.globalAlpha });
+      if (name === 'rect') strokes.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.strokeStyle, alpha: state.globalAlpha, width: state.lineWidth });
       return undefined;
     }),
     set: (target, name, value) => { state[name] = value; return true; },
   });
-  return { ctx, calls, written, rects, clears };
+  return { ctx, calls, written, rects, clears, strokes };
 }
-const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+// The picture at rest, which a reader who asks for less motion sees, and the picture in motion.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, resting(seconds, of)); return out; };
+const moving = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
 // The lesson, written out here: for each model its name, the answers that the judge passed, all its answers, the good and the checked answers of the passed pile and of the failed pile, the judged rate, the corrected rate, and the share of all checked answers that are good.
 const MODELS = [['A', 815, 1000, [24, 25], [6, 25], 0.815, 0.8268, 0.6], ['B', 848, 1000, [21, 25], [4, 25], 0.848, 0.73664, 0.5]];
 // Places in the picture, worked out here. A row is 80 high and the first stands at 104; the heads stand at 86. The name of a model begins at 28. Its bar begins at 80, is 600 long for all answers and 16 high, and a red mark 2 wide stands where the passed pile ends, from 3
@@ -374,9 +379,9 @@ test('the final scene holds the two bars with their green parts and marks, the c
     before = values;
   }
   const { ctx, calls, written } = recorder();
-  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
+  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, resting(t));
   written.length = 0;
-  drawScene(ctx, scene(timeline.duration));
+  drawScene(ctx, resting(timeline.duration));
   assert.deepEqual([...calls].sort(), ['fillRect', 'fillText']);
   const saidAll = written.map((entry) => entry.text);
   for (const text of [TITLE, SECOND, ...HEADS.map((head) => head[0]), 'corrected', 'A', 'B', '81.5%', '84.8%', '82.7%', '73.7%', 'ahead', 'good: 24 of 25 passed', 'good: 6 of 25 failed', 'good: 21 of 25 passed', 'good: 4 of 25 failed', WHY, FIXED_WHY, PLAIN, PRACTICE, PRACTICE_RATES,
@@ -397,8 +402,159 @@ test('the final scene holds the two bars with their green parts and marks, the c
     [[[0, 0, BG, 1, 0]], true, [[0, 0, BG, 1, 0]]], 'the canvas is cleared once, before anything is drawn; the heading is larger than every other text');
   const faint = recorder();
   faint.ctx.globalAlpha = 0.3;
-  drawScene(faint.ctx, scene(5));
+  drawScene(faint.ctx, resting(5));
   assert.deepEqual([faint.clears, faint.written.length > 5 && faint.written.every((entry) => entry.alpha === 1)], [[[0, 0, BG, 1, 0]], true], 'a context that comes in faint is set right before the canvas is cleared');
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ------------------------------------------------------------------ motion
+// Progress, worked out here: a part that comes `from` seconds into the step of `kind` and lasts `long` seconds has not come before that step, has come all
+// the way after it, and in it has come this far; a progress within a billionth of its start or of its end is that start or that end. A part comes in 0.4
+// seconds, DROP px into its place as it fades in; a ring closes from 6 px out in 0.3 seconds, holds, and fades in 0.4 seconds from 0.35 seconds after it came.
+const four = (value) => (typeof value === 'number' ? Math.round(value * 1e4) / 1e4 : value);
+const when = (kind, seconds) => beatOf(kind).start + seconds;
+const snapped = (p) => (p > 1 - 1e-9 ? 1 : (p < 1e-9 ? 0 : p));
+const stepAt = (line, t) => { const found = line.beats.findIndex((beat) => t < beat.start + beat.duration); return found < 0 ? line.beats.length - 1 : found; };
+const progressOf = (line, t, kind, from, long) => {
+  const now = stepAt(line, t), of = line.beats.findIndex((beat) => beat.kind === kind);
+  return now === of ? snapped(Math.max(0, Math.min(1, ((t - line.beats[of].start) - from) / long))) : (now > of ? 1 : 0);
+};
+const ringAt = (line, t, kind, start, [x, y, wide, high], color) => {
+  const of = line.beats.findIndex((beat) => beat.kind === kind);
+  if (stepAt(line, t) !== of) return [];
+  const local = t - line.beats[of].start, close = snapped(Math.max(0, Math.min(1, (local - start) / 0.3))), gone = snapped(Math.max(0, Math.min(1, (local - (start + 0.35)) / 0.4)));
+  const out = 6 * (1 - ease(close));
+  return close > 0 && gone < 1 ? [[x - out, y - out, wide + 2 * out, high + 2 * out, color, 1 - gone, 1.5]] : [];
+};
+// The picture in motion at t, worked out here from the picture at rest at t. The k-th of the two rows comes in 0.4 seconds from 0.4 + 0.5 k seconds into the
+// first step, the moment at which the picture at rest takes it in: its bar grows from its left and its red mark from its middle, with the ease of the row, as
+// its name fades and rises in. The k-th checked answer of every pile fades and rises in, in 0.4 seconds from 0.4 + 2.0 k / 25 seconds into its step, and the
+// green grows with the ease of its growth, 0.4 to 2.0 seconds into its step. The texts that the picture at rest draws whole fade and rise in as they come: the
+// judged rates 2.2 seconds into the first step, the red word ahead 0.4 seconds into the next, what people found 2.8 seconds into the step of the checked
+// answers, the corrected rates with their head 0.4 seconds into their step, and the green word ahead 1.0 seconds into it; and every line that fades in rises
+// DROP px into its place as it does. The rings close on the judged rate and the word ahead of the model that is ahead as judged once that word has come, on
+// the checked answers that the judge passed and people call bad as what people found comes, and on the corrected rate and the word ahead of the model that is
+// ahead corrected once that word has come. A rate and its word ahead take seven px a character, with a character between them, and a ring stands 3 px before
+// the rate, 1 px under the top of the bar, and 15 high; a ring on checked answers stands 2 px around their boxes.
+function inMotion(c, t) {
+  const come = (kind, from, long) => progressOf(c.line, t, kind, from, long), still = drawn(t, c.of), rise = (p) => DROP * (1 - ease(p));
+  const { models } = c.trace, rowOf = (y) => (y - 104) / 80, row = (r) => come('judged', 0.4 + 0.5 * r, 0.4);
+  const firstBy = (rate) => (models[0][rate] === models[1][rate] ? -1 : (models[0][rate] > models[1][rate] ? 0 : 1));
+  const texts = [];
+  for (const entry of still.written.filter((one) => one.y > 60 && one.y < 440)) {
+    let { alpha, y } = entry, part = null;
+    if (entry.y === 86 && entry.text === 'corrected') part = come('corrected', 0.4, 0.4);
+    else if (entry.y === Y(0) + 12 || entry.y === Y(1) + 12) {
+      if (entry.x === 28) part = row(rowOf(entry.y - 12));
+      else if (entry.x === 700) part = come('judged', 2.2, 0.4);
+      else if (entry.x === 790) part = come('corrected', 0.4, 0.4);
+      else part = entry.color === RED ? come('ahead', 0.4, 0.4) : come('corrected', 1.0, 0.4);
+    } else if (entry.y === Y(0) + 38 || entry.y === Y(1) + 38) part = come('checked', 2.8, 0.4);
+    if (part !== null) alpha = part;
+    y += rise(alpha);
+    if (alpha > 0) texts.push([entry.text, entry.x, y, entry.color, alpha]);
+  }
+  const grown = come('weighed', 0.4, 1.6);
+  const rects = still.rects.filter((rect) => rect.y < 430).map((rect) => {
+    let { y, w, h, alpha } = rect;
+    if (rect.w === 600) w = 600 * ease(row(rowOf(rect.y)));
+    else if (rect.w === 2) { const e = ease(row(rowOf(rect.y + 3))); y = rect.y + 22 * (1 - e) / 2; h = 22 * e; }
+    else if (rect.w === 7) { const p = come('checked', 0.4 + 2.0 * (rect.x < 480 ? (rect.x - 80) / 9 : (rect.x - 480) / 9) / 25, 0.4); alpha = p; y = rect.y + rise(p); }
+    else if (rect.color === GREEN) {
+      const one = models[rowOf(rect.y)], edge = 600 * one.judged;
+      w = (rect.x === 80 ? edge * one.good.p / one.seen.p : (600 - edge) * one.good.f / one.seen.f) * ease(grown);
+    }
+    return [rect.x, y, w, h, rect.color, alpha];
+  });
+  const rings = [], judgedFirst = firstBy('judged'), fixedFirst = firstBy('corrected');
+  if (judgedFirst >= 0) rings.push(...ringAt(c.line, t, 'ahead', 0.8, [697, Y(judgedFirst) + 1, 7 * (PCT(models[judgedFirst].judged).length + 6) + 6, 15], RED));
+  models.forEach((one, r) => one.good.p < one.seen.p && rings.push(...ringAt(c.line, t, 'checked', 2.8, [80 + 9 * one.good.p - 2, Y(r) + 28, 9 * (one.seen.p - one.good.p) + 2, 12], RED)));
+  if (fixedFirst >= 0) rings.push(...ringAt(c.line, t, 'corrected', 1.4, [787, Y(fixedFirst) + 1, 7 * (PCT(models[fixedFirst].corrected).length + 6) + 6, 15], GREEN));
+  return [texts, rects, rings].map((list) => list.map((entry) => entry.map(four)));
+}
+// What the figure draws in motion at t, in the same form; and parts of it.
+const seen = (c, t) => {
+  const out = moving(t, c.of);
+  return [out.written.filter((entry) => entry.y > 60 && entry.y < 440).map((entry) => [entry.text, entry.x, entry.y, entry.color, entry.alpha]), out.rects.filter((rect) => rect.y < 430).map((rect) => [rect.x, rect.y, rect.w, rect.h, rect.color, rect.alpha]),
+    out.strokes.map((ring) => [ring.x, ring.y, ring.w, ring.h, ring.color, ring.alpha, ring.width])].map((list) => list.map((entry) => entry.map(four)));
+};
+const sayAt = (picture, text) => picture.written.filter((entry) => entry.text === text).map((entry) => [entry.x, entry.y, entry.color, entry.alpha].map(four));
+const ringsOf = (picture) => picture.strokes.map((ring) => [ring.x, ring.y, ring.w, ring.h, ring.color, ring.alpha, ring.width].map(four));
+const shapesOf = (picture) => picture.rects.filter((rect) => rect.y < 430).map((rect) => [rect.x, rect.y, rect.w, rect.h, rect.color, rect.alpha].map(four));
+const cellsAt = (picture, xs) => picture.rects.filter((rect) => rect.w === 7 && xs.includes(rect.x)).map((rect) => [rect.x, rect.y, rect.w, rect.h, rect.color, rect.alpha].map(four));
+const greensOf = (picture) => picture.rects.filter((rect) => rect.h === 16 && rect.color === GREEN && rect.y < 430).map((rect) => [rect.x, rect.y, rect.w].map(four));
+// The lesson, and four other runs: model A ahead both ways with every answer passed, so that both rings on a rate close on the first row and its judged rate
+// has six characters; two models level both ways, so that no
+// word ahead and no ring on a rate is drawn; a model A whose passed answers people call good, all of them, so that no ring closes on its checked answers;
+// and ten checked answers of each passed pile, so that the passed piles have ten boxes and B is ahead both ways.
+const otherRun = (changes) => { const given = { ...data, ...changes }, traced = buildTrace(given), line = buildTimeline(traced); return { given, trace: traced, line, of: (seconds) => sceneAt(line, traced, given, seconds) }; };
+const LESSON = { given: data, trace, line: timeline, of: scene };
+const RUNS = { 'model A ahead both ways, with every answer passed': otherRun({ judged: { A: [1000, 1000], B: [800, 1000] } }), 'two models level both ways': otherRun({ judged: { A: [800, 1000], B: [800, 1000] }, checked: { A: data.checked.A, B: data.checked.A } }),
+  'passed answers of A all good': otherRun({ checked: { A: { pg: 25, fg: 6, fb: 19 }, B: data.checked.B } }), 'ten checked answers that passed': otherRun({ checked: { A: { pg: 7, pb: 3, fg: 6, fb: 19 }, B: { pg: 9, pb: 1, fg: 4, fb: 21 } } }) };
+
+test('in motion each row grows from its left as its name rises in, its red mark grows from its middle, and the judged rates rise in', () => {
+  const first = moving(0.6), second = moving(1.1), rates = moving(2.4);
+  assert.deepEqual([shapesOf(first), sayAt(first, 'A'), shapesOf(moving(0.85)).length, shapesOf(second), sayAt(second, 'B'), sayAt(rates, '81.5%'), sayAt(rates, '84.8%')],
+    [[[80, 104, 300, 16, TRACK, 1], [568, 106.5, 2, 11, RED, 1]], [[28, 120, INK, 0.5]], 2, [[80, 104, 600, 16, TRACK, 1], [568, 101, 2, 22, RED, 1], [80, 184, 300, 16, TRACK, 1], [587.8, 186.5, 2, 11, RED, 1]], [[28, 200, INK, 0.5]],
+      [[700, 120, RED, 0.5]], [[700, 200, RED, 0.5]]]);
+});
+
+test('in motion the word ahead rises in beside the judged rate of B, a red ring closes on them once it has come, and the two lines rise in', () => {
+  const ahead = moving(when('ahead', 0.6));
+  assert.deepEqual([sayAt(ahead, 'ahead'), ringsOf(moving(when('ahead', 0.75))), ringsOf(moving(when('ahead', 0.95))), ringsOf(moving(when('ahead', 1.25))), ringsOf(moving(when('ahead', 1.6))), sayAt(moving(when('ahead', 1.25)), WHY),
+    sayAt(moving(when('ahead', 2.85)), SHIPPED_LINE)],
+    [[[742, 200, RED, 0.5]], [], [[694, 182, 89, 21, RED, 1, 1.5]], [[697, 185, 83, 15, RED, 0.75, 1.5]], [], [[28, 266, RED, 0.5]], [[28, 390, RED, 0.5]]]);
+});
+
+test('in motion each checked answer rises in after the one before it, red rings close on the checked answers that the judge passed and people call bad, and what people found rises in', () => {
+  assert.deepEqual([cellsAt(moving(when('checked', 1.0)), [125, 143, 152, 525]), ringsOf(moving(when('checked', 2.75))), ringsOf(moving(when('checked', 2.95))), sayAt(moving(when('checked', 3.0)), 'good: 24 of 25 passed')],
+    [[[125, 138, 7, 8, GREEN, 0.5], [143, 141.968, 7, 8, GREEN, 0.1], [525, 138, 7, 8, GREEN, 0.5], [125, 218, 7, 8, GREEN, 0.5], [143, 221.968, 7, 8, GREEN, 0.1], [525, 218, 7, 8, TRACK, 0.5]], [],
+      [[291, 129, 17, 18, RED, 1, 1.5], [264, 209, 44, 18, RED, 1, 1.5]], [[312, 146, DIM, 0.5]]]);
+});
+
+test('in motion the green of each pile grows eased', () => {
+  assert.deepEqual([greensOf(moving(when('weighed', 0.8))), greensOf(moving(when('weighed', 1.6))).map((green) => green[2])],
+    [[[80, 104, 29.34], [569, 104, 1.665], [80, 184, 26.712], [588.8, 184, 0.912]], [440.1, 24.975, 400.68, 13.68]]);
+});
+
+test('in motion the corrected rates rise in with their head, the green word ahead rises in beside the rate of A, a green ring closes on them once it has come, and the lines rise in', () => {
+  const rates = moving(when('corrected', 0.6));
+  assert.deepEqual([sayAt(rates, 'corrected'), sayAt(rates, '82.7%'), sayAt(rates, '73.7%'), sayAt(moving(when('corrected', 1.2)), 'ahead'), ringsOf(moving(when('corrected', 1.35))), ringsOf(moving(when('corrected', 1.55))),
+    sayAt(moving(when('corrected', 1.85)), FIXED_WHY), sayAt(moving(when('corrected', 3.05)), RULE_LINE), sayAt(moving(when('plain', 0.85)), PLAIN), sayAt(moving(when('practice', 0.65)), PRACTICE), sayAt(moving(when('practice', 0.65)), PRACTICE_RATES),
+    sayAt(moving(when('practice', 2.85)), PRACTICE_LINE)],
+    [[[790, 90, GREEN, 0.5]], [[790, 120, GREEN, 0.5]], [[790, 200, GREEN, 0.5]], [[832, 120, GREEN, 0.5], [742, 196, RED, 1]], [], [[784, 102, 89, 21, GREEN, 1, 1.5]], [[28, 284, GREEN, 0.5]], [[28, 408, GREEN, 0.5]], [[28, 302, DIM, 0.5]],
+      [[28, 346, AMBER, 0.5]], [[28, 368, AMBER, 0.5]], [[28, 426, AMBER, 0.5]]]);
+});
+
+test('in motion every text, bar, mark, checked answer, green part, and ring is where it is worked out here, every 0.02 s of the lesson and every 0.05 s of four other runs', () => {
+  const lead = (c, rate) => (c.trace.models[0][rate] === c.trace.models[1][rate] ? -1 : (c.trace.models[0][rate] > c.trace.models[1][rate] ? 0 : 1));
+  assert.deepEqual(Object.values(RUNS).map((c) => [lead(c, 'judged'), lead(c, 'corrected'), c.trace.models.filter((one) => one.good.p < one.seen.p).length, c.trace.models[0].seen.p]), [[0, 0, 2, 25], [-1, -1, 2, 25], [1, 0, 1, 25], [1, 1, 2, 10]]);
+  let samples = 0, ringed = 0, changing = 0;
+  for (const [name, c, every] of [['the lesson', LESSON, 0.02], ...Object.entries(RUNS).map(([name_, run]) => [name_, run, 0.05])]) {
+    for (let i = 0; i * every <= c.line.duration + 1e-9; i += 1) {
+      const t = Math.min(i * every, c.line.duration), wanted = inMotion(c, t), still = drawn(t, c.of);
+      assert.deepEqual(seen(c, t), wanted, `${name} at ${t}`);
+      samples += 1;
+      ringed += wanted[2].length > 0 ? 1 : 0;
+      changing += JSON.stringify(wanted[1]) !== JSON.stringify(shapesOf(still)) ? 1 : 0;
+    }
+  }
+  assert.deepEqual([samples, ringed > 200, changing > 400], [1501 + 4 * 601, true, true], `${samples} moments, ${ringed} with a ring, and ${changing} with a bar, a mark, a checked answer or a green part in motion`);
+});
+
+test('every step starts and ends on the picture at rest, for the lesson and for the other runs; and at rest every row, checked answer, and text stands whole as it comes, the green grows at an even pace, and no ring is drawn', () => {
+  for (const c of [LESSON, ...Object.values(RUNS)]) {
+    for (const t of [...c.line.beats.flatMap((beat) => [beat.start, beat.start + beat.duration - 0.001]), c.line.duration]) {
+      const now = moving(t, c.of), still = drawn(t, c.of);
+      assert.deepEqual([now.written, now.rects, now.strokes], [still.written, still.rects, []], `at ${t}`);
+    }
+  }
+  for (let i = 0; i * 0.05 <= timeline.duration; i += 1) assert.equal(drawn(i * 0.05).calls.has('rect'), false, `at ${i * 0.05}`);
+  const rowAt = drawn(0.6), cellAt = drawn(when('checked', 1.0));
+  assert.deepEqual([shapesOf(rowAt), sayAt(rowAt, 'A'), sayAt(drawn(2.4), '81.5%'), sayAt(drawn(when('ahead', 0.6)), 'ahead'), cellsAt(cellAt, [125, 143, 152, 525]), sayAt(drawn(when('checked', 3.0)), 'good: 24 of 25 passed'), greensOf(drawn(when('weighed', 0.8))),
+    sayAt(drawn(when('corrected', 0.6)), 'corrected'), sayAt(drawn(when('corrected', 1.2)), 'ahead')],
+    [[[80, 104, 600, 16, TRACK, 1], [568, 101, 2, 22, RED, 1]], [[28, 116, INK, 1]], [[700, 116, RED, 1]], [[742, 196, RED, 1]],
+      [[125, 134, 7, 8, GREEN, 1], [143, 134, 7, 8, GREEN, 1], [525, 134, 7, 8, GREEN, 1], [125, 214, 7, 8, GREEN, 1], [143, 214, 7, 8, GREEN, 1], [525, 214, 7, 8, TRACK, 1]], [[312, 142, DIM, 1]],
+      [[80, 104, 117.36], [569, 104, 6.66], [80, 184, 106.848], [588.8, 184, 3.648]], [[790, 86, GREEN, 1]], [[832, 116, GREEN, 1], [742, 196, RED, 1]]]);
 });

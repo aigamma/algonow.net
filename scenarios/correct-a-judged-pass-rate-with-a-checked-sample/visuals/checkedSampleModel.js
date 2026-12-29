@@ -5,6 +5,7 @@
 // a drawable scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from
 // the real functions, so the picture cannot drift.
+import { ramp, ease, got, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -176,8 +177,8 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// How long a part takes to come into its place.
+export const COME = 0.4;
 
 // A row for each model: its name, a bar for all its answers with a mark where the passed pile ends, its judged
 // rate and its corrected rate; and under the bar the checked answers of each pile as small boxes, the good ones
@@ -199,6 +200,14 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const state = (kind, from, duration) => (beatIndex > indexOf_(kind) ? 1 : (beatIndex === indexOf_(kind) ? ramp(local, from, duration) : 0));
   // A part that is there or is not: from a moment of its beat on.
   const since = (kind, from) => beatIndex > indexOf_(kind) || (beatIndex === indexOf_(kind) && local >= from);
+  // Rings close on the judged rate of the model that is ahead as judged, once its word ahead has come; on the checked
+  // answers that the judge passed and people call bad, as what people found comes; and on the corrected rate of the model
+  // that is ahead corrected, once its word ahead has come.
+  const [rings, ring] = ringsFor(beat.kind, local), judged = order(trace, 'judged'), fixed = order(trace, 'corrected'), count = trace.models.length;
+  const beside = (rate, found, x) => ({ box: [x - 3, yOf(trace.models.indexOf(found.first)) + 1, ROWS.letter * (percent(found.first[rate]).length + 6) + 6, 15] });
+  if (!judged.level) ring(beside('judged', judged, ROWS.judged), RED, 'ahead', 0.4 + COME);
+  trace.models.forEach((row, place) => row.good.p < row.seen.p && ring({ box: [ROWS.bar + ROWS.step * row.good.p - 2, yOf(place) + ROWS.cells - 2, ROWS.step * (row.seen.p - row.good.p) + 2, ROWS.cell + 5] }, RED, 'checked', 2.8));
+  if (!fixed.level) ring(beside('corrected', fixed, ROWS.fixed), GREEN, 'corrected', 1.0 + COME);
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     rows: Math.ceil(state('judged', 0.4, 1.0) * trace.models.length),
     judgedRates: since('judged', 2.2),
@@ -215,6 +224,12 @@ export function sceneAt(timeline, trace, data, elapsed) {
     plain: state('plain', 0.6, 0.5),
     practice: state('practice', 0.4, 0.5),
     practiceLine: state('practice', 2.6, 0.5),
+    // In motion: how far each row has come, the k-th of n in COME seconds from 0.4 + 1.0 k / n seconds into the first step,
+    // the very moment at which the picture at rest takes it in; how far the k-th checked answer of every pile has come, from
+    // 0.4 + 2.0 k / 25 seconds into its step; how far the texts that the picture at rest draws whole have come: the judged
+    // rates, the red word ahead, what people found, the corrected rates with their head, and the green word ahead; and the rings.
+    motion: { rows: Array.from({ length: count }, (_, k) => state('judged', 0.4 + 1.0 * k / count, COME)), cells: Array.from({ length: ROOM.cells }, (_, k) => state('checked', 0.4 + 2.0 * k / ROOM.cells, COME)),
+      words: [state('judged', 2.2, COME), state('ahead', 0.4, COME), state('checked', 2.8, COME), state('corrected', 0.4, COME), state('corrected', 1.0, COME)], rings },
     finished };
 }
 
@@ -236,13 +251,16 @@ export function drawScene(ctx, scene) {
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
-  // What fades in: drawn with its share of the full strength, and the strength is set back after it.
+  // What fades in: drawn with its share of the full strength, and the strength is set back after it. In motion it rises
+  // into its place as it fades in; and a text that the picture at rest draws whole fades and rises in as its part comes.
+  const m = scene.motion;
   const say = (alpha, text, x, y, color) => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label_(ctx, text, x, y, color);
+    label_(ctx, text, x, y + (m ? away(alpha) : 0), color);
     ctx.globalAlpha = 1;
   };
+  const whole = (part, text, x, y, color) => say(m ? part : 1, text, x, y, color);
   const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
   const { trace } = scene;
   const [one, other] = trace.models;
@@ -255,27 +273,35 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'model', ROWS.name, ROWS.head);
   label_(ctx, 'all answers: those that the judge passed, and those that it failed', ROWS.bar, ROWS.head);
   label_(ctx, 'judged', ROWS.judged, ROWS.head, RED);
-  if (scene.fixedRates) label_(ctx, 'corrected', ROWS.fixed, ROWS.head, GREEN);
+  if (scene.fixedRates) whole(m?.words[3], 'corrected', ROWS.fixed, ROWS.head, GREEN);
+  // In motion a row grows from the left as its name rises in, and its red mark grows from its middle; the green grows
+  // eased; and each checked answer rises into its place as it fades in.
   trace.models.slice(0, scene.rows).forEach((row, place) => {
-    const y = yOf(place);
+    const y = yOf(place), come = got(m?.rows, place), grow = m ? ease(come) : 1;
     const edge = ROWS.wide * row.judged;
-    label_(ctx, row.model, ROWS.name, y + 12, INK);
-    bar(ROWS.bar, y, ROWS.wide, ROWS.high, TRACK);
+    whole(come, row.model, ROWS.name, y + 12, INK);
+    bar(ROWS.bar, y, ROWS.wide * grow, ROWS.high, TRACK);
     // The good answers of each pile, as far as the green has grown: a share of the pile, by its checked answers.
     if (scene.grown > 0) {
-      if (row.good.p > 0) bar(ROWS.bar, y, edge * row.good.p / row.seen.p * scene.grown, ROWS.high, GREEN);
-      if (row.good.f > 0) bar(ROWS.bar + edge, y, (ROWS.wide - edge) * row.good.f / row.seen.f * scene.grown, ROWS.high, GREEN);
+      const green = m ? ease(scene.grown) : scene.grown;
+      if (row.good.p > 0) bar(ROWS.bar, y, edge * row.good.p / row.seen.p * green, ROWS.high, GREEN);
+      if (row.good.f > 0) bar(ROWS.bar + edge, y, (ROWS.wide - edge) * row.good.f / row.seen.f * green, ROWS.high, GREEN);
     }
-    bar(ROWS.bar + edge - 1, y - 3, 2, ROWS.high + 6, RED);
+    bar(ROWS.bar + edge - 1, y - 3 + (ROWS.high + 6) * (1 - grow) / 2, 2, (ROWS.high + 6) * grow, RED);
     // The checked answers of the two piles, the good ones first.
     [['p', ROWS.bar], ['f', ROWS.failed]].forEach(([verdict, x], pile_) => {
-      for (let box = 0; box < Math.min(scene.cells, row.seen[verdict]); box += 1) bar(x + ROWS.step * box, y + ROWS.cells, ROWS.cell, ROWS.cell + 1, box < row.good[verdict] ? GREEN : TRACK);
-      if (scene.cellsSaid && row.seen[verdict] > 0) label_(ctx, `good: ${row.good[verdict]} of ${row.seen[verdict]} ${verdict === 'p' ? 'passed' : 'failed'}`, ROWS.said[pile_], y + ROWS.cells + 8);
+      for (let box = 0; box < Math.min(scene.cells, row.seen[verdict]); box += 1) {
+        const cell = got(m?.cells, box);
+        ctx.globalAlpha = cell;
+        bar(x + ROWS.step * box, y + ROWS.cells + (m ? away(cell) : 0), ROWS.cell, ROWS.cell + 1, box < row.good[verdict] ? GREEN : TRACK);
+      }
+      ctx.globalAlpha = 1;
+      if (scene.cellsSaid && row.seen[verdict] > 0) whole(m?.words[2], `good: ${row.good[verdict]} of ${row.seen[verdict]} ${verdict === 'p' ? 'passed' : 'failed'}`, ROWS.said[pile_], y + ROWS.cells + 8);
     });
-    if (scene.judgedRates) label_(ctx, percent(row.judged), ROWS.judged, y + 12, RED);
-    if (scene.judgedAhead && !judged.level && row === judged.first) label_(ctx, 'ahead', ROWS.judged + ROWS.letter * (percent(row.judged).length + 1), y + 12, RED);
-    if (scene.fixedRates) label_(ctx, percent(row.corrected), ROWS.fixed, y + 12, GREEN);
-    if (scene.fixedAhead && !fixed.level && row === fixed.first) label_(ctx, 'ahead', ROWS.fixed + ROWS.letter * (percent(row.corrected).length + 1), y + 12, GREEN);
+    if (scene.judgedRates) whole(m?.words[0], percent(row.judged), ROWS.judged, y + 12, RED);
+    if (scene.judgedAhead && !judged.level && row === judged.first) whole(m?.words[1], 'ahead', ROWS.judged + ROWS.letter * (percent(row.judged).length + 1), y + 12, RED);
+    if (scene.fixedRates) whole(m?.words[3], percent(row.corrected), ROWS.fixed, y + 12, GREEN);
+    if (scene.fixedAhead && !fixed.level && row === fixed.first) whole(m?.words[4], 'ahead', ROWS.fixed + ROWS.letter * (percent(row.corrected).length + 1), y + 12, GREEN);
   });
 
   // Who is ahead each way, the checked answers alone, the practice variation, and the three results.
@@ -289,6 +315,7 @@ export function drawScene(ctx, scene) {
   say(scene.shippedLine, `as shipped: the judged rate, and ${aheadSaid(judged, 'judged')}`, X_NOTE, 386, RED);
   say(scene.ruleLine, `with the rule: each pile weighed by its checked answers, and ${aheadSaid(fixed, 'corrected')}`, X_NOTE, 404, GREEN);
   say(scene.practiceLine, 'practice: every verdict that has answers is a pile of its own, with its own checked answers', X_NOTE, 422, AMBER);
+  if (m) drawRings(ctx, m.rings, (one) => one.box);
 
   // The key.
   bar(30, 446, 18, 2, RED);

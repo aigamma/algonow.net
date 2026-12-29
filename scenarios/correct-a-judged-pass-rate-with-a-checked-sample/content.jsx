@@ -249,19 +249,21 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, really run in the browser at a reading pace: about
-          thirty seconds in all. A bar for each model stands for all its
-          answers, with a red mark where the pile that the judge passed
-          ends. The judged rates stand beside the bars, and B is marked as
-          ahead. Then the checked answers come as small boxes under each
-          pile, the good ones in green. The green grows inside each pile of
-          the bar, as far as the share of its checked answers that are
-          good, and the corrected rates put A ahead. A line says what the
-          checked answers alone would give. Amber shows the practice
-          variation. Three lines give the results. Step through with the
-          buttons. The figure rests for two minutes before it plays again,
-          and the motion setting in the site header can slow or stop it.
-          Every result comes from the same functions in the browser and is
-          compared with the Python run.
+          thirty seconds in all. A bar for each model stands for all its answers, with a
+          red mark where the pile that the judge passed ends. The judged rates stand
+          beside the bars, and B is marked as ahead. Then the checked answers come as
+          small boxes under each pile, the good ones in green. The green grows inside
+          each pile of the bar, as far as the share of its checked answers that are good,
+          and the corrected rates put A ahead. A line says what the checked answers alone
+          would give. Amber shows the practice variation. Three lines give the results.
+          In motion, each bar grows from the left with its mark, each checked answer
+          rises in after the one before it, the green grows eased, rings close on the
+          judged rate of the model that is ahead, on the checked answers that the judge
+          passed and people call bad, and on the corrected rate of the model that is
+          ahead, and every text rises in. Step through with the buttons. The figure rests
+          for two minutes before it plays again, and the motion setting in the site
+          header can slow or stop it. Every result comes from the same functions in the
+          browser and is compared with the Python run.
         </span>
       </figcaption>
     </figure>

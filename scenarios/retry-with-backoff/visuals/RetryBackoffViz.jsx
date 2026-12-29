@@ -14,6 +14,6 @@ export default function RetryBackoffViz() {
   const scene = useMemo(() => (seconds) => sceneAt(timeline, trace, data, seconds), [timeline, trace, data]);
   return (
     <LessonTimelineViz width={W} height={H} stepMs={STEP_MS} timeline={timeline} sceneAt={scene} drawScene={drawScene}
-      ariaLabel="The retry loop from the worked example, running on its three scripted endpoints along a time axis" />
+      ariaLabel="The retry loop from the worked example, running on its three scripted endpoints along a time axis. In motion, the lanes drop in, the four calls that shipped drop onto the same instant, the dot of each attempt grows where it starts while its wait bracket grows and its length rises in, rings mark the outcome that ends each script and then each lane, the budget line grows down the second lane, the cut reddens the wait that crosses it, and rings add up the waits against the budget" />
   );
 }

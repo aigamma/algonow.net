@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, py, W, H } from '../scenarios/retry-with-backoff/visuals/retryBackoffModel.js';
+import { DROP, CLOSE_IN, COLOR, LANE_Y, GHOST_Y, xOf, outcomeLabel } from '../scenarios/retry-with-backoff/visuals/retryBackoffModel.js';
+import { near as within, motionRecorder } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/retry-with-backoff/python/fixtures/scripts.json');
@@ -81,4 +83,160 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
     drawScene(ctx, sceneAt(timeline, trace, data, t));
   }
   for (const needed of ['fillRect', 'fillText', 'stroke', 'fill', 'beginPath', 'arc', 'setLineDash']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- motion
+
+// The recorder of the moving figures, measuring text as the QA recorder does (six pixels a character).
+const measureText = (text) => ({ width: String(text).length * 6 });
+const scene = (seconds) => sceneAt(timeline, trace, data, seconds);
+const drawnAt = (seconds) => {
+  const out = motionRecorder(W, H);
+  const ctx = new Proxy(out.ctx, { get: (target, key) => (key === 'measureText' ? measureText : target[key]), set: (target, key, value) => { target[key] = value; return true; } });
+  const now = scene(seconds);
+  drawScene(ctx, now);
+  return { ...out, scene: now };
+};
+const rising = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const distinct = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+// Every 0.02 s of a step, and its very last moment.
+const framesIn = (beat) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnAt(t)]);
+  out.push([beat.start + beat.duration - 1e-6, drawnAt(beat.start + beat.duration - 1e-6)]);
+  return out;
+};
+const beatOf = (kind) => timeline.beats.find((beat) => beat.kind === kind);
+// A text that drops (or, with `below`, rises) DROP px into its place and settles there; gives when it was first seen.
+const comesIn = (frames, find, rest, what, below = false) => {
+  const items = frames.map(([t, drawn]) => [t, drawn.texts.find((item) => item.alpha > 0 && find(item))]).filter(([, item]) => item);
+  const values = items.map(([, item]) => item.y);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  rising(below ? values.map((y) => -y) : values, what);
+  assert.ok(distinct(values) >= 5 && within(values[0], rest + (below ? DROP : -DROP), 1) && within(values[values.length - 1], rest, 1e-9), `${what} comes ${DROP} px into place`);
+  return items[0][0];
+};
+// A ring path that closes in on its box from CLOSE_IN px out, in its colour; gives when it was first seen.
+const ringCloses = (frames, color, box, what) => {
+  const own = (drawn) => drawn.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6) && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6) && within(item.box[3] - item.box[1] - (item.box[2] - item.box[0]), box[3] - box[2], 1e-6));
+  const widths = frames.map(([, drawn]) => own(drawn)).filter(Boolean).map((item) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  rising(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(distinct(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths[widths.length - 1], box[2], 1e-9), `the ring on ${what} is seen closing in`);
+  return frames.find(([, drawn]) => own(drawn))[0];
+};
+const centred = (text, x, y) => [x - (text.length * 6) / 2 - 4, y - 11, text.length * 6 + 8, 15];
+const colorOf = (outcome) => (outcome === 'ok' ? COLOR.green : outcome === 'rate limited' ? COLOR.amber : COLOR.red);
+const attemptBeats = timeline.beats.filter((beat) => beat.kind === 'attempt');
+const endScene = scene(timeline.duration);
+const outcomeBox = (lane, index) => {
+  const a = endScene.lanes[lane].attempts[index];
+  return centred(outcomeLabel(endScene.lanes[lane], a), xOf(a.at), LANE_Y[lane] + (a.wait !== null ? 42 : 31));
+};
+
+test('the lanes drop into place one after another, and the four calls that shipped drop onto the same instant one after another', () => {
+  const frames = framesIn(beatOf('intro'));
+  const lanes = ['Script 1', 'Script 2', 'Script 3'].map((name, lane) => comesIn(frames, (item) => item.text === name && within(item.x, 40), LANE_Y[lane] - 12, `the lane of ${name}`));
+  rising(lanes, 'one lane after another');
+  assert.equal(distinct(lanes), 3);
+  const dots = [0, 1, 2, 3].map((n) => {
+    const rest = GHOST_Y - 16 + n * 10;
+    const own = (drawn) => drawn.paths.find((item) => item.kind === 'fill' && item.color === COLOR.red && within(item.box[2] - item.box[0], 9, 1e-9) && within((item.box[0] + item.box[2]) / 2, xOf(0), 1e-9) && (item.box[1] + item.box[3]) / 2 >= rest - DROP - 1e-9 && (item.box[1] + item.box[3]) / 2 <= rest + 1e-9);
+    const seen = frames.map(([t, drawn]) => [t, own(drawn)]).filter(([, item]) => item);
+    const ys = seen.map(([, item]) => (item.box[1] + item.box[3]) / 2);
+    rising(ys, `call ${n + 1} that shipped`);
+    assert.ok(distinct(ys) >= 5 && within(ys[0], rest - DROP, 1) && within(ys.at(-1), rest, 1e-9), `call ${n + 1} drops onto 0 s`);
+    return seen[0][0];
+  });
+  rising(dots, 'one call after another');
+  assert.equal(distinct(dots), 4);
+  comesIn(frames, (item) => item.text === '4 calls at 0 s, then nothing', GHOST_Y + 4, 'the line of what shipped');
+  assert.ok(dots[0] > lanes[2], 'what shipped comes after the lanes');
+});
+
+test("each attempt's dot grows where it starts, its name drops in, its outcome rises in, and the length of its wait rises in once its bracket is whole", () => {
+  for (const beat of attemptBeats) {
+    const frames = framesIn(beat);
+    const run = trace.runs[beat.lane];
+    const a = run.attempts[beat.index];
+    const y = LANE_Y[beat.lane];
+    const x = xOf(a.at);
+    const radii = frames.map(([, drawn]) => drawn.paths.find((item) => item.kind === 'fill' && item.color === colorOf(a.outcome) && within((item.box[0] + item.box[2]) / 2, x, 1e-9) && within((item.box[1] + item.box[3]) / 2, y, 1e-9))).filter(Boolean).map((item) => (item.box[2] - item.box[0]) / 2);
+    rising(radii, `the dot of ${run.name} attempt ${a.attempt}`);
+    assert.ok(distinct(radii) >= 5 && within(radii.at(-1), 8, 1e-9), `the dot of ${run.name} attempt ${a.attempt} grows`);
+    comesIn(frames, (item) => item.text === `attempt ${a.attempt}` && within(item.x, x, 1e-9) && item.y < y && item.y > y - 34, y - 14, `the name of ${run.name} attempt ${a.attempt}`);
+    const label = outcomeLabel(scene(beat.start + beat.duration - 1e-6).lanes[beat.lane], scene(beat.start + beat.duration - 1e-6).lanes[beat.lane].attempts[beat.index]);
+    comesIn(frames, (item) => item.text === label && within(item.x, x, 1e-9) && item.y > y && item.y < y + 60, y + (a.wait !== null ? 42 : 31), `the outcome of ${run.name} attempt ${a.attempt}`, true);
+    if (a.wait === null) continue;
+    const ends = frames.map(([t, drawn]) => [t, drawn.paths.find((item) => item.kind === 'stroke' && item.color === COLOR.blue && within(item.box[1], y + 18, 1e-9) && within(item.box[3], y + 18, 1e-9) && within(item.box[0], x + 8, 1e-9))]).filter(([, item]) => item);
+    rising(ends.map(([, item]) => item.box[2]), `the bracket after ${run.name} attempt ${a.attempt}`);
+    assert.ok(within(ends.at(-1)[1].box[2], xOf(a.at + a.wait) - 2, 1e-9), `the bracket after ${run.name} attempt ${a.attempt} reaches the next attempt`);
+    const whole = ends.find(([, item]) => within(item.box[2], xOf(a.at + a.wait) - 2, 1e-9))[0];
+    const wait = comesIn(frames, (item) => item.text === `${py(a.wait)} s` && within(item.x, (x + xOf(a.at + a.wait)) / 2, 1e-9) && item.y > y, y + 31, `the wait after ${run.name} attempt ${a.attempt}`, true);
+    assert.ok(wait >= whole - 1e-9, 'the length of a wait comes when its bracket is whole');
+  }
+});
+
+test('a ring closes on the outcome that ends each script: the answer in green, the cap and the ValueError in red', () => {
+  const ends = attemptBeats.filter((beat) => trace.runs[beat.lane].attempts[beat.index].wait === null);
+  assert.deepEqual(ends.map((beat) => [beat.lane, beat.index]), [[0, 2], [1, 3], [2, 0]]);
+  const colors = [COLOR.green, COLOR.red, COLOR.red];
+  ends.forEach((beat, k) => {
+    const lane = scene(beat.start + beat.duration - 1e-6).lanes[beat.lane];
+    const a = lane.attempts[beat.index];
+    const label = outcomeLabel(lane, a);
+    assert.equal(label, ['ok', 'timeout: gave up', 'ValueError, not retried'][k]);
+    ringCloses(framesIn(beat), colors[k], centred(label, xOf(a.at), LANE_Y[beat.lane] + 31), `"${label}"`);
+  });
+});
+
+test('in the outro a ring closes on each lane in turn, as the caption reads its total wait', () => {
+  const frames = framesIn(beatOf('outro'));
+  const order = [COLOR.green, COLOR.red, COLOR.red].map((color, lane) => ringCloses(frames, color, [25, LANE_Y[lane] - 37, W - 50, 83], `lane ${lane + 1}`));
+  rising(order, 'one lane after another');
+  assert.equal(distinct(order), 3);
+});
+
+test('the budget line grows down the second lane under its label; the cut reddens the third wait from left to right while the crosses grow and never made drops in; rings add up the waits against the budget', () => {
+  const intro = framesIn(beatOf('budget-intro'));
+  const y = LANE_Y[1];
+  const reach = intro.map(([, drawn]) => drawn.paths.find((item) => item.kind === 'stroke' && item.color === COLOR.amber && within(item.box[0], xOf(3), 1e-9) && within(item.box[1], y - 34, 1e-9))).filter(Boolean).map((item) => item.box[3]);
+  rising(reach, 'the budget line');
+  assert.ok(distinct(reach) >= 5 && within(reach.at(-1), y + 34, 1e-9), 'the budget line grows down the lane');
+  comesIn(intro, (item) => item.text === 'budget 3.0 s', y - 40, 'the label of the budget');
+  const frames = framesIn(beatOf('budget'));
+  const red = frames.map(([, drawn]) => drawn.paths.find((item) => item.kind === 'stroke' && item.color === COLOR.red && within(item.box[1], y + 18, 1e-9) && within(item.box[3], y + 18, 1e-9) && within(item.box[0], xOf(1.5) + 8, 1e-9))).filter(Boolean).map((item) => item.box[2]);
+  rising(red, 'the red of the cut');
+  assert.ok(distinct(red) >= 5 && within(red.at(-1), xOf(3.5) - 2, 1e-9), 'the cut reddens the whole third wait');
+  for (const at of [1.5, 3.5]) {
+    const arms = frames.map(([, drawn]) => drawn.paths.find((item) => item.kind === 'stroke' && item.color === COLOR.red && within((item.box[0] + item.box[2]) / 2, xOf(at), 1e-9) && within((item.box[1] + item.box[3]) / 2, y, 1e-9) && item.box[2] - item.box[0] > 0 && item.box[3] - item.box[1] > 0 && within(item.box[2] - item.box[0], item.box[3] - item.box[1], 1e-9))).filter(Boolean).map((item) => item.box[2] - item.box[0]);
+    rising(arms, `the cross at ${at} s`);
+    assert.ok(distinct(arms) >= 5 && within(arms.at(-1), 22, 1e-9), `the cross at ${at} s grows`);
+  }
+  comesIn(frames, (item) => item.text === 'never made' && within(item.x, xOf(3.5), 1e-9), y + 31, 'never made');
+  const sums = [[COLOR.blue, '0.5 s', 0, 0.5], [COLOR.blue, '1.0 s', 0.5, 1.5], [COLOR.red, '2.0 s', 1.5, 3.5]].map(([color, text, from, to]) => ringCloses(frames, color, centred(text, (xOf(from) + xOf(to)) / 2, y + 31), `the wait of ${text}`));
+  const budget = ringCloses(frames, COLOR.amber, centred('budget 3.0 s', xOf(3), y - 40), 'the budget');
+  rising([...sums, budget], 'the waits one after another, then the budget');
+  assert.equal(distinct([...sums, budget]), 4);
+});
+
+test('at the end a red ring closes on the attempt the budget saves', () => {
+  ringCloses(framesIn(beatOf('final')), COLOR.red, outcomeBox(1, 3), 'never made');
+  assert.equal(outcomeLabel(endScene.lanes[1], endScene.lanes[1].attempts[3]), 'never made');
+});
+
+test('every step ends on its own picture: no ring, every dot, cross, bracket and text in place', () => {
+  const rests = [36, 70, GHOST_Y - 8, GHOST_Y + 8, GHOST_Y + 4, LANE_Y[1] - 40, ...LANE_Y.flatMap((y) => [y - 12, y + 4, y - 14, y + 31, y + 42])];
+  for (const beat of timeline.beats) {
+    const drawn = drawnAt(beat.start + beat.duration - 1e-6);
+    const boxes = drawn.paths.filter((item) => item.kind === 'stroke' && item.alpha > 0 && item.box[2] - item.box[0] > 0 && item.box[3] - item.box[1] > 0);
+    for (const item of boxes) assert.ok(within(item.box[2] - item.box[0], 22, 1e-9) && within(item.box[3] - item.box[1], 22, 1e-9), `only whole crosses, no ring, at the end of ${beat.kind}`);
+    for (const item of drawn.texts) assert.ok(rests.some((y) => within(item.y, y, 1e-9)), `"${item.text}" in place at the end of ${beat.kind}`);
+    for (const dot of drawn.paths.filter((item) => item.kind === 'fill')) {
+      const r = (dot.box[2] - dot.box[0]) / 2;
+      assert.ok([4.5, 7, 8].some((size) => within(r, size, 1e-9)), `a dot at its own size at the end of ${beat.kind}`);
+    }
+    const red = drawn.paths.filter((item) => item.kind === 'stroke' && item.color === COLOR.red && within(item.box[1], LANE_Y[1] + 18, 1e-9) && within(item.box[3], LANE_Y[1] + 18, 1e-9));
+    for (const line of red) assert.ok(within(line.box[2], xOf(3.5) - 2, 1e-9), `the cut wait whole at the end of ${beat.kind}`);
+  }
 });

@@ -221,11 +221,13 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The loop from the file, run on its own three scripts along a time axis at a reading pace, about half a
-          minute in all. Each attempt appears at the simulated moment it starts, the wait before the next attempt
-          grows as a bracket that doubles each time, and the caption states the attempt in the numbers of the trace
-          table: the recovery on attempt 3 after 1.5 s, the cap after four timeouts and 3.5 s, the invalid request
-          raised at once. Then the practice budget of 3.0 s appears and cuts the wait that would cross it. Step
-          through with the buttons. The figure rests for two minutes before it plays again, and the motion setting in
+          minute in all. The lanes drop in, and the four calls that shipped drop onto the same instant. Each
+          attempt&apos;s dot grows at the simulated moment it starts, the wait before the next attempt grows as a
+          bracket that doubles each time, its length rising in under it, and the caption states the attempt in the
+          numbers of the trace table: the recovery on attempt 3 after 1.5 s, the cap after four timeouts and 3.5 s,
+          the invalid request raised at once, each ringed as it ends its script. Then the practice budget of 3.0 s
+          grows down the second lane and cuts the wait that would cross it, reddening it from left to right, while
+          rings add the waits up against the budget. Step through with the buttons. The figure rests for two minutes before it plays again, and the motion setting in
           the site header can slow or stop it. Every attempt and number comes from the same loop run in the browser
           and is checked against the Python run.
         </span>

@@ -5,6 +5,8 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from the
 // real functions, so the picture cannot drift from the code.
 
+import { ease, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;              // one animation tick; the motion preference stretches it
@@ -121,9 +123,20 @@ export function buildTimeline(trace, data) {
 
 // ----------------------------------------------------------------- scene
 
-const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+const easeInOut = ease;
+
+// How the figure moves: the lanes drop in, and the four calls that shipped drop onto the same instant one after
+// another. Each attempt's dot grows where it starts, its name drops in and its outcome rises in; the bracket grows as
+// before, and its length rises in when it is whole. A ring closes on the outcome that ends each script, and in the
+// outro on each lane in turn. The budget line grows down the second lane and its label drops in; the cut reddens the
+// wait that crosses it from left to right while the crosses grow, and rings add the waits up against the budget. At
+// the end a ring marks the attempt the budget saves.
+export const DROP = 8, CLOSE_IN = 6, RING_CLOSE = 0.3, RING_FADE = 0.4;
+const POP_IN = 0.5, WAIT_IN = 0.3, DOT_EACH = 0.15, DOT_IN = 0.35;
+const OUTCOME_RING_AT = 0.9, OUTCOME_RING_GONE_AT = 1.7;
+const LANE_RING_AT = 0.2, LANE_RING_GAP = 0.45, LANE_RING_GONE_AT = 1.7;
+const SUM_RING_AT = 1.3, SUM_RING_EACH = 0.25, SUM_RING_GONE_AT = 2.4;
+const NEVER_RING_AT = 0.3, NEVER_RING_GONE_AT = 1.2;
 
 // The drawable state at `elapsed` seconds: for each lane, which attempts are
 // visible, how far each wait bracket has grown, the tight-loop ghost, and the
@@ -140,7 +153,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
     script: run.script.join(', '),
     result: run.result,
     alpha: beat.kind === 'intro' ? ramp(local, 0.2 + lane * 0.25, 0.4) : 1,
-    attempts: run.attempts.map((a) => ({ ...a, alpha: 0, bracket: 0, active: false, cut: false })),
+    attempts: run.attempts.map((a) => ({ ...a, alpha: 0, bracket: 0, active: false, cut: false, pop: 0, waitIn: 0 })),
   }));
 
   // Everything before the current beat is complete; the current attempt animates.
@@ -148,11 +161,13 @@ export function sceneAt(timeline, trace, data, elapsed) {
     const done = timeline.beats[index];
     if (done.kind !== 'attempt') continue;
     const a = lanes[done.lane].attempts[done.index];
-    if (index < beatIndex) { a.alpha = 1; a.bracket = 1; }
+    if (index < beatIndex) { a.alpha = 1; a.bracket = 1; a.pop = 1; a.waitIn = 1; }
     if (index === beatIndex) {
       a.active = true;
       a.alpha = ramp(local, 0, 0.3);
       a.bracket = easeInOut(ramp(local, 0.4, 1));
+      a.pop = ramp(local, 0, POP_IN);              // the dot grows, its name drops in, its outcome rises in
+      a.waitIn = ramp(local, 1.4, WAIT_IN);        // the length of the wait rises in once the bracket is whole
     }
   }
 
@@ -175,8 +190,26 @@ export function sceneAt(timeline, trace, data, elapsed) {
     }
   }
 
+  // The calls that shipped drop onto the same instant one after another.
+  const shippedDots = Array.from({ length: trace.max_attempts }, (unused, n) => (beat.kind === 'intro' ? ramp(local, INTRO_SHIPPED_AT + n * DOT_EACH, DOT_IN) : 1));
+
+  // The rings of this beat, each closing in and then fading before the beat ends.
+  const ring = (spec, at, goneAt) => ({ ...spec, close: ramp(local, at, RING_CLOSE), gone: ramp(local, goneAt, RING_FADE) });
+  const rings = [];
+  if (beat.kind === 'attempt') {
+    const a = trace.runs[beat.lane].attempts[beat.index];
+    if (a.wait === null) rings.push(ring({ kind: 'outcome', lane: beat.lane, index: beat.index, color: a.outcome === 'ok' ? 'green' : 'red' }, OUTCOME_RING_AT, OUTCOME_RING_GONE_AT));
+  }
+  if (beat.kind === 'outro') trace.runs.forEach((run, lane) => rings.push(ring({ kind: 'lane', lane, color: run.result === 'answer' ? 'green' : 'red' }, LANE_RING_AT + lane * LANE_RING_GAP, LANE_RING_GONE_AT)));
+  if (beat.kind === 'budget') {
+    const waits = trace.runs[1].attempts.filter((a) => a.wait !== null);
+    waits.forEach((a, k) => rings.push(ring({ kind: 'wait', lane: 1, index: a.attempt - 1, color: a.attempt >= beat.cutAttempt ? 'red' : 'blue' }, SUM_RING_AT + k * SUM_RING_EACH, SUM_RING_GONE_AT)));
+    rings.push(ring({ kind: 'budget', color: 'amber' }, SUM_RING_AT + waits.length * SUM_RING_EACH, SUM_RING_GONE_AT));
+  }
+  if (beat.kind === 'final') rings.push(ring({ kind: 'outcome', lane: 1, index: trace.runs[1].attempts.length - 1, color: 'red' }, NEVER_RING_AT, NEVER_RING_GONE_AT));
+
   const caption = beat.kind === 'intro' && local >= INTRO_SHIPPED_AT ? beat.captionLate : beat.caption;
-  return { t, beatIndex, beat: beat.kind, caption, lanes, shipped, budget, maxAttempts: trace.max_attempts, baseDelay: trace.base_delay, finished: t >= timeline.duration };
+  return { t, beatIndex, beat: beat.kind, caption, lanes, shipped, shippedDots, budget, rings, maxAttempts: trace.max_attempts, baseDelay: trace.base_delay, finished: t >= timeline.duration };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -186,8 +219,38 @@ const BLUE = '#5da2ff', GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e06767';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 const AX0 = 240, AX1 = 870, SECONDS = 4;        // the time axis: 0 to 4 s of simulated time
 const LANE_Y = [140, 240, 340], GHOST_Y = 430;
-const xOf = (seconds) => AX0 + ((AX1 - AX0) * seconds) / SECONDS;
+export const xOf = (seconds) => AX0 + ((AX1 - AX0) * seconds) / SECONDS;
 const colorOf = (outcome) => (outcome === 'ok' ? GREEN : outcome === 'rate limited' ? AMBER : RED);
+export const COLOR = { ink: INK, dim: DIM, line: LINE, blue: BLUE, green: GREEN, amber: AMBER, red: RED };
+export { LANE_Y, GHOST_Y };
+// The label under an attempt, as drawScene writes it.
+export function outcomeLabel(lane, a) {
+  let label = LABELS[a.outcome];
+  if (a.outcome !== 'ok' && a.wait === null && lane.result === 'gave up' && !a.cut) label = `${label}: gave up`;
+  if (lane.result === 'not retried') label = 'ValueError, not retried';
+  if (a.cut && a.wait === null) label = 'never made';
+  return label;
+}
+// How far a thing that comes in still is from its place.
+const away = (value) => DROP * (1 - ease(value));
+// How far a box that closes in still stands outside its place.
+const outside = (value) => CLOSE_IN * (1 - ease(value));
+const textWidth = (ctx, text) => {
+  const measured = ctx.measureText(text);
+  return measured && measured.width ? measured.width : text.length * 6;
+};
+// The box a ring closes in on: a lane with its labels, the length of a wait, the budget's label, or an outcome.
+export function ringBox(ctx, scene, ring) {
+  ctx.font = `10px ${MONO}`;
+  if (ring.kind === 'lane') return [25, LANE_Y[ring.lane] - 37, W - 50, 83];
+  const centred = (text, x, y) => { const width = textWidth(ctx, text); return [x - width / 2 - 4, y - 11, width + 8, 15]; };
+  if (ring.kind === 'budget') return centred(`budget ${py(scene.budget.at)} s`, xOf(scene.budget.at), LANE_Y[1] - 40);
+  const lane = scene.lanes[ring.lane];
+  const a = lane.attempts[ring.index];
+  const y = LANE_Y[ring.lane];
+  if (ring.kind === 'wait') return centred(`${py(a.wait)} s`, (xOf(a.at) + xOf(a.at + a.wait)) / 2, y + 31);
+  return centred(outcomeLabel(lane, a), xOf(a.at), y + (a.wait !== null ? 42 : 31));
+}
 
 export function drawScene(ctx, scene) {
   ctx.fillStyle = BG;
@@ -217,7 +280,7 @@ export function drawScene(ctx, scene) {
 
   scene.lanes.forEach((lane, index) => {
     if (lane.alpha <= 0) return;
-    const y = LANE_Y[index];
+    const y = LANE_Y[index] - away(lane.alpha);     // the lane drops into place
     ctx.globalAlpha = lane.alpha;
     ctx.fillStyle = PANEL;
     ctx.fillRect(28, y - 34, W - 56, 68);
@@ -241,54 +304,68 @@ export function drawScene(ctx, scene) {
       const color = colorOf(a.outcome);
       ctx.globalAlpha = lane.alpha * a.alpha;
       // The wait bracket grows from this attempt to the next one.
+      // The cut reddens the wait that crosses the budget from left to right.
+      const cutting = a.cut ? scene.budget.progress : 0;
       if (a.wait !== null && a.bracket > 0) {
         const x2 = x + (xOf(a.at + a.wait) - x) * a.bracket;
-        ctx.strokeStyle = a.cut ? RED : BLUE;
+        ctx.strokeStyle = cutting >= 1 ? RED : BLUE;
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(x + 8, y + 18);
         ctx.lineTo(x2 - 2, y + 18);
         ctx.stroke();
+        if (cutting > 0 && cutting < 1) {
+          ctx.strokeStyle = RED;
+          ctx.beginPath();
+          ctx.moveTo(x + 8, y + 18);
+          ctx.lineTo(x + 8 + (x2 - 2 - (x + 8)) * cutting, y + 18);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = a.cut ? RED : BLUE;
         ctx.beginPath();
         ctx.moveTo(x + 8, y + 13);
         ctx.lineTo(x + 8, y + 23);
         ctx.stroke();
         if (a.bracket >= 1) {
+          ctx.strokeStyle = cutting >= 1 ? RED : BLUE;
           ctx.beginPath();
           ctx.moveTo(x2 - 2, y + 13);
           ctx.lineTo(x2 - 2, y + 23);
           ctx.stroke();
+          ctx.globalAlpha = lane.alpha * a.alpha * a.waitIn;
           ctx.fillStyle = a.cut ? RED : BLUE;
           ctx.font = `10px ${MONO}`;
           ctx.textAlign = 'center';
-          ctx.fillText(`${py(a.wait)} s`, (x + x2) / 2, y + 31);
+          ctx.fillText(`${py(a.wait)} s`, (x + x2) / 2, y + 31 + away(a.waitIn));     // the length rises in under the bracket
           ctx.textAlign = 'left';
+          ctx.globalAlpha = lane.alpha * a.alpha;
         }
         ctx.lineWidth = 1;
       }
       ctx.fillStyle = color;
       ctx.beginPath();
-      ctx.arc(x, y, a.active ? 8 : 7, 0, Math.PI * 2);
+      ctx.arc(x, y, (a.active ? 8 : 7) * ease(a.pop), 0, Math.PI * 2);     // the dot grows where the attempt starts
       ctx.fill();
-      if (a.cut) {
+      if (a.cut && scene.budget.progress > 0) {
+        const arm = 11 * scene.budget.progress;     // the cross grows from the dot as the budget cuts
         ctx.strokeStyle = RED;
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(x - 11, y - 11); ctx.lineTo(x + 11, y + 11);
-        ctx.moveTo(x + 11, y - 11); ctx.lineTo(x - 11, y + 11);
+        ctx.moveTo(x - arm, y - arm); ctx.lineTo(x + arm, y + arm);
+        ctx.moveTo(x + arm, y - arm); ctx.lineTo(x - arm, y + arm);
         ctx.stroke();
         ctx.lineWidth = 1;
       }
       ctx.fillStyle = INK;
       ctx.font = `10px ${MONO}`;
       ctx.textAlign = 'center';
-      ctx.fillText(`attempt ${a.attempt}`, x, y - 14);
+      ctx.fillText(`attempt ${a.attempt}`, x, y - 14 - away(a.pop));
       ctx.fillStyle = color;
-      let label = LABELS[a.outcome];
-      if (a.outcome !== 'ok' && a.wait === null && lane.result === 'gave up' && !a.cut) label = `${label}: gave up`;
-      if (lane.result === 'not retried') label = 'ValueError, not retried';
-      if (a.cut && a.wait === null) label = 'never made';
-      ctx.fillText(label, x, y + (a.wait !== null ? 42 : 31));
+      const label = outcomeLabel(lane, a);
+      const settle = label === 'never made' ? scene.budget.progress : a.pop;     // the outcome rises in; never made drops in with the cut
+      if (label === 'never made') ctx.globalAlpha = lane.alpha * a.alpha * settle;
+      ctx.fillText(label, x, y + (a.wait !== null ? 42 : 31) + (label === 'never made' ? -away(settle) : away(settle)));
+      ctx.globalAlpha = lane.alpha * a.alpha;
       ctx.textAlign = 'left';
     });
     ctx.globalAlpha = 1;
@@ -303,16 +380,17 @@ export function drawScene(ctx, scene) {
     ctx.font = `9.5px ${MONO}`;
     ctx.fillText('tight loop, no wait', 40, GHOST_Y + 8);
     for (let n = 0; n < scene.maxAttempts; n += 1) {
+      if (scene.shippedDots[n] <= 0) continue;
       ctx.fillStyle = RED;
-      ctx.globalAlpha = scene.shipped * 0.85;
+      ctx.globalAlpha = scene.shipped * 0.85 * scene.shippedDots[n];
       ctx.beginPath();
-      ctx.arc(xOf(0), GHOST_Y - 16 + n * 10, 4.5, 0, Math.PI * 2);
+      ctx.arc(xOf(0), GHOST_Y - 16 + n * 10 - away(scene.shippedDots[n]), 4.5, 0, Math.PI * 2);     // each call drops onto the same instant
       ctx.fill();
     }
     ctx.globalAlpha = scene.shipped;
     ctx.fillStyle = RED;
     ctx.font = `10px ${MONO}`;
-    ctx.fillText(`${scene.maxAttempts} calls at 0 s, then nothing`, xOf(0) + 14, GHOST_Y + 4);
+    ctx.fillText(`${scene.maxAttempts} calls at 0 s, then nothing`, xOf(0) + 14, GHOST_Y + 4 - away(scene.shipped));
     ctx.globalAlpha = 1;
   }
 
@@ -327,15 +405,29 @@ export function drawScene(ctx, scene) {
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(x, y - 34);
-    ctx.lineTo(x, y + 34);
+    ctx.lineTo(x, y - 34 + 68 * scene.budget.alpha);     // the budget line grows down the lane
     ctx.stroke();
     ctx.restore();
     ctx.globalAlpha = scene.budget.alpha;
     ctx.fillStyle = AMBER;
     ctx.font = `10px ${MONO}`;
     ctx.textAlign = 'center';
-    ctx.fillText(`budget ${py(scene.budget.at)} s`, x, y - 40);
+    ctx.fillText(`budget ${py(scene.budget.at)} s`, x, y - 40 - away(scene.budget.alpha));
     ctx.textAlign = 'left';
+    ctx.globalAlpha = 1;
+  }
+
+  // The rings, drawn last so they sit over what they mark.
+  const RING_COLOR = { green: GREEN, amber: AMBER, red: RED, blue: BLUE, ink: INK };
+  for (const ring of scene.rings) {
+    if (ring.close <= 0 || ring.gone >= 1) continue;
+    const [rx, ry, rw, rh] = ringBox(ctx, scene, ring);
+    const out = outside(ring.close);
+    ctx.globalAlpha = 1 - ring.gone;
+    ctx.strokeStyle = RING_COLOR[ring.color];
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.rect(rx - out, ry - out, rw + 2 * out, rh + 2 * out); ctx.stroke();
+    ctx.lineWidth = 1;
     ctx.globalAlpha = 1;
   }
 }

@@ -5,6 +5,7 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+import { ease, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -107,6 +108,14 @@ export function buildTimeline(trace) {
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// The texts of the panel and of the results, which the rings measure too.
+export const pairText = (pair) => `samples ${pair.one + 1} and ${pair.other + 1}: ${pair.both} of ${pair.either} words, ${two(pair.overlap)}`;
+export function meanText(top) {
+  const mine = top.pairs.filter((pair) => pair.one === top.agreed || pair.other === top.agreed);
+  return `sample ${top.agreed + 1}: (${mine.map((pair) => two(pair.overlap)).join(' + ')}) / ${mine.length} = ${two(top.samples[top.agreed].agreement)}`;
+}
+export const results = (trace) => [`as shipped, the first sample: ${trace.shipped} of ${trace.prompts} kept samples were marked as off`, `by agreement: ${trace.ruled} of ${trace.prompts} kept samples were marked as off`,
+  `practice: texts with different numbers do not agree: ${trace.practice.off} of ${trace.practice.rows.length} kept samples were marked as off, and not ${trace.practice.shippedOff}`];
 
 // The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -119,6 +128,22 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const total = trace.rows.reduce((sum, row) => sum + row.samples.length, 0);
+  // Rings close, at 0.6 em a character: violet on each sample that a person marked as off once every line has come; red on
+  // the first sample of a prompt that was marked as off, and green on the sample that is kept, as the square of the prompt
+  // has come; white on the pair of the first prompt that shares words once every overlap has come; violet on the agreement
+  // of each marked sample once the bars have grown, and white on the mean; and on each result once it has come.
+  const [rings, ring] = ringsFor(beat.kind, local), count = trace.prompts, top = trace.rows[0];
+  const around = (x, y, text, size = 10.5) => ({ box: [x - 3, y - size - 0.5, 0.6 * size * text.length + 6, size + 3.5] });
+  trace.rows.forEach((row, block) => {
+    const came = 0.5 + 2.0 * (block + 1) / count, text = (place) => row.samples[place].text;
+    row.samples.forEach((sample, place) => sample.off && (ring(around(X_TEXT, lineY(block, place), sample.text), VIOLET, 'samples', 3.7), ring(around(X_SCORE, lineY(block, place), two(sample.agreement), 9.5), VIOLET, 'agreement', 2.6)));
+    if (row.samples[row.first].off) ring(around(X_TEXT, lineY(block, row.first), text(row.first)), RED, 'first', came);
+    ring(around(X_TEXT, lineY(block, row.agreed), text(row.agreed)), GREEN, 'agreed', came);
+  });
+  const shared = top.pairs.findIndex((pair) => pair.both > 0);
+  if (shared >= 0) ring(around(X_PANEL, lineY(0, shared), pairText(top.pairs[shared]), 9.5), INK, 'overlap', 3.2);
+  ring(around(X_PANEL, promptY(1), meanText(top), 9.5), INK, 'agreement', 3.4);
+  results(trace).forEach((text, index) => ring(around(X_NAME, 386 + 18 * index, text), [RED, GREEN, AMBER][index], index < 2 ? 'totals' : 'practice', [1.0, 1.9, 1.1][index]));
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     // How many samples are shown so far, counted through the prompts in order.
     lines: state('samples', 0.4, 3.2) * total,
@@ -132,6 +157,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
     shippedLine: state('totals', 0.5, 0.5),
     ruleLine: state('totals', 1.4, 0.5),
     practiceLine: state('practice', 0.6, 0.5),
+    // In motion: the rings. Every other motion follows the parts of the picture at rest.
+    motion: { rings },
     finished };
 }
 
@@ -158,21 +185,22 @@ export function drawScene(ctx, scene) {
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
   ctx.lineWidth = 1;
+  // In motion a text, a line, or a square that fades in rises into its place as it does.
+  const m = scene.motion, rise = (alpha) => (m ? away(alpha) : 0);
   const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label(ctx, text, x, y, color, size, align);
+    label(ctx, text, x, y + rise(alpha), color, size, align);
     ctx.globalAlpha = 1;
   };
   const square = (alpha, x, y, color) => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
     ctx.fillStyle = color;
-    ctx.fillRect(x, y - DOT, DOT, DOT);
+    ctx.fillRect(x, y - DOT + rise(alpha), DOT, DOT);
     ctx.globalAlpha = 1;
   };
   const { trace } = scene;
-  const count = trace.prompts;
   label(ctx, 'four prompts, three samples of the teacher for each: which sample becomes the target', X_NAME, 30, INK, 13);
   label(ctx, 'the bar of a sample is its agreement: the mean share of words that it has in common with the other two', X_NAME, 50, DIM);
 
@@ -182,18 +210,19 @@ export function drawScene(ctx, scene) {
       const appear = clamp01(scene.lines - shown);
       shown += 1;
       if (appear <= 0) return;
-      const y = lineY(block, place);
+      const y = lineY(block, place), dy = rise(appear);
       ctx.globalAlpha = appear;
-      if (place === 0) label(ctx, row.prompt, X_NAME, promptY(block), DIM);
+      if (place === 0) label(ctx, row.prompt, X_NAME, promptY(block) + dy, DIM);
       // The text of the sample; violet when a person marked it as off.
-      label(ctx, sample.text, X_TEXT, y, sample.off ? VIOLET : INK);
-      // The bar: a track from no agreement to full agreement, and the agreement of this sample on it.
+      label(ctx, sample.text, X_TEXT, y + dy, sample.off ? VIOLET : INK);
+      // The bar: a track from no agreement to full agreement, and the agreement of this sample on it. In motion the bars grow
+      // with the ease of their step.
       ctx.fillStyle = BAND;
-      ctx.fillRect(X_BAR, y - 7, BAR_W, BAR_H);
+      ctx.fillRect(X_BAR, y - 7 + dy, BAR_W, BAR_H);
       ctx.globalAlpha = 1;
       if (scene.bars > 0) {
         ctx.fillStyle = INK;
-        ctx.fillRect(X_BAR, y - 7, BAR_W * sample.agreement * scene.bars, BAR_H);
+        ctx.fillRect(X_BAR, y - 7, BAR_W * sample.agreement * (m ? ease(scene.bars) : scene.bars), BAR_H);
         say(scene.bars, two(sample.agreement), X_SCORE, y, DIM, 9.5);
       }
     });
@@ -206,14 +235,15 @@ export function drawScene(ctx, scene) {
   const top = trace.rows[0];
   say(clamp01(scene.pairs), 'the overlaps of the first prompt', X_PANEL, promptY(0), DIM, 9.5);
   top.pairs.forEach((pair, index) => {
-    say(clamp01(scene.pairs - index), `samples ${pair.one + 1} and ${pair.other + 1}: ${pair.both} of ${pair.either} words, ${two(pair.overlap)}`, X_PANEL, lineY(0, index), INK, 9.5);
+    say(clamp01(scene.pairs - index), pairText(pair), X_PANEL, lineY(0, index), INK, 9.5);
   });
-  const mine = top.pairs.filter((pair) => pair.one === top.agreed || pair.other === top.agreed);
-  say(scene.mean, `sample ${top.agreed + 1}: (${mine.map((pair) => two(pair.overlap)).join(' + ')}) / ${mine.length} = ${two(top.samples[top.agreed].agreement)}`, X_PANEL, promptY(1), INK, 9.5);
+  say(scene.mean, meanText(top), X_PANEL, promptY(1), INK, 9.5);
 
-  say(scene.shippedLine, `as shipped, the first sample: ${trace.shipped} of ${count} kept samples were marked as off`, X_NAME, 386, RED);
-  say(scene.ruleLine, `by agreement: ${trace.ruled} of ${count} kept samples were marked as off`, X_NAME, 404, GREEN);
-  say(scene.practiceLine, `practice: texts with different numbers do not agree: ${trace.practice.off} of ${trace.practice.rows.length} kept samples were marked as off, and not ${trace.practice.shippedOff}`, X_NAME, 422, AMBER);
+  const [shipped, rule, practice] = results(trace);
+  say(scene.shippedLine, shipped, X_NAME, 386, RED);
+  say(scene.ruleLine, rule, X_NAME, 404, GREEN);
+  say(scene.practiceLine, practice, X_NAME, 422, AMBER);
+  if (m) drawRings(ctx, m.rings, (each) => each.box);
 
   // The key.
   let x = X_NAME;

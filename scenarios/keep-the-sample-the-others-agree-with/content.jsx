@@ -246,10 +246,15 @@ export const content = {
           violet one. Then the overlaps of the first prompt are written out pair by pair, and
           a bar grows on every line to the agreement of its sample: a sample that went off has
           none. A green square marks the sample with the highest agreement. Lines at the
-          bottom give both results and the result of the practice variation. Step through with
-          the buttons. The figure rests for two minutes before it plays again, and the motion
-          setting in the site header can slow or stop it. Every result comes from the same
-          functions run in the browser and is compared with the Python run.
+          bottom give both results and the result of the practice variation. In motion, each
+          line, square, and text rises into its place as it fades in, and the bars grow;
+          violet rings close on the samples that a person marked as off and on their
+          agreement, a red ring on each first sample that went off, a green ring on each kept
+          sample, white rings on the pair that shares words and on the mean, and a ring on
+          each result. Step through with the buttons. The figure rests for two minutes before
+          it plays again, and the motion setting in the site header can slow or stop it. Every
+          result comes from the same functions run in the browser and is compared with the
+          Python run.
         </span>
       </figcaption>
     </figure>

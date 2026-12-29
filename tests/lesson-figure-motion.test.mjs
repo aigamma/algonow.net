@@ -77,7 +77,7 @@ const NOT_YET_ANIMATED = new Set([
   'stop-the-run-on-a-loss-that-is-not-a-number', 
   'take-turns-between-tenants-in-the-queue', 'take-weight-decay-out-of-the-gradient',
   'time-to-first-token-and-token-rate', 'train-on-halves-of-the-labels-before-buying-more', 'treat-a-sentinel-as-missing-not-as-a-number',
-  'truncate-teacher-top-k', 'turn-top-log-probabilities-into-soft-labels', 
+  'turn-top-log-probabilities-into-soft-labels', 
   'verify-quote-playback-window', 'weigh-a-label-by-one-over-the-chance-it-was-picked',
   'weight-the-loss-by-class-frequency',
 ]);

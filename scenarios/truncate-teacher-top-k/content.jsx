@@ -229,11 +229,13 @@ export const content = {
         <span className="fig-caption-text">
           The functions from the file, run on their own three positions at a reading pace: about three seconds per
           step, about half a minute in all. Each panel is one position with a bar per token at the teacher&apos;s
-          probability. The three largest light up in rank order while the rest fade and the dropped mass is counted,
+          probability, and the bars rise from the baseline, panel after panel. The three largest light up in rank
+          order, a ring closing in on each as its rank drops in, while the rest fade and the dropped mass is counted;
           then the kept bars grow to their renormalized values with the teacher&apos;s value left as a mark inside each
-          one. The outro states the storage and the mean dropped mass, and the practice variation replays the three
-          positions with the running mass climbing across the bars until it reaches 0.9. Step through with the
-          buttons. The figure rests for two minutes before it plays again, and the motion setting in the site header
+          one. The outro states the storage and the mean dropped mass. For the practice variation the kept bars shrink
+          back onto the teacher&apos;s marks, and the three positions are replayed: the threshold of 0.9 draws across,
+          and the running mass climbs smoothly across the bars until it reaches it, each rank dropping in as it
+          arrives. Step through with the buttons. The figure rests for two minutes before it plays again, and the motion setting in the site header
           can slow or stop it. Every value comes from the same functions run in the browser and is compared with the
           Python run.
         </span>

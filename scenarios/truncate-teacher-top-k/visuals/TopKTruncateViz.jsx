@@ -20,7 +20,7 @@ export default function TopKTruncateViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Top-k truncation of the teacher's probabilities at three positions from the worked example, position by position, then the top-p variation"
+      ariaLabel="Top-k truncation of the teacher's probabilities at three positions from the worked example, position by position, then the top-p variation. In motion, the teacher's bars rise from the baseline, a ring closes in on each kept bar as its rank drops in, the kept bars grow to their renormalized values, then shrink back onto the teacher's marks for the practice, where the threshold draws across and the running mass climbs smoothly to it"
     />
   );
 }

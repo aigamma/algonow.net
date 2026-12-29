@@ -6,6 +6,8 @@
 // which the Python suite derives from the real functions, so the picture
 // cannot drift from the code.
 
+import { clamp01, ease, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -142,9 +144,19 @@ export function buildTimeline(trace, data) {
 
 // ----------------------------------------------------------------- scene
 
-const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+const easeInOut = ease;
+// The moment of the cubic ease at which it reaches `y`.
+const easeInverse = (y) => (y < 0.5 ? Math.cbrt(y / 4) : 1 - Math.cbrt(2 * (1 - y)) / 2);
+
+// How the figure moves: the teacher's bars rise from the baseline, panel after panel; in each pick a ring closes
+// in on every bar as it is kept, its rank dropping in, and the status lines drop in as the counter starts; the
+// kept bars grow to their renormalized values as before; the summary drops in; for the practice the kept bars
+// shrink back onto the teacher's marks and the faded ones return; and in each practice step the threshold draws
+// across, its label riding its end, the running mass climbs smoothly from bar to bar, and the ranks drop in.
+export const DROP = 8, CLOSE_IN = 6;
+export const RISE_AT = 0.2, RISE_PANEL = 0.6, RISE_EACH = 0.08, RISE = 0.5;
+export const RANK_AT = 0.2, RANK_EACH = 0.5, RING_CLOSE = 0.35, RING_GONE_AT = 2.2, RING_FADE = 0.4;
+export const STATUS_IN = 0.4, BACK_AT = 0.1, BACK = 0.6;
 
 // The drawable state at `elapsed` seconds: one panel per position with six
 // bars (height, alpha, state, rank, shown values), the status lines, the
@@ -168,9 +180,13 @@ export function sceneAt(timeline, trace, data, elapsed) {
     const renormValue = new Map(position.renormalized);
     const bars = position.probs.map((prob, tokenIndex) => ({
       index: tokenIndex, token: tokenName(trace, tokenIndex), teacher: prob, height: prob, alpha: 1, state: 'plain', rank: null, renormalized: null, showRenormalized: false,
+      // How far the bar has risen from the baseline in the intro (drawing only: its height stays the teacher's).
+      rise: beat.kind === 'intro' ? ramp(local, RISE_AT + index * RISE_PANEL + tokenIndex * RISE_EACH, RISE) : 1,
     }));
     let status = { shown: false, keptMass: null, dropped: null, droppedShown: 0, renormalized: false, count: null };
     let cumulative = null;
+    let statusIn = 1;
+    const rings = [];
     if (mode === 'worked') {
       // The pick beat: ranks appear one by one, then the rest fade while the dropped counter climbs.
       if (beatIndex > pickBeat || (beatIndex === pickBeat)) {
@@ -178,7 +194,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
         bars.forEach((bar) => {
           const rank = keptRank.get(bar.index);
           if (rank) {
-            const shown = inPick ? ramp(local, 0.2 + (rank - 1) * 0.5, 0.3) : 1;
+            const shown = inPick ? ramp(local, RANK_AT + (rank - 1) * RANK_EACH, 0.3) : 1;
             if (shown > 0) { bar.state = 'kept'; bar.rank = rank; bar.highlight = shown; }
           } else {
             const fade = inPick ? ramp(local, 1.6, 0.6) : 1;
@@ -188,6 +204,11 @@ export function sceneAt(timeline, trace, data, elapsed) {
         });
         const counter = inPick ? ramp(local, 1.6, 0.8) : 1;
         status = { shown: inPick ? local >= 1.6 : true, keptMass: position.kept_mass, dropped: position.dropped, droppedShown: position.dropped * counter, renormalized: false, count: position.kept.length };
+        if (inPick) {
+          statusIn = ramp(local, 1.6, STATUS_IN);
+          // A ring closes in on each bar as it is kept, in rank order.
+          position.kept.forEach(([tokenIndex], rank) => rings.push({ index: tokenIndex, close: ramp(local, RANK_AT + rank * RANK_EACH, RING_CLOSE), gone: ramp(local, RING_GONE_AT, RING_FADE) }));
+        }
       }
       // The renormalize beat: kept bars grow from the teacher value to the renormalized value.
       if (beatIndex >= renormBeat) {
@@ -202,6 +223,14 @@ export function sceneAt(timeline, trace, data, elapsed) {
         status.renormalized = beatIndex > renormBeat || local >= 1.6;
       }
     } else {
+      // The practice intro: the kept bars shrink back onto the teacher's marks, and the faded ones return.
+      if (beat.kind === 'practice-intro') {
+        const back = easeInOut(ramp(local, BACK_AT, BACK));
+        bars.forEach((bar) => {
+          if (keptRank.has(bar.index)) { bar.renormalized = renormValue.get(bar.index); bar.height = lerp(bar.renormalized, bar.teacher, back); }
+          else bar.alpha = lerp(0.3, 1, back);
+        });
+      }
       // The practice: teacher heights again, a running mass that climbs across the bars.
       if (beatIndex >= practiceBeat) {
         const tp = position.top_p;
@@ -216,15 +245,21 @@ export function sceneAt(timeline, trace, data, elapsed) {
           points.push({ index: tokenIndex, mass: running });
         });
         const reach = progress * (tp.count - 1 + 0.999);     // how many bars the line has crossed
-        cumulative = { points, threshold: trace.p, crossing: tp.count - 1, reach, alpha: beatIndex === practiceBeat ? ramp(local, 0.1, 0.3) : 1 };
+        cumulative = { points, threshold: trace.p, crossing: tp.count - 1, reach, alpha: beatIndex === practiceBeat ? ramp(local, 0.1, 0.3) : 1,
+          draw: beatIndex === practiceBeat ? ramp(local, 0.1, 0.6) : 1 };     // how far the threshold has been drawn across
+        // When the running mass reaches a bar: the eased climb, inverted (the first bar is reached at once).
+        const span = tp.count - 1 + 0.999;
+        const reachedAt = (index) => (index === 0 ? 0 : 0.2 + 1.6 * easeInverse(Math.min(1, index / span)));
         bars.forEach((bar) => {
-          if (keptSet.has(bar.index) && bar.index <= reach) { bar.state = 'kept'; bar.rank = bar.index + 1; bar.highlight = 1; }
+          // A rank drops in as the running mass reaches its bar.
+          if (keptSet.has(bar.index) && bar.index <= reach) { bar.state = 'kept'; bar.rank = bar.index + 1; bar.highlight = beatIndex === practiceBeat ? ramp(local, reachedAt(bar.index), 0.3) : 1; }
           else if (!keptSet.has(bar.index) && progress >= 1) { bar.state = 'dropped'; bar.alpha = 0.3; }
         });
         status = { shown: progress >= 1, keptMass: tp.kept_mass, dropped: tp.dropped, droppedShown: tp.dropped, renormalized: false, count: tp.count };
+        if (beatIndex === practiceBeat) statusIn = ramp(local, 1.8, STATUS_IN);
       }
     }
-    return { id: position.id, context: position.context, bars, status, cumulative, active: beat.position === index };
+    return { id: position.id, context: position.context, bars, status, cumulative, active: beat.position === index, statusIn, rings };
   });
 
   const summaryAlpha = beat.kind === 'outro' ? ramp(local, 0.2, 0.6) : (beatIndex > outroBeat && mode === 'worked' ? 1 : 0);
@@ -243,8 +278,13 @@ const PANEL_X = [28, 314, 600], PANEL_W = 272;
 const BASE_Y = 330, MAX_H = 200;         // a probability of 1 is 200 px tall
 const BAR_W = 28, BAR_GAP = 12, BARS_X = 22;
 
-const barX = (panel, index) => PANEL_X[panel] + BARS_X + index * (BAR_W + BAR_GAP);
-const yOf = (value) => BASE_Y - value * MAX_H;
+export const barX = (panel, index) => PANEL_X[panel] + BARS_X + index * (BAR_W + BAR_GAP);
+export const yOf = (value) => BASE_Y - value * MAX_H;
+export { PANEL_X, PANEL_W, BASE_Y, MAX_H, BAR_W };
+export const COLOR = { ink: INK, dim: DIM, panel: PANEL, line: LINE, blue: BLUE, green: GREEN, amber: AMBER, red: RED };
+const fall = (value) => DROP * (1 - ease(value));
+// The ring around a kept bar.
+export const ringBox = (panel, bar) => [barX(panel, bar.index) - 3, yOf(bar.height) - 3, BAR_W + 6, BASE_Y - yOf(bar.height) + 3];
 
 function rounded(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -286,9 +326,19 @@ export function drawScene(ctx, scene) {
     // Bars: teacher height in blue, kept bars green, dropped bars faded red.
     panel.bars.forEach((bar) => {
       const x = barX(p, bar.index);
-      const top = yOf(bar.height);
+      const top = yOf(bar.height * ease(bar.rise));
       ctx.save();
       ctx.globalAlpha = bar.alpha;
+      if (bar.rise <= 0) {
+        // Not risen yet: only its token stands under the baseline.
+        ctx.font = `10px ${MONO}`;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = DIM;
+        ctx.fillText(bar.token, x + BAR_W / 2, BASE_Y + 16);
+        ctx.textAlign = 'left';
+        ctx.restore();
+        return;
+      }
       ctx.fillStyle = bar.state === 'kept' ? GREEN : (bar.state === 'dropped' ? RED : BLUE);
       ctx.fillRect(x, top, BAR_W, BASE_Y - top);
       if (bar.renormalized !== null && bar.height > bar.teacher) {
@@ -306,13 +356,26 @@ export function drawScene(ctx, scene) {
       ctx.fillText(f3(value), x + BAR_W / 2, top - 6 - lift);
       if (bar.rank !== null) {
         ctx.fillStyle = GREEN;
-        ctx.fillText(`#${bar.rank}`, x + BAR_W / 2, top - 18 - lift);
+        ctx.fillText(`#${bar.rank}`, x + BAR_W / 2, top - 18 - lift - fall(bar.highlight ?? 1));
       }
       ctx.fillStyle = DIM;
       ctx.fillText(bar.token, x + BAR_W / 2, BASE_Y + 16);
       ctx.textAlign = 'left';
       ctx.restore();
     });
+
+    // The rings on the bars being kept.
+    for (const ring of panel.rings) {
+      if (ring.close <= 0 || ring.gone >= 1) continue;
+      const [x, y, w, h] = ringBox(p, panel.bars[ring.index]);
+      const out = CLOSE_IN * (1 - ease(ring.close));
+      ctx.save();
+      ctx.globalAlpha = 1 - ring.gone;
+      ctx.strokeStyle = GREEN;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.rect(x - out, y - out, w + 2 * out, h + 2 * out); ctx.stroke();
+      ctx.restore();
+    }
 
     // The practice: the running mass as a stepped line and the threshold.
     if (panel.cumulative && panel.cumulative.alpha > 0) {
@@ -321,22 +384,32 @@ export function drawScene(ctx, scene) {
       ctx.globalAlpha = c.alpha;
       ctx.strokeStyle = AMBER;
       ctx.setLineDash([3, 4]);
-      ctx.beginPath(); ctx.moveTo(x0 + 14, yOf(c.threshold)); ctx.lineTo(x0 + PANEL_W - 14, yOf(c.threshold)); ctx.stroke();
+      // The threshold draws across from the left, its label riding its end.
+      const end = x0 + 14 + (PANEL_W - 28) * ease(c.draw);
+      ctx.beginPath(); ctx.moveTo(x0 + 14, yOf(c.threshold)); ctx.lineTo(end, yOf(c.threshold)); ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = AMBER;
       ctx.font = `10px ${MONO}`;
-      ctx.fillText(`p ${c.threshold}`, x0 + PANEL_W - 44, yOf(c.threshold) - 5);
+      ctx.fillText(`p ${c.threshold}`, end - 30, yOf(c.threshold) - 5);
       ctx.strokeStyle = BLUE;
       ctx.lineWidth = 2;
       ctx.beginPath();
       let drawn = 0;
+      // The running mass climbs smoothly from point to point, up to the crossing.
+      const along = Math.min(c.reach, c.crossing);
+      const whole = Math.floor(along);
       c.points.forEach((point, i) => {
-        if (i > c.reach) return;
+        if (i > whole) return;
         const px = barX(p, point.index) + BAR_W / 2;
         const py = yOf(point.mass);
         if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         drawn += 1;
       });
+      if (drawn > 0 && along > whole && whole + 1 < c.points.length) {
+        const from = c.points[whole], to = c.points[whole + 1];
+        const part = along - whole;
+        ctx.lineTo(lerp(barX(p, from.index), barX(p, to.index), part) + BAR_W / 2, lerp(yOf(from.mass), yOf(to.mass), part));
+      }
       if (drawn > 0) ctx.stroke();
       ctx.lineWidth = 1;
       c.points.forEach((point, i) => {
@@ -352,9 +425,9 @@ export function drawScene(ctx, scene) {
     ctx.font = `11px ${MONO}`;
     if (s.shown) {
       ctx.fillStyle = INK;
-      ctx.fillText(`kept ${s.count} of ${panel.bars.length}, mass ${f3(s.keptMass)}`, x0 + 12, 366);
+      ctx.fillText(`kept ${s.count} of ${panel.bars.length}, mass ${f3(s.keptMass)}`, x0 + 12, 366 - fall(panel.statusIn));
       ctx.fillStyle = RED;
-      ctx.fillText(`dropped mass ${f3(s.droppedShown)}`, x0 + 12, 386);
+      ctx.fillText(`dropped mass ${f3(s.droppedShown)}`, x0 + 12, 386 - fall(panel.statusIn));
       if (s.renormalized) {
         ctx.fillStyle = GREEN;
         ctx.fillText('renormalized: sums to 1.000', x0 + 12, 402);
@@ -371,7 +444,7 @@ export function drawScene(ctx, scene) {
     ctx.globalAlpha = scene.summaryAlpha;
     ctx.font = `11px ${MONO}`;
     ctx.fillStyle = INK;
-    ctx.fillText(scene.summary, 28, 440);
+    ctx.fillText(scene.summary, 28, 440 - fall(scene.summaryAlpha));
     ctx.restore();
   }
   ctx.font = `10.5px ${MONO}`;
